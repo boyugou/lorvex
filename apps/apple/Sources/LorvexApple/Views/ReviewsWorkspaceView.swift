@@ -46,7 +46,7 @@ struct ReviewsWorkspaceView: View {
           Divider()
           WeeklyReviewPage(store: store) { date in
             Task {
-              await store.selectReviewDay(date)
+              guard await store.selectReviewDay(date) else { return }
               mode = .daily
             }
           }

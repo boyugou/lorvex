@@ -221,7 +221,7 @@ public struct LorvexWeekReviewPage: View {
           .accessibilityIdentifier("review.week.activity")
       }
       if let shape, shape.shape.peak > 0 {
-        LorvexWeekShapeStrip(shape: shape.shape, words: shape.words)
+        LorvexWeekShapeStrip(shape: shape.shape, words: shape.words, openDay: openDay)
       }
       if !review.topCompleted.isEmpty {
         LorvexReviewMovedList(

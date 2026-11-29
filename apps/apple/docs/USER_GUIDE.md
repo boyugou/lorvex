@@ -3844,7 +3844,8 @@ The rest of the page covers the week's activity.
   how many are overdue.
 - Under it, a bar for each of the week's seven days, as tall as the number
   of tasks you finished that day. It appears once you finished anything that
-  week.
+  week. Select any day in the chart to open its daily review, including days
+  with zero completions or no journal entry.
 - **What moved forward** shows five finished tasks from the week. Select the
   remaining count to expand the list or **Show less** to fold it again.
 - A question about the task pushed off most often, once it has been pushed

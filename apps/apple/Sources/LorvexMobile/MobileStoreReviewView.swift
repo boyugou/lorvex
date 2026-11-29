@@ -65,6 +65,7 @@ public struct MobileStoreReviewView: View {
         MobileStoreReviewWeekPage(store: store) { date in
           Task {
             await store.selectReviewDay(date)
+            guard store.selectedReviewDate == date, store.reviewDraftDate == date else { return }
             mode = .daily
           }
         }

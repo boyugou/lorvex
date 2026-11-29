@@ -147,6 +147,44 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertFalse(task.exists)
   }
 
+  @MainActor func testWeekChartOpensTheSelectedDayIncludingZeroCompletions() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    let week = app.buttons["Week"].firstMatch
+    week.tap()
+    let prefix = "review.week.shape."
+    let columns = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+    XCTAssertTrue(columns.firstMatch.waitForExistence(timeout: 10))
+    let buttons = columns.allElementsBoundByIndex
+    XCTAssertEqual(buttons.count, 7)
+    let quiet = try XCTUnwrap(buttons.first { $0.label.hasSuffix("0") })
+    let busy = try XCTUnwrap(buttons.first { !$0.label.hasSuffix("0") })
+    let keys = [quiet.identifier, busy.identifier]
+    for _ in 0..<8 where !quiet.isHittable { app.swipeUp() }
+    XCTAssertGreaterThanOrEqual(quiet.frame.height, 44)
+    XCTAssertEqual(quiet.frame.height, busy.frame.height, accuracy: 1)
+    capture(app, "Open any day from the weekly completion chart")
+
+    let dates = DateFormatter()
+    dates.locale = Locale(identifier: "en_US_POSIX")
+    dates.timeZone = .gmt
+    for (index, id) in keys.enumerated() {
+      if index > 0 { week.tap() }
+      let column = app.buttons[id]
+      XCTAssertTrue(column.waitForExistence(timeout: 8))
+      for _ in 0..<8 where !column.isHittable { app.swipeUp() }
+      column.tap()
+      let dayHeader = app.buttons["review.day.date"]
+      XCTAssertTrue(dayHeader.waitForExistence(timeout: 8))
+      dates.dateFormat = "yyyy-MM-dd"
+      let date = try XCTUnwrap(dates.date(from: String(id.dropFirst(prefix.count))))
+      dates.dateFormat = "EEEE, MMMM d"
+      XCTAssertEqual(dayHeader.label, dates.string(from: date))
+    }
+  }
+
   @MainActor private func openReview(_ app: XCUIApplication) {
     app.launch()
     let tab = app.buttons["Review"].firstMatch

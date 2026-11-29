@@ -34,7 +34,10 @@ struct MobileStoreReviewWeekPage: View {
               await store.completeTask(id)
             },
             weekAhead: store.weeklyReviewAnchor == nil ? weekAhead.map { ($0, weekAheadWords) } : nil,
-            shape: shape.map { ($0, shapeWords) })
+            shape: shape.flatMap { loaded in
+              guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayString) else { return nil }
+              return (loaded, shapeWords)
+            })
         } else {
           MobileEmptyState(
             icon: "chart.line.uptrend.xyaxis",
@@ -59,9 +62,9 @@ struct MobileStoreReviewWeekPage: View {
     .mobileReviewScrollAnchor()
     .accessibilityIdentifier("review.week")
     .task(id: store.weekReviewReadKey) {
-      if let loaded = await store.loadWeekShape() { shape = loaded }
+      if let loaded = await store.loadWeekShape(), !Task.isCancelled { shape = loaded }
       guard store.weeklyReviewAnchor == nil else { return }
-      if let loaded = await store.loadWeekAheadAgenda() { weekAhead = loaded }
+      if let loaded = await store.loadWeekAheadAgenda(), !Task.isCancelled { weekAhead = loaded }
     }
   }
 

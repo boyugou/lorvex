@@ -39,7 +39,10 @@ struct WeeklyReviewPage: View {
               await store.completeTask(id: id, undoManager: undoManager)
             },
             weekAhead: store.isViewingCurrentWeek ? weekAhead.map { ($0, Self.weekAheadWords) } : nil,
-            shape: shape.map { ($0, Self.shapeWords) })
+            shape: shape.flatMap { loaded in
+              guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayDateString) else { return nil }
+              return (loaded, Self.shapeWords)
+            })
         } else {
           LorvexEmptyStatePanel(
             title: String(localized: "reviews.weekly.empty.title", defaultValue: "No review yet", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -60,9 +63,9 @@ struct WeeklyReviewPage: View {
     .background(.background)
     .accessibilityIdentifier("reviews.weekly")
     .task(id: store.weekReviewReadKey) {
-      if let loaded = await store.loadWeekShape() { shape = loaded }
+      if let loaded = await store.loadWeekShape(), !Task.isCancelled { shape = loaded }
       guard store.isViewingCurrentWeek else { return }
-      if let loaded = await store.loadWeekAheadAgenda() { weekAhead = loaded }
+      if let loaded = await store.loadWeekAheadAgenda(), !Task.isCancelled { weekAhead = loaded }
     }
   }
 

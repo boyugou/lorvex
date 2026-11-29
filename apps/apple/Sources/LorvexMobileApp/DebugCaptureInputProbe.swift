@@ -11,6 +11,9 @@
     private var editingBeganAt: CFTimeInterval?
     private var keyboardWillShowAt: CFTimeInterval?
     private var keyboardShownAt: CFTimeInterval?
+    private var sheetInWindowAt: CFTimeInterval?
+    private var presentationEndedAt: CFTimeInterval?
+    private var observingPresentation = false
 
     @objc private func beganEditing(_ note: Notification) {
       guard let view = note.object as? (UIView & UIKeyInput), view.isFirstResponder else { return }
@@ -24,6 +27,24 @@
 
     @objc private func keyboardShown(_ note: Notification) {
       if keyboardShownAt == nil { keyboardShownAt = CACurrentMediaTime() }
+    }
+
+    /// Measure the system presentation against input on the same clock. A
+    /// nonanimated presentation has no transition completion to report.
+    private func observePresentation() {
+      guard !observingPresentation else { return }
+      let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .filter { $0.activationState == .foregroundActive }
+        .flatMap(\.windows).first(where: \.isKeyWindow)
+      guard let sheet = window?.rootViewController?.presentedViewController,
+        sheet.viewIfLoaded?.window != nil
+      else { return }
+      if sheetInWindowAt == nil { sheetInWindowAt = CACurrentMediaTime() }
+      if let transition = sheet.transitionCoordinator, transition.isAnimated {
+        observingPresentation = transition.animate(alongsideTransition: nil) { [weak self] _ in
+          self?.presentationEndedAt = CACurrentMediaTime()
+        }
+      }
     }
 
     static func run(store: MobileStore) async {
@@ -60,6 +81,7 @@
       // polling once the draft has the character. Leave time for the software
       // keyboard's separate did-show notification (absent with some keyboards).
       while CACurrentMediaTime() - start < 2 {
+        observePresentation()
         if !sent, let editor, editor.window != nil, editor.isFirstResponder {
           sent = true
           editor.insertText("x")
@@ -79,6 +101,7 @@
         "round=\(round)", "input_ms=\(milliseconds(acceptedAt))",
         "editing_ms=\(milliseconds(editingBeganAt))", "keyboard_will_show_ms=\(milliseconds(keyboardWillShowAt))",
         "keyboard_shown_ms=\(milliseconds(keyboardShownAt))",
+        "sheet_in_window_ms=\(milliseconds(sheetInWindowAt))", "presentation_end_ms=\(milliseconds(presentationEndedAt))",
       ].joined(separator: "|")
     }
   }

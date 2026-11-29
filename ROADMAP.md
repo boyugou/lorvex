@@ -141,7 +141,27 @@ person living with the app, and then a decision.
   finished appearing at 1.10–1.12 s. Replacing the form with a scroll view
   or expanding the sheet to full height saved at most a few tens of
   milliseconds on repeated openings. System default focus alone missed all
-  five inputs. Investigate the time before the title becomes first responder.
+  five inputs.
+
+  On build 181 (2026-11-29), two optimized simulator runs timed the native
+  sheet and the responder separately. Across eight repeat openings the title
+  requested focus at a median 65 ms, the sheet was observed in its window at
+  136 ms, its transition ended at 646 ms and the first character entered the
+  draft at 679 ms. Just 7–11 ms elapsed between editing beginning and the
+  draft receiving input. The two first openings took 851 and 853 ms.
+  The capture probe now records when the sheet enters the window and when
+  its animated presentation ends.
+
+  In a diagnostic build, requesting first responder directly on the attached
+  title editor let the first character through at a median 150 ms over eight
+  repeat openings while the native sheet kept animating. The two first
+  openings took 340 and 344 ms. Turning off the presentation animation in a
+  separate control gave a 156 ms repeat median. The direct-focus experiment
+  located the editor by its screen position, and its worst frames across
+  the two runs were 249 and 469 ms (222 and 239 ms with normal focus).
+  The next prototype should target the title explicitly and measure keyboard
+  and sheet motion together. Check hardware-keyboard input, dictation,
+  Chinese composition, VoiceOver, multiline paste and focus moving to notes.
 
 - Platform adaptation sprint (owner, 2026-11-16): iPhone Duo and useful
   capabilities in macOS 27 and iOS 27. The deployment floor stays at 26, so

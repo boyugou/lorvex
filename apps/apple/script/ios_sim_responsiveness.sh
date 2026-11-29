@@ -19,9 +19,10 @@
 #        frames, then main-thread work, as DebugFrameProbe describes; done=0
 #        means the test ended the app first), and <outdir>/xcodebuild.log.
 # testCaptureInput also writes capture-input.txt: one row per opening, from the
-# presentation request to UIKit editing, the first character in the draft, and
-# the keyboard will-show and did-show notifications. An unobserved keyboard
-# notification is recorded as missing (e.g. with a hardware keyboard).
+# presentation request to the first observed sheet in its window, the system
+# presentation completion, UIKit editing, the first character in the draft,
+# and both keyboard notifications. Unobserved events are recorded as missing
+# (e.g. a nonanimated presentation or a hardware keyboard).
 # Env:   LORVEX_SIM_DEVICE  simulator device name (default: iPhone 17 Pro)
 #        LORVEX_SIM_UDID    exact device UDID, overriding the name lookup
 #        LORVEX_XCODE_JOBS  xcodebuild -jobs (default: 4)

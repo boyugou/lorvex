@@ -18,6 +18,10 @@
 #        counted while the app drives the test's interaction itself: late
 #        frames, then main-thread work, as DebugFrameProbe describes; done=0
 #        means the test ended the app first), and <outdir>/xcodebuild.log.
+# testCaptureInput also writes capture-input.txt: one row per opening, from the
+# presentation request to UIKit editing, the first character in the draft, and
+# the keyboard will-show and did-show notifications. An unobserved keyboard
+# notification is recorded as missing (e.g. with a hardware keyboard).
 # Env:   LORVEX_SIM_DEVICE  simulator device name (default: iPhone 17 Pro)
 #        LORVEX_SIM_UDID    exact device UDID, overriding the name lookup
 #        LORVEX_XCODE_JOBS  xcodebuild -jobs (default: 4)
@@ -72,7 +76,8 @@ probe_dir() {
   esac
 }
 PROBE_DIR="$(probe_dir)"
-[[ -n "$PROBE_DIR" ]] && rm -f "${PROBE_DIR:?}"/lorvex-frame-probe-*.txt
+[[ -n "$PROBE_DIR" ]] && rm -f "${PROBE_DIR:?}"/lorvex-frame-probe-*.txt "$PROBE_DIR/lorvex-capture-input.txt"
+rm -f "$OUT/capture-input.txt"
 
 LOG="$OUT/xcodebuild.log"
 MEASUREMENTS="$OUT/measurements.txt"
@@ -82,6 +87,7 @@ xcodebuild \
   -scheme LorvexMobileUITests \
   -destination "platform=iOS Simulator,id=$UDID" \
   -derivedDataPath "$DERIVED_DATA" \
+  -parallel-testing-enabled NO \
   -jobs "$JOBS" \
   "${XCODE_PINNED_RESOLUTION_FLAGS[@]}" \
   "${ONLY[@]}" \
@@ -92,6 +98,9 @@ set -e
 FRAMES="$OUT/frames.txt"
 PROBE_DIR="$(probe_dir)"
 if [[ -n "$PROBE_DIR" ]]; then
+  if [[ -f "$PROBE_DIR/lorvex-capture-input.txt" ]]; then
+    cp "$PROBE_DIR/lorvex-capture-input.txt" "$OUT/capture-input.txt"
+  fi
   cat "$PROBE_DIR"/lorvex-frame-probe-*.txt 2>/dev/null | sort >"$FRAMES" || true
 else
   : >"$FRAMES"
@@ -111,4 +120,13 @@ if [[ "$STATUS" -ne 0 ]]; then
   echo "xcodebuild test exited $STATUS; see $LOG" >&2
   grep -E 'error:|\*\* TEST|failed' "$LOG" | tail -10 >&2 || true
   exit "$STATUS"
+fi
+if [[ $# -eq 0 || " $* " == *" testCaptureInput "* ]]; then
+  # XCTest only waits for this in-app scenario. Check that it actually
+  # exercised all five openings before reporting a successful measurement.
+  if ! awk -F'|' '$1 != "round=" NR || $2 !~ /^input_ms=[0-9]+$/ {bad=1}
+    END {exit (bad || NR != 5)}' "$OUT/capture-input.txt"; then
+    echo "capture input sample incomplete; see $OUT/capture-input.txt and $LOG" >&2
+    exit 1
+  fi
 fi

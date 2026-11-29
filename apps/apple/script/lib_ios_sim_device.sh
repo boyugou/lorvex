@@ -41,7 +41,14 @@ print("using simulator %s (%s, iOS %s)" % (name, best[1], ".".join(map(str, best
 #   app has no container yet (it was never installed on the device).
 clear_ios_sim_seeded_store() {
   local udid="$1" bundle="$2" container
-  container="$(xcrun simctl get_app_container "$udid" "$bundle" groups 2>/dev/null | awk '$1 == "group.com.lorvex.apple" { print $2 }')"
+  # simctl returns ENOENT on a freshly created simulator. Let the empty
+  # container reach the case below even when the caller enables pipefail.
+  local groups
+  groups="$(xcrun simctl get_app_container "$udid" "$bundle" groups 2>&1)" || {
+    if [[ $? -ne 2 ]]; then echo "$groups" >&2; return 1; fi
+    groups=""
+  }
+  container="$(printf '%s\n' "$groups" | awk '$1 == "group.com.lorvex.apple" { print $2 }')"
   case "$container" in
     */CoreSimulator/Devices/"$udid"/*) rm -rf "${container:?}/Lorvex" ;;
     "") echo "warning: no simulator App Group container; the run may show stale seed data" >&2 ;;

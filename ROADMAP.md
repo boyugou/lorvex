@@ -133,6 +133,16 @@ person living with the app, and then a decision.
   (fewer always-present views and text in each tab's chrome) lowers it,
   measured against a bare `TabView` baseline, and whether capture's
   keyboard can come up without holding the sheet's first frames.
+  For capture, `script/ios_sim_responsiveness.sh --optimized <outdir>
+  testCaptureInput` measures the first character accepted into the draft.
+  On an iPhone 17 Pro simulator running iOS 26.5, the first opening took
+  826 ms. Four subsequent openings took 670–686 ms. Editing began 8–10 ms
+  before the character reached the draft on those four, and the keyboard
+  finished appearing at 1.10–1.12 s. Replacing the form with a scroll view
+  or expanding the sheet to full height saved at most a few tens of
+  milliseconds on repeated openings. System default focus alone missed all
+  five inputs. Investigate the time before the title becomes first responder.
+
 - Platform adaptation sprint (owner, 2026-11-16): iPhone Duo and useful
   capabilities in macOS 27 and iOS 27. The deployment floor stays at 26, so
   every 27 API sits behind an availability check. The system integration

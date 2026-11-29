@@ -12,8 +12,9 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["Capture"].firstMatch.tap()
     let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10))
-    field.tap()
-    field.typeText(title)
+    // Typing from the app exercises the sheet’s initial title focus.
+    app.typeText(title)
+    XCTAssertEqual(field.value as? String, String(title))
     app.buttons["mobileCapture.confirm"].tap()
     let open = app.buttons["capture.receipt.button"]
     XCTAssertTrue(open.waitForExistence(timeout: 10))
@@ -42,8 +43,7 @@ final class TaskPlanningTests: XCTestCase {
         format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
         title)
     ).firstMatch
-    XCTAssertTrue(row.waitForExistence(timeout: 10))
-    row.tap()
+    openInboxRow(row, in: app)
     XCTAssertTrue(when.waitForExistence(timeout: 10))
     XCTAssertTrue(when.label.localizedCaseInsensitiveContains("set date"), when.label)
     XCTAssertFalse(app.buttons["task.detail.delete"].exists)
@@ -75,11 +75,20 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(row.isHittable)
     app.terminate()
     app.launch()
-    XCTAssertTrue(row.waitForExistence(timeout: 10))
-    row.tap()
+    openInboxRow(row, in: app)
     XCTAssertTrue(when.waitForExistence(timeout: 10))
     XCTAssertTrue(when.label.localizedCaseInsensitiveContains("today"), when.label)
     XCTAssertEqual(due.label, deadline)
+  }
+
+  @MainActor
+  private func openInboxRow(_ row: XCUIElement, in app: XCUIApplication) {
+    let inbox = app.navigationBars["Inbox"]
+    XCTAssertTrue(inbox.waitForExistence(timeout: 15))
+    // A populated Inbox only exposes rows near the viewport to accessibility.
+    for _ in 0..<16 where !row.isHittable { app.swipeUp() }
+    XCTAssertTrue(row.isHittable)
+    row.tap()
   }
 
   @MainActor

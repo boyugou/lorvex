@@ -17,6 +17,7 @@
   ///   times, at 2,500 points a second (a quick fling), for at most 18 seconds.
   /// - `tabs`: selects each tab in turn, three rounds, 0.8 s apart.
   /// - `taskDetail`: pushes the first task on Today and pops it, five times.
+  /// - `captureInput`: checks when a character reaches the capture draft.
   /// - `capture`: presents the capture sheet and dismisses it, five times.
   @MainActor
   enum DebugInteractionDriver {
@@ -37,6 +38,7 @@
       case "scroll": await scroll()
       case "tabs": await switchTabs(store)
       case "taskDetail": await openTaskDetail(store)
+      case "captureInput": await DebugCaptureInputProbe.run(store: store)
       case "capture": await openCapture(store)
       default: NSLog("FRAMEPROBE unknown scenario %@", scenario)
       }

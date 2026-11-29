@@ -16,7 +16,8 @@ import XCTest
 /// the simulator, which is why the app counts them itself.
 ///
 /// `script/ios_sim_responsiveness.sh` runs the suite and collects both. The
-/// tests assert nothing about the numbers: they report.
+/// capture input scenario also times a character reaching the draft. The script
+/// requires five accepted inputs and reports the timings without a speed threshold.
 final class ResponsivenessTests: XCTestCase {
   @MainActor
   private func app(opening url: String, probe: String? = nil) -> XCUIApplication {
@@ -62,6 +63,7 @@ final class ResponsivenessTests: XCTestCase {
   @MainActor func testScrollSettings() { run("scroll", "lorvex://dest/settings", #function) }
   @MainActor func testSwitchTabs() { run("tabs", "lorvex://tab/today", #function) }
   @MainActor func testOpenTaskDetail() { run("taskDetail", "lorvex://tab/today", #function) }
+  @MainActor func testCaptureInput() { run("captureInput", "lorvex://tab/today", #function) }
   @MainActor func testOpenCapture() { run("capture", "lorvex://tab/today", #function) }
 
   /// Launches the app on `url` with `scenario`, waits long enough for the

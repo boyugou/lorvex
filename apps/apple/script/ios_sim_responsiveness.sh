@@ -22,7 +22,9 @@
 # presentation request to the first observed sheet in its window, the system
 # presentation completion, UIKit editing, the first character in the draft,
 # and both keyboard notifications. Unobserved events are recorded as missing
-# (e.g. a nonanimated presentation or a hardware keyboard).
+# (e.g. a nonanimated presentation or a hardware keyboard). Each row also
+# records the observation duration, display callbacks, hitches, longest gap
+# between callbacks and longest uninterrupted main-thread work during opening.
 # Env:   LORVEX_SIM_DEVICE  simulator device name (default: iPhone 17 Pro)
 #        LORVEX_SIM_UDID    exact device UDID, overriding the name lookup
 #        LORVEX_XCODE_JOBS  xcodebuild -jobs (default: 4)
@@ -122,11 +124,33 @@ if [[ "$STATUS" -ne 0 ]]; then
   grep -E 'error:|\*\* TEST|failed' "$LOG" | tail -10 >&2 || true
   exit "$STATUS"
 fi
+# The app may have signaled completion even if the output could not be saved
+# or copied. Require a completed frame record for every interaction tested.
+requested=("$@")
+if [[ $# -eq 0 ]]; then
+  while IFS= read -r test; do requested+=("$test"); done < <(
+    sed -nE "s/^Test Case '.*ResponsivenessTests (test[A-Za-z]+)\]' passed.*/\1/p" "$LOG" | sort -u)
+  if [[ ${#requested[@]} -eq 0 ]]; then
+    echo "no responsiveness tests reported; see $LOG" >&2
+    exit 1
+  fi
+fi
+for test in "${requested[@]}"; do
+  [[ "$test" == testLaunch ]] && continue
+  if ! awk -F'|' -v test="$test" '$1 == "FRAMEPROBE" && $2 == test && $NF == "done=1" {found++}
+      END {exit (found != 1)}' "$FRAMES"; then
+    echo "missing completed frame probe for $test; see $FRAMES and $LOG" >&2
+    exit 1
+  fi
+done
 if [[ $# -eq 0 || " $* " == *" testCaptureInput "* ]]; then
   # XCTest only waits for this in-app scenario. Check that it actually
   # exercised all five openings before reporting a successful measurement.
-  if ! awk -F'|' '$1 != "round=" NR || $2 !~ /^input_ms=[0-9]+$/ {bad=1}
-    END {exit (bad || NR != 5)}' "$OUT/capture-input.txt"; then
+  if ! awk -F'|' '{
+      frames = 0
+      for (i = 3; i <= NF; i++) if ($i ~ /^opening_frames=[1-9][0-9]*$/) frames++
+      if ($1 != "round=" NR || $2 !~ /^input_ms=[0-9]+$/ || frames != 1) bad = 1
+    } END {exit (bad || NR != 5)}' "$OUT/capture-input.txt"; then
     echo "capture input sample incomplete; see $OUT/capture-input.txt and $LOG" >&2
     exit 1
   fi

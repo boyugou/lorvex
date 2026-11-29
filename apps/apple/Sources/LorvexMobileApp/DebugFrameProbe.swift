@@ -46,6 +46,44 @@
     private var longBusyOver: CFTimeInterval = 0
     private var worstBusy: CFTimeInterval = 0
 
+    private var openingStart: CFTimeInterval?
+    private var openingLastCallback: CFTimeInterval = 0
+    private var openingFrames = 0
+    private var openingHitches = 0
+    private var openingWorstFrame: CFTimeInterval = 0
+    private var openingWorstBusy: CFTimeInterval = 0
+
+    func beginOpening(at start: CFTimeInterval) {
+      openingStart = start
+      openingLastCallback = start
+      openingFrames = 0
+      openingHitches = 0
+      openingWorstFrame = 0
+      openingWorstBusy = 0
+    }
+
+    /// Include the interval until the first display callback and the tail after
+    /// the last. Either can contain the longest stall during keyboard startup.
+    private func recordOpeningGap(until now: CFTimeInterval) {
+      let gap = now - openingLastCallback
+      openingLastCallback = now
+      openingWorstFrame = max(openingWorstFrame, gap)
+      if gap > refreshInterval * 1.5 { openingHitches += 1 }
+    }
+
+    func finishOpening() -> String {
+      let now = CACurrentMediaTime()
+      guard let start = openingStart else { return "opening_ms=missing" }
+      recordOpeningGap(until: now)
+      if let busySince {
+        openingWorstBusy = max(openingWorstBusy, now - max(start, busySince))
+      }
+      openingStart = nil
+      return String(format: "opening_ms=%.0f|opening_frames=%d|opening_hitches=%d|opening_worst_frame_ms=%.1f|opening_worst_busy_ms=%.1f",
+        (now - start) * 1000, openingFrames, openingHitches,
+        openingWorstFrame * 1000, openingWorstBusy * 1000)
+    }
+
     init(label: String) {
       self.label = label
       file = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -90,6 +128,9 @@
       }
       guard let since = busySince else { return }
       busySince = nil
+      if let start = openingStart {
+        openingWorstBusy = max(openingWorstBusy, now - max(start, since))
+      }
       let span = now - since
       busyTime += span
       worstBusy = max(worstBusy, span)
@@ -103,6 +144,10 @@
       let now = link.timestamp
       let expected = link.targetTimestamp - link.timestamp
       if expected > 0 { refreshInterval = expected }
+      if openingStart != nil {
+        recordOpeningGap(until: CACurrentMediaTime())
+        openingFrames += 1
+      }
       if let lastTimestamp {
         let interval = now - lastTimestamp
         frames += 1

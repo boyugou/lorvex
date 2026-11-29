@@ -159,9 +159,34 @@ person living with the app, and then a decision.
   separate control gave a 156 ms repeat median. The direct-focus experiment
   located the editor by its screen position, and its worst frames across
   the two runs were 249 and 469 ms (222 and 239 ms with normal focus).
-  The next prototype should target the title explicitly and measure keyboard
-  and sheet motion together. Check hardware-keyboard input, dictation,
-  Chinese composition, VoiceOver, multiline paste and focus moving to notes.
+
+  A second experiment gave the title its own multiline editor and requested
+  focus 120 ms after attachment. Each comparison used an optimized build on
+  an iPhone 17 Pro simulator, two launches per variant and four repeat
+  openings per launch. Times below are medians of those eight repeats.
+
+  | Runtime | Editor | First character | Keyboard shown | Longest frame gap per opening |
+  | --- | --- | ---: | ---: | ---: |
+  | 26.5 | Current | 672 ms | 1,103 ms | 139 ms |
+  | 26.5 | Dedicated title | 209 ms | 757 ms | 153 ms |
+  | 27.0 | Current | 152 ms | 737 ms | 237 ms |
+  | 27.0 | Dedicated title with native Return | 277 ms | 870 ms | 134 ms |
+
+  Keep the shipping editor on both versions. On iOS 27 the existing title
+  accepts input during the sheet transition. The replacement delays typing.
+  On 26.5 it lets typing start sooner, but the longest frame gap grows and
+  the first prototype sends the software keyboard’s Next key to Notes during
+  one-task-per-line entry. The revised editor uses Return. A 26-only change
+  would need to show a benefit on hardware with dictation and VoiceOver.
+  The simulator frame measurements include host rendering and scheduling.
+  `testCaptureInput` now measures frames and main-thread work over the same
+  opening as the first character, including a stall before the first callback.
+
+  The new end-to-end keyboard test also uncovered a separate 26.5 issue:
+  after saving two tasks and opening the receipt from Today, the first row
+  can sit behind the navigation bar. Both tasks appear in the receipt and
+  the second opens. On 27.0 both rows open. The UI test records the obscured
+  first row as an expected failure on 26.5 until the layout is corrected.
 
 - Platform adaptation sprint (owner, 2026-11-16): iPhone Duo and useful
   capabilities in macOS 27 and iOS 27. The deployment floor stays at 26, so

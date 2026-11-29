@@ -38,13 +38,19 @@
       case "scroll": await scroll()
       case "tabs": await switchTabs(store)
       case "taskDetail": await openTaskDetail(store)
-      case "captureInput": await DebugCaptureInputProbe.run(store: store)
+      case "captureInput": await DebugCaptureInputProbe.run(store: store, frames: probe)
       case "capture": await openCapture(store)
       default: NSLog("FRAMEPROBE unknown scenario %@", scenario)
       }
       // The last change finishes drawing.
       try? await Task.sleep(for: .seconds(1))
       probe.end()
+      if let token = ProcessInfo.processInfo.environment["LORVEX_QA_FRAME_RUN_ID"],
+        let runID = UUID(uuidString: token)
+      {
+        let name = CFNotificationName("com.lorvex.apple.qa.frameprobe.\(runID.uuidString)" as CFString)
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), name, nil, nil, true)
+      }
     }
 
     private static func pause(_ seconds: Double) async {

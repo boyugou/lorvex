@@ -82,6 +82,51 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testSaveOneTaskPerLineFromTheKeyboard() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 15))
+    capture.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    let first = "Pack the notebook"
+    let second = "Call the library"
+    app.typeText(first)
+    let newline = app.keyboards.buttons.matching(
+      NSPredicate(format: "label ==[c] 'return' OR label ==[c] 'next'")
+    ).firstMatch
+    XCTAssertTrue(newline.waitForExistence(timeout: 5))
+    newline.tap()
+    app.typeText(second)
+    XCTAssertEqual(field.value as? String, first + "\n" + second)
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    open.tap()
+    XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 10))
+    let runtime = ProcessInfo.processInfo.operatingSystemVersion
+    for title in [second, first] {
+      let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+      XCTAssertTrue(row.waitForExistence(timeout: 5), title)
+      // iOS 26.5 can position the first saved row behind the navigation bar.
+      if runtime.majorVersion == 26, runtime.minorVersion == 5, title == first, !row.isHittable {
+        XCTExpectFailure("The first batch receipt row can be obscured on iOS 26.5.") {
+          XCTAssertTrue(row.isHittable, title)
+        }
+        continue
+      }
+      XCTAssertTrue(row.isHittable, title)
+      row.tap()
+      XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 5), title)
+      app.navigationBars.buttons["BackButton"].firstMatch.tap()
+      XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
+    }
+  }
+
+  @MainActor
   private func openInboxRow(_ row: XCUIElement, in app: XCUIApplication) {
     let inbox = app.navigationBars["Inbox"]
     XCTAssertTrue(inbox.waitForExistence(timeout: 15))

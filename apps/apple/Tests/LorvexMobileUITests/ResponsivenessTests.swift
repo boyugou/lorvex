@@ -66,16 +66,18 @@ final class ResponsivenessTests: XCTestCase {
   @MainActor func testCaptureInput() { run("captureInput", "lorvex://tab/today", #function) }
   @MainActor func testOpenCapture() { run("capture", "lorvex://tab/today", #function) }
 
-  /// Launches the app on `url` with `scenario`, waits long enough for the
-  /// seed (on the first launch), the route, the app's three-second settle, and
-  /// the longest scenario, then ends the app.
+  /// Wait for this launch to finish writing its measurements without querying the UI.
   @MainActor
   private func run(_ scenario: String, _ url: String, _ function: String) {
     let label = function.replacingOccurrences(of: "()", with: "")
     let app = app(opening: url, probe: "\(scenario):\(label)")
+    let runID = UUID().uuidString
+    let finished = XCTDarwinNotificationExpectation(
+      notificationName: "com.lorvex.apple.qa.frameprobe.\(runID)")
+    app.launchEnvironment["LORVEX_QA_FRAME_RUN_ID"] = runID
     app.launch()
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
-    Thread.sleep(forTimeInterval: 36)
+    XCTAssertEqual(XCTWaiter.wait(for: [finished], timeout: 120), .completed, label)
     app.terminate()
   }
 }

@@ -161,7 +161,7 @@ struct DailyReviewForm: View {
       LorvexReviewMovedList(
         label: Copy.movedLabel, tasks: summary.topCompleted,
         hiddenCount: summary.hiddenCompletedCount, moreLine: Copy.moreCount,
-        identifier: "reviews.daily.moved")
+        identifier: "reviews.daily.moved", openTask: inspectTask)
     }
   }
 

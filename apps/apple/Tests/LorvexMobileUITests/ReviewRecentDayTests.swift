@@ -52,6 +52,28 @@ final class ReviewRecentDayTests: XCTestCase {
     expectText(note, contains: yesterdaysNote)
   }
 
+  @MainActor func testOpenFinishedTaskFromDayAndWeek() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    for scope in ["day", "week"] {
+      if scope == "week" { app.buttons["Week"].firstMatch.tap() }
+      let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.\(scope).moved.")).firstMatch
+      XCTAssertTrue(row.waitForExistence(timeout: 10))
+      for _ in 0..<8 where !row.isHittable { app.swipeUp() }
+      capture(app, "Finished tasks in the \(scope) review")
+      let title = row.label
+      XCTAssertFalse(title.isEmpty)
+      row.tap()
+      let detail = app.navigationBars["Task"]
+      XCTAssertTrue(detail.waitForExistence(timeout: 10))
+      XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 5))
+      detail.buttons["BackButton"].tap()
+      XCTAssertTrue(row.waitForExistence(timeout: 5))
+    }
+  }
+
   @MainActor private func openReview(_ app: XCUIApplication) {
     app.launch()
     let tab = app.buttons["Review"].firstMatch

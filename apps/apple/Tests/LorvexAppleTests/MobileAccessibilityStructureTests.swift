@@ -414,6 +414,7 @@ struct MobileAccessibilityStructureTests {
         in: taskList, within: 800))
 
     let rowPaddings = [
+      "LorvexReviewMovedList.swift": "LorvexDesign.Spacing.xxs",
       "LorvexReviewAheadRow.swift": "LorvexDesign.Spacing.xxs",
       "LorvexReviewWeekAhead.swift": "LorvexDesign.Spacing.xxs",
       "LorvexWeekReviewPage.swift": "LorvexDesign.Spacing.xs",
@@ -424,9 +425,6 @@ struct MobileAccessibilityStructureTests {
         page.contains(".padding(.vertical, LorvexReviewRowMetrics.rowPadding(\(spacing)))"),
         "\(file) pads its rows by the review row metric")
     }
-    // The moved-forward list only reads, so it keeps the compact spacing.
-    let moved = try Self.source(support + "LorvexReviewMovedList.swift")
-    #expect(!moved.contains("LorvexReviewRowMetrics"))
   }
 
   @Test("a review list is a container, so its rows and its section action keep their own identifiers")

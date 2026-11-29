@@ -35,9 +35,12 @@ func closingReviewTaskPreservesBothEditsAndTheMainSelection() async throws {
   await parent.selectReviewDay(date)
   parent.dailyReviewSummaryDraft = "Change the firing temperature next time."
 
+  // Finished tasks can be opened from either review even after leaving Today.
+  _ = try await core.completeTask(id: reviewTask.id)
   let selection = ReviewTaskSheet.Selection(id: reviewTask.id, from: parent, undoManager: nil)
   let editor = selection.store
   await editor.loadDetachedTaskWindow(taskID: selection.id)
+  #expect(editor.selectedTask?.status == .completed)
   editor.taskDetailTitle = "Order a second set of samples"
   editor.selectedTaskID = nil
   await editor.waitForLeftBehindDraftWrites()

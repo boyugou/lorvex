@@ -171,7 +171,7 @@ struct MobileStoreReviewDayPage: View {
       LorvexReviewMovedList(
         label: Copy.movedLabel, tasks: summary.topCompleted,
         hiddenCount: summary.hiddenCompletedCount, moreLine: Copy.moreCount,
-        identifier: "review.day.moved")
+        identifier: "review.day.moved", openTask: { store.openTaskRouteOnCurrentStack($0) })
     }
 
     if let summary = store.dayReviewEvidence, summary.date == store.selectedReviewDate, !summary.unfinishedTasks.isEmpty {

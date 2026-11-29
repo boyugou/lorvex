@@ -224,7 +224,7 @@ public struct LorvexWeekReviewPage: View {
         LorvexReviewMovedList(
           label: words.movedLabel, tasks: review.topCompleted,
           hiddenCount: review.hiddenCompletedCount, moreLine: words.moreLine,
-          identifier: "review.week.moved")
+          identifier: "review.week.moved", openTask: openTask)
       }
       if let decision = words.decision {
         LorvexDecisionWell(

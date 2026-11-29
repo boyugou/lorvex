@@ -41,6 +41,17 @@ extension AppStore {
     }
   }
 
+  /// A task editor can change the activity shown beside the journal entries.
+  /// Refresh that activity for the visible week without navigating the window.
+  func reloadViewedWeekActivity() async {
+    let anchor = weeklyReviewAnchor
+    if let snapshot = try? await core.getWeeklyReviewSnapshot(weekOf: anchor),
+      weeklyReviewAnchor == anchor
+    {
+      weeklyReview = snapshot
+    }
+  }
+
   func loadWeeklyReview(weekOf anchor: String?) async {
     await perform {
       weeklyReview = try await core.getWeeklyReviewSnapshot(weekOf: anchor)

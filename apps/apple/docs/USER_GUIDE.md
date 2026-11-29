@@ -3787,7 +3787,7 @@ The **Review** workspace opens on today's review, one page per day:
   check its time, location and notes without leaving the entry. **Show in
   Lorvex Calendar** opens the event on its own day.
 - **What moved forward** shows the tasks you finished that day, up to five
-  with a count of the rest.
+  with a count of the rest. Select a task to read its notes and details.
 - **Still open** includes tasks planned for the day and tasks due on it. A task
   with both dates appears once. Expand the list to see more than five.
   Tap the circle to complete a task, the title to open it, or the row menu
@@ -3846,7 +3846,7 @@ The rest of the page covers the week's activity.
   of tasks you finished that day. It appears once you finished anything that
   week.
 - **What moved forward**: the week's top finished tasks. The list shows up to
-  five and counts the rest.
+  five and counts the rest. Select a finished task to open its details.
 - A question about the task pushed off most often, once it has been pushed
   three or more times: **Move to Someday** parks it until it matters.
 - **Overdue**: open tasks past their due date, earliest first, each with how
@@ -3857,8 +3857,8 @@ The rest of the page covers the week's activity.
   and their start times. A day lists four items and counts the rest.
 - How many ideas wait in Someday.
 
-Each task appears once on the page, and an overdue or pushed task opens when
-you tap it. Your AI client can read a summary of the week through the
+On Mac, task details open over the weekly review. Close the detail to return
+to the same week. Your AI client can read a summary of the week through the
 `get_weekly_brief` tool.
 
 On iPhone and iPad, **Share Daily** and **Share Weekly** in the Review toolbar

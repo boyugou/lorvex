@@ -2,10 +2,10 @@ import LorvexCore
 import SwiftUI
 
 /// The macOS week review: the shared calm week page in a readable column. A
-/// day opens in the Day scope through `openDay`; an overdue or pushed task's
-/// circle completes it (⌘Z reopens it) and its title opens it in Tasks with
-/// its inspector; the decision parks the task that keeps getting pushed in
-/// Someday. Under the week's sentence, a bar per day shows how many tasks
+/// day opens in the Day scope through `openDay`. Task details open over the
+/// week, including in a separate Review window. The circle on an overdue or
+/// pushed task completes it, and the decision can park a task in Someday.
+/// Under the week's sentence, a bar per day shows how many tasks
 /// were finished; while the review is of the current week, the page closes on
 /// the seven days ahead.
 struct WeeklyReviewPage: View {
@@ -13,6 +13,7 @@ struct WeeklyReviewPage: View {
   let openDay: (String) -> Void
   @Environment(\.undoManager) private var undoManager
   @State private var weekAhead: [LorvexAgendaDay]?
+  @State private var inspectedTask: ReviewTaskSheet.Selection?
   @State private var shape: LorvexWeekShape?
 
   private typealias Copy = ReviewCalmCopy
@@ -28,7 +29,7 @@ struct WeeklyReviewPage: View {
             words: Self.words(review),
             openDay: openDay,
             openTask: { id in
-              Task { await store.openDeepLinkRoute(.task(id)) }
+              inspectedTask = .init(id: id, from: store, undoManager: undoManager)
             },
             decide: { id in Task { await store.parkReviewTaskInSomeday(id) } },
             followUp: .init(logicalToday: store.logicalTodayDateString, create: store.createPlannedTask),
@@ -51,6 +52,9 @@ struct WeeklyReviewPage: View {
       .frame(maxWidth: 680, alignment: .leading)
       .frame(maxWidth: .infinity)
     }
+    .sheet(item: $inspectedTask, onDismiss: {
+      Task { await store.reloadViewedWeekActivity() }
+    }) { item in ReviewTaskSheet(selection: item) }
     .background(.background)
     .accessibilityIdentifier("reviews.weekly")
     .task(id: store.weekReviewReadKey) {

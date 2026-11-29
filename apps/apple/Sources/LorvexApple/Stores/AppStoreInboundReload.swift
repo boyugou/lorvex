@@ -77,9 +77,7 @@ extension AppStore {
         do {
           adoptLoadedDailyReview(try await core.loadDailyReview(date: reviewDate), readFor: reviewDate)
         } catch {}
-        if let loaded = try? await core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor) {
-          weeklyReview = loaded
-        }
+        await reloadViewedWeekActivity()
         let evidenceDate = selectedReviewDate
         if let loaded = try? await core.loadDaySummary(date: evidenceDate) {
           adoptDayReviewEvidence(loaded, readFor: evidenceDate)

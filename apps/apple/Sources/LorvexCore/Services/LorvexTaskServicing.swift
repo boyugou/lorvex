@@ -67,8 +67,8 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// ``CalendarGridModel/windowTaskLimit``.
   func getScheduledTasks(from: String, to: String, limit: Int) async throws -> [LorvexTask]
 
-  /// The complete actionable workload on a single calendar day for planning.
-  func loadAgendaTasks(on day: String) async throws -> [LorvexTask]
+  /// All actionable tasks whose planned day (or due day when unplanned) is in this inclusive range.
+  func loadAgendaTasks(from first: String, to last: String) async throws -> [LorvexTask]
 
   /// Returns open tasks currently hidden by a future `available_from`
   /// (defer-until) and not yet overdue — the "Scheduled" section, ordered
@@ -410,6 +410,10 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
 }
 
 extension LorvexTaskServicing {
+  public func loadAgendaTasks(on day: String) async throws -> [LorvexTask] {
+    try await loadAgendaTasks(from: day, to: day)
+  }
+
   public func deferHistory(taskID: LorvexTask.ID, limit: Int) async throws
     -> [TaskDeferHistoryEntry]
   { [] }

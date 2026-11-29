@@ -29,3 +29,22 @@ func weekAheadListsTheNextSevenDaysThatHaveSomethingOnThem() async throws {
   #expect(titles.contains("Week ahead last day"))
   #expect(!titles.contains("Week ahead too far"))
 }
+
+@Test("A busy week keeps all actionable tasks through its last day")
+func weekAheadIncludesTasksBeyondTheCalendarPreview() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  let date = LorvexDateFormatters.ymdUTC
+  let first = try #require(date.date(from: "2026-04-02"))
+  let last = try #require(date.date(from: "2026-04-08"))
+  let outside = try #require(date.date(from: "2026-04-09"))
+  let drafts = (0..<205).map { TaskCreateDraft(title: "First day task \($0)", plannedDate: first) }
+  let tasks = try await core.batchCreateTasks(drafts)
+  _ = try await core.completeTask(id: try #require(tasks.first).id)
+  let end = try await core.createTask(TaskCreateDraft(title: "Last day deadline", dueDate: last))
+  _ = try await core.createTask(TaskCreateDraft(title: "Planned outside", dueDate: last, plannedDate: outside))
+
+  let days = try await LorvexAgendaDay.loadWeek(after: "2026-04-01", from: core)
+  #expect(days.map(\.key) == ["2026-04-02", "2026-04-08"])
+  #expect(Set(days.first?.tasks.map(\.id) ?? []) == Set(tasks.dropFirst().map(\.id)))
+  #expect(days.last?.tasks.map(\.id) == [end.id])
+}

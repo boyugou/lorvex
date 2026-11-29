@@ -108,6 +108,45 @@ final class ReviewRecentDayTests: XCTestCase {
     }
   }
 
+  @MainActor func testWeekAheadExpandsOneDayAndInterleavesScheduledTasks() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    app.buttons["Week"].firstMatch.tap()
+
+    let more = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND identifier ENDSWITH %@",
+      "review.week.ahead.", ".more")).firstMatch
+    for _ in 0..<16 where !more.isHittable { app.swipeUp() }
+    XCTAssertTrue(more.isHittable)
+    let day = app.buttons[more.identifier]
+    let countLabel = day.label
+    let task = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+      "review.week.ahead.", "Overlap A: draft the announcement")).firstMatch
+    XCTAssertFalse(task.exists)
+    day.tap()
+    XCTAssertTrue(task.waitForExistence(timeout: 5))
+    for _ in 0..<8 where !task.isHittable { app.swipeUp() }
+
+    let events = app.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS %@", ".event."))
+    let briefing = events.matching(NSPredicate(format: "label CONTAINS %@", "Speaker briefing")).firstMatch
+    XCTAssertTrue(briefing.exists)
+    XCTAssertLessThan(task.frame.minY, briefing.frame.minY, "The 1 PM task precedes the 3 PM event")
+    let otherDayEvent = events.matching(NSPredicate(format: "label CONTAINS %@", "Vendor demo")).firstMatch
+    XCTAssertFalse(otherDayEvent.exists)
+    capture(app, "Timed tasks and events in an expanded week-ahead day")
+    task.tap()
+    let detail = app.navigationBars["Task"]
+    XCTAssertTrue(detail.waitForExistence(timeout: 8))
+    detail.buttons["BackButton"].tap()
+    for _ in 0..<12 where !day.isHittable { app.swipeUp() }
+    XCTAssertEqual(day.label, "Show less")
+    day.tap()
+    XCTAssertEqual(day.label, countLabel)
+    XCTAssertFalse(task.exists)
+  }
+
   @MainActor private func openReview(_ app: XCUIApplication) {
     app.launch()
     let tab = app.buttons["Review"].firstMatch

@@ -46,18 +46,19 @@ public struct LorvexAgendaDay: Identifiable, Equatable, Sendable {
   public static func build(
     todayKey: String, events: [CalendarTimelineEvent], tasks: [LorvexTask], dayCount: Int = 7
   ) -> [LorvexAgendaDay] {
-    (1...dayCount).compactMap { offset in
+    guard dayCount > 0 else { return [] }
+    let tasksByDay = Dictionary(grouping: tasks.filter { $0.status.isActionable },
+      by: CalendarGridModel.scheduledTaskDayKey)
+    return (1...dayCount).compactMap { offset in
       guard let key = LorvexDateFormatters.ymdUTCAddingDays(todayKey, days: offset) else { return nil }
       let clock = CalendarAgendaClock(day: key, events: events)
       let dayEvents = events.filter { $0.occurs(on: key) }.sorted { eventOrder($0, $1, on: key, clock: clock) }
-      let dayTasks = tasks.enumerated()
-        .filter { $0.element.status.isActionable && CalendarGridModel.scheduledTaskDayKey($0.element) == key }
-        .sorted { lhs, rhs in
-          let left = lhs.element.time(on: key)?.lowerBound ?? Int.max
-          let right = rhs.element.time(on: key)?.lowerBound ?? Int.max
-          return left != right ? left < right : lhs.offset < rhs.offset
-        }
-        .map(\.element)
+      let scheduled = tasksByDay[key] ?? []
+      let times = scheduled.times(on: key)
+      // Swift's stable sort keeps untimed tasks and equal starts in the source order.
+      let dayTasks = scheduled.sorted {
+        (times[$0.id]?.lowerBound ?? Int.max) < (times[$1.id]?.lowerBound ?? Int.max)
+      }
       guard !dayEvents.isEmpty || !dayTasks.isEmpty else { return nil }
       return LorvexAgendaDay(key: key, events: dayEvents, tasks: dayTasks)
     }
@@ -103,7 +104,7 @@ extension LorvexAgendaDay {
       let last = LorvexDateFormatters.ymdUTCAddingDays(todayKey, days: 7)
     else { return [] }
     async let timeline = core.loadCalendarTimeline(from: first, to: last)
-    async let tasks = core.getScheduledTasks(from: first, to: last, limit: 200)
+    async let tasks = core.loadAgendaTasks(from: first, to: last)
     return build(todayKey: todayKey, events: try await timeline.events, tasks: try await tasks)
   }
 }

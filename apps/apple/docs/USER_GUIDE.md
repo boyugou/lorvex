@@ -3854,7 +3854,9 @@ The rest of the page covers the week's activity.
 - **Kept getting pushed**: other tasks you deferred again and again.
 - **The Week Ahead**, while you review the current week: each of the next
   seven days that has something on it, with its events and scheduled tasks
-  and their start times. A day lists four items and counts the rest.
+  in time order. All-day events come first and tasks without a time come last.
+  Each day shows its first four items. Select the remaining count to expand that day,
+  or **Show less** to return to the four-item preview.
 - How many ideas wait in Someday.
 
 On Mac, task details open over the weekly review. Close the detail to return

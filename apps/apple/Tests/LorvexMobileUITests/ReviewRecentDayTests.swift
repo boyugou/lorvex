@@ -74,6 +74,40 @@ final class ReviewRecentDayTests: XCTestCase {
     }
   }
 
+  @MainActor func testExpandAndCollapseCompletedTasksFromDayAndWeek() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    for scope in ["day", "week"] {
+      if scope == "week" { app.buttons["Week"].firstMatch.tap() }
+      let prefix = "review.\(scope).moved."
+      let disclosure = app.buttons[prefix + "more"]
+      let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND identifier != %@", prefix, prefix + "more"))
+      for _ in 0..<12 where !disclosure.isHittable { app.swipeUp() }
+      XCTAssertTrue(disclosure.isHittable)
+      let countLabel = disclosure.label
+      let preview = Set(rows.allElementsBoundByIndex.map(\.identifier))
+      disclosure.tap()
+      let expanded = NSPredicate(format: "label == %@", "Show less")
+      XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: expanded, object: disclosure)], timeout: 8), .completed)
+      for _ in 0..<8 where !disclosure.isHittable { app.swipeUp() }
+      let extra = try XCTUnwrap(rows.allElementsBoundByIndex.last { !preview.contains($0.identifier) && $0.isHittable })
+      let extraID = extra.identifier
+      let title = extra.label
+      capture(app, "Expanded finished tasks in the \(scope) review")
+      extra.tap()
+      XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+      app.navigationBars["Task"].buttons["BackButton"].tap()
+      XCTAssertTrue(disclosure.waitForExistence(timeout: 8))
+      for _ in 0..<8 where !disclosure.isHittable { app.swipeUp() }
+      disclosure.tap()
+      XCTAssertEqual(disclosure.label, countLabel)
+      XCTAssertFalse(app.buttons[extraID].exists)
+    }
+  }
+
   @MainActor private func openReview(_ app: XCUIApplication) {
     app.launch()
     let tab = app.buttons["Review"].firstMatch

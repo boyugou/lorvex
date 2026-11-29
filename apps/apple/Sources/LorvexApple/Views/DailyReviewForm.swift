@@ -161,7 +161,10 @@ struct DailyReviewForm: View {
       LorvexReviewMovedList(
         label: Copy.movedLabel, tasks: summary.topCompleted,
         hiddenCount: summary.hiddenCompletedCount, moreLine: Copy.moreCount,
-        identifier: "reviews.daily.moved", openTask: inspectTask)
+        identifier: "reviews.daily.moved",
+        expansion: .init(period: .day(summary.date), revision: store.taskDataGeneration,
+          core: store.core, onError: store.presentUserFacingError), openTask: inspectTask)
+        .id(summary.date)
     }
   }
 

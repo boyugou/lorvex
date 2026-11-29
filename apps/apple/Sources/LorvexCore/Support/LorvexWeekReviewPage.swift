@@ -151,6 +151,7 @@ public struct LorvexWeekReviewPage: View {
     }
   }
 
+  private let completedExpansion: LorvexReviewMovedList.Expansion?
   private let followUp: FollowUp?
   @State private var scope = WeekJournalScope.all
   @State private var selectedBlocker: ReviewBlocker?
@@ -164,11 +165,13 @@ public struct LorvexWeekReviewPage: View {
     dateLine: String, review: WeeklyReviewSnapshot, days: [DailyReviewEntry], words: Words,
     openDay: @escaping (String) -> Void, openTask: @escaping (String) -> Void,
     decide: @escaping (String) -> Void,
+    completedExpansion: LorvexReviewMovedList.Expansion? = nil,
     followUp: FollowUp? = nil,
     completion: LorvexReviewTaskList.Completion? = nil,
     weekAhead: (days: [LorvexAgendaDay], words: LorvexReviewWeekAhead.Words)? = nil,
     shape: (shape: LorvexWeekShape, words: LorvexWeekShapeStrip.Words)? = nil
   ) {
+    self.completedExpansion = completedExpansion
     self.followUp = followUp
     self.dateLine = dateLine
     self.review = review
@@ -224,7 +227,8 @@ public struct LorvexWeekReviewPage: View {
         LorvexReviewMovedList(
           label: words.movedLabel, tasks: review.topCompleted,
           hiddenCount: review.hiddenCompletedCount, moreLine: words.moreLine,
-          identifier: "review.week.moved", openTask: openTask)
+          identifier: "review.week.moved", expansion: completedExpansion, openTask: openTask)
+          .id(review.windowTitle)
       }
       if let decision = words.decision {
         LorvexDecisionWell(

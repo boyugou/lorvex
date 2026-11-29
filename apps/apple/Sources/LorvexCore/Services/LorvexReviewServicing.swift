@@ -1,5 +1,10 @@
 import Foundation
 
+public enum ReviewCompletedPeriod: Hashable, Sendable {
+  case day(String)
+  case week(endingOn: String)
+}
+
 public protocol LorvexReviewServicing: Sendable {
   /// Recheck the reviewed day and the task's displayed plan inside one write transaction.
   func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
@@ -45,6 +50,9 @@ public protocol LorvexReviewServicing: Sendable {
   /// fields and links come from the row inside the same write transaction.
   func saveDailyReviewEdits(date: String, base: DailyReviewDraftFields, draft: DailyReviewDraftFields)
     async throws -> DailyReviewEntry
+
+  func loadWeekShape(endingOn day: String, timeZone: TimeZone) async throws -> LorvexWeekShape
+  func loadCompletedReviewTasks(in period: ReviewCompletedPeriod) async throws -> [ReviewTaskSummary]
 
   func loadWeeklyReview() async throws -> WeeklyReviewSnapshot
 

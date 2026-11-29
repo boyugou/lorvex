@@ -36,21 +36,14 @@ public struct LorvexWeekShape: Equatable, Sendable {
     return LorvexWeekShape(days: keys.map { Day(key: $0, finished: counts[$0] ?? 0) })
   }
 
-  /// The week ending on `endKey` as `core` holds it. The completed tasks are
-  /// read a day wider on each side, since the core compares completion
-  /// timestamps by UTC day, then counted by logical day.
+  /// The seven daily counts from one database snapshot in the requested timezone.
   public static func load(endingOn endKey: String, timeZone: TimeZone, from core: any LorvexCoreServicing)
     async throws -> LorvexWeekShape
   {
-    guard let from = LorvexDateFormatters.ymdUTCAddingDays(endKey, days: -7),
-      let to = LorvexDateFormatters.ymdUTCAddingDays(endKey, days: 1)
-    else { return build(endKey: endKey, completedAt: [], timeZone: timeZone) }
-    var query = TaskListQueryRequest(status: "completed")
-    query.completedFrom = from
-    query.completedTo = to
-    query.limit = 500
-    let page = try await core.listTasks(query: query)
-    return build(endKey: endKey, completedAt: page.tasks.compactMap(\.completedAt), timeZone: timeZone)
+    guard LorvexDateFormatters.ymdUTCAddingDays(endKey, days: -6) != nil else {
+      return build(endKey: endKey, completedAt: [], timeZone: timeZone)
+    }
+    return try await core.loadWeekShape(endingOn: endKey, timeZone: timeZone)
   }
 }
 

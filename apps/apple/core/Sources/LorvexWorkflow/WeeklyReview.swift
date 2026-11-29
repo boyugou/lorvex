@@ -341,6 +341,31 @@ public enum WeeklyReview {
     }
   }
 
+  /// Seven counts in the caller's logical timezone. Range scans use the completion
+  /// timestamp index and share one transaction, even for weeks with many tasks.
+  public static func dailyCompletionCounts(_ db: Database, endingOn end: String, timeZone: TimeZone)
+    throws -> [(day: String, finished: Int)]
+  {
+    var day = try WorkflowTimezone.ymdPlusDays(end, days: 1 - Int(days))
+    var start = try WorkflowTimezone.utcStartOfDay(day: day, zone: timeZone)
+    var counts: [(day: String, finished: Int)] = []
+    for _ in 0..<days {
+      let next = try WorkflowTimezone.ymdPlusDays(day, days: 1)
+      let limit = try WorkflowTimezone.utcStartOfDay(day: next, zone: timeZone)
+      let count = try queryCount(db, completedThisWeekCountSQL, [start, limit])
+      counts.append((day, Int(count)))
+      day = next
+      start = limit
+    }
+    return counts
+  }
+
+  /// All finished rows for the displayed week, using the snapshot's ordering and timezone.
+  public static func allCompletedTasks(_ db: Database, endingOn date: String) throws -> [TaskItem] {
+    let window = try loadWeeklyReviewWindow(db, endingOn: date)
+    return try loadTaskItems(db, completedItemsSQL, [window.startUtc, window.endUtc, -1])
+  }
+
   // MARK: - Entry points
 
   /// Full weekly-review read model. `endingOn` anchors the window's final

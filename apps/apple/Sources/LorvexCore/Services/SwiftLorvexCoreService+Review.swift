@@ -299,6 +299,24 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  public func loadWeekShape(endingOn day: String, timeZone: TimeZone) async throws -> LorvexWeekShape {
+    try read { db in
+      let counts = try WeeklyReview.dailyCompletionCounts(db, endingOn: day, timeZone: timeZone)
+      return LorvexWeekShape(days: counts.map { .init(key: $0.day, finished: $0.finished) })
+    }
+  }
+
+  public func loadCompletedReviewTasks(in period: ReviewCompletedPeriod) async throws -> [ReviewTaskSummary] {
+    try read { db in
+      switch period {
+      case .day(let date):
+        try DayReview.allCompletedTasks(db, on: date).map(SwiftLorvexReviewDeserializers.taskSummary)
+      case .week(let end):
+        try WeeklyReview.allCompletedTasks(db, endingOn: end).map(SwiftLorvexReviewDeserializers.taskSummary)
+      }
+    }
+  }
+
   /// How many of the day's still-open due tasks the day review lists; its
   /// sentence counts them all.
   static let dayDueOpenLimit: UInt32 = 5
@@ -309,19 +327,14 @@ extension SwiftLorvexCoreService {
     return try read { db in
       let summary = try DayReview.loadDaySummary(
         db, date: anchor, completedLimit: limit, dueOpenLimit: Self.dayDueOpenLimit)
-      func item(_ task: DayReview.TaskItem) -> ReviewTaskSummary {
-        ReviewTaskSummary(
-          id: task.id, title: task.title, status: task.status, deferCount: Int(task.deferCount),
-          dueDate: task.dueDate, plannedDate: task.plannedDate, estimatedMinutes: task.estimatedMinutes)
-      }
       return DayReviewSummary(
         date: summary.date,
         completedCount: Int(summary.completedCount),
-        topCompleted: summary.topCompleted.map(item),
+        topCompleted: summary.topCompleted.map(SwiftLorvexReviewDeserializers.taskSummary),
         createdCount: Int(summary.createdCount),
         dueOpenCount: Int(summary.dueOpenCount),
-        dueOpenTasks: summary.dueOpenTasks.map(item),
-        unfinishedTasks: summary.unfinishedTasks.map(item),
+        dueOpenTasks: summary.dueOpenTasks.map(SwiftLorvexReviewDeserializers.taskSummary),
+        unfinishedTasks: summary.unfinishedTasks.map(SwiftLorvexReviewDeserializers.taskSummary),
         habitsCompleted: Int(summary.habitsCompleted),
         habitsTotal: Int(summary.habitsTotal),
         eventCount: Int(summary.eventCount))

@@ -65,6 +65,14 @@ extension StubCoreService {
     try await preview.restoreReviewTasks(changes, undo: undo)
   }
 
+  func loadWeekShape(endingOn day: String, timeZone: TimeZone) async throws -> LorvexWeekShape {
+    try await preview.loadWeekShape(endingOn: day, timeZone: timeZone)
+  }
+
+  func loadCompletedReviewTasks(in period: ReviewCompletedPeriod) async throws -> [ReviewTaskSummary] {
+    try await preview.loadCompletedReviewTasks(in: period)
+  }
+
   func loadDaySummary(date: String, completedLimit: Int) async throws -> DayReviewSummary {
     try await preview.loadDaySummary(date: date, completedLimit: completedLimit)
   }

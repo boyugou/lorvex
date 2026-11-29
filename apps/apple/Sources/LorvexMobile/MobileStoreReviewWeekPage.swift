@@ -27,6 +27,8 @@ struct MobileStoreReviewWeekPage: View {
             openDay: openDay,
             openTask: { id in store.openTaskRouteOnCurrentStack(id) },
             decide: { id in Task { await store.parkReviewTaskInSomeday(id) } },
+            completedExpansion: .init(period: .week(endingOn: store.weeklyReviewAnchor ?? store.logicalTodayString),
+              revision: store.taskWorkspaceRevision, core: store.core, onError: store.presentUserFacingError),
             followUp: .init(logicalToday: store.logicalTodayString, create: store.createPlannedTask),
             completion: .init(label: MobileTaskActionCopy.completionToggle(isDone: false)) { id in
               await store.completeTask(id)

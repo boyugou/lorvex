@@ -32,6 +32,8 @@ struct WeeklyReviewPage: View {
               inspectedTask = .init(id: id, from: store, undoManager: undoManager)
             },
             decide: { id in Task { await store.parkReviewTaskInSomeday(id) } },
+            completedExpansion: .init(period: .week(endingOn: store.weeklyReviewAnchor ?? store.logicalTodayDateString),
+              revision: store.taskDataGeneration, core: store.core, onError: store.presentUserFacingError),
             followUp: .init(logicalToday: store.logicalTodayDateString, create: store.createPlannedTask),
             completion: .init(label: TaskDisplayText.completionToggle(isDone: false)) { id in
               await store.completeTask(id: id, undoManager: undoManager)

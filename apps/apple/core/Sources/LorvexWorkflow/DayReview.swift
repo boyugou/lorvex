@@ -131,6 +131,17 @@ public enum DayReview {
 
   // MARK: - Entry point
 
+  private static func item(_ row: Row) -> TaskItem {
+    TaskItem(id: row[0], title: row[1], status: row[2], deferCount: row[3],
+      plannedDate: row[4], dueDate: row[5], estimatedMinutes: row[6])
+  }
+
+  /// The finished rows behind the day summary's disclosure, in preview order.
+  public static func allCompletedTasks(_ db: Database, on date: String) throws -> [TaskItem] {
+    let window = try WorkflowTimezone.dayWindowUtcBoundsForConn(db, endingOn: date, spanDays: 1)
+    return try Row.fetchAll(db, sql: completedItemsSQL, arguments: [window.startUtc, window.endUtc, -1]).map(item)
+  }
+
   /// Day-summary read model for the local calendar day `date` (`YYYY-MM-DD`),
   /// interpreted in the user's configured timezone. `completedLimit` caps
   /// ``DaySummary/topCompleted`` and `dueOpenLimit` caps
@@ -148,10 +159,6 @@ public enum DayReview {
     let completedCount =
       try Int64.fetchOne(db, sql: completedCountSQL, arguments: [window.startUtc, window.endUtc])
       ?? 0
-    func item(_ row: Row) -> TaskItem {
-      TaskItem(id: row[0], title: row[1], status: row[2], deferCount: row[3],
-        plannedDate: row[4], dueDate: row[5], estimatedMinutes: row[6])
-    }
     let topCompleted = try Row.fetchAll(db, sql: completedItemsSQL,
       arguments: [window.startUtc, window.endUtc, completedLimit]).map(item)
     let createdCount =

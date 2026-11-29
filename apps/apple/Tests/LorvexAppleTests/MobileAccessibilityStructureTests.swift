@@ -413,11 +413,11 @@ struct MobileAccessibilityStructureTests {
         ".padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))", open,
         in: taskList, within: 800))
 
+    // ReviewRecentDayTests measures the weekly journal button itself (at least 44 pt).
     let rowPaddings = [
       "LorvexReviewMovedList.swift": "LorvexDesign.Spacing.xxs",
       "LorvexReviewAheadRow.swift": "LorvexDesign.Spacing.xxs",
       "LorvexReviewWeekAhead.swift": "LorvexDesign.Spacing.xxs",
-      "LorvexWeekReviewPage.swift": "LorvexDesign.Spacing.xs",
     ]
     for (file, spacing) in rowPaddings {
       let page = try Self.source(support + file)

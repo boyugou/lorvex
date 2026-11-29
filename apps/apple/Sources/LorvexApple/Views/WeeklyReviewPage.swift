@@ -19,43 +19,45 @@ struct WeeklyReviewPage: View {
   private typealias Copy = ReviewCalmCopy
 
   var body: some View {
-    ScrollView {
-      Group {
-        if let review = store.weeklyReview {
-          LorvexWeekReviewPage(
-            dateLine: review.windowRangeLabel(),
-            review: review,
-            days: store.weekReviewDigest,
-            words: Self.words(review),
-            openDay: openDay,
-            openTask: { id in
-              inspectedTask = .init(id: id, from: store, undoManager: undoManager)
-            },
-            decide: { id in Task { await store.parkReviewTaskInSomeday(id) } },
-            completedExpansion: .init(period: .week(endingOn: store.weeklyReviewAnchor ?? store.logicalTodayDateString),
-              revision: store.taskDataGeneration, core: store.core, onError: store.presentUserFacingError),
-            followUp: .init(logicalToday: store.logicalTodayDateString, create: store.createPlannedTask),
-            completion: .init(label: TaskDisplayText.completionToggle(isDone: false)) { id in
-              await store.completeTask(id: id, undoManager: undoManager)
-            },
-            weekAhead: store.isViewingCurrentWeek ? weekAhead.map { ($0, Self.weekAheadWords) } : nil,
-            shape: shape.flatMap { loaded in
-              guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayDateString) else { return nil }
-              return (loaded, Self.shapeWords)
-            })
-        } else {
-          LorvexEmptyStatePanel(
-            title: String(localized: "reviews.weekly.empty.title", defaultValue: "No review yet", table: "Localizable", bundle: LorvexL10n.bundle),
-            message: String(localized: "reviews.weekly.empty.message", defaultValue: "The week appears here once Lorvex has task activity to summarize.", table: "Localizable", bundle: LorvexL10n.bundle),
-            systemImage: "chart.bar.doc.horizontal",
-            tint: .secondary,
-            style: .inline)
+    GeometryReader { geometry in
+      ScrollView {
+        Group {
+          if let review = store.weeklyReview {
+            LorvexWeekReviewPage(
+              dateLine: review.windowRangeLabel(),
+              review: review,
+              days: store.weekReviewDigest,
+              words: Self.words(review),
+              availableWidth: geometry.size.width,
+              openDay: openDay,
+              openTask: { id in
+                inspectedTask = .init(id: id, from: store, undoManager: undoManager)
+              },
+              decide: { id in Task { await store.parkReviewTaskInSomeday(id) } },
+              completedExpansion: .init(period: .week(endingOn: store.weeklyReviewAnchor ?? store.logicalTodayDateString),
+                revision: store.taskDataGeneration, core: store.core, onError: store.presentUserFacingError),
+              followUp: .init(logicalToday: store.logicalTodayDateString, create: store.createPlannedTask),
+              completion: .init(label: TaskDisplayText.completionToggle(isDone: false)) { id in
+                await store.completeTask(id: id, undoManager: undoManager)
+              },
+              weekAhead: store.isViewingCurrentWeek ? weekAhead.map { ($0, Self.weekAheadWords) } : nil,
+              shape: shape.flatMap { loaded in
+                guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayDateString) else { return nil }
+                return (loaded, Self.shapeWords)
+              })
+          } else {
+            LorvexEmptyStatePanel(
+              title: String(localized: "reviews.weekly.empty.title", defaultValue: "No review yet", table: "Localizable", bundle: LorvexL10n.bundle),
+              message: String(localized: "reviews.weekly.empty.message", defaultValue: "The week appears here once Lorvex has task activity to summarize.", table: "Localizable", bundle: LorvexL10n.bundle),
+              systemImage: "chart.bar.doc.horizontal",
+              tint: .secondary,
+              style: .inline)
+          }
         }
+        .padding(.horizontal, LorvexDesign.Spacing.xl)
+        .padding(.vertical, LorvexDesign.Spacing.l)
+        .frame(maxWidth: .infinity)
       }
-      .padding(.horizontal, LorvexDesign.Spacing.xl)
-      .padding(.vertical, LorvexDesign.Spacing.l)
-      .frame(maxWidth: 680, alignment: .leading)
-      .frame(maxWidth: .infinity)
     }
     .sheet(item: $inspectedTask, onDismiss: {
       Task { await store.reloadViewedWeekActivity() }
@@ -96,6 +98,6 @@ struct WeeklyReviewPage: View {
       pushedCount: Copy.pushedCount,
       moreLine: Copy.moreCount,
       somedayLine: Copy.someday(review.someday),
-      decision: decision)
+      decision: decision, feelingWord: Copy.feelWord, energyWord: Copy.energyWord)
   }
 }

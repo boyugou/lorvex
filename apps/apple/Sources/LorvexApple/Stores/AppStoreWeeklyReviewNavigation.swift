@@ -8,10 +8,13 @@ import LorvexCore
 extension AppStore {
   var isViewingCurrentWeek: Bool { weeklyReviewAnchor == nil }
 
+  var weeklyNavigationDate: String {
+    dailyReviewStorage.pendingWeek?.endingOn ?? weeklyReviewAnchor ?? logicalTodayDateString
+  }
+
   func stepWeeklyReview(byWeeks delta: Int) async {
     let today = logicalTodayDateString
-    let current = weeklyReviewAnchor ?? today
-    guard let shifted = LorvexDateFormatters.ymdUTCAddingDays(current, days: delta * 7) else {
+    guard let shifted = LorvexDateFormatters.ymdUTCAddingDays(weeklyNavigationDate, days: delta * 7) else {
       return
     }
     await loadWeeklyReview(weekOf: shifted >= today ? nil : shifted)
@@ -37,7 +40,7 @@ extension AppStore {
       let updated = try await core.markTaskSomeday(id: id)
       replaceTask(updated)
       today = try await core.loadToday()
-      weeklyReview = try await core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor)
+      await reloadViewedWeekActivity()
     }
   }
 
@@ -53,12 +56,21 @@ extension AppStore {
   }
 
   func loadWeeklyReview(weekOf anchor: String?) async {
-    await perform {
-      weeklyReview = try await core.getWeeklyReviewSnapshot(weekOf: anchor)
-      weeklyReviewAnchor = anchor
+    let request = UUID()
+    dailyReviewStorage.pendingWeek = (request, anchor ?? logicalTodayDateString)
+    defer {
+      if dailyReviewStorage.pendingWeek?.request == request { dailyReviewStorage.pendingWeek = nil }
     }
-    // The read-only week digest tracks the same window as the snapshot, so
-    // reload it whenever the viewed week changes.
-    await loadWeekReviewDigest(weekOf: anchor)
+    do {
+      let snapshot = try await core.getWeeklyReviewSnapshot(weekOf: anchor)
+      guard dailyReviewStorage.pendingWeek?.request == request, !Task.isCancelled else { return }
+      weeklyReview = snapshot
+      weeklyReviewAnchor = anchor
+      await loadWeekReviewDigest(weekOf: anchor)
+    } catch {
+      if dailyReviewStorage.pendingWeek?.request == request, !Task.isCancelled {
+        await presentUserFacingError(error)
+      }
+    }
   }
 }

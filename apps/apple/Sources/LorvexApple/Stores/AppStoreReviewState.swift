@@ -74,8 +74,7 @@ extension AppStore {
   }
 
   var weekReviewDigest: [DailyReviewEntry] {
-    get { dailyReviewStorage.weekReviewDigest }
-    set { dailyReviewStorage.weekReviewDigest = newValue }
+    dailyReviewStorage.weekJournal.entries
   }
 
   /// The day the Reviews surface's Day scope is showing. It follows today until

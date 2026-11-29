@@ -58,6 +58,7 @@ extension MobileStore {
     reviewDraftLoadToken &+= 1
     let token = reviewDraftLoadToken
     let loadingDate = selectedReviewDate
+    let reviewBeforeRead = dailyReview
     let reloadsShownDay = !isLoadingDailyReviewDraft && reviewDraftDate == loadingDate
     if !reloadsShownDay { isLoadingDailyReviewDraft = true }
     do {
@@ -68,7 +69,7 @@ extension MobileStore {
       guard token == reviewDraftLoadToken else { return }
       if selectedReviewDate == loadingDate {
         if reloadsShownDay {
-          adoptLoadedDailyReview(loadedReview, readFor: loadingDate)
+          if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedReview, readFor: loadingDate) }
         } else {
           dailyReview = loadedReview
           dailyReviewDraft = MobileDailyReviewDraft(review: loadedReview)
@@ -145,14 +146,33 @@ extension MobileStore {
     selectedReviewDate = newDay
   }
 
+  /// Opening Week can recover a missing activity snapshot independently of a
+  /// journal save. Once loaded, task mutations and sync keep it current.
+  func openWeeklyReview() async {
+    let anchor = weeklyReviewAnchor
+    async let journal: Void = loadWeekReviewDigest(weekOf: anchor)
+    if snapshot.weeklyReview == nil {
+      do {
+        let activity = try await core.getWeeklyReviewSnapshot(weekOf: anchor)
+        if !Task.isCancelled, weeklyReviewAnchor == anchor, snapshot.weeklyReview == nil {
+          snapshot.weeklyReview = activity
+        }
+      } catch {
+        if !Task.isCancelled, weeklyReviewAnchor == anchor, snapshot.weeklyReview == nil {
+          await presentUserFacingError(error)
+        }
+      }
+    }
+    await journal
+  }
+
   public func loadWeekReviewDigest(weekOf anchor: String?) async {
-    let toDay = anchor ?? logicalTodayString
-    let fromDay = LorvexDateFormatters.ymdUTCAddingDays(toDay, days: -6) ?? toDay
+    let read = weekJournal.beginRead(endingOn: anchor ?? logicalTodayString)
     do {
-      weekReviewDigest = try await core.getReviewHistory(from: fromDay, to: toDay, limit: 7)
+      let rows = try await read.load(from: core)
+      weekJournal.finish(read, with: rows)
     } catch {
-      weekReviewDigest = []
-      await presentUserFacingError(error)
+      if weekJournal.finish(read, with: nil), !Task.isCancelled { await presentUserFacingError(error) }
     }
   }
 
@@ -199,18 +219,11 @@ extension MobileStore {
   ) async -> Bool {
     do {
       let saved = try await core.saveDailyReviewEdits(date: savingDate, base: base, draft: submitted)
-      // Commit the saved day-scoped state before the weekly reload, so a weekly
-      // failure can't discard a successful daily save. Guarded on the saved day:
-      // a background refresh can move `selectedReviewDate` across these awaits,
-      // and if it did the new day's own load owns this state.
       if selectedReviewDate == savingDate {
         dailyReview = saved
         dailyReviewDraft = dailyReviewDraft.rebased(from: submitted, onto: .init(review: saved))
-        adoptDayReviewEvidence(try await core.loadDaySummary(date: savingDate), readFor: savingDate)
       }
-      // Week-scoped state is day-independent and always adopts the latest values.
-      snapshot.weeklyReview = try await core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor)
-      await loadWeekReviewDigest(weekOf: weeklyReviewAnchor)
+      weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayString)
       if playsFeedback { feedbackProvider.playFeedback(.contentSaved) }
       return true
     } catch {

@@ -86,7 +86,8 @@ extension AppStore {
     dailyReview = nil
     weeklyReview = nil
     dayReviewEvidence = nil
-    weekReviewDigest = []
+    dailyReviewStorage.pendingWeek = nil
+    dailyReviewStorage.weekJournal = WeekReviewJournal()
     lists = nil
     selectedListID = nil
     selectedListDetail = nil

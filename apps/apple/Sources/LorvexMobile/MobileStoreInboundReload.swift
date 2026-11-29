@@ -66,21 +66,18 @@ extension MobileStore {
         // legitimate remote clear that must be reflected; only a thrown read
         // error keeps the old value.
         let reviewDate = selectedReviewDate
+        let reviewBeforeRead = dailyReview
         do {
-          adoptLoadedDailyReview(try await core.loadDailyReview(date: reviewDate), readFor: reviewDate)
+          let loaded = try await core.loadDailyReview(date: reviewDate)
+          if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loaded, readFor: reviewDate) }
         } catch {}
         let evidenceDate = selectedReviewDate
         if let loaded = try? await core.loadDaySummary(date: evidenceDate) {
           adoptDayReviewEvidence(loaded, readFor: evidenceDate)
         }
-        let weekDigestToDay = weeklyReviewAnchor ?? date
-        let weekDigestFromDay =
-          LorvexDateFormatters.ymdUTCAddingDays(weekDigestToDay, days: -6) ?? weekDigestToDay
-        if let loaded = try? await core.getReviewHistory(
-          from: weekDigestFromDay, to: weekDigestToDay, limit: 7)
-        {
-          weekReviewDigest = loaded
-        }
+        let read = weekJournal.beginRead(endingOn: weeklyReviewAnchor ?? date)
+        let rows = try? await read.load(from: core)
+        weekJournal.finish(read, with: rows)
       case .habits:
         if let loaded = try? await core.loadHabits(date: date) { habits = loaded }
         await reloadArchivedHabitsIfLoaded()

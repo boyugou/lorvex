@@ -110,15 +110,13 @@ extension MobileStore {
       } else if let previousLogicalDay {
         await carryReviewToNewLogicalDay(from: previousLogicalDay, to: date)
       }
-      let weekDigestToDay = weeklyReviewAnchor ?? date
-      let weekDigestFromDay =
-        LorvexDateFormatters.ymdUTCAddingDays(weekDigestToDay, days: -6) ?? weekDigestToDay
+      let journalRead = weekJournal.beginRead(endingOn: weeklyReviewAnchor ?? date)
       let reviewDate = selectedReviewDate
+      let reviewBeforeRead = dailyReview
       async let loadedDailyReview = core.loadDailyReview(date: reviewDate)
       async let loadedDayEvidence = try? core.loadDaySummary(date: reviewDate)
       async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor)
-      async let loadedWeekDigest = (try? await core.getReviewHistory(
-        from: weekDigestFromDay, to: weekDigestToDay, limit: 7)) ?? []
+      async let loadedWeekDigest = try? journalRead.load(from: core)
       snapshot = MobileHomeSnapshot(
         today: loadedToday,
         weeklyReview: try await loadedWeeklyReview
@@ -134,9 +132,11 @@ extension MobileStore {
       await surfaceDatabaseRecoveryNoticeIfNeeded()
       // The reads above suspend the main actor, so the editor may have moved or
       // been typed in since they started; adoption checks both.
-      adoptLoadedDailyReview(try await loadedDailyReview, readFor: reviewDate)
+      let loadedEntry = try await loadedDailyReview
+      if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedEntry, readFor: reviewDate) }
       adoptDayReviewEvidence(await loadedDayEvidence, readFor: reviewDate)
-      weekReviewDigest = await loadedWeekDigest
+      let rows = await loadedWeekDigest
+      weekJournal.finish(journalRead, with: rows)
       let planningError = await loadPlanningSnapshotsPreservingLoadedState(date: date)
       // Keep an already-open Memory workspace fresh after an out-of-band write
       // that reaches the full refresh rather than the selective `.memory` inbound
@@ -209,7 +209,7 @@ extension MobileStore {
     calendarScheduledTasks = []
     dailyReview = nil
     dayReviewEvidence = nil
-    weekReviewDigest = []
+    weekJournal = WeekReviewJournal()
     proposedDayTimes = nil
     selectedTaskID = nil
     captureReceipt = nil

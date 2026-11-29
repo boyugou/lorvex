@@ -89,11 +89,10 @@ public struct MobileStoreReviewView: View {
     .navigationTitle(MobileTab.review.title)
     .task {
       await store.loadDailyReviewDraft()
-      await store.loadWeekReviewDigest(weekOf: store.weeklyReviewAnchor)
     }
     .task(id: mode) {
       if mode == .weekly {
-        await store.loadWeekReviewDigest(weekOf: store.weeklyReviewAnchor)
+        await store.openWeeklyReview()
       }
     }
     #if DEBUG

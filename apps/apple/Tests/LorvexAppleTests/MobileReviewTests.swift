@@ -385,20 +385,22 @@ func mobileStoreDoesNotSaveDailyReviewBeforeDraftLoadFinishes() async throws {
 
 @MainActor
 @Test
-func mobileStoreDailyReviewSaveSurfacesWeeklyReviewReloadFailure() async throws {
+func mobileJournalSaveSucceedsWhileWeeklyActivityIsUnavailable() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let store = MobileStore(core: core, todayString: { seedToday() })
-
   await store.refresh()
   await store.loadDailyReviewDraft()
-  store.dailyReviewDraft = MobileDailyReviewDraft(summary: "Saved but weekly reload fails")
+  let activity = store.snapshot.weeklyReview
+  let evidence = store.dayReviewEvidence
+  store.dailyReviewDraft.summary = "Packed for the trip"
   core.loadWeeklyReviewError = .unsupportedOperation("Weekly review reload unavailable.")
 
-  let saved = await store.saveDailyReviewDraft()
-
-  #expect(!saved)
-  #expect(store.dailyReview?.summary == "Saved but weekly reload fails")
-  #expect(store.errorMessage == "Weekly review reload unavailable.")
+  #expect(await store.saveDailyReviewDraft())
+  #expect(store.errorMessage == nil)
+  #expect(store.snapshot.weeklyReview == activity)
+  #expect(store.dayReviewEvidence == evidence)
+  #expect(store.weekReviewDigest.first == store.dailyReview)
+  #expect(try await core.loadDailyReview(date: seedToday())?.summary == "Packed for the trip")
 }
 
 @MainActor
@@ -543,4 +545,52 @@ func mobileTodayUsesStoredHoursAfterLaunch() async throws {
   #expect(store.workdayWindow == 540..<840)
   #expect(await store.saveWorkingHoursPreference(start: "10:00", end: "16:00"))
   #expect(store.workdayWindow == 600..<960)
+}
+
+@MainActor
+@Test("A delayed journal history and editor read retain a newly saved entry")
+func mobileJournalSaveWhileReading() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let store = MobileStore(core: core, todayString: { seedToday() })
+  let yesterday = mobileReviewYmdAddingDays(seedToday(), -1)
+  _ = try await core.preview.importDailyReview(date: yesterday, summary: "Other entry", mood: nil,
+    energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+  await store.loadDailyReviewDraft()
+  let historyGate = ReviewGate()
+  let editorGate = ReviewGate()
+  core.journalHistoryReadGate = { await historyGate.hold() }
+  core.loadDailyReviewGate = { await editorGate.hold() }
+  let readingWeek = Task { await store.loadWeekReviewDigest(weekOf: nil) }
+  let readingDay = Task { await store.loadDailyReviewDraft() }
+  await historyGate.waitUntilHeld()
+  await editorGate.waitUntilHeld()
+  core.journalHistoryReadGate = nil
+  core.loadDailyReviewGate = nil
+  store.dailyReviewDraft.summary = "Just saved"
+  #expect(await store.saveDailyReviewDraft())
+  await historyGate.release()
+  await editorGate.release()
+  await readingWeek.value
+  await readingDay.value
+  #expect(store.dailyReview?.summary == "Just saved")
+  #expect(store.dailyReviewDraft.summary == "Just saved")
+  #expect(store.weekReviewDigest.first?.summary == "Just saved")
+  #expect(store.weekReviewDigest.contains { $0.date == yesterday && $0.summary == "Other entry" })
+}
+
+@MainActor
+@Test("Opening Week recovers task activity when the journal was saved before the first refresh")
+func mobileJournalSaveBeforeOpeningWeek() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let store = MobileStore(core: core, todayString: { seedToday() })
+  await store.loadDailyReviewDraft()
+  core.loadWeeklyReviewError = .unsupportedOperation("Temporarily unavailable")
+  store.dailyReviewDraft.summary = "Sent the drawings"
+  #expect(await store.saveDailyReviewDraft())
+  #expect(store.snapshot.weeklyReview == nil)
+  core.loadWeeklyReviewError = nil
+  await store.openWeeklyReview()
+  #expect(store.snapshot.weeklyReview != nil)
+  #expect(store.weekReviewDigest.first?.summary == "Sent the drawings")
+  #expect(store.errorMessage == nil)
 }

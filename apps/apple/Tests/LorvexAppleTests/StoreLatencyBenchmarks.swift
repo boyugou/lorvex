@@ -40,6 +40,38 @@ struct StoreLatencyBenchmarks {
   @Test("store latency on a heavy store")
   func heavy() async throws { try await measure(Self.heavy) }
 
+  @Test("Saving journal edits on a populated device")
+  func journalSave() async throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("lorvex-journal-bench-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let core = SwiftLorvexCoreService(databasePath: directory.appendingPathComponent("db.sqlite").path)
+    let profile = Self.owner
+    _ = try await seed(core, profile)
+    let day = try #require(try await core.loadToday().logicalDay)
+    let mobile = MobileStore(core: core, todayString: { day })
+    let mac = AppStore(core: core)
+    await mobile.loadDailyReviewDraft()
+    await mac.selectReviewDay(day)
+    var mobileTimes: [Double] = []
+    var macTimes: [Double] = []
+    for index in 0...Self.runs {
+      mobile.dailyReviewDraft.summary = "Phone entry \(index)"
+      let phoneTime = await time { #expect(await mobile.saveDailyReviewDraft()) }
+      mac.dailyReviewSummaryDraft = "Mac entry \(index)"
+      let macTime = await time { await mac.saveDailyReviewDraft() }
+      #expect(mobile.weekReviewDigest.first?.summary == "Phone entry \(index)")
+      #expect(mac.weekReviewDigest.first?.summary == "Mac entry \(index)")
+      if index > 0 {
+        mobileTimes.append(phoneTime)
+        macTimes.append(macTime)
+      }
+    }
+    report("ios.journal.save", profile, median(mobileTimes), "median/\(Self.runs)")
+    report("mac.journal.save", profile, median(macTimes), "median/\(Self.runs)")
+  }
+
   /// Each step of the Mac's refresh and of the work after a completion, timed
   /// alone on the heavy store, to say where the totals above go.
   @Test("Mac refresh steps on a heavy store")

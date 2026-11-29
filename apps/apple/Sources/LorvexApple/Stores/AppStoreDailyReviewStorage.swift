@@ -6,6 +6,7 @@ import LorvexCore
 struct AppStoreDailyReviewStorage {
   /// Only the most recent date request may replace the visible entry.
   var selectionRequest = 0
+  var pendingWeek: (request: UUID, endingOn: String)?
   var dailyReview: DailyReviewEntry?
   /// Date (`YYYY-MM-DD`) the daily editor is anchored to; `nil` means today.
   /// Only dates inside the staleness write window are ever set here.
@@ -22,7 +23,7 @@ struct AppStoreDailyReviewStorage {
   var dayReviewEvidence: DayReviewSummary?
   /// The daily reviews written in the week the Week scope is viewing, newest
   /// first, for the read-only week digest.
-  var weekReviewDigest: [DailyReviewEntry] = []
+  var weekJournal = WeekReviewJournal()
   var dailyReviewSummaryDraft = ""
   var dailyReviewWinsDraft = ""
   var dailyReviewBlockersDraft = ""
@@ -38,6 +39,7 @@ struct AppStoreDailyReviewStorage {
 
   mutating func reset() {
     selectionRequest &+= 1
+    pendingWeek = nil
     dailyReviewEditingDate = nil
     dailyReview = nil
     dailyReviewSummaryDraft = ""
@@ -49,6 +51,6 @@ struct AppStoreDailyReviewStorage {
     weeklyReview = nil
     selectedReviewDate = nil
     dayReviewEvidence = nil
-    weekReviewDigest = []
+    weekJournal = WeekReviewJournal()
   }
 }

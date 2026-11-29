@@ -416,12 +416,14 @@ extension AppStore {
       // The Reviews surface's Day scope may be showing a past day (editable or
       // read-only); refresh reloads the selected day, not today's.
       let reviewDate = dailyReviewEditorDate
+      let reviewBeforeRead = dailyReview
       async let loadedDailyReview = core.loadDailyReview(date: reviewDate)
       // Objective evidence for the selected day, backing the right-hand panel.
       async let loadedDayEvidence = try? core.loadDaySummary(date: reviewDate)
       // Preserve the viewed week across a full refresh; `nil` anchor is the
       // live trailing week.
-      async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor)
+      let weekAnchor = weeklyReviewAnchor
+      async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weekAnchor)
       async let loadedLists = core.loadLists()
       // Archived lists back the sidebar's Archived section; a failed read falls
       // back to the current value rather than aborting the whole refresh.
@@ -431,8 +433,10 @@ extension AppStore {
 
       // Keep an in-progress daily review the user is typing — only adopt the
       // freshly-loaded values when the draft has no unsaved edits.
-      adoptLoadedDailyReview(try await loadedDailyReview, readFor: reviewDate)
-      weeklyReview = try await loadedWeeklyReview
+      let loadedEntry = try await loadedDailyReview
+      if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedEntry, readFor: reviewDate) }
+      let activity = try await loadedWeeklyReview
+      if weeklyReviewAnchor == weekAnchor { weeklyReview = activity }
       adoptDayReviewEvidence(await loadedDayEvidence, readFor: reviewDate)
       await reloadWeekReviewDigestKeepingOnFailure()
       lists = try await loadedLists

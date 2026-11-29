@@ -26,7 +26,8 @@ public final class MobileStore {
   public internal(set) var selectedReviewDate: String
   var editingPastReviewDate: String?
   public internal(set) var dayReviewEvidence: DayReviewSummary?
-  public internal(set) var weekReviewDigest: [DailyReviewEntry] = []
+  var weekJournal = WeekReviewJournal()
+  public var weekReviewDigest: [DailyReviewEntry] { weekJournal.entries }
   public internal(set) var weeklyReviewAnchor: String?
   public var dailyReviewDraft: MobileDailyReviewDraft
   public internal(set) var isLoadingDailyReviewDraft = true

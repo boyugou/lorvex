@@ -77,38 +77,22 @@ extension AppStore {
     dayReviewEvidence = loaded
   }
 
-  /// Load the daily reviews written in the week the Week scope is viewing for
-  /// the read-only digest. The window is the same trailing seven days the weekly
-  /// snapshot covers: the six days before `weekOf` through `weekOf` (or today
-  /// for the live week). Best-effort: a failed read falls back to empty.
-  func loadWeekReviewDigest(weekOf anchor: String?) async {
-    let window = weekReviewDigestWindow(weekOf: anchor)
+  /// Load the journal entries for the requested week. Report a failure only if
+  /// this request still owns the list and the user opened it explicitly.
+  func loadWeekReviewDigest(weekOf anchor: String?, reportsFailure: Bool = true) async {
+    let read = dailyReviewStorage.weekJournal.beginRead(endingOn: anchor ?? logicalTodayDateString)
     do {
-      weekReviewDigest = try await core.getReviewHistory(
-        from: window.from, to: window.to, limit: 7)
+      let rows = try await read.load(from: core)
+      dailyReviewStorage.weekJournal.finish(read, with: rows)
     } catch {
-      weekReviewDigest = []
-      await presentUserFacingError(error)
+      if dailyReviewStorage.weekJournal.finish(read, with: nil), reportsFailure, !Task.isCancelled {
+        await presentUserFacingError(error)
+      }
     }
   }
 
-  /// Re-read the digest of the week being viewed after a change the Week scope
-  /// did not start itself: a review saved from the Day scope, or one written by
-  /// an assistant or another device that reaches a refresh. A failed read keeps
-  /// the entries on screen.
   func reloadWeekReviewDigestKeepingOnFailure() async {
-    let window = weekReviewDigestWindow(weekOf: weeklyReviewAnchor)
-    if let loaded = try? await core.getReviewHistory(from: window.from, to: window.to, limit: 7) {
-      weekReviewDigest = loaded
-    }
-  }
-
-  /// The seven days a week's digest covers: the six days before the week's last
-  /// day, through that day. The last day is `anchor`, or today for the live week.
-  private func weekReviewDigestWindow(weekOf anchor: String?) -> (from: String, to: String) {
-    let toDay = anchor ?? logicalTodayDateString
-    let fromDay = LorvexDateFormatters.ymdUTCAddingDays(toDay, days: -6) ?? toDay
-    return (fromDay, toDay)
+    await loadWeekReviewDigest(weekOf: weeklyReviewAnchor, reportsFailure: false)
   }
 
   /// Persist the daily-review draft when it differs from the loaded entry,
@@ -189,9 +173,8 @@ extension AppStore {
         dailyReview = saved
         dailyReviewDraftValues = dailyReviewDraftValues.rebased(from: submitted, onto: .init(review: saved))
       }
-      weeklyReview = try await core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor)
+      dailyReviewStorage.weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayDateString)
     }
-    await reloadWeekReviewDigestKeepingOnFailure()
   }
 
   /// True when the daily-review draft fields still match the loaded review —

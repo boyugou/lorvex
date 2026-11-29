@@ -27,8 +27,7 @@ private func assistantWritesTodaysReview(
 }
 
 /// The weekly pane shows the week `weeklyReviewAnchor` names, and its digest and
-/// date strip follow the same anchor. Saving the day review refreshes the weekly
-/// snapshot, so the refresh must read the anchored week, not the live one.
+/// date strip follow the same anchor when the Day editor saves a journal entry.
 @MainActor
 @Test
 func appStoreSavingTheDayReviewKeepsTheViewedWeek() async throws {
@@ -45,6 +44,7 @@ func appStoreSavingTheDayReviewKeepsTheViewedWeek() async throws {
   #expect(store.dailyReview?.summary == "A quiet day.")
   #expect(store.weeklyReviewAnchor == anchor)
   #expect(store.weeklyReview?.windowTitle == viewedWindow)
+  #expect(!store.weekReviewDigest.contains { $0.summary == "A quiet day." })
 }
 
 /// The Week scope's digest lists the daily reviews of the viewed week. Switching
@@ -91,4 +91,29 @@ func appStoreInboundReviewReloadBringsAPeersReviewIntoTheWeekDigest() async thro
   await store.performSelectiveInboundReload([.reviews])
 
   #expect(store.weekReviewDigest.contains { $0.summary == "Written on the iPhone." })
+}
+
+@MainActor
+@Test("Two quick previous-week commands land two weeks back even when the first read lands last")
+func journalNavigationUsesLatestWeek() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let store = AppStore(core: core)
+  await store.refresh()
+  let today = store.logicalTodayDateString
+  let previous = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -7))
+  let target = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -14))
+  _ = try await core.preview.importDailyReview(date: target, summary: "Packing list", mood: nil,
+    energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+  let gate = ReviewGate()
+  core.weeklySnapshotReadGate = { anchor in if anchor == previous { await gate.hold() } }
+  let first = Task { await store.stepWeeklyReview(byWeeks: -1) }
+  await gate.waitUntilHeld()
+  core.weeklySnapshotReadGate = nil
+  #expect(!ReviewsNavigationState(store: store, mode: .weekly).isViewingCurrent)
+  await store.stepWeeklyReview(byWeeks: -1)
+  await gate.release()
+  await first.value
+  #expect(store.weeklyReviewAnchor == target)
+  #expect(store.weeklyReview?.windowTitle.hasSuffix(target) == true)
+  #expect(store.weekReviewDigest.first?.summary == "Packing list")
 }

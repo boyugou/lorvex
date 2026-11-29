@@ -28,7 +28,7 @@ struct ReviewsNavigationState: Equatable {
   /// localized day range ("Jun 18 – 24"), with its years when the week is not
   /// within the current year.
   let weekRangeTitle: String
-  /// Whether the viewed day (Daily) or week (Weekly) is the current one.
+  /// Whether forward navigation has reached today, including a pending weekly step.
   let isViewingCurrent: Bool
 
   @MainActor
@@ -40,7 +40,8 @@ struct ReviewsNavigationState: Equatable {
     weekRangeTitle = ReviewsWeekRangeFormatter.format(
       store.weeklyReview?.windowTitle ?? "",
       now: LorvexDateFormatters.ymd.date(from: store.logicalTodayDateString) ?? Date())
-    isViewingCurrent = mode == .daily ? store.isViewingCurrentDay : store.isViewingCurrentWeek
+    isViewingCurrent = mode == .daily
+      ? store.isViewingCurrentDay : store.weeklyNavigationDate == store.logicalTodayDateString
   }
 }
 

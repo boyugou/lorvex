@@ -9,17 +9,27 @@ extension MobileStore {
   func createPlannedTask(_ draft: TaskCreateDraft) async throws -> LorvexTask {
     let task = try await core.createTask(draft)
     replaceKnownTask(task)
-    if let today = try? await core.loadToday() { snapshot.today = today }
-    await reloadSurfacesAfterTaskMutation(ifPlacementsChangedFrom: [:], of: [task.id])
-    invalidateTaskViews()
-    await reloadReviewEvidenceAfterTaskMutation()
     feedbackProvider.playFeedback(.captureSubmitted)
-    Task {
-      await publishMobileSyncSurfaces()
-      await rescheduleReminders()
-      await updateBadge()
-    }
+    await refreshAfterTaskCreation()
     return task
+  }
+
+  /// A second capture can commit while the first is repainting the day.
+  /// Serialize these reads and run a trailing pass for any later writes.
+  func refreshAfterTaskCreation() async {
+    invalidateTaskViews()
+    invalidateReviewReads()
+    await taskCreationSurfacesFlight.run(body: {
+      if let today = try? await self.core.loadToday() { self.snapshot.today = today }
+      await self.reloadTaskListsAndCalendar()
+      await self.reloadReviewEvidenceAfterTaskMutation()
+    }, afterDrain: {
+      Task {
+        await self.publishMobileSyncSurfaces()
+        await self.rescheduleReminders()
+        await self.updateBadge()
+      }
+    })
   }
 
   @discardableResult

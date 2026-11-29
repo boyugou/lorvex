@@ -17,6 +17,7 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["mobileCapture.confirm"].tap()
     let open = app.buttons["capture.receipt.button"]
     XCTAssertTrue(open.waitForExistence(timeout: 10))
+    attach(app, "Capture saved with Open action")
     open.tap()
 
     let when = app.buttons["task.detail.row.doOn"]

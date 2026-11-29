@@ -261,6 +261,8 @@ public final class MobileStore {
   /// sync-mode drain to hold a mode change until the refresh finishes.
   var isRefreshing: Bool { refreshFlight.isRunning }
 
+  @ObservationIgnored let taskCreationSurfacesFlight = RefreshSingleFlight<Void>()
+
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands
   /// while a pass is in flight arms one trailing pass instead of re-planning

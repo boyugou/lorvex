@@ -219,27 +219,24 @@ extension MobileStore {
   public func submitCaptureDraft() async {
     guard canSubmitCapture else { return }
     isCapturing = true
-    defer { isCapturing = false }
+    let tasks: [LorvexTask]
     do {
-      let tasks = try await submitCaptureDraftTasks()
-      let receipt = MobileCaptureReceipt(tasks: tasks, lists: lists?.lists ?? [])
-      captureDraft = MobileCaptureDraft()
-      // The write is committed; repaint from the on-disk store and close the
-      // sheet now. `refresh()` joins the shared single-flight, whose in-flight
-      // pass can include the sync cycle's network tail (a first Live enable
-      // pushes the entire baseline), so awaiting it here pins the sheet on
-      // "Capturing" for the duration of someone else's sync. Local reload +
-      // view invalidation is what actually surfaces the new task; the full
-      // fan-out (outbox drain, widgets, sync) follows without gating dismissal.
-      invalidateAllViewOwnedData()
-      _ = await loadLocalSurfaces(clearOnFailure: false)
-      isPresentingCapture = false
-      captureReceipt = receipt
-      feedbackProvider.playFeedback(.captureSubmitted)
-      Task { await self.refresh() }
+      tasks = try await submitCaptureDraftTasks()
     } catch {
+      isCapturing = false
       await presentUserFacingError(error)
+      return
     }
+
+    // The receipt opens the exact rows returned by the write, even when a
+    // background refresh is still waiting on the network.
+    cacheTasks(tasks)
+    captureDraft = MobileCaptureDraft()
+    isPresentingCapture = false
+    captureReceipt = MobileCaptureReceipt(tasks: tasks, lists: lists?.lists ?? [])
+    isCapturing = false
+    feedbackProvider.playFeedback(.captureSubmitted)
+    await refreshAfterTaskCreation()
   }
 
   /// Each captured line becomes one task with the details its words name

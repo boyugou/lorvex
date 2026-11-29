@@ -43,6 +43,70 @@ func mobileStoreCaptureWritesThroughCoreIntoTheInbox() async throws {
 }
 
 @MainActor
+@Test("A committed capture can be opened and the next draft started while Today is still loading")
+func mobileCaptureConfirmsBeforeReload() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let feedback = RecordingFeedbackProvider()
+  let store = MobileStore(core: core, feedbackProvider: feedback)
+  await store.refresh()
+
+  let reload = ReviewGate()
+  core.loadTodayGate = { await reload.hold() }
+  store.isPresentingCapture = true
+  store.captureDraft = MobileCaptureDraft(title: "Pack the paperback today")
+  let save = Task { await store.submitCaptureDraft() }
+  await reload.waitUntilHeld()
+
+  #expect(!store.isPresentingCapture)
+  #expect(!store.isCapturing)
+  #expect(feedback.recorded.contains(.captureSubmitted))
+  let receipt = store.captureReceipt
+  #expect(receipt?.title == "Pack the paperback")
+  if let receipt {
+    store.openCaptureReceipt(receipt)
+    #expect(store.selectedTask?.title == "Pack the paperback")
+  }
+  store.isPresentingCapture = true
+  store.captureDraft = MobileCaptureDraft(title: "Next thought")
+  #expect(store.canSubmitCapture)
+
+  await reload.release()
+  await save.value
+  #expect(store.isPresentingCapture)
+  #expect(store.captureDraft.title == "Next thought")
+  #expect(store.captureReceipt == nil)
+}
+
+@MainActor
+@Test("A pending or failed write keeps the draft without acknowledging or duplicating it")
+func mobileCaptureWaitsForCommit() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let feedback = RecordingFeedbackProvider()
+  let store = MobileStore(core: core, feedbackProvider: feedback)
+  let write = ReviewGate()
+  core.createTaskGate = { await write.hold() }
+  core.createTaskError = .unsupportedOperation("Write failed")
+  let draft = MobileCaptureDraft(title: "Pack the paperback", notes: "For the train")
+  store.captureDraft = draft
+  store.isPresentingCapture = true
+  let save = Task { await store.submitCaptureDraft() }
+  await write.waitUntilHeld()
+  #expect(store.isCapturing)
+  #expect(store.isPresentingCapture)
+  #expect(store.captureReceipt == nil)
+  await store.submitCaptureDraft()
+  await write.release()
+  await save.value
+
+  #expect(core.createdTaskTitles == [draft.title])
+  #expect(store.captureDraft == draft)
+  #expect(store.isPresentingCapture && store.canSubmitCapture)
+  #expect(store.captureReceipt == nil)
+  #expect(store.errorMessage != nil)
+  #expect(!feedback.recorded.contains(.captureSubmitted))
+}
+
+@MainActor
 @Test
 func mobileStoreCaptureCreatesMultipleTasksFromMultilineTitle() async throws {
   let core = try await makeSeededInMemoryCore()

@@ -143,6 +143,7 @@ private struct MobileActionBannerOverlay: ViewModifier {
               }
           }
         }
+        .reduceMotionAnimation(LorvexDesign.Motion.quick, value: receipt?.id)
         .padding(.horizontal)
         .padding(.bottom, bottomPadding)
       }

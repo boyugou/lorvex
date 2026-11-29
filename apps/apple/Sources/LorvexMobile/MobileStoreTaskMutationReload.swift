@@ -39,6 +39,10 @@ extension MobileStore {
     ifPlacementsChangedFrom before: [LorvexTask.ID: TaskPlacement], of ids: [LorvexTask.ID]
   ) async {
     guard taskPlacements(of: ids) != before else { return }
+    await reloadTaskListsAndCalendar()
+  }
+
+  func reloadTaskListsAndCalendar() async {
     if let loaded = try? await core.loadLists() { lists = loaded }
     await reloadCalendarWindowTasks()
   }

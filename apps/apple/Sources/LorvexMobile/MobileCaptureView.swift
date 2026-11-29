@@ -38,7 +38,7 @@ struct MobileCaptureSections: View {
       .accessibilityIdentifier("mobileCapture.title")
       if draft.parsedTitles.count > 1 {
         LorvexCaptureTitleToggle(keepsOriginalTitle: $draft.keepsOriginalTitle)
-      } else {
+      } else if !draft.title.isEmpty {
         let current = preview(draft.title)
         if !current.words.isEmpty || draft.keepsOriginalTitle {
           if !draft.keepsOriginalTitle {
@@ -73,6 +73,7 @@ struct MobileCaptureSections: View {
             table: "Localizable", bundle: MobileL10n.bundle))
       }
     }
+    .disabled(isCapturing)
   }
 
   private func submit() {

@@ -444,15 +444,9 @@ struct MobileAccessibilityStructureTests {
     }
   }
 
-  @Test("the day review's more-fields line and the Today briefing toggle pad their tap targets")
-  func reviewMoreLineAndBriefingTogglePadTheirTapTargets() throws {
-    let day = try Self.source("Sources/LorvexMobile/MobileStoreReviewDayPage.swift")
-    #expect(day.contains("moreTapPadding: CGFloat = 13"))
-    #expect(
-      Self.follows(
-        ".padding(.vertical, -Self.moreTapPadding)", ".padding(.vertical, Self.moreTapPadding)",
-        in: day, within: 300))
-
+  @Test("the Today briefing toggle pads its tap target and keeps its identifier")
+  func briefingTogglePadsItsTapTarget() throws {
+    // ReviewRatingTests measures the journal's add-section buttons on iOS.
     let today = try Self.source("Sources/LorvexMobile/MobileTodayPage.swift")
     #expect(today.contains("briefingToggleTapPadding: CGFloat = 13"))
     #expect(

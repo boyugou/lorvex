@@ -169,18 +169,23 @@ public struct LorvexWeekReviewPage: View {
   @State private var scope = WeekJournalScope.all
   @State private var selectedBlocker: ReviewBlocker?
   @State private var receipts: [JournalFollowUpTask] = []
-  @State private var readDays: Set<String> = []
-  @State private var creationRevision = 0
+  @State private var historyResult: HistoryResult?
+  @State private var reloadCount = 0
 
   private struct FollowUpRead: Equatable {
     let days: [String]
     let revision: UInt64?
-    let creation: Int
+    let reloadCount: Int
+  }
+
+  private enum HistoryResult: Equatable {
+    case loaded(FollowUpRead)
+    case failed(FollowUpRead)
   }
 
   private var followUpRead: FollowUpRead {
     FollowUpRead(days: days.filter { $0.blockers.trimmedNilIfEmpty != nil }.map(\.date),
-      revision: followUp?.history?.revision, creation: creationRevision)
+      revision: followUp?.history?.revision, reloadCount: reloadCount)
   }
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
@@ -247,7 +252,7 @@ public struct LorvexWeekReviewPage: View {
                 plannedDay: task.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
                 status: task.status, sourceDay: blocker.day, excerpt: blocker.text)
               if !receipts.contains(where: { $0.id == task.id }) { receipts.append(receipt) }
-              creationRevision += 1
+              reloadCount += 1
             }, plannedDate: monday)
         }
       }
@@ -258,12 +263,12 @@ public struct LorvexWeekReviewPage: View {
     guard let history = followUp?.history else { return }
     do {
       let tasks = try await history.core.loadJournalFollowUpTasks(days: request.days)
-      guard !Task.isCancelled, creationRevision == request.creation else { return }
+      guard !Task.isCancelled, followUpRead == request else { return }
       receipts = tasks
-      readDays = Set(request.days)
+      historyResult = .loaded(request)
     } catch {
-      guard !Task.isCancelled else { return }
-      readDays = Set(request.days)
+      guard !Task.isCancelled, followUpRead == request else { return }
+      historyResult = .failed(request)
       await history.onError(error)
     }
   }
@@ -306,6 +311,13 @@ public struct LorvexWeekReviewPage: View {
   @ViewBuilder
   private var retrospective: some View {
     let visibleDays = self.visibleDays
+    if historyResult == .failed(followUpRead) {
+      Button { reloadCount += 1 } label: {
+        Label(String(localized: "review.week.reload_tasks", defaultValue: "Reload linked tasks",
+          bundle: CoreL10n.bundle), systemImage: "arrow.clockwise")
+      }
+      .accessibilityIdentifier("review.followup.retry")
+    }
     if !days.isEmpty {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         ForEach(visibleDays, id: \.date) { entry in
@@ -493,7 +505,7 @@ public struct LorvexWeekReviewPage: View {
             .accessibilityHint(WeekJournalCopy.openTask)
             .accessibilityIdentifier("review.followup.receipt")
           }
-          if linked.isEmpty, let followUp, followUp.history == nil || readDays.contains(blocker.day) {
+          if linked.isEmpty, let followUp, followUp.history == nil || historyResult == .loaded(followUpRead) {
             Button { selectedBlocker = blocker } label: {
               Label(WeekJournalCopy.plan, systemImage: "calendar.badge.plus")
                 .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))

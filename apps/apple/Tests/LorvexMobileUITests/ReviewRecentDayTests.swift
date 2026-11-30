@@ -2,6 +2,45 @@ import UIKit
 import XCTest
 
 final class ReviewRecentDayTests: XCTestCase {
+  @MainActor func testWeeklyBlockerReopensItsTaskAfterRelaunch() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    let marker = String(UUID().uuidString.prefix(5))
+    let blocker = app.textFields["review.daily.blockers"]
+    if !blocker.exists {
+      let add = app.buttons["review.daily.add.blockers"]
+      XCTAssertTrue(add.waitForExistence(timeout: 10))
+      add.tap()
+    }
+    blocker.tap()
+    blocker.typeText("Need the drawings " + marker)
+    let week = app.buttons["Week"].firstMatch
+    week.tap()
+    let plan = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND value CONTAINS %@",
+      "review.followup.plan.", marker)).firstMatch
+    XCTAssertTrue(plan.waitForExistence(timeout: 10))
+    plan.tap()
+    let title = "Request drawings " + marker
+    let field = app.textFields["review.followup.title"]
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    field.tap()
+    field.typeText(title)
+    app.buttons["review.followup.save"].tap()
+    let task = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+      "review.followup.receipt", title)).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 10))
+    app.terminate()
+    openReview(app)
+    week.tap()
+    XCTAssertTrue(task.waitForExistence(timeout: 10))
+    XCTAssertFalse(plan.exists)
+    task.tap()
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+  }
+
   @MainActor func testWriteYesterdayAndReturnToToday() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

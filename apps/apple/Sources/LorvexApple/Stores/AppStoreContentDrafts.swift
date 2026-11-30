@@ -188,19 +188,20 @@ extension AppStore {
     }
     guard dailyReviewEditorDate == savingDate else { return false }
     guard !dailyReviewDraftMatchesLoaded else { return true }
-    let submitted = dailyReviewDraftValues
-    let base = DailyReviewDraftValues(review: dailyReview)
+    let edit = DailyReviewDraftWrite(
+      date: savingDate, base: .init(review: dailyReview), submitted: dailyReviewDraftValues)
     let id = UUID()
     let write = Task { [core] in
       defer {
         if dailyReviewStorage.pendingSave?.id == id { dailyReviewStorage.pendingSave = nil }
       }
       do {
-        let saved = try await core.saveDailyReviewEdits(date: savingDate, base: base, draft: submitted)
+        let saved = try await core.saveDailyReviewEdits(date: savingDate, base: edit.base, draft: edit.submitted)
         guard dailyReviewStorage.pendingSave?.id == id else { return false }
         if dailyReviewEditorDate == savingDate {
+          dailyReviewDraftValues = dailyReviewDraftValues.rebased(
+            from: edit.expectedDraft(over: dailyReview), onto: .init(review: saved))
           dailyReview = saved
-          dailyReviewDraftValues = dailyReviewDraftValues.rebased(from: submitted, onto: .init(review: saved))
         }
         dailyReviewStorage.weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayDateString)
         return true
@@ -209,7 +210,7 @@ extension AppStore {
         return false
       }
     }
-    dailyReviewStorage.pendingSave = .init(id: id, date: savingDate, draft: submitted, task: write)
+    dailyReviewStorage.pendingSave = .init(id: id, edit: edit, task: write)
     return await write.value
   }
 
@@ -231,16 +232,8 @@ extension AppStore {
   /// incoming review and the Mac field being edited keeps the user's text.
   func adoptLoadedDailyReview(_ loaded: DailyReviewEntry?, readFor date: String) {
     guard dailyReviewEditorDate == date else { return }
-    let base = DailyReviewDraftValues(review: dailyReview)
+    dailyReviewDraftValues = dailyReviewDraftValues.adopting(loaded, replacing: dailyReview, on: date,
+      pending: dailyReviewStorage.pendingSave?.edit)
     dailyReview = loaded
-    let current = dailyReviewDraftValues
-    let merged = current.rebased(from: base, onto: .init(review: loaded))
-    if let saving = dailyReviewStorage.pendingSave, saving.date == date {
-      // A refresh can see our write before the await returns. Preserve later
-      // keystrokes even when they restored a field to its pre-save value.
-      dailyReviewDraftValues = current.rebased(from: saving.draft, onto: merged)
-    } else {
-      dailyReviewDraftValues = merged
-    }
   }
 }

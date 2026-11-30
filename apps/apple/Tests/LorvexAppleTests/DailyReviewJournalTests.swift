@@ -61,12 +61,17 @@ struct DailyReviewJournalTests {
     await store.refresh()
     #expect(store.dailyReviewBlockersDraft.isEmpty)
     #expect(store.dailyReviewWinsDraft == "Sent the draft")
+    _ = try await core.preview.importDailyReview(date: day, summary: "", mood: nil,
+      energyLevel: nil, wins: "Got feedback", blockers: "Waiting", learnings: nil)
+    await store.refresh()
+    #expect(store.dailyReviewBlockersDraft.isEmpty)
+    #expect(store.dailyReviewWinsDraft == "Got feedback")
     await gate.release()
     _ = await saving.value
     #expect(await store.flushPendingAutosaveDraftsForTermination())
     let saved = try #require(try await core.loadDailyReview(date: day))
     #expect(saved.blockers == nil)
-    #expect(saved.wins == "Sent the draft")
+    #expect(saved.wins == "Got feedback")
   }
 
   @Test("Clearing the last optional prompt keeps its editor available to type the replacement")

@@ -39,7 +39,7 @@ public final class MobileStore {
   @ObservationIgnored var timesWhenDayTimesWereSuggested: [LorvexTask.ID: Range<Int>] = [:]
   public internal(set) var isSuggestingDayTimes = false
   public internal(set) var isSavingDayTimes = false
-  var dailyReviewSave: Task<Bool, Never>?
+  var dailyReviewSave: (edit: DailyReviewDraftWrite, task: Task<Bool, Never>)?
   public var isSavingReview: Bool { dailyReviewSave != nil }
   public internal(set) var memory: MemorySnapshot?
   public internal(set) var selectedMemoryKey: MemoryEntry.ID?

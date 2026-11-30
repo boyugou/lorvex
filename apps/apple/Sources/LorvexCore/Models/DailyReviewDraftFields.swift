@@ -83,7 +83,36 @@ public struct DailyReviewDraftFields: Equatable, Sendable {
       energy: energy == base.energy ? latest.energy : energy)
   }
 
+  /// A read can observe the old entry or the write already committed. In
+  /// either case a running write's local changes belong in the comparison
+  /// baseline, so undoing a field while it saves remains a new edit.
+  public func adopting(_ incoming: DailyReviewEntry?, replacing previous: DailyReviewEntry?,
+    on date: String, pending write: DailyReviewDraftWrite?) -> Self {
+    guard let write, write.date == date else {
+      return rebased(from: .init(review: previous), onto: .init(review: incoming))
+    }
+    return rebased(from: write.expectedDraft(over: previous), onto: write.expectedDraft(over: incoming))
+  }
+
   private func isValidRating(_ value: Int?) -> Bool {
     value.map { (1...5).contains($0) } ?? true
+  }
+}
+
+/// The immutable inputs of a journal write, kept until the editor receives
+/// its result. Peer updates to other fields still flow through during the write.
+public struct DailyReviewDraftWrite: Sendable {
+  public let date: String
+  public let base: DailyReviewDraftFields
+  public let submitted: DailyReviewDraftFields
+
+  public init(date: String, base: DailyReviewDraftFields, submitted: DailyReviewDraftFields) {
+    self.date = date
+    self.base = base
+    self.submitted = submitted
+  }
+
+  public func expectedDraft(over entry: DailyReviewEntry?) -> DailyReviewDraftFields {
+    submitted.rebased(from: base, onto: .init(review: entry))
   }
 }

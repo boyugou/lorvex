@@ -214,25 +214,23 @@ extension MobileStore {
     // Pin the day being saved: a background refresh can move `selectedReviewDate`
     // across the awaits below, which would otherwise mix the saved day's review
     // with a different day's evidence.
-    let date = selectedReviewDate
-    let draft = dailyReviewDraft
-    let base = MobileDailyReviewDraft(review: dailyReview)
+    let edit = DailyReviewDraftWrite(
+      date: selectedReviewDate, base: .init(review: dailyReview), submitted: dailyReviewDraft)
     let save = Task {
       defer { dailyReviewSave = nil }
-      return await writeDailyReview(draft, base: base, on: date, playsFeedback: playsFeedback)
+      return await writeDailyReview(edit, playsFeedback: playsFeedback)
     }
-    dailyReviewSave = save
+    dailyReviewSave = (edit, save)
     return await save.value
   }
 
-  private func writeDailyReview(
-    _ submitted: MobileDailyReviewDraft, base: MobileDailyReviewDraft, on savingDate: String, playsFeedback: Bool
-  ) async -> Bool {
+  private func writeDailyReview(_ edit: DailyReviewDraftWrite, playsFeedback: Bool) async -> Bool {
     do {
-      let saved = try await core.saveDailyReviewEdits(date: savingDate, base: base, draft: submitted)
-      if selectedReviewDate == savingDate {
+      let saved = try await core.saveDailyReviewEdits(date: edit.date, base: edit.base, draft: edit.submitted)
+      if selectedReviewDate == edit.date {
+        dailyReviewDraft = dailyReviewDraft.rebased(
+          from: edit.expectedDraft(over: dailyReview), onto: .init(review: saved))
         dailyReview = saved
-        dailyReviewDraft = dailyReviewDraft.rebased(from: submitted, onto: .init(review: saved))
       }
       weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayString)
       if playsFeedback { feedbackProvider.playFeedback(.contentSaved) }
@@ -263,9 +261,8 @@ extension MobileStore {
   /// the incoming review while the field being edited keeps the user’s text.
   func adoptLoadedDailyReview(_ loaded: DailyReviewEntry?, readFor date: String) {
     guard selectedReviewDate == date else { return }
-    let base = MobileDailyReviewDraft(review: dailyReview)
+    dailyReviewDraft = dailyReviewDraft.adopting(loaded, replacing: dailyReview, on: date, pending: dailyReviewSave?.edit)
     dailyReview = loaded
-    dailyReviewDraft = dailyReviewDraft.rebased(from: base, onto: .init(review: loaded))
     reviewDraftDate = date
   }
 
@@ -287,7 +284,7 @@ extension MobileStore {
   public func flushDailyReviewDraftIfNeeded() async -> Bool {
     let date = selectedReviewDate
     while let pending = dailyReviewSave {
-      guard await pending.value else { return false }
+      guard await pending.task.value else { return false }
     }
     guard selectedReviewDate == date, !dailyReviewDraftMatchesLoaded, selectedReviewDayIsEditable,
       reviewDraftDate == date, !isLoadingDailyReviewDraft

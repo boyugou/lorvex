@@ -11,6 +11,45 @@ private actor ReviewWriteCounter {
   func record() { count += 1 }
 }
 
+@MainActor
+@Test
+func mobileReviewAutosaveKeepsAnUndoWhenSyncReadsThePendingWrite() async throws {
+  let core = StubCoreService(preview: try makeInMemoryCore())
+  let store = MobileStore(core: core)
+  await store.refresh()
+  await store.loadDailyReviewDraft()
+  let date = store.selectedReviewDate
+  let gate = ReviewGate()
+  core.upsertDailyReviewGate = { await gate.hold() }
+  store.dailyReviewDraft.blockers = "Waiting on drawings"
+  store.dailyReviewDraft.mood = 2
+  let saving = Task { await store.flushDailyReviewDraftIfNeeded() }
+  await gate.waitUntilHeld()
+  core.upsertDailyReviewGate = nil
+  store.dailyReviewDraft.blockers = ""
+  store.dailyReviewDraft.mood = nil
+  _ = try await core.preview.importDailyReview(date: date, summary: "", mood: 2,
+    energyLevel: nil, wins: "Sent the draft", blockers: "Waiting on drawings", learnings: nil)
+  await store.refresh()
+  #expect(store.dailyReviewDraft.blockers.isEmpty)
+  #expect(store.dailyReviewDraft.mood == nil)
+  #expect(store.dailyReviewDraft.wins == "Sent the draft")
+  _ = try await core.preview.importDailyReview(date: date, summary: "", mood: 2,
+    energyLevel: nil, wins: "Got feedback", blockers: "Waiting on drawings", learnings: nil)
+  await store.loadDailyReviewDraft()
+  #expect(store.dailyReviewDraft.wins == "Got feedback")
+  _ = try await core.preview.importDailyReview(date: date, summary: "", mood: 2,
+    energyLevel: nil, wins: "Approved", blockers: "Waiting on drawings", learnings: nil)
+  await gate.release()
+  #expect(await saving.value)
+  #expect(store.dailyReviewDraft.wins == "Approved")
+  #expect(await store.flushDailyReviewDraftIfNeeded())
+  let saved = try #require(try await core.loadDailyReview(date: date))
+  #expect(saved.blockers == nil)
+  #expect(saved.mood == nil)
+  #expect(saved.wins == "Approved")
+}
+
 /// The review saves when a field loses focus, a rating changes, the page
 /// disappears or the app goes to the background. A save stores each section
 /// trimmed, and any of these can come right after a space or a line break the

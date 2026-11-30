@@ -9,8 +9,7 @@ struct AppStoreDailyReviewStorage {
   var pendingWeek: (request: UUID, endingOn: String)?
   struct Save {
     let id: UUID
-    let date: String
-    let draft: DailyReviewDraftValues
+    let edit: DailyReviewDraftWrite
     let task: Task<Bool, Never>
   }
   var pendingSave: Save?

@@ -28,6 +28,29 @@ struct CalendarDuplicateGroupingTests {
     #expect(a.combinedEventCopies.isEmpty)
   }
 
+  @MainActor @Test func weeklyAgendaOpensTheChosenCalendarCopyOnTheClickedDay() async throws {
+    let store = AppStore(core: try makeInMemoryCore())
+    var a = Self.event("one")
+    a.endDate = "2026-11-17"
+    var b = a
+    b.id = "two"
+    b.origin = .init(calendarID: "b", calendarTitle: "Second calendar")
+    let days = LorvexAgendaDay.build(todayKey: "2026-11-15", events: [a, b], tasks: [])
+    let secondDay = try #require(days.last?.groupingDuplicates(.strict))
+    #expect(secondDay.key == "2026-11-17")
+    #expect(secondDay.reviewItems.count == 1)
+    let copies = try #require(secondDay.events.first?.displayCopies)
+    #expect(copies.map(\.id) == [a.id, b.id])
+    #expect(secondDay.groupingDuplicates(.off).reviewItems.count == 2)
+
+    store.calendarTimeline = .init(from: a.startDate, to: secondDay.key, events: [a, b], truncated: false, nextOffset: nil)
+    let chosen = try #require(copies.last)
+    store.showEventInCalendar(chosen, onDayKey: secondDay.key)
+    #expect(store.selection == .calendar)
+    #expect(store.calendarPendingDayKey == secondDay.key)
+    #expect(store.selectedCalendarEvent?.id == b.id)
+  }
+
   @Test(arguments: [
     "location", "notes", "url", "organizer", "attendee", "response", "recurrence", "sourceContext",
     "timezone",

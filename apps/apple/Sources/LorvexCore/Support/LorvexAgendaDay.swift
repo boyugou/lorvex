@@ -22,6 +22,10 @@ public struct LorvexAgendaDay: Identifiable, Equatable, Sendable {
     self.tasks = tasks
   }
 
+  public func groupingDuplicates(_ grouping: CalendarDuplicateGrouping) -> Self {
+    Self(key: key, events: grouping.events(events), tasks: tasks)
+  }
+
   /// The same all-day and timed rows that Today will show, followed by the
   /// tasks that still have no time slot. A future agenda has no clock marker.
   public var reviewItems: [LorvexTodayTimelineItem] {

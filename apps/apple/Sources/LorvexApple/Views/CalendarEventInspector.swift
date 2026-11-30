@@ -3,7 +3,7 @@ import SwiftUI
 
 /// An event's detail panel: the Calendar workspace's third pane, which opens
 /// when an event is clicked, the main window's inspector for an event opened
-/// from Today's schedule, and the popover an event row opens in Daily Review.
+/// from Today's schedule, and the popover an event row opens in Review.
 /// Imported (non-`editable`) events render read-only with a "managed by
 /// source" note. Resolving the event by id (via the caller) keeps it live
 /// across timeline refreshes.
@@ -329,5 +329,21 @@ struct CalendarEventInspector: View {
     String(
       localized: "calendar.event.field.calendar", defaultValue: "Calendar", table: "Localizable",
       bundle: LorvexL10n.bundle)
+  }
+}
+
+/// The same detail and calendar handoff from either review agenda.
+struct ReviewCalendarEventPreview: View {
+  let event: CalendarTimelineEvent
+  let resolveSource: (CalendarTimelineEvent) async -> EventKitEventSource?
+  let openCalendar: (CalendarTimelineEvent) -> Void
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    CalendarEventInspector(event: event, actions: .preview { copy in
+      dismiss()
+      openCalendar(copy)
+    }, close: { dismiss() }, resolveSource: resolveSource, fixedWidth: 340)
+      .onExitCommand { dismiss() }
   }
 }

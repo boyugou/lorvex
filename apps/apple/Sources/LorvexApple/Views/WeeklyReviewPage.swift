@@ -11,6 +11,7 @@ import SwiftUI
 struct WeeklyReviewPage: View {
   @Bindable var store: AppStore
   let openDay: (String) -> Void
+  @Environment(\.openWindow) private var openWindow
   @Environment(\.undoManager) private var undoManager
   @State private var weekAhead: [LorvexAgendaDay]?
   @State private var inspectedTask: ReviewTaskSheet.Selection?
@@ -41,7 +42,8 @@ struct WeeklyReviewPage: View {
               completion: .init(label: TaskDisplayText.completionToggle(isDone: false)) { id in
                 await store.completeTask(id: id, undoManager: undoManager)
               },
-              weekAhead: store.isViewingCurrentWeek ? weekAhead.map { ($0, Self.weekAheadWords) } : nil,
+              weekAhead: visibleAgenda.map { ($0, Self.weekAheadWords) },
+              eventPreview: eventPreview,
               shape: shape.flatMap { loaded in
                 guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayDateString) else { return nil }
                 return (loaded, Self.shapeWords)
@@ -67,9 +69,28 @@ struct WeeklyReviewPage: View {
     .accessibilityIdentifier("reviews.weekly")
     .task(id: store.weekReviewReadKey) {
       if let loaded = await store.loadWeekShape(), !Task.isCancelled { shape = loaded }
+    }
+    .task(id: AgendaReadKey(week: store.weekReviewReadKey, calendar: store.calendarTimelineLoadToken)) {
       guard store.isViewingCurrentWeek else { return }
       if let loaded = await store.loadWeekAheadAgenda(), !Task.isCancelled { weekAhead = loaded }
     }
+  }
+
+  private var visibleAgenda: [LorvexAgendaDay]? {
+    guard store.isViewingCurrentWeek else { return nil }
+    return weekAhead?.map { $0.groupingDuplicates(store.calendarDuplicateGrouping) }
+  }
+
+  private func eventPreview(_ event: CalendarTimelineEvent, on day: String) -> AnyView {
+    AnyView(ReviewCalendarEventPreview(event: event, resolveSource: store.calendarEventSource(for:)) { copy in
+      store.showEventInCalendar(copy, onDayKey: day)
+      openWindow(.main)
+    })
+  }
+
+  private struct AgendaReadKey: Equatable {
+    let week: WeekReviewReadKey
+    let calendar: Int
   }
 
   static var shapeWords: LorvexWeekShapeStrip.Words {

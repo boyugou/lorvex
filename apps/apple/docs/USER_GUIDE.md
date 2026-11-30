@@ -3879,7 +3879,10 @@ The rest of the page covers the week's activity.
 - How many ideas wait in Someday.
 
 On Mac, task details open over the weekly review. Close the detail to return
-to the same week. Your AI client can read a summary of the week through the
+to the same week. Select an event in **The Week Ahead** to see its full time,
+location and calendar details. Press **Esc** to return to the expanded day, or
+choose **Show in Lorvex Calendar** to open the event on the day you selected.
+Your AI client can read a summary of the week through the
 `get_weekly_brief` tool.
 
 On iPhone and iPad, **Share Daily** and **Share Weekly** in the Review toolbar

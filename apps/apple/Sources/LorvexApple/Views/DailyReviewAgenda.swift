@@ -32,16 +32,7 @@ struct DailyReviewAgenda: View {
             get: { inspectedEventID == event.id },
             set: { if !$0 && inspectedEventID == event.id { inspectedEventID = nil } }
           )) {
-            CalendarEventInspector(
-              event: event,
-              actions: .preview { copy in
-                inspectedEventID = nil
-                openCalendar(copy)
-              },
-              close: { inspectedEventID = nil },
-              resolveSource: resolveSource,
-              fixedWidth: 340)
-              .onExitCommand { inspectedEventID = nil }
+            ReviewCalendarEventPreview(event: event, resolveSource: resolveSource, openCalendar: openCalendar)
           }
           .onDisappear { if inspectedEventID == event.id { inspectedEventID = nil } }
         case .task(let task):

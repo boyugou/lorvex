@@ -121,8 +121,7 @@ struct DailyReviewForm: View {
 
   private var groupedTomorrow: LorvexAgendaDay? {
     guard let tomorrow, tomorrow.key == tomorrowKey else { return nil }
-    return LorvexAgendaDay(key: tomorrow.key,
-      events: store.calendarDuplicateGrouping.events(tomorrow.events), tasks: tomorrow.tasks)
+    return tomorrow.groupingDuplicates(store.calendarDuplicateGrouping)
   }
 
   private var tomorrowPreview: LorvexAgendaDay? {

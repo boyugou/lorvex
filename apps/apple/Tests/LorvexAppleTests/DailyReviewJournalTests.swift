@@ -76,7 +76,6 @@ struct DailyReviewJournalTests {
     await store.refresh()
     let day = store.selectedReviewDate
     store.dailyReviewBlockersDraft = "First draft"
-    await store.saveDailyReviewDraft()
     let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day))
     let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 780),
       styleMask: [.borderless], backing: .buffered, defer: false)
@@ -84,6 +83,7 @@ struct DailyReviewJournalTests {
     defer { window.contentView = nil }
     host.layoutSubtreeIfNeeded()
     let editor = try #require(note(in: host, prompt: ReviewCalmCopy.blockersPrompt))
+    await store.flushDailyReviewDraftIfNeeded()
     editor.insertText("", replacementRange: NSRange(location: 0, length: (editor.string as NSString).length))
     await store.flushDailyReviewDraftIfNeeded()
     host.layoutSubtreeIfNeeded()
@@ -255,6 +255,32 @@ struct DailyReviewJournalTests {
     #expect(store.dailyReviewSummaryDraft == "Edited while loading")
   }
 
+  @Test("A quiet day centers the writer and shows a saved rating when it arrives")
+  func emptyDayAndLateRating() async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core)
+    await store.refresh()
+    let day = store.selectedReviewDate
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day))
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1100, height: 700),
+      styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let editor = try #require(note(in: host))
+    let scroll = try #require(editor.enclosingScrollView)
+    let frame = host.convert(scroll.bounds, from: scroll)
+    #expect(frame.width < 660)
+    #expect(abs(frame.midX - host.bounds.midX) < 12)
+
+    let rating = try await core.importDailyReview(date: day, summary: "", mood: 4,
+      energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+    store.adoptLoadedDailyReview(rating, readFor: day)
+    host.layoutSubtreeIfNeeded()
+    #expect(note(in: host) == nil)
+    #expect(store.dailyReviewMood == 4)
+  }
+
   @Test("The journal opens above the fold with nine habits and keeps its editor when resized")
   func reflectionOnFirstScreen() async throws {
     let core = try makeInMemoryCore()
@@ -306,6 +332,13 @@ struct DailyReviewJournalTests {
     #expect(saved?.wins == "Booked the studio.")
     #expect(store.dailyReviewSummaryDraft.isEmpty)
     #expect(try await core.loadDailyReview(date: yesterday) == nil)
+
+    host.layoutSubtreeIfNeeded()
+    #expect(note(in: host) != nil, "An unwritten day opens ready to write.")
+    await store.selectReviewDay(day)
+    host.layoutSubtreeIfNeeded()
+    #expect(store.dailyReview?.summary == "One thing worth remembering.")
+    #expect(note(in: host) == nil, "Reopening today shows the saved reflection for reading.")
   }
 }
 

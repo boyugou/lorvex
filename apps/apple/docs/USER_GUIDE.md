@@ -3807,7 +3807,7 @@ The **Review** workspace opens on today's review, one page per day:
   On Mac, select a word on either scale, or select it again to clear it.
 - **Tomorrow** shows the next day while you review today. All-day events
   come first. Timed work and meetings follow in clock order, with untimed
-  tasks at the end. On Mac, expand the three-row preview to see the rest.
+  tasks at the end. On Mac, this preview appears when tomorrow has plans. Expand it to see more than three rows.
 - A **Note** field. The rarer **Wins**, **Blockers**, and **Learnings** fields
   fold behind one line under it.
 
@@ -3818,9 +3818,9 @@ there even if that day was blank. Pause while writing to see **Saved** beside
 earlier mobile review show the day’s context while you write.
 
 Select a date in the weekly journal to read its writing and ratings. On mobile,
-choose **Edit** to amend a recent entry. On Mac, a saved past entry shows the
+choose **Edit** to amend a recent entry. On Mac, reopening a saved entry, including today’s, shows the
 fields you filled in. Choose **Edit** to amend a recent entry and **Done** to
-return to reading. Today and recent days without an entry open ready to write.
+return to reading. An editable day with no entry opens ready to write. Autosave keeps the editor open while you write.
 
 Use the Mac toolbar arrows or date chip to open another day. The date chip offers **Today** and
 **Yesterday** in Daily, or **This Week** and **Last week** in Weekly. The

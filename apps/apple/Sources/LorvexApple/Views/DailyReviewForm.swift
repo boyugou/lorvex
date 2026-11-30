@@ -13,7 +13,7 @@ struct DailyReviewForm: View {
   @Environment(\.undoManager) private var undoManager
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var focusedField: String?
-  @State private var readingPastEntry: Bool?
+  @State private var readingSavedEntry: Bool?
   @State private var finishingEdit = false
   @State private var expandedPrompts: Bool?
   @State private var habits: [LorvexHabit] = []
@@ -27,7 +27,9 @@ struct DailyReviewForm: View {
   var body: some View {
     GeometryReader { geometry in
       let dayEvents = events
-      let wide = geometry.size.width >= 860 && dynamicTypeSize < .xxLarge
+      let tomorrowWithPlans = tomorrowPreview
+      let hasContext = !habits.isEmpty || !dayEvents.isEmpty || tomorrowWithPlans != nil
+      let wide = hasContext && geometry.size.width >= 860 && dynamicTypeSize < .xxLarge
       let layout = wide
         ? AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.xl))
         : AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xl))
@@ -47,7 +49,7 @@ struct DailyReviewForm: View {
               stillOpen
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !habits.isEmpty || !dayEvents.isEmpty || (isReviewingToday && tomorrow != nil) {
+            if hasContext {
               VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
                 if !dayEvents.isEmpty {
                   agenda(LorvexAgendaDay(key: date, events: dayEvents, tasks: []),
@@ -55,7 +57,9 @@ struct DailyReviewForm: View {
                     identifier: "reviews.daily.calendar")
                 }
                 habitList
-                tomorrowSection
+                if let day = tomorrowWithPlans {
+                  agenda(day, label: Copy.tomorrowLabel, identifier: "reviews.daily.tomorrow")
+                }
               }
               .frame(width: wide ? min(338, geometry.size.width * 0.31) : nil, alignment: .leading)
               .frame(maxWidth: wide ? nil : .infinity, alignment: .leading)
@@ -119,6 +123,11 @@ struct DailyReviewForm: View {
     guard let tomorrow, tomorrow.key == tomorrowKey else { return nil }
     return LorvexAgendaDay(key: tomorrow.key,
       events: store.calendarDuplicateGrouping.events(tomorrow.events), tasks: tomorrow.tasks)
+  }
+
+  private var tomorrowPreview: LorvexAgendaDay? {
+    guard isReviewingToday, let day = groupedTomorrow, !day.events.isEmpty || !day.tasks.isEmpty else { return nil }
+    return day
   }
 
   private var isReviewingToday: Bool { date == store.logicalTodayDateString }
@@ -226,15 +235,6 @@ struct DailyReviewForm: View {
     }
   }
 
-  /// What tomorrow already holds, shown while the review is of today, so the
-  /// day closes on what comes next.
-  @ViewBuilder
-  private var tomorrowSection: some View {
-    if isReviewingToday, let day = groupedTomorrow {
-      agenda(day, label: Copy.tomorrowLabel, identifier: "reviews.daily.tomorrow")
-    }
-  }
-
   private func agenda(_ day: LorvexAgendaDay, label: String, identifier: String) -> some View {
     DailyReviewAgenda(day: day, title: label, identifier: identifier,
       resolveSource: { await store.calendarEventSource(for: $0) }) { event in
@@ -252,8 +252,8 @@ struct DailyReviewForm: View {
   }
 
   private var readingEntry: DailyReviewEntry? {
-    guard !isReviewingToday, let entry = storedEntry, entry.hasJournalContent,
-      readingPastEntry ?? store.dailyReviewDraftMatchesLoaded else { return nil }
+    guard let entry = storedEntry, entry.hasJournalContent,
+      readingSavedEntry ?? store.dailyReviewDraftMatchesLoaded else { return nil }
     return entry
   }
 
@@ -267,7 +267,7 @@ struct DailyReviewForm: View {
         Spacer()
         if entry != nil {
           Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)) {
-            readingPastEntry = false
+            readingSavedEntry = false
           }
           .accessibilityIdentifier("reviews.daily.editEntry")
         } else {
@@ -276,7 +276,7 @@ struct DailyReviewForm: View {
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
           }
-          if !isReviewingToday, storedEntry?.hasJournalContent == true || !store.dailyReviewDraftMatchesLoaded {
+          if storedEntry?.hasJournalContent == true || !store.dailyReviewDraftMatchesLoaded {
             Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable",
               bundle: LorvexL10n.bundle), action: finishEditing)
             .disabled(finishingEdit)
@@ -286,12 +286,11 @@ struct DailyReviewForm: View {
       }
       if let entry {
         LorvexJournalEntryBody(review: entry, feeling: Copy.feelWord, energy: Copy.energyWord)
-          .onAppear { readingPastEntry = true }
+          .onAppear { readingSavedEntry = true }
       } else {
         journalFields
           .onAppear {
-            // The first autosave on a blank past day must keep the writer and its insertion point.
-            if !isReviewingToday { readingPastEntry = false }
+            if !store.dailyReviewDraftMatchesLoaded { readingSavedEntry = false }
           }
       }
     }
@@ -315,7 +314,7 @@ struct DailyReviewForm: View {
       guard store.selectedReviewDate == date, store.dailyReviewDraftMatchesLoaded,
         storedEntry?.hasJournalContent == true else { return }
       focusedField = nil
-      readingPastEntry = true
+      readingSavedEntry = true
     }
   }
 
@@ -353,6 +352,14 @@ struct DailyReviewForm: View {
     }
   }
 
+  // The first local change owns the editor until Done, even after autosave.
+  private func journalBinding<Value>(_ value: Binding<Value>) -> Binding<Value> {
+    Binding(get: { value.wrappedValue }, set: {
+      readingSavedEntry = false
+      value.wrappedValue = $0
+    })
+  }
+
   private var ratings: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       scale(Copy.feelLabel, symbol: "face.smiling", value: $store.dailyReviewMood,
@@ -375,7 +382,7 @@ struct DailyReviewForm: View {
       Label(label, systemImage: symbol)
         .font(LorvexDesign.Typography.primaryEmphasis)
         .accessibilityAddTraits(.isHeader)
-      LorvexRatingScale(value: value, levelLabel: word, accessibilityLabel: dotLabel,
+      LorvexRatingScale(value: journalBinding(value), levelLabel: word, accessibilityLabel: dotLabel,
         identifierPrefix: identifier, compact: true)
     }
   }
@@ -390,10 +397,12 @@ struct DailyReviewForm: View {
   private func editor(
     _ prompt: String, label: String, text: Binding<String>, minHeight: CGFloat, id: String
   ) -> some View {
-    LorvexPlainTextEditor(text: text, placeholder: prompt, minHeight: minHeight,
+    LorvexPlainTextEditor(text: journalBinding(text), placeholder: prompt, minHeight: minHeight,
       fontSize: 15, growsWithContent: true, onFocusChange: { focused in
-        if focused { focusedField = id }
-        else if focusedField == id { focusedField = nil }
+        if focused {
+          readingSavedEntry = false
+          focusedField = id
+        } else if focusedField == id { focusedField = nil }
       })
       .accessibilityLabel(label)
       .accessibilityIdentifier(id)

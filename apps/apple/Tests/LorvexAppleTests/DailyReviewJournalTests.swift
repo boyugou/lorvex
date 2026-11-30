@@ -40,6 +40,50 @@ struct DailyReviewJournalTests {
     #expect(try await core.loadDailyReview(date: yesterday) == nil)
   }
 
+  @Test("Repeated back commands count every day and preserve the visible draft during a slow read")
+  func dayStepsUseLatestRequest() async throws {
+    let core = StubCoreService(preview: try makeInMemoryCore())
+    let store = AppStore(core: core)
+    await store.refresh()
+    let today = store.selectedReviewDate
+    let target = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -2))
+    let gate = ReviewGate()
+    core.loadDailyReviewGate = { await gate.hold() }
+    let first = Task { await store.stepReviewDay(by: -1) }
+    await gate.waitUntilHeld()
+    #expect(!ReviewsNavigationState(store: store, mode: .daily).isViewingCurrent)
+    #expect(store.selectedReviewDate == today)
+    store.dailyReviewSummaryDraft = "Finish this thought."
+    core.loadDailyReviewGate = nil
+    await store.stepReviewDay(by: -1)
+    await gate.release()
+    await first.value
+    #expect(store.selectedReviewDate == target)
+    #expect(try await core.loadDailyReview(date: today)?.summary == "Finish this thought.")
+    await store.stepReviewDay(by: 3)
+    #expect(store.selectedReviewDate == today)
+  }
+
+  @Test("Review shortcuts use the product day and name the previous period in the current locale")
+  func datePickerUsesReviewPeriods() async throws {
+    let core = try makeInMemoryCore()
+    _ = try await core.setPreference(key: "timezone", value: "Pacific/Kiritimati")
+    let store = AppStore(core: core)
+    await store.refresh()
+    let day = store.logicalTodayDateString
+    for (mode, days, english, chinese) in [(ReviewMode.daily, -1, "Yesterday", "昨天"), (.weekly, -7, "Last week", "上周")] {
+      let history = try #require(ReviewsNavigationState(store: store, mode: mode).history)
+      #expect(LorvexDateFormatters.ymdUTC.string(from: history.through) == day)
+      let previous = try #require(history.previousDate)
+      #expect(LorvexDateFormatters.ymdUTC.string(from: previous) == LorvexDateFormatters.ymdUTCAddingDays(day, days: days))
+      let firstOfMonth = try #require(LorvexDateFormatters.ymdUTC.date(from: "2028-03-01"))
+      #expect(history.weekStart(endingOn: firstOfMonth).map { LorvexDateFormatters.ymdUTC.string(from: $0) }
+        == (mode == .weekly ? "2028-02-24" : nil))
+      #expect(history.previousLabel(locale: Locale(identifier: "en_US")) == english)
+      #expect(history.previousLabel(locale: Locale(identifier: "zh_CN")) == chinese)
+    }
+  }
+
   @Test("The journal opens above the fold with nine habits and keeps its editor when resized")
   func reflectionOnFirstScreen() async throws {
     let core = try makeInMemoryCore()

@@ -27,6 +27,8 @@ struct LorvexDateChip: View {
   var includesTime = false
   /// Earliest selectable instant (reminders refuse the past).
   var minDate: Date? = nil
+  /// A journal offers past periods relative to its logical today.
+  var history: ReviewDateHistory? = nil
   /// What the date is ("Start date"), when the chip sits beside another chip
   /// and VoiceOver needs the name before the date; nil reads the date alone.
   var accessibilityName: String? = nil
@@ -59,6 +61,7 @@ struct LorvexDateChip: View {
         date: date,
         includesTime: includesTime,
         minDate: minDate,
+        history: history,
         onClear: onClear.map { clear in
           {
             clear()
@@ -114,31 +117,44 @@ struct LorvexDateChip: View {
 }
 
 private struct LorvexDateChipPopover: View {
+  @Environment(\.locale) private var locale
   @Environment(\.timeZone) private var timeZone
 
   let date: Date?
   let includesTime: Bool
   let minDate: Date?
+  let history: ReviewDateHistory?
   let onClear: (() -> Void)?
   let onSet: (Date) -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-      HStack(spacing: LorvexDesign.Spacing.xs) {
-        quickAction(
-          String(localized: "date_chip.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle),
-          dayOffset: 0)
-        quickAction(
-          String(localized: "date_chip.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle),
-          dayOffset: 1)
-        quickAction(
-          String(localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle),
-          dayOffset: 7)
+      if let history {
+        ViewThatFits(in: .horizontal) {
+          HStack { historyButtons(history) }
+          VStack(alignment: .leading) { historyButtons(history) }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+      } else {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
+          quickAction(
+            String(localized: "date_chip.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle),
+            dayOffset: 0)
+          quickAction(
+            String(localized: "date_chip.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle),
+            dayOffset: 1)
+          quickAction(
+            String(localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle),
+            dayOffset: 7)
+        }
       }
 
       LorvexMiniMonth(
         selectedDay: date ?? defaultSelection,
-        minDate: minDate
+        minDate: minDate,
+        historyThrough: history?.through,
+        rangeStart: date.flatMap { history?.weekStart(endingOn: $0) }
       ) { day in
         onSet(combine(day: day))
       }
@@ -176,6 +192,14 @@ private struct LorvexDateChipPopover: View {
     }
     .padding(LorvexDesign.Spacing.m)
     .frame(width: 268)
+  }
+
+  @ViewBuilder
+  private func historyButtons(_ history: ReviewDateHistory) -> some View {
+    Button(history.currentLabel) { onSet(history.through) }
+    if let previous = history.previousDate {
+      Button(history.previousLabel(locale: locale)) { onSet(previous) }
+    }
   }
 
   private var defaultSelection: Date {
@@ -219,13 +243,17 @@ private struct LorvexMiniMonth: View {
 
   let selectedDay: Date
   let minDate: Date?
+  let historyThrough: Date?
+  let rangeStart: Date?
   let onPick: (Date) -> Void
 
   @State private var visibleMonth: Date
 
-  init(selectedDay: Date, minDate: Date?, onPick: @escaping (Date) -> Void) {
+  init(selectedDay: Date, minDate: Date?, historyThrough: Date?, rangeStart: Date?, onPick: @escaping (Date) -> Void) {
     self.selectedDay = selectedDay
     self.minDate = minDate
+    self.historyThrough = historyThrough
+    self.rangeStart = rangeStart
     self.onPick = onPick
     _visibleMonth = State(initialValue: Self.startOfMonth(selectedDay))
   }
@@ -285,7 +313,7 @@ private struct LorvexMiniMonth: View {
       if let delta {
         visibleMonth = calendar.date(byAdding: .month, value: delta, to: visibleMonth) ?? visibleMonth
       } else {
-        visibleMonth = Self.startOfMonth(Date(), calendar: calendar)
+        visibleMonth = Self.startOfMonth(historyThrough ?? Date(), calendar: calendar)
       }
     } label: {
       Image(systemName: systemImage)
@@ -294,6 +322,9 @@ private struct LorvexMiniMonth: View {
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .disabled(delta == 1 && historyThrough.map {
+      calendar.compare(visibleMonth, to: $0, toGranularity: .month) != .orderedAscending
+    } == true)
     .help(label)
     .accessibilityLabel(label)
   }
@@ -325,8 +356,9 @@ private struct LorvexMiniMonth: View {
   private func dayCell(_ day: Date) -> some View {
     let inMonth = calendar.isDate(day, equalTo: visibleMonth, toGranularity: .month)
     let isSelected = calendar.isDate(day, inSameDayAs: selectedDay)
-    let isToday = calendar.isDateInToday(day)
-    let disabled = minDate.map { calendar.startOfDay(for: day) < calendar.startOfDay(for: $0) } ?? false
+    let isToday = calendar.isDate(day, inSameDayAs: historyThrough ?? Date())
+    let disabled = minDate.map { calendar.compare(day, to: $0, toGranularity: .day) == .orderedAscending } == true
+      || historyThrough.map { calendar.compare(day, to: $0, toGranularity: .day) == .orderedDescending } == true
     Button {
       onPick(calendar.startOfDay(for: day))
     } label: {
@@ -336,6 +368,15 @@ private struct LorvexMiniMonth: View {
         .foregroundStyle(dayForeground(inMonth: inMonth, isSelected: isSelected, isToday: isToday, disabled: disabled))
         .frame(width: Self.cellSize, height: 30)
         .background {
+          if let rangeStart, (rangeStart...selectedDay).contains(day) {
+            let begins = calendar.isDate(day, inSameDayAs: rangeStart)
+              || calendar.component(.weekday, from: day) == calendar.firstWeekday
+            let ends = isSelected || calendar.component(.weekday, from: day) == (calendar.firstWeekday + 5) % 7 + 1
+            UnevenRoundedRectangle(topLeadingRadius: begins ? 14 : 0, bottomLeadingRadius: begins ? 14 : 0,
+              bottomTrailingRadius: ends ? 14 : 0, topTrailingRadius: ends ? 14 : 0)
+              .fill(Color.accentColor.opacity(0.15))
+              .frame(height: 28)
+          }
           if isSelected {
             Circle().fill(Color.accentColor).frame(width: 28, height: 28)
           } else if isToday {

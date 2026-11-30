@@ -5,7 +5,7 @@ import LorvexCore
 /// the loaded review entry, mood/energy scores, and all section drafts.
 struct AppStoreDailyReviewStorage {
   /// Only the most recent date request may replace the visible entry.
-  var selectionRequest = 0
+  var pendingDay: (request: UUID, date: String)?
   var pendingWeek: (request: UUID, endingOn: String)?
   var dailyReview: DailyReviewEntry?
   /// Date (`YYYY-MM-DD`) the daily editor is anchored to; `nil` means today.
@@ -38,7 +38,7 @@ struct AppStoreDailyReviewStorage {
   var weeklyReviewAnchor: String?
 
   mutating func reset() {
-    selectionRequest &+= 1
+    pendingDay = nil
     pendingWeek = nil
     dailyReviewEditingDate = nil
     dailyReview = nil

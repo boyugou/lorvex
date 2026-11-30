@@ -24,11 +24,12 @@ struct ReviewsNavigationState: Equatable {
   /// The day the chip's month popover opens on: the selected day in Daily
   /// scope, the viewed week's anchor day (its final day) in Weekly scope.
   let chipDate: Date?
+  let history: ReviewDateHistory?
   /// The viewed week's `"YYYY-MM-DD - YYYY-MM-DD"` window rendered as a
   /// localized day range ("Jun 18 – 24"), with its years when the week is not
   /// within the current year.
   let weekRangeTitle: String
-  /// Whether forward navigation has reached today, including a pending weekly step.
+  /// Whether forward navigation has reached today, including a pending step.
   let isViewingCurrent: Bool
 
   @MainActor
@@ -36,12 +37,43 @@ struct ReviewsNavigationState: Equatable {
     let key = mode == .daily
       ? store.selectedReviewDate
       : (store.weeklyReviewAnchor ?? store.logicalTodayDateString)
-    chipDate = LorvexDateFormatters.ymd.date(from: key)
+    chipDate = LorvexDateFormatters.ymdUTC.date(from: key)
+    history = LorvexDateFormatters.ymdUTC.date(from: store.logicalTodayDateString).map {
+      ReviewDateHistory(through: $0, mode: mode)
+    }
     weekRangeTitle = ReviewsWeekRangeFormatter.format(
       store.weeklyReview?.windowTitle ?? "",
       now: LorvexDateFormatters.ymd.date(from: store.logicalTodayDateString) ?? Date())
-    isViewingCurrent = mode == .daily
-      ? store.isViewingCurrentDay : store.weeklyNavigationDate == store.logicalTodayDateString
+    let navigationDate = mode == .daily ? store.dailyNavigationDate : store.weeklyNavigationDate
+    isViewingCurrent = navigationDate == store.logicalTodayDateString
+  }
+}
+
+/// Journal dates are floating Gregorian days. A weekly entry covers the
+/// trailing seven days ending on the chosen day, including across months.
+struct ReviewDateHistory: Equatable {
+  let through: Date
+  let mode: ReviewMode
+  var currentLabel: String { mode.currentPeriodLabel }
+  var previousDate: Date? {
+    LorvexDateFormatters.gregorianCalendar(timeZone: .gmt).date(byAdding: lookback, to: through)
+  }
+
+  private var lookback: DateComponents {
+    mode == .daily ? DateComponents(day: -1) : DateComponents(weekOfMonth: -1)
+  }
+
+  func weekStart(endingOn date: Date) -> Date? {
+    guard mode == .weekly else { return nil }
+    return LorvexDateFormatters.gregorianCalendar(timeZone: .gmt).date(byAdding: .day, value: -6, to: date)
+  }
+
+  func previousLabel(locale: Locale) -> String {
+    let formatter = RelativeDateTimeFormatter()
+    formatter.dateTimeStyle = .named
+    formatter.formattingContext = .beginningOfSentence
+    formatter.locale = locale
+    return formatter.localizedString(from: lookback)
   }
 }
 
@@ -80,8 +112,9 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
         placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
         displayTextOverride: mode == .weekly ? state.weekRangeTitle : nil,
         style: .toolbar,
+        history: state.history,
         onSet: { picked in
-          let day = LorvexDateFormatters.ymd.string(from: picked)
+          let day = LorvexDateFormatters.ymdUTC.string(from: picked)
           Task {
             switch mode {
             case .daily: await store.selectReviewDay(day)
@@ -90,6 +123,7 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
           }
         }
       )
+      .environment(\.timeZone, .gmt)
       .accessibilityIdentifier("reviews.nav.datepicker")
 
       Button {
@@ -106,7 +140,7 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
       .disabled(state.isViewingCurrent)
 
       if !state.isViewingCurrent {
-        Button(currentLabel) { Task { await jumpToCurrent() } }
+        Button(mode.currentPeriodLabel) { Task { await jumpToCurrent() } }
           .accessibilityIdentifier("reviews.nav.current")
       }
     }
@@ -141,9 +175,11 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
       ? String(localized: "calendar.nav.next_day", defaultValue: "Next day", table: "Localizable", bundle: LorvexL10n.bundle)
       : String(localized: "calendar.nav.next_week", defaultValue: "Next week", table: "Localizable", bundle: LorvexL10n.bundle)
   }
+}
 
-  private var currentLabel: String {
-    mode == .daily
+extension ReviewMode {
+  var currentPeriodLabel: String {
+    self == .daily
       ? String(localized: "calendar.nav.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
       : String(localized: "calendar.nav.this_week", defaultValue: "This Week", table: "Localizable", bundle: LorvexL10n.bundle)
   }

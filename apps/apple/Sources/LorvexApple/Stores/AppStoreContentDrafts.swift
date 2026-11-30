@@ -37,7 +37,7 @@ extension AppStore {
   /// the same navigation and stay outside the interactive write window.
   @discardableResult
   func selectReviewDay(_ date: String) async -> Bool {
-    guard await openReviewEntry(date: date) else { return false }
+    guard date <= logicalTodayDateString, await openReviewEntry(date: date) else { return false }
     await loadDayReviewEvidence(date: date)
     return selectedReviewDate == date
   }
@@ -47,14 +47,20 @@ extension AppStore {
     selectedReviewDate == logicalTodayDateString
   }
 
-  /// Step the Day-scope selection by whole days from the currently selected day.
+  /// Commands accumulate from the requested date while the visible editor
+  /// stays on its original day until its draft is safe to leave.
+  var dailyNavigationDate: String {
+    dailyReviewStorage.pendingDay?.date ?? selectedReviewDate
+  }
+
+  /// Step the Day-scope selection by whole days from the latest request.
   /// A no-op when the adjacent day can't be derived. Routes through
   /// ``selectReviewDay`` so the editable/read-only gating and evidence reload
   /// match a direct pick.
   func stepReviewDay(by days: Int) async {
-    guard let shifted = LorvexDateFormatters.ymdUTCAddingDays(selectedReviewDate, days: days)
+    guard let shifted = LorvexDateFormatters.ymdUTCAddingDays(dailyNavigationDate, days: days)
     else { return }
-    await selectReviewDay(shifted)
+    await selectReviewDay(min(shifted, logicalTodayDateString))
   }
 
   /// Load the objective day evidence (completed / unfinished / habits / events /
@@ -129,20 +135,23 @@ extension AppStore {
   /// Switching the date and its draft together prevents text typed during a
   /// slow read from landing on the destination or disappearing on arrival.
   private func openReviewEntry(date: String) async -> Bool {
-    dailyReviewStorage.selectionRequest &+= 1
-    let request = dailyReviewStorage.selectionRequest
+    let request = UUID()
+    dailyReviewStorage.pendingDay = (request, date)
+    defer {
+      if dailyReviewStorage.pendingDay?.request == request { dailyReviewStorage.pendingDay = nil }
+    }
     let sourceDay = selectedReviewDate
     let entryBeforeRead = dailyReview
     do {
       let loaded = try await core.loadDailyReview(date: date)
-      guard !Task.isCancelled, dailyReviewStorage.selectionRequest == request, selectedReviewDate == sourceDay else { return false }
+      guard !Task.isCancelled, dailyReviewStorage.pendingDay?.request == request, selectedReviewDate == sourceDay else { return false }
       if date == sourceDay {
         // A peer update or an autosave may have advanced this entry during the read.
         if dailyReview == entryBeforeRead { adoptLoadedDailyReview(loaded, readFor: date) }
         return await settleDailyReviewDraftBeforeMoving()
       }
       guard await settleDailyReviewDraftBeforeMoving(), !Task.isCancelled,
-        dailyReviewStorage.selectionRequest == request, selectedReviewDate == sourceDay
+        dailyReviewStorage.pendingDay?.request == request, selectedReviewDate == sourceDay
       else { return false }
       dailyReviewEditingDate = dailyReviewIsEditable(date: date) && date != logicalTodayDateString ? date : nil
       selectedReviewDate = date
@@ -150,7 +159,7 @@ extension AppStore {
       syncDailyReviewDraft()
       return true
     } catch {
-      if !Task.isCancelled, dailyReviewStorage.selectionRequest == request { await presentUserFacingError(error) }
+      if !Task.isCancelled, dailyReviewStorage.pendingDay?.request == request { await presentUserFacingError(error) }
       return false
     }
   }

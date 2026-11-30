@@ -49,30 +49,35 @@ extension AppStore {
   }
 
   func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
-    destination: ReviewTaskDestination, undoManager: UndoManager?) async {
+    destination: ReviewTaskDestination, undoManager: UndoManager?, onCommitted: @MainActor () -> Void = {}) async {
     guard selectedReviewDate == day, dailyReviewIsEditable(date: day) else { return }
-    await performTaskArrangement(undoManager: undoManager) {
+    await performTaskArrangement(tasks, undoManager: undoManager, onCommitted: onCommitted) {
       try await self.core.arrangeReviewTasks(tasks, reviewedOn: day, destination: destination)
     }
   }
 
-  func moveTodayOverflow(_ tasks: [ReviewTaskSummary], on day: String, undoManager: UndoManager?) async {
+  func moveTodayOverflow(_ tasks: [ReviewTaskSummary], on day: String, undoManager: UndoManager?, onCommitted: @MainActor () -> Void = {}) async {
     guard day == logicalTodayDateString else { return }
-    await performTaskArrangement(undoManager: undoManager) {
+    await performTaskArrangement(tasks, undoManager: undoManager, onCommitted: onCommitted) {
       try await self.core.moveTodayOverflow(tasks, on: day)
     }
   }
 
-  private func performTaskArrangement(undoManager: UndoManager?, move: () async throws -> [ReviewTaskChange]) async {
-    await perform {
-      let changes = try await move()
-      if !changes.isEmpty {
-        registerReviewUndo(changes, undo: true, manager: undoManager)
-        feedbackProvider.playFeedback(.taskDeferred)
-      }
-      today = try await core.loadToday()
-      try await afterSelectedTaskMutation()
+  private func performTaskArrangement(_ tasks: [ReviewTaskSummary], undoManager: UndoManager?, onCommitted: @MainActor () -> Void,
+    move: () async throws -> [ReviewTaskChange]) async {
+    guard let changes = await performCanonicalMutation(move) else { return }
+    if !changes.isEmpty {
+      registerReviewUndo(changes, undo: true, manager: undoManager)
+      feedbackProvider.playFeedback(.taskDeferred)
     }
+    onCommitted()
+    if let skipped = ReviewTaskChange.unmovedNotice(for: tasks, changes: changes) { toastMessage = skipped }
+    await refreshAfterTaskArrangement()
+  }
+
+  private func refreshAfterTaskArrangement() async {
+    await reconcileAfterCommittedMutation(source: "review.plan.today") { today = try await core.loadToday() }
+    await reconcileAfterCommittedMutation(source: "review.plan.surfaces") { try await afterSelectedTaskMutation() }
   }
 
   private func registerReviewUndo(_ changes: [ReviewTaskChange], undo: Bool, manager: UndoManager?) {
@@ -83,8 +88,7 @@ extension AppStore {
         Task { @MainActor in
           await store.perform {
             try await store.core.restoreReviewTasks(changes, undo: undo)
-            store.today = try await store.core.loadToday()
-            try await store.afterSelectedTaskMutation()
+            await store.refreshAfterTaskArrangement()
           }
         }
       }

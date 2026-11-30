@@ -11,14 +11,15 @@ struct ReviewTomorrowPlanSheet: View {
   let workday: Range<Int>?
   let todayRemaining: Int?
   let retry: () async -> Void
-  let move: ([ReviewTaskSummary]) -> Void
+  let move: ReviewTomorrowSubmission.Move
 
   @State private var selection: ReviewTomorrowSelection
+  @State private var submission = ReviewTomorrowSubmission()
   @State private var showAgenda = false
   @Environment(\.dismiss) private var dismiss
 
   init(dayKey: String, tasks: [ReviewTaskSummary], agenda: LorvexAgendaDay?, loading: Bool, workday: Range<Int>?,
-    todayRemaining: Int? = nil, suggestedIDs: Set<String>? = nil, retry: @escaping () async -> Void, move: @escaping ([ReviewTaskSummary]) -> Void) {
+    todayRemaining: Int? = nil, suggestedIDs: Set<String>? = nil, retry: @escaping () async -> Void, move: @escaping ReviewTomorrowSubmission.Move) {
     self.dayKey = dayKey
     self.tasks = tasks
     self.agenda = agenda
@@ -34,6 +35,11 @@ struct ReviewTomorrowPlanSheet: View {
     String(localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle)
   }
   private var selected: [ReviewTaskSummary] { tasks.filter { selection[$0] } }
+  private var moveTitle: String {
+    guard submission.needsRetry else { return ReviewCalmCopy.moveRow }
+    return String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
   private var noEstimate: String {
     String(localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable", bundle: LorvexL10n.bundle)
   }
@@ -97,9 +103,10 @@ struct ReviewTomorrowPlanSheet: View {
         Spacer()
         Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) { dismiss() }
           .keyboardShortcut(.cancelAction)
-        Button { move(selected) } label: {
+        Button { submission.submit(selected, move: move) { dismiss() } } label: {
           HStack(spacing: LorvexDesign.Spacing.xs) {
-            Text(ReviewCalmCopy.moveRow)
+            if submission.isSaving { ProgressView().controlSize(.small) }
+            Text(moveTitle)
             Text(selected.count, format: .number).monospacedDigit()
               .padding(.horizontal, LorvexDesign.Spacing.xs).background(.quaternary, in: Capsule())
           }
@@ -112,6 +119,8 @@ struct ReviewTomorrowPlanSheet: View {
     }
     .frame(width: 500, height: todayRemaining == nil ? 500 : 550)
     .background(.background)
+    .disabled(submission.isSaving)
+    .interactiveDismissDisabled(submission.isSaving)
   }
 
   private func forecast(_ agenda: LorvexAgendaDay, window: Range<Int>) -> some View {

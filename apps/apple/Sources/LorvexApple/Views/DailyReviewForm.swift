@@ -87,9 +87,8 @@ struct DailyReviewForm: View {
             await store.loadWorkdayWindow()
             await loadTomorrow()
           }
-        ) { tasks in
-          planningTomorrow = false
-          Task { await store.arrangeReviewTasks(tasks, reviewedOn: date, destination: .day(key), undoManager: undoManager) }
+        ) { tasks, committed in
+          await store.arrangeReviewTasks(tasks, reviewedOn: date, destination: .day(key), undoManager: undoManager, onCommitted: committed)
         }
       }
     }

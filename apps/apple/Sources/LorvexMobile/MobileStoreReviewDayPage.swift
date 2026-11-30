@@ -72,9 +72,8 @@ struct MobileStoreReviewDayPage: View {
     .sheet(isPresented: Binding(get: { planningDay != nil }, set: { if !$0 { planningDay = nil } })) {
       if let day = planningDay, let key = tomorrowKey, let evidence = store.dayReviewEvidence, evidence.date == day {
         MobileReviewTomorrowPlan(store: store, dayKey: key,
-          tasks: evidence.unfinishedTasks.filter { $0.canMoveToTomorrow(key) }) { chosen in
-          planningDay = nil
-          Task { await store.arrangeReviewTasks(chosen, reviewedOn: day, destination: .day(key), tomorrow: key) }
+          tasks: evidence.unfinishedTasks.filter { $0.canMoveToTomorrow(key) }) { chosen, committed in
+          await store.arrangeReviewTasks(chosen, reviewedOn: day, destination: .day(key), tomorrow: key, onCommitted: committed)
         }
       }
     }

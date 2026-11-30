@@ -297,11 +297,13 @@ extension MobileStore {
     }
   }
 
+  /// A committed write may have no fresh Today snapshot. Keep the current
+  /// snapshot in that case and still reconcile the affected tasks and views.
   @discardableResult
   func mutateTaskReturningToday(
     id taskID: LorvexTask.ID? = nil,
     affectedIDs: [LorvexTask.ID] = [],
-    _ operation: () async throws -> TodaySnapshot
+    _ operation: () async throws -> TodaySnapshot?
   ) async -> Bool {
     guard beginTaskMutation(id: taskID) else { return false }
     var isEnded = false
@@ -315,7 +317,7 @@ extension MobileStore {
       [taskID, selectedTaskID].compactMap { $0 } + affectedIDs)
     let placementsBefore = taskPlacements(of: namedIDs)
     do {
-      await adoptToday(try await operation())
+      if let fresh = try await operation() { await adoptToday(fresh) }
       if let taskID, let mutatedTask = try? await core.loadTask(id: taskID) {
         replaceKnownTask(mutatedTask)
       }

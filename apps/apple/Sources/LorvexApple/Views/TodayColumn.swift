@@ -111,9 +111,8 @@ struct TodayColumn: View {
         ReviewTomorrowPlanSheet(dayKey: tomorrow, tasks: load.planningRows,
           agenda: tomorrowAgenda?.key == tomorrow ? tomorrowAgenda : nil, loading: loadingAgenda,
           workday: store.workdayWindow, todayRemaining: load.freeMinutes - load.workMinutes, suggestedIDs: Set(load.candidates.map(\.id)),
-          retry: { await loadOverflowAgenda() }) { chosen in
-          planningDay = nil
-          Task { await store.moveTodayOverflow(chosen, on: day, undoManager: undoManager) }
+          retry: { await loadOverflowAgenda() }) { chosen, committed in
+          await store.moveTodayOverflow(chosen, on: day, undoManager: undoManager, onCommitted: committed)
         }
         .task(id: store.dayReviewReadKey) { await loadOverflowAgenda() }
       }

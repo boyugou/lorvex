@@ -1,3 +1,6 @@
+import Foundation
+import Observation
+
 /// Keeps the user's choices while the planner reloads its tasks. Moving beyond
 /// a deadline requires choosing the row with that deadline visible.
 public struct ReviewTomorrowSelection {
@@ -20,11 +23,52 @@ public struct ReviewTomorrowSelection {
   }
 }
 
+/// Holds the picker open until its write commits. The action can continue
+/// refreshing other views after the picker has closed.
+@MainActor @Observable
+public final class ReviewTomorrowSubmission {
+  public typealias Move = @MainActor (_ selection: [ReviewTaskSummary], _ committed: @MainActor () -> Void) async -> Void
+
+  public private(set) var isSaving = false
+  public private(set) var needsRetry = false
+
+  public init() {}
+
+  @discardableResult
+  public func submit(_ selection: [ReviewTaskSummary],
+    move: @escaping Move,
+    dismiss: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
+    guard !isSaving, !selection.isEmpty else { return nil }
+    isSaving = true
+    needsRetry = false
+    return Task {
+      var committed = false
+      await move(selection) {
+        committed = true
+        dismiss()
+      }
+      needsRetry = !committed
+      isSaving = false
+    }
+  }
+}
+
 extension ReviewTaskSummary {
   /// A newer deadline matters to this choice only when moving would miss it.
   func acceptsDeadline(_ current: String?, movingTo day: String) -> Bool {
     guard let current, current < day else { return true }
     return current == dueDate
+  }
+}
+
+extension ReviewTaskChange {
+  public static func unmovedNotice(for selection: [ReviewTaskSummary], changes: [ReviewTaskChange]) -> String? {
+    let moved = Set(changes.map(\.id))
+    let skipped = selection.filter { !moved.contains($0.id) }.map(\.title)
+    guard !skipped.isEmpty else { return nil }
+    let titles = skipped.formatted(.list(type: .and))
+    return String(localized: "review.plan.not_moved", defaultValue: "Not moved: \(titles)",
+      table: "Localizable", bundle: CoreL10n.bundle)
   }
 }
 

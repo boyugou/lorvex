@@ -145,9 +145,8 @@ struct MobileTodayPage: View {
       if let day = planningDay, let tomorrow = LorvexDateFormatters.ymdUTCAddingDays(day, days: 1),
         let load = page.overbooked {
         MobileReviewTomorrowPlan(store: store, dayKey: tomorrow, tasks: load.planningRows,
-          todayRemaining: load.freeMinutes - load.workMinutes, suggestedIDs: Set(load.candidates.map(\.id))) { chosen in
-          planningDay = nil
-          Task { await store.moveTodayOverflow(chosen, on: day, tomorrow: tomorrow) }
+          todayRemaining: load.freeMinutes - load.workMinutes, suggestedIDs: Set(load.candidates.map(\.id))) { chosen, committed in
+          await store.moveTodayOverflow(chosen, on: day, tomorrow: tomorrow, onCommitted: committed)
         }
       }
     }

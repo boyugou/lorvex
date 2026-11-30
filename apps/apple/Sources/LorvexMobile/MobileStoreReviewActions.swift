@@ -4,22 +4,22 @@ import SwiftUI
 
 extension MobileStore {
   func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
-    destination: ReviewTaskDestination, tomorrow: String) async {
+    destination: ReviewTaskDestination, tomorrow: String, onCommitted: @MainActor () -> Void = {}) async {
     guard day == logicalTodayString, selectedReviewDate == day else { return }
-    await performTaskArrangement(tasks, destination: destination, tomorrow: tomorrow) {
+    await performTaskArrangement(tasks, destination: destination, tomorrow: tomorrow, onCommitted: onCommitted) {
       try await self.core.arrangeReviewTasks(tasks, reviewedOn: day, destination: destination)
     }
   }
 
-  func moveTodayOverflow(_ tasks: [ReviewTaskSummary], on day: String, tomorrow: String) async {
+  func moveTodayOverflow(_ tasks: [ReviewTaskSummary], on day: String, tomorrow: String, onCommitted: @MainActor () -> Void = {}) async {
     guard day == logicalTodayString else { return }
-    await performTaskArrangement(tasks, destination: .day(tomorrow), tomorrow: tomorrow) {
+    await performTaskArrangement(tasks, destination: .day(tomorrow), tomorrow: tomorrow, onCommitted: onCommitted) {
       try await self.core.moveTodayOverflow(tasks, on: day)
     }
   }
 
   private func performTaskArrangement(_ tasks: [ReviewTaskSummary], destination: ReviewTaskDestination, tomorrow: String,
-    move: () async throws -> [ReviewTaskChange]) async {
+    onCommitted: @MainActor () -> Void, move: () async throws -> [ReviewTaskChange]) async {
     _ = await mutateTaskReturningToday(affectedIDs: tasks.map(\.id)) {
       let changes = try await move()
       if !changes.isEmpty {
@@ -31,13 +31,21 @@ extension MobileStore {
           guard let self else { return }
           _ = await self.mutateTaskReturningToday(affectedIDs: changes.map(\.id)) {
             try await self.core.restoreReviewTasks(changes, undo: true)
-            return try await self.core.loadToday()
+            return await self.loadTodayAfterTaskArrangement()
           }
         }
         feedbackProvider.playFeedback(.taskDeferred)
       }
-      return try await core.loadToday()
+      onCommitted()
+      if let skipped = ReviewTaskChange.unmovedNotice(for: tasks, changes: changes) { errorMessage = skipped }
+      return await loadTodayAfterTaskArrangement()
     }
+  }
+
+  private func loadTodayAfterTaskArrangement() async -> TodaySnapshot? {
+    var updated: TodaySnapshot?
+    await reconcileAfterCommittedMutation(source: "review.plan.today") { updated = try await core.loadToday() }
+    return updated
   }
 
   public var selectedReviewDayIsEditable: Bool {

@@ -6,11 +6,16 @@
   public struct LorvexTodayTaskForm: View {
     public struct Welcome {
       let context: String
+      let assistant: (title: String, open: () -> Void)?
       let sync: () -> Void
       let skip: () -> Void
 
-      public init(context: String, sync: @escaping () -> Void, skip: @escaping () -> Void) {
+      public init(
+        context: String, assistant: (title: String, open: () -> Void)? = nil,
+        sync: @escaping () -> Void, skip: @escaping () -> Void
+      ) {
         self.context = context
+        self.assistant = assistant
         self.sync = sync
         self.skip = skip
       }
@@ -18,6 +23,9 @@
 
     private let welcome: Welcome?
     private let create: (String) async throws -> Void
+    #if os(macOS)
+      @FocusState private var titleFocused: Bool
+    #endif
     @State private var title = ""
     @State private var saving = false
     @State private var errorMessage: String?
@@ -43,6 +51,10 @@
         }
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
           TextField(String(localized: "capture.title.a11y", defaultValue: "Task title", bundle: CoreL10n.bundle), text: $title)
+            #if os(macOS)
+              .focused($titleFocused)
+              .task { if welcome != nil { titleFocused = true } }
+            #endif
             .textFieldStyle(.plain)
             .font(LorvexDesign.Typography.primaryText)
             .padding(LorvexDesign.Spacing.m)
@@ -67,17 +79,39 @@
         }
         if let welcome {
           Divider()
-          Button(action: welcome.sync) {
-            Label(String(localized: "setup.sync.title", defaultValue: "Sync with iCloud", bundle: CoreL10n.bundle), systemImage: "icloud")
-              .frame(minHeight: 44)
-              .contentShape(Rectangle())
+          if welcome.assistant != nil {
+            ViewThatFits(in: .horizontal) {
+              HStack(spacing: LorvexDesign.Spacing.l) { welcomeActions(welcome) }
+                .fixedSize(horizontal: true, vertical: false)
+              VStack(alignment: .leading, spacing: 0) { welcomeActions(welcome) }
+            }
+          } else {
+            welcomeActions(welcome)
           }
-          .buttonStyle(.borderless)
-          .accessibilityIdentifier("setup.firstTask.sync")
         }
       }
       .disabled(saving)
       .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func welcomeActions(_ welcome: Welcome) -> some View {
+      if let assistant = welcome.assistant {
+        welcomeButton(assistant.title, icon: "sparkles", action: assistant.open)
+          .accessibilityIdentifier("setup.firstTask.assistant")
+      }
+      welcomeButton(String(localized: "setup.sync.title", defaultValue: "Sync with iCloud", bundle: CoreL10n.bundle),
+        icon: "icloud", action: welcome.sync)
+        .accessibilityIdentifier("setup.firstTask.sync")
+    }
+
+    private func welcomeButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+      Button(action: action) {
+        Label(title, systemImage: icon)
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.borderless)
     }
 
     private func skipButton(_ welcome: Welcome) -> some View {

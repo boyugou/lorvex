@@ -24,7 +24,8 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
    Lorvex opens Today with that task planned for the day. The title is saved as
    written. **Skip** opens the workspace. On an empty iPhone or iPad Today
    page, you can enter the task there as well.
-4. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
+4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
+5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
    then **Turn On iCloud Sync**. Setup closes and the sync starts. You can
    also enable sync later in **Settings → Cloud Sync**. If you choose **Not
    Now** on the sync page, setup continues to optional permissions and the

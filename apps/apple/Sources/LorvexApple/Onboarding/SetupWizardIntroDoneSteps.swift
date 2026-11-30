@@ -50,12 +50,8 @@ struct CloudSyncStep: View {
 /// closes setup; Connect an Assistant closes it and opens Settings on the
 /// Assistant category, where a client is connected.
 struct DoneStep: View {
-  let store: AppStore
-  let settings: AppSettingsStore
-  let wizardState: SetupWizardState
+  let onConnectAssistant: () -> Void
   let onDone: () -> Void
-
-  @Environment(\.openSettings) private var openSettings
 
   var body: some View {
     SetupWizardPage(
@@ -74,18 +70,9 @@ struct DoneStep: View {
           detail: LocalizedStringResource("setup.done.assistant.detail", defaultValue: "Connect Claude or another assistant in Settings under Assistant, and it adds tasks and plans your day with you.", table: "Localizable", bundle: LorvexL10n.bundle))
       }
     } actions: {
-      Button(String(localized: "setup.done.connect_assistant", defaultValue: "Connect an Assistant…", table: "Localizable", bundle: LorvexL10n.bundle)) {
-        finish()
-        store.requestedSettingsCategory = .mcpHost
-        openSettings()
-      }
-      .accessibilityIdentifier("setup.done.connectAssistant")
-      SetupWizardPrimaryButton(String(localized: "setup.done.get_started", defaultValue: "Get Started", table: "Localizable", bundle: LorvexL10n.bundle), action: finish)
+      Button(SetupWizardSheet.connectAssistantTitle, action: onConnectAssistant)
+        .accessibilityIdentifier("setup.done.connectAssistant")
+      SetupWizardPrimaryButton(String(localized: "setup.done.get_started", defaultValue: "Get Started", table: "Localizable", bundle: LorvexL10n.bundle), action: onDone)
     }
-  }
-
-  private func finish() {
-    wizardState.complete(settings: settings)
-    onDone()
   }
 }

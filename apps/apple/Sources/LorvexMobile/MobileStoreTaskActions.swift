@@ -20,7 +20,7 @@ extension MobileStore {
     invalidateTaskViews()
     invalidateReviewReads()
     await taskCreationSurfacesFlight.run(body: {
-      if let today = try? await self.core.loadToday() { self.snapshot.today = today }
+      if let today = try? await self.core.loadToday() { await self.adoptToday(today) }
       await self.reloadTaskListsAndCalendar()
       await self.reloadReviewEvidenceAfterTaskMutation()
     }, afterDrain: {

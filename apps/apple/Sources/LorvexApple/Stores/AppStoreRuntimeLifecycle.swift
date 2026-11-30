@@ -409,7 +409,7 @@ extension AppStore {
       // with Jul-20 habits when the configured zone crosses midnight first.
       let loadedToday = try await core.loadToday()
       await flushDailyReviewDraftBeforeLogicalDayChange(to: loadedToday.logicalDay)
-      today = loadedToday
+      adoptToday(loadedToday, reloadingJournal: true)
       rescheduleLogicalDayBoundaryWake()
       let date = logicalTodayDateString
       await surfaceDatabaseRecoveryNoticeIfNeeded()

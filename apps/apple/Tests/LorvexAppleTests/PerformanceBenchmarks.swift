@@ -106,8 +106,8 @@ func appStoreRefreshParallelizesIndependentCoreLoads() throws {
   // Today must load first because it owns the product logical day/timezone used
   // to key every independent day-scoped read in the parallel fan-out below.
   #expect(source.contains("let loadedToday = try await core.loadToday()"))
-  #expect(source.contains("today = loadedToday"))
-  #expect(source.contains("let date = logicalTodayDateString"))
+  let published = try #require(source.range(of: "adoptToday(loadedToday, reloadingJournal: true)"))
+  let day = try #require(source.range(of: "let date = logicalTodayDateString", range: published.upperBound..<source.endIndex))
   for load in [
     "async let loadedDailyReview",
     "async let loadedDayEvidence",
@@ -115,7 +115,7 @@ func appStoreRefreshParallelizesIndependentCoreLoads() throws {
     "async let loadedLists",
     "async let loadedHabits",
   ] {
-    #expect(source.contains(load), "Missing parallel refresh load: \(load)")
+    #expect(source[day.upperBound...].contains(load), "Missing parallel refresh load: \(load)")
   }
 }
 

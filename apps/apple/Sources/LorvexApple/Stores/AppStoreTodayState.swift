@@ -3,12 +3,51 @@ import LorvexCore
 extension AppStore {
   var today: TodaySnapshot {
     get { todayStorage.today }
-    set {
-      let priorTimezone = todayStorage.today.timezone
-      todayStorage.today = newValue
-      if priorTimezone != newValue.timezone {
-        resetTaskDetailReminderDate()
+    set { adoptToday(newValue, reloadingJournal: false) }
+  }
+
+  /// Full refreshes already read the journal. A task or sync update can be
+  /// the first snapshot of a new day and must also move a clean editor.
+  func adoptToday(_ updated: TodaySnapshot, reloadingJournal: Bool) {
+    let previous = logicalTodayDateString
+    let timezoneChanged = todayStorage.today.timezone != updated.timezone
+    todayStorage.today = updated
+    if timezoneChanged { resetTaskDetailReminderDate() }
+
+    if let pinned = dailyReviewStorage.selectedReviewDate {
+      if pinned == updated.logicalDay {
+        dailyReviewStorage.selectedReviewDate = nil
+        dailyReviewEditingDate = nil
       }
+      return
+    }
+    let next = logicalTodayDateString
+    guard previous != next || updated.logicalDay == nil else { return }
+    if !dailyReviewDraftMatchesLoaded {
+      // A failed or unfinished write, including one overtaken by a task
+      // mutation's Today snapshot, still belongs to the day on screen.
+      dailyReviewStorage.selectedReviewDate = previous
+      dailyReviewEditingDate = dailyReviewIsEditable(date: previous) ? previous : nil
+      return
+    }
+    guard previous != next else { return }
+    dailyReview = nil
+    syncDailyReviewDraft()
+    dayReviewEvidence = nil
+    if !reloadingJournal, updated.logicalDay != nil {
+      Task { await reloadJournalAfterDayChange(to: next) }
+    }
+  }
+
+  private func reloadJournalAfterDayChange(to date: String) async {
+    guard dailyReviewEditorDate == date else { return }
+    let base = dailyReview
+    do {
+      let loaded = try await core.loadDailyReview(date: date)
+      if dailyReview == base { adoptLoadedDailyReview(loaded, readFor: date) }
+      if dailyReviewEditorDate == date { await loadDayReviewEvidence(date: date) }
+    } catch {
+      if dailyReviewEditorDate == date { await presentUserFacingError(error) }
     }
   }
 

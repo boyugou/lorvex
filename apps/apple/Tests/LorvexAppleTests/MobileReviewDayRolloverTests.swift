@@ -1,6 +1,6 @@
 import Foundation
 import LorvexCore
-import LorvexMobile
+@testable import LorvexMobile
 import Testing
 
 private func rolloverYmdAddingDays(_ day: String, _ days: Int) -> String {
@@ -86,4 +86,78 @@ func mobileStoreSavesAnUnsavedReviewToItsOwnDayWhenTheDayRollsOver() async throw
   #expect(store.dailyReviewDraft.summary.isEmpty)
   let newDay = try await core.loadDailyReview(date: store.selectedReviewDate)
   #expect(newDay == nil)
+  #expect(store.reviewDraftDate == store.selectedReviewDate)
+  store.dailyReviewDraft.summary = "First note of the new day"
+  await store.flushAutosaveDraftsBeforeSuspension()
+  #expect(try await core.loadDailyReview(date: store.selectedReviewDate)?.summary == "First note of the new day")
+}
+
+@MainActor
+@Test(arguments: [false, true])
+func mobileRolloverKeepsTheDraftEditableWhenSavingFails(todayOnly: Bool) async throws {
+  let db = try makeInMemoryCore()
+  _ = try await db.setPreference(key: "timezone", value: earlierProductZone)
+  let originalDay = try #require(try await db.loadToday().logicalDay)
+  _ = try await db.upsertDailyReviewPreservingLinks(date: originalDay, summary: "", mood: 2,
+    energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+  let core = StubCoreService(preview: db)
+  let store = MobileStore(core: core)
+  await store.refresh()
+  await store.loadDailyReviewDraft()
+  let first = store.selectedReviewDate
+  store.dailyReviewDraft.wins = "Finished the outline"
+  core.upsertDailyReviewError = .unsupportedOperation("write unavailable")
+  _ = try await db.setPreference(key: "timezone", value: laterProductZone)
+  if todayOnly {
+    await store.reloadInboundDomains([.today])
+  } else {
+    await store.refresh()
+  }
+  let next = store.logicalTodayString
+  #expect(next > first)
+  #expect(store.selectedReviewDate == first)
+  #expect(store.selectedReviewDayIsEditable)
+  #expect(store.dailyReviewDraft.wins == "Finished the outline")
+  await store.selectReviewDay(next)
+  #expect(store.selectedReviewDate == first)
+
+  // Even a failed read must keep the base for merging a later peer edit.
+  core.loadTodayError = .unsupportedOperation("read unavailable")
+  await store.refresh()
+  core.loadTodayError = nil
+  _ = try await db.upsertDailyReviewPreservingLinks(date: first, summary: "", mood: 4,
+    energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+  await store.refresh()
+  core.upsertDailyReviewError = nil
+  await store.selectReviewDay(next)
+  #expect(store.selectedReviewDate == next)
+  #expect(try await db.loadDailyReview(date: first)?.wins == "Finished the outline")
+  #expect(try await db.loadDailyReview(date: first)?.mood == 4)
+  #expect(try await db.loadDailyReview(date: next) == nil)
+}
+
+@MainActor
+@Test
+func mobileRolloverSavesTextTypedWhileTheLastWriteIsPending() async throws {
+  let db = try makeInMemoryCore()
+  _ = try await db.setPreference(key: "timezone", value: earlierProductZone)
+  let core = StubCoreService(preview: db)
+  let store = MobileStore(core: core)
+  await store.refresh()
+  await store.loadDailyReviewDraft()
+  let old = store.selectedReviewDate
+  store.dailyReviewDraft.summary = "First line"
+  let gate = ReviewGate()
+  core.upsertDailyReviewGate = { await gate.hold() }
+  _ = try await db.setPreference(key: "timezone", value: laterProductZone)
+  let refresh = Task { await store.reloadInboundDomains([.today]) }
+  await gate.waitUntilHeld()
+  core.upsertDailyReviewGate = nil
+  store.dailyReviewDraft.summary += " and a last thought"
+  await gate.release()
+  await refresh.value
+  #expect(store.reviewDraftDate == store.logicalTodayString)
+  #expect(store.selectedReviewDate > old)
+  #expect(store.dailyReviewDraft.summary.isEmpty)
+  #expect(try await db.loadDailyReview(date: old)?.summary == "First line and a last thought")
 }

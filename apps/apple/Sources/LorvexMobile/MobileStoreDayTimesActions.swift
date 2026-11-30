@@ -16,7 +16,7 @@ extension MobileStore {
       // The core suggests the Today list only for the day it calls today, so
       // the day comes from a snapshot read now, not one loaded before the
       // product day changed.
-      snapshot.today = try await core.loadToday()
+      await adoptToday(try await core.loadToday())
       let date = logicalTodayString
       let timed = try await core.unfinishedTaskTimes(on: date)
       proposedDayTimes = try await core.proposeDayTimes(date: date)
@@ -89,7 +89,7 @@ extension MobileStore {
     do {
       timed = try await core.saveDayTimes(date: date, times: times)
       proposedDayTimes = nil
-      snapshot.today = try await core.loadToday()
+      await adoptToday(try await core.loadToday())
       isSavingDayTimes = false
     } catch {
       isSavingDayTimes = false

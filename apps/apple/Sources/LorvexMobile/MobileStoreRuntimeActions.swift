@@ -102,14 +102,9 @@ extension MobileStore {
     isLoading = true
     defer { isLoading = false }
     do {
-      let previousLogicalDay = snapshot.today.logicalDay
       let loadedToday = try await core.loadToday()
-      let date = loadedToday.logicalDay ?? todayString()
-      if previousLogicalDay == nil || selectedReviewDate > date {
-        selectedReviewDate = date
-      } else if let previousLogicalDay {
-        await carryReviewToNewLogicalDay(from: previousLogicalDay, to: date)
-      }
+      await adoptToday(loadedToday, reloadingJournal: true)
+      let date = logicalTodayString
       let journalRead = weekJournal.beginRead(endingOn: weeklyReviewAnchor ?? date)
       let reviewDate = selectedReviewDate
       let reviewBeforeRead = dailyReview
@@ -117,10 +112,7 @@ extension MobileStore {
       async let loadedDayEvidence = try? core.loadDaySummary(date: reviewDate)
       async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor)
       async let loadedWeekDigest = try? journalRead.load(from: core)
-      snapshot = MobileHomeSnapshot(
-        today: loadedToday,
-        weeklyReview: try await loadedWeeklyReview
-      )
+      snapshot.weeklyReview = try await loadedWeeklyReview
       // The initial Today view can appear while protected storage is still closed.
       // Read the working hours alongside the day they govern, including after sync.
       await loadWorkdayWindow()
@@ -195,6 +187,9 @@ extension MobileStore {
   }
 
   func clearLoadedSnapshots() {
+    if selectedReviewDate == logicalTodayString, isSavingReview || !dailyReviewDraftMatchesLoaded {
+      editingPastReviewDate = selectedReviewDate
+    }
     snapshot = MobileHomeSnapshot(today: .empty, weeklyReview: nil)
     lists = nil
     habits = nil
@@ -207,7 +202,10 @@ extension MobileStore {
     separateTodayTimeline = nil
     calendarTimeline = nil
     calendarScheduledTasks = []
-    dailyReview = nil
+    if dailyReviewSave == nil, dailyReviewDraftMatchesLoaded {
+      dailyReview = nil
+      dailyReviewDraft = MobileDailyReviewDraft()
+    }
     dayReviewEvidence = nil
     weekJournal = WeekReviewJournal()
     proposedDayTimes = nil
@@ -317,7 +315,7 @@ extension MobileStore {
       [taskID, selectedTaskID].compactMap { $0 } + affectedIDs)
     let placementsBefore = taskPlacements(of: namedIDs)
     do {
-      snapshot.today = try await operation()
+      await adoptToday(try await operation())
       if let taskID, let mutatedTask = try? await core.loadTask(id: taskID) {
         replaceKnownTask(mutatedTask)
       }
@@ -371,7 +369,7 @@ extension MobileStore {
       let updated = try await operation()
       // The write is committed. A reload that fails must not report it as
       // failed: the caller would offer the change again and apply it twice.
-      if let loaded = try? await core.loadToday() { snapshot.today = loaded }
+      if let loaded = try? await core.loadToday() { await adoptToday(loaded) }
       replaceKnownTask(updated)
       await reloadSurfacesAfterTaskMutation(
         ifPlacementsChangedFrom: placementsBefore, of: namedIDs)

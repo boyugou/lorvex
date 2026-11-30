@@ -83,7 +83,10 @@ extension AppStore {
     let editedTask = selectedTaskHasUnsavedEditorState ? selectedTask : nil
     today = .empty
     proposedDayTimes = nil
-    dailyReview = nil
+    if dailyReviewDraftMatchesLoaded {
+      dailyReview = nil
+      syncDailyReviewDraft()
+    }
     weeklyReview = nil
     dayReviewEvidence = nil
     dailyReviewStorage.pendingWeek = nil

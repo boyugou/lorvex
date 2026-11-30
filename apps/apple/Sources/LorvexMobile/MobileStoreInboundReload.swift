@@ -16,7 +16,7 @@ extension MobileStore {
   /// badge) are recomputed from whichever primary domains reloaded.
   func reloadInboundDomains(_ domains: Set<InboundReloadDomain>) async {
     if domains.contains(.today), let loaded = try? await core.loadToday() {
-      snapshot.today = loaded
+      await adoptToday(loaded)
     }
     let date = logicalTodayString
 

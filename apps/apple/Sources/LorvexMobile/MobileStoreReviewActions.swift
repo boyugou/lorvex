@@ -132,18 +132,29 @@ extension MobileStore {
     await selectReviewDay(logicalTodayString)
   }
 
-  /// Moves the Day review to `newDay` when it was showing `previousDay`, the
-  /// logical day that has just ended, so a phone that kept the app alive
-  /// overnight opens the review on today instead of on a read-only yesterday.
-  /// Text typed on the ended day and not yet saved is written to that day first,
-  /// while it is still editable; if that write fails the review stays on its
-  /// day with the text intact. A review the user opened on another day stays
-  /// there. Call it before the Today snapshot of `newDay` replaces the previous
-  /// one, which is what makes the ended day stop being editable.
-  func carryReviewToNewLogicalDay(from previousDay: String, to newDay: String) async {
-    guard selectedReviewDate == previousDay, newDay > previousDay else { return }
-    guard await finishDailyReviewEdits(), dailyReviewDraftMatchesLoaded else { return }
-    selectedReviewDate = newDay
+  /// A task mutation or an inbound change can deliver tomorrow's Today
+  /// snapshot ahead of the midnight refresh. Keep the journal on its source
+  /// day until the last edit to that day has reached storage.
+  func adoptToday(_ updated: TodaySnapshot, reloadingJournal: Bool = false) async {
+    let previous = logicalTodayString
+    let next = updated.logicalDay ?? todayString()
+    let source = selectedReviewDate
+    let followsToday = source == previous || (snapshot.today.logicalDay == nil && editingPastReviewDate == nil)
+    let movesReview = source != next && (followsToday || source > next)
+    if movesReview, source == previous { editingPastReviewDate = source }
+    snapshot.today = updated
+    guard movesReview else { return }
+
+    // Another refresh or a date pick may arrive while the write is pending.
+    // Publish Today before that await so an older snapshot cannot replace it.
+    guard await finishDailyReviewEdits(), dailyReviewDraftMatchesLoaded,
+      selectedReviewDate == source, logicalTodayString == next else { return }
+    selectedReviewDate = next
+    editingPastReviewDate = nil
+    dailyReview = nil
+    dailyReviewDraft = MobileDailyReviewDraft()
+    dayReviewEvidence = nil
+    if !reloadingJournal { await loadDailyReviewDraft() }
   }
 
   /// Opening Week can recover a missing activity snapshot independently of a
@@ -255,6 +266,7 @@ extension MobileStore {
     let base = MobileDailyReviewDraft(review: dailyReview)
     dailyReview = loaded
     dailyReviewDraft = dailyReviewDraft.rebased(from: base, onto: .init(review: loaded))
+    reviewDraftDate = date
   }
 
   /// Adopts a day's evidence that was read for `date`, unless the review moved to
@@ -291,7 +303,9 @@ extension MobileStore {
       guard await flushDailyReviewDraftIfNeeded() else { return false }
     } while selectedReviewDate == day && reviewDraftDate == day && selectedReviewDayIsEditable && !isLoadingDailyReviewDraft
       && !dailyReviewDraftMatchesLoaded
-    return true
+    // A failed write can leave a draft on a date outside the current edit
+    // window (for example after a time zone change). Keep its original day.
+    return selectedReviewDate == day && (reviewDraftDate != day || dailyReviewDraftMatchesLoaded)
   }
 
   /// Writes the drafts that save on their own, as the app leaves the foreground.

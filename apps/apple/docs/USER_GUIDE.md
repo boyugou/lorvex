@@ -3817,8 +3817,11 @@ there even if that day was blank. Pause while writing to see **Saved** beside
 earlier mobile review show the day’s context while you write.
 
 Select a date in the weekly journal to read its writing and ratings. On mobile,
-choose **Edit** to amend a recent entry. On Mac, use the arrows or date chip
-in the toolbar to open another day. The date chip offers **Today** and
+choose **Edit** to amend a recent entry. On Mac, a saved past entry shows the
+fields you filled in. Choose **Edit** to amend a recent entry and **Done** to
+return to reading. Today and recent days without an entry open ready to write.
+
+Use the Mac toolbar arrows or date chip to open another day. The date chip offers **Today** and
 **Yesterday** in Daily, or **This Week** and **Last week** in Weekly. The
 calendar runs through your logical today. In Weekly, the highlight shows the
 seven days ending on the selected date. Opening a dated journal link or a daily

@@ -12,6 +12,8 @@ struct DailyReviewForm: View {
   @Environment(\.undoManager) private var undoManager
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var focusedField: String?
+  @State private var readingPastEntry: Bool?
+  @State private var finishingEdit = false
   @State private var expandedPrompts: Bool?
   @State private var habits: [LorvexHabit] = []
   @State private var calendar: CalendarTimelineSnapshot?
@@ -37,8 +39,8 @@ struct DailyReviewForm: View {
               if isReadOnly {
                 DailyReviewReadOnlyView(review: store.dailyReview?.date == date ? store.dailyReview : nil)
               } else {
-                notes
-                ratings
+                journal
+                if readingEntry == nil { ratings }
               }
               moved
               stillOpen
@@ -235,19 +237,80 @@ struct DailyReviewForm: View {
     inspectedTask = .init(id: id, from: store, undoManager: undoManager)
   }
 
-  private var notes: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+  private var storedEntry: DailyReviewEntry? {
+    store.dailyReview.flatMap { $0.date == date ? $0 : nil }
+  }
+
+  private var readingEntry: DailyReviewEntry? {
+    guard !isReviewingToday, let entry = storedEntry, entry.hasJournalContent,
+      readingPastEntry ?? store.dailyReviewDraftMatchesLoaded else { return nil }
+    return entry
+  }
+
+  private var journal: some View {
+    let entry = readingEntry
+    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       HStack {
-        Label(Copy.reflection, systemImage: "pencil.line")
+        Label(Copy.reflection, systemImage: entry == nil ? "pencil.line" : "book.pages")
           .font(LorvexDesign.Typography.detailTitle)
           .accessibilityAddTraits(.isHeader)
         Spacer()
-        if store.dailyReview?.date == date, store.dailyReviewDraftMatchesLoaded {
-          Label(Copy.saved, systemImage: "checkmark")
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
+        if entry != nil {
+          Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)) {
+            readingPastEntry = false
+          }
+          .accessibilityIdentifier("reviews.daily.editEntry")
+        } else {
+          if storedEntry != nil, store.dailyReviewDraftMatchesLoaded {
+            Label(Copy.saved, systemImage: "checkmark")
+              .font(LorvexDesign.Typography.tertiaryText)
+              .foregroundStyle(.secondary)
+          }
+          if !isReviewingToday, storedEntry?.hasJournalContent == true || !store.dailyReviewDraftMatchesLoaded {
+            Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable",
+              bundle: LorvexL10n.bundle), action: finishEditing)
+            .disabled(finishingEdit)
+            .accessibilityIdentifier("reviews.daily.finishEditing")
+          }
         }
       }
+      if let entry {
+        LorvexJournalEntryBody(review: entry, feeling: Copy.feelWord, energy: Copy.energyWord)
+          .onAppear { readingPastEntry = true }
+      } else {
+        journalFields
+          .onAppear {
+            // The first autosave on a blank past day must keep the writer and its insertion point.
+            if !isReviewingToday { readingPastEntry = false }
+          }
+      }
+    }
+    .padding(LorvexDesign.Spacing.l)
+    .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+    .overlay {
+      RoundedRectangle(cornerRadius: LorvexDesign.Radius.card)
+        .strokeBorder(focusedField == nil ? LorvexDesign.Palette.separator : LorvexDesign.Palette.accent,
+          lineWidth: focusedField == nil ? 1 : 1.5)
+        .allowsHitTesting(false)
+    }
+  }
+
+  private func finishEditing() {
+    guard !finishingEdit else { return }
+    finishingEdit = true
+    Task {
+      defer { finishingEdit = false }
+      guard store.selectedReviewDate == date else { return }
+      await store.flushDailyReviewDraftIfNeeded()
+      guard store.selectedReviewDate == date, store.dailyReviewDraftMatchesLoaded,
+        storedEntry?.hasJournalContent == true else { return }
+      focusedField = nil
+      readingPastEntry = true
+    }
+  }
+
+  private var journalFields: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       editor(Copy.notePrompt, label: Copy.reflection, text: $store.dailyReviewSummaryDraft,
         minHeight: 96, id: "review.summary")
       Divider()
@@ -274,14 +337,6 @@ struct DailyReviewForm: View {
         Text(Copy.moreFields).font(LorvexDesign.Typography.secondaryText)
       }
       .accessibilityIdentifier("reviews.daily.more")
-    }
-    .padding(LorvexDesign.Spacing.l)
-    .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
-    .overlay {
-      RoundedRectangle(cornerRadius: LorvexDesign.Radius.card)
-        .strokeBorder(focusedField == nil ? LorvexDesign.Palette.separator : LorvexDesign.Palette.accent,
-          lineWidth: focusedField == nil ? 1 : 1.5)
-        .allowsHitTesting(false)
     }
   }
 

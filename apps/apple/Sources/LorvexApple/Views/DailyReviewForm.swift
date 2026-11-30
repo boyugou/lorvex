@@ -13,6 +13,7 @@ struct DailyReviewForm: View {
   @Environment(\.undoManager) private var undoManager
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var focusedField: String?
+  @State private var fieldToResume: String?
   @State private var readingSavedEntry: Bool?
   @State private var finishingEdit = false
   @State private var expandedPrompts: Bool?
@@ -264,9 +265,9 @@ struct DailyReviewForm: View {
           .font(LorvexDesign.Typography.detailTitle)
           .accessibilityAddTraits(.isHeader)
         Spacer()
-        if entry != nil {
+        if let entry {
           Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)) {
-            readingSavedEntry = false
+            resumeEditing(entry)
           }
           .accessibilityIdentifier("reviews.daily.editEntry")
         } else {
@@ -301,6 +302,14 @@ struct DailyReviewForm: View {
           lineWidth: focusedField == nil ? 1 : 1.5)
         .allowsHitTesting(false)
     }
+  }
+
+  private func resumeEditing(_ entry: DailyReviewEntry) {
+    let fields: [(id: String, text: String?)] = [("review.summary", entry.summary), ("review.wins", entry.wins),
+      ("review.blockers", entry.blockers), ("review.learnings", entry.learnings)]
+    fieldToResume = fields.first { $0.text.trimmedNilIfEmpty != nil }?.id ?? "review.summary"
+    if fieldToResume != "review.summary" { expandedPrompts = true }
+    readingSavedEntry = false
   }
 
   private func finishEditing() {
@@ -397,9 +406,10 @@ struct DailyReviewForm: View {
     _ prompt: String, label: String, text: Binding<String>, minHeight: CGFloat, id: String
   ) -> some View {
     LorvexPlainTextEditor(text: journalBinding(text), placeholder: prompt, minHeight: minHeight,
-      fontSize: 15, growsWithContent: true, onFocusChange: { focused in
+      fontSize: 15, growsWithContent: true, focusAtEndOnMount: fieldToResume == id, onFocusChange: { focused in
         if focused {
           readingSavedEntry = false
+          fieldToResume = nil
           focusedField = id
         } else if focusedField == id { focusedField = nil }
       })

@@ -24,6 +24,7 @@ struct LorvexPlainTextEditor: View {
   var maxHeight: CGFloat?
   var fontSize: CGFloat = 13
   var growsWithContent = false
+  var focusAtEndOnMount = false
   var onFocusChange: @MainActor @Sendable (Bool) -> Void = { _ in }
 
   /// The height the text takes at the editor's width, as the text view last
@@ -54,7 +55,8 @@ struct LorvexPlainTextEditor: View {
   private var editor: some View {
     if growsWithContent {
       PlainTextNSEditor(
-        text: $text, placeholder: placeholder, fontSize: fontSize, onFocusChange: onFocusChange,
+        text: $text, placeholder: placeholder, fontSize: fontSize,
+        focusAtEndOnMount: focusAtEndOnMount, onFocusChange: onFocusChange,
         onContentHeightChange: { contentHeight = $0 }
       )
       .frame(
@@ -62,7 +64,8 @@ struct LorvexPlainTextEditor: View {
           contentHeight: contentHeight, minHeight: minHeight, maxHeight: maxHeight))
     } else {
       PlainTextNSEditor(
-        text: $text, placeholder: placeholder, fontSize: fontSize, onFocusChange: onFocusChange,
+        text: $text, placeholder: placeholder, fontSize: fontSize,
+        focusAtEndOnMount: focusAtEndOnMount, onFocusChange: onFocusChange,
         onContentHeightChange: nil
       )
       .frame(minHeight: minHeight, maxHeight: maxHeight)
@@ -114,6 +117,18 @@ private final class PlainTextScrollView: NSScrollView {
 private final class PlainTextView: NSTextView {
   var onFocusChange: (@MainActor @Sendable (Bool) -> Void)?
 
+  var focusAtEndOnMount = false
+
+  override func viewDidMoveToWindow() {
+    super.viewDidMoveToWindow()
+    guard focusAtEndOnMount, let window else { return }
+    focusAtEndOnMount = false
+    if window.makeFirstResponder(self) {
+      setSelectedRange(NSRange(location: string.utf16.count, length: 0))
+      scrollRangeToVisible(selectedRange())
+    }
+  }
+
   override func becomeFirstResponder() -> Bool {
     let accepted = super.becomeFirstResponder()
     if accepted { reportFocus(true) }
@@ -137,6 +152,7 @@ private struct PlainTextNSEditor: NSViewRepresentable {
   @Binding var text: String
   var placeholder: String
   var fontSize: CGFloat
+  var focusAtEndOnMount: Bool
   var onFocusChange: @MainActor @Sendable (Bool) -> Void
   /// Receives the text's height whenever its layout changes it; nil for an
   /// editor that does not grow.
@@ -150,6 +166,7 @@ private struct PlainTextNSEditor: NSViewRepresentable {
   func makeNSView(context: Context) -> NSScrollView {
     let textView = PlainTextView()
     textView.onFocusChange = onFocusChange
+    textView.focusAtEndOnMount = focusAtEndOnMount
     textView.delegate = context.coordinator
     textView.isRichText = false
     textView.allowsUndo = true

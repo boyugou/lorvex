@@ -286,6 +286,50 @@ struct DailyReviewJournalTests {
     #expect(store.dailyReviewMood == 4)
   }
 
+  private struct CaptureButtonAction: PrimitiveButtonStyle {
+    let appeared: (@escaping () -> Void) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+      configuration.label.onAppear { appeared { configuration.trigger() } }
+    }
+  }
+
+  @Test("Edit resumes typing at the end of a saved journal field", arguments: [true, false])
+  func resumeSavedEntry(hasSummary: Bool) async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core)
+    await store.refresh()
+    let day = store.selectedReviewDate
+    let original = "复盘 📚"
+    let saved = try await core.importDailyReview(date: day, summary: hasSummary ? original : "",
+      mood: nil, energyLevel: nil, wins: nil, blockers: hasSummary ? nil : original, learnings: nil)
+    store.adoptLoadedDailyReview(saved, readFor: day)
+    // Edit is the only button on a saved day with no tasks, events or habits.
+    var actions: [() -> Void] = []
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day)
+      .buttonStyle(CaptureButtonAction { actions.append($0) }))
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 780),
+      styleMask: [.titled], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    try #require(actions.count == 1)
+    actions[0]()
+    let prompt = hasSummary ? ReviewCalmCopy.notePrompt : ReviewCalmCopy.blockersPrompt
+    for _ in 0..<30 {
+      host.layoutSubtreeIfNeeded()
+      if let editor = note(in: host, prompt: prompt), window.firstResponder === editor { break }
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    let editor = try #require(note(in: host, prompt: prompt))
+    try #require(window.firstResponder === editor)
+    #expect(editor.selectedRange() == NSRange(location: original.utf16.count, length: 0))
+    window.firstResponder?.insertText(" 继续")
+    await store.flushDailyReviewDraftIfNeeded()
+    let updated = try #require(try await core.loadDailyReview(date: day))
+    #expect((hasSummary ? updated.summary : updated.blockers) == original + " 继续")
+  }
+
   @Test("Placing the caret protects the journal editor before the first keystroke")
   func focusBeforeTypingKeepsTheEditor() async throws {
     let core = try makeInMemoryCore()

@@ -41,6 +41,7 @@ public struct MobileStoreReviewView: View {
   @State private var mode: MobileReviewMode = .daily
   @State private var searchText = ""
   @State private var searchPresented = false
+  @State private var inspectedEvent: CalendarTimelineEvent?
   @State private var editingMatch: String?
   @FocusState private var searchFocused: Bool
 
@@ -59,13 +60,18 @@ public struct MobileStoreReviewView: View {
     self.store = store
   }
 
+  private func openEvent(_ event: CalendarTimelineEvent) {
+    if event.editable { store.prepareCalendarDraft(for: event) }
+    inspectedEvent = event
+  }
+
   public var body: some View {
     ZStack {
       switch mode {
       case .daily:
-        MobileStoreReviewDayPage(store: store)
+        MobileStoreReviewDayPage(store: store, openEvent: openEvent)
       case .weekly:
-        MobileStoreReviewWeekPage(store: store) { date in
+        MobileStoreReviewWeekPage(store: store, openEvent: openEvent) { date in
           Task {
             await store.selectReviewDay(date)
             guard store.selectedReviewDate == date, store.reviewDraftDate == date else { return }
@@ -121,6 +127,10 @@ public struct MobileStoreReviewView: View {
     }
     .onChange(of: mode) {
       if mode != .daily, editingMatch != nil { closeSearch() }
+    }
+    .sheet(item: $inspectedEvent) { event in
+      MobileStoreCalendarEventSheet(event: event, store: store,
+        isPresented: Binding(get: { true }, set: { if !$0 { inspectedEvent = nil } }))
     }
     .navigationTitle(MobileTab.review.title)
     .task {

@@ -16,7 +16,7 @@ struct MobileReviewTomorrowPlan: View {
   @State private var selection: ReviewTomorrowSelection
   @State private var submission = ReviewTomorrowSubmission()
   @State private var showAgenda = false
-  @State private var agenda: LorvexAgendaDay?
+  @State private var loadedAgenda: LorvexAgendaDay?
   @State private var loading = true
 
   init(store: MobileStore, dayKey: String, tasks: [ReviewTaskSummary], todayRemaining: Int? = nil, suggestedIDs: Set<String>? = nil, move: @escaping ReviewTomorrowSubmission.Move) {
@@ -31,6 +31,8 @@ struct MobileReviewTomorrowPlan: View {
   static var title: String {
     String(localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: MobileL10n.bundle)
   }
+
+  private var agenda: LorvexAgendaDay? { loadedAgenda?.groupingDuplicates(store.calendarDuplicateGrouping) }
 
   private var selected: [ReviewTaskSummary] { tasks.filter { selection[$0] } }
 
@@ -128,7 +130,7 @@ struct MobileReviewTomorrowPlan: View {
     await store.loadWorkdayWindow()
     let fresh = await store.loadTomorrowAgenda()
     guard !Task.isCancelled else { return }
-    agenda = fresh?.key == dayKey ? fresh : nil
+    loadedAgenda = fresh?.key == dayKey ? fresh : nil
     loading = false
   }
 

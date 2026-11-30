@@ -135,6 +135,26 @@ final class ReviewRatingTests: XCTestCase {
     }
   }
 
+  @MainActor func testFinishMultilineJournalWithoutLeavingReview() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    launchReview(app)
+    let note = app.textFields["review.daily.summary"]
+    XCTAssertTrue(note.waitForExistence(timeout: 8))
+    note.tap()
+    note.typeText("First thought.\nNext step.")
+    let done = app.buttons["review.daily.keyboardDone"]
+    XCTAssertTrue(done.waitForExistence(timeout: 5))
+    capture(app, "Finish writing a multiline reflection")
+    done.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.descendants(matching: .any)["review.daily.saved"].firstMatch.waitForExistence(timeout: 5))
+    launchReview(app)
+    XCTAssertTrue(note.waitForExistence(timeout: 8))
+    XCTAssertTrue((note.value as? String)?.contains("First thought.\nNext step.") == true)
+  }
+
   @MainActor
   private func clearJournalText(_ field: XCUIElement, in app: XCUIApplication) {
     field.tap()

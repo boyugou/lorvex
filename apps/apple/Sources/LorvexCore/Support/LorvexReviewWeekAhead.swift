@@ -52,16 +52,18 @@ public struct LorvexReviewWeekAhead: View {
   private let words: Words
   private let identifier: String
   private let eventPreview: EventPreview?
+  private let openEvent: ((CalendarTimelineEvent) -> Void)?
   private let openTask: (String) -> Void
 
   public init(
     days: [LorvexAgendaDay], words: Words, identifier: String, eventPreview: EventPreview? = nil,
-    openTask: @escaping (String) -> Void
+    openEvent: ((CalendarTimelineEvent) -> Void)? = nil, openTask: @escaping (String) -> Void
   ) {
     self.days = days
     self.words = words
     self.identifier = identifier
     self.eventPreview = eventPreview
+    self.openEvent = openEvent
     self.openTask = openTask
   }
 
@@ -77,7 +79,7 @@ public struct LorvexReviewWeekAhead: View {
         ForEach(days) { day in
           WeekAheadDay(
             key: day.key, items: day.reviewItems, words: words, identifier: identifier,
-            openTask: openTask, eventPreview: eventPreview)
+            openTask: openTask, openEvent: openEvent, eventPreview: eventPreview)
         }
       }
     }
@@ -92,6 +94,7 @@ private struct WeekAheadDay: View {
   let words: LorvexReviewWeekAhead.Words
   let identifier: String
   let openTask: (String) -> Void
+  let openEvent: ((CalendarTimelineEvent) -> Void)?
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   #if os(iOS)
@@ -101,7 +104,6 @@ private struct WeekAheadDay: View {
   @ScaledMetric(relativeTo: .subheadline) private var dayColumnWidth = LorvexDesign.TextColumn.reviewDay
   let eventPreview: LorvexReviewWeekAhead.EventPreview?
   @State private var inspectedEventID: String?
-  @State private var hoveredRowID: String?
   @State private var expanded = false
 
   private var stacksDate: Bool {
@@ -168,12 +170,14 @@ private struct WeekAheadDay: View {
     let id = "\(identifier).\(dayKey).event.\(event.id)"
     let row = LorvexReviewAheadRow(mark: .event(LorvexDesign.Palette.eventTint(event.color)),
       title: event.title, time: eventTime(event, dayKey: dayKey))
-    if let eventPreview {
+    if let openEvent {
+      ReviewAheadButton(id: id, action: { openEvent(event) }) { row }
+    } else if let eventPreview {
       let presented = Binding(
         get: { inspectedEventID == event.id },
         set: { if !$0 && inspectedEventID == event.id { inspectedEventID = nil } }
       )
-      rowButton(id: id, action: { inspectedEventID = event.id }) { row }
+      ReviewAheadButton(id: id, action: { inspectedEventID = event.id }) { row }
         #if os(watchOS)
           .sheet(isPresented: presented) { eventPreview(event, dayKey) }
         #else
@@ -186,36 +190,10 @@ private struct WeekAheadDay: View {
   }
 
   private func taskRow(_ task: LorvexTask, dayKey: String) -> some View {
-    rowButton(id: "\(identifier).\(task.id)", action: { openTask(task.id) }) {
+    ReviewAheadButton(id: "\(identifier).\(task.id)", action: { openTask(task.id) }) {
       LorvexReviewAheadRow(mark: .task, title: task.title,
         time: task.time(on: dayKey).map { words.timeRange($0.lowerBound, nil) })
     }
-  }
-
-  private func rowButton(id: String, action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
-    Button(action: action) {
-      label()
-        .padding(.horizontal, LorvexDesign.Spacing.s)
-        .background {
-          if hoveredRowID == id {
-            RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
-              .fill(LorvexDesign.Palette.hoverFill)
-          }
-        }
-        .contentShape(Rectangle())
-        .padding(.horizontal, -LorvexDesign.Spacing.s)
-    }
-    .buttonStyle(.plain)
-    #if os(macOS) || os(iOS)
-      .onHover { inside in
-        if inside {
-          hoveredRowID = id
-        } else if hoveredRowID == id {
-          hoveredRowID = nil
-        }
-      }
-    #endif
-    .accessibilityIdentifier(id)
   }
 
   private func eventTime(_ event: CalendarTimelineEvent, dayKey: String) -> String {

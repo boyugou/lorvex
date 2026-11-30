@@ -4,6 +4,7 @@ import SwiftUI
 /// A dated entry followed by the day's work, habits and tomorrow's plans.
 struct MobileStoreReviewDayPage: View {
   @Bindable var store: MobileStore
+  let openEvent: (CalendarTimelineEvent) -> Void
   @FocusState private var focusedField: Field?
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var requestedField: Field?
@@ -46,6 +47,17 @@ struct MobileStoreReviewDayPage: View {
     }
     .scrollDismissesKeyboard(.interactively)
     .mobileReviewScrollAnchor()
+    .toolbar {
+      if focusedField != nil {
+        ToolbarItemGroup(placement: .keyboard) {
+          Spacer()
+          Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)) {
+            focusedField = nil
+          }
+          .accessibilityIdentifier("review.daily.keyboardDone")
+        }
+      }
+    }
     .task(id: store.dailyReviewDraft) {
       let date = store.selectedReviewDate
       guard store.reviewDraftDate == date, store.selectedReviewDayIsEditable,
@@ -90,11 +102,11 @@ struct MobileStoreReviewDayPage: View {
 
   private func loadPageReads() async {
     let date = store.selectedReviewDate
-    if let loaded = await store.loadReviewHabits(date: date), date == store.selectedReviewDate {
+    if let loaded = await store.loadReviewHabits(date: date), !Task.isCancelled, date == store.selectedReviewDate {
       dayHabits = (date, loaded)
     }
     if date == store.logicalTodayString {
-      if let loaded = await store.loadTomorrowAgenda() { tomorrow = loaded }
+      if let loaded = await store.loadTomorrowAgenda(), !Task.isCancelled { tomorrow = loaded }
     } else {
       tomorrow = nil
     }
@@ -223,9 +235,9 @@ struct MobileStoreReviewDayPage: View {
 
     if isReviewingToday, let tomorrow, tomorrow.key == tomorrowKey {
       LorvexReviewTomorrow(
-        label: Copy.tomorrowLabel, day: tomorrow, emptyLine: Copy.tomorrowEmpty,
+        label: Copy.tomorrowLabel, day: tomorrow.groupingDuplicates(store.calendarDuplicateGrouping), emptyLine: Copy.tomorrowEmpty,
         allDay: Copy.allDay, timeRange: MobileTodayCalmCopy.timeRange(start:end:),
-        identifier: "review.day.tomorrow"
+        identifier: "review.day.tomorrow", openEvent: openEvent
       ) { id in
         store.openTaskRouteOnCurrentStack(id)
       }

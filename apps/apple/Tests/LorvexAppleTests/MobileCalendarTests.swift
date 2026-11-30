@@ -513,3 +513,27 @@ func mobileStoreRescheduleSkipsRecurringEvent() async throws {
   #expect(ok == false)
   #expect(store.errorMessage == nil)
 }
+
+@MainActor
+@Test("Review reflects a calendar edit and deletion before the Calendar tab has opened")
+func reviewAgendaTracksEventEdits() async throws {
+  let core = try makeInMemoryCore()
+  let today = try #require(try await core.loadToday().logicalDay)
+  let store = MobileStore(core: core, todayString: { today })
+  let tomorrow = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: 1))
+  _ = try await core.createCalendarEvent(title: "Rehearsal", startDate: tomorrow, endDate: nil,
+    startTime: "11:00", endTime: "12:00", allDay: false, location: nil, notes: nil)
+  let event = try #require(await store.loadTomorrowAgenda()?.events.first)
+  let dayRead = store.dayReviewReadKey
+  #expect(store.calendarTimeline == nil)
+  store.prepareCalendarDraft(for: event)
+  store.calendarDraft.title = "Dress rehearsal"
+  #expect(await store.updateCalendarEvent(event))
+  #expect(dayRead != store.dayReviewReadKey)
+  let edited = try #require(await store.loadTomorrowAgenda()?.events.first)
+  #expect(edited.title == "Dress rehearsal")
+  let weekRead = store.weekReviewReadKey
+  #expect(await store.deleteCalendarEvent(edited))
+  #expect(weekRead != store.weekReviewReadKey)
+  #expect(await store.loadWeekAheadAgenda()?.isEmpty == true)
+}

@@ -144,6 +144,7 @@ public struct LorvexWeekReviewPage: View {
   /// The seven days after today and their words; nil hides the section, as
   /// for a past week.
   public var weekAhead: (days: [LorvexAgendaDay], words: LorvexReviewWeekAhead.Words)?
+  private let openEvent: ((CalendarTimelineEvent) -> Void)?
   private let eventPreview: LorvexReviewWeekAhead.EventPreview?
   /// The finished count of each of the week's days, drawn under the sentence
   /// once anything was finished; nil while it loads.
@@ -199,6 +200,7 @@ public struct LorvexWeekReviewPage: View {
     completion: LorvexReviewTaskList.Completion? = nil,
     weekAhead: (days: [LorvexAgendaDay], words: LorvexReviewWeekAhead.Words)? = nil,
     eventPreview: LorvexReviewWeekAhead.EventPreview? = nil,
+    openEvent: ((CalendarTimelineEvent) -> Void)? = nil,
     shape: (shape: LorvexWeekShape, words: LorvexWeekShapeStrip.Words)? = nil
   ) {
     self.completedExpansion = completedExpansion
@@ -214,6 +216,7 @@ public struct LorvexWeekReviewPage: View {
     self.decide = decide
     self.completion = completion
     self.weekAhead = weekAhead
+    self.openEvent = openEvent
     self.eventPreview = eventPreview
     self.shape = shape
   }
@@ -368,7 +371,7 @@ public struct LorvexWeekReviewPage: View {
     if let weekAhead {
       LorvexReviewWeekAhead(
         days: weekAhead.days, words: weekAhead.words, identifier: "review.week.ahead",
-        eventPreview: eventPreview, openTask: openTask)
+        eventPreview: eventPreview, openEvent: openEvent, openTask: openTask)
     }
     if let somedayLine = words.somedayLine {
       Text(somedayLine)

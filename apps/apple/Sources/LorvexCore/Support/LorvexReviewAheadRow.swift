@@ -94,3 +94,47 @@ struct LorvexReviewAheadRow: View {
     }
   }
 }
+
+/// The whole agenda row opens its task or event, including the space before
+/// the time. The hit target grows on touch screens without adding a visual border.
+struct ReviewAheadButton<Label: View>: View {
+  let id: String
+  let action: () -> Void
+  @ViewBuilder let label: () -> Label
+  @State private var hovered = false
+
+  var body: some View {
+    Button(action: action) {
+      rowLabel
+        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .background {
+          if hovered {
+            RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
+              .fill(LorvexDesign.Palette.hoverFill)
+          }
+        }
+        .contentShape(Rectangle())
+        .padding(.horizontal, -LorvexDesign.Spacing.s)
+    }
+    .buttonStyle(.plain)
+    #if os(macOS) || os(iOS)
+      .onHover { hovered = $0 }
+    #endif
+    .accessibilityIdentifier(id)
+  }
+
+  @ViewBuilder private var rowLabel: some View {
+    #if os(iOS)
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        label()
+        Image(systemName: "chevron.forward")
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.tertiary)
+          .accessibilityHidden(true)
+      }
+      .frame(minHeight: 44)
+    #else
+      label()
+    #endif
+  }
+}

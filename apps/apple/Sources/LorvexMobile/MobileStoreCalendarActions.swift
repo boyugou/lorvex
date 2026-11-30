@@ -165,6 +165,7 @@ extension MobileStore {
     defer { isMutatingCalendarEvent = false }
     do {
       try await core.deleteCalendarEvent(id: event.eventID)
+      invalidateReviewReads()
       separateTodayTimeline?.events.removeAll { $0.id == event.id }
       calendarTimeline?.events.removeAll { $0.id == event.id }
       return true
@@ -209,6 +210,7 @@ extension MobileStore {
   /// Tasks share the same window and supersede token, including when the user
   /// navigated while the write was in flight.
   func reloadCalendarWindowAfterMutation(fallback: CalendarTimelineWindow? = nil) async {
+    invalidateReviewReads()
     guard let window = calendarWindowToReload ?? fallback else { return }
     calendarTimelineLoadToken &+= 1
     let token = calendarTimelineLoadToken

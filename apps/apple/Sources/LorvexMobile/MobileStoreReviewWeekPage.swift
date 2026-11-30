@@ -9,6 +9,7 @@ import SwiftUI
 /// page closes on the seven days ahead.
 struct MobileStoreReviewWeekPage: View {
   @Bindable var store: MobileStore
+  let openEvent: (CalendarTimelineEvent) -> Void
   let openDay: (String) -> Void
   @State private var weekAhead: [LorvexAgendaDay]?
   @State private var shape: LorvexWeekShape?
@@ -38,7 +39,10 @@ struct MobileStoreReviewWeekPage: View {
               completion: .init(label: MobileTaskActionCopy.completionToggle(isDone: false)) { id in
                 await store.completeTask(id)
               },
-              weekAhead: store.weeklyReviewAnchor == nil ? weekAhead.map { ($0, weekAheadWords) } : nil,
+              weekAhead: store.weeklyReviewAnchor == nil ? weekAhead.map { days in
+                (days.map { $0.groupingDuplicates(store.calendarDuplicateGrouping) }, weekAheadWords)
+              } : nil,
+              openEvent: openEvent,
               shape: shape.flatMap { loaded in
                 guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayString) else { return nil }
                 return (loaded, shapeWords)

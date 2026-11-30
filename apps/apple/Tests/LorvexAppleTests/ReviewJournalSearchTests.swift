@@ -1,6 +1,9 @@
 import Foundation
-import LorvexCore
+import GRDB
+import Synchronization
 import Testing
+
+@testable import LorvexCore
 
 @Test func journalPhraseReachesOlderDaysAndPaginatesDistinctMatches() async throws {
   let core = try makeInMemoryCore()
@@ -9,7 +12,7 @@ import Testing
     try #require(LorvexDateFormatters.ymdUTCAddingDays(first, days: offset))
   }
   for index in 0..<85 {
-    _ = try await core.importDailyReview(date: day(index), summary: index == 0 ? "Café filter" : "",
+    _ = try await core.importDailyReview(date: day(index), summary: index == 0 ? "Café filter" : "Other notes",
       mood: nil, energyLevel: nil, wins: index == 1 ? "The café filter held." : nil,
       blockers: index == 2 ? "Order CAFÉ\n filter and 50%_paper." : nil,
       learnings: index == 3 ? "Use the café filter once." : nil,
@@ -40,4 +43,31 @@ import Testing
   #expect(String(match.excerpt.characters).contains("路线：Łódź 车站。"))
   let emphasized = match.excerpt.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
   #expect(emphasized.map { String(match.excerpt[$0.range].characters) } == ["Łódź 车站"])
+}
+
+@Test func journalSearchSkipsRatingsOnlyDaysAndHistoryJoins() async throws {
+  let core = try makeInMemoryCore()
+  let first = "2025-03-01"
+  for index in 0..<70 {
+    let day = try #require(LorvexDateFormatters.ymdUTCAddingDays(first, days: index))
+    _ = try await core.importDailyReview(date: day, summary: "", mood: 4, energyLevel: nil,
+      wins: nil, blockers: index == 0 ? "等车票" : nil, learnings: nil)
+  }
+  let selects = Mutex<[String]>([])
+  try core.read { db in
+    db.trace { event in
+      if case let .statement(statement) = event, statement.sql.uppercased().hasPrefix("SELECT") {
+        selects.withLock { $0.append(statement.sql) }
+      }
+    }
+  }
+  defer { try? core.read { $0.trace(nil) } }
+  // The review screens call the default page size through this protocol.
+  let service: any LorvexReviewServicing = core
+  let page = try await service.searchReviewJournal("车票", through: "2025-06-01")
+  #expect(page.matches.map(\.date) == [first])
+  #expect(page.nextThrough == nil)
+  let statements = selects.withLock { $0 }
+  #expect(statements.count == 1, "One batch of written entries fits in one read: \(statements)")
+  #expect(statements.allSatisfy { !$0.contains("daily_review_task_links") && !$0.contains("daily_review_list_links") })
 }

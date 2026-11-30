@@ -84,6 +84,9 @@ public protocol LorvexReviewServicing: Sendable {
   /// Returns daily reviews in the optional window [from, to], newest first, up to `limit`.
   func getReviewHistory(from: String?, to: String?, limit: Int?) async throws -> [DailyReviewEntry]
 
+  /// Finds dated journal passages, with a cursor for the next page of actual matches.
+  func searchReviewJournal(_ query: String, through day: String, limit: Int) async throws -> ReviewJournalSearchPage
+
   /// Returns the full WeeklyReviewSnapshot for the week containing `weekOf` (YYYY-MM-DD).
   /// Defaults to the current week when `weekOf` is nil.
   func getWeeklyReviewSnapshot(weekOf: String?) async throws -> WeeklyReviewSnapshot

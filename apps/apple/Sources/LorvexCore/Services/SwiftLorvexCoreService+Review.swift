@@ -40,6 +40,20 @@ extension SwiftLorvexCoreService {
     try read { db in try Self.reviewHistory(db, from: from, to: to, limit: limit) }
   }
 
+  public func searchReviewJournal(_ query: String, through day: String, limit: Int) async throws -> ReviewJournalSearchPage {
+    try await ReviewJournalSearchPage.scan(query, through: day, limit: limit) { through, count in
+      try read { db in
+        try Row.fetchAll(db, sql: """
+          SELECT date, summary, wins, blockers, learnings FROM daily_reviews
+          WHERE date <= ? AND (summary <> '' OR wins <> '' OR blockers <> '' OR learnings <> '')
+          ORDER BY date DESC LIMIT ?
+          """, arguments: [through, count]).map { row in
+            ReviewJournalText(date: row[0], summary: row[1], wins: row[2], blockers: row[3], learnings: row[4])
+          }
+      }
+    }
+  }
+
   static func reviewHistory(
     _ db: Database, from: String?, to: String?, limit: Int?
   ) throws -> [DailyReviewEntry] {

@@ -111,8 +111,10 @@ extension AppStore {
   /// mood / energy) must not be lost when the editor switches day, switches to
   /// the weekly view, or the workspace disappears.
   func flushDailyReviewDraftIfNeeded() async {
-    guard !dailyReviewDraftMatchesLoaded else { return }
-    await saveDailyReviewDraft()
+    let date = dailyReviewEditorDate
+    while dailyReviewEditorDate == date, !dailyReviewDraftMatchesLoaded {
+      guard await saveDailyReviewDraft() else { return }
+    }
   }
 
   /// Writes the editor's unsaved edits before it moves to another day. False when
@@ -176,27 +178,45 @@ extension AppStore {
   /// text the user typed: it already says what the entry holds, and text typed
   /// while the write ran is not in the entry, so it stays an unsaved edit for
   /// the next save.
-  func saveDailyReviewDraft() async {
+  @discardableResult
+  func saveDailyReviewDraft() async -> Bool {
     let savingDate = dailyReviewEditorDate
+    // A newer draft may undo the snapshot being written. Compare it to the
+    // committed result before deciding whether another write is necessary.
+    while let pending = dailyReviewStorage.pendingSave {
+      guard await pending.task.value else { return false }
+    }
+    guard dailyReviewEditorDate == savingDate else { return false }
+    guard !dailyReviewDraftMatchesLoaded else { return true }
     let submitted = dailyReviewDraftValues
     let base = DailyReviewDraftValues(review: dailyReview)
-    await perform {
-      let saved = try await core.saveDailyReviewEdits(date: savingDate, base: base, draft: submitted)
-      if dailyReviewEditorDate == savingDate {
-        dailyReview = saved
-        dailyReviewDraftValues = dailyReviewDraftValues.rebased(from: submitted, onto: .init(review: saved))
+    let id = UUID()
+    let write = Task { [core] in
+      defer {
+        if dailyReviewStorage.pendingSave?.id == id { dailyReviewStorage.pendingSave = nil }
       }
-      dailyReviewStorage.weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayDateString)
+      do {
+        let saved = try await core.saveDailyReviewEdits(date: savingDate, base: base, draft: submitted)
+        guard dailyReviewStorage.pendingSave?.id == id else { return false }
+        if dailyReviewEditorDate == savingDate {
+          dailyReview = saved
+          dailyReviewDraftValues = dailyReviewDraftValues.rebased(from: submitted, onto: .init(review: saved))
+        }
+        dailyReviewStorage.weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayDateString)
+        return true
+      } catch {
+        if dailyReviewStorage.pendingSave?.id == id { await presentUserFacingError(error) }
+        return false
+      }
     }
+    dailyReviewStorage.pendingSave = .init(id: id, date: savingDate, draft: submitted, task: write)
+    return await write.value
   }
 
-  /// True when the daily-review draft fields still match the loaded review —
-  /// i.e. there are no unsaved edits. A background `refresh()` (CloudKit push,
-  /// command-palette action) uses this to avoid wiping a
-  /// review the user is mid-way through typing. Whitespace around a body
-  /// section is not an edit: a save trims it away.
+  /// True once every write has finished and the loaded entry agrees with the
+  /// visible fields. Whitespace around a section is trimmed on save.
   var dailyReviewDraftMatchesLoaded: Bool {
-    dailyReviewDraftValues.isStored(as: dailyReview)
+    dailyReviewStorage.pendingSave == nil && dailyReviewDraftValues.isStored(as: dailyReview)
   }
 
   /// Makes the editor's fields say exactly what the loaded review holds
@@ -213,6 +233,14 @@ extension AppStore {
     guard dailyReviewEditorDate == date else { return }
     let base = DailyReviewDraftValues(review: dailyReview)
     dailyReview = loaded
-    dailyReviewDraftValues = dailyReviewDraftValues.rebased(from: base, onto: .init(review: loaded))
+    let current = dailyReviewDraftValues
+    let merged = current.rebased(from: base, onto: .init(review: loaded))
+    if let saving = dailyReviewStorage.pendingSave, saving.date == date {
+      // A refresh can see our write before the await returns. Preserve later
+      // keystrokes even when they restored a field to its pre-save value.
+      dailyReviewDraftValues = current.rebased(from: saving.draft, onto: merged)
+    } else {
+      dailyReviewDraftValues = merged
+    }
   }
 }

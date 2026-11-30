@@ -7,6 +7,13 @@ struct AppStoreDailyReviewStorage {
   /// Only the most recent date request may replace the visible entry.
   var pendingDay: (request: UUID, date: String)?
   var pendingWeek: (request: UUID, endingOn: String)?
+  struct Save {
+    let id: UUID
+    let date: String
+    let draft: DailyReviewDraftValues
+    let task: Task<Bool, Never>
+  }
+  var pendingSave: Save?
   var dailyReview: DailyReviewEntry?
   /// Date (`YYYY-MM-DD`) the daily editor is anchored to; `nil` means today.
   /// Only dates inside the staleness write window are ever set here.
@@ -38,6 +45,7 @@ struct AppStoreDailyReviewStorage {
   var weeklyReviewAnchor: String?
 
   mutating func reset() {
+    pendingSave = nil
     pendingDay = nil
     pendingWeek = nil
     dailyReviewEditingDate = nil

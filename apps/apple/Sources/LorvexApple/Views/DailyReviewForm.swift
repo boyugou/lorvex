@@ -337,6 +337,9 @@ struct DailyReviewForm: View {
         Text(Copy.moreFields).font(LorvexDesign.Typography.secondaryText)
       }
       .accessibilityIdentifier("reviews.daily.more")
+      .onChange(of: hasMoreText, initial: true) { _, populated in
+        if populated, expandedPrompts == nil { expandedPrompts = true }
+      }
     }
   }
 

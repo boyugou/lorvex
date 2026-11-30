@@ -7,14 +7,90 @@ import Testing
 
 @MainActor
 struct DailyReviewJournalTests {
-  private func note(in view: NSView) -> NSTextView? {
+  private func note(in view: NSView, prompt: String = ReviewCalmCopy.notePrompt) -> NSTextView? {
     if let editor = view as? NSTextView,
-      editor.accessibilityPlaceholderValue() == ReviewCalmCopy.notePrompt
+      editor.accessibilityPlaceholderValue() == prompt
     { return editor }
     for child in view.subviews {
-      if let editor = note(in: child) { return editor }
+      if let editor = note(in: child, prompt: prompt) { return editor }
     }
     return nil
+  }
+
+  @Test("Leaving a day while undoing an in-flight autosave keeps the cleared text")
+  func leavingDuringAutosavePreservesUndo() async throws {
+    let core = StubCoreService(preview: try makeInMemoryCore())
+    let store = AppStore(core: core)
+    await store.refresh()
+    let day = store.selectedReviewDate
+    let yesterday = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: -1))
+    let gate = ReviewGate()
+    core.upsertDailyReviewGate = { await gate.hold() }
+    store.dailyReviewBlockersDraft = "Waiting on the drawings."
+    let autosave = Task { await store.saveDailyReviewDraft() }
+    await gate.waitUntilHeld()
+    core.upsertDailyReviewGate = nil
+    store.dailyReviewBlockersDraft = ""
+    #expect(store.hasPendingAutosaveDraftForTermination)
+
+    let navigation = Task { await store.selectReviewDay(yesterday) }
+    try await Task.sleep(for: .milliseconds(50))
+    await gate.release()
+    _ = await autosave.value
+    #expect(await navigation.value)
+    #expect(try await core.loadDailyReview(date: day)?.blockers == nil)
+    #expect(try await core.loadDailyReview(date: yesterday) == nil)
+    #expect(!store.hasPendingAutosaveDraftForTermination)
+  }
+
+  @Test("A refresh during a journal write preserves an undo and adopts untouched fields")
+  func refreshDuringUndo() async throws {
+    let core = StubCoreService(preview: try makeInMemoryCore())
+    let store = AppStore(core: core)
+    await store.refresh()
+    let day = store.selectedReviewDate
+    let gate = ReviewGate()
+    core.upsertDailyReviewGate = { await gate.hold() }
+    store.dailyReviewBlockersDraft = "Waiting"
+    let saving = Task { await store.saveDailyReviewDraft() }
+    await gate.waitUntilHeld()
+    core.upsertDailyReviewGate = nil
+    store.dailyReviewBlockersDraft = ""
+    _ = try await core.preview.importDailyReview(date: day, summary: "", mood: nil,
+      energyLevel: nil, wins: "Sent the draft", blockers: "Waiting", learnings: nil)
+    await store.refresh()
+    #expect(store.dailyReviewBlockersDraft.isEmpty)
+    #expect(store.dailyReviewWinsDraft == "Sent the draft")
+    await gate.release()
+    _ = await saving.value
+    #expect(await store.flushPendingAutosaveDraftsForTermination())
+    let saved = try #require(try await core.loadDailyReview(date: day))
+    #expect(saved.blockers == nil)
+    #expect(saved.wins == "Sent the draft")
+  }
+
+  @Test("Clearing the last optional prompt keeps its editor available to type the replacement")
+  func replacingOnlyBlocker() async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core)
+    await store.refresh()
+    let day = store.selectedReviewDate
+    store.dailyReviewBlockersDraft = "First draft"
+    await store.saveDailyReviewDraft()
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day))
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 780),
+      styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let editor = try #require(note(in: host, prompt: ReviewCalmCopy.blockersPrompt))
+    editor.insertText("", replacementRange: NSRange(location: 0, length: (editor.string as NSString).length))
+    await store.flushDailyReviewDraftIfNeeded()
+    host.layoutSubtreeIfNeeded()
+    #expect(note(in: host, prompt: ReviewCalmCopy.blockersPrompt) === editor)
+    editor.insertText("等设计稿", replacementRange: NSRange(location: 0, length: 0))
+    await store.flushDailyReviewDraftIfNeeded()
+    #expect(try await core.loadDailyReview(date: day)?.blockers == "等设计稿")
   }
 
   @Test("Typing while another date loads stays on the visible date")

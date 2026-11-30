@@ -38,6 +38,19 @@ struct MCPReviewExtendedToolsTests {
     #expect(
       amendResult.structuredContent?.objectValue?["summary"]?.stringValue == fencedSummary
     )
+
+    let cleared = try await contentCall(
+      registry, tool: "amend_daily_review",
+      arguments: ["date": .string(date), "summary": .string("")]
+    )
+    #expect(cleared.isError != true)
+    let read = try await contentCall(
+      registry, tool: "get_daily_review", arguments: ["date": .string(date)])
+    let review = try #require(read.structuredContent?.objectValue?["review"]?.objectValue)
+    #expect(review["summary"]?.stringValue == "")
+    #expect(review["mood"]?.intValue == 5)
+    let fencedWin: String = SecurityFencing.fence("Original win")
+    #expect(review["wins"]?.stringValue == fencedWin)
   }
 
   @Test("add_daily_review omission clears existing task and list links")

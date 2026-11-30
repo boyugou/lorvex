@@ -21,7 +21,7 @@ enum ReviewToolCatalog {
   static let amendDailyReviewTool = Tool(
     name: "amend_daily_review",
     title: "Amend Daily Review",
-    description: "Patch individual fields of an existing Lorvex daily review. Only provided fields are updated; omitted fields are left unchanged, and a null text field counts as omitted (add_daily_review replaces the whole review and can clear one). Returns the updated review.",
+    description: "Patch individual fields of an existing Lorvex daily review. Pass an empty string to clear a text field. Omitted fields and null text values preserve the stored values. Returns the updated review.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

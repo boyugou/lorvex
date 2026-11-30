@@ -28,16 +28,14 @@ extension ToolRegistry {
       )
     }
     if let summary = try StrictScalarArguments.optionalString(
-      arguments["summary"], field: "summary")
+      arguments["summary"], field: "summary"),
+      !summary.isEmpty, summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     {
-      let trimmed = summary.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard !trimmed.isEmpty else {
-        return Self.errorResult(
-          code: "validation",
-          message: "Summary must not be empty.",
-          toolName: "amend_daily_review"
-        )
-      }
+      return Self.errorResult(
+        code: "validation",
+        message: "Use an empty string to clear the summary, or enter summary text.",
+        toolName: "amend_daily_review"
+      )
     }
     let value: Value
     do {

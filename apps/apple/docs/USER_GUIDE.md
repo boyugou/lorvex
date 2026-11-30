@@ -3850,6 +3850,10 @@ planned date. The picker starts on the next Monday after today, including
 when you revisit an older week. **Add a task** creates a task in your default
 list. Its notes keep the date and the blocker you selected. Tap the new task
 beside the blocker to open it, or find it on the planned day in Calendar.
+When you revisit the week on Mac, each blocker shows its follow-up tasks with
+their current titles and planned dates. A checkmark marks a finished task.
+Keep the dated heading and quoted blocker at the top of the task notes to
+preserve the link. You can add your own notes below.
 
 The rest of the page covers the week's activity.
 

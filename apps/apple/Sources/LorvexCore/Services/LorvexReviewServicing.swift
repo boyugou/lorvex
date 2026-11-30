@@ -52,6 +52,7 @@ public protocol LorvexReviewServicing: Sendable {
     async throws -> DailyReviewEntry
 
   func loadWeekShape(endingOn day: String, timeZone: TimeZone) async throws -> LorvexWeekShape
+  func loadJournalFollowUpTasks(days: [String]) async throws -> [JournalFollowUpTask]
   func loadCompletedReviewTasks(in period: ReviewCompletedPeriod) async throws -> [ReviewTaskSummary]
 
   func loadWeeklyReview() async throws -> WeeklyReviewSnapshot

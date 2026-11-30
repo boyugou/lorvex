@@ -306,6 +306,28 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  public func loadJournalFollowUpTasks(days: [String]) async throws -> [JournalFollowUpTask] {
+    let days = Set(days.filter { IsoDate.parse($0) != nil })
+    guard !days.isEmpty else { return [] }
+    // Search the existing notes index once for the visible journal dates.
+    let phrases = days.sorted().map { "\"\($0)\"" }
+    let query = "body : (" + phrases.joined(separator: " OR ") + ")"
+    return try read { db in
+      let rows = try Row.fetchAll(db, sql: """
+        SELECT t.id, t.title, t.body, t.planned_date, t.status
+        FROM tasks_fts JOIN tasks AS t ON t.rowid = tasks_fts.rowid
+        WHERE tasks_fts MATCH ? AND t.archived_at IS NULL AND t.status != 'cancelled'
+        ORDER BY t.created_at, t.id
+        """, arguments: [query])
+      return rows.compactMap { row in
+        guard let body: String = row["body"], let source = JournalFollowUpTask.source(in: body),
+          days.contains(source.day), let status = LorvexTask.Status(rawValue: row["status"]) else { return nil }
+        return JournalFollowUpTask(id: row["id"], title: row["title"], plannedDay: row["planned_date"],
+          status: status, sourceDay: source.day, excerpt: source.excerpt)
+      }
+    }
+  }
+
   public func loadCompletedReviewTasks(in period: ReviewCompletedPeriod) async throws -> [ReviewTaskSummary] {
     try read { db in
       switch period {

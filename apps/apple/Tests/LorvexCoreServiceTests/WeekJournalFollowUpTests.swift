@@ -43,6 +43,39 @@ struct WeekJournalFollowUpTests {
     #expect(try await core.loadDailyReview(date: sourceDay) == journal)
   }
 
+  @Test("Reopening the journal restores every attributed task and reflects later task changes")
+  func reopenFollowUps() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let path = directory.appendingPathComponent("test.sqlite").path
+    let writer = SwiftLorvexCoreService(databasePath: path, writeInitiatorDefault: "user")
+    let days = ["2024-12-30", "2024-12-31"]
+    let first = try await writer.createTask(title: "Book room", notes: "Blockers · 2024-12-30\nNo room")
+    let second = try await writer.createTask(title: "Call", notes: "Hindernisse · 2024-12-31\nNo room\nAdded note")
+    _ = try await writer.createTask(title: "Meeting", notes: "Agenda · 2024-12-31\nNo room")
+    _ = try await writer.createTask(title: "Outside week", notes: "Blockers · 2024-12-01\nNo room")
+    let reader = SwiftLorvexCoreService(databasePath: path, writeInitiatorDefault: "user")
+    let loaded = try await reader.loadJournalFollowUpTasks(days: days)
+    #expect(Set(loaded.map(\.id)) == [first.id, second.id])
+    #expect(loaded.first { $0.id == second.id }?.excerpt == "No room")
+    #expect(loaded.first { $0.id == first.id }?.sourceDay == days[0])
+
+    let later = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2027-01-05"))
+    _ = try await writer.updateTask(.init(id: first.id, title: "Reserve studio", plannedDate: .set(later)))
+    _ = try await writer.completeTaskReturningTask(id: first.id)
+    _ = try await writer.archiveTask(id: second.id)
+    let refreshed = try await reader.loadJournalFollowUpTasks(days: days)
+    #expect(refreshed.count == 1)
+    #expect(refreshed.first?.title == "Reserve studio")
+    #expect(refreshed.first?.plannedDay == "2027-01-05")
+    #expect(refreshed.first?.status == .completed)
+    _ = try await writer.unarchiveTask(id: second.id)
+    #expect(try await reader.loadJournalFollowUpTasks(days: [days[1]]).map(\.id) == [second.id])
+    _ = try await writer.updateTask(.init(id: second.id, notes: "Detached from journal"))
+    #expect(try await reader.loadJournalFollowUpTasks(days: [days[1]]).isEmpty)
+  }
+
   @Test("Next Monday is strictly ahead even on Monday, across DST and year boundaries",
     arguments: [("2026-11-01", "2026-11-02"), ("2026-11-02", "2026-11-09"),
       ("2026-12-31", "2027-01-04"), ("2026-03-07", "2026-03-09")])

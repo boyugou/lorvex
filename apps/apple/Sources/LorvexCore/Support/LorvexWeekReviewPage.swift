@@ -151,7 +151,12 @@ public struct LorvexWeekReviewPage: View {
     let logicalToday: String
     let create: (TaskCreateDraft) async throws -> LorvexTask
 
-    public init(logicalToday: String, create: @escaping (TaskCreateDraft) async throws -> LorvexTask) {
+    let history: (core: any LorvexReviewServicing, revision: UInt64, onError: @MainActor (Error) async -> Void)?
+
+    public init(logicalToday: String,
+      history: (core: any LorvexReviewServicing, revision: UInt64, onError: @MainActor (Error) async -> Void)? = nil,
+      create: @escaping (TaskCreateDraft) async throws -> LorvexTask) {
+      self.history = history
       self.logicalToday = logicalToday
       self.create = create
     }
@@ -161,7 +166,20 @@ public struct LorvexWeekReviewPage: View {
   private let followUp: FollowUp?
   @State private var scope = WeekJournalScope.all
   @State private var selectedBlocker: ReviewBlocker?
-  @State private var receipt: (source: ReviewBlocker, task: LorvexTask)?
+  @State private var receipts: [JournalFollowUpTask] = []
+  @State private var readDays: Set<String> = []
+  @State private var creationRevision = 0
+
+  private struct FollowUpRead: Equatable {
+    let days: [String]
+    let revision: UInt64?
+    let creation: Int
+  }
+
+  private var followUpRead: FollowUpRead {
+    FollowUpRead(days: days.filter { $0.blockers.trimmedNilIfEmpty != nil }.map(\.date),
+      revision: followUp?.history?.revision, creation: creationRevision)
+  }
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
   public init(
@@ -215,13 +233,34 @@ public struct LorvexWeekReviewPage: View {
     .frame(maxWidth: sideBySide ? 1080 : 640, alignment: .leading)
     .onChange(of: review.windowTitle) { scope = .all }
     #if os(iOS) || os(macOS)
+      .task(id: followUpRead) { await restoreFollowUps(followUpRead) }
       .sheet(item: $selectedBlocker) { blocker in
         if let followUp, let monday = ReviewBlocker.nextMonday(after: followUp.logicalToday) {
           ReviewFollowUpSheet(blocker: blocker, dayLabel: words.dayLabel(blocker.day),
-            create: followUp.create, didCreate: { receipt = (blocker, $0) }, plannedDate: monday)
+            create: followUp.create, didCreate: { task in
+              let receipt = JournalFollowUpTask(id: task.id, title: task.title,
+                plannedDay: task.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
+                status: task.status, sourceDay: blocker.day, excerpt: blocker.text)
+              if !receipts.contains(where: { $0.id == task.id }) { receipts.append(receipt) }
+              creationRevision += 1
+            }, plannedDate: monday)
         }
       }
     #endif
+  }
+
+  private func restoreFollowUps(_ request: FollowUpRead) async {
+    guard let history = followUp?.history else { return }
+    do {
+      let tasks = try await history.core.loadJournalFollowUpTasks(days: request.days)
+      guard !Task.isCancelled, creationRevision == request.creation else { return }
+      receipts = tasks
+      readDays = Set(request.days)
+    } catch {
+      guard !Task.isCancelled else { return }
+      readDays = Set(request.days)
+      await history.onError(error)
+    }
   }
 
   private func header(sideBySide: Bool) -> some View {
@@ -423,18 +462,21 @@ public struct LorvexWeekReviewPage: View {
       ForEach(activeScope == .all || activeScope == .blockers ? ReviewBlocker.entries(in: entry) : []) { blocker in
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           excerpt(blocker.text, label: WeekJournalCopy.blockers)
-          if let receipt, receipt.source == blocker {
-            Button { openTask(receipt.task.id) } label: {
+          let linked = receipts.filter { $0.sourceDay == blocker.day && $0.excerpt == blocker.text }
+          ForEach(linked) { receipt in
+            Button { openTask(receipt.id) } label: {
               Label {
-                Text(userContent: [receipt.task.title, receipt.task.plannedDate.map { words.dayLabel(LorvexDateFormatters.ymdUTC.string(from: $0)) }]
+                Text(userContent: [receipt.title, receipt.plannedDay.map(words.dayLabel)]
                   .compactMap { $0 }.joined(separator: " · "))
-              } icon: { Image(systemName: "checkmark.circle") }
+              } icon: { Image(systemName: receipt.status == .completed ? receipt.status.statusSymbolName : "arrow.up.forward.square") }
               .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
               .contentShape(Rectangle())
             }
+            .accessibilityValue(receipt.status.localizedName)
             .accessibilityHint(WeekJournalCopy.openTask)
             .accessibilityIdentifier("review.followup.receipt")
-          } else if followUp != nil {
+          }
+          if linked.isEmpty, let followUp, followUp.history == nil || readDays.contains(blocker.day) {
             Button { selectedBlocker = blocker } label: {
               Label(WeekJournalCopy.plan, systemImage: "calendar.badge.plus")
                 .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))

@@ -69,6 +69,10 @@ extension StubCoreService {
     try await preview.loadWeekShape(endingOn: day, timeZone: timeZone)
   }
 
+  func loadJournalFollowUpTasks(days: [String]) async throws -> [JournalFollowUpTask] {
+    try await preview.loadJournalFollowUpTasks(days: days)
+  }
+
   func loadCompletedReviewTasks(in period: ReviewCompletedPeriod) async throws -> [ReviewTaskSummary] {
     try await preview.loadCompletedReviewTasks(in: period)
   }

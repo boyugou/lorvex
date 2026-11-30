@@ -82,11 +82,11 @@ tool_timeout_sec = 120
 
 ### Verification
 
-After configuring, run one read tool to verify:
-```
-get_overview
-```
-It should return your task lists and stats. Settings → Assistant then lists
+After reloading the connection, ask the assistant in the chat where you plan
+to use Lorvex to call `get_preference` with `{"key":"setup_completed"}`.
+The response contains the key and its saved value. A successful read confirms
+the connection even when onboarding is unfinished or the value is unset.
+The check reads only that preference. Settings → Assistant lists
 the client under **Assistants on This Mac** with when it last used Lorvex. The
 helper records the name and version each client sends in the MCP handshake and
 refreshes the time at most every ten minutes while the client calls tools. The

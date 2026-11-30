@@ -23,6 +23,9 @@ func mcpClientSetupSnippetOmitsEnvForManagedDatabase() throws {
   #expect(setup.setupPrompt.contains("lorvex-apple"))
   #expect(!setup.setupPrompt.contains("LORVEX_APPLE_DB_PATH"))
   #expect(!setup.setupPrompt.contains("Copy Config"))
+  #expect(setup.setupPrompt.contains("get_preference"))
+  #expect(setup.setupPrompt.contains(#"{"key":"setup_completed"}"#))
+  #expect(!setup.setupPrompt.contains("get_overview"))
 }
 
 @Test

@@ -48,12 +48,15 @@ struct MCPClientSetup: Equatable, Sendable {
     [
       "Please connect my Lorvex task manager to you as a local MCP server so you can read and manage my tasks.",
       "",
-      "Add a stdio MCP server to your configuration:",
+      "Use the following stdio configuration for the Lorvex server. Reuse its existing entry if present.",
       "- name: \(serverName)",
       "- command: \(commandPath)",
       "- args: none",
       "",
-      "After adding it and reloading your MCP servers, call the get_overview tool to confirm the connection works.",
+      "Reload the connection and call this server’s get_preference tool from our chat with " +
+        #"{"key":"setup_completed"}."#,
+      "A successful response confirms the connection, including when the value is false or null. " +
+        "Tell me whether the call succeeded. If this chat needs to be reopened to use the tool, tell me that.",
     ].joined(separator: "\n")
   }
 }

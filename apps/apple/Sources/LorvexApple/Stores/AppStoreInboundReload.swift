@@ -53,8 +53,12 @@ extension AppStore {
       case .tasks:
         await reloadTaskWorkspaceIfLoaded()
       case .lists:
-        if let loaded = try? await core.loadLists() { lists = loaded }
-        if let loaded = try? await core.loadArchivedLists() { archivedLists = loaded }
+        let scopeAtRead = taskWorkspaceListScopeID
+        let active = try? await core.loadLists()
+        let archived = try? await core.loadArchivedLists()
+        if let active { lists = active }
+        if let archived { archivedLists = archived }
+        reconcileTaskWorkspaceListScope(scopeAtRead, active: active, archived: archived)
         // An archived list stays a valid selection; reconcile against active +
         // archived before falling back to the first active list.
         let knownListIDs = (lists?.lists ?? []).map(\.id) + orderedArchivedLists.map(\.id)

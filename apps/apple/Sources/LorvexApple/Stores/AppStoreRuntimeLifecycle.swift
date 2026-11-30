@@ -424,6 +424,7 @@ extension AppStore {
       // live trailing week.
       let weekAnchor = weeklyReviewAnchor
       async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weekAnchor)
+      let scopeAtRead = taskWorkspaceListScopeID
       async let loadedLists = core.loadLists()
       // Archived lists back the sidebar's Archived section; a failed read falls
       // back to the current value rather than aborting the whole refresh.
@@ -439,8 +440,11 @@ extension AppStore {
       if weeklyReviewAnchor == weekAnchor { weeklyReview = activity }
       adoptDayReviewEvidence(await loadedDayEvidence, readFor: reviewDate)
       await reloadWeekReviewDigestKeepingOnFailure()
-      lists = try await loadedLists
-      archivedLists = await loadedArchivedLists
+      let active = try await loadedLists
+      let archived = await loadedArchivedLists
+      lists = active
+      if let archived { archivedLists = archived }
+      reconcileTaskWorkspaceListScope(scopeAtRead, active: active, archived: archived)
       // Preserve the viewed week across a full refresh (⌘R, window open, CloudKit
       // push); the no-arg overload would reset it to today.
       try await refreshCurrentCalendarTimeline()

@@ -84,6 +84,7 @@ extension AppStore {
       searchText = ""
       clearTaskWorkspaceBuckets()
     }
+    defaults.set(scopeID, forKey: Key.taskWorkspaceListScopeID)
     taskWorkspaceStorage.listScopeID = scopeID
     pruneTaskWorkspaceSelection()
   }

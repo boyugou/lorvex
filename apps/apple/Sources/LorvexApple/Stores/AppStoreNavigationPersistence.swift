@@ -4,6 +4,7 @@ import LorvexCore
 extension AppStore {
   enum Key {
     static let selection = "navigation.selection"
+    static let taskWorkspaceListScopeID = "navigation.taskWorkspaceListScopeID"
     static let selectedTaskID = "navigation.selectedTaskID"
     static let todayDoneCollapsed = "today.done.collapsed"
   }
@@ -30,6 +31,18 @@ extension AppStore {
     selectedTaskID = nil
     setTaskWorkspaceListScope(id)
     selection = .tasks
+  }
+
+  /// An archived list can still be opened from the sidebar. Only a successful
+  /// read of both catalogs can establish that a previously opened list is gone.
+  func reconcileTaskWorkspaceListScope(
+    _ scopeAtRead: LorvexList.ID?, active: ListCatalogSnapshot?, archived: ListCatalogSnapshot?
+  ) {
+    guard let scopeAtRead, taskWorkspaceListScopeID == scopeAtRead, let active, let archived,
+      !active.lists.contains(where: { $0.id == scopeAtRead }),
+      !archived.lists.contains(where: { $0.id == scopeAtRead })
+    else { return }
+    setTaskWorkspaceListScope(nil)
   }
 
   /// Sidebar destinations whose UI actually consumes `selectedTaskID`. Other
@@ -70,6 +83,8 @@ extension AppStore {
     {
       selection = restoredSelection
     }
+    let scope = selection == .tasks ? defaults.string(forKey: Key.taskWorkspaceListScopeID) : nil
+    setTaskWorkspaceListScope(scope)
     if Self.selectionUsesSelectedTaskID(selection) {
       selectedTaskID = defaults.string(forKey: Key.selectedTaskID)
     } else {

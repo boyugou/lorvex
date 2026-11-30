@@ -460,3 +460,85 @@ func aSearchEndsWithItsWorkspaceOrListScope() async throws {
   store.setTaskWorkspaceListScope(LorvexPreviewSeedID.appleNativeList)
   #expect(store.searchText.isEmpty)
 }
+
+@MainActor
+@Test
+func macReopensTheLastSidebarListAndClearsItForAllTasks() async throws {
+  let suite = "LorvexAppleTests-\(UUID().uuidString)"
+  let prefs = try #require(UserDefaults(suiteName: suite))
+  defer { prefs.removePersistentDomain(forName: suite) }
+  let core = try await makeSeededInMemoryCore()
+  let listID = LorvexPreviewSeedID.appleNativeList
+  let first = AppStore(core: core, defaults: prefs)
+  first.openTaskListScope(listID)
+
+  let reopened = AppStore(core: core, defaults: prefs)
+  reopened.restorePersistedLaunchState()
+  #expect(reopened.selection == .tasks)
+  #expect(reopened.taskWorkspaceListScopeID == listID)
+  await reopened.refresh()
+  await reopened.loadTaskWorkspace()
+  #expect(reopened.taskWorkspaceListScopeID == listID)
+  #expect(!reopened.taskWorkspaceAllTasks.isEmpty)
+  #expect(reopened.taskWorkspaceAllTasks.allSatisfy { $0.listID == listID })
+
+  reopened.navigateToWorkspace(.tasks)
+  let allTasks = AppStore(core: core, defaults: prefs)
+  allTasks.restorePersistedLaunchState()
+  #expect(allTasks.selection == .tasks)
+  #expect(allTasks.taskWorkspaceListScopeID == nil)
+}
+
+@MainActor
+@Test
+func macRestoresArchivedListsAndDropsMissingListsAfterLoading() async throws {
+  let suite = "LorvexAppleTests-\(UUID().uuidString)"
+  let prefs = try #require(UserDefaults(suiteName: suite))
+  defer { prefs.removePersistentDomain(forName: suite) }
+  let core = try await makeSeededInMemoryCore()
+  let listID = try await core.createList(name: "Finished project", description: nil).id
+  _ = try await core.archiveList(id: listID)
+  let first = AppStore(core: core, defaults: prefs)
+  first.openTaskListScope(listID)
+  let reopened = AppStore(core: core, defaults: prefs)
+  reopened.restorePersistedLaunchState()
+  await reopened.refresh()
+  #expect(reopened.taskWorkspaceListScopeID == listID)
+
+  let active = try await core.loadLists()
+  reopened.reconcileTaskWorkspaceListScope(listID, active: active, archived: nil)
+  #expect(reopened.taskWorkspaceListScopeID == listID)
+  try await core.deleteList(id: listID)
+  let missing = AppStore(core: core, defaults: prefs)
+  missing.restorePersistedLaunchState()
+  await missing.refresh()
+  #expect(missing.selection == .tasks)
+  #expect(missing.taskWorkspaceListScopeID == nil)
+  await reopened.performSelectiveInboundReload([.lists])
+  #expect(reopened.taskWorkspaceListScopeID == nil)
+  let again = AppStore(core: core, defaults: prefs)
+  again.restorePersistedLaunchState()
+  #expect(again.taskWorkspaceListScopeID == nil)
+}
+
+@MainActor
+@Test
+func macExplicitTaskRoutesOverrideTheRestoredSidebarList() async throws {
+  let suite = "LorvexAppleTests-\(UUID().uuidString)"
+  let prefs = try #require(UserDefaults(suiteName: suite))
+  defer { prefs.removePersistentDomain(forName: suite) }
+  let core = try await makeSeededInMemoryCore()
+  let first = AppStore(core: core, defaults: prefs)
+  let listID = LorvexPreviewSeedID.appleNativeList
+  first.openTaskListScope(listID)
+  let reopened = AppStore(core: core, defaults: prefs)
+  reopened.restorePersistedLaunchState()
+  reopened.applyRouteNavigation(.destination(.tasks))
+  #expect(reopened.taskWorkspaceListScopeID == nil)
+
+  reopened.openTaskListScope(listID)
+  reopened.applyRouteNavigation(.task("linked-task"))
+  #expect(reopened.selection == .tasks)
+  #expect(reopened.taskWorkspaceListScopeID == nil)
+  #expect(reopened.selectedTaskID == "linked-task")
+}

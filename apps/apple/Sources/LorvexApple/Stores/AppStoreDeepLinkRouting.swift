@@ -5,13 +5,14 @@ import LorvexSystemIntents
 extension AppStore {
   func applyPendingIntentHandoff() {
     if let taskID = LorvexIntentHandoff.consumeTaskID() {
+      setTaskWorkspaceListScope(nil)
       selectedTaskID = taskID
       selection = .tasks
       syncSelectedTaskDraft()
       return
     }
     guard let destination = LorvexIntentHandoff.consumeDestination() else { return }
-    selection = destination
+    applyRouteNavigation(.destination(destination))
   }
 
   func openDeepLink(_ url: URL) async {
@@ -34,9 +35,11 @@ extension AppStore {
   func applyRouteNavigation(_ route: LorvexDeepLinkRoute) -> (() async -> Void)? {
     switch route {
     case .destination(let destination):
+      if destination == .tasks { setTaskWorkspaceListScope(nil) }
       selection = destination
       return nil
     case .task(let id):
+      setTaskWorkspaceListScope(nil)
       selectedTaskID = id
       selection = .tasks
       if todayTask(id: id) != nil {

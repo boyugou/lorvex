@@ -26,7 +26,7 @@ struct MobileReviewJournalResults: View {
                 HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) { heading(match) }
                 VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) { heading(match) }
               }
-              Text(match.excerpt).font(.body).lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+              Text(userContent: match.excerpt).font(.body).lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.tertiary)

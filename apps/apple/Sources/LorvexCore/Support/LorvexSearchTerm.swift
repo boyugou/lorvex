@@ -19,4 +19,38 @@ extension String {
     let needle = SearchFold.fold(term)
     return !needle.isEmpty && SearchFold.fold(self).contains(needle)
   }
+
+  /// Maps a match in the folded spelling back to complete characters in the original.
+  /// For example, a match can start at the second "s" of a folded "ß".
+  func rangeOfFoldedSearchTerm(_ term: String) -> Range<String.Index>? {
+    let needle = SearchFold.fold(term)
+    guard !needle.isEmpty else { return nil }
+    let folded = SearchFold.fold(self)
+    guard let match = folded.range(of: needle) else { return nil }
+
+    // Compare decomposed lengths so recomposition (including Hangul) does not
+    // move the offsets between the whole-string fold and the individual letters.
+    let start = folded[..<match.lowerBound].decomposedStringWithCanonicalMapping.unicodeScalars.count
+    let end = start + folded[match].decomposedStringWithCanonicalMapping.unicodeScalars.count
+    var consumed = 0
+    var cursor = startIndex
+    // Skip whole stretches before the excerpt. Folding every individual character
+    // on the way to a late match is expensive for long non-Latin entries.
+    while let next = index(cursor, offsetBy: 128, limitedBy: endIndex) {
+      let chunk = SearchFold.fold(String(self[cursor..<next]))
+      let boundary = consumed + chunk.decomposedStringWithCanonicalMapping.unicodeScalars.count
+      guard boundary <= start else { break }
+      cursor = next
+      consumed = boundary
+    }
+    var lower: String.Index?
+    for i in self[cursor...].indices {
+      let letter = self[i]
+      consumed += letter.isASCII ? 1
+        : SearchFold.fold(String(letter)).decomposedStringWithCanonicalMapping.unicodeScalars.count
+      if lower == nil, consumed > start { lower = i }
+      if let lower, consumed >= end { return lower..<index(after: i) }
+    }
+    return nil
+  }
 }

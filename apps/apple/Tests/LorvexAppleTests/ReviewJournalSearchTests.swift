@@ -27,3 +27,17 @@ import Testing
   #expect(literal.matches.map(\.date) == (try [day(2)]))
   #expect(try await core.searchReviewJournal("   ", through: through).matches.isEmpty)
 }
+
+@Test func journalExcerptLocatesAPlainKeyboardSpellingInsideTheOriginalPassage() async throws {
+  let core = try makeInMemoryCore()
+  let day = "2025-04-25"
+  let lead = String(repeating: "先把今天的讨论记下来。", count: 20)
+  _ = try await core.importDailyReview(date: day, summary: "Trip planning", mood: nil, energyLevel: nil,
+    wins: nil, blockers: nil, learnings: lead + "路线：Łódź\n  车站。")
+  let matches = try await core.searchReviewJournal("lodz  车站", through: day).matches
+  let match = try #require(matches.first)
+  #expect(match.field == .learnings)
+  #expect(String(match.excerpt.characters).contains("路线：Łódź 车站。"))
+  let emphasized = match.excerpt.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
+  #expect(emphasized.map { String(match.excerpt[$0.range].characters) } == ["Łódź 车站"])
+}

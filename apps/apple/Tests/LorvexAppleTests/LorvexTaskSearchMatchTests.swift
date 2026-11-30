@@ -75,12 +75,16 @@ struct LorvexTaskSearchMatchTests {
     #expect(match.matched == "Reunión")
   }
 
-  @Test("a term only the folded comparison finds quotes the start of the field")
-  func foldedOnlyMatchQuotesTheStart() throws {
-    let trip = task(title: "Book train", notes: "Trip to Łódź next week")
-    let match = try #require(trip.searchMatch(for: "lodz"))
-    #expect(match.field == .notes)
-    #expect(match.text == "Trip to Łódź next week")
+  @Test("folded spellings quote and emphasize the original letters inside long notes")
+  func foldedMatchQuotesOriginalLetters() throws {
+    let prefix = String(repeating: "Check 👩🏽‍💻 the itinerary. ", count: 12)
+    for (query, original) in [("lodz", "Łódź"), ("orsted", "Ørsted"), ("lodzstrasse", "Łódźstraße"),
+      ("sa", "ßą"), ("di", "Đi"), ("123lodz", "١٢٣Łódź"), ("lodz", "Łـódź")] {
+      let match = try #require(task(title: "Trip", notes: prefix + original + " stop").searchMatch(for: query))
+      #expect(match.matched == original)
+      #expect(match.before.hasPrefix("…"))
+      #expect(match.after == " stop")
+    }
   }
 
   @Test("the first term the title lacks decides the excerpt")

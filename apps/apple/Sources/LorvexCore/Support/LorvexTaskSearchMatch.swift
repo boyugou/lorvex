@@ -22,10 +22,7 @@ public struct LorvexTaskSearchMatch: Equatable, Sendable {
   /// The text before the match; begins with an ellipsis when the excerpt
   /// starts inside the source text.
   public let before: String
-  /// The matched term as the task writes it. Empty when only the folded
-  /// comparison found the term (an accent, width, or letter-form difference
-  /// the range search cannot locate); `before` is then empty too and `after`
-  /// is the start of the source text.
+  /// The matched text in its original spelling, including letters that expand when folded.
   public let matched: String
   /// The text after the match; ends with an ellipsis when the excerpt stops
   /// inside the source text.
@@ -60,7 +57,7 @@ public struct LorvexTaskSearchMatch: Equatable, Sendable {
     guard source.containsSearchTerm(term) else { return nil }
     let quoted = field == .assistantContext ? readable(source, holding: term) : source
     let text = quoted.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-    guard let range = text.localizedStandardRange(of: term) else {
+    guard let range = text.localizedStandardRange(of: term) ?? text.rangeOfFoldedSearchTerm(term) else {
       return LorvexTaskSearchMatch(
         field: field, before: "", matched: "",
         after: window(of: text, from: text.startIndex, to: text.startIndex).after)

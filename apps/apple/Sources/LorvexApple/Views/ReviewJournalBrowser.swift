@@ -87,7 +87,7 @@ struct ReviewJournalBrowser: View {
                     fieldLabel(match.field)
                   }
                 }
-                Text(match.excerpt)
+                Text(userContent: match.excerpt)
                   .font(LorvexDesign.Typography.primaryText)
                   .lineLimit(3)
               }

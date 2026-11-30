@@ -124,6 +124,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   /// been read, so a test can model a read that completes after the editor moved
   /// on or the user typed (the caller observes the data as of entry, then
   /// suspends).
+  var daySummaryReadGate: (@Sendable (String) async -> Void)?
   var loadDailyReviewGate: (@Sendable () async -> Void)?
   /// Optional async barrier invoked inside `getHabitCompletions` AFTER the rows have been
   /// read, so a test can model a habit-detail read that returns what the store held before a

@@ -36,8 +36,12 @@ extension AppStore {
   /// Opens the entry and its evidence for the chosen date. Older entries use
   /// the same navigation and stay outside the interactive write window.
   @discardableResult
-  func selectReviewDay(_ date: String) async -> Bool {
-    guard date <= logicalTodayDateString, await openReviewEntry(date: date) else { return false }
+  func selectReviewDay(_ date: String, onOpen: () -> Void = {}) async -> Bool {
+    guard date <= logicalTodayDateString, await openReviewEntry(date: date),
+      !Task.isCancelled, selectedReviewDate == date, dailyNavigationDate == date
+    else { return false }
+    // The entry and its draft now agree. Present them while the task history loads.
+    onOpen()
     await loadDayReviewEvidence(date: date)
     return selectedReviewDate == date
   }
@@ -70,7 +74,7 @@ extension AppStore {
     do {
       adoptDayReviewEvidence(try await core.loadDaySummary(date: date), readFor: date)
     } catch {
-      await presentUserFacingError(error)
+      if !Task.isCancelled, selectedReviewDate == date { await presentUserFacingError(error) }
     }
   }
 

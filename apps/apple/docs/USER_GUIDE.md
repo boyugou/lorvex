@@ -3821,7 +3821,9 @@ choose **Edit** to amend a recent entry. On Mac, use the arrows or date chip
 in the toolbar to open another day. The date chip offers **Today** and
 **Yesterday** in Daily, or **This Week** and **Last week** in Weekly. The
 calendar runs through your logical today. In Weekly, the highlight shows the
-seven days ending on the selected date. Each date has one review record shared by
+seven days ending on the selected date. Opening a dated journal link or a daily
+review from Mac Spotlight takes the main window straight to that entry, including
+when you were searching the journal or reading a week. Each date has one review record shared by
 devices and MCP tools. If a change to a different field has already reached
 this device while the editor is open, saving keeps it. For example, you can
 change the note and keep a newly saved energy rating.

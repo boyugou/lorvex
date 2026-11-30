@@ -11,22 +11,8 @@ enum ReviewMode: String, CaseIterable, Hashable {
 struct ReviewsWorkspaceView: View {
   @Bindable var store: AppStore
   var windowQuery: String?
-  @State private var mode: ReviewMode = ReviewsWorkspaceView.initialMode
+  @Binding var mode: ReviewMode
   @State private var dailyReviewEditorFocused = false
-
-  /// The mode the workspace opens in: the day page, unless a DEBUG preview
-  /// tour names the week digest in its defaults (`review.workspace.mode`).
-  private static var initialMode: ReviewMode {
-    #if DEBUG
-      if LorvexUIPreview.toursWorkspaces,
-        let raw = LorvexUIPreview.previewDefaults.string(forKey: "review.workspace.mode"),
-        let mode = ReviewMode(rawValue: raw)
-      {
-        return mode
-      }
-    #endif
-    return .daily
-  }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -46,8 +32,9 @@ struct ReviewsWorkspaceView: View {
           Divider()
           WeeklyReviewPage(store: store) { date in
             Task {
-              guard await store.selectReviewDay(date) else { return }
-              mode = .daily
+              await store.selectReviewDay(date) {
+                if windowQuery != nil || store.selection == .reviews { mode = .daily }
+              }
             }
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)

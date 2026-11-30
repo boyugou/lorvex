@@ -30,7 +30,7 @@ struct WorkspaceView: View {
     case .habits:
       HabitsWorkspaceView(store: store)
     case .reviews:
-      ReviewsWorkspaceView(store: store)
+      ReviewsWorkspaceView(store: store, mode: $store.mainReviewMode)
     case .memory:
       MemoryWorkspaceView(store: store)
     }

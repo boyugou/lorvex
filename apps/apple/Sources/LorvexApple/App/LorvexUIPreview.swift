@@ -112,21 +112,20 @@
         try? await Task.sleep(for: .seconds(3))
         emit("LORVEX_UI_PREVIEW_WINDOW=\(window.windowNumber)")
         for selection in SidebarSelection.allCases {
-          // Review reads its opening mode from the preview defaults when it
-          // is created: the week digest is captured first, then the workspace
-          // is re-created on the day page, its default, for the plain stop.
-          if selection == .reviews {
-            previewDefaults.set(ReviewMode.weekly.rawValue, forKey: "review.workspace.mode")
-          }
+          if selection == .reviews { store.mainReviewMode = .weekly }
           store.selection = selection
           store.selectedTaskID = nil
           try? await Task.sleep(for: .seconds(2.5))
           if selection == .reviews {
             await emitStop("reviews-weekly")
-            previewDefaults.set(ReviewMode.daily.rawValue, forKey: "review.workspace.mode")
-            store.selection = .today
-            try? await Task.sleep(for: .seconds(0.5))
-            store.selection = .reviews
+            if let day = store.weekReviewDigest.first?.date {
+              await store.openDeepLink(LorvexDeepLinkRoute.review(date: day).url)
+              try? await Task.sleep(for: .seconds(0.5))
+              await emitStop("reviews-linked-day")
+              await store.selectReviewDay(store.logicalTodayDateString)
+            } else {
+              store.mainReviewMode = .daily
+            }
             try? await Task.sleep(for: .seconds(2.5))
           }
           await emitStop(selection.rawValue)

@@ -74,7 +74,8 @@ extension StubCoreService {
   }
 
   func loadDaySummary(date: String, completedLimit: Int) async throws -> DayReviewSummary {
-    try await preview.loadDaySummary(date: date, completedLimit: completedLimit)
+    await daySummaryReadGate?(date)
+    return try await preview.loadDaySummary(date: date, completedLimit: completedLimit)
   }
   func importDailyReview(
     date: String,

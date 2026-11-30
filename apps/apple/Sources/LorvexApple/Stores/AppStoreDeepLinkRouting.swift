@@ -57,7 +57,16 @@ extension AppStore {
       return nil
     case .review(let date):
       selection = .reviews
-      return { [weak self] in await self?.selectReviewDay(date) }
+      let query = searchText
+      let mode = mainReviewMode
+      return { [weak self] in
+        guard let self else { return }
+        await selectReviewDay(date) {
+          guard selection == .reviews, searchText == query, mainReviewMode == mode else { return }
+          searchText = ""
+          mainReviewMode = .daily
+        }
+      }
     }
   }
 }

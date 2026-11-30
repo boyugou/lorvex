@@ -27,6 +27,9 @@ final class AppStore {
 
   // MARK: - Navigation (persisted; kept flat — tied to UserDefaults)
 
+  /// The main window's Review picker is also a destination for dated links and Spotlight.
+  var mainReviewMode: ReviewMode = .daily
+
   var selection: SidebarSelection = .today {
     didSet {
       defaults.set(selection.rawValue, forKey: Key.selection)
@@ -49,6 +52,7 @@ final class AppStore {
       if selection != oldValue {
         // A query narrows only the workspace it was typed in.
         searchText = ""
+        if oldValue == .reviews { mainReviewMode = .daily }
         // An event's detail belongs to the workspace it was opened in.
         clearSelectedCalendarEvent()
       }

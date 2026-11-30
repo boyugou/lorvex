@@ -84,6 +84,61 @@ struct DailyReviewJournalTests {
     }
   }
 
+  @Test("A dated link opens the actual entry while the main Review window is searching")
+  func datedLinkRevealsJournalEntry() async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core)
+    await store.refresh()
+    let date = try #require(LorvexDateFormatters.ymdUTCAddingDays(store.logicalTodayDateString, days: -1))
+    _ = try await core.importDailyReview(date: date, summary: "Book club notes", mood: nil,
+      energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+    store.selection = .reviews
+    store.mainReviewMode = .weekly
+    store.searchText = "reading"
+    let host = NSHostingView(rootView: WorkspaceView(store: store))
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1060, height: 570),
+      styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    #expect(note(in: host) == nil)
+
+    let url = try #require(URL(string: "lorvex://review/\(date)"))
+    await store.openDeepLink(url)
+    host.layoutSubtreeIfNeeded()
+    #expect(store.selectedReviewDate == date)
+    #expect(store.searchText.isEmpty)
+    #expect(store.mainReviewMode == .daily)
+    #expect(note(in: host)?.string == "Book club notes")
+  }
+
+  @Test("A dated journal is readable while its task history is still loading")
+  func revealBeforeDaySummary() async throws {
+    let core = StubCoreService(preview: try makeInMemoryCore())
+    let store = AppStore(core: core)
+    await store.refresh()
+    let today = store.logicalTodayDateString
+    let date = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -1))
+    _ = try await core.preview.importDailyReview(date: date, summary: "Journal ready", mood: nil,
+      energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+    store.selection = .reviews
+    store.mainReviewMode = .weekly
+    let gate = ReviewGate()
+    core.daySummaryReadGate = { day in if day == date { await gate.hold() } }
+    let url = try #require(URL(string: "lorvex://review/\(date)"))
+    let opening = Task { await store.openDeepLink(url) }
+    await gate.waitUntilHeld()
+    #expect(store.mainReviewMode == .daily)
+    #expect(store.dailyReviewSummaryDraft == "Journal ready")
+    #expect(store.dayReviewEvidence?.date != date)
+
+    store.dailyReviewSummaryDraft = "Edited while loading"
+    await gate.release()
+    await opening.value
+    #expect(store.dayReviewEvidence?.date == date)
+    #expect(store.dailyReviewSummaryDraft == "Edited while loading")
+  }
+
   @Test("The journal opens above the fold with nine habits and keeps its editor when resized")
   func reflectionOnFirstScreen() async throws {
     let core = try makeInMemoryCore()
@@ -97,7 +152,7 @@ struct DailyReviewJournalTests {
     let store = AppStore(core: core, defaults: defaults)
     await store.refresh()
     let day = store.selectedReviewDate
-    let host = NSHostingView(rootView: ReviewsWorkspaceView(store: store))
+    let host = NSHostingView(rootView: ReviewsWorkspaceView(store: store, mode: .constant(.daily)))
     let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1060, height: 570),
       styleMask: [.borderless, .resizable], backing: .buffered, defer: false)
     window.contentView = host

@@ -54,7 +54,8 @@
 # calendar-search (the toolbar search over the grid, listing the matches by
 # day) and calendar-search-open (the first match open in the inspector), habits,
 # habits-inspector and habits-inspector-open (a habit done today and one
-# still open), reviews, reviews-weekly, memory, settings-<category> for
+# still open), reviews, reviews-weekly, reviews-linked-day (a dated journal
+# link opened from the weekly digest), memory, settings-<category> for
 # each Settings category (general, permissions, calendar, cloudSync, mcpHost,
 # data, diagnostics; the Settings window in its own window), and, each in a
 # window of its own: menubar and menubar-week (the menu bar panel on Today

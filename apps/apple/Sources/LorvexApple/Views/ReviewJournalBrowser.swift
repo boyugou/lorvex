@@ -52,11 +52,11 @@ struct ReviewJournalBrowser: View {
     .task(id: "\(through ?? "")|\(retry)") { await load() }
     .task(id: dayRequest) {
       guard let dayRequest else { return }
-      if await store.selectReviewDay(dayRequest), !Task.isCancelled {
+      await store.selectReviewDay(dayRequest) {
         opened()
         reading = true
       }
-      if self.dayRequest == dayRequest { self.dayRequest = nil }
+      if !Task.isCancelled, self.dayRequest == dayRequest { self.dayRequest = nil }
     }
   }
 
@@ -148,6 +148,7 @@ struct ReviewJournalBrowser: View {
       }
     }
     editorFocus(false)
+    dayRequest = nil
     reading = false
   }
 
@@ -202,10 +203,11 @@ extension FocusedValues {
 struct DetachedReviewWorkspace: View {
   let store: AppStore
   @State private var query = ""
+  @State private var mode: ReviewMode = .daily
   @FocusState private var searchFocused: Bool
 
   var body: some View {
-    ReviewsWorkspaceView(store: store, windowQuery: query)
+    ReviewsWorkspaceView(store: store, windowQuery: query, mode: $mode)
       .searchable(text: $query, placement: .toolbar, prompt: Text(ReviewJournalBrowser.searchPrompt))
       .searchFocused($searchFocused)
       .focusedSceneValue(\.findInDetachedReview, { searchFocused = true })

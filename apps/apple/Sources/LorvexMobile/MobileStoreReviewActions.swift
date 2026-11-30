@@ -294,7 +294,7 @@ extension MobileStore {
 
   /// The editor can accept another change while its snapshot is being saved.
   /// Finish that change too before replacing the draft or suspending the app.
-  private func finishDailyReviewEdits() async -> Bool {
+  func finishDailyReviewEdits() async -> Bool {
     let day = selectedReviewDate
     repeat {
       guard await flushDailyReviewDraftIfNeeded() else { return false }

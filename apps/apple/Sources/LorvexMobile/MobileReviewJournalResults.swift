@@ -4,6 +4,7 @@ import SwiftUI
 struct MobileReviewJournalResults: View {
   let store: MobileStore
   let phrase: String
+  let editingMatch: String?
   let editDay: (String) async -> Void
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -56,6 +57,18 @@ struct MobileReviewJournalResults: View {
     .background(.background)
     .scrollDismissesKeyboard(.interactively)
     .task(id: "\(through ?? "")|\(attempt)") { await loadPage() }
+    .onChange(of: editingMatch) { previous, day in
+      if day != nil {
+        reading = nil
+      } else if let previous, let index = matches.firstIndex(where: { $0.date == previous }) {
+        if let entry = store.dailyReview, entry.date == previous,
+          let revised = ReviewJournalMatch.find(phrase, in: entry) {
+          matches[index] = revised
+        } else {
+          matches.remove(at: index)
+        }
+      }
+    }
     .sheet(item: $reading) { match in
       MobileJournalReader(store: store, date: match.date, editDay: editDay)
     }
@@ -66,7 +79,7 @@ struct MobileReviewJournalResults: View {
     failed = false
     if through == nil {
       guard await LorvexSearchDebounce.shouldSearch(phrase) else { return }
-      let saved = await store.flushDailyReviewDraftIfNeeded()
+      let saved = await store.finishDailyReviewEdits()
       guard !Task.isCancelled else { return }
       guard saved && store.dailyReviewDraftMatchesLoaded else { failed = true; loading = false; return }
     }
@@ -116,6 +129,7 @@ private struct MobileJournalReader: View {
   let editDay: (String) async -> Void
   @Environment(\.dismiss) private var dismiss
   @State private var entry: DailyReviewEntry?
+  @State private var openingEditor = false
   @State private var loading = true
   @State private var failed = false
   @State private var attempt = 0
@@ -153,11 +167,17 @@ private struct MobileJournalReader: View {
         if entry != nil, DailyReviewEntry.canEdit(on: date, today: store.logicalTodayString) {
           ToolbarItem(placement: .primaryAction) {
             Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable",
-              bundle: MobileL10n.bundle)) { Task { await editDay(date) } }
+              bundle: MobileL10n.bundle)) { openingEditor = true }
+            .disabled(openingEditor)
             .accessibilityIdentifier("review.search.edit")
           }
         }
       }
+    }
+    .task(id: openingEditor) {
+      guard openingEditor else { return }
+      await editDay(date)
+      openingEditor = false
     }
     .task(id: "\(store.reviewReadRevision)|\(attempt)") {
       loading = true

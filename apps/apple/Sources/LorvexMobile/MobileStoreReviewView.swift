@@ -41,6 +41,7 @@ public struct MobileStoreReviewView: View {
   @State private var mode: MobileReviewMode = .daily
   @State private var searchText = ""
   @State private var searchPresented = false
+  @State private var editingMatch: String?
   @FocusState private var searchFocused: Bool
 
   private var searchPrompt: String {
@@ -52,12 +53,14 @@ public struct MobileStoreReviewView: View {
     searchText.split(whereSeparator: \.isWhitespace).joined(separator: " ")
   }
 
+  private var showsMatches: Bool { searchPresented && !phrase.isEmpty && editingMatch == nil }
+
   public init(store: MobileStore) {
     self.store = store
   }
 
   public var body: some View {
-    Group {
+    ZStack {
       switch mode {
       case .daily:
         MobileStoreReviewDayPage(store: store)
@@ -71,20 +74,53 @@ public struct MobileStoreReviewView: View {
         }
       }
     }
-    .accessibilityHidden(!phrase.isEmpty)
-    .allowsHitTesting(phrase.isEmpty)
+    .safeAreaInset(edge: .top, alignment: .leading, spacing: 0) {
+      if let day = editingMatch {
+        Button {
+          Task {
+            guard await store.finishDailyReviewEdits(), editingMatch == day,
+              store.selectedReviewDate == day else { return }
+            editingMatch = nil
+          }
+        } label: {
+          Label(String(localized: "review.journal.results", defaultValue: "Search Results",
+            table: "Localizable", bundle: MobileL10n.bundle), systemImage: "chevron.backward")
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .labelStyle(.titleAndIcon)
+        .buttonStyle(.borderless)
+        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .keyboardShortcut("f", modifiers: .command)
+        .accessibilityIdentifier("review.search.back")
+      }
+    }
+    .accessibilityHidden(showsMatches)
+    .disabled(showsMatches)
+    .allowsHitTesting(!showsMatches)
     .overlay {
       if !phrase.isEmpty {
-        MobileReviewJournalResults(store: store, phrase: phrase) { day in
+        let query = phrase
+        MobileReviewJournalResults(store: store, phrase: query, editingMatch: editingMatch) { day in
           await store.selectReviewDay(day, forEditing: true)
-          guard store.selectedReviewDate == day, store.reviewDraftDate == day,
+          guard !Task.isCancelled, searchPresented, phrase == query,
+            store.selectedReviewDate == day, store.reviewDraftDate == day,
             store.selectedReviewDayIsEditable else { return }
-          searchPresented = false
-          searchText = ""
+          editingMatch = day
+          searchFocused = false
           mode = .daily
         }
-        .id(phrase)
+        .id(query)
+        .opacity(showsMatches ? 1 : 0)
+        .accessibilityHidden(!showsMatches)
+        .allowsHitTesting(showsMatches)
       }
+    }
+    .onChange(of: store.selectedReviewDate) {
+      if let editingMatch, store.selectedReviewDate != editingMatch { closeSearch() }
+    }
+    .onChange(of: mode) {
+      if mode != .daily, editingMatch != nil { closeSearch() }
     }
     .navigationTitle(MobileTab.review.title)
     .task {
@@ -109,7 +145,7 @@ public struct MobileStoreReviewView: View {
       // The Day / Week switch stands in for the title, as on Plan; the tab
       // bar already names the surface.
       ToolbarItem(placement: .principal) {
-        if searchPresented {
+        if searchPresented && editingMatch == nil {
           journalSearchField
         } else {
           Picker(
@@ -127,17 +163,13 @@ public struct MobileStoreReviewView: View {
         }
       }
       ToolbarItem(placement: .automatic) {
-        if searchPresented {
-          Button {
-            searchFocused = false
-            searchText = ""
-            searchPresented = false
-          } label: {
+        if searchPresented && editingMatch == nil {
+          Button(action: closeSearch) {
             Label(String(localized: "common.done", defaultValue: "Done",
               table: "Localizable", bundle: MobileL10n.bundle), systemImage: "xmark")
           }
           .accessibilityIdentifier("review.search.close")
-        } else {
+        } else if !searchPresented {
           Button { searchPresented = true } label: {
             Label(searchPrompt, systemImage: "magnifyingglass")
           }
@@ -145,7 +177,7 @@ public struct MobileStoreReviewView: View {
           .accessibilityIdentifier("review.search.open")
         }
       }
-      if !searchPresented, mode == .daily, let review = store.dailyReview, review.date == store.selectedReviewDate {
+      if (!searchPresented || editingMatch != nil), mode == .daily, let review = store.dailyReview, review.date == store.selectedReviewDate {
         ToolbarItem(placement: .automatic) {
           ShareLink(item: MobileShareText.dailyReview(review)) {
             Label(
@@ -186,6 +218,13 @@ public struct MobileStoreReviewView: View {
     }
   }
 
+  private func closeSearch() {
+    searchFocused = false
+    editingMatch = nil
+    searchText = ""
+    searchPresented = false
+  }
+
   private var journalSearchField: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
       Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
@@ -218,6 +257,6 @@ public struct MobileStoreReviewView: View {
     .padding(.trailing, LorvexDesign.Spacing.xs)
     .frame(minWidth: 160, idealWidth: 340, maxWidth: 480, minHeight: 44)
     .background(.quaternary, in: Capsule())
-    .onAppear { searchFocused = true }
+    .onAppear { searchFocused = searchText.isEmpty }
   }
 }

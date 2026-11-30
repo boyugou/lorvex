@@ -99,7 +99,6 @@ enum MobileReviewCalmCopy {
   }
   static var noteLabel: String { String(localized: "review.calm.note", defaultValue: "Note", table: "Localizable", bundle: MobileL10n.bundle) }
   static var notePrompt: String { String(localized: "review.calm.note.prompt", defaultValue: "Anything to remember?", table: "Localizable", bundle: MobileL10n.bundle) }
-  static var moreFields: String { String(localized: "review.calm.more", defaultValue: "Wins, blockers, learnings", table: "Localizable", bundle: MobileL10n.bundle) }
   static var winsLabel: String { String(localized: "review.field.wins", defaultValue: "Wins", table: "Localizable", bundle: MobileL10n.bundle) }
   static var winsPrompt: String { String(localized: "review.calm.wins.prompt", defaultValue: "Small ones count.", table: "Localizable", bundle: MobileL10n.bundle) }
   static var blockersLabel: String { String(localized: "review.field.blockers", defaultValue: "Blockers", table: "Localizable", bundle: MobileL10n.bundle) }

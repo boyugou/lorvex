@@ -64,6 +64,59 @@ final class ReviewRatingTests: XCTestCase {
     capture(app, "Unrated journal")
   }
 
+  @MainActor
+  func testOptionalJournalEntrySurvivesRelaunchAndCanBeCleared() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    launchReview(app)
+    let add = app.buttons["review.daily.add.wins"]
+    let field = app.textFields["review.daily.wins"]
+    let note = app.textFields["review.daily.summary"]
+    XCTAssertTrue(note.waitForExistence(timeout: 10))
+    if field.exists {
+      clearJournalText(field, in: app)
+      note.tap()
+    }
+    let hadBlocker = app.textFields["review.daily.blockers"].exists
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    XCTAssertGreaterThanOrEqual(add.frame.height, 44)
+    add.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+    app.typeText("Walk")
+    let saved = app.descendants(matching: .any)["review.daily.saved"].firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 8))
+
+    launchReview(app)
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    XCTAssertEqual(field.value as? String, "Walk")
+    XCTAssertFalse(add.exists)
+    XCTAssertEqual(app.textFields["review.daily.blockers"].exists, hadBlocker)
+    capture(app, "A saved win visible on returning to today")
+
+    clearJournalText(field, in: app)
+    app.typeText("Run")
+    XCTAssertEqual(field.value as? String, "Run")
+    clearJournalText(field, in: app)
+    note.tap()
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    XCTAssertTrue(saved.waitForExistence(timeout: 8))
+    launchReview(app)
+    XCTAssertTrue(add.waitForExistence(timeout: 8))
+    XCTAssertFalse(field.exists)
+  }
+
+  @MainActor
+  private func clearJournalText(_ field: XCUIElement, in app: XCUIApplication) {
+    field.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+    // Triple-tap the text itself to select the paragraph on the software keyboard.
+    field.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+    app.typeText(XCUIKeyboardKey.delete.rawValue)
+    XCTAssertTrue((field.value as? String ?? "").isEmpty || field.value as? String == field.placeholderValue,
+      field.debugDescription)
+  }
+
   #if compiler(>=6.4) && targetEnvironment(simulator)
     @available(iOS 27, *)
     @MainActor

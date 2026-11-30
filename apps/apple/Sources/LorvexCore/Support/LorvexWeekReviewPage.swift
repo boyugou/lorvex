@@ -339,6 +339,9 @@ public struct LorvexWeekReviewPage: View {
       Picker(words.daysLabel, selection: $scope) {
         ForEach(scopes, id: \.self) { option in Text(option.title).tag(option) }
       }
+      #if os(macOS)
+      .pickerStyle(.inline)
+      #endif
     } label: {
       Label(activeScope.title, systemImage: "line.3.horizontal.decrease")
         .font(.subheadline)

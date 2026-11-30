@@ -3839,6 +3839,8 @@ to read the week on one page. If you kept a journal, the most recent day
 appears first. Each entry includes the summary, wins, blockers and learnings
 you wrote. Feeling and energy appear beside their symbols, including on days
 with only a rating. Select the date, note or ratings to open the full entry.
+On Mac, select the week’s dates above the open entry or press **⌘[** to return
+to the same filter and position in the week.
 On a wide window, the journal and completed tasks sit alongside the decisions,
 overdue work and upcoming plans. With several days of entries, use the filter beside **Weekly journal** to read just the wins, blockers or
 learnings across the week.

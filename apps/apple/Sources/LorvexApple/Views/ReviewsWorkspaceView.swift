@@ -14,31 +14,53 @@ struct ReviewsWorkspaceView: View {
   @Binding var mode: ReviewMode
   @State private var dailyReviewEditorFocused = false
 
+  private struct WeekVisit: Equatable {
+    let day: String
+    let week: String
+  }
+  @State private var weekVisit: WeekVisit?
+  @State private var dayToLeave: String?
+
   var body: some View {
     VStack(spacing: 0) {
       if query.isEmpty {
-        switch mode {
-        case .daily:
-          DailyReviewForm(
-            store: store,
-            date: store.selectedReviewDate,
-            isReadOnly: !store.selectedReviewDayIsEditable,
-            onEditorFocusChange: { dailyReviewEditorFocused = $0 }
-          )
-          .id(store.selectedReviewDate)
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .weekly:
-          ReviewsWorkspaceHeader()
-          Divider()
-          WeeklyReviewPage(store: store) { date in
-            Task {
-              await store.selectReviewDay(date) {
-                if windowQuery != nil || store.selection == .reviews { mode = .daily }
+        ZStack {
+          // Keep the originating week mounted during a visit so its scroll
+          // position, filter, and expanded task lists survive the round trip.
+          if mode == .weekly || hasWeekOrigin {
+            VStack(spacing: 0) {
+              ReviewsWorkspaceHeader()
+              Divider()
+              WeeklyReviewPage(store: store) { day in
+                weekVisit = WeekVisit(day: day, week: weekEnding)
               }
             }
+            .opacity(mode == .weekly ? 1 : 0)
+            .accessibilityHidden(mode != .weekly)
+            .disabled(mode != .weekly)
+            .allowsHitTesting(mode == .weekly)
+            .task(id: weekVisit) {
+              guard let visit = weekVisit, mode == .weekly else { return }
+              await store.selectReviewDay(visit.day) {
+                guard weekVisit == visit, visit.week == weekEnding, mode == .weekly,
+                  windowQuery != nil || store.selection == .reviews else { return }
+                mode = .daily
+              }
+              if !Task.isCancelled, mode == .weekly, weekVisit == visit { weekVisit = nil }
+            }
           }
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          if mode == .daily {
+            DailyReviewForm(
+              store: store,
+              date: store.selectedReviewDate,
+              isReadOnly: !store.selectedReviewDayIsEditable,
+              returnToWeek: hasWeekOrigin ? { chooseMode(.weekly) } : nil,
+              onEditorFocusChange: { dailyReviewEditorFocused = $0 }
+            )
+            .id(store.selectedReviewDate)
+          }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
         ReviewJournalBrowser(store: store, query: query, opened: { mode = .daily },
           editorFocus: { dailyReviewEditorFocused = $0 })
@@ -51,14 +73,13 @@ struct ReviewsWorkspaceView: View {
         ReviewsWorkspaceToolbar(
           store: store,
           state: ReviewsNavigationState(store: store, mode: mode),
-          mode: $mode,
+          mode: Binding(get: { mode }, set: chooseMode),
           dayStepShortcutsEnabled: !dailyReviewEditorFocused
         )
       }
     }
     .lorvexOpenDestinationActivity(selection: .reviews, isActive: store.selection == .reviews)
-    // Load the viewed week's digest when entering Week scope; switching back to
-    // Day flushes any pending draft (below).
+    // Refresh the journal rows when returning to the viewed week.
     .task(id: mode) {
       if mode == .weekly {
         await store.loadWeekReviewDigest(weekOf: store.weeklyReviewAnchor)
@@ -87,11 +108,48 @@ struct ReviewsWorkspaceView: View {
         Task { await store.flushDailyReviewDraftIfNeeded() }
       }
     }
-    .onChange(of: store.selectedReviewDate) { dailyReviewEditorFocused = false }
+    .onChange(of: store.selectedReviewDate) {
+      dailyReviewEditorFocused = false
+      dayToLeave = nil
+      if mode == .daily, !hasWeekOrigin { weekVisit = nil }
+    }
+    .onChange(of: weekEnding) { weekVisit = nil }
+    .onChange(of: query) {
+      weekVisit = nil
+      dayToLeave = nil
+    }
+    .task(id: dayToLeave) {
+      guard let date = dayToLeave else { return }
+      await store.flushDailyReviewDraftIfNeeded()
+      guard !Task.isCancelled else { return }
+      dayToLeave = nil
+      if store.selectedReviewDate == date, store.dailyReviewDraftMatchesLoaded, mode == .daily, query.isEmpty {
+        chooseMode(.weekly)
+      }
+    }
     .onDisappear {
+      dayToLeave = nil
+      weekVisit = nil
       dailyReviewEditorFocused = false
       Task { await store.flushDailyReviewDraftIfNeeded() }
     }
+  }
+
+  private var weekEnding: String { store.weeklyReviewAnchor ?? store.logicalTodayDateString }
+
+  private var hasWeekOrigin: Bool {
+    weekVisit == WeekVisit(day: store.selectedReviewDate, week: weekEnding)
+  }
+
+  private func chooseMode(_ destination: ReviewMode) {
+    guard destination != mode else { return }
+    if destination == .weekly, !store.dailyReviewDraftMatchesLoaded {
+      dayToLeave = store.selectedReviewDate
+      return
+    }
+    dayToLeave = nil
+    weekVisit = nil
+    mode = destination
   }
 
   private var query: String {

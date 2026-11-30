@@ -7,6 +7,7 @@ struct DailyReviewForm: View {
   @Bindable var store: AppStore
   let date: String
   var isReadOnly = false
+  var returnToWeek: (() -> Void)?
   var onEditorFocusChange: @MainActor @Sendable (Bool) -> Void = { _ in }
   @Environment(\.openWindow) private var openWindow
   @Environment(\.undoManager) private var undoManager
@@ -144,13 +145,22 @@ struct DailyReviewForm: View {
 
   private var header: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Label {
-        Text(String(localized: SidebarSelection.reviews.macOSLocalizedTitle))
-      } icon: {
-        Image(systemName: "book.pages").foregroundStyle(LorvexDesign.Palette.Destination.review)
-      }
+      if let returnToWeek, let review = store.weeklyReview {
+        Button(action: returnToWeek) {
+          Label(review.windowRangeLabel(), systemImage: "chevron.backward")
+        }
+        .buttonStyle(.link)
+        .keyboardShortcut("[", modifiers: .command)
+        .accessibilityIdentifier("reviews.daily.backToWeek")
+      } else {
+        Label {
+          Text(String(localized: SidebarSelection.reviews.macOSLocalizedTitle))
+        } icon: {
+          Image(systemName: "book.pages").foregroundStyle(LorvexDesign.Palette.Destination.review)
+        }
         .font(LorvexDesign.Typography.primaryEmphasis)
         .foregroundStyle(.secondary)
+      }
       Text(TodayCalmCopy.dateLine(logicalDay: date), serifVoice: .pageSentence)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("reviews.daily.date")

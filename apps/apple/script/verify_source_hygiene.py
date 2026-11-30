@@ -1006,7 +1006,7 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/WeeklyReviewPage.swift'), 'LorvexWeekReviewPage('),
     ('contains', ('file', 'Sources/LorvexMobile/MobileStoreReviewWeekPage.swift'), 'LorvexWeekReviewPage('),
     ('contains', ('file', 'Sources/LorvexCore/Support/LorvexWeekReviewPage.swift'), 'public enum LorvexWeekReviewSentence'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ReviewsWorkspaceView.swift'), 'store.selectReviewDay(date)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/ReviewsWorkspaceView.swift'), 'store.selectReviewDay(visit.day)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ReviewsWorkspaceView.swift'), 'WeeklyReviewNotesEditor('),
     ('absent', ('file', 'Sources/LorvexApple/Views/ReviewsWorkspaceView.swift'), 'WeeklyReviewPane('),
     ('absent', ('file', 'Sources/LorvexApple/Views/ReviewsWorkspaceView.swift'), 'HSplitView'),

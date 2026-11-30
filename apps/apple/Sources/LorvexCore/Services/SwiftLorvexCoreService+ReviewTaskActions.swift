@@ -98,7 +98,8 @@ extension SwiftLorvexCoreService {
         var reminders: [ReviewTaskChange.Reminder] = []
         switch destination {
         case .day(let key):
-          guard before.plan.plannedDate != key else { continue }
+          guard before.plan.plannedDate != key,
+            task.acceptsDeadline(row.scheduling.dueDate?.asString, movingTo: key) else { continue }
           let original = try Self.pendingReviewReminders(db, id: task.id)
           _ = try self.applyLifecycleTransition(db, hlc: hlc, deviceId: deviceId, id: task.id,
             operation: "defer") { db, hlc, deviceId in

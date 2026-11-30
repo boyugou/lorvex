@@ -13,7 +13,7 @@ struct MobileReviewTomorrowPlan: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.verticalSizeClass) private var verticalSizeClass
   @Environment(\.dynamicTypeSize) private var typeSize
-  @State private var selectedIDs: Set<String>
+  @State private var selection: ReviewTomorrowSelection
   @State private var showAgenda = false
   @State private var agenda: LorvexAgendaDay?
   @State private var loading = true
@@ -24,14 +24,14 @@ struct MobileReviewTomorrowPlan: View {
     self.tasks = tasks
     self.todayRemaining = todayRemaining
     self.move = move
-    _selectedIDs = State(initialValue: suggestedIDs ?? Set(tasks.map(\.id)))
+    _selection = State(initialValue: ReviewTomorrowSelection(movingTo: dayKey, tasks: tasks, suggestedIDs: suggestedIDs))
   }
 
   static var title: String {
     String(localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
-  private var selected: [ReviewTaskSummary] { tasks.filter { selectedIDs.contains($0.id) } }
+  private var selected: [ReviewTaskSummary] { tasks.filter { selection[$0] } }
 
   private var noEstimate: String {
     String(localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable", bundle: MobileL10n.bundle)
@@ -70,14 +70,16 @@ struct MobileReviewTomorrowPlan: View {
           }
           Section(MobileReviewCalmCopy.stillOpenLabel) {
             ForEach(tasks) { task in
-              let isSelected = selectedIDs.contains(task.id)
+              let isSelected = selection[task]
               Button {
-                if isSelected { selectedIDs.remove(task.id) } else { selectedIDs.insert(task.id) }
+                selection[task] = !isSelected
               } label: {
                 HStack(spacing: LorvexDesign.Spacing.m) {
                   Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? LorvexDesign.Palette.Destination.review : Color.secondary)
-                  fact(task.title, task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) } ?? noEstimate)
+                  let estimate = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) } ?? noEstimate
+                  let deadline = task.reviewDeadline(relativeTo: store.logicalTodayString)
+                  fact(task.title, [deadline, estimate].compactMap { $0 }.joined(separator: " · "))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())

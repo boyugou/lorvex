@@ -13,7 +13,10 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     let held = try XCTUnwrap(rows.allElementsBoundByIndex.first { $0.label.contains("Review the Q3") })
     let heldID = held.identifier
     let initial = forecast.label
+    XCTAssertTrue(held.label.localizedCaseInsensitiveContains("due today"), held.label)
+    XCTAssertFalse(held.isSelected)
     held.tap()
+    XCTAssertTrue(held.isSelected)
     XCTAssertNotEqual(forecast.label, initial)
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "Choosing tomorrow"
@@ -25,7 +28,7 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     app.buttons["review.plan.cancel"].tap()
     plan.tap()
     XCTAssertEqual(forecast.label, initial)
-    for row in rows.allElementsBoundByIndex { row.tap() }
+    for row in rows.allElementsBoundByIndex where row.isSelected { row.tap() }
     let move = app.buttons["review.plan.move"]
     XCTAssertFalse(move.isEnabled)
     app.buttons[heldID].tap()
@@ -50,8 +53,9 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     let list = app.collectionViews.firstMatch
     for _ in 0..<6 where !row.isHittable { list.swipeUp() }
     XCTAssertTrue(row.isHittable)
-    row.tap()
     XCTAssertFalse(row.isSelected)
+    row.tap()
+    XCTAssertTrue(row.isSelected)
     XCTAssertTrue(move.isHittable)
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "Selection at largest text size"

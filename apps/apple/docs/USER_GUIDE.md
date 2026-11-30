@@ -3794,8 +3794,9 @@ The **Review** workspace opens on today's review, one page per day:
   with both dates appears once. Expand the list to see more than five.
   Tap the circle to complete a task, the title to open it, or the row menu
   to move it to tomorrow, choose a date, or park it in **Someday**. Leaving
-  the row alone keeps its plan. The action beside the heading moves every
-  eligible task, including folded rows, and shows how many will move.
+  the row alone keeps its plan. **Plan Tomorrow** previews eligible tasks,
+  including those below the fold. Tasks due today or earlier start unchecked.
+  Select the ones you want to move and check the count on **Move to Tomorrow**.
   Tasks already planned for tomorrow or later keep their dates. Moving a
   plan preserves the deadline and shifts pending reminders. Undo from
   **Edit → Undo** on Mac or the **Undo** banner on iPhone and iPad.

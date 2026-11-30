@@ -13,7 +13,7 @@ struct ReviewTomorrowPlanSheet: View {
   let retry: () async -> Void
   let move: ([ReviewTaskSummary]) -> Void
 
-  @State private var selectedIDs: Set<String>
+  @State private var selection: ReviewTomorrowSelection
   @State private var showAgenda = false
   @Environment(\.dismiss) private var dismiss
 
@@ -27,13 +27,13 @@ struct ReviewTomorrowPlanSheet: View {
     self.todayRemaining = todayRemaining
     self.retry = retry
     self.move = move
-    _selectedIDs = State(initialValue: suggestedIDs ?? Set(tasks.map(\.id)))
+    _selection = State(initialValue: ReviewTomorrowSelection(movingTo: dayKey, tasks: tasks, suggestedIDs: suggestedIDs))
   }
 
   static var title: String {
     String(localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle)
   }
-  private var selected: [ReviewTaskSummary] { tasks.filter { selectedIDs.contains($0.id) } }
+  private var selected: [ReviewTaskSummary] { tasks.filter { selection[$0] } }
   private var noEstimate: String {
     String(localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable", bundle: LorvexL10n.bundle)
   }
@@ -42,6 +42,7 @@ struct ReviewTomorrowPlanSheet: View {
   }
 
   var body: some View {
+    let today = LorvexDateFormatters.ymdUTCAddingDays(dayKey, days: -1) ?? dayKey
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 6) {
         Text(ReviewCalmCopy.dayLabel(dayKey)).font(LorvexDesign.Typography.tertiaryText).foregroundStyle(.secondary)
@@ -68,13 +69,15 @@ struct ReviewTomorrowPlanSheet: View {
             LorvexPageLabel(ReviewCalmCopy.stillOpenLabel)
             ForEach(tasks) { task in
               Toggle(isOn: Binding(
-                get: { selectedIDs.contains(task.id) },
-                set: { on in
-                  if on { selectedIDs.insert(task.id) } else { selectedIDs.remove(task.id) }
-                }
+                get: { selection[task] }, set: { selection[task] = $0 }
               )) {
                 HStack(alignment: .firstTextBaseline) {
-                  Text(userContent: task.title).fixedSize(horizontal: false, vertical: true)
+                  VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+                    Text(userContent: task.title).fixedSize(horizontal: false, vertical: true)
+                    if let deadline = task.reviewDeadline(relativeTo: today) {
+                      Text(deadline).font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
+                    }
+                  }
                   Spacer(minLength: 8)
                   Text(task.estimatedMinutes.map(duration) ?? noEstimate)
                     .font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
@@ -94,10 +97,16 @@ struct ReviewTomorrowPlanSheet: View {
         Spacer()
         Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) { dismiss() }
           .keyboardShortcut(.cancelAction)
-        Button(ReviewCalmCopy.moveRow) { move(selected) }
-          .disabled(selected.isEmpty || (todayRemaining != nil && (agenda == nil || workday == nil)))
-          .keyboardShortcut(.defaultAction)
-          .accessibilityIdentifier("reviews.plan.move")
+        Button { move(selected) } label: {
+          HStack(spacing: LorvexDesign.Spacing.xs) {
+            Text(ReviewCalmCopy.moveRow)
+            Text(selected.count, format: .number).monospacedDigit()
+              .padding(.horizontal, LorvexDesign.Spacing.xs).background(.quaternary, in: Capsule())
+          }
+        }
+        .disabled(selected.isEmpty || (todayRemaining != nil && (agenda == nil || workday == nil)))
+        .keyboardShortcut(.defaultAction)
+        .accessibilityIdentifier("reviews.plan.move")
       }
       .padding(.horizontal, 24).padding(.vertical, 14)
     }

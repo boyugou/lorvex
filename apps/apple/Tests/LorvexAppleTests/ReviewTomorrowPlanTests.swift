@@ -71,3 +71,39 @@ func tomorrowReadsEveryPlannedTask() async throws {
   #expect(agenda.tasks.count == 54)
   #expect(agenda.tasks.compactMap(\.estimatedMinutes).reduce(0, +) == 270)
 }
+
+@Test("Planning tomorrow leaves earlier deadlines for an explicit choice")
+func tomorrowSelectionFollowsDisplayedDeadlines() {
+  let day = "2026-12-01"
+  let tasks = [nil, "2026-11-29", "2026-11-30", day, "2026-12-02"].enumerated().map { i, due in
+    ReviewTaskSummary(id: String(i), title: "Task", status: "open", deferCount: 0, dueDate: due)
+  }
+  var selection = ReviewTomorrowSelection(movingTo: day, tasks: tasks)
+  #expect(tasks.filter { selection[$0] }.map(\.id) == ["0", "3", "4"])
+  selection[tasks[2]] = true
+  #expect(selection[tasks[2]])
+  var changed = tasks[2]
+  changed.dueDate = "2026-11-28"
+  #expect(!selection[changed])
+  let suggested = ReviewTomorrowSelection(movingTo: day, tasks: tasks, suggestedIDs: ["1", "4"])
+  #expect(tasks.filter { suggested[$0] }.map(\.id) == ["4"])
+}
+
+@Test("A deadline brought forward after preview is rechecked when the move is saved")
+func changedDeadlineDuringTomorrowPreview() async throws {
+  let core = try makeInMemoryCore()
+  let day = try #require(try await core.loadToday().logicalDay)
+  let tomorrow = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: 1))
+  let from = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+  let to = try #require(PlannedDayBridge.storageDate(forLogicalDay: tomorrow))
+  let task = try await core.createTask(.init(title: "Submit draft", plannedDate: from))
+  let shown = try await core.loadDaySummary(date: day).unfinishedTasks
+  _ = try await core.updateTask(.init(id: task.id, dueDate: .set(from)))
+  #expect(try await core.arrangeReviewTasks(shown, reviewedOn: day, destination: .day(tomorrow)).isEmpty)
+  #expect(try await core.loadTask(id: task.id).plannedDate == from)
+  let revised = try await core.loadDaySummary(date: day).unfinishedTasks
+  #expect(try await core.arrangeReviewTasks(revised, reviewedOn: day, destination: .day(tomorrow)).count == 1)
+  let moved = try await core.loadTask(id: task.id)
+  #expect(moved.plannedDate == to)
+  #expect(moved.dueDate == from)
+}

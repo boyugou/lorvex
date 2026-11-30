@@ -169,11 +169,16 @@ private struct WeekAheadDay: View {
     let row = LorvexReviewAheadRow(mark: .event(LorvexDesign.Palette.eventTint(event.color)),
       title: event.title, time: eventTime(event, dayKey: dayKey))
     if let eventPreview {
+      let presented = Binding(
+        get: { inspectedEventID == event.id },
+        set: { if !$0 && inspectedEventID == event.id { inspectedEventID = nil } }
+      )
       rowButton(id: id, action: { inspectedEventID = event.id }) { row }
-        .popover(isPresented: Binding(
-          get: { inspectedEventID == event.id },
-          set: { if !$0 && inspectedEventID == event.id { inspectedEventID = nil } }
-        )) { eventPreview(event, dayKey) }
+        #if os(watchOS)
+          .sheet(isPresented: presented) { eventPreview(event, dayKey) }
+        #else
+          .popover(isPresented: presented) { eventPreview(event, dayKey) }
+        #endif
         .onDisappear { if inspectedEventID == event.id { inspectedEventID = nil } }
     } else {
       row.accessibilityElement(children: .combine).accessibilityIdentifier(id)

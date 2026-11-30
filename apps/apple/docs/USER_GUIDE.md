@@ -3823,7 +3823,8 @@ return to reading. Today and recent days without an entry open ready to write.
 
 Use the Mac toolbar arrows or date chip to open another day. The date chip offers **Today** and
 **Yesterday** in Daily, or **This Week** and **Last week** in Weekly. The
-calendar runs through your logical today. In Weekly, the highlight shows the
+calendar runs through your logical today. A dot under a date marks a saved
+reflection, including a day with only a rating. In Weekly, the highlight shows the
 seven days ending on the selected date. Opening a dated journal link or a daily
 review from Mac Spotlight takes the main window straight to that entry, including
 when you were searching the journal or reading a week. Each date has one review record shared by

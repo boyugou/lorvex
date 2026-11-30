@@ -153,8 +153,7 @@ private struct LorvexDateChipPopover: View {
       LorvexMiniMonth(
         selectedDay: date ?? defaultSelection,
         minDate: minDate,
-        historyThrough: history?.through,
-        rangeStart: date.flatMap { history?.weekStart(endingOn: $0) }
+        history: history
       ) { day in
         onSet(combine(day: day))
       }
@@ -239,21 +238,31 @@ private struct LorvexDateChipPopover: View {
 /// Like that picker, it lays out days in the user's own calendar
 /// (``LorvexDateFormatters/displayCalendar(timeZone:locale:)``).
 private struct LorvexMiniMonth: View {
+  @Environment(AppStore.self) private var journalStore: AppStore?
   @Environment(\.timeZone) private var timeZone
 
   let selectedDay: Date
   let minDate: Date?
-  let historyThrough: Date?
-  let rangeStart: Date?
+  let history: ReviewDateHistory?
+  private var historyThrough: Date? { history?.through }
+  private let rangeStart: Date?
   let onPick: (Date) -> Void
 
   @State private var visibleMonth: Date
+  @State private var recordedDays: Set<Date> = []
 
-  init(selectedDay: Date, minDate: Date?, historyThrough: Date?, rangeStart: Date?, onPick: @escaping (Date) -> Void) {
+  private struct JournalRead: Equatable {
+    let dates: ClosedRange<Date>
+    let history: ReviewDateHistory
+    let revision: UInt64
+    let savedDayWithContent: String?
+  }
+
+  init(selectedDay: Date, minDate: Date?, history: ReviewDateHistory?, onPick: @escaping (Date) -> Void) {
     self.selectedDay = selectedDay
     self.minDate = minDate
-    self.historyThrough = historyThrough
-    self.rangeStart = rangeStart
+    self.history = history
+    rangeStart = history?.weekStart(endingOn: selectedDay)
     self.onPick = onPick
     _visibleMonth = State(initialValue: Self.startOfMonth(selectedDay))
   }
@@ -265,12 +274,32 @@ private struct LorvexMiniMonth: View {
   }
 
   var body: some View {
+    let days = monthDays()
+    let read = journalRead(for: days)
     VStack(spacing: LorvexDesign.Spacing.xs) {
       header
       weekdayHeader
-      grid
+      grid(days)
+      if history != nil {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
+          Circle().fill(Color.accentColor).frame(width: 4, height: 4)
+          Text(ReviewCalmCopy.reflection).font(LorvexDesign.Typography.tertiaryText)
+        }
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, LorvexDesign.Spacing.s)
+      }
     }
     .accessibilityIdentifier("lorvex.miniMonth")
+    .task(id: read) {
+      guard let read, let journalStore else { return }
+      do {
+        let marked = try await read.history.recordedDays(in: read.dates, from: journalStore.core)
+        if !Task.isCancelled { recordedDays = marked }
+      } catch {
+        if !Task.isCancelled { recordedDays = [] }
+      }
+    }
     .onAppear {
       let productMonth = Self.startOfMonth(selectedDay, calendar: calendar)
       if visibleMonth != productMonth { visibleMonth = productMonth }
@@ -340,9 +369,15 @@ private struct LorvexMiniMonth: View {
     }
   }
 
-  private var grid: some View {
-    let days = monthDays()
-    return LazyVGrid(
+  private func journalRead(for days: [Date]) -> JournalRead? {
+    guard let history, let journalStore, let first = days.first, let last = days.last else { return nil }
+    let entry = journalStore.dailyReview
+    return JournalRead(dates: first...last, history: history, revision: journalStore.reviewReadGeneration,
+      savedDayWithContent: entry.flatMap { $0.hasJournalContent ? $0.date : nil })
+  }
+
+  private func grid(_ days: [Date]) -> some View {
+    LazyVGrid(
       columns: Array(repeating: GridItem(.fixed(Self.cellSize), spacing: 0), count: 7),
       spacing: 2
     ) {
@@ -356,6 +391,7 @@ private struct LorvexMiniMonth: View {
   private func dayCell(_ day: Date) -> some View {
     let inMonth = calendar.isDate(day, equalTo: visibleMonth, toGranularity: .month)
     let isSelected = calendar.isDate(day, inSameDayAs: selectedDay)
+    let hasEntry = recordedDays.contains(day)
     let isToday = calendar.isDate(day, inSameDayAs: historyThrough ?? Date())
     let disabled = minDate.map { calendar.compare(day, to: $0, toGranularity: .day) == .orderedAscending } == true
       || historyThrough.map { calendar.compare(day, to: $0, toGranularity: .day) == .orderedDescending } == true
@@ -383,10 +419,19 @@ private struct LorvexMiniMonth: View {
             Circle().fill(Color.accentColor.opacity(0.12)).frame(width: 28, height: 28)
           }
         }
+        .overlay(alignment: .bottom) {
+          if hasEntry {
+            Circle().fill(isSelected ? Color.white : Color.accentColor)
+              .frame(width: 4, height: 4)
+              .padding(.bottom, 3)
+              .accessibilityHidden(true)
+          }
+        }
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .disabled(disabled)
+    .accessibilityValue(hasEntry ? ReviewCalmCopy.reflection : "")
     .accessibilityLabel(accessibilityLabel(for: day))
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
   }

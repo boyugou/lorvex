@@ -26,7 +26,7 @@ struct WeeklyReviewPage: View {
             LorvexWeekReviewPage(
               dateLine: review.windowRangeLabel(),
               review: review,
-              days: store.weekReviewDigest,
+              days: store.weekReviewDigest.filter(\.hasJournalContent),
               words: Self.words(review),
               availableWidth: geometry.size.width,
               openDay: openDay,

@@ -160,6 +160,30 @@ struct DailyReviewJournalTests {
     }
   }
 
+  @Test("The Review calendar marks written or rated days within its visible dates and logical today")
+  func calendarFindsSparseEntries() async throws {
+    let core = try makeInMemoryCore()
+    let format = LorvexDateFormatters.ymdUTC
+    let through = try #require(format.date(from: "2024-03-07"))
+    let first = try #require(format.date(from: "2024-02-28"))
+    let last = try #require(format.date(from: "2024-03-09"))
+    for (day, mood, learning) in [
+      ("2024-02-27", 1, nil), ("2024-02-28", nil, "Ask earlier"), ("2024-02-29", 2, nil),
+      ("2024-03-01", nil, "Clear this"), ("2024-03-07", 5, nil), ("2024-03-08", 4, nil),
+    ] as [(String, Int?, String?)] {
+      _ = try await core.importDailyReview(date: day, summary: "", mood: mood, energyLevel: nil,
+        wins: nil, blockers: nil, learnings: learning)
+    }
+    _ = try await core.importDailyReview(date: "2024-03-01", summary: "", mood: nil, energyLevel: nil,
+      wins: nil, blockers: nil, learnings: nil)
+    for mode in [ReviewMode.daily, .weekly] {
+      let history = ReviewDateHistory(through: through, mode: mode)
+      let dates = try await history.recordedDays(in: first...last, from: core)
+      #expect(Set(dates.map(format.string(from:))) == ["2024-02-28", "2024-02-29", "2024-03-07"])
+      #expect(try await history.recordedDays(in: last...last, from: core).isEmpty)
+    }
+  }
+
   @Test("A dated link opens the actual entry while the main Review window is searching")
   func datedLinkRevealsJournalEntry() async throws {
     let core = try makeInMemoryCore()

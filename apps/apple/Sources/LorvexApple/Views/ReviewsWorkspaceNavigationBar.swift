@@ -68,6 +68,16 @@ struct ReviewDateHistory: Equatable {
     return LorvexDateFormatters.gregorianCalendar(timeZone: .gmt).date(byAdding: .day, value: -6, to: date)
   }
 
+  /// Read just the displayed dates, including the adjoining months' cells.
+  func recordedDays(in range: ClosedRange<Date>, from core: any LorvexReviewServicing) async throws -> Set<Date> {
+    let end = min(range.upperBound, through)
+    guard range.lowerBound <= end else { return [] }
+    let format = LorvexDateFormatters.ymdUTC
+    let entries = try await core.getReviewHistory(from: format.string(from: range.lowerBound),
+      to: format.string(from: end), limit: 42)
+    return Set(entries.lazy.filter(\.hasJournalContent).compactMap { format.date(from: $0.date) })
+  }
+
   func previousLabel(locale: Locale) -> String {
     let formatter = RelativeDateTimeFormatter()
     formatter.dateTimeStyle = .named
@@ -123,6 +133,7 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
           }
         }
       )
+      .environment(store)
       .environment(\.timeZone, .gmt)
       .accessibilityIdentifier("reviews.nav.datepicker")
 

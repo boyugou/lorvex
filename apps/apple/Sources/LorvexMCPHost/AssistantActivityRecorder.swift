@@ -50,7 +50,15 @@ actor AssistantActivityRecorder {
     // Set before the write so a call that arrives during it does not record
     // a second time.
     lastRecordedAt = current
-    try? await service.recordAssistantActivity(
-      clientName: client.name, clientTitle: client.title, clientVersion: client.version)
+    do {
+      try await service.recordAssistantActivity(
+        clientName: client.name, clientTitle: client.title, clientVersion: client.version)
+      #if os(macOS)
+        AssistantSessionChanges.post()
+      #endif
+    } catch {
+      // A transient failure at setup should be retried on the next tool call.
+      if lastRecordedAt == current { lastRecordedAt = nil }
+    }
   }
 }

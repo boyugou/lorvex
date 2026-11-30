@@ -57,7 +57,8 @@ assistant's memory:
 
 Once an assistant has connected, Settings → Assistant lists it under
 **Assistants on This Mac** with when it last used Lorvex, so you can tell the
-connection works.
+connection works. You can leave this pane open during setup. The list updates
+as the helper records activity, including when a new client first connects.
 
 After building or packaging the app from source, run the following script to
 generate an MCP client config for Claude or any other MCP-capable client:

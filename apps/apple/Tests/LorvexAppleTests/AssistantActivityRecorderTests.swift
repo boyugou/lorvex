@@ -1,5 +1,6 @@
 import Foundation
-import LorvexCore
+import GRDB
+@testable import LorvexCore
 import Testing
 
 @testable import LorvexMCPHost
@@ -29,6 +30,23 @@ struct AssistantActivityRecorderTests {
     await recorder.toolWasCalled()
 
     #expect(try await service.loadAssistantSessions().isEmpty)
+  }
+
+  @Test("the first tool call retries a handshake that could not be recorded")
+  func retriesFailedHandshake() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let recorder = AssistantActivityRecorder(service: service, now: { Self.start })
+    try service.withLocalMaintenanceWrite { db in
+      try db.execute(sql: """
+        CREATE TRIGGER fail_test_session BEFORE INSERT ON device_state
+        BEGIN SELECT RAISE(ABORT, 'test storage failure'); END
+        """)
+    }
+    await recorder.clientDidInitialize(name: "test-client", title: nil, version: nil)
+    #expect(try await service.loadAssistantSessions().isEmpty)
+    try service.withLocalMaintenanceWrite { db in try db.execute(sql: "DROP TRIGGER fail_test_session") }
+    await recorder.toolWasCalled()
+    #expect(try await service.loadAssistantSessions().map(\.clientName) == ["test-client"])
   }
 
   @Test("the handshake records at once and tool calls refresh after the interval")

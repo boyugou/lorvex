@@ -8,7 +8,7 @@ extension SettingsView {
   var mcpSection: some View {
     Group {
       SettingsAssistantConnectSection()
-      SettingsAssistantSessionsSection(core: store.core)
+      SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
       SettingsMCPConnectionPanel(setup: MCPClientSetup.current())
     }
   }
@@ -94,9 +94,11 @@ private struct SettingsAssistantConnectSection: View {
 /// Lorvex. The helper records a client when it connects and again while it
 /// keeps calling tools; the list is device-local and never synced. The tooltip
 /// carries the raw client name and version for troubleshooting.
-private struct SettingsAssistantSessionsSection: View {
-  let core: any LorvexCoreServicing
+struct SettingsAssistantSessionsSection: View {
+  let loadSessions: @Sendable () async throws -> [AssistantSessionRecord]
   @State private var sessions: [AssistantSessionRecord]?
+  @State private var loadError: String?
+  @State private var refreshRevision = 0
 
   var body: some View {
     // The load hangs off the section, which always draws its header: rows only
@@ -104,7 +106,16 @@ private struct SettingsAssistantSessionsSection: View {
     Section(String(
       localized: "settings.mcp.sessions_section", defaultValue: "Assistants on This Mac",
       table: "Localizable", bundle: LorvexL10n.bundle)) {
-      if let sessions, sessions.isEmpty {
+      if let loadError {
+        LabeledContent {
+          Button(String(localized: "common.try_again", defaultValue: "Try Again",
+            table: "Localizable", bundle: LorvexL10n.bundle)) { refreshRevision += 1 }
+        } label: {
+          Text(verbatim: loadError)
+        }
+        .accessibilityIdentifier("settings.mcp.sessionsError")
+      }
+      if let sessions, sessions.isEmpty, loadError == nil {
         Text(LocalizedStringResource(
           "settings.mcp.sessions_empty",
           defaultValue: "No assistant has used Lorvex on this Mac yet.",
@@ -124,7 +135,22 @@ private struct SettingsAssistantSessionsSection: View {
         }
       }
     }
-    .task { sessions = (try? await core.loadAssistantSessions()) ?? [] }
+    .task(id: refreshRevision) {
+      await AssistantSessionChanges.observe {
+        do {
+          let records = try await loadSessions()
+          guard !Task.isCancelled else { return }
+          sessions = records
+          loadError = nil
+        } catch {
+          guard !Task.isCancelled else { return }
+          loadError = UserFacingError.message(for: UserFacingError.classify(error), copy: .standard)
+        }
+      }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+      refreshRevision += 1
+    }
   }
 
   private func lastUsed(_ session: AssistantSessionRecord) -> String {

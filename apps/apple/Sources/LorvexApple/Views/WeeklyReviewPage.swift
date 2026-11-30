@@ -27,9 +27,10 @@ struct WeeklyReviewPage: View {
             LorvexWeekReviewPage(
               dateLine: review.windowRangeLabel(),
               review: review,
-              days: store.weekReviewDigest.filter(\.hasJournalContent),
+              days: store.weekReviewDigest,
               words: Self.words(review),
               availableWidth: geometry.size.width,
+              currentWeekEnding: store.isViewingCurrentWeek ? store.logicalTodayDateString : nil,
               openDay: openDay,
               openTask: { id in
                 inspectedTask = .init(id: id, from: store, undoManager: undoManager)

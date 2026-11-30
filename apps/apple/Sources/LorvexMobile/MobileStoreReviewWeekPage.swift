@@ -26,6 +26,7 @@ struct MobileStoreReviewWeekPage: View {
               days: store.weekReviewDigest,
               words: words(review),
               availableWidth: geometry.size.width,
+              currentWeekEnding: store.weeklyReviewAnchor == nil ? store.logicalTodayString : nil,
               openDay: openDay,
               openTask: { id in store.openTaskRouteOnCurrentStack(id) },
               decide: { id in Task { await store.parkReviewTaskInSomeday(id) } },

@@ -133,6 +133,7 @@ public struct LorvexWeekReviewPage: View {
   public var review: WeeklyReviewSnapshot
   private let availableWidth: CGFloat
   public var days: [DailyReviewEntry]
+  private let currentWeekEnding: String?
   public var words: Words
   public var openDay: (String) -> Void
   public var openTask: (String) -> Void
@@ -185,7 +186,7 @@ public struct LorvexWeekReviewPage: View {
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
   public init(
     dateLine: String, review: WeeklyReviewSnapshot, days: [DailyReviewEntry], words: Words,
-    availableWidth: CGFloat = 0,
+    availableWidth: CGFloat = 0, currentWeekEnding: String? = nil,
     openDay: @escaping (String) -> Void, openTask: @escaping (String) -> Void,
     decide: @escaping (String) -> Void,
     completedExpansion: LorvexReviewMovedList.Expansion? = nil,
@@ -200,7 +201,8 @@ public struct LorvexWeekReviewPage: View {
     self.availableWidth = availableWidth
     self.dateLine = dateLine
     self.review = review
-    self.days = days
+    self.days = days.filter(\.hasJournalContent)
+    self.currentWeekEnding = currentWeekEnding
     self.words = words
     self.openDay = openDay
     self.openTask = openTask
@@ -286,6 +288,17 @@ public struct LorvexWeekReviewPage: View {
           scopeMenu
         }
         #endif
+      }
+      if let today = currentWeekEnding, !days.contains(where: { $0.date == today }) {
+        Button { openDay(today) } label: {
+          Label(String(localized: "review.week.open_today", defaultValue: "Open today’s journal",
+            bundle: CoreL10n.bundle), systemImage: "square.and.pencil")
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
+        .accessibilityIdentifier("review.week.openToday")
       }
     }
   }

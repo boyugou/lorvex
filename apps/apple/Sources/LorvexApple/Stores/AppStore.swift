@@ -205,6 +205,14 @@ final class AppStore {
   /// row; the next commit awaits this one first, so lines typed back to back
   /// all land, in order, without their reads interleaving.
   @ObservationIgnored var inlineCaptureCommitTail: Task<Void, Never>?
+  @ObservationIgnored private var inlineDrafts: [InlineCaptureDestination: InlineCaptureDraft] = [:]
+
+  func inlineDraft(for destination: InlineCaptureDestination) -> InlineCaptureDraft {
+    if let draft = inlineDrafts[destination] { return draft }
+    let draft = InlineCaptureDraft()
+    inlineDrafts[destination] = draft
+    return draft
+  }
 
   /// Coalescing single-flight for the fan-out a task create owes the rest of
   /// the system (`publishAfterTaskCreate()`): Spotlight, reminders, badge,

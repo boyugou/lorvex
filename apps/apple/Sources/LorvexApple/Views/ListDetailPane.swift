@@ -27,6 +27,7 @@ struct ListDetailPane: View {
 
           WorkspaceReviewList(taskNavigation: store.arrowKeyTaskNavigation(on: .selectedList)) {
             QuickAddRow(
+              draft: store.inlineDraft(for: .list(detail.list.id)),
               placeholder: AppStore.quickAddPlaceholder(listName: detail.list.displayName),
               focusToken: store.quickAddFocusToken,
               preview: store.quickAddPreview

@@ -48,6 +48,7 @@ struct TasksView: View {
     Group {
       if let scopedListID = store.taskWorkspaceListScopeID {
         QuickAddRow(
+          draft: store.inlineDraft(for: .list(scopedListID)),
           placeholder: quickAddPlaceholder(for: scopedListID),
           focusToken: store.quickAddFocusToken,
           preview: store.quickAddPreview
@@ -56,6 +57,7 @@ struct TasksView: View {
         }
       } else {
         QuickAddRow(
+          draft: store.inlineDraft(for: .inbox),
           placeholder: String(
             localized: "tasks.quick_add.placeholder", defaultValue: "Add a task",
             table: "Localizable",

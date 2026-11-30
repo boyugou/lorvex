@@ -217,7 +217,7 @@ extension AppStore {
 
 /// Where an inline quick-add line lands when the line itself names no day or
 /// list: the surface the row sits on decides.
-enum InlineCaptureDestination: Equatable {
+enum InlineCaptureDestination: Hashable {
   /// Planned for the logical today (the Today page).
   case today
   /// Filed in one list (a list page or a list-scoped task workspace).

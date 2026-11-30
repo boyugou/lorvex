@@ -11,31 +11,47 @@ import SwiftUI
 /// it will create and each detail as a tinted word, so what Return does is
 /// visible before it happens. The caller owns parsing and creation and answers
 /// whether the task was created; a line that was not comes back into the field
-/// when nothing has been typed since.
+/// when nothing has been typed since, or stays available in Unsent drafts.
 ///
 /// `focusToken` is the host's quick-add focus signal (`AppStore.quickAddFocusToken`):
 /// the New Task command (⌘N) and empty-state capture buttons bump it, and this
 /// row claims keyboard focus whenever the value changes. Pass `nil` to opt out
 /// (a surface where ⌘N should not steer here).
 struct QuickAddRow: View {
+  @Bindable var draft: InlineCaptureDraft
   let placeholder: String
   var focusToken: Int? = nil
   let preview: (String) -> LorvexCapturePreview
-  let submit: (String, Bool) async -> Bool
+  let submit: @MainActor (String, Bool) async -> Bool
 
-  @State private var title = ""
-  @State private var keepsOriginalTitle = false
-  @State private var submission = 0
   @FocusState private var isFocused: Bool
 
   var body: some View {
-    let current = preview(title)
+    let current = preview(draft.title)
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       field
-      if !current.words.isEmpty || keepsOriginalTitle {
-        QuickAddCaptureOptions(preview: current, keepsOriginalTitle: $keepsOriginalTitle)
+      if !current.words.isEmpty || draft.keepsOriginalTitle {
+        QuickAddCaptureOptions(preview: current, keepsOriginalTitle: $draft.keepsOriginalTitle)
           .padding(.leading, QuickAddRowMetrics.previewLeading)
           .transition(.opacity)
+      }
+      if !draft.unsent.isEmpty {
+        Menu {
+          ForEach(draft.unsent) { line in
+            Button {
+              draft.resume(line)
+              isFocused = true
+            } label: {
+              Text(verbatim: line.text)
+            }
+          }
+        } label: {
+          Label(String(localized: "capture.unsent_drafts", defaultValue: "Unsent drafts",
+            table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "tray")
+        }
+        .fixedSize()
+        .padding(.leading, QuickAddRowMetrics.previewLeading)
+        .accessibilityIdentifier("workspace.quickAdd.unsent")
       }
     }
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: current.words.isEmpty)
@@ -58,15 +74,12 @@ struct QuickAddRow: View {
         .frame(width: WorkspaceTaskColumns.markerWidth)
         .accessibilityHidden(true)
 
-      TextField(placeholder, text: $title)
+      TextField(placeholder, text: $draft.title)
         .textFieldStyle(.plain)
         .font(LorvexDesign.Typography.primaryText)
         .focused($isFocused)
         .onSubmit(submitTitle)
-        .lorvexSingleLine($title)
-        .onChange(of: title.isEmpty) { _, empty in
-          if empty { keepsOriginalTitle = false }
-        }
+        .lorvexSingleLine($draft.title)
         .accessibilityIdentifier("workspace.quickAdd.field")
     }
   }
@@ -77,31 +90,8 @@ struct QuickAddRow: View {
   /// cursor out of wherever the user went next. A line the host did not create
   /// is put back as text only, with no focus change.
   private func submitTitle() {
-    let value = title
-    guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-    let keep = keepsOriginalTitle
-    submission += 1
-    let attempt = submission
-    keepsOriginalTitle = false
-    title = ""
+    guard draft.submit(using: submit) != nil else { return }
     isFocused = true
-    Task {
-      let created = await submit(value, keep)
-      guard submission == attempt else { return }
-      if let restored = Self.restoredTitle(submitted: value, created: created, current: title) {
-        keepsOriginalTitle = keep
-        title = restored
-      }
-    }
-  }
-
-  /// The text to put back in the field once the host has answered for
-  /// `submitted`, or `nil` to leave the field as it is. A line that was not
-  /// created returns only while the field is still empty: the user may already
-  /// be typing the next line, and that is never overwritten.
-  static func restoredTitle(submitted: String, created: Bool, current: String) -> String? {
-    guard !created, current.isEmpty else { return nil }
-    return submitted
   }
 }
 

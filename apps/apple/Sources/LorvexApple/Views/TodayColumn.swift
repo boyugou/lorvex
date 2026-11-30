@@ -88,6 +88,7 @@ struct TodayColumn: View {
         .accessibilityIdentifier("today.sun")
       }
       QuickAddRow(
+        draft: store.inlineDraft(for: .today),
         placeholder: String(
           localized: "today.quick_add.placeholder", defaultValue: "Add a task for today",
           table: "Localizable", bundle: LorvexL10n.bundle),

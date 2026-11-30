@@ -7,17 +7,7 @@ extension MobileStore {
     LorvexCaptureParser.parse(
       text,
       lists: (lists?.lists ?? []).map(LorvexCaptureParser.ListOption.init(list:)),
-      todayWeekday: logicalTodayWeekday,
       today: logicalTodayString)
-  }
-
-  /// The logical today's weekday, 1 = Sunday … 7 = Saturday, read from the
-  /// logical day string in UTC so the device zone cannot shift it.
-  var logicalTodayWeekday: Int {
-    guard let date = LorvexDateFormatters.ymdUTC.date(from: logicalTodayString) else { return 1 }
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-    return calendar.component(.weekday, from: date)
   }
 
   /// A storage-frame day `offset` days after the logical today.

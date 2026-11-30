@@ -57,6 +57,8 @@ import LorvexDomain
 /// line break, and the whitespace around it, as one space, so the details are
 /// read across the breaks and the title never holds one.
 public enum LorvexCaptureParser {
+  private static let hashWord = LorvexCapturePatterns.regex(#"(?<![\p{L}\p{M}\p{N}])#([\p{L}\p{M}\p{N}_‌‍-]+)"#)
+
   /// A list the parser can match a `#word` against.
   public struct ListOption: Sendable {
     public var id: String
@@ -102,6 +104,13 @@ public enum LorvexCaptureParser {
     _ = parse("Call tomorrow", lists: [], todayWeekday: 1, today: "2026-01-01", languages: languages)
   }
 
+  /// Parse a line against the product’s logical day, including its weekday.
+  public static func parse(
+    _ text: String, lists: [ListOption], today: String, languages: [String] = Locale.preferredLanguages
+  ) -> LorvexCaptureParse {
+    parse(text, lists: lists, weekdayOverride: nil, today: today, languages: languages)
+  }
+
   /// Parse one capture line.
   ///
   /// A line longer than ``maxReadLength`` is read as a title and nothing more.
@@ -124,14 +133,21 @@ public enum LorvexCaptureParser {
     _ text: String, lists: [ListOption], todayWeekday: Int, today: String? = nil,
     languages: [String] = Locale.preferredLanguages
   ) -> LorvexCaptureParse {
+    parse(text, lists: lists, weekdayOverride: todayWeekday, today: today, languages: languages)
+  }
+
+  private static func parse(
+    _ text: String, lists: [ListOption], weekdayOverride: Int?, today: String?, languages: [String]
+  ) -> LorvexCaptureParse {
     typealias Vocabulary = LorvexCaptureVocabulary
-    guard text.utf16.count <= maxReadLength else { return plainTitle(text) }
+    guard !text.isEmpty, text.utf16.count <= maxReadLength else { return plainTitle(text) }
     let text = singleLine(text)
     var result = LorvexCaptureParse(
       title: text, plannedDayOffset: nil, dueDayOffset: nil, estimatedMinutes: nil,
       startMinutes: nil, recurrence: nil, recurrenceStartOffset: nil, listID: nil, listName: nil,
       priority: nil, tags: [], phrases: [])
     let todayDate = today.flatMap(dayDate)
+    let todayWeekday = weekdayOverride ?? todayDate.map { Vocabulary.utcCalendar.component(.weekday, from: $0) } ?? 1
     var clockTime: Vocabulary.ClockTime?
     var isPlannedForEvening = false
     // The line as typed, without the phrases recognized so far; the title
@@ -144,20 +160,29 @@ public enum LorvexCaptureParser {
     // read as the day "May 5" with "-3" left behind.
     var claimed: [NSRange] = []
 
-    // Matches `pattern` against `remaining` in `form`, which keeps every
+    let vocabularies = Vocabulary.vocabularies(for: languages)
+    // All rules of a language read the same form until a phrase is removed.
+    var readingForms: [Int: String] = [:]
+
+    // Matches the expression against a form of `remaining` that keeps every
     // UTF-16 offset, so one match range locates a phrase in both. The handler
     // judges the matches front to back, so the first phrase of a kind is the
-    // one that counts, and reads each match's groups from the line in `form`.
+    // one that counts, and reads each match's groups from the matching form.
     // A match that overlaps a claimed span is not offered to the handler.
     func take(
-      _ pattern: String, readingAs form: (String) -> String = { $0 },
+      _ expression: NSRegularExpression?, vocabulary index: Int? = nil,
       _ handle: (NSTextCheckingResult, String) -> LorvexCaptureParse.Kind?
     ) {
-      guard let regex = LorvexCapturePatterns.regex(pattern) else {
-        assertionFailure("A capture pattern does not compile: \(pattern)")
-        return
+      guard let regex = expression else { return }
+      var matchable = remaining
+      if let index {
+        if let cached = readingForms[index] {
+          matchable = cached
+        } else {
+          matchable = vocabularies[index].readingForm(remaining)
+          readingForms[index] = matchable
+        }
       }
-      var matchable = form(remaining)
       let nsRange = NSRange(matchable.startIndex..., in: matchable)
       let taken = regex.matches(in: matchable, range: nsRange).compactMap {
         match -> (range: NSRange, kind: LorvexCaptureParse.Kind)? in
@@ -173,6 +198,7 @@ public enum LorvexCaptureParser {
         let matched = String(remaining[range])
         found.append((range, .init(kind: kind, text: matched.trimmingCharacters(in: .whitespaces))))
         remaining.replaceSubrange(removed, with: replacement)
+        readingForms.removeAll(keepingCapacity: true)
         matchable.replaceSubrange(removedMatchable, with: replacement)
         // Claimed spans after the removed span move up with the text.
         let shrink = span.length - replacement.utf16.count
@@ -182,7 +208,6 @@ public enum LorvexCaptureParser {
       }
     }
 
-    let vocabularies = Vocabulary.vocabularies(for: languages)
     func context(_ match: NSTextCheckingResult, _ source: String) -> Vocabulary.Match {
       Vocabulary.Match(result: match, source: source, todayWeekday: todayWeekday, today: todayDate)
     }
@@ -192,9 +217,10 @@ public enum LorvexCaptureParser {
       _ rules: KeyPath<Vocabulary, [Vocabulary.Rule<Value>]>, as kind: LorvexCaptureParse.Kind,
       while isOpen: () -> Bool, _ record: (Value) -> Void
     ) {
-      for vocabulary in vocabularies {
+      for (index, vocabulary) in vocabularies.enumerated() {
         for rule in vocabulary[keyPath: rules] {
-          take(rule.pattern, readingAs: vocabulary.readingForm) { match, source in
+          guard isOpen() else { return }
+          take(rule.expression, vocabulary: index) { match, source in
             guard isOpen(), let value = rule.read(context(match, source)) else { return nil }
             record(value)
             return kind
@@ -203,7 +229,7 @@ public enum LorvexCaptureParser {
       }
     }
 
-    take(#"(?<![\p{L}\p{M}\p{N}])#([\p{L}\p{M}\p{N}_‌‍-]+)"#) { match, source in
+    take(hashWord) { match, source in
       guard let range = Range(match.range(at: 1), in: source) else { return nil }
       let name = String(source[range])
       let key = normalized(name)
@@ -220,9 +246,9 @@ public enum LorvexCaptureParser {
       return .tag
     }
     // Text to keep in the title claims its span, so no rule reads a part of it.
-    for vocabulary in vocabularies {
+    for (index, vocabulary) in vocabularies.enumerated() {
       for rule in vocabulary.keptInTitle {
-        take(rule.pattern, readingAs: vocabulary.readingForm) { match, source in
+        take(rule.expression, vocabulary: index) { match, source in
           if rule.read(context(match, source)) == true { claimed.append(match.range) }
           return nil
         }
@@ -230,9 +256,9 @@ public enum LorvexCaptureParser {
     }
     // A date range takes both day slots, so it counts only while both are
     // free; one that names no days claims its text instead.
-    for vocabulary in vocabularies {
+    for (index, vocabulary) in vocabularies.enumerated() {
       for rule in vocabulary.dateRange {
-        take(rule.pattern, readingAs: vocabulary.readingForm) { match, source in
+        take(rule.expression, vocabulary: index) { match, source in
           guard result.plannedDayOffset == nil, result.dueDayOffset == nil,
             let reading = rule.read(context(match, source))
           else { return nil }

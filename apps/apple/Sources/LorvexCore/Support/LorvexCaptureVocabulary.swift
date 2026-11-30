@@ -221,10 +221,18 @@ struct LorvexCaptureVocabulary: Sendable {
 extension LorvexCaptureVocabulary {
   /// One pattern and what its matches mean.
   struct Rule<Value>: Sendable {
-    var pattern: String
+    let pattern: String
+    let expression: NSRegularExpression?
     /// The value one match names, or nil when the match is not that detail
     /// after all ("Monday Morning Memo" names no day).
-    var read: @Sendable (Match) -> Value?
+    let read: @Sendable (Match) -> Value?
+
+    init(pattern: String, read: @escaping @Sendable (Match) -> Value?) {
+      self.pattern = pattern
+      self.expression = LorvexCapturePatterns.regex(pattern)
+      self.read = read
+      assert(expression != nil, "Invalid capture pattern: \(pattern)")
+    }
   }
 
   /// One match of a rule's pattern, with what a reader needs to judge it.

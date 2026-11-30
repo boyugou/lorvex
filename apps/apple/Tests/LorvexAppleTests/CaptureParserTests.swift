@@ -24,6 +24,27 @@ func captureParserReadsDayLengthAndList() {
 }
 
 @Test
+func captureParserReadsWeekdaysFromTheProvidedLogicalDay() {
+  func offset(on day: String) -> Int? {
+    LorvexCaptureParser.parse("Prepare slides on Friday", lists: [], today: day, languages: ["en"]).plannedDayOffset
+  }
+  #expect(offset(on: "2024-02-29") == 1)
+  #expect(offset(on: "2024-03-01") == 7)
+}
+
+@Test
+func captureParserKeepsOriginalTextAcrossLanguageRules() {
+  let result = LorvexCaptureParser.parse("整理會議筆記 明天下午三點 20 min #HOME", lists: lists,
+    today: "2026-11-30", languages: ["en", "zh-Hant"])
+  #expect(result.title == "整理會議筆記")
+  #expect(result.plannedDayOffset == 1)
+  #expect(result.startMinutes == 900)
+  #expect(result.estimatedMinutes == 20)
+  #expect(result.listID == "list-home")
+  #expect(result.phrases.contains { $0.text == "下午三點" })
+}
+
+@Test
 func captureParserKeepsTheFirstPhraseOfAKind() {
   let result = parse("Tomorrow prep for friday review")
   #expect(result.plannedDayOffset == 1)

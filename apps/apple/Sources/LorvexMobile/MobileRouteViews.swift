@@ -1,5 +1,8 @@
 import LorvexCore
 import SwiftUI
+#if os(iOS)
+  import UIKit
+#endif
 
 struct MobileStoreRouteView: View {
   let route: MobileRoute
@@ -21,6 +24,7 @@ struct MobileStoreRouteView: View {
       switch route {
       case .capturedTasks(let receipt):
         MobileCapturedTasksView(receipt: receipt, open: store.openTaskRouteOnCurrentStack)
+          .belowTaskNavigationBar()
       case .task(let id):
         Group {
           if let task = store.resolveTask(id) {
@@ -66,6 +70,7 @@ struct MobileStoreRouteView: View {
             }
           }
         }
+        .belowTaskNavigationBar()
         // The task belongs to the whole route state machine, including the
         // not-found branch. A transient read failure or later peer recreation
         // therefore retries when the canonical task revision advances instead
@@ -214,3 +219,43 @@ struct MobileStoreRouteView: View {
     }
   }
 }
+
+private extension View {
+  @ViewBuilder func belowTaskNavigationBar() -> some View {
+    #if os(iOS)
+      background {
+        if #unavailable(iOS 27) { TaskNavigationBounds() }
+      }
+    #else
+      self
+    #endif
+  }
+}
+
+#if os(iOS)
+  /// On iOS 26 a pushed task screen can extend behind the visible bar
+  /// with a zero top safe area. Let UIKit size that screen below the bar
+  /// so the first saved task and the task detail title can be reached.
+  private struct TaskNavigationBounds: UIViewRepresentable {
+    final class LayoutView: UIView {
+      override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil else { return }
+        var ancestor = next
+        while let current = ancestor {
+          if let controller = current as? UIViewController, let navigation = controller.navigationController {
+            if controller.view.safeAreaInsets.top == 0, controller.edgesForExtendedLayout.contains(.top) {
+              controller.edgesForExtendedLayout.remove(.top)
+              navigation.view.setNeedsLayout()
+            }
+            return
+          }
+          ancestor = current.next
+        }
+      }
+    }
+
+    func makeUIView(context: Context) -> LayoutView { LayoutView() }
+    func updateUIView(_ view: LayoutView, context: Context) {}
+  }
+#endif

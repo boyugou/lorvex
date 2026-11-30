@@ -17,25 +17,7 @@ struct MobileCaptureSections: View {
 
   var body: some View {
     Section {
-      TextField(
-        String(
-          localized: "capture.title_placeholder", defaultValue: "Title", table: "Localizable",
-          bundle: MobileL10n.bundle), text: $draft.title, axis: .vertical
-      )
-      .font(.title3)
-      .lineLimit(1...4)
-      .focused($focusedField, equals: .title)
-      .submitLabel(.next)
-      .onSubmit { focusedField = .notes }
-      // Quick capture is a typing task; start in the title so the sheet needs
-      // no first tap.
-      .onAppear { focusedField = .title }
-      .accessibilityLabel(
-        String(
-          localized: "capture.title.a11y", defaultValue: "Task title", table: "Localizable",
-          bundle: MobileL10n.bundle)
-      )
-      .accessibilityIdentifier("mobileCapture.title")
+      titleField
       if draft.parsedTitles.count > 1 {
         LorvexCaptureTitleToggle(keepsOriginalTitle: $draft.keepsOriginalTitle)
       } else if !draft.title.isEmpty {
@@ -74,6 +56,45 @@ struct MobileCaptureSections: View {
       }
     }
     .disabled(isCapturing)
+  }
+
+  private var titlePlaceholder: String {
+    String(localized: "capture.title_placeholder", defaultValue: "Title", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  private var titleLabel: String {
+    String(localized: "capture.title.a11y", defaultValue: "Task title", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  @ViewBuilder private var titleField: some View {
+    #if os(iOS)
+      if #available(iOS 27, *) {
+        standardTitleField
+      } else {
+        MobileCaptureTitleEditor(text: $draft.title, accessibilityLabel: titleLabel)
+          .overlay(alignment: .topLeading) {
+            if draft.title.isEmpty {
+              Text(titlePlaceholder)
+                .font(.title3)
+                .foregroundStyle(LorvexDesign.Palette.placeholderText)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+          }
+      }
+    #else
+      standardTitleField
+    #endif
+  }
+
+  private var standardTitleField: some View {
+    TextField(titlePlaceholder, text: $draft.title, axis: .vertical)
+      .font(.title3)
+      .lineLimit(1...4)
+      .focused($focusedField, equals: .title)
+      .onAppear { focusedField = .title }
+      .accessibilityLabel(titleLabel)
+      .accessibilityIdentifier("mobileCapture.title")
   }
 
   private func submit() {

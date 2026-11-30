@@ -281,6 +281,37 @@ struct DailyReviewJournalTests {
     #expect(store.dailyReviewMood == 4)
   }
 
+  @Test("Placing the caret protects the journal editor before the first keystroke")
+  func focusBeforeTypingKeepsTheEditor() async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core)
+    await store.refresh()
+    let day = store.selectedReviewDate
+    var hasFocus = false
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day,
+      onEditorFocusChange: { hasFocus = $0 }))
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 700),
+      styleMask: [.titled], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let editor = try #require(note(in: host))
+    #expect(window.makeFirstResponder(editor))
+    for _ in 0..<20 where !hasFocus { try await Task.sleep(for: .milliseconds(10)) }
+    #expect(hasFocus, "The toolbar must leave Command-arrow keys with the text view.")
+
+    let rating = try await core.importDailyReview(date: day, summary: "", mood: 4,
+      energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+    store.adoptLoadedDailyReview(rating, readFor: day)
+    host.layoutSubtreeIfNeeded()
+    #expect(note(in: host) === editor)
+    #expect(window.firstResponder === editor)
+    #expect(store.dailyReviewMood == 4)
+    #expect(window.makeFirstResponder(nil))
+    for _ in 0..<20 where hasFocus { try await Task.sleep(for: .milliseconds(10)) }
+    #expect(!hasFocus)
+  }
+
   @Test("The journal opens above the fold with nine habits and keeps its editor when resized")
   func reflectionOnFirstScreen() async throws {
     let core = try makeInMemoryCore()

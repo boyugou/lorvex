@@ -109,6 +109,30 @@ private final class PlainTextScrollView: NSScrollView {
   }
 }
 
+/// AppKit's editing notifications start with a text change. A caret already
+/// owns keyboard navigation before the first character is entered.
+private final class PlainTextView: NSTextView {
+  var onFocusChange: (@MainActor @Sendable (Bool) -> Void)?
+
+  override func becomeFirstResponder() -> Bool {
+    let accepted = super.becomeFirstResponder()
+    if accepted { reportFocus(true) }
+    return accepted
+  }
+
+  override func resignFirstResponder() -> Bool {
+    let accepted = super.resignFirstResponder()
+    if accepted { reportFocus(false) }
+    return accepted
+  }
+
+  private func reportFocus(_ focused: Bool) {
+    // AppKit can transfer focus during a SwiftUI update.
+    guard let onFocusChange else { return }
+    Task { @MainActor in onFocusChange(focused) }
+  }
+}
+
 private struct PlainTextNSEditor: NSViewRepresentable {
   @Binding var text: String
   var placeholder: String
@@ -120,11 +144,12 @@ private struct PlainTextNSEditor: NSViewRepresentable {
 
   func makeCoordinator() -> Coordinator {
     Coordinator(
-      text: $text, onFocusChange: onFocusChange, onContentHeightChange: onContentHeightChange)
+      text: $text, onContentHeightChange: onContentHeightChange)
   }
 
   func makeNSView(context: Context) -> NSScrollView {
-    let textView = NSTextView()
+    let textView = PlainTextView()
+    textView.onFocusChange = onFocusChange
     textView.delegate = context.coordinator
     textView.isRichText = false
     textView.allowsUndo = true
@@ -155,8 +180,8 @@ private struct PlainTextNSEditor: NSViewRepresentable {
   }
 
   func updateNSView(_ scroll: NSScrollView, context: Context) {
-    guard let textView = scroll.documentView as? NSTextView else { return }
-    context.coordinator.onFocusChange = onFocusChange
+    guard let textView = scroll.documentView as? PlainTextView else { return }
+    textView.onFocusChange = onFocusChange
     if textView.accessibilityPlaceholderValue() != placeholder {
       textView.setAccessibilityPlaceholderValue(placeholder)
     }
@@ -174,17 +199,14 @@ private struct PlainTextNSEditor: NSViewRepresentable {
 
   final class Coordinator: NSObject, NSTextViewDelegate {
     private let text: Binding<String>
-    var onFocusChange: @MainActor @Sendable (Bool) -> Void
     var onContentHeightChange: (@MainActor (CGFloat) -> Void)?
     private var reportedContentHeight: CGFloat = -1
 
     init(
       text: Binding<String>,
-      onFocusChange: @escaping @MainActor @Sendable (Bool) -> Void,
       onContentHeightChange: (@MainActor (CGFloat) -> Void)?
     ) {
       self.text = text
-      self.onFocusChange = onFocusChange
       self.onContentHeightChange = onContentHeightChange
     }
 
@@ -212,14 +234,6 @@ private struct PlainTextNSEditor: NSViewRepresentable {
       guard height > 0, abs(height - reportedContentHeight) > 0.5 else { return }
       reportedContentHeight = height
       Task { @MainActor in onContentHeightChange(height) }
-    }
-
-    func textDidBeginEditing(_ notification: Notification) {
-      Task { @MainActor in onFocusChange(true) }
-    }
-
-    func textDidEndEditing(_ notification: Notification) {
-      Task { @MainActor in onFocusChange(false) }
     }
 
     func textDidChange(_ notification: Notification) {

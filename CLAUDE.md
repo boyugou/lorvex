@@ -61,6 +61,12 @@ working repository: every tracked file is published when it is pushed.
 
 - **Apple app** (`apps/apple`): SwiftPM package, `swift build`/`swift test` from
   that directory. Its operating manual is `apps/apple/CLAUDE.md`.
+- **Website** (`lorvex.app`): not on this branch. Its source is the orphan
+  `site` branch, and the built pages are the `gh-pages` branch, which GitHub
+  Pages serves. Work on it in a clone or a working tree of its own
+  (`git worktree add ../lorvex-site site`); the README on that branch has the
+  build, verify and publish commands. The two branches share no file with
+  `main`, and no website file belongs on `main`.
 
 ## The Swift core
 

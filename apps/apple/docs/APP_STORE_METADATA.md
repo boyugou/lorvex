@@ -69,64 +69,16 @@ task,todo,planner,calendar,habits,MCP,AI,GTD,focus,reminders,schedule,agenda,som
 - Singular/plural and comma-separated synonyms are indexed independently; no
   need to repeat both `task` and `tasks`.
 
-## Promotional text (<=170 chars)
+## Promotional text and description
 
-```
-Your AI assistant runs the planner through MCP: it captures, prioritizes, and schedules tasks; you review and execute. Local-first, with optional iCloud sync.
-```
+[Localized App Store copy](app-store-copy.json) contains the promotional text
+and full description for the 15 existing storefront localizations on both
+platforms. The English and Chinese versions use the same product positioning
+as the other languages. Use the entry matching the App Store Connect locale.
 
-158 characters.
-
-## Description (<=4000 chars)
-
-```
-Lorvex is an AI-first planner for people who want an assistant to run their
-task, calendar, and habit system instead of maintaining it by hand.
-
-The model is inverted from a traditional to-do app. Rather than you creating,
-organizing, prioritizing, and scheduling every item, an AI assistant does that
-work through Lorvex's built-in MCP (Model Context Protocol) server, and you
-review, correct, and execute. Lorvex ships no AI model of its own: the
-intelligence comes from an external MCP-capable client you choose and connect
-(for example Claude Desktop, Claude Code, or Codex). The connection is local
-and off by default; you turn it on by pointing a client at Lorvex on your
-device.
-
-Lorvex is also a complete planner on its own, without any assistant connected:
-
-- Tasks with priority, due date, duration estimate, tags, checklists,
-  reminders, and recurrence.
-- Lists as lightweight projects, with task dependencies.
-- A Today view that surfaces what's planned, due, or already started instead
-  of a raw backlog.
-- A calendar that reads your existing events (with permission) and writes
-  planning blocks into a dedicated Lorvex calendar or one you pick.
-- Habits tracked by streaks and consistency, kept separate from recurring
-  tasks.
-- Daily reviews and a memory space for the context behind your work.
-
-Built natively for Apple platforms — macOS, iPhone, and iPad — with widgets,
-App Intents and Shortcuts, Spotlight, an Apple Watch companion, and system
-light/dark appearance. Every AI change is recorded in an activity log you can
-read, unless you turn the log off. You can edit almost every field the AI
-writes; an AI note on a task can be cleared, not edited.
-
-Privacy by design:
-
-- Local-first. Your data lives in a database on your device. Lorvex operates
-  no server of its own.
-- Optional iCloud sync moves your data only between your own devices, stored
-  encrypted in Apple's CloudKit private database.
-- No analytics, no tracking, no ads, and no account or sign-in.
-
-Support is handled through the public Lorvex support page. Lorvex is open
-source under Apache-2.0.
-```
-
-Approximately 1,900 characters — well under the 4,000 limit; the owner can
-extend it. Keep the "no embedded AI model" and "no analytics/tracking/ads"
-statements accurate: they must match the privacy manifests, `PRIVACY.md`, and
-App Store Connect's App Privacy answers (`APP_STORE_PRIVACY_ANSWERS.md`).
+The promotion appears above the description and can be updated independently.
+The full description belongs to a platform version and takes effect when that
+version is released.
 
 ## What's New (version 1.0.0, initial release)
 

@@ -172,7 +172,7 @@ struct MobileTodayPage: View {
         .font(LorvexDesign.Typography.pageTitle)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("today.date")
-      if let openSchedule, !page.items.isEmpty || !store.todayScheduleEvents.isEmpty {
+      if let openSchedule {
         if dynamicTypeSize.isAccessibilitySize {
           VStack(alignment: .leading, spacing: 0) {
             factsLine

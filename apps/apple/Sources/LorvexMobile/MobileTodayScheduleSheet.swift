@@ -160,7 +160,7 @@ struct MobileTodayScheduleMenu: View {
   }
 }
 
-/// ``MobileTodayScheduleList`` as a sheet, opened from Today's day strip on
+/// ``MobileTodayScheduleList`` as a sheet, opened from Today's Schedule button on
 /// iPhone. Opening a task or an event from a row dismisses the sheet first,
 /// then hands the item to the page underneath. Closing the sheet dismisses a
 /// suggestion still under review, since nothing else on iPhone shows it.

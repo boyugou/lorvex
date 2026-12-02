@@ -1,6 +1,34 @@
 import XCTest
 
 final class TodayScheduleButtonTests: XCTestCase {
+  @MainActor func testCompletedTimedTaskRemainsReachableFromToday() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexPreviewNow", "11:20",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let title = "Proofread the outline " + UUID().uuidString.prefix(5)
+    app.buttons["Capture"].firstMatch.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    field.tap()
+    field.typeText("\(title) today at 9am for 30 min")
+    app.buttons["mobileCapture.confirm"].tap()
+    let complete = app.buttons["Complete \(title)"]
+    XCTAssertTrue(complete.waitForExistence(timeout: 10), app.debugDescription)
+    complete.tap()
+    XCTAssertTrue(complete.waitForNonExistence(timeout: 10))
+    let schedule = app.buttons["today.schedule.open"]
+    XCTAssertTrue(schedule.waitForExistence(timeout: 10), app.debugDescription)
+    schedule.tap()
+    XCTAssertTrue(app.navigationBars["Schedule"].waitForExistence(timeout: 6))
+    let row = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", title)).firstMatch
+    let earlier = app.buttons["today.schedule.earlier.toggle"]
+    if earlier.exists && !row.exists { earlier.tap() }
+    XCTAssertTrue(row.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertEqual(row.value as? String, "Completed", app.debugDescription)
+  }
+
   @MainActor func testOpenScheduleFromSummary() {
     checkSchedule()
   }

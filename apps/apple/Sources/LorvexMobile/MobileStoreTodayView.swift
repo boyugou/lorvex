@@ -125,7 +125,8 @@ struct MobileStoreTodayView: View {
           store.prepareHabitDraft(for: habit)
           editingHabit = habit
         },
-        openSchedule: openSchedule,
+        // Completed timed tasks stay in the agenda after the last open task is done.
+        openSchedule: page.items.isEmpty && schedule.isEmpty ? nil : openSchedule,
         chooseTask: { showsTaskPicker = true },
         stripSegments: openSchedule == nil && portion != .tasks
           ? store.todayStripSegments(in: schedule, now: minutes) : [],

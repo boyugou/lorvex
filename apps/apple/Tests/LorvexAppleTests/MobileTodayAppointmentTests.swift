@@ -48,6 +48,20 @@ private func glance(_ events: [CalendarTimelineEvent], at minute: Int, instant: 
   #expect(glance([overnight, handover], at: 120) == nil)
 }
 
+@Test func continuingAppointmentStaysCurrentUntilALaterMeetingActuallyStarts() {
+  var residency = event("Studio residency", "17:00", "09:00")
+  residency.startDate = "2026-10-31"
+  residency.endDate = "2026-11-02"
+  let holiday = event("Holiday", nil, nil, allDay: true)
+  let meeting = event("Team meeting", "10:00", "11:00")
+  let continuing = MobileTodayAppointment(event: residency, phase: .now)
+  #expect(glance([holiday, residency], at: 540) == continuing)
+  #expect(glance([residency, holiday], at: 540) == continuing)
+  #expect(glance([holiday, meeting, residency], at: 540) == continuing)
+  #expect(glance([holiday, meeting, residency], at: 600) == .init(event: meeting, phase: .now))
+  #expect(glance([holiday, meeting, residency], at: 660) == continuing)
+}
+
 @Test func todayAppointmentFollowsBothReadingsOfAFoldedHour() throws {
   let iso = ISO8601DateFormatter()
   func instant(_ utc: String) throws -> Date { try #require(iso.date(from: "\(day)T\(utc)Z")) }

@@ -2,18 +2,10 @@ import Foundation
 import LorvexCore
 
 extension MobileStore {
-  /// Reload only the surfaces an inbound sync's applied entity kinds can affect,
-  /// after `loadLocalSurfaces` (phase 1) already loaded everything from the
-  /// PRE-apply on-disk state. `performRefresh` calls this instead of the full
-  /// phase-2 `loadLocalSurfaces` when the cycle's applied kinds attribute cleanly
-  /// to a bounded set of domains, so a habits-only push re-reads habits without
-  /// re-reading the calendar / list / planning surfaces.
-  ///
-  /// Best-effort per surface: a transient read failure keeps the phase-1 value
-  /// rather than blanking a working UI (the same intent as phase 2's
-  /// `clearOnFailure: false`). Runs on `@MainActor` at the tail of the in-flight
-  /// refresh; it does not run a sync cycle. Derived surfaces (widget, reminders,
-  /// badge) are recomputed from whichever primary domains reloaded.
+  /// Read the domains changed by a completed sync pass and update their
+  /// derived widget, reminder and badge state. A failed read leaves that
+  /// surface's previous value visible. The local read queue serializes this
+  /// work with full workspace reads.
   func reloadInboundDomains(_ domains: Set<InboundReloadDomain>) async {
     if domains.contains(.today), let loaded = try? await core.loadToday() {
       await adoptToday(loaded)

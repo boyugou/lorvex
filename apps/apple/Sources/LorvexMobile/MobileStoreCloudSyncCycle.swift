@@ -21,7 +21,9 @@ extension MobileStore {
   /// No pass starts while a data import runs, except the import's own pass
   /// before it writes (`forDataImport`).
   @discardableResult
-  func runCloudSyncCycle(forDataImport: Bool = false) async -> MobileCloudSyncLifecycleResult {
+  func runCloudSyncCycle(
+    forDataImport: Bool = false, adoptingInbound: Bool = false
+  ) async -> MobileCloudSyncLifecycleResult {
     let outcome = await cloudSyncCycleFlight.run(body: {
       await runCloudSyncCycleBody(forDataImport: forDataImport)
     })
@@ -29,6 +31,9 @@ extension MobileStore {
     // thrown transport error) leaves the previous report standing.
     if let report = outcome.report {
       lastCloudSyncCycleReport = report
+    }
+    if adoptingInbound {
+      await reloadInboundSurfacesIfNeeded(after: outcome.lifecycle, report: outcome.report)
     }
     return outcome.lifecycle
   }
@@ -70,9 +75,7 @@ extension MobileStore {
     }
   }
 
-  /// Adopts a pass the engine ran on its own. When a refresh is running beside
-  /// it, that refresh may already have read some surfaces from the pre-apply
-  /// state, so one trailing refresh pass re-reads everything instead.
+  /// Adopts the specific report delivered by the automatic engine.
   func handleEngineCloudSyncReport(_ report: CloudSyncCycleReport) async {
     recordCompletedCloudSyncPass(report)
     lastCloudSyncCycleReport = report
@@ -85,14 +88,10 @@ extension MobileStore {
       }
       return
     }
-    if isRefreshing {
-      refreshFlight.requestRerun()
-    } else {
-      let access = DatabaseSuspension.backgroundAccess
-      await access?.begin()
-      await reloadInboundSurfacesIfNeeded(after: .newData)
-      await access?.end()
-    }
+    let access = DatabaseSuspension.backgroundAccess
+    await access?.begin()
+    await reloadInboundSurfacesIfNeeded(after: .newData, report: report)
+    await access?.end()
   }
 
   /// Records a pass that completed: its time, and the one condition a

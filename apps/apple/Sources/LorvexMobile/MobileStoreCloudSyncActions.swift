@@ -176,7 +176,7 @@ extension MobileStore {
       // Await inline so this lifetime observer owns all of its work: cancelling
       // it during teardown cannot leave an untracked refresh task running. Core
       // writes are already burst-coalesced by `DatabaseChangeSignal`, while
-      // concurrent lifecycle triggers still converge through `refreshFlight`.
+      // concurrent lifecycle triggers still converge on the shared local read.
       await refreshAdoptingBackgroundWrite()
     }
   }
@@ -304,8 +304,7 @@ extension MobileStore {
       if applicationIsActive {
         race.finish(await self.refresh())
       } else {
-        let result = await self.runCloudSyncCycle()
-        await self.reloadInboundSurfacesIfNeeded(after: result)
+        let result = await self.runCloudSyncCycle(adoptingInbound: true)
         race.finish(result)
       }
     }

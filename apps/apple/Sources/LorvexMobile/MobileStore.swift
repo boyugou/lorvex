@@ -247,25 +247,15 @@ public final class MobileStore {
   /// another process; it is asked once.
   @ObservationIgnored var hasReadStoredDatabaseRecoveryNotice = false
 
-  /// Coalescing single-flight for the `refresh()` fan-out. A trigger arriving
-  /// mid-refresh (scene-active, CloudKit push, DB-change signal, notification
-  /// action) does not start a parallel body; it arms one trailing rerun and
-  /// registers as a waiter that is resumed with the final rerun's lifecycle
-  /// result. Serializing the bodies is what prevents an older read that completes
-  /// last from clobbering the snapshot a newer refresh already committed, and
-  /// keeps `isLoading` owned by exactly one body at a time. Resuming coalesced
-  /// callers with the final result keeps `await refresh()` honest for the app
-  /// delegate's background-fetch completion — it still means "a body that saw my
-  /// trigger has finished." Mirrors the macOS `AppStore` single-flight.
-  // An explicit refresh coalesced with a database wake must still fetch from iCloud.
-  @ObservationIgnored var explicitCloudFetchRequested = false
+  /// Explicit refresh callers share the result of every overlapping CloudKit pass.
   @ObservationIgnored let refreshFlight =
     RefreshSingleFlight<MobileCloudSyncLifecycleResult>(
       combineResults: MobileCloudSyncLifecycleResult.combine)
 
-  /// True while the `refresh()` fan-out loop is in flight. Read by the queued
-  /// sync-mode drain to hold a mode change until the refresh finishes.
-  var isRefreshing: Bool { refreshFlight.isRunning }
+  /// Disk reads serialize independently of the network so out-of-process edits
+  /// reach the UI even while a foreground fetch is waiting for iCloud.
+  @ObservationIgnored let localSurfaceFlight = RefreshSingleFlight<Bool>()
+  @ObservationIgnored var pendingSurfaceRead: MobileSurfaceRead?
 
   @ObservationIgnored let taskCreationSurfacesFlight = RefreshSingleFlight<Void>()
 

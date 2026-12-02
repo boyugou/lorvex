@@ -108,6 +108,52 @@ func mobileActivationOpensCaptureWhileCloudFetchIsPending() async throws {
 
 @MainActor
 @Test
+func mobileAdoptsCompletedTaskWhileForegroundFetchIsPending() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let task = try #require(try await core.preview.loadToday().tasks.first)
+  let (store, sync) = makeLiveStore(core: core)
+  let peer = try await TestCloudSync.peerRecords {
+    try await $0.createList(name: "Peer list", description: nil)
+  }
+  let controller = sync.controller
+  let gate = SyncGate()
+  let firstFetch = OnceFlag()
+  sync.engines.configure = { engine in
+    engine.onFetch = {
+      guard firstFetch.claim() else { return }
+      await gate.enter()
+      await controller.handleFetchedRecords(peer.records)
+    }
+  }
+
+  let activation = Task { await store.refresh() }
+  await gate.waitForEntry()
+  #expect(store.snapshot.today.tasks.contains { $0.id == task.id })
+  do {
+    _ = try await LorvexSystemIntentRunner.completeTask(id: task.id, core: core.preview)
+  } catch {
+    await gate.open()
+    _ = await activation.value
+    throw error
+  }
+  let wake = Task { await store.refreshAdoptingBackgroundWrite() }
+  let deadline = ContinuousClock.now + .seconds(2)
+  while store.snapshot.today.tasks.contains(where: { $0.id == task.id }),
+    ContinuousClock.now < deadline
+  {
+    try? await Task.sleep(for: .milliseconds(10))
+  }
+  #expect(!store.snapshot.today.tasks.contains { $0.id == task.id })
+  await gate.open()
+  #expect(await activation.value == .newData)
+  #expect(store.lists?.lists.contains { $0.id == peer.value.id } == true)
+  #expect(await wake.value == .noData)
+  #expect(try sync.engine.fetchCount == 1)
+  #expect(!store.snapshot.today.tasks.contains { $0.id == task.id })
+}
+
+@MainActor
+@Test
 func mobileDatabaseChangeSignalObserverRefreshesStore() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let store = MobileStore(core: core, todayString: { "2026-05-23" })

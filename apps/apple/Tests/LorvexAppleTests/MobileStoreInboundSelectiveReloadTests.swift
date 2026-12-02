@@ -149,7 +149,7 @@ func mobilePostMutationReportReloadsInboundPrimarySurface() async throws {
 
   // `publishMobileSyncSurfaces` calls this seam after its post-mutation cycle.
   // It must not run MobileStore.refresh() or another sync cycle.
-  await store.reloadInboundSurfacesIfNeeded(after: .newData)
+  await store.reloadInboundSurfacesIfNeeded(after: .newData, report: store.lastCloudSyncCycleReport)
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit])
   #expect(core.loadHabitsCallCount == 1)
@@ -169,7 +169,7 @@ func mobileOrdinaryOutboundConfirmationSkipsLocalReload() async throws {
     pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0,
     inbound: InboundApplyReport())
 
-  await store.reloadInboundSurfacesIfNeeded(after: .newData)
+  await store.reloadInboundSurfacesIfNeeded(after: .newData, report: store.lastCloudSyncCycleReport)
 
   #expect(core.loadHabitsCallCount == 0)
   #expect(core.loadTodayCallCount == 0)

@@ -1,3 +1,4 @@
+import LorvexCloudSync
 import LorvexCore
 import LorvexWidgetKitSupport
 
@@ -8,68 +9,47 @@ extension MobileStore {
     await refresh()
   }
 
-  /// Runs the full refresh fan-out under the shared `refreshFlight`, coalescing
-  /// concurrent triggers.
-  ///
-  /// A trigger arriving while a refresh is in flight (scene-active, a CloudKit
-  /// push, a DB-change signal, a notification action — each from its own stream)
-  /// arms one trailing rerun and awaits the loop instead of running a parallel
-  /// body; the in-flight refresh then reruns exactly once after it completes.
-  /// Serializing the bodies prevents an older read that completes last from
-  /// clobbering the snapshot a newer refresh committed, and any number of pending
-  /// triggers collapse into a single rerun. Coalesced callers are resumed with
-  /// the final rerun's result, so a caller's `await` still means "a body that saw
-  /// my trigger has finished" — the app delegate's background-fetch completion
-  /// stays honest. Re-entrancy-safe on `@MainActor`.
   @discardableResult
   public func refresh() async -> MobileCloudSyncLifecycleResult {
-    explicitCloudFetchRequested = true
-    return await refreshAfterDatabaseChange()
+    await refreshFlight.run {
+      guard !DatabaseSuspension.isSuspended else { return .noData }
+      let signpost = LorvexSignpost.begin(.refreshTotal)
+      defer { LorvexSignpost.end(signpost) }
+      guard await readLocalSurfaces(.workspace) else { return .failed }
+      guard !DatabaseSuspension.isSuspended, !isDataImportRunning else { return .noData }
+      return await runCloudSyncCycle(adoptingInbound: true)
+    }
   }
 
   func refreshAfterDatabaseChange() async -> MobileCloudSyncLifecycleResult {
-    await refreshFlight.run(body: { await performRefresh() })
+    guard !DatabaseSuspension.isSuspended else { return .noData }
+    guard await readLocalSurfaces(.workspace) else { return .failed }
+    if !DatabaseSuspension.isSuspended, !isDataImportRunning, cloudSyncMode == .live {
+      await cloudSyncController?.scheduleLocalChanges()
+    }
+    return .noData
   }
 
-  private func performRefresh() async -> MobileCloudSyncLifecycleResult {
-    // The store is closed while the app is in the background; the refresh that
-    // runs as the app returns, or one that takes the store back first
-    // (`refreshAdoptingBackgroundWrite`), does the work.
-    let fetchFromCloud = explicitCloudFetchRequested
-    explicitCloudFetchRequested = false
-    guard !DatabaseSuspension.isSuspended else { return .noData }
-    let signpost = LorvexSignpost.begin(.refreshTotal)
-    defer { LorvexSignpost.end(signpost) }
-
-    // Run retention before any fallible local read or network gate. The
-    // always-safe subset must continue while live sync is unavailable/paused;
-    // only a non-live mode may shed an oversized active outbox backlog.
-    await runLocalRetentionMaintenance()
-
-    // Publish the local snapshot FIRST — before any network work — so the UI
-    // shows on-disk data without waiting on the network at all. The loading indicator only appears while
-    // the snapshot is still empty (the root view gates on `isLoading && today ==
-    // .empty`), so a cold launch shows the spinner until this fast local load lands
-    // and a later reload over populated data is silent.
-    guard await loadLocalSurfaces(clearOnFailure: true) else { return .failed }
-
-    // Local writes since the last pass (this app's own mutations, an MCP or App
-    // Intent write that raised the change signal) have already changed the
-    // outbox depth. Read it before the network so Settings reflects the queue as
-    // it stands, rather than only after a cycle gets to run.
-    await refreshSyncStatus()
-    startDailyBackupIfDue()
-
-    // Now the network. A confirmed import's own refresh stays local; the
-    // import finishes with one explicit pass.
-    guard !isDataImportRunning else { return .noData }
-    if !fetchFromCloud {
-      if cloudSyncMode == .live { await cloudSyncController?.scheduleLocalChanges() }
-      return .noData
+  private func readLocalSurfaces(_ request: MobileSurfaceRead) async -> Bool {
+    pendingSurfaceRead = pendingSurfaceRead?.merged(with: request) ?? request
+    return await localSurfaceFlight.run {
+      let next = pendingSurfaceRead ?? request
+      pendingSurfaceRead = nil
+      switch next {
+      case .workspace:
+        guard !DatabaseSuspension.isSuspended else { return true }
+        await runLocalRetentionMaintenance()
+        guard await loadLocalSurfaces(clearOnFailure: true) else { return false }
+        await refreshSyncStatus()
+        startDailyBackupIfDue()
+        return true
+      case .inbound(let domains?):
+        await reloadInboundDomains(domains)
+        return true
+      case .inbound(nil):
+        return await loadLocalSurfaces(clearOnFailure: false)
+      }
     }
-    let syncResult = await runCloudSyncCycle()
-    await reloadInboundSurfacesIfNeeded(after: syncResult)
-    return syncResult
   }
 
   /// Adopt what a completed sync cycle changed: the outbox depth it moved, and
@@ -91,18 +71,13 @@ extension MobileStore {
   /// records already held (this device's own pushes coming back), performs no
   /// local reload. Neither branch calls CloudKit, so adoption cannot form a
   /// sync loop.
-  func reloadInboundSurfacesIfNeeded(after syncResult: MobileCloudSyncLifecycleResult) async {
+  func reloadInboundSurfacesIfNeeded(
+    after syncResult: MobileCloudSyncLifecycleResult, report: CloudSyncCycleReport? = nil
+  ) async {
     if syncResult != .noData { await refreshSyncStatus() }
-    guard syncResult == .newData else { return }
-    guard let report = lastCloudSyncCycleReport, report.inbound.canonicalStateChanged else {
-      return
-    }
-    if let domains = InboundReloadScope.domains(for: report.inbound.appliedEntityTypes) {
-      await reloadInboundDomains(domains)
-    } else {
-      // Best-effort — preserve the already-published UI if any local read fails.
-      _ = await loadLocalSurfaces(clearOnFailure: false)
-    }
+    guard syncResult == .newData, let report, report.inbound.canonicalStateChanged else { return }
+    let domains = InboundReloadScope.domains(for: report.inbound.appliedEntityTypes)
+    _ = await readLocalSurfaces(.inbound(domains))
     // Inbound apply bypasses the ordinary local-write funnel, so notify any
     // independent same-process store here; the origin guard in the
     // database-change observer keeps this already-reconciled store from
@@ -406,6 +381,21 @@ extension MobileStore {
     } catch {
       await presentUserFacingError(error)
       return false
+    }
+  }
+}
+
+/// A workspace read covers every inbound domain and also runs local maintenance.
+/// Unknown inbound kinds require a full best-effort read.
+enum MobileSurfaceRead {
+  case workspace
+  case inbound(Set<InboundReloadDomain>?)
+
+  func merged(with other: Self) -> Self {
+    switch (self, other) {
+    case (.workspace, _), (_, .workspace): .workspace
+    case (.inbound(let lhs?), .inbound(let rhs?)): .inbound(lhs.union(rhs))
+    default: .inbound(nil)
     }
   }
 }

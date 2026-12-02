@@ -35,8 +35,7 @@ extension MobileStore {
     let localRefresh = await refresh()
     isDataImportRunning = false
     if localRefresh != .failed {
-      let syncResult = await runCloudSyncCycle()
-      await reloadInboundSurfacesIfNeeded(after: syncResult)
+      await runCloudSyncCycle(adoptingInbound: true)
     }
     await access?.end()
     return summary

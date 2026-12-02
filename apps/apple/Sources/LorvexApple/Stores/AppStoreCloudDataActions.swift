@@ -125,8 +125,7 @@ extension AppStore {
     guard let controller = cloudSyncController, isCurrent(request),
       await controller.currentPauseReason() == .userDeletedZone
     else { return }
-    await applyCloudSyncControllerState(
-      (try? await controller.reenableAfterCloudDeletion()) ?? .failed("reenable failed"))
+    await resumeCloudSync(controller, reason: .userDeletedZone)
   }
 
   /// Adopt the currently signed-in iCloud account and resume sync — the action
@@ -149,14 +148,22 @@ extension AppStore {
       cloudDataDeletionEpoch == request.deletionEpoch,
       await controller.currentPauseReason() == request.pauseReason
     else { return }
-    let state: CloudSyncControllerState
-    switch request.pauseReason {
-    case .userDeletedZone:
-      state = (try? await controller.reenableAfterCloudDeletion()) ?? .failed("reenable failed")
-    case .accountChanged:
-      state = (try? await controller.adoptCurrentAccount()) ?? .failed("adoption failed")
-    }
-    await applyCloudSyncControllerState(state)
+    await resumeCloudSync(controller, reason: request.pauseReason)
     await refresh()
+  }
+
+  private func resumeCloudSync(_ controller: CloudSyncController, reason: CloudSyncPauseReason) async {
+    do {
+      let state: CloudSyncControllerState
+      switch reason {
+      case .userDeletedZone: state = try await controller.reenableAfterCloudDeletion()
+      case .accountChanged: state = try await controller.adoptCurrentAccount()
+      }
+      await applyCloudSyncControllerState(state)
+      if state == .running { lastCloudSyncRemoteChangeErrorMessage = nil }
+    } catch {
+      lastCloudSyncRemoteChangeErrorMessage = await cloudSyncUserFacingErrorMessage(
+        for: error, source: "macos.cloud_sync.resume")
+    }
   }
 }

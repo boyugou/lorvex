@@ -124,7 +124,8 @@ struct TestCloudSync {
   init(
     store: any CloudSyncEngineStore,
     accountChecker: any CloudKitAccountStatusChecking = StubAccountStatusChecker(),
-    account: String? = "account-a"
+    account: String? = "account-a",
+    recreateZone: @escaping @Sendable (CKRecordZone.ID) async throws -> Void = { _ in }
   ) {
     self.account = MutableAccountIdentifier(account)
     controller = CloudSyncController(
@@ -134,7 +135,7 @@ struct TestCloudSync {
       accountIdentityStore: identities,
       pauseStore: pause,
       systemFieldsStore: fields,
-      recreateZone: { _ in }, makeEngine: engines.factory)
+      recreateZone: recreateZone, makeEngine: engines.factory)
   }
 
   var engine: FakeCloudSyncEngine {

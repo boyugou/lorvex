@@ -35,14 +35,7 @@ extension MobileStore {
       cloudDataDeletionEpoch == request.deletionEpoch,
       await controller.currentPauseReason() == request.pauseReason
     else { return }
-    let state: CloudSyncControllerState
-    switch request.pauseReason {
-    case .userDeletedZone:
-      state = (try? await controller.reenableAfterCloudDeletion()) ?? .failed("reenable failed")
-    case .accountChanged:
-      state = (try? await controller.adoptCurrentAccount()) ?? .failed("adoption failed")
-    }
-    await applyCloudSyncControllerState(state)
+    await resumeCloudSync(controller, reason: request.pauseReason)
     await refresh()
   }
 
@@ -58,7 +51,21 @@ extension MobileStore {
       cloudDataDeletionEpoch == deletionEpoch,
       await controller.currentPauseReason() == .userDeletedZone
     else { return }
-    await applyCloudSyncControllerState(
-      (try? await controller.reenableAfterCloudDeletion()) ?? .failed("reenable failed"))
+    await resumeCloudSync(controller, reason: .userDeletedZone)
+  }
+
+  private func resumeCloudSync(_ controller: CloudSyncController, reason: CloudSyncPauseReason) async {
+    do {
+      let state: CloudSyncControllerState
+      switch reason {
+      case .userDeletedZone: state = try await controller.reenableAfterCloudDeletion()
+      case .accountChanged: state = try await controller.adoptCurrentAccount()
+      }
+      await applyCloudSyncControllerState(state)
+      if state == .running { lastCloudSyncRemoteChangeErrorMessage = nil }
+    } catch {
+      lastCloudSyncRemoteChangeErrorMessage = await cloudSyncUserFacingErrorMessage(
+        for: error, source: "ios.cloud_sync.resume")
+    }
   }
 }

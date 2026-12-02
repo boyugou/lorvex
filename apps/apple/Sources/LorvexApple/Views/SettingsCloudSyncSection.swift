@@ -61,23 +61,13 @@ extension SettingsView {
   private var cloudSyncPausedDetail: String {
     switch store.cloudSyncPauseReason {
     case .userDeletedZone:
-      // The retry hint covers the crash window between the durable local pause
-      // and the remote deletion barrier: in that state no resume affordance can
-      // engage, and re-running the (idempotent) deletion is the recovery path.
       return String(
         localized: "settings.cloud_sync.paused.user_deleted_zone",
         defaultValue:
           "Lorvex data was deleted from iCloud. Sync stays paused so this Mac doesn’t re-upload it without your consent.",
         table: "Localizable",
         bundle: LorvexL10n.bundle
-      ) + " "
-        + String(
-          localized: "settings.cloud_sync.paused.user_deleted_zone.retry_hint",
-          defaultValue:
-            "If the deletion was interrupted before it finished, run Delete iCloud Data again to complete it safely.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        )
+      )
     case .accountChanged:
       return String(
         localized: "settings.cloud_sync.paused.account_changed",
@@ -163,12 +153,14 @@ extension SettingsView {
       ),
     ]
 
-    if let lastAt = report.lastPullAt {
+    if report.lastPullAt != nil || report.lastPullError != nil {
       rows.append(
         SettingsCloudSyncOverviewRow(
           id: "last-sync",
           title: String(localized: "settings.cloud_sync.last_sync", defaultValue: "Last Sync", table: "Localizable", bundle: LorvexL10n.bundle),
-          value: cloudSyncRelativeDateString(for: lastAt),
+          value: report.lastPullAt.map { cloudSyncRelativeDateString(for: $0) } ?? String(
+            localized: "settings.diagnostics.status.failed", defaultValue: "Failed",
+            table: "Localizable", bundle: LorvexL10n.bundle),
           detail: report.lastPullError ?? String(
             localized: "settings.cloud_sync.complete",
             defaultValue: "Complete",

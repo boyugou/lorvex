@@ -17,10 +17,11 @@ struct MobileCloudDataDeletionTests {
   private func makeStore(
     mode: CloudSyncMode,
     initialPause: CloudSyncPauseReason? = nil,
-    currentAccount: String = "account-a"
+    currentAccount: String = "account-a",
+    recreateZone: @escaping @Sendable (CKRecordZone.ID) async throws -> Void = { _ in }
   ) async throws -> (store: MobileStore, sync: TestCloudSync, suite: String) {
     let core = try makeInMemoryCore()
-    let sync = TestCloudSync(store: core, account: currentAccount)
+    let sync = TestCloudSync(store: core, account: currentAccount, recreateZone: recreateZone)
     if let initialPause {
       await sync.identities.saveLastAccountIdentifier("account-a")
       await sync.pause.savePauseReason(initialPause)
@@ -40,6 +41,27 @@ struct MobileCloudDataDeletionTests {
 
   private func persistedMode(_ suite: String) -> CloudSyncMode? {
     UserDefaults(suiteName: suite).map { MobileSetupPreferences(defaults: $0).cloudSyncMode }
+  }
+
+  @MainActor
+  @Test
+  func reconnectingLetsUserRetryTheFailedResumeFromSettings() async throws {
+    let first = OnceFlag()
+    let (store, sync, suite) = try await makeStore(mode: .live, initialPause: .userDeletedZone) { _ in
+      if first.claim() { throw CKError(.networkUnavailable) }
+    }
+    defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+    await store.refreshCloudSyncPauseReason()
+    let request = try #require(await store.makeCloudSyncResumeRequest())
+    await store.adoptCurrentCloudAccountAndResumeSync(request: request)
+    #expect(store.mobileCloudSyncStatusReport.lastPullError == UserFacingError.Copy.cloudConnection)
+    #expect(store.cloudSyncPauseReason == .userDeletedZone)
+
+    let retry = try #require(await store.makeCloudSyncResumeRequest())
+    await store.adoptCurrentCloudAccountAndResumeSync(request: retry)
+    #expect(await sync.controller.state == .running)
+    #expect(store.cloudSyncPauseReason == nil)
+    #expect(store.mobileCloudSyncStatusReport.lastPullError == nil)
   }
 
   @MainActor

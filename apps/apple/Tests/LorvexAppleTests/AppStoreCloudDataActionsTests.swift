@@ -17,10 +17,11 @@ struct AppStoreCloudDataActionsTests {
   private func makeFixture(
     storeMode: CloudSyncMode = .live,
     initialPause: CloudSyncPauseReason? = nil,
-    currentAccount: String = "account-a"
+    currentAccount: String = "account-a",
+    recreateZone: @escaping @Sendable (CKRecordZone.ID) async throws -> Void = { _ in }
   ) async throws -> (store: AppStore, settings: AppSettingsStore, sync: TestCloudSync, suite: String) {
     let core = try makeInMemoryCore()
-    let sync = TestCloudSync(store: core, account: currentAccount)
+    let sync = TestCloudSync(store: core, account: currentAccount, recreateZone: recreateZone)
     if let initialPause {
       await sync.identities.saveLastAccountIdentifier("account-a")
       await sync.pause.savePauseReason(initialPause)
@@ -33,6 +34,27 @@ struct AppStoreCloudDataActionsTests {
       core: core, cloudSyncMode: storeMode, cloudSyncController: sync.controller)
     if storeMode == .live { _ = await sync.controller.start() }
     return (store, settings, sync, suite)
+  }
+
+  @MainActor
+  @Test
+  func reconnectingLetsUserRetryTheFailedResumeFromSettings() async throws {
+    let first = OnceFlag()
+    let (store, _, sync, suite) = try await makeFixture(initialPause: .userDeletedZone) { _ in
+      if first.claim() { throw CKError(.networkUnavailable) }
+    }
+    defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+    await store.refreshCloudSyncPauseReason()
+    let request = try #require(await store.makeCloudSyncResumeRequest())
+    await store.adoptCurrentCloudAccountAndResumeSync(request: request)
+    #expect(store.cloudSyncStatusReport.lastPullError == UserFacingError.Copy.cloudConnection)
+    #expect(store.cloudSyncPauseReason == .userDeletedZone)
+
+    let retry = try #require(await store.makeCloudSyncResumeRequest())
+    await store.adoptCurrentCloudAccountAndResumeSync(request: retry)
+    #expect(await sync.controller.state == .running)
+    #expect(store.cloudSyncPauseReason == nil)
+    #expect(store.cloudSyncStatusReport.lastPullError == nil)
   }
 
   @MainActor

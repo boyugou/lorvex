@@ -1,4 +1,5 @@
 import Foundation
+import LorvexCloudSync
 import LorvexCore
 
 extension AppStore {
@@ -105,9 +106,7 @@ extension AppStore {
   }
 
   /// Return safe copy for a background CloudKit failure while retaining the
-  /// exact transport detail in the local diagnostics ring. CloudKit wording is
-  /// implementation detail, not validated user copy, so every non-fatal
-  /// category deliberately collapses to the generic retry message.
+  /// exact transport detail in the local diagnostics ring. Connectivity errors get an actionable retry hint.
   func cloudSyncUserFacingErrorMessage(for error: Error, source: String) async -> String {
     let classification = UserFacingError.classify(error)
     try? await core.appendDiagnosticLog(
@@ -118,16 +117,7 @@ extension AppStore {
     if case .unrecoverable = classification.category {
       return UserFacingError.message(for: classification, copy: userFacingErrorCopy)
     }
-    // Append the compact NSError identity so a tester reading the sync status
-    // row can report an actionable code ("CKErrorDomain 12") instead of only
-    // the generic copy; the full detail is already in the diagnostics log.
-    // Swift errors bridge to a "Module.Type" domain that carries no user value,
-    // so only genuine framework domains (dot-free) are surfaced.
-    let nsError = error as NSError
-    guard !nsError.domain.contains(".") else {
-      return userFacingErrorCopy.somethingWentWrong
-    }
-    return "\(userFacingErrorCopy.somethingWentWrong) (\(nsError.domain) \(nsError.code))"
+    return CloudSyncErrorMessage.message(for: error, fallback: userFacingErrorCopy.somethingWentWrong)
   }
 
   func cloudSyncUserFacingErrorMessage(forMessage message: String, source: String) async -> String {

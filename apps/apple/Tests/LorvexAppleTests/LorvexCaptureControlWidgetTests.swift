@@ -8,6 +8,7 @@ import Testing
 
 // MARK: - Control widget
 
+@available(macOS 26.0, *)
 @MainActor
 @Test
 func lorvexCaptureControlWidgetIsInstantiable() {
@@ -17,6 +18,7 @@ func lorvexCaptureControlWidgetIsInstantiable() {
 
 /// Control Center identifies a control by its kind, so the two Lorvex controls
 /// must never share one.
+@available(macOS 26.0, *)
 @MainActor
 @Test
 func lorvexCaptureControlWidgetKindIsItsOwn() {
@@ -27,6 +29,7 @@ func lorvexCaptureControlWidgetKindIsItsOwn() {
 // MARK: - Intent
 
 /// AppIntents constructs the control's intent through a zero-argument `init()`.
+@available(macOS 26.0, *)
 @Test
 func openLorvexCaptureIntentIsDefaultConstructible() {
   let intent = OpenLorvexCaptureIntent()
@@ -36,6 +39,7 @@ func openLorvexCaptureIntentIsDefaultConstructible() {
 /// Performing the control intent records a Quick Capture request in the handoff
 /// store, replacing any navigation request an earlier tap left behind, so the
 /// app presents the capture sheet and nothing else.
+@available(macOS 26.0, *)
 @Test
 func openLorvexCaptureIntentStoresQuickCaptureHandoff() async throws {
   let suiteName = "OpenLorvexCaptureIntentTests.\(UUID().uuidString)"

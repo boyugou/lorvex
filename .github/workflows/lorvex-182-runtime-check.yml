@@ -28,7 +28,7 @@ jobs:
           seed_xcode_package_lock "$PWD" "$project"
           xcodebuild -project "$project" -scheme LorvexMobileApp -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/lorvex-build" \
-            -jobs 3 "${XCODE_PINNED_RESOLUTION_FLAGS[@]}" CODE_SIGNING_ALLOWED=NO \
+            -jobs 3 "${XCODE_PINNED_RESOLUTION_FLAGS[@]}" CODE_SIGN_IDENTITY=- \
             COMPILER_INDEX_STORE_ENABLE=NO build > "$RUNNER_TEMP/lorvex-build.log" 2>&1 || {
               grep -E 'error:|BUILD FAILED' "$RUNNER_TEMP/lorvex-build.log" | cut -c1-400
               exit 1
@@ -62,7 +62,6 @@ jobs:
           ditto -x -k "$RUNNER_TEMP/lorvex-sim/Lorvex-iOS-simulator.zip" "$RUNNER_TEMP/lorvex-sim"
           bundle=com.lorvex.apple
           app="$RUNNER_TEMP/lorvex-sim/LorvexMobileApp.app"
-          codesign --force --sign - "$app"
           xcrun simctl install "$device" "$app"
           mkdir -p "$RUNNER_TEMP/lorvex-screens"
           xcrun simctl launch "$device" "$bundle"
@@ -95,7 +94,7 @@ jobs:
           sw_vers
           [[ $(uname -m) = arm64 ]]
           [[ $(sw_vers -productVersion) = 15.* ]]
-          name=Lorvex-macOS-1.0.1+182-arm64.dmg
+          name=Lorvex-macOS-arm64.dmg
           url="https://github.com/${GITHUB_REPOSITORY}/releases/download/v1.0.1%2B182"
           cd "$RUNNER_TEMP"
           for attempt in {1..24}; do

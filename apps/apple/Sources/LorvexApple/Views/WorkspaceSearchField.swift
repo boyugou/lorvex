@@ -22,12 +22,15 @@ extension AppStore {
   func workspaceSearchPrompt(for selection: SidebarSelection) -> String? {
     switch selection {
     case .tasks:
-      if let listID = taskWorkspaceListScopeID, let list = lists?.lists.first(where: { $0.id == listID }) {
+      if let list = taskWorkspaceList {
         return String(
           format: String(
             localized: "tasks.search.prompt_list", defaultValue: "Search “%@”", table: "Localizable",
             bundle: LorvexL10n.bundle),
           Self.promptListName(list.displayName, limit: Self.searchPromptListNameLimit))
+      }
+      if taskWorkspaceListScopeID != nil {
+        return String(localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks", table: "Localizable", bundle: LorvexL10n.bundle)
       }
       return String(localized: "tasks.search.prompt", defaultValue: "Search All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
     case .memory:

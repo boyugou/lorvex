@@ -33,44 +33,27 @@ struct TasksView: View {
     KeyPathComparator(\.id),
   ]
 
-  private func quickAddPlaceholder(for listID: LorvexList.ID) -> String {
-    let name = store.lists?.lists.first { $0.id == listID }?.displayName ?? listID
-    return AppStore.quickAddPlaceholder(listName: name)
-  }
-
   /// The inline quick-add both view modes lead with, so ⌘N always has a field
   /// to focus. With an active list scope this surface IS the list (the sidebar
   /// routes list clicks here), so typed tasks land in the scoped list; with no
   /// scope they land in the inbox. Capture stays in place so consecutive adds
   /// flow.
-  @ViewBuilder
-  private var quickAdd: some View {
-    Group {
-      if let scopedListID = store.taskWorkspaceListScopeID {
-        QuickAddRow(
-          draft: store.inlineDraft(for: .list(scopedListID)),
-          placeholder: quickAddPlaceholder(for: scopedListID),
-          focusToken: store.quickAddFocusToken,
-          preview: store.quickAddPreview
-        ) { text, keep in
-          await store.createInlineTask(text, destination: .list(scopedListID), keepOriginalTitle: keep)
-        }
-      } else {
-        QuickAddRow(
-          draft: store.inlineDraft(for: .inbox),
-          placeholder: String(
-            localized: "tasks.quick_add.placeholder", defaultValue: "Add a task",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          focusToken: store.quickAddFocusToken,
-          preview: store.quickAddPreview
-        ) { text, keep in
-          await store.createInlineTask(text, destination: .inbox, keepOriginalTitle: keep)
-        }
-      }
+  var quickAddRow: QuickAddRow {
+    let destination = store.taskWorkspaceListScopeID.map(InlineCaptureDestination.list) ?? .inbox
+    return QuickAddRow(
+      draft: store.inlineDraft(for: destination),
+      placeholder: AppStore.quickAddPlaceholder(listName: selectedListScope?.displayName),
+      focusToken: store.quickAddFocusToken,
+      preview: store.quickAddPreview
+    ) { text, keep in
+      await store.createInlineTask(text, destination: destination, keepOriginalTitle: keep)
     }
-    .padding(.horizontal, LorvexDesign.Spacing.m)
-    .padding(.top, LorvexDesign.Spacing.s)
+  }
+
+  private var quickAdd: some View {
+    quickAddRow
+      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .padding(.top, LorvexDesign.Spacing.s)
   }
 
   var body: some View {
@@ -169,7 +152,7 @@ struct TasksView: View {
     .onChange(of: visibleOrderedTaskIDs) { _, ids in
       store.setTaskWorkspaceVisibleOrderedTaskIDs(ids)
     }
-    .navigationTitle(String(localized: "sidebar.item.tasks", defaultValue: "All Tasks", table: "Localizable", bundle: LorvexL10n.bundle))
+    .navigationTitle(headerTitle)
     .toolbar {
       // Leading edge: the window's search field holds the trailing one.
       ToolbarItemGroup(placement: .primaryAction) {

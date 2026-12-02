@@ -46,6 +46,13 @@ extension AppStore {
     taskWorkspaceStorage.listScopeID
   }
 
+  /// Both sidebar sections open the same workspace. Its identity stays scoped
+  /// while the list catalogs load or sync independently.
+  var taskWorkspaceList: LorvexList? {
+    guard let id = taskWorkspaceListScopeID else { return nil }
+    return orderedLists.first { $0.id == id } ?? orderedArchivedLists.first { $0.id == id }
+  }
+
   var taskWorkspaceLoadSignature: String {
     [trimmedSearchText, taskWorkspaceStorage.listScopeID ?? ""].joined(separator: "|")
   }

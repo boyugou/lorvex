@@ -9,6 +9,7 @@ import Testing
 
 // MARK: - Control widget
 
+@available(macOS 26.0, *)
 @MainActor
 @Test
 func lorvexTodayControlWidgetIsInstantiable() {
@@ -17,6 +18,7 @@ func lorvexTodayControlWidgetIsInstantiable() {
   _ = widget
 }
 
+@available(macOS 26.0, *)
 @MainActor
 @Test
 func lorvexTodayControlWidgetKindMatchesProductMetadata() {
@@ -26,6 +28,7 @@ func lorvexTodayControlWidgetKindMatchesProductMetadata() {
 // MARK: - Intent
 
 /// AppIntents constructs the control's intent through a zero-argument `init()`.
+@available(macOS 26.0, *)
 @Test
 func openLorvexTodayIntentIsDefaultConstructible() {
   let intent = OpenLorvexTodayIntent()
@@ -34,6 +37,7 @@ func openLorvexTodayIntentIsDefaultConstructible() {
 
 /// Tapping the control opens the app rather than running silently in the
 /// background.
+@available(macOS 26.0, *)
 @Test
 func openLorvexTodayIntentOpensTheApp() {
   #expect(OpenLorvexTodayIntent.openAppWhenRun == true)
@@ -42,6 +46,7 @@ func openLorvexTodayIntentOpensTheApp() {
 
 /// Performing the control intent records a Today destination in the handoff
 /// store, so a warm resume lands on Today rather than the last tab.
+@available(macOS 26.0, *)
 @Test
 func openLorvexTodayIntentStoresTodayDestinationHandoff() async throws {
   let suiteName = "OpenLorvexTodayIntentTests.\(UUID().uuidString)"
@@ -86,6 +91,7 @@ private func controlTask(
 /// 2026-05-30T12:20:00Z.
 private let controlNow = Date(timeIntervalSince1970: 1_780_143_600)
 
+@available(macOS 26.0, *)
 @Test
 func todayControlValueCountsTheTasksWhenNoneLeads() {
   let value = LorvexTodayControlValue.from(
@@ -101,6 +107,7 @@ func todayControlValueCountsTheTasksWhenNoneLeads() {
   #expect(value.containsPrivateContent)
 }
 
+@available(macOS 26.0, *)
 @Test
 func todayControlValueNamesTheTaskWhoseTimeIsRunning() {
   // At 12:20 UTC the second task's time (12:00–13:00) contains the clock, so
@@ -117,6 +124,7 @@ func todayControlValueNamesTheTaskWhoseTimeIsRunning() {
   #expect(value.title == "Timed task")
 }
 
+@available(macOS 26.0, *)
 @Test
 func todayControlValueNamesAStartedTask() {
   let value = LorvexTodayControlValue.from(
@@ -129,6 +137,7 @@ func todayControlValueNamesAStartedTask() {
   #expect(value.availability == .content)
 }
 
+@available(macOS 26.0, *)
 @Test
 func todayControlExpiresTheSnapshotAfterProductTimezoneCrossesMidnight() throws {
   let snapshot = controlSnapshot(
@@ -149,6 +158,7 @@ func todayControlExpiresTheSnapshotAfterProductTimezoneCrossesMidnight() throws 
   #expect(!value.containsPrivateContent)
 }
 
+@available(macOS 26.0, *)
 @Test
 func todayControlDistinguishesAnEmptyDayFromAnUnavailableSnapshot() {
   let emptyValue = LorvexTodayControlValue.from(snapshot: controlSnapshot([]), now: controlNow)
@@ -166,6 +176,7 @@ func todayControlDistinguishesAnEmptyDayFromAnUnavailableSnapshot() {
   #expect(!unavailableValue.containsPrivateContent)
 }
 
+@available(macOS 26.0, *)
 @Test
 func todayControlPreviewUsesLocalizedSeed() {
   #expect(LorvexTodayControlValue.preview.title == "Review spec")

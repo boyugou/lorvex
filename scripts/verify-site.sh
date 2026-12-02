@@ -386,18 +386,12 @@ for root_page in "$SITE_DIR/support/index.html" "$SITE_DIR/privacy/index.html"; 
 done
 
 assert_contains_fixed "$SITE_DIR/index.html" "<meta name=\"robots\" content=\"noindex,follow\" />" "redirect page robots meta missing"
-assert_contains_fixed "$SITE_DIR/index.html" "localStorage.getItem('lorvex-lang')" "redirect page missing saved-language check"
-assert_contains_fixed "$SITE_DIR/index.html" "navigator.languages" "redirect page missing browser-language detection"
-assert_contains_fixed "$SITE_DIR/index.html" "var LEGACY_ALIASES = {" "redirect page missing legacy locale alias map"
-assert_contains_fixed "$SITE_DIR/index.html" "in: 'id'" "redirect page missing Indonesian alias support"
-assert_contains_fixed "$SITE_DIR/index.html" "iw: 'he'" "redirect page missing Hebrew alias support"
-assert_contains_fixed "$SITE_DIR/index.html" "replace(/_/g, '-')" "redirect page missing locale normalization"
-assert_contains_fixed "$SITE_DIR/index.html" "return 'zh-Hant';" "redirect page missing zh-Hant mapping"
-assert_contains_fixed "$SITE_DIR/index.html" "return 'zh';" "redirect page missing zh mapping"
-assert_contains_fixed "$SITE_DIR/index.html" "tag === 'zh-sg'" "redirect page missing zh-SG mapping"
-assert_contains_fixed "$SITE_DIR/index.html" "tag === 'zh-hans'" "redirect page missing zh-Hans mapping"
-assert_contains_fixed "$SITE_DIR/index.html" "tag === 'zh-hant'" "redirect page missing zh-Hant script mapping"
-assert_contains_fixed "$SITE_DIR/index.html" "location.replace('/' + lang + '/');" "redirect page missing redirect call"
+if ! node scripts/verify-language-routing.js; then
+  report_failure "saved preferences, browser languages, or legacy URLs do not route correctly"
+fi
+if ! python3 scripts/verify-app-languages.py; then
+  report_failure "website languages differ from the app's declared localizations"
+fi
 assert_contains_fixed "$SITE_DIR/index.html" "<meta http-equiv=\"refresh\" content=\"0;url=/en/\" />" "redirect page missing noscript fallback"
 
 for alt_lang in "${LANG_CODES[@]}"; do

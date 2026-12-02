@@ -23,7 +23,10 @@ The site ships every language listed in `src/_data/languages.json` across 7 publ
 - Support
 - Privacy
 
-The root `/` URL is a thin redirect page that detects the preferred language and sends users to `/<lang>/`.
+The root URL uses the visitor's saved language or browser preferences.
+Simplified and Traditional Chinese use `zh-Hans` and `zh-Hant`. Brazilian Portuguese
+uses `pt-BR`. Old `/zh/`, `/pt/`, and `/ml/` links still open the corresponding
+page in Simplified Chinese, Brazilian Portuguese, or English respectively.
 The root `/support/` and `/privacy/` URLs render the authoritative English support and privacy pages directly for App Store metadata. Localized equivalents live at `/<lang>/support/` and `/<lang>/privacy/`.
 
 ## Commands
@@ -56,6 +59,7 @@ bash scripts/check-domain.sh lorvex.app <github-user>.github.io
 
 `scripts/verify-site.sh` rebuilds the site and verifies:
 
+- website locales against the app’s declared localizations on the public `main` branch (requires network access)
 - translation file parity against English keys
 - support/privacy locale coverage and key parity against the authoritative English copy
 - generated `_site/<lang>/...` page matrix for every language

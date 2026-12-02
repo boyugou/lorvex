@@ -28,7 +28,7 @@ and no website file. GitHub Pages serves the `gh-pages` branch, which holds only
 ## Structure
 
 - `src/pages/` — Nunjucks page templates
-- `src/_data/i18n/*.json` — translations (31 languages)
+- `src/_data/i18n/*.json` — translations for the supported app languages
 - `src/_data/languages.json` — language registry
 - `src/_includes/` — layout templates
 - `public/` — static assets (passthrough copy)

@@ -1,0 +1,20 @@
+---
+pagination:
+  data: legacyLanguagePages
+  size: 1
+  alias: redirect
+permalink: "{{ redirect.oldPath }}index.html"
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="{{ redirect.language }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex,follow" />
+  <link rel="canonical" href="https://lorvex.app{{ redirect.target }}" />
+  <title>Lorvex</title>
+  <script>location.replace('{{ redirect.target }}' + location.search + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0;url={{ redirect.target }}" /></noscript>
+</head>
+<body><a href="{{ redirect.target }}">Lorvex</a></body>
+</html>

@@ -1,10 +1,10 @@
 const popularityOrder = [
   'en',
-  'zh',
+  'zh-Hans',
   'zh-Hant',
   'es',
   'hi',
-  'pt',
+  'pt-BR',
   'id',
   'ja',
   'fr',
@@ -25,14 +25,13 @@ const popularityOrder = [
   'te',
   'mr',
   'ta',
-  'ml',
   'ar',
   'ur',
   'fa',
   'he',
 ];
 
-const featuredSeed = ['en', 'zh', 'zh-Hant', 'es', 'hi', 'ja', 'fr', 'pt'];
+const featuredSeed = ['en', 'zh-Hans', 'zh-Hant', 'es', 'hi', 'ja', 'fr', 'pt-BR'];
 const maxFeatured = 6;
 const rank = new Map(popularityOrder.map((code, index) => [code, index]));
 

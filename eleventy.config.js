@@ -28,7 +28,7 @@ module.exports = function (eleventyConfig) {
   });
 
   // Build a same-page URL for a different language
-  // e.g. {{ "/vision/" | langUrl("zh") }} → "/zh/vision/"
+  // e.g. {{ "/vision/" | langUrl("zh-Hans") }} → "/zh-Hans/vision/"
   eleventyConfig.addFilter('langUrl', function (pagePath, langCode) {
     return '/' + langCode + pagePath;
   });

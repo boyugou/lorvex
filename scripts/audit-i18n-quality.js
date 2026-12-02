@@ -25,13 +25,12 @@ const NON_LATIN_LOCALES = new Set([
   'hi',
   'ja',
   'ko',
-  'ml',
   'mr',
   'ta',
   'te',
   'th',
   'ur',
-  'zh',
+  'zh-Hans',
   'zh-Hant',
 ]);
 

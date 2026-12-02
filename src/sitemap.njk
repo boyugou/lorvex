@@ -5,8 +5,7 @@ eleventyExcludeFromCollections: true
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-{%- set pages = ["", "vision/", "trust/", "download/", "changelog/", "support/", "privacy/"] -%}
-{%- for page in pages %}
+{%- for page in pagePaths %}
 {%- for lang in languages %}
   <url>
     <loc>https://lorvex.app/{{ lang.code }}/{{ page }}</loc>

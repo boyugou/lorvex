@@ -28,54 +28,27 @@ eleventyExcludeFromCollections: true
   <script>
     (function () {
       var LANGS = [{% for lang in languages %}'{{ lang.code }}'{{ ", " if not loop.last }}{% endfor %}];
-      var DEFAULT = 'en';
-      var LEGACY_ALIASES = {
-        in: 'id',
-        iw: 'he'
-      };
+      function matchLanguage(tag) {
+        try {
+          var locale = new Intl.Locale(String(tag).replace(/_/g, '-'));
+          if (locale.language === 'zh') {
+            return locale.maximize().script === 'Hant' ? 'zh-Hant' : 'zh-Hans';
+          }
+          if (locale.language === 'pt') return 'pt-BR';
+          if (LANGS.includes(locale.language)) return locale.language;
+        } catch (e) { /* Ignore an invalid preference and try the next one. */ }
+      }
 
       function bestMatch() {
-        // 1. Saved preference
         try {
-          var saved = localStorage.getItem('lorvex-lang');
-          if (saved && LANGS.indexOf(saved) !== -1) return saved;
+          var saved = matchLanguage(localStorage.getItem('lorvex-lang'));
+          if (saved) return saved;
         } catch (e) {}
-
-        // 2. Browser languages
-        var browserLangs = navigator.languages || [navigator.language || navigator.userLanguage || ''];
-        for (var i = 0; i < browserLangs.length; i++) {
-          var tag = String(browserLangs[i] || '').replace(/_/g, '-').toLowerCase();
-          if (LEGACY_ALIASES[tag]) return LEGACY_ALIASES[tag];
-          // Exact match (e.g. "zh-hant")
-          for (var j = 0; j < LANGS.length; j++) {
-            if (tag === LANGS[j].toLowerCase()) return LANGS[j];
-          }
-          // Script-neutral Chinese routing with room for regional variants later.
-          // Traditional Chinese conventions: Taiwan, Hong Kong, Macau, generic Hant.
-          if (
-            tag === 'zh-tw' ||
-            tag === 'zh-hk' ||
-            tag === 'zh-mo' ||
-            tag === 'zh-hant' ||
-            tag.indexOf('zh-hant-') === 0
-          ) return 'zh-Hant';
-          // Simplified Chinese conventions: Mainland, Singapore, generic Hans.
-          if (
-            tag === 'zh-cn' ||
-            tag === 'zh-sg' ||
-            tag === 'zh-hans' ||
-            tag.indexOf('zh-hans-') === 0
-          ) return 'zh';
-          if (tag.indexOf('zh') === 0) return 'zh';
-          // Primary subtag match
-          var primary = tag.split('-')[0];
-          if (LEGACY_ALIASES[primary]) return LEGACY_ALIASES[primary];
-          for (var k = 0; k < LANGS.length; k++) {
-            if (LANGS[k].toLowerCase() === primary) return LANGS[k];
-          }
+        for (var tag of navigator.languages || [navigator.language]) {
+          var match = matchLanguage(tag);
+          if (match) return match;
         }
-
-        return DEFAULT;
+        return 'en';
       }
 
       var lang = bestMatch();

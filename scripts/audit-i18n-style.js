@@ -37,7 +37,7 @@ const ALLOWED_LATIN = new Set([
 ]);
 
 const NON_LATIN_LOCALES = new Set([
-  'zh',
+  'zh-Hans',
   'zh-Hant',
   'ar',
   'he',
@@ -46,7 +46,6 @@ const NON_LATIN_LOCALES = new Set([
   'mr',
   'te',
   'ta',
-  'ml',
   'ja',
   'ko',
   'bn',

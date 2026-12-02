@@ -326,7 +326,10 @@ extension CloudSyncController {
     let engineID = ObjectIdentifier(engine)
     Task { [weak self] in
       try? await Task.sleep(for: .seconds(hold + 1))
+      let access = DatabaseSuspension.backgroundAccess
+      await access?.begin()
       await self?.resumeSendsAfterStorageHold(engineID: engineID)
+      await access?.end()
     }
   }
 

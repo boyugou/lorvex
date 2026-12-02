@@ -37,3 +37,21 @@ public struct CloudSyncCycleReport: Equatable, Sendable {
     iCloudStorageFull = iCloudStorageFull || other.iCloudStorageFull
   }
 }
+
+public enum CloudSyncFetchResult: Equatable, Sendable {
+  case newData
+  case noData
+  case failed
+
+  /// Fold coalesced cycle passes without losing evidence that any pass made
+  /// data available. A successful data-bearing pass dominates a failure; a
+  /// failure dominates a run of no-op passes.
+  public static func combine(
+    _ accumulated: CloudSyncFetchResult,
+    _ next: CloudSyncFetchResult
+  ) -> CloudSyncFetchResult {
+    if accumulated == .newData || next == .newData { return .newData }
+    if accumulated == .failed || next == .failed { return .failed }
+    return .noData
+  }
+}

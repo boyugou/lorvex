@@ -254,6 +254,8 @@ public final class MobileStore {
   /// callers with the final result keeps `await refresh()` honest for the app
   /// delegate's background-fetch completion — it still means "a body that saw my
   /// trigger has finished." Mirrors the macOS `AppStore` single-flight.
+  // An explicit refresh coalesced with a database wake must still fetch from iCloud.
+  @ObservationIgnored var explicitCloudFetchRequested = false
   @ObservationIgnored let refreshFlight =
     RefreshSingleFlight<MobileCloudSyncLifecycleResult>(
       combineResults: MobileCloudSyncLifecycleResult.combine)

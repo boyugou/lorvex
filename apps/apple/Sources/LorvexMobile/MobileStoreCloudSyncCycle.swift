@@ -77,7 +77,10 @@ extension MobileStore {
     if isRefreshing {
       refreshFlight.requestRerun()
     } else {
+      let access = DatabaseSuspension.backgroundAccess
+      await access?.begin()
       await reloadInboundSurfacesIfNeeded(after: .newData)
+      await access?.end()
     }
   }
 

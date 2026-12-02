@@ -1,6 +1,6 @@
 import CloudKit
 import Foundation
-import LorvexCore
+@testable import LorvexCore
 import LorvexDomain
 import LorvexSync
 import Testing
@@ -266,6 +266,76 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     #expect(h.engines.engines.count == 1)
     #expect(try h.engine.cancelled == false)
     #expect(await h.controller.state == .running)
+  }
+
+  @Test func sameAccountSignInRestoresPendingZoneAndOfflineTask() async throws {
+    let h = try await Harness()
+    let task = try await h.core.createTask(title: "Offline task", notes: "")
+    _ = await h.controller.start()
+    let engine = try h.engine
+    engine.simulateAccountReset()
+    await h.controller.handleEngineAccountChange(isSignIn: true)
+
+    #expect(engine.queuesZoneSave)
+    let batch = await h.batch()
+    let peer = try await Harness()
+    _ = await peer.controller.start()
+    await peer.controller.handleFetchedRecords(batch)
+    #expect(try await peer.core.loadTask(id: task.id).title == "Offline task")
+    await h.controller.handleSentRecords(saved: batch, failed: [])
+    #expect(try h.core.unsyncedOutboundRecordNames().isEmpty)
+    #expect(engine.fetchCount == 0)
+  }
+
+  @Test func backgroundCallbackHoldsDatabaseAccessAndSkipsRetiredEngine() async throws {
+    let h = try await Harness()
+    _ = await h.controller.start()
+    let engine = try h.engine
+    let state = DatabaseSuspension.State { _ in }
+    await DatabaseSuspension.$stateOverride.withValue(state) {
+      DatabaseSuspension.suspend()
+      let access = DatabaseSuspension.BackgroundAccess(
+        begin: { DatabaseSuspension.resume() }, end: { DatabaseSuspension.suspend() })
+      await DatabaseSuspension.$backgroundAccessOverride.withValue(access) {
+        await h.controller.withEngineDatabaseAccess(for: engine) { controller in
+          #expect(!DatabaseSuspension.isSuspended)
+          controller.handleStateUpdate(Data([12]))
+        }
+        #expect(DatabaseSuspension.isSuspended)
+      }
+      let retiring = DatabaseSuspension.BackgroundAccess(
+        begin: { await h.controller.stop() }, end: {})
+      await DatabaseSuspension.$backgroundAccessOverride.withValue(retiring) {
+        let delivered = await h.controller.withEngineDatabaseAccess(for: engine) { _ in true }
+        #expect(delivered == nil)
+      }
+    }
+    #expect(try h.core.cloudSyncEngineCheckpoint(.engineState) == Data([12]).base64EncodedString())
+  }
+
+  @Test func twoSilentPushesShareTheEngineFetchAndReportItsCommittedData() async throws {
+    let h = try await Harness()
+    let peer = try await Harness()
+    _ = try await peer.core.createTask(title: "From the Mac", notes: "")
+    _ = await peer.controller.start()
+    let records = await peer.batch()
+    #expect(await h.controller.scheduledFetchResult(within: .zero) == nil)
+    _ = await h.controller.start()
+    async let first = h.controller.scheduledFetchResult(within: .seconds(5))
+    async let second = h.controller.scheduledFetchResult(within: .seconds(5))
+    let deadline = ContinuousClock.now + .seconds(4)
+    while await h.controller.pushWaiters.count < 2 && ContinuousClock.now < deadline {
+      await Task.yield()
+    }
+    try #require(await h.controller.pushWaiters.count == 2)
+    await h.controller.handleFetchedRecords(records)
+    await h.controller.handleDidFetchChanges()
+    let outcomes = await [first, second]
+    #expect(outcomes == [.newData, .newData])
+    #expect(try h.engine.fetchCount == 0)
+    #expect(try h.engine.sendCount == 0)
+    #expect(await h.controller.scheduledFetchResult(within: .zero) == .noData)
+    #expect(await h.controller.pushWaiters.isEmpty)
   }
 
   @Test func aSignInToAnotherAccountSetsTheEngineAside() async throws {

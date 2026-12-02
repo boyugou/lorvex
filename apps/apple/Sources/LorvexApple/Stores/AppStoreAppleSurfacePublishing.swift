@@ -199,34 +199,16 @@ extension AppStore {
     }.value
   }
 
-  /// Re-plan reminders, the badge, and the widget snapshot from the current DB
-  /// after any local in-app task or habit mutation, then start a sync pass that
-  /// sends the outbox. Advances ``taskDataGeneration`` first, so a view that
-  /// reads tasks outside the published collections re-reads them.
-  ///
-  /// Local mutations write to the DB but don't automatically update the reminder
-  /// schedule or the dock badge, so a completed/cancelled/deferred task's
-  /// notification stays armed (and can fire on this Mac while the app is still
-  /// open) and the badge stays wrong until the next refresh. An inbound sync
-  /// re-plans the same surfaces in its selective reload
-  /// (``performSelectiveInboundReload(_:)``). The widget snapshot and the
-  /// badge share one read and the reminders make their own, so a failed read
-  /// leaves only its own surfaces as they were, and the sync outbox drains
-  /// regardless. The snapshot write is
-  /// best-effort so a transient App-Group write failure doesn't surface a modal
-  /// on an otherwise-successful mutation.
-  ///
-  /// The local work is awaited and the pass is not: a pass lasts a CloudKit
-  /// round trip with no deadline, and a caller that plays feedback, registers
-  /// an undo step, or holds a busy flag after this returns would otherwise
-  /// wait that long. Passes started while one runs coalesce into one trailing
-  /// pass (``runCloudSyncCycle()``).
+  /// Update local surfaces immediately and register pending records with the
+  /// automatic CloudKit scheduler after the local transaction commits.
   func republishSurfacesAfterLocalMutation() async {
     taskDataGeneration &+= 1
     await runLocalRetentionMaintenance()
     async let reminders: Void = rescheduleReminders()
     await publishWidgetSnapshotAndUpdateBadge()
     _ = await reminders
-    Task { await self.runCloudSyncCycle() }
+    if cloudSyncMode == .live {
+      await cloudSyncController?.scheduleLocalChanges()
+    }
   }
 }

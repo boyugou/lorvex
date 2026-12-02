@@ -104,12 +104,14 @@ extension AppStore {
       // need that signal, but refreshing the origin again would perform a second
       // sync cycle for the same commit.
       if let origin = notification.object as? AppStore, origin === self { continue }
-      // Do not suspend this observer loop on the refresh itself: draining the
-      // notification sequence lets a burst enter `refresh()` concurrently,
-      // where RefreshSingleFlight collapses it to one trailing rerun. Awaiting
-      // inline would serialize the buffered notifications and run one full
-      // refresh for every signal after the previous refresh completed.
-      Task { @MainActor [weak self] in await self?.refresh() }
+      Task { @MainActor [weak self] in
+        guard let self, !self.isLocalFactoryResetRunning else { return }
+        await self.refreshLocalSurfaces()
+        await self.runLocalRetentionMaintenance()
+        if self.cloudSyncMode == .live, !self.isDataImportRunning {
+          await self.cloudSyncController?.scheduleLocalChanges()
+        }
+      }
     }
   }
 
@@ -184,9 +186,10 @@ extension AppStore {
   func observeRemoteChanges() async {
     let stream = NotificationCenter.default.notifications(named: .lorvexCloudKitRemoteChange)
     for await _ in stream {
-      // `refresh()` ends with a sync cycle, so a push notification just
-      // triggers a refresh — no separate cycle call.
-      await refresh()
+      guard cloudSyncMode == .live, let cloudSyncController else { continue }
+      // A running engine owns this notification and publishes the applied
+      // changes to all surfaces. Only a cold transport needs bootstrapping.
+      if await !cloudSyncController.handlesPushesAutomatically { await refresh() }
     }
   }
 

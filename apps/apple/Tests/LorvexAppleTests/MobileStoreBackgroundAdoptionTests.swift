@@ -89,14 +89,6 @@ func backgroundWakesAdoptWhatTheyApplied() throws {
   func source(_ path: String) throws -> String {
     try String(contentsOf: mobilePackageRoot().appending(path: path), encoding: .utf8)
   }
-  let sync = try source("Sources/LorvexMobile/MobileStoreCloudSyncActions.swift")
-  let push = try #require(sync.range(of: "public func handleCloudKitPush("))
-  let pushBody = sync[push.upperBound...].prefix(900)
-  let pass = try #require(pushBody.range(of: "let result = await self.runCloudSyncCycle()"))
-  let adopt = try #require(
-    pushBody.range(of: "await self.reloadInboundSurfacesIfNeeded(after: result)"))
-  #expect(pass.lowerBound < adopt.lowerBound)
-
   let app = try source("Sources/LorvexMobileApp/LorvexMobileApp.swift")
   let replenish = try #require(app.range(of: "await store.replenishReminderWindow()"))
   let widget = try #require(app.range(of: "await store.publishWidgetSnapshotInBackgroundWake()"))

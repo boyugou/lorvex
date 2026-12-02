@@ -17,6 +17,11 @@ extension MobileStore {
   /// stays honest. Re-entrancy-safe on `@MainActor`.
   @discardableResult
   public func refresh() async -> MobileCloudSyncLifecycleResult {
+    explicitCloudFetchRequested = true
+    return await refreshAfterDatabaseChange()
+  }
+
+  func refreshAfterDatabaseChange() async -> MobileCloudSyncLifecycleResult {
     await refreshFlight.run(body: { await performRefresh() })
   }
 
@@ -24,6 +29,8 @@ extension MobileStore {
     // The store is closed while the app is in the background; the refresh that
     // runs as the app returns, or one that takes the store back first
     // (`refreshAdoptingBackgroundWrite`), does the work.
+    let fetchFromCloud = explicitCloudFetchRequested
+    explicitCloudFetchRequested = false
     guard !DatabaseSuspension.isSuspended else { return .noData }
     let signpost = LorvexSignpost.begin(.refreshTotal)
     defer { LorvexSignpost.end(signpost) }
@@ -50,6 +57,10 @@ extension MobileStore {
     // Now the network. A confirmed import's own refresh stays local; the
     // import finishes with one explicit pass.
     guard !isDataImportRunning else { return .noData }
+    if !fetchFromCloud {
+      if cloudSyncMode == .live { await cloudSyncController?.scheduleLocalChanges() }
+      return .noData
+    }
     let syncResult = await runCloudSyncCycle()
     await reloadInboundSurfacesIfNeeded(after: syncResult)
     return syncResult

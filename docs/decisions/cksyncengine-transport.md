@@ -196,7 +196,10 @@ account instead: the system posts that notification several times a day with
 the same account signed in (seen on macOS 27), and tearing the engine down for
 each one cancelled its operations and built an engine whose background task the
 system refused to register again. A running engine on the account it syncs is
-kept; a real switch is also reported by the engine itself. Otherwise the engine
+kept. On the engine's same-account sign-in event, the controller restores its
+pending zone creation and record saves from SQLite because CloudKit clears
+those queues on an account transition. A real switch is also reported by the
+engine itself. Otherwise the engine
 is set aside, the account is evaluated again, and one of the rules below
 applies.
 
@@ -307,8 +310,11 @@ as usual and the late suspension is skipped.
 
 Silent pushes are handled by the engine. The app delegate only keeps the app
 awake for them, with a 22-second deadline inside Apple's silent-push budget. A
-sync that the system starts while the database is suspended fails its apply
-and is retried through the rule under "Engine state".
+running engine wakes its push waiters when its own fetch completes. A cold
+transport runs an explicit pass. Delegate callbacks that access SQLite, and
+the mobile surface reload following an apply, borrow background execution
+time. If iOS expires that time and interrupts an apply, the engine replays
+from the last committed checkpoint as described under "Engine state".
 
 ## Schema
 

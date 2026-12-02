@@ -313,41 +313,47 @@ func mobileCycleCoalescesOverlappingTriggersAndRetainsProgress() async throws {
     "the trailing pass retains the first pass's report for post-cycle fan-out")
 }
 
-/// A task action returns once the store shows it, not once iCloud has it: the
-/// sync pass the write starts runs on its own, so the task can be acted on
-/// again, and the action's feedback plays, while the pass is still sending.
-///
-/// A regression is a hang (an action that waited for the pass never returns
-/// while the gate holds it), which the time limit turns into a failure. The
-/// limit is well above the length of a full suite run, because the suite's
-/// main-actor tests queue for one actor and each test's clock includes its
-/// wait: this test reads about as long as the run itself, which is under two
-/// minutes on a developer Mac and about ten on a three-core hosted runner.
+/// Ordinary edits register durable work without waiting for a CloudKit pass.
 @MainActor
-@Test(.timeLimit(.minutes(30)))
-func mobileTaskActionDoesNotWaitForItsSyncPass() async throws {
+@Test func mobileTaskActionQueuesChangesWithoutFetching() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let (store, sync) = makeLiveStore(core: core)
   _ = await sync.controller.start()
-  let gate = SyncGate()
-  let controller = sync.controller
   let engine = try sync.engine
-  let firstSend = OnceFlag()
-  engine.onSend = {
-    if firstSend.claim() { await gate.enter() }
-    let batch = await controller.nextBatch(scope: .all)
-    await controller.handleSentRecords(saved: batch, failed: [])
-  }
+  engine.simulateAccountReset()
   let taskID = LorvexPreviewSeedID.agendaTask
 
   #expect(await store.completeTask(taskID))
-  await gate.waitForEntry()
-  #expect(store.isCloudSyncCycleRunning, "the completion's sync pass is still sending")
+  #expect(!engine.pendingSaveNames.isEmpty)
   #expect(!store.taskIsMutating(taskID))
-  #expect(await store.reopenTask(taskID), "the task takes its next action before the pass ends")
+  #expect(await store.reopenTask(taskID))
+  #expect(engine.fetchCount == 0)
+  #expect(engine.sendCount == 0)
+}
 
-  await gate.open()
-  await store.runCloudSyncCycle()
+@MainActor
+@Test func warmPushUsesAutomaticDeliveryAndColdPushBootstrapsTheTransport() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let (store, sync) = makeLiveStore(core: core)
+  let peerCore = try await makeSeededInMemoryCore()
+  let peerTask = try await peerCore.createTask(title: "Created on the other device", notes: "")
+  let peer = TestCloudSync(store: peerCore)
+  _ = await peer.controller.start()
+  let records = await peer.controller.nextBatch(scope: .all)
+  try #require(!records.isEmpty)
+
+  // A cold notification explicitly fetches and adopts a peer change.
+  let controller = sync.controller
+  sync.engines.configure = { engine in
+    engine.onFetch = { await controller.handleFetchedRecords(records) }
+  }
+  #expect(await store.handleCloudKitPush(applicationIsActive: false) == .newData)
+  #expect(try await core.preview.loadTask(id: peerTask.id).title == peerTask.title)
+  let engine = try sync.engine
+  #expect(engine.fetchCount == 1)
+  #expect(await store.handleCloudKitPush(applicationIsActive: true, backgroundDeadline: 0) == .noData)
+  #expect(engine.fetchCount == 1)
+  #expect(engine.sendCount == 1)
 }
 
 // MARK: - Factory

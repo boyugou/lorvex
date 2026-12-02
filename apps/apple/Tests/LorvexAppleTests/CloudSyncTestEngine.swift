@@ -45,6 +45,13 @@ final class FakeCloudSyncEngine: CloudSyncEngineDriving, @unchecked Sendable {
   func add(pendingDatabaseChanges changes: [CKSyncEngine.PendingDatabaseChange]) {
     lock.withLock { databaseChanges.append(contentsOf: changes) }
   }
+  func simulateAccountReset() {
+    lock.withLock {
+      recordChanges.removeAll()
+      databaseChanges.removeAll()
+    }
+  }
+
   func fetchChanges(_ options: CKSyncEngine.FetchChangesOptions) async throws {
     lock.withLock { fetchCount += 1 }
     try await onFetch?()

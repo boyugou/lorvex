@@ -3,23 +3,7 @@ import Foundation
 import LorvexCloudSync
 import LorvexCore
 
-public enum MobileCloudSyncLifecycleResult: Equatable, Sendable {
-  case newData
-  case noData
-  case failed
-
-  /// Fold coalesced cycle passes without losing evidence that any pass made
-  /// data available. A successful data-bearing pass dominates a failure; a
-  /// failure dominates a run of no-op passes.
-  static func combine(
-    _ accumulated: MobileCloudSyncLifecycleResult,
-    _ next: MobileCloudSyncLifecycleResult
-  ) -> MobileCloudSyncLifecycleResult {
-    if accumulated == .newData || next == .newData { return .newData }
-    if accumulated == .failed || next == .failed { return .failed }
-    return .noData
-  }
-}
+public typealias MobileCloudSyncLifecycleResult = CloudSyncFetchResult
 
 /// Internal result carried by the cycle single-flight. The lifecycle value is
 /// not enough on its own: post-cycle fan-out also needs the union of every
@@ -212,7 +196,7 @@ extension MobileStore {
   func refreshAdoptingBackgroundWrite() async -> MobileCloudSyncLifecycleResult {
     let access = DatabaseSuspension.backgroundAccess
     await access?.begin()
-    let result = await refresh()
+    let result = await refreshAfterDatabaseChange()
     await access?.end()
     return result
   }
@@ -297,19 +281,22 @@ extension MobileStore {
     }
   #endif
 
-  /// Route a Lorvex CloudKit push by the app's execution state. The engine
-  /// fetches on its own when a push arrives; this keeps the app awake for that
-  /// work within the push budget. An active app runs the full refresh so the
-  /// visible surfaces, widgets, reminders, and badge adopt what arrived. A
-  /// background wake runs the sync pass and then adopts what it applied: a
-  /// reminder added on another device is armed on this one, the reminder of a
-  /// task finished elsewhere is withdrawn, and the badge and widgets follow,
-  /// without waiting for the app to be opened. Either returns by `deadline`;
-  /// the work continues best-effort past it.
+  /// Reuse the automatic engine fetch when a push wakes this process. A cold
+  /// transport needs a first pass to start the engine and discover peer data.
   @discardableResult
   public func handleCloudKitPush(
     applicationIsActive: Bool,
     backgroundDeadline: TimeInterval = MobileStore.backgroundPushDrainDeadline
+  ) async -> MobileCloudSyncLifecycleResult {
+    guard cloudSyncMode == .live, let cloudSyncController else { return .noData }
+    if let outcome = await cloudSyncController.scheduledFetchResult(within: .seconds(max(0, backgroundDeadline))) {
+      return outcome
+    }
+    return await runSyncWithinDeadline(applicationIsActive: applicationIsActive, backgroundDeadline: backgroundDeadline)
+  }
+
+  private func runSyncWithinDeadline(
+    applicationIsActive: Bool, backgroundDeadline: TimeInterval
   ) async -> MobileCloudSyncLifecycleResult {
     let race = CloudSyncLifecycleRace()
     let work = Task { @MainActor [weak self] in
@@ -353,7 +340,7 @@ extension MobileStore {
   /// cancelled. A no-op while sync is off.
   public func syncInBackgroundWake(deadline: TimeInterval = 12) async {
     guard cloudSyncMode == .live, cloudSyncController != nil else { return }
-    _ = await handleCloudKitPush(applicationIsActive: false, backgroundDeadline: deadline)
+    _ = await runSyncWithinDeadline(applicationIsActive: false, backgroundDeadline: deadline)
   }
 
   /// Re-evaluates the sync identity after `CKAccountChanged`. A switch to a
@@ -370,24 +357,14 @@ extension MobileStore {
     }
   }
 
-  /// Best-effort post-write surfaces: republish the widget snapshot, then
-  /// start one sync pass that adopts any peer rows it commits into the primary
-  /// UI. The local work is awaited and the pass is not: a pass lasts a CloudKit
-  /// round trip with no deadline, and a caller holding a busy flag, an open
-  /// sheet, or a task's mutation guard would otherwise hold it that long.
-  /// Passes started while one runs coalesce into one trailing pass. A widget
-  /// publish failure is swallowed and the pass records its own status fields,
-  /// so neither can fail the surrounding mutation.
+  /// Publish local surfaces and register the durable outbox with CloudKit.
+  /// Network delivery and its report are driven by the automatic engine.
   func publishMobileSyncSurfaces() async {
     await runLocalRetentionMaintenance()
     _ = try? await publishWidgetSnapshot()
-    Task { await self.syncAfterLocalWrite() }
-  }
-
-  /// One sync pass after a local write, then adoption of what it committed.
-  private func syncAfterLocalWrite() async {
-    let syncResult = await runCloudSyncCycle()
-    await reloadInboundSurfacesIfNeeded(after: syncResult)
+    if cloudSyncMode == .live, !isDataImportRunning {
+      await cloudSyncController?.scheduleLocalChanges()
+    }
   }
 
   /// Start today's daily backup off the main actor when one is due

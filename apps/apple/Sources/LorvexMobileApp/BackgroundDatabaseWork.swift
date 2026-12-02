@@ -58,11 +58,17 @@ import LorvexCore
     /// ``end()``.
     static func begin() {
       activeUsers += 1
-      DatabaseSuspension.resume()
       if backgroundTask == .invalid {
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Lorvex database") {
           expire()
         }
+      }
+      // A wake can arrive after iOS has exhausted the process's background
+      // time. Do not reacquire a shared SQLite lock without execution time.
+      if backgroundTask == .invalid && UIApplication.shared.applicationState == .background {
+        DatabaseSuspension.suspend(waitingForOperations: lockReleaseWait)
+      } else {
+        DatabaseSuspension.resume()
       }
     }
 

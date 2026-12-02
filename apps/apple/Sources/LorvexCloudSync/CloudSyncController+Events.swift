@@ -9,7 +9,33 @@ import LorvexSync
 /// ignored, so a torn-down engine can never persist state or apply records.
 extension CloudSyncController {
   public func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
+    switch event {
+    case .willFetchChanges, .willFetchRecordZoneChanges, .willSendChanges: return
+    default: break
+    }
     guard let engine, engine.wraps(syncEngine) else { return }
+    await withEngineDatabaseAccess(for: engine) { controller in
+      await controller.processEvent(event)
+    }
+  }
+
+  /// A push and scene teardown have their own execution windows. An engine
+  /// callback can arrive outside either. Recheck ownership after acquiring
+  /// access because sign-out or reset can replace the engine while we wait.
+  @discardableResult
+  func withEngineDatabaseAccess<Result: Sendable>(
+    for source: any CloudSyncEngineDriving,
+    _ operation: @Sendable (isolated CloudSyncController) async -> Result
+  ) async -> Result? {
+    guard source === engine else { return nil }
+    let access = DatabaseSuspension.backgroundAccess
+    await access?.begin()
+    let result = source === engine ? await operation(self) : nil
+    await access?.end()
+    return result
+  }
+
+  private func processEvent(_ event: CKSyncEngine.Event) async {
     switch event {
     case .stateUpdate(let update):
       handleStateUpdate(try? JSONEncoder().encode(update.stateSerialization))
@@ -50,8 +76,10 @@ extension CloudSyncController {
     _ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine
   ) async -> CKSyncEngine.RecordZoneChangeBatch? {
     guard let engine, engine.wraps(syncEngine), acceptsSyncTraffic else { return nil }
-    let records = await nextBatch(scope: context.options.scope)
-    guard !records.isEmpty else { return nil }
+    let records = await withEngineDatabaseAccess(for: engine) { controller in
+      await controller.nextBatch(scope: context.options.scope)
+    }
+    guard self.engine === engine, acceptsSyncTraffic, let records, !records.isEmpty else { return nil }
     return CKSyncEngine.RecordZoneChangeBatch(recordsToSave: records)
   }
 
@@ -85,6 +113,8 @@ extension CloudSyncController {
   }
 
   func handleDidFetchChanges() {
+    finishPushWaiters(inboundApplyFailed ? .failed : automaticFetchResult)
+    automaticFetchResult = .noData
     if inboundApplyFailed {
       Task { await self.setEngineAsideAfterInboundFailure() }
     } else if acceptsSyncTraffic {
@@ -114,8 +144,9 @@ extension CloudSyncController {
   func handleDidFetchRecordZoneChanges(zoneID fetchedZoneID: CKRecordZone.ID, error: CKError?)
     async
   {
-    guard fetchedZoneID == zoneID, let error, !isDeletingCloudData, acceptsSyncTraffic,
-      error.code == .zoneNotFound || error.code == .userDeletedZone,
+    guard fetchedZoneID == zoneID, let error, !isDeletingCloudData, acceptsSyncTraffic else { return }
+    automaticFetchResult = .combine(automaticFetchResult, .failed)
+    guard error.code == .zoneNotFound || error.code == .userDeletedZone,
       (try? store.cloudSyncEngineCheckpoint(.zoneEstablished)) == "1"
     else { return }
     await handleZoneGone(encryptedDataReset: false)
@@ -149,7 +180,7 @@ extension CloudSyncController {
         state = .failed(String(describing: error))
         return
       }
-      Task { await self.start() }
+      requestStartForCurrentGeneration()
     } else {
       do {
         try await enterUserDeletedZonePause(waitForCancellation: false)
@@ -200,6 +231,9 @@ extension CloudSyncController {
     do {
       let report = try store.applyFetchedRecords(envelopes, parking: raws, undecodable: undecodable)
       pendingReport.inbound.accumulate(report)
+      if report.applied > 0 || report.deferred > 0 || report.drainReplayed > 0 || report.remapped > 0 {
+        automaticFetchResult = .newData
+      }
       if let accountID {
         let withheld = namesNewerThanTheirUnsentRows(envelopes)
         await cacheSystemFields(

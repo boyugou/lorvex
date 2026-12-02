@@ -43,6 +43,7 @@ func lorvexTaskRefHashableEquality() {
 
 /// Lorvex's drop targets read the reference; every other app receiving the drag
 /// reads the title as plain text.
+@available(macOS 15.2, *)
 @Test
 func lorvexTaskRefExportsItsReferenceAndItsTitleAsText() async throws {
   let ref = LorvexTaskRef(id: "task-abc", title: "Buy: milk & eggs — today")
@@ -96,6 +97,7 @@ func droppedTaskIDsFlattensCompanionsAndDropsRepeats() {
 }
 
 /// Another app receiving a multi-task drag gets one title per line.
+@available(macOS 15.2, *)
 @Test
 func lorvexTaskRefWithCompanionsExportsOneTitlePerLine() async throws {
   let ref = LorvexTaskRef(

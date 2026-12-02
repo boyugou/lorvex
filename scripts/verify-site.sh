@@ -472,7 +472,15 @@ if rg -n '\.features-secondary[^{]*\{[^}]*repeat\(4' public/styles.css >"$blocke
 fi
 
 assert_contains_fixed "$SITE_DIR/en/index.html" "Optional iCloud sync between your Apple devices." "English home iCloud-only sync boundary missing"
-assert_contains_fixed "$SITE_DIR/en/index.html" "/styles.css?v=20261002" "current stylesheet cache key missing"
+if ! node scripts/verify-contrast.js; then
+  report_failure "text contrast on published surfaces"
+fi
+if rg -n -F '?v=' src --glob '*.njk'; then
+  report_failure "use the assetUrl filter for versioned template assets"
+fi
+if ! node scripts/verify-asset-urls.js; then
+  report_failure "published stylesheet or script hash does not match generated HTML"
+fi
 for lang in "${LANG_CODES[@]}"; do
   for page in download changelog; do
     assert_contains_fixed "$SITE_DIR/$lang/$page/index.html" 'href="https://apps.apple.com/app/id6794125930"' "iOS App Store link missing ($lang/$page)"

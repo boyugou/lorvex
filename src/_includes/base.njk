@@ -32,7 +32,7 @@
   <meta name="twitter:title" content="{{ metaTitle }}" />
   <meta name="twitter:description" content="{{ metaDescription }}" />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/styles.css?v=20261002" />
+  <link rel="stylesheet" href="{{ 'styles.css' | assetUrl }}" />
   {%- for altLang in languages %}
   <link rel="alternate" hreflang="{{ altLang.code }}" href="https://lorvex.app/{{ altLang.code }}/{{ hreflangSuffix | default('') }}" />
   {%- endfor %}
@@ -150,6 +150,6 @@
     </footer>
   </main>
   {% block scripts %}{% endblock %}
-  <script src="/lang-switcher.js?v=20260315-2"></script>
+  <script src="{{ 'lang-switcher.js' | assetUrl }}"></script>
 </body>
 </html>

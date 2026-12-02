@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { createHash } = require('node:crypto');
 const path = require('path');
 const { getSwitcherLanguages, getSwitcherLanguageGroups } = require('./config/language-switcher-order');
 
@@ -38,6 +39,17 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.addFilter('switcherLanguageGroups', function (languages, currentCode) {
     return getSwitcherLanguageGroups(languages, currentCode);
+  });
+
+  const assetUrls = new Map();
+  eleventyConfig.on('eleventy.before', () => assetUrls.clear());
+  eleventyConfig.addFilter('assetUrl', function (name) {
+    if (!assetUrls.has(name)) {
+      const bytes = fs.readFileSync(path.join(__dirname, 'public', name));
+      const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+      assetUrls.set(name, `/${name}?v=${hash}`);
+    }
+    return assetUrls.get(name);
   });
 
   // Passthrough copy — static assets go to site root

@@ -8,24 +8,28 @@
   @testable import LorvexMCPHost
 
   @MainActor
-  @Test func openAssistantSettingsRereadsAfterFailureAndHandshake() async throws {
+  @Test(.timeLimit(.minutes(3)))
+  func openAssistantSettingsRereadsAfterFailureAndHandshake() async throws {
     let core = try makeInMemoryCore()
     let recorder = AssistantActivityRecorder(service: core)
 
     @MainActor final class Reader {
       var unavailable = false
-      var sawFailure = false
-      var lastRead: [String]?
+    }
+    enum Read: Equatable, Sendable {
+      case loaded([String]), failed
     }
     let reader = Reader()
+    let (reads, observed) = AsyncStream<Read>.makeStream()
+    defer { observed.finish() }
     let host = NSHostingView(rootView: Form {
       SettingsAssistantSessionsSection {
         if await reader.unavailable {
-          await MainActor.run { reader.sawFailure = true }
+          observed.yield(.failed)
           throw CocoaError(.fileReadUnknown)
         }
         let sessions = try await core.loadAssistantSessions()
-        await MainActor.run { reader.lastRead = sessions.map(\.clientName) }
+        observed.yield(.loaded(sessions.map(\.clientName)))
         return sessions
       }
     }.formStyle(.grouped))
@@ -34,22 +38,20 @@
     window.contentView = host
     defer { window.contentView = nil }
 
-    func eventually(_ condition: () -> Bool) async -> Bool {
-      let deadline = ContinuousClock.now + .seconds(3)
-      while ContinuousClock.now < deadline {
-        if condition() { return true }
-        host.layoutSubtreeIfNeeded()
-        try? await Task.sleep(for: .milliseconds(25))
-      }
-      return condition()
+    func observedRead(_ expected: Read) async -> Bool {
+      for await read in reads where read == expected { return true }
+      return false
     }
 
-    #expect(await eventually { reader.lastRead == [] })
+    host.layoutSubtreeIfNeeded()
+    // Wait for the actual hosted read. Parallel tests can occupy the main
+    // actor for longer than a short polling deadline.
+    try #require(await observedRead(.loaded([])))
     reader.unavailable = true
     AssistantSessionChanges.post()
-    #expect(await eventually { reader.sawFailure })
+    try #require(await observedRead(.failed))
     reader.unavailable = false
     await recorder.clientDidInitialize(name: "test-client", title: "Test Client", version: "1")
-    #expect(await eventually { reader.lastRead == ["test-client"] })
+    #expect(await observedRead(.loaded(["test-client"])))
   }
 #endif

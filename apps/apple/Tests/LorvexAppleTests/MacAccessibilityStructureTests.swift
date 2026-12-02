@@ -79,7 +79,11 @@ struct MacAccessibilityStructureTests {
   func sidebarRows() throws {
     let components = try Self.source("Views/SidebarComponents.swift")
     // The list row and the footer row each hide their icon column.
-    #expect(Self.occurrences(of: ".accessibilityHidden(true)", in: components) == 2)
+    let iconColumns = components.components(separatedBy: ".frame(width: SidebarMetrics.iconWidth, alignment: .center)").dropFirst()
+    #expect(iconColumns.count == 2)
+    for column in iconColumns {
+      #expect(column.prefix(120).contains(".accessibilityHidden(true)"))
+    }
     #expect(components.contains("accessibilityElement(children: .ignore).accessibilityLabel(label)"))
     let lists = try Self.source("Views/SidebarListSection.swift")
     #expect(lists.contains("spokenLabel: list.spokenSummary"))

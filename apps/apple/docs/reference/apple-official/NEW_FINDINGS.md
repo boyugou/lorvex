@@ -689,15 +689,12 @@ Severity: Medium release-configuration decision
 
 Confidence: High
 
-The agreed release direction is macOS 15, iOS/iPadOS 18, and watchOS 11,
-with Xcode 26 and OS-26 APIs availability-gated. The repository
-still declares macOS 14, iOS 17, and watchOS 10 across SwiftPM,
-XcodeGen, metadata, and Info-plist sources.
+At the time of the July audit, the proposed targets and the values in SwiftPM,
+XcodeGen, metadata, and Info plists differed. Build 182 shipped the Mac and
+mobile compatibility change. See the [supported systems](../../../../../README.md#supported-systems) for the released targets.
 
-Impact: the current build remains valid, but modernization work cannot safely
-assume the selected floor and the release artifact may advertise a different
-support contract from the owner decision. Change all version authorities
-together and test the oldest supported OS; do not set the minimum to OS 26.
+The platform-manifest and app-metadata checks now compare these declarations.
+Exercise the oldest supported OS whenever the targets change.
 
 Local mapping: [DEPLOYMENT_TARGET_DECISION.md](DEPLOYMENT_TARGET_DECISION.md)
 

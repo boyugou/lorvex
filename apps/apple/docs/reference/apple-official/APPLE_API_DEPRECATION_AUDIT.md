@@ -17,7 +17,8 @@ Last verified: 2026-07-10
 
 The `NSApplication` SDK header describes the old activation method as planned
 for deprecation and directs callers to `activate()`. It has no compatibility
-benefit because Lorvex's deployment floor is macOS 26.
+benefit on the Mac systems Lorvex supports. The replacement has been available
+since macOS 14.
 
 The EventKit legacy `authorized` case aliases `fullAccess` and was deprecated in
 macOS 14 / iOS 17, an OS generation below Lorvex's floor. Keeping both

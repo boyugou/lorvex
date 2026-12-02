@@ -6,21 +6,17 @@ install it.
 
 Last verified: 2026-07-10
 
-## Recommended Release Baseline
+## Release decision
 
-- Build and submit with the current Xcode 26 toolchain and version 26 SDKs.
-- Set the intended minimum generation to macOS 15, iOS/iPadOS 18, and
-  watchOS 11.
-- Treat arm64 as the primary/default Mac artifact. A universal artifact may
-  remain an optional secondary deliverable, but it should not force product or
-  test compatibility decisions for Intel hardware.
-- Keep OS 26 features behind a small, centralized availability layer until the
-  version-15/18 generation is retired.
+Build 182 lowered the Mac and mobile deployment targets for the regular
+release. The Mac binary ships for Apple silicon. The Watch app retained its
+existing deployment target. Keep newer OS features behind runtime availability
+checks so the same release serves customers on older systems.
 
-The repository declares macOS 26, iOS/iPadOS 26, and watchOS 26 in its
-Swift packages, XcodeGen deployment settings, and relevant static Info plists;
-that is the floor in force. The analysis below weighs the macOS 15 / iOS 18 /
-watchOS 11 baseline recommended above.
+See the [supported systems](../../../../../README.md#supported-systems) and the
+[build 182 verification record](../../../../../docs/releases/1.0.1-182.md).
+The July proposal also considered watchOS 11 and an optional Intel binary.
+Neither shipped in that release.
 
 ## SDK Versus Minimum OS
 

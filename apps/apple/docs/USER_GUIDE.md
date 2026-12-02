@@ -4340,7 +4340,7 @@ read the same list with `get_recent_logs`.
 
 If `Lorvex.app` quits immediately after opening:
 
-1. Check that the macOS version is 26 or later (Lorvex requires macOS 26+).
+1. Open Apple menu → About This Mac and check the chip and macOS version against the [supported systems](../../../README.md#supported-systems).
 2. If you built from source, confirm `swift build` completed without errors.
 3. Open Console.app, filter by process name `Lorvex`, and look for crash
    reports or permission errors immediately after the launch timestamp.

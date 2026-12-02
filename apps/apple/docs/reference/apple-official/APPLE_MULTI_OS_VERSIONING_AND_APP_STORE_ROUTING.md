@@ -6,8 +6,8 @@ This note explains how an app adopts OS 27 APIs while remaining installable on
 iOS 18 or macOS 15. It also separates runtime availability, App Store version
 eligibility, last-compatible downloads, architecture routing, and app thinning.
 
-Status: the analysis assumes a macOS 15 / iOS 18 baseline. Lorvex's floor in
-force is macOS 26, iOS/iPadOS 26, and watchOS 26.
+The examples below use the Mac and mobile baselines shipped in build 182.
+See the [supported systems](../../../../../README.md#supported-systems) for current device requirements.
 
 ## Primary Apple Sources
 
@@ -180,9 +180,8 @@ unconditional reference from code that runs on the minimum OS.
 
 ## Recommended Lorvex Shape
 
-Lorvex declares macOS 26, iOS/iPadOS 26, and watchOS 26 in both Swift packages,
-XcodeGen, and the relevant Info plists. For a lower baseline such as iOS 18 /
-macOS 15, keep one product with layers like:
+Keep newer features in the same product. Each layer needs a working path on
+the oldest supported system.
 
 | Layer | Minimum-OS behavior | New-OS enhancement |
 | --- | --- | --- |

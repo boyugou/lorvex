@@ -18,12 +18,8 @@ Apple does not publish an equivalent macOS-version percentage on this page.
 
 ## Lorvex Mapping
 
-The figures make an iOS/iPadOS 26 minimum technically attractive but still
-commercially aggressive: it can exclude a meaningful portion of active App
-Store devices. Lorvex declares iOS/iPadOS 26, macOS 26, and watchOS 26 as its
-minimums, so devices on earlier releases cannot install it.
-
-Do not infer macOS 26 adoption from the iPhone figures. After release, use App
-Store Connect's platform-version dimension to see how many devices the
-version-26 floor excludes.
-
+The June sample included customers on systems earlier than version 26. Raising
+the iPhone or iPad minimum would exclude some of them. Consult the
+[supported systems](../../../../../README.md#supported-systems) for release requirements and use Lorvex's
+own usage data when considering a change. The iPhone and iPad figures do not
+measure Mac adoption.

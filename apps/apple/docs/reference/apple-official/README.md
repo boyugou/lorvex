@@ -8,9 +8,8 @@ live documentation before a release.
 - Last source verification: 2026-07-10
 - Code snapshot used for the latest Lorvex mapping pass: `605c8a6231605227334ab0f222a925b7f38a5aa5`
 - Statements about the repository itself (deployment floors, file layout, script
-  names, catalog and language counts) describe that snapshot. The deployment
-  floor in force is macOS 26, iOS/iPadOS 26, and watchOS 26, and the shipped
-  languages are English, Arabic, Bengali, German, Greek, Spanish, Persian,
+  names, catalog and language counts) describe that snapshot. For current installation requirements, see the [supported systems](../../../../../README.md#supported-systems). The
+  languages recorded in the audit were English, Arabic, Bengali, German, Greek, Spanish, Persian,
   French, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Marathi,
   Malay, Dutch, Polish, Brazilian Portuguese, Romanian, Russian, Tamil,
   Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Simplified Chinese, and
@@ -32,7 +31,7 @@ live documentation before a release.
 | App crash reports | [APP_CRASH_REPORTS.md](APP_CRASH_REPORTS.md) | OS/App Store diagnostic channel versus Lorvex upload |
 | Apple analytics sharing | [APPLE_ANALYTICS_SHARING.md](APPLE_ANALYTICS_SHARING.md) | User-controlled Apple diagnostic sharing |
 | App Store Support URL | [APP_STORE_SUPPORT_URL.md](APP_STORE_SUPPORT_URL.md) | Public support page versus private review / DSA contact fields |
-| App Store OS usage | [APP_STORE_OS_USAGE.md](APP_STORE_OS_USAGE.md) | Device OS adoption figures weighed against the version-26 floor |
+| App Store OS usage | [APP_STORE_OS_USAGE.md](APP_STORE_OS_USAGE.md) | Device OS adoption figures and the cost of raising deployment targets |
 | Creating a widget extension | [WIDGET_SENSITIVE_CONTENT.md](WIDGET_SENSITIVE_CONTENT.md) | Lock Screen/Always-On sensitive-content redaction |
 | App Intent authentication | [APP_INTENT_AUTHENTICATION.md](APP_INTENT_AUTHENTICATION.md) | Locked-device authorization for Siri/Shortcuts/widgets |
 | App Intent confirmation | [APP_INTENT_CONFIRMATION.md](APP_INTENT_CONFIRMATION.md) | Confirmation before destructive/unsafe actions |
@@ -58,7 +57,7 @@ live documentation before a release.
 | User access to CloudKit data | [CLOUDKIT_USER_DATA_ACCESS.md](CLOUDKIT_USER_DATA_ACCESS.md) | View, export, and delete controls |
 | Local preference registry (source audit) | [LOCAL_PREFERENCE_REGISTRY_AUDIT.md](LOCAL_PREFERENCE_REGISTRY_AUDIT.md) | No-op keys and future value-compatibility debt |
 | Apple API deprecation audit | [APPLE_API_DEPRECATION_AUDIT.md](APPLE_API_DEPRECATION_AUDIT.md) | Current shipping deprecated calls and release gate |
-| Deployment-target decision | [DEPLOYMENT_TARGET_DECISION.md](DEPLOYMENT_TARGET_DECISION.md) | Xcode 26 SDK with 15/18/11/2 minimums |
+| Deployment-target decision | [DEPLOYMENT_TARGET_DECISION.md](DEPLOYMENT_TARGET_DECISION.md) | Release baseline, hardware support, and SDK availability |
 | Apple silicon and macOS 26 | [APPLE_SILICON_MACOS_26.md](APPLE_SILICON_MACOS_26.md) | Architecture and OS version are independent axes |
 | macOS 26 release notes | [MACOS_26_RELEASE_NOTES.md](MACOS_26_RELEASE_NOTES.md) | Relevant platform changes and deprecations |
 | Swift 6.2 modernization | [SWIFT_6_2_MODERNIZATION.md](SWIFT_6_2_MODERNIZATION.md) | Concurrency simplification without schema change |

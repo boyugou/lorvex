@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import unittest
 
+from documented_platform_floors import installation_claim_errors
 from verify_user_docs import (
     APPLE_NATIVE_ARCH,
     CLAUDE_GUIDE,
@@ -26,6 +27,21 @@ def failures_other_than_missing_tools(text: str) -> list[str]:
 
 
 class VerifyUserDocsTests(unittest.TestCase):
+    def test_install_requirements_check_versions_in_prose_and_lists(self) -> None:
+        floors = {"macOS": "15.0", "iOS": "18.0", "iPadOS": "18.0", "watchOS": "26.0"}
+        for claim in [
+            "Lorvex requires macOS 26+.",
+            "A Mac running macOS 15.1 or later with Lorvex",
+            "Lorvex declares macOS 15, iOS/iPadOS 26, and watchOS 26.",
+            "The iOS/macOS 26 deployment floor sits below OS 27.",
+            "Lorvex's deployment floor in force is\nmacOS 26.",
+        ]:
+            with self.subTest(claim=claim):
+                self.assertTrue(installation_claim_errors(claim, floors))
+        self.assertEqual(installation_claim_errors(
+            "Lorvex requires macOS 15.0. A Mac running macOS 26 can use newer APIs.", floors
+        ), [])
+
     @staticmethod
     def mcp_count_documents(count: int) -> dict:
         return {

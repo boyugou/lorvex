@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 
+from documented_platform_floors import supported_system_errors
 from expected_mcp_tools import EXPECTED_MCP_TOOLS
 
 
@@ -357,7 +358,7 @@ def mcp_tool_count_doc_failures(document_texts: dict[Path, str]) -> list[str]:
 
 
 def main() -> int:
-    errors: list[str] = []
+    errors = supported_system_errors(REPO_ROOT)
 
     for path, checks in CHECKS.items():
         text = path.read_text(encoding="utf-8")

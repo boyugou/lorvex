@@ -134,6 +134,15 @@ MOTION_RULE = (
 )
 
 
+# Field menus show their current value in the row. The settings form and
+# deliberately compact pickers can keep the system pop-up treatment.
+POPUP_PICKER = ("default pop-up field (use a value menu)", re.compile(r"\.pickerStyle\(\s*\.menu\s*\)"))
+BARE_STEPPER = re.compile(
+    r"\bStepper\s*\([^{};]*?\)\s*\{\s*Text\(\s*"
+    r'(?:[\w.]+\s*,\s*format:\s*\.number|"\\\([\w.]+\)")\s*\)'
+)
+
+
 def scan_file(path: Path, root: Path = ROOT, rules: list | None = None) -> list[str]:
     """Returns a failure line for each line of `path` that a rule matches;
     `rules` defaults to every rule."""
@@ -141,7 +150,17 @@ def scan_file(path: Path, root: Path = ROOT, rules: list | None = None) -> list[
         rules = RULES + [MOTION_RULE]
     failures: list[str] = []
     rel = path.relative_to(root).as_posix()
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+    source = path.read_text(encoding="utf-8")
+    if "Settings" not in rel:
+        rules = [*rules, POPUP_PICKER]
+    code = "\n".join(
+        "" if line.lstrip().startswith("//") or ALLOW_MARKER in line else line
+        for line in source.splitlines()
+    )
+    for match in BARE_STEPPER.finditer(code):
+        number = code.count("\n", 0, match.start()) + 1
+        failures.append(f"{rel}:{number}: bare stepper value (show the count with its unit)")
+    for number, line in enumerate(source.splitlines(), start=1):
         stripped = line.strip()
         if stripped.startswith("//") or stripped.startswith("///"):
             continue

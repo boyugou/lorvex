@@ -240,46 +240,41 @@ struct CalendarEventFormFields: View {
   /// user's writable calendars with its color dot. Only shown when at least one
   /// writable calendar exists.
   private var calendarPickerRow: some View {
-    DraftSheetControlRow(
+    let defaultTitle = String(
+      localized: "calendar.picker.lorvex_default", defaultValue: "Lorvex",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+    let selectedID = store.draftCalendarTargetCalendarID
+    let selected = writableCalendars.first { $0.id == selectedID }
+    let unavailableTitle = String(
+      localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+    return DraftSheetMenuRow(
       title: String(localized: "calendar.event.field.calendar", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle),
-      systemImage: "calendar"
+      systemImage: "calendar",
+      value: selected?.title ?? (selectedID == nil ? defaultTitle : unavailableTitle),
+      dot: selectedID == nil ? LorvexDesign.Palette.accent : selected.flatMap { Color(lorvexHex: $0.colorHex) } ?? .secondary
     ) {
-      Picker(selection: $store.draftCalendarTargetCalendarID) {
-        calendarLabel(
-          title: String(
-            localized: "calendar.picker.lorvex_default", defaultValue: "Lorvex",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          dot: LorvexDesign.Palette.accent
-        )
-        .tag(String?.none)
-        ForEach(writableCalendars) { calendar in
-          calendarLabel(title: calendar.title, dot: Color(lorvexHex: calendar.colorHex) ?? .secondary)
-            .tag(String?.some(calendar.id))
-        }
-      } label: {
-        EmptyView()
+      calendarOption(id: nil, title: defaultTitle, dot: LorvexDesign.Palette.accent)
+      ForEach(writableCalendars) { calendar in
+        calendarOption(id: calendar.id, title: calendar.title, dot: Color(lorvexHex: calendar.colorHex) ?? .secondary)
       }
-      .labelsHidden()
-      .pickerStyle(.menu)
-      .fixedSize()
-      .accessibilityLabel(String(
-        localized: "calendar.event_calendar.a11y",
-        defaultValue: "Event calendar",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
-      .accessibilityIdentifier("\(idPrefix).calendar")
     }
+    .accessibilityLabel(String(
+      localized: "calendar.event_calendar.a11y", defaultValue: "Event calendar",
+      table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityIdentifier("\(idPrefix).calendar")
   }
 
-  /// A calendar option: its color as a leading dot beside the title, the idiom
-  /// Apple's own Calendar / Reminders pickers use.
-  private func calendarLabel(title: String, dot: Color) -> some View {
-    Label {
-      Text(title)
-    } icon: {
-      Image(systemName: "circle.fill").foregroundStyle(dot)
+  private func calendarOption(id: String?, title: String, dot: Color) -> some View {
+    Toggle(isOn: Binding(
+      get: { store.draftCalendarTargetCalendarID == id },
+      set: { _ in store.draftCalendarTargetCalendarID = id }
+    )) {
+      Label {
+        Text(userContent: title)
+      } icon: {
+        Image(systemName: "circle.fill").foregroundStyle(dot)
+      }
     }
   }
 }

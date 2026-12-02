@@ -34,7 +34,7 @@ final class CalendarEventActions {
     store.selectCalendarEvent(event)
     store.prepareCalendarDraft(for: event)
     activeSheet = .edit(event)
-    Task { await store.resolveDraftTargetCalendar(for: event) }
+    store.resolveDraftTargetCalendar(for: event)
   }
 
   /// Stages `event` for deletion. Only Lorvex-owned (editable) events delete.

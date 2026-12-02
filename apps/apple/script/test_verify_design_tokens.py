@@ -17,6 +17,17 @@ class DesignTokenVerifierTests(unittest.TestCase):
             (target / "Sample.swift").write_text(source, encoding="utf-8")
             return vdt.token_failures(root)
 
+    def test_field_value_rules(self) -> None:
+        failures = self.scan(
+            "Stepper(value: interval, in: 1...99) {\n Text(interval.wrappedValue, format: .number)\n}\n"
+            "Stepper(value: count, in: 1...31) { Text(\"\\(count)\") }\n"
+            ".pickerStyle(.menu)"
+        )
+        self.assertEqual(len(failures), 3, failures)
+        self.assertEqual(self.scan(
+            "Stepper(value: interval, in: 1...99) { Text(frequency.localizedEveryInterval(interval)) }"
+        ), [])
+
     def test_raw_hues_in_color_positions_are_flagged(self) -> None:
         failures = self.scan(
             "\n".join(

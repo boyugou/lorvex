@@ -31,23 +31,18 @@ struct CalendarEventRepeatField: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      DraftSheetControlRow(
+      DraftSheetMenuRow(
         title: String(localized: "calendar.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle),
-        systemImage: "repeat"
+        systemImage: "repeat", value: choice.wrappedValue.localizedLabel
       ) {
-        Picker(
-          String(localized: "calendar.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle),
-          selection: choice
-        ) {
+        Picker(selection: choice) {
           ForEach(RepeatChoice.allCases.filter { $0 != .custom || isCustom }, id: \.self) { option in
             Text(option.localizedLabel).tag(option)
           }
-        }
-        .pickerStyle(.menu)
-        .labelsHidden()
-        .fixedSize()
-        .accessibilityIdentifier("\(idPrefix).repeat")
+        } label: { EmptyView() }
+        .pickerStyle(.inline)
       }
+      .accessibilityIdentifier("\(idPrefix).repeat")
 
       if let rule = recurrence {
         detail(for: rule)
@@ -92,22 +87,16 @@ struct CalendarEventRepeatField: View {
 
   @ViewBuilder
   private func detail(for rule: TaskRecurrenceRule) -> some View {
-    DraftSheetControlRow(
-      title: String(localized: "calendar.repeat.every", defaultValue: "Every", table: "Localizable", bundle: LorvexL10n.bundle),
-      systemImage: "number"
-    ) {
-      Stepper(value: interval, in: 1...TaskRecurrenceEditorDraft.maximumInterval) {
-        Text(interval.wrappedValue, format: .number)
-          .font(LorvexDesign.Typography.secondaryText)
-          .monospacedDigit()
-      }
-      .fixedSize()
-      .accessibilityIdentifier("\(idPrefix).repeat.interval")
-      .accessibilityLabel(String(
-        localized: "calendar.repeat.every", defaultValue: "Every",
-        table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityValue(intervalLabel(rule))
+    let intervalText = rule.freq.localizedEveryInterval(interval.wrappedValue)
+    Stepper(value: interval, in: 1...TaskRecurrenceEditorDraft.maximumInterval) {
+      Label(intervalText, systemImage: "repeat")
+        .monospacedDigit()
     }
+    .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
+    .accessibilityLabel(String(
+      localized: "calendar.repeat.every", defaultValue: "Every", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityValue(intervalText)
+    .accessibilityIdentifier("\(idPrefix).repeat.interval")
 
     if !Self.hasCustomPattern(rule), rule.freq == .weekly {
       // Same localized weekday pills as the task recurrence + habit cadence
@@ -116,22 +105,18 @@ struct CalendarEventRepeatField: View {
       HabitWeekdayPicker(
         selection: weekdays, idPrefix: "\(idPrefix).repeat", allowsEmpty: true)
     } else if !Self.hasCustomPattern(rule), rule.freq == .monthly {
-      DraftSheetControlRow(
-        title: String(localized: "calendar.repeat.on_day", defaultValue: "On day", table: "Localizable", bundle: LorvexL10n.bundle),
-        systemImage: "calendar"
-      ) {
-        Stepper(value: dayOfMonth, in: 1...31) {
-          Text(dayOfMonth.wrappedValue, format: .number)
-            .font(LorvexDesign.Typography.secondaryText)
-            .monospacedDigit()
-        }
-        .fixedSize()
-        .accessibilityIdentifier("\(idPrefix).repeat.dayOfMonth")
-        .accessibilityLabel(String(
-          localized: "calendar.repeat.on_day", defaultValue: "On day",
-          table: "Localizable", bundle: LorvexL10n.bundle))
-        .accessibilityValue("\(dayOfMonth.wrappedValue)")
+      let dayText = String(
+        localized: "habits.sheet.cadence.month_day_label", defaultValue: "On day \(dayOfMonth.wrappedValue)",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+      Stepper(value: dayOfMonth, in: 1...31) {
+        Label(dayText, systemImage: "calendar")
+          .monospacedDigit()
       }
+      .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
+      .accessibilityLabel(String(
+        localized: "calendar.repeat.on_day", defaultValue: "On day", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityValue(dayOfMonth.wrappedValue.formatted())
+      .accessibilityIdentifier("\(idPrefix).repeat.dayOfMonth")
     }
 
     Text(rule.localizedDisplaySummary(
@@ -140,10 +125,6 @@ struct CalendarEventRepeatField: View {
       .foregroundStyle(.secondary)
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityIdentifier("\(idPrefix).repeat.summary")
-  }
-
-  private func intervalLabel(_ rule: TaskRecurrenceRule) -> String {
-    rule.freq.localizedEveryInterval(max(1, rule.interval ?? 1))
   }
 
   // MARK: Bindings that project onto the single typed rule

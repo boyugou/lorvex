@@ -270,7 +270,7 @@ func appStoreReplacementResolvesItsOwnEventKitCalendar() async throws {
     nextOffset: nil)
   store.selectCalendarEvent(replacement)
 
-  await store.resolveDraftTargetCalendar(for: replacement)
+  await store.resolveDraftTargetCalendar(for: replacement).value
 
   #expect(await access.recordedCalendarIDLookups() == [replacement.id])
   #expect(store.draftCalendarTargetCalendarID == "work-calendar")

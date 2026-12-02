@@ -53,15 +53,18 @@ extension AppStore {
   /// mirror in the Lorvex calendar, an unresolvable mirror, or a non-editable
   /// event. Called after ``prepareCalendarDraft(for:)`` when opening the edit
   /// sheet; nil-safe when the integration is unavailable.
-  func resolveDraftTargetCalendar(for event: CalendarTimelineEvent) async {
-    guard event.editable, let eventKitCoordinator else { return }
-    // Natural occurrences are represented by the recurring master in EventKit;
-    // a materialized replacement is a separate one-off keyed by its own id.
-    let mirrorID = event.occurrenceState == .replacement ? event.id : event.eventID
-    let resolved = await eventKitCoordinator.lorvexEventCalendarID(lorvexEventID: mirrorID)
-    // Guard against a stale resolution landing after the user switched to a
-    // different event's draft (or picked a calendar manually in the meantime).
-    guard selectedCalendarEventID == event.id else { return }
-    draftCalendarTargetCalendarID = resolved
+  @discardableResult
+  func resolveDraftTargetCalendar(for event: CalendarTimelineEvent) -> Task<Void, Never> {
+    let revision = calendarDraftStorage.targetCalendarRevision
+    return Task {
+      guard event.editable, let eventKitCoordinator else { return }
+      // A replacement has its own mirror. A natural occurrence uses the master.
+      let mirrorID = event.occurrenceState == .replacement ? event.id : event.eventID
+      let resolved = await eventKitCoordinator.lorvexEventCalendarID(lorvexEventID: mirrorID)
+      guard selectedCalendarEventID == event.id,
+        calendarDraftStorage.targetCalendarRevision == revision
+      else { return }
+      draftCalendarTargetCalendarID = resolved
+    }
   }
 }

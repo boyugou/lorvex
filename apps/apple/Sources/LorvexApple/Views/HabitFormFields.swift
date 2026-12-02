@@ -60,7 +60,7 @@ struct HabitFormSections: View {
             table: "Localizable", bundle: LorvexL10n.bundle)
         ) {
           HStack(spacing: LorvexDesign.Spacing.s) {
-            Text("\(targetCount.wrappedValue)")
+            Text(targetCount.wrappedValue, format: .number)
               .monospacedDigit()
             Stepper(
               String(

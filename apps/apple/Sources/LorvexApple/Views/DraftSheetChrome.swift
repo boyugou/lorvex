@@ -72,6 +72,39 @@ struct DraftSheetControlRow<Content: View>: View {
   }
 }
 
+/// The whole row opens the menu, including the field name and the space
+/// between it and the current value. The menu owns keyboard navigation.
+struct DraftSheetMenuRow<Items: View>: View {
+  let title: String
+  let systemImage: String
+  let value: String
+  var dot: Color?
+  @ViewBuilder let items: () -> Items
+
+  var body: some View {
+    Menu(content: items) {
+      DraftSheetControlRow(title: title, systemImage: systemImage) {
+        if let dot {
+          Image(systemName: "circle.fill")
+            .font(LorvexDesign.Typography.tertiaryText)
+            .foregroundStyle(dot)
+        }
+        Text(verbatim: value)
+          .multilineTextAlignment(.trailing)
+        Image(systemName: "chevron.up.chevron.down")
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
+      }
+      .contentShape(Rectangle())
+    }
+    .menuStyle(.button)
+    .buttonStyle(.plain)
+    .menuIndicator(.hidden)
+    .accessibilityLabel(title)
+    .accessibilityValue(value)
+  }
+}
+
 /// The trailing Cancel / confirm button row shared by the draft sheets. Carries
 /// the Escape (`.cancelAction`) and Return (`.defaultAction`) shortcuts and the
 /// `<idPrefix>.cancel` / `<idPrefix>.confirm` accessibility identifiers, so each

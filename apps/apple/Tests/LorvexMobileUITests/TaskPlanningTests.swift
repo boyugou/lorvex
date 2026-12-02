@@ -150,6 +150,45 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testPriorityChipsSaveAndCancelIndependently() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    app.buttons["Capture"].firstMatch.tap()
+    let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+    title.tap()
+    title.typeText("Review the field notes")
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    open.tap()
+    let edit = app.buttons["Edit"]
+    XCTAssertTrue(edit.waitForExistence(timeout: 10))
+    edit.tap()
+
+    let high = app.buttons["task.edit.priority.P1"]
+    let low = app.buttons["task.edit.priority.P3"]
+    XCTAssertTrue(high.waitForExistence(timeout: 10))
+    high.tap()
+    XCTAssertTrue(high.isSelected)
+    attach(app, "High priority selected in Edit Task")
+    app.buttons["Save"].tap()
+    XCTAssertTrue(high.waitForNonExistence(timeout: 10))
+    edit.tap()
+    XCTAssertTrue(high.waitForExistence(timeout: 10))
+    XCTAssertTrue(high.isSelected)
+    low.tap()
+    XCTAssertTrue(low.isSelected)
+    app.buttons["Cancel"].tap()
+    XCTAssertTrue(low.waitForNonExistence(timeout: 10))
+    edit.tap()
+    XCTAssertTrue(high.waitForExistence(timeout: 10))
+    XCTAssertTrue(high.isSelected)
+  }
+
+  @MainActor
   private func openInboxRow(_ row: XCUIElement, in app: XCUIApplication) {
     let inbox = app.navigationBars["Inbox"]
     XCTAssertTrue(inbox.waitForExistence(timeout: 15))

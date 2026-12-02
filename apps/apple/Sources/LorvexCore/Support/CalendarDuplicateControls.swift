@@ -93,7 +93,7 @@ public struct CalendarEventCopyPicker: View {
       }
       .labelsHidden()
       #if os(macOS) || os(iOS)
-      .pickerStyle(.menu)
+      .pickerStyle(.menu)  // lorvex-design-token: allow — compact source chooser for merged calendar copies
       #endif
       .accessibilityLabel(CalendarDuplicateCopy.combined)
       .accessibilityIdentifier("calendar.event.sourceCopy")

@@ -767,9 +767,23 @@ func appStoreResolvesEditDraftTargetCalendarFromMirror() async throws {
     isRecurring: false)
   store.selectCalendarEvent(event)
 
-  await store.resolveDraftTargetCalendar(for: event)
+  await store.resolveDraftTargetCalendar(for: event).value
 
   #expect(store.draftCalendarTargetCalendarID == "work")
+
+  // A late mirror lookup cannot overwrite a menu choice, even a tap on the
+  // already-selected Lorvex default, or a freshly opened draft for this event.
+  for choice: String? in ["home", nil] {
+    store.prepareCalendarDraft(for: event)
+    let pending = store.resolveDraftTargetCalendar(for: event)
+    store.draftCalendarTargetCalendarID = choice
+    await pending.value
+    #expect(store.draftCalendarTargetCalendarID == choice)
+  }
+  let previousDraft = store.resolveDraftTargetCalendar(for: event)
+  store.prepareCalendarDraft(for: event)
+  await previousDraft.value
+  #expect(store.draftCalendarTargetCalendarID == nil)
 }
 
 // MARK: - CalendarEventExport mapping (pure)

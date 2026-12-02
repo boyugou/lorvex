@@ -8,7 +8,8 @@
   --surface-3: 218 211 198;
   --text-primary: 32 28 22;
   --text-secondary: 82 74 62;
-  --text-muted: 142 132 117;
+  --text-muted: 96 88 78;
+  --text-success: 43 102 36;
   --accent: 107 92 231;
   --accent-hover: 90 75 214;
   --accent-soft: 107 92 231;
@@ -605,16 +606,13 @@ a:focus-visible {
   font-weight: 600;
 }
 
-.mockup-task-deferred {
-  opacity: 0.5;
+.mockup-task-deferred .mockup-task-name,
+.mockup-task-muted .mockup-task-name {
+  color: rgb(var(--text-muted));
 }
 
 .mockup-task-deferred .mockup-task-time {
   font-style: italic;
-}
-
-.mockup-task-muted {
-  opacity: 0.7;
 }
 
 /* Interactive task checkboxes */
@@ -661,13 +659,12 @@ a:focus-visible {
 .mockup-checkbox:checked ~ .mockup-task-name {
   text-decoration: line-through;
   color: rgb(var(--text-muted));
-  opacity: 0.6;
 }
 
 .mockup-checkbox:checked ~ .mockup-task-time,
 .mockup-checkbox:checked ~ .mockup-task-badge,
 .mockup-checkbox:checked ~ .mockup-streak {
-  opacity: 0.4;
+  color: rgb(var(--text-muted));
 }
 
 @keyframes check-pop {
@@ -774,7 +771,7 @@ a:focus-visible {
 }
 
 .mcal-day:hover { background: rgb(var(--accent) / 0.06); }
-.mcal-other { color: rgb(var(--text-muted) / 0.4); }
+.mcal-other { color: rgb(var(--text-muted)); }
 
 .mcal-today {
   background: rgb(var(--accent) / 0.12);
@@ -881,7 +878,7 @@ a:focus-visible {
 .mockup-disclaimer {
   margin-top: 8px;
   font-size: 11px;
-  color: rgb(var(--text-muted) / 0.6);
+  color: rgb(var(--text-muted));
   text-align: center;
   font-style: italic;
 }
@@ -1150,7 +1147,6 @@ a:focus-visible {
   background: rgb(var(--surface-1) / 0.5);
   border-color: rgb(var(--surface-3) / 0.3);
   border-left: 3px solid rgb(var(--surface-3) / 0.4);
-  opacity: 0.75;
 }
 
 .paradigm-traditional h3 { color: rgb(var(--text-muted)); }
@@ -1293,8 +1289,7 @@ a:focus-visible {
   text-align: right;
 }
 
-.chat-schedule-deferred { opacity: 0.6; }
-.chat-schedule-deferred .chat-task { font-style: italic; }
+.chat-schedule-deferred .chat-task { color: rgb(var(--text-muted)); font-style: italic; }
 
 /* ── Steps Grid ──────────────────────────────────────── */
 
@@ -1450,7 +1445,7 @@ a:focus-visible {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgb(var(--text-muted) / 0.7);
+  color: rgb(var(--text-muted));
   margin-right: 4px;
 }
 
@@ -1649,8 +1644,8 @@ a:focus-visible {
   margin-bottom: 14px;
 }
 
-.release-planned { opacity: 0.45; }
-.release-available { color: rgb(74 150 60); font-weight: 600; }
+.release-planned .release-icon { color: rgb(var(--text-muted)); }
+.release-available { color: rgb(var(--text-success)); font-weight: 600; }
 .release-note { max-width: 36ch; }
 
 /* ── Links & Lists ───────────────────────────────────── */
@@ -1661,7 +1656,7 @@ a:focus-visible {
 .link-list a:hover { color: rgb(var(--accent-hover)); }
 .link-list a::before {
   content: "-> ";
-  color: rgb(var(--text-muted) / 0.6);
+  color: rgb(var(--text-muted));
   font-family: var(--font-mono);
   font-size: 12px;
 }

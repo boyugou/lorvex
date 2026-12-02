@@ -189,8 +189,9 @@ func todayControlPreviewUsesLocalizedSeed() {
 func widgetCompleteTaskIntentCarriesTaskTitleForSystemDisplay() {
   let intent = WidgetCompleteTaskIntent(taskID: "task-widget-title", title: "Review native widget")
 
-  #expect(intent.task.id == "task-widget-title")
-  #expect(intent.task.title == "Review native widget")
+  #expect(intent.taskID == "task-widget-title")
+  #expect(intent.task?.id == "task-widget-title")
+  #expect(intent.task?.title == "Review native widget")
   #expect(WidgetCompleteTaskIntent.openAppWhenRun == false)
 }
 

@@ -24,20 +24,28 @@ public struct WidgetCompleteTaskIntent: LorvexWidgetActionIntent {
     title: LocalizedStringResource(
       "widget.intent.parameter.task", defaultValue: "Task", table: "Localizable",
       bundle: WidgetSupportL10n.bundle))
-  public var task: WidgetTaskEntity
+  public var task: WidgetTaskEntity?
 
-  public init() {
-    task = WidgetTaskEntity(id: "")
-  }
+  // WidgetKit can replay archived actions after an upgrade. Keep the old entity
+  // for those actions, and carry the database ID directly for new buttons.
+  @Parameter(
+    title: LocalizedStringResource(
+      "widget.intent.parameter.task", defaultValue: "Task", table: "Localizable",
+      bundle: WidgetSupportL10n.bundle))
+  public var taskID: String?
+
+  public init() {}
 
   public init(taskID: String, title: String = "") {
+    self.taskID = taskID
     task = WidgetTaskEntity(id: taskID, title: title)
   }
 
   public func perform() async throws -> some IntentResult & ProvidesDialog {
+    let id = taskID ?? task?.id ?? ""
     let core = LorvexCoreRuntimeFactory.makeForWidget()
     let title = try await LorvexSystemIntentRunner.completeTask(
-      id: task.id,
+      id: id,
       core: core
     )
     // This intent runs in the widget extension process, outside the app's
@@ -46,7 +54,7 @@ public struct WidgetCompleteTaskIntent: LorvexWidgetActionIntent {
     // when the re-plan below cannot read the store; the coordinator then signals
     // any open app window, publishes the snapshot, and re-plans the reminders,
     // arming a repeat's next occurrence.
-    await ReminderWithdrawal.live.withdrawTaskReminders(taskID: task.id)
+    await ReminderWithdrawal.live.withdrawTaskReminders(taskID: id)
     await WidgetIntentPostCommitCoordinator.live().finish(core: core)
     return .result(
       dialog: IntentDialog(

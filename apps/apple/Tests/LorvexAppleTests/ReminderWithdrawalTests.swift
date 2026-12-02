@@ -178,7 +178,7 @@ struct ReminderWithdrawalTests {
   func widgetIntentsWithdrawAfterTheirWrite() throws {
     let task = try String(
       contentsOfFile: "Sources/LorvexWidgetIntents/WidgetCompleteTaskIntent.swift", encoding: .utf8)
-    #expect(task.contains("ReminderWithdrawal.live.withdrawTaskReminders(taskID: task.id)"))
+    #expect(task.contains("ReminderWithdrawal.live.withdrawTaskReminders(taskID: id)"))
     let habit = try String(
       contentsOfFile: "Sources/LorvexWidgetIntents/WidgetCompleteHabitIntent.swift", encoding: .utf8)
     #expect(

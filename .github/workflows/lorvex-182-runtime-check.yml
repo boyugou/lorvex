@@ -21,7 +21,7 @@ jobs:
           xcodebuild -version
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
           source script/lib_xcode_package_lock.sh
-          project="$RUNNER_TEMP/lorvex-project"
+          project="$PWD/dist/lorvex-runtime-project"
           mkdir -p "$project"
           xcodegen --spec Config/XcodeGen/project.yml --project "$project" --project-root "$PWD" --quiet
           project="$project/LorvexAppleNative.xcodeproj"

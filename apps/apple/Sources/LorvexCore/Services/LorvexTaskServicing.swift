@@ -108,6 +108,12 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
     limit: Int, offset: Int
   ) async throws -> TaskSearchResult
 
+  /// Searches open and started tasks within the current queue (available and
+  /// never deferred) or the previously deferred queue, including started tasks.
+  func searchActionableTasks(
+    query: String, listID: String?, priority: Int?, deferred: Bool, limit: Int, offset: Int
+  ) async throws -> TaskSearchResult
+
   /// Returns tasks surfaced by the core as deferred, preserving core pagination
   /// and list scoping semantics.
   func getDeferredTasks(listID: LorvexList.ID?, limit: Int, offset: Int) async throws

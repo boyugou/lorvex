@@ -382,6 +382,14 @@ extension TaskRepo {
         args.append(priority)
         conditions.append("t.priority = ?\(args.count)")
       }
+      if let deferred = pred.previouslyDeferred {
+        conditions.append(deferred ? "t.defer_count > 0" : "t.defer_count = 0")
+      }
+      if let day = pred.visibleOn {
+        args.append(day)
+        conditions.append(TaskReadBuckets.availableVisibilityPredicate(
+          taskAlias: "t", datePlaceholder: "?\(args.count)"))
+      }
       if pred.requiresScheduledDate {
         conditions.append("COALESCE(t.planned_date, t.due_date) IS NOT NULL")
       }

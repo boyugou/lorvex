@@ -233,24 +233,8 @@ extension AppStore {
     guard requestGeneration == taskWorkspaceStorage.loadRequestGeneration else { return }
     // Replacing the buckets supersedes any page append still in flight.
     taskWorkspaceStorage.loadGeneration &+= 1
-    // The open section shows every actionable task (open + started); the
-    // Deferred lane is the defer_count-based `get_deferred_tasks` cut (and,
-    // under a text search, the open matches narrowed to `defer_count > 0` —
-    // see `taskWorkspacePage`). Keep the two disjoint by id so a
-    // repeatedly-deferred task appears only under Deferred — in both search and
-    // non-search modes — without hiding planned-but-never-deferred tasks from
-    // open.
-    let deferredIDs = Set(pages.1.tasks.map(\.id))
-    // Hidden (defer-until) tasks surface only under Scheduled. The real core
-    // already excludes them from the open list query; keep the workspace
-    // correct even against a backend that doesn't (e.g. the in-memory fake) by
-    // subtracting them from open here, mirroring the deferred treatment.
-    let scheduledIDs = Set(pages.2.tasks.map(\.id))
-    let openTasks = pages.0.tasks.filter {
-      !deferredIDs.contains($0.id) && !scheduledIDs.contains($0.id)
-    }
     func applyBuckets() {
-      taskWorkspaceStorage.openTasks = openTasks
+      taskWorkspaceStorage.openTasks = pages.0.tasks
       taskWorkspaceStorage.deferredTasks = pages.1.tasks
       taskWorkspaceStorage.scheduledTasks = pages.2.tasks
       taskWorkspaceStorage.completedTasks = pages.3.tasks
@@ -265,7 +249,7 @@ extension AppStore {
     // deferred, or moved task) animates, so the row settles out of the queue
     // instead of vanishing; a first load, a new search, or a change over many
     // rows replaces the rows at once.
-    let sections = [openTasks, pages.1.tasks, pages.2.tasks, pages.3.tasks, pages.4.tasks, pages.5.tasks]
+    let sections = [pages.0.tasks, pages.1.tasks, pages.2.tasks, pages.3.tasks, pages.4.tasks, pages.5.tasks]
     if taskWorkspaceStorage.animatesReplacingSections(with: sections, query: filter.text) {
       lorvexAnimated(TaskRowChangeAnimation.animation) { applyBuckets() }
     } else {
@@ -414,16 +398,7 @@ extension AppStore {
     taskWorkspaceStorage.blockedTaskIDs.formUnion(page.blockedTaskIDs)
     switch status {
     case .open:
-      // Mirror the disjoint-by-id rule from the full load (non-search only) so a
-      // deferred or hidden task appended on "load more" doesn't double-appear in
-      // open.
-      let excludedIDs =
-        trimmedSearchText.isEmpty
-        ? Set(taskWorkspaceStorage.deferredTasks.map(\.id))
-          .union(taskWorkspaceStorage.scheduledTasks.map(\.id))
-        : Set<LorvexTask.ID>()
-      taskWorkspaceStorage.openTasks.append(
-        contentsOf: page.tasks.filter { !excludedIDs.contains($0.id) })
+      taskWorkspaceStorage.openTasks.append(contentsOf: page.tasks)
       taskWorkspaceStorage.openNextOffset = page.nextOffset
     case .deferred:
       taskWorkspaceStorage.deferredTasks.append(contentsOf: page.tasks)

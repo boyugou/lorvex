@@ -138,7 +138,7 @@ extension SwiftLorvexCoreService {
       // a non-`all` availability filter is requested (buildWhereClause ignores
       // it otherwise), so a plain list never pays the timezone lookup.
       let today = availability == .all ? nil : try WorkflowTimezone.todayYmdForConn(db)
-      let query = TaskRepo.ListTasksQuery(
+      var query = TaskRepo.ListTasksQuery(
         listId: request.listID.trimmedNilIfEmpty,
         status: Self.statusListFilter(request.status),
         priority: request.priority.map { UInt8(max(1, min(3, $0))) },
@@ -164,6 +164,7 @@ extension SwiftLorvexCoreService {
         sortDirection: Self.sortDirection(request.sortDirection),
         limit: UInt32(clampedLimit),
         offset: UInt32(clampedOffset))
+      query.excludesDeferred = request.excludesDeferred
       let result = try TaskRepo.Read.listTasks(db, query: query)
       let tasks = try Self.enrich(db, rows: result.rows)
       return Self.pageResult(
@@ -183,14 +184,34 @@ extension SwiftLorvexCoreService {
     query: String, status: String, listID: String?, priority: Int?, requiresScheduledDate: Bool,
     limit: Int, offset: Int
   ) async throws -> TaskSearchResult {
+    let predicate = SearchPredicate(
+      query: query, statusFilter: Self.statusSearchFilter(status), listFilter: listID.map { [$0] },
+      priority: priority, requiresScheduledDate: requiresScheduledDate)
+    return try searchTaskPage(predicate, limit: limit, offset: offset)
+  }
+
+  public func searchActionableTasks(
+    query: String, listID: String?, priority: Int?, deferred: Bool, limit: Int, offset: Int
+  ) async throws -> TaskSearchResult {
+    var predicate = SearchPredicate(
+      query: query, statusFilter: Self.statusSearchFilter(LorvexTask.Status.actionableFilter),
+      listFilter: listID.map { [$0] }, priority: priority)
+    predicate.previouslyDeferred = deferred
+    return try searchTaskPage(predicate, limit: limit, offset: offset)
+  }
+
+  private func searchTaskPage(
+    _ request: SearchPredicate, limit: Int, offset: Int
+  ) throws -> TaskSearchResult {
     return try read { db in
       let clampedLimit = min(max(1, limit), 500)
       // Upper-bound the offset so the UInt32 narrowing below can never trap on a
       // hostile/huge `offset` from an MCP client (saturates instead of crashing).
       let clampedOffset = min(max(0, offset), Int(UInt32.max))
-      let predicate = SearchPredicate(
-        query: query, statusFilter: Self.statusSearchFilter(status),
-        listFilter: listID.map { [$0] }, priority: priority, requiresScheduledDate: requiresScheduledDate)
+      var predicate = request
+      if predicate.previouslyDeferred == false {
+        predicate.visibleOn = try WorkflowTimezone.todayYmdForConn(db)
+      }
       let page = Pagination(limit: UInt32(clampedLimit), offset: UInt32(clampedOffset))
       let result = try TaskRepo.Search.searchTasksWithFallback(
         db, predicate: predicate, page: page)
@@ -199,7 +220,7 @@ extension SwiftLorvexCoreService {
         returned: tasks.count, totalMatching: Int(result.totalMatching),
         limit: clampedLimit, offset: clampedOffset)
       return TaskSearchResult(
-        query: query,
+        query: predicate.query,
         tasks: tasks,
         totalMatching: Int(result.totalMatching),
         returned: meta.returned,

@@ -40,6 +40,9 @@ public struct SearchPredicate: Sendable, Equatable {
   public var tagFilter: [String]?
   public var priority: Int?
   public var requiresScheduledDate: Bool
+  /// Optional collection membership, applied before ranking, count and pagination.
+  public var previouslyDeferred: Bool? = nil
+  public var visibleOn: String? = nil
 
   public init(
     query: String,

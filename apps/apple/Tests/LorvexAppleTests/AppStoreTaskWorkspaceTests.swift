@@ -204,7 +204,7 @@ func taskWorkspaceDeferredSearchDoesNotFilterOnlyTheFirstDeferredPage() async th
 
 @MainActor
 @Test
-func taskWorkspaceDeferredSearchFillsPageAcrossLocallyFilteredRawPages() async throws {
+func taskWorkspaceDeferredSearchFindsAMatchBeyond500OtherMatches() async throws {
   let core = try await makeSeededInMemoryCore()
   for index in 0..<500 {
     _ = try await core.createTask(title: "Open raw match \(index)", notes: "deferred-paging-token")
@@ -250,6 +250,11 @@ func taskWorkspaceLoadsAdditionalCoreBackedSearchPages() async throws {
   }
 
   let store = AppStore(core: core)
+  let future = try #require(store.deferStorageDate(daysFromNow: 5))
+  let deferred = try await core.createTask(title: "Paged Mac Workspace deferred", notes: "paged-mac-token")
+  _ = try await core.deferTask(id: deferred.id, until: future)
+  let hidden = try await core.createTask(.init(
+    title: "Paged Mac Workspace hidden", notes: "paged-mac-token", availableFrom: future))
   store.searchText = "paged-mac-token"
   await store.loadTaskWorkspace()
 
@@ -259,7 +264,9 @@ func taskWorkspaceLoadsAdditionalCoreBackedSearchPages() async throws {
   await store.loadMoreTaskWorkspace(status: .open)
 
   #expect(store.taskWorkspaceOpenTasks.count == 501)
-  #expect(store.taskWorkspaceOpenTasks.map(\.id).contains(createdIDs.last ?? ""))
+  #expect(Set(store.taskWorkspaceOpenTasks.map(\.id)) == Set(createdIDs))
+  #expect(store.taskWorkspaceDeferredTasks.map(\.id) == [deferred.id])
+  #expect(store.taskWorkspaceScheduledTasks.map(\.id) == [hidden.id])
   #expect(!store.taskWorkspaceHasMore(status: .open))
 }
 

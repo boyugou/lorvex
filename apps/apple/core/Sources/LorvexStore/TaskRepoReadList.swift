@@ -171,6 +171,7 @@ extension TaskRepo {
     /// Defer-until visibility. Effective only on the OPEN lane with ``today``
     /// set; otherwise no `available_from` visibility predicate is emitted.
     public var availability: TaskAvailabilityFilter
+    public var excludesDeferred = false
     /// Canonical `YYYY-MM-DD` reference for ``availability``. `nil` disables the
     /// visibility predicate (the lane is never silently truncated).
     public var today: String?
@@ -317,6 +318,9 @@ extension TaskRepo.Read {
       }
     }
 
+    if query.excludesDeferred {
+      out += " AND defer_count = 0"
+    }
     if let listId = query.listId {
       out += " AND list_id = ?"
       values.append(listId)

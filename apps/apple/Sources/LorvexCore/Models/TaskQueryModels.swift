@@ -73,6 +73,7 @@ public struct TaskListQueryRequest: Equatable, Sendable {
   /// tasks unless overdue), `hidden` (only not-yet-available, non-overdue tasks),
   /// or `all`/nil (no filter). Ignored for non-open status lanes.
   public var availability: String?
+  public var excludesDeferred = false
   public var requiresScheduledDate: Bool
   public var scheduledFrom: String?
   public var scheduledTo: String?

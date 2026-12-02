@@ -105,6 +105,13 @@ extension StubCoreService {
       requiresScheduledDate: requiresScheduledDate, limit: limit, offset: offset)
   }
 
+  func searchActionableTasks(
+    query: String, listID: String?, priority: Int?, deferred: Bool, limit: Int, offset: Int
+  ) async throws -> TaskSearchResult {
+    try await preview.searchActionableTasks(
+      query: query, listID: listID, priority: priority, deferred: deferred, limit: limit, offset: offset)
+  }
+
   func listTasks(query: TaskListQueryRequest) async throws -> TaskPageResult {
     listTasksCallCount += 1
     if let listTasksError { throw listTasksError }

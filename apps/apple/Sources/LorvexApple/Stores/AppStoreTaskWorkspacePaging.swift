@@ -20,7 +20,7 @@ extension AppStore {
   ) async throws -> TaskWorkspacePage {
     let needsLocalFilter = filter.priority == .p2
       || (status == .scheduled && (filter.listID != nil || filter.priority != nil || !filter.text.isEmpty))
-      || (status == .deferred && (filter.priority != nil || !filter.text.isEmpty))
+      || (status == .deferred && filter.priority != nil && filter.text.isEmpty)
     var cursor: Int? = offset
     var matches: [LorvexTask] = []
     scan: while let start = cursor {
@@ -37,7 +37,6 @@ extension AppStore {
           if let listID = filter.listID, task.listID != listID { continue }
           if !filter.text.isEmpty, !task.matchesSearch(filter.text) { continue }
         }
-        if status == .deferred, !filter.text.isEmpty, task.deferCount == 0 { continue }
         if matches.count == limit {
           // A visible next page starts at this matching source row. Scanning
           // past trailing nonmatches also keeps an empty "Load More" away.
@@ -58,7 +57,18 @@ extension AppStore {
       result = try await core.getHiddenScheduledTasks(limit: limit, offset: offset)
     } else if status == .deferred, filter.text.isEmpty {
       result = try await core.getDeferredTasks(listID: filter.listID, limit: limit, offset: offset)
-    } else if !filter.text.isEmpty, filter.listID == nil || status == .deferred {
+    } else if !filter.text.isEmpty, status == .deferred || (status == .open && filter.listID == nil) {
+      let search = try await core.searchActionableTasks(
+        query: filter.text, listID: filter.listID, priority: filter.corePriority,
+        deferred: status == .deferred, limit: limit, offset: offset)
+      return TaskWorkspacePage(tasks: search.tasks, nextOffset: search.nextOffset)
+    } else if status == .open {
+      var query = TaskListQueryRequest(
+        status: status.coreStatusRawValue, listID: filter.listID, priority: filter.corePriority,
+        text: filter.text, availability: "visible", limit: limit, offset: offset)
+      query.excludesDeferred = true
+      result = try await core.listTasks(query: query)
+    } else if !filter.text.isEmpty, filter.listID == nil {
       let search = try await core.searchTasks(
         query: filter.text, status: status.coreStatusRawValue, listID: filter.listID,
         priority: filter.corePriority, requiresScheduledDate: false, limit: limit, offset: offset)

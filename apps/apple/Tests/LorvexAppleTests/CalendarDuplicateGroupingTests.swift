@@ -167,7 +167,8 @@ struct CalendarDuplicateGroupingTests {
     #expect(CalendarDuplicateGrouping.remembered(in: defaults) == .off)
     store.calendarDuplicateGrouping = .strict
     #expect(store.calendarTimeline?.events.count == 1)
-    #expect(store.rawCalendarTimeline?.events.count == 2)
+    store.calendarDuplicateGrouping = .off
+    #expect(store.calendarTimeline?.events.map(\.id) == ["one", "two"])
   }
 
   @Test @MainActor func macSettingAndSelectionRetainAllCopies() async throws {
@@ -176,16 +177,27 @@ struct CalendarDuplicateGroupingTests {
     let a = Self.event("one")
     let b = Self.event("two", calendar: "b")
     store.calendarTimeline = .init(
-      from: "2026-11-16", to: "2026-11-16", events: [a, b],
+      from: "2026-11-16", to: "2026-11-16", events: [b, a],
       truncated: false, nextOffset: nil)
     store.selectCalendarEvent(b)
     #expect(Set(store.selectedCalendarEvent?.displayCopies.map(\.id) ?? []) == [a.id, b.id])
     #expect(store.selectedCalendarEvent?.id == b.id)
     store.calendarDuplicateGrouping = .off
-    #expect(store.calendarTimeline?.events == [a, b])
+    #expect(store.calendarTimeline?.events == [b, a])
     #expect(store.selectedCalendarEvent?.id == "two")
     store.calendarDuplicateGrouping = .strict
     #expect(Set(store.selectedCalendarEvent?.displayCopies.map(\.id) ?? []) == [a.id, b.id])
     #expect(CalendarDuplicateGrouping.remembered(in: defaults) == .strict)
+
+    var edited = b
+    edited.title = "Team planning"
+    store.calendarTimeline = .init(
+      from: a.startDate, to: a.startDate, events: [edited, a], truncated: false, nextOffset: nil)
+    #expect(store.calendarTimeline?.events == [edited, a])
+    #expect(store.selectedCalendarEvent?.title == edited.title)
+    store.calendarTimeline = nil
+    store.calendarDuplicateGrouping = .off
+    #expect(store.calendarTimeline == nil)
+    #expect(store.selectedCalendarEvent == nil)
   }
 }

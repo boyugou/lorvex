@@ -97,13 +97,17 @@ public final class MobileStore {
   var milestoneCelebration: MobileHabitMilestoneCelebration?
   /// A day-only read when the browsed window cannot supply today’s complete agenda.
   var separateTodayTimeline: CalendarTimelineSnapshot?
-  var rawCalendarTimeline: CalendarTimelineSnapshot?
+  private var timelinePresentation: CalendarTimelinePresentation?
   public internal(set) var calendarTimeline: CalendarTimelineSnapshot? {
-    get { rawCalendarTimeline?.groupingDuplicates(calendarDuplicateGrouping) }
-    set { rawCalendarTimeline = newValue?.groupingDuplicates(.off) }
+    get { timelinePresentation?.displayed }
+    set { timelinePresentation = newValue.map { .init($0, grouping: calendarDuplicateGrouping) } }
   }
   public var calendarDuplicateGrouping: CalendarDuplicateGrouping {
-    didSet { defaults.set(calendarDuplicateGrouping.rawValue, forKey: CalendarDuplicateGrouping.preferenceKey) }
+    didSet {
+      defaults.set(calendarDuplicateGrouping.rawValue, forKey: CalendarDuplicateGrouping.preferenceKey)
+      guard oldValue != calendarDuplicateGrouping else { return }
+      timelinePresentation?.regroup(calendarDuplicateGrouping)
+    }
   }
   /// Tasks completed on the logical today, for Today's facts line.
   var doneTodayCount = 0

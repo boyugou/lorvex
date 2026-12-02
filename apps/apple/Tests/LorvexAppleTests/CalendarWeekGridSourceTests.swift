@@ -59,24 +59,15 @@ func calendarWeekGridDaySeparatorsDoNotConsumeColumnWidth() throws {
 }
 
 @Test
-func calendarWeekGridCursorsUseCursorRectsInsteadOfPushPop() throws {
-  // The grid's pointer cursors go through one shared cursor-rect view. Cursor
-  // rects compose (the topmost rect under the pointer wins) so an event block's
-  // pointing-hand and its resize handles coexist — unlike NSCursor.push()/pop(),
-  // which fight each other and can leak when a block scrolls away mid-hover.
+func calendarWeekGridUsesNativePointerStyles() throws {
   let source = try String(
     contentsOf: packageRoot()
       .appending(path: "Sources/LorvexApple/Views/CalendarWeekGridComponents.swift"),
     encoding: .utf8
   )
 
-  #expect(source.contains("NSViewRepresentable"))
-  #expect(source.contains("resetCursorRects()"))
-  #expect(source.contains("addCursorRect(bounds, cursor: cursor)"))
-  #expect(source.contains("CalendarCursorView(cursor: .resizeUpDown)"))
-  #expect(source.contains("CalendarCursorView(cursor: .pointingHand)"))
-  #expect(!source.contains("NSCursor.resizeUpDown.push()"))
-  #expect(!source.contains("NSCursor.pop()"))
+  #expect(source.contains("pointerStyle(.rowResize)"))
+  #expect(source.contains("pointerStyle(.link)"))
 }
 
 @Test

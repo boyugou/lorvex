@@ -156,41 +156,13 @@ struct CalendarWeekAuthorizeOverlay: View {
 
 // MARK: - Pointer cursors
 
-#if os(macOS)
-/// Applies a fixed AppKit cursor over its content via cursor rects. Unlike
-/// `NSCursor.push()/pop()`, cursor rects compose predictably — the topmost rect
-/// under the pointer wins — so an event block's pointing-hand cursor and its
-/// resize handles' resize cursor coexist, and a block that scrolls away or
-/// collapses mid-hover can't leak a pushed cursor onto the rest of the UI.
-struct CalendarCursorView: NSViewRepresentable {
-  let cursor: NSCursor
-
-  final class CursorView: NSView {
-    var cursor: NSCursor = .arrow
-    override func resetCursorRects() {
-      super.resetCursorRects()
-      addCursorRect(bounds, cursor: cursor)
-    }
-  }
-
-  func makeNSView(context: Context) -> CursorView {
-    let view = CursorView(frame: .zero)
-    view.cursor = cursor
-    view.wantsLayer = false
-    return view
-  }
-
-  func updateNSView(_ nsView: CursorView, context: Context) { nsView.cursor = cursor }
-}
-#endif
-
 extension View {
   /// The pointing-hand cursor over a clickable calendar item (event block,
   /// all-day pill). A no-op off macOS.
   @ViewBuilder
   func calendarPointingHandCursor() -> some View {
     #if os(macOS)
-      overlay(CalendarCursorView(cursor: .pointingHand).allowsHitTesting(false))
+      pointerStyle(.link)
     #else
       self
     #endif
@@ -201,7 +173,7 @@ extension View {
   @ViewBuilder
   func calendarResizeCursor() -> some View {
     #if os(macOS)
-      overlay(CalendarCursorView(cursor: .resizeUpDown).allowsHitTesting(false))
+      pointerStyle(.rowResize)
     #else
       self
     #endif

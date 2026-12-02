@@ -5,7 +5,7 @@ import LorvexCore
 /// the tasks drawn in its window, and what the workspace has selected. The
 /// event form's draft fields live in ``AppStoreCalendarDraftStorage``.
 @MainActor struct AppStoreCalendarStorage {
-  var calendarTimeline: CalendarTimelineSnapshot?
+  var timelinePresentation: CalendarTimelinePresentation?
   /// The loaded window's tasks, planned (or, unplanned, due) in it; a task
   /// with a time is drawn on the time axis of its planned day.
   var calendarScheduledTasks: [LorvexTask]?
@@ -31,7 +31,7 @@ import LorvexCore
   mutating func reset() {
     timelineLoadToken &+= 1
     requestedWindow = nil
-    calendarTimeline = nil
+    timelinePresentation = nil
     calendarScheduledTasks = nil
     unplanned.reset()
     selectedCalendarEventID = nil

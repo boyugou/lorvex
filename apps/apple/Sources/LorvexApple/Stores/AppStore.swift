@@ -16,7 +16,11 @@ final class AppStore {
   var listsStorage = AppStoreListsStorage()
   var calendarStorage = AppStoreCalendarStorage()
   var calendarDuplicateGrouping: CalendarDuplicateGrouping {
-    didSet { defaults.set(calendarDuplicateGrouping.rawValue, forKey: CalendarDuplicateGrouping.preferenceKey) }
+    didSet {
+      defaults.set(calendarDuplicateGrouping.rawValue, forKey: CalendarDuplicateGrouping.preferenceKey)
+      guard oldValue != calendarDuplicateGrouping else { return }
+      calendarStorage.timelinePresentation?.regroup(calendarDuplicateGrouping)
+    }
   }
   var calendarDraftStorage = AppStoreCalendarDraftStorage()
   var taskDetailStorage = AppStoreTaskDetailStorage()

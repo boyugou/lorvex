@@ -3,8 +3,8 @@ import LorvexCore
 
 extension AppStore {
   var calendarTimeline: CalendarTimelineSnapshot? {
-    get { calendarStorage.calendarTimeline?.groupingDuplicates(calendarDuplicateGrouping) }
-    set { calendarStorage.calendarTimeline = newValue?.groupingDuplicates(.off) }
+    get { calendarStorage.timelinePresentation?.displayed }
+    set { calendarStorage.timelinePresentation = newValue.map { .init($0, grouping: calendarDuplicateGrouping) } }
   }
 
   /// A count that changes each time the calendar timeline starts a load, which

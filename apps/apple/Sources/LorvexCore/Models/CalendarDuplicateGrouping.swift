@@ -14,7 +14,7 @@ public enum CalendarDuplicateGrouping: String, CaseIterable, Sendable {
   /// Groups fully readable imported copies from distinct known calendars.
   /// Same-calendar ambiguity leaves the entire matching set visible.
   public func events(_ input: [CalendarTimelineEvent]) -> [CalendarTimelineEvent] {
-    let events = input.flatMap(\.displayCopies)
+    let events = input.contains { !$0.combinedEventCopies.isEmpty } ? input.flatMap(\.displayCopies) : input
     guard self != .off else { return events }
     var matches: [MatchKey: [Int]] = [:]
     for (index, event) in events.enumerated() {
@@ -36,6 +36,7 @@ public enum CalendarDuplicateGrouping: String, CaseIterable, Sendable {
       replacements[firstIndex] = representative
       hidden.formUnion(indices.dropFirst())
     }
+    guard !hidden.isEmpty else { return events }
     return events.enumerated().compactMap { index, event in
       hidden.contains(index) ? nil : replacements[index] ?? event
     }
@@ -125,5 +126,21 @@ extension CalendarTimelineSnapshot {
     var snapshot = self
     snapshot.events = mode.events(events)
     return snapshot
+  }
+}
+
+/// Retains the imported order so changing the duplicate preference can restore
+/// every copy. Views read the grouped snapshot many times during layout.
+public struct CalendarTimelinePresentation: Sendable {
+  private let ungrouped: CalendarTimelineSnapshot
+  public private(set) var displayed: CalendarTimelineSnapshot
+
+  public init(_ snapshot: CalendarTimelineSnapshot, grouping: CalendarDuplicateGrouping) {
+    ungrouped = snapshot.groupingDuplicates(.off)
+    displayed = grouping == .off ? ungrouped : ungrouped.groupingDuplicates(grouping)
+  }
+
+  public mutating func regroup(_ grouping: CalendarDuplicateGrouping) {
+    displayed = grouping == .off ? ungrouped : ungrouped.groupingDuplicates(grouping)
   }
 }

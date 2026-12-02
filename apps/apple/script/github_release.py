@@ -46,7 +46,7 @@ Lorvex for Mac, built from the same source as the TestFlight build {version} ({b
 
 Requires a Mac with Apple silicon and macOS {minimum_macos} or later. The app is signed with a Developer ID certificate and notarized by Apple.
 
-## What changed since {version} ({previous})
+## What changed{since}
 
 {placeholder}
 
@@ -160,26 +160,23 @@ def source_minimum_macos(commit: str, version: str, build: int) -> str:
     return values["MIN_SYSTEM_VERSION"]
 
 
-def previous_build(build: int, version: str) -> int:
-    """The newest tagged build of `version` before `build`, local or on GitHub:
-    `publish` creates each release's tag on GitHub, so a checkout that never
-    fetched it would otherwise name an older release."""
-    local = run(["git", "tag", "--list", f"v{version}+*"]).splitlines()
-    remote = run(
-        ["git", "ls-remote", "--tags", "--refs", "origin", f"v{version}+*"], check=False
-    ).splitlines()
-    return newest_build_before(build, local + [line.split("refs/tags/")[-1] for line in remote])
+def previous_release_suffix(build: int) -> str:
+    """Use the release's actual version when build numbers cross version trains."""
+    local = run(["git", "tag", "--list", "v*+*"]).splitlines()
+    remote = run(["git", "ls-remote", "--tags", "--refs", "origin", "v*+*"], check=False).splitlines()
+    return changes_since(build, local + [line.split("refs/tags/")[-1] for line in remote])
 
 
-def newest_build_before(build: int, tags: list[str]) -> int:
-    """The highest build number among `tags` (`v<version>+<build>`) below
-    `build`, or `build - 1` when none is."""
+def changes_since(build: int, tags: list[str]) -> str:
     earlier = []
     for tag in tags:
-        number = tag.rsplit("+", 1)[-1]
-        if number.isdigit() and int(number) < build:
-            earlier.append(int(number))
-    return max(earlier) if earlier else build - 1
+        match = re.fullmatch(r"v(\d+\.\d+\.\d+)\+(\d+)", tag)
+        if match and int(match[2]) < build:
+            earlier.append((int(match[2]), match[1]))
+    if not earlier:
+        return ""
+    number, version = max(earlier)
+    return f" since {version} ({number})"
 
 
 def command_notes(build: int, legacy_commit: str | None = None) -> int:
@@ -191,7 +188,7 @@ def command_notes(build: int, legacy_commit: str | None = None) -> int:
         NOTES_TEMPLATE.format(
             version=version,
             build=build,
-            previous=previous_build(build, version),
+            since=previous_release_suffix(build),
             placeholder=PLACEHOLDER,
             minimum_macos=minimum_macos,
             dmg=ASSET_DMG,

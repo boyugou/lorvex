@@ -243,7 +243,7 @@ public struct MobileStoreTasksHomeView: View {
         Text(String(localized: "destination.lists", defaultValue: "Lists", table: "Localizable", bundle: MobileL10n.bundle))
           .font(LorvexDesign.Typography.pageLabel)
           .textCase(nil)
-          .listRowInsets(.horizontal, 0)
+          .mobileFlushHorizontalRowInsets()
       }
 
       MobileListArchivedSection(

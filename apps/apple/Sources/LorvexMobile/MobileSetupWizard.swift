@@ -145,7 +145,7 @@ public struct MobileSetupWizard: View {
         title: String(localized: "setup.sync.off.title", defaultValue: "Off whenever you like", table: "Localizable", bundle: MobileL10n.bundle),
         detail: String(localized: "setup.sync.off.detail", defaultValue: "Turn syncing off anytime in Settings. Your data stays on this device.", table: "Localizable", bundle: MobileL10n.bundle))
     }
-    .safeAreaBar(edge: .bottom) {
+    .setupFooter {
       actionStack {
         primaryButton(String(localized: "setup.sync.turn_on", defaultValue: "Turn On iCloud Sync", table: "Localizable", bundle: MobileL10n.bundle)) {
           turnOnCloudSync()
@@ -188,7 +188,7 @@ public struct MobileSetupWizard: View {
         .frame(maxWidth: .infinity)
     }
     .task { await permissionsViewModel.refresh() }
-    .safeAreaBar(edge: .bottom) {
+    .setupFooter {
       notificationsActions
     }
   }
@@ -256,7 +256,7 @@ public struct MobileSetupWizard: View {
         title: String(localized: "setup.done.assistant.title", defaultValue: "Or let your assistant add it", table: "Localizable", bundle: MobileL10n.bundle),
         detail: String(localized: "setup.done.assistant.detail", defaultValue: "Connect Claude or another assistant in Lorvex’s settings on your Mac, and it adds tasks and plans your day with you.", table: "Localizable", bundle: MobileL10n.bundle))
     }
-    .safeAreaBar(edge: .bottom) {
+    .setupFooter {
       actionStack {
         primaryButton(String(localized: "setup.get_started", defaultValue: "Get Started", table: "Localizable", bundle: MobileL10n.bundle)) {
           preferences.complete()
@@ -423,5 +423,16 @@ private struct SetupPresentationSize: PresentationSizing {
   func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize {
     if largeText { return PagePresentationSizing.page.proposedSize(for: root, context: context) }
     return AutomaticPresentationSizing.automatic.proposedSize(for: root, context: context)
+  }
+}
+
+private extension View {
+  @ViewBuilder
+  func setupFooter<Footer: View>(@ViewBuilder content: () -> Footer) -> some View {
+    if #available(iOS 26, *) {
+      safeAreaBar(edge: .bottom, content: content)
+    } else {
+      safeAreaInset(edge: .bottom, content: content)
+    }
   }
 }

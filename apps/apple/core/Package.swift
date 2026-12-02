@@ -20,8 +20,8 @@ let package = Package(
     // (../Package.swift).
     defaultLocalization: "en",
     platforms: [
-        .macOS("26.0"),
-        .iOS("26.0"),
+        .macOS(.v15),
+        .iOS(.v18),
         .watchOS("26.0")
     ],
     products: [

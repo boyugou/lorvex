@@ -91,7 +91,11 @@ struct SettingsView: View {
       SettingsDetailPage(category: selectedCategory) {
         settingsContent(for: selectedCategory)
       }
-      .toolbar { ToolbarSpacer(.flexible) }
+      .toolbar {
+        if #available(macOS 26, *) {
+          ToolbarSpacer(.flexible)
+        }
+      }
       .task(id: selectedCategory) {
         switch selectedCategory {
         case .cloudSync:

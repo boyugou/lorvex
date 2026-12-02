@@ -10,8 +10,8 @@ let package = Package(
     name: "LorvexApple",
     defaultLocalization: "en",
     platforms: [
-        .macOS("26.0"),
-        .iOS("26.0"),
+        .macOS(.v15),
+        .iOS(.v18),
         .watchOS("26.0")
     ],
     products: [

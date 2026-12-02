@@ -28,8 +28,7 @@ struct MobileListScopeChrome: ViewModifier {
   }
 
   func body(content: Content) -> some View {
-    content
-      .navigationSubtitle(list?.description ?? "")
+    subtitle(content)
       .toolbar {
         if let list, !isBatchSelecting {
           ToolbarItem(placement: .primaryAction) {
@@ -44,6 +43,15 @@ struct MobileListScopeChrome: ViewModifier {
           isPresented: Binding(get: { editingList != nil }, set: { if !$0 { editingList = nil } })
         )
       }
+  }
+
+  @ViewBuilder
+  private func subtitle(_ content: Content) -> some View {
+    if #available(iOS 26, *) {
+      content.navigationSubtitle(list?.description ?? "")
+    } else {
+      content
+    }
   }
 
   private func actionsMenu(_ list: LorvexList) -> some View {

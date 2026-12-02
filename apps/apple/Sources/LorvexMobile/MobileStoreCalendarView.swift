@@ -59,7 +59,20 @@ public struct MobileStoreCalendarView: View {
     // pushed the first hour of the day below the fold. The minimized behavior
     // exists on iOS only.
     #if os(iOS)
-      .searchToolbarBehavior(.minimize)
+      .minimizeCalendarSearchToolbar()
     #endif
   }
 }
+
+#if os(iOS)
+private extension View {
+  @ViewBuilder
+  func minimizeCalendarSearchToolbar() -> some View {
+    if #available(iOS 26, *) {
+      searchToolbarBehavior(.minimize)
+    } else {
+      self
+    }
+  }
+}
+#endif

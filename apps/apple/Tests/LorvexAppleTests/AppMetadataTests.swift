@@ -48,15 +48,15 @@ func appMetadataMatchesAppleDistributionIdentity() {
   #expect(LorvexProductMetadata.controlWidgetDescription == "Shows the task at the top of Today.")
   #expect(AppMetadata.appGroupIdentifier == "group.com.lorvex.apple")
   #expect(AppMetadata.cloudKitContainerIdentifier == "iCloud.com.lorvex.apple")
-  #expect(AppMetadata.marketingVersion == "1.0.0")
-  #expect(AppMetadata.buildVersion == "181")
+  #expect(AppMetadata.marketingVersion == "1.0.1")
+  #expect(AppMetadata.buildVersion == "182")
   // Derived, not a third literal: the marketing and build values are pinned
   // above, so a build bump must not require editing a duplicate of them here.
   #expect(
     AppMetadata.displayVersion
       == "\(AppMetadata.marketingVersion) (\(AppMetadata.buildVersion))")
-  #expect(AppMetadata.minimumSystemVersion == "26.0")
-  #expect(MobileAppMetadata.minimumSystemVersion == "26.0")
+  #expect(AppMetadata.minimumSystemVersion == "15.0")
+  #expect(MobileAppMetadata.minimumSystemVersion == "18.0")
   #expect(AppMetadata.urlScheme == "lorvex")
   #expect(AppMetadata.appCategory == "public.app-category.productivity")
   #expect(

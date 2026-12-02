@@ -80,7 +80,9 @@ struct MobileStoreTaskDetailView: View {
         // The status transition is the detail's one prominent control: a tinted
         // filled capsule at the trailing edge, split from More and Edit
         // so it reads as the primary action rather than one more icon.
-        ToolbarSpacer(.fixed, placement: .primaryAction)
+        if #available(iOS 26, macOS 26, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
         ToolbarItem(placement: .primaryAction) {
           primaryStatusButton
         }

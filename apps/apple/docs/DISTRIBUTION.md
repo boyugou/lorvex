@@ -28,10 +28,10 @@ WidgetKit, App Intents, EventKit, and CloudKit/iCloud.
 
 | Platform | App target | Extensions embedded | Build system | Archive script |
 |---|---|---|---|---|
-| macOS 26+ direct distribution | `LorvexApple` | `LorvexWidgets.appex` | SwiftPM → Developer ID + notarized DMG | `package_dmg.sh` |
-| macOS 26+ local/CI | `LorvexApple` | `LorvexWidgets.appex` | SwiftPM → ad-hoc app/ZIP | `package_local.sh` / `archive_local.sh` |
-| macOS 26+ Mac App Store | `LorvexApple` | `LorvexWidgets.appex` | SwiftPM → App Store signed package | `archive_mas.sh` |
-| iOS/iPadOS 26+ | `LorvexMobileApp` | `LorvexWidgets.appex`, `LorvexFocusFilterExtension.appex` | XcodeGen → xcodebuild | `archive_ios.sh` |
+| macOS 15+ direct distribution | `LorvexApple` | `LorvexWidgets.appex` | SwiftPM → Developer ID + notarized DMG | `package_dmg.sh` |
+| macOS 15+ local/CI | `LorvexApple` | `LorvexWidgets.appex` | SwiftPM → ad-hoc app/ZIP | `package_local.sh` / `archive_local.sh` |
+| macOS 15+ Mac App Store | `LorvexApple` | `LorvexWidgets.appex` | SwiftPM → App Store signed package | `archive_mas.sh` |
+| iOS/iPadOS 18+ | `LorvexMobileApp` | `LorvexWidgets.appex`, `LorvexFocusFilterExtension.appex` | XcodeGen → xcodebuild | `archive_ios.sh` |
 | watchOS 26+ | `LorvexWatchApp` | `LorvexWatchComplication.appex` | XcodeGen → xcodebuild | `archive_ios.sh --scheme LorvexWatchApp` |
 
 ---

@@ -101,7 +101,7 @@ Lorvex began as a cross-platform Tauri app. That implementation was removed on
 
 **Mac:** download `Lorvex-macOS-arm64.dmg` from the
 [latest release](https://github.com/boyugou/lorvex/releases/latest), open it,
-and drag Lorvex to Applications. It needs a Mac with Apple silicon and macOS 26
+and drag Lorvex to Applications. It needs a Mac with Apple silicon and macOS 15
 or later, is notarized by Apple, and syncs with Lorvex on your other devices
 through your iCloud account. The DMG does not update itself; the newest build
 is always on the same releases page.
@@ -111,7 +111,7 @@ is always on the same releases page.
 ### Apple app (macOS)
 
 Use Xcode 27.x; Xcode 26.x does not compile the source. The app targets
-macOS 26, iOS 26, and watchOS 26.
+macOS 15, iOS 18, and watchOS 26.
 
 ```bash
 cd apps/apple

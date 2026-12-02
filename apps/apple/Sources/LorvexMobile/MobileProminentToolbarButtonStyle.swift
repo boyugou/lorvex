@@ -7,6 +7,10 @@ extension View {
   /// `.tint(.white)` to stay visible on the filled capsule.
   @ViewBuilder
   func mobileProminentToolbarButtonStyle() -> some View {
-    buttonStyle(.glassProminent)
+    if #available(iOS 26, macOS 26, *) {
+      buttonStyle(.glassProminent)
+    } else {
+      buttonStyle(.borderedProminent)
+    }
   }
 }

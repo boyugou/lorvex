@@ -67,7 +67,9 @@ struct ListsWorkspaceView: View {
     }
     .navigationTitle(String(localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle))
     .toolbar {
-      ToolbarSpacer(.flexible)
+      if #available(macOS 26, *) {
+        ToolbarSpacer(.flexible)
+      }
 
       ToolbarItemGroup(placement: .primaryAction) {
         Button {

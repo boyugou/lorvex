@@ -225,6 +225,8 @@ public enum SiriTaskMapping {
   public static func taskRecurrence(
     from rule: Calendar.RecurrenceRule, timeZone: TimeZone = .current
   ) throws -> TaskRecurrenceRule {
+    // Earlier Foundation versions don't expose a rule's end date or count.
+    guard #available(macOS 15.2, iOS 18.2, *) else { throw unsupportedRepeat }
     let frequency: TaskRecurrenceRule.Frequency
     switch rule.frequency {
     case .daily: frequency = .daily

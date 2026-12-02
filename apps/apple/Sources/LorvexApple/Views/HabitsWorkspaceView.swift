@@ -73,7 +73,9 @@ struct HabitsWorkspaceView: View {
     }
     .navigationTitle(String(localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle))
     .toolbar {
-      ToolbarSpacer(.flexible)
+      if #available(macOS 26, *) {
+        ToolbarSpacer(.flexible)
+      }
 
       ToolbarItem(placement: .primaryAction) {
         Button {

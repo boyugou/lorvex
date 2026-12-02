@@ -446,7 +446,7 @@ struct MobileTodayPage: View {
       }
       .buttonStyle(.plain)
       .accessibilityIdentifier("today.habits.all")
-      .listRowInsets(.horizontal, 0)
+      .mobileFlushHorizontalRowInsets()
     }
     .accessibilityIdentifier("today.habits")
   }
@@ -567,7 +567,7 @@ struct MobileTodayPage: View {
       .accessibilityAddTraits(.isHeader)
       .lorvexFoldState(isExpanded: !doneCollapsed)
       .accessibilityIdentifier("today.done.toggle")
-      .listRowInsets(.horizontal, 0)
+      .mobileFlushHorizontalRowInsets()
     }
     .accessibilityIdentifier("today.done")
   }

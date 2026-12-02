@@ -70,7 +70,7 @@ jobs:
           xcrun simctl terminate "$device" "$bundle"
           xcrun simctl spawn "$device" defaults write "$bundle" setupCompleted -bool true
           for route in today calendar tasks habits review; do
-            xcrun simctl launch "$device" "$bundle" -lorvexOpenURL "lorvex://$route"
+            xcrun simctl launch "$device" "$bundle" -lorvexSeedSampleData -lorvexOpenURL "lorvex://tab/$route"
             sleep 4
             xcrun simctl io "$device" screenshot "$RUNNER_TEMP/lorvex-screens/$route.png"
             xcrun simctl terminate "$device" "$bundle"

@@ -74,7 +74,7 @@ struct AccessoryRectangularWidgetView: View {
             .lineLimit(1)
           Spacer(minLength: 0)
         }
-        Text(model.subheadline)
+        Text(model.state == .fallback && !model.statusText.isEmpty ? model.statusText : model.subheadline)
           .font(.caption2)
           .foregroundStyle(.secondary)
           .lineLimit(2)

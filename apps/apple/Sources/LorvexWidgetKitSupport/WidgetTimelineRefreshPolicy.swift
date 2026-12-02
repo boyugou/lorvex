@@ -89,6 +89,12 @@ public struct WidgetTimelineRefreshPolicy: Equatable, Sendable {
     return min(ageBased, nextLocalMidnight(after: date, calendar: calendar))
   }
 
+  /// File protection can temporarily deny reads of an existing snapshot. The
+  /// host may stay suspended after unlock, so the timeline requests a retry.
+  func nextAccessRetry(after date: Date, calendar: Calendar) -> Date {
+    min(date.addingTimeInterval(15 * 60), nextRefreshDate(after: date, freshness: nil, calendar: calendar))
+  }
+
   /// The app is often asleep at midnight. If the widget couldn't rebuild the
   /// expired snapshot, retry during the first hour and then ease off while the
   /// store remains inaccessible. The next day always gets its own reload.

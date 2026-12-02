@@ -295,3 +295,35 @@ func todayTaskBuildsCanonicalDeepLinkURL() {
 
   #expect(task.taskURL.absoluteString == "lorvex://task/task%20with%2Fslash")
 }
+
+@Test(.enabled(if: getuid() != 0))
+func widgetTimelineRetriesAnInaccessibleFileAndRecoversItsTasks() throws {
+  let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: url) }
+  var utc = Calendar(identifier: .gregorian)
+  utc.timeZone = .gmt
+  let noon = try #require(ISO8601DateFormatter().date(from: "2026-05-22T12:00:00Z"))
+  let snapshot = WidgetSnapshot(
+    generatedAt: "2026-05-22T11:59:00Z", timezone: "UTC", logicalDay: "2026-05-22",
+    stats: .init(todayCount: 1, overdueCount: 0, dueTodayCount: 0), briefing: nil,
+    tasks: [.init(id: "report", title: "Read the report", status: "open", dueDate: nil,
+      priority: 2, listID: nil, estimatedMinutes: nil)])
+  try JSONEncoder().encode(snapshot).write(to: url)
+  try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
+  let configuration = WidgetTimelineProviderConfiguration(snapshotURL: url, calendar: utc)
+  let denied = WidgetTimelineProviderSupport(configuration: configuration, now: { noon }).timelineEntry()
+  guard case .fallback = denied.state else {
+    Issue.record("A permission-denied snapshot must not expose its contents")
+    return
+  }
+  #expect(denied.refreshAfter == noon.addingTimeInterval(15 * 60))
+
+  let beforeMidnight = noon.addingTimeInterval(12 * 3600 - 60)
+  let late = WidgetTimelineProviderSupport(configuration: configuration, now: { beforeMidnight }).timelineEntry()
+  #expect(late.refreshAfter == beforeMidnight.addingTimeInterval(60))
+
+  try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+  let recovered = WidgetTimelineProviderSupport(configuration: configuration, now: { denied.refreshAfter })
+    .timelineEntry()
+  #expect(recovered.state.snapshot?.tasks.map(\.title) == ["Read the report"])
+}

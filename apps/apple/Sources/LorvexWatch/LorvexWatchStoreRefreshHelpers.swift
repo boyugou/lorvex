@@ -107,7 +107,7 @@ extension LorvexWatchStore {
       return String(
         localized: "watch.status.open_to_sync", defaultValue: "Open Lorvex to sync",
         table: "Localizable", bundle: WatchL10n.bundle)
-    case .unreadableFile:
+    case .accessDenied, .unreadableFile:
       return String(
         localized: "watch.status.unreadable", defaultValue: "Snapshot unreadable",
         table: "Localizable", bundle: WatchL10n.bundle)

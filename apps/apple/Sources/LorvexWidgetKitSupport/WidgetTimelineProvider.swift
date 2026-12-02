@@ -107,6 +107,8 @@ public struct WidgetTimelineProviderSupport {
         let calendar = configuration.freshnessPolicy.logicalCalendar(
           for: expired, fallback: configuration.calendar)
         retry = configuration.refreshPolicy.nextRolloverRetry(after: date, calendar: calendar)
+      } else if fallback.reason == .accessDenied {
+        retry = configuration.refreshPolicy.nextAccessRetry(after: date, calendar: configuration.calendar)
       } else {
         retry = refreshAfter(from: date, freshness: nil)
       }
@@ -177,7 +179,7 @@ public struct WidgetTimelineProviderSupport {
         return String(
           localized: "widget.status.open_to_refresh", defaultValue: "Open Lorvex to refresh",
           table: "Localizable", bundle: WidgetSupportL10n.bundle)
-      case .unreadableFile:
+      case .accessDenied, .unreadableFile:
         return String(
           localized: "widget.status.snapshot_unavailable", defaultValue: "Snapshot unavailable",
           table: "Localizable", bundle: WidgetSupportL10n.bundle)

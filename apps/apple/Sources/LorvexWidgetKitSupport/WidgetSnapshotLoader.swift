@@ -3,6 +3,8 @@ import Foundation
 public enum WidgetSnapshotFallbackReason: String, Equatable, Sendable {
   case missingFile
   case expiredDay
+  /// A read denied by the OS can succeed later, for example after device unlock.
+  case accessDenied
   case unreadableFile
   case invalidJSON
   /// Written by a Lorvex whose snapshot version differs from the one this
@@ -136,6 +138,8 @@ public struct WidgetSnapshotLoader {
       return .fallback(.init(reason: .invalidJSON, detail: "Snapshot JSON decode failed: \(error)"))
     } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
       return .fallback(.init(reason: .missingFile, detail: "Snapshot file not found at \(url.path)"))
+    } catch let error as CocoaError where error.code == .fileReadNoPermission {
+      return .fallback(.init(reason: .accessDenied, detail: error.localizedDescription))
     } catch {
       return .fallback(
         .init(

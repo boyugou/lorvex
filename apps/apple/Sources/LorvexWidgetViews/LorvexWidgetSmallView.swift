@@ -155,17 +155,13 @@ struct SmallSystemWidgetView: View {
     }
   }
 
-  /// Honest treatment for `state == .fallback` (missing file / corrupt JSON /
-  /// mis-provisioned App Group): a muted attention glyph and the builder's
-  /// already-localized "unavailable" copy, visually distinct from the
-  /// celebratory green `allClear` so a broken snapshot never reads as
-  /// "everything done".
+  /// Use the available space for the reason or recovery action.
   private var unavailable: some View {
     VStack(alignment: .leading, spacing: 6) {
       Image(systemName: "exclamationmark.circle")
         .font(.title2)
         .foregroundStyle(Color.secondary)
-      Text(model.subheadline)
+      Text(model.statusText.isEmpty ? model.subheadline : model.statusText)
         .font(WidgetType.meta)
         .foregroundStyle(Color.secondary)
         .lineLimit(3)

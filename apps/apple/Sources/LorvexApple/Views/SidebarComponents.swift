@@ -145,6 +145,12 @@ struct SidebarListRow<Icon: View, Title: View>: View {
         }
         .font(SidebarTypography.title)
         .frame(maxWidth: .infinity, minHeight: SidebarMetrics.rowHeight, alignment: .leading)
+        .background {
+            SidebarScrollerAnchor()
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+        }
         .contentShape(Rectangle())
         .sidebarSpokenLabel(spokenLabel)
     }

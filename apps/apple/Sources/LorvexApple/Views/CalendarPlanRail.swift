@@ -10,21 +10,30 @@ import SwiftUI
 /// owning list, so the due day and the estimate, which decide where a task goes,
 /// never get cut off in the narrow column.
 ///
-/// The rail lists the first ``AppStore/calendarUnplannedLimit`` tasks and ends
-/// with "N more" when there are others. It is empty only when every open task
-/// has a day.
+/// Search covers every eligible task. Load More extends the visible list in place.
 struct CalendarPlanRail: View {
   @Bindable var store: AppStore
   let openTask: (LorvexTask) -> Void
 
   static let width: CGFloat = 280
 
+  @State private var searchText = ""
+  @FocusState private var searchFocused: Bool
+  private var phrase: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
   @FocusState private var focusedTaskID: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
       Divider()
+      if store.calendarUnplannedTasks?.isEmpty != true || !searchText.isEmpty || searchFocused {
+        searchField
+      }
+      if store.calendarStorage.unplanned.readFailed {
+        Button(String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable",
+          bundle: LorvexL10n.bundle)) { Task { await store.reloadCalendarUnplannedTasksIfShown() } }
+          .padding(LorvexDesign.Spacing.m)
+      }
       if let tasks = store.calendarUnplannedTasks {
         if tasks.isEmpty {
           emptyState
@@ -40,6 +49,12 @@ struct CalendarPlanRail: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(CalendarPlanRailCopy.title)
     .accessibilityIdentifier("calendar.planRail")
+    .task(id: phrase) {
+      let query = phrase
+      guard await LorvexSearchDebounce.shouldSearch(query) else { return }
+      await store.showCalendarUnplannedTasks(matching: query)
+    }
+    .onDisappear { store.hideCalendarUnplannedTasks() }
   }
 
   /// The title band on the shared bar chrome. It reserves the line height of a
@@ -68,6 +83,35 @@ struct CalendarPlanRail: View {
     }
   }
 
+  private var searchField: some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+      TextField(String(localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks",
+        table: "Localizable", bundle: LorvexL10n.bundle), text: $searchText)
+        .textFieldStyle(.plain)
+        .focused($searchFocused)
+        .accessibilityIdentifier("calendar.planRail.search")
+      if !searchText.isEmpty {
+        Button {
+          searchText = ""
+          searchFocused = true
+        } label: {
+          Label(String(localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable",
+            bundle: LorvexL10n.bundle), systemImage: "xmark.circle.fill")
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+      }
+    }
+    .font(LorvexDesign.Typography.secondaryText)
+    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.s)
+    .background(.quaternary, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.top, LorvexDesign.Spacing.s)
+  }
+
   private func list(_ tasks: [LorvexTask]) -> some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 0) {
@@ -82,14 +126,11 @@ struct CalendarPlanRail: View {
           row(task)
             .lorvexArrowKeyFocus(id: task.id, order: order, focus: $focusedTaskID)
         }
-        let hidden = store.calendarUnplannedTotal - tasks.count
-        if hidden > 0 {
-          Text(ReviewCalmCopy.moreCount(hidden))
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, LorvexDesign.Spacing.m)
-            .padding(.vertical, LorvexDesign.Spacing.s)
-            .accessibilityIdentifier("calendar.planRail.more")
+        if store.calendarUnplannedTotal > tasks.count {
+          WorkspaceTaskLoadMoreButton(isLoading: store.calendarStorage.unplanned.isLoading) {
+            Task { await store.loadMoreCalendarUnplannedTasks() }
+          }
+          .accessibilityIdentifier("calendar.planRail.more")
         }
       }
       .padding(.horizontal, LorvexDesign.Spacing.xs)
@@ -115,11 +156,12 @@ struct CalendarPlanRail: View {
 
   private var emptyState: some View {
     VStack(spacing: LorvexDesign.Spacing.s) {
-      Image(systemName: "checkmark.circle")
+      Image(systemName: phrase.isEmpty ? "checkmark.circle" : "magnifyingglass")
         .font(.title2)
         .foregroundStyle(.tertiary)
         .accessibilityHidden(true)
-      Text(CalendarPlanRailCopy.empty)
+      Text(phrase.isEmpty ? CalendarPlanRailCopy.empty : String(localized: "tasks.empty.no_matching_title",
+        defaultValue: "No Matching Tasks", table: "Localizable", bundle: LorvexL10n.bundle))
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)

@@ -137,7 +137,7 @@ extension AppStore {
     today.blockedTaskIDs.contains(task.id)
       || taskWorkspaceStorage.blockedTaskIDs.contains(task.id)
       || selectedListDetail?.blockedTaskIDs.contains(task.id) == true
-      || calendarStorage.calendarUnplannedBlockedTaskIDs.contains(task.id)
+      || calendarStorage.unplanned.blockedIDs.contains(task.id)
       || heldUpTaskID == task.id
   }
 

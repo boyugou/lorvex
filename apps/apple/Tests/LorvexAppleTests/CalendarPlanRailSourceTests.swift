@@ -16,12 +16,6 @@ func calendarWorkspaceHostsThePlanRail() throws {
 
   #expect(workspace.contains("@AppStorage(\"calendar.workspace.planRail\")"))
   #expect(workspace.contains("CalendarPlanRail(store: store"))
-  // The rail loads when shown and the store stops following task changes when
-  // it is hidden or the calendar leaves the screen.
-  #expect(workspace.contains(".task(id: showsPlanRail)"))
-  #expect(workspace.contains("store.showCalendarUnplannedTasks()"))
-  #expect(workspace.contains("store.hideCalendarUnplannedTasks()"))
-  #expect(workspace.contains(".onDisappear { store.hideCalendarUnplannedTasks() }"))
   #expect(toolbar.contains("Toggle(isOn: $showsPlanRail)"))
   #expect(toolbar.contains("calendar.planRail.toggle"))
   // A trailing-panel glyph, not a tray: a tray in a calendar toolbar reads as an
@@ -37,7 +31,6 @@ func planRailReusesTheSharedTaskRowAndFollowsTaskChanges() throws {
 
   #expect(rail.contains("TaskRowItem(store: store, task: task, isBlocked: store.isBlocked(task))"))
   #expect(rail.contains("WorkspaceTaskContextMenu(store: store, task: task)"))
-  #expect(rail.contains("ReviewCalmCopy.moreCount("))
   let reload = try #require(workspaceActions.range(of: "func reloadTaskWorkspaceIfLoaded() async {"))
   #expect(
     workspaceActions[reload.upperBound...].prefix(120)

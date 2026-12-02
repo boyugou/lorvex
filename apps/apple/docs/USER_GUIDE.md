@@ -3641,8 +3641,8 @@ Event** on that day (at 9 AM, or at the next full hour for today), and
 right-click a chip for its menu: **Open Details**, **Edit**, and **Delete** for
 an event you own, and the same menu as in every task list for a task. The side-panel button in the toolbar
 (**Unplanned Tasks**) opens a column beside the calendar that lists the open
-tasks with no planned day, most important first, and ends with how many more
-there are. Drag one onto a time in a day, onto a day's all-day row, or onto a
+tasks with no planned day, most important first. Search the column to find a task
+by title or notes, or choose **Load More** to browse beyond the first 40. Drag one onto a time in a day, onto a day's all-day row, or onto a
 month cell, and it leaves the column. The column stays as you left it the next
 time you open the Calendar. To plan a task without dragging, right-click it in
 any task list, the column included, and choose **Plan Task**, then Today,

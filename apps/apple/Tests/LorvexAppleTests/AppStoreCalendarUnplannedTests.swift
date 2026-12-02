@@ -59,7 +59,7 @@ func theRailMarksATaskThatWaitsOnAnUnfinishedOne() async throws {
   #expect(!store.isBlocked(waiting))
 
   store.hideCalendarUnplannedTasks()
-  #expect(store.calendarStorage.calendarUnplannedBlockedTaskIDs.isEmpty)
+  #expect(store.calendarStorage.unplanned.blockedIDs.isEmpty)
 }
 
 @MainActor
@@ -159,4 +159,78 @@ func aStartedTaskWithNoPlannedDayIsListedToo() async throws {
   let ids = Set((store.calendarUnplannedTasks ?? []).map(\.id))
   #expect(ids.contains(started.id))
   #expect(!ids.contains(waiting.id))
+}
+
+@MainActor
+@Test
+func railSearchFindsNotesBeyondTheFirstPageAndKeepsPlanningInScope() async throws {
+  let db = try makeInMemoryCore()
+  let store = AppStore(core: db)
+  let target = try await db.createTask(TaskCreateDraft(title: "Call the supplier", notes: "Atlas shipment", priority: .p3))
+  for index in 0..<AppStore.calendarUnplannedLimit {
+    _ = try await db.createTask(TaskCreateDraft(title: "Call \(index)", priority: .p1))
+  }
+  await store.showCalendarUnplannedTasks()
+  #expect(store.calendarUnplannedTasks?.contains { $0.id == target.id } == false)
+  await store.showCalendarUnplannedTasks(matching: " Atlas ")
+  #expect(store.calendarUnplannedTasks?.map(\.id) == [target.id])
+  #expect(store.calendarUnplannedTotal == 1)
+  await store.planTasks(ids: [target.id], on: try tomorrow(), time: .unchanged)
+  #expect(store.calendarUnplannedTasks == [])
+  #expect(store.calendarUnplannedTotal == 0)
+  await store.showCalendarUnplannedTasks(matching: "")
+  #expect(store.calendarUnplannedTotal == AppStore.calendarUnplannedLimit)
+}
+
+@MainActor
+@Test
+func expandingTheRailReachesBeyondTheCorePageSizeAndRefreshesTheVisibleRows() async throws {
+  let db = try makeInMemoryCore()
+  let store = AppStore(core: db)
+  var created = Set<LorvexTask.ID>()
+  for index in 0..<505 {
+    let task = try await db.createTask(title: "Backlog \(index)", notes: "")
+    created.insert(task.id)
+  }
+  await store.showCalendarUnplannedTasks()
+  for _ in 0..<12 { await store.loadMoreCalendarUnplannedTasks() }
+  let expanded = try #require(store.calendarUnplannedTasks)
+  #expect(expanded.count == 505)
+  #expect(Set(expanded.map(\.id)) == created)
+  let first = try #require(expanded.first)
+  _ = try await db.completeTask(id: first.id)
+  await store.reloadCalendarUnplannedTasksIfShown()
+  #expect(store.calendarUnplannedTasks?.count == 504)
+  #expect(store.calendarUnplannedTasks?.contains { $0.id == first.id } == false)
+  store.hideCalendarUnplannedTasks()
+  await store.showCalendarUnplannedTasks()
+  #expect(store.calendarUnplannedTasks?.count == AppStore.calendarUnplannedLimit)
+}
+
+@MainActor
+@Test
+func delayedRailReadCannotReplaceAnotherSearchAndARetryRecoversTheFirstPage() async throws {
+  let db = try makeInMemoryCore()
+  let core = StubCoreService(preview: db)
+  let store = AppStore(core: core)
+  let alpha = try await db.createTask(title: "Alpha", notes: "")
+  let beta = try await db.createTask(title: "Beta", notes: "")
+  core.listTasksError = .unsupportedOperation("unavailable")
+  await store.showCalendarUnplannedTasks(matching: "Alpha")
+  #expect(store.calendarStorage.unplanned.readFailed)
+  core.listTasksError = nil
+  await store.reloadCalendarUnplannedTasksIfShown()
+  #expect(store.calendarUnplannedTasks?.map(\.id) == [alpha.id])
+  #expect(!store.calendarStorage.unplanned.readFailed)
+
+  let gate = ReviewGate()
+  core.listTasksGate = { await gate.hold() }
+  let oldSearch = Task { await store.reloadCalendarUnplannedTasksIfShown() }
+  await gate.waitUntilHeld()
+  core.listTasksGate = nil
+  store.hideCalendarUnplannedTasks()
+  await store.showCalendarUnplannedTasks(matching: "Beta")
+  await gate.release()
+  await oldSearch.value
+  #expect(store.calendarUnplannedTasks?.map(\.id) == [beta.id])
 }

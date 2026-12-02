@@ -141,11 +141,11 @@ extension AppStore {
   }
 
   var calendarUnplannedTasks: [LorvexTask]? {
-    calendarStorage.calendarUnplannedTasks
+    calendarStorage.unplanned.tasks
   }
 
   var calendarUnplannedTotal: Int {
-    calendarStorage.calendarUnplannedTotal
+    calendarStorage.unplanned.total
   }
 
   /// Today's calendar events — the day's fixed commitments (Lorvex-owned events

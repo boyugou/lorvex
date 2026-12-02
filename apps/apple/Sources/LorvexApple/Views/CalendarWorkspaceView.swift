@@ -69,16 +69,6 @@ struct CalendarWorkspaceView: View {
     // Snap to the final width. Animating the rail also resizes every calendar
     // column and its event chips on each animation frame.
     .transaction(value: showsPlanRail) { $0.animation = nil }
-    // The rail's tasks load when it is shown and stop reloading with every task
-    // change once it is hidden or the calendar leaves the screen.
-    .task(id: showsPlanRail) {
-      if showsPlanRail {
-        await store.showCalendarUnplannedTasks()
-      } else {
-        store.hideCalendarUnplannedTasks()
-      }
-    }
-    .onDisappear { store.hideCalendarUnplannedTasks() }
     .calendarEventActions(eventActions, store: store)
     .focusedSceneValue(
       \.lorvexCalendarCommandContext,

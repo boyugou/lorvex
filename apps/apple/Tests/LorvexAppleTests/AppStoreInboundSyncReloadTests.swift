@@ -220,16 +220,10 @@ func appStoreLocalRefreshDoesNotWaitOnInFlightCycle() async throws {
   #expect(!store.isCloudSyncCycleRunning)
 }
 
-// A task action must not wait on CloudKit: its feedback and its undo step
-// follow the local write, while the sync pass the write starts may still be
-// waiting on the network. A regression is a hang, which the time limit turns
-// into a failure; the limit is well above a full suite run (about ten minutes
-// on a three-core hosted runner) because every main-actor test's clock
-// includes its wait for the main actor.
+// An account check on a cold transport can take a network round trip. The
+// local edit and its undo registration finish before that check returns.
 @MainActor
-@Test(
-  "completing a task registers its undo step while its sync pass waits on the network",
-  .timeLimit(.minutes(30)))
+@Test("a task can be undone while iCloud is still identifying the account", .timeLimit(.minutes(30)))
 func appStoreTaskActionDoesNotWaitOnItsSyncPass() async throws {
   let preview = try await makeSeededInMemoryCore()
   let core = StubCoreService(preview: preview)
@@ -244,11 +238,13 @@ func appStoreTaskActionDoesNotWaitOnItsSyncPass() async throws {
   await store.completeTask(id: LorvexPreviewSeedID.agendaTask, undoManager: undoManager)
 
   await accountGate.waitUntilEntered()
-  #expect(store.isCloudSyncCycleRunning, "the completion's sync pass is still waiting")
-  #expect(undoManager.canUndo, "⌘Z reopens the task before the pass ends")
+  #expect(!store.isCloudSyncCycleRunning)
+  #expect(undoManager.canUndo)
 
   await accountGate.release()
-  for _ in 0..<500 where store.isCloudSyncCycleRunning {
-    try await Task.sleep(for: .milliseconds(10))
-  }
+  #expect(await sync.controller.start() == .running)
+  let engine = try sync.engine
+  #expect(!engine.pendingSaveNames.isEmpty)
+  #expect(engine.fetchCount == 0)
+  #expect(engine.sendCount == 0)
 }

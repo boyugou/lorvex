@@ -401,7 +401,8 @@ class ProductionDMGScriptContractTests(unittest.TestCase):
             "require_schema_freeze_armed",
             "status --porcelain --untracked-files=all",
             "LORVEX_BUILD_CONFIGURATION=release",
-            "CODE_SIGN_IDENTITY=- ./script/build_and_run.sh --stage-only",
+            'CODE_SIGN_IDENTITY=- ./script/build_and_run.sh --stage-only "$WORK_DIR"',
+            'STAGED_APP="$WORK_DIR/$APP_NAME.app"',
             "SIGN_TIMESTAMP=secure",
             "LorvexAppleCloudKitAppStore.entitlements",
             "verify_developer_id_provisioning.py",
@@ -714,6 +715,8 @@ class ProductionDMGScriptContractTests(unittest.TestCase):
                 [
                     sys.executable,
                     str(EVIDENCE_GENERATOR),
+                    "--source-commit",
+                    "a" * 40,
                     "--dmg",
                     str(dmg),
                     "--app",
@@ -732,6 +735,7 @@ class ProductionDMGScriptContractTests(unittest.TestCase):
             checksum = dmg.with_name(f"{dmg.name}.sha256").read_text()
             self.assertEqual(checksum, f"{sha256_file(dmg)}  {dmg.name}\n")
             manifest = json.loads((evidence / "release-evidence.json").read_text())
+            self.assertEqual(manifest["gitCommit"], "a" * 40)
             self.assertEqual(manifest["channel"], "developer-id-notarized-dmg")
             self.assertEqual(manifest["artifact"]["sha256"], sha256_file(dmg))
             self.assertEqual(manifest["build"], metadata["BUILD_VERSION"])
@@ -747,6 +751,8 @@ class ProductionDMGScriptContractTests(unittest.TestCase):
                 [
                     sys.executable,
                     str(EVIDENCE_GENERATOR),
+                    "--source-commit",
+                    "a" * 40,
                     "--dmg",
                     str(dmg),
                     "--app",

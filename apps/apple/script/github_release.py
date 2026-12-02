@@ -5,7 +5,7 @@
     script/github_release.py publish <build> notes.md [--dry-run]
 
 `notes` prints release notes in the shape of the existing releases, with the SHA-256 of the
-DMG in `dist/` and the commit of the `Build <build>` commit filled in, and a marked place for
+DMG in `dist/` and the packaged source commit filled in, and a marked place for
 what changed. `publish` checks the DMG (its checksum file, Apple's notarization verdict, its
 staple), refuses notes that still hold the marker or miss the checksum or commit, copies the
 DMG and checksum under the two names every release uses, creates the release `v<version>+<build>`
@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -89,15 +90,16 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def notes_problems(notes: str, sha: str, commit_short: str) -> list[str]:
+def notes_problems(notes: str, sha: str, commit: str) -> list[str]:
     """What is wrong with release notes before they are published."""
     problems = []
     if PLACEHOLDER in notes or "WHAT CHANGED" in notes:
         problems.append("the notes still hold the WHAT CHANGED marker")
     if sha not in notes:
         problems.append("the notes do not carry the DMG's SHA-256")
-    if commit_short not in notes:
-        problems.append(f"the notes do not name the build commit {commit_short}")
+    sources = re.findall(r"^Built from commit `([0-9a-f]{7,40})`\.$", notes, re.MULTILINE)
+    if len(sources) != 1 or not commit.startswith(sources[0]):
+        problems.append(f"the notes do not name the build commit {commit[:7]}")
     if re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", re.sub(r"https?://\S+", "", notes)):
         problems.append("the notes contain an email address")
     return problems
@@ -120,19 +122,42 @@ def run(command: list[str], *, capture: bool = True, check: bool = True) -> str:
     return result.stdout.strip() if capture else ""
 
 
-def build_commit(build: int) -> str:
-    """Find the source commit by its exact build subject, with an optional description."""
-    subject_pattern = rf"^Build {build}(: .+)?$"
-    found = run([
-        "git", "log", "--format=%H%x09%s", "--extended-regexp", "--grep", subject_pattern,
-    ])
-    for line in found.splitlines():
-        commit, separator, subject = line.partition("\t")
-        # git --grep also searches message bodies; a later release record may
-        # mention the build without being the commit from which it was built.
-        if separator and re.fullmatch(subject_pattern, subject):
-            return commit
-    raise SystemExit(f"no commit titled 'Build {build}' or 'Build {build}: …' was found")
+def build_commit(dmg: Path, sha: str, legacy_commit: str | None) -> str:
+    """Resolve the packaging receipt against both the image and its Git tree."""
+    evidence = dmg.parent / "release-evidence" / dmg.stem
+    commit = legacy_commit
+    for name in ("release-evidence.json", "build-source.json"):
+        path = evidence / name
+        if not path.exists():
+            continue
+        try:
+            receipt = json.loads(path.read_text())
+            recorded_commit = receipt["gitCommit"]
+            recorded_sha = receipt["artifact"]["sha256"]
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SystemExit(f"invalid packaging receipt {path}: {error}") from error
+        if recorded_sha != sha:
+            raise SystemExit(f"{path} describes a different DMG checksum")
+        if commit is not None and recorded_commit != commit:
+            raise SystemExit(f"source commit disagrees with {path}")
+        commit = recorded_commit
+        if not isinstance(commit, str):
+            raise SystemExit(f"invalid source commit in {path}")
+    if commit is None:
+        raise SystemExit(f"no packaging receipt for {dmg.name}; for a legacy DMG supply its verified --source-commit")
+    if not re.fullmatch(r"[0-9a-f]{40}", commit) or run(["git", "cat-file", "-t", commit], check=False) != "commit":
+        raise SystemExit("the packaged source must be a full Git commit ID in this checkout")
+    return commit
+
+
+def source_minimum_macos(commit: str, version: str, build: int) -> str:
+    source = run(["git", "show", f"{commit}:apps/apple/script/app_metadata.sh"])
+    values = dict(re.findall(r'^([A-Z_]+)="([^"]+)"$', source, re.MULTILINE))
+    if (values.get("MARKETING_VERSION"), values.get("BUILD_VERSION")) != (version, str(build)):
+        raise SystemExit(f"commit {commit} does not declare version {version} build {build}")
+    if not re.fullmatch(r"[0-9.]+", values.get("MIN_SYSTEM_VERSION", "")):
+        raise SystemExit(f"could not read the minimum macOS version for build {build}")
+    return values["MIN_SYSTEM_VERSION"]
 
 
 def previous_build(build: int, version: str) -> int:
@@ -157,22 +182,20 @@ def newest_build_before(build: int, tags: list[str]) -> int:
     return max(earlier) if earlier else build - 1
 
 
-def command_notes(build: int) -> int:
+def command_notes(build: int, legacy_commit: str | None = None) -> int:
     dmg, version = dmg_for_build(build)
-    commit = build_commit(build)
-    source_metadata = run(["git", "show", f"{commit}:apps/apple/script/app_metadata.sh"])
-    minimum_macos = re.search(r'^MIN_SYSTEM_VERSION="([0-9.]+)"$', source_metadata, re.MULTILINE)
-    if minimum_macos is None:
-        raise SystemExit(f"could not read the minimum macOS version for build {build}")
+    sha = sha256_of(dmg)
+    commit = build_commit(dmg, sha, legacy_commit)
+    minimum_macos = source_minimum_macos(commit, version, build)
     sys.stdout.write(
         NOTES_TEMPLATE.format(
             version=version,
             build=build,
             previous=previous_build(build, version),
             placeholder=PLACEHOLDER,
-            minimum_macos=minimum_macos[1],
+            minimum_macos=minimum_macos,
             dmg=ASSET_DMG,
-            sha=sha256_of(dmg),
+            sha=sha,
             commit=commit[:7],
         )
     )
@@ -195,15 +218,16 @@ def verify_dmg(dmg: Path, sha: str) -> None:
         raise SystemExit(f"{dmg.name} has no valid notarization ticket stapled to it")
 
 
-def command_publish(build: int, notes_path: Path, dry_run: bool) -> int:
+def command_publish(build: int, notes_path: Path, dry_run: bool, legacy_commit: str | None = None) -> int:
     # gh runs from the repository root, while callers may invoke this script
     # from apps/apple. Preserve the notes file the caller actually selected.
     notes_path = notes_path.resolve(strict=True)
     dmg, version = dmg_for_build(build)
     sha = sha256_of(dmg)
-    commit = build_commit(build)
+    commit = build_commit(dmg, sha, legacy_commit)
+    source_minimum_macos(commit, version, build)
     notes = notes_path.read_text(encoding="utf-8")
-    problems = notes_problems(notes, sha, commit[:7])
+    problems = notes_problems(notes, sha, commit)
     if problems:
         raise SystemExit("not publishing: " + "; ".join(problems))
     verify_dmg(dmg, sha)
@@ -213,21 +237,39 @@ def command_publish(build: int, notes_path: Path, dry_run: bool) -> int:
     tags = existing.splitlines()
     if tag in tags:
         raise SystemExit(f"{tag} already has a release; repackaging replaces its assets with `gh release upload --clobber`")
+    # GitHub ignores --target when the tag already exists. An annotated tag
+    # resolves to its peeled commit on the second line of ls-remote.
+    ref = f"refs/tags/{tag}"
+    remote_tags = {}
+    for line in run(["git", "ls-remote", "origin", ref, ref + "^{}"]).splitlines():
+        oid, name = line.split()
+        remote_tags[name] = oid
+    tagged = remote_tags.get(ref + "^{}", remote_tags.get(ref))
+    if tagged is not None and tagged != commit:
+        raise SystemExit(f"existing tag {tag} points to {tagged}, expected {commit}")
     stale = releases_to_delete(tags, version, build)
 
     with tempfile.TemporaryDirectory() as staging_name:
         staging = Path(staging_name)
         shutil.copyfile(dmg, staging / ASSET_DMG)
+        if sha256_of(staging / ASSET_DMG) != sha:
+            raise SystemExit("the DMG changed during release staging")
         (staging / ASSET_SHA).write_text(f"{sha}  {ASSET_DMG}\n")
         create = [
             "gh", "release", "create", tag,
-            "--target", commit,
+            "--verify-tag",
             "--title", f"Lorvex {version} ({build})",
             "--notes-file", str(notes_path),
             "--latest",
             str(staging / ASSET_DMG), str(staging / ASSET_SHA),
         ]
         print(f"release {tag} at {commit[:7]}; sha256 {sha[:12]}...; older pages to delete: {stale or 'none'}")
+        if tagged is None:
+            push_tag = ["git", "push", "origin", f"{commit}:{ref}"]
+            if dry_run:
+                print("dry run: " + " ".join(push_tag))
+            else:
+                run(push_tag, capture=False)
         if dry_run:
             print("dry run: " + " ".join(create))
             return 0
@@ -247,10 +289,12 @@ def main() -> int:
     publish.add_argument("build", type=int)
     publish.add_argument("notes", type=Path)
     publish.add_argument("--dry-run", action="store_true")
+    for command in (notes, publish):
+        command.add_argument("--source-commit", help="verified full source SHA for a legacy DMG without a receipt")
     arguments = parser.parse_args()
     if arguments.command == "notes":
-        return command_notes(arguments.build)
-    return command_publish(arguments.build, arguments.notes, arguments.dry_run)
+        return command_notes(arguments.build, arguments.source_commit)
+    return command_publish(arguments.build, arguments.notes, arguments.dry_run, arguments.source_commit)
 
 
 if __name__ == "__main__":

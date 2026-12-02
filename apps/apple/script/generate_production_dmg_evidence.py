@@ -7,7 +7,7 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -81,24 +81,17 @@ def exclusive_text(path: Path, text: str) -> None:
         os.close(directory_descriptor)
 
 
-def git_commit(root: Path) -> str:
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return result.stdout.strip() if result.returncode == 0 else "unknown"
-
-
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dmg", required=True, type=Path)
     parser.add_argument("--app", required=True, type=Path)
     parser.add_argument("--evidence-dir", required=True, type=Path)
     parser.add_argument("--team-id", required=True)
-    return parser.parse_args()
+    parser.add_argument("--source-commit", required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
+        parser.error("--source-commit requires a full Git commit ID")
+    return args
 
 
 def main() -> int:
@@ -336,7 +329,6 @@ def main() -> int:
     checksum_path = args.dmg.with_name(f"{args.dmg.name}.sha256")
     exclusive_text(checksum_path, f"{digest}  {args.dmg.name}\n")
 
-    root = Path(__file__).resolve().parents[3]
     evidence_files = sorted(
         path.name for path in args.evidence_dir.iterdir() if path.is_file()
     )
@@ -364,7 +356,7 @@ def main() -> int:
         "channel": "developer-id-notarized-dmg",
         "createdAt": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "evidenceFiles": evidence_files,
-        "gitCommit": git_commit(root),
+        "gitCommit": args.source_commit,
         "schemaFreezeRequired": True,
         "teamId": args.team_id,
         "version": metadata["MARKETING_VERSION"],

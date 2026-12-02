@@ -18,7 +18,6 @@ source "$ROOT_DIR/script/app_metadata.sh"
 source "$ROOT_DIR/script/require_schema_freeze_gate.sh"
 
 DIST="$ROOT_DIR/dist"
-STAGED_APP="$DIST/$APP_NAME.app"
 DMG_NAME="$APP_NAME"
 DMG_STAGE=""
 DMG_APP=""
@@ -297,6 +296,7 @@ done
 xcrun --find notarytool >/dev/null
 xcrun --find stapler >/dev/null
 verify_identity_available "$CODE_SIGN_IDENTITY"
+SOURCE_COMMIT="$(git -C "$ROOT_DIR" rev-parse HEAD)"
 require_clean_worktree
 if [[ "$SKIP_RUNTIME_VERIFICATION" != "1" ]]; then
   validate_install_path
@@ -310,6 +310,7 @@ mkdir "$EVIDENCE_DIR"
 require_schema_freeze_armed "$ROOT_DIR" 2>&1 | tee "$EVIDENCE_DIR/schema-freeze.txt"
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/lorvex-production-dmg.XXXXXX")"
+STAGED_APP="$WORK_DIR/$APP_NAME.app"
 ENTITLEMENTS_DIR="$WORK_DIR/entitlements"
 DMG_STAGE="$WORK_DIR/dmg-stage"
 DMG_APP="$DMG_STAGE/$DMG_NAME.app"
@@ -339,11 +340,15 @@ cd "$ROOT_DIR"
 # build_and_run.sh always gives its staged development bundle an initial local
 # signature.  Keep that bootstrap ad-hoc so the production identity is used
 # exactly once, below, with the final entitlements/profiles and secure timestamp.
-CODE_SIGN_IDENTITY=- ./script/build_and_run.sh --stage-only
+CODE_SIGN_IDENTITY=- ./script/build_and_run.sh --stage-only "$WORK_DIR"
 # SwiftPM/Xcode package resolution must not rewrite a committed lock while
 # producing the candidate; otherwise the evidence commit would not describe
 # the source tree that actually built it.
 require_clean_worktree
+if [[ "$(git rev-parse HEAD)" != "$SOURCE_COMMIT" ]]; then
+  echo "the source commit changed while building the release bundle" >&2
+  exit 1
+fi
 
 echo "==> Verifying every Mach-O is arm64-only"
 : >"$EVIDENCE_DIR/architectures.txt"
@@ -444,6 +449,9 @@ if [[ "$SKIP_RUNTIME_VERIFICATION" == "1" ]]; then
   hdiutil detach "$MOUNT_POINT" >/dev/null
   MOUNT_POINT=""
   (cd "$DIST" && shasum -a 256 "$(basename "$DMG_OUT")") >"$DMG_OUT.sha256"
+  read -r dmg_sha _ <"$DMG_OUT.sha256"
+  printf '{"gitCommit":"%s","artifact":{"sha256":"%s"}}\n' "$SOURCE_COMMIT" "$dmg_sha" \
+    >"$EVIDENCE_DIR/build-source.json"
   cat >"$EVIDENCE_DIR/runtime-verification-skipped.txt" <<SKIPPED
 Packaged with --skip-runtime-verification. The final DMG was signed,
 notarized, stapled, and verified read-only (signatures, entitlements, embedded
@@ -526,6 +534,7 @@ python3 "$ROOT_DIR/script/verify_production_app_runtime.py" \
 python3 "$ROOT_DIR/script/generate_production_dmg_evidence.py" \
   --dmg "$DMG_OUT" \
   --app "$INSTALLED_APP" \
+  --source-commit "$SOURCE_COMMIT" \
   --evidence-dir "$EVIDENCE_DIR" \
   --team-id "$APPLE_TEAM_ID"
 PACKAGE_SUCCEEDED=1

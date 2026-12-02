@@ -6,6 +6,16 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/script/app_metadata.sh"
 source "$ROOT_DIR/script/lib_launch.sh"
 DIST_DIR="$ROOT_DIR/dist"
+if [[ $# -gt 1 ]]; then
+  if [[ $# -ne 2 || "$MODE" != "--stage-only" || "$2" != /* || ! -d "$2" ]]; then
+    echo "a staging directory must be an existing absolute directory passed after --stage-only" >&2
+    exit 2
+  fi
+  DIST_DIR="$2"
+  # A private stage belongs to one invocation. Never replace an existing app
+  # or follow a symlink when the caller supplies its own destination.
+  mkdir "$DIST_DIR/$APP_NAME.app"
+fi
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 APP_CONTENTS="$APP_BUNDLE/Contents"
 APP_MACOS="$APP_CONTENTS/MacOS"
@@ -99,7 +109,9 @@ LOCALIZATION_PLIST_ENTRIES="$(printf "%s\n" "$LOCALIZATION_METADATA" | sed '1d')
 # (or another checkout's copy) that this script never launched; matching the
 # absolute in-bundle binary path scopes the kill to instances this script itself
 # started under dist/.
-pkill -f "$APP_BINARY" >/dev/null 2>&1 || true
+if [[ $# -le 1 ]]; then
+  pkill -f "$APP_BINARY" >/dev/null 2>&1 || true
+fi
 
 # App Intents metadata. Shortcuts actions, App Shortcuts, widget configuration,
 # interactive widget buttons, and controls all find a bundle's intents through
@@ -127,7 +139,9 @@ BUILD_BINARY="$SWIFT_BIN_PATH/$APP_PRODUCT_NAME"
 WIDGET_BUILD_BINARY="$SWIFT_BIN_PATH/LorvexWidgetBundle"
 MCP_BUILD_BINARY="$SWIFT_BIN_PATH/$MCP_HOST_PRODUCT"
 
-rm -rf "$APP_BUNDLE"
+if [[ $# -le 1 ]]; then
+  rm -rf "$APP_BUNDLE"
+fi
 # No Contents/Frameworks: the macOS product statically links every SwiftPM
 # library into its executables and ships no embedded framework or dylib. Xcode
 # omits the directory entirely in that case, and an empty Frameworks/ is a

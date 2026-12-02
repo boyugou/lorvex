@@ -442,9 +442,12 @@ for every build would bury the ones people choose between.
   release, the language count, and the SHA-256 the download must print.
 - `script/github_release.py` does the mechanical part. `notes <build>` prints a
   skeleton of the notes with the DMG's SHA-256 and the build source commit
-  filled in and a marked place for what changed. Source commit subjects may be
-  `Build <build>` or `Build <build>: <description>`; a reference in another
-  commit's body does not identify the source. `publish <build> notes.md`
+  filled in and a marked place for what changed. Keep the matching
+  `dist/release-evidence/<DMG stem>/` directory with the image. The packager
+  records its starting Git commit and the final image checksum in
+  `release-evidence.json` or, for read-only verification, `build-source.json`.
+  For older images without either receipt, supply the independently verified
+  full SHA with `--source-commit` to both commands. `publish <build> notes.md`
   checks the DMG (its checksum file, Gatekeeper's notarization verdict, its
   staple), refuses notes that still hold the marker or miss the checksum or the
   commit, renames the two assets, creates the release at the build's commit with

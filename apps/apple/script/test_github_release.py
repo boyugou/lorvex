@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import tempfile
@@ -11,34 +12,79 @@ import github_release as release
 
 
 class GitHubReleaseTests(unittest.TestCase):
-    def test_build_commit_accepts_descriptions_and_ignores_other_builds_and_message_bodies(self) -> None:
+    def test_receipt_keeps_the_packaged_commit_after_another_same_build_commit(self) -> None:
         with tempfile.TemporaryDirectory() as name:
             repo = Path(name)
+            def git(*args: str) -> str:
+                return subprocess.check_output(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture",
+                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                    cwd=repo, text=True).strip()
+            git("init", "--quiet")
+            metadata = repo / "apps/apple/script/app_metadata.sh"
+            metadata.parent.mkdir(parents=True)
+            metadata.write_text('MARKETING_VERSION="1.0.0"\nBUILD_VERSION="145"\nMIN_SYSTEM_VERSION="15.0"\n')
+            git("add", ".")
+            git("commit", "-qm", "Build 145")
+            git("commit", "-q", "--allow-empty", "-m", "Fix the shipped build")
+            shipped = git("rev-parse", "HEAD")
+            git("commit", "-q", "--allow-empty", "-m", "Next change on main")
+            dmg = repo / "Lorvex-macOS-1.0.0+145-arm64.dmg"
+            dmg.write_bytes(b"packaged bytes")
+            sha = release.sha256_of(dmg)
+            folder = repo / "release-evidence" / dmg.stem
+            folder.mkdir(parents=True)
+            with patch.object(release, "REPO_ROOT", repo):
+                with self.assertRaisesRegex(SystemExit, "no packaging receipt"):
+                    release.build_commit(dmg, sha, None)
+                self.assertEqual(release.build_commit(dmg, sha, shipped), shipped)
+                self.assertEqual(release.source_minimum_macos(shipped, "1.0.0", 145), "15.0")
+                with self.assertRaisesRegex(SystemExit, "does not declare"):
+                    release.source_minimum_macos(shipped, "1.0.0", 146)
+                for receipt in ("build-source.json", "release-evidence.json"):
+                    path = folder / receipt
+                    path.write_text(json.dumps({"gitCommit": shipped, "artifact": {"sha256": sha}}))
+                    self.assertEqual(release.build_commit(dmg, sha, None), shipped)
+                    with self.assertRaisesRegex(SystemExit, "different DMG checksum"):
+                        release.build_commit(dmg, "0" * 64, None)
+                    with self.assertRaisesRegex(SystemExit, "source commit disagrees"):
+                        release.build_commit(dmg, sha, git("rev-parse", "HEAD"))
+                    path.unlink()
 
-            def local_run(command: list[str]) -> str:
-                return subprocess.run(command, cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
-
-            def commit(subject: str, body: str | None = None) -> str:
-                command = [
-                    "git", "-c", "user.name=Fixture", "-c", "user.email=fixture",
-                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
-                    "commit", "--quiet", "--allow-empty", "-m", subject,
-                ]
-                if body is not None:
-                    command.extend(["-m", body])
-                local_run(command)
-                return local_run(["git", "rev-parse", "HEAD"])
-
-            local_run(["git", "init", "--quiet"])
-            exact = commit("Build 144")
-            described = commit("Build 145: improve Review and calendar")
-            commit("Build 1450: a different build")
-            commit("Record release delivery", "Build 145")
-            with patch.object(release, "run", side_effect=local_run):
-                self.assertEqual(release.build_commit(144), exact)
-                self.assertEqual(release.build_commit(145), described)
-                with self.assertRaises(SystemExit):
-                    release.build_commit(146)
+    def test_publish_reuses_only_tags_that_point_to_the_packaged_source(self) -> None:
+        source = "a" * 40
+        other = "b" * 40
+        ref = "refs/tags/v1.0.0+145"
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            dmg = root / "fixture.dmg"
+            dmg.write_bytes(b"test image")
+            notes = root / "notes.md"
+            notes.write_text(f"{release.sha256_of(dmg)}\nBuilt from commit `{source[:8]}`.\n")
+            for tags, should_publish, should_push in (
+                ("", True, True),
+                (f"{source}\t{ref}", True, False),
+                (f"{other}\t{ref}\n{source}\t{ref}^{{}}", True, False),
+                (f"{other}\t{ref}", False, False),
+            ):
+                with self.subTest(tags=tags):
+                    calls = []
+                    def record(command: list[str], **kwargs: object) -> str:
+                        calls.append(command)
+                        return tags if command[:2] == ["git", "ls-remote"] else ""
+                    with (
+                        patch.object(release, "run", side_effect=record),
+                        patch.object(release, "dmg_for_build", return_value=(dmg, "1.0.0")),
+                        patch.object(release, "build_commit", return_value=source),
+                        patch.object(release, "source_minimum_macos", return_value="15.0"),
+                        patch.object(release, "verify_dmg"),
+                    ):
+                        if should_publish:
+                            self.assertEqual(release.command_publish(145, notes, False), 0)
+                        else:
+                            with self.assertRaisesRegex(SystemExit, "existing tag"):
+                                release.command_publish(145, notes, False)
+                    self.assertEqual(["git", "push", "origin", f"{source}:{ref}"] in calls, should_push)
+                    self.assertEqual(any(cmd[:3] == ["gh", "release", "create"] for cmd in calls), should_publish)
 
     def test_dmg_for_build_finds_the_one_dmg_of_that_build(self) -> None:
         with tempfile.TemporaryDirectory() as name:
@@ -63,7 +109,7 @@ class GitHubReleaseTests(unittest.TestCase):
             dmg.write_bytes(b"fixture")
             notes = root / "notes.md"
             source_commit = "a" * 40
-            notes.write_text(f"Changes\n{release.sha256_of(dmg)}\n{source_commit[:7]}\n")
+            notes.write_text(f"Changes\n{release.sha256_of(dmg)}\nBuilt from commit `{source_commit[:7]}`.\n")
             relative_notes = Path(os.path.relpath(notes))
             created = []
 
@@ -72,6 +118,7 @@ class GitHubReleaseTests(unittest.TestCase):
                     passed_notes = Path(command[command.index("--notes-file") + 1])
                     self.assertTrue(passed_notes.is_absolute())
                     self.assertEqual(passed_notes, notes.resolve())
+                    self.assertIn("--verify-tag", command)
                     created.append(command)
                 return ""
 
@@ -79,6 +126,7 @@ class GitHubReleaseTests(unittest.TestCase):
                 patch.object(release, "dmg_for_build", return_value=(dmg, "1.0.0")),
                 patch.object(release, "build_commit", return_value=source_commit),
                 patch.object(release, "verify_dmg"),
+                patch.object(release, "source_minimum_macos", return_value="15.0"),
                 patch.object(release, "run", side_effect=github),
             ):
                 self.assertEqual(release.command_publish(145, relative_notes, False), 0)

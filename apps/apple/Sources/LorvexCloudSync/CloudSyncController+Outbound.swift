@@ -7,6 +7,54 @@ import LorvexSync
 /// Outbound: build record batches from the outbox and commit what CloudKit
 /// did with them.
 extension CloudSyncController {
+  /// CloudKit can throw a partial failure after its delegate has already
+  /// reconciled a conflict. Finish the user's send, including any later
+  /// batches that the failed send never reached, before reporting its outcome.
+  func sendExplicitChanges(on source: any CloudSyncEngineDriving) async throws {
+    do {
+      try await source.sendChanges(.init())
+    } catch let error as CKError {
+      try Task.checkCancellation()
+      guard engine === source, acceptsSyncTraffic,
+        let affected = conflictedRecordNames(in: error)
+      else { throw error }
+
+      let outstanding = try store.unsyncedOutboundRecordNames(includingHeld: true)
+      let sendable = try store.unsyncedOutboundRecordNames()
+      guard affected.intersection(outstanding).isSubset(of: sendable) else { throw error }
+      guard !sendable.isEmpty else { return }
+
+      // The engine can finish the failed send with an empty pending list
+      // even though the delegate committed a successor to the outbox.
+      source.add(pendingRecordZoneChanges: sendable.map { .saveRecord(recordID($0)) })
+      try await source.sendChanges(.init())
+      try Task.checkCancellation()
+      guard engine === source, acceptsSyncTraffic,
+        try affected.isDisjoint(with: store.unsyncedOutboundRecordNames(includingHeld: true))
+      else { throw error }
+    }
+  }
+
+  private func conflictedRecordNames(in error: CKError) -> Set<String>? {
+    guard error.code == .partialFailure, error.retryAfterSeconds == nil,
+      let failures = error.partialErrorsByItemID
+    else { return nil }
+    var names = Set<String>()
+    var hasConflict = false
+    for (key, failure) in failures {
+      guard let id = key as? CKRecord.ID, id.zoneID == zoneID,
+        let item = failure as? CKError, item.retryAfterSeconds == nil
+      else { return nil }
+      switch item.code {
+      case .serverRecordChanged: hasConflict = true
+      case .batchRequestFailed: break
+      default: return nil
+      }
+      names.insert(id.recordName)
+    }
+    return hasConflict ? names : nil
+  }
+
   /// The next records to save: the newest envelope of each outbox entity whose
   /// record name the engine has pending, up to the batch limits.
   ///

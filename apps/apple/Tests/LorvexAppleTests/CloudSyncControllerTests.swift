@@ -1288,6 +1288,74 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
 // MARK: - Explicit sync
 
 @Suite struct CloudSyncControllerExplicitSyncTests {
+  @Test(arguments: [false, true])
+  func syncNowFinishesReconciledConflicts(serverAlreadyHasEdit: Bool) async throws {
+    let h = try await Harness()
+    let task = try await h.core.createTask(title: "Latest title", notes: "")
+    _ = await h.controller.start()
+    let records = await h.batch()
+    let sent = try #require(records.first { (try? envelope(of: $0).entityId) == task.id })
+    let server = serverAlreadyHasEdit ? sent : try serverRecord(
+      from: envelope(of: sent), title: "Previous title", offsetMs: -10)
+    let itemError = conflict(client: sent, server: server)
+    let firstSend = OnceFlag()
+    let engine = try h.engine
+    engine.onSend = { [weak engine] in
+      if firstSend.claim() {
+        await h.controller.handleSentRecords(
+          saved: records.filter { $0.recordID != sent.recordID }, failed: [(sent, itemError)])
+        engine?.remove(pendingRecordZoneChanges: [.saveRecord(sent.recordID)])
+        throw CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [sent.recordID: itemError]])
+      }
+      let retry = await h.batch()
+      #expect(retry.map(\.recordID) == [sent.recordID])
+      await h.controller.handleSentRecords(saved: retry, failed: [])
+    }
+
+    #expect(try await h.controller.syncNow() != nil)
+    #expect(try h.core.unsyncedOutboundRecordNames(includingHeld: true).isEmpty)
+    #expect(engine.sendCount == (serverAlreadyHasEdit ? 1 : 2))
+    #expect(engine.fetchCount == 1)
+  }
+
+  @Test(arguments: [CKError.Code.serverRecordChanged, .quotaExceeded, .batchRequestFailed])
+  func syncNowPropagatesUnsettledOrUnrelatedFailures(code: CKError.Code) async throws {
+    let h = try await Harness()
+    _ = try await h.core.createTask(title: "Keep queued", notes: "")
+    _ = await h.controller.start()
+    let sent = try #require(await h.batch().first)
+    let engine = try h.engine
+    let first = OnceFlag()
+    engine.onSend = {
+      if first.claim() {
+        throw CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [sent.recordID: CKError(code)]])
+      }
+      // The engine returns without a save acknowledgement.
+    }
+
+    await #expect(throws: CKError.self) { _ = try await h.controller.syncNow() }
+    #expect(try h.core.unsyncedOutboundRecordNames(includingHeld: true).contains(sent.recordID.recordName))
+    #expect(engine.sendCount == (code == .serverRecordChanged ? 2 : 1))
+  }
+
+  @Test func syncNowPreservesOtherFailuresInAConflictedBatch() async throws {
+    let h = try await Harness()
+    _ = try await h.core.createTask(title: "Keep local edit", notes: "")
+    _ = await h.controller.start()
+    let sent = try #require(await h.batch().first)
+    let sibling = CKRecord.ID(recordName: "another-record", zoneID: lorvexZone)
+    let engine = try h.engine
+    engine.onSend = {
+      throw CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [
+        sent.recordID: CKError(.serverRecordChanged), sibling: CKError(.quotaExceeded),
+      ]])
+    }
+
+    await #expect(throws: CKError.self) { _ = try await h.controller.syncNow() }
+    #expect(engine.sendCount == 1)
+    #expect(try h.core.unsyncedOutboundRecordNames().contains(sent.recordID.recordName))
+  }
+
   @Test func syncNowReturnsWhatItsFetchApplied() async throws {
     let source = try await Harness()
     _ = try await source.core.createTask(title: "Peer task", notes: "")

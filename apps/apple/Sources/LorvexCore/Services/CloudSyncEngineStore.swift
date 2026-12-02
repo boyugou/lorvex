@@ -42,7 +42,9 @@ public protocol CloudSyncEngineStore: AnyObject, Sendable {
   /// unsynced rows that are active or waiting to retry. Rows held behind a
   /// future record are excluded because only an inbound record can release
   /// them, and the device-local `ai_changelog` entity is never sent.
-  func unsyncedOutboundRecordNames() throws -> Set<String>
+  /// Pass `includingHeld` when checking whether CloudKit has actually
+  /// acknowledged a write. A held row is unsendable but still outstanding.
+  func unsyncedOutboundRecordNames(includingHeld: Bool) throws -> Set<String>
 
   /// The newest version among each entity's outbox rows that still have to be
   /// sent (the rows ``unsyncedOutboundRecordNames()`` counts), by CloudKit
@@ -83,4 +85,10 @@ public protocol CloudSyncEngineStore: AnyObject, Sendable {
 
   /// Store `value`, or delete the checkpoint when `value` is nil.
   func setCloudSyncEngineCheckpoint(_ key: CloudSyncEngineCheckpoint, value: String?) throws
+}
+
+extension CloudSyncEngineStore {
+  public func unsyncedOutboundRecordNames() throws -> Set<String> {
+    try unsyncedOutboundRecordNames(includingHeld: false)
+  }
 }

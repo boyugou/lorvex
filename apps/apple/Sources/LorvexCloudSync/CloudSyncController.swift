@@ -673,7 +673,8 @@ public actor CloudSyncController: CKSyncEngineDelegate {
         throw CloudSyncInboundApplyFailure()
       }
       guard self.engine === engine, acceptsSyncTraffic else { return nil }
-      try await engine.sendChanges(.init())
+      try await sendExplicitChanges(on: engine)
+      guard self.engine === engine, acceptsSyncTraffic else { return nil }
       await systemFieldsStore.flush()
       if let fetchError { throw fetchError }
     } catch {

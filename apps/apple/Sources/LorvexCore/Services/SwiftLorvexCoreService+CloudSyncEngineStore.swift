@@ -4,15 +4,16 @@ import LorvexStore
 import LorvexSync
 
 extension SwiftLorvexCoreService: CloudSyncEngineStore {
-  public func unsyncedOutboundRecordNames() throws -> Set<String> {
-    try read { db in
+  public func unsyncedOutboundRecordNames(includingHeld: Bool) throws -> Set<String> {
+    let dispositionFilter = includingHeld ? "" : "AND (disposition IS NULL OR disposition = 'retry_wait')"
+    return try read { db in
       let rows = try Row.fetchAll(
         db,
         sql: """
           SELECT DISTINCT entity_type, entity_id
           FROM sync_outbox
           WHERE synced_at IS NULL
-            AND (disposition IS NULL OR disposition = 'retry_wait')
+            \(dispositionFilter)
             AND entity_type <> ?
           """,
         arguments: [EntityName.aiChangelog])

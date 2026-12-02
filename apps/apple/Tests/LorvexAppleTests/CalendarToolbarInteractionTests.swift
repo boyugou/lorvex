@@ -66,8 +66,9 @@ struct CalendarToolbarInteractionTests {
       timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
       context: nil, characters: rightArrow, charactersIgnoringModifiers: rightArrow, isARepeat: false, keyCode: 124))
     // Give this background window the same first responder that Tab reaches.
-    let focusTarget = try #require(([modeControl] + modeControl.subviews).first(where: \.acceptsFirstResponder))
-    #expect(window.makeFirstResponder(focusTarget))
+    let focusTarget = ([modeControl] + modeControl.subviews).first(where: \.acceptsFirstResponder)
+    let responder = try #require(focusTarget)
+    #expect(window.makeFirstResponder(responder))
     window.sendEvent(key)
     try await Task.sleep(for: .milliseconds(200))
     #expect(fixture.mode == .week)

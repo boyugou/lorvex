@@ -180,10 +180,9 @@ Full client-by-client instructions (Claude Desktop, Claude Code, and others):
 
 ## Status
 
-Mac and iOS updates reach internal testers through TestFlight. Each
-[release record](docs/releases) lists what changed and which builds are
-available. The [public Mac download](https://github.com/boyugou/lorvex/releases/latest)
-is signed and notarized. See the [roadmap](ROADMAP.md) for ongoing work.
+Mac and iOS updates reach internal testers through TestFlight. Find published
+versions and signed, notarized Mac downloads on [GitHub Releases](https://github.com/boyugou/lorvex/releases).
+The [build verification records](docs/releases/) document testing and distribution for individual builds. See the [roadmap](ROADMAP.md) for ongoing work.
 
 ## Privacy
 

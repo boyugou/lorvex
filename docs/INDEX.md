@@ -9,33 +9,11 @@ app.
 - [`../CLAUDE.md`](../CLAUDE.md) — operating manual for agents.
 - [`../ROADMAP.md`](../ROADMAP.md) — open work, grouped by what moves it forward.
 - [`development/NEW_MACHINE.md`](development/NEW_MACHINE.md) — setting up a development machine, the local files a clone lacks, privacy rules, and releasing.
-- [Build 181 release record](releases/1.0.0-181.md) — weekly journal layout, day ratings, save latency and the public Mac download.
-- [Build 175 release record](releases/1.0.0-175.md) — Today follows one rule for a task's day; a repeat starts on the planned day; reminder times on the user's clock.
-- [Build 174 release record](releases/1.0.0-174.md) — ending a repeating task's series reaches every device; share the diagnostics list.
-- [Build 173 release record](releases/1.0.0-173.md) — Siri reminder actions for tasks and lists; every action declares its lock-screen policy.
-- [Build 172 release record](releases/1.0.0-172.md) — the day on a time grid beside Mac Today's task list.
-- [Build 171 release record](releases/1.0.0-171.md) — check or edit a task inside the Mac daily journal.
-- [Build 170 release record](releases/1.0.0-170.md) — find past writing on iPhone and iPad and edit a recent match.
-- [Build 169 release record](releases/1.0.0-169.md) — find a phrase across dated journal entries on Mac.
-- [Build 168 release record](releases/1.0.0-168.md) — resume a started task at its remaining checklist on iPhone and iPad.
-- [Build 167 release record](releases/1.0.0-167.md) — start a timed task and return to its next checklist item around a meeting on mobile Today.
-- [Build 166 release record](releases/1.0.0-166.md) — compare today’s and tomorrow’s remaining time before moving tasks.
-- [Build 165 release record](releases/1.0.0-165.md) — plan a subset of unfinished tasks against tomorrow’s agenda on iPhone and iPad.
-- [Build 164 release record](releases/1.0.0-164.md) — choose unfinished tasks against tomorrow’s working hours and existing plans on Mac.
-- [Build 163 release record](releases/1.0.0-163.md) — recent mobile journal entries, independent field saves and the direct Mac download.
-- [Build 162 release record](releases/1.0.0-162.md) — open the current or next appointment from mobile Today.
-- [Build 161 release record](releases/1.0.0-161.md) — choose an existing task for an empty mobile Today.
-- [Build 160 release record](releases/1.0.0-160.md) — write and autosave a daily note on iPhone and iPad.
-- [Build 159 release record](releases/1.0.0-159.md) — mobile daily check-in, VoiceOver, and overlapping saves.
-- [Build 158 release record](releases/1.0.0-158.md) — Daily Review agenda order, Mac workspace navigation and download.
-- [Build 157 release record](releases/1.0.0-157.md) — scheduling an Inbox task, iPad split layout and Mac download.
-- [Build 156 release record](releases/1.0.0-156.md) — mobile capture results, VoiceOver navigation and TestFlight availability.
-- [Build 155 release record](releases/1.0.0-155.md) — original titles in quick capture, Mac download and TestFlight availability.
-- [Build 154 release record](releases/1.0.0-154.md) — readable week agenda, calendar navigation and TestFlight availability.
-- [Build 153 release record](releases/1.0.0-153.md) — adaptive Today, Mac download and TestFlight availability.
-- [Build 152 release record](releases/1.0.0-152.md) — first task, existing-plan setup and TestFlight availability.
-- [Build 151 release record](releases/1.0.0-151.md) — reading past journal entries and TestFlight availability.
-- [Build 150 release record](releases/1.0.0-150.md) — Mac download, TestFlight availability, checksum, and validation.
+
+## Releases
+
+- [GitHub Releases](https://github.com/boyugou/lorvex/releases) — published versions, release notes, and Mac downloads.
+- [Build verification records](releases/) — per-build testing and distribution evidence kept in this repository.
 
 ## Platform ownership
 

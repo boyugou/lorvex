@@ -27,7 +27,7 @@ feel native to their platforms.
   `script/build_and_run.sh` passes `-const-gather-protocols-list`, which
   earlier compilers reject, and Xcode 26.3's App Intents metadata processor
   rejects the `bundle:` argument of an `AppShortcut`'s `shortTitle`. The
-  deployment floor stays at the 26 systems. Pick a toolchain for a shell
+  deployment targets are macOS 15, iOS/iPadOS 18, and watchOS 26. Pick a toolchain for a shell
   with `DEVELOPER_DIR=<Xcode>/Contents/Developer` instead of changing the
   system selection; `script/doctor.sh` checks the selection and the rest of the
   machine
@@ -233,8 +233,8 @@ device.
   existing Combine surface.
 - No `force unwrap` (`!`) except in `#Preview` and test fixtures.
 - `guard let` / `if let` over optional chaining chains longer than two levels.
-- Use `@Observable` for view models. The deployment floor is the 26 SDKs on
-  every platform, so no older-API fallbacks are needed.
+- Use `@Observable` for view models. Guard APIs introduced after the relevant
+  platform's deployment target with an availability check.
 
 ### Naming
 

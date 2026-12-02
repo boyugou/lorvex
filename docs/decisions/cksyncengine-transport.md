@@ -365,8 +365,22 @@ normal task edit reached the server through automatic scheduling. Reusing a
 deleted zone reproduced a repeated deletion pause on 186. On 187, the same
 test observed the pause, confirmed the local task survived, explicitly
 re-enabled sync, and verified the restored task and a subsequent peer edit.
-Each run deleted its isolated zone and verified it was gone. Delivery of a silent push to a locked physical iPhone
-requires a separate device test.
+Later signed development runs exercised the following failure and recovery paths:
+
+- A sender changed a task's schedule offline while a peer changed its title.
+  After a server conflict, one manual sync preserved both edits. A fresh
+  database read the merged task back from the server.
+- A retrying edit fetched from the server with its exact contents was
+  acknowledged locally, leaving the server change tag unchanged.
+- A task waiting for retry stayed out of the engine's send queue until its
+  deadline. With no new user action, the running engine then uploaded it.
+  The local status changed from waiting to up to date after confirmation, and
+  an independent empty database fetched the original title and notes. The
+  test advanced the controller clock to exercise the persisted deadline.
+
+Each run deleted its isolated development zone and verified it was gone.
+Delivery of a silent push to a locked physical iPhone requires a separate
+device test.
 
 ## Alternatives considered
 

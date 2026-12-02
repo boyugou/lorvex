@@ -68,7 +68,7 @@ struct CalendarWorkspaceView: View {
     .reduceMotionAnimation(LorvexDesign.Motion.standard, value: store.selectedCalendarEventID)
     // Snap to the final width. Animating the rail also resizes every calendar
     // column and its event chips on each animation frame.
-    .animation(nil, value: showsPlanRail)
+    .transaction(value: showsPlanRail) { $0.animation = nil }
     // The rail's tasks load when it is shown and stop reloading with every task
     // change once it is hidden or the calendar leaves the screen.
     .task(id: showsPlanRail) {

@@ -429,7 +429,7 @@ private struct SetupPresentationSize: PresentationSizing {
 private extension View {
   @ViewBuilder
   func setupFooter<Footer: View>(@ViewBuilder content: () -> Footer) -> some View {
-    if #available(iOS 26, *) {
+    if #available(iOS 26, macOS 26, *) {
       safeAreaBar(edge: .bottom, content: content)
     } else {
       safeAreaInset(edge: .bottom, content: content)

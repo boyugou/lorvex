@@ -49,7 +49,7 @@ struct CalendarWorkspaceView: View {
       if showsPlanRail {
         Divider()
         CalendarPlanRail(store: store, openTask: { store.selectTaskFromList($0.id) })
-          .transition(.move(edge: .trailing).combined(with: .opacity))
+          .transition(.identity)
       }
       if let event = store.selectedCalendarEvent {
         Divider()
@@ -66,7 +66,9 @@ struct CalendarWorkspaceView: View {
       }
     }
     .reduceMotionAnimation(LorvexDesign.Motion.standard, value: store.selectedCalendarEventID)
-    .reduceMotionAnimation(LorvexDesign.Motion.standard, value: showsPlanRail)
+    // Snap to the final width. Animating the rail also resizes every calendar
+    // column and its event chips on each animation frame.
+    .animation(nil, value: showsPlanRail)
     // The rail's tasks load when it is shown and stop reloading with every task
     // change once it is hidden or the calendar leaves the screen.
     .task(id: showsPlanRail) {

@@ -57,10 +57,6 @@ struct CalendarMonthGridDayCell: View {
   @Binding var isOverflowPresented: Bool
   let onShowOverflow: () -> Void
 
-  private var chips: (visible: [CalendarMonthGridEntry], overflowCount: Int) {
-    CalendarMonthGridModel.chips(for: day, maxVisible: maxVisibleChips)
-  }
-
   /// How many chips (the "+N" chip included) a cell `rowHeight` tall can stack
   /// under its day number without running into the row below; at least one.
   static func chipsFitting(in rowHeight: CGFloat) -> Int {
@@ -70,13 +66,14 @@ struct CalendarMonthGridDayCell: View {
   }
 
   var body: some View {
+    let chips = CalendarMonthGridModel.chips(for: day, maxVisible: maxVisibleChips)
     VStack(alignment: .leading, spacing: CalendarMonthGridDayCellMetrics.chipSpacing) {
       dayNumber
       ForEach(chips.visible) { entry in
         chipRow(entry)
       }
       if chips.overflowCount > 0 {
-        overflowChip
+        overflowChip(count: chips.overflowCount)
       }
       Spacer(minLength: 0)
     }
@@ -222,9 +219,9 @@ struct CalendarMonthGridDayCell: View {
       }
   }
 
-  private var overflowChip: some View {
+  private func overflowChip(count: Int) -> some View {
     Button(action: onShowOverflow) {
-      Text(verbatim: "+" + chips.overflowCount.formatted(.number.locale(LorvexClockFormat.displayLocale)))
+      Text(verbatim: "+" + count.formatted(.number.locale(LorvexClockFormat.displayLocale)))
         .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
         .foregroundStyle(.secondary)
         .padding(.horizontal, 4)
@@ -235,7 +232,7 @@ struct CalendarMonthGridDayCell: View {
     .accessibilityLabel(
       String(
         localized: "calendar.overflow.more_events.a11y",
-        defaultValue: "\(chips.overflowCount) more events",
+        defaultValue: "\(count) more events",
         table: "Localizable", bundle: LorvexL10n.bundle))
     .accessibilityIdentifier("calendar.month.day.\(day.dayKey).overflow")
   }

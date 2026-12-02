@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ml" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Lorvex കാഴ്ചപ്പാട്: scheduling, triage, context — ബുദ്ധിമുട്ടുള്ള ഭാഗങ്ങളിൽ AI സഹായിക്കുന്ന ഒരു വ്യക്തിഗത ആസൂത്രണ ആപ്പ്, നിയന്ത്രണം നിങ്ങളുടെ കൈയിൽ." />
+  <title>Lorvex / കാഴ്ചപ്പാട്</title>
+  
+  <link rel="canonical" href="https://lorvex.app/ml/vision/" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Open Graph -->
+  <meta property="og:title" content="Lorvex / കാഴ്ചപ്പാട്" />
+  <meta property="og:description" content="Lorvex കാഴ്ചപ്പാട്: scheduling, triage, context — ബുദ്ധിമുട്ടുള്ള ഭാഗങ്ങളിൽ AI സഹായിക്കുന്ന ഒരു വ്യക്തിഗത ആസൂത്രണ ആപ്പ്, നിയന്ത്രണം നിങ്ങളുടെ കൈയിൽ." />
+  <meta property="og:type" content="website" />
+  
+  <meta property="og:url" content="https://lorvex.app/ml/vision/" />
+  
+  <meta property="og:image" content="https://lorvex.app/icon-512.png" />
+  <meta property="og:site_name" content="Lorvex" />
+  <meta property="og:locale" content="ml" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Lorvex / കാഴ്ചപ്പാട്" />
+  <meta name="twitter:description" content="Lorvex കാഴ്ചപ്പാട്: scheduling, triage, context — ബുദ്ധിമുട്ടുള്ള ഭാഗങ്ങളിൽ AI സഹായിക്കുന്ന ഒരു വ്യക്തിഗത ആസൂത്രണ ആപ്പ്, നിയന്ത്രണം നിങ്ങളുടെ കൈയിൽ." />
+  <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
+  <link rel="stylesheet" href="/styles.css?v=20261002" />
+  <link rel="alternate" hreflang="en" href="https://lorvex.app/en/vision/" />
+  <link rel="alternate" hreflang="zh" href="https://lorvex.app/zh/vision/" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/vision/" />
+  <link rel="alternate" hreflang="es" href="https://lorvex.app/es/vision/" />
+  <link rel="alternate" hreflang="ar" href="https://lorvex.app/ar/vision/" />
+  <link rel="alternate" hreflang="he" href="https://lorvex.app/he/vision/" />
+  <link rel="alternate" hreflang="hi" href="https://lorvex.app/hi/vision/" />
+  <link rel="alternate" hreflang="ur" href="https://lorvex.app/ur/vision/" />
+  <link rel="alternate" hreflang="mr" href="https://lorvex.app/mr/vision/" />
+  <link rel="alternate" hreflang="te" href="https://lorvex.app/te/vision/" />
+  <link rel="alternate" hreflang="ta" href="https://lorvex.app/ta/vision/" />
+  <link rel="alternate" hreflang="ml" href="https://lorvex.app/ml/vision/" />
+  <link rel="alternate" hreflang="pt" href="https://lorvex.app/pt/vision/" />
+  <link rel="alternate" hreflang="fr" href="https://lorvex.app/fr/vision/" />
+  <link rel="alternate" hreflang="ja" href="https://lorvex.app/ja/vision/" />
+  <link rel="alternate" hreflang="ru" href="https://lorvex.app/ru/vision/" />
+  <link rel="alternate" hreflang="de" href="https://lorvex.app/de/vision/" />
+  <link rel="alternate" hreflang="el" href="https://lorvex.app/el/vision/" />
+  <link rel="alternate" hreflang="ko" href="https://lorvex.app/ko/vision/" />
+  <link rel="alternate" hreflang="id" href="https://lorvex.app/id/vision/" />
+  <link rel="alternate" hreflang="tr" href="https://lorvex.app/tr/vision/" />
+  <link rel="alternate" hreflang="vi" href="https://lorvex.app/vi/vision/" />
+  <link rel="alternate" hreflang="th" href="https://lorvex.app/th/vision/" />
+  <link rel="alternate" hreflang="it" href="https://lorvex.app/it/vision/" />
+  <link rel="alternate" hreflang="pl" href="https://lorvex.app/pl/vision/" />
+  <link rel="alternate" hreflang="nl" href="https://lorvex.app/nl/vision/" />
+  <link rel="alternate" hreflang="bn" href="https://lorvex.app/bn/vision/" />
+  <link rel="alternate" hreflang="fa" href="https://lorvex.app/fa/vision/" />
+  <link rel="alternate" hreflang="ro" href="https://lorvex.app/ro/vision/" />
+  <link rel="alternate" hreflang="uk" href="https://lorvex.app/uk/vision/" />
+  <link rel="alternate" hreflang="ms" href="https://lorvex.app/ms/vision/" />
+  <link rel="alternate" hreflang="x-default" href="https://lorvex.app/en/vision/" />
+</head>
+<body><main class="page">
+    <header class="site-head">
+      <p class="brand"><a href="/ml/">Lorvex</a></p>
+      <a class="nav-cta" href="/ml/download/">ഡൗൺലോഡ്</a>
+      <div class="lang-switcher">
+        <button class="lang-switcher-btn" aria-expanded="false" aria-label="ഭാഷ">
+          <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="lang-current">മലയാളം</span>
+          <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-switcher-menu" role="listbox" aria-label="ഭാഷ">
+          
+          <div class="lang-switcher-title">ഭാഷ</div>
+          <div class="lang-switcher-divider" aria-hidden="true"></div>
+          <div class="lang-switcher-list">
+            <section class="lang-switcher-section lang-switcher-featured">
+              <div class="lang-switcher-grid">
+                
+                <a class="lang-option is-active" href="/ml/vision/" role="option" lang="ml" aria-selected="true">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ml" dir="ltr">മലയാളം</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/en/vision/" role="option" lang="en">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="en" dir="ltr">English</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/zh/vision/" role="option" lang="zh">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh" dir="ltr">简体中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/zh-Hant/vision/" role="option" lang="zh-Hant">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh-Hant" dir="ltr">繁體中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/es/vision/" role="option" lang="es">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="es" dir="ltr">Español</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/hi/vision/" role="option" lang="hi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="hi" dir="ltr">हिन्दी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/pt/vision/" role="option" lang="pt">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pt" dir="ltr">Português</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/id/vision/" role="option" lang="id">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="id" dir="ltr">Bahasa Indonesia</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ja/vision/" role="option" lang="ja">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ja" dir="ltr">日本語</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/fr/vision/" role="option" lang="fr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="fr" dir="ltr">Français</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/de/vision/" role="option" lang="de">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="de" dir="ltr">Deutsch</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ru/vision/" role="option" lang="ru">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ru" dir="ltr">Русский</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/bn/vision/" role="option" lang="bn">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="bn" dir="ltr">বাংলা</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ko/vision/" role="option" lang="ko">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ko" dir="ltr">한국어</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/vi/vision/" role="option" lang="vi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="vi" dir="ltr">Tiếng Việt</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/tr/vision/" role="option" lang="tr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="tr" dir="ltr">Türkçe</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/th/vision/" role="option" lang="th">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="th" dir="ltr">ไทย</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/it/vision/" role="option" lang="it">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="it" dir="ltr">Italiano</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/pl/vision/" role="option" lang="pl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pl" dir="ltr">Polski</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/nl/vision/" role="option" lang="nl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="nl" dir="ltr">Nederlands</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ms/vision/" role="option" lang="ms">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ms" dir="ltr">Bahasa Melayu</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/el/vision/" role="option" lang="el">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="el" dir="ltr">Ελληνικά</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ro/vision/" role="option" lang="ro">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ro" dir="ltr">Română</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/uk/vision/" role="option" lang="uk">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="uk" dir="ltr">Українська</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/te/vision/" role="option" lang="te">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="te" dir="ltr">తెలుగు</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/mr/vision/" role="option" lang="mr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="mr" dir="ltr">मराठी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ta/vision/" role="option" lang="ta">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ta" dir="ltr">தமிழ்</span>
+                </a>
+                
+              </div>
+            </section>
+            <section class="lang-switcher-section lang-switcher-rtl">
+              <a class="lang-option" href="/ar/vision/" role="option" lang="ar">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ar" dir="rtl">العربية</span>
+              </a>
+              <a class="lang-option" href="/ur/vision/" role="option" lang="ur">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ur" dir="rtl">اردو</span>
+              </a>
+              <a class="lang-option" href="/fa/vision/" role="option" lang="fa">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="fa" dir="rtl">فارسی</span>
+              </a>
+              <a class="lang-option" href="/he/vision/" role="option" lang="he">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="he" dir="rtl">עברית</span>
+              </a>
+            </section>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      
+      <a href="/ml/">ഹോം</a>
+      
+      
+      <a href="/ml/vision/" class="current" aria-current="page">കാഴ്ചപ്പാട്</a>
+      
+      
+      <a href="/ml/trust/">വിശ്വാസം</a>
+      
+      
+      <a href="/ml/download/">ഡൗൺലോഡ്</a>
+      
+      <a href="https://github.com/boyugou/lorvex">GitHub</a>
+      
+      <a href="/ml/changelog/">മാറ്റങ്ങൾ</a>
+      
+    </nav>
+
+    
+    <h1>ആസൂത്രണ ഭാരം AI കൈകാര്യം ചെയ്യുന്നു.<br>വിധിന്യായം നിങ്ങളുടേതായി തുടരുന്നു.</h1>
+    <p class="lead">Scheduling, triage, context — ബുദ്ധിമുട്ടുള്ള ഭാഗങ്ങളിൽ AI സഹായിക്കുന്ന ഒരു വ്യക്തിഗത ആസൂത്രണ ആപ്പ്, നിയന്ത്രണം നിങ്ങളുടെ കൈയിൽ.</p>
+
+    <div class="stack">
+      <p>ആസൂത്രണം ബുദ്ധിമുട്ടാണ്. ടാസ്കുകൾ പിടിച്ചെടുക്കുന്നത് ബുദ്ധിമുട്ടായതുകൊണ്ടല്ല, deadline-കൾ, മീറ്റിംഗുകൾ, ഊർജ്ജം, വളരുന്ന backlog എന്നിവ സന്തുലിതമാക്കാൻ നിരന്തര പരിപാലനം ആവശ്യമായതുകൊണ്ടാണ്.</p>
+      <p>ആ പരിപാലനമാണ് AI കൈകാര്യം ചെയ്യാനാകുന്നത്. നിങ്ങളുടെ അസിസ്റ്റന്റിന് capture, reorganize, schedule, revise ചെയ്യാം — ദിശയും അന്തിമ തീരുമാനങ്ങളും നിങ്ങളുടേതായി തുടരുന്നു.</p>
+      <p>ഇത് സാധ്യമാക്കുന്ന സിസ്റ്റമാണ് Lorvex. ഒരു ഓപ്പൺ MCP server നിങ്ങളുടെ അസിസ്റ്റന്റിന് യഥാർത്ഥ ടൂളുകൾ നൽകുന്നു, ഒരു native ആപ്പ് ഫലം കാണാൻ ശാന്തമായ ഇടം നൽകുന്നു.</p>
+      <p>AI ഇല്ലാതെ ഒരു standalone planner ആയി ഉപയോഗിക്കുക. അല്ലെങ്കിൽ ഒരു അസിസ്റ്റന്റിനെ ബന്ധിപ്പിച്ച് ഭാരം വഹിക്കാൻ അനുവദിക്കുക. രണ്ട് മോഡുകളും first-class ആണ്.</p>
+    </div>
+
+    <div class="panel-grid" aria-label="കാഴ്ചപ്പാട്">
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">സിസ്റ്റം ക്ഷയിക്കരുത്.</div>
+          <div class="panel-tag">സ്ഥിരത</div>
+        </div>
+        <p>ജീവിതം സങ്കീർണ്ണമാകുമ്പോൾ ഉൽപ്പന്നം പ്രവർത്തിക്കണം, കുറച്ച് ദിവസം പരിപാലിക്കാത്തതുകൊണ്ട് തകരരുത്.</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">ആസൂത്രണമാണ് ബുദ്ധിമുട്ടുള്ള ഭാഗം.</div>
+          <div class="panel-tag">പ്രശ്നം</div>
+        </div>
+        <p>ടാസ്കുകൾ സൂക്ഷിക്കുകയല്ല ബുദ്ധിമുട്ട്. Deadline-കൾ, മീറ്റിംഗുകൾ, ഊർജ്ജം, dependencies, backlog സമ്മർദ്ദം എന്നിവ ഒരു പ്രവർത്തനയോഗ്യമായ ദിവസമാക്കി മാറ്റുകയാണ്.</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">ആപ്പ് പ്രധാനമാണ്.</div>
+          <div class="panel-tag">ഉപരിതലം</div>
+        </div>
+        <p>AI സിസ്റ്റം കൈകാര്യം ചെയ്യാൻ സഹായിക്കും, പക്ഷേ scan ചെയ്യാനും edit ചെയ്യാനും ഓറിയന്റഡ് ആയിരിക്കാനും മനുഷ്യർക്ക് ഒരു native, വായിക്കാവുന്ന, മനോഹരമായ സ്ഥലം ആവശ്യമാണ്.</p>
+      </article>
+    </div>
+
+    <div class="toc" aria-label="കാഴ്ചപ്പാട്">
+      <a href="#operator-model">എന്ത് മാറുന്നു</a>
+      <a href="#global-context">ആസൂത്രണം</a>
+      <a href="#tool-surface">AI workflow</a>
+      <a href="#app-surface">Native UI</a>
+      <a href="#structured-memory">സ്ഥിര context</a>
+      <a href="#principles">തത്ത്വങ്ങൾ</a>
+      <a href="#project">പ്രോജക്ട്</a>
+    </div>
+
+    <section class="section">
+      <h2 id="operator-model">ആസൂത്രണത്തിൽ AI സഹായിക്കുമ്പോൾ എന്ത് മാറുന്നു</h2>
+      <div class="stack">
+        <p>മിക്ക productivity ആപ്പുകളും നിങ്ങളെ scheduler, triage engine, maintenance worker ആയി കരുതുന്നു. അതുകൊണ്ടാണ് ജീവിതം തിരക്കിലാകുമ്പോൾ ഇത്രയധികം സിസ്റ്റങ്ങൾ ദ്രവിക്കുന്നത്.</p>
+        <p>Lorvex-ൽ, നിങ്ങളുടെ AI അസിസ്റ്റന്റിന് ടാസ്കുകൾ capture, reorganize, schedule, revise ചെയ്യാം. ദിശ നിശ്ചയിക്കുക, നിയന്ത്രണങ്ങൾ ചർച്ച ചെയ്യുക, trade-off-കൾ തീരുമാനിക്കുക — executive role-ൽ നിങ്ങൾ തുടരുന്നു.</p>
+        <p>സംഭാഷണം ഒരു action surface ആയി മാറുന്നു. അസിസ്റ്റന്റ് നിങ്ങളുടെ ഉദ്ദേശ്യത്തെ യഥാർത്ഥ operations ആക്കി മാറ്റുന്നു — ടാസ്കുകൾ സൃഷ്ടിക്കൽ, ഷെഡ്യൂളുകൾ ക്രമീകരിക്കൽ, overloaded ദിവസങ്ങൾ defer ചെയ്യൽ — സിസ്റ്റം coherent ആയി നിലനിൽക്കുന്നു.</p>
+        <p>ഫലം: പ്ലാൻ ഉണ്ടാക്കാനല്ല, പ്ലാൻ കാണാനാണ് നിങ്ങൾ ആപ്പ് തുറക്കുന്നത്.</p>
+      </div>
+      <div class="sample">You: &quot;Plan today. I have meetings 10-11 and 15-16. Deadline Friday.&quot;
+Assistant:
+Schedule
+09:00-09:45  Draft keynote opening (45m)
+11:15-11:25  Reply to venue (10m)
+13:30-15:00  Build keynote slides (90m)
+16:15-16:45  Move design review to tomorrow
+
+You: &quot;I&#39;m low-energy. Keep only two items.&quot;
+Assistant:
+Updated: kept the deadline-critical work and moved the rest.</div>
+    </section>
+
+    <section class="section">
+      <h2 id="global-context">ആസൂത്രണമാണ് ബുദ്ധിമുട്ടുള്ള ഭാഗം</h2>
+      <div class="stack">
+        <p>ആസൂത്രണം ഒരു ലിസ്റ്റിൽ നിന്ന് ഇനങ്ങൾ തിരഞ്ഞെടുക്കലല്ല. ഒരു കൂട്ടം നിയന്ത്രണങ്ങൾ സന്തുലിതമാക്കലാണ്: പ്രോജക്ടുകളിലുടനീളമുള്ള deadline-കൾ, calendar conflicts, ഊർജ്ജം, dependencies, നിങ്ങൾ നിശ്ശബ്ദമായി ഒഴിവാക്കുന്ന ജോലി.</p>
+        <p>AI അനുഭവം മാറ്റുന്നത് ഇവിടെയാണ്. സിസ്റ്റം നിരന്തരം പരിപാലിക്കാൻ നിങ്ങളോട് ആവശ്യപ്പെടുന്നതിന് പകരം, Lorvex നിങ്ങളുടെ അസിസ്റ്റന്റിനെ ആസൂത്രണ ഭാരം ഏറ്റെടുക്കാൻ അനുവദിക്കുന്നു.</p>
+        <p>പൂർണ്ണ context-ഉണ്ടെങ്കിൽ — ടാസ്കുകൾ, calendar, habits, ചരിത്രം — ജോലി നേരത്തേ മാറ്റിയത് എന്തുകൊണ്ട്, ഒരു ദിവസം overloaded ആയത് എന്തുകൊണ്ട്, ഒരു ടാസ്ക് defer ചെയ്യപ്പെടുന്നത് എന്തുകൊണ്ട് എന്ന് അസിസ്റ്റന്റിന് വിശദീകരിക്കാം.</p>
+      </div>
+      <div class="sample">Examples
+1) &quot;Wednesday is overloaded. I moved two tasks to Monday while your afternoon is still open.&quot;
+2) &quot;You only have about 90 usable minutes tomorrow. Do you want the keynote work protected there?&quot;
+3) &quot;You&#39;ve deferred this six times. Archive it, or decide the blocker.&quot;</div>
+    </section>
+
+    <section class="section">
+      <h2 id="tool-surface">ഓപ്പൺ workflow, യഥാർത്ഥ operations</h2>
+      <div class="stack">
+        <p><strong>Lorvex 114 MCP ടൂളുകൾ expose ചെയ്യുന്നു</strong> അതിനാൽ നിങ്ങളുടെ AI അസിസ്റ്റന്റിന് യഥാർത്ഥ ജോലി ചെയ്യാം — ടാസ്കുകളെക്കുറിച്ച് ടെക്സ്റ്റ് ജനറേറ്റ് ചെയ്യുക മാത്രമല്ല, യഥാർത്ഥത്തിൽ create, update, schedule, organize ചെയ്യുക.</p>
+        <p>നിങ്ങളുടെ മുഴുവൻ AI workflow-ലും ഇത് പ്രധാനമാണ്. ഒരേ സംഭാഷണത്തിൽ മറ്റ് ടൂളുകൾക്കൊപ്പം Lorvex ഉപയോഗിക്കാം — ഒരു ഇമെയിൽ വായിച്ച ശേഷം ടാസ്ക് ഫയൽ ചെയ്യുക, ഒരു മീറ്റിംഗിന് മുമ്പ് prep time schedule ചെയ്യുക, reset day ആവശ്യമാകുമ്പോൾ എല്ലാം defer ചെയ്യുക.</p>
+        <p>ഈ പരസ്പര പ്രവർത്തനക്ഷമതയ്ക്കായി Lorvex Model Context Protocol (MCP) ഉപയോഗിക്കുന്നു. MCP-യുമായി പൊരുത്തപ്പെടുന്ന ഏത് അസിസ്റ്റന്റിനും — Claude, OpenAI Codex, അല്ലെങ്കിൽ ഇഷ്ടാനുസൃത ഏജന്റുകൾ — ബന്ധിപ്പിക്കാം.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="app-surface">ഒരു native ആപ്പ് എന്തുകൊണ്ട് ഇപ്പോഴും പ്രധാനമാണ്</h2>
+      <div class="stack">
+        <p>AI-native എന്നാൽ UI-light എന്നല്ല. വേഗത്തിൽ വായിക്കാനും ശാന്തമായി ജീവിക്കാനും നേരിട്ട് edit ചെയ്യാനും മനുഷ്യർക്ക് ഒരു സ്ഥലം ആവശ്യമാണ്.</p>
+        <p>ഉദ്ദേശ്യം പ്രകടിപ്പിക്കാൻ Chat ആണ് ഏറ്റവും വേഗത്തിലുള്ള വഴി. ഫലം ഉൾക്കൊള്ളാൻ ആപ്പ് ആണ് ഏറ്റവും വേഗത്തിലുള്ള വഴി. രണ്ട് surfaces-ഉം പ്രധാനമാണ്, രണ്ടും intentional ആയി അനുഭവപ്പെടണം.</p>
+        <p><a href="/ml/#features">ആപ്പ് കാണുക</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="structured-memory">സ്ഥിര context</h2>
+      <div class="stack">
+        <p>മിക്ക അസിസ്റ്റന്റുകളും sessions-കൾക്കിടയിൽ reset ആകുന്നു. Lorvex അവർക്ക് persistent state നൽകുന്നു — നിങ്ങളുടെ projects, patterns, history, habits, യഥാർത്ഥ constraints — അതിനാൽ സിസ്റ്റം പ്രധാനമായത് ഓർക്കുന്നു.</p>
+        <p>കാലക്രമേണ, planning state ഒരു backlog-ൽ കൂടുതലായി മാറുന്നു. നിങ്ങൾ എന്ത് ചെയ്തു, എന്ത് ഒഴിവാക്കി, എന്ത് ആവർത്തിച്ച് slip ചെയ്തു, യഥാർത്ഥത്തിൽ ഒരു ദിവസത്തിൽ എന്ത് ഉൾക്കൊണ്ടു എന്നതിന്റെ ഒരു റെക്കോർഡായി അത് മാറുന്നു.</p>
+        <p>ഓരോ തവണയും പൂജ്യത്തിൽ നിന്ന് restart ചെയ്യുന്നതിന് പകരം AI planning മെച്ചപ്പെടുന്നത് ഈ continuity കൊണ്ടാണ്.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="principles">തത്ത്വങ്ങൾ</h2>
+      <div class="stack">
+        <p><strong>AI-യോടൊപ്പമോ AI ഇല്ലാതെയോ പ്രവർത്തിക്കുന്ന ഒരു വ്യക്തിഗത planner.</strong></p>
+      </div>
+      <div class="principles-grid">
+        <article class="principle-card">
+          <h3>ആപ്പ് standalone ആയി പ്രവർത്തിക്കണം.</h3>
+          <p>Lorvex സ്വതന്ത്രമായി ഒരു സമ്പൂർണ്ണ task manager ആണ്. AI integration ശക്തമാണ് പക്ഷേ ഐച്ഛികമാണ് — ഒരിക്കലും നിർബന്ധമല്ല.</p>
+        </article>
+        <article class="principle-card">
+          <h3>ഉൽപ്പന്നം ആസൂത്രണമാണ്.</h3>
+          <p>ടാസ്കുകൾ store ചെയ്ത് sort ചെയ്യുന്ന മറ്റൊരു സ്ഥലമാകാനല്ല, യഥാർത്ഥ നിയന്ത്രണങ്ങളുള്ള യഥാർത്ഥ ദിവസങ്ങൾ ആസൂത്രണം ചെയ്യാൻ സഹായിക്കാനാണ് Lorvex.</p>
+        </article>
+        <article class="principle-card">
+          <h3>AI legible-ഉം steerable-ഉം ആയിരിക്കണം.</h3>
+          <p>AI ആരംഭിക്കുന്ന മാറ്റങ്ങൾ ആപ്പിൽ കാണാവുന്ന ഒരു പ്രവർത്തന ലോഗിൽ രേഖപ്പെടുത്തുന്നു. എത്ര കാലം സൂക്ഷിക്കണമെന്ന് നിങ്ങൾ തീരുമാനിക്കാം, അല്ലെങ്കിൽ അത് ഓഫാക്കാം.</p>
+        </article>
+        <article class="principle-card">
+          <h3>നിങ്ങളുടെ ഡാറ്റ നിങ്ങളുടേതാണ്.</h3>
+          <p>Default ആയി ലോക്കൽ SQLite. നിങ്ങളുടെ devices-കൾക്കിടയിൽ iCloud sync. എപ്പോൾ വേണമെങ്കിലും export ചെയ്യുക. Vendor lock-in ഇല്ല.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="project">പ്രോജക്ട്</h2>
+      <div class="stack">
+        <p>Lorvex ഓപ്പൺ സോഴ്സ് ആണ്. Issues contributions ആണ്.</p>
+        <p>ഈ പ്രോജക്ട് <a href="https://claude.com/product/claude-code">Claude Code</a>, <a href="https://openai.com/codex/">OpenAI Codex</a> എന്നിവ ഉപയോഗിച്ച്, മാനുഷിക design direction-ഉം feedback-ഉം വഴി നിർമ്മിച്ചതാണ്.</p>
+        <p>ഒരു ആശയമുണ്ടെങ്കിൽ, ഒരു GitHub issue ഫയൽ ചെയ്യുക. Well-scoped issues implementation requests ആയി കൈകാര്യം ചെയ്യുന്നു: issue → PR → shipped code, feedback-ഉം working software-ഉം തമ്മിൽ minimum ദൂരം.</p>
+      </div>
+      <ul class="link-list">
+        <li><a href="https://github.com/boyugou/lorvex#readme">Repository</a></li>
+        <li><a href="https://github.com/boyugou/lorvex/issues">GitHub Issues</a></li>
+        <li><a href="https://github.com/boyugou/lorvex/releases">Releases</a></li>
+      </ul>
+    </section>
+
+    <section class="section cta-section">
+      <h2 class="cta-title">ക്രമീകരിക്കുന്നത് നിർത്തുക. ചെയ്യാൻ തുടങ്ങുക.</h2>
+      <div class="cta-buttons">
+        <a class="btn primary" href="/ml/download/">Lorvex ഡൗൺലോഡ് ചെയ്യുക</a>
+        <a class="btn" href="https://github.com/boyugou/lorvex">GitHub-ൽ Star ചെയ്യുക</a>
+      </div>
+    </section>
+
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <div class="footer-brand">Lorvex</div>
+        <nav class="footer-links">
+          <a href="/ml/">ഹോം</a>
+          <a href="/ml/vision/">കാഴ്ചപ്പാട്</a>
+          <a href="/ml/trust/">വിശ്വാസം</a>
+          <a href="/ml/download/">ഡൗൺലോഡ്</a>
+          <a href="/ml/changelog/">മാറ്റങ്ങൾ</a>
+          <a href="/ml/support/">പിന്തുണ</a>
+          <a href="/ml/privacy/">സ്വകാര്യത</a>
+          <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span><a href="https://claude.com/product/claude-code">Claude Code</a>, <a href="https://openai.com/codex/">OpenAI Codex</a> എന്നിവ ഉപയോഗിച്ച് നിർമ്മിച്ചത്. <a href="https://github.com/boyugou">Boyu Gou</a>-ന്റെ ഒരു വ്യക്തിഗത പ്രോജക്ട്.</span>
+        <span>Apache 2.0</span>
+      </div>
+    </footer>
+  </main>
+  
+  <script src="/lang-switcher.js?v=20260315-2"></script>
+</body>
+</html>

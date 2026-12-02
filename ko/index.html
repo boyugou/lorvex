@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ko" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="AI 어시스턴트가 작업을 관리하고, 우선순위를 정하고, 하루를 계획합니다. 앱을 열면 바로 다음에 할 일이 보입니다." />
+  <title>Lorvex — AI가 관리하는 플래너</title>
+  
+  <link rel="canonical" href="https://lorvex.app/ko/" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Open Graph -->
+  <meta property="og:title" content="Lorvex — AI가 관리하는 플래너" />
+  <meta property="og:description" content="AI 어시스턴트가 작업을 관리하고, 우선순위를 정하고, 하루를 계획합니다. 앱을 열면 바로 다음에 할 일이 보입니다." />
+  <meta property="og:type" content="website" />
+  
+  <meta property="og:url" content="https://lorvex.app/ko/" />
+  
+  <meta property="og:image" content="https://lorvex.app/icon-512.png" />
+  <meta property="og:site_name" content="Lorvex" />
+  <meta property="og:locale" content="ko" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Lorvex — AI가 관리하는 플래너" />
+  <meta name="twitter:description" content="AI 어시스턴트가 작업을 관리하고, 우선순위를 정하고, 하루를 계획합니다. 앱을 열면 바로 다음에 할 일이 보입니다." />
+  <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
+  <link rel="stylesheet" href="/styles.css?v=20261002" />
+  <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
+  <link rel="alternate" hreflang="zh" href="https://lorvex.app/zh/" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
+  <link rel="alternate" hreflang="es" href="https://lorvex.app/es/" />
+  <link rel="alternate" hreflang="ar" href="https://lorvex.app/ar/" />
+  <link rel="alternate" hreflang="he" href="https://lorvex.app/he/" />
+  <link rel="alternate" hreflang="hi" href="https://lorvex.app/hi/" />
+  <link rel="alternate" hreflang="ur" href="https://lorvex.app/ur/" />
+  <link rel="alternate" hreflang="mr" href="https://lorvex.app/mr/" />
+  <link rel="alternate" hreflang="te" href="https://lorvex.app/te/" />
+  <link rel="alternate" hreflang="ta" href="https://lorvex.app/ta/" />
+  <link rel="alternate" hreflang="ml" href="https://lorvex.app/ml/" />
+  <link rel="alternate" hreflang="pt" href="https://lorvex.app/pt/" />
+  <link rel="alternate" hreflang="fr" href="https://lorvex.app/fr/" />
+  <link rel="alternate" hreflang="ja" href="https://lorvex.app/ja/" />
+  <link rel="alternate" hreflang="ru" href="https://lorvex.app/ru/" />
+  <link rel="alternate" hreflang="de" href="https://lorvex.app/de/" />
+  <link rel="alternate" hreflang="el" href="https://lorvex.app/el/" />
+  <link rel="alternate" hreflang="ko" href="https://lorvex.app/ko/" />
+  <link rel="alternate" hreflang="id" href="https://lorvex.app/id/" />
+  <link rel="alternate" hreflang="tr" href="https://lorvex.app/tr/" />
+  <link rel="alternate" hreflang="vi" href="https://lorvex.app/vi/" />
+  <link rel="alternate" hreflang="th" href="https://lorvex.app/th/" />
+  <link rel="alternate" hreflang="it" href="https://lorvex.app/it/" />
+  <link rel="alternate" hreflang="pl" href="https://lorvex.app/pl/" />
+  <link rel="alternate" hreflang="nl" href="https://lorvex.app/nl/" />
+  <link rel="alternate" hreflang="bn" href="https://lorvex.app/bn/" />
+  <link rel="alternate" hreflang="fa" href="https://lorvex.app/fa/" />
+  <link rel="alternate" hreflang="ro" href="https://lorvex.app/ro/" />
+  <link rel="alternate" hreflang="uk" href="https://lorvex.app/uk/" />
+  <link rel="alternate" hreflang="ms" href="https://lorvex.app/ms/" />
+  <link rel="alternate" hreflang="x-default" href="https://lorvex.app/en/" />
+</head>
+<body><main class="page">
+    <header class="site-head">
+      <p class="brand"><a href="/ko/">Lorvex</a></p>
+      <a class="nav-cta" href="/ko/download/">다운로드</a>
+      <div class="lang-switcher">
+        <button class="lang-switcher-btn" aria-expanded="false" aria-label="언어">
+          <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="lang-current">한국어</span>
+          <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-switcher-menu" role="listbox" aria-label="언어">
+          
+          <div class="lang-switcher-title">언어</div>
+          <div class="lang-switcher-divider" aria-hidden="true"></div>
+          <div class="lang-switcher-list">
+            <section class="lang-switcher-section lang-switcher-featured">
+              <div class="lang-switcher-grid">
+                
+                <a class="lang-option is-active" href="/ko/" role="option" lang="ko" aria-selected="true">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ko" dir="ltr">한국어</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/en/" role="option" lang="en">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="en" dir="ltr">English</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/zh/" role="option" lang="zh">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh" dir="ltr">简体中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/zh-Hant/" role="option" lang="zh-Hant">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh-Hant" dir="ltr">繁體中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/es/" role="option" lang="es">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="es" dir="ltr">Español</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/hi/" role="option" lang="hi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="hi" dir="ltr">हिन्दी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/pt/" role="option" lang="pt">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pt" dir="ltr">Português</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/id/" role="option" lang="id">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="id" dir="ltr">Bahasa Indonesia</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ja/" role="option" lang="ja">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ja" dir="ltr">日本語</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/fr/" role="option" lang="fr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="fr" dir="ltr">Français</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/de/" role="option" lang="de">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="de" dir="ltr">Deutsch</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ru/" role="option" lang="ru">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ru" dir="ltr">Русский</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/bn/" role="option" lang="bn">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="bn" dir="ltr">বাংলা</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/vi/" role="option" lang="vi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="vi" dir="ltr">Tiếng Việt</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/tr/" role="option" lang="tr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="tr" dir="ltr">Türkçe</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/th/" role="option" lang="th">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="th" dir="ltr">ไทย</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/it/" role="option" lang="it">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="it" dir="ltr">Italiano</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/pl/" role="option" lang="pl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pl" dir="ltr">Polski</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/nl/" role="option" lang="nl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="nl" dir="ltr">Nederlands</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ms/" role="option" lang="ms">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ms" dir="ltr">Bahasa Melayu</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/el/" role="option" lang="el">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="el" dir="ltr">Ελληνικά</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ro/" role="option" lang="ro">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ro" dir="ltr">Română</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/uk/" role="option" lang="uk">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="uk" dir="ltr">Українська</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/te/" role="option" lang="te">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="te" dir="ltr">తెలుగు</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/mr/" role="option" lang="mr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="mr" dir="ltr">मराठी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ta/" role="option" lang="ta">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ta" dir="ltr">தமிழ்</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ml/" role="option" lang="ml">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ml" dir="ltr">മലയാളം</span>
+                </a>
+                
+              </div>
+            </section>
+            <section class="lang-switcher-section lang-switcher-rtl">
+              <a class="lang-option" href="/ar/" role="option" lang="ar">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ar" dir="rtl">العربية</span>
+              </a>
+              <a class="lang-option" href="/ur/" role="option" lang="ur">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ur" dir="rtl">اردو</span>
+              </a>
+              <a class="lang-option" href="/fa/" role="option" lang="fa">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="fa" dir="rtl">فارسی</span>
+              </a>
+              <a class="lang-option" href="/he/" role="option" lang="he">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="he" dir="rtl">עברית</span>
+              </a>
+            </section>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      
+      <a href="/ko/" class="current" aria-current="page">홈</a>
+      
+      
+      <a href="/ko/vision/">비전</a>
+      
+      
+      <a href="/ko/trust/">신뢰</a>
+      
+      
+      <a href="/ko/download/">다운로드</a>
+      
+      <a href="https://github.com/boyugou/lorvex">GitHub</a>
+      
+      <a href="/ko/changelog/">변경 이력</a>
+      
+    </nav>
+
+    
+
+    
+    <section class="hero" aria-label="Lorvex 메인 섹션">
+      <div class="hero-text">
+        <h1>AI가 계속 관리해주는<br>플래너.</h1>
+        <p class="hero-subtitle">AI 어시스턴트가 작업을 관리하고, 우선순위를 정하고, 하루를 계획합니다. 앱을 열면 바로 다음에 할 일이 보입니다.</p>
+        <div class="hero-buttons">
+          <a class="btn primary btn-lg" href="/ko/download/">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Lorvex 다운로드
+          </a>
+          <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            GitHub에서 보기
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="app-mockup">
+          <div class="mockup-bar" aria-hidden="true">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="mockup-title">Lorvex</div>
+            <div class="window-spacer"></div>
+          </div>
+          <div class="mockup-toast" aria-hidden="true"></div>
+          <div class="mockup-body">
+            <div class="mockup-sidebar" aria-hidden="true">
+              <button class="msb-capture" id="mockup-capture-btn" title="Quick Capture">+</button>
+              <div class="msb-item msb-active" data-view="today">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                오늘
+              </div>
+              <div class="msb-item" data-view="calendar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                캘린더
+              </div>
+              <div class="msb-item" data-view="habits">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                습관
+              </div>
+              <div class="msb-item" data-view="memory">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                AI 메모리
+              </div>
+              <div class="msb-item" data-view="changelog">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                AI 활동
+              </div>
+              <div class="msb-divider"></div>
+              <div class="msb-label">목록</div>
+              <div class="msb-item" data-view="list-work">
+                <span class="msb-dot" style="background:rgb(var(--accent))"></span>
+                업무
+              </div>
+              <div class="msb-item" data-view="list-personal">
+                <span class="msb-dot" style="background:rgb(94 190 111)"></span>
+                개인
+              </div>
+            </div>
+            <div class="mockup-main">
+              
+              <div class="mockup-view mockup-view-active" data-view-id="today">
+                <div class="mockup-greeting">좋은 아침입니다</div>
+                <div class="mockup-heading">3월 12일 수요일</div>
+                <div class="mockup-progress">
+                  <div class="mockup-progress-bar"><div class="mockup-progress-fill" style="width:0%"></div></div>
+                  <span class="mockup-progress-text" data-total="5">0/5</span>
+                </div>
+                <div class="mockup-briefing">
+                  <div class="mockup-briefing-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                  </div>
+                  키노트부터 시작하세요 — 금요일 마감이 달려 있습니다. 장소 회신은 빠르게 끝납니다. 오후는 집중 작업용으로 확보하세요.
+                </div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">키노트 도입부 작성</span>
+                    <span class="mockup-task-time">09:00 – 09:45</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">장소 담당자에게 회신</span>
+                    <span class="mockup-task-time">11:10 – 11:25</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">집중 작업 블록</span>
+                    <span class="mockup-task-time">13:30 – 15:00</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">슬라이드 최종본 완성</span>
+                    <span class="mockup-task-badge">오늘 마감</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">경비 보고서 제출</span>
+                    <span class="mockup-task-badge mockup-badge-warn">2일 지연</span>
+                  </label>
+                  <div class="mockup-task mockup-task-deferred">
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">리뷰 → 내일로 이동</span>
+                    <span class="mockup-task-time">연기됨</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="calendar">
+                <div class="mockup-heading" id="mcal-month-title"></div>
+                <div class="mockup-cal-grid" id="mcal-grid"></div>
+                <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">오늘 일정</div>
+                <div class="mockup-tasks" id="mcal-events-list">
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">팀 스탠드업</span><span class="mockup-task-time">10:00</span></div>
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(168 116 32)"></span><span class="mockup-task-name">디자인 리뷰</span><span class="mockup-task-time">14:30</span></div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="habits">
+                <div class="mockup-heading">습관</div>
+                <div class="mockup-heatmap" aria-hidden="true">
+                  <div class="mhm mhm-0"></div><div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-1"></div><div class="mhm mhm-3"></div>
+                  <div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-1"></div><div class="mhm mhm-0"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
+                  <div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-0"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
+                </div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">운동</span>
+                    <span class="mockup-streak">12일 연속</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" checked />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">Duolingo</span>
+                    <span class="mockup-streak">45일 연속</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">30분 독서</span>
+                    <span class="mockup-streak">5일 연속</span>
+                  </label>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="memory">
+                <div class="mockup-greeting">AI 메모리</div>
+                <div class="mockup-heading">AI가 아는 것</div>
+                <div class="mockup-mem-grid">
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">작업 스타일</div>
+                    <div class="mockup-mem-val">오전에 딥워크 선호. 회의는 에너지 소모. 글쓰기는 예상의 2배 소요.</div>
+                  </div>
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">현재 프로젝트</div>
+                    <div class="mockup-mem-val">기조연설(금요일 마감), Q2 예산 검토, 채용 파이프라인.</div>
+                  </div>
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">일정 선호</div>
+                    <div class="mockup-mem-val">근무시간 9-18. 10시 전 회의 없음. 점심 12-13 보호.</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="changelog">
+                <div class="mockup-greeting">AI 활동</div>
+                <div class="mockup-heading">최근 활동</div>
+                <div class="mockup-log-list">
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-create">+</span><span class="mockup-log-text">&quot;예산 섹션 준비&quot;를 업무에 생성</span><span class="mockup-log-time" data-log-offset="0"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-update">~</span><span class="mockup-log-text">기조연설 작업 우선순위 P1로 설정</span><span class="mockup-log-time" data-log-offset="1"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-plan">&#9670;</span><span class="mockup-log-text">오늘 계획 완료: 작업 3개와 브리핑 1개</span><span class="mockup-log-time" data-log-offset="2"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-defer">&#8594;</span><span class="mockup-log-text">디자인 리뷰를 내일로 연기</span><span class="mockup-log-time" data-log-offset="3"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-complete">&#10003;</span><span class="mockup-log-text">&quot;장소 회신&quot; 완료</span><span class="mockup-log-time" data-log-offset="4"></span></div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="list-work">
+                <div class="mockup-heading" style="border-left:3px solid rgb(var(--accent));padding-left:10px">업무</div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">키노트 도입부 작성</span><span class="mockup-task-badge">P1</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">슬라이드 최종본 완성</span><span class="mockup-task-badge">P2</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">경비 보고서 제출</span><span class="mockup-task-badge mockup-badge-warn">P1</span></label>
+                </div>
+              </div>
+              <div class="mockup-view" data-view-id="list-personal">
+                <div class="mockup-heading" style="border-left:3px solid rgb(94 190 111);padding-left:10px">개인</div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">장소 담당자에게 회신</span><span class="mockup-task-time">11:10 – 11:25</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">집중 작업 블록</span><span class="mockup-task-time">13:30 – 15:00</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockup-disclaimer">간소화된 미리보기 — 실제 앱은 훨씬 많은 기능을 제공합니다.</p>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="paradigm">
+      <div class="section-intro">
+        <div class="section-kicker">문제</div>
+        <h2>모든 계획 앱은 결국 방치됩니다. 이건 다릅니다.</h2>
+        <p>여러 앱을 써보셨을 겁니다. 일주일은 잘 되다가 죄책감만 남는 밀린 목록이 됩니다. 의지력 문제가 아닙니다 — 모든 시스템이 당신을 관리자로 만드는 게 문제입니다. Lorvex는 그렇지 않습니다.</p>
+      </div>
+
+      <div class="paradigm-grid">
+        <div class="paradigm-col paradigm-traditional">
+          <h3>기존 앱</h3>
+          <ul>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>모든 작업을 직접 입력</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>우선순위와 마감일을 직접 설정</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>쌓이는 백로그를 직접 정리</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>매일 계획을 처음부터 세움</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>전체 시스템을 직접 유지</li>
+          </ul>
+        </div>
+        <div class="paradigm-col paradigm-lorvex">
+          <h3>Lorvex에서는</h3>
+          <ul>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI가 대화에서 작업을 포착</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI가 동적으로 우선순위 설정</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI가 분류하고 정리</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI가 하루 계획을 구성</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>당신은 확인하고, 결정하고, 실행</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="in-practice">
+      <div class="section-intro">
+        <div class="section-kicker">데모</div>
+        <h2>이런 느낌입니다.</h2>
+        <p>양식 없음. 드래그 앤 드롭 없음. 상황을 말하면 AI가 계획을 세웁니다.</p>
+      </div>
+
+      <div class="chat-window">
+        <div class="window-bar" aria-hidden="true">
+          <div class="window-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="window-label">어시스턴트</div>
+          <div class="window-spacer"></div>
+        </div>
+        <div class="chat-body chat-animate">
+          <div class="chat-typing"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>
+          <div class="chat-msg chat-user">
+            <div class="chat-bubble">오늘 일정 짜줘. 10-11시랑 15-16시에 회의 있고, 키노트를 마무리해야 해.</div>
+          </div>
+
+          <div class="chat-msg chat-ai">
+            <div class="chat-bubble">
+              <div class="chat-schedule">
+                <div class="chat-schedule-row">
+                  <span class="chat-time">09:00 – 09:45</span>
+                  <span class="chat-task">키노트 도입부 작성</span>
+                  <span class="chat-dur">45분</span>
+                </div>
+                <div class="chat-schedule-row">
+                  <span class="chat-time">11:10 – 11:25</span>
+                  <span class="chat-task">장소 담당자에게 회신</span>
+                  <span class="chat-dur">15분</span>
+                </div>
+                <div class="chat-schedule-row">
+                  <span class="chat-time">13:30 – 15:00</span>
+                  <span class="chat-task">키노트 슬라이드 제작</span>
+                  <span class="chat-dur">90분</span>
+                </div>
+                <div class="chat-schedule-row chat-schedule-deferred">
+                  <span class="chat-time">16:20</span>
+                  <span class="chat-task">디자인 리뷰를 내일로 이동</span>
+                  <span class="chat-dur"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-msg chat-user">
+            <div class="chat-bubble">에너지가 떨어졌어. 오늘 꼭 해야 하는 것만 남겨.</div>
+          </div>
+
+          <div class="chat-msg chat-ai">
+            <div class="chat-bubble">업데이트 완료: 키노트 작업을 확보하고 나머지는 미뤘습니다. 오후를 여유롭게 조정했습니다.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section section-alt reveal" id="how">
+      <div class="section-intro">
+        <div class="section-kicker">사용 방법</div>
+        <h2>세 단계. 학습 비용 없음.</h2>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card reveal">
+          <div class="step-num">01</div>
+          <h3>대화 중에 언급하세요</h3>
+          <p>AI 어시스턴트에게 할 일을 자연어로 말하세요 — 어떤 대화에서든. 양식 없음, 받은편지함 없음, 수동 입력 없음.</p>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-num">02</div>
+          <h3>AI가 모든 것을 정리합니다</h3>
+          <p>어시스턴트가 작업을 생성하고, 우선순위를 정하고, 소요 시간을 추정하고, 일정을 계획하고, 의존성을 추적하며 판단 근거를 설명합니다.</p>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-num">03</div>
+          <h3>Lorvex를 열고 실행하세요</h3>
+          <p>오늘을 하나의 목록으로 보고, 어시스턴트의 브리핑과 스케줄을 바로 옆에서 확인하세요. 작업을 완료하고, 습관을 확인하고, 한 주를 되돌아보세요.</p>
+        </article>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="features">
+      <div class="section-intro">
+        <div class="section-kicker">기능</div>
+        <h2>필요한 건 전부 있습니다. 관리할 필요는 없습니다.</h2>
+      </div>
+
+      <div class="features-primary">
+        <article class="feature-card feature-large reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+          <h3>오늘 뷰</h3>
+          <p>정리되지 않은 백로그가 아니라 — 오늘을 위한 하나의 목록과 짧은 브리핑입니다. 어시스턴트가 오늘에 무엇이 속하는지 결정하고, 왜 중요한지 설명하며, 위험한 마감일을 경고합니다.</p>
+        </article>
+        <article class="feature-card feature-large reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          </div>
+          <h3>캘린더 &amp; 스케줄링</h3>
+          <p>Lorvex가 회의와 근무 시간에 맞춰 시간 블록 계획을 제안하고, 어시스턴트가 이를 조정할 수 있습니다. 일간·주간·월간 보기. 작업과 일정을 연결.</p>
+        </article>
+      </div>
+      <div class="features-secondary">
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3>습관 &amp; 리뷰</h3>
+          <p>연속 기록과 히트맵으로 습관 추적. 일일 리뷰로 기분, 에너지, 성과 기록.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3>AI를 위해 설계</h3>
+          <p>완전한 MCP 도구로 AI 어시스턴트가 작업을 생성, 업데이트, 일정 관리, 정리합니다. 앱 내 AI 없음 — 모든 지능은 어시스턴트에서.</p>
+        </article>
+      </div>
+
+      <div class="compat-strip">
+        <span class="compat-label">호환</span>
+        <span class="compat-item">Claude Desktop</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Claude Code</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">OpenAI Codex</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">모든 MCP 클라이언트</span>
+      </div>
+
+    </section>
+
+    
+    <section class="section section-alt reveal" id="devices">
+      <div class="section-intro">
+        <div class="section-kicker">Apple 네이티브</div>
+        <h2>모든 Apple 기기에서 하나의 계획.</h2>
+        <p>각 화면에 맞게 Swift로 제작했습니다. 선택 사항인 iCloud 동기화로 기기 간 내용을 맞춥니다.</p>
+      </div>
+
+      <div class="devices-grid">
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21"/></svg>
+          </div>
+          <h3>Mac</h3>
+          <p>전체 작업 공간, 메뉴 막대의 오늘, 그리고 어디서나 키보드 조작.</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+          </div>
+          <h3>iPhone</h3>
+          <p>오늘을 하나의 목록으로, 스케줄을 한눈에, 그리고 빠른 입력.</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+          </div>
+          <h3>iPad</h3>
+          <p>오늘 옆에 하루 타임라인이 놓이는 사이드바 레이아웃과 키보드 단축키.</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3"/><path d="M9 18l.5 3h5l.5-3"/></svg>
+          </div>
+          <h3>Apple Watch</h3>
+          <p>오늘을 손목에서. 탭 한 번으로 완료, 시작, 미루기, 입력이 가능하고 시계 페이스에 컴플리케이션도 추가할 수 있습니다.</p>
+        </article>
+      </div>
+
+      <div class="compat-strip">
+        <span class="compat-label">그리고</span>
+        <span class="compat-item">위젯</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Siri 및 단축어</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Spotlight</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">제어 센터</span>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="trust">
+      <div class="section-intro">
+        <div class="section-kicker">내 데이터</div>
+        <h2>로컬 데이터. 명확한 AI 경계. 감사 가능한 변경.</h2>
+        <p class="trust-standalone">AI 없이 독립형 플래너로 사용할 수도 있고, 어시스턴트를 연결해서 부담을 맡길 수도 있습니다. 두 모드 모두 일급입니다.</p>
+      </div>
+
+      <div class="trust-grid">
+        <article class="trust-item reveal">
+          <h3>로컬 우선</h3>
+          <p>기기의 SQLite. 클라우드 계정 불필요.</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>내장 AI 없음</h3>
+          <p>Lorvex에 내장 AI 모델은 없습니다. AI 어시스턴트는 MCP를 통해 연결됩니다 — 당신이 제어하는 외부의 명확한 경계입니다.</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>선택적 동기화</h3>
+          <p>Apple 기기 간 선택적 iCloud 동기화.</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>오픈소스</h3>
+          <p>Apache 2.0. 전체 코드를 GitHub에서 감사할 수 있습니다.</p>
+        </article>
+      </div>
+    </section>
+
+    
+    <section class="section cta-section reveal" id="get-started">
+      <p class="cta-quote">최고의 생산성 시스템은 관리가 필요 없는 시스템입니다. 하루에 두 번 앱을 열고, 중요한 것을 확인하고, 일을 시작하세요.</p>
+      <h2 class="cta-title">정리는 그만. 실행하세요.</h2>
+      <div class="cta-buttons">
+        <a class="btn primary btn-lg" href="/ko/download/">Lorvex 다운로드</a>
+        <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">GitHub에서 스타</a>
+      </div>
+    </section>
+
+
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <div class="footer-brand">Lorvex</div>
+        <nav class="footer-links">
+          <a href="/ko/">홈</a>
+          <a href="/ko/vision/">비전</a>
+          <a href="/ko/trust/">신뢰</a>
+          <a href="/ko/download/">다운로드</a>
+          <a href="/ko/changelog/">변경 이력</a>
+          <a href="/ko/support/">지원</a>
+          <a href="/ko/privacy/">개인정보</a>
+          <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span><a href="https://claude.com/product/claude-code">Claude Code</a>와 <a href="https://openai.com/codex/">OpenAI Codex</a>로 구축. <a href="https://github.com/boyugou">Boyu Gou</a>의 개인 프로젝트입니다.</span>
+        <span>Apache 2.0</span>
+      </div>
+    </footer>
+  </main>
+  
+  <script src="/site.js?v=20260714"></script>
+
+  <script src="/lang-switcher.js?v=20260315-2"></script>
+</body>
+</html>

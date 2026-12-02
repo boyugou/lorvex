@@ -204,6 +204,24 @@ struct StorageGenerationCutoverTests {
     }
   }
 
+  @Test
+  func widgetReadAcrossResetUsesOnlyTheNewWorkspace() async throws {
+    try await withManagedFixture { service, dbPath in
+      let oldList = try await service.createList(name: "Before reset", description: nil)
+      let before = try await service.loadWidgetSnapshotSource(date: nil)
+      let oldID = try #require(before.today.workspaceInstanceID)
+      let reset = WriteStateWindowReset(dbPath: dbPath, resetEveryTime: false)
+      let after = try await SwiftLorvexCoreService.$afterWriteStateBarrierForTesting.withValue(reset.fire) {
+        try await service.loadWidgetSnapshotSource(date: nil)
+      }
+      #expect(reset.fireCount == 1)
+      #expect(after.storageGeneration > before.storageGeneration)
+      #expect(try #require(after.today.workspaceInstanceID) != oldID)
+      #expect(after.lists?.lists.contains { $0.id == oldList.id } == false)
+      #expect(try await service.loadToday().workspaceInstanceID == after.today.workspaceInstanceID)
+    }
+  }
+
   /// When the reset fires on EVERY attempt, no attempt's resolved identity can
   /// ever match its (freshly-reset) committing db: the guard aborts each time and
   /// the bounded retry is exhausted, surfacing `StorageCutoverDuringWrite`. The

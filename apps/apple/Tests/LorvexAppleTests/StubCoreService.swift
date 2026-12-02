@@ -75,7 +75,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   /// completes after the window closes or changes generation.
   var loadTaskOverride: LorvexTask?
   var loadTaskGate: (@Sendable () async -> Void)?
-  var weeklySnapshotReadGate: (@Sendable (String?) async -> Void)?
+  var weeklySnapshotReadGate: (@Sendable (String?) async throws -> Void)?
   var journalHistoryReadGate: (@Sendable () async -> Void)?
   var loadWeeklyReviewError: LorvexCoreError?
   var loadOverviewTaskListError: LorvexCoreError?

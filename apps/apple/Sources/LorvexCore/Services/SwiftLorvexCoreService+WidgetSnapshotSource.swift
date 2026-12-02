@@ -6,20 +6,20 @@ import LorvexStore
 import LorvexWorkflow
 
 extension SwiftLorvexCoreService: LorvexWidgetSnapshotSourceServicing {
-  /// Captures every database-backed widget input under one immediate
-  /// transaction and one managed-storage shared cutover lease. The transaction
-  /// seeds/reads workspace identity, so the returned generation, workspace,
+  /// Captures every database-backed widget input under one snapshot
+  /// transaction and one managed-storage shared cutover lease. The snapshot
+  /// includes workspace identity, so the returned generation, workspace,
   /// sequence, rows, counts, briefing, task times, and calendar events all
   /// describe the same physical store revision.
   public func loadWidgetSnapshotSource(date: String?) async throws -> WidgetSnapshotSource {
-    try withWatchCommandMaintenanceWrite { db in
+    try readWorkspaceSnapshot { db, workspaceID in
       // Capture the logical day only after entering the SQLite transaction.
       // Production passes nil so the persisted product timezone, not the host
       // device timezone, owns the boundary and no caller-to-await midnight race
       // can mix two days.
       let logicalDay = try date ?? WorkflowTimezone.todayYmdForConn(db)
       let timezone = try WorkflowTimezone.anchoredTimezoneName(db)
-      let today = try Self.loadTodaySnapshot(db, logicalDay: logicalDay)
+      let today = try Self.loadTodaySnapshot(db, logicalDay: logicalDay, workspaceInstanceID: workspaceID)
       Self.afterWidgetTodayReadForTesting?()
 
       let habits = try Self.loadHabitsSnapshot(db, date: logicalDay)

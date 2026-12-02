@@ -119,6 +119,30 @@ final class WidgetSnapshotSourceTests: XCTestCase {
       "production source should use the persisted product timezone, not the caller's system day")
   }
 
+  func testTodayAndWidgetCanReadWhileAnotherConnectionOwnsTheWriter() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let path = directory.appendingPathComponent("lorvex.sqlite").path
+    let source = SwiftLorvexCoreService(databasePath: path, schemaSQL: try schemaSQL())
+    _ = try await source.createList(name: "Visible during sync", description: nil)
+    let before = try await source.loadToday()
+    var config = Configuration()
+    config.allowsUnsafeTransactions = true
+    let peer = try DatabaseQueue(path: path, configuration: config)
+
+    // Reserve SQLite's writer until both projections return. A reader that
+    // still requests a write transaction fails with SQLITE_BUSY.
+    try await peer.writeWithoutTransaction { try $0.execute(sql: "BEGIN IMMEDIATE") }
+    let today = try await source.loadToday()
+    let widget = try await source.loadWidgetSnapshotSource(date: nil)
+    try await peer.writeWithoutTransaction { try $0.execute(sql: "ROLLBACK") }
+
+    XCTAssertEqual(today.workspaceInstanceID, before.workspaceInstanceID)
+    XCTAssertEqual(widget.today, today)
+    XCTAssertTrue(widget.lists?.lists.contains { $0.name == "Visible during sync" } == true)
+  }
+
   func testAllWidgetProjectionInputsComeFromOneSQLiteSnapshot() async throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
       "lorvex-widget-source-\(UUID().uuidString)", isDirectory: true)
@@ -130,35 +154,25 @@ final class WidgetSnapshotSourceTests: XCTestCase {
     let peer = SwiftLorvexCoreService(databasePath: databasePath, schemaSQL: schema)
     _ = try await source.createList(name: "Before snapshot", description: nil)
 
+    _ = try await source.loadToday()
+    _ = try await peer.loadToday()
+
     let afterTodayRead = expectation(description: "widget source read Today")
     let continueProjection = DispatchSemaphore(value: 0)
-    // The paused projection blocks its thread, and this body blocks its own
-    // while it watches the peer write, so both tasks run on queues of their
-    // own rather than the cooperative pool.
+    // Pause between the Today and list reads while another connection commits.
     let sourceTask = Task(executorPreference: SerialQueueTaskExecutor()) {
       try await SwiftLorvexCoreService.$afterWidgetTodayReadForTesting.withValue({
         afterTodayRead.fulfill()
-        _ = continueProjection.wait(timeout: .now() + 5)
+        XCTAssertEqual(continueProjection.wait(timeout: .now() + 15), .success)
       }) {
         try await source.loadWidgetSnapshotSource(date: "2026-05-23")
       }
     }
 
     await fulfillment(of: [afterTodayRead], timeout: 5)
-    let peerState = WidgetSourceOperationState()
-    let peerTask = Task.detached(executorPreference: SerialQueueTaskExecutor()) {
-      peerState.markStarted()
-      defer { peerState.markCompleted() }
-      return try await peer.createList(name: "Committed during projection", description: nil)
-    }
-    XCTAssertTrue(peerState.waitUntilStarted())
-    XCTAssertFalse(
-      peerState.waitUntilCompleted(timeout: 0.2),
-      "a peer write committed while the widget projection transaction was paused")
-
+    let committed = try await peer.createList(name: "Committed during projection", description: nil)
     continueProjection.signal()
     let projected = try await sourceTask.value
-    let committed = try await peerTask.value
 
     XCTAssertEqual(projected.logicalDay, "2026-05-23")
     XCTAssertFalse(projected.lists?.lists.contains { $0.id == committed.id } == true)
@@ -176,43 +190,5 @@ final class WidgetSnapshotSourceTests: XCTestCase {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     return try String(contentsOf: schemaURL, encoding: .utf8)
-  }
-}
-
-private final class WidgetSourceOperationState: @unchecked Sendable {
-  private let condition = NSCondition()
-  private var started = false
-  private var completed = false
-
-  func markStarted() {
-    condition.lock()
-    started = true
-    condition.broadcast()
-    condition.unlock()
-  }
-
-  func markCompleted() {
-    condition.lock()
-    completed = true
-    condition.broadcast()
-    condition.unlock()
-  }
-
-  func waitUntilStarted(timeout: TimeInterval = 5) -> Bool {
-    wait(timeout: timeout) { started }
-  }
-
-  func waitUntilCompleted(timeout: TimeInterval) -> Bool {
-    wait(timeout: timeout) { completed }
-  }
-
-  private func wait(timeout: TimeInterval, predicate: () -> Bool) -> Bool {
-    condition.lock()
-    defer { condition.unlock() }
-    let deadline = Date().addingTimeInterval(timeout)
-    while !predicate() {
-      guard condition.wait(until: deadline) else { break }
-    }
-    return predicate()
   }
 }

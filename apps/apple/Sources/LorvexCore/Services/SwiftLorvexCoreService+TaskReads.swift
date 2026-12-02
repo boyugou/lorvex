@@ -9,12 +9,28 @@ extension SwiftLorvexCoreService {
   /// checklist / reminders / lateness match the stable MCP/UI shape. See
   /// ``TodaySnapshot/tasks`` for what the day owns.
   public func loadToday() async throws -> TodaySnapshot {
-    // The snapshot's database identity and local sequence must come from the
-    // exact SQLite transaction that reads its rows. This identity-bound
-    // maintenance transaction seeds the per-database id on a fresh install and
-    // closes the managed-storage reset race without advertising a data change.
-    try withWatchCommandMaintenanceWrite { db in
-      try Self.loadTodaySnapshot(db)
+    try readWorkspaceSnapshot { db, workspaceID in
+      try Self.loadTodaySnapshot(db, workspaceInstanceID: workspaceID)
+    }
+  }
+
+  /// On an established workspace, rows, sequence and identity all come from
+  /// one SQLite read transaction. Only a fresh database needs the writer to
+  /// mint its identity. Both paths retain the managed-store cutover checks.
+  func readWorkspaceSnapshot<T>(_ body: @Sendable (Database, String) throws -> T) throws -> T {
+    try withStorageCutoverRetry {
+      let (deviceID, _) = try writeState()
+      Self.afterWriteStateBarrierForTesting?()
+      let snapshot: T? = try read { db in
+        try self.assertCommittingDatabaseIdentity(db, expected: deviceID)
+        guard let id = try SyncCheckpoints.get(db, key: SyncCheckpoints.keyDatabaseInstanceId)
+        else { return nil }
+        return try body(db, id)
+      }
+      if let snapshot { return snapshot }
+      return try withWatchCommandMaintenanceWrite { db in
+        try body(db, SyncCheckpoints.getOrCreateDatabaseInstanceId(db))
+      }
     }
   }
 
@@ -70,9 +86,9 @@ extension SwiftLorvexCoreService {
   /// core of `loadToday`, reused by the lifecycle/batch funnels so the rich
   /// return reflects the just-committed state without a second connection.
   static func loadTodaySnapshot(
-    _ db: Database, logicalDay: String? = nil
+    _ db: Database, logicalDay: String? = nil, workspaceInstanceID: String? = nil
   ) throws -> TodaySnapshot {
-    let workspaceInstanceID = try SyncCheckpoints.getOrCreateDatabaseInstanceId(db)
+    let workspaceInstanceID = try workspaceInstanceID ?? SyncCheckpoints.getOrCreateDatabaseInstanceId(db)
     let resolvedLogicalDay = try logicalDay ?? WorkflowTimezone.todayYmdForConn(db)
     let timezone = try WorkflowTimezone.anchoredTimezoneName(db)
     // The day pool, NOT the overview's top-by-priority slice. The overview

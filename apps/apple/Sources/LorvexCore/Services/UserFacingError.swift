@@ -328,6 +328,14 @@ public enum UserFacingError {
     return nil
   }
 
+  /// A competing writer or an interrupted read says nothing about whether the
+  /// displayed records still exist. Keep them until the next successful read.
+  public static func isTemporaryDatabaseReadFailure(_ error: Error) -> Bool {
+    guard let databaseError = error as? DatabaseError else { return false }
+    return databaseError.isInterruptionError || databaseError.resultCode == .SQLITE_BUSY
+      || databaseError.resultCode == .SQLITE_LOCKED
+  }
+
   /// Whether a `DatabaseError`'s result code is one of the enumerated FATAL,
   /// non-retryable codes. Extended codes fold onto their primary code, so e.g.
   /// `SQLITE_IOERR_*` and `SQLITE_READONLY_*` are covered. `SQLITE_BUSY` /

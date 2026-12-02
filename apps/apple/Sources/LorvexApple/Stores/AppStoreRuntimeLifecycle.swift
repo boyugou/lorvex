@@ -523,7 +523,9 @@ extension AppStore {
       // recovery notice so it isn't lost, then present the failure — which, for a
       // fatal open, is the `unrecoverable` fatal copy rather than "try again".
       await surfaceDatabaseRecoveryNoticeIfNeeded(readingStoredNotice: false)
-      clearLoadedStateAfterRefreshFailure()
+      if !UserFacingError.isTemporaryDatabaseReadFailure(error) {
+        clearLoadedStateAfterRefreshFailure()
+      }
       await presentRefreshFailure(error)
     }
   }

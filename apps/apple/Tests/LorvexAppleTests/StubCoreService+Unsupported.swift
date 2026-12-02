@@ -484,7 +484,7 @@ extension StubCoreService {
       throw loadWeeklyReviewError
     }
     let snapshot = try await preview.getWeeklyReviewSnapshot(weekOf: weekOf)
-    await weeklySnapshotReadGate?(weekOf)
+    try await weeklySnapshotReadGate?(weekOf)
     return snapshot
   }
   func getWeeklyReviewBrief(

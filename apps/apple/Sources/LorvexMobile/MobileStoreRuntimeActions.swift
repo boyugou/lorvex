@@ -112,7 +112,7 @@ extension MobileStore {
 
   /// Load and publish every local surface from the on-disk store, managing
   /// `isLoading` across the load. Returns `false` — after surfacing the error, and
-  /// (only when `clearOnFailure` is true) clearing the loaded snapshots — when a
+  /// (only for a non-transient failure when `clearOnFailure` is true) clearing the loaded snapshots — when a
   /// load throws. A post-sync reload passes `clearOnFailure: false` so a failed
   /// reload does not blank an already-populated UI.
   private func loadLocalSurfaces(clearOnFailure: Bool) async -> Bool {
@@ -188,7 +188,9 @@ extension MobileStore {
       // surface the recovery notice so it isn't lost, then present the failure —
       // which, for a fatal open, is the `unrecoverable` fatal copy.
       await surfaceDatabaseRecoveryNoticeIfNeeded(readingStoredNotice: false)
-      if clearOnFailure { clearLoadedSnapshots() }
+      if clearOnFailure && !UserFacingError.isTemporaryDatabaseReadFailure(error) {
+        clearLoadedSnapshots()
+      }
       await presentRefreshFailure(error)
       return false
     }

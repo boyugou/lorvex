@@ -15,7 +15,7 @@
 #
 # `deliver` uploads the packages that `validate` (or an earlier `upload`) left in
 # dist/, without archiving again, so exactly the validated bits reach TestFlight;
-# it refuses an iOS package whose build number is not the current one.
+# it checks the signed package identity and the validated SHA-256 on both platforms.
 #
 # RELEASE_CHANNELS=ios (or mac) runs one channel only, so a channel that failed
 # can be redone without repeating the one that succeeded.
@@ -60,60 +60,54 @@ MASK='s/[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}/[redacted]/g; s/[A-Za-z0-9._%+-]+@[A
 cd "$ROOT_DIR" || exit 1
 # shellcheck source=script/lib_run_masked.sh
 source "$ROOT_DIR/script/lib_run_masked.sh"
-# shellcheck source=script/lib_ipa_build.sh
-source "$ROOT_DIR/script/lib_ipa_build.sh"
 source "$ROOT_DIR/script/app_metadata.sh"
 
 delivery_id() {
-  grep -iA2 'delivery' "$1" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | tail -1
+  grep -Ei 'delivery[- ](uuid|id)"?[[:space:]]*:' "$1" | grep -ioE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | tail -1
 }
 
-# ios_channel <log-dir> <validate|upload>
+# ios_channel <log-dir> <validate|upload|deliver>
 ios_channel() {
   local log="$1/ios.log" mode="$2" ipa=dist/ios-archive/LorvexMobileApp-export/LorvexMobileApp.ipa
   : > "$log"
-  if [[ "$mode" == "deliver" ]]; then
-    local ipa_build
-    ipa_build="$(ipa_build_number "$ipa")"
-    if [[ "$ipa_build" != "$BUILD_VERSION" ]]; then
-      echo "the iOS package at $ipa is build '${ipa_build:-missing}', not $BUILD_VERSION; run validate first" >> "$log"
-      echo "IOS_DELIVER_FAILED" >> "$log"
-      return 1
-    fi
-  else
+  if [[ "$mode" != "deliver" ]]; then
     run_masked "$log" ./script/archive_ios.sh --scheme LorvexMobileApp --export \
       || { echo "IOS_ARCHIVE_FAILED" >> "$log"; return 1; }
-    run_masked "$log" xcrun altool --validate-app --type ios -f "$ipa" "${ALTOOL_AUTH_ARGS[@]}" \
-      --output-format json || { echo "IOS_VALIDATE_FAILED" >> "$log"; return 1; }
-    if [[ "$mode" == "validate" ]]; then
-      echo "IOS_VALIDATED" >> "$log"
-      return 0
-    fi
   fi
-  : > "$1/ios_upload.log"
-  run_masked "$1/ios_upload.log" xcrun altool --upload-app --type ios -f "$ipa" "${ALTOOL_AUTH_ARGS[@]}" \
-    --output-format json || { echo "IOS_UPLOAD_FAILED" >> "$log"; return 1; }
-  echo "IOS_UPLOADED" >> "$log"
+  local transfer_log="$log"
+  if [[ "$mode" != "validate" ]]; then
+    transfer_log="$1/ios_upload.log"
+    : > "$transfer_log"
+  fi
+  run_masked "$transfer_log" python3 ./script/testflight_package.py ios "$mode" "$ipa" "${ALTOOL_AUTH_ARGS[@]}" \
+    || { echo "IOS_$(echo "$mode" | tr '[:lower:]' '[:upper:]')_FAILED" >> "$log"; return 1; }
+  if [[ "$mode" == "validate" ]]; then
+    echo "IOS_VALIDATED" >> "$log"
+  else
+    echo "IOS_UPLOADED" >> "$log"
+  fi
 }
 
-# mac_channel <log-dir> <validate|upload>
+# mac_channel <log-dir> <validate|upload|deliver>
 mac_channel() {
-  local log="$1/mac.log" mode="$2" step
+  local log="$1/mac.log" mode="$2"
   : "${MAS_APP_SIGN_IDENTITY:?MAS_APP_SIGN_IDENTITY is not set}"
   : "${MAS_INSTALLER_SIGN_IDENTITY:?MAS_INSTALLER_SIGN_IDENTITY is not set}"
   : > "$log"
   if [[ "$mode" != "deliver" ]]; then
-    for step in package validate; do
-      run_masked "$log" ./script/archive_mas.sh "--$step" \
-        || { echo "MAC_${step}_FAILED" >> "$log"; return 1; }
-    done
-    if [[ "$mode" == "validate" ]]; then
-      echo "MAC_VALIDATED" >> "$log"
-      return 0
-    fi
+    run_masked "$log" ./script/archive_mas.sh --package \
+      || { echo "MAC_package_FAILED" >> "$log"; return 1; }
   fi
+  if [[ "$mode" == "validate" ]]; then
+    run_masked "$log" ./script/archive_mas.sh --validate \
+      || { echo "MAC_validate_FAILED" >> "$log"; return 1; }
+    echo "MAC_VALIDATED" >> "$log"
+    return 0
+  fi
+  local action=--upload
+  if [[ "$mode" == "upload" ]]; then action=--validate-and-upload; fi
   : > "$1/mac_upload.log"
-  run_masked "$1/mac_upload.log" ./script/archive_mas.sh --upload \
+  run_masked "$1/mac_upload.log" ./script/archive_mas.sh "$action" \
     || { echo "MAC_UPLOAD_FAILED" >> "$log"; return 1; }
   echo "MAC_UPLOADED" >> "$log"
 }

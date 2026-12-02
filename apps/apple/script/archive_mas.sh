@@ -2,6 +2,7 @@
 # archive_mas.sh - Build and package the macOS Mac App Store artifact.
 #
 # Usage:
+#   ./script/archive_mas.sh --validate-and-upload   # both operations on a single staged package
 #   ./script/archive_mas.sh --preflight
 #   MAS_APP_SIGN_IDENTITY="Apple Distribution: Team Name (TEAMID)" \
 #   MAS_INSTALLER_SIGN_IDENTITY="3rd Party Mac Developer Installer: Team Name (TEAMID)" \
@@ -233,17 +234,7 @@ validate_or_upload() {
   fi
   configure_altool_auth
 
-  local action=(--validate-app)
-  if [[ "$mode" == "upload" ]]; then
-    action=(--upload-app)
-  fi
-
-  # Authentication is independent of the app's numeric delivery-target id.
-  # The shared helper also keeps a legacy password out of the process args.
-  xcrun altool "${action[@]}" \
-    -f "$PKG_PATH" \
-    --type osx \
-    "${ALTOOL_AUTH_ARGS[@]}"
+  python3 "$ROOT_DIR/script/testflight_package.py" osx "$mode" "$PKG_PATH" "${ALTOOL_AUTH_ARGS[@]}"
 }
 
 if [[ $# -ne 1 ]]; then
@@ -265,6 +256,9 @@ case "$1" in
     validate_or_upload validate
     ;;
   --upload)
+    validate_or_upload deliver
+    ;;
+  --validate-and-upload)
     validate_or_upload upload
     ;;
   *)

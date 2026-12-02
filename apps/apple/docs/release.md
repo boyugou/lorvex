@@ -303,9 +303,13 @@ the password passed through an environment reference rather than command args.
    leave it untouched until validate finishes: an edit made while it runs can
    land in a package whose build commit does not contain it. Then
    `script/release_testflight.sh deliver
-   <log-dir>` uploads exactly those packages, refuses an iOS package of another
-   build number, and prints the two delivery ids. `upload` does both in one
-   run. Each channel stops at its first failing step, and a step that fails
+   <log-dir>` checks the host app's bundle ID, marketing version and build
+   inside each package and compares its SHA-256 with the recorded Apple
+   validation in `dist/testflight-validation/`. A changed package requires
+   an explicit validation. If the receipt is missing (including archives
+   from earlier releases), the script validates the staged copy with Apple
+   before uploading it. Both delivery IDs are printed. `upload` archives,
+   validates and uploads in one run. Each channel stops at its first failing step, and a step that fails
    with a transient network error (a lost connection, a 502, 503, or 504) runs
    once more first. Credentials are masked in every log. Keep the Mac on AC
    power: an upload cut off by a low-battery sleep fails when the Mac wakes,

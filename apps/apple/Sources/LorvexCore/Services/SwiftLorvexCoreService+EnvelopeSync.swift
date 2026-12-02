@@ -570,7 +570,7 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
           for failure in outboundReconciliation.failures {
             try Self.recordOutboundFailure(db, failure: failure, retriedAt: reconciledAt)
           }
-          try Self.markOutboundSynced(
+          try Outbox.markManySynced(
             db, outboxIds: outboundReconciliation.confirmedOutboxIds,
             syncedAt: reconciledAt)
         }

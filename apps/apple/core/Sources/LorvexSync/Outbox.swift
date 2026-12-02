@@ -306,10 +306,9 @@ public enum Outbox {
 
   // MARK: - Mutation
 
-  /// Bulk-mark a batch of outbox entries as synced in chunked UPDATEs. Only
-  /// overwrites `synced_at` when still NULL (so a re-pushed envelope keeps its
-  /// original timestamp) and guards on `synced_at IS NULL`; `retry_count` /
-  /// `last_retry_at` are preserved, only `last_error` is cleared.
+  /// Acknowledge active or retrying writes by their exact outbox IDs. A
+  /// late acknowledgement cannot release an intent held for a future record,
+  /// change the first acknowledgement time, or clear a newer quarantine.
   public static func markManySynced(_ db: Database, outboxIds: [Int64], syncedAt: String) throws {
     if outboxIds.isEmpty { return }
     let chunkSize = 500
@@ -320,14 +319,20 @@ public enum Outbox {
       let placeholders = Array(repeating: "?", count: chunk.count).joined(separator: ",")
       var args: [DatabaseValueConvertible] = [syncedAt]
       args.append(contentsOf: chunk)
-      try db.execute(
+      let confirmed = try Row.fetchAll(
+        db,
         sql: """
-          UPDATE sync_outbox \
-          SET synced_at = ?, last_error = NULL \
-          WHERE synced_at IS NULL AND disposition IS NULL \
+          UPDATE sync_outbox
+          SET synced_at = ?, last_error = NULL, disposition = NULL, next_retry_at = NULL
+          WHERE synced_at IS NULL AND (disposition IS NULL OR disposition = 'retry_wait')
             AND id IN (\(placeholders))
+          RETURNING entity_type, entity_id, version
           """,
         arguments: StatementArguments(args))
+      for row in confirmed {
+        try PendingInboxDrain.clearQuarantineThroughResolvedEnvelope(
+          db, entityType: row["entity_type"], entityID: row["entity_id"], version: row["version"])
+      }
     }
   }
 

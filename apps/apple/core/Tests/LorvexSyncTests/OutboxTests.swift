@@ -284,6 +284,27 @@ final class OutboxTests: XCTestCase {
     }
   }
 
+  func testLateConfirmationPreservesARecordHeldForANewerBuildAndItsQuarantine() throws {
+    try withDB { db in
+      let env = makeEnvelope("task", "01966a3f-7c8b-7d4e-8f3a-00000000216f", "1711234567890_0000_a1b2c3d4a1b2c3d4")
+      try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, env)
+      let id = try XCTUnwrap(Outbox.getPending(db).first?.id)
+      try db.execute(
+        sql: "UPDATE sync_outbox SET disposition = 'future_record_hold', future_record_version = ? WHERE id = ?",
+        arguments: ["1711234567891_0000_a1b2c3d4a1b2c3d4", id])
+      try PendingInboxDrain.recordQuarantine(
+        db, entityType: "task", entityID: env.entityId, version: env.version.description)
+
+      try Outbox.markManySynced(db, outboxIds: [id], syncedAt: "2026-03-23T12:00:00.000Z")
+
+      let row = try XCTUnwrap(Row.fetchOne(db, sql: "SELECT * FROM sync_outbox WHERE id = ?", arguments: [id]))
+      XCTAssertEqual(row["disposition"] as String?, "future_record_hold")
+      XCTAssertNil(row["synced_at"] as String?)
+      XCTAssertTrue(try PendingInboxDrain.isQuarantined(
+        db, entityType: "task", entityID: env.entityId, version: env.version.description))
+    }
+  }
+
   func testMarkManySyncedEmptySliceIsNoop() throws {
     try withDB { db in
       try Outbox.markManySynced(db, outboxIds: [], syncedAt: "2026-03-23T12:00:00.000Z")

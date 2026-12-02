@@ -1043,7 +1043,8 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     #expect(!(try h.core.unsyncedOutboundRecordNames().contains(name)))
   }
 
-  @Test func aFetchedRecordThatIsTheQueuedWriteConfirmsItInsteadOfSendingIt() async throws {
+  @Test(arguments: [false, true])
+  func aFetchedRecordThatIsTheQueuedWriteConfirmsItInsteadOfSendingIt(waitingToRetry: Bool) async throws {
     let h = try await Harness()
     let task = try await h.core.createTask(title: "Already up", notes: "Notes")
     _ = await h.controller.start()
@@ -1051,6 +1052,15 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     let name = try #require(records.first { (try? envelope(of: $0).entityId) == task.id })
       .recordID.recordName
     #expect(try h.core.unsyncedOutboundRecordNames().contains(name))
+
+    if waitingToRetry {
+      let pending = try #require(try h.core.pendingOutbound().first { $0.envelope.entityId == task.id })
+      for _ in 0..<3 {
+        try h.core.recordOutboundFailure(outboxId: pending.outboxId, error: "Record rejected", kind: .perRecord)
+      }
+      #expect(try h.core.pendingOutbound().allSatisfy { $0.outboxId != pending.outboxId })
+      #expect(try h.core.unsyncedOutboundRecordNames().contains(name))
+    }
 
     // The save landed but its reply was lost, or a full re-upload queued what the zone has:
     // the next fetch brings back exactly the queued write.

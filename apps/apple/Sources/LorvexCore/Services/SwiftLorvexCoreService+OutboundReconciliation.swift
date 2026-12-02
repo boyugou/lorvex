@@ -22,26 +22,9 @@ extension SwiftLorvexCoreService {
   public func markOutboundSynced(outboxIds: [Int64]) throws {
     if outboxIds.isEmpty { return }
     try write { db in
-      try Self.markOutboundSynced(
+      try Outbox.markManySynced(
         db, outboxIds: outboxIds, syncedAt: SyncTimestampFormat.syncTimestampNow())
     }
-  }
-
-  static func markOutboundSynced(
-    _ db: Database, outboxIds: [Int64], syncedAt: String
-  ) throws {
-    if outboxIds.isEmpty { return }
-    for outboxID in outboxIds {
-      guard let entry = try Outbox.entry(db, id: outboxID) else { continue }
-      let envelope = entry.envelope
-      // A confirmed local write replaced the same CloudKit slot with a valid
-      // envelope. It resolves any quarantined predecessor it dominates even if
-      // the replacement is not echoed back through the incremental fetch.
-      try PendingInboxDrain.clearQuarantineThroughResolvedEnvelope(
-        db, entityType: envelope.entityType.asString,
-        entityID: envelope.entityId, version: envelope.version.description)
-    }
-    try Outbox.markManySynced(db, outboxIds: outboxIds, syncedAt: syncedAt)
   }
 
   public func recordOutboundFailure(
@@ -259,7 +242,7 @@ extension SwiftLorvexCoreService {
           outboxId: collision.outboxId)
       }
       if try SyncMutationSemantics.isExactSemanticReplay(local, server) {
-        try Self.markOutboundSynced(
+        try Outbox.markManySynced(
           db, outboxIds: [collision.outboxId],
           syncedAt: SyncTimestampFormat.syncTimestampNow())
         resolution.reconciledOutboxIds.insert(collision.outboxId)

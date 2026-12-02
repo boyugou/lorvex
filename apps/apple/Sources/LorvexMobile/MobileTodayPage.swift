@@ -173,16 +173,19 @@ struct MobileTodayPage: View {
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("today.date")
       if let openSchedule, !page.items.isEmpty || !store.todayScheduleEvents.isEmpty {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: LorvexDesign.Spacing.m) {
-            factsLine.fixedSize(horizontal: true, vertical: false)
-            Spacer(minLength: 0)
-            scheduleButton(openSchedule).fixedSize(horizontal: true, vertical: false)
-          }
+        if dynamicTypeSize.isAccessibilitySize {
           VStack(alignment: .leading, spacing: 0) {
             factsLine
             scheduleButton(openSchedule)
           }
+        } else {
+          HStack(spacing: LorvexDesign.Spacing.s) {
+            factsLine
+            Spacer(minLength: 0)
+            scheduleButton(openSchedule)
+              .fixedSize(horizontal: true, vertical: false)
+          }
+          .fixedSize(horizontal: false, vertical: true)
         }
       } else {
         factsLine
@@ -256,12 +259,16 @@ struct MobileTodayPage: View {
 
   private func scheduleButton(_ open: @escaping () -> Void) -> some View {
     Button(action: open) {
-      Label(MobileTodayCalmCopy.scheduleTitle, systemImage: "calendar")
-        .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        Image(systemName: "calendar").accessibilityHidden(true)
+        Text(verbatim: MobileTodayCalmCopy.scheduleTitle)
+      }
+      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+      .foregroundStyle(.tint)
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
     }
-    .buttonStyle(.borderless)
+    .buttonStyle(.plain)
     .accessibilityIdentifier("today.schedule.open")
   }
 

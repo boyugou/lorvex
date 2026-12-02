@@ -20,6 +20,7 @@ private struct Harness {
 
   init(
     storedAccount: String? = nil, currentAccount: String? = "account-a",
+    recreateZone: @escaping @Sendable (CKRecordZone.ID) async throws -> Void = { _ in },
     accountChecker: any CloudKitAccountStatusChecking = StubAccountStatusChecker()
   ) async throws {
     core = try SwiftLorvexCoreService.inMemory()
@@ -36,7 +37,7 @@ private struct Harness {
       accountIdentityStore: identities,
       pauseStore: pause,
       systemFieldsStore: fields,
-      makeEngine: engines.factory)
+      recreateZone: recreateZone, makeEngine: engines.factory)
   }
 
   var engine: FakeCloudSyncEngine {
@@ -1140,6 +1141,41 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     #expect(await h.controller.state == .running)
     #expect(try h.zoneCheckpoint() == "0")
     #expect(await h.pause.loadPauseReason() == nil)
+  }
+
+  @Test func failedRecreationLeavesDeletionPauseAndLocalTaskIntact() async throws {
+    let h = try await Harness(recreateZone: { zone in
+      #expect(zone == lorvexZone)
+      throw CKError(.networkUnavailable)
+    })
+    let task = try await h.core.createTask(title: "Offline draft", notes: "")
+    _ = await h.controller.start()
+    await h.controller.handleZoneGone(encryptedDataReset: false)
+    await #expect(throws: CKError.self) { _ = try await h.controller.reenableAfterCloudDeletion() }
+    #expect(await h.controller.currentPauseReason() == .userDeletedZone)
+    #expect(await h.controller.state == .paused(.userDeletedZone))
+    #expect(try await h.core.loadTask(id: task.id).title == "Offline draft")
+  }
+
+  @Test func stoppingWhileRecreatingDoesNotRestartSync() async throws {
+    let gate = GatedAccountStatusChecker()
+    let h = try await Harness(recreateZone: { _ in _ = try await gate.checkAccountStatus() })
+    _ = await h.controller.start()
+    await h.controller.handleZoneGone(encryptedDataReset: false)
+    let recovery = Task { try await h.controller.reenableAfterCloudDeletion() }
+    await gate.waitForLookup()
+    await h.controller.stop()
+    gate.open()
+    #expect(try await recovery.value == .stopped)
+    #expect(await h.controller.currentPauseReason() == .userDeletedZone)
+  }
+
+  @Test func recreationRequiresConsentForADifferentAccount() async throws {
+    let h = try await Harness(recreateZone: { _ in Issue.record("Recreated zone in a different account") })
+    _ = await h.controller.start()
+    await h.controller.handleZoneGone(encryptedDataReset: false)
+    await h.account.set("account-b")
+    #expect(try await h.controller.reenableAfterCloudDeletion() == .paused(.accountChanged))
   }
 
   @Test func reenablingAfterDeletionStartsAFreshZone() async throws {

@@ -111,6 +111,7 @@ public actor CloudSyncController: CKSyncEngineDelegate {
   let accountIdentityStore: any CloudSyncAccountIdentityStoring
   let pauseStore: any CloudSyncPauseStateStoring
   let systemFieldsStore: any CloudSyncRecordSystemFieldsStoring
+  let recreateZone: @Sendable (CKRecordZone.ID) async throws -> Void
   let makeEngine: CloudSyncEngineFactory
 
   public internal(set) var state: CloudSyncControllerState = .stopped
@@ -191,6 +192,7 @@ public actor CloudSyncController: CKSyncEngineDelegate {
     accountIdentityStore: any CloudSyncAccountIdentityStoring,
     pauseStore: any CloudSyncPauseStateStoring,
     systemFieldsStore: any CloudSyncRecordSystemFieldsStoring,
+    recreateZone: @escaping @Sendable (CKRecordZone.ID) async throws -> Void,
     makeEngine: @escaping CloudSyncEngineFactory
   ) {
     self.store = store
@@ -199,6 +201,7 @@ public actor CloudSyncController: CKSyncEngineDelegate {
     self.accountIdentityStore = accountIdentityStore
     self.pauseStore = pauseStore
     self.systemFieldsStore = systemFieldsStore
+    self.recreateZone = recreateZone
     self.makeEngine = makeEngine
   }
 
@@ -316,10 +319,30 @@ public actor CloudSyncController: CKSyncEngineDelegate {
   /// database is uploaded into a new zone.
   @discardableResult
   public func reenableAfterCloudDeletion() async throws -> CloudSyncControllerState {
+    let generation = lifecycleGeneration
+    let reason = try await pauseStore.loadPauseReason()
+    let current = await accountIdentifier.currentAccountIdentifier()
+    let bound = try await accountIdentityStore.loadLastAccountIdentifier()
+    guard generation == lifecycleGeneration else { return state }
+    guard reason == .userDeletedZone, let current else { return await start() }
+    if let bound, bound != current {
+      try await pauseStore.savePauseReason(.accountChanged)
+      guard generation == lifecycleGeneration else { return state }
+      return await start()
+    }
+    // A fresh engine receives the previous deletion before it can send its
+    // queued zone save. Restore the empty zone first, while consent to upload
+    // local records is still gated by the durable pause.
+    try await recreateZone(zoneID)
+    let stillCurrent = await accountIdentifier.currentAccountIdentifier()
+    guard generation == lifecycleGeneration else { return state }
+    guard stillCurrent == current else { return await start() }
     supersedeEvaluation()
-    await tearDownEngine()
+    let recoveryGeneration = lifecycleGeneration
     try await resetZoneState()
+    guard recoveryGeneration == lifecycleGeneration else { return state }
     try await pauseStore.clearPauseReason()
+    guard recoveryGeneration == lifecycleGeneration else { return state }
     return await start()
   }
 

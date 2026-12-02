@@ -225,8 +225,10 @@ with.
 - **`deleted` or `purged`** (Delete iCloud Data on another device, or the user
   removed Lorvex's data in iCloud settings): pause with `userDeletedZone`,
   discard engine state and cached system fields, and keep local data. Turning
-  sync back on is an explicit user action that re-uploads everything into a new
-  zone.
+  sync back on explicitly recreates the empty zone in the bound account before
+  clearing the pause. Otherwise a fresh engine can receive the old deletion
+  again before it sends its queued zone save. If recreation fails, the local
+  database and deletion pause survive for the next attempt.
 - **`encryptedDataReset`** (the user reset their iCloud Keychain end-to-end
   encryption keys): the data was lost, not withdrawn. Discard engine state and
   re-upload everything automatically, as Apple recommends.
@@ -343,14 +345,22 @@ transaction:
 
 ## Testing
 
-Real CloudKit is not available to tests. The transport separates the
-`CKSyncEngine` delegate from a pure event handler that takes engine events,
-the outbox, and Core, and returns the decisions (records to send, pending
-changes to add, pause reasons, reports). Unit tests drive the handler with
-simulated events: fetched modifications, sent batches with each error class,
-account changes of every type, zone deletions of every reason, apply failures,
-and crash-between-steps replays. Core's apply and reconciliation tests stay as
-they are. The owner verifies two-device behavior on TestFlight builds.
+The automated suite runs without an iCloud account. It exercises the delegate's
+database-access boundary, account-change handling, the persistent outbound
+queue, and recovery from interrupted applies. Independent SQLite stores check
+what another client receives.
+
+Build 186 was also exercised against Apple's Development private database on a
+registered Mac. A signed test app used the shipping controller with a unique
+test zone and subscription. One process created a task before starting sync.
+A second process fetched it and changed its title. A third process with a
+fresh database fetched the new title. A separate run on a new zone confirmed a
+normal task edit reached the server through automatic scheduling. Reusing a
+deleted zone reproduced a repeated deletion pause on 186. On 187, the same
+test observed the pause, confirmed the local task survived, explicitly
+re-enabled sync, and verified the restored task and a subsequent peer edit.
+Each run deleted its isolated zone and verified it was gone. Delivery of a silent push to a locked physical iPhone
+requires a separate device test.
 
 ## Alternatives considered
 

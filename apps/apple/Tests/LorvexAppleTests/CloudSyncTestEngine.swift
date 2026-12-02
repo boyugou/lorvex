@@ -134,7 +134,7 @@ struct TestCloudSync {
       accountIdentityStore: identities,
       pauseStore: pause,
       systemFieldsStore: fields,
-      makeEngine: engines.factory)
+      recreateZone: { _ in }, makeEngine: engines.factory)
   }
 
   var engine: FakeCloudSyncEngine {

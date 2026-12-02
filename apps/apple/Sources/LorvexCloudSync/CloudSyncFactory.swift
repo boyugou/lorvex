@@ -1,3 +1,4 @@
+import CloudKit
 import Foundation
 import LorvexCore
 
@@ -72,6 +73,10 @@ public enum CloudSyncFactory {
       accountIdentityStore: FileCloudSyncAccountIdentityStore(directory: stateDirectory),
       pauseStore: FileCloudSyncPauseStateStore(directory: stateDirectory),
       systemFieldsStore: FileCloudSyncRecordSystemFieldsStore(directory: cacheDirectory),
+      recreateZone: { id in
+        let database = CKContainer(identifier: containerIdentifier).privateCloudDatabase
+        _ = try await database.save(CKRecordZone(zoneID: id))
+      },
       makeEngine: LiveCloudSyncEngine.factory(containerIdentifier: containerIdentifier))
   }
 

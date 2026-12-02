@@ -150,6 +150,12 @@ rows stay unsynced and go out on the next engine.
    `reconcileOutbound` in one transaction: saved records confirm their outbox
    ids and cache the returned system fields; failures are classified below.
 
+When repeated per-record failures put an edit into `retry_wait`, the transport
+keeps one wake for the earliest persisted retry deadline. At that deadline,
+or on the next launch if it has passed, Core makes due writes eligible again
+and the transport registers them with the automatic engine. Stopping the
+engine cancels its wake. A future-record hold has no timed retry.
+
 If the process dies after CloudKit saved a batch but before the
 reconciliation committed, the outbox rows stay unsynced and are sent again.
 The server now holds the same HLC, so the save conflicts, the classifier finds
@@ -164,7 +170,7 @@ an exact replay, and the rows are confirmed.
 | `unknownItem` | Drop the cached system fields and re-add the save. |
 | `quotaExceeded` | Leave the rows unsynced, surface "iCloud storage is full", and re-add pending saves on the next foreground. |
 | Transient (network, zone busy, throttled, not authenticated) | Nothing; the engine retries. |
-| Anything else | Record a per-record failure on the outbox row, which applies the existing retry and give-up policy. |
+| Anything else | Record a per-record failure. Repeated rejections put the row into persisted retry wait. |
 
 When Core records that outbox rows were lost (rows dropped at the outbox cap
 while sync could not drain it, or rows a backfill had to skip), it sets the

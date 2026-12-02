@@ -31,6 +31,13 @@ public enum CloudSyncEngineCheckpoint: String, Sendable, CaseIterable {
   case refetchRequired = "refetch_required"
 }
 
+/// Which outstanding writes a CloudKit operation needs to see.
+public enum CloudSyncOutboundRows: Sendable {
+  case active
+  case activeAndRetrying
+  case all
+}
+
 /// The local-store surface the CKSyncEngine transport depends on.
 ///
 /// The transport never touches SQLite directly. Outbound it reads the outbox
@@ -38,13 +45,13 @@ public enum CloudSyncEngineCheckpoint: String, Sendable, CaseIterable {
 /// inbound it hands decoded records to ``applyFetchedRecords(_:parking:undecodable:)``.
 /// Every method is synchronous and runs its own transaction.
 public protocol CloudSyncEngineStore: AnyObject, Sendable {
-  /// CloudKit record names of every outbox row that still has to be sent:
-  /// unsynced rows that are active or waiting to retry. Rows held behind a
-  /// future record are excluded because only an inbound record can release
-  /// them, and the device-local `ai_changelog` entity is never sent.
-  /// Pass `includingHeld` when checking whether CloudKit has actually
-  /// acknowledged a write. A held row is unsendable but still outstanding.
-  func unsyncedOutboundRecordNames(includingHeld: Bool) throws -> Set<String>
+  /// Device-local entities never enter the CloudKit queue.
+  func unsyncedOutboundRecordNames(_ rows: CloudSyncOutboundRows) throws -> Set<String>
+
+  /// The persisted deadline survives an app restart. Future-record holds
+  /// have no deadline and can only be released by inbound reconciliation.
+  func earliestOutboundRetry() throws -> Date?
+  func rearmDueOutboundRetries(at date: Date) throws
 
   /// The newest version among each entity's outbox rows that still have to be
   /// sent (the rows ``unsyncedOutboundRecordNames()`` counts), by CloudKit
@@ -88,7 +95,11 @@ public protocol CloudSyncEngineStore: AnyObject, Sendable {
 }
 
 extension CloudSyncEngineStore {
+  public func unsyncedOutboundRecordNames(includingHeld: Bool) throws -> Set<String> {
+    try unsyncedOutboundRecordNames(includingHeld ? .all : .activeAndRetrying)
+  }
+
   public func unsyncedOutboundRecordNames() throws -> Set<String> {
-    try unsyncedOutboundRecordNames(includingHeld: false)
+    try unsyncedOutboundRecordNames(.activeAndRetrying)
   }
 }

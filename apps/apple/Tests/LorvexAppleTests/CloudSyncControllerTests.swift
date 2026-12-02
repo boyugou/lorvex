@@ -796,6 +796,52 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     #expect(!(await h.batch().isEmpty), "the save reset the hold to five minutes")
   }
 
+  @Test(.timeLimit(.minutes(1)), arguments: [false, true])
+  func parkedEditReturnsToTheEngineWithoutAnotherLocalWrite(restart: Bool) async throws {
+    let h = try await Harness()
+    let task = try await h.core.createTask(title: "Offline draft", notes: "")
+    _ = await h.controller.start()
+    let rows = try h.core.pendingOutbound()
+    let row = try #require(rows.first { $0.envelope.entityId == task.id })
+    let batch = await h.batch()
+    let sent = try #require(batch.first { (try? envelope(of: $0).entityId) == task.id })
+    for _ in 0..<2 {
+      try h.core.recordOutboundFailure(
+        outboxId: row.outboxId, error: CKError(.invalidArguments).localizedDescription, kind: .perRecord)
+    }
+
+    if !restart {
+      await h.controller.setClockForTesting { Date().addingTimeInterval(3599.9) }
+    }
+    let firstEngine = try h.engine
+    firstEngine.remove(pendingRecordZoneChanges: [.saveRecord(sent.recordID)])
+    let access = DatabaseSuspension.BackgroundAccess(begin: {}, end: {})
+    await DatabaseSuspension.$backgroundAccessOverride.withValue(access) {
+      await h.controller.handleSentRecords(
+        saved: batch.filter { $0.recordID != sent.recordID },
+        failed: [(sent, CKError(.invalidArguments))])
+    }
+
+    if restart {
+      #expect(await h.controller.outboundRetryDeadline != nil)
+      await h.controller.stop()
+      #expect(await h.controller.outboundRetryWake == nil)
+      let due = try #require(try h.core.earliestOutboundRetry())
+      await h.controller.setClockForTesting { due.addingTimeInterval(1) }
+      _ = await h.controller.start()
+    }
+
+    let current = try h.engine
+    // The wake may already have completed before this actor hop.
+    if let wake = await h.controller.outboundRetryWake { await wake.value }
+    #expect(current.pendingSaveNames.contains(sent.recordID.recordName))
+    #expect(try h.core.earliestOutboundRetry() == nil)
+    #expect(await h.batch().contains { $0.recordID == sent.recordID })
+    #expect(current.fetchCount == 0 && current.sendCount == 0)
+    if restart { #expect(!firstEngine.pendingSaveNames.contains(sent.recordID.recordName)) }
+    await h.controller.stop()
+  }
+
   @Test func namesWithoutOutboxWorkAreDroppedFromTheEngine() async throws {
     let h = try await Harness()
     _ = await h.controller.start()
@@ -1060,6 +1106,10 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
       }
       #expect(try h.core.pendingOutbound().allSatisfy { $0.outboxId != pending.outboxId })
       #expect(try h.core.unsyncedOutboundRecordNames().contains(name))
+      await h.controller.noteLocalChanges()
+      let due = try #require(try h.core.earliestOutboundRetry())
+      #expect(await h.controller.outboundRetryDeadline == due)
+      #expect(await h.controller.outboundRetryWake != nil)
     }
 
     // The save landed but its reply was lost, or a full re-upload queued what the zone has:
@@ -1067,6 +1117,7 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     await h.controller.handleFetchedRecords(records)
 
     #expect(!(try h.core.unsyncedOutboundRecordNames().contains(name)))
+    #expect(await h.controller.outboundRetryWake == nil)
     #expect(await h.batch().allSatisfy { $0.recordID.recordName != name })
   }
 

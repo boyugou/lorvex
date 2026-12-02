@@ -19,8 +19,8 @@ extension CloudSyncController {
         let affected = conflictedRecordNames(in: error)
       else { throw error }
 
-      let outstanding = try store.unsyncedOutboundRecordNames(includingHeld: true)
-      let sendable = try store.unsyncedOutboundRecordNames()
+      let outstanding = try store.unsyncedOutboundRecordNames(.all)
+      let sendable = try store.unsyncedOutboundRecordNames(.active)
       guard affected.intersection(outstanding).isSubset(of: sendable) else { throw error }
       guard !sendable.isEmpty else { return }
 
@@ -30,7 +30,7 @@ extension CloudSyncController {
       try await source.sendChanges(.init())
       try Task.checkCancellation()
       guard engine === source, acceptsSyncTraffic,
-        try affected.isDisjoint(with: store.unsyncedOutboundRecordNames(includingHeld: true))
+        try affected.isDisjoint(with: store.unsyncedOutboundRecordNames(.all))
       else { throw error }
     }
   }
@@ -83,6 +83,8 @@ extension CloudSyncController {
       return []
     }
 
+    // Reading a page can itself park a malformed row.
+    defer { refreshOutboundRetryWake(for: engine) }
     var groups: [String: CloudSyncOutboundGroup] = [:]
     var order: [String] = []
     var bytes = 0
@@ -126,7 +128,7 @@ extension CloudSyncController {
       _ = try? store.reconcileOutbound(OutboundReconciliationRequest(confirmedOutboxIds: localOnly))
     }
     if scannedEverything {
-      let unsynced = (try? store.unsyncedOutboundRecordNames()) ?? pendingNames
+      let unsynced = (try? store.unsyncedOutboundRecordNames(.active)) ?? pendingNames
       let stale = pendingNames.subtracting(groups.keys).subtracting(unsynced)
       if !stale.isEmpty {
         engine.remove(pendingRecordZoneChanges: stale.map { .saveRecord(recordID($0)) })
@@ -171,6 +173,7 @@ extension CloudSyncController {
     func engineUnchanged() -> Bool {
       engine.map { ObjectIdentifier($0) == ObjectIdentifier(sendingEngine) } ?? false
     }
+    defer { refreshOutboundRetryWake(for: sendingEngine) }
     var request = OutboundReconciliationRequest()
     var cacheAfterCommit: [CKRecord] = []
     var collisionServerRecords: [Int64: CKRecord] = [:]

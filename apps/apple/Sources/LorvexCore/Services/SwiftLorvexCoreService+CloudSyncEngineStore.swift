@@ -1,11 +1,16 @@
+import Foundation
 import GRDB
 import LorvexDomain
 import LorvexStore
 import LorvexSync
 
 extension SwiftLorvexCoreService: CloudSyncEngineStore {
-  public func unsyncedOutboundRecordNames(includingHeld: Bool) throws -> Set<String> {
-    let dispositionFilter = includingHeld ? "" : "AND (disposition IS NULL OR disposition = 'retry_wait')"
+  public func unsyncedOutboundRecordNames(_ rows: CloudSyncOutboundRows) throws -> Set<String> {
+    let dispositionFilter = switch rows {
+    case .active: "AND disposition IS NULL"
+    case .activeAndRetrying: "AND (disposition IS NULL OR disposition = 'retry_wait')"
+    case .all: ""
+    }
     return try read { db in
       let rows = try Row.fetchAll(
         db,
@@ -22,6 +27,14 @@ extension SwiftLorvexCoreService: CloudSyncEngineStore {
           SyncRecordName.opaque(entityType: row["entity_type"], entityId: row["entity_id"])
         })
     }
+  }
+
+  public func earliestOutboundRetry() throws -> Date? {
+    try read { try Outbox.earliestRetryAt($0) }
+  }
+
+  public func rearmDueOutboundRetries(at date: Date) throws {
+    _ = try write { try Outbox.rearmRetryableFailuresDue($0, now: SyncTimestamp(date: date).asString) }
   }
 
   public func newestUnsyncedOutboundVersions() throws -> [String: Hlc] {

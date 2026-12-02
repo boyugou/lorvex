@@ -240,6 +240,7 @@ extension CloudSyncController {
       // name once no outbox work is left for it.
       if let held = try? store.unsyncedOutboxIdsHeldByServer(envelopes), !held.isEmpty {
         _ = try? store.reconcileOutbound(OutboundReconciliationRequest(confirmedOutboxIds: held))
+        if outboundRetryWake != nil, let engine { refreshOutboundRetryWake(for: engine) }
       }
       if let accountID {
         let withheld = fetchedNamesRequiringConflictCheck(envelopes)

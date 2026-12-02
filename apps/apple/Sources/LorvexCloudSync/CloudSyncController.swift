@@ -169,12 +169,14 @@ public actor CloudSyncController: CKSyncEngineDelegate {
   /// Consecutive sends CloudKit refused for full storage, for the hold's
   /// backoff.
   var storageFullRefusals = 0
+  var outboundRetryWake: Task<Void, Never>?
+  var outboundRetryDeadline: Date?
   /// The most records the next batch carries. CloudKit refuses a request that
   /// is too large as a whole with `limitExceeded`; sending the same batch again
   /// would fail the same way, so the cap halves after each such refusal and
   /// doubles back toward ``maxBatchRecords`` after each batch CloudKit takes.
   var batchRecordCap = CloudSyncController.maxBatchRecords
-  /// The clock the storage-full hold reads.
+  /// Wall clock used for storage holds and persisted retry deadlines.
   var now: @Sendable () -> Date = { Date() }
   var pendingReport = CloudSyncCycleReport.empty
   var reportHandler: (@Sendable (CloudSyncCycleReport) async -> Void)?
@@ -494,6 +496,7 @@ public actor CloudSyncController: CKSyncEngineDelegate {
   func tearDownEngine(waitForCancellation: Bool = true) async {
     guard let engine else { return }
     self.engine = nil
+    cancelOutboundRetryWake()
     finishPushWaiters(inboundApplyFailed ? .failed : .noData)
     automaticFetchResult = .noData
     inFlight = [:]
@@ -597,24 +600,6 @@ public actor CloudSyncController: CKSyncEngineDelegate {
 
   // MARK: - Local changes and explicit sync
 
-  /// Adds a pending save for every record name with outbox work, so the
-  /// engine sends it. Call whenever the local database changes.
-  public func noteLocalChanges() async {
-    guard let engine, state == .running, !isDeletingCloudData else { return }
-    let names: Set<String>
-    do {
-      names = try store.unsyncedOutboundRecordNames()
-    } catch {
-      Self.log.error("Reading the outbox failed: \(String(describing: error), privacy: .public)")
-      return
-    }
-    if (try? store.cloudSyncEngineCheckpoint(.zoneEstablished)) != "1" {
-      ensureZoneSaveQueued(on: engine)
-    }
-    guard !names.isEmpty else { return }
-    engine.add(pendingRecordZoneChanges: names.map { .saveRecord(recordID($0)) })
-  }
-
   /// Restore deferred work and tell the automatic scheduler which records are
   /// dirty. Local edits do not need to download peer changes first.
   public func scheduleLocalChanges() async {
@@ -706,8 +691,12 @@ public actor CloudSyncController: CKSyncEngineDelegate {
       self.engine = engine
     }
     isDeletingCloudData = true
+    cancelOutboundRetryWake()
     cloudDeletionConfirmed = false
-    defer { isDeletingCloudData = false }
+    defer {
+      isDeletingCloudData = false
+      refreshOutboundRetryWake(for: engine)
+    }
     do {
       let zones = try await engine.allZoneIDs().filter {
         $0 == zoneID || $0.zoneName.hasPrefix(Self.legacyZonePrefix)
@@ -781,8 +770,7 @@ extension CloudSyncController {
     inboundApplyFailed = true
   }
 
-  /// Test hook: read the storage-full hold from `clock` instead of the system
-  /// clock.
+  /// Test hook for advancing the wall clock used by outbound holds.
   func setClockForTesting(_ clock: @escaping @Sendable () -> Date) {
     now = clock
   }

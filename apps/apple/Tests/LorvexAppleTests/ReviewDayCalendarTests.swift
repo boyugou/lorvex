@@ -22,3 +22,33 @@ func reviewCalendarUsesTheSelectedDay() async throws {
   let quietDay = try #require(await store.loadReviewDayCalendar(date: "2026-11-20"))
   #expect(quietDay.displayed.events.isEmpty)
 }
+
+@MainActor
+@Test("Changing an event while writing a review preserves the note and refreshes the day's agenda")
+func reviewNoteSurvivesCalendarEdit() async throws {
+  let core = try makeInMemoryCore()
+  let today = try #require(try await core.loadToday().logicalDay)
+  let yesterday = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -1))
+  let store = MobileStore(core: core, todayString: { today })
+  _ = try await core.createCalendarEvent(title: "Planning", startDate: today, endDate: today,
+    startTime: "09:00", endTime: "09:30", allDay: false, location: nil, notes: nil)
+  await store.selectReviewDay(today)
+  let note = "The planning meeting clarified the next step."
+  store.dailyReviewDraft.summary = note
+  let day = try #require(await store.loadReviewDayCalendar(date: today))
+  let event = try #require(day.displayed.events.first)
+  store.prepareCalendarDraft(for: event)
+  store.calendarDraft.title = "Team planning"
+  let revision = store.reviewReadRevision
+  #expect(await store.updateCalendarEvent(event))
+  #expect(store.reviewReadRevision != revision)
+  #expect(store.dailyReviewDraft.summary == note)
+  let updated = try #require(await store.loadReviewDayCalendar(date: today))
+  #expect(updated.displayed.events.map(\.title) == ["Team planning"])
+  await store.selectReviewDay(yesterday, forEditing: true)
+  #expect(store.selectedReviewDate == yesterday)
+  #expect(store.dailyReviewDraft.summary.isEmpty)
+  #expect(try await core.loadDailyReview(date: today)?.summary == note)
+  await store.returnReviewToToday()
+  #expect(store.dailyReviewDraft.summary == note)
+}

@@ -298,6 +298,10 @@ func backgroundFlushWritesAutosaveDraftsBeforeItsSyncPass() throws {
   let sync = try #require(source.range(of: "store.flushCloudSyncBeforeSuspension()"))
 
   #expect(drafts.lowerBound < sync.lowerBound)
+  #expect(source.contains("BackgroundDatabaseWork.begin()"))
+  #expect(source.contains("defer { BackgroundDatabaseWork.end() }"))
+  #expect(!source.contains("beginBackgroundTask("))
+  #expect(source[drafts.upperBound..<sync.lowerBound].contains("!DatabaseSuspension.isSuspended"))
 }
 
 // Sharing is one action, so every share button on the iPhone surface carries

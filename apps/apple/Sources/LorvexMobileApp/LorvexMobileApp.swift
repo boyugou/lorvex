@@ -154,6 +154,14 @@ struct LorvexMobileApp: App {
         }
       }
       #if os(iOS)
+        if previousPhase == .active, phase == .inactive {
+          // Save the focused field as soon as editing is interrupted. iOS may
+          // grant no additional execution time once the app is in the background.
+          Task {
+            guard !DatabaseSuspension.isSuspended else { return }
+            await store.flushAutosaveDraftsBeforeSuspension()
+          }
+        }
         if phase == .background, previousPhase != .background {
           // Ask iOS for a periodic background wake to re-arm the rolling reminder
           // window while the app is suspended (see ``ReminderBackgroundRefresh``).

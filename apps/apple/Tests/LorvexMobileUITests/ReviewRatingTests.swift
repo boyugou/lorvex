@@ -2,6 +2,25 @@ import XCTest
 
 final class ReviewRatingTests: XCTestCase {
   @MainActor
+  func testLeavingWithTheKeyboardOpenKeepsTheLastJournalEditAfterRelaunch() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    launchReview(app)
+    let note = app.textFields["review.daily.summary"]
+    XCTAssertTrue(note.waitForExistence(timeout: 8))
+    note.tap()
+    let marker = String(UUID().uuidString.prefix(8))
+    note.typeText(marker)
+    // Leave without tapping Done or waiting for the editor's saved indicator.
+    XCUIDevice.shared.press(.home)
+    app.terminate()
+    launchReview(app)
+    XCTAssertTrue(note.waitForExistence(timeout: 8))
+    XCTAssertTrue((note.value as? String)?.contains(marker) == true)
+  }
+
+  @MainActor
   func testSaveChangeAndClearJournalRatings() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

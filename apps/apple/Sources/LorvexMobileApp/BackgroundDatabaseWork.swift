@@ -93,7 +93,9 @@ import LorvexCore
     /// database: release every lock before the system suspends the process.
     /// The users still counted end later; the last one finds nothing to end.
     private static func expire() {
-      DatabaseSuspension.suspend(waitingForOperations: lockReleaseWait)
+      if UIApplication.shared.applicationState != .active {
+        DatabaseSuspension.suspend(waitingForOperations: lockReleaseWait)
+      }
       endBackgroundTask()
     }
 

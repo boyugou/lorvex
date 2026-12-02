@@ -323,13 +323,9 @@ extension MobileStore {
     return selectedReviewDate == day && (reviewDraftDate != day || dailyReviewDraftMatchesLoaded)
   }
 
-  /// Writes the drafts that save on their own, as the app leaves the foreground.
-  /// The daily review saves when a field loses focus, its mood or energy
-  /// changes, or its page disappears; moving the app to the background does none
-  /// of these, and iOS can end a suspended process without further notice, so
-  /// text typed in the last field would be lost. Runs before the sync pass of
-  /// the same background window, which then sends the saved entry to the
-  /// other devices.
+  /// Flush the current field as the scene becomes inactive, even when its
+  /// typing debounce hasn't fired. A second flush on background entry joins
+  /// an in-flight save and persists any newer text before syncing.
   public func flushAutosaveDraftsBeforeSuspension() async {
     _ = await finishDailyReviewEdits()
   }

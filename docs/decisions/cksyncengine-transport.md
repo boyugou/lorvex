@@ -310,11 +310,12 @@ never `LorvexDataImporter.apply` directly.
 
 ### Background on iOS
 
-When the app leaves the foreground, it begins a `UIApplication` background
-task, runs one sync pass (`BackgroundSyncFlush` in `LorvexMobileApp`), and
-suspends the database when that pass ends or the task expires, whichever comes
-first. If the app returns to the foreground before then, the database resumes
-as usual and the late suspension is skipped.
+When the scene becomes inactive, it flushes the current journal field locally.
+On background entry, `BackgroundSyncFlush` takes the same database execution
+time as other background work, finishes pending edits, and runs one sync pass
+if the database is still available. The last user releases the database when
+its work ends. Expiration releases its locks even if a network request is
+still pending. Returning to the foreground resumes the database.
 
 Silent pushes are handled by the engine. The app delegate only keeps the app
 awake for them, with a 22-second deadline inside Apple's silent-push budget. A

@@ -461,10 +461,10 @@ for every build would bury the ones people choose between.
 
 Check these at the start of a maintenance session. Dates are absolute.
 
-- **TestFlight builds expire 90 days after upload.** Build 181 went up on
-  2026-11-29. Apple lists the iOS and macOS expiration date as 2027-02-27.
-  Upload a fresh build by 2027-02-13 while testers use TestFlight.
-  See the [build 181 release record](../../../docs/releases/1.0.0-181.md).
+- **TestFlight builds expire 90 days after upload.** Build 182 went up on
+  2026-12-01. Apple lists the iOS and macOS expiration date as 2027-03-01.
+  Upload a fresh build by 2027-02-15 while testers use TestFlight.
+  See the [build 182 release record](../../../docs/releases/1.0.1-182.md).
 - **Signing material.** The Apple Distribution and Mac installer certificates,
   and every iOS and Mac App Store profile that embeds them, expire on
   2027-07-23. The current Developer ID Application certificate expires on

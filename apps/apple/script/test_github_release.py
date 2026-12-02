@@ -125,11 +125,13 @@ class GitHubReleaseTests(unittest.TestCase):
             build=133,
             previous=132,
             placeholder=release.PLACEHOLDER,
+            minimum_macos="15.0",
             dmg=release.ASSET_DMG,
             sha=sha,
             commit="abc1234",
         )
         self.assertIn("(132)", skeleton)
+        self.assertIn("macOS 15.0 or later", skeleton)
         self.assertIn(sha, skeleton)
         self.assertEqual(
             release.notes_problems(skeleton, sha, "abc1234"), ["the notes still hold the WHAT CHANGED marker"]

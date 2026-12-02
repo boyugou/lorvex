@@ -43,7 +43,7 @@ Lorvex for Mac, built from the same source as the TestFlight build {version} ({b
 1. Download `{dmg}` below.
 2. Open it and drag Lorvex to Applications.
 
-Requires a Mac with Apple silicon and macOS 26 or later. The app is signed with a Developer ID certificate and notarized by Apple.
+Requires a Mac with Apple silicon and macOS {minimum_macos} or later. The app is signed with a Developer ID certificate and notarized by Apple.
 
 ## What changed since {version} ({previous})
 
@@ -160,12 +160,17 @@ def newest_build_before(build: int, tags: list[str]) -> int:
 def command_notes(build: int) -> int:
     dmg, version = dmg_for_build(build)
     commit = build_commit(build)
+    source_metadata = run(["git", "show", f"{commit}:apps/apple/script/app_metadata.sh"])
+    minimum_macos = re.search(r'^MIN_SYSTEM_VERSION="([0-9.]+)"$', source_metadata, re.MULTILINE)
+    if minimum_macos is None:
+        raise SystemExit(f"could not read the minimum macOS version for build {build}")
     sys.stdout.write(
         NOTES_TEMPLATE.format(
             version=version,
             build=build,
             previous=previous_build(build, version),
             placeholder=PLACEHOLDER,
+            minimum_macos=minimum_macos[1],
             dmg=ASSET_DMG,
             sha=sha256_of(dmg),
             commit=commit[:7],

@@ -4,7 +4,7 @@ import SwiftUI
 /// iPhone and iPad Today: every task the day holds, in one list.
 ///
 /// The date and one line of facts open it, then the assistant's briefing, the
-/// day drawn to scale, and, when the day holds more estimated work than free
+/// schedule, and, when the day holds more estimated work than free
 /// working time, one decision that offers to move the least urgent work to
 /// tomorrow. Then the list: started tasks first, then the rest in the
 /// canonical order, with no section headers, because each row says what a
@@ -15,14 +15,6 @@ import SwiftUI
 /// task row swipes and long-presses the way a task row does
 /// anywhere in the app: Start or Pause on the leading edge, Complete and Defer
 /// on the trailing edge.
-///
-/// Every heading on the page starts at the cards' leading edge: the date and
-/// the strip's Schedule label as ground rows, Habits and Done as section
-/// headers with no horizontal inset, so the page reads down one edge rather
-/// than an inset-grouped list's indented headers. Schedule, Habits, and Done
-/// share the quiet page-label face. Schedule and Habits lead elsewhere (the
-/// schedule sheet, the Habits page), so a chevron follows their names; Done's
-/// chevron at the trailing edge folds it.
 ///
 /// A phone on its side has height for little more than the date and the
 /// briefing, so it draws the page as two lists side by side, the brief and the
@@ -37,7 +29,7 @@ struct MobileTodayPage: View {
   enum Portion {
     /// The whole page: the brief, then the tasks, habits, and what is done.
     case whole
-    /// The date and facts, the briefing, the day strip, and the overbooked
+    /// The date and facts, the briefing, the schedule, and the overbooked
     /// well: what introduces the list.
     case brief
     /// The tasks, habits, and what is done: the list itself.
@@ -50,8 +42,7 @@ struct MobileTodayPage: View {
   var portion: Portion = .whole
   let nowMinutes: Int?
   let editHabit: (LorvexHabit) -> Void
-  /// Opens the day's schedule from the strip; `nil` when the schedule already
-  /// stands beside the page (iPad), so the strip is a plain picture.
+  /// Opens the schedule sheet on layouts without a standing schedule pane.
   let openSchedule: (() -> Void)?
   let chooseTask: () -> Void
   let stripSegments: [LorvexDayStrip.Segment]
@@ -82,8 +73,11 @@ struct MobileTodayPage: View {
           groundEdge
           Group {
             header
-            if showsStrip {
-              stripRow
+            if openSchedule == nil, !stripSegments.isEmpty {
+              LorvexDayStrip(segments: stripSegments, nowMinutes: nowMinutes,
+                range: store.todayStripRange(for: stripSegments))
+                .padding(.vertical, LorvexDesign.Spacing.s)
+                .accessibilityIdentifier("today.strip")
             }
             if openSchedule != nil, let appointment, joinedAppointment == nil {
               MobileTodayAppointmentRow(appointment: appointment, day: store.logicalTodayString, open: openEvent)
@@ -178,12 +172,21 @@ struct MobileTodayPage: View {
         .font(LorvexDesign.Typography.pageTitle)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("today.date")
-      LorvexFactsLine(
-        MobileTodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil,
-          hasCalendarEntries: !store.todayScheduleEvents.isEmpty))
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .accessibilityIdentifier("today.headline")
+      if let openSchedule, !page.items.isEmpty || !store.todayScheduleEvents.isEmpty {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            factsLine.fixedSize(horizontal: true, vertical: false)
+            Spacer(minLength: 0)
+            scheduleButton(openSchedule).fixedSize(horizontal: true, vertical: false)
+          }
+          VStack(alignment: .leading, spacing: 0) {
+            factsLine
+            scheduleButton(openSchedule)
+          }
+        }
+      } else {
+        factsLine
+      }
       if let briefing = LorvexCalmToday.briefing(from: store.snapshot.today.briefing) {
         briefingView(briefing)
           .padding(.top, LorvexDesign.Spacing.s)
@@ -242,47 +245,24 @@ struct MobileTodayPage: View {
 
   // MARK: The day at a glance
 
-  /// iPhone keeps the strip whenever the day holds tasks, even with nothing
-  /// timed yet, because it is the way into the schedule where times are
-  /// suggested. iPad stands the schedule beside the page, so there the strip
-  /// appears only when it has something to draw.
-  private var showsStrip: Bool {
-    if openSchedule != nil, !page.items.isEmpty || !store.todayScheduleEvents.isEmpty { return true }
-    return !stripSegments.isEmpty
+  private var factsLine: some View {
+    LorvexFactsLine(
+      MobileTodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil,
+        hasCalendarEntries: !store.todayScheduleEvents.isEmpty))
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(.secondary)
+      .accessibilityIdentifier("today.headline")
   }
 
-  /// The day drawn to scale: meetings, and tasks at their times. On iPhone it
-  /// is labelled and opens the schedule sheet; on iPad it is a picture.
-  @ViewBuilder
-  private var stripRow: some View {
-    let strip = LorvexDayStrip(
-      segments: stripSegments, nowMinutes: nowMinutes, range: store.todayStripRange(for: stripSegments))
-    if let openSchedule {
-      Button(action: openSchedule) {
-        // The clock's mark overhangs the strip by 5pt, so the label stands
-        // further off than a tight caption would, clear of the mark.
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-          HStack(spacing: LorvexDesign.Spacing.xxs) {
-            Text(MobileTodayCalmCopy.scheduleTitle)
-            Image(systemName: "chevron.forward")
-              .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-          }
-          .font(LorvexDesign.Typography.pageLabel)
-          .foregroundStyle(.secondary)
-          if !page.items.isEmpty || !stripSegments.isEmpty { strip }
-        }
-        .padding(.vertical, LorvexDesign.Spacing.xs)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+  private func scheduleButton(_ open: @escaping () -> Void) -> some View {
+    Button(action: open) {
+      Label(MobileTodayCalmCopy.scheduleTitle, systemImage: "calendar")
+        .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel(MobileTodayCalmCopy.scheduleTitle)
-      .accessibilityIdentifier("today.strip")
-    } else {
-      strip
-        .padding(.vertical, LorvexDesign.Spacing.s)
-        .accessibilityIdentifier("today.strip")
     }
+    .buttonStyle(.borderless)
+    .accessibilityIdentifier("today.schedule.open")
   }
 
   /// Today holds more estimated work than free working time: one well says so

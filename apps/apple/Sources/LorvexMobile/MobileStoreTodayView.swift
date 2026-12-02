@@ -127,7 +127,8 @@ struct MobileStoreTodayView: View {
         },
         openSchedule: openSchedule,
         chooseTask: { showsTaskPicker = true },
-        stripSegments: store.todayStripSegments(in: schedule, now: minutes),
+        stripSegments: openSchedule == nil && portion != .tasks
+          ? store.todayStripSegments(in: schedule, now: minutes) : [],
         appointment: MobileTodayAppointment.firstGlance(in: schedule),
         openEvent: openEvent)
     }

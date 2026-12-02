@@ -1,0 +1,48 @@
+    <h1>{{ copy.support.title }}</h1>
+    <p class="lead">{{ copy.support.lead }}</p>
+    <p class="legal-updated">{{ copy.common.updated }}: <time datetime="2026-07-14">2026-07-14</time></p>
+
+    <section class="section">
+      <h2>{{ copy.support.help_title }}</h2>
+      <div class="panel-grid">
+        <article class="panel">
+          <div class="panel-top">
+            <div class="panel-title">{{ copy.support.issues_title }}</div>
+            <div class="panel-tag">GitHub</div>
+          </div>
+          <p>{{ copy.support.issues_body }}</p>
+          <p><a href="https://github.com/boyugou/lorvex/issues">{{ copy.support.issues_button }}</a></p>
+        </article>
+        <article class="panel">
+          <div class="panel-top">
+            <div class="panel-title">{{ copy.support.security_title }}</div>
+            <div class="panel-tag">{{ copy.support.private_tag }}</div>
+          </div>
+          <p>{{ copy.support.security_body }}</p>
+          <p><a href="https://github.com/boyugou/lorvex/security/advisories/new">{{ copy.support.security_button }}</a></p>
+        </article>
+        <article class="panel">
+          <div class="panel-top">
+            <div class="panel-title">{{ copy.support.privacy_title }}</div>
+            <div class="panel-tag">{{ copy.common.privacy }}</div>
+          </div>
+          <p>{{ copy.support.privacy_body }}</p>
+          <p><a href="{{ privacyHref }}">{{ copy.support.privacy_button }}</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{{ copy.support.report_title }}</h2>
+      <p>{{ copy.support.report_body }}</p>
+    </section>
+
+    <section class="section">
+      <h2>{{ copy.support.links_title }}</h2>
+      <ul class="link-list">
+        <li><a href="{{ downloadHref }}">{{ copy.support.downloads }}</a></li>
+        <li><a href="{{ trustHref }}">{{ copy.support.trust }}</a></li>
+        <li><a href="{{ changelogHref }}">{{ copy.support.changelog }}</a></li>
+        <li><a href="https://github.com/boyugou">{{ copy.support.developer }}</a></li>
+      </ul>
+    </section>

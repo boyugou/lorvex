@@ -1,0 +1,18 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ lang.code }}/privacy/index.html"
+pageId: privacy
+---
+{%- set copy = publicInfo[lang.code] -%}
+{%- set metaTitle = copy.privacy.meta_title -%}
+{%- set metaDescription = copy.privacy.meta_description -%}
+{%- set hreflangSuffix = "privacy/" -%}
+{%- set supportHref = "/" ~ lang.code ~ "/support/" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+{% include "privacy-content.njk" %}
+{% endblock %}

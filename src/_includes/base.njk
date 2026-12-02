@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="{{ lang.code }}" dir="{{ lang.dir }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="{{ 'noindex,follow' if noindex else 'index,follow' }}" />
+  <meta name="description" content="{{ metaDescription }}" />
+  <title>{{ metaTitle }}</title>
+  {% if canonicalUrl %}
+  <link rel="canonical" href="{{ canonicalUrl }}" />
+  {% else %}
+  <link rel="canonical" href="https://lorvex.app/{{ lang.code }}/{{ hreflangSuffix | default('') }}" />
+  {% endif %}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Open Graph -->
+  <meta property="og:title" content="{{ metaTitle }}" />
+  <meta property="og:description" content="{{ metaDescription }}" />
+  <meta property="og:type" content="website" />
+  {% if canonicalUrl %}
+  <meta property="og:url" content="{{ canonicalUrl }}" />
+  {% else %}
+  <meta property="og:url" content="https://lorvex.app/{{ lang.code }}/{{ hreflangSuffix | default('') }}" />
+  {% endif %}
+  <meta property="og:image" content="https://lorvex.app/icon-512.png" />
+  <meta property="og:site_name" content="Lorvex" />
+  <meta property="og:locale" content="{{ lang.code }}" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="{{ metaTitle }}" />
+  <meta name="twitter:description" content="{{ metaDescription }}" />
+  <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
+  <link rel="stylesheet" href="/styles.css?v=20261002" />
+  {%- for altLang in languages %}
+  <link rel="alternate" hreflang="{{ altLang.code }}" href="https://lorvex.app/{{ altLang.code }}/{{ hreflangSuffix | default('') }}" />
+  {%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="https://lorvex.app/en/{{ hreflangSuffix | default('') }}" />
+</head>
+<body>
+  {%- set publicCopy = publicInfo[lang.code] -%}
+  <main class="page">
+    <header class="site-head">
+      <p class="brand"><a href="/{{ lang.code }}/">Lorvex</a></p>
+      <a class="nav-cta" href="/{{ lang.code }}/download/">{{ "common.nav_download" | t(lang.code) }}</a>
+      <div class="lang-switcher">
+        <button class="lang-switcher-btn" aria-expanded="false" aria-label="{{ 'common.lang_label' | t(lang.code) }}">
+          <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="lang-current">{{ lang.name }}</span>
+          <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-switcher-menu" role="listbox" aria-label="{{ 'common.lang_label' | t(lang.code) }}">
+          {% set switcher = languages | switcherLanguageGroups(lang.code) %}
+          <div class="lang-switcher-title">{{ 'common.lang_label' | t(lang.code) }}</div>
+          <div class="lang-switcher-divider" aria-hidden="true"></div>
+          <div class="lang-switcher-list">
+            <section class="lang-switcher-section lang-switcher-featured">
+              <div class="lang-switcher-grid">
+                {%- for altLang in switcher.featured %}
+                {% if altLang.code == lang.code %}
+                <a class="lang-option is-active" href="/{{ altLang.code }}/{{ hreflangSuffix | default('') }}" role="option" lang="{{ altLang.code }}" aria-selected="true">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="{{ altLang.code }}" dir="{{ altLang.dir }}">{{ altLang.name }}</span>
+                </a>
+                {% else %}
+                <a class="lang-option" href="/{{ altLang.code }}/{{ hreflangSuffix | default('') }}" role="option" lang="{{ altLang.code }}">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="{{ altLang.code }}" dir="{{ altLang.dir }}">{{ altLang.name }}</span>
+                </a>
+                {% endif %}
+                {%- endfor %}
+                {%- for altLang in switcher.grid %}
+                {% if altLang.code == lang.code %}
+                <a class="lang-option is-active" href="/{{ altLang.code }}/{{ hreflangSuffix | default('') }}" role="option" lang="{{ altLang.code }}" aria-selected="true">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="{{ altLang.code }}" dir="{{ altLang.dir }}">{{ altLang.name }}</span>
+                </a>
+                {% else %}
+                <a class="lang-option" href="/{{ altLang.code }}/{{ hreflangSuffix | default('') }}" role="option" lang="{{ altLang.code }}">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="{{ altLang.code }}" dir="{{ altLang.dir }}">{{ altLang.name }}</span>
+                </a>
+                {% endif %}
+                {%- endfor %}
+              </div>
+            </section>
+            <section class="lang-switcher-section lang-switcher-rtl">
+              {%- for altLang in switcher.rtl %}
+              <a class="lang-option" href="/{{ altLang.code }}/{{ hreflangSuffix | default('') }}" role="option" lang="{{ altLang.code }}">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="{{ altLang.code }}" dir="{{ altLang.dir }}">{{ altLang.name }}</span>
+              </a>
+              {%- endfor %}
+            </section>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      {% if pageId == 'home' %}
+      <a href="/{{ lang.code }}/" class="current" aria-current="page">{{ "common.nav_home" | t(lang.code) }}</a>
+      {% else %}
+      <a href="/{{ lang.code }}/">{{ "common.nav_home" | t(lang.code) }}</a>
+      {% endif %}
+      {% if pageId == 'vision' %}
+      <a href="/{{ lang.code }}/vision/" class="current" aria-current="page">{{ "common.nav_vision" | t(lang.code) }}</a>
+      {% else %}
+      <a href="/{{ lang.code }}/vision/">{{ "common.nav_vision" | t(lang.code) }}</a>
+      {% endif %}
+      {% if pageId == 'trust' %}
+      <a href="/{{ lang.code }}/trust/" class="current" aria-current="page">{{ "common.nav_trust" | t(lang.code) }}</a>
+      {% else %}
+      <a href="/{{ lang.code }}/trust/">{{ "common.nav_trust" | t(lang.code) }}</a>
+      {% endif %}
+      {% if pageId == 'download' %}
+      <a href="/{{ lang.code }}/download/" class="current" aria-current="page">{{ "common.nav_download" | t(lang.code) }}</a>
+      {% else %}
+      <a href="/{{ lang.code }}/download/">{{ "common.nav_download" | t(lang.code) }}</a>
+      {% endif %}
+      <a href="https://github.com/boyugou/lorvex">GitHub</a>
+      {% if pageId == 'changelog' %}
+      <a href="/{{ lang.code }}/changelog/" class="current" aria-current="page">{{ "common.nav_changelog" | t(lang.code) }}</a>
+      {% else %}
+      <a href="/{{ lang.code }}/changelog/">{{ "common.nav_changelog" | t(lang.code) }}</a>
+      {% endif %}
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <div class="footer-brand">Lorvex</div>
+        <nav class="footer-links">
+          <a href="/{{ lang.code }}/">{{ "common.nav_home" | t(lang.code) }}</a>
+          <a href="/{{ lang.code }}/vision/">{{ "common.nav_vision" | t(lang.code) }}</a>
+          <a href="/{{ lang.code }}/trust/">{{ "common.nav_trust" | t(lang.code) }}</a>
+          <a href="/{{ lang.code }}/download/">{{ "common.nav_download" | t(lang.code) }}</a>
+          <a href="/{{ lang.code }}/changelog/">{{ "common.nav_changelog" | t(lang.code) }}</a>
+          <a href="/{{ lang.code }}/support/">{{ publicCopy.common.support }}</a>
+          <a href="/{{ lang.code }}/privacy/">{{ publicCopy.common.privacy }}</a>
+          <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>{{ "common.footer_html" | t(lang.code) | safe }}</span>
+        <span>Apache 2.0</span>
+      </div>
+    </footer>
+  </main>
+  {% block scripts %}{% endblock %}
+  <script src="/lang-switcher.js?v=20260315-2"></script>
+</body>
+</html>

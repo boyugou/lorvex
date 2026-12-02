@@ -1,0 +1,777 @@
+{
+  "en": {
+    "common": { "support": "Support", "privacy": "Privacy", "updated": "Last updated" },
+    "privacy": {
+      "meta_title": "Lorvex / Privacy Policy", "meta_description": "Privacy policy for Lorvex on Apple platforms and lorvex.app.",
+      "title": "Lorvex Privacy Policy", "lead": "Local-first storage, optional iCloud sync, and explicit boundaries around external AI assistants.",
+      "translation_notice": "The English text is the authoritative version of this policy.",
+      "summary_title": "Scope and data stored", "summary_body": "This policy covers Lorvex for Apple platforms and lorvex.app. Lorvex stores its planning data in a local SQLite database on your device. This includes tasks, lists, tags, habits, daily briefings, reviews, Lorvex-created calendar events, a device-local mirror of calendar records you allow it to access, AI memory, settings, and the AI Activity log.",
+      "services_title": "iCloud and Apple services", "services_body": "iCloud sync is optional. When enabled, Lorvex-owned records sync through the private CloudKit database in your Apple account. With permission, Lorvex reads calendar data through EventKit and schedules local notifications. On macOS, it can also write Lorvex-created events to a dedicated system calendar; calendar-provider events stay read-only. Permitted external calendar records are mirrored only on the device for display and planning and are not copied to Lorvex CloudKit. Apple and calendar providers apply their own policies.",
+      "ai_title": "AI assistants and MCP", "ai_body": "AI integration is optional. Lorvex does not include a hosted AI model. If you connect an external assistant through MCP, that client can access only the app tools you expose and may send requested content to its own provider. That provider's terms and privacy policy apply. Lorvex records AI-initiated writes in its change log; the log follows your selected sync setting.",
+      "tracking_title": "Analytics, advertising, and the website", "tracking_body": "Lorvex does not include behavioral analytics, advertising, tracking SDKs, or sell personal data. lorvex.app is a static website and does not intentionally set tracking cookies or run analytics scripts. Its hosting provider may process ordinary network request data under the provider's policy.",
+      "control_title": "Retention and your controls", "control_body": "You can use app controls to delete records, turn off sync, revoke system permissions, and export data. Turning off sync stops new synchronization but does not by itself delete existing iCloud data. Exports, backups, and data held by an external AI provider must be managed separately.",
+      "children_title": "Children", "children_body": "Lorvex is a general productivity app and is not directed to children under 13. The developer does not knowingly collect children's personal information through Lorvex-operated services.",
+      "changes_title": "Changes to this policy", "changes_body": "Material changes will be published at this URL with a revised update date. Continued use after an update is subject to the revised policy.",
+      "contact_title": "Contact", "contact_body": "For support or privacy questions, use the public support page. Do not include personal data in a public issue; use the private security channel for sensitive reports.", "support_button": "Open Support"
+    },
+    "support": {
+      "meta_title": "Lorvex / Support", "meta_description": "Official support and contact information for Lorvex users and App Store review.",
+      "title": "Lorvex Support", "lead": "Official help, privacy, and security routes for Lorvex on Apple platforms.",
+      "help_title": "Get help", "issues_title": "Questions and bug reports", "issues_body": "Public support is handled in the Lorvex issue tracker maintained by Boyu Gou. Use it for questions, feature requests, and reproducible bugs. Do not post personal data or database exports.", "issues_button": "Open GitHub Issues",
+      "security_title": "Security reports", "private_tag": "Private", "security_body": "For a vulnerability or a report containing sensitive details, use GitHub private vulnerability reporting. Do not disclose exploit details in a public issue.", "security_button": "Report a Vulnerability Privately",
+      "privacy_title": "Privacy questions", "privacy_body": "Read the privacy policy for details about local data, iCloud, Apple services, and external AI assistants.", "privacy_button": "Read Privacy Policy",
+      "report_title": "What to include", "report_body": "Include the Lorvex version and build, device and OS version, expected and actual behavior, and exact reproduction steps. Add screenshots only after removing sensitive content. For sync issues, say whether iCloud is enabled and describe the visible account state; never share credentials.",
+      "links_title": "Useful links", "downloads": "Downloads", "trust": "Trust model", "changelog": "Changelog", "developer": "Developer profile"
+    }
+  },
+  "zh": {
+    "common": { "support": "支持", "privacy": "隐私", "updated": "最后更新" },
+    "privacy": {
+      "meta_title": "Lorvex / 隐私政策", "meta_description": "适用于 Apple 平台 Lorvex 应用和 lorvex.app 的隐私政策。",
+      "title": "Lorvex 隐私政策", "lead": "本地优先存储、可选的 iCloud 同步，以及与外部 AI 助手之间清晰的数据边界。",
+      "translation_notice": "本政策以英文文本为准。",
+      "summary_title": "适用范围与存储的数据", "summary_body": "本政策适用于 Apple 平台上的 Lorvex 和 lorvex.app。Lorvex 会把规划数据存储在设备本地的 SQLite 数据库中，其中包括任务、列表、标签、习惯、每日简报、回顾、由 Lorvex 创建的日历事件、你允许其访问的日历记录在设备本地的镜像、AI 记忆、设置和 AI 活动日志。",
+      "services_title": "iCloud 与 Apple 服务", "services_body": "iCloud 同步是可选的。启用后，Lorvex 自有记录会通过你 Apple 账户中的私有 CloudKit 数据库同步。获得许可后，Lorvex 会通过 EventKit 读取日历数据并安排本地通知。在 macOS 上，它还可以把 Lorvex 创建的事件写入专用的系统日历；日历提供商的事件始终保持只读。获准访问的外部日历记录只会在设备本地建立镜像，用于显示和规划，不会复制到 Lorvex CloudKit。Apple 和日历提供商各自的政策仍然适用。",
+      "ai_title": "AI 助手与 MCP", "ai_body": "AI 集成是可选的。Lorvex 不包含托管式 AI 模型。如果你通过 MCP 连接外部助手，该客户端只能访问你开放的应用工具，并可能把所请求的内容发送给其服务提供商。该提供商的条款和隐私政策适用。Lorvex 会在更改日志中记录 AI 发起的写入；日志遵循你选择的同步设置。",
+      "tracking_title": "分析、广告与网站", "tracking_body": "Lorvex 不包含行为分析、广告或跟踪 SDK，也不出售个人数据。lorvex.app 是静态网站，不会主动设置跟踪 Cookie 或运行分析脚本。网站托管商可能依据其政策处理普通网络请求数据。",
+      "control_title": "保留期限与控制权", "control_body": "你可以在应用中删除记录、关闭同步、撤销系统权限和导出数据。关闭同步会停止新的同步，但不会自动删除已存在的 iCloud 数据。导出文件、备份以及外部 AI 提供商持有的数据需要分别管理。",
+      "children_title": "儿童", "children_body": "Lorvex 是通用效率应用，并非面向 13 岁以下儿童。开发者不会有意通过 Lorvex 运营的服务收集儿童个人信息。",
+      "changes_title": "政策变更", "changes_body": "重大变更会在此网址发布，并更新日期。更新后继续使用 Lorvex 将受修订后的政策约束。",
+      "contact_title": "联系", "contact_body": "如需支持或咨询隐私问题，请使用公开支持页面。请勿在公开 Issue 中包含个人数据；敏感报告请使用私密安全渠道。", "support_button": "打开支持页面"
+    },
+    "support": {
+      "meta_title": "Lorvex / 支持", "meta_description": "面向 Lorvex 用户和 App Store 审核的官方支持与联系信息。",
+      "title": "Lorvex 支持", "lead": "Apple 平台 Lorvex 应用的官方帮助、隐私与安全渠道。",
+      "help_title": "获取帮助", "issues_title": "问题与错误报告", "issues_body": "公开支持由 Boyu Gou 维护的 Lorvex Issue 跟踪器提供。你可以在此提问、提出功能建议或报告可复现的错误。请勿发布个人数据或数据库导出文件。", "issues_button": "打开 GitHub Issues",
+      "security_title": "安全报告", "private_tag": "私密", "security_body": "漏洞或包含敏感细节的报告，请使用 GitHub 私密漏洞报告。请勿在公开 Issue 中披露利用细节。", "security_button": "私密报告漏洞",
+      "privacy_title": "隐私问题", "privacy_body": "请阅读隐私政策，了解本地数据、iCloud、Apple 服务和外部 AI 助手的详细信息。", "privacy_button": "阅读隐私政策",
+      "report_title": "报告中应包含的信息", "report_body": "请提供 Lorvex 版本和构建号、设备及操作系统版本、预期与实际行为以及准确复现步骤。只有在移除敏感内容后再添加截图。同步问题请说明是否启用 iCloud 以及界面显示的账户状态；切勿分享凭据。",
+      "links_title": "实用链接", "downloads": "下载", "trust": "信任模型", "changelog": "更新日志", "developer": "开发者资料"
+    }
+  },
+  "zh-Hant": {
+    "common": { "support": "支援", "privacy": "隱私權", "updated": "最後更新" },
+    "privacy": {
+      "meta_title": "Lorvex / 隱私權政策", "meta_description": "適用於 Apple 平台 Lorvex 應用程式和 lorvex.app 的隱私權政策。",
+      "title": "Lorvex 隱私權政策", "lead": "本機優先儲存、可選的 iCloud 同步，以及與外部 AI 助理之間清楚的資料界線。",
+      "translation_notice": "本政策以英文文字為準。",
+      "summary_title": "適用範圍與儲存的資料", "summary_body": "本政策適用於 Apple 平台上的 Lorvex 和 lorvex.app。Lorvex 會將規劃資料儲存在裝置本機的 SQLite 資料庫中，其中包括任務、清單、標籤、習慣、每日簡報、回顧、由 Lorvex 建立的行事曆事件、你允許其存取之行事曆記錄的裝置本機鏡像、AI 記憶、設定和 AI 活動記錄。",
+      "services_title": "iCloud 與 Apple 服務", "services_body": "iCloud 同步是可選的。啟用後，Lorvex 自有記錄會透過你 Apple 帳號中的私人 CloudKit 資料庫同步。取得許可後，Lorvex 會透過 EventKit 讀取行事曆資料並排程本機通知。在 macOS 上，它還可以將 Lorvex 建立的事件寫入專用的系統行事曆；行事曆供應商的事件一律維持唯讀。獲准存取的外部行事曆記錄只會在裝置本機建立鏡像，用於顯示和規劃，不會複製到 Lorvex CloudKit。Apple 和行事曆供應商各自的政策仍然適用。",
+      "ai_title": "AI 助理與 MCP", "ai_body": "AI 整合是可選的。Lorvex 不包含託管式 AI 模型。如果你透過 MCP 連接外部助理，該用戶端只能存取你開放的應用程式工具，並可能把所要求的內容傳送給其服務供應商。該供應商的條款和隱私權政策適用。Lorvex 會在變更記錄中記錄 AI 發起的寫入；記錄遵循你選擇的同步設定。",
+      "tracking_title": "分析、廣告與網站", "tracking_body": "Lorvex 不包含行為分析、廣告或追蹤 SDK，也不出售個人資料。lorvex.app 是靜態網站，不會主動設定追蹤 Cookie 或執行分析指令碼。網站託管商可能依其政策處理一般網路要求資料。",
+      "control_title": "保留期限與控制權", "control_body": "你可以在應用程式中刪除記錄、關閉同步、撤銷系統權限和匯出資料。關閉同步會停止新的同步，但不會自動刪除已存在的 iCloud 資料。匯出檔案、備份以及外部 AI 供應商持有的資料需要分別管理。",
+      "children_title": "兒童", "children_body": "Lorvex 是一般生產力應用程式，並非面向 13 歲以下兒童。開發者不會有意透過 Lorvex 營運的服務收集兒童個人資訊。",
+      "changes_title": "政策變更", "changes_body": "重大變更會在此網址發布，並更新日期。更新後繼續使用 Lorvex 將受修訂後的政策約束。",
+      "contact_title": "聯絡", "contact_body": "如需支援或詢問隱私權問題，請使用公開支援頁面。請勿在公開 Issue 中包含個人資料；敏感報告請使用私密安全管道。", "support_button": "開啟支援頁面"
+    },
+    "support": {
+      "meta_title": "Lorvex / 支援", "meta_description": "面向 Lorvex 使用者和 App Store 審核的官方支援與聯絡資訊。",
+      "title": "Lorvex 支援", "lead": "Apple 平台 Lorvex 應用程式的官方協助、隱私權與安全管道。",
+      "help_title": "取得協助", "issues_title": "問題與錯誤報告", "issues_body": "公開支援由 Boyu Gou 維護的 Lorvex Issue 追蹤器提供。你可以在此提問、提出功能建議或報告可重現的錯誤。請勿發布個人資料或資料庫匯出檔案。", "issues_button": "開啟 GitHub Issues",
+      "security_title": "安全報告", "private_tag": "私密", "security_body": "漏洞或包含敏感細節的報告，請使用 GitHub 私密漏洞報告。請勿在公開 Issue 中披露利用細節。", "security_button": "私密報告漏洞",
+      "privacy_title": "隱私權問題", "privacy_body": "請閱讀隱私權政策，了解本機資料、iCloud、Apple 服務和外部 AI 助理的詳細資訊。", "privacy_button": "閱讀隱私權政策",
+      "report_title": "報告中應包含的資訊", "report_body": "請提供 Lorvex 版本和組建號碼、裝置及作業系統版本、預期與實際行為以及準確重現步驟。只有在移除敏感內容後再加入螢幕截圖。同步問題請說明是否啟用 iCloud 以及介面顯示的帳號狀態；切勿分享憑證。",
+      "links_title": "實用連結", "downloads": "下載", "trust": "信任模型", "changelog": "更新記錄", "developer": "開發者資料"
+    }
+  },
+  "es": {
+    "common": { "support": "Soporte", "privacy": "Privacidad", "updated": "Última actualización" },
+    "privacy": {
+      "meta_title": "Lorvex / Política de privacidad", "meta_description": "Política de privacidad de Lorvex en plataformas Apple y de lorvex.app.",
+      "title": "Política de privacidad de Lorvex", "lead": "Almacenamiento local, sincronización opcional con iCloud y límites claros para los asistentes de IA externos.",
+      "translation_notice": "El texto en inglés es la versión oficial de esta política.",
+      "summary_title": "Alcance y datos almacenados", "summary_body": "Esta política abarca Lorvex para plataformas Apple y lorvex.app. Lorvex guarda sus datos de planificación en una base de datos SQLite local en tu dispositivo. Esto incluye tareas, listas, etiquetas, hábitos, briefings diarios, revisiones, eventos de calendario creados por Lorvex, una copia local en el dispositivo de los registros de calendario a los que permites acceder, memoria de IA, ajustes y el registro de actividad de IA.",
+      "services_title": "iCloud y servicios de Apple", "services_body": "La sincronización con iCloud es opcional. Cuando se activa, los registros propios de Lorvex se sincronizan mediante la base de datos privada de CloudKit de tu cuenta de Apple. Con permiso, Lorvex lee datos del calendario mediante EventKit y programa notificaciones locales. En macOS también puede escribir eventos creados por Lorvex en un calendario del sistema dedicado; los eventos de proveedores de calendario siguen siendo de solo lectura. Los registros de calendarios externos permitidos solo se reflejan localmente en el dispositivo para mostrarlos y planificar, y no se copian a Lorvex CloudKit. Se aplican las políticas propias de Apple y de los proveedores de calendario.",
+      "ai_title": "Asistentes de IA y MCP", "ai_body": "La integración con IA es opcional. Lorvex no incluye un modelo de IA alojado. Si conectas un asistente externo mediante MCP, ese cliente solo puede acceder a las herramientas que expongas y puede enviar el contenido solicitado a su proveedor. Se aplican los términos y la política de privacidad de dicho proveedor. Lorvex registra las escrituras iniciadas por IA; el registro sigue la configuración de sincronización elegida.",
+      "tracking_title": "Analítica, publicidad y sitio web", "tracking_body": "Lorvex no incluye analítica de comportamiento, publicidad ni SDK de seguimiento, y no vende datos personales. lorvex.app es un sitio estático que no instala intencionadamente cookies de seguimiento ni ejecuta scripts de analítica. El proveedor de alojamiento puede tratar datos ordinarios de solicitudes de red conforme a su política.",
+      "control_title": "Conservación y controles", "control_body": "Puedes eliminar registros, desactivar la sincronización, revocar permisos del sistema y exportar datos desde la aplicación. Desactivar la sincronización detiene las nuevas sincronizaciones, pero no elimina por sí solo los datos existentes en iCloud. Las exportaciones, copias de seguridad y datos en poder de un proveedor externo de IA deben gestionarse por separado.",
+      "children_title": "Menores", "children_body": "Lorvex es una aplicación general de productividad y no está dirigida a menores de 13 años. El desarrollador no recopila conscientemente información personal de menores mediante servicios operados por Lorvex.",
+      "changes_title": "Cambios en esta política", "changes_body": "Los cambios importantes se publicarán en esta URL con una fecha de actualización revisada. El uso continuado tras una actualización queda sujeto a la política revisada.",
+      "contact_title": "Contacto", "contact_body": "Para soporte o preguntas de privacidad, utiliza la página pública de soporte. No incluyas datos personales en una incidencia pública; usa el canal privado de seguridad para informes sensibles.", "support_button": "Abrir soporte"
+    },
+    "support": {
+      "meta_title": "Lorvex / Soporte", "meta_description": "Información oficial de soporte y contacto para usuarios de Lorvex y la revisión de App Store.",
+      "title": "Soporte de Lorvex", "lead": "Canales oficiales de ayuda, privacidad y seguridad para Lorvex en plataformas Apple.",
+      "help_title": "Obtener ayuda", "issues_title": "Preguntas e informes de errores", "issues_body": "El soporte público se gestiona en el rastreador de incidencias de Lorvex mantenido por Boyu Gou. Úsalo para preguntas, solicitudes de funciones y errores reproducibles. No publiques datos personales ni exportaciones de bases de datos.", "issues_button": "Abrir GitHub Issues",
+      "security_title": "Informes de seguridad", "private_tag": "Privado", "security_body": "Para una vulnerabilidad o un informe con detalles sensibles, usa el sistema privado de informes de vulnerabilidades de GitHub. No publiques detalles de explotación en una incidencia pública.", "security_button": "Informar de forma privada",
+      "privacy_title": "Preguntas de privacidad", "privacy_body": "Lee la política de privacidad para conocer los detalles sobre datos locales, iCloud, servicios de Apple y asistentes de IA externos.", "privacy_button": "Leer la política de privacidad",
+      "report_title": "Qué debes incluir", "report_body": "Incluye la versión y compilación de Lorvex, el dispositivo y versión del sistema, el comportamiento esperado y real, y los pasos exactos para reproducirlo. Añade capturas solo después de eliminar contenido sensible. Para problemas de sincronización, indica si iCloud está activado y describe el estado visible de la cuenta; nunca compartas credenciales.",
+      "links_title": "Enlaces útiles", "downloads": "Descargas", "trust": "Modelo de confianza", "changelog": "Registro de cambios", "developer": "Perfil del desarrollador"
+    }
+  },
+  "ar": {
+    "common": { "support": "الدعم", "privacy": "الخصوصية", "updated": "آخر تحديث" },
+    "privacy": {
+      "meta_title": "Lorvex / سياسة الخصوصية", "meta_description": "سياسة خصوصية Lorvex على منصات Apple وموقع lorvex.app.",
+      "title": "سياسة خصوصية Lorvex", "lead": "تخزين محلي أولاً، ومزامنة iCloud اختيارية، وحدود واضحة مع مساعدات الذكاء الاصطناعي الخارجية.",
+      "translation_notice": "النص الإنجليزي هو النسخة المعتمدة من هذه السياسة.",
+      "summary_title": "النطاق والبيانات المخزنة", "summary_body": "تغطي هذه السياسة Lorvex على منصات Apple وموقع lorvex.app. يخزن Lorvex بيانات التخطيط في قاعدة SQLite محلية على جهازك. ويشمل ذلك المهام والقوائم والوسوم والعادات والإيجازات اليومية والمراجعات وأحداث التقويم التي ينشئها Lorvex ونسخة محلية على الجهاز من سجلات التقويم التي تسمح له بالوصول إليها وذاكرة AI والإعدادات وسجل نشاط AI.",
+      "services_title": "iCloud وخدمات Apple", "services_body": "مزامنة iCloud اختيارية. عند تفعيلها، تتزامن السجلات المملوكة لـ Lorvex عبر قاعدة CloudKit الخاصة في حساب Apple الخاص بك. بعد منح الإذن، يقرأ Lorvex بيانات التقويم عبر EventKit ويجدول الإشعارات المحلية. وعلى macOS يمكنه أيضًا كتابة الأحداث التي ينشئها Lorvex إلى تقويم نظام مخصص؛ وتبقى أحداث مزودي التقويم للقراءة فقط. تُعكس سجلات التقويم الخارجية المسموح بها محليًا على الجهاز فقط للعرض والتخطيط ولا تُنسخ إلى Lorvex CloudKit. وتطبق سياسات Apple ومزودي التقويم كلٌ على حدة.",
+      "ai_title": "مساعدات الذكاء الاصطناعي وMCP", "ai_body": "تكامل الذكاء الاصطناعي اختياري. لا يتضمن Lorvex نموذج ذكاء اصطناعي مستضافاً. إذا ربطت مساعداً خارجياً عبر MCP فلن يتمكن ذلك العميل إلا من الوصول إلى أدوات التطبيق التي تتيحها، وقد يرسل المحتوى المطلوب إلى مزوده. تنطبق شروط وسياسة خصوصية ذلك المزود. يسجل Lorvex عمليات الكتابة التي يبدأها الذكاء الاصطناعي، ويتبع السجل إعداد المزامنة الذي اخترته.",
+      "tracking_title": "التحليلات والإعلانات والموقع", "tracking_body": "لا يتضمن Lorvex تحليلات سلوكية أو إعلانات أو حزم تتبع، ولا يبيع البيانات الشخصية. lorvex.app موقع ثابت لا يضع عمداً ملفات تعريف ارتباط للتتبع ولا يشغل نصوص تحليلات. قد يعالج مزود الاستضافة بيانات طلبات الشبكة العادية وفق سياسته.",
+      "control_title": "الاحتفاظ ووسائل التحكم", "control_body": "يمكنك حذف السجلات وإيقاف المزامنة وسحب أذونات النظام وتصدير البيانات من داخل التطبيق. يؤدي إيقاف المزامنة إلى وقف المزامنة الجديدة لكنه لا يحذف وحده البيانات الموجودة في iCloud. يجب إدارة الصادرات والنسخ الاحتياطية والبيانات لدى مزود ذكاء اصطناعي خارجي بصورة منفصلة.",
+      "children_title": "الأطفال", "children_body": "Lorvex تطبيق إنتاجية عام وليس موجهاً للأطفال دون 13 عاماً. لا يجمع المطور عن علم معلومات شخصية للأطفال عبر خدمات يديرها Lorvex.",
+      "changes_title": "تغييرات السياسة", "changes_body": "ستُنشر التغييرات المهمة على هذا الرابط مع تاريخ تحديث جديد. يخضع استمرار الاستخدام بعد التحديث للسياسة المعدلة.",
+      "contact_title": "الاتصال", "contact_body": "للدعم أو أسئلة الخصوصية استخدم صفحة الدعم العامة. لا تضع بيانات شخصية في بلاغ عام؛ واستخدم قناة الأمان الخاصة للتقارير الحساسة.", "support_button": "فتح الدعم"
+    },
+    "support": {
+      "meta_title": "Lorvex / الدعم", "meta_description": "معلومات الدعم والاتصال الرسمية لمستخدمي Lorvex ولمراجعة App Store.",
+      "title": "دعم Lorvex", "lead": "قنوات المساعدة والخصوصية والأمان الرسمية لـ Lorvex على منصات Apple.",
+      "help_title": "الحصول على المساعدة", "issues_title": "الأسئلة وتقارير الأخطاء", "issues_body": "يُقدَّم الدعم العام في متتبع مشكلات Lorvex الذي يديره Boyu Gou. استخدمه للأسئلة وطلبات الميزات والأخطاء القابلة لإعادة الإنتاج. لا تنشر بيانات شخصية أو صادرات قاعدة البيانات.", "issues_button": "فتح GitHub Issues",
+      "security_title": "تقارير الأمان", "private_tag": "خاص", "security_body": "للثغرات أو التقارير التي تحتوي تفاصيل حساسة استخدم الإبلاغ الخاص عن الثغرات في GitHub. لا تكشف تفاصيل الاستغلال في بلاغ عام.", "security_button": "الإبلاغ الخاص عن ثغرة",
+      "privacy_title": "أسئلة الخصوصية", "privacy_body": "اقرأ سياسة الخصوصية للتفاصيل المتعلقة بالبيانات المحلية وiCloud وخدمات Apple ومساعدات الذكاء الاصطناعي الخارجية.", "privacy_button": "قراءة سياسة الخصوصية",
+      "report_title": "ما يجب تضمينه", "report_body": "اذكر إصدار Lorvex ورقم البناء والجهاز وإصدار النظام والسلوك المتوقع والفعلي وخطوات إعادة الإنتاج الدقيقة. أضف لقطات الشاشة فقط بعد إزالة المحتوى الحساس. لمشكلات المزامنة اذكر ما إذا كان iCloud مفعلاً وصف حالة الحساب الظاهرة؛ ولا تشارك بيانات الاعتماد أبداً.",
+      "links_title": "روابط مفيدة", "downloads": "التنزيلات", "trust": "نموذج الثقة", "changelog": "سجل التغييرات", "developer": "ملف المطور"
+    }
+  },
+  "he": {
+    "common": { "support": "תמיכה", "privacy": "פרטיות", "updated": "עדכון אחרון" },
+    "privacy": {
+      "meta_title": "Lorvex / מדיניות פרטיות", "meta_description": "מדיניות הפרטיות של Lorvex בפלטפורמות Apple ושל lorvex.app.",
+      "title": "מדיניות הפרטיות של Lorvex", "lead": "אחסון מקומי תחילה, סנכרון iCloud אופציונלי וגבולות ברורים מול עוזרי בינה מלאכותית חיצוניים.",
+      "translation_notice": "הטקסט באנגלית הוא הנוסח המחייב של מדיניות זו.",
+      "summary_title": "תחולה ונתונים נשמרים", "summary_body": "מדיניות זו חלה על Lorvex בפלטפורמות Apple ועל lorvex.app. Lorvex שומר את נתוני התכנון במסד SQLite מקומי במכשיר שלך. הנתונים כוללים משימות, רשימות, תגיות, הרגלים, תדריכים יומיים, סקירות, אירועי לוח שנה שנוצרו ב-Lorvex, עותק מקומי במכשיר של רשומות לוח שנה שהרשית לו לגשת אליהן, זיכרון AI, הגדרות ויומן פעילות AI.",
+      "services_title": "iCloud ושירותי Apple", "services_body": "סנכרון iCloud הוא אופציונלי. כשהוא מופעל, רשומות שבבעלות Lorvex מסתנכרנות דרך מסד CloudKit הפרטי בחשבון Apple שלך. בהרשאה, Lorvex קורא נתוני לוח שנה דרך EventKit ומתזמן התראות מקומיות. ב-macOS הוא יכול גם לכתוב אירועים שנוצרו ב-Lorvex ללוח שנה ייעודי במערכת; אירועים של ספקי לוח שנה נשארים לקריאה בלבד. רשומות חיצוניות מורשות משתקפות רק מקומית במכשיר לצורכי תצוגה ותכנון ואינן מועתקות ל-Lorvex CloudKit. המדיניות של Apple ושל ספקי לוח השנה חלה בנפרד.",
+      "ai_title": "עוזרי בינה מלאכותית ו-MCP", "ai_body": "שילוב בינה מלאכותית הוא אופציונלי. Lorvex אינו כולל מודל בינה מלאכותית מתארח. אם מחברים עוזר חיצוני דרך MCP, הלקוח יכול לגשת רק לכלי היישום שנחשפו ועשוי לשלוח תוכן מבוקש לספק שלו. חלים התנאים ומדיניות הפרטיות של אותו ספק. Lorvex מתעד כתיבות שיזם עוזר ביומן השינויים, והיומן פועל לפי הגדרת הסנכרון שנבחרה.",
+      "tracking_title": "ניתוח, פרסום והאתר", "tracking_body": "Lorvex אינו כולל ניתוח התנהגות, פרסום או ערכות מעקב ואינו מוכר מידע אישי. lorvex.app הוא אתר סטטי שאינו מגדיר במכוון עוגיות מעקב או מריץ תסריטי ניתוח. ספק האחסון עשוי לעבד נתוני בקשות רשת רגילים לפי מדיניותו.",
+      "control_title": "שמירה ושליטה", "control_body": "אפשר למחוק רשומות, לכבות סנכרון, לבטל הרשאות מערכת ולייצא נתונים מתוך היישום. כיבוי הסנכרון עוצר סנכרון חדש אך אינו מוחק לבדו נתונים קיימים ב-iCloud. יש לנהל בנפרד ייצואים, גיבויים ונתונים שמוחזקים אצל ספק בינה מלאכותית חיצוני.",
+      "children_title": "ילדים", "children_body": "Lorvex הוא יישום פרודוקטיביות כללי ואינו מיועד לילדים מתחת לגיל 13. המפתח אינו אוסף ביודעין מידע אישי של ילדים באמצעות שירותים המופעלים בידי Lorvex.",
+      "changes_title": "שינויים במדיניות", "changes_body": "שינויים מהותיים יפורסמו בכתובת זו עם תאריך עדכון חדש. המשך שימוש לאחר עדכון כפוף למדיניות המתוקנת.",
+      "contact_title": "יצירת קשר", "contact_body": "לתמיכה או לשאלות פרטיות השתמשו בדף התמיכה הציבורי. אין לכלול מידע אישי בדיווח ציבורי; לדיווחים רגישים יש להשתמש בערוץ האבטחה הפרטי.", "support_button": "פתיחת התמיכה"
+    },
+    "support": {
+      "meta_title": "Lorvex / תמיכה", "meta_description": "פרטי תמיכה ויצירת קשר רשמיים למשתמשי Lorvex ולבדיקת App Store.",
+      "title": "תמיכת Lorvex", "lead": "ערוצי עזרה, פרטיות ואבטחה רשמיים עבור Lorvex בפלטפורמות Apple.",
+      "help_title": "קבלת עזרה", "issues_title": "שאלות ודיווחי תקלות", "issues_body": "התמיכה הציבורית ניתנת במעקב הבעיות של Lorvex שמתחזק Boyu Gou. השתמשו בו לשאלות, בקשות לתכונות ותקלות שניתן לשחזר. אין לפרסם מידע אישי או ייצואי מסד נתונים.", "issues_button": "פתיחת GitHub Issues",
+      "security_title": "דיווחי אבטחה", "private_tag": "פרטי", "security_body": "לחולשה או לדיווח עם פרטים רגישים השתמשו בדיווח החולשות הפרטי של GitHub. אין לחשוף פרטי ניצול בדיווח ציבורי.", "security_button": "דיווח פרטי על חולשה",
+      "privacy_title": "שאלות פרטיות", "privacy_body": "קראו את מדיניות הפרטיות לפרטים על נתונים מקומיים, iCloud, שירותי Apple ועוזרי בינה מלאכותית חיצוניים.", "privacy_button": "קריאת מדיניות הפרטיות",
+      "report_title": "מה לכלול", "report_body": "כללו את גרסת Lorvex ומספר הבנייה, המכשיר וגרסת מערכת ההפעלה, ההתנהגות הצפויה והמתקבלת ושלבי שחזור מדויקים. הוסיפו צילומי מסך רק לאחר הסרת תוכן רגיש. בבעיות סנכרון ציינו אם iCloud מופעל ותארו את מצב החשבון המוצג; לעולם אל תשתפו פרטי התחברות.",
+      "links_title": "קישורים שימושיים", "downloads": "הורדות", "trust": "מודל אמון", "changelog": "יומן שינויים", "developer": "פרופיל המפתח"
+    }
+  },
+  "hi": {
+    "common": { "support": "सहायता", "privacy": "गोपनीयता", "updated": "अंतिम अपडेट" },
+    "privacy": {
+      "meta_title": "Lorvex / गोपनीयता नीति", "meta_description": "Apple प्लेटफ़ॉर्म पर Lorvex और lorvex.app की गोपनीयता नीति।",
+      "title": "Lorvex गोपनीयता नीति", "lead": "स्थानीय-प्रथम संग्रहण, वैकल्पिक iCloud सिंक और बाहरी AI सहायकों के लिए स्पष्ट सीमाएँ।",
+      "translation_notice": "इस नीति का अंग्रेज़ी पाठ आधिकारिक संस्करण है।",
+      "summary_title": "दायरा और संग्रहीत डेटा", "summary_body": "यह नीति Apple प्लेटफ़ॉर्म के Lorvex और lorvex.app पर लागू होती है। Lorvex आपका प्लानिंग डेटा आपके डिवाइस की लोकल SQLite डेटाबेस में रखता है। इसमें टास्क, लिस्ट, टैग, आदतें, दैनिक ब्रीफिंग, रिव्यू, Lorvex द्वारा बनाए गए कैलेंडर इवेंट, आपके द्वारा अनुमति दिए गए कैलेंडर रिकॉर्ड की डिवाइस-लोकल मिरर कॉपी, AI मेमोरी, सेटिंग्स और AI गतिविधि लॉग शामिल हैं।",
+      "services_title": "iCloud और Apple सेवाएँ", "services_body": "iCloud सिंक वैकल्पिक है। चालू होने पर Lorvex के अपने रिकॉर्ड आपके Apple खाते की निजी CloudKit डेटाबेस से सिंक होते हैं। अनुमति मिलने पर Lorvex EventKit के माध्यम से कैलेंडर डेटा पढ़ता है और लोकल नोटिफ़िकेशन शेड्यूल करता है। macOS पर वह Lorvex द्वारा बनाए गए इवेंट को एक समर्पित सिस्टम कैलेंडर में लिख भी सकता है; कैलेंडर प्रदाता के इवेंट केवल पढ़ने योग्य रहते हैं। अनुमति प्राप्त बाहरी कैलेंडर रिकॉर्ड सिर्फ़ दिखाने और प्लानिंग के लिए डिवाइस पर लोकल मिरर किए जाते हैं और Lorvex CloudKit में कॉपी नहीं होते। Apple और कैलेंडर प्रदाताओं की अपनी नीतियाँ लागू होती हैं।",
+      "ai_title": "AI सहायक और MCP", "ai_body": "AI एकीकरण वैकल्पिक है। Lorvex में होस्ट किया गया AI मॉडल नहीं है। MCP से बाहरी सहायक जोड़ने पर वह क्लाइंट केवल आपके द्वारा उपलब्ध कराए गए ऐप टूल तक पहुँच सकता है और माँगी गई सामग्री अपने प्रदाता को भेज सकता है। उस प्रदाता की शर्तें और गोपनीयता नीति लागू होती हैं। Lorvex AI द्वारा शुरू किए गए लेखन को परिवर्तन लॉग में दर्ज करता है; यह लॉग आपकी चुनी हुई सिंक सेटिंग का पालन करता है।",
+      "tracking_title": "विश्लेषण, विज्ञापन और वेबसाइट", "tracking_body": "Lorvex में व्यवहार विश्लेषण, विज्ञापन या ट्रैकिंग SDK नहीं हैं और यह निजी डेटा नहीं बेचता। lorvex.app एक स्थिर वेबसाइट है जो जानबूझकर ट्रैकिंग कुकी नहीं लगाती या विश्लेषण स्क्रिप्ट नहीं चलाती। होस्टिंग प्रदाता अपनी नीति के तहत सामान्य नेटवर्क अनुरोध डेटा संसाधित कर सकता है।",
+      "control_title": "अवधारण और आपके नियंत्रण", "control_body": "आप ऐप से रिकॉर्ड मिटा सकते हैं, सिंक बंद कर सकते हैं, सिस्टम अनुमतियाँ वापस ले सकते हैं और डेटा निर्यात कर सकते हैं। सिंक बंद करने से नया सिंक रुकता है, लेकिन मौजूदा iCloud डेटा अपने आप नहीं मिटता। निर्यात, बैकअप और बाहरी AI प्रदाता के पास मौजूद डेटा अलग से प्रबंधित करना होगा।",
+      "children_title": "बच्चे", "children_body": "Lorvex एक सामान्य उत्पादकता ऐप है और 13 वर्ष से कम उम्र के बच्चों के लिए नहीं बनाया गया। डेवलपर Lorvex द्वारा संचालित सेवाओं से जानबूझकर बच्चों की निजी जानकारी एकत्र नहीं करता।",
+      "changes_title": "नीति में बदलाव", "changes_body": "महत्वपूर्ण बदलाव नई अपडेट तिथि के साथ इसी URL पर प्रकाशित किए जाएँगे। अपडेट के बाद लगातार उपयोग संशोधित नीति के अधीन होगा।",
+      "contact_title": "संपर्क", "contact_body": "सहायता या गोपनीयता के प्रश्नों के लिए सार्वजनिक सहायता पृष्ठ का उपयोग करें। सार्वजनिक Issue में निजी डेटा न डालें; संवेदनशील रिपोर्ट के लिए निजी सुरक्षा चैनल का उपयोग करें।", "support_button": "सहायता खोलें"
+    },
+    "support": {
+      "meta_title": "Lorvex / सहायता", "meta_description": "Lorvex उपयोगकर्ताओं और App Store समीक्षा के लिए आधिकारिक सहायता और संपर्क जानकारी।",
+      "title": "Lorvex सहायता", "lead": "Apple प्लेटफ़ॉर्म पर Lorvex के लिए आधिकारिक सहायता, गोपनीयता और सुरक्षा चैनल।",
+      "help_title": "सहायता पाएँ", "issues_title": "प्रश्न और बग रिपोर्ट", "issues_body": "सार्वजनिक सहायता Boyu Gou द्वारा संचालित Lorvex Issue ट्रैकर में दी जाती है। प्रश्न, सुविधा अनुरोध और दोहराए जा सकने वाले बग वहाँ लिखें। निजी डेटा या डेटाबेस निर्यात पोस्ट न करें।", "issues_button": "GitHub Issues खोलें",
+      "security_title": "सुरक्षा रिपोर्ट", "private_tag": "निजी", "security_body": "कमज़ोरी या संवेदनशील विवरण वाली रिपोर्ट के लिए GitHub की निजी vulnerability reporting का उपयोग करें। सार्वजनिक Issue में exploit विवरण न दें।", "security_button": "कमज़ोरी की निजी रिपोर्ट करें",
+      "privacy_title": "गोपनीयता प्रश्न", "privacy_body": "स्थानीय डेटा, iCloud, Apple सेवाओं और बाहरी AI सहायकों की जानकारी के लिए गोपनीयता नीति पढ़ें।", "privacy_button": "गोपनीयता नीति पढ़ें",
+      "report_title": "क्या शामिल करें", "report_body": "Lorvex संस्करण और बिल्ड, डिवाइस और OS संस्करण, अपेक्षित और वास्तविक व्यवहार तथा सटीक पुनरुत्पादन चरण दें। संवेदनशील सामग्री हटाने के बाद ही स्क्रीनशॉट जोड़ें। सिंक समस्या में बताएँ कि iCloud चालू है या नहीं और दिखाई देने वाली खाता स्थिति का वर्णन करें; क्रेडेंशियल कभी साझा न करें।",
+      "links_title": "उपयोगी लिंक", "downloads": "डाउनलोड", "trust": "विश्वास मॉडल", "changelog": "परिवर्तन लॉग", "developer": "डेवलपर प्रोफ़ाइल"
+    }
+  },
+  "ur": {
+    "common": { "support": "معاونت", "privacy": "رازداری", "updated": "آخری تازہ کاری" },
+    "privacy": {
+      "meta_title": "Lorvex / رازداری کی پالیسی", "meta_description": "Apple پلیٹ فارمز پر Lorvex اور lorvex.app کی رازداری کی پالیسی۔",
+      "title": "Lorvex رازداری کی پالیسی", "lead": "مقامی ترجیحی ذخیرہ، اختیاری iCloud ہم وقت سازی، اور بیرونی AI معاونین کے لیے واضح حدود۔",
+      "translation_notice": "اس پالیسی کا انگریزی متن مستند نسخہ ہے۔",
+      "summary_title": "دائرہ اور محفوظ ڈیٹا", "summary_body": "یہ پالیسی Apple پلیٹ فارمز کے لیے Lorvex اور lorvex.app پر لاگو ہوتی ہے۔ Lorvex آپ کا منصوبہ بندی کا ڈیٹا آپ کے آلے کی مقامی SQLite ڈیٹابیس میں محفوظ کرتا ہے۔ اس میں کام، فہرستیں، ٹیگز، عادات، روزانہ بریفنگ، جائزے، Lorvex کے بنائے ہوئے کیلنڈر ایونٹس، آپ کی اجازت سے دستیاب کیلنڈر ریکارڈز کی آلے پر مقامی نقل، AI میموری، ترتیبات اور AI سرگرمی لاگ شامل ہیں۔",
+      "services_title": "iCloud اور Apple خدمات", "services_body": "iCloud سنک اختیاری ہے۔ فعال ہونے پر Lorvex کے اپنے ریکارڈ آپ کے Apple اکاؤنٹ کی نجی CloudKit ڈیٹابیس کے ذریعے سنک ہوتے ہیں۔ اجازت ملنے پر Lorvex EventKit کے ذریعے کیلنڈر ڈیٹا پڑھتا اور مقامی اطلاعات شیڈول کرتا ہے۔ macOS پر یہ Lorvex کے بنائے ہوئے ایونٹس کو ایک مخصوص سسٹم کیلنڈر میں لکھ بھی سکتا ہے؛ کیلنڈر فراہم کنندہ کے ایونٹس صرف پڑھنے کے لیے رہتے ہیں۔ اجازت یافتہ بیرونی کیلنڈر ریکارڈ صرف دکھانے اور منصوبہ بندی کے لیے آلے پر مقامی طور پر منعکس کیے جاتے ہیں اور Lorvex CloudKit میں نقل نہیں ہوتے۔ Apple اور کیلنڈر فراہم کنندگان کی اپنی پالیسیاں لاگو ہوتی ہیں۔",
+      "ai_title": "AI معاونین اور MCP", "ai_body": "AI انضمام اختیاری ہے۔ Lorvex میں میزبان AI ماڈل شامل نہیں۔ MCP سے بیرونی معاون جوڑنے پر وہ کلائنٹ صرف آپ کے ظاہر کردہ ایپ ٹولز تک رسائی لے سکتا ہے اور مطلوبہ مواد اپنے فراہم کنندہ کو بھیج سکتا ہے۔ اس فراہم کنندہ کی شرائط اور رازداری پالیسی لاگو ہوتی ہیں۔ Lorvex، AI کی شروع کردہ تحریروں کو تبدیلی لاگ میں درج کرتا ہے؛ لاگ آپ کی منتخب ہم وقت سازی ترتیب کی پیروی کرتا ہے۔",
+      "tracking_title": "تجزیات، اشتہارات اور ویب سائٹ", "tracking_body": "Lorvex میں رویہ جاتی تجزیات، اشتہارات یا ٹریکنگ SDK شامل نہیں اور یہ ذاتی ڈیٹا فروخت نہیں کرتا۔ lorvex.app ایک جامد ویب سائٹ ہے جو جان بوجھ کر ٹریکنگ کوکیز مقرر یا تجزیاتی اسکرپٹ نہیں چلاتی۔ ہوسٹنگ فراہم کنندہ اپنی پالیسی کے تحت عام نیٹ ورک درخواست ڈیٹا پر کارروائی کر سکتا ہے۔",
+      "control_title": "برقرار رکھنا اور آپ کے اختیارات", "control_body": "آپ ایپ سے ریکارڈ حذف، ہم وقت سازی بند، سسٹم اجازتیں واپس اور ڈیٹا برآمد کر سکتے ہیں۔ ہم وقت سازی بند کرنے سے نئی ہم وقت سازی رکتی ہے مگر موجودہ iCloud ڈیٹا خود بخود حذف نہیں ہوتا۔ برآمدات، بیک اپ اور بیرونی AI فراہم کنندہ کے پاس ڈیٹا الگ سنبھالنا ہوگا۔",
+      "children_title": "بچے", "children_body": "Lorvex عام پیداواری ایپ ہے اور 13 سال سے کم بچوں کے لیے نہیں۔ ڈیولپر Lorvex کی چلائی ہوئی خدمات کے ذریعے جان بوجھ کر بچوں کی ذاتی معلومات جمع نہیں کرتا۔",
+      "changes_title": "پالیسی میں تبدیلیاں", "changes_body": "اہم تبدیلیاں نئی تازہ کاری تاریخ کے ساتھ اسی URL پر شائع ہوں گی۔ تازہ کاری کے بعد مسلسل استعمال ترمیم شدہ پالیسی کے تابع ہوگا۔",
+      "contact_title": "رابطہ", "contact_body": "معاونت یا رازداری کے سوالات کے لیے عوامی معاونت صفحہ استعمال کریں۔ عوامی Issue میں ذاتی ڈیٹا شامل نہ کریں؛ حساس رپورٹ کے لیے نجی سکیورٹی چینل استعمال کریں۔", "support_button": "معاونت کھولیں"
+    },
+    "support": {
+      "meta_title": "Lorvex / معاونت", "meta_description": "Lorvex صارفین اور App Store جائزے کے لیے سرکاری معاونت اور رابطہ معلومات۔",
+      "title": "Lorvex معاونت", "lead": "Apple پلیٹ فارمز پر Lorvex کے لیے سرکاری مدد، رازداری اور سکیورٹی چینلز۔",
+      "help_title": "مدد حاصل کریں", "issues_title": "سوالات اور خرابی رپورٹس", "issues_body": "عوامی معاونت Boyu Gou کے زیر انتظام Lorvex Issue ٹریکر میں دی جاتی ہے۔ سوالات، خصوصیت کی درخواستوں اور دوبارہ پیدا ہونے والی خرابیوں کے لیے اسے استعمال کریں۔ ذاتی ڈیٹا یا ڈیٹابیس برآمدات پوسٹ نہ کریں۔", "issues_button": "GitHub Issues کھولیں",
+      "security_title": "سکیورٹی رپورٹس", "private_tag": "نجی", "security_body": "کمزوری یا حساس تفصیلات والی رپورٹ کے لیے GitHub کی نجی vulnerability reporting استعمال کریں۔ عوامی Issue میں استحصال کی تفصیل نہ بتائیں۔", "security_button": "کمزوری کی نجی رپورٹ کریں",
+      "privacy_title": "رازداری کے سوالات", "privacy_body": "مقامی ڈیٹا، iCloud، Apple خدمات اور بیرونی AI معاونین کی تفصیل کے لیے رازداری پالیسی پڑھیں۔", "privacy_button": "رازداری پالیسی پڑھیں",
+      "report_title": "کیا شامل کریں", "report_body": "Lorvex ورژن اور بلڈ، آلہ اور OS ورژن، متوقع و اصل رویہ اور درست تولیدی مراحل شامل کریں۔ حساس مواد ہٹانے کے بعد ہی اسکرین شاٹس شامل کریں۔ ہم وقت سازی کے مسئلے میں بتائیں iCloud فعال ہے یا نہیں اور نظر آنے والی اکاؤنٹ حالت بیان کریں؛ اسناد کبھی شیئر نہ کریں۔",
+      "links_title": "مفید روابط", "downloads": "ڈاؤن لوڈ", "trust": "اعتماد ماڈل", "changelog": "تبدیلی لاگ", "developer": "ڈیولپر پروفائل"
+    }
+  },
+  "mr": {
+    "common": { "support": "सहाय्य", "privacy": "गोपनीयता", "updated": "शेवटचे अद्यतन" },
+    "privacy": {
+      "meta_title": "Lorvex / गोपनीयता धोरण", "meta_description": "Apple प्लॅटफॉर्मवरील Lorvex आणि lorvex.app चे गोपनीयता धोरण.",
+      "title": "Lorvex गोपनीयता धोरण", "lead": "स्थानिक-प्रथम संचय, पर्यायी iCloud समक्रमण आणि बाह्य AI सहाय्यकांसाठी स्पष्ट मर्यादा.",
+      "translation_notice": "या धोरणाची इंग्रजी आवृत्ती अधिकृत आहे.",
+      "summary_title": "व्याप्ती आणि साठवलेला डेटा", "summary_body": "हे धोरण Apple प्लॅटफॉर्मवरील Lorvex आणि lorvex.app यांना लागू होते. Lorvex तुमचा नियोजन डेटा तुमच्या डिव्हाइसवरील स्थानिक SQLite डेटाबेसमध्ये ठेवतो. यात टास्क, याद्या, टॅग, सवयी, दैनंदिन ब्रीफिंग, रिव्ह्यू, Lorvex ने तयार केलेले कॅलेंडर इव्हेंट, तुम्ही परवानगी दिलेल्या कॅलेंडर रेकॉर्डचे डिव्हाइसवरील स्थानिक प्रतिबिंब, AI मेमरी, सेटिंग्ज आणि AI क्रियाकलाप लॉग समाविष्ट आहेत.",
+      "services_title": "iCloud आणि Apple सेवा", "services_body": "iCloud सिंक पर्यायी आहे. सक्षम केल्यावर Lorvex चे स्वतःचे रेकॉर्ड तुमच्या Apple खात्यातील खाजगी CloudKit डेटाबेसद्वारे सिंक होतात. परवानगी मिळाल्यावर Lorvex EventKit द्वारे कॅलेंडर डेटा वाचतो आणि स्थानिक सूचना शेड्यूल करतो. macOS वर तो Lorvex ने तयार केलेले इव्हेंट समर्पित सिस्टम कॅलेंडरमध्ये लिहूही शकतो; कॅलेंडर प्रदात्यांचे इव्हेंट फक्त वाचता येतात. परवानगी दिलेले बाह्य कॅलेंडर रेकॉर्ड केवळ प्रदर्शन आणि नियोजनासाठी डिव्हाइसवर स्थानिकरीत्या प्रतिबिंबित होतात आणि Lorvex CloudKit मध्ये कॉपी होत नाहीत. Apple आणि कॅलेंडर प्रदात्यांची स्वतःची धोरणे लागू होतात.",
+      "ai_title": "AI सहाय्यक आणि MCP", "ai_body": "AI एकत्रीकरण पर्यायी आहे. Lorvex मध्ये होस्ट केलेले AI मॉडेल नाही. MCP द्वारे बाह्य सहाय्यक जोडल्यास तो क्लायंट फक्त तुम्ही उघड केलेल्या अॅप साधनांमध्ये प्रवेश करू शकतो आणि मागितलेली सामग्री त्याच्या प्रदात्याकडे पाठवू शकतो. त्या प्रदात्याच्या अटी व गोपनीयता धोरण लागू होते. Lorvex AI ने सुरू केलेल्या लेखनांची बदल नोंद ठेवते; ती तुमच्या निवडलेल्या समक्रमण सेटिंगचे अनुसरण करते.",
+      "tracking_title": "विश्लेषण, जाहिरात आणि वेबसाइट", "tracking_body": "Lorvex मध्ये वर्तन विश्लेषण, जाहिरात किंवा ट्रॅकिंग SDK नाहीत आणि ते वैयक्तिक डेटा विकत नाही. lorvex.app ही स्थिर वेबसाइट असून ती जाणूनबुजून ट्रॅकिंग कुकी ठेवत किंवा विश्लेषण स्क्रिप्ट चालवत नाही. होस्टिंग प्रदाता त्याच्या धोरणानुसार सामान्य नेटवर्क विनंती डेटा हाताळू शकतो.",
+      "control_title": "डेटा राखणे आणि नियंत्रण", "control_body": "तुम्ही अॅपमधून रेकॉर्ड हटवू, समक्रमण बंद करू, प्रणाली परवानग्या मागे घेऊ आणि डेटा निर्यात करू शकता. समक्रमण बंद केल्याने नवीन समक्रमण थांबते, पण विद्यमान iCloud डेटा आपोआप हटत नाही. निर्यात, बॅकअप आणि बाह्य AI प्रदात्याकडील डेटा स्वतंत्रपणे व्यवस्थापित करावा लागतो.",
+      "children_title": "मुले", "children_body": "Lorvex हे सामान्य उत्पादकता अॅप आहे आणि 13 वर्षांखालील मुलांसाठी नाही. विकासक Lorvex-चालित सेवांद्वारे जाणूनबुजून मुलांची वैयक्तिक माहिती गोळा करत नाही.",
+      "changes_title": "धोरणातील बदल", "changes_body": "महत्त्वाचे बदल नवीन अद्यतन दिनांकासह याच URL वर प्रकाशित केले जातील. अद्यतनानंतरचा वापर सुधारित धोरणाच्या अधीन राहील.",
+      "contact_title": "संपर्क", "contact_body": "सहाय्य किंवा गोपनीयता प्रश्नांसाठी सार्वजनिक सहाय्य पृष्ठ वापरा. सार्वजनिक Issue मध्ये वैयक्तिक डेटा टाकू नका; संवेदनशील अहवालासाठी खाजगी सुरक्षा मार्ग वापरा.", "support_button": "सहाय्य उघडा"
+    },
+    "support": {
+      "meta_title": "Lorvex / सहाय्य", "meta_description": "Lorvex वापरकर्ते आणि App Store पुनरावलोकनासाठी अधिकृत सहाय्य व संपर्क माहिती.",
+      "title": "Lorvex सहाय्य", "lead": "Apple प्लॅटफॉर्मवरील Lorvex साठी अधिकृत मदत, गोपनीयता आणि सुरक्षा मार्ग.",
+      "help_title": "मदत मिळवा", "issues_title": "प्रश्न आणि त्रुटी अहवाल", "issues_body": "सार्वजनिक सहाय्य Boyu Gou यांनी सांभाळलेल्या Lorvex Issue ट्रॅकरमध्ये दिले जाते. प्रश्न, सुविधा विनंत्या आणि पुनरुत्पादनीय त्रुटींसाठी त्याचा वापर करा. वैयक्तिक डेटा किंवा डेटाबेस निर्यात पोस्ट करू नका.", "issues_button": "GitHub Issues उघडा",
+      "security_title": "सुरक्षा अहवाल", "private_tag": "खाजगी", "security_body": "असुरक्षा किंवा संवेदनशील तपशील असलेल्या अहवालासाठी GitHub चे खाजगी vulnerability reporting वापरा. सार्वजनिक Issue मध्ये exploit तपशील उघड करू नका.", "security_button": "असुरक्षेचा खाजगी अहवाल द्या",
+      "privacy_title": "गोपनीयता प्रश्न", "privacy_body": "स्थानिक डेटा, iCloud, Apple सेवा आणि बाह्य AI सहाय्यकांच्या तपशीलांसाठी गोपनीयता धोरण वाचा.", "privacy_button": "गोपनीयता धोरण वाचा",
+      "report_title": "काय समाविष्ट करावे", "report_body": "Lorvex आवृत्ती व बिल्ड, उपकरण व OS आवृत्ती, अपेक्षित आणि प्रत्यक्ष वर्तन आणि अचूक पुनरुत्पादन पायऱ्या द्या. संवेदनशील सामग्री काढल्यानंतरच स्क्रीनशॉट जोडा. समक्रमण समस्येसाठी iCloud सुरू आहे का आणि दिसणारी खाते स्थिती सांगा; ओळखपत्रे कधीही शेअर करू नका.",
+      "links_title": "उपयुक्त दुवे", "downloads": "डाउनलोड", "trust": "विश्वास मॉडेल", "changelog": "बदल नोंद", "developer": "विकासक प्रोफाइल"
+    }
+  },
+  "te": {
+    "common": { "support": "సహాయం", "privacy": "గోప్యత", "updated": "చివరి నవీకరణ" },
+    "privacy": {
+      "meta_title": "Lorvex / గోప్యతా విధానం", "meta_description": "Apple ప్లాట్‌ఫారమ్‌లలో Lorvex మరియు lorvex.app గోప్యతా విధానం.",
+      "title": "Lorvex గోప్యతా విధానం", "lead": "స్థానిక-ప్రథమ నిల్వ, ఐచ్ఛిక iCloud సమకాలీకరణ మరియు బాహ్య AI సహాయకులకు స్పష్టమైన హద్దులు.",
+      "translation_notice": "ఈ విధానానికి ఆంగ్ల పాఠమే అధికారిక సంస్కరణ.",
+      "summary_title": "పరిధి మరియు నిల్వ చేసిన డేటా", "summary_body": "ఈ విధానం Apple ప్లాట్‌ఫారమ్‌లలోని Lorvex మరియు lorvex.appకు వర్తిస్తుంది. Lorvex మీ ప్లానింగ్ డేటాను మీ పరికరంలోని స్థానిక SQLite డేటాబేస్‌లో ఉంచుతుంది. ఇందులో టాస్క్‌లు, జాబితాలు, ట్యాగ్‌లు, అలవాట్లు, రోజువారీ బ్రీఫింగ్‌లు, సమీక్షలు, Lorvex సృష్టించిన క్యాలెండర్ ఈవెంట్‌లు, మీరు యాక్సెస్‌కు అనుమతించిన క్యాలెండర్ రికార్డ్‌ల పరికర-స్థానిక మిరర్, AI మెమరీ, సెట్టింగ్‌లు మరియు AI కార్యకలాపాల లాగ్ ఉంటాయి.",
+      "services_title": "iCloud మరియు Apple సేవలు", "services_body": "iCloud సింక్ ఐచ్ఛికం. ప్రారంభించినప్పుడు Lorvexకు చెందిన రికార్డ్‌లు మీ Apple ఖాతాలోని ప్రైవేట్ CloudKit డేటాబేస్ ద్వారా సింక్ అవుతాయి. అనుమతితో Lorvex EventKit ద్వారా క్యాలెండర్ డేటాను చదివి స్థానిక నోటిఫికేషన్‌లను షెడ్యూల్ చేస్తుంది. macOSలో Lorvex సృష్టించిన ఈవెంట్‌లను ప్రత్యేక సిస్టమ్ క్యాలెండర్‌కు రాయగలదు; క్యాలెండర్ ప్రొవైడర్ ఈవెంట్‌లు చదవడానికి మాత్రమే ఉంటాయి. అనుమతించిన బాహ్య క్యాలెండర్ రికార్డ్‌లు ప్రదర్శన మరియు ప్లానింగ్ కోసం పరికరంలో మాత్రమే స్థానికంగా మిరర్ అవుతాయి; Lorvex CloudKitకు కాపీ కావు. Apple మరియు క్యాలెండర్ ప్రొవైడర్ల స్వంత విధానాలు వర్తిస్తాయి.",
+      "ai_title": "AI సహాయకులు మరియు MCP", "ai_body": "AI సమీకరణ ఐచ్ఛికం. Lorvex లో హోస్ట్ చేసిన AI మోడల్ లేదు. MCP ద్వారా బాహ్య సహాయకుడిని కలిపితే ఆ క్లయింట్ మీరు అందుబాటులో ఉంచిన యాప్ సాధనాలకే చేరగలదు మరియు కోరిన విషయాన్ని తన ప్రొవైడర్‌కు పంపవచ్చు. ఆ ప్రొవైడర్ నిబంధనలు మరియు గోప్యతా విధానం వర్తిస్తాయి. AI ప్రారంభించిన వ్రాతలను Lorvex మార్పుల లాగ్‌లో నమోదు చేస్తుంది; లాగ్ మీరు ఎంచుకున్న సమకాలీకరణ సెట్టింగ్‌ను అనుసరిస్తుంది.",
+      "tracking_title": "విశ్లేషణలు, ప్రకటనలు మరియు వెబ్‌సైట్", "tracking_body": "Lorvex లో ప్రవర్తనా విశ్లేషణలు, ప్రకటనలు లేదా ట్రాకింగ్ SDKలు లేవు మరియు వ్యక్తిగత డేటాను విక్రయించదు. lorvex.app ఒక స్థిర వెబ్‌సైట్; అది ఉద్దేశపూర్వకంగా ట్రాకింగ్ కుకీలను అమర్చదు లేదా విశ్లేషణ స్క్రిప్ట్‌లను నడపదు. హోస్టింగ్ ప్రొవైడర్ తన విధానం ప్రకారం సాధారణ నెట్‌వర్క్ అభ్యర్థన డేటాను ప్రాసెస్ చేయవచ్చు.",
+      "control_title": "నిలుపుదల మరియు మీ నియంత్రణలు", "control_body": "మీరు యాప్‌లో రికార్డులను తొలగించవచ్చు, సమకాలీకరణను ఆపవచ్చు, సిస్టమ్ అనుమతులను ఉపసంహరించవచ్చు మరియు డేటాను ఎగుమతి చేయవచ్చు. సమకాలీకరణను ఆపడం కొత్త సమకాలీకరణను నిలిపివేస్తుంది కానీ ఇప్పటికే ఉన్న iCloud డేటాను స్వయంగా తొలగించదు. ఎగుమతులు, బ్యాకప్‌లు మరియు బాహ్య AI ప్రొవైడర్ వద్ద ఉన్న డేటాను వేరుగా నిర్వహించాలి.",
+      "children_title": "పిల్లలు", "children_body": "Lorvex సాధారణ ఉత్పాదకత యాప్; 13 ఏళ్లలోపు పిల్లలను లక్ష్యంగా చేసుకోలేదు. Lorvex నిర్వహించే సేవల ద్వారా పిల్లల వ్యక్తిగత సమాచారాన్ని డెవలపర్ తెలిసి సేకరించరు.",
+      "changes_title": "విధాన మార్పులు", "changes_body": "ముఖ్యమైన మార్పులు సవరించిన నవీకరణ తేదీతో ఇదే URLలో ప్రచురించబడతాయి. నవీకరణ తరువాత కొనసాగించే వినియోగం సవరించిన విధానానికి లోబడి ఉంటుంది.",
+      "contact_title": "సంప్రదింపు", "contact_body": "సహాయం లేదా గోప్యతా ప్రశ్నల కోసం పబ్లిక్ సహాయ పేజీని ఉపయోగించండి. పబ్లిక్ Issue లో వ్యక్తిగత డేటాను చేర్చవద్దు; సున్నితమైన నివేదికలకు ప్రైవేట్ భద్రతా మార్గాన్ని ఉపయోగించండి.", "support_button": "సహాయం తెరవండి"
+    },
+    "support": {
+      "meta_title": "Lorvex / సహాయం", "meta_description": "Lorvex వినియోగదారులు మరియు App Store సమీక్ష కోసం అధికారిక సహాయం మరియు సంప్రదింపు సమాచారం.",
+      "title": "Lorvex సహాయం", "lead": "Apple ప్లాట్‌ఫారమ్‌లలో Lorvex కోసం అధికారిక సహాయం, గోప్యత మరియు భద్రతా మార్గాలు.",
+      "help_title": "సహాయం పొందండి", "issues_title": "ప్రశ్నలు మరియు బగ్ నివేదికలు", "issues_body": "పబ్లిక్ సహాయం Boyu Gou నిర్వహించే Lorvex Issue ట్రాకర్‌లో అందుతుంది. ప్రశ్నలు, ఫీచర్ అభ్యర్థనలు మరియు పునరుత్పత్తి చేయగల బగ్‌ల కోసం దాన్ని ఉపయోగించండి. వ్యక్తిగత డేటా లేదా డేటాబేస్ ఎగుమతులను పోస్ట్ చేయవద్దు.", "issues_button": "GitHub Issues తెరవండి",
+      "security_title": "భద్రతా నివేదికలు", "private_tag": "ప్రైవేట్", "security_body": "లోపం లేదా సున్నితమైన వివరాలున్న నివేదికకు GitHub ప్రైవేట్ vulnerability reporting ను ఉపయోగించండి. పబ్లిక్ Issue లో exploit వివరాలను వెల్లడించవద్దు.", "security_button": "లోపాన్ని ప్రైవేట్‌గా నివేదించండి",
+      "privacy_title": "గోప్యతా ప్రశ్నలు", "privacy_body": "స్థానిక డేటా, iCloud, Apple సేవలు మరియు బాహ్య AI సహాయకుల వివరాలకు గోప్యతా విధానాన్ని చదవండి.", "privacy_button": "గోప్యతా విధానం చదవండి",
+      "report_title": "ఏమి చేర్చాలి", "report_body": "Lorvex వెర్షన్ మరియు బిల్డ్, పరికరం మరియు OS వెర్షన్, ఆశించిన మరియు నిజమైన ప్రవర్తన, ఖచ్చితమైన పునరుత్పత్తి దశలను ఇవ్వండి. సున్నితమైన విషయాన్ని తొలగించిన తరువాత మాత్రమే స్క్రీన్‌షాట్‌లు జోడించండి. సమకాలీకరణ సమస్యలకు iCloud ప్రారంభించబడిందో లేదో మరియు కనిపించే ఖాతా స్థితిని వివరించండి; ఆధారాలను ఎప్పుడూ పంచుకోవద్దు.",
+      "links_title": "ఉపయోగకరమైన లింకులు", "downloads": "డౌన్‌లోడ్‌లు", "trust": "నమ్మక నమూనా", "changelog": "మార్పుల లాగ్", "developer": "డెవలపర్ ప్రొఫైల్"
+    }
+  },
+  "ta": {
+    "common": { "support": "ஆதரவு", "privacy": "தனியுரிமை", "updated": "கடைசியாகப் புதுப்பிக்கப்பட்டது" },
+    "privacy": {
+      "meta_title": "Lorvex / தனியுரிமைக் கொள்கை", "meta_description": "Apple தளங்களிலுள்ள Lorvex மற்றும் lorvex.app-க்கான தனியுரிமைக் கொள்கை.",
+      "title": "Lorvex தனியுரிமைக் கொள்கை", "lead": "சாதனத்தில் முதன்மையாகச் சேமித்தல், விருப்பமான iCloud ஒத்திசைவு மற்றும் வெளிப்புற AI உதவியாளர்களுக்கான தெளிவான எல்லைகள்.",
+      "translation_notice": "இந்தக் கொள்கையின் ஆங்கில உரையே அதிகாரப்பூர்வ பதிப்பு.",
+      "summary_title": "பயன்பாட்டு வரம்பும் சேமிக்கப்படும் தரவும்", "summary_body": "இந்தக் கொள்கை Apple தளங்களுக்கான Lorvex மற்றும் lorvex.app-ஐ உள்ளடக்குகிறது. Lorvex உங்கள் திட்டமிடல் தரவைச் சாதனத்தில் உள்ள உள்ளூர் SQLite தரவுத்தளத்தில் சேமிக்கிறது. இதில் பணிகள், பட்டியல்கள், குறிச்சொற்கள், பழக்கங்கள், தினசரி சுருக்கங்கள், மதிப்பாய்வுகள், Lorvex உருவாக்கிய நாள்காட்டி நிகழ்வுகள், நீங்கள் அணுக அனுமதித்த நாள்காட்டிப் பதிவுகளின் சாதன-உள்ளூர் பிரதிநகல், AI நினைவகம், அமைப்புகள் மற்றும் AI செயல்பாட்டுப் பதிவு ஆகியவை அடங்கும்.",
+      "services_title": "iCloud மற்றும் Apple சேவைகள்", "services_body": "iCloud ஒத்திசைவு விருப்பமானது. இயக்கப்பட்டால் Lorvex-க்கு சொந்தமான பதிவுகள் உங்கள் Apple கணக்கிலுள்ள தனிப்பட்ட CloudKit தரவுத்தளம் வழியாக ஒத்திசைக்கப்படும். அனுமதியுடன் Lorvex EventKit வழியாக நாள்காட்டித் தரவைப் படித்து உள்ளூர் அறிவிப்புகளைத் திட்டமிடுகிறது. macOS-ல் Lorvex உருவாக்கிய நிகழ்வுகளை ஒரு தனிப்பட்ட கணினி நாள்காட்டியில் எழுதவும் முடியும்; நாள்காட்டி வழங்குநரின் நிகழ்வுகள் படிக்க மட்டும் இருக்கும். அனுமதிக்கப்பட்ட வெளிப்புற நாள்காட்டிப் பதிவுகள் காட்சி மற்றும் திட்டமிடலுக்காகச் சாதனத்தில் மட்டும் பிரதிபலிக்கப்படுகின்றன; Lorvex CloudKit-க்கு நகலெடுக்கப்படுவதில்லை. Apple மற்றும் நாள்காட்டி வழங்குநர்களின் தனிப்பட்ட கொள்கைகள் பொருந்தும்.",
+      "ai_title": "AI உதவியாளர்கள் மற்றும் MCP", "ai_body": "AI ஒருங்கிணைப்பு விருப்பமானது. Lorvex-ல் வழங்குநரால் இயக்கப்படும் AI மாதிரி இல்லை. MCP மூலம் வெளிப்புற உதவியாளரை இணைத்தால் அந்தக் கிளையன்ட் நீங்கள் வெளிப்படுத்திய செயலிக் கருவிகளை மட்டுமே அணுகி, கோரப்பட்ட உள்ளடக்கத்தைத் தனது வழங்குநருக்கு அனுப்பலாம். அந்த வழங்குநரின் விதிமுறைகளும் தனியுரிமைக் கொள்கையும் பொருந்தும். AI தொடங்கிய எழுதுதல்களை Lorvex மாற்றப் பதிவில் பதிவு செய்கிறது; அது நீங்கள் தேர்ந்தெடுத்த ஒத்திசைவு அமைப்பைப் பின்பற்றும்.",
+      "tracking_title": "பகுப்பாய்வு, விளம்பரம் மற்றும் இணையதளம்", "tracking_body": "Lorvex நடத்தைப் பகுப்பாய்வு, விளம்பரம் அல்லது கண்காணிப்பு SDKகளை கொண்டிருக்காது; தனிப்பட்ட தரவை விற்காது. lorvex.app ஒரு நிலையான இணையதளம்; அது நோக்கமுடன் கண்காணிப்பு குக்கிகளை அமைக்கவோ பகுப்பாய்வு ஸ்கிரிப்ட்களை இயக்கவோ செய்யாது. ஹோஸ்டிங் வழங்குநர் தனது கொள்கையின்படி சாதாரண வலையமைப்புக் கோரிக்கைத் தரவைச் செயலாக்கலாம்.",
+      "control_title": "தரவு வைத்திருத்தலும் உங்கள் கட்டுப்பாடுகளும்", "control_body": "செயலியில் பதிவுகளை நீக்கலாம், ஒத்திசைவை நிறுத்தலாம், முறைமை அனுமதிகளைத் திரும்பப் பெறலாம், தரவை ஏற்றுமதி செய்யலாம். ஒத்திசைவை நிறுத்துவது புதிய ஒத்திசைவைத் தடுக்கிறது; ஆனால் ஏற்கனவே உள்ள iCloud தரவைத் தானாக நீக்காது. ஏற்றுமதிகள், காப்புப்பிரதிகள் மற்றும் வெளிப்புற AI வழங்குநரிடம் உள்ள தரவைத் தனித்தனியாக நிர்வகிக்க வேண்டும்.",
+      "children_title": "குழந்தைகள்", "children_body": "Lorvex ஒரு பொதுப் பயன்பாட்டு உற்பத்தித்திறன் செயலி; 13 வயதிற்குட்பட்ட குழந்தைகளுக்காக வடிவமைக்கப்படவில்லை. Lorvex இயக்கும் சேவைகள் மூலம் குழந்தைகளின் தனிப்பட்ட தகவலை உருவாக்குநர் அறிந்தே சேகரிப்பதில்லை.",
+      "changes_title": "கொள்கை மாற்றங்கள்", "changes_body": "முக்கிய மாற்றங்கள் திருத்தப்பட்ட புதுப்பிப்பு தேதியுடன் இந்த URL-ல் வெளியிடப்படும். புதுப்பித்த பிறகான தொடர்ந்த பயன்பாடு திருத்தப்பட்ட கொள்கைக்கு உட்படும்.",
+      "contact_title": "தொடர்பு", "contact_body": "ஆதரவு அல்லது தனியுரிமைக் கேள்விகளுக்கு பொது ஆதரவுப் பக்கத்தைப் பயன்படுத்துங்கள். பொது Issue-ல் தனிப்பட்ட தரவைச் சேர்க்க வேண்டாம்; முக்கியமான அறிக்கைகளுக்கு தனிப்பட்ட பாதுகாப்பு வழியைப் பயன்படுத்துங்கள்.", "support_button": "ஆதரவைத் திறக்கவும்"
+    },
+    "support": {
+      "meta_title": "Lorvex / ஆதரவு", "meta_description": "Lorvex பயனர்களுக்கும் App Store மதிப்பாய்வுக்கும் அதிகாரப்பூர்வ ஆதரவு மற்றும் தொடர்புத் தகவல்.",
+      "title": "Lorvex ஆதரவு", "lead": "Apple தளங்களிலுள்ள Lorvex-க்கான அதிகாரப்பூர்வ உதவி, தனியுரிமை மற்றும் பாதுகாப்பு வழிகள்.",
+      "help_title": "உதவி பெறுங்கள்", "issues_title": "கேள்விகளும் பிழை அறிக்கைகளும்", "issues_body": "பொது ஆதரவு Boyu Gou பராமரிக்கும் Lorvex Issue கண்காணிப்பில் வழங்கப்படுகிறது. கேள்விகள், அம்சக் கோரிக்கைகள் மற்றும் மீண்டும் உருவாக்கக்கூடிய பிழைகளுக்கு இதைப் பயன்படுத்துங்கள். தனிப்பட்ட தரவையோ தரவுத்தள ஏற்றுமதிகளையோ இட வேண்டாம்.", "issues_button": "GitHub Issues-ஐத் திறக்கவும்",
+      "security_title": "பாதுகாப்பு அறிக்கைகள்", "private_tag": "தனிப்பட்டது", "security_body": "பாதிப்பு அல்லது முக்கியமான விவரங்களுள்ள அறிக்கைக்கு GitHub தனிப்பட்ட vulnerability reporting-ஐப் பயன்படுத்துங்கள். பொது Issue-ல் தாக்குதல் விவரங்களை வெளியிட வேண்டாம்.", "security_button": "பாதிப்பைத் தனிப்பட்ட முறையில் தெரிவிக்கவும்",
+      "privacy_title": "தனியுரிமைக் கேள்விகள்", "privacy_body": "உள்ளூர் தரவு, iCloud, Apple சேவைகள் மற்றும் வெளிப்புற AI உதவியாளர்கள் பற்றிய விவரங்களுக்கு தனியுரிமைக் கொள்கையைப் படியுங்கள்.", "privacy_button": "தனியுரிமைக் கொள்கையைப் படிக்கவும்",
+      "report_title": "எதைச் சேர்க்க வேண்டும்", "report_body": "Lorvex பதிப்பு மற்றும் உருவாக்க எண், சாதனம் மற்றும் OS பதிப்பு, எதிர்பார்த்த மற்றும் உண்மையான நடத்தை, துல்லியமான மீளுருவாக்கப் படிகளைச் சேருங்கள். முக்கியமான உள்ளடக்கத்தை நீக்கிய பிறகே திரைப்பிடிப்புகளை இணைக்கவும். ஒத்திசைவுச் சிக்கலுக்கு iCloud இயக்கப்பட்டுள்ளதா என்பதையும் தெரியும் கணக்கு நிலையையும் விளக்குங்கள்; உள்நுழைவுத் தகவலை ஒருபோதும் பகிர வேண்டாம்.",
+      "links_title": "பயனுள்ள இணைப்புகள்", "downloads": "பதிவிறக்கங்கள்", "trust": "நம்பிக்கை மாதிரி", "changelog": "மாற்றப் பதிவு", "developer": "உருவாக்குநர் சுயவிவரம்"
+    }
+  },
+  "ml": {
+    "common": { "support": "പിന്തുണ", "privacy": "സ്വകാര്യത", "updated": "അവസാനം പുതുക്കിയത്" },
+    "privacy": {
+      "meta_title": "Lorvex / സ്വകാര്യതാ നയം", "meta_description": "Apple പ്ലാറ്റ്‌ഫോമുകളിലെ Lorvex-നും lorvex.app-നും ബാധകമായ സ്വകാര്യതാ നയം.",
+      "title": "Lorvex സ്വകാര്യതാ നയം", "lead": "ഉപകരണത്തിലെ പ്രാഥമിക സംഭരണം, ഐച്ഛിക iCloud സമന്വയം, പുറം AI സഹായികൾക്കുള്ള വ്യക്തമായ അതിരുകൾ.",
+      "translation_notice": "ഈ നയത്തിന്റെ ഇംഗ്ലീഷ് പാഠമാണ് ഔദ്യോഗിക പതിപ്പ്.",
+      "summary_title": "പരിധിയും സംഭരിക്കുന്ന ഡാറ്റയും", "summary_body": "ഈ നയം Apple പ്ലാറ്റ്‌ഫോമുകളിലെ Lorvex-നും lorvex.app-നും ബാധകമാണ്. Lorvex നിങ്ങളുടെ പ്ലാനിംഗ് ഡാറ്റ ഉപകരണത്തിലെ ലോക്കൽ SQLite ഡാറ്റാബേസിൽ സൂക്ഷിക്കുന്നു. ടാസ്കുകൾ, ലിസ്റ്റുകൾ, ടാഗുകൾ, ശീലങ്ങൾ, ദൈനംദിന ബ്രീഫിംഗുകൾ, അവലോകനങ്ങൾ, Lorvex സൃഷ്ടിച്ച കലണ്ടർ ഇവന്റുകൾ, നിങ്ങൾ പ്രവേശനം അനുവദിച്ച കലണ്ടർ രേഖകളുടെ ഉപകരണ-ലോക്കൽ മിറർ, AI മെമ്മറി, ക്രമീകരണങ്ങൾ, AI പ്രവർത്തന ലോഗ് എന്നിവ ഇതിൽ ഉൾപ്പെടുന്നു.",
+      "services_title": "iCloud, Apple സേവനങ്ങൾ", "services_body": "iCloud സമന്വയം ഐച്ഛികമാണ്. പ്രവർത്തനക്ഷമമാക്കിയാൽ Lorvex-ന്റെ സ്വന്തം രേഖകൾ നിങ്ങളുടെ Apple അക്കൗണ്ടിലെ സ്വകാര്യ CloudKit ഡാറ്റാബേസ് വഴി സമന്വയിപ്പിക്കും. അനുമതിയോടെ Lorvex EventKit വഴി കലണ്ടർ ഡാറ്റ വായിക്കുകയും ലോക്കൽ അറിയിപ്പുകൾ ഷെഡ്യൂൾ ചെയ്യുകയും ചെയ്യും. macOS-ൽ Lorvex സൃഷ്ടിച്ച ഇവന്റുകൾ ഒരു പ്രത്യേക സിസ്റ്റം കലണ്ടറിലേക്ക് എഴുതാനും കഴിയും; കലണ്ടർ ദാതാവിന്റെ ഇവന്റുകൾ വായിക്കാൻ മാത്രം തുടരും. അനുമതിയുള്ള ബാഹ്യ കലണ്ടർ രേഖകൾ പ്രദർശനത്തിനും പ്ലാനിംഗിനുമായി ഉപകരണത്തിൽ മാത്രം മിറർ ചെയ്യപ്പെടുന്നു; Lorvex CloudKit-ലേക്ക് പകർത്തില്ല. Apple-ന്റെയും കലണ്ടർ ദാതാക്കളുടെയും സ്വന്തം നയങ്ങൾ ബാധകമാണ്.",
+      "ai_title": "AI സഹായികളും MCP-യും", "ai_body": "AI സംയോജനം ഐച്ഛികമാണ്. Lorvex-ൽ ഹോസ്റ്റ് ചെയ്ത AI മോഡൽ ഇല്ല. MCP വഴി ഒരു പുറം സഹായിയെ ബന്ധിപ്പിച്ചാൽ, നിങ്ങൾ ലഭ്യമാക്കിയ ആപ്പ് ടൂളുകൾ മാത്രമേ ആ ക്ലയന്റിന് ഉപയോഗിക്കാൻ കഴിയൂ; ആവശ്യപ്പെട്ട ഉള്ളടക്കം അതിന്റെ ദാതാവിലേക്ക് അയച്ചേക്കാം. ആ ദാതാവിന്റെ നിബന്ധനകളും സ്വകാര്യതാ നയവും ബാധകമാണ്. AI ആരംഭിച്ച എഴുത്തുകൾ Lorvex മാറ്റങ്ങളുടെ രേഖയിൽ സൂക്ഷിക്കുന്നു; ആ രേഖ നിങ്ങൾ തിരഞ്ഞെടുത്ത സമന്വയ ക്രമീകരണം പിന്തുടരും.",
+      "tracking_title": "വിശകലനം, പരസ്യം, വെബ്‌സൈറ്റ്", "tracking_body": "Lorvex പെരുമാറ്റ വിശകലനം, പരസ്യം, ട്രാക്കിംഗ് SDK എന്നിവ ഉൾക്കൊള്ളുന്നില്ല; വ്യക്തിഗത ഡാറ്റ വിൽക്കുന്നുമില്ല. lorvex.app ഒരു സ്റ്റാറ്റിക് വെബ്‌സൈറ്റാണ്; അത് ഉദ്ദേശപൂർവം ട്രാക്കിംഗ് കുക്കികൾ സ്ഥാപിക്കുകയോ വിശകലന സ്ക്രിപ്റ്റുകൾ പ്രവർത്തിപ്പിക്കുകയോ ചെയ്യുന്നില്ല. ഹോസ്റ്റിംഗ് ദാതാവ് സ്വന്തം നയപ്രകാരം സാധാരണ നെറ്റ്‌വർക്ക് അഭ്യർത്ഥനാ ഡാറ്റ കൈകാര്യം ചെയ്തേക്കാം.",
+      "control_title": "ഡാറ്റ നിലനിർത്തലും നിയന്ത്രണങ്ങളും", "control_body": "ആപ്പിൽ നിന്ന് രേഖകൾ ഇല്ലാതാക്കാനും സമന്വയം നിർത്താനും സിസ്റ്റം അനുമതികൾ പിൻവലിക്കാനും ഡാറ്റ കയറ്റുമതി ചെയ്യാനും കഴിയും. സമന്വയം നിർത്തുന്നത് പുതിയ സമന്വയം തടയും; നിലവിലുള്ള iCloud ഡാറ്റ സ്വയം ഇല്ലാതാക്കില്ല. കയറ്റുമതികൾ, ബാക്കപ്പുകൾ, പുറം AI ദാതാവിന്റെ കൈവശമുള്ള ഡാറ്റ എന്നിവ പ്രത്യേകം നിയന്ത്രിക്കണം.",
+      "children_title": "കുട്ടികൾ", "children_body": "Lorvex ഒരു പൊതുവായ ഉൽപ്പാദനക്ഷമതാ ആപ്പാണ്; 13 വയസ്സിന് താഴെയുള്ള കുട്ടികളെ ലക്ഷ്യമിടുന്നില്ല. Lorvex നടത്തുന്ന സേവനങ്ങളിലൂടെ കുട്ടികളുടെ വ്യക്തിഗത വിവരങ്ങൾ ഡെവലപ്പർ അറിഞ്ഞുകൊണ്ട് ശേഖരിക്കുന്നില്ല.",
+      "changes_title": "നയത്തിലെ മാറ്റങ്ങൾ", "changes_body": "പ്രധാന മാറ്റങ്ങൾ പുതുക്കിയ തീയതിയോടെ ഇതേ URL-ൽ പ്രസിദ്ധീകരിക്കും. പുതുക്കലിന് ശേഷമുള്ള തുടർച്ചയായ ഉപയോഗം പരിഷ്കരിച്ച നയത്തിന് വിധേയമാണ്.",
+      "contact_title": "ബന്ധപ്പെടുക", "contact_body": "പിന്തുണയ്ക്കോ സ്വകാര്യതാ ചോദ്യങ്ങൾക്കോ പൊതു പിന്തുണാ പേജ് ഉപയോഗിക്കുക. പൊതു Issue-ൽ വ്യക്തിഗത ഡാറ്റ ഉൾപ്പെടുത്തരുത്; സൂക്ഷ്മ റിപ്പോർട്ടുകൾക്ക് സ്വകാര്യ സുരക്ഷാ മാർഗം ഉപയോഗിക്കുക.", "support_button": "പിന്തുണ തുറക്കുക"
+    },
+    "support": {
+      "meta_title": "Lorvex / പിന്തുണ", "meta_description": "Lorvex ഉപയോക്താക്കൾക്കും App Store അവലോകനത്തിനുമുള്ള ഔദ്യോഗിക പിന്തുണയും ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും.",
+      "title": "Lorvex പിന്തുണ", "lead": "Apple പ്ലാറ്റ്‌ഫോമുകളിലെ Lorvex-നുള്ള ഔദ്യോഗിക സഹായ, സ്വകാര്യത, സുരക്ഷാ മാർഗങ്ങൾ.",
+      "help_title": "സഹായം നേടുക", "issues_title": "ചോദ്യങ്ങളും പിശക് റിപ്പോർട്ടുകളും", "issues_body": "Boyu Gou പരിപാലിക്കുന്ന Lorvex Issue ട്രാക്കറിലാണ് പൊതു പിന്തുണ നൽകുന്നത്. ചോദ്യങ്ങൾക്കും സവിശേഷതാ അഭ്യർത്ഥനകൾക്കും ആവർത്തിക്കാവുന്ന പിശകുകൾക്കും അത് ഉപയോഗിക്കുക. വ്യക്തിഗത ഡാറ്റയോ ഡാറ്റാബേസ് കയറ്റുമതികളോ പോസ്റ്റ് ചെയ്യരുത്.", "issues_button": "GitHub Issues തുറക്കുക",
+      "security_title": "സുരക്ഷാ റിപ്പോർട്ടുകൾ", "private_tag": "സ്വകാര്യം", "security_body": "ദുർബലതയ്ക്കോ സൂക്ഷ്മ വിവരങ്ങളുള്ള റിപ്പോർട്ടിനോ GitHub-ന്റെ സ്വകാര്യ vulnerability reporting ഉപയോഗിക്കുക. പൊതു Issue-ൽ ചൂഷണ വിശദാംശങ്ങൾ പ്രസിദ്ധീകരിക്കരുത്.", "security_button": "ദുർബലത സ്വകാര്യമായി റിപ്പോർട്ട് ചെയ്യുക",
+      "privacy_title": "സ്വകാര്യതാ ചോദ്യങ്ങൾ", "privacy_body": "പ്രാദേശിക ഡാറ്റ, iCloud, Apple സേവനങ്ങൾ, പുറം AI സഹായികൾ എന്നിവയെക്കുറിച്ചുള്ള വിവരങ്ങൾക്ക് സ്വകാര്യതാ നയം വായിക്കുക.", "privacy_button": "സ്വകാര്യതാ നയം വായിക്കുക",
+      "report_title": "ഉൾപ്പെടുത്തേണ്ട വിവരങ്ങൾ", "report_body": "Lorvex പതിപ്പും ബിൽഡും, ഉപകരണവും OS പതിപ്പും, പ്രതീക്ഷിച്ചതും യഥാർത്ഥവുമായ പെരുമാറ്റം, കൃത്യമായ പുനരാവർത്തന നടപടികൾ എന്നിവ നൽകുക. സൂക്ഷ്മ ഉള്ളടക്കം നീക്കിയ ശേഷമേ സ്ക്രീൻഷോട്ടുകൾ ചേർക്കാവൂ. സമന്വയ പ്രശ്നങ്ങൾക്ക് iCloud പ്രവർത്തനക്ഷമമാണോ എന്നും ദൃശ്യമായ അക്കൗണ്ട് നിലയും വിവരിക്കുക; പ്രവേശന വിവരങ്ങൾ ഒരിക്കലും പങ്കിടരുത്.",
+      "links_title": "ഉപയോഗപ്രദമായ കണ്ണികൾ", "downloads": "ഡൗൺലോഡുകൾ", "trust": "വിശ്വാസ മാതൃക", "changelog": "മാറ്റങ്ങളുടെ രേഖ", "developer": "ഡെവലപ്പർ പ്രൊഫൈൽ"
+    }
+  },
+  "pt": {
+    "common": { "support": "Suporte", "privacy": "Privacidade", "updated": "Última atualização" },
+    "privacy": {
+      "meta_title": "Lorvex / Política de Privacidade", "meta_description": "Política de privacidade do Lorvex nas plataformas Apple e do lorvex.app.",
+      "title": "Política de Privacidade do Lorvex", "lead": "Armazenamento local em primeiro lugar, sincronização opcional com o iCloud e limites claros para assistentes externos de IA.",
+      "translation_notice": "O texto em inglês é a versão oficial desta política.",
+      "summary_title": "Escopo e dados armazenados", "summary_body": "Esta política abrange o Lorvex para plataformas Apple e o lorvex.app. O Lorvex armazena os dados de planejamento em um banco SQLite local no seu dispositivo. Isso inclui tarefas, listas, etiquetas, hábitos, briefings diários, revisões, eventos de calendário criados pelo Lorvex, um espelho local no dispositivo dos registros de calendário aos quais você permite acesso, memória de IA, ajustes e o registro de atividade da IA.",
+      "services_title": "iCloud e serviços Apple", "services_body": "A sincronização pelo iCloud é opcional. Quando ativada, os registros próprios do Lorvex são sincronizados pelo banco privado do CloudKit na sua conta Apple. Com permissão, o Lorvex lê dados do calendário pelo EventKit e agenda notificações locais. No macOS, também pode gravar eventos criados pelo Lorvex em um calendário dedicado do sistema; eventos de provedores de calendário permanecem somente leitura. Registros permitidos de calendários externos são espelhados apenas no dispositivo para exibição e planejamento e não são copiados para o Lorvex CloudKit. Aplicam-se as políticas próprias da Apple e dos provedores de calendário.",
+      "ai_title": "Assistentes de IA e MCP", "ai_body": "A integração com IA é opcional. O Lorvex não inclui um modelo de IA hospedado. Ao conectar um assistente externo pelo MCP, esse cliente acessa apenas as ferramentas que você disponibiliza e pode enviar o conteúdo solicitado ao próprio provedor. Aplicam-se os termos e a política de privacidade desse provedor. O Lorvex registra gravações iniciadas pela IA; o registro segue a configuração de sincronização escolhida.",
+      "tracking_title": "Análises, publicidade e site", "tracking_body": "O Lorvex não inclui análises comportamentais, publicidade ou SDKs de rastreamento e não vende dados pessoais. lorvex.app é um site estático que não define intencionalmente cookies de rastreamento nem executa scripts de análise. O provedor de hospedagem pode tratar dados comuns de solicitações de rede conforme sua política.",
+      "control_title": "Retenção e seus controles", "control_body": "Você pode excluir registros, desativar a sincronização, revogar permissões do sistema e exportar dados pelo app. Desativar a sincronização impede novas sincronizações, mas não exclui por si só dados existentes no iCloud. Exportações, backups e dados mantidos por um provedor externo de IA devem ser gerenciados separadamente.",
+      "children_title": "Crianças", "children_body": "O Lorvex é um app geral de produtividade e não é direcionado a menores de 13 anos. O desenvolvedor não coleta conscientemente informações pessoais de crianças por serviços operados pelo Lorvex.",
+      "changes_title": "Alterações nesta política", "changes_body": "Mudanças relevantes serão publicadas neste URL com nova data de atualização. O uso contínuo após uma atualização fica sujeito à política revisada.",
+      "contact_title": "Contato", "contact_body": "Para suporte ou perguntas sobre privacidade, use a página pública de suporte. Não inclua dados pessoais em uma Issue pública; use o canal privado de segurança para relatos sensíveis.", "support_button": "Abrir Suporte"
+    },
+    "support": {
+      "meta_title": "Lorvex / Suporte", "meta_description": "Informações oficiais de suporte e contato para usuários do Lorvex e análise da App Store.",
+      "title": "Suporte Lorvex", "lead": "Canais oficiais de ajuda, privacidade e segurança para o Lorvex em plataformas Apple.",
+      "help_title": "Obter ajuda", "issues_title": "Perguntas e relatos de erros", "issues_body": "O suporte público é oferecido no rastreador de Issues do Lorvex mantido por Boyu Gou. Use-o para perguntas, pedidos de recursos e erros reproduzíveis. Não publique dados pessoais nem exportações do banco de dados.", "issues_button": "Abrir GitHub Issues",
+      "security_title": "Relatos de segurança", "private_tag": "Privado", "security_body": "Para uma vulnerabilidade ou um relato com detalhes sensíveis, use o relato privado de vulnerabilidades do GitHub. Não divulgue detalhes de exploração em uma Issue pública.", "security_button": "Relatar vulnerabilidade em privado",
+      "privacy_title": "Perguntas sobre privacidade", "privacy_body": "Leia a política de privacidade para detalhes sobre dados locais, iCloud, serviços Apple e assistentes externos de IA.", "privacy_button": "Ler Política de Privacidade",
+      "report_title": "O que incluir", "report_body": "Inclua a versão e compilação do Lorvex, o dispositivo e a versão do sistema, o comportamento esperado e observado e as etapas exatas de reprodução. Adicione capturas somente após remover conteúdo sensível. Em problemas de sincronização, informe se o iCloud está ativo e descreva o estado visível da conta; nunca compartilhe credenciais.",
+      "links_title": "Links úteis", "downloads": "Downloads", "trust": "Modelo de confiança", "changelog": "Registro de alterações", "developer": "Perfil do desenvolvedor"
+    }
+  },
+  "fr": {
+    "common": { "support": "Assistance", "privacy": "Confidentialité", "updated": "Dernière mise à jour" },
+    "privacy": {
+      "meta_title": "Lorvex / Politique de confidentialité", "meta_description": "Politique de confidentialité de Lorvex sur les plateformes Apple et de lorvex.app.",
+      "title": "Politique de confidentialité de Lorvex", "lead": "Stockage local en priorité, synchronisation iCloud facultative et limites explicites pour les assistants IA externes.",
+      "translation_notice": "Le texte anglais constitue la version officielle de cette politique.",
+      "summary_title": "Champ d'application et données stockées", "summary_body": "Cette politique couvre Lorvex sur les plateformes Apple et lorvex.app. Lorvex stocke ses données de planification dans une base SQLite locale sur votre appareil. Cela comprend les tâches, listes, étiquettes, habitudes, briefings quotidiens, bilans, événements de calendrier créés par Lorvex, une copie locale sur l’appareil des enregistrements de calendrier auxquels vous autorisez l’accès, la mémoire IA, les réglages et le journal d’activité IA.",
+      "services_title": "iCloud et services Apple", "services_body": "La synchronisation iCloud est facultative. Lorsqu’elle est activée, les enregistrements propres à Lorvex sont synchronisés via la base CloudKit privée de votre compte Apple. Avec votre autorisation, Lorvex lit les données de calendrier via EventKit et planifie des notifications locales. Sur macOS, il peut aussi écrire les événements créés par Lorvex dans un calendrier système dédié ; les événements des fournisseurs de calendrier restent en lecture seule. Les enregistrements de calendriers externes autorisés sont uniquement copiés localement sur l’appareil pour l’affichage et la planification et ne sont pas copiés vers Lorvex CloudKit. Les politiques propres à Apple et aux fournisseurs de calendrier s’appliquent.",
+      "ai_title": "Assistants IA et MCP", "ai_body": "L'intégration IA est facultative. Lorvex n'intègre pas de modèle IA hébergé. Si vous connectez un assistant externe via MCP, ce client accède uniquement aux outils que vous exposez et peut envoyer le contenu demandé à son fournisseur. Les conditions et la politique de confidentialité de ce fournisseur s'appliquent. Lorvex consigne les écritures initiées par l'IA ; ce journal suit le réglage de synchronisation choisi.",
+      "tracking_title": "Analyses, publicité et site web", "tracking_body": "Lorvex ne contient ni analyse comportementale, ni publicité, ni SDK de suivi et ne vend pas de données personnelles. lorvex.app est un site statique qui ne dépose pas intentionnellement de cookies de suivi et n'exécute pas de scripts d'analyse. L'hébergeur peut traiter les données ordinaires de requêtes réseau selon sa politique.",
+      "control_title": "Conservation et contrôles", "control_body": "Vous pouvez supprimer des enregistrements, désactiver la synchronisation, révoquer les autorisations système et exporter vos données depuis l'app. Désactiver la synchronisation arrête les nouvelles synchronisations, mais ne supprime pas à lui seul les données iCloud existantes. Les exports, sauvegardes et données détenues par un fournisseur IA externe doivent être gérés séparément.",
+      "children_title": "Enfants", "children_body": "Lorvex est une app de productivité générale et ne s'adresse pas aux enfants de moins de 13 ans. Le développeur ne collecte pas sciemment d'informations personnelles d'enfants par l'intermédiaire de services exploités par Lorvex.",
+      "changes_title": "Modifications de cette politique", "changes_body": "Les changements importants seront publiés à cette URL avec une nouvelle date de mise à jour. La poursuite de l'utilisation après une mise à jour est soumise à la politique révisée.",
+      "contact_title": "Contact", "contact_body": "Pour une demande d'assistance ou une question de confidentialité, utilisez la page d'assistance publique. N'incluez pas de données personnelles dans une Issue publique ; utilisez le canal de sécurité privé pour les signalements sensibles.", "support_button": "Ouvrir l'assistance"
+    },
+    "support": {
+      "meta_title": "Lorvex / Assistance", "meta_description": "Informations officielles d'assistance et de contact pour les utilisateurs de Lorvex et l'examen App Store.",
+      "title": "Assistance Lorvex", "lead": "Canaux officiels d'aide, de confidentialité et de sécurité pour Lorvex sur les plateformes Apple.",
+      "help_title": "Obtenir de l'aide", "issues_title": "Questions et rapports de bogues", "issues_body": "L'assistance publique est assurée dans le suivi des Issues Lorvex maintenu par Boyu Gou. Utilisez-le pour les questions, demandes de fonctionnalités et bogues reproductibles. Ne publiez pas de données personnelles ni d'exports de base de données.", "issues_button": "Ouvrir GitHub Issues",
+      "security_title": "Signalements de sécurité", "private_tag": "Privé", "security_body": "Pour une vulnérabilité ou un rapport contenant des détails sensibles, utilisez le signalement privé de vulnérabilités de GitHub. Ne divulguez pas de détails d'exploitation dans une Issue publique.", "security_button": "Signaler une vulnérabilité en privé",
+      "privacy_title": "Questions de confidentialité", "privacy_body": "Consultez la politique de confidentialité pour les détails sur les données locales, iCloud, les services Apple et les assistants IA externes.", "privacy_button": "Lire la politique de confidentialité",
+      "report_title": "Informations à fournir", "report_body": "Indiquez la version et le numéro de build de Lorvex, l'appareil et la version du système, le comportement attendu et observé ainsi que les étapes exactes de reproduction. N'ajoutez des captures qu'après avoir retiré le contenu sensible. Pour un problème de synchronisation, précisez si iCloud est activé et décrivez l'état visible du compte ; ne partagez jamais d'identifiants.",
+      "links_title": "Liens utiles", "downloads": "Téléchargements", "trust": "Modèle de confiance", "changelog": "Journal des modifications", "developer": "Profil du développeur"
+    }
+  },
+  "ja": {
+    "common": { "support": "サポート", "privacy": "プライバシー", "updated": "最終更新" },
+    "privacy": {
+      "meta_title": "Lorvex / プライバシーポリシー", "meta_description": "Apple プラットフォーム上の Lorvex および lorvex.app に適用されるプライバシーポリシーです。",
+      "title": "Lorvex プライバシーポリシー", "lead": "ローカル優先の保存、任意の iCloud 同期、外部 AI アシスタントとの明確なデータ境界。",
+      "translation_notice": "本ポリシーは英語版を正式な文書とします。",
+      "summary_title": "適用範囲と保存されるデータ", "summary_body": "このポリシーは、Appleプラットフォーム向けLorvexとlorvex.appに適用されます。Lorvexは計画データをデバイス上のローカルSQLiteデータベースに保存します。これには、タスク、リスト、タグ、習慣、デイリーブリーフィング、レビュー、Lorvexが作成したカレンダーイベント、アクセスを許可したカレンダーレコードのデバイス内ミラー、AIメモリ、設定、AIアクティビティログが含まれます。",
+      "services_title": "iCloud と Apple のサービス", "services_body": "iCloud同期は任意です。有効にすると、Lorvexが所有するレコードはAppleアカウント内のプライベートCloudKitデータベースを通じて同期されます。許可を得た場合、LorvexはEventKit経由でカレンダーデータを読み取り、ローカル通知を予約します。macOSでは、Lorvexが作成したイベントを専用のシステムカレンダーへ書き込むこともできますが、カレンダープロバイダのイベントは常に読み取り専用です。許可された外部カレンダーレコードは表示と計画のためにデバイス内だけにミラーされ、Lorvex CloudKitにはコピーされません。Appleとカレンダープロバイダそれぞれのポリシーが適用されます。",
+      "ai_title": "AI アシスタントと MCP", "ai_body": "AI 連携は任意です。Lorvex にホスト型 AI モデルは含まれません。MCP で外部アシスタントを接続すると、そのクライアントは公開したアプリツールだけにアクセスでき、要求された内容を自身の提供者へ送信する場合があります。その提供者の規約とプライバシーポリシーが適用されます。Lorvex は AI が開始した書き込みを変更履歴に記録し、その履歴は選択した同期設定に従います。",
+      "tracking_title": "分析、広告、ウェブサイト", "tracking_body": "Lorvex は行動分析、広告、追跡 SDK を含まず、個人データを販売しません。lorvex.app は静的サイトで、追跡 Cookie を意図的に設定したり分析スクリプトを実行したりしません。ホスティング提供者は、そのポリシーに基づき通常のネットワークリクエストデータを処理する場合があります。",
+      "control_title": "保持期間と利用者の管理", "control_body": "アプリ内で記録の削除、同期の無効化、システム権限の取り消し、データの書き出しができます。同期を無効にすると新しい同期は停止しますが、既存の iCloud データが自動的に削除されるわけではありません。書き出し、バックアップ、外部 AI 提供者が保持するデータは個別に管理してください。",
+      "children_title": "子ども", "children_body": "Lorvex は一般向けの生産性アプリであり、13 歳未満の子どもを対象としていません。開発者は Lorvex が運営するサービスを通じて、子どもの個人情報を意図的に収集しません。",
+      "changes_title": "本ポリシーの変更", "changes_body": "重要な変更は、更新日を改定してこの URL で公開します。更新後も利用を継続する場合は、改定後のポリシーが適用されます。",
+      "contact_title": "お問い合わせ", "contact_body": "サポートやプライバシーに関する質問は、公開サポートページをご利用ください。公開 Issue に個人データを含めず、機密性の高い報告には非公開のセキュリティ窓口を使用してください。", "support_button": "サポートを開く"
+    },
+    "support": {
+      "meta_title": "Lorvex / サポート", "meta_description": "Lorvex ユーザーおよび App Store 審査向けの公式サポート・連絡先情報。",
+      "title": "Lorvex サポート", "lead": "Apple プラットフォーム向け Lorvex の公式ヘルプ、プライバシー、セキュリティ窓口。",
+      "help_title": "サポートを受ける", "issues_title": "質問と不具合報告", "issues_body": "公開サポートは Boyu Gou が管理する Lorvex Issue トラッカーで受け付けます。質問、機能要望、再現可能な不具合にご利用ください。個人データやデータベースの書き出しを投稿しないでください。", "issues_button": "GitHub Issues を開く",
+      "security_title": "セキュリティ報告", "private_tag": "非公開", "security_body": "脆弱性または機密情報を含む報告には、GitHub の非公開脆弱性報告を使用してください。公開 Issue に悪用方法の詳細を記載しないでください。", "security_button": "脆弱性を非公開で報告",
+      "privacy_title": "プライバシーに関する質問", "privacy_body": "ローカルデータ、iCloud、Apple のサービス、外部 AI アシスタントの詳細はプライバシーポリシーをご覧ください。", "privacy_button": "プライバシーポリシーを読む",
+      "report_title": "報告に含める情報", "report_body": "Lorvex のバージョンとビルド、端末と OS のバージョン、期待した動作と実際の動作、正確な再現手順を記載してください。スクリーンショットは機密情報を取り除いてから添付してください。同期問題では iCloud の有効・無効と表示されているアカウント状態を説明し、認証情報は絶対に共有しないでください。",
+      "links_title": "便利なリンク", "downloads": "ダウンロード", "trust": "信頼モデル", "changelog": "変更履歴", "developer": "開発者プロフィール"
+    }
+  },
+  "ru": {
+    "common": { "support": "Поддержка", "privacy": "Конфиденциальность", "updated": "Последнее обновление" },
+    "privacy": {
+      "meta_title": "Lorvex / Политика конфиденциальности", "meta_description": "Политика конфиденциальности Lorvex на платформах Apple и сайта lorvex.app.",
+      "title": "Политика конфиденциальности Lorvex", "lead": "Локальное хранение по умолчанию, необязательная синхронизация iCloud и явные границы для внешних ИИ-ассистентов.",
+      "translation_notice": "Официальной версией этой политики является текст на английском языке.",
+      "summary_title": "Область действия и хранимые данные", "summary_body": "Эта политика распространяется на Lorvex для платформ Apple и lorvex.app. Lorvex хранит данные планирования в локальной базе SQLite на вашем устройстве. К ним относятся задачи, списки, теги, привычки, ежедневные брифинги, обзоры, события календаря, созданные Lorvex, локальная на устройстве копия разрешённых вами записей календаря, память ИИ, настройки и журнал активности ИИ.",
+      "services_title": "iCloud и сервисы Apple", "services_body": "Синхронизация iCloud необязательна. После включения собственные записи Lorvex синхронизируются через частную базу CloudKit в вашей учётной записи Apple. С разрешения Lorvex читает данные календаря через EventKit и планирует локальные уведомления. В macOS приложение также может записывать созданные Lorvex события в отдельный системный календарь; события поставщиков календарей остаются доступными только для чтения. Разрешённые внешние записи календаря зеркалируются только локально на устройстве для отображения и планирования и не копируются в Lorvex CloudKit. Применяются собственные политики Apple и поставщиков календарей.",
+      "ai_title": "ИИ-ассистенты и MCP", "ai_body": "Интеграция с ИИ необязательна. Lorvex не содержит размещённой модели ИИ. Если подключить внешнего ассистента через MCP, клиент получит доступ только к открытым вами инструментам приложения и может передать запрошенное содержимое своему поставщику. Применяются условия и политика конфиденциальности этого поставщика. Lorvex записывает операции записи, начатые ИИ, в журнал изменений; журнал следует выбранной настройке синхронизации.",
+      "tracking_title": "Аналитика, реклама и сайт", "tracking_body": "Lorvex не содержит поведенческой аналитики, рекламы или SDK отслеживания и не продаёт персональные данные. lorvex.app — статический сайт, который намеренно не устанавливает отслеживающие cookie и не запускает аналитические скрипты. Хостинг-провайдер может обрабатывать обычные данные сетевых запросов согласно своей политике.",
+      "control_title": "Хранение и управление", "control_body": "В приложении можно удалять записи, отключать синхронизацию, отзывать системные разрешения и экспортировать данные. Отключение синхронизации прекращает новую синхронизацию, но само по себе не удаляет существующие данные iCloud. Экспортированные файлы, резервные копии и данные у внешнего поставщика ИИ нужно контролировать отдельно.",
+      "children_title": "Дети", "children_body": "Lorvex — универсальное приложение для продуктивности, не предназначенное для детей младше 13 лет. Разработчик сознательно не собирает персональные данные детей через сервисы, управляемые Lorvex.",
+      "changes_title": "Изменения политики", "changes_body": "Существенные изменения будут опубликованы по этому URL с новой датой обновления. Продолжение использования после обновления регулируется изменённой политикой.",
+      "contact_title": "Связь", "contact_body": "Для поддержки или вопросов о конфиденциальности используйте публичную страницу поддержки. Не указывайте персональные данные в публичной Issue; чувствительные отчёты отправляйте через частный канал безопасности.", "support_button": "Открыть поддержку"
+    },
+    "support": {
+      "meta_title": "Lorvex / Поддержка", "meta_description": "Официальные сведения о поддержке и контактах для пользователей Lorvex и проверки App Store.",
+      "title": "Поддержка Lorvex", "lead": "Официальные каналы помощи, конфиденциальности и безопасности Lorvex на платформах Apple.",
+      "help_title": "Получить помощь", "issues_title": "Вопросы и сообщения об ошибках", "issues_body": "Публичная поддержка ведётся в трекере Lorvex Issues, который поддерживает Boyu Gou. Используйте его для вопросов, запросов функций и воспроизводимых ошибок. Не публикуйте персональные данные и экспорт базы данных.", "issues_button": "Открыть GitHub Issues",
+      "security_title": "Отчёты о безопасности", "private_tag": "Частно", "security_body": "Для уязвимости или отчёта с чувствительными деталями используйте частные отчёты GitHub об уязвимостях. Не раскрывайте детали эксплуатации в публичной Issue.", "security_button": "Сообщить об уязвимости частно",
+      "privacy_title": "Вопросы конфиденциальности", "privacy_body": "Прочитайте политику конфиденциальности о локальных данных, iCloud, сервисах Apple и внешних ИИ-ассистентах.", "privacy_button": "Прочитать политику конфиденциальности",
+      "report_title": "Что указать", "report_body": "Укажите версию и сборку Lorvex, устройство и версию ОС, ожидаемое и фактическое поведение и точные шаги воспроизведения. Добавляйте снимки экрана только после удаления чувствительного содержимого. Для проблем синхронизации укажите, включён ли iCloud, и опишите видимое состояние аккаунта; никогда не передавайте учётные данные.",
+      "links_title": "Полезные ссылки", "downloads": "Загрузки", "trust": "Модель доверия", "changelog": "Журнал изменений", "developer": "Профиль разработчика"
+    }
+  },
+  "de": {
+    "common": { "support": "Support", "privacy": "Datenschutz", "updated": "Zuletzt aktualisiert" },
+    "privacy": {
+      "meta_title": "Lorvex / Datenschutzrichtlinie", "meta_description": "Datenschutzrichtlinie für Lorvex auf Apple-Plattformen und lorvex.app.",
+      "title": "Lorvex Datenschutzrichtlinie", "lead": "Lokale Datenspeicherung, optionale iCloud-Synchronisierung und klare Grenzen für externe KI-Assistenten.",
+      "translation_notice": "Der englische Text ist die maßgebliche Fassung dieser Richtlinie.",
+      "summary_title": "Geltungsbereich und gespeicherte Daten", "summary_body": "Diese Richtlinie gilt für Lorvex auf Apple-Plattformen und für lorvex.app. Lorvex speichert seine Planungsdaten in einer lokalen SQLite-Datenbank auf deinem Gerät. Dazu gehören Aufgaben, Listen, Tags, Gewohnheiten, tägliche Briefings, Rückblicke, von Lorvex erstellte Kalenderereignisse, eine gerätelokale Spiegelung der Kalenderdatensätze, auf die du Zugriff erlaubst, KI-Speicher, Einstellungen und das KI-Aktivitätsprotokoll.",
+      "services_title": "iCloud und Apple-Dienste", "services_body": "Die iCloud-Synchronisierung ist optional. Wenn sie aktiviert ist, werden Lorvex-eigene Datensätze über die private CloudKit-Datenbank deines Apple-Kontos synchronisiert. Mit deiner Erlaubnis liest Lorvex Kalenderdaten über EventKit und plant lokale Mitteilungen. Unter macOS kann Lorvex außerdem selbst erstellte Ereignisse in einen eigenen Systemkalender schreiben; Ereignisse von Kalenderanbietern bleiben schreibgeschützt. Erlaubte externe Kalenderdatensätze werden nur lokal auf dem Gerät für Anzeige und Planung gespiegelt und nicht in Lorvex CloudKit kopiert. Es gelten die jeweiligen Richtlinien von Apple und den Kalenderanbietern.",
+      "ai_title": "KI-Assistenten und MCP", "ai_body": "Die KI-Integration ist optional. Lorvex enthält kein gehostetes KI-Modell. Wenn du über MCP einen externen Assistenten verbindest, kann dieser Client nur auf die von dir freigegebenen App-Werkzeuge zugreifen und angeforderte Inhalte an seinen Anbieter senden. Es gelten die Bedingungen und Datenschutzrichtlinie dieses Anbieters. Lorvex protokolliert von der KI initiierte Schreibvorgänge; das Protokoll folgt der gewählten Synchronisierungseinstellung.",
+      "tracking_title": "Analysen, Werbung und Website", "tracking_body": "Lorvex enthält keine Verhaltensanalysen, Werbung oder Tracking-SDKs und verkauft keine personenbezogenen Daten. lorvex.app ist eine statische Website, die nicht absichtlich Tracking-Cookies setzt oder Analyseskripte ausführt. Der Hosting-Anbieter kann gewöhnliche Netzwerk-Anfragedaten nach seiner Richtlinie verarbeiten.",
+      "control_title": "Aufbewahrung und Kontrolle", "control_body": "Du kannst Datensätze löschen, die Synchronisierung ausschalten, Systemberechtigungen widerrufen und Daten aus der App exportieren. Das Ausschalten stoppt neue Synchronisierung, löscht aber nicht automatisch vorhandene iCloud-Daten. Exporte, Sicherungen und Daten bei einem externen KI-Anbieter müssen getrennt verwaltet werden.",
+      "children_title": "Kinder", "children_body": "Lorvex ist eine allgemeine Produktivitäts-App und richtet sich nicht an Kinder unter 13 Jahren. Der Entwickler erhebt über von Lorvex betriebene Dienste nicht wissentlich personenbezogene Daten von Kindern.",
+      "changes_title": "Änderungen dieser Richtlinie", "changes_body": "Wesentliche Änderungen werden unter dieser URL mit einem neuen Aktualisierungsdatum veröffentlicht. Die weitere Nutzung nach einer Aktualisierung unterliegt der überarbeiteten Richtlinie.",
+      "contact_title": "Kontakt", "contact_body": "Nutze für Support- oder Datenschutzfragen die öffentliche Supportseite. Füge einer öffentlichen Issue keine personenbezogenen Daten hinzu; verwende für sensible Berichte den privaten Sicherheitskanal.", "support_button": "Support öffnen"
+    },
+    "support": {
+      "meta_title": "Lorvex / Support", "meta_description": "Offizielle Support- und Kontaktinformationen für Lorvex-Nutzer und die App-Store-Prüfung.",
+      "title": "Lorvex Support", "lead": "Offizielle Hilfe-, Datenschutz- und Sicherheitskanäle für Lorvex auf Apple-Plattformen.",
+      "help_title": "Hilfe erhalten", "issues_title": "Fragen und Fehlerberichte", "issues_body": "Öffentlicher Support wird im von Boyu Gou betreuten Lorvex-Issue-Tracker angeboten. Nutze ihn für Fragen, Funktionswünsche und reproduzierbare Fehler. Veröffentliche keine personenbezogenen Daten oder Datenbankexporte.", "issues_button": "GitHub Issues öffnen",
+      "security_title": "Sicherheitsberichte", "private_tag": "Privat", "security_body": "Nutze für eine Schwachstelle oder einen Bericht mit sensiblen Details die private Schwachstellenmeldung von GitHub. Veröffentliche keine Exploit-Details in einer öffentlichen Issue.", "security_button": "Schwachstelle privat melden",
+      "privacy_title": "Datenschutzfragen", "privacy_body": "Lies die Datenschutzrichtlinie für Einzelheiten zu lokalen Daten, iCloud, Apple-Diensten und externen KI-Assistenten.", "privacy_button": "Datenschutzrichtlinie lesen",
+      "report_title": "Benötigte Angaben", "report_body": "Nenne Lorvex-Version und Build, Gerät und Betriebssystemversion, erwartetes und tatsächliches Verhalten sowie genaue Reproduktionsschritte. Füge Bildschirmfotos erst nach Entfernung sensibler Inhalte hinzu. Gib bei Synchronisierungsproblemen an, ob iCloud aktiviert ist, und beschreibe den sichtbaren Kontostatus; teile niemals Zugangsdaten.",
+      "links_title": "Nützliche Links", "downloads": "Downloads", "trust": "Vertrauensmodell", "changelog": "Änderungsprotokoll", "developer": "Entwicklerprofil"
+    }
+  },
+  "el": {
+    "common": { "support": "Υποστήριξη", "privacy": "Απόρρητο", "updated": "Τελευταία ενημέρωση" },
+    "privacy": {
+      "meta_title": "Lorvex / Πολιτική απορρήτου", "meta_description": "Πολιτική απορρήτου για το Lorvex σε πλατφόρμες Apple και το lorvex.app.",
+      "title": "Πολιτική απορρήτου Lorvex", "lead": "Τοπική αποθήκευση κατά προτεραιότητα, προαιρετικός συγχρονισμός iCloud και σαφή όρια για εξωτερικούς βοηθούς τεχνητής νοημοσύνης.",
+      "translation_notice": "Το αγγλικό κείμενο είναι η επίσημη έκδοση αυτής της πολιτικής.",
+      "summary_title": "Πεδίο εφαρμογής και αποθηκευμένα δεδομένα", "summary_body": "Αυτή η πολιτική καλύπτει το Lorvex για πλατφόρμες Apple και το lorvex.app. Το Lorvex αποθηκεύει τα δεδομένα προγραμματισμού σε μια τοπική βάση SQLite στη συσκευή σου. Σε αυτά περιλαμβάνονται εργασίες, λίστες, ετικέτες, συνήθειες, καθημερινές ενημερώσεις, ανασκοπήσεις, συμβάντα ημερολογίου που δημιουργεί το Lorvex, ένα τοπικό στη συσκευή αντίγραφο των εγγραφών ημερολογίου στις οποίες επιτρέπεις πρόσβαση, μνήμη AI, ρυθμίσεις και το αρχείο δραστηριότητας AI.",
+      "services_title": "iCloud και υπηρεσίες Apple", "services_body": "Ο συγχρονισμός iCloud είναι προαιρετικός. Όταν ενεργοποιείται, οι εγγραφές του Lorvex συγχρονίζονται μέσω της ιδιωτικής βάσης CloudKit στον λογαριασμό Apple σου. Με άδεια, το Lorvex διαβάζει δεδομένα ημερολογίου μέσω EventKit και προγραμματίζει τοπικές ειδοποιήσεις. Στο macOS μπορεί επίσης να γράφει συμβάντα που δημιουργεί το Lorvex σε ειδικό ημερολόγιο συστήματος· τα συμβάντα παρόχων ημερολογίου παραμένουν μόνο για ανάγνωση. Οι επιτρεπόμενες εξωτερικές εγγραφές ημερολογίου αντιγράφονται μόνο τοπικά στη συσκευή για προβολή και προγραμματισμό και δεν αντιγράφονται στο Lorvex CloudKit. Ισχύουν οι αντίστοιχες πολιτικές της Apple και των παρόχων ημερολογίου.",
+      "ai_title": "Βοηθοί AI και MCP", "ai_body": "Η ενσωμάτωση AI είναι προαιρετική. Το Lorvex δεν περιλαμβάνει φιλοξενούμενο μοντέλο AI. Αν συνδέσετε εξωτερικό βοηθό μέσω MCP, ο πελάτης έχει πρόσβαση μόνο στα εργαλεία που εκθέτετε και μπορεί να στείλει το ζητούμενο περιεχόμενο στον πάροχό του. Ισχύουν οι όροι και η πολιτική απορρήτου του παρόχου. Το Lorvex καταγράφει εγγραφές που ξεκινά η AI· το αρχείο ακολουθεί την επιλεγμένη ρύθμιση συγχρονισμού.",
+      "tracking_title": "Αναλυτικά, διαφήμιση και ιστότοπος", "tracking_body": "Το Lorvex δεν περιλαμβάνει αναλυτικά συμπεριφοράς, διαφημίσεις ή SDK παρακολούθησης και δεν πουλά προσωπικά δεδομένα. Το lorvex.app είναι στατικός ιστότοπος που δεν ορίζει σκόπιμα cookies παρακολούθησης ούτε εκτελεί σενάρια αναλυτικών. Ο πάροχος φιλοξενίας μπορεί να επεξεργάζεται συνήθη δεδομένα δικτυακών αιτημάτων βάσει της πολιτικής του.",
+      "control_title": "Διατήρηση και έλεγχοι", "control_body": "Μπορείτε να διαγράψετε εγγραφές, να απενεργοποιήσετε τον συγχρονισμό, να ανακαλέσετε δικαιώματα συστήματος και να εξαγάγετε δεδομένα από την εφαρμογή. Η απενεργοποίηση σταματά νέο συγχρονισμό, αλλά δεν διαγράφει από μόνη της υπάρχοντα δεδομένα iCloud. Εξαγωγές, αντίγραφα ασφαλείας και δεδομένα σε εξωτερικό πάροχο AI πρέπει να διαχειρίζονται χωριστά.",
+      "children_title": "Παιδιά", "children_body": "Το Lorvex είναι γενική εφαρμογή παραγωγικότητας και δεν απευθύνεται σε παιδιά κάτω των 13 ετών. Ο προγραμματιστής δεν συλλέγει εν γνώσει του προσωπικές πληροφορίες παιδιών μέσω υπηρεσιών που λειτουργεί το Lorvex.",
+      "changes_title": "Αλλαγές πολιτικής", "changes_body": "Ουσιαστικές αλλαγές θα δημοσιεύονται σε αυτό το URL με νέα ημερομηνία ενημέρωσης. Η συνέχιση χρήσης μετά την ενημέρωση υπόκειται στην αναθεωρημένη πολιτική.",
+      "contact_title": "Επικοινωνία", "contact_body": "Για υποστήριξη ή ερωτήσεις απορρήτου χρησιμοποιήστε τη δημόσια σελίδα υποστήριξης. Μην περιλαμβάνετε προσωπικά δεδομένα σε δημόσιο Issue· χρησιμοποιήστε το ιδιωτικό κανάλι ασφάλειας για ευαίσθητες αναφορές.", "support_button": "Άνοιγμα υποστήριξης"
+    },
+    "support": {
+      "meta_title": "Lorvex / Υποστήριξη", "meta_description": "Επίσημες πληροφορίες υποστήριξης και επικοινωνίας για χρήστες Lorvex και έλεγχο App Store.",
+      "title": "Υποστήριξη Lorvex", "lead": "Επίσημα κανάλια βοήθειας, απορρήτου και ασφάλειας για το Lorvex σε πλατφόρμες Apple.",
+      "help_title": "Λήψη βοήθειας", "issues_title": "Ερωτήσεις και αναφορές σφαλμάτων", "issues_body": "Η δημόσια υποστήριξη παρέχεται στο Lorvex Issue tracker που συντηρεί ο Boyu Gou. Χρησιμοποιήστε το για ερωτήσεις, αιτήματα λειτουργιών και αναπαραγώγιμα σφάλματα. Μη δημοσιεύετε προσωπικά δεδομένα ή εξαγωγές βάσης.", "issues_button": "Άνοιγμα GitHub Issues",
+      "security_title": "Αναφορές ασφάλειας", "private_tag": "Ιδιωτικό", "security_body": "Για ευπάθεια ή αναφορά με ευαίσθητες λεπτομέρειες χρησιμοποιήστε την ιδιωτική αναφορά ευπαθειών του GitHub. Μην αποκαλύπτετε λεπτομέρειες εκμετάλλευσης σε δημόσιο Issue.", "security_button": "Ιδιωτική αναφορά ευπάθειας",
+      "privacy_title": "Ερωτήσεις απορρήτου", "privacy_body": "Διαβάστε την πολιτική απορρήτου για λεπτομέρειες σχετικά με τοπικά δεδομένα, iCloud, υπηρεσίες Apple και εξωτερικούς βοηθούς AI.", "privacy_button": "Ανάγνωση πολιτικής απορρήτου",
+      "report_title": "Τι να συμπεριλάβετε", "report_body": "Συμπεριλάβετε έκδοση και build του Lorvex, συσκευή και έκδοση λειτουργικού, αναμενόμενη και πραγματική συμπεριφορά και ακριβή βήματα αναπαραγωγής. Προσθέστε στιγμιότυπα μόνο αφού αφαιρέσετε ευαίσθητο περιεχόμενο. Για προβλήματα συγχρονισμού, πείτε αν είναι ενεργό το iCloud και περιγράψτε την ορατή κατάσταση λογαριασμού· μην κοινοποιείτε ποτέ διαπιστευτήρια.",
+      "links_title": "Χρήσιμοι σύνδεσμοι", "downloads": "Λήψεις", "trust": "Μοντέλο εμπιστοσύνης", "changelog": "Αρχείο αλλαγών", "developer": "Προφίλ προγραμματιστή"
+    }
+  },
+  "ko": {
+    "common": { "support": "지원", "privacy": "개인정보", "updated": "최종 업데이트" },
+    "privacy": {
+      "meta_title": "Lorvex / 개인정보 처리방침", "meta_description": "Apple 플랫폼의 Lorvex와 lorvex.app에 적용되는 개인정보 처리방침입니다.",
+      "title": "Lorvex 개인정보 처리방침", "lead": "로컬 우선 저장, 선택적 iCloud 동기화, 외부 AI 도우미와의 명확한 데이터 경계.",
+      "translation_notice": "이 방침은 영어 원문을 공식 버전으로 합니다.",
+      "summary_title": "적용 범위 및 저장 데이터", "summary_body": "이 정책은 Apple 플랫폼용 Lorvex와 lorvex.app에 적용됩니다. Lorvex는 계획 데이터를 기기의 로컬 SQLite 데이터베이스에 저장합니다. 여기에는 작업, 목록, 태그, 습관, 일일 브리핑, 리뷰, Lorvex가 만든 캘린더 이벤트, 사용자가 접근을 허용한 캘린더 레코드의 기기 내 로컬 미러, AI 메모리, 설정 및 AI 활동 로그가 포함됩니다.",
+      "services_title": "iCloud 및 Apple 서비스", "services_body": "iCloud 동기화는 선택 사항입니다. 활성화하면 Lorvex 소유 레코드가 Apple 계정의 비공개 CloudKit 데이터베이스를 통해 동기화됩니다. 권한이 있으면 Lorvex는 EventKit을 통해 캘린더 데이터를 읽고 로컬 알림을 예약합니다. macOS에서는 Lorvex가 만든 이벤트를 전용 시스템 캘린더에 쓸 수도 있으며, 캘린더 제공업체의 이벤트는 읽기 전용으로 유지됩니다. 허용된 외부 캘린더 레코드는 표시와 계획을 위해 기기에만 로컬로 미러링되며 Lorvex CloudKit으로 복사되지 않습니다. Apple과 캘린더 제공업체의 각 정책이 적용됩니다.",
+      "ai_title": "AI 도우미 및 MCP", "ai_body": "AI 연동은 선택 사항입니다. Lorvex에는 호스팅 AI 모델이 포함되어 있지 않습니다. MCP로 외부 도우미를 연결하면 해당 클라이언트는 사용자가 공개한 앱 도구에만 접근할 수 있으며 요청된 내용을 자체 제공자에게 보낼 수 있습니다. 해당 제공자의 약관과 개인정보 처리방침이 적용됩니다. Lorvex는 AI가 시작한 쓰기 작업을 변경 기록에 남기며, 이 기록은 선택한 동기화 설정을 따릅니다.",
+      "tracking_title": "분석, 광고 및 웹사이트", "tracking_body": "Lorvex에는 행동 분석, 광고 또는 추적 SDK가 없으며 개인정보를 판매하지 않습니다. lorvex.app은 정적 웹사이트로서 의도적으로 추적 쿠키를 설정하거나 분석 스크립트를 실행하지 않습니다. 호스팅 제공자는 자체 방침에 따라 일반 네트워크 요청 데이터를 처리할 수 있습니다.",
+      "control_title": "보관 및 사용자 제어", "control_body": "앱에서 기록 삭제, 동기화 끄기, 시스템 권한 철회, 데이터 내보내기를 할 수 있습니다. 동기화를 끄면 새 동기화가 중단되지만 기존 iCloud 데이터가 자동으로 삭제되지는 않습니다. 내보낸 파일, 백업, 외부 AI 제공자가 보유한 데이터는 별도로 관리해야 합니다.",
+      "children_title": "아동", "children_body": "Lorvex는 일반 생산성 앱이며 13세 미만 아동을 대상으로 하지 않습니다. 개발자는 Lorvex가 운영하는 서비스를 통해 아동의 개인정보를 고의로 수집하지 않습니다.",
+      "changes_title": "방침 변경", "changes_body": "중요한 변경은 수정된 업데이트 날짜와 함께 이 URL에 게시됩니다. 업데이트 후 계속 사용하면 개정된 방침이 적용됩니다.",
+      "contact_title": "문의", "contact_body": "지원 또는 개인정보 관련 질문은 공개 지원 페이지를 이용하세요. 공개 Issue에 개인정보를 포함하지 말고, 민감한 보고는 비공개 보안 채널을 사용하세요.", "support_button": "지원 열기"
+    },
+    "support": {
+      "meta_title": "Lorvex / 지원", "meta_description": "Lorvex 사용자와 App Store 심사를 위한 공식 지원 및 연락처 정보입니다.",
+      "title": "Lorvex 지원", "lead": "Apple 플랫폼용 Lorvex의 공식 도움말, 개인정보 및 보안 채널입니다.",
+      "help_title": "도움 받기", "issues_title": "질문 및 버그 신고", "issues_body": "공개 지원은 Boyu Gou가 관리하는 Lorvex Issue 추적기에서 제공합니다. 질문, 기능 요청, 재현 가능한 버그에 이용하세요. 개인정보나 데이터베이스 내보내기 파일을 게시하지 마세요.", "issues_button": "GitHub Issues 열기",
+      "security_title": "보안 신고", "private_tag": "비공개", "security_body": "취약점 또는 민감한 세부정보가 포함된 신고에는 GitHub 비공개 취약점 신고를 사용하세요. 공개 Issue에 악용 방법을 공개하지 마세요.", "security_button": "취약점 비공개 신고",
+      "privacy_title": "개인정보 질문", "privacy_body": "로컬 데이터, iCloud, Apple 서비스, 외부 AI 도우미에 관한 자세한 내용은 개인정보 처리방침을 확인하세요.", "privacy_button": "개인정보 처리방침 읽기",
+      "report_title": "신고에 포함할 내용", "report_body": "Lorvex 버전과 빌드, 기기와 OS 버전, 예상 동작과 실제 동작, 정확한 재현 절차를 포함하세요. 민감한 내용을 지운 뒤에만 스크린샷을 추가하세요. 동기화 문제는 iCloud 활성화 여부와 화면에 보이는 계정 상태를 설명하고, 인증 정보는 절대 공유하지 마세요.",
+      "links_title": "유용한 링크", "downloads": "다운로드", "trust": "신뢰 모델", "changelog": "변경 기록", "developer": "개발자 프로필"
+    }
+  },
+  "id": {
+    "common": { "support": "Dukungan", "privacy": "Privasi", "updated": "Terakhir diperbarui" },
+    "privacy": {
+      "meta_title": "Lorvex / Kebijakan Privasi", "meta_description": "Kebijakan privasi Lorvex pada platform Apple dan lorvex.app.",
+      "title": "Kebijakan Privasi Lorvex", "lead": "Penyimpanan yang mengutamakan perangkat, sinkronisasi iCloud opsional, dan batas yang jelas untuk asisten AI eksternal.",
+      "translation_notice": "Teks bahasa Inggris adalah versi resmi kebijakan ini.",
+      "summary_title": "Cakupan dan data yang disimpan", "summary_body": "Kebijakan ini mencakup Lorvex untuk platform Apple dan lorvex.app. Lorvex menyimpan data perencanaan dalam basis data SQLite lokal di perangkat Anda. Data ini mencakup tugas, daftar, tag, kebiasaan, briefing harian, ulasan, acara kalender yang dibuat Lorvex, cermin lokal di perangkat dari catatan kalender yang Anda izinkan untuk diakses, memori AI, pengaturan, dan log Aktivitas AI.",
+      "services_title": "iCloud dan layanan Apple", "services_body": "Sinkronisasi iCloud bersifat opsional. Saat diaktifkan, catatan milik Lorvex disinkronkan melalui basis data CloudKit privat di akun Apple Anda. Dengan izin, Lorvex membaca data kalender melalui EventKit dan menjadwalkan notifikasi lokal. Di macOS, Lorvex juga dapat menulis acara buatan Lorvex ke kalender sistem khusus; acara milik penyedia kalender tetap hanya-baca. Catatan kalender eksternal yang diizinkan hanya dicerminkan secara lokal di perangkat untuk tampilan dan perencanaan serta tidak disalin ke Lorvex CloudKit. Kebijakan Apple dan penyedia kalender masing-masing berlaku.",
+      "ai_title": "Asisten AI dan MCP", "ai_body": "Integrasi AI bersifat opsional. Lorvex tidak menyertakan model AI yang dihosting. Jika Anda menghubungkan asisten eksternal lewat MCP, klien itu hanya dapat mengakses alat aplikasi yang Anda buka dan dapat mengirim konten yang diminta kepada penyedianya. Ketentuan dan kebijakan privasi penyedia tersebut berlaku. Lorvex mencatat penulisan yang dimulai AI; catatan itu mengikuti pengaturan sinkronisasi yang dipilih.",
+      "tracking_title": "Analitik, iklan, dan situs web", "tracking_body": "Lorvex tidak menyertakan analitik perilaku, iklan, atau SDK pelacakan dan tidak menjual data pribadi. lorvex.app adalah situs statis yang tidak sengaja memasang cookie pelacakan atau menjalankan skrip analitik. Penyedia hosting dapat memproses data permintaan jaringan biasa sesuai kebijakannya.",
+      "control_title": "Penyimpanan dan kendali Anda", "control_body": "Anda dapat menghapus catatan, mematikan sinkronisasi, mencabut izin sistem, dan mengekspor data dari aplikasi. Mematikan sinkronisasi menghentikan sinkronisasi baru, tetapi tidak dengan sendirinya menghapus data iCloud yang sudah ada. Ekspor, cadangan, dan data yang dipegang penyedia AI eksternal harus dikelola secara terpisah.",
+      "children_title": "Anak-anak", "children_body": "Lorvex adalah aplikasi produktivitas umum dan tidak ditujukan kepada anak di bawah 13 tahun. Pengembang tidak dengan sengaja mengumpulkan informasi pribadi anak melalui layanan yang dioperasikan Lorvex.",
+      "changes_title": "Perubahan kebijakan", "changes_body": "Perubahan penting akan dipublikasikan di URL ini dengan tanggal pembaruan baru. Penggunaan berkelanjutan setelah pembaruan tunduk pada kebijakan yang direvisi.",
+      "contact_title": "Kontak", "contact_body": "Untuk dukungan atau pertanyaan privasi, gunakan halaman dukungan publik. Jangan sertakan data pribadi dalam Issue publik; gunakan saluran keamanan privat untuk laporan sensitif.", "support_button": "Buka Dukungan"
+    },
+    "support": {
+      "meta_title": "Lorvex / Dukungan", "meta_description": "Informasi dukungan dan kontak resmi untuk pengguna Lorvex dan peninjauan App Store.",
+      "title": "Dukungan Lorvex", "lead": "Saluran bantuan, privasi, dan keamanan resmi untuk Lorvex pada platform Apple.",
+      "help_title": "Dapatkan bantuan", "issues_title": "Pertanyaan dan laporan bug", "issues_body": "Dukungan publik ditangani melalui pelacak Issue Lorvex yang dikelola Boyu Gou. Gunakan untuk pertanyaan, permintaan fitur, dan bug yang dapat direproduksi. Jangan memposting data pribadi atau ekspor basis data.", "issues_button": "Buka GitHub Issues",
+      "security_title": "Laporan keamanan", "private_tag": "Privat", "security_body": "Untuk kerentanan atau laporan yang berisi detail sensitif, gunakan pelaporan kerentanan privat GitHub. Jangan ungkapkan detail eksploitasi dalam Issue publik.", "security_button": "Laporkan Kerentanan Secara Privat",
+      "privacy_title": "Pertanyaan privasi", "privacy_body": "Baca kebijakan privasi untuk rincian tentang data lokal, iCloud, layanan Apple, dan asisten AI eksternal.", "privacy_button": "Baca Kebijakan Privasi",
+      "report_title": "Yang perlu disertakan", "report_body": "Sertakan versi dan build Lorvex, perangkat dan versi OS, perilaku yang diharapkan dan aktual, serta langkah reproduksi yang tepat. Tambahkan tangkapan layar hanya setelah menghapus konten sensitif. Untuk masalah sinkronisasi, sebutkan apakah iCloud aktif dan jelaskan status akun yang terlihat; jangan pernah membagikan kredensial.",
+      "links_title": "Tautan berguna", "downloads": "Unduhan", "trust": "Model kepercayaan", "changelog": "Catatan perubahan", "developer": "Profil pengembang"
+    }
+  },
+  "tr": {
+    "common": { "support": "Destek", "privacy": "Gizlilik", "updated": "Son güncelleme" },
+    "privacy": {
+      "meta_title": "Lorvex / Gizlilik Politikası", "meta_description": "Apple platformlarındaki Lorvex ve lorvex.app için gizlilik politikası.",
+      "title": "Lorvex Gizlilik Politikası", "lead": "Önce yerel depolama, isteğe bağlı iCloud eşzamanlama ve harici AI asistanları için açık sınırlar.",
+      "translation_notice": "Bu politikanın İngilizce metni resmi sürümdür.",
+      "summary_title": "Kapsam ve saklanan veriler", "summary_body": "Bu politika Apple platformlarındaki Lorvex’i ve lorvex.app’i kapsar. Lorvex planlama verilerini aygıtınızdaki yerel bir SQLite veritabanında saklar. Buna görevler, listeler, etiketler, alışkanlıklar, günlük brifingler, değerlendirmeler, Lorvex tarafından oluşturulan takvim etkinlikleri, erişmesine izin verdiğiniz takvim kayıtlarının aygıttaki yerel yansısı, AI belleği, ayarlar ve AI Etkinlik günlüğü dahildir.",
+      "services_title": "iCloud ve Apple hizmetleri", "services_body": "iCloud eşzamanlama isteğe bağlıdır. Etkinleştirildiğinde Lorvex’e ait kayıtlar Apple hesabınızdaki özel CloudKit veritabanı üzerinden eşzamanlanır. İzin verdiğinizde Lorvex EventKit üzerinden takvim verilerini okur ve yerel bildirimler planlar. macOS’ta Lorvex tarafından oluşturulan etkinlikleri özel bir sistem takvimine de yazabilir; takvim sağlayıcılarının etkinlikleri salt okunur kalır. İzin verilen harici takvim kayıtları yalnızca görüntüleme ve planlama için aygıtta yerel olarak yansıtılır ve Lorvex CloudKit’e kopyalanmaz. Apple’ın ve takvim sağlayıcılarının kendi politikaları geçerlidir.",
+      "ai_title": "AI asistanları ve MCP", "ai_body": "AI entegrasyonu isteğe bağlıdır. Lorvex barındırılan bir AI modeli içermez. MCP ile harici asistan bağlarsanız, istemci yalnızca açtığınız uygulama araçlarına erişebilir ve istenen içeriği kendi sağlayıcısına gönderebilir. O sağlayıcının koşulları ve gizlilik politikası geçerlidir. Lorvex, AI tarafından başlatılan yazma işlemlerini değişiklik günlüğüne kaydeder; günlük seçtiğiniz eşzamanlama ayarını izler.",
+      "tracking_title": "Analiz, reklam ve web sitesi", "tracking_body": "Lorvex davranış analizi, reklam veya izleme SDK'sı içermez ve kişisel veri satmaz. lorvex.app, bilerek izleme çerezi ayarlamayan ve analiz betiği çalıştırmayan statik bir sitedir. Barındırma sağlayıcısı olağan ağ isteği verilerini kendi politikasına göre işleyebilir.",
+      "control_title": "Saklama ve kontrolleriniz", "control_body": "Uygulamada kayıtları silebilir, eşzamanlamayı kapatabilir, sistem izinlerini geri çekebilir ve veri dışa aktarabilirsiniz. Eşzamanlamayı kapatmak yeni eşzamanlamayı durdurur ancak mevcut iCloud verilerini kendiliğinden silmez. Dışa aktarımlar, yedekler ve harici AI sağlayıcısındaki veriler ayrı yönetilmelidir.",
+      "children_title": "Çocuklar", "children_body": "Lorvex genel bir verimlilik uygulamasıdır ve 13 yaş altı çocuklara yönelik değildir. Geliştirici, Lorvex tarafından işletilen hizmetler üzerinden çocukların kişisel bilgilerini bilerek toplamaz.",
+      "changes_title": "Politika değişiklikleri", "changes_body": "Önemli değişiklikler yeni güncelleme tarihiyle bu URL'de yayımlanır. Güncellemeden sonra kullanmaya devam etmek, revize politikaya tabidir.",
+      "contact_title": "İletişim", "contact_body": "Destek veya gizlilik soruları için herkese açık destek sayfasını kullanın. Herkese açık bir Issue'ya kişisel veri eklemeyin; hassas raporlar için özel güvenlik kanalını kullanın.", "support_button": "Desteği Aç"
+    },
+    "support": {
+      "meta_title": "Lorvex / Destek", "meta_description": "Lorvex kullanıcıları ve App Store incelemesi için resmi destek ve iletişim bilgileri.",
+      "title": "Lorvex Destek", "lead": "Apple platformlarında Lorvex için resmi yardım, gizlilik ve güvenlik kanalları.",
+      "help_title": "Yardım alın", "issues_title": "Sorular ve hata raporları", "issues_body": "Herkese açık destek, Boyu Gou tarafından yönetilen Lorvex Issue izleyicisinde sağlanır. Sorular, özellik istekleri ve yeniden üretilebilir hatalar için kullanın. Kişisel veri veya veritabanı dışa aktarımı yayımlamayın.", "issues_button": "GitHub Issues'ı Aç",
+      "security_title": "Güvenlik raporları", "private_tag": "Özel", "security_body": "Güvenlik açığı veya hassas ayrıntı içeren raporlar için GitHub özel güvenlik açığı raporlamasını kullanın. Herkese açık bir Issue'da istismar ayrıntılarını açıklamayın.", "security_button": "Güvenlik Açığını Özel Bildir",
+      "privacy_title": "Gizlilik soruları", "privacy_body": "Yerel veriler, iCloud, Apple hizmetleri ve harici AI asistanları hakkında ayrıntılar için gizlilik politikasını okuyun.", "privacy_button": "Gizlilik Politikasını Oku",
+      "report_title": "Neleri eklemelisiniz", "report_body": "Lorvex sürümü ve yapısı, cihaz ve OS sürümü, beklenen ve gerçekleşen davranış ile tam yeniden üretme adımlarını ekleyin. Ekran görüntülerini yalnızca hassas içeriği kaldırdıktan sonra ekleyin. Eşzamanlama sorunlarında iCloud'un açık olup olmadığını ve görünür hesap durumunu açıklayın; kimlik bilgilerini asla paylaşmayın.",
+      "links_title": "Yararlı bağlantılar", "downloads": "İndirmeler", "trust": "Güven modeli", "changelog": "Değişiklik günlüğü", "developer": "Geliştirici profili"
+    }
+  },
+  "vi": {
+    "common": { "support": "Hỗ trợ", "privacy": "Quyền riêng tư", "updated": "Cập nhật lần cuối" },
+    "privacy": {
+      "meta_title": "Lorvex / Chính sách quyền riêng tư", "meta_description": "Chính sách quyền riêng tư của Lorvex trên nền tảng Apple và lorvex.app.",
+      "title": "Chính sách quyền riêng tư Lorvex", "lead": "Ưu tiên lưu trữ cục bộ, đồng bộ iCloud tùy chọn và ranh giới rõ ràng với trợ lý AI bên ngoài.",
+      "translation_notice": "Văn bản tiếng Anh là phiên bản chính thức của chính sách này.",
+      "summary_title": "Phạm vi và dữ liệu được lưu", "summary_body": "Chính sách này áp dụng cho Lorvex trên các nền tảng Apple và lorvex.app. Lorvex lưu dữ liệu lập kế hoạch trong cơ sở dữ liệu SQLite cục bộ trên thiết bị của bạn. Dữ liệu này gồm công việc, danh sách, thẻ, thói quen, tóm tắt hằng ngày, đánh giá, sự kiện lịch do Lorvex tạo, bản sao cục bộ trên thiết bị của các bản ghi lịch mà bạn cho phép truy cập, bộ nhớ AI, cài đặt và nhật ký Hoạt động AI.",
+      "services_title": "iCloud và dịch vụ Apple", "services_body": "Đồng bộ iCloud là tùy chọn. Khi bật, các bản ghi thuộc Lorvex được đồng bộ qua cơ sở dữ liệu CloudKit riêng tư trong tài khoản Apple của bạn. Khi được cấp quyền, Lorvex đọc dữ liệu lịch qua EventKit và lên lịch thông báo cục bộ. Trên macOS, Lorvex cũng có thể ghi các sự kiện do Lorvex tạo vào một lịch hệ thống riêng; sự kiện của nhà cung cấp lịch vẫn chỉ đọc. Các bản ghi lịch bên ngoài được cho phép chỉ được phản chiếu cục bộ trên thiết bị để hiển thị và lập kế hoạch, không được sao chép vào Lorvex CloudKit. Chính sách riêng của Apple và nhà cung cấp lịch được áp dụng.",
+      "ai_title": "Trợ lý AI và MCP", "ai_body": "Tích hợp AI là tùy chọn. Lorvex không chứa mô hình AI được lưu trữ. Nếu bạn kết nối trợ lý bên ngoài qua MCP, máy khách đó chỉ truy cập được các công cụ ứng dụng bạn công khai và có thể gửi nội dung được yêu cầu cho nhà cung cấp của họ. Điều khoản và chính sách quyền riêng tư của nhà cung cấp đó được áp dụng. Lorvex ghi lại các thao tác ghi do AI khởi tạo; nhật ký tuân theo cài đặt đồng bộ bạn chọn.",
+      "tracking_title": "Phân tích, quảng cáo và trang web", "tracking_body": "Lorvex không chứa phân tích hành vi, quảng cáo hoặc SDK theo dõi và không bán dữ liệu cá nhân. lorvex.app là trang web tĩnh, không cố ý đặt cookie theo dõi hay chạy tập lệnh phân tích. Nhà cung cấp lưu trữ có thể xử lý dữ liệu yêu cầu mạng thông thường theo chính sách của họ.",
+      "control_title": "Lưu giữ và quyền kiểm soát", "control_body": "Bạn có thể xóa bản ghi, tắt đồng bộ, thu hồi quyền hệ thống và xuất dữ liệu trong ứng dụng. Tắt đồng bộ sẽ dừng đồng bộ mới nhưng không tự xóa dữ liệu iCloud hiện có. Tệp xuất, bản sao lưu và dữ liệu do nhà cung cấp AI bên ngoài giữ phải được quản lý riêng.",
+      "children_title": "Trẻ em", "children_body": "Lorvex là ứng dụng năng suất chung và không hướng đến trẻ em dưới 13 tuổi. Nhà phát triển không chủ ý thu thập thông tin cá nhân của trẻ em qua các dịch vụ do Lorvex vận hành.",
+      "changes_title": "Thay đổi chính sách", "changes_body": "Thay đổi quan trọng sẽ được công bố tại URL này cùng ngày cập nhật mới. Việc tiếp tục sử dụng sau khi cập nhật chịu sự điều chỉnh của chính sách sửa đổi.",
+      "contact_title": "Liên hệ", "contact_body": "Để được hỗ trợ hoặc hỏi về quyền riêng tư, hãy dùng trang hỗ trợ công khai. Không đưa dữ liệu cá nhân vào Issue công khai; hãy dùng kênh bảo mật riêng tư cho báo cáo nhạy cảm.", "support_button": "Mở trang hỗ trợ"
+    },
+    "support": {
+      "meta_title": "Lorvex / Hỗ trợ", "meta_description": "Thông tin hỗ trợ và liên hệ chính thức cho người dùng Lorvex và quá trình xét duyệt App Store.",
+      "title": "Hỗ trợ Lorvex", "lead": "Các kênh trợ giúp, quyền riêng tư và bảo mật chính thức cho Lorvex trên nền tảng Apple.",
+      "help_title": "Nhận trợ giúp", "issues_title": "Câu hỏi và báo lỗi", "issues_body": "Hỗ trợ công khai được thực hiện trong trình theo dõi Issue Lorvex do Boyu Gou duy trì. Hãy dùng để hỏi, đề xuất tính năng và báo lỗi có thể tái hiện. Không đăng dữ liệu cá nhân hoặc tệp xuất cơ sở dữ liệu.", "issues_button": "Mở GitHub Issues",
+      "security_title": "Báo cáo bảo mật", "private_tag": "Riêng tư", "security_body": "Với lỗ hổng hoặc báo cáo có chi tiết nhạy cảm, hãy dùng tính năng báo cáo lỗ hổng riêng tư của GitHub. Không công khai chi tiết khai thác trong Issue công khai.", "security_button": "Báo cáo lỗ hổng riêng tư",
+      "privacy_title": "Câu hỏi về quyền riêng tư", "privacy_body": "Đọc chính sách quyền riêng tư để biết chi tiết về dữ liệu cục bộ, iCloud, dịch vụ Apple và trợ lý AI bên ngoài.", "privacy_button": "Đọc chính sách quyền riêng tư",
+      "report_title": "Thông tin cần cung cấp", "report_body": "Hãy nêu phiên bản và bản dựng Lorvex, thiết bị và phiên bản hệ điều hành, hành vi mong đợi và thực tế, cùng các bước tái hiện chính xác. Chỉ thêm ảnh chụp màn hình sau khi xóa nội dung nhạy cảm. Với lỗi đồng bộ, cho biết iCloud có bật hay không và mô tả trạng thái tài khoản hiển thị; tuyệt đối không chia sẻ thông tin đăng nhập.",
+      "links_title": "Liên kết hữu ích", "downloads": "Tải xuống", "trust": "Mô hình tin cậy", "changelog": "Nhật ký thay đổi", "developer": "Hồ sơ nhà phát triển"
+    }
+  },
+  "th": {
+    "common": { "support": "การช่วยเหลือ", "privacy": "ความเป็นส่วนตัว", "updated": "อัปเดตล่าสุด" },
+    "privacy": {
+      "meta_title": "Lorvex / นโยบายความเป็นส่วนตัว", "meta_description": "นโยบายความเป็นส่วนตัวของ Lorvex บนแพลตฟอร์ม Apple และ lorvex.app",
+      "title": "นโยบายความเป็นส่วนตัวของ Lorvex", "lead": "จัดเก็บในอุปกรณ์เป็นหลัก ซิงค์ iCloud ได้ตามต้องการ และกำหนดขอบเขตที่ชัดเจนสำหรับผู้ช่วย AI ภายนอก",
+      "translation_notice": "ข้อความภาษาอังกฤษเป็นฉบับทางการของนโยบายนี้",
+      "summary_title": "ขอบเขตและข้อมูลที่จัดเก็บ", "summary_body": "นโยบายนี้ครอบคลุม Lorvex สำหรับแพลตฟอร์ม Apple และ lorvex.app Lorvex เก็บข้อมูลการวางแผนไว้ในฐานข้อมูล SQLite บนอุปกรณ์ของคุณ ซึ่งรวมถึงงาน รายการ แท็ก นิสัย บรีฟรายวัน บททบทวน กิจกรรมปฏิทินที่ Lorvex สร้าง สำเนาภายในอุปกรณ์ของระเบียนปฏิทินที่คุณอนุญาตให้เข้าถึง หน่วยความจำ AI การตั้งค่า และบันทึกกิจกรรม AI",
+      "services_title": "iCloud และบริการของ Apple", "services_body": "การซิงค์ iCloud เป็นทางเลือก เมื่อเปิดใช้ ระเบียนที่เป็นของ Lorvex จะซิงค์ผ่านฐานข้อมูล CloudKit ส่วนตัวในบัญชี Apple ของคุณ เมื่อได้รับอนุญาต Lorvex จะอ่านข้อมูลปฏิทินผ่าน EventKit และกำหนดเวลาการแจ้งเตือนในเครื่อง บน macOS ยังสามารถเขียนกิจกรรมที่ Lorvex สร้างลงในปฏิทินระบบเฉพาะได้ ส่วนกิจกรรมของผู้ให้บริการปฏิทินจะยังเป็นแบบอ่านอย่างเดียว ระเบียนปฏิทินภายนอกที่ได้รับอนุญาตจะทำสำเนาเฉพาะบนอุปกรณ์เพื่อการแสดงผลและวางแผน และจะไม่ถูกคัดลอกไปยัง Lorvex CloudKit โดยนโยบายของ Apple และผู้ให้บริการปฏิทินยังคงมีผล",
+      "ai_title": "ผู้ช่วย AI และ MCP", "ai_body": "การเชื่อมต่อ AI เป็นตัวเลือก Lorvex ไม่มีโมเดล AI ที่โฮสต์ไว้ หากเชื่อมต่อผู้ช่วยภายนอกผ่าน MCP ไคลเอนต์นั้นจะเข้าถึงได้เฉพาะเครื่องมือที่คุณเปิดให้ใช้ และอาจส่งเนื้อหาที่ร้องขอไปยังผู้ให้บริการของตน ข้อกำหนดและนโยบายความเป็นส่วนตัวของผู้ให้บริการนั้นมีผลใช้บังคับ Lorvex บันทึกการเขียนที่ AI เริ่มต้นไว้ในบันทึกการเปลี่ยนแปลง ซึ่งเป็นไปตามการตั้งค่าการซิงค์ที่คุณเลือก",
+      "tracking_title": "การวิเคราะห์ โฆษณา และเว็บไซต์", "tracking_body": "Lorvex ไม่มีการวิเคราะห์พฤติกรรม โฆษณา หรือ SDK ติดตาม และไม่ขายข้อมูลส่วนบุคคล lorvex.app เป็นเว็บไซต์แบบคงที่ซึ่งไม่ตั้งคุกกี้ติดตามหรือเรียกใช้สคริปต์วิเคราะห์โดยเจตนา ผู้ให้บริการโฮสติ้งอาจประมวลผลข้อมูลคำขอเครือข่ายทั่วไปตามนโยบายของตน",
+      "control_title": "การเก็บรักษาและการควบคุม", "control_body": "คุณสามารถลบระเบียน ปิดการซิงค์ ถอนสิทธิ์ระบบ และส่งออกข้อมูลจากแอป การปิดการซิงค์จะหยุดการซิงค์ใหม่แต่ไม่ลบข้อมูล iCloud ที่มีอยู่โดยอัตโนมัติ ไฟล์ส่งออก ข้อมูลสำรอง และข้อมูลที่ผู้ให้บริการ AI ภายนอกถืออยู่ต้องจัดการแยกกัน",
+      "children_title": "เด็ก", "children_body": "Lorvex เป็นแอปเพิ่มประสิทธิภาพทั่วไปและไม่ได้มุ่งเป้าไปที่เด็กอายุต่ำกว่า 13 ปี นักพัฒนาไม่ตั้งใจเก็บข้อมูลส่วนบุคคลของเด็กผ่านบริการที่ Lorvex ดำเนินการ",
+      "changes_title": "การเปลี่ยนแปลงนโยบาย", "changes_body": "การเปลี่ยนแปลงสำคัญจะเผยแพร่ที่ URL นี้พร้อมวันที่อัปเดตใหม่ การใช้งานต่อหลังการอัปเดตอยู่ภายใต้นโยบายฉบับแก้ไข",
+      "contact_title": "ติดต่อ", "contact_body": "สำหรับความช่วยเหลือหรือคำถามด้านความเป็นส่วนตัว ให้ใช้หน้าช่วยเหลือสาธารณะ อย่าใส่ข้อมูลส่วนบุคคลใน Issue สาธารณะ และใช้ช่องทางความปลอดภัยส่วนตัวสำหรับรายงานที่ละเอียดอ่อน", "support_button": "เปิดหน้าช่วยเหลือ"
+    },
+    "support": {
+      "meta_title": "Lorvex / การช่วยเหลือ", "meta_description": "ข้อมูลการช่วยเหลือและการติดต่ออย่างเป็นทางการสำหรับผู้ใช้ Lorvex และการตรวจสอบ App Store",
+      "title": "การช่วยเหลือ Lorvex", "lead": "ช่องทางช่วยเหลือ ความเป็นส่วนตัว และความปลอดภัยอย่างเป็นทางการสำหรับ Lorvex บนแพลตฟอร์ม Apple",
+      "help_title": "รับความช่วยเหลือ", "issues_title": "คำถามและรายงานข้อผิดพลาด", "issues_body": "การช่วยเหลือสาธารณะดำเนินการผ่านตัวติดตาม Issue ของ Lorvex ที่ดูแลโดย Boyu Gou ใช้สำหรับคำถาม คำขอฟีเจอร์ และข้อผิดพลาดที่ทำซ้ำได้ อย่าโพสต์ข้อมูลส่วนบุคคลหรือไฟล์ส่งออกฐานข้อมูล", "issues_button": "เปิด GitHub Issues",
+      "security_title": "รายงานความปลอดภัย", "private_tag": "ส่วนตัว", "security_body": "สำหรับช่องโหว่หรือรายงานที่มีรายละเอียดละเอียดอ่อน ให้ใช้การรายงานช่องโหว่แบบส่วนตัวของ GitHub อย่าเปิดเผยรายละเอียดการโจมตีใน Issue สาธารณะ", "security_button": "รายงานช่องโหว่แบบส่วนตัว",
+      "privacy_title": "คำถามความเป็นส่วนตัว", "privacy_body": "อ่านนโยบายความเป็นส่วนตัวสำหรับรายละเอียดเกี่ยวกับข้อมูลในเครื่อง iCloud บริการ Apple และผู้ช่วย AI ภายนอก", "privacy_button": "อ่านนโยบายความเป็นส่วนตัว",
+      "report_title": "ข้อมูลที่ควรระบุ", "report_body": "ระบุเวอร์ชันและบิลด์ของ Lorvex อุปกรณ์และเวอร์ชันระบบ พฤติกรรมที่คาดหวังและที่เกิดขึ้นจริง และขั้นตอนทำซ้ำที่แน่นอน เพิ่มภาพหน้าจอหลังลบเนื้อหาละเอียดอ่อนแล้วเท่านั้น สำหรับปัญหาการซิงค์ ให้บอกว่าเปิด iCloud หรือไม่และอธิบายสถานะบัญชีที่เห็น ห้ามแชร์ข้อมูลรับรอง",
+      "links_title": "ลิงก์ที่มีประโยชน์", "downloads": "ดาวน์โหลด", "trust": "โมเดลความเชื่อถือ", "changelog": "บันทึกการเปลี่ยนแปลง", "developer": "โปรไฟล์นักพัฒนา"
+    }
+  },
+  "it": {
+    "common": { "support": "Assistenza", "privacy": "Privacy", "updated": "Ultimo aggiornamento" },
+    "privacy": {
+      "meta_title": "Lorvex / Informativa sulla privacy", "meta_description": "Informativa sulla privacy di Lorvex sulle piattaforme Apple e di lorvex.app.",
+      "title": "Informativa sulla privacy di Lorvex", "lead": "Archiviazione locale prioritaria, sincronizzazione iCloud facoltativa e confini chiari per gli assistenti AI esterni.",
+      "translation_notice": "Il testo inglese è la versione ufficiale di questa informativa.",
+      "summary_title": "Ambito e dati archiviati", "summary_body": "Questa informativa copre Lorvex per le piattaforme Apple e lorvex.app. Lorvex archivia i dati di pianificazione in un database SQLite locale sul tuo dispositivo. Sono inclusi attività, elenchi, tag, abitudini, briefing giornalieri, revisioni, eventi di calendario creati da Lorvex, una copia locale sul dispositivo dei record di calendario a cui consenti l’accesso, memoria IA, impostazioni e registro Attività IA.",
+      "services_title": "iCloud e servizi Apple", "services_body": "La sincronizzazione iCloud è facoltativa. Se attivata, i record di proprietà di Lorvex vengono sincronizzati tramite il database CloudKit privato del tuo account Apple. Con il tuo permesso, Lorvex legge i dati del calendario tramite EventKit e programma notifiche locali. Su macOS può anche scrivere gli eventi creati da Lorvex in un calendario di sistema dedicato; gli eventi dei provider di calendario restano in sola lettura. I record di calendari esterni autorizzati vengono replicati solo localmente sul dispositivo per visualizzazione e pianificazione e non sono copiati in Lorvex CloudKit. Si applicano le rispettive politiche di Apple e dei provider di calendario.",
+      "ai_title": "Assistenti AI e MCP", "ai_body": "L'integrazione AI è facoltativa. Lorvex non include un modello AI ospitato. Se colleghi un assistente esterno tramite MCP, quel client può accedere solo agli strumenti che esponi e può inviare i contenuti richiesti al proprio fornitore. Si applicano i termini e l'informativa sulla privacy di quel fornitore. Lorvex registra le scritture avviate dall'AI; il registro segue l'impostazione di sincronizzazione scelta.",
+      "tracking_title": "Analisi, pubblicità e sito web", "tracking_body": "Lorvex non include analisi comportamentali, pubblicità o SDK di tracciamento e non vende dati personali. lorvex.app è un sito statico che non imposta intenzionalmente cookie di tracciamento né esegue script di analisi. Il fornitore di hosting può trattare normali dati delle richieste di rete secondo la propria politica.",
+      "control_title": "Conservazione e controlli", "control_body": "Puoi eliminare record, disattivare la sincronizzazione, revocare permessi di sistema ed esportare dati dall'app. Disattivare la sincronizzazione blocca nuove sincronizzazioni ma non elimina automaticamente i dati iCloud esistenti. Esportazioni, backup e dati detenuti da un fornitore AI esterno devono essere gestiti separatamente.",
+      "children_title": "Minori", "children_body": "Lorvex è un'app generale di produttività e non è rivolta a minori di 13 anni. Lo sviluppatore non raccoglie consapevolmente informazioni personali di minori tramite servizi gestiti da Lorvex.",
+      "changes_title": "Modifiche all'informativa", "changes_body": "Le modifiche sostanziali saranno pubblicate a questo URL con una nuova data di aggiornamento. L'uso continuato dopo un aggiornamento è soggetto all'informativa rivista.",
+      "contact_title": "Contatti", "contact_body": "Per assistenza o domande sulla privacy usa la pagina pubblica di assistenza. Non inserire dati personali in una Issue pubblica; usa il canale di sicurezza privato per segnalazioni sensibili.", "support_button": "Apri assistenza"
+    },
+    "support": {
+      "meta_title": "Lorvex / Assistenza", "meta_description": "Informazioni ufficiali di assistenza e contatto per gli utenti Lorvex e la revisione App Store.",
+      "title": "Assistenza Lorvex", "lead": "Canali ufficiali di aiuto, privacy e sicurezza per Lorvex sulle piattaforme Apple.",
+      "help_title": "Ottieni aiuto", "issues_title": "Domande e segnalazioni di errori", "issues_body": "L'assistenza pubblica viene gestita nel tracker Lorvex Issues mantenuto da Boyu Gou. Usalo per domande, richieste di funzioni ed errori riproducibili. Non pubblicare dati personali o esportazioni del database.", "issues_button": "Apri GitHub Issues",
+      "security_title": "Segnalazioni di sicurezza", "private_tag": "Privato", "security_body": "Per una vulnerabilità o una segnalazione con dettagli sensibili usa la segnalazione privata delle vulnerabilità di GitHub. Non divulgare dettagli di sfruttamento in una Issue pubblica.", "security_button": "Segnala una vulnerabilità in privato",
+      "privacy_title": "Domande sulla privacy", "privacy_body": "Leggi l'informativa sulla privacy per dettagli su dati locali, iCloud, servizi Apple e assistenti AI esterni.", "privacy_button": "Leggi l'informativa sulla privacy",
+      "report_title": "Cosa includere", "report_body": "Indica versione e build di Lorvex, dispositivo e versione del sistema, comportamento atteso e reale e passaggi esatti per riprodurre il problema. Aggiungi schermate solo dopo aver rimosso contenuti sensibili. Per problemi di sincronizzazione, indica se iCloud è attivo e descrivi lo stato visibile dell'account; non condividere mai credenziali.",
+      "links_title": "Link utili", "downloads": "Download", "trust": "Modello di fiducia", "changelog": "Registro modifiche", "developer": "Profilo dello sviluppatore"
+    }
+  },
+  "pl": {
+    "common": { "support": "Pomoc", "privacy": "Prywatność", "updated": "Ostatnia aktualizacja" },
+    "privacy": {
+      "meta_title": "Lorvex / Polityka prywatności", "meta_description": "Polityka prywatności Lorvex na platformach Apple i lorvex.app.",
+      "title": "Polityka prywatności Lorvex", "lead": "Przechowywanie lokalne w pierwszej kolejności, opcjonalna synchronizacja iCloud i jasne granice dla zewnętrznych asystentów AI.",
+      "translation_notice": "Angielski tekst jest oficjalną wersją tej polityki.",
+      "summary_title": "Zakres i przechowywane dane", "summary_body": "Ta polityka obejmuje Lorvex na platformach Apple oraz lorvex.app. Lorvex przechowuje dane planowania w lokalnej bazie SQLite na Twoim urządzeniu. Obejmuje to zadania, listy, tagi, nawyki, codzienne briefingi, podsumowania, wydarzenia kalendarza utworzone przez Lorvex, lokalne na urządzeniu odbicie rekordów kalendarza, do których zezwalasz na dostęp, pamięć AI, ustawienia i dziennik aktywności AI.",
+      "services_title": "iCloud i usługi Apple", "services_body": "Synchronizacja iCloud jest opcjonalna. Po jej włączeniu rekordy należące do Lorvex są synchronizowane przez prywatną bazę CloudKit na Twoim koncie Apple. Za zgodą Lorvex odczytuje dane kalendarza przez EventKit i planuje lokalne powiadomienia. W macOS może też zapisywać wydarzenia utworzone przez Lorvex do osobnego kalendarza systemowego; wydarzenia dostawców kalendarza pozostają tylko do odczytu. Dozwolone zewnętrzne rekordy kalendarza są odzwierciedlane wyłącznie lokalnie na urządzeniu na potrzeby wyświetlania i planowania i nie są kopiowane do Lorvex CloudKit. Obowiązują odpowiednie polityki Apple i dostawców kalendarza.",
+      "ai_title": "Asystenci AI i MCP", "ai_body": "Integracja AI jest opcjonalna. Lorvex nie zawiera hostowanego modelu AI. Po połączeniu zewnętrznego asystenta przez MCP klient może uzyskać dostęp tylko do udostępnionych narzędzi aplikacji i wysłać żądaną treść do swojego dostawcy. Obowiązują warunki i polityka prywatności tego dostawcy. Lorvex zapisuje operacje zapisu rozpoczęte przez AI; dziennik podlega wybranemu ustawieniu synchronizacji.",
+      "tracking_title": "Analityka, reklamy i witryna", "tracking_body": "Lorvex nie zawiera analityki behawioralnej, reklam ani SDK śledzących i nie sprzedaje danych osobowych. lorvex.app to statyczna witryna, która celowo nie ustawia śledzących plików cookie ani nie uruchamia skryptów analitycznych. Dostawca hostingu może przetwarzać zwykłe dane żądań sieciowych według własnej polityki.",
+      "control_title": "Przechowywanie i kontrola", "control_body": "W aplikacji można usuwać rekordy, wyłączyć synchronizację, cofnąć uprawnienia systemowe i eksportować dane. Wyłączenie synchronizacji zatrzymuje nowe operacje, ale samo nie usuwa istniejących danych iCloud. Eksporty, kopie zapasowe i dane u zewnętrznego dostawcy AI trzeba zarządzać oddzielnie.",
+      "children_title": "Dzieci", "children_body": "Lorvex jest ogólną aplikacją produktywności i nie jest skierowany do dzieci poniżej 13 lat. Deweloper świadomie nie zbiera danych osobowych dzieci przez usługi obsługiwane przez Lorvex.",
+      "changes_title": "Zmiany polityki", "changes_body": "Istotne zmiany zostaną opublikowane pod tym adresem URL z nową datą aktualizacji. Dalsze korzystanie po aktualizacji podlega zmienionej polityce.",
+      "contact_title": "Kontakt", "contact_body": "W sprawie pomocy lub prywatności skorzystaj z publicznej strony pomocy. Nie umieszczaj danych osobowych w publicznym Issue; do wrażliwych zgłoszeń użyj prywatnego kanału bezpieczeństwa.", "support_button": "Otwórz pomoc"
+    },
+    "support": {
+      "meta_title": "Lorvex / Pomoc", "meta_description": "Oficjalne informacje o pomocy i kontakcie dla użytkowników Lorvex i przeglądu App Store.",
+      "title": "Pomoc Lorvex", "lead": "Oficjalne kanały pomocy, prywatności i bezpieczeństwa Lorvex na platformach Apple.",
+      "help_title": "Uzyskaj pomoc", "issues_title": "Pytania i zgłoszenia błędów", "issues_body": "Publiczna pomoc jest świadczona w trackerze Lorvex Issues utrzymywanym przez Boyu Gou. Używaj go do pytań, próśb o funkcje i odtwarzalnych błędów. Nie publikuj danych osobowych ani eksportów bazy.", "issues_button": "Otwórz GitHub Issues",
+      "security_title": "Zgłoszenia bezpieczeństwa", "private_tag": "Prywatne", "security_body": "W przypadku luki lub zgłoszenia z wrażliwymi szczegółami użyj prywatnego raportowania luk GitHub. Nie ujawniaj szczegółów wykorzystania w publicznym Issue.", "security_button": "Zgłoś lukę prywatnie",
+      "privacy_title": "Pytania o prywatność", "privacy_body": "Przeczytaj politykę prywatności, aby poznać szczegóły dotyczące danych lokalnych, iCloud, usług Apple i zewnętrznych asystentów AI.", "privacy_button": "Przeczytaj politykę prywatności",
+      "report_title": "Co podać", "report_body": "Podaj wersję i kompilację Lorvex, urządzenie i wersję systemu, oczekiwane i rzeczywiste zachowanie oraz dokładne kroki odtworzenia. Dodawaj zrzuty dopiero po usunięciu wrażliwych treści. Przy problemach synchronizacji określ, czy iCloud jest włączony, i opisz widoczny stan konta; nigdy nie udostępniaj danych logowania.",
+      "links_title": "Przydatne linki", "downloads": "Pobieranie", "trust": "Model zaufania", "changelog": "Dziennik zmian", "developer": "Profil dewelopera"
+    }
+  },
+  "nl": {
+    "common": { "support": "Ondersteuning", "privacy": "Privacy", "updated": "Laatst bijgewerkt" },
+    "privacy": {
+      "meta_title": "Lorvex / Privacybeleid", "meta_description": "Privacybeleid voor Lorvex op Apple-platforms en lorvex.app.",
+      "title": "Privacybeleid van Lorvex", "lead": "Lokale opslag voorop, optionele iCloud-synchronisatie en duidelijke grenzen voor externe AI-assistenten.",
+      "translation_notice": "De Engelse tekst is de officiële versie van dit beleid.",
+      "summary_title": "Bereik en opgeslagen gegevens", "summary_body": "Dit beleid geldt voor Lorvex op Apple-platforms en voor lorvex.app. Lorvex bewaart planningsgegevens in een lokale SQLite-database op je apparaat. Dit omvat taken, lijsten, tags, gewoontes, dagelijkse briefings, evaluaties, door Lorvex aangemaakte agenda-items, een lokale spiegel op het apparaat van agendarecords waartoe je toegang toestaat, AI-geheugen, instellingen en het AI-activiteitenlogboek.",
+      "services_title": "iCloud en Apple-diensten", "services_body": "iCloud-synchronisatie is optioneel. Na inschakeling worden records van Lorvex gesynchroniseerd via de privé-CloudKit-database in je Apple-account. Met toestemming leest Lorvex agendagegevens via EventKit en plant het lokale meldingen. Op macOS kan Lorvex ook zelf aangemaakte items naar een aparte systeemagenda schrijven; items van agenda-aanbieders blijven alleen-lezen. Toegestane externe agendarecords worden uitsluitend lokaal op het apparaat gespiegeld voor weergave en planning en niet naar Lorvex CloudKit gekopieerd. De eigen beleidsregels van Apple en agenda-aanbieders zijn van toepassing.",
+      "ai_title": "AI-assistenten en MCP", "ai_body": "AI-integratie is optioneel. Lorvex bevat geen gehost AI-model. Als je via MCP een externe assistent koppelt, heeft die client alleen toegang tot de app-tools die je beschikbaar stelt en kan aangevraagde inhoud naar zijn aanbieder sturen. De voorwaarden en het privacybeleid van die aanbieder gelden. Lorvex registreert door AI gestarte schrijfacties; het logboek volgt je gekozen synchronisatie-instelling.",
+      "tracking_title": "Analyse, reclame en website", "tracking_body": "Lorvex bevat geen gedragsanalyse, reclame of tracking-SDK's en verkoopt geen persoonsgegevens. lorvex.app is een statische website die niet bewust trackingcookies plaatst of analysescripts uitvoert. De hostingprovider kan gewone netwerkverzoekgegevens volgens zijn beleid verwerken.",
+      "control_title": "Bewaring en jouw controle", "control_body": "Je kunt records verwijderen, synchronisatie uitschakelen, systeemrechten intrekken en gegevens vanuit de app exporteren. Uitschakelen stopt nieuwe synchronisatie, maar verwijdert bestaande iCloud-gegevens niet automatisch. Exportbestanden, back-ups en gegevens bij een externe AI-aanbieder moet je afzonderlijk beheren.",
+      "children_title": "Kinderen", "children_body": "Lorvex is een algemene productiviteitsapp en niet gericht op kinderen jonger dan 13 jaar. De ontwikkelaar verzamelt niet bewust persoonsgegevens van kinderen via diensten die Lorvex beheert.",
+      "changes_title": "Wijzigingen in dit beleid", "changes_body": "Belangrijke wijzigingen worden op deze URL gepubliceerd met een nieuwe bijgewerkte datum. Voortgezet gebruik na een update valt onder het gewijzigde beleid.",
+      "contact_title": "Contact", "contact_body": "Gebruik voor ondersteuning of privacyvragen de openbare ondersteuningspagina. Plaats geen persoonsgegevens in een openbare Issue; gebruik het privébeveiligingskanaal voor gevoelige meldingen.", "support_button": "Ondersteuning openen"
+    },
+    "support": {
+      "meta_title": "Lorvex / Ondersteuning", "meta_description": "Officiële ondersteunings- en contactinformatie voor Lorvex-gebruikers en App Store-beoordeling.",
+      "title": "Lorvex-ondersteuning", "lead": "Officiële hulp-, privacy- en beveiligingskanalen voor Lorvex op Apple-platforms.",
+      "help_title": "Hulp krijgen", "issues_title": "Vragen en foutrapporten", "issues_body": "Openbare ondersteuning wordt geleverd in de Lorvex Issue-tracker die Boyu Gou beheert. Gebruik deze voor vragen, functieverzoeken en reproduceerbare fouten. Plaats geen persoonsgegevens of database-exports.", "issues_button": "GitHub Issues openen",
+      "security_title": "Beveiligingsmeldingen", "private_tag": "Privé", "security_body": "Gebruik voor een kwetsbaarheid of melding met gevoelige details de privé-kwetsbaarheidsrapportage van GitHub. Maak geen misbruikdetails bekend in een openbare Issue.", "security_button": "Kwetsbaarheid privé melden",
+      "privacy_title": "Privacyvragen", "privacy_body": "Lees het privacybeleid voor details over lokale gegevens, iCloud, Apple-diensten en externe AI-assistenten.", "privacy_button": "Privacybeleid lezen",
+      "report_title": "Wat je moet vermelden", "report_body": "Vermeld de Lorvex-versie en build, het apparaat en de OS-versie, verwacht en werkelijk gedrag en exacte stappen om het probleem te reproduceren. Voeg schermafbeeldingen pas toe nadat gevoelige inhoud is verwijderd. Geef bij synchronisatieproblemen aan of iCloud aanstaat en beschrijf de zichtbare accountstatus; deel nooit inloggegevens.",
+      "links_title": "Nuttige links", "downloads": "Downloads", "trust": "Vertrouwensmodel", "changelog": "Wijzigingslogboek", "developer": "Ontwikkelaarsprofiel"
+    }
+  },
+  "bn": {
+    "common": { "support": "সহায়তা", "privacy": "গোপনীয়তা", "updated": "সর্বশেষ হালনাগাদ" },
+    "privacy": {
+      "meta_title": "Lorvex / গোপনীয়তা নীতি", "meta_description": "Apple প্ল্যাটফর্মের Lorvex এবং lorvex.app-এর গোপনীয়তা নীতি।",
+      "title": "Lorvex গোপনীয়তা নীতি", "lead": "ডিভাইসে অগ্রাধিকারভিত্তিক সংরক্ষণ, ঐচ্ছিক iCloud সিঙ্ক এবং বাহ্যিক AI সহায়কের জন্য স্পষ্ট সীমা।",
+      "translation_notice": "এই নীতির ইংরেজি পাঠই প্রামাণিক সংস্করণ।",
+      "summary_title": "পরিধি ও সংরক্ষিত তথ্য", "summary_body": "এই নীতি Apple প্ল্যাটফর্মের Lorvex এবং lorvex.app-এর জন্য প্রযোজ্য। Lorvex আপনার পরিকল্পনার ডেটা ডিভাইসের একটি স্থানীয় SQLite ডেটাবেসে রাখে। এর মধ্যে কাজ, তালিকা, ট্যাগ, অভ্যাস, দৈনিক ব্রিফিং, পর্যালোচনা, Lorvex-এর তৈরি ক্যালেন্ডার ইভেন্ট, আপনি প্রবেশাধিকার দিয়েছেন এমন ক্যালেন্ডার রেকর্ডের ডিভাইস-স্থানীয় প্রতিরূপ, AI স্মৃতি, সেটিংস এবং AI কার্যকলাপ লগ রয়েছে।",
+      "services_title": "iCloud ও Apple পরিষেবা", "services_body": "iCloud সিঙ্ক ঐচ্ছিক। চালু করলে Lorvex-এর নিজস্ব রেকর্ড আপনার Apple অ্যাকাউন্টের ব্যক্তিগত CloudKit ডেটাবেস দিয়ে সিঙ্ক হয়। অনুমতি পেলে Lorvex EventKit দিয়ে ক্যালেন্ডার ডেটা পড়ে এবং স্থানীয় নোটিফিকেশন নির্ধারণ করে। macOS-এ এটি Lorvex-এর তৈরি ইভেন্ট একটি নির্দিষ্ট সিস্টেম ক্যালেন্ডারে লিখতেও পারে; ক্যালেন্ডার প্রদানকারীর ইভেন্ট শুধু-পঠন থাকে। অনুমোদিত বাহ্যিক ক্যালেন্ডার রেকর্ড প্রদর্শন ও পরিকল্পনার জন্য কেবল ডিভাইসে স্থানীয়ভাবে প্রতিফলিত হয় এবং Lorvex CloudKit-এ কপি হয় না। Apple ও ক্যালেন্ডার প্রদানকারীর নিজস্ব নীতি প্রযোজ্য।",
+      "ai_title": "AI সহায়ক ও MCP", "ai_body": "AI সমন্বয় ঐচ্ছিক। Lorvex-এ হোস্ট করা AI মডেল নেই। MCP দিয়ে বাহ্যিক সহায়ক যুক্ত করলে সেই ক্লায়েন্ট কেবল আপনার প্রকাশ করা অ্যাপ টুল ব্যবহার করতে পারে এবং অনুরোধ করা বিষয় তার প্রদানকারীর কাছে পাঠাতে পারে। সেই প্রদানকারীর শর্ত ও গোপনীয়তা নীতি প্রযোজ্য। Lorvex AI-শুরু করা লেখাগুলি পরিবর্তন লগে রাখে; লগটি আপনার নির্বাচিত সিঙ্ক সেটিং অনুসরণ করে।",
+      "tracking_title": "বিশ্লেষণ, বিজ্ঞাপন ও ওয়েবসাইট", "tracking_body": "Lorvex-এ আচরণগত বিশ্লেষণ, বিজ্ঞাপন বা ট্র্যাকিং SDK নেই এবং এটি ব্যক্তিগত তথ্য বিক্রি করে না। lorvex.app একটি স্থির ওয়েবসাইট, যা ইচ্ছাকৃতভাবে ট্র্যাকিং কুকি বসায় না বা বিশ্লেষণ স্ক্রিপ্ট চালায় না। হোস্টিং প্রদানকারী তার নীতি অনুযায়ী সাধারণ নেটওয়ার্ক অনুরোধের তথ্য প্রক্রিয়া করতে পারে।",
+      "control_title": "সংরক্ষণ ও আপনার নিয়ন্ত্রণ", "control_body": "আপনি অ্যাপ থেকে রেকর্ড মুছতে, সিঙ্ক বন্ধ করতে, সিস্টেম অনুমতি প্রত্যাহার করতে এবং তথ্য রপ্তানি করতে পারেন। সিঙ্ক বন্ধ করলে নতুন সিঙ্ক থামে, কিন্তু বিদ্যমান iCloud তথ্য নিজে থেকে মুছে যায় না। রপ্তানি, ব্যাকআপ এবং বাহ্যিক AI প্রদানকারীর কাছে থাকা তথ্য আলাদাভাবে পরিচালনা করতে হবে।",
+      "children_title": "শিশু", "children_body": "Lorvex একটি সাধারণ উৎপাদনশীলতা অ্যাপ এবং ১৩ বছরের কম বয়সী শিশুদের উদ্দেশ্যে নয়। ডেভেলপার Lorvex পরিচালিত পরিষেবা দিয়ে জেনেশুনে শিশুদের ব্যক্তিগত তথ্য সংগ্রহ করেন না।",
+      "changes_title": "নীতির পরিবর্তন", "changes_body": "গুরুত্বপূর্ণ পরিবর্তন নতুন হালনাগাদের তারিখসহ এই URL-এ প্রকাশ করা হবে। হালনাগাদের পর ব্যবহার চালিয়ে গেলে সংশোধিত নীতি প্রযোজ্য হবে।",
+      "contact_title": "যোগাযোগ", "contact_body": "সহায়তা বা গোপনীয়তার প্রশ্নের জন্য প্রকাশ্য সহায়তা পৃষ্ঠা ব্যবহার করুন। প্রকাশ্য Issue-এ ব্যক্তিগত তথ্য দেবেন না; সংবেদনশীল প্রতিবেদনের জন্য ব্যক্তিগত নিরাপত্তা চ্যানেল ব্যবহার করুন।", "support_button": "সহায়তা খুলুন"
+    },
+    "support": {
+      "meta_title": "Lorvex / সহায়তা", "meta_description": "Lorvex ব্যবহারকারী ও App Store পর্যালোচনার জন্য সরকারি সহায়তা ও যোগাযোগের তথ্য।",
+      "title": "Lorvex সহায়তা", "lead": "Apple প্ল্যাটফর্মের Lorvex-এর জন্য সরকারি সাহায্য, গোপনীয়তা ও নিরাপত্তা চ্যানেল।",
+      "help_title": "সাহায্য নিন", "issues_title": "প্রশ্ন ও ত্রুটি প্রতিবেদন", "issues_body": "Boyu Gou পরিচালিত Lorvex Issue ট্র্যাকারে প্রকাশ্য সহায়তা দেওয়া হয়। প্রশ্ন, ফিচার অনুরোধ ও পুনরুৎপাদনযোগ্য ত্রুটির জন্য এটি ব্যবহার করুন। ব্যক্তিগত তথ্য বা ডেটাবেস রপ্তানি পোস্ট করবেন না।", "issues_button": "GitHub Issues খুলুন",
+      "security_title": "নিরাপত্তা প্রতিবেদন", "private_tag": "ব্যক্তিগত", "security_body": "দুর্বলতা বা সংবেদনশীল বিবরণযুক্ত প্রতিবেদনের জন্য GitHub-এর ব্যক্তিগত দুর্বলতা রিপোর্টিং ব্যবহার করুন। প্রকাশ্য Issue-এ অপব্যবহারের বিবরণ প্রকাশ করবেন না।", "security_button": "দুর্বলতা ব্যক্তিগতভাবে জানান",
+      "privacy_title": "গোপনীয়তার প্রশ্ন", "privacy_body": "স্থানীয় তথ্য, iCloud, Apple পরিষেবা ও বাহ্যিক AI সহায়কের বিস্তারিত জানতে গোপনীয়তা নীতি পড়ুন।", "privacy_button": "গোপনীয়তা নীতি পড়ুন",
+      "report_title": "যা উল্লেখ করবেন", "report_body": "Lorvex সংস্করণ ও বিল্ড, ডিভাইস ও OS সংস্করণ, প্রত্যাশিত ও প্রকৃত আচরণ এবং সঠিক পুনরুৎপাদন ধাপ দিন। সংবেদনশীল বিষয় সরানোর পরই স্ক্রিনশট যোগ করুন। সিঙ্ক সমস্যায় iCloud চালু কি না এবং দৃশ্যমান অ্যাকাউন্ট অবস্থা বর্ণনা করুন; কখনো পরিচয়পত্র শেয়ার করবেন না।",
+      "links_title": "উপকারী লিংক", "downloads": "ডাউনলোড", "trust": "বিশ্বাস মডেল", "changelog": "পরিবর্তন লগ", "developer": "ডেভেলপার প্রোফাইল"
+    }
+  },
+  "fa": {
+    "common": { "support": "پشتیبانی", "privacy": "حریم خصوصی", "updated": "آخرین به‌روزرسانی" },
+    "privacy": {
+      "meta_title": "Lorvex / سیاست حریم خصوصی", "meta_description": "سیاست حریم خصوصی Lorvex در پلتفرم‌های Apple و lorvex.app.",
+      "title": "سیاست حریم خصوصی Lorvex", "lead": "ذخیره‌سازی محلی در اولویت، همگام‌سازی اختیاری iCloud و مرزهای روشن برای دستیارهای بیرونی AI.",
+      "translation_notice": "متن انگلیسی نسخه رسمی این سیاست است.",
+      "summary_title": "دامنه و داده‌های ذخیره‌شده", "summary_body": "این سیاست Lorvex در پلتفرم‌های Apple و lorvex.app را پوشش می‌دهد. Lorvex داده برنامه‌ریزی را در یک پایگاه SQLite محلی روی دستگاه شما نگه می‌دارد. این داده شامل وظایف، فهرست‌ها، برچسب‌ها، عادت‌ها، خلاصه‌های روزانه، مرورها، رویدادهای تقویم ساخته‌شده توسط Lorvex، نسخه محلی روی دستگاه از رکوردهای تقویمی که اجازه دسترسی به آن‌ها را می‌دهید، حافظه AI، تنظیمات و گزارش فعالیت AI است.",
+      "services_title": "iCloud و خدمات Apple", "services_body": "همگام‌سازی iCloud اختیاری است. با فعال‌سازی، رکوردهای متعلق به Lorvex از طریق پایگاه خصوصی CloudKit در حساب Apple شما همگام می‌شوند. با اجازه، Lorvex داده تقویم را از طریق EventKit می‌خواند و اعلان‌های محلی را زمان‌بندی می‌کند. در macOS می‌تواند رویدادهای ساخته‌شده توسط Lorvex را در یک تقویم اختصاصی سیستم نیز بنویسد؛ رویدادهای ارائه‌دهندگان تقویم فقط‌خواندنی می‌مانند. رکوردهای مجاز تقویم بیرونی فقط برای نمایش و برنامه‌ریزی به‌صورت محلی روی دستگاه بازتاب داده می‌شوند و به Lorvex CloudKit کپی نمی‌شوند. سیاست‌های خود Apple و ارائه‌دهندگان تقویم اعمال می‌شود.",
+      "ai_title": "دستیارهای AI و MCP", "ai_body": "یکپارچه‌سازی AI اختیاری است. Lorvex مدل میزبانی‌شده AI ندارد. اگر دستیار بیرونی را با MCP متصل کنید، آن کارخواه فقط به ابزارهایی که در دسترس می‌گذارید دسترسی دارد و ممکن است محتوای درخواستی را به ارائه‌دهنده خود بفرستد. شرایط و سیاست حریم خصوصی آن ارائه‌دهنده اعمال می‌شود. Lorvex نوشتن‌های آغازشده توسط AI را در گزارش تغییرات ثبت می‌کند؛ گزارش از تنظیم همگام‌سازی انتخابی پیروی می‌کند.",
+      "tracking_title": "تحلیل، تبلیغات و وب‌سایت", "tracking_body": "Lorvex تحلیل رفتاری، تبلیغات یا SDK ردیابی ندارد و داده شخصی نمی‌فروشد. lorvex.app وب‌سایتی ایستا است که عمداً کوکی ردیابی تنظیم نمی‌کند یا اسکریپت تحلیل اجرا نمی‌کند. میزبان ممکن است داده عادی درخواست‌های شبکه را طبق سیاست خود پردازش کند.",
+      "control_title": "نگهداری و کنترل‌های شما", "control_body": "می‌توانید رکوردها را حذف، همگام‌سازی را خاموش، مجوزهای سیستم را لغو و داده‌ها را از برنامه صادر کنید. خاموش کردن همگام‌سازی عملیات جدید را متوقف می‌کند اما داده موجود iCloud را خودکار حذف نمی‌کند. خروجی‌ها، پشتیبان‌ها و داده نزد ارائه‌دهنده بیرونی AI باید جداگانه مدیریت شوند.",
+      "children_title": "کودکان", "children_body": "Lorvex برنامه عمومی بهره‌وری است و برای کودکان زیر ۱۳ سال طراحی نشده است. توسعه‌دهنده آگاهانه اطلاعات شخصی کودکان را از طریق خدمات تحت مدیریت Lorvex جمع‌آوری نمی‌کند.",
+      "changes_title": "تغییرات سیاست", "changes_body": "تغییرات مهم با تاریخ به‌روزرسانی جدید در این URL منتشر می‌شوند. ادامه استفاده پس از به‌روزرسانی تابع سیاست اصلاح‌شده است.",
+      "contact_title": "تماس", "contact_body": "برای پشتیبانی یا پرسش‌های حریم خصوصی از صفحه عمومی پشتیبانی استفاده کنید. داده شخصی را در Issue عمومی نگذارید؛ برای گزارش‌های حساس از کانال خصوصی امنیت استفاده کنید.", "support_button": "باز کردن پشتیبانی"
+    },
+    "support": {
+      "meta_title": "Lorvex / پشتیبانی", "meta_description": "اطلاعات رسمی پشتیبانی و تماس برای کاربران Lorvex و بررسی App Store.",
+      "title": "پشتیبانی Lorvex", "lead": "کانال‌های رسمی کمک، حریم خصوصی و امنیت Lorvex در پلتفرم‌های Apple.",
+      "help_title": "دریافت کمک", "issues_title": "پرسش‌ها و گزارش خطا", "issues_body": "پشتیبانی عمومی در ردیاب Issue پروژه Lorvex که Boyu Gou نگهداری می‌کند ارائه می‌شود. برای پرسش، درخواست قابلیت و خطای قابل بازتولید از آن استفاده کنید. داده شخصی یا خروجی پایگاه داده منتشر نکنید.", "issues_button": "باز کردن GitHub Issues",
+      "security_title": "گزارش‌های امنیتی", "private_tag": "خصوصی", "security_body": "برای آسیب‌پذیری یا گزارشی با جزئیات حساس از گزارش خصوصی آسیب‌پذیری GitHub استفاده کنید. جزئیات بهره‌برداری را در Issue عمومی افشا نکنید.", "security_button": "گزارش خصوصی آسیب‌پذیری",
+      "privacy_title": "پرسش‌های حریم خصوصی", "privacy_body": "برای جزئیات داده محلی، iCloud، خدمات Apple و دستیارهای بیرونی AI سیاست حریم خصوصی را بخوانید.", "privacy_button": "خواندن سیاست حریم خصوصی",
+      "report_title": "چه چیزهایی را ذکر کنید", "report_body": "نسخه و build برنامه Lorvex، دستگاه و نسخه OS، رفتار مورد انتظار و واقعی و گام‌های دقیق بازتولید را بنویسید. تصویر صفحه را فقط پس از حذف محتوای حساس اضافه کنید. برای مشکلات همگام‌سازی بگویید iCloud فعال است یا نه و وضعیت نمایان حساب را شرح دهید؛ هرگز اطلاعات ورود را به اشتراک نگذارید.",
+      "links_title": "پیوندهای مفید", "downloads": "دریافت‌ها", "trust": "مدل اعتماد", "changelog": "گزارش تغییرات", "developer": "نمایه توسعه‌دهنده"
+    }
+  },
+  "ro": {
+    "common": { "support": "Asistență", "privacy": "Confidențialitate", "updated": "Ultima actualizare" },
+    "privacy": {
+      "meta_title": "Lorvex / Politica de confidențialitate", "meta_description": "Politica de confidențialitate pentru Lorvex pe platformele Apple și lorvex.app.",
+      "title": "Politica de confidențialitate Lorvex", "lead": "Stocare locală în primul rând, sincronizare iCloud opțională și limite clare pentru asistenții AI externi.",
+      "translation_notice": "Textul în limba engleză este versiunea oficială a acestei politici.",
+      "summary_title": "Domeniu și date stocate", "summary_body": "Această politică acoperă Lorvex pentru platformele Apple și lorvex.app. Lorvex stochează datele de planificare într-o bază SQLite locală pe dispozitivul tău. Acestea includ sarcini, liste, etichete, obiceiuri, briefing-uri zilnice, evaluări, evenimente de calendar create de Lorvex, o copie locală pe dispozitiv a înregistrărilor de calendar la care permiți accesul, memorie AI, setări și jurnalul Activitate AI.",
+      "services_title": "iCloud și servicii Apple", "services_body": "Sincronizarea iCloud este opțională. Când este activată, înregistrările deținute de Lorvex se sincronizează prin baza CloudKit privată din contul tău Apple. Cu permisiune, Lorvex citește date de calendar prin EventKit și programează notificări locale. Pe macOS poate scrie și evenimentele create de Lorvex într-un calendar de sistem dedicat; evenimentele furnizorilor de calendar rămân doar în citire. Înregistrările externe permise sunt oglindite doar local pe dispozitiv pentru afișare și planificare și nu sunt copiate în Lorvex CloudKit. Se aplică politicile proprii ale Apple și ale furnizorilor de calendar.",
+      "ai_title": "Asistenți AI și MCP", "ai_body": "Integrarea AI este opțională. Lorvex nu include un model AI găzduit. Dacă conectezi un asistent extern prin MCP, clientul accesează doar instrumentele expuse și poate trimite conținutul solicitat furnizorului său. Se aplică termenii și politica de confidențialitate ale acelui furnizor. Lorvex înregistrează scrierile inițiate de AI; jurnalul urmează setarea de sincronizare aleasă.",
+      "tracking_title": "Analiză, publicitate și site", "tracking_body": "Lorvex nu include analiză comportamentală, publicitate sau SDK-uri de urmărire și nu vinde date personale. lorvex.app este un site static care nu setează intenționat cookie-uri de urmărire și nu rulează scripturi de analiză. Furnizorul de găzduire poate procesa date obișnuite ale cererilor de rețea conform politicii sale.",
+      "control_title": "Păstrare și control", "control_body": "Poți șterge înregistrări, opri sincronizarea, revoca permisiuni de sistem și exporta date din aplicație. Oprirea sincronizării oprește operațiunile noi, dar nu șterge automat datele iCloud existente. Exporturile, copiile de rezervă și datele deținute de un furnizor AI extern trebuie gestionate separat.",
+      "children_title": "Copii", "children_body": "Lorvex este o aplicație generală de productivitate și nu se adresează copiilor sub 13 ani. Dezvoltatorul nu colectează cu bună știință informații personale ale copiilor prin servicii operate de Lorvex.",
+      "changes_title": "Modificări ale politicii", "changes_body": "Modificările importante vor fi publicate la acest URL cu o nouă dată de actualizare. Utilizarea continuă după actualizare este supusă politicii revizuite.",
+      "contact_title": "Contact", "contact_body": "Pentru asistență sau întrebări despre confidențialitate folosește pagina publică de asistență. Nu include date personale într-un Issue public; folosește canalul privat de securitate pentru rapoarte sensibile.", "support_button": "Deschide asistența"
+    },
+    "support": {
+      "meta_title": "Lorvex / Asistență", "meta_description": "Informații oficiale de asistență și contact pentru utilizatorii Lorvex și evaluarea App Store.",
+      "title": "Asistență Lorvex", "lead": "Canale oficiale de ajutor, confidențialitate și securitate pentru Lorvex pe platformele Apple.",
+      "help_title": "Obține ajutor", "issues_title": "Întrebări și rapoarte de erori", "issues_body": "Asistența publică este oferită în trackerul Lorvex Issues întreținut de Boyu Gou. Folosește-l pentru întrebări, solicitări de funcții și erori reproductibile. Nu publica date personale sau exporturi ale bazei.", "issues_button": "Deschide GitHub Issues",
+      "security_title": "Rapoarte de securitate", "private_tag": "Privat", "security_body": "Pentru o vulnerabilitate sau un raport cu detalii sensibile folosește raportarea privată a vulnerabilităților GitHub. Nu divulga detalii de exploatare într-un Issue public.", "security_button": "Raportează privat o vulnerabilitate",
+      "privacy_title": "Întrebări de confidențialitate", "privacy_body": "Citește politica de confidențialitate pentru detalii despre date locale, iCloud, servicii Apple și asistenți AI externi.", "privacy_button": "Citește politica de confidențialitate",
+      "report_title": "Ce să incluzi", "report_body": "Include versiunea și buildul Lorvex, dispozitivul și versiunea OS, comportamentul așteptat și real și pașii exacți de reproducere. Adaugă capturi doar după eliminarea conținutului sensibil. Pentru probleme de sincronizare, spune dacă iCloud este activ și descrie starea vizibilă a contului; nu distribui niciodată date de autentificare.",
+      "links_title": "Linkuri utile", "downloads": "Descărcări", "trust": "Model de încredere", "changelog": "Jurnal de modificări", "developer": "Profilul dezvoltatorului"
+    }
+  },
+  "uk": {
+    "common": { "support": "Підтримка", "privacy": "Конфіденційність", "updated": "Останнє оновлення" },
+    "privacy": {
+      "meta_title": "Lorvex / Політика конфіденційності", "meta_description": "Політика конфіденційності Lorvex на платформах Apple і сайту lorvex.app.",
+      "title": "Політика конфіденційності Lorvex", "lead": "Локальне зберігання насамперед, необов'язкова синхронізація iCloud і чіткі межі для зовнішніх AI-помічників.",
+      "translation_notice": "Офіційною версією цієї політики є англійський текст.",
+      "summary_title": "Сфера дії та збережені дані", "summary_body": "Ця політика поширюється на Lorvex для платформ Apple і lorvex.app. Lorvex зберігає дані планування в локальній базі SQLite на вашому пристрої. До них належать завдання, списки, теги, звички, щоденні брифінги, огляди, події календаря, створені Lorvex, локальна на пристрої копія дозволених вами записів календаря, пам’ять AI, налаштування та журнал активності AI.",
+      "services_title": "iCloud і сервіси Apple", "services_body": "Синхронізація iCloud необов’язкова. Після ввімкнення власні записи Lorvex синхронізуються через приватну базу CloudKit у вашому обліковому записі Apple. З дозволу Lorvex читає дані календаря через EventKit і планує локальні сповіщення. У macOS програма також може записувати створені Lorvex події до окремого системного календаря; події постачальників календаря залишаються лише для читання. Дозволені зовнішні записи календаря віддзеркалюються тільки локально на пристрої для відображення й планування та не копіюються до Lorvex CloudKit. Застосовуються власні політики Apple і постачальників календаря.",
+      "ai_title": "AI-помічники та MCP", "ai_body": "Інтеграція AI необов'язкова. Lorvex не містить розміщеної моделі AI. Якщо підключити зовнішнього помічника через MCP, клієнт має доступ лише до відкритих вами інструментів застосунку й може надіслати запитаний вміст своєму постачальнику. Застосовуються умови й політика конфіденційності цього постачальника. Lorvex записує операції запису, ініційовані AI, до журналу змін; журнал дотримується вибраного налаштування синхронізації.",
+      "tracking_title": "Аналітика, реклама й сайт", "tracking_body": "Lorvex не містить поведінкової аналітики, реклами чи SDK відстеження й не продає персональні дані. lorvex.app — статичний сайт, який навмисно не встановлює файли cookie відстеження й не запускає аналітичні скрипти. Хостинг-провайдер може обробляти звичайні дані мережевих запитів за своєю політикою.",
+      "control_title": "Зберігання й контроль", "control_body": "У застосунку можна видаляти записи, вимикати синхронізацію, відкликати системні дозволи й експортувати дані. Вимкнення синхронізації зупиняє нові операції, але саме по собі не видаляє наявні дані iCloud. Експорти, резервні копії й дані у зовнішнього постачальника AI потрібно контролювати окремо.",
+      "children_title": "Діти", "children_body": "Lorvex — загальний застосунок продуктивності, не призначений для дітей до 13 років. Розробник свідомо не збирає персональні дані дітей через сервіси, якими керує Lorvex.",
+      "changes_title": "Зміни політики", "changes_body": "Істотні зміни буде опубліковано за цією URL-адресою з новою датою оновлення. Подальше використання після оновлення регулюється зміненою політикою.",
+      "contact_title": "Контакт", "contact_body": "Для підтримки або питань конфіденційності використовуйте публічну сторінку підтримки. Не додавайте персональні дані до публічного Issue; для чутливих звітів використовуйте приватний канал безпеки.", "support_button": "Відкрити підтримку"
+    },
+    "support": {
+      "meta_title": "Lorvex / Підтримка", "meta_description": "Офіційна інформація про підтримку й контакти для користувачів Lorvex і перевірки App Store.",
+      "title": "Підтримка Lorvex", "lead": "Офіційні канали допомоги, конфіденційності та безпеки Lorvex на платформах Apple.",
+      "help_title": "Отримати допомогу", "issues_title": "Питання й звіти про помилки", "issues_body": "Публічна підтримка надається у трекері Lorvex Issues, який підтримує Boyu Gou. Використовуйте його для питань, запитів функцій і відтворюваних помилок. Не публікуйте персональні дані чи експорт бази.", "issues_button": "Відкрити GitHub Issues",
+      "security_title": "Звіти про безпеку", "private_tag": "Приватно", "security_body": "Для вразливості або звіту з чутливими деталями використовуйте приватні звіти GitHub про вразливості. Не розкривайте деталі експлуатації в публічному Issue.", "security_button": "Повідомити про вразливість приватно",
+      "privacy_title": "Питання конфіденційності", "privacy_body": "Прочитайте політику конфіденційності про локальні дані, iCloud, сервіси Apple і зовнішніх AI-помічників.", "privacy_button": "Прочитати політику конфіденційності",
+      "report_title": "Що вказати", "report_body": "Укажіть версію та збірку Lorvex, пристрій і версію ОС, очікувану й фактичну поведінку та точні кроки відтворення. Додавайте знімки екрана лише після видалення чутливого вмісту. Для проблем синхронізації вкажіть, чи ввімкнено iCloud, і опишіть видимий стан облікового запису; ніколи не передавайте облікові дані.",
+      "links_title": "Корисні посилання", "downloads": "Завантаження", "trust": "Модель довіри", "changelog": "Журнал змін", "developer": "Профіль розробника"
+    }
+  },
+  "ms": {
+    "common": { "support": "Sokongan", "privacy": "Privasi", "updated": "Kemas kini terakhir" },
+    "privacy": {
+      "meta_title": "Lorvex / Dasar Privasi", "meta_description": "Dasar privasi Lorvex pada platform Apple dan lorvex.app.",
+      "title": "Dasar Privasi Lorvex", "lead": "Storan yang mengutamakan peranti, penyegerakan iCloud pilihan dan sempadan jelas untuk pembantu AI luaran.",
+      "translation_notice": "Teks bahasa Inggeris ialah versi rasmi dasar ini.",
+      "summary_title": "Skop dan data yang disimpan", "summary_body": "Dasar ini meliputi Lorvex untuk platform Apple dan lorvex.app. Lorvex menyimpan data perancangan dalam pangkalan SQLite setempat pada peranti anda. Ini termasuk tugas, senarai, tag, tabiat, taklimat harian, ulasan, acara kalendar yang dicipta oleh Lorvex, cerminan setempat pada peranti bagi rekod kalendar yang anda benarkan untuk diakses, memori AI, tetapan dan log Aktiviti AI.",
+      "services_title": "iCloud dan perkhidmatan Apple", "services_body": "Penyegerakan iCloud adalah pilihan. Apabila didayakan, rekod milik Lorvex disegerakkan melalui pangkalan CloudKit peribadi dalam akaun Apple anda. Dengan kebenaran, Lorvex membaca data kalendar melalui EventKit dan menjadualkan pemberitahuan setempat. Pada macOS, Lorvex juga boleh menulis acara ciptaan Lorvex ke kalendar sistem khusus; acara penyedia kalendar kekal baca sahaja. Rekod kalendar luaran yang dibenarkan hanya dicerminkan secara setempat pada peranti untuk paparan dan perancangan dan tidak disalin ke Lorvex CloudKit. Dasar Apple dan penyedia kalendar masing-masing terpakai.",
+      "ai_title": "Pembantu AI dan MCP", "ai_body": "Penyepaduan AI adalah pilihan. Lorvex tidak menyertakan model AI yang dihoskan. Jika anda menyambungkan pembantu luaran melalui MCP, klien itu hanya boleh mengakses alat aplikasi yang anda dedahkan dan mungkin menghantar kandungan yang diminta kepada penyedianya. Terma dan dasar privasi penyedia itu terpakai. Lorvex merekodkan penulisan yang dimulakan AI; log mengikut tetapan penyegerakan pilihan anda.",
+      "tracking_title": "Analitik, pengiklanan dan laman web", "tracking_body": "Lorvex tidak mengandungi analitik tingkah laku, pengiklanan atau SDK penjejakan dan tidak menjual data peribadi. lorvex.app ialah laman statik yang tidak sengaja menetapkan kuki penjejakan atau menjalankan skrip analitik. Penyedia pengehosan mungkin memproses data permintaan rangkaian biasa menurut dasarnya.",
+      "control_title": "Pengekalan dan kawalan anda", "control_body": "Anda boleh memadam rekod, mematikan penyegerakan, menarik balik kebenaran sistem dan mengeksport data dalam aplikasi. Mematikan penyegerakan menghentikan penyegerakan baharu tetapi tidak dengan sendirinya memadam data iCloud sedia ada. Eksport, sandaran dan data yang dipegang penyedia AI luaran perlu diurus secara berasingan.",
+      "children_title": "Kanak-kanak", "children_body": "Lorvex ialah aplikasi produktiviti umum dan tidak ditujukan kepada kanak-kanak bawah 13 tahun. Pembangun tidak dengan sengaja mengumpul maklumat peribadi kanak-kanak melalui perkhidmatan yang dikendalikan Lorvex.",
+      "changes_title": "Perubahan dasar", "changes_body": "Perubahan penting akan diterbitkan di URL ini dengan tarikh kemas kini baharu. Penggunaan berterusan selepas kemas kini tertakluk pada dasar yang disemak.",
+      "contact_title": "Hubungi", "contact_body": "Untuk sokongan atau soalan privasi, gunakan halaman sokongan awam. Jangan masukkan data peribadi dalam Issue awam; gunakan saluran keselamatan peribadi untuk laporan sensitif.", "support_button": "Buka Sokongan"
+    },
+    "support": {
+      "meta_title": "Lorvex / Sokongan", "meta_description": "Maklumat sokongan dan hubungan rasmi untuk pengguna Lorvex dan semakan App Store.",
+      "title": "Sokongan Lorvex", "lead": "Saluran bantuan, privasi dan keselamatan rasmi untuk Lorvex pada platform Apple.",
+      "help_title": "Dapatkan bantuan", "issues_title": "Soalan dan laporan pepijat", "issues_body": "Sokongan awam dikendalikan dalam penjejak Issue Lorvex yang diselenggara oleh Boyu Gou. Gunakannya untuk soalan, permintaan ciri dan pepijat yang boleh dihasilkan semula. Jangan siarkan data peribadi atau eksport pangkalan data.", "issues_button": "Buka GitHub Issues",
+      "security_title": "Laporan keselamatan", "private_tag": "Peribadi", "security_body": "Untuk kerentanan atau laporan dengan butiran sensitif, gunakan pelaporan kerentanan peribadi GitHub. Jangan dedahkan butiran eksploitasi dalam Issue awam.", "security_button": "Laporkan Kerentanan Secara Peribadi",
+      "privacy_title": "Soalan privasi", "privacy_body": "Baca dasar privasi untuk butiran tentang data setempat, iCloud, perkhidmatan Apple dan pembantu AI luaran.", "privacy_button": "Baca Dasar Privasi",
+      "report_title": "Perkara yang perlu disertakan", "report_body": "Sertakan versi dan binaan Lorvex, peranti dan versi OS, tingkah laku yang dijangka dan sebenar, serta langkah penghasilan semula yang tepat. Tambah tangkapan skrin hanya selepas membuang kandungan sensitif. Untuk masalah penyegerakan, nyatakan sama ada iCloud didayakan dan terangkan keadaan akaun yang kelihatan; jangan sekali-kali berkongsi bukti kelayakan.",
+      "links_title": "Pautan berguna", "downloads": "Muat turun", "trust": "Model kepercayaan", "changelog": "Log perubahan", "developer": "Profil pembangun"
+    }
+  }
+}

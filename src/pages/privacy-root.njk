@@ -1,0 +1,17 @@
+---
+permalink: "privacy/index.html"
+eleventyExcludeFromCollections: true
+pageId: privacy
+---
+{%- set lang = languages[0] -%}
+{%- set copy = publicInfo.en -%}
+{%- set metaTitle = copy.privacy.meta_title -%}
+{%- set metaDescription = copy.privacy.meta_description -%}
+{%- set hreflangSuffix = "privacy/" -%}
+{%- set canonicalUrl = "https://lorvex.app/privacy/" -%}
+{%- set supportHref = "/support/" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+{% include "privacy-content.njk" %}
+{% endblock %}

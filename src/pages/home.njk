@@ -1,0 +1,491 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ lang.code }}/index.html"
+pageId: home
+---
+{%- set metaTitle = "home.meta_title" | t(lang.code) -%}
+{%- set metaDescription = "home.hero_subtitle" | t(lang.code) -%}
+{%- set hreflangSuffix = "" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+
+    {# ── Hero ──────────────────────────────────────────── #}
+    <section class="hero" aria-label="{{ 'home.hero_aria' | t(lang.code) }}">
+      <div class="hero-text">
+        <h1>{{ "home.hero_title" | t(lang.code) | safe }}</h1>
+        <p class="hero-subtitle">{{ "home.hero_subtitle" | t(lang.code) }}</p>
+        <div class="hero-buttons">
+          <a class="btn primary btn-lg" href="/{{ lang.code }}/download/">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            {{ "home.hero_cta_download" | t(lang.code) }}
+          </a>
+          <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            {{ "home.hero_cta_github" | t(lang.code) }}
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="app-mockup">
+          <div class="mockup-bar" aria-hidden="true">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="mockup-title">Lorvex</div>
+            <div class="window-spacer"></div>
+          </div>
+          <div class="mockup-toast" aria-hidden="true"></div>
+          <div class="mockup-body">
+            <div class="mockup-sidebar" aria-hidden="true">
+              <button class="msb-capture" id="mockup-capture-btn" title="Quick Capture">+</button>
+              <div class="msb-item msb-active" data-view="today">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                {{ "home.mockup_today" | t(lang.code) }}
+              </div>
+              <div class="msb-item" data-view="calendar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                {{ "home.mockup_calendar" | t(lang.code) }}
+              </div>
+              <div class="msb-item" data-view="habits">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                {{ "home.mockup_habits" | t(lang.code) }}
+              </div>
+              <div class="msb-item" data-view="memory">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                {{ "home.mockup_memory" | t(lang.code) }}
+              </div>
+              <div class="msb-item" data-view="changelog">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                {{ "home.mockup_changelog" | t(lang.code) }}
+              </div>
+              <div class="msb-divider"></div>
+              <div class="msb-label">{{ "home.mockup_lists" | t(lang.code) }}</div>
+              <div class="msb-item" data-view="list-work">
+                <span class="msb-dot" style="background:rgb(var(--accent))"></span>
+                {{ "home.mockup_work" | t(lang.code) }}
+              </div>
+              <div class="msb-item" data-view="list-personal">
+                <span class="msb-dot" style="background:rgb(94 190 111)"></span>
+                {{ "home.mockup_personal" | t(lang.code) }}
+              </div>
+            </div>
+            <div class="mockup-main">
+              {# ── Today View ─────────── #}
+              <div class="mockup-view mockup-view-active" data-view-id="today">
+                <div class="mockup-greeting">{{ "home.mockup_greeting" | t(lang.code) }}</div>
+                <div class="mockup-heading">{{ "home.mockup_date" | t(lang.code) }}</div>
+                <div class="mockup-progress">
+                  <div class="mockup-progress-bar"><div class="mockup-progress-fill" style="width:0%"></div></div>
+                  <span class="mockup-progress-text" data-total="5">0/5</span>
+                </div>
+                <div class="mockup-briefing">
+                  <div class="mockup-briefing-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                  </div>
+                  {{ "home.window_briefing" | t(lang.code) }}
+                </div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">{{ "home.plan_item_1" | t(lang.code) }}</span>
+                    <span class="mockup-task-time">{{ "home.plan_time_1" | t(lang.code) }}</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">{{ "home.plan_item_2" | t(lang.code) }}</span>
+                    <span class="mockup-task-time">{{ "home.plan_time_2" | t(lang.code) }}</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">{{ "home.plan_item_3" | t(lang.code) }}</span>
+                    <span class="mockup-task-time">{{ "home.plan_time_3" | t(lang.code) }}</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">{{ "home.mockup_upcoming_1" | t(lang.code) }}</span>
+                    <span class="mockup-task-badge">{{ "home.mockup_upcoming_1_badge" | t(lang.code) }}</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">{{ "home.mockup_upcoming_2" | t(lang.code) }}</span>
+                    <span class="mockup-task-badge mockup-badge-warn">{{ "home.mockup_upcoming_2_badge" | t(lang.code) }}</span>
+                  </label>
+                  <div class="mockup-task mockup-task-deferred">
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">{{ "home.plan_item_4" | t(lang.code) }}</span>
+                    <span class="mockup-task-time">{{ "home.plan_time_4" | t(lang.code) }}</span>
+                  </div>
+                </div>
+              </div>
+              {# ── Calendar View ─────────── #}
+              <div class="mockup-view" data-view-id="calendar">
+                <div class="mockup-heading" id="mcal-month-title"></div>
+                <div class="mockup-cal-grid" id="mcal-grid"></div>
+                <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">{{ "home.mockup_cal_events" | t(lang.code) }}</div>
+                <div class="mockup-tasks" id="mcal-events-list">
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">{{ "home.mockup_cal_event1" | t(lang.code) }}</span><span class="mockup-task-time">10:00</span></div>
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(168 116 32)"></span><span class="mockup-task-name">{{ "home.mockup_cal_event2" | t(lang.code) }}</span><span class="mockup-task-time">14:30</span></div>
+                </div>
+              </div>
+              {# ── Habits View ─────────── #}
+              <div class="mockup-view" data-view-id="habits">
+                <div class="mockup-heading">{{ "home.mockup_habits" | t(lang.code) }}</div>
+                <div class="mockup-heatmap" aria-hidden="true">
+                  <div class="mhm mhm-0"></div><div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-1"></div><div class="mhm mhm-3"></div>
+                  <div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-1"></div><div class="mhm mhm-0"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
+                  <div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-0"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
+                </div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">{{ "home.mockup_habit1" | t(lang.code) }}</span>
+                    <span class="mockup-streak">{{ "home.mockup_streak1" | t(lang.code) }}</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" checked />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">{{ "home.mockup_habit2" | t(lang.code) }}</span>
+                    <span class="mockup-streak">{{ "home.mockup_streak2" | t(lang.code) }}</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">{{ "home.mockup_habit3" | t(lang.code) }}</span>
+                    <span class="mockup-streak">{{ "home.mockup_streak3" | t(lang.code) }}</span>
+                  </label>
+                </div>
+              </div>
+              {# ── AI Memory View ─────────── #}
+              <div class="mockup-view" data-view-id="memory">
+                <div class="mockup-greeting">{{ "home.mockup_memory" | t(lang.code) }}</div>
+                <div class="mockup-heading">{{ "home.mockup_memory_title" | t(lang.code) }}</div>
+                <div class="mockup-mem-grid">
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">{{ "home.mockup_mem_k1" | t(lang.code) }}</div>
+                    <div class="mockup-mem-val">{{ "home.mockup_mem_v1" | t(lang.code) }}</div>
+                  </div>
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">{{ "home.mockup_mem_k2" | t(lang.code) }}</div>
+                    <div class="mockup-mem-val">{{ "home.mockup_mem_v2" | t(lang.code) }}</div>
+                  </div>
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">{{ "home.mockup_mem_k3" | t(lang.code) }}</div>
+                    <div class="mockup-mem-val">{{ "home.mockup_mem_v3" | t(lang.code) }}</div>
+                  </div>
+                </div>
+              </div>
+              {# ── Changelog View ─────────── #}
+              <div class="mockup-view" data-view-id="changelog">
+                <div class="mockup-greeting">{{ "home.mockup_changelog" | t(lang.code) }}</div>
+                <div class="mockup-heading">{{ "home.mockup_changelog_title" | t(lang.code) }}</div>
+                <div class="mockup-log-list">
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-create">+</span><span class="mockup-log-text">{{ "home.mockup_log1" | t(lang.code) }}</span><span class="mockup-log-time" data-log-offset="0"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-update">~</span><span class="mockup-log-text">{{ "home.mockup_log2" | t(lang.code) }}</span><span class="mockup-log-time" data-log-offset="1"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-plan">&#9670;</span><span class="mockup-log-text">{{ "home.mockup_log3" | t(lang.code) }}</span><span class="mockup-log-time" data-log-offset="2"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-defer">&#8594;</span><span class="mockup-log-text">{{ "home.mockup_log4" | t(lang.code) }}</span><span class="mockup-log-time" data-log-offset="3"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-complete">&#10003;</span><span class="mockup-log-text">{{ "home.mockup_log5" | t(lang.code) }}</span><span class="mockup-log-time" data-log-offset="4"></span></div>
+                </div>
+              </div>
+              {# ── List Views ─────────── #}
+              <div class="mockup-view" data-view-id="list-work">
+                <div class="mockup-heading" style="border-left:3px solid rgb(var(--accent));padding-left:10px">{{ "home.mockup_work" | t(lang.code) }}</div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">{{ "home.plan_item_1" | t(lang.code) }}</span><span class="mockup-task-badge">P1</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">{{ "home.mockup_upcoming_1" | t(lang.code) }}</span><span class="mockup-task-badge">P2</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">{{ "home.mockup_upcoming_2" | t(lang.code) }}</span><span class="mockup-task-badge mockup-badge-warn">P1</span></label>
+                </div>
+              </div>
+              <div class="mockup-view" data-view-id="list-personal">
+                <div class="mockup-heading" style="border-left:3px solid rgb(94 190 111);padding-left:10px">{{ "home.mockup_personal" | t(lang.code) }}</div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">{{ "home.plan_item_2" | t(lang.code) }}</span><span class="mockup-task-time">{{ "home.plan_time_2" | t(lang.code) }}</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">{{ "home.plan_item_3" | t(lang.code) }}</span><span class="mockup-task-time">{{ "home.plan_time_3" | t(lang.code) }}</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockup-disclaimer">{{ "home.mockup_disclaimer" | t(lang.code) }}</p>
+      </div>
+    </section>
+
+    {# ── The Problem ──────────────────────────────────── #}
+    <section class="section reveal" id="paradigm">
+      <div class="section-intro">
+        <div class="section-kicker">{{ "home.paradigm_kicker" | t(lang.code) }}</div>
+        <h2>{{ "home.paradigm_title" | t(lang.code) }}</h2>
+        <p>{{ "home.paradigm_desc" | t(lang.code) }}</p>
+      </div>
+
+      <div class="paradigm-grid">
+        <div class="paradigm-col paradigm-traditional">
+          <h3>{{ "home.traditional_title" | t(lang.code) }}</h3>
+          <ul>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>{{ "home.traditional_1" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>{{ "home.traditional_2" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>{{ "home.traditional_3" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>{{ "home.traditional_4" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>{{ "home.traditional_5" | t(lang.code) }}</li>
+          </ul>
+        </div>
+        <div class="paradigm-col paradigm-lorvex">
+          <h3>{{ "home.lorvex_title" | t(lang.code) }}</h3>
+          <ul>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>{{ "home.lorvex_1" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>{{ "home.lorvex_2" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>{{ "home.lorvex_3" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>{{ "home.lorvex_4" | t(lang.code) }}</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>{{ "home.lorvex_5" | t(lang.code) }}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {# ── Conversation Demo ─────────────────────────────── #}
+    <section class="section reveal" id="in-practice">
+      <div class="section-intro">
+        <div class="section-kicker">{{ "home.conversation_kicker" | t(lang.code) }}</div>
+        <h2>{{ "home.conversation_title" | t(lang.code) }}</h2>
+        <p>{{ "home.conversation_desc" | t(lang.code) }}</p>
+      </div>
+
+      <div class="chat-window">
+        <div class="window-bar" aria-hidden="true">
+          <div class="window-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="window-label">{{ "home.conversation_label_ai" | t(lang.code) }}</div>
+          <div class="window-spacer"></div>
+        </div>
+        <div class="chat-body chat-animate">
+          <div class="chat-typing"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>
+          <div class="chat-msg chat-user">
+            <div class="chat-bubble">{{ "home.conversation_user_1" | t(lang.code) }}</div>
+          </div>
+
+          <div class="chat-msg chat-ai">
+            <div class="chat-bubble">
+              <div class="chat-schedule">
+                <div class="chat-schedule-row">
+                  <span class="chat-time">{{ "home.conversation_ai_1_schedule" | t(lang.code) }}</span>
+                  <span class="chat-task">{{ "home.conversation_ai_1_task_1" | t(lang.code) }}</span>
+                  <span class="chat-dur">{{ "home.conversation_ai_1_dur_1" | t(lang.code) }}</span>
+                </div>
+                <div class="chat-schedule-row">
+                  <span class="chat-time">{{ "home.conversation_ai_1_schedule_2" | t(lang.code) }}</span>
+                  <span class="chat-task">{{ "home.conversation_ai_1_task_2" | t(lang.code) }}</span>
+                  <span class="chat-dur">{{ "home.conversation_ai_1_dur_2" | t(lang.code) }}</span>
+                </div>
+                <div class="chat-schedule-row">
+                  <span class="chat-time">{{ "home.conversation_ai_1_schedule_3" | t(lang.code) }}</span>
+                  <span class="chat-task">{{ "home.conversation_ai_1_task_3" | t(lang.code) }}</span>
+                  <span class="chat-dur">{{ "home.conversation_ai_1_dur_3" | t(lang.code) }}</span>
+                </div>
+                <div class="chat-schedule-row chat-schedule-deferred">
+                  <span class="chat-time">{{ "home.conversation_ai_1_schedule_4" | t(lang.code) }}</span>
+                  <span class="chat-task">{{ "home.conversation_ai_1_task_4" | t(lang.code) }}</span>
+                  <span class="chat-dur">{{ "home.conversation_ai_1_dur_4" | t(lang.code) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-msg chat-user">
+            <div class="chat-bubble">{{ "home.conversation_user_2" | t(lang.code) }}</div>
+          </div>
+
+          <div class="chat-msg chat-ai">
+            <div class="chat-bubble">{{ "home.conversation_ai_2" | t(lang.code) }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {# ── How It Works ─────────────────────────────────── #}
+    <section class="section section-alt reveal" id="how">
+      <div class="section-intro">
+        <div class="section-kicker">{{ "home.how_kicker" | t(lang.code) }}</div>
+        <h2>{{ "home.how_title" | t(lang.code) }}</h2>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card reveal">
+          <div class="step-num">{{ "home.step_1_num" | t(lang.code) }}</div>
+          <h3>{{ "home.step_1_title" | t(lang.code) }}</h3>
+          <p>{{ "home.step_1_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-num">{{ "home.step_2_num" | t(lang.code) }}</div>
+          <h3>{{ "home.step_2_title" | t(lang.code) }}</h3>
+          <p>{{ "home.step_2_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-num">{{ "home.step_3_num" | t(lang.code) }}</div>
+          <h3>{{ "home.step_3_title" | t(lang.code) }}</h3>
+          <p>{{ "home.step_3_desc" | t(lang.code) }}</p>
+        </article>
+      </div>
+    </section>
+
+    {# ── Features ──────────────────────────────────────── #}
+    <section class="section reveal" id="features">
+      <div class="section-intro">
+        <div class="section-kicker">{{ "home.features_kicker" | t(lang.code) }}</div>
+        <h2>{{ "home.features_title" | t(lang.code) }}</h2>
+      </div>
+
+      <div class="features-primary">
+        <article class="feature-card feature-large reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+          <h3>{{ "home.feature_dashboard_title" | t(lang.code) }}</h3>
+          <p>{{ "home.feature_dashboard_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="feature-card feature-large reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          </div>
+          <h3>{{ "home.feature_calendar_title" | t(lang.code) }}</h3>
+          <p>{{ "home.feature_calendar_desc" | t(lang.code) }}</p>
+        </article>
+      </div>
+      <div class="features-secondary">
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3>{{ "home.feature_habits_title" | t(lang.code) }}</h3>
+          <p>{{ "home.feature_habits_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3>{{ "home.feature_mcp_title" | t(lang.code) }}</h3>
+          <p>{{ "home.feature_mcp_desc" | t(lang.code) }}</p>
+        </article>
+      </div>
+
+      <div class="compat-strip">
+        <span class="compat-label">{{ "home.compat_label" | t(lang.code) }}</span>
+        <span class="compat-item">{{ "home.compat_claude_desktop" | t(lang.code) }}</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">{{ "home.compat_claude_code" | t(lang.code) }}</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">{{ "home.compat_codex" | t(lang.code) }}</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">{{ "home.compat_any" | t(lang.code) }}</span>
+      </div>
+
+    </section>
+
+    {# ── Apple Devices ─────────────────────────────────── #}
+    <section class="section section-alt reveal" id="devices">
+      <div class="section-intro">
+        <div class="section-kicker">{{ "home.devices_kicker" | t(lang.code) }}</div>
+        <h2>{{ "home.devices_title" | t(lang.code) }}</h2>
+        <p>{{ "home.devices_desc" | t(lang.code) }}</p>
+      </div>
+
+      <div class="devices-grid">
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21"/></svg>
+          </div>
+          <h3>{{ "home.device_mac_name" | t(lang.code) }}</h3>
+          <p>{{ "home.device_mac_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+          </div>
+          <h3>{{ "home.device_iphone_name" | t(lang.code) }}</h3>
+          <p>{{ "home.device_iphone_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+          </div>
+          <h3>{{ "home.device_ipad_name" | t(lang.code) }}</h3>
+          <p>{{ "home.device_ipad_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3"/><path d="M9 18l.5 3h5l.5-3"/></svg>
+          </div>
+          <h3>{{ "home.device_watch_name" | t(lang.code) }}</h3>
+          <p>{{ "home.device_watch_desc" | t(lang.code) }}</p>
+        </article>
+      </div>
+
+      <div class="compat-strip">
+        <span class="compat-label">{{ "home.devices_also_label" | t(lang.code) }}</span>
+        <span class="compat-item">{{ "home.devices_also_widgets" | t(lang.code) }}</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">{{ "home.devices_also_shortcuts" | t(lang.code) }}</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">{{ "home.devices_also_spotlight" | t(lang.code) }}</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">{{ "home.devices_also_control" | t(lang.code) }}</span>
+      </div>
+    </section>
+
+    {# ── Trust / Your Data ────────────────────────────── #}
+    <section class="section reveal" id="trust">
+      <div class="section-intro">
+        <div class="section-kicker">{{ "home.trust_kicker" | t(lang.code) }}</div>
+        <h2>{{ "trust.title" | t(lang.code) }}</h2>
+        <p class="trust-standalone">{{ "vision.intro_4" | t(lang.code) }}</p>
+      </div>
+
+      <div class="trust-grid">
+        <article class="trust-item reveal">
+          <h3>{{ "home.trust_local_title" | t(lang.code) }}</h3>
+          <p>{{ "home.trust_local_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>{{ "home.trust_noai_title" | t(lang.code) }}</h3>
+          <p>{{ "trust.panel_3_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>{{ "home.trust_sync_title" | t(lang.code) }}</h3>
+          <p>{{ "home.trust_sync_desc" | t(lang.code) }}</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>{{ "home.trust_open_title" | t(lang.code) }}</h3>
+          <p>{{ "home.trust_open_desc" | t(lang.code) }}</p>
+        </article>
+      </div>
+    </section>
+
+    {# ── Final CTA ─────────────────────────────────────── #}
+    <section class="section cta-section reveal" id="get-started">
+      <p class="cta-quote">{{ "home.result_quote" | t(lang.code) }}</p>
+      <h2 class="cta-title">{{ "home.cta_title" | t(lang.code) }}</h2>
+      <div class="cta-buttons">
+        <a class="btn primary btn-lg" href="/{{ lang.code }}/download/">{{ "home.cta_download" | t(lang.code) }}</a>
+        <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">{{ "home.cta_github" | t(lang.code) }}</a>
+      </div>
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+  <script src="/site.js?v=20260714"></script>
+{% endblock %}

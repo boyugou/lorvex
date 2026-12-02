@@ -1,0 +1,90 @@
+---
+permalink: "index.html"
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,follow" />
+  <meta name="description" content="Lorvex — redirecting to your language." />
+  <title>Lorvex</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  {%- for lang in languages %}
+  <link rel="alternate" hreflang="{{ lang.code }}" href="https://lorvex.app/{{ lang.code }}/" />
+  {%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="https://lorvex.app/en/" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; color: #5e4c39; background: #faf8f1; }
+    .loading { text-align: center; }
+    .loading p { margin: 8px 0; font-size: 14px; color: #8a7862; }
+  </style>
+</head>
+<body>
+  <div class="loading">
+    <p>Redirecting…</p>
+  </div>
+  <script>
+    (function () {
+      var LANGS = [{% for lang in languages %}'{{ lang.code }}'{{ ", " if not loop.last }}{% endfor %}];
+      var DEFAULT = 'en';
+      var LEGACY_ALIASES = {
+        in: 'id',
+        iw: 'he'
+      };
+
+      function bestMatch() {
+        // 1. Saved preference
+        try {
+          var saved = localStorage.getItem('lorvex-lang');
+          if (saved && LANGS.indexOf(saved) !== -1) return saved;
+        } catch (e) {}
+
+        // 2. Browser languages
+        var browserLangs = navigator.languages || [navigator.language || navigator.userLanguage || ''];
+        for (var i = 0; i < browserLangs.length; i++) {
+          var tag = String(browserLangs[i] || '').replace(/_/g, '-').toLowerCase();
+          if (LEGACY_ALIASES[tag]) return LEGACY_ALIASES[tag];
+          // Exact match (e.g. "zh-hant")
+          for (var j = 0; j < LANGS.length; j++) {
+            if (tag === LANGS[j].toLowerCase()) return LANGS[j];
+          }
+          // Script-neutral Chinese routing with room for regional variants later.
+          // Traditional Chinese conventions: Taiwan, Hong Kong, Macau, generic Hant.
+          if (
+            tag === 'zh-tw' ||
+            tag === 'zh-hk' ||
+            tag === 'zh-mo' ||
+            tag === 'zh-hant' ||
+            tag.indexOf('zh-hant-') === 0
+          ) return 'zh-Hant';
+          // Simplified Chinese conventions: Mainland, Singapore, generic Hans.
+          if (
+            tag === 'zh-cn' ||
+            tag === 'zh-sg' ||
+            tag === 'zh-hans' ||
+            tag.indexOf('zh-hans-') === 0
+          ) return 'zh';
+          if (tag.indexOf('zh') === 0) return 'zh';
+          // Primary subtag match
+          var primary = tag.split('-')[0];
+          if (LEGACY_ALIASES[primary]) return LEGACY_ALIASES[primary];
+          for (var k = 0; k < LANGS.length; k++) {
+            if (LANGS[k].toLowerCase() === primary) return LANGS[k];
+          }
+        }
+
+        return DEFAULT;
+      }
+
+      var lang = bestMatch();
+      try { localStorage.setItem('lorvex-lang', lang); } catch (e) {}
+      location.replace('/' + lang + '/');
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=/en/" />
+  </noscript>
+</body>
+</html>

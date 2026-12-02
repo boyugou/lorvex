@@ -1,0 +1,20 @@
+---
+permalink: "support/index.html"
+eleventyExcludeFromCollections: true
+pageId: support
+---
+{%- set lang = languages[0] -%}
+{%- set copy = publicInfo.en -%}
+{%- set metaTitle = copy.support.meta_title -%}
+{%- set metaDescription = copy.support.meta_description -%}
+{%- set hreflangSuffix = "support/" -%}
+{%- set canonicalUrl = "https://lorvex.app/support/" -%}
+{%- set privacyHref = "/privacy/" -%}
+{%- set downloadHref = "/en/download/" -%}
+{%- set trustHref = "/en/trust/" -%}
+{%- set changelogHref = "/en/changelog/" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+{% include "support-content.njk" %}
+{% endblock %}

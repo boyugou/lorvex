@@ -1,0 +1,153 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ lang.code }}/vision/index.html"
+pageId: vision
+---
+{%- set metaTitle = "vision.meta_title" | t(lang.code) -%}
+{%- set metaDescription = "vision.meta_description" | t(lang.code) -%}
+{%- set hreflangSuffix = "vision/" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+    <h1>{{ "vision.title" | t(lang.code) | safe }}</h1>
+    <p class="lead">{{ "vision.lead" | t(lang.code) }}</p>
+
+    <div class="stack">
+      <p>{{ "vision.intro_1" | t(lang.code) }}</p>
+      <p>{{ "vision.intro_2" | t(lang.code) }}</p>
+      <p>{{ "vision.intro_3" | t(lang.code) }}</p>
+      <p>{{ "vision.intro_4" | t(lang.code) }}</p>
+    </div>
+
+    <div class="panel-grid" aria-label="{{ 'vision.kicker' | t(lang.code) }}">
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">{{ "vision.panel_1_title" | t(lang.code) }}</div>
+          <div class="panel-tag">{{ "vision.panel_1_tag" | t(lang.code) }}</div>
+        </div>
+        <p>{{ "vision.panel_1_desc" | t(lang.code) }}</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">{{ "vision.panel_2_title" | t(lang.code) }}</div>
+          <div class="panel-tag">{{ "vision.panel_2_tag" | t(lang.code) }}</div>
+        </div>
+        <p>{{ "vision.panel_2_desc" | t(lang.code) }}</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">{{ "vision.panel_3_title" | t(lang.code) }}</div>
+          <div class="panel-tag">{{ "vision.panel_3_tag" | t(lang.code) }}</div>
+        </div>
+        <p>{{ "vision.panel_3_desc" | t(lang.code) }}</p>
+      </article>
+    </div>
+
+    <div class="toc" aria-label="{{ 'vision.kicker' | t(lang.code) }}">
+      <a href="#operator-model">{{ "vision.toc_what_changes" | t(lang.code) }}</a>
+      <a href="#global-context">{{ "vision.toc_planning" | t(lang.code) }}</a>
+      <a href="#tool-surface">{{ "vision.toc_ai_workflow" | t(lang.code) }}</a>
+      <a href="#app-surface">{{ "vision.toc_native_ui" | t(lang.code) }}</a>
+      <a href="#structured-memory">{{ "vision.toc_durable_context" | t(lang.code) }}</a>
+      <a href="#principles">{{ "vision.toc_principles" | t(lang.code) }}</a>
+      <a href="#project">{{ "vision.toc_project" | t(lang.code) }}</a>
+    </div>
+
+    <section class="section">
+      <h2 id="operator-model">{{ "vision.h2_operator" | t(lang.code) }}</h2>
+      <div class="stack">
+        <p>{{ "vision.operator_1" | t(lang.code) }}</p>
+        <p>{{ "vision.operator_2" | t(lang.code) }}</p>
+        <p>{{ "vision.operator_3" | t(lang.code) }}</p>
+        <p>{{ "vision.operator_4" | t(lang.code) }}</p>
+      </div>
+      <div class="sample">{{ "vision.operator_sample" | t(lang.code) }}</div>
+    </section>
+
+    <section class="section">
+      <h2 id="global-context">{{ "vision.h2_planning" | t(lang.code) }}</h2>
+      <div class="stack">
+        <p>{{ "vision.planning_1" | t(lang.code) }}</p>
+        <p>{{ "vision.planning_2" | t(lang.code) }}</p>
+        <p>{{ "vision.planning_3" | t(lang.code) }}</p>
+      </div>
+      <div class="sample">{{ "vision.planning_sample" | t(lang.code) }}</div>
+    </section>
+
+    <section class="section">
+      <h2 id="tool-surface">{{ "vision.h2_workflow" | t(lang.code) }}</h2>
+      <div class="stack">
+        <p>{{ "vision.workflow_1" | t(lang.code) | safe }}</p>
+        <p>{{ "vision.workflow_2" | t(lang.code) }}</p>
+        <p>{{ "vision.workflow_3" | t(lang.code) }}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="app-surface">{{ "vision.h2_app" | t(lang.code) }}</h2>
+      <div class="stack">
+        <p>{{ "vision.app_1" | t(lang.code) }}</p>
+        <p>{{ "vision.app_2" | t(lang.code) }}</p>
+        <p><a href="/{{ lang.code }}/#features">{{ "vision.app_link" | t(lang.code) }}</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="structured-memory">{{ "vision.h2_memory" | t(lang.code) }}</h2>
+      <div class="stack">
+        <p>{{ "vision.memory_1" | t(lang.code) }}</p>
+        <p>{{ "vision.memory_2" | t(lang.code) }}</p>
+        <p>{{ "vision.memory_3" | t(lang.code) }}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="principles">{{ "vision.h2_principles" | t(lang.code) }}</h2>
+      <div class="stack">
+        <p>{{ "vision.principles_intro" | t(lang.code) | safe }}</p>
+      </div>
+      <div class="principles-grid">
+        <article class="principle-card">
+          <h3>{{ "vision.principle_1_dt" | t(lang.code) }}</h3>
+          <p>{{ "vision.principle_1_dd" | t(lang.code) }}</p>
+        </article>
+        <article class="principle-card">
+          <h3>{{ "vision.principle_2_dt" | t(lang.code) }}</h3>
+          <p>{{ "vision.principle_2_dd" | t(lang.code) }}</p>
+        </article>
+        <article class="principle-card">
+          <h3>{{ "vision.principle_3_dt" | t(lang.code) }}</h3>
+          <p>{{ "trust.fact_4_dd" | t(lang.code) }}</p>
+        </article>
+        <article class="principle-card">
+          <h3>{{ "vision.principle_4_dt" | t(lang.code) }}</h3>
+          <p>{{ "vision.principle_4_dd" | t(lang.code) }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="project">{{ "vision.h2_project" | t(lang.code) }}</h2>
+      <div class="stack">
+        <p>{{ "vision.project_1" | t(lang.code) }}</p>
+        <p>{{ "vision.project_2" | t(lang.code) | safe }}</p>
+        <p>{{ "vision.project_3" | t(lang.code) }}</p>
+      </div>
+      <ul class="link-list">
+        <li><a href="https://github.com/boyugou/lorvex#readme">{{ "vision.link_repo" | t(lang.code) }}</a></li>
+        <li><a href="https://github.com/boyugou/lorvex/issues">{{ "vision.link_issues" | t(lang.code) }}</a></li>
+        <li><a href="https://github.com/boyugou/lorvex/releases">{{ "vision.link_releases" | t(lang.code) }}</a></li>
+      </ul>
+    </section>
+
+    <section class="section cta-section">
+      <h2 class="cta-title">{{ "home.cta_title" | t(lang.code) }}</h2>
+      <div class="cta-buttons">
+        <a class="btn primary" href="/{{ lang.code }}/download/">{{ "home.cta_download" | t(lang.code) }}</a>
+        <a class="btn" href="https://github.com/boyugou/lorvex">{{ "home.cta_github" | t(lang.code) }}</a>
+      </div>
+    </section>
+{% endblock %}

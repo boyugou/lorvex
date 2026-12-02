@@ -1,0 +1,99 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ lang.code }}/trust/index.html"
+pageId: trust
+---
+{%- set metaTitle = "trust.meta_title" | t(lang.code) -%}
+{%- set metaDescription = "trust.meta_description" | t(lang.code) -%}
+{%- set hreflangSuffix = "trust/" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+    <h1>{{ "trust.title" | t(lang.code) }}</h1>
+    <p class="lead">{{ "trust.lead" | t(lang.code) }}</p>
+
+    <div class="stack">
+      <p>{{ "trust.intro_1" | t(lang.code) }}</p>
+    </div>
+
+    <div class="panel-grid" aria-label="{{ 'trust.kicker' | t(lang.code) }}">
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">{{ "trust.panel_1_title" | t(lang.code) }}</div>
+          <div class="panel-tag">{{ "trust.panel_1_tag" | t(lang.code) }}</div>
+        </div>
+        <p>{{ "trust.panel_1_desc" | t(lang.code) }}</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">{{ "trust.panel_2_title" | t(lang.code) }}</div>
+          <div class="panel-tag">{{ "trust.panel_2_tag" | t(lang.code) }}</div>
+        </div>
+        <p>{{ "trust.panel_2_desc" | t(lang.code) }}</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">{{ "trust.panel_3_title" | t(lang.code) }}</div>
+          <div class="panel-tag">{{ "trust.panel_3_tag" | t(lang.code) }}</div>
+        </div>
+        <p>{{ "trust.panel_3_desc" | t(lang.code) }}</p>
+      </article>
+    </div>
+
+    <section class="section">
+      <p class="kicker">{{ "trust.model_kicker" | t(lang.code) }}</p>
+      <h2>{{ "trust.model_title" | t(lang.code) }}</h2>
+      <p>{{ "trust.model_intro" | t(lang.code) }}</p>
+      <dl class="fact-list">
+        <div>
+          <dt>{{ "trust.fact_1_dt" | t(lang.code) }}</dt>
+          <dd>{{ "trust.fact_1_dd" | t(lang.code) }}</dd>
+        </div>
+        <div>
+          <dt>{{ "trust.fact_2_dt" | t(lang.code) }}</dt>
+          <dd>{{ "trust.fact_2_dd" | t(lang.code) }}</dd>
+        </div>
+        <div>
+          <dt>{{ "trust.fact_3_dt" | t(lang.code) }}</dt>
+          <dd>{{ "trust.fact_3_dd" | t(lang.code) }}</dd>
+        </div>
+        <div>
+          <dt>{{ "trust.fact_4_dt" | t(lang.code) }}</dt>
+          <dd>{{ "trust.fact_4_dd" | t(lang.code) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <p class="kicker">{{ "trust.faq_kicker" | t(lang.code) }}</p>
+      <h2>{{ "trust.faq_title" | t(lang.code) }}</h2>
+      <div class="faq-list">
+        <article>
+          <h3>{{ "trust.faq_1_q" | t(lang.code) }}</h3>
+          <p>{{ "trust.faq_1_a" | t(lang.code) }}</p>
+        </article>
+        <article>
+          <h3>{{ "trust.faq_2_q" | t(lang.code) }}</h3>
+          <p>{{ "trust.faq_2_a" | t(lang.code) }}</p>
+        </article>
+        <article>
+          <h3>{{ "trust.faq_3_q" | t(lang.code) }}</h3>
+          <p>{{ "trust.faq_3_a" | t(lang.code) }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">{{ "trust.inspect_kicker" | t(lang.code) }}</p>
+      <h2>{{ "trust.inspect_title" | t(lang.code) }}</h2>
+      <ul class="link-list">
+        <li><a href="https://github.com/boyugou/lorvex#readme">{{ "trust.link_repo" | t(lang.code) }}</a></li>
+        <li><a href="https://github.com/boyugou/lorvex/issues">{{ "trust.link_issues" | t(lang.code) }}</a></li>
+        <li><a href="/{{ lang.code }}/privacy/">{{ publicInfo[lang.code].common.privacy }}</a></li>
+        <li><a href="/{{ lang.code }}/support/">{{ publicInfo[lang.code].common.support }}</a></li>
+      </ul>
+    </section>
+{% endblock %}

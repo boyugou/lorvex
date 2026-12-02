@@ -1,0 +1,56 @@
+const fs = require('fs');
+const path = require('path');
+const { getSwitcherLanguages, getSwitcherLanguageGroups } = require('./config/language-switcher-order');
+
+module.exports = function (eleventyConfig) {
+  // Load all translation files
+  const i18nDir = path.join(__dirname, 'src', '_data', 'i18n');
+  const translations = {};
+  for (const file of fs.readdirSync(i18nDir)) {
+    if (file.endsWith('.json')) {
+      const langCode = path.basename(file, '.json');
+      translations[langCode] = JSON.parse(
+        fs.readFileSync(path.join(i18nDir, file), 'utf8')
+      );
+    }
+  }
+
+  // t(key, langCode) — look up translation, fall back to English, then to key
+  eleventyConfig.addFilter('t', function (key, langCode) {
+    const lookup = (obj, keyPath) =>
+      keyPath.split('.').reduce((acc, part) => acc?.[part], obj);
+    return (
+      lookup(translations[langCode], key) ??
+      lookup(translations['en'], key) ??
+      key
+    );
+  });
+
+  // Build a same-page URL for a different language
+  // e.g. {{ "/vision/" | langUrl("zh") }} → "/zh/vision/"
+  eleventyConfig.addFilter('langUrl', function (pagePath, langCode) {
+    return '/' + langCode + pagePath;
+  });
+
+  eleventyConfig.addFilter('switcherLanguages', function (languages, currentCode) {
+    return getSwitcherLanguages(languages, currentCode);
+  });
+
+  eleventyConfig.addFilter('switcherLanguageGroups', function (languages, currentCode) {
+    return getSwitcherLanguageGroups(languages, currentCode);
+  });
+
+  // Passthrough copy — static assets go to site root
+  eleventyConfig.addPassthroughCopy({ public: '/' });
+
+  return {
+    dir: {
+      input: 'src',
+      output: '_site',
+      includes: '_includes',
+      data: '_data',
+    },
+    htmlTemplateEngine: 'njk',
+    markdownTemplateEngine: 'njk',
+  };
+};

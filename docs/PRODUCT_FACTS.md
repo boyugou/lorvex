@@ -1,0 +1,136 @@
+# Public Product Facts
+
+This document is the baseline for claims published on `lorvex.app`. It is not
+a roadmap. Public copy should describe only behavior that the current Apple
+implementation supports, and unreleased apps must remain labeled as coming
+soon.
+
+Last audited: 2026-09-28 against app repository commit
+`5241e00dc2d4a7a8016191bd566530a67dbb08be` (`origin/main`, build 1.0.0 (24)).
+The Today, scheduling, stored-data, and MCP-count claims were re-audited on
+2026-09-29 against commit `452a859bb74ebb8b15ba4bb037434310dba3ba5b`
+(build 1.0.0 (29)). The release-state, language, and download claims were
+re-audited on 2026-10-02 against commit
+`664c0246323d761a4b0f875fedee15d80cd7174f` (build 1.0.0 (59), the build in
+App Store review and on GitHub).
+
+## Storage and sync
+
+- Lorvex is local-first. Its app-owned planning data is stored in a managed
+  SQLite database on the device.
+- Cross-device sync is optional and uses the user's private CloudKit database.
+- There is no user-facing external-database picker and no shared-folder,
+  Dropbox, or other file-based sync mode. Import and export are portability
+  features, not live sync.
+- An unsandboxed development build may accept an internal database-path
+  override. That is a development mechanism and must never be advertised as a
+  product feature.
+
+App sources: `apps/apple/docs/reference/FEATURES.md` (Managed App Group storage
+and CloudKit sync), `apps/apple/core/Sources/LorvexRuntime/DbLocator.swift`, and
+`apps/apple/Tests/LorvexAppleTests/ManagedStorageInvariantTests.swift`.
+
+## Calendar boundary
+
+- With permission, Lorvex reads selected system-calendar records through
+  EventKit and keeps a device-local mirror for display and planning.
+- Provider-owned calendar events remain read-only in Lorvex.
+- On macOS, Lorvex-created events can be written to the system calendar. The
+  iPhone and iPad apps do not write to Apple Calendar.
+- The external EventKit mirror is not Lorvex-owned data and is not copied into
+  Lorvex CloudKit. The calendar provider may independently sync its own events.
+- The calendar has day, week, and month views, and tasks can be linked to
+  calendar events.
+- Today is one list: the tasks that are overdue, planned for today, or
+  started, with the assistant's short briefing for the day when it wrote one.
+  There is no separate focus list and no "current task" label.
+- Suggest Times lays today's tasks into the free working time around calendar
+  events within the user's working hours, each task at the earliest free time
+  long enough to hold it; the user accepts or dismisses the suggestion, and an
+  MCP assistant can propose and save the same times. It does not model energy
+  or other personal patterns.
+
+App sources: `apps/apple/docs/reference/FEATURES.md` (EventKit mirroring and
+write-back rows) and `apps/apple/docs/SURFACE_DESIGN.md`.
+
+## AI boundary
+
+- Lorvex has no built-in or hosted AI model.
+- A user may explicitly connect an external AI assistant through the local MCP
+  host. That assistant can read and modify data through the exposed tools and
+  is governed by its own provider's terms.
+- AI-initiated writes are recorded in the AI activity log, which the app shows
+  under Today ("The assistant changed N things today") and in Settings. The
+  user chooses how long the log is kept (7, 30, or 90 days, a custom number of
+  days, or a 10,000-entry maximum) or turns it off, which stops recording and
+  clears retained entries. Do not claim that every change or every read is
+  logged, or that every operation is reversible.
+- The current MCP catalog contains 114 tools. Treat the number as a versioned
+  implementation fact, not a timeless marketing promise.
+
+App sources: `PRIVACY.md`, `apps/apple/docs/reference/FEATURES.md`, and
+`apps/apple/script/mcp_tool_manifest.json`.
+
+## Platforms and release state
+
+- The shipping line is Apple-native Swift: a Mac app, an iPhone and iPad app,
+  and an Apple Watch app. The watch app ships inside the iPhone app and works
+  through the paired iPhone.
+- The site may also name these surfaces: widgets on the Home Screen, the Lock
+  Screen, and the Mac desktop; a Control Center control; Siri and Shortcuts
+  phrases; Spotlight; the Mac menu bar Today view; and keyboard control on Mac
+  and iPad.
+- The notarized Mac download requires an Apple silicon Mac and macOS 15 or
+  later. The current iPhone and iPad App Store release and Apple Watch app
+  require iOS and iPadOS 26 and watchOS 26, respectively.
+- The apps are localized into 14 languages: English, Arabic, Simplified and
+  Traditional Chinese, French, Hindi, Italian, Japanese, Korean, Polish,
+  Brazilian Portuguese, Russian, Spanish, and Ukrainian.
+- Version 1.0.0 is the first public release. The Mac app is published as a
+  Developer ID-signed, Apple-notarized `.dmg` on the GitHub releases page of
+  `github.com/boyugou/lorvex`, under the constant asset name
+  `Lorvex-macOS-arm64.dmg`, so
+  `https://github.com/boyugou/lorvex/releases/latest/download/Lorvex-macOS-arm64.dmg`
+  always serves the newest one. It runs on Apple silicon only and does not
+  update itself; the download page says both.
+- The iPhone and iPad App Store listing, with the Apple Watch app, went live
+  on November 30, 2026. Download and Changelog link to the listing without
+  hardcoding a storefront. Availability depends on the user's Apple Account
+  region.
+- The Mac App Store card is still marked Coming Soon. The notarized GitHub
+  download is available for Apple silicon Macs.
+- iPhone and iPad are full native applications, not merely companion apps.
+
+App sources: `apps/apple/Package.swift`, `apps/apple/Config/XcodeGen/project.yml`
+(the iPhone app embeds the watch app), `apps/apple/docs/reference/FEATURES.md`,
+and `apps/apple/docs/SURFACE_DESIGN.md`.
+
+## Claims to avoid
+
+- Shared-folder or user-selected-database sync.
+- Tauri or React as the Apple app implementation.
+- visionOS or Apple Vision Pro apps, a CarPlay app, or a Live Activity; none of
+  them ships.
+- Touch ID unless a verified user-facing implementation ships.
+- Human-facing Scratchpad, Eisenhower, Kanban, or dependency-graph workspaces
+  unless those surfaces are implemented and re-audited.
+- An open-source website: the site's source is public, on the `site` branch
+  of `boyugou/lorvex`, but that branch carries no license file. The app and
+  its MCP server are the open-source parts.
+- “Every AI operation is logged,” “every AI-initiated change is recorded,”
+  “every change is reversible,” “data never leaves the device,” or “the app
+  never phones home.” Each statement erases a real boundary such as reads, the
+  activity-log retention setting, irreversible deletes, optional iCloud,
+  export, or the external MCP client.
+
+## Website release checklist
+
+Before publishing changed product copy:
+
+1. Compare the claim with the current app code or a current reference document.
+2. Update all registered site locales, not only English.
+3. Run `npm run verify`, `npm run audit:i18n-quality`, and
+   `npm run audit:i18n-style`.
+4. Inspect the generated English home, vision, trust, download, privacy, and
+   support pages.
+5. Update the audited app commit above when the implementation baseline moves.

@@ -1,0 +1,21 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ lang.code }}/support/index.html"
+pageId: support
+---
+{%- set copy = publicInfo[lang.code] -%}
+{%- set metaTitle = copy.support.meta_title -%}
+{%- set metaDescription = copy.support.meta_description -%}
+{%- set hreflangSuffix = "support/" -%}
+{%- set privacyHref = "/" ~ lang.code ~ "/privacy/" -%}
+{%- set downloadHref = "/" ~ lang.code ~ "/download/" -%}
+{%- set trustHref = "/" ~ lang.code ~ "/trust/" -%}
+{%- set changelogHref = "/" ~ lang.code ~ "/changelog/" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+{% include "support-content.njk" %}
+{% endblock %}

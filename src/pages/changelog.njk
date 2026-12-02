@@ -1,0 +1,58 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ lang.code }}/changelog/index.html"
+pageId: changelog
+---
+{%- set metaTitle = "changelog.meta_title" | t(lang.code) -%}
+{%- set metaDescription = "changelog.meta_description" | t(lang.code) -%}
+{%- set hreflangSuffix = "changelog/" -%}
+{% extends "base.njk" %}
+
+{% block content %}
+    <h1>{{ "changelog.title" | t(lang.code) }}</h1>
+    <p class="lead">{{ "changelog.lead" | t(lang.code) }}</p>
+
+    <div class="changelog-entries">
+      <article class="cl-entry">
+        <div class="cl-version-bar">
+          <span class="cl-version">1.0.0</span>
+          <span class="cl-date"><time datetime="2026-11-30">2026-11-30</time> · App Store</span>
+        </div>
+        <h2 class="cl-title">{{ "download.mobile_name" | t(lang.code) }}</h2>
+        <p>{{ "download.mobile_note" | t(lang.code) }}</p>
+        <div class="actions">
+          <a class="btn primary" href="{{ distribution.iosAppStore }}">App Store</a>
+        </div>
+      </article>
+
+      <article class="cl-entry">
+        <div class="cl-version-bar">
+          <span class="cl-version">1.0.0</span>
+          <span class="cl-date">2026-10-02 · {{ "changelog.tag_app" | t(lang.code) }}</span>
+        </div>
+        <h2 class="cl-title">{{ "changelog.v1_0_0_title" | t(lang.code) }}</h2>
+        <ul class="cl-items">
+          <li>{{ "changelog.v1_0_0_item_1" | t(lang.code) }}</li>
+          <li>{{ "changelog.v1_0_0_item_2" | t(lang.code) }}</li>
+        </ul>
+        <div class="actions">
+          <a class="btn" href="https://github.com/boyugou/lorvex/releases">{{ "changelog.link_releases" | t(lang.code) }}</a>
+        </div>
+      </article>
+
+      <article class="cl-entry">
+        <div class="cl-version-bar">
+          <span class="cl-version">lorvex.app</span>
+          <span class="cl-date">2026-10-02 · {{ "changelog.tag_site" | t(lang.code) }}</span>
+        </div>
+        <h2 class="cl-title">{{ "changelog.site_2026_10_02_title" | t(lang.code) }}</h2>
+        <ul class="cl-items">
+          <li>{{ "changelog.site_2026_10_02_item_1" | t(lang.code) }}</li>
+          <li>{{ "changelog.site_2026_10_02_item_2" | t(lang.code) }}</li>
+        </ul>
+      </article>
+    </div>
+{% endblock %}

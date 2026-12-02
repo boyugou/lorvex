@@ -1,0 +1,121 @@
+name: Lorvex 182 older runtime checks
+on:
+  push:
+    branches: [codex/lorvex-182-runtime-check]
+permissions:
+  contents: read
+jobs:
+  simulator-build:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build simulator app with release toolchain
+        working-directory: apps/apple
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          source script/lib_xcode_package_lock.sh
+          project="$RUNNER_TEMP/lorvex-project"
+          mkdir -p "$project"
+          xcodegen --spec Config/XcodeGen/project.yml --project "$project" --project-root "$PWD" --quiet
+          project="$project/LorvexAppleNative.xcodeproj"
+          seed_xcode_package_lock "$PWD" "$project"
+          xcodebuild -project "$project" -scheme LorvexMobileApp -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/lorvex-build" \
+            -jobs 3 "${XCODE_PINNED_RESOLUTION_FLAGS[@]}" CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO build > "$RUNNER_TEMP/lorvex-build.log" 2>&1 || {
+              grep -E 'error:|BUILD FAILED' "$RUNNER_TEMP/lorvex-build.log" | cut -c1-400
+              exit 1
+            }
+          ditto -c -k --keepParent "$RUNNER_TEMP/lorvex-build/Build/Products/Debug-iphonesimulator/LorvexMobileApp.app" "$RUNNER_TEMP/Lorvex-iOS-simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lorvex-182-ios-simulator
+          path: ${{ runner.temp }}/Lorvex-iOS-simulator.zip
+          retention-days: 2
+          compression-level: 0
+  ios-18:
+    needs: simulator-build
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lorvex-182-ios-simulator
+          path: ${{ runner.temp }}/lorvex-sim
+      - name: Install and open main screens on iOS 18
+        run: |
+          set -euo pipefail
+          xcrun simctl list runtimes --json > "$RUNNER_TEMP/runtimes.json"
+          runtime=$(python3 -c 'import json,sys; rs=json.load(open(sys.argv[1]))["runtimes"]; avail=[r for r in rs if r["isAvailable"] and r["identifier"].split(".")[-1].startswith("iOS-18-")]; assert avail, "runner has no iOS 18 runtime"; print(sorted(avail,key=lambda x:x["version"])[0]["identifier"])' "$RUNNER_TEMP/runtimes.json")
+          echo "Simulator runtime $runtime"
+          device=$(xcrun simctl create 'Lorvex 182 test' com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$runtime")
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          ditto -x -k "$RUNNER_TEMP/lorvex-sim/Lorvex-iOS-simulator.zip" "$RUNNER_TEMP/lorvex-sim"
+          bundle=com.lorvex.apple
+          app="$RUNNER_TEMP/lorvex-sim/LorvexMobileApp.app"
+          codesign --force --sign - "$app"
+          xcrun simctl install "$device" "$app"
+          mkdir -p "$RUNNER_TEMP/lorvex-screens"
+          xcrun simctl launch "$device" "$bundle"
+          sleep 6
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/lorvex-screens/onboarding.png"
+          xcrun simctl terminate "$device" "$bundle"
+          xcrun simctl spawn "$device" defaults write "$bundle" setupCompleted -bool true
+          for route in today calendar tasks habits review; do
+            xcrun simctl launch "$device" "$bundle" -lorvexOpenURL "lorvex://$route"
+            sleep 4
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/lorvex-screens/$route.png"
+            xcrun simctl terminate "$device" "$bundle"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lorvex-182-ios18-screens
+          path: ${{ runner.temp }}/lorvex-screens/
+          retention-days: 2
+  sequoia:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Launch the notarized release and exercise the MCP store
+        run: |
+          set -euo pipefail
+          sw_vers
+          [[ $(uname -m) = arm64 ]]
+          [[ $(sw_vers -productVersion) = 15.* ]]
+          name=Lorvex-macOS-1.0.1+182-arm64.dmg
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/v1.0.1%2B182"
+          cd "$RUNNER_TEMP"
+          for attempt in {1..24}; do
+            if curl -fsSL --max-time 20 "$url/$name.sha256" -o "$name.sha256"; then break; fi
+            sleep 45
+          done
+          test -s "$name.sha256"
+          curl -fsSL --retry 3 "$url/$name" -o "$name"
+          shasum -a 256 -c "$name.sha256"
+          xcrun stapler validate "$name"
+          mkdir "$RUNNER_TEMP/lorvex-volume"
+          hdiutil attach "$name" -nobrowse -readonly -mountpoint "$RUNNER_TEMP/lorvex-volume"
+          trap 'hdiutil detach "$RUNNER_TEMP/lorvex-volume" || true' EXIT
+          app="$RUNNER_TEMP/Lorvex.app"
+          ditto "$RUNNER_TEMP/lorvex-volume/Lorvex.app" "$app"
+          codesign --verify --deep --strict "$app"
+          spctl --assess --type execute --verbose "$app"
+          open -n "$app"
+          sleep 10
+          pgrep -f "$app/Contents/MacOS/Lorvex"
+          export MCP_HOST_BINARY="$app/Contents/Helpers/LorvexMCPHost.app/Contents/MacOS/LorvexMCPHost"
+          export LORVEX_ALLOW_DESTRUCTIVE_APP_GROUP_RESET=1
+          python3 "$GITHUB_WORKSPACE/apps/apple/script/mcp_stdio_smoke.py" --reset-real-app-group

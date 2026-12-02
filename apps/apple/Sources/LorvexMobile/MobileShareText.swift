@@ -41,24 +41,25 @@ enum MobileShareText {
   /// The day's review: its date, how it felt and the energy it had ("Feeling
   /// 4 of 5 · Energy 3 of 5"), then the note, wins, blockers, and learnings
   /// that were written.
-  static func dailyReview(_ review: DailyReviewEntry) -> String {
+  static func dailyReview(date: String, fields: DailyReviewDraftFields) -> String? {
+    guard !fields.isStored(as: nil) else { return nil }
     typealias Copy = MobileReviewCalmCopy
     let day =
-      LorvexDateFormatters.ymdUTC.date(from: review.date).map {
+      LorvexDateFormatters.ymdUTC.date(from: date).map {
         LorvexDateFormatters.string($0, dateStyle: .full, timeZone: .gmt)
-      } ?? review.date
+      } ?? date
     var blocks = [
       String(
         localized: "review.share.daily_title", defaultValue: "Daily Review — \(day)", table: "Localizable",
         bundle: MobileL10n.bundle)
     ]
-    let scales = [review.mood.map(Copy.feelDot), review.energyLevel.map(Copy.energyDot)].compactMap { $0 }
+    let scales = [fields.mood.map(Copy.feelDot), fields.energy.map(Copy.energyDot)].compactMap { $0 }
     if !scales.isEmpty { blocks.append(scales.joined(separator: " · ")) }
     for (label, text) in [
-      (Copy.noteLabel, review.summary), (Copy.winsLabel, review.wins ?? ""),
-      (Copy.blockersLabel, review.blockers ?? ""), (Copy.learningsLabel, review.learnings ?? ""),
+      (Copy.noteLabel, fields.summary), (Copy.winsLabel, fields.wins),
+      (Copy.blockersLabel, fields.blockers), (Copy.learningsLabel, fields.learnings),
     ] {
-      if let text = nonBlank(text) { blocks.append(section(label, text)) }
+      if let text = text.trimmedNilIfEmpty { blocks.append(section(label, text)) }
     }
     return blocks.joined(separator: "\n\n")
   }
@@ -107,10 +108,5 @@ enum MobileShareText {
 
   private static func section(_ label: String, _ body: String) -> String {
     "\(label)\n\(body)"
-  }
-
-  private static func nonBlank(_ text: String?) -> String? {
-    guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-    return text
   }
 }

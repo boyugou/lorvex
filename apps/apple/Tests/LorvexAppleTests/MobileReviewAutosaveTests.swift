@@ -13,6 +13,37 @@ private actor ReviewWriteCounter {
 
 @MainActor
 @Test
+func mobileReviewCanWriteAndShareWhileDayActivityLoads() async throws {
+  let core = StubCoreService(preview: try makeInMemoryCore())
+  let store = MobileStore(core: core)
+  let gate = ReviewGate()
+  core.daySummaryReadGate = { _ in await gate.hold() }
+  let loading = Task { await store.loadDailyReviewDraft() }
+  await gate.waitUntilHeld()
+
+  #expect(store.reviewDraftDate == store.selectedReviewDate)
+  #expect(!store.isLoadingDailyReviewDraft)
+  #expect(store.selectedDailyReviewShareText == nil)
+  store.dailyReviewDraft.summary = "Took the train"
+  #expect(store.selectedDailyReviewShareText?.contains("Took the train") == true)
+  await gate.release()
+  await loading.value
+  #expect(store.dailyReviewDraft.summary == "Took the train")
+  #expect(await store.flushDailyReviewDraftIfNeeded())
+
+  store.dailyReviewDraft.summary = "Walked home"
+  let shared = try #require(store.selectedDailyReviewShareText)
+  #expect(shared.contains("Walked home"))
+  #expect(!shared.contains("Took the train"))
+  store.dailyReviewDraft.summary = "  "
+  #expect(store.selectedDailyReviewShareText == nil)
+  store.dailyReviewDraft.mood = 4
+  #expect(store.selectedDailyReviewShareText != nil)
+  #expect(store.dailyReview?.summary == "Took the train")
+}
+
+@MainActor
+@Test
 func mobileReviewAutosaveKeepsAnUndoWhenSyncReadsThePendingWrite() async throws {
   let core = StubCoreService(preview: try makeInMemoryCore())
   let store = MobileStore(core: core)

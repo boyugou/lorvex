@@ -187,9 +187,9 @@ public struct MobileStoreReviewView: View {
           .accessibilityIdentifier("review.search.open")
         }
       }
-      if (!searchPresented || editingMatch != nil), mode == .daily, let review = store.dailyReview, review.date == store.selectedReviewDate {
+      if (!searchPresented || editingMatch != nil), mode == .daily, let shareText = store.selectedDailyReviewShareText {
         ToolbarItem(placement: .automatic) {
-          ShareLink(item: MobileShareText.dailyReview(review)) {
+          ShareLink(item: shareText) {
             Label(
               String(
                 localized: "review.share_daily", defaultValue: "Share Daily", table: "Localizable",

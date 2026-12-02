@@ -62,7 +62,7 @@ struct MobileShareTextTests {
       wins: "Shipped v1.0", blockers: " ", learnings: "Use caching", timezone: nil, updatedAt: nil,
       linkedTaskIDs: [], linkedListIDs: [])
     #expect(
-      MobileShareText.dailyReview(review) == """
+      MobileShareText.dailyReview(date: review.date, fields: .init(review: review)) == """
         Daily Review — Monday, September 28, 2026
 
         Feeling 4 of 5 · Energy 3 of 5

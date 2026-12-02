@@ -233,7 +233,9 @@ struct MobileStoreReviewDayPage: View {
       }
     }
 
-    if isReviewingToday, let tomorrow, tomorrow.key == tomorrowKey {
+    if isReviewingToday, let tomorrow, tomorrow.key == tomorrowKey,
+      !tomorrow.events.isEmpty || !tomorrow.tasks.isEmpty
+    {
       LorvexReviewTomorrow(
         label: Copy.tomorrowLabel, day: tomorrow.groupingDuplicates(store.calendarDuplicateGrouping), emptyLine: Copy.tomorrowEmpty,
         allDay: Copy.allDay, timeRange: MobileTodayCalmCopy.timeRange(start:end:),
@@ -249,7 +251,9 @@ struct MobileStoreReviewDayPage: View {
       HStack {
         LorvexPageLabel(Copy.noteLabel)
         Spacer()
-        if store.dailyReview?.date == store.selectedReviewDate, store.dailyReviewDraftMatchesLoaded {
+        if let entry = store.dailyReview, entry.date == store.selectedReviewDate,
+          entry.hasJournalContent, store.dailyReviewDraftMatchesLoaded
+        {
           Label(String(localized: "reviews.daily.saved", defaultValue: "Saved", table: "Localizable",
             bundle: MobileL10n.bundle), systemImage: "checkmark")
             .font(LorvexDesign.Typography.tertiaryText)

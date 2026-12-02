@@ -53,6 +53,14 @@ extension MobileStore {
       || (editingPastReviewDate == selectedReviewDate && DailyReviewEntry.canEdit(on: selectedReviewDate, today: logicalTodayString))
   }
 
+  /// Share precisely the fields on screen, even before the next autosave.
+  var selectedDailyReviewShareText: String? {
+    guard !isLoadingDailyReviewDraft, reviewDraftDate == selectedReviewDate else { return nil }
+    let fields = selectedReviewDayIsEditable ? dailyReviewDraft : MobileDailyReviewDraft(
+      review: dailyReview.flatMap { $0.date == selectedReviewDate ? $0 : nil })
+    return MobileShareText.dailyReview(date: selectedReviewDate, fields: fields)
+  }
+
   var recentReviewDates: [String] { DailyReviewEntry.recentDates(through: logicalTodayString) }
 
   /// Loads the selected day's review and evidence for the page. A day the page
@@ -69,33 +77,29 @@ extension MobileStore {
     let reviewBeforeRead = dailyReview
     let reloadsShownDay = !isLoadingDailyReviewDraft && reviewDraftDate == loadingDate
     if !reloadsShownDay { isLoadingDailyReviewDraft = true }
+    defer {
+      if token == reviewDraftLoadToken { isLoadingDailyReviewDraft = false }
+    }
     do {
       let loadedReview = try await core.loadDailyReview(date: loadingDate)
-      let loadedEvidence = try await core.loadDaySummary(date: loadingDate)
-      // A newer load owns the flag and the committed data; bail without touching
-      // either. Only commit when the selected day still matches what was loaded.
-      guard token == reviewDraftLoadToken else { return }
-      if selectedReviewDate == loadingDate {
-        if reloadsShownDay {
-          if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedReview, readFor: loadingDate) }
-        } else {
-          dailyReview = loadedReview
-          dailyReviewDraft = MobileDailyReviewDraft(review: loadedReview)
-        }
-        dayReviewEvidence = loadedEvidence
-        reviewDraftDate = loadingDate
+      guard token == reviewDraftLoadToken, selectedReviewDate == loadingDate else { return }
+      if reloadsShownDay {
+        if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedReview, readFor: loadingDate) }
+      } else {
+        dailyReview = loadedReview
+        dailyReviewDraft = MobileDailyReviewDraft(review: loadedReview)
       }
-    } catch {
-      guard token == reviewDraftLoadToken else { return }
-      if selectedReviewDate == loadingDate {
-        await presentUserFacingError(error)
-      }
-    }
-    // Reset the flag for the latest load regardless of whether the day still
-    // matches: `selectedReviewDate` can be moved by a background refresh that
-    // spawns no load, so gating the reset on the date would strand it `true`.
-    if token == reviewDraftLoadToken {
+      reviewDraftDate = loadingDate
       isLoadingDailyReviewDraft = false
+
+      // Writing can start as soon as the entry arrives. A later task read
+      // only owns the activity list, including if the user has already typed.
+      let loadedEvidence = try await core.loadDaySummary(date: loadingDate)
+      guard token == reviewDraftLoadToken, selectedReviewDate == loadingDate else { return }
+      dayReviewEvidence = loadedEvidence
+    } catch {
+      guard token == reviewDraftLoadToken, selectedReviewDate == loadingDate else { return }
+      await presentUserFacingError(error)
     }
   }
 

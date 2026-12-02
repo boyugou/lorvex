@@ -267,6 +267,64 @@ func mobileStoreReviewReloadAdoptsARemoteEditOverTrailingWhitespace() async thro
   #expect(store.dailyReviewDraft.summary == "Edited again")
 }
 
+@MainActor
+@Test
+func mobileReviewPresentsOnlyTheLatestDayRequestedDuringASave() async throws {
+  let core = StubCoreService(preview: try makeInMemoryCore())
+  let store = MobileStore(core: core)
+  await store.refresh()
+  let today = store.selectedReviewDate
+  let firstDay = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -2))
+  let lastDay = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -1))
+  await store.loadDailyReviewDraft()
+  store.dailyReviewDraft.summary = "Keep on the original day"
+  let saving = ReviewGate()
+  core.upsertDailyReviewGate = { await saving.hold() }
+  var shown: [String] = []
+  let first = Task { await store.selectReviewDay(firstDay) { shown.append(store.selectedReviewDate) } }
+  await saving.waitUntilHeld()
+  let selecting = store.reviewDaySelectionID
+  let latest = Task { await store.selectReviewDay(lastDay) { shown.append(store.selectedReviewDate) } }
+  let deadline = ContinuousClock.now + .seconds(10)
+  while store.reviewDaySelectionID == selecting && ContinuousClock.now < deadline { await Task.yield() }
+  #expect(store.reviewDaySelectionID != selecting)
+  await saving.release()
+  await first.value
+  await latest.value
+  #expect(shown == [lastDay])
+  #expect(store.reviewDraftDate == lastDay)
+  #expect(try await core.loadDailyReview(date: today)?.summary == "Keep on the original day")
+}
+
+@MainActor
+@Test
+func mobileOpeningPastDayKeepsPeerUpdateReceivedDuringItsFirstRead() async throws {
+  let core = StubCoreService(preview: try makeInMemoryCore())
+  let store = MobileStore(core: core, todayString: { "2026-05-23" })
+  let date = "2026-05-20"
+  _ = try await core.preview.importDailyReview(date: date, summary: "Initial", mood: nil,
+    energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+  let gate = ReviewGate()
+  core.loadDailyReviewGate = { await gate.hold() }
+  var opened = false
+  let opening = Task { await store.selectReviewDay(date) { opened = true } }
+  await gate.waitUntilHeld()
+  #expect(opened)
+  core.loadDailyReviewGate = nil
+  _ = try await core.preview.importDailyReview(date: date, summary: "From the other device", mood: nil,
+    energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
+  await store.reloadInboundDomains([.reviews])
+  await gate.release()
+  await opening.value
+  #expect(store.dailyReviewDraft.summary == "From the other device")
+  #expect(store.selectedDailyReviewShareText?.contains("From the other device") == true)
+
+  // A cold launch can deliver the dated link before its first Today snapshot.
+  await store.refresh()
+  #expect(store.selectedReviewDate == date)
+  #expect(store.dailyReview?.summary == "From the other device")
+}
+
 /// Re-entering the Review tab reloads the day the page already shows. The
 /// fields stay on screen through the read, so the page does not flash its
 /// loading skeleton, the scroll position survives, and text typed meanwhile is

@@ -80,6 +80,10 @@ struct MobileStoreReviewDayPage: View {
       requestedField = nil
       focusedField = nil
     }
+    .onChange(of: store.reviewLinkPresentationID) {
+      planningDay = nil
+      focusedField = nil
+    }
     .task(id: store.dayReviewReadKey) { await loadPageReads() }
     .sheet(isPresented: Binding(get: { planningDay != nil }, set: { if !$0 { planningDay = nil } })) {
       if let day = planningDay, let key = tomorrowKey, let evidence = store.dayReviewEvidence, evidence.date == day {

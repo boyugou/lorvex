@@ -73,9 +73,7 @@ public struct MobileStoreReviewView: View {
       case .weekly:
         MobileStoreReviewWeekPage(store: store, openEvent: openEvent) { date in
           Task {
-            await store.selectReviewDay(date)
-            guard store.selectedReviewDate == date, store.reviewDraftDate == date else { return }
-            mode = .daily
+            await store.selectReviewDay(date) { mode = .daily }
           }
         }
       }
@@ -108,19 +106,23 @@ public struct MobileStoreReviewView: View {
       if !phrase.isEmpty {
         let query = phrase
         MobileReviewJournalResults(store: store, phrase: query, editingMatch: editingMatch) { day in
-          await store.selectReviewDay(day, forEditing: true)
-          guard !Task.isCancelled, searchPresented, phrase == query,
-            store.selectedReviewDate == day, store.reviewDraftDate == day,
-            store.selectedReviewDayIsEditable else { return }
-          editingMatch = day
-          searchFocused = false
-          mode = .daily
+          await store.selectReviewDay(day, forEditing: true) {
+            guard searchPresented, phrase == query else { return }
+            editingMatch = day
+            searchFocused = false
+            mode = .daily
+          }
         }
         .id(query)
         .opacity(showsMatches ? 1 : 0)
         .accessibilityHidden(!showsMatches)
         .allowsHitTesting(showsMatches)
       }
+    }
+    .onChange(of: store.reviewLinkPresentationID) {
+      closeSearch()
+      inspectedEvent = nil
+      mode = .daily
     }
     .onChange(of: store.selectedReviewDate) {
       if let editingMatch, store.selectedReviewDate != editingMatch { closeSearch() }

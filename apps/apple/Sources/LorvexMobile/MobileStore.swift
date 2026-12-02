@@ -25,6 +25,9 @@ public final class MobileStore {
   public internal(set) var dailyReview: DailyReviewEntry?
   public internal(set) var selectedReviewDate: String
   var editingPastReviewDate: String?
+  @ObservationIgnored var reviewDaySelectionID = 0
+  /// A dated link must reveal its entry even when it points to the already-selected day.
+  var reviewLinkPresentationID = 0
   public internal(set) var dayReviewEvidence: DayReviewSummary?
   var weekJournal = WeekReviewJournal()
   public var weekReviewDigest: [DailyReviewEntry] { weekJournal.entries }

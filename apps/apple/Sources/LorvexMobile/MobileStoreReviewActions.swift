@@ -75,17 +75,18 @@ extension MobileStore {
     let token = reviewDraftLoadToken
     let loadingDate = selectedReviewDate
     let reviewBeforeRead = dailyReview
-    let reloadsShownDay = !isLoadingDailyReviewDraft && reviewDraftDate == loadingDate
-    if !reloadsShownDay { isLoadingDailyReviewDraft = true }
+    let hadDraftForDate = reviewDraftDate == loadingDate
+    if !hadDraftForDate { isLoadingDailyReviewDraft = true }
     defer {
       if token == reviewDraftLoadToken { isLoadingDailyReviewDraft = false }
     }
     do {
       let loadedReview = try await core.loadDailyReview(date: loadingDate)
       guard token == reviewDraftLoadToken, selectedReviewDate == loadingDate else { return }
-      if reloadsShownDay {
+      if hadDraftForDate {
         if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedReview, readFor: loadingDate) }
-      } else {
+      } else if reviewDraftDate != loadingDate {
+        // A sync that already installed this day's entry has a newer read.
         dailyReview = loadedReview
         dailyReviewDraft = MobileDailyReviewDraft(review: loadedReview)
       }
@@ -127,16 +128,21 @@ extension MobileStore {
     }
   }
 
-  public func selectReviewDay(_ date: String, forEditing: Bool = false) async {
+  public func selectReviewDay(_ date: String, forEditing: Bool = false, onSelect: () -> Void = {}) async {
     if forEditing, !DailyReviewEntry.canEdit(on: date, today: logicalTodayString) { return }
+    reviewDaySelectionID &+= 1
+    let request = reviewDaySelectionID
     // A body-only edit (mood / energy / wins / blockers / learnings with no
     // summary) is a valid, savable review, so it never holds the user on the
     // current day. A write that fails does: the review stays on its day with the
     // text intact and the error shown, instead of the next day's load replacing
     // text that was never saved.
-    guard await finishDailyReviewEdits() else { return }
+    guard await finishDailyReviewEdits(), request == reviewDaySelectionID, !Task.isCancelled else { return }
     editingPastReviewDate = forEditing && date != logicalTodayString ? date : nil
     selectedReviewDate = date
+    // The destination owns its loading and retry UI. Move there once the previous
+    // draft is safe, even while the new day's entry and activity are still on disk.
+    onSelect()
     await loadDailyReviewDraft()
   }
 
@@ -151,7 +157,7 @@ extension MobileStore {
     let previous = logicalTodayString
     let next = updated.logicalDay ?? todayString()
     let source = selectedReviewDate
-    let followsToday = source == previous || (snapshot.today.logicalDay == nil && editingPastReviewDate == nil)
+    let followsToday = source == previous || (snapshot.today.logicalDay == nil && reviewDaySelectionID == 0)
     let movesReview = source != next && (followsToday || source > next)
     if movesReview, source == previous { editingPastReviewDate = source }
     snapshot.today = updated

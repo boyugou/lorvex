@@ -92,6 +92,41 @@ final class ReviewRecentDayTests: XCTestCase {
     expectText(note, contains: yesterdaysNote)
   }
 
+  @MainActor func testDatedLinkRevealsTheEntryFromWeekAndFromSearch() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    app.buttons["Week"].firstMatch.tap()
+    let url = try XCTUnwrap(URL(string: "lorvex://review/2001-01-02"))
+    XCUIDevice.shared.system.open(url)
+    let header = app.buttons["review.day.date"]
+    XCTAssertTrue(header.waitForExistence(timeout: 8))
+    let hasDate = NSPredicate(format: "label CONTAINS %@", "January 2")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hasDate, object: header)], timeout: 8), .completed)
+    let empty = app.descendants(matching: .any)["review.day.empty"].firstMatch
+    XCTAssertTrue(empty.exists)
+    app.buttons["review.search.open"].tap()
+    let field = app.descendants(matching: .any)["review.search.field"].firstMatch
+    field.tap()
+    field.typeText("unwritten")
+    XCUIDevice.shared.system.open(url)
+    XCTAssertTrue(field.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(empty.isHittable)
+  }
+
+  @MainActor func testColdLaunchKeepsTheLinkedDayAfterTodayLoads() throws {
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    app.terminate()
+    app.open(try XCTUnwrap(URL(string: "lorvex://review/2001-03-07")))
+    let header = app.buttons["review.day.date"]
+    let hasDate = NSPredicate(format: "exists == true AND label CONTAINS %@", "March 7")
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hasDate, object: header)], timeout: 8), .completed)
+    XCTAssertTrue(app.buttons["review.day.returnToday"].exists)
+  }
+
   @MainActor func testWeekJournalOpensRatingOnlyDay() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

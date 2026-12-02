@@ -33,7 +33,10 @@ extension MobileStore {
   func applyRouteNavigation(_ route: LorvexDeepLinkRoute) -> (() async -> Void)? {
     openNavigationTarget(MobileNavigationTarget(route: route))
     guard case .review(let date) = route else { return nil }
-    return { [weak self] in await self?.selectReviewDay(date) }
+    return { [weak self] in
+      guard let self else { return }
+      await self.selectReviewDay(date) { self.reviewLinkPresentationID &+= 1 }
+    }
   }
 
   /// Routes any shared `LorvexDeepLinkRoute` — URL or Handoff/Siri — through

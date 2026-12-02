@@ -56,6 +56,7 @@ unavailable on this host (soft-skip).
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import plistlib
 import shutil
@@ -555,6 +556,9 @@ def verify_payload_app(
             failures.append(f"{label}: Info.plist has no CFBundleIdentifier")
             continue
         seen_ids.add(bundle_id)
+        if platform is IPHONE_PLATFORM and bundle_id == metadata.get("WIDGET_BUNDLE_ID"):
+            failures.extend(widget_intent_metadata_failures(payload_app, bundle.path))
+
 
         ok, detail = verify_signature(bundle.path)
         failures.extend(signature_failures(label, ok, detail))
@@ -642,6 +646,37 @@ def verify_payload_app(
                 )
     failures.extend(bundle_set_failures(seen_ids, expected_ids))
 
+    return failures
+
+
+def widget_intent_metadata_failures(app: Path, widget: Path) -> list[str]:
+    """WidgetKit resolves Today under the host bundle ID before asking the extension for a timeline."""
+    configuration = "LorvexWidgetExtension"
+    actions = "LorvexWidgetIntents"
+    frameworks = app / "Frameworks"
+    config_framework = frameworks / f"{configuration}.framework"
+    failures = []
+
+    def metadata(bundle: Path, filename: str) -> dict:
+        path = bundle / "Metadata.appintents" / filename
+        try:
+            data = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    for bundle, module in ((app, configuration), (widget, configuration), (config_framework, actions)):
+        includes = metadata(bundle, "extract.packagedata").get("includes")
+        # Xcode records Swift mangled package types, starting with the length-prefixed module.
+        if not isinstance(includes, list) or not any(
+            isinstance(name, str) and name.startswith(f"{len(module)}{module}") for name in includes
+        ):
+            failures.append(f"{bundle.name}: missing App Intents package reference to {module}")
+    for module, intent in ((configuration, "LorvexTodayWidgetConfigurationIntent"),
+                           (actions, "WidgetCompleteTaskIntent")):
+        declared = metadata(frameworks / f"{module}.framework", "extract.actionsdata").get("actions")
+        if not isinstance(declared, dict) or intent not in declared:
+            failures.append(f"{module}: missing widget intent {intent}")
     return failures
 
 

@@ -50,10 +50,7 @@ public struct LorvexTodayWidgetTimelineProvider: AppIntentTimelineProvider {
     if let adapter = adapter(snapshotURL: self.configuration.resolvedSnapshotURL()) {
       return adapter.snapshot(family: family, listID: listID)
     }
-    return LorvexWidgetTimelineAdapter.staticPlaceholder(
-      family: family,
-      refreshPolicy: refreshPolicy
-    )
+    return missingSnapshot(family: family).entry
   }
 
   public func timeline(
@@ -77,13 +74,14 @@ public struct LorvexTodayWidgetTimelineProvider: AppIntentTimelineProvider {
     if let adapter = adapter(snapshotURL: snapshotURL) {
       return adapter.timeline(family: family, listID: listID)
     }
-    let entry = LorvexWidgetTimelineAdapter.staticPlaceholder(
-      family: family, refreshPolicy: refreshPolicy)
-    return Timeline(
-      entries: [entry],
-      policy: .after(
-        entry.date.addingTimeInterval(
-          TimeInterval(refreshPolicy.refreshIntervalSeconds(freshness: nil)))))
+    let missing = missingSnapshot(family: family)
+    return Timeline(entries: [missing.entry], policy: .after(missing.refreshAfter))
+  }
+
+  private func missingSnapshot(family: WidgetFamilyKind) -> (entry: LorvexWidgetEntry, refreshAfter: Date) {
+    let missing = LorvexSnapshotTimelineAdapter.missingSnapshotURL(refreshPolicy: refreshPolicy)
+    let model = WidgetRenderModelBuilder().model(entry: missing.entry, family: family, statusText: missing.status)
+    return (LorvexWidgetEntry(date: missing.entry.date, model: model), missing.entry.refreshAfter)
   }
 
   public static func familyKind(for family: WidgetFamily) -> WidgetFamilyKind {

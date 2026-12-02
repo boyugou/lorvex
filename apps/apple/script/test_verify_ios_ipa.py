@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import json
 import plistlib
 import tempfile
 import unittest
@@ -121,6 +122,18 @@ class IpaFixture:
                 "TeamIdentifier": [profile_team],
                 "ExpirationDate": datetime(2036, 1, 1, tzinfo=UTC),
             }
+        if bundle_id == self.metadata.get("WIDGET_BUNDLE_ID"):
+            config = self.payload_app / "Frameworks/LorvexWidgetExtension.framework"
+            actions = self.payload_app / "Frameworks/LorvexWidgetIntents.framework"
+            for bundle, module in ((self.payload_app, "LorvexWidgetExtension"), (path, "LorvexWidgetExtension"),
+                                   (config, "LorvexWidgetIntents")):
+                directory = bundle / "Metadata.appintents"
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / "extract.packagedata").write_text(json.dumps({"includes": [f"{len(module)}{module}5TypesV"]}))
+            for bundle, intent in ((config, "LorvexTodayWidgetConfigurationIntent"), (actions, "WidgetCompleteTaskIntent")):
+                directory = bundle / "Metadata.appintents"
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / "extract.actionsdata").write_text(json.dumps({"actions": {intent: {}}}))
         return path
 
     def add_focus_filter(self) -> Path:
@@ -303,6 +316,11 @@ class VerifyPayloadAppTests(unittest.TestCase):
     def test_wellformed_payload_passes(self) -> None:
         self.fixture.build_full()
         self.assertEqual(self.fixture.run(), [])
+
+    def test_widget_configuration_in_a_framework_alone_cannot_supply_home_screen(self):
+        self.fixture.build_full()
+        (self.fixture.payload_app / "Metadata.appintents/extract.packagedata").unlink()
+        self.assertTrue(any("missing App Intents package reference" in message for message in self.fixture.run()))
 
     def test_wellformed_payload_matches_expected_team(self) -> None:
         self.fixture.build_full()

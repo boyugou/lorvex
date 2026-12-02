@@ -59,32 +59,19 @@ public struct LorvexSnapshotTimelineAdapter {
     refreshPolicy: WidgetTimelineRefreshPolicy = WidgetTimelineRefreshPolicy(),
     now: Date = Date()
   ) -> (entry: LorvexSnapshotEntry, refreshAfter: Date) {
-    let refreshAfter = now.addingTimeInterval(
-      TimeInterval(refreshPolicy.refreshIntervalSeconds(freshness: nil))
-    )
-    let timelineEntry = WidgetTimelineEntry(
-      date: now,
-      state: .fallback(.init(
-        reason: .missingFile,
-        detail: String(
-          localized: "widget.status.open_to_refresh",
-          defaultValue: "Open Lorvex to refresh",
-          table: "Localizable",
-          bundle: WidgetSupportL10n.bundle)
-      )),
-      refreshAfter: refreshAfter
-    )
-    return (
-      entry(
-        from: timelineEntry,
-        statusText: String(
-          localized: "widget.status.open_to_refresh",
-          defaultValue: "Open Lorvex to refresh",
-          table: "Localizable",
-          bundle: WidgetSupportL10n.bundle)
-      ),
-      refreshAfter
-    )
+    let missing = missingSnapshotURL(refreshPolicy: refreshPolicy, now: now)
+    return (entry(from: missing.entry, statusText: missing.status), missing.entry.refreshAfter)
+  }
+
+  static func missingSnapshotURL(
+    refreshPolicy: WidgetTimelineRefreshPolicy, now: Date = Date()
+  ) -> (entry: WidgetTimelineEntry, status: String) {
+    let status = String(
+      localized: "widget.status.open_to_refresh", defaultValue: "Open Lorvex to refresh",
+      table: "Localizable", bundle: WidgetSupportL10n.bundle)
+    let retry = now.addingTimeInterval(TimeInterval(refreshPolicy.refreshIntervalSeconds(freshness: nil)))
+    return (WidgetTimelineEntry(
+      date: now, state: .fallback(.init(reason: .missingFile, detail: status)), refreshAfter: retry), status)
   }
 
   public func snapshot() -> LorvexSnapshotEntry {

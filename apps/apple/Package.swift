@@ -172,6 +172,7 @@ let package = Package(
                 "LorvexMobile",
                 "LorvexCloudSync",
                 "LorvexSystemIntents",
+                .target(name: "LorvexWidgetExtension", condition: .when(platforms: [.iOS])),
                 // Lets a DEBUG launch flag host the real WidgetKit views in-app for
                 // visual QA (simctl can't screenshot live widgets; ImageRenderer
                 // can't materialize their Link/Button(intent:) rows).

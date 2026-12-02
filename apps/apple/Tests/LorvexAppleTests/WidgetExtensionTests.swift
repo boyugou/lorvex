@@ -231,6 +231,21 @@ func widgetProvidersSelectGalleryPreviewWithoutReadingAppGroupState() throws {
 }
 
 @Test
+func todayWidgetWithoutContainerShowsReadableRecoveryInEveryHomeScreenSize() async throws {
+  let provider = LorvexTodayWidgetTimelineProvider(configuration: .init(appGroupID: nil))
+  for family in [WidgetFamilyKind.systemSmall, .systemMedium, .systemLarge] {
+    let snapshot = provider.makeSnapshotEntry(family: family, isPreview: false)
+    let timeline = await provider.timeline(family: family, listID: nil, snapshotURL: nil)
+    let current = try #require(timeline.entries.first)
+    for entry in [snapshot, current] {
+      #expect(!entry.isPlaceholder)
+      #expect(entry.model.state == .fallback)
+      #expect(!entry.model.statusText.isEmpty)
+    }
+  }
+}
+
+@Test
 func widgetSnapshotAndTimelineEntriesAreNotPlaceholders() throws {
   let tempDirectory = FileManager.default.temporaryDirectory
     .appendingPathComponent("lorvex-widget-adapter-not-placeholder-\(UUID().uuidString)", isDirectory: true)

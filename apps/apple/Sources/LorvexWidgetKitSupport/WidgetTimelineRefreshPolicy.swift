@@ -89,6 +89,16 @@ public struct WidgetTimelineRefreshPolicy: Equatable, Sendable {
     return min(ageBased, nextLocalMidnight(after: date, calendar: calendar))
   }
 
+  /// The app is often asleep at midnight. If the widget couldn't rebuild the
+  /// expired snapshot, retry during the first hour and then ease off while the
+  /// store remains inaccessible. The next day always gets its own reload.
+  func nextRolloverRetry(after date: Date, calendar: Calendar) -> Date {
+    let elapsed = date.timeIntervalSince(calendar.startOfDay(for: date))
+    let retryInterval: TimeInterval = elapsed < 3600 ? 15 * 60 : 60 * 60
+    let ordinaryReload = nextRefreshDate(after: date, freshness: nil, calendar: calendar)
+    return min(date.addingTimeInterval(retryInterval), ordinaryReload)
+  }
+
   private static func secondsUntilNextMultiple(of unit: Int, after value: Int) -> Int {
     let nonnegativeValue = max(0, value)
     return unit - (nonnegativeValue % unit)

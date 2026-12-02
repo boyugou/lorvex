@@ -351,8 +351,9 @@ A productivity app earns its home screen with more than one widget.
   read shows an explicit unavailable glyph rather than stale data. A widget
   or the Today control that reloads after midnight, while the app that wrote
   the snapshot is suspended, first rebuilds the snapshot for the new day from
-  the shared database (`WidgetSnapshotDayRollover`) instead of asking the user
-  to open Lorvex. ✅
+  the shared database (`WidgetSnapshotDayRollover`). If that rebuild fails, the
+  widget requests a retry in 15 minutes during the first hour of the workspace
+  day and in one hour thereafter, capped at the next workspace midnight. ✅
 - ControlWidget (iOS and macOS) names the task at the top of Today — a
   task whose time is running, else the first task on Today — shows "All
   clear" with nothing left, and opens the app to Today when tapped. ✅

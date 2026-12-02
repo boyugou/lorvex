@@ -85,6 +85,18 @@ func widgetTimelineProviderExpiresPriorLogicalDayInsteadOfShowingYesterdayAsToda
     return
   }
   #expect(fallback.reason == .expiredDay)
+  // A busy store at the first rebuild should not strand the widget all morning.
+  #expect(entry.refreshAfter == now.addingTimeInterval(15 * 60))
+
+  let midday = try #require(ISO8601DateFormatter().date(from: "2026-05-23T19:00:00Z"))
+  let later = WidgetTimelineProviderSupport(
+    configuration: .init(snapshotURL: snapshotURL, calendar: utcCalendar), now: { midday })
+  #expect(later.timelineEntry().refreshAfter == midday.addingTimeInterval(60 * 60))
+
+  let nearMidnight = try #require(ISO8601DateFormatter().date(from: "2026-05-24T06:58:00Z"))
+  let late = WidgetTimelineProviderSupport(
+    configuration: .init(snapshotURL: snapshotURL, calendar: utcCalendar), now: { nearMidnight })
+  #expect(late.timelineEntry().refreshAfter == nearMidnight.addingTimeInterval(2 * 60))
 }
 
 @Test

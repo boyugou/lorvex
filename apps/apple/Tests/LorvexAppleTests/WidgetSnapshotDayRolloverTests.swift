@@ -118,8 +118,20 @@ struct WidgetSnapshotDayRolloverTests {
       }
       #expect(yesterday.tasks.contains { $0.id == task.id } == false)
 
+      struct StoreBusy: Error {}
+      let initial = WidgetSnapshotDayRollover(calendar: Self.utc, now: { Self.noonMay23 }) { _ in throw StoreBusy() }
+      #expect(await !initial.rollOverIfExpired(snapshotURL: url))
+      let configuration = WidgetTimelineProviderConfiguration(snapshotURL: url, calendar: Self.utc)
+      let first = WidgetTimelineProviderSupport(configuration: configuration, now: { Self.noonMay23 }).timelineEntry()
+      guard case .fallback(let unavailable) = first.state else {
+        Issue.record("The widget should withhold yesterday's tasks until it can read the store")
+        return
+      }
+      #expect(unavailable.reason == .expiredDay)
+      #expect(first.refreshAfter == Self.noonMay23.addingTimeInterval(3600))
+
       let rollover = WidgetSnapshotDayRollover(
-        calendar: Self.utc, now: { Self.noonMay23 },
+        calendar: Self.utc, now: { first.refreshAfter },
         rebuild: { snapshotURL in
           _ = try await WidgetSnapshotLiveRefresher(
             reloadTimelines: {}, todayString: { "2026-05-23" }
@@ -127,8 +139,9 @@ struct WidgetSnapshotDayRolloverTests {
         })
       #expect(await rollover.rollOverIfExpired(snapshotURL: url))
 
-      guard case .snapshot(let today) = WidgetSnapshotLoader().loadSnapshot(at: url) else {
-        Issue.record("Expected the rebuilt snapshot on disk")
+      let retry = WidgetTimelineProviderSupport(configuration: configuration, now: { first.refreshAfter }).timelineEntry()
+      guard case .snapshot(let today, _) = retry.state else {
+        Issue.record("Expected the retry to publish the rebuilt day")
         return
       }
       #expect(today.logicalDay == "2026-05-23")

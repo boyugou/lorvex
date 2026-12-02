@@ -102,12 +102,15 @@ public struct WidgetTimelineProviderSupport {
             for: snapshot, fallback: configuration.calendar))
       )
     case .fallback(let fallback):
-      return WidgetTimelineEntry(
-        date: date,
-        state: .fallback(fallback),
-        refreshAfter: refreshAfter(
-          from: date, freshness: nil, calendar: configuration.calendar)
-      )
+      let retry: Date
+      if fallback.reason == .expiredDay, let expired = unvalidatedResult.snapshot {
+        let calendar = configuration.freshnessPolicy.logicalCalendar(
+          for: expired, fallback: configuration.calendar)
+        retry = configuration.refreshPolicy.nextRolloverRetry(after: date, calendar: calendar)
+      } else {
+        retry = refreshAfter(from: date, freshness: nil)
+      }
+      return WidgetTimelineEntry(date: date, state: .fallback(fallback), refreshAfter: retry)
     }
   }
 

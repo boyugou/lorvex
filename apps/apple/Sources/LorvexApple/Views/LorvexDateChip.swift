@@ -41,6 +41,7 @@ struct LorvexDateChip: View {
   enum Style {
     case chip
     case toolbar
+    case toolbarRange
   }
 
   var body: some View {
@@ -48,6 +49,22 @@ struct LorvexDateChip: View {
       switch style {
       case .chip:
         chipButton.buttonStyle(.plain)
+      case .toolbarRange:
+        Button {
+          isPresented = true
+        } label: {
+          HStack(spacing: LorvexDesign.Spacing.xs) {
+            Text(chipTitle)
+              .font(LorvexDesign.Typography.primaryEmphasis)
+              .foregroundStyle(.primary)
+              .lineLimit(1)
+            Image(systemName: "chevron.down")
+              .font(LorvexDesign.Typography.tertiaryText)
+              .imageScale(.small)
+              .accessibilityHidden(true)
+          }
+        }
+        .buttonStyle(CalendarToolbarButtonStyle())
       case .toolbar:
         chipButton
       }
@@ -103,7 +120,7 @@ struct LorvexDateChip: View {
   private var chipFill: AnyShapeStyle {
     switch style {
     case .chip: AnyShapeStyle(.quaternary.opacity(date == nil ? 0.35 : 0.55))
-    case .toolbar: AnyShapeStyle(.clear)
+    case .toolbar, .toolbarRange: AnyShapeStyle(.clear)
     }
   }
 

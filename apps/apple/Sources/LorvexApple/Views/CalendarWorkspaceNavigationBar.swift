@@ -55,7 +55,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
         date: anchorDate,
         placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
         displayTextOverride: rangeOverride,
-        style: .toolbar,
+        style: .toolbarRange,
         onSet: { anchorDate = $0 }
       )
       .accessibilityIdentifier("calendar.nav.datepicker")
@@ -75,7 +75,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
       }
     }
 
-    ToolbarItem(placement: .principal) {
+    ToolbarItem(id: "calendar.viewmode", placement: .principal) {
       CalendarModePicker(mode: $mode)
     }
 
@@ -84,7 +84,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
         Label(CalendarPlanRailCopy.title, systemImage: "sidebar.trailing")
       }
       .toggleStyle(.button)
-      .help(CalendarPlanRailCopy.title)
+      .help(CalendarViewCommands.planRailTitle(isShown: showsPlanRail))
       .accessibilityIdentifier("calendar.planRail.toggle")
     }
 
@@ -137,16 +137,81 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
 private struct CalendarModePicker: View {
   @Binding var mode: CalendarPresentationMode
 
+  @Environment(\.layoutDirection) private var layoutDirection
+  @FocusState private var hasKeyboardFocus: Bool
+
   var body: some View {
-    Picker(selection: $mode) {
+    HStack(spacing: 2) {
       ForEach(CalendarPresentationMode.allCases, id: \.self) { option in
-        Text(option.title)
+        Button {
+          mode = option
+          hasKeyboardFocus = true
+        } label: {
+          Text(option.title)
+            .font(LorvexDesign.Typography.secondaryText)
+            .lineLimit(1)
+        }
+        .buttonStyle(CalendarToolbarButtonStyle(selected: option == mode))
+        .focusable(false)
       }
-    } label: {
-      Text(CalendarPresentationMode.pickerLabel)
     }
-    .pickerStyle(.segmented)
-    .labelsHidden()
+    .fixedSize()
+    .focusable()
+    .focused($hasKeyboardFocus)
+    .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
+      guard press.modifiers.intersection([.command, .control, .option, .shift]).isEmpty else { return .ignored }
+      let modes = CalendarPresentationMode.allCases
+      guard let index = modes.firstIndex(of: mode) else { return .ignored }
+      let forward = (press.key == .rightArrow) == (layoutDirection == .leftToRight)
+      let next = index + (forward ? 1 : -1)
+      if modes.indices.contains(next) {
+        mode = modes[next]
+      }
+      return .handled
+    }
+    .accessibilityRepresentation {
+      Picker(CalendarPresentationMode.pickerLabel, selection: $mode) {
+        ForEach(CalendarPresentationMode.allCases, id: \.self) { option in
+          Text(option.title).tag(option)
+        }
+      }
+      .pickerStyle(.segmented)
+    }
     .accessibilityIdentifier("calendar.viewmode")
+  }
+}
+
+/// Calendar controls share a hit target and show their background on interaction.
+struct CalendarToolbarButtonStyle: ButtonStyle {
+  var selected = false
+
+  func makeBody(configuration: Configuration) -> some View {
+    Surface(configuration: configuration, selected: selected)
+  }
+
+  private struct Surface: View {
+    let configuration: ButtonStyle.Configuration
+    let selected: Bool
+    @State private var hovering = false
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+      configuration.label
+        .fontWeight(selected ? .semibold : .medium)
+        .foregroundStyle(selected || hovering ? Color.primary : Color.secondary)
+        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .frame(minHeight: 26)
+        .background {
+          Capsule().fill(selected ? Color.accentColor.opacity(0.18) : .clear)
+          Capsule().fill(.primary.opacity(configuration.isPressed ? 0.12 : hovering ? 0.06 : 0))
+        }
+        .overlay {
+          if selected && contrast == .increased {
+            Capsule().strokeBorder(.primary)
+          }
+        }
+        .contentShape(Capsule())
+        .onHover { hovering = $0 }
+    }
   }
 }

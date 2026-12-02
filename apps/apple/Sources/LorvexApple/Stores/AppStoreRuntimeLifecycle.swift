@@ -240,9 +240,7 @@ extension AppStore {
     if report.pushedRecordCount > 0 {
       syncReportsStorage.lastCloudUploadAt = lastCloudSyncRemoteChangeSucceededAt
     }
-    if runtimeDiagnostics != nil, report != .empty, let status = try? await core.loadSyncStatus() {
-      runtimeDiagnostics?.sync = status
-    }
+    if report != .empty { await refreshLoadedSyncQueue() }
     lastCloudSyncRemoteChangeErrorMessage =
       report.iCloudStorageFull
       ? String(

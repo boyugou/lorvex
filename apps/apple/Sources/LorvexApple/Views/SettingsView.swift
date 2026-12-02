@@ -99,9 +99,6 @@ struct SettingsView: View {
       .task(id: selectedCategory) {
         switch selectedCategory {
         case .cloudSync:
-          if store.runtimeDiagnostics != nil, let status = try? await store.core.loadSyncStatus() {
-            store.runtimeDiagnostics?.sync = status
-          }
           await store.refreshCloudKitAccountAvailability()
         case .diagnostics:
           // Current on every visit, so the tab needs no refresh button.

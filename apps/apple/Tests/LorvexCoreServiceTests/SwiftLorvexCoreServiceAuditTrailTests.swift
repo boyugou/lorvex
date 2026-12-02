@@ -86,6 +86,24 @@ final class SwiftLorvexCoreServiceAuditTrailTests: XCTestCase {
       })
   }
 
+  func testLegacyAuditEnvelopeIsExcludedFromCloudStatusEvenAfterFailure() async throws {
+    let service = try makeService()
+    try service.write { db in
+      try db.execute(sql: """
+        INSERT INTO sync_outbox
+          (entity_type, entity_id, operation, version, payload_schema_version, payload, device_id,
+           retry_count, last_error)
+        VALUES (?, 'old-audit', 'upsert', '1700000000000_0000_0000000000000001', 1, '{}',
+                '0000000000000001', 1, 'legacy failure')
+        """, arguments: [EntityName.aiChangelog])
+    }
+    let status = try await service.loadSyncStatus()
+    XCTAssertEqual(status.pendingCount, 1)
+    XCTAssertEqual(status.retryingCount, 1)
+    XCTAssertEqual(status.cloudOutstandingCount, 0)
+    XCTAssertEqual(status.cloudWaitingCount, 0)
+  }
+
   func testEntityDeleteAuditsLocallyWithoutAuditEnvelopeOrTombstone() async throws {
     let service = try makeService()
     let list = try await service.createList(name: "Scratch", description: nil)

@@ -144,7 +144,7 @@ func mobileCloudActivityTracksRejectedAndConfirmedUploadsWhileSettingsIsOpen() a
     pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0, inbound: .init()))
   #expect(store.cloudSyncActivityState == .upToDate)
   #expect(store.mobileCloudSyncStatusReport.pendingCount == 0)
-  #expect(store.syncPendingRowCount > 0, "Local changelog rows still belong in diagnostics")
+  #expect(store.syncPendingRowCount == 0)
   let uploadedAt = try #require(store.mobileCloudSyncStatusReport.lastPushAt)
   await store.handleEngineCloudSyncReport(.empty)
   #expect(store.mobileCloudSyncStatusReport.lastPushAt == uploadedAt)

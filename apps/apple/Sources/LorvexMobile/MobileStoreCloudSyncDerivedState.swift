@@ -17,11 +17,8 @@ extension MobileStore {
     )
   }
 
-  /// Number of `sync_outbox` rows waiting to upload, as of the last
-  /// ``refreshSyncStatus()`` / ``loadRuntimeDiagnostics()``; `0` before the
-  /// first read lands. This is a queue depth, not a count of user edits — one
-  /// edit stages the entity row plus its `ai_changelog` envelope — so it is
-  /// presented only where rows are the unit (Settings → Diagnostics).
+  /// Raw ready-row depth for Diagnostics. It includes legacy device-only
+  /// rows and excludes parked uploads; Cloud Sync uses the cloud counts.
   public var syncPendingRowCount: Int { syncStatus?.pendingCount ?? 0 }
 
   /// The subset of ``syncPendingRowCount`` that has already failed at least one

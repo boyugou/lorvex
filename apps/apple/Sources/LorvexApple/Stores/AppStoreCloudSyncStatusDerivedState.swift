@@ -10,6 +10,7 @@ extension AppStore {
   /// The durable pause reason rides along so the tab's "Sync Paused" notice is
   /// current whenever the tab is opened.
   func refreshCloudKitAccountAvailability() async {
+    await refreshLoadedSyncQueue()
     await refreshCloudSyncPauseReason()
     guard let cloudSyncController else { return }
     guard cloudSyncMode == .live else {
@@ -17,6 +18,13 @@ extension AppStore {
       return
     }
     cloudKitAccountAvailability = await cloudSyncController.accountAvailability()
+  }
+
+  /// A first diagnostics load includes this queue. Subsequent visits and
+  /// engine callbacks only need the narrow read, without paging the log.
+  func refreshLoadedSyncQueue() async {
+    guard runtimeDiagnostics != nil, let status = try? await core.loadSyncStatus() else { return }
+    runtimeDiagnostics?.sync = status
   }
 
   /// A point-in-time snapshot of Cloud Sync health, derived from sync report

@@ -100,7 +100,7 @@ if (!prefersReducedMotion.matches) {
     // Dynamic greeting based on time of day
     if (greetingEl) {
       const hour = now.getHours();
-      const greetings = { en: ['Good morning','Good afternoon','Good evening'], zh: ['早上好','下午好','晚上好'], ja: ['おはようございます','こんにちは','こんばんは'], ko: ['좋은 아침입니다','안녕하세요','좋은 저녁입니다'], es: ['Buenos días','Buenas tardes','Buenas noches'], fr: ['Bonjour','Bon après-midi','Bonsoir'], de: ['Guten Morgen','Guten Tag','Guten Abend'], ru: ['Доброе утро','Добрый день','Добрый вечер'], ar: ['صباح الخير','مساء الخير','مساء الخير'] };
+      const greetings = { en: ['Good morning','Good afternoon','Good evening'], 'zh-Hans': ['早上好','下午好','晚上好'], 'zh-Hant': ['早安','午安','晚安'], ja: ['おはようございます','こんにちは','こんばんは'], ko: ['좋은 아침입니다','안녕하세요','좋은 저녁입니다'], es: ['Buenos días','Buenas tardes','Buenas noches'], fr: ['Bonjour','Bon après-midi','Bonsoir'], de: ['Guten Morgen','Guten Tag','Guten Abend'], ru: ['Доброе утро','Добрый день','Добрый вечер'], ar: ['صباح الخير','مساء الخير','مساء الخير'] };
       const g = greetings[lang] || greetings.en;
       greetingEl.textContent = hour < 12 ? g[0] : hour < 18 ? g[1] : g[2];
     }
@@ -157,7 +157,7 @@ if (!prefersReducedMotion.matches) {
 
   // ── Toast on task completion ──
   const toast = mockup.querySelector('.mockup-toast');
-  const toastMsgs = { en: '✓ Task completed', zh: '✓ 任务已完成', 'zh-Hant': '✓ 任務已完成', ja: '✓ 完了', ko: '✓ 완료', es: '✓ Completada', fr: '✓ Terminée', de: '✓ Erledigt', ru: '✓ Выполнено', ar: '✓ تم الإنجاز' };
+  const toastMsgs = { en: '✓ Task completed', 'zh-Hans': '✓ 任务已完成', 'zh-Hant': '✓ 任務已完成', ja: '✓ 完了', ko: '✓ 완료', es: '✓ Completada', fr: '✓ Terminée', de: '✓ Erledigt', ru: '✓ Выполнено', ar: '✓ تم الإنجاز' };
   let toastTimer = null;
   function showToast(checked) {
     if (!toast || !checked) return;
@@ -332,7 +332,7 @@ if (!prefersReducedMotion.matches) {
       const hasTask = taskDays.has(dayNum);
 
       if (!hasEvent && !hasTask) {
-        eventsList.innerHTML = '<div class="mockup-task" style="opacity:0.5;justify-content:center;font-size:11px;color:rgb(var(--text-muted))">' + (lang === 'zh' ? '无日程' : lang === 'ja' ? '予定なし' : lang === 'ko' ? '일정 없음' : 'No events') + '</div>';
+        eventsList.innerHTML = '<div class="mockup-task" style="opacity:0.5;justify-content:center;font-size:11px;color:rgb(var(--text-muted))">' + (lang === 'zh-Hans' ? '无日程' : lang === 'zh-Hant' ? '無行程' : lang === 'ja' ? '予定なし' : lang === 'ko' ? '일정 없음' : 'No events') + '</div>';
         return;
       }
 

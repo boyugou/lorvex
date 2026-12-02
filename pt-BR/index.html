@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Seu assistente de IA gerencia tarefas, define prioridades e planeja o seu dia. Você abre o app e vê exatamente o que fazer." />
+  <title>Lorvex — O planejador que sua IA mantém funcionando</title>
+  
+  <link rel="canonical" href="https://lorvex.app/pt-BR/" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Open Graph -->
+  <meta property="og:title" content="Lorvex — O planejador que sua IA mantém funcionando" />
+  <meta property="og:description" content="Seu assistente de IA gerencia tarefas, define prioridades e planeja o seu dia. Você abre o app e vê exatamente o que fazer." />
+  <meta property="og:type" content="website" />
+  
+  <meta property="og:url" content="https://lorvex.app/pt-BR/" />
+  
+  <meta property="og:image" content="https://lorvex.app/icon-512.png" />
+  <meta property="og:site_name" content="Lorvex" />
+  <meta property="og:locale" content="pt-BR" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Lorvex — O planejador que sua IA mantém funcionando" />
+  <meta name="twitter:description" content="Seu assistente de IA gerencia tarefas, define prioridades e planeja o seu dia. Você abre o app e vê exatamente o que fazer." />
+  <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
+  <link rel="stylesheet" href="/styles.css?v=4d532ed31732" />
+  <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
+  <link rel="alternate" hreflang="es" href="https://lorvex.app/es/" />
+  <link rel="alternate" hreflang="ar" href="https://lorvex.app/ar/" />
+  <link rel="alternate" hreflang="he" href="https://lorvex.app/he/" />
+  <link rel="alternate" hreflang="hi" href="https://lorvex.app/hi/" />
+  <link rel="alternate" hreflang="ur" href="https://lorvex.app/ur/" />
+  <link rel="alternate" hreflang="mr" href="https://lorvex.app/mr/" />
+  <link rel="alternate" hreflang="te" href="https://lorvex.app/te/" />
+  <link rel="alternate" hreflang="ta" href="https://lorvex.app/ta/" />
+  <link rel="alternate" hreflang="pt-BR" href="https://lorvex.app/pt-BR/" />
+  <link rel="alternate" hreflang="fr" href="https://lorvex.app/fr/" />
+  <link rel="alternate" hreflang="ja" href="https://lorvex.app/ja/" />
+  <link rel="alternate" hreflang="ru" href="https://lorvex.app/ru/" />
+  <link rel="alternate" hreflang="de" href="https://lorvex.app/de/" />
+  <link rel="alternate" hreflang="el" href="https://lorvex.app/el/" />
+  <link rel="alternate" hreflang="ko" href="https://lorvex.app/ko/" />
+  <link rel="alternate" hreflang="id" href="https://lorvex.app/id/" />
+  <link rel="alternate" hreflang="tr" href="https://lorvex.app/tr/" />
+  <link rel="alternate" hreflang="vi" href="https://lorvex.app/vi/" />
+  <link rel="alternate" hreflang="th" href="https://lorvex.app/th/" />
+  <link rel="alternate" hreflang="it" href="https://lorvex.app/it/" />
+  <link rel="alternate" hreflang="pl" href="https://lorvex.app/pl/" />
+  <link rel="alternate" hreflang="nl" href="https://lorvex.app/nl/" />
+  <link rel="alternate" hreflang="bn" href="https://lorvex.app/bn/" />
+  <link rel="alternate" hreflang="fa" href="https://lorvex.app/fa/" />
+  <link rel="alternate" hreflang="ro" href="https://lorvex.app/ro/" />
+  <link rel="alternate" hreflang="uk" href="https://lorvex.app/uk/" />
+  <link rel="alternate" hreflang="ms" href="https://lorvex.app/ms/" />
+  <link rel="alternate" hreflang="x-default" href="https://lorvex.app/en/" />
+</head>
+<body><main class="page">
+    <header class="site-head">
+      <p class="brand"><a href="/pt-BR/">Lorvex</a></p>
+      <a class="nav-cta" href="/pt-BR/download/">Baixar</a>
+      <div class="lang-switcher">
+        <button class="lang-switcher-btn" aria-expanded="false" aria-label="Idioma">
+          <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="lang-current">Português (Brasil)</span>
+          <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-switcher-menu" role="listbox" aria-label="Idioma">
+          
+          <div class="lang-switcher-title">Idioma</div>
+          <div class="lang-switcher-divider" aria-hidden="true"></div>
+          <div class="lang-switcher-list">
+            <section class="lang-switcher-section lang-switcher-featured">
+              <div class="lang-switcher-grid">
+                
+                <a class="lang-option is-active" href="/pt-BR/" role="option" lang="pt-BR" aria-selected="true">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pt-BR" dir="ltr">Português (Brasil)</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/en/" role="option" lang="en">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="en" dir="ltr">English</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/zh-Hans/" role="option" lang="zh-Hans">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh-Hans" dir="ltr">简体中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/zh-Hant/" role="option" lang="zh-Hant">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh-Hant" dir="ltr">繁體中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/es/" role="option" lang="es">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="es" dir="ltr">Español</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/hi/" role="option" lang="hi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="hi" dir="ltr">हिन्दी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/id/" role="option" lang="id">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="id" dir="ltr">Bahasa Indonesia</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ja/" role="option" lang="ja">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ja" dir="ltr">日本語</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/fr/" role="option" lang="fr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="fr" dir="ltr">Français</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/de/" role="option" lang="de">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="de" dir="ltr">Deutsch</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ru/" role="option" lang="ru">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ru" dir="ltr">Русский</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/bn/" role="option" lang="bn">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="bn" dir="ltr">বাংলা</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ko/" role="option" lang="ko">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ko" dir="ltr">한국어</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/vi/" role="option" lang="vi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="vi" dir="ltr">Tiếng Việt</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/tr/" role="option" lang="tr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="tr" dir="ltr">Türkçe</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/th/" role="option" lang="th">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="th" dir="ltr">ไทย</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/it/" role="option" lang="it">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="it" dir="ltr">Italiano</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/pl/" role="option" lang="pl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pl" dir="ltr">Polski</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/nl/" role="option" lang="nl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="nl" dir="ltr">Nederlands</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ms/" role="option" lang="ms">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ms" dir="ltr">Bahasa Melayu</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/el/" role="option" lang="el">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="el" dir="ltr">Ελληνικά</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ro/" role="option" lang="ro">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ro" dir="ltr">Română</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/uk/" role="option" lang="uk">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="uk" dir="ltr">Українська</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/te/" role="option" lang="te">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="te" dir="ltr">తెలుగు</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/mr/" role="option" lang="mr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="mr" dir="ltr">मराठी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ta/" role="option" lang="ta">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ta" dir="ltr">தமிழ்</span>
+                </a>
+                
+              </div>
+            </section>
+            <section class="lang-switcher-section lang-switcher-rtl">
+              <a class="lang-option" href="/ar/" role="option" lang="ar">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ar" dir="rtl">العربية</span>
+              </a>
+              <a class="lang-option" href="/ur/" role="option" lang="ur">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ur" dir="rtl">اردو</span>
+              </a>
+              <a class="lang-option" href="/fa/" role="option" lang="fa">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="fa" dir="rtl">فارسی</span>
+              </a>
+              <a class="lang-option" href="/he/" role="option" lang="he">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="he" dir="rtl">עברית</span>
+              </a>
+            </section>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      
+      <a href="/pt-BR/" class="current" aria-current="page">Início</a>
+      
+      
+      <a href="/pt-BR/vision/">Visão</a>
+      
+      
+      <a href="/pt-BR/trust/">Confiança</a>
+      
+      
+      <a href="/pt-BR/download/">Baixar</a>
+      
+      <a href="https://github.com/boyugou/lorvex">GitHub</a>
+      
+      <a href="/pt-BR/changelog/">Histórico</a>
+      
+    </nav>
+
+    
+
+    
+    <section class="hero" aria-label="Seção principal do Lorvex">
+      <div class="hero-text">
+        <h1>O planejador que sua IA<br>mantém funcionando.</h1>
+        <p class="hero-subtitle">Seu assistente de IA gerencia tarefas, define prioridades e planeja o seu dia. Você abre o app e vê exatamente o que fazer.</p>
+        <div class="hero-buttons">
+          <a class="btn primary btn-lg" href="/pt-BR/download/">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar Lorvex
+          </a>
+          <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            Ver no GitHub
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="app-mockup">
+          <div class="mockup-bar" aria-hidden="true">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="mockup-title">Lorvex</div>
+            <div class="window-spacer"></div>
+          </div>
+          <div class="mockup-toast" aria-hidden="true"></div>
+          <div class="mockup-body">
+            <div class="mockup-sidebar" aria-hidden="true">
+              <button class="msb-capture" id="mockup-capture-btn" title="Quick Capture">+</button>
+              <div class="msb-item msb-active" data-view="today">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                Hoje
+              </div>
+              <div class="msb-item" data-view="calendar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                Calendário
+              </div>
+              <div class="msb-item" data-view="habits">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                Hábitos
+              </div>
+              <div class="msb-item" data-view="memory">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Memória IA
+              </div>
+              <div class="msb-item" data-view="changelog">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                Atividade IA
+              </div>
+              <div class="msb-divider"></div>
+              <div class="msb-label">Listas</div>
+              <div class="msb-item" data-view="list-work">
+                <span class="msb-dot" style="background:rgb(var(--accent))"></span>
+                Trabalho
+              </div>
+              <div class="msb-item" data-view="list-personal">
+                <span class="msb-dot" style="background:rgb(94 190 111)"></span>
+                Pessoal
+              </div>
+            </div>
+            <div class="mockup-main">
+              
+              <div class="mockup-view mockup-view-active" data-view-id="today">
+                <div class="mockup-greeting">Bom dia</div>
+                <div class="mockup-heading">Quarta, 12 mar</div>
+                <div class="mockup-progress">
+                  <div class="mockup-progress-bar"><div class="mockup-progress-fill" style="width:0%"></div></div>
+                  <span class="mockup-progress-text" data-total="5">0/5</span>
+                </div>
+                <div class="mockup-briefing">
+                  <div class="mockup-briefing-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                  </div>
+                  Comece pela apresentação — o prazo de sexta depende dela. Responder ao local é rápido. A tarde fica livre para trabalho concentrado.
+                </div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">Rascunho da abertura da apresentação</span>
+                    <span class="mockup-task-time">09:00 – 09:45</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">Responder ao local do evento</span>
+                    <span class="mockup-task-time">11:10 – 11:25</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">Bloco de trabalho concentrado</span>
+                    <span class="mockup-task-time">13:30 – 15:00</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">Finalizar apresentação</span>
+                    <span class="mockup-task-badge">Vence hoje</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">Enviar relatório de despesas</span>
+                    <span class="mockup-task-badge mockup-badge-warn">2 dias de atraso</span>
+                  </label>
+                  <div class="mockup-task mockup-task-deferred">
+                    <span class="mockup-check"></span>
+                    <span class="mockup-task-name">Revisão → movida para amanhã</span>
+                    <span class="mockup-task-time">adiado</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="calendar">
+                <div class="mockup-heading" id="mcal-month-title"></div>
+                <div class="mockup-cal-grid" id="mcal-grid"></div>
+                <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">Eventos de hoje</div>
+                <div class="mockup-tasks" id="mcal-events-list">
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">Reunião da equipe</span><span class="mockup-task-time">10:00</span></div>
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(168 116 32)"></span><span class="mockup-task-name">Revisão de design</span><span class="mockup-task-time">14:30</span></div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="habits">
+                <div class="mockup-heading">Hábitos</div>
+                <div class="mockup-heatmap" aria-hidden="true">
+                  <div class="mhm mhm-0"></div><div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-1"></div><div class="mhm mhm-3"></div>
+                  <div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-1"></div><div class="mhm mhm-0"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
+                  <div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-0"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
+                </div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">Exercício</span>
+                    <span class="mockup-streak">12 dias seguidos</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" checked />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">Duolingo</span>
+                    <span class="mockup-streak">45 dias seguidos</span>
+                  </label>
+                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
+                    <input type="checkbox" class="mockup-checkbox" />
+                    <span class="mockup-check mockup-check-round"></span>
+                    <span class="mockup-task-name">Ler 30 min</span>
+                    <span class="mockup-streak">5 dias seguidos</span>
+                  </label>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="memory">
+                <div class="mockup-greeting">Memória IA</div>
+                <div class="mockup-heading">O que a IA sabe</div>
+                <div class="mockup-mem-grid">
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">Estilo de trabalho</div>
+                    <div class="mockup-mem-val">Prefere trabalho profundo pela manhã. Reuniões drenam energia. Escrita leva 2x.</div>
+                  </div>
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">Projetos atuais</div>
+                    <div class="mockup-mem-val">Apresentação (sexta), Revisão orçamento Q2, Pipeline contratação.</div>
+                  </div>
+                  <div class="mockup-mem-card">
+                    <div class="mockup-mem-key">Preferências de agenda</div>
+                    <div class="mockup-mem-val">Horário 9-18. Sem reuniões antes das 10. Almoço protegido 12-13.</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="changelog">
+                <div class="mockup-greeting">Atividade IA</div>
+                <div class="mockup-heading">Atividade recente</div>
+                <div class="mockup-log-list">
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-create">+</span><span class="mockup-log-text">Criou &quot;Preparar seção orçamento&quot; em Trabalho</span><span class="mockup-log-time" data-log-offset="0"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-update">~</span><span class="mockup-log-text">Prioridade P1 na apresentação</span><span class="mockup-log-time" data-log-offset="1"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-plan">&#9670;</span><span class="mockup-log-text">Planejado hoje: 3 tarefas e um briefing</span><span class="mockup-log-time" data-log-offset="2"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-defer">&#8594;</span><span class="mockup-log-text">Adiou revisão de design para amanhã</span><span class="mockup-log-time" data-log-offset="3"></span></div>
+                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-complete">&#10003;</span><span class="mockup-log-text">Completou &quot;Responder ao local&quot;</span><span class="mockup-log-time" data-log-offset="4"></span></div>
+                </div>
+              </div>
+              
+              <div class="mockup-view" data-view-id="list-work">
+                <div class="mockup-heading" style="border-left:3px solid rgb(var(--accent));padding-left:10px">Trabalho</div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Rascunho da abertura da apresentação</span><span class="mockup-task-badge">P1</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Finalizar apresentação</span><span class="mockup-task-badge">P2</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Enviar relatório de despesas</span><span class="mockup-task-badge mockup-badge-warn">P1</span></label>
+                </div>
+              </div>
+              <div class="mockup-view" data-view-id="list-personal">
+                <div class="mockup-heading" style="border-left:3px solid rgb(94 190 111);padding-left:10px">Pessoal</div>
+                <div class="mockup-tasks">
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Responder ao local do evento</span><span class="mockup-task-time">11:10 – 11:25</span></label>
+                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Bloco de trabalho concentrado</span><span class="mockup-task-time">13:30 – 15:00</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockup-disclaimer">Prévia simplificada — o app real tem muito mais.</p>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="paradigm">
+      <div class="section-intro">
+        <div class="section-kicker">O Problema</div>
+        <h2>Todo app de planejamento se deteriora. Este não.</h2>
+        <p>Você já tentou vários apps. Eles funcionam por uma semana, depois viram um backlog que só dá culpa. O problema não é falta de disciplina — é que todo sistema faz de você o operador. O Lorvex não.</p>
+      </div>
+
+      <div class="paradigm-grid">
+        <div class="paradigm-col paradigm-traditional">
+          <h3>Apps tradicionais</h3>
+          <ul>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Você cria cada tarefa manualmente</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Você define prioridades e prazos</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Você organiza o backlog que só cresce</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Você planeja cada dia do zero</li>
+            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Você mantém o sistema inteiro</li>
+          </ul>
+        </div>
+        <div class="paradigm-col paradigm-lorvex">
+          <h3>Com Lorvex</h3>
+          <ul>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>A IA captura tarefas da conversa</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>A IA define prioridades dinamicamente</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>A IA faz a triagem e organiza</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>A IA monta seu plano do dia</li>
+            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>Você revisa, decide e executa</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="in-practice">
+      <div class="section-intro">
+        <div class="section-kicker">Demo</div>
+        <h2>É assim que funciona.</h2>
+        <p>Sem formulários. Sem arrastar e soltar. Só diga o que está acontecendo, e sua IA monta o plano.</p>
+      </div>
+
+      <div class="chat-window">
+        <div class="window-bar" aria-hidden="true">
+          <div class="window-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="window-label">Assistente</div>
+          <div class="window-spacer"></div>
+        </div>
+        <div class="chat-body chat-animate">
+          <div class="chat-typing"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>
+          <div class="chat-msg chat-user">
+            <div class="chat-bubble">Planeje meu dia. Tenho reuniões das 10–11 e 15–16, e preciso terminar a apresentação.</div>
+          </div>
+
+          <div class="chat-msg chat-ai">
+            <div class="chat-bubble">
+              <div class="chat-schedule">
+                <div class="chat-schedule-row">
+                  <span class="chat-time">09:00 – 09:45</span>
+                  <span class="chat-task">Rascunho da abertura da apresentação</span>
+                  <span class="chat-dur">45m</span>
+                </div>
+                <div class="chat-schedule-row">
+                  <span class="chat-time">11:10 – 11:25</span>
+                  <span class="chat-task">Responder ao local do evento</span>
+                  <span class="chat-dur">15m</span>
+                </div>
+                <div class="chat-schedule-row">
+                  <span class="chat-time">13:30 – 15:00</span>
+                  <span class="chat-task">Criar os slides da apresentação</span>
+                  <span class="chat-dur">90m</span>
+                </div>
+                <div class="chat-schedule-row chat-schedule-deferred">
+                  <span class="chat-time">16:20</span>
+                  <span class="chat-task">Mover revisão de design para amanhã</span>
+                  <span class="chat-dur"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-msg chat-user">
+            <div class="chat-bubble">Mantenha só o que realmente precisa acontecer hoje.</div>
+          </div>
+
+          <div class="chat-msg chat-ai">
+            <div class="chat-bubble">Atualizado: protegi o trabalho da apresentação, adiei o resto e deixei a tarde mais leve.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section section-alt reveal" id="how">
+      <div class="section-intro">
+        <div class="section-kicker">Como Funciona</div>
+        <h2>Três passos. Sem curva de aprendizado.</h2>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card reveal">
+          <div class="step-num">01</div>
+          <h3>Mencione na conversa</h3>
+          <p>Diga ao seu assistente de IA o que você precisa fazer — em linguagem natural, em qualquer conversa. Sem formulários, sem caixa de entrada, sem cadastro manual.</p>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-num">02</div>
+          <h3>A IA organiza tudo</h3>
+          <p>Seu assistente cria tarefas, define prioridades, estima durações, planeja o dia, rastreia dependências e explica o raciocínio.</p>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-num">03</div>
+          <h3>Abra o Lorvex e execute</h3>
+          <p>Veja hoje como uma única lista, com o briefing do seu assistente e sua agenda ao lado. Complete tarefas, marque hábitos, revise sua semana.</p>
+        </article>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="features">
+      <div class="section-intro">
+        <div class="section-kicker">Funcionalidades</div>
+        <h2>Tudo que você precisa. Nada que você precise manter.</h2>
+      </div>
+
+      <div class="features-primary">
+        <article class="feature-card feature-large reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+          <h3>Visão de hoje</h3>
+          <p>Não é um backlog bruto — uma lista para hoje com um briefing curto. Seu assistente decide o que pertence a hoje, explica por que isso importa, e avisa sobre prazos em risco.</p>
+        </article>
+        <article class="feature-card feature-large reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          </div>
+          <h3>Calendário e Agenda</h3>
+          <p>O Lorvex propõe um plano em blocos de tempo em torno das suas reuniões e do seu horário de trabalho, e o seu assistente pode ajustá-lo. Visões de dia, semana e mês. Tarefas se vinculam a eventos.</p>
+        </article>
+      </div>
+      <div class="features-secondary">
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3>Hábitos e Revisões</h3>
+          <p>Acompanhe hábitos com sequências e heatmaps. Revisões diárias capturam humor, energia e conquistas.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3>Feito para IA</h3>
+          <p>ferramentas MCP permitem que seu assistente de IA controle tarefas, agendas e contexto. Sem IA no app — toda a inteligência vem do seu assistente.</p>
+        </article>
+      </div>
+
+      <div class="compat-strip">
+        <span class="compat-label">Funciona com</span>
+        <span class="compat-item">Claude Desktop</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Claude Code</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">OpenAI Codex</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Qualquer cliente MCP</span>
+      </div>
+
+    </section>
+
+    
+    <section class="section section-alt reveal" id="devices">
+      <div class="section-intro">
+        <div class="section-kicker">Nativo da Apple</div>
+        <h2>Um só plano em todos os seus dispositivos Apple.</h2>
+        <p>Criado em Swift para cada tela. A sincronização opcional pelo iCloud mantém seus dispositivos em dia.</p>
+      </div>
+
+      <div class="devices-grid">
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21"/></svg>
+          </div>
+          <h3>Mac</h3>
+          <p>O espaço de trabalho completo, Hoje na barra de menus e controle total pelo teclado.</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+          </div>
+          <h3>iPhone</h3>
+          <p>Hoje como uma única lista, sua agenda num relance e captura rápida.</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+          </div>
+          <h3>iPad</h3>
+          <p>Um layout com barra lateral, a linha do tempo do dia ao lado de Hoje e atalhos de teclado.</p>
+        </article>
+        <article class="feature-card device-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3"/><path d="M9 18l.5 3h5l.5-3"/></svg>
+          </div>
+          <h3>Apple Watch</h3>
+          <p>Hoje no seu pulso. Conclua, inicie, adie ou anote com um toque, e adicione complicações ao mostrador.</p>
+        </article>
+      </div>
+
+      <div class="compat-strip">
+        <span class="compat-label">Também em</span>
+        <span class="compat-item">Widgets</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Siri e Atalhos</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Spotlight</span>
+        <span class="compat-dot" aria-hidden="true"></span>
+        <span class="compat-item">Central de Controle</span>
+      </div>
+    </section>
+
+    
+    <section class="section reveal" id="trust">
+      <div class="section-intro">
+        <div class="section-kicker">Seus Dados</div>
+        <h2>Dados locais. Limite explícito de IA. Mudanças auditáveis.</h2>
+        <p class="trust-standalone">Use como planejador independente, sem IA nenhuma. Ou conecte um assistente e deixe ele carregar o peso. Os dois modos são de primeira classe.</p>
+      </div>
+
+      <div class="trust-grid">
+        <article class="trust-item reveal">
+          <h3>Local em primeiro lugar</h3>
+          <p>SQLite no seu dispositivo. Nenhuma nuvem necessária.</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>Sem IA embutida</h3>
+          <p>Lorvex não tem modelo de IA embutido. Seu assistente se conecta via MCP — um limite externo e explícito que você controla.</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>Sincronização opcional</h3>
+          <p>Sincronização opcional pelo iCloud entre os seus dispositivos Apple.</p>
+        </article>
+        <article class="trust-item reveal">
+          <h3>Código aberto</h3>
+          <p>Apache 2.0. Cada linha auditável no GitHub.</p>
+        </article>
+      </div>
+    </section>
+
+    
+    <section class="section cta-section reveal" id="get-started">
+      <p class="cta-quote">O melhor sistema de produtividade é aquele que nunca precisa de manutenção. Abra o app duas vezes ao dia, veja o que importa e comece a trabalhar.</p>
+      <h2 class="cta-title">Pare de organizar. Comece a fazer.</h2>
+      <div class="cta-buttons">
+        <a class="btn primary btn-lg" href="/pt-BR/download/">Baixar Lorvex</a>
+        <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">Dar estrela no GitHub</a>
+      </div>
+    </section>
+
+
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <div class="footer-brand">Lorvex</div>
+        <nav class="footer-links">
+          <a href="/pt-BR/">Início</a>
+          <a href="/pt-BR/vision/">Visão</a>
+          <a href="/pt-BR/trust/">Confiança</a>
+          <a href="/pt-BR/download/">Baixar</a>
+          <a href="/pt-BR/changelog/">Histórico</a>
+          <a href="/pt-BR/support/">Suporte</a>
+          <a href="/pt-BR/privacy/">Privacidade</a>
+          <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>Construído com <a href="https://claude.com/product/claude-code">Claude Code</a> e <a href="https://openai.com/codex/">OpenAI Codex</a>. Um projeto pessoal de <a href="https://github.com/boyugou">Boyu Gou</a>.</span>
+        <span>Apache 2.0</span>
+      </div>
+    </footer>
+  </main>
+  
+  <script src="/site.js?v=1f92a9d95a88"></script>
+
+  <script src="/lang-switcher.js?v=7f16e03c471d"></script>
+</body>
+</html>

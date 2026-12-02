@@ -8,7 +8,7 @@
   <title>Lorvex</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
-  <link rel="alternate" hreflang="zh" href="https://lorvex.app/zh/" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
   <link rel="alternate" hreflang="es" href="https://lorvex.app/es/" />
   <link rel="alternate" hreflang="ar" href="https://lorvex.app/ar/" />
@@ -18,8 +18,7 @@
   <link rel="alternate" hreflang="mr" href="https://lorvex.app/mr/" />
   <link rel="alternate" hreflang="te" href="https://lorvex.app/te/" />
   <link rel="alternate" hreflang="ta" href="https://lorvex.app/ta/" />
-  <link rel="alternate" hreflang="ml" href="https://lorvex.app/ml/" />
-  <link rel="alternate" hreflang="pt" href="https://lorvex.app/pt/" />
+  <link rel="alternate" hreflang="pt-BR" href="https://lorvex.app/pt-BR/" />
   <link rel="alternate" hreflang="fr" href="https://lorvex.app/fr/" />
   <link rel="alternate" hreflang="ja" href="https://lorvex.app/ja/" />
   <link rel="alternate" hreflang="ru" href="https://lorvex.app/ru/" />
@@ -51,55 +50,28 @@
   </div>
   <script>
     (function () {
-      var LANGS = ['en', 'zh', 'zh-Hant', 'es', 'ar', 'he', 'hi', 'ur', 'mr', 'te', 'ta', 'ml', 'pt', 'fr', 'ja', 'ru', 'de', 'el', 'ko', 'id', 'tr', 'vi', 'th', 'it', 'pl', 'nl', 'bn', 'fa', 'ro', 'uk', 'ms'];
-      var DEFAULT = 'en';
-      var LEGACY_ALIASES = {
-        in: 'id',
-        iw: 'he'
-      };
+      var LANGS = ['en', 'zh-Hans', 'zh-Hant', 'es', 'ar', 'he', 'hi', 'ur', 'mr', 'te', 'ta', 'pt-BR', 'fr', 'ja', 'ru', 'de', 'el', 'ko', 'id', 'tr', 'vi', 'th', 'it', 'pl', 'nl', 'bn', 'fa', 'ro', 'uk', 'ms'];
+      function matchLanguage(tag) {
+        try {
+          var locale = new Intl.Locale(String(tag).replace(/_/g, '-'));
+          if (locale.language === 'zh') {
+            return locale.maximize().script === 'Hant' ? 'zh-Hant' : 'zh-Hans';
+          }
+          if (locale.language === 'pt') return 'pt-BR';
+          if (LANGS.includes(locale.language)) return locale.language;
+        } catch (e) { /* Ignore an invalid preference and try the next one. */ }
+      }
 
       function bestMatch() {
-        // 1. Saved preference
         try {
-          var saved = localStorage.getItem('lorvex-lang');
-          if (saved && LANGS.indexOf(saved) !== -1) return saved;
+          var saved = matchLanguage(localStorage.getItem('lorvex-lang'));
+          if (saved) return saved;
         } catch (e) {}
-
-        // 2. Browser languages
-        var browserLangs = navigator.languages || [navigator.language || navigator.userLanguage || ''];
-        for (var i = 0; i < browserLangs.length; i++) {
-          var tag = String(browserLangs[i] || '').replace(/_/g, '-').toLowerCase();
-          if (LEGACY_ALIASES[tag]) return LEGACY_ALIASES[tag];
-          // Exact match (e.g. "zh-hant")
-          for (var j = 0; j < LANGS.length; j++) {
-            if (tag === LANGS[j].toLowerCase()) return LANGS[j];
-          }
-          // Script-neutral Chinese routing with room for regional variants later.
-          // Traditional Chinese conventions: Taiwan, Hong Kong, Macau, generic Hant.
-          if (
-            tag === 'zh-tw' ||
-            tag === 'zh-hk' ||
-            tag === 'zh-mo' ||
-            tag === 'zh-hant' ||
-            tag.indexOf('zh-hant-') === 0
-          ) return 'zh-Hant';
-          // Simplified Chinese conventions: Mainland, Singapore, generic Hans.
-          if (
-            tag === 'zh-cn' ||
-            tag === 'zh-sg' ||
-            tag === 'zh-hans' ||
-            tag.indexOf('zh-hans-') === 0
-          ) return 'zh';
-          if (tag.indexOf('zh') === 0) return 'zh';
-          // Primary subtag match
-          var primary = tag.split('-')[0];
-          if (LEGACY_ALIASES[primary]) return LEGACY_ALIASES[primary];
-          for (var k = 0; k < LANGS.length; k++) {
-            if (LANGS[k].toLowerCase() === primary) return LANGS[k];
-          }
+        for (var tag of navigator.languages || [navigator.language]) {
+          var match = matchLanguage(tag);
+          if (match) return match;
         }
-
-        return DEFAULT;
+        return 'en';
       }
 
       var lang = bestMatch();

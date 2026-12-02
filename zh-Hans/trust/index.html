@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-Hans" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Lorvex 信任模型：本地数据、开源、明确的 AI 边界、可审计的变更。" />
+  <title>Lorvex / 信任</title>
+  
+  <link rel="canonical" href="https://lorvex.app/zh-Hans/trust/" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Open Graph -->
+  <meta property="og:title" content="Lorvex / 信任" />
+  <meta property="og:description" content="Lorvex 信任模型：本地数据、开源、明确的 AI 边界、可审计的变更。" />
+  <meta property="og:type" content="website" />
+  
+  <meta property="og:url" content="https://lorvex.app/zh-Hans/trust/" />
+  
+  <meta property="og:image" content="https://lorvex.app/icon-512.png" />
+  <meta property="og:site_name" content="Lorvex" />
+  <meta property="og:locale" content="zh-Hans" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Lorvex / 信任" />
+  <meta name="twitter:description" content="Lorvex 信任模型：本地数据、开源、明确的 AI 边界、可审计的变更。" />
+  <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
+  <link rel="stylesheet" href="/styles.css?v=4d532ed31732" />
+  <link rel="alternate" hreflang="en" href="https://lorvex.app/en/trust/" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/trust/" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/trust/" />
+  <link rel="alternate" hreflang="es" href="https://lorvex.app/es/trust/" />
+  <link rel="alternate" hreflang="ar" href="https://lorvex.app/ar/trust/" />
+  <link rel="alternate" hreflang="he" href="https://lorvex.app/he/trust/" />
+  <link rel="alternate" hreflang="hi" href="https://lorvex.app/hi/trust/" />
+  <link rel="alternate" hreflang="ur" href="https://lorvex.app/ur/trust/" />
+  <link rel="alternate" hreflang="mr" href="https://lorvex.app/mr/trust/" />
+  <link rel="alternate" hreflang="te" href="https://lorvex.app/te/trust/" />
+  <link rel="alternate" hreflang="ta" href="https://lorvex.app/ta/trust/" />
+  <link rel="alternate" hreflang="pt-BR" href="https://lorvex.app/pt-BR/trust/" />
+  <link rel="alternate" hreflang="fr" href="https://lorvex.app/fr/trust/" />
+  <link rel="alternate" hreflang="ja" href="https://lorvex.app/ja/trust/" />
+  <link rel="alternate" hreflang="ru" href="https://lorvex.app/ru/trust/" />
+  <link rel="alternate" hreflang="de" href="https://lorvex.app/de/trust/" />
+  <link rel="alternate" hreflang="el" href="https://lorvex.app/el/trust/" />
+  <link rel="alternate" hreflang="ko" href="https://lorvex.app/ko/trust/" />
+  <link rel="alternate" hreflang="id" href="https://lorvex.app/id/trust/" />
+  <link rel="alternate" hreflang="tr" href="https://lorvex.app/tr/trust/" />
+  <link rel="alternate" hreflang="vi" href="https://lorvex.app/vi/trust/" />
+  <link rel="alternate" hreflang="th" href="https://lorvex.app/th/trust/" />
+  <link rel="alternate" hreflang="it" href="https://lorvex.app/it/trust/" />
+  <link rel="alternate" hreflang="pl" href="https://lorvex.app/pl/trust/" />
+  <link rel="alternate" hreflang="nl" href="https://lorvex.app/nl/trust/" />
+  <link rel="alternate" hreflang="bn" href="https://lorvex.app/bn/trust/" />
+  <link rel="alternate" hreflang="fa" href="https://lorvex.app/fa/trust/" />
+  <link rel="alternate" hreflang="ro" href="https://lorvex.app/ro/trust/" />
+  <link rel="alternate" hreflang="uk" href="https://lorvex.app/uk/trust/" />
+  <link rel="alternate" hreflang="ms" href="https://lorvex.app/ms/trust/" />
+  <link rel="alternate" hreflang="x-default" href="https://lorvex.app/en/trust/" />
+</head>
+<body><main class="page">
+    <header class="site-head">
+      <p class="brand"><a href="/zh-Hans/">Lorvex</a></p>
+      <a class="nav-cta" href="/zh-Hans/download/">下载</a>
+      <div class="lang-switcher">
+        <button class="lang-switcher-btn" aria-expanded="false" aria-label="语言">
+          <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="lang-current">简体中文</span>
+          <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-switcher-menu" role="listbox" aria-label="语言">
+          
+          <div class="lang-switcher-title">语言</div>
+          <div class="lang-switcher-divider" aria-hidden="true"></div>
+          <div class="lang-switcher-list">
+            <section class="lang-switcher-section lang-switcher-featured">
+              <div class="lang-switcher-grid">
+                
+                <a class="lang-option is-active" href="/zh-Hans/trust/" role="option" lang="zh-Hans" aria-selected="true">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh-Hans" dir="ltr">简体中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/en/trust/" role="option" lang="en">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="en" dir="ltr">English</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/zh-Hant/trust/" role="option" lang="zh-Hant">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="zh-Hant" dir="ltr">繁體中文</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/es/trust/" role="option" lang="es">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="es" dir="ltr">Español</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/hi/trust/" role="option" lang="hi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="hi" dir="ltr">हिन्दी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ja/trust/" role="option" lang="ja">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ja" dir="ltr">日本語</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/pt-BR/trust/" role="option" lang="pt-BR">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pt-BR" dir="ltr">Português (Brasil)</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/id/trust/" role="option" lang="id">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="id" dir="ltr">Bahasa Indonesia</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/fr/trust/" role="option" lang="fr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="fr" dir="ltr">Français</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/de/trust/" role="option" lang="de">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="de" dir="ltr">Deutsch</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ru/trust/" role="option" lang="ru">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ru" dir="ltr">Русский</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/bn/trust/" role="option" lang="bn">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="bn" dir="ltr">বাংলা</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ko/trust/" role="option" lang="ko">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ko" dir="ltr">한국어</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/vi/trust/" role="option" lang="vi">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="vi" dir="ltr">Tiếng Việt</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/tr/trust/" role="option" lang="tr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="tr" dir="ltr">Türkçe</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/th/trust/" role="option" lang="th">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="th" dir="ltr">ไทย</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/it/trust/" role="option" lang="it">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="it" dir="ltr">Italiano</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/pl/trust/" role="option" lang="pl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="pl" dir="ltr">Polski</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/nl/trust/" role="option" lang="nl">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="nl" dir="ltr">Nederlands</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ms/trust/" role="option" lang="ms">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ms" dir="ltr">Bahasa Melayu</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/el/trust/" role="option" lang="el">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="el" dir="ltr">Ελληνικά</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ro/trust/" role="option" lang="ro">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ro" dir="ltr">Română</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/uk/trust/" role="option" lang="uk">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="uk" dir="ltr">Українська</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/te/trust/" role="option" lang="te">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="te" dir="ltr">తెలుగు</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/mr/trust/" role="option" lang="mr">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="mr" dir="ltr">मराठी</span>
+                </a>
+                
+                
+                <a class="lang-option" href="/ta/trust/" role="option" lang="ta">
+                  <span class="lang-option-check" aria-hidden="true"></span>
+                  <span class="lang-option-name" lang="ta" dir="ltr">தமிழ்</span>
+                </a>
+                
+              </div>
+            </section>
+            <section class="lang-switcher-section lang-switcher-rtl">
+              <a class="lang-option" href="/ar/trust/" role="option" lang="ar">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ar" dir="rtl">العربية</span>
+              </a>
+              <a class="lang-option" href="/ur/trust/" role="option" lang="ur">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="ur" dir="rtl">اردو</span>
+              </a>
+              <a class="lang-option" href="/fa/trust/" role="option" lang="fa">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="fa" dir="rtl">فارسی</span>
+              </a>
+              <a class="lang-option" href="/he/trust/" role="option" lang="he">
+                <span class="lang-option-check" aria-hidden="true"></span>
+                <span class="lang-option-name" lang="he" dir="rtl">עברית</span>
+              </a>
+            </section>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      
+      <a href="/zh-Hans/">首页</a>
+      
+      
+      <a href="/zh-Hans/vision/">愿景</a>
+      
+      
+      <a href="/zh-Hans/trust/" class="current" aria-current="page">信任</a>
+      
+      
+      <a href="/zh-Hans/download/">下载</a>
+      
+      <a href="https://github.com/boyugou/lorvex">GitHub</a>
+      
+      <a href="/zh-Hans/changelog/">更新日志</a>
+      
+    </nav>
+
+    
+    <h1>数据在本地。AI 边界清晰。变更可追溯。</h1>
+    <p class="lead">信任来自清晰的边界，而非品牌承诺。</p>
+
+    <div class="stack">
+      <p>Lorvex 让你放心，是因为系统边界清晰可见，而不是因为产品做出了模糊的许诺。</p>
+    </div>
+
+    <div class="panel-grid" aria-label="信任">
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">本地数据</div>
+          <div class="panel-tag">存储</div>
+        </div>
+        <p>你的任务、日历、习惯和笔记存储在设备上的 SQLite 中。iCloud 同步是可选的，需要你主动启用。</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">开源</div>
+          <div class="panel-tag">审查</div>
+        </div>
+        <p>应用及其 MCP 服务器都是开源的。每一个声明都对应可审计的代码。</p>
+      </article>
+      <article class="panel">
+        <div class="panel-top">
+          <div class="panel-title">明确的 AI 边界</div>
+          <div class="panel-tag">AI</div>
+        </div>
+        <p>Lorvex 没有内置 AI 模型。你的 AI 助手通过 MCP 连接——一个你控制的外部、明确的边界。</p>
+      </article>
+    </div>
+
+    <section class="section">
+      <p class="kicker">模型</p>
+      <h2>这在实践中意味着什么</h2>
+      <p>这些声明是刻意窄化的。它们描述的是产品明确设计出的边界。</p>
+      <dl class="fact-list">
+        <div>
+          <dt>存储</dt>
+          <dd>规划数据存储在你的设备上。不需要云账号。</dd>
+        </div>
+        <div>
+          <dt>边界</dt>
+          <dd>没有内置模型。AI 助手通过外部 MCP 客户端连接，通过明确的工具操作。</dd>
+        </div>
+        <div>
+          <dt>开源</dt>
+          <dd>核心代码开源，可在 GitHub 上审计。</dd>
+        </div>
+        <div>
+          <dt>审计跟踪</dt>
+          <dd>AI 发起的变更会记录在活动日志中，你可以在应用里查看。保留多久由你决定，也可以关闭。</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <p class="kicker">常见问题</p>
+      <h2>常见问题</h2>
+      <div class="faq-list">
+        <article>
+          <h3>Lorvex 包含自己的 AI 模型吗？</h3>
+          <p>不包含。AI 能力来自通过 MCP 连接的外部助手客户端（如 Claude）。</p>
+        </article>
+        <article>
+          <h3>使用 Lorvex 必须要有 AI 吗？</h3>
+          <p>不需要。Lorvex 本身是一个完整的独立任务管理器。AI 整合是可选的。</p>
+        </article>
+        <article>
+          <h3>数据会离开设备吗？</h3>
+          <p>只有通过你主动使用的功能：可选的 iCloud 同步、手动导出，或通过 MCP 连接的外部 AI 助手。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">审查</p>
+      <h2>公开资源</h2>
+      <ul class="link-list">
+        <li><a href="https://github.com/boyugou/lorvex#readme">代码仓库</a></li>
+        <li><a href="https://github.com/boyugou/lorvex/issues">GitHub Issues</a></li>
+        <li><a href="/zh-Hans/privacy/">隐私</a></li>
+        <li><a href="/zh-Hans/support/">支持</a></li>
+      </ul>
+    </section>
+
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <div class="footer-brand">Lorvex</div>
+        <nav class="footer-links">
+          <a href="/zh-Hans/">首页</a>
+          <a href="/zh-Hans/vision/">愿景</a>
+          <a href="/zh-Hans/trust/">信任</a>
+          <a href="/zh-Hans/download/">下载</a>
+          <a href="/zh-Hans/changelog/">更新日志</a>
+          <a href="/zh-Hans/support/">支持</a>
+          <a href="/zh-Hans/privacy/">隐私</a>
+          <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>使用 <a href="https://claude.com/product/claude-code">Claude Code</a> 和 <a href="https://openai.com/codex/">OpenAI Codex</a> 构建。<a href="https://github.com/boyugou">Boyu Gou</a> 的个人项目。</span>
+        <span>Apache 2.0</span>
+      </div>
+    </footer>
+  </main>
+  
+  <script src="/lang-switcher.js?v=7f16e03c471d"></script>
+</body>
+</html>

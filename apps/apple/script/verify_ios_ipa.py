@@ -67,6 +67,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from intent_runtime import runtime_action_failures
 from metadata_env import load_metadata
 from verify_codesign_entitlements import signed_entitlements
 from verify_mas_provisioning import (
@@ -765,6 +766,17 @@ def main(argv: list[str] | None = None) -> int:
             platform=platform,
             require_app_store_profile=args.distribution_method == "app-store-connect",
         )
+        if platform is IPHONE_PLATFORM:
+            intent_bundles = [payload_app / "Frameworks" / f"{name}.framework" for name in
+                              ("LorvexSystemIntents", "LorvexWidgetIntents", "LorvexWidgetExtension")]
+            intent_bundles.append(payload_app / "Extensions" / metadata["FOCUS_FILTER_APPEX_NAME"])
+            for bundle in intent_bundles:
+                try:
+                    catalog = json.loads((bundle / "Metadata.appintents/extract.actionsdata").read_bytes())
+                    executable = (read_info_plist(bundle) or {})["CFBundleExecutable"]
+                    failures.extend(runtime_action_failures(bundle / executable, catalog["actions"]))
+                except (KeyError, OSError, ValueError) as error:
+                    failures.append(f"{bundle.name}: could not verify compiled App Intents: {error}")
     finally:
         if work_root is not None:
             shutil.rmtree(work_root, ignore_errors=True)

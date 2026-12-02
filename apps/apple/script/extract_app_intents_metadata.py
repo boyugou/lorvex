@@ -45,6 +45,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from intent_runtime import runtime_action_failures
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 APP_SHORTCUTS_CATALOG = "AppShortcuts.xcstrings"
 
@@ -327,6 +329,8 @@ def main() -> int:
 
     metadata = json.loads(actions_data.read_text())
     verify_metadata(metadata, args.target, args.expect, has_app_shortcuts)
+    if failures := runtime_action_failures(args.binary, metadata["actions"]):
+        raise SystemExit("\n".join(failures))
 
     strings: dict[tuple[str, str], str] = {}
     metadata_strings(metadata, strings)

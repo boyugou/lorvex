@@ -37,6 +37,9 @@ import AppIntents
 /// declare `.foreground` and `openAppWhenRun = true` themselves.
 
 /// Root marker: a Lorvex system intent that runs in the background by default.
+/// AppIntent preserves conformances discovered only at runtime. Swift does
+/// not propagate that compiler attribute to refining protocols, so each tier
+/// that an action conforms to directly needs it as well.
 protocol LorvexSecuredIntent: AppIntent {}
 
 extension LorvexSecuredIntent {
@@ -49,17 +52,20 @@ extension LorvexSecuredIntent {
 /// Runs on the lock screen without authentication: navigation and append-only
 /// capture only. A conforming intent declares
 /// `static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed`.
+@_alwaysEmitConformanceMetadata
 protocol LorvexUnauthenticatedIntent: LorvexSecuredIntent {}
 
 /// Requires the device to be unlocked: mutations and low-sensitivity metadata
 /// reads. A conforming intent declares
 /// `static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication`.
+@_alwaysEmitConformanceMetadata
 protocol LorvexAuthenticatedIntent: LorvexSecuredIntent {}
 
 /// Requires on-device biometric or passcode authentication: content-returning
 /// reads and data exports that move user content off the device. A conforming
 /// intent declares `static let authenticationPolicy: IntentAuthenticationPolicy =
 /// .requiresLocalDeviceAuthentication`.
+@_alwaysEmitConformanceMetadata
 protocol LorvexLocalAuthIntent: LorvexSecuredIntent {}
 
 extension AppIntent {

@@ -146,6 +146,7 @@ let package = Package(
                 "LorvexCloudSync",
                 "LorvexMarkdownUI",
                 "LorvexSystemIntents",
+                "LorvexWidgetExtension",
                 "LorvexWidgetKitSupport",
             ],
             resources: [.process("Resources")],

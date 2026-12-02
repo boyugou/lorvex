@@ -275,7 +275,9 @@ if [[ "$BUILD_CONFIGURATION" == release ]]; then
     --target "$APP_PRODUCT_NAME" --binary "$APP_BINARY" --bundle-id "$BUNDLE_ID" \
     --resources "$APP_CONTENTS/Resources" --bin-path "$SWIFT_BIN_PATH" \
     --deployment-target "$MIN_SYSTEM_VERSION" \
-    --expect CaptureLorvexTaskIntent --expect CompleteLorvexTaskIntent
+    --expect CaptureLorvexTaskIntent --expect CompleteLorvexTaskIntent \
+    --expect LorvexTodayWidgetConfigurationIntent --expect LorvexWidgetListEntity \
+    --expect LorvexWidgetListEntityQuery
   "$ROOT_DIR/script/extract_app_intents_metadata.py" \
     --target LorvexWidgetBundle --binary "$WIDGET_BINARY" --bundle-id "$WIDGET_BUNDLE_ID" \
     --resources "$WIDGET_RESOURCES" --bin-path "$SWIFT_BIN_PATH" \

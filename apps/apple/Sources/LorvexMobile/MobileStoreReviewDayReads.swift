@@ -29,6 +29,14 @@ extension MobileStore {
     return snapshot.habits.filter { !$0.archived }.reviewed(on: date)
   }
 
+  /// The events that occupy the reviewed day, in agenda order. Use the same
+  /// day boundary and duplicate preferences as Calendar, including for old entries.
+  func loadReviewDayCalendar(date: String) async -> CalendarTimelinePresentation? {
+    guard var timeline = try? await core.loadCalendarTimeline(from: date, to: date) else { return nil }
+    timeline.events = timeline.eventsOccurring(on: date)
+    return CalendarTimelinePresentation(timeline, grouping: calendarDuplicateGrouping)
+  }
+
   /// Tomorrow's events and scheduled tasks, read for the day after the
   /// logical today; nil when a read fails. A tomorrow with nothing on it
   /// comes back as an empty day, which the page words as such.

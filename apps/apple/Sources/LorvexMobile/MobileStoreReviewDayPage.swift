@@ -14,6 +14,13 @@ struct MobileStoreReviewDayPage: View {
   @State private var tomorrow: LorvexAgendaDay?
   @State private var planningDay: String?
 
+  @State private var calendar: CalendarTimelinePresentation?
+
+  private struct CalendarRead: Equatable {
+    let date: String
+    let revision: UInt64
+  }
+
   private enum Field: String { case summary, wins, blockers, learnings }
 
   private typealias Copy = MobileReviewCalmCopy
@@ -84,6 +91,13 @@ struct MobileStoreReviewDayPage: View {
       planningDay = nil
       focusedField = nil
     }
+    .task(id: CalendarRead(date: store.selectedReviewDate, revision: store.reviewReadRevision)) {
+      let date = store.selectedReviewDate
+      let loaded = await store.loadReviewDayCalendar(date: date)
+      guard !Task.isCancelled, store.selectedReviewDate == date else { return }
+      calendar = loaded
+    }
+    .onChange(of: store.calendarDuplicateGrouping) { _, mode in calendar?.regroup(mode) }
     .task(id: store.dayReviewReadKey) { await loadPageReads() }
     .sheet(isPresented: Binding(get: { planningDay != nil }, set: { if !$0 { planningDay = nil } })) {
       if let day = planningDay, let key = tomorrowKey, let evidence = store.dayReviewEvidence, evidence.date == day {
@@ -184,6 +198,11 @@ struct MobileStoreReviewDayPage: View {
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("review.day.empty")
+    }
+
+    if let day = calendar?.displayed, day.from == store.selectedReviewDate, !day.events.isEmpty {
+      MobileReviewDayCalendar(events: day.events, date: day.from, openEvent: openEvent)
+        .id(day.from)
     }
 
     if let summary = store.dayReviewEvidence, summary.date == store.selectedReviewDate, !summary.topCompleted.isEmpty {

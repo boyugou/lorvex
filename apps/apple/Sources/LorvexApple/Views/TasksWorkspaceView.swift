@@ -5,13 +5,6 @@ struct TasksView: View {
   static let reviewQueuePreviewLimit = 10
 
   @Bindable var store: AppStore
-  /// View-layer priority filter. Hides non-matching rows within each status
-  /// section; does NOT change the canonical task sort order (the core's
-  /// `priority_effective ASC, due ASC, id ASC` is preserved).
-  @State var priorityFilter: LorvexTask.Priority?
-  /// The priority filter parked while in table mode (which has no filter
-  /// equivalent), restored when the user returns to list mode.
-  @State private var parkedPriorityFilter: LorvexTask.Priority?
   /// When `true`, shows the flat sortable Table instead of the sectioned List.
   /// Persisted so the user's preference survives navigation.
   @AppStorage("tasks.workspace.isTableMode") var isTableMode = false
@@ -137,14 +130,8 @@ struct TasksView: View {
       guard await LorvexSearchDebounce.shouldSearch(store.searchText) else { return }
       await store.loadTaskWorkspace()
     }
-    .onChange(of: isTableMode) { _, tableMode in
-      if tableMode {
-        parkedPriorityFilter = priorityFilter
-        priorityFilter = nil
-      } else {
-        priorityFilter = parkedPriorityFilter
-        parkedPriorityFilter = nil
-      }
+    .onChange(of: isTableMode, initial: true) { _, tableMode in
+      store.setTaskWorkspaceTableMode(tableMode)
     }
     .onAppear {
       store.setTaskWorkspaceVisibleOrderedTaskIDs(visibleOrderedTaskIDs)
@@ -159,7 +146,7 @@ struct TasksView: View {
         if store.taskWorkspaceSelectionCount > 1 {
           TasksSelectionActionMenu(store: store)
         }
-        TasksReviewOptionsMenu(isTableMode: $isTableMode, priorityFilter: $priorityFilter)
+        TasksReviewOptionsMenu(isTableMode: $isTableMode, priorityFilter: $store.taskWorkspacePriorityFilter)
       }
     }
     .lorvexOpenDestinationActivity(selection: .tasks, isActive: store.selection == .tasks)

@@ -1,153 +1,79 @@
 import Foundation
 import LorvexCore
 
-/// Fetches a single Tasks-workspace section page from the core reads. Splits the
-/// per-section routing (which core query backs each lane, and how search /
-/// list-scope narrow it) out of ``AppStore`` workspace load orchestration, which
-/// owns the parallel load, bucket assignment, and pagination state.
+struct TaskWorkspaceFilter: Equatable, Sendable {
+  let text: String
+  let listID: LorvexList.ID?
+  let priority: LorvexTask.Priority?
+
+  // The Mac model also displays a legacy NULL priority as P2. An SQL
+  // equality on tier 2 would omit those rows, so match P2 after decoding.
+  var corePriority: Int? { priority == .p2 ? nil : priority?.tier }
+}
+
 extension AppStore {
   static let taskWorkspacePageLimit = 500
 
   func taskWorkspacePage(
-    status: TaskWorkspaceSection,
-    query: String,
-    listID: LorvexList.ID?
-  ) async throws
-    -> TaskWorkspacePage
-  {
-    try await taskWorkspacePage(status: status, query: query, listID: listID, offset: 0)
-  }
-
-  func taskWorkspacePage(
-    status: TaskWorkspaceSection,
-    query: String,
-    listID: LorvexList.ID?,
-    offset: Int
+    status: TaskWorkspaceSection, filter: TaskWorkspaceFilter, offset: Int = 0,
+    limit: Int = taskWorkspacePageLimit
   ) async throws -> TaskWorkspacePage {
-    var page: TaskWorkspacePage
-    switch status {
-    case .scheduled:
-      page = try await scheduledLanePage(query: query, listID: listID, offset: offset)
-    case .deferred:
-      page = try await deferredLanePage(query: query, listID: listID, offset: offset)
-    default:
-      page = try await statusLanePage(status: status, query: query, listID: listID, offset: offset)
-    }
-    page.blockedTaskIDs = await blockedTaskIDs(in: page.tasks)
-    return page
-  }
-
-  /// The Scheduled (defer-until / hidden) lane reads its own core query and is
-  /// narrowed client-side by the active list scope and search — the core read
-  /// takes neither, and hidden tasks are few, so filtering the page here keeps
-  /// the lane coherent with the rest of the workspace without a bespoke query.
-  private func scheduledLanePage(
-    query: String, listID: LorvexList.ID?, offset: Int
-  ) async throws -> TaskWorkspacePage {
-    let result = try await core.getHiddenScheduledTasks(
-      limit: Self.taskWorkspacePageLimit, offset: offset)
-    let tasks = result.tasks.filter { task in
-      (listID == nil || task.listID == listID)
-        && (query.isEmpty || task.matchesSearch(query))
-    }
-    return TaskWorkspacePage(tasks: tasks, nextOffset: result.nextOffset)
-  }
-
-  /// The Deferred lane is defer_count-based, scoped to the active list when one
-  /// is selected. Under search it narrows `searchTasks` client-side (searchTasks
-  /// has no `deferred` status — it queries `open` — so repeatedly-deferred tasks
-  /// are filtered in to match the non-search `get_deferred_tasks` cut); without
-  /// search it reads `get_deferred_tasks` directly.
-  private func deferredLanePage(
-    query: String, listID: LorvexList.ID?, offset: Int
-  ) async throws -> TaskWorkspacePage {
-    if !query.isEmpty {
-      return try await filteredSearchTaskWorkspacePage(
-        query: query,
-        status: TaskWorkspaceSection.deferred.coreStatusRawValue,
-        offset: offset
-      ) { task in
-        task.deferCount > 0 && (listID == nil || task.listID == listID)
+    let needsLocalFilter = filter.priority == .p2
+      || (status == .scheduled && (filter.listID != nil || filter.priority != nil || !filter.text.isEmpty))
+      || (status == .deferred && (filter.priority != nil || !filter.text.isEmpty))
+    var cursor: Int? = offset
+    var matches: [LorvexTask] = []
+    scan: while let start = cursor {
+      try Task.checkCancellation()
+      let page = try await readWorkspacePage(status: status, filter: filter, offset: start, limit: limit)
+      cursor = page.nextOffset
+      if !needsLocalFilter {
+        matches = page.tasks
+        break
+      }
+      for (index, task) in page.tasks.enumerated() {
+        if let priority = filter.priority, task.priority != priority { continue }
+        if status == .scheduled {
+          if let listID = filter.listID, task.listID != listID { continue }
+          if !filter.text.isEmpty, !task.matchesSearch(filter.text) { continue }
+        }
+        if status == .deferred, !filter.text.isEmpty, task.deferCount == 0 { continue }
+        if matches.count == limit {
+          // A visible next page starts at this matching source row. Scanning
+          // past trailing nonmatches also keeps an empty "Load More" away.
+          cursor = start + index
+          break scan
+        }
+        matches.append(task)
       }
     }
-    let result = try await core.getDeferredTasks(
-      listID: listID,
-      limit: Self.taskWorkspacePageLimit,
-      offset: offset
-    )
-    return TaskWorkspacePage(tasks: result.tasks, nextOffset: result.nextOffset)
+    return TaskWorkspacePage(tasks: matches, nextOffset: cursor, blockedTaskIDs: await blockedTaskIDs(in: matches))
   }
 
-  /// A status-backed lane (open / completed / cancelled / someday). A list scope
-  /// reads `list_tasks` (with in-query text filtering); otherwise search routes
-  /// through `search_tasks` and the unscoped case through `list_tasks`.
-  private func statusLanePage(
-    status: TaskWorkspaceSection, query: String, listID: LorvexList.ID?, offset: Int
+  private func readWorkspacePage(
+    status: TaskWorkspaceSection, filter: TaskWorkspaceFilter, offset: Int, limit: Int
   ) async throws -> TaskWorkspacePage {
-    if let listID {
-      let result = try await core.listTasks(
-        status: status.coreStatusRawValue,
-        listID: listID,
-        priority: nil,
-        text: query.isEmpty ? nil : query,
-        limit: Self.taskWorkspacePageLimit,
-        offset: offset
-      )
-      return TaskWorkspacePage(tasks: result.tasks, nextOffset: result.nextOffset)
+    let result: TaskPageResult
+    if status == .scheduled {
+      result = try await core.getHiddenScheduledTasks(limit: limit, offset: offset)
+    } else if status == .deferred, filter.text.isEmpty {
+      result = try await core.getDeferredTasks(listID: filter.listID, limit: limit, offset: offset)
+    } else if !filter.text.isEmpty, filter.listID == nil || status == .deferred {
+      let search = try await core.searchTasks(
+        query: filter.text, status: status.coreStatusRawValue, listID: filter.listID,
+        priority: filter.corePriority, requiresScheduledDate: false, limit: limit, offset: offset)
+      return TaskWorkspacePage(tasks: search.tasks, nextOffset: search.nextOffset)
+    } else {
+      result = try await core.listTasks(
+        status: status.coreStatusRawValue, listID: filter.listID, priority: filter.corePriority,
+        text: filter.text.isEmpty ? nil : filter.text, limit: limit, offset: offset)
     }
-
-    if !query.isEmpty {
-      let result = try await core.searchTasks(
-        query: query,
-        status: status.coreStatusRawValue,
-        limit: Self.taskWorkspacePageLimit,
-        offset: offset
-      )
-      return TaskWorkspacePage(tasks: result.tasks, nextOffset: result.nextOffset)
-    }
-
-    let result = try await core.listTasks(
-      status: status.coreStatusRawValue,
-      listID: nil,
-      priority: nil,
-      text: nil,
-      limit: Self.taskWorkspacePageLimit,
-      offset: offset
-    )
     return TaskWorkspacePage(tasks: result.tasks, nextOffset: result.nextOffset)
-  }
-
-  private func filteredSearchTaskWorkspacePage(
-    query: String,
-    status: String,
-    offset: Int,
-    include taskMatches: (LorvexTask) -> Bool
-  ) async throws -> TaskWorkspacePage {
-    var cursor: Int? = offset
-    var tasks: [LorvexTask] = []
-    while let currentOffset = cursor, tasks.count < Self.taskWorkspacePageLimit {
-      let rawLimit = max(1, Self.taskWorkspacePageLimit - tasks.count)
-      let result = try await core.searchTasks(
-        query: query,
-        status: status,
-        limit: rawLimit,
-        offset: currentOffset
-      )
-      tasks.append(contentsOf: result.tasks.filter(taskMatches))
-      cursor = result.nextOffset
-      if result.tasks.isEmpty { break }
-    }
-    return TaskWorkspacePage(
-      tasks: tasks,
-      nextOffset: tasks.count == Self.taskWorkspacePageLimit ? cursor : nil
-    )
   }
 }
 
 struct TaskWorkspacePage {
   let tasks: [LorvexTask]
   let nextOffset: Int?
-  /// The ids of `tasks` that wait on an unfinished task: their rows show
-  /// Blocked.
   var blockedTaskIDs: Set<LorvexTask.ID> = []
 }

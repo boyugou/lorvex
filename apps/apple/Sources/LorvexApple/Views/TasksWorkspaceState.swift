@@ -1,25 +1,20 @@
 import LorvexCore
 import SwiftUI
 extension TasksView {
-  func byPriority(_ tasks: [LorvexTask]) -> [LorvexTask] {
-    guard let priorityFilter else { return tasks }
-    return tasks.filter { $0.priority == priorityFilter }
-  }
-
   var selectedListScope: LorvexList? {
     store.taskWorkspaceList
   }
 
   var visibleOpenTasks: [LorvexTask] {
-    byPriority(store.taskWorkspaceOpenTasks)
+    store.taskWorkspaceOpenTasks
   }
 
   var visibleCompletedTasks: [LorvexTask] {
-    byPriority(store.taskWorkspaceCompletedTasks)
+    store.taskWorkspaceCompletedTasks
   }
 
   var visibleCancelledTasks: [LorvexTask] {
-    byPriority(store.taskWorkspaceCancelledTasks)
+    store.taskWorkspaceCancelledTasks
   }
 
   /// Every task the table shows, each once. A task can sit in two lanes (a
@@ -124,26 +119,7 @@ extension TasksView {
       )
     }
 
-    // The list's name is the page title and the sidebar leaves the list in
-    // one click, so the empty panel names neither: it points at the
-    // quick-add row above it, where a task for this list is typed.
-    if store.taskWorkspaceListScopeID != nil {
-      let tint = Color(lorvexHex: selectedListScope?.color) ?? .accentColor
-      let icon = LorvexSymbol.name(for: selectedListScope?.icon, fallback: "folder")
-      return LorvexEmptyStateModel(
-        title: String(localized: "tasks.empty.list_title", defaultValue: "No Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle),
-        message: String(
-          localized: "tasks.empty.list_description",
-          defaultValue: "Type a task in the field above to add it to this list.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ),
-        systemImage: icon,
-        tint: tint
-      )
-    }
-
-    if !isTableMode, let priorityFilter {
+    if !isTableMode, let priorityFilter = store.taskWorkspacePriorityFilter {
       return LorvexEmptyStateModel(
         title: String(localized: "tasks.empty.no_matching_title", defaultValue: "No Matching Tasks", table: "Localizable", bundle: LorvexL10n.bundle),
         message: String(
@@ -170,8 +146,27 @@ extension TasksView {
           ),
           systemImage: "line.3.horizontal.decrease.circle"
         ) {
-          self.priorityFilter = nil
+          store.taskWorkspacePriorityFilter = nil
         }
+      )
+    }
+
+    // The list's name is the page title and the sidebar leaves the list in
+    // one click, so the empty panel names neither: it points at the
+    // quick-add row above it, where a task for this list is typed.
+    if store.taskWorkspaceListScopeID != nil {
+      let tint = Color(lorvexHex: selectedListScope?.color) ?? .accentColor
+      let icon = LorvexSymbol.name(for: selectedListScope?.icon, fallback: "folder")
+      return LorvexEmptyStateModel(
+        title: String(localized: "tasks.empty.list_title", defaultValue: "No Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle),
+        message: String(
+          localized: "tasks.empty.list_description",
+          defaultValue: "Type a task in the field above to add it to this list.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ),
+        systemImage: icon,
+        tint: tint
       )
     }
 
@@ -201,7 +196,7 @@ extension TasksView {
   var isDefaultTaskReviewHeader: Bool {
     !isTableMode
       && !store.hasActiveSearch
-      && priorityFilter == nil
+      && store.taskWorkspacePriorityFilter == nil
       && store.taskWorkspaceListScopeID == nil
   }
 
@@ -226,7 +221,7 @@ extension TasksView {
         )
       )
     }
-    if let priorityFilter {
+    if let priorityFilter = store.taskWorkspacePriorityFilter {
       parts.append(priorityFilter.localizedPhrase)
     }
     if !parts.isEmpty {

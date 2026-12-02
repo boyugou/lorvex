@@ -56,6 +56,8 @@ struct AppStoreTaskWorkspaceStorage {
   var blockedTaskIDs = Set<LorvexTask.ID>()
   var visibleOrderedTaskIDs: [LorvexTask.ID]?
   var selectedTaskIDs = Set<LorvexTask.ID>()
+  var parkedPriorityFilter: LorvexTask.Priority?
+  var priorityFilter: LorvexTask.Priority?
   var listScopeID: LorvexList.ID?
   var hasLoaded = false
   /// The search text of the load whose rows the sections hold, so a reload

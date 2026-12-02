@@ -1,0 +1,91 @@
+import Foundation
+import Testing
+
+@testable import LorvexApple
+@testable import LorvexCore
+
+@MainActor
+@Test
+func taskWorkspacePriorityFindsRowsBeyondFirstPageAndClearsInsideList() async throws {
+  let core = try makeInMemoryCore()
+  let list = try await core.createList(name: "Priority check", description: nil)
+  for index in 0..<AppStore.taskWorkspacePageLimit {
+    _ = try await core.createTask(.init(title: "Report \(index)", listID: list.id, priority: .p1))
+  }
+  let later = try await core.createTask(.init(title: "Report appendix", listID: list.id, priority: .p3))
+  _ = try await core.createTask(.init(title: "Other report", priority: .p3))
+  let store = AppStore(core: core)
+  store.setTaskWorkspaceListScope(list.id)
+  await store.loadTaskWorkspace()
+  #expect(!store.taskWorkspaceOpenTasks.contains { $0.id == later.id })
+  #expect(store.taskWorkspaceHasMore(status: .open))
+
+  store.taskWorkspacePriorityFilter = .p3
+  #expect(!store.taskWorkspaceHasLoaded)
+  #expect(!store.taskWorkspaceHasMore(status: .open))
+  await store.loadTaskWorkspace()
+  #expect(store.taskWorkspaceOpenTasks.map(\.id) == [later.id])
+  #expect(!store.taskWorkspaceHasMore(status: .open))
+
+  store.taskWorkspacePriorityFilter = .p2
+  await store.loadTaskWorkspace()
+  #expect(store.taskWorkspaceAllTasks.isEmpty)
+  let action = try #require(TasksView(store: store).tasksEmptyState?.action)
+  action.handler()
+  #expect(store.taskWorkspacePriorityFilter == nil)
+  #expect(store.taskWorkspaceListScopeID == list.id)
+  await store.loadTaskWorkspace()
+  #expect(store.taskWorkspaceOpenTasks.count == AppStore.taskWorkspacePageLimit)
+}
+
+@MainActor
+@Test
+func taskWorkspacePriorityScheduledPagesSkipNonmatchesAndResumeAtNextMatch() async throws {
+  let core = try makeInMemoryCore()
+  let list = try await core.createList(name: "Scheduled", description: nil)
+  let start = Date()
+  var expected: [String] = []
+  for day in 1...9 {
+    let isMatch = [3, 5, 6, 8].contains(day)
+    let date = try #require(Calendar.current.date(byAdding: .day, value: day, to: start))
+    let task = try await core.createTask(.init(
+      title: day == 2 ? "Other" : "Report", listID: day == 4 ? nil : list.id,
+      priority: isMatch || day == 2 || day == 4 ? .p3 : .p1, availableFrom: date))
+    if isMatch { expected.append(task.id) }
+  }
+  let store = AppStore(core: core)
+  let filter = TaskWorkspaceFilter(text: "report", listID: list.id, priority: .p3)
+  let first = try await store.taskWorkspacePage(status: .scheduled, filter: filter, limit: 2)
+  let next = try #require(first.nextOffset)
+  let second = try await store.taskWorkspacePage(status: .scheduled, filter: filter, offset: next, limit: 2)
+  #expect((first.tasks + second.tasks).map(\.id) == expected)
+  #expect(second.nextOffset == nil)
+}
+
+@MainActor
+@Test
+func taskWorkspacePriorityKeepsLegacyUnspecifiedTasksWithMediumPriority() async throws {
+  let core = try makeInMemoryCore()
+  let old = try await core.createTask(.init(title: "Report imported"))
+  try core.write { db in
+    try db.execute(sql: "UPDATE tasks SET priority = NULL WHERE id = ?", arguments: [old.id])
+  }
+  let current = try await core.createTask(.init(title: "Report medium", priority: .p2))
+  _ = try await core.createTask(.init(title: "Report urgent", priority: .p1))
+  let store = AppStore(core: core)
+  store.taskWorkspacePriorityFilter = .p2
+  store.searchText = "Report"
+  await store.loadTaskWorkspace()
+  #expect(Set(store.taskWorkspaceOpenTasks.map(\.id)) == [old.id, current.id])
+}
+
+@MainActor
+@Test
+func taskWorkspacePrioritySurvivesBothWindowsSwitchingToAuditAndBack() throws {
+  let store = AppStore(core: try makeInMemoryCore())
+  store.taskWorkspacePriorityFilter = .p1
+  for _ in 0..<2 { store.setTaskWorkspaceTableMode(true) }
+  #expect(store.taskWorkspacePriorityFilter == nil)
+  for _ in 0..<2 { store.setTaskWorkspaceTableMode(false) }
+  #expect(store.taskWorkspacePriorityFilter == .p1)
+}

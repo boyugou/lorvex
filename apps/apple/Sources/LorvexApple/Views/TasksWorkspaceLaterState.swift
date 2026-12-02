@@ -6,15 +6,15 @@ import SwiftUI
 /// lanes, and the one flat run the Later fold shows.
 extension TasksView {
   var visibleDeferredTasks: [LorvexTask] {
-    byPriority(store.taskWorkspaceDeferredTasks)
+    store.taskWorkspaceDeferredTasks
   }
 
   var visibleScheduledTasks: [LorvexTask] {
-    byPriority(store.taskWorkspaceScheduledTasks)
+    store.taskWorkspaceScheduledTasks
   }
 
   var visibleSomedayTasks: [LorvexTask] {
-    byPriority(store.taskWorkspaceSomedayTasks)
+    store.taskWorkspaceSomedayTasks
   }
 
   /// The Later group as one flat run: deferred and snoozed tasks, which carry

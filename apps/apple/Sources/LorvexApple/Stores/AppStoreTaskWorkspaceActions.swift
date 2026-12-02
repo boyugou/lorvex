@@ -53,8 +53,30 @@ extension AppStore {
     return orderedLists.first { $0.id == id } ?? orderedArchivedLists.first { $0.id == id }
   }
 
-  var taskWorkspaceLoadSignature: String {
-    [trimmedSearchText, taskWorkspaceStorage.listScopeID ?? ""].joined(separator: "|")
+  var taskWorkspacePriorityFilter: LorvexTask.Priority? {
+    get { taskWorkspaceStorage.priorityFilter }
+    set {
+      guard newValue != taskWorkspaceStorage.priorityFilter else { return }
+      clearTaskWorkspaceBuckets()
+      taskWorkspaceStorage.priorityFilter = newValue
+      pruneTaskWorkspaceSelection()
+    }
+  }
+
+  /// The main and detached Tasks windows share both the query and the mode.
+  /// Each can observe the same mode change, so parking and restoring are idempotent.
+  func setTaskWorkspaceTableMode(_ tableMode: Bool) {
+    if tableMode, let active = taskWorkspacePriorityFilter {
+      taskWorkspaceStorage.parkedPriorityFilter = active
+      taskWorkspacePriorityFilter = nil
+    } else if !tableMode, let parked = taskWorkspaceStorage.parkedPriorityFilter {
+      taskWorkspacePriorityFilter = parked
+      taskWorkspaceStorage.parkedPriorityFilter = nil
+    }
+  }
+
+  var taskWorkspaceLoadSignature: TaskWorkspaceFilter {
+    TaskWorkspaceFilter(text: trimmedSearchText, listID: taskWorkspaceListScopeID, priority: taskWorkspacePriorityFilter)
   }
 
   var taskWorkspaceSelectedTasks: [LorvexTask] {
@@ -194,22 +216,16 @@ extension AppStore {
     defer { taskWorkspaceStorage.isLoading = false }
     taskWorkspaceStorage.loadRequestGeneration &+= 1
     let requestGeneration = taskWorkspaceStorage.loadRequestGeneration
-    let query = trimmedSearchText
-    let listScopeID = taskWorkspaceStorage.listScopeID
-    async let open = taskWorkspacePage(status: .open, query: query, listID: listScopeID)
-    async let deferred = taskWorkspacePage(status: .deferred, query: query, listID: listScopeID)
-    async let scheduled = taskWorkspacePage(status: .scheduled, query: query, listID: listScopeID)
-    async let completed = taskWorkspacePage(status: .completed, query: query, listID: listScopeID)
-    async let cancelled = taskWorkspacePage(status: .cancelled, query: query, listID: listScopeID)
-    async let someday = taskWorkspacePage(status: .someday, query: query, listID: listScopeID)
+    let filter = taskWorkspaceLoadSignature
+    async let open = taskWorkspacePage(status: .open, filter: filter)
+    async let deferred = taskWorkspacePage(status: .deferred, filter: filter)
+    async let scheduled = taskWorkspacePage(status: .scheduled, filter: filter)
+    async let completed = taskWorkspacePage(status: .completed, filter: filter)
+    async let cancelled = taskWorkspacePage(status: .cancelled, filter: filter)
+    async let someday = taskWorkspacePage(status: .someday, filter: filter)
 
     let pages = try await (open, deferred, scheduled, completed, cancelled, someday)
-    // Discard a load whose query was superseded while its five reads were in
-    // flight, so a slower earlier keystroke can't overwrite the newer query's
-    // results. The list scope participates in the same stale-load guard.
-    guard query == trimmedSearchText, listScopeID == taskWorkspaceStorage.listScopeID else {
-      return
-    }
+    guard filter == taskWorkspaceLoadSignature else { return }
     // A newer full load began while this one's six reads were in flight —
     // discard so an older/slower read (e.g. a background republish- or
     // CloudSync-triggered reload landing late under heavy load) cannot
@@ -250,12 +266,12 @@ extension AppStore {
     // instead of vanishing; a first load, a new search, or a change over many
     // rows replaces the rows at once.
     let sections = [openTasks, pages.1.tasks, pages.2.tasks, pages.3.tasks, pages.4.tasks, pages.5.tasks]
-    if taskWorkspaceStorage.animatesReplacingSections(with: sections, query: query) {
+    if taskWorkspaceStorage.animatesReplacingSections(with: sections, query: filter.text) {
       lorvexAnimated(TaskRowChangeAnimation.animation) { applyBuckets() }
     } else {
       applyBuckets()
     }
-    taskWorkspaceStorage.loadedQuery = query
+    taskWorkspaceStorage.loadedQuery = filter.text
     taskWorkspaceStorage.openNextOffset = pages.0.nextOffset
     taskWorkspaceStorage.deferredNextOffset = pages.1.nextOffset
     taskWorkspaceStorage.scheduledNextOffset = pages.2.nextOffset
@@ -295,19 +311,18 @@ extension AppStore {
     defer { taskWorkspaceStorage.loadingMoreStatus = nil }
 
     do {
-      let query = trimmedSearchText
-      let listScopeID = taskWorkspaceStorage.listScopeID
+      let filter = taskWorkspaceLoadSignature
+      guard taskWorkspaceStorage.loadedQuery == filter.text else { return }
       let loadGeneration = taskWorkspaceStorage.loadGeneration
       let page = try await taskWorkspacePage(
         status: status,
-        query: query,
-        listID: listScopeID,
+        filter: filter,
         offset: nextOffset
       )
       // Drop the page if the query/scope changed or a full reload replaced the
       // buckets while it was in flight — appending a pre-reload page onto the
       // new arrays would duplicate rows and SwiftUI identities.
-      guard query == trimmedSearchText, listScopeID == taskWorkspaceStorage.listScopeID,
+      guard filter == taskWorkspaceLoadSignature,
         loadGeneration == taskWorkspaceStorage.loadGeneration
       else {
         return

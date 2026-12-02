@@ -195,8 +195,8 @@ extension CloudSyncController {
   /// Applies one fetched batch in a single Core transaction, then caches the
   /// system fields of its applied records so the next local edit of those
   /// records saves against the current server version. A record whose server
-  /// copy is newer than every row of it this device still has to send is the
-  /// exception (``namesNewerThanTheirUnsentRows(_:)``), and records this device
+  /// copy could overwrite a pending conflict is the
+  /// exception (``fetchedNamesRequiringConflictCheck(_:)``), and records this device
   /// never saves (an `ai_changelog` record, a parked schema-ahead one) are not
   /// cached, since the cache file is rewritten whole. A failed apply sets
   /// `inboundApplyFailed`: no later engine state is persisted, and the engine
@@ -234,21 +234,21 @@ extension CloudSyncController {
       if report.applied > 0 || report.deferred > 0 || report.drainReplayed > 0 || report.remapped > 0 {
         automaticFetchResult = .newData
       }
-      if let accountID {
-        let withheld = namesNewerThanTheirUnsentRows(envelopes)
-        await cacheSystemFields(
-          of: applied.filter { !withheld.contains($0.recordID.recordName) }, accountID: accountID)
-        if !withheld.isEmpty {
-          await systemFieldsStore.remove(
-            recordNames: withheld, accountIdentifier: accountID, zoneName: zoneID.zoneName)
-        }
-      }
       // The server already holds the write a queued row would send (a full
       // re-upload of records the zone has, or a save whose reply was lost):
       // confirm the row instead of uploading it again. The engine drops the
       // name once no outbox work is left for it.
       if let held = try? store.unsyncedOutboxIdsHeldByServer(envelopes), !held.isEmpty {
         _ = try? store.reconcileOutbound(OutboundReconciliationRequest(confirmedOutboxIds: held))
+      }
+      if let accountID {
+        let withheld = fetchedNamesRequiringConflictCheck(envelopes)
+        await cacheSystemFields(
+          of: applied.filter { !withheld.contains($0.recordID.recordName) }, accountID: accountID)
+        if !withheld.isEmpty {
+          await systemFieldsStore.remove(
+            recordNames: withheld, accountIdentifier: accountID, zoneName: zoneID.zoneName)
+        }
       }
     } catch {
       inboundApplyFailed = true
@@ -259,33 +259,24 @@ extension CloudSyncController {
     }
   }
 
-  /// Record names among the fetched `envelopes` whose server version is newer
-  /// than every unsynced outbox row of the same entity.
-  ///
-  /// Those rows predate what the server holds, so they must not go out on the
-  /// change tag this fetch carries: the save would pass the
-  /// `.ifServerRecordUnchanged` barrier and replace the newer server record
-  /// with an older version, which a device that later fetches only that record
-  /// would keep. With no cached tag the save comes back `serverRecordChanged`
-  /// and the HLC conflict path resolves it. A row newer than the fetched
-  /// version (a later local edit, or the join this apply re-emitted) is sent
-  /// on the fresh tag as usual. If the outbox cannot be read, no fetched tag is
-  /// trusted.
-  func namesNewerThanTheirUnsentRows(_ envelopes: [SyncEnvelope]) -> Set<String> {
+  /// After confirming exact replays, withhold the change tag if a pending
+  /// write has an older clock or the same clock. Saving the local payload
+  /// directly on that tag would bypass CloudKit's conflict callback, including
+  /// Core's repair of an equal-clock record with different content.
+  func fetchedNamesRequiringConflictCheck(_ envelopes: [SyncEnvelope]) -> Set<String> {
     let names = envelopes.map {
       SyncRecordName.opaque(entityType: $0.entityType.asString, entityId: $0.entityId)
     }
     guard let unsent = try? store.newestUnsyncedOutboundVersions() else { return Set(names) }
     var withheld = Set<String>()
     for (name, envelope) in zip(names, envelopes) {
-      if let local = unsent[name], local < envelope.version { withheld.insert(name) }
+      if let local = unsent[name], local <= envelope.version { withheld.insert(name) }
     }
     return withheld
   }
 
   /// `records` without those whose version is newer than every unsynced outbox
-  /// row of the same record, and the names left out: the same rule as
-  /// ``namesNewerThanTheirUnsentRows(_:)``, for the server records a send
+  /// row of the same record, and the names left out, for the server records a send
   /// returned. An edit made while the save was in flight can carry an older
   /// clock than the server record that won (another device's clock ahead of
   /// this one's), and must not go out on that record's tag.

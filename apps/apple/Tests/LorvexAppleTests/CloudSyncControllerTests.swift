@@ -1060,6 +1060,39 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     #expect(await h.batch().allSatisfy { $0.recordID.recordName != name })
   }
 
+  @Test(arguments: [false, true])
+  func aFetchedRecordWithTheQueuedClockButDamagedContentKeepsTheLocalEdit(onlyVersionField: Bool) async throws {
+    let h = try await Harness()
+    let task = try await h.core.createTask(title: "Keep my offline draft", notes: "Original")
+    _ = await h.controller.start()
+    let original = try #require(await h.batch().first { (try? envelope(of: $0).entityId) == task.id })
+    let queued = try envelope(of: original)
+    var damaged = queued
+    if onlyVersionField {
+      // Replay comparison normalizes this field. The wire contract still
+      // requires it to exist and match the envelope before it can be trusted.
+      var payload = try #require(JSONSerialization.jsonObject(with: Data(queued.payload.utf8)) as? [String: Any])
+      payload.removeValue(forKey: "version")
+      damaged.payload = String(decoding: try JSONSerialization.data(withJSONObject: payload), as: UTF8.self)
+    } else {
+      damaged.payload = "{}"
+    }
+    let server = CloudSyncEnvelopeRecord.makeRecord(damaged, zoneID: lorvexZone)
+    let name = original.recordID.recordName
+    await h.controller.handleFetchedRecords([server])
+
+    #expect(try await h.core.loadTask(id: task.id).title == "Keep my offline draft")
+    #expect(try h.core.unsyncedOutboundRecordNames().contains(name))
+    #expect(await h.fields.systemFields(
+      accountIdentifier: "account-a", zoneName: lorvexZone.zoneName, recordName: name) == nil)
+    let retry = try #require(await h.batch().first { $0.recordID.recordName == name })
+    await h.controller.handleSentRecords(saved: [], failed: [(retry, conflict(client: retry, server: server))])
+    let repaired = try #require(await h.batch().first { $0.recordID.recordName == name })
+    #expect(try envelope(of: repaired).version > queued.version)
+    await h.controller.handleSentRecords(saved: [repaired], failed: [])
+    #expect(!(try h.core.unsyncedOutboundRecordNames().contains(name)))
+  }
+
   @Test func aFetchedOlderVersionLeavesTheNewerQueuedWriteToSend() async throws {
     let h = try await Harness()
     let task = try await h.core.createTask(title: "First", notes: "Notes")

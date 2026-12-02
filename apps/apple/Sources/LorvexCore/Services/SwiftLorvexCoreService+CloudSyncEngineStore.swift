@@ -53,18 +53,22 @@ extension SwiftLorvexCoreService: CloudSyncEngineStore {
     return try read { db in
       var held: [Int64] = []
       for envelope in envelopes {
-        let rows = try Row.fetchAll(
+        // The unique partial index on (entity_type, entity_id) permits one
+        // outstanding row. Match its exact ID so an intervening edit survives.
+        guard let id = try Int64.fetchOne(
           db,
           sql: """
-            SELECT id, version FROM sync_outbox
-            WHERE entity_type = ? AND entity_id = ?
+            SELECT id FROM sync_outbox
+            WHERE entity_type = ? AND entity_id = ? AND version = ?
               AND synced_at IS NULL
               AND (disposition IS NULL OR disposition = 'retry_wait')
             """,
-          arguments: [envelope.entityType.asString, envelope.entityId])
-        let versions = rows.map { $0["version"] as String }
-        guard let newest = versions.max(), newest == envelope.version.description else { continue }
-        held += rows.map { $0["id"] as Int64 }
+          arguments: [envelope.entityType.asString, envelope.entityId, envelope.version.description]),
+          try SyncPayloadTransportValidation.violations(for: envelope).isEmpty,
+          let entry = try Outbox.entry(db, id: id),
+          try SyncMutationSemantics.isExactSemanticReplay(entry.envelope, envelope)
+        else { continue }
+        held.append(id)
       }
       return held
     }

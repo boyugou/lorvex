@@ -23,10 +23,11 @@ extension AppStore {
     resetListDraft()
   }
 
-  func createDraftList() async {
+  @discardableResult
+  func createDraftList() async -> LorvexList.ID? {
     // Guard against a double Return/click during the create round-trip (write +
     // reload), which would otherwise create duplicate lists.
-    guard !isCreating else { return }
+    guard !isCreating else { return nil }
     isCreating = true
     defer { isCreating = false }
     guard
@@ -38,7 +39,7 @@ extension AppStore {
           icon: draftListIcon
         )
       })
-    else { return }
+    else { return nil }
 
     // The create is durable at this point. Close the draft and preserve the new
     // identity even if a derived list/detail reload fails afterward.
@@ -48,6 +49,7 @@ extension AppStore {
       lists = try await core.loadLists()
       try await loadSelectedListDetail()
     }
+    return list.id
   }
 
   func updateList(_ list: LorvexList) async {

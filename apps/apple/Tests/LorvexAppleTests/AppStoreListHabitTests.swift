@@ -1,6 +1,7 @@
 import Foundation
 import LorvexCore
 import LorvexWidgetKitSupport
+import SwiftUI
 import Testing
 
 @testable import LorvexApple
@@ -62,6 +63,66 @@ func appStoreCreatesListAndMovesSelectedPreviewTask() async throws {
 
   #expect(store.selectedListDetail?.tasks.map(\.id) == [selectedTaskID])
   #expect(store.lists?.lists.first { $0.id == listID }?.openCount == 1)
+}
+
+@MainActor
+@Test
+func creatingAListOpensItForTheFirstTask() async throws {
+  let suite = "NewListSheet-\(UUID().uuidString)"
+  let defaults = try #require(UserDefaults(suiteName: suite))
+  defer { defaults.removePersistentDomain(forName: suite) }
+  let core = try await makeSeededInMemoryCore()
+  let store = AppStore(core: core, defaults: defaults)
+  await store.refresh()
+  let previousID = LorvexPreviewSeedID.appleNativeList
+  store.openTaskListScope(previousID)
+  store.searchText = "Previous search"
+  store.selectedTaskID = LorvexPreviewSeedID.agendaTask
+  store.draftListName = "Fieldwork"
+
+  var presented = true
+  let sheet = CreateListSheet(store: store, isPresented: Binding(get: { presented }, set: { presented = $0 }))
+  store.isCreating = true
+  await sheet.createAndOpenList()
+  #expect(presented)
+  #expect(store.taskWorkspaceListScopeID == previousID)
+  store.isCreating = false
+  await sheet.createAndOpenList()
+  #expect(!presented)
+  let created = try #require(store.taskWorkspaceList)
+  #expect(created.displayName == "Fieldwork")
+  #expect(created.id != previousID)
+  #expect(store.selectedTaskID == nil)
+  #expect(store.searchText.isEmpty)
+
+  await store.loadTaskWorkspace()
+  let view = TasksView(store: store)
+  #expect(view.allSectionsEmpty)
+  let field = view.quickAddRow
+  field.draft.title = "Pack the survey kit"
+  await field.draft.submit(using: field.submit)?.value
+  let detail = try await core.loadListDetail(id: created.id, limit: 10, offset: 0)
+  #expect(detail.tasks.map(\.title) == ["Pack the survey kit"])
+  #expect(!view.allSectionsEmpty)
+}
+
+@MainActor
+@Test
+func unsuccessfulListCreationKeepsTheSheetDraftAndPreviousWorkspace() async throws {
+  let suite = "FailedListSheet-\(UUID().uuidString)"
+  let defaults = try #require(UserDefaults(suiteName: suite))
+  defer { defaults.removePersistentDomain(forName: suite) }
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let store = AppStore(core: core, defaults: defaults)
+  store.openTaskListScope(LorvexPreviewSeedID.appleNativeList)
+  store.draftListName = "Fieldwork"
+  var presented = true
+  let sheet = CreateListSheet(store: store, isPresented: Binding(get: { presented }, set: { presented = $0 }))
+  await sheet.createAndOpenList()
+  #expect(presented)
+  #expect(store.errorMessage != nil)
+  #expect(store.draftListName == "Fieldwork")
+  #expect(store.taskWorkspaceListScopeID == LorvexPreviewSeedID.appleNativeList)
 }
 
 @MainActor

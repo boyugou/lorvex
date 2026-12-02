@@ -3432,7 +3432,9 @@ than normal after the task's title.
   a list from the **⋯** menu on its screen, or swipe its row on the Tasks home.
   Only an empty list can be deleted, and the Inbox never can. Tap **New List**
   (the row after your lists) to create one; its screen opens right away. On
-  the Mac, **New List** is the last row of the sidebar's Lists section. Links, Handoff, and system `openList` activities open the same screen.
+  the Mac, choose **New List** at the bottom of the sidebar’s Lists section.
+  After you choose **Create**, the new list opens. Enter its first task in the field at the top and press Return.
+  Links, Handoff, and system `openList` activities open the same screen.
 - **Mobile Habit Creation:** Open **Habits** from its row on the **Tasks** tab,
   below the lists, then tap the **+** in its toolbar to create a core-backed
   daily habit with a cue and target count.

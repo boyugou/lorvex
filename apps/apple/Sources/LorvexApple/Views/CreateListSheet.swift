@@ -19,13 +19,17 @@ struct CreateListSheet: View {
           || store.draftListName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
         cancel: { isPresented = false }
       ) {
-        Task {
-          if await store.finishesWithoutError({ await store.createDraftList() }) {
-            isPresented = false
-          }
-        }
+        Task { await createAndOpenList() }
       }
     }
+    .disabled(store.isCreating)
+    .interactiveDismissDisabled(store.isCreating)
     .onAppear { store.beginCreateListDraft() }
+  }
+
+  func createAndOpenList() async {
+    guard isPresented, let listID = await store.createDraftList(), isPresented else { return }
+    isPresented = false
+    store.openTaskListScope(listID)
   }
 }

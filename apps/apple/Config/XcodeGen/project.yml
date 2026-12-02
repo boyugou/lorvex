@@ -14,7 +14,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     CURRENT_PROJECT_VERSION: "198"
-    MARKETING_VERSION: "1.0.1"
+    MARKETING_VERSION: "1.0.2"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     # Lorvex is Apple-Silicon-only: drop the x86_64 slice on every SDK (device,

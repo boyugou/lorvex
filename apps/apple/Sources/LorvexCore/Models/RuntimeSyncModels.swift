@@ -3,6 +3,10 @@ public struct SyncStatusSnapshot: Equatable, Sendable {
   public var pendingCount: Int
   public var retryingCount: Int
   public var failedCount: Int
+  /// Outstanding iCloud records, including retry waits and future-version holds.
+  public var cloudOutstandingCount: Int
+  /// Outstanding iCloud records that failed an attempt or are on hold.
+  public var cloudWaitingCount: Int
   /// `created_at` of the oldest still-pending outbox row (nil when none pending).
   public var oldestPendingAt: String?
   /// `created_at` of the newest still-pending outbox row (nil when none pending).
@@ -22,6 +26,8 @@ public struct SyncStatusSnapshot: Equatable, Sendable {
     pendingCount: Int,
     retryingCount: Int,
     failedCount: Int,
+    cloudOutstandingCount: Int? = nil,
+    cloudWaitingCount: Int? = nil,
     oldestPendingAt: String? = nil,
     newestPendingAt: String? = nil,
     lastSyncedAt: String?,
@@ -33,6 +39,8 @@ public struct SyncStatusSnapshot: Equatable, Sendable {
     self.pendingCount = pendingCount
     self.retryingCount = retryingCount
     self.failedCount = failedCount
+    self.cloudOutstandingCount = cloudOutstandingCount ?? (pendingCount + failedCount)
+    self.cloudWaitingCount = cloudWaitingCount ?? (retryingCount + failedCount)
     self.oldestPendingAt = oldestPendingAt
     self.newestPendingAt = newestPendingAt
     self.lastSyncedAt = lastSyncedAt

@@ -172,7 +172,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
       if let lastSuccess = syncLastSuccessValue {
         LabeledContent(
           String(
-            localized: "settings.sync.last_success", defaultValue: "Last Success",
+            localized: "settings.cloud_sync.last_sync", defaultValue: "Last Sync",
             table: "Localizable", bundle: MobileL10n.bundle), value: lastSuccess
         )
         .accessibilityIdentifier("mobileSettings.syncLastSuccess")

@@ -25,7 +25,7 @@ func mobileSyncStatusIsNilBeforeAnyReadAndPopulatesFromNarrowRead() async throws
 
   let pendingCount = try #require(store.syncStatus?.pendingCount)
   #expect(pendingCount > 0)
-  #expect(store.mobileCloudSyncStatusReport.pendingCount == pendingCount)
+  #expect(store.mobileCloudSyncStatusReport.pendingCount == 1)
   #expect(store.syncPendingRowCount == pendingCount)
 }
 
@@ -107,6 +107,8 @@ func mobileCloudSyncActivityStateDescribesWhatHappensToQueuedRows() async throws
   #expect(store.cloudSyncActivityState == .checking)
 
   await store.refreshSyncStatus()
+  #expect(store.cloudSyncActivityState == .checking)
+  await store.handleEngineCloudSyncReport(.empty)
   #expect(store.cloudSyncActivityState == .upToDate)
 
   _ = try await core.createTask(title: "Queued edit", notes: "")
@@ -118,4 +120,32 @@ func mobileCloudSyncActivityStateDescribesWhatHappensToQueuedRows() async throws
   // claim work is in progress.
   store.cloudKitAccountAvailability = .noAccount
   #expect(store.cloudSyncActivityState == .waiting)
+}
+
+@MainActor
+@Test
+func mobileCloudActivityTracksRejectedAndConfirmedUploadsWhileSettingsIsOpen() async throws {
+  let core = try makeInMemoryCore()
+  let store = MobileStore(core: core, todayString: { "2026-05-23" }, cloudSyncMode: .live)
+  let task = try await core.createTask(title: "Retry on this device", notes: "")
+  let row = try #require(try core.pendingOutbound().first { $0.envelope.entityId == task.id })
+  await store.refreshSyncStatus()
+  for _ in 0..<3 {
+    try core.recordOutboundFailure(outboxId: row.outboxId, error: "test rejection", kind: .perRecord)
+  }
+  await store.handleEngineCloudSyncReport(.init(
+    pushedRecordCount: 0, failedPushCount: 1, fetchedRecordCount: 0, inbound: .init()))
+  #expect(store.cloudSyncActivityState == .waiting)
+  #expect(store.mobileCloudSyncStatusReport.pendingCount == 1)
+  #expect(store.mobileCloudSyncStatusReport.lastPushAt == nil)
+
+  try core.markOutboundSynced(outboxIds: [row.outboxId])
+  await store.handleEngineCloudSyncReport(.init(
+    pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0, inbound: .init()))
+  #expect(store.cloudSyncActivityState == .upToDate)
+  #expect(store.mobileCloudSyncStatusReport.pendingCount == 0)
+  #expect(store.syncPendingRowCount > 0, "Local changelog rows still belong in diagnostics")
+  let uploadedAt = try #require(store.mobileCloudSyncStatusReport.lastPushAt)
+  await store.handleEngineCloudSyncReport(.empty)
+  #expect(store.mobileCloudSyncStatusReport.lastPushAt == uploadedAt)
 }

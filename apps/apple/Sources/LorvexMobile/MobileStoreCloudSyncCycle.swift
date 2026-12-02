@@ -56,6 +56,9 @@ extension MobileStore {
         return MobileCloudSyncCycleOutcome(lifecycle: .noData, report: nil)
       }
       recordCompletedCloudSyncPass(report)
+      if report.failedPushCount > 0 && !Self.cloudSyncCycleMadeDataAvailable(report) {
+        await refreshSyncStatus()
+      }
       return MobileCloudSyncCycleOutcome(
         lifecycle: Self.cloudSyncCycleMadeDataAvailable(report) ? .newData : .noData,
         report: report)
@@ -73,7 +76,15 @@ extension MobileStore {
   func handleEngineCloudSyncReport(_ report: CloudSyncCycleReport) async {
     recordCompletedCloudSyncPass(report)
     lastCloudSyncCycleReport = report
-    guard Self.cloudSyncCycleMadeDataAvailable(report) else { return }
+    guard Self.cloudSyncCycleMadeDataAvailable(report) else {
+      if report.failedPushCount > 0 {
+        let access = DatabaseSuspension.backgroundAccess
+        await access?.begin()
+        await refreshSyncStatus()
+        await access?.end()
+      }
+      return
+    }
     if isRefreshing {
       refreshFlight.requestRerun()
     } else {
@@ -90,6 +101,7 @@ extension MobileStore {
     cloudKitAccountAvailability = .available
     cloudSyncPauseReason = nil
     lastCloudSyncRemoteChangeSucceededAt = now()
+    if report.pushedRecordCount > 0 { lastCloudUploadAt = lastCloudSyncRemoteChangeSucceededAt }
     lastCloudSyncRemoteChangeErrorMessage =
       report.iCloudStorageFull
       ? String(

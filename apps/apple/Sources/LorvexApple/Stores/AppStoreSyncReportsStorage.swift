@@ -21,6 +21,7 @@ struct AppStoreSyncReportsStorage {
   var lastCloudSyncRemoteChangeErrorMessage: String?
   /// When the last sync pass (explicit or started by the engine) completed.
   var lastCloudSyncRemoteChangeSucceededAt: Date?
+  var lastCloudUploadAt: Date?
   /// Most recent iCloud account availability, refreshed when the Cloud Sync
   /// settings tab appears (see `AppStore.refreshCloudKitAccountAvailability`).
   var cloudKitAccountAvailability: CloudKitAccountAvailability = .couldNotDetermine
@@ -46,6 +47,7 @@ struct AppStoreSyncReportsStorage {
     lastCloudSyncCycleReport = nil
     lastCloudSyncRemoteChangeErrorMessage = nil
     lastCloudSyncRemoteChangeSucceededAt = nil
+    lastCloudUploadAt = nil
     cloudKitAccountAvailability = .couldNotDetermine
     cloudSyncPauseReason = nil
     lastImportedCalendarEventCount = 0

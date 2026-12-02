@@ -22,18 +22,15 @@ extension AppStore {
   /// A point-in-time snapshot of Cloud Sync health, derived from sync report
   /// storage and account availability. Suitable for display in Settings.
   var cloudSyncStatusReport: CloudSyncStatusReport {
-    // Push and pull complete in one cycle, so both timestamps track the same
-    // last-successful-cycle moment; the pull error doubles as the cycle error.
-    let cycleAt = lastCloudSyncCycleReport == nil ? nil : lastCloudSyncRemoteChangeSucceededAt
     return CloudSyncStatusReport(
       mode: cloudSyncMode,
       accountAvailability: cloudKitAccountAvailability,
       pauseReason: cloudSyncPauseReason,
-      lastPushAt: cycleAt,
+      lastPushAt: syncReportsStorage.lastCloudUploadAt,
       lastPushError: nil,
       lastPullAt: lastCloudSyncRemoteChangeSucceededAt,
       lastPullError: lastCloudSyncRemoteChangeErrorMessage,
-      pendingCount: runtimeDiagnostics?.sync.pendingCount ?? 0
+      pendingCount: runtimeDiagnostics?.sync.cloudOutstandingCount ?? 0
     )
   }
 }

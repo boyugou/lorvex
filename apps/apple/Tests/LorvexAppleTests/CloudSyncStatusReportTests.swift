@@ -121,3 +121,29 @@ func appStoreCloudSyncStatusReportDerivesFromSyncStorage() async throws {
   // sync and no CK container exists), so no cycle has run.
   #expect(report.lastPullAt == nil)
 }
+
+@MainActor
+@Test
+func macCloudStatusTracksRejectedUploadAndRecoveryWhileSettingsIsOpen() async throws {
+  let core = try makeInMemoryCore()
+  let store = AppStore(core: core, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
+                       cloudSyncMode: .live)
+  let task = try await core.createTask(title: "Retry on Mac", notes: "")
+  let row = try #require(try core.pendingOutbound().first { $0.envelope.entityId == task.id })
+  await store.loadRuntimeDiagnostics()
+  store.cloudKitAccountAvailability = .available
+  try core.recordOutboundFailure(outboxId: row.outboxId, error: "temporary outage", kind: .transient)
+  await store.handleCompletedCloudSyncReport(.init(
+    pushedRecordCount: 0, failedPushCount: 1, fetchedRecordCount: 0, inbound: .init()))
+  #expect(store.cloudSyncStatusReport.pendingCount == 1)
+  #expect(store.cloudSyncStatusReport.activity(for: store.runtimeDiagnostics?.sync) == .waiting)
+  #expect(store.cloudSyncStatusReport.lastPushAt == nil)
+
+  try core.markOutboundSynced(outboxIds: [row.outboxId])
+  await store.handleCompletedCloudSyncReport(.init(
+    pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0, inbound: .init()))
+  #expect(store.cloudSyncStatusReport.activity(for: store.runtimeDiagnostics?.sync) == .upToDate)
+  let uploadedAt = try #require(store.cloudSyncStatusReport.lastPushAt)
+  await store.handleCompletedCloudSyncReport(.empty)
+  #expect(store.cloudSyncStatusReport.lastPushAt == uploadedAt)
+}

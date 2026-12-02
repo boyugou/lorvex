@@ -320,6 +320,7 @@ public final class MobileStore {
   public internal(set) var lastCloudSyncCycleReport: CloudSyncCycleReport?
   public internal(set) var lastCloudSyncRemoteChangeErrorMessage: String?
   public internal(set) var lastCloudSyncRemoteChangeSucceededAt: Date?
+  public internal(set) var lastCloudUploadAt: Date?
   public internal(set) var cloudKitAccountAvailability: CloudKitAccountAvailability =
     .couldNotDetermine
   /// True while turning sync on waits for the controller's first evaluation.

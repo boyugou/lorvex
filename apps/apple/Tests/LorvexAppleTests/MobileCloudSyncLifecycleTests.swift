@@ -82,6 +82,32 @@ func mobileRefreshLoadsLocalFirstThenReloadsAfterInboundApply() async throws {
 
 @MainActor
 @Test
+func mobileActivationOpensCaptureWhileCloudFetchIsPending() async throws {
+  let suite = "MobileActivation.\(UUID().uuidString)"
+  defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let (store, sync) = makeLiveStore(core: core)
+  let gate = SyncGate()
+  let firstFetch = OnceFlag()
+  sync.engines.configure = { engine in
+    engine.onFetch = { if firstFetch.claim() { await gate.enter() } }
+  }
+
+  await LorvexIntentHandoffStore.withScopedSuiteName(suite) {
+    LorvexIntentHandoffStore().storeQuickAction(.quickCapture)
+    let activation = Task { await store.refreshOnActivation() }
+    await gate.waitForEntry()
+    #expect(!store.snapshot.today.tasks.isEmpty)
+    #expect(store.isPresentingCapture)
+    store.isPresentingCapture = false
+    await gate.open()
+    await activation.value
+    #expect(!store.isPresentingCapture)
+  }
+}
+
+@MainActor
+@Test
 func mobileDatabaseChangeSignalObserverRefreshesStore() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let store = MobileStore(core: core, todayString: { "2026-05-23" })

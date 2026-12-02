@@ -2,6 +2,12 @@ import LorvexCore
 import LorvexWidgetKitSupport
 
 extension MobileStore {
+  /// Open what the user requested even when the foreground sync is waiting for iCloud.
+  public func refreshOnActivation() async {
+    applyPendingIntentHandoff()
+    await refresh()
+  }
+
   /// Runs the full refresh fan-out under the shared `refreshFlight`, coalescing
   /// concurrent triggers.
   ///

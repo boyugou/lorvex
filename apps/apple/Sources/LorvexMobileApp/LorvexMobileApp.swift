@@ -143,15 +143,7 @@ struct LorvexMobileApp: App {
         // app is suspended. The scene can already be active when this observer
         // attaches, so its initial value must take the database back too.
         DatabaseSuspension.resume()
-        Task {
-          await store.refresh()
-          store.applyPendingIntentHandoff()
-          if let typeID = LorvexShortcutHandoff.consume(),
-            let action = LorvexQuickAction(typeIdentifier: typeID)
-          {
-            store.performQuickAction(action)
-          }
-        }
+        Task { await store.refreshOnActivation() }
       }
       #if os(iOS)
         if previousPhase == .active, phase == .inactive {

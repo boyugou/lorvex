@@ -106,9 +106,6 @@ import LorvexSystemIntents
       // of crashing, and sync falls back to manual/foreground refresh.
       application.registerForRemoteNotifications()
 
-      if let item = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
-        LorvexShortcutHandoff.pendingTypeIdentifier = item.type
-      }
       // A launch the system makes in the background (a push, a background task, a
       // watch message) never reaches the scene-phase change that suspends the
       // store, and a connection opened later starts out able to take locks the
@@ -122,11 +119,14 @@ import LorvexSystemIntents
 
     func application(
       _ application: UIApplication,
-      performActionFor shortcutItem: UIApplicationShortcutItem,
-      completionHandler: @escaping (Bool) -> Void
-    ) {
-      LorvexShortcutHandoff.pendingTypeIdentifier = shortcutItem.type
-      completionHandler(true)
+      configurationForConnecting connectingSceneSession: UISceneSession,
+      options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+      let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+      if connectingSceneSession.role == .windowApplication {
+        configuration.delegateClass = LorvexQuickActionSceneDelegate.self
+      }
+      return configuration
     }
 
     /// Handles Lorvex's CloudKit silent pushes. The sync engine fetches on its
@@ -248,21 +248,28 @@ import LorvexSystemIntents
       }
     }
   }
-#endif
 
-/// Thread-safe store for the most recently received Home Screen shortcut type.
-///
-/// The pending identifier is written by `LorvexMobileAppDelegate` on receipt
-/// of a `UIApplicationShortcutItem` and consumed (once) by `LorvexMobileApp`
-/// on the next active scene-phase transition.
-@MainActor
-enum LorvexShortcutHandoff {
-  static var pendingTypeIdentifier: String?
+  private final class LorvexQuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
+    func scene(
+      _ scene: UIScene, willConnectTo session: UISceneSession,
+      options connectionOptions: UIScene.ConnectionOptions
+    ) {
+      if let item = connectionOptions.shortcutItem { _ = perform(item) }
+    }
 
-  /// Returns and clears the pending identifier, or `nil` when nothing is
-  /// queued.
-  static func consume() -> String? {
-    defer { pendingTypeIdentifier = nil }
-    return pendingTypeIdentifier
+    func windowScene(
+      _ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
+      completionHandler: @escaping (Bool) -> Void
+    ) {
+      completionHandler(perform(shortcutItem))
+    }
+
+    private func perform(_ item: UIApplicationShortcutItem) -> Bool {
+      guard let action = LorvexQuickAction(typeIdentifier: item.type),
+        let store = LorvexMobileAppDelegate.launchStore
+      else { return false }
+      store.performQuickAction(action)
+      return true
+    }
   }
-}
+#endif

@@ -1,6 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" rx="224" fill="#403452" />
-  <path fill-rule="evenodd" fill="#fff4da" d="M517 330Q655 233 810 277Q830 282 830 303L830 701Q830 725 809 721Q652 689 517 766Z M578 440Q668 390 768 405L768 442Q665 429 578 477Z M578 531Q650 491 721 491L721 528Q646 532 578 570Z" />
-  <path fill-rule="evenodd" fill="#dccfbf" d="M198 283Q335 234 489 331L489 765Q343 684 213 726Q194 732 194 709L194 307Q194 293 198 283Z" />
-  <path fill-rule="evenodd" fill="#f2934d" d="M306 262Q345 261 392 277L392 487L351 455L306 486Z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#F3EDE4"/>
+  <text
+    x="14.5"
+    y="24"
+    font-family="'New York', Georgia, serif"
+    font-size="22"
+    font-weight="700"
+    fill="#2C2016"
+    text-anchor="middle"
+  >L</text>
+  <circle cx="24" cy="8" r="2" fill="#B8AFA3"/>
 </svg>

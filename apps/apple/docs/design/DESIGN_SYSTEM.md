@@ -14,18 +14,19 @@ tiles, cards, and motion on top.
 
 ### App icon
 
-The Daybook mark opens to the current day. Two entries cut into the right page
-stay visible in the clear and tinted appearances where a colored line would
-merge into the paper. The left page carries an amber ribbon. At 16 pixels the
-spine and spread carry the silhouette even where the entries lose detail.
+A broken dial marks the day’s time slots. Its two ivory hands meet in a check,
+and an amber arc marks the next slot. The gaps in the ring and the angle of the
+hands keep the mark recognizable when the system renders it in a single tint.
 
-We compared the spread with staggered time blocks, a rising sun and a folded
-check at 16, 32, 64, 128 and 1024 pixels. The blocks described a schedule but
-lost their sequence at small sizes. The sun suggested a time of day and the
-check suggested completion. The open planner also fits a day still being planned
-or reviewed. The source is `Resources/AppIcon/AppIcon.icon`; iOS, watchOS and
-macOS compile that document. Run `script/generate_app_icon.sh` after editing
-its layers to refresh the README and the full set of legacy Finder sizes.
+The earlier open daybook read as a reading app. For this revision we compared
+four marks across the six system appearances, down to 16 pixels. The agenda
+rows resembled a playlist, the calendar check looked like a single dated task,
+and the stacked time blocks lost their timeline at Finder size. The dial
+retained both the time and task cues at that size.
+
+The source is `Resources/AppIcon/AppIcon.icon`. iOS, watchOS and macOS compile
+the same document. Run `script/generate_app_icon.sh` after editing its layers
+to refresh the README and the legacy Finder sizes.
 
 ## 1. Color
 

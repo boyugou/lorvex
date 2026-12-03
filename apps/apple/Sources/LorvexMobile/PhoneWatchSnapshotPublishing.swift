@@ -85,6 +85,10 @@ struct WatchReplicaSnapshotProjector: Sendable {
     var taskCount = tasks.count
     var habitCount = habits.count
 
+    // The direct reply and application context can deliver the same revision.
+    // Identical bytes let the watch preserve its original receipt timestamp.
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
     while true {
       let projected = WidgetSnapshot(
         version: source.version,
@@ -104,7 +108,7 @@ struct WatchReplicaSnapshotProjector: Sendable {
         lists: [],
         // The Watch draws no events.
         listStats: [])
-      let data = try JSONEncoder().encode(projected)
+      let data = try encoder.encode(projected)
       if data.count <= LorvexWatchReplicaEnvelope.maximumSnapshotBytes {
         return data
       }
@@ -201,23 +205,40 @@ public struct WatchSnapshotReplicaMirror: Sendable {
   @MainActor
   public func publish(snapshot: WidgetSnapshot) async {
     do {
-      let snapshotData = try WatchReplicaSnapshotProjector().encodedSnapshot(from: snapshot)
-      let workspaceInstanceID = try await commandService.currentWatchWorkspaceInstanceID()
-      // The ledger canonicalizes the id to lowercase while the snapshot carries
-      // the stored spelling (an uppercase UUID string), so compare canonical forms.
-      guard workspaceInstanceID == snapshot.workspaceInstanceID.lowercased() else {
-        throw WatchReplicaSnapshotProjectionError.invalidSemanticField(
-          "workspace_instance_id")
-      }
-      let envelope = try LorvexWatchReplicaEnvelope(
-        workspaceInstanceID: workspaceInstanceID,
-        snapshotData: snapshotData)
+      let envelope = try await Self.envelope(for: snapshot, commandService: commandService)
       await publisher.publish(replicaEnvelope: envelope)
     } catch {
       Self.log.error(
         "Watch replica envelope creation failed; replica not sent: \(String(describing: error), privacy: .public)"
       )
     }
+  }
+
+  static func envelope(
+    for snapshot: WidgetSnapshot, commandService: any LorvexWatchCommandServicing
+  ) async throws -> LorvexWatchReplicaEnvelope {
+    let snapshotData = try WatchReplicaSnapshotProjector().encodedSnapshot(from: snapshot)
+    let workspaceInstanceID = try await commandService.currentWatchWorkspaceInstanceID()
+    // The ledger canonicalizes the id to lowercase while the snapshot carries
+    // the stored spelling (an uppercase UUID string), so compare canonical forms.
+    guard workspaceInstanceID == snapshot.workspaceInstanceID.lowercased() else {
+      throw WatchReplicaSnapshotProjectionError.invalidSemanticField(
+        "workspace_instance_id")
+    }
+    return try LorvexWatchReplicaEnvelope(
+      workspaceInstanceID: workspaceInstanceID,
+      snapshotData: snapshotData)
+  }
+}
+
+extension MobileStore {
+  /// Answer from the same locally committed, Focus-filtered snapshot that widgets
+  /// publish. Never substitute a transport cache from an earlier day or workspace.
+  func watchReplicaReply(commandService: any LorvexWatchCommandServicing) async throws -> Data {
+    let snapshot = try await publishWidgetSnapshot()
+    return try await WatchSnapshotReplicaMirror.envelope(
+      for: snapshot, commandService: commandService
+    ).wireData()
   }
 }
 

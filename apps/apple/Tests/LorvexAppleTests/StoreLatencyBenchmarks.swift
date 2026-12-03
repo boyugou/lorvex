@@ -166,7 +166,8 @@ struct StoreLatencyBenchmarks {
     }
 
     do {
-      let store = MobileStore(core: SwiftLorvexCoreService(databasePath: path))
+      let core = SwiftLorvexCoreService(databasePath: path)
+      let store = MobileStore(core: core)
       report("ios.refresh.first", profile, await time { _ = await store.refresh() }, "single run")
       var refreshes: [Double] = []
       var refreshStalls: [Double] = []
@@ -177,6 +178,12 @@ struct StoreLatencyBenchmarks {
       }
       report("ios.refresh", profile, median(refreshes), "median/\(Self.runs)")
       report("ios.refresh.mainStall", profile, median(refreshStalls), "median/\(Self.runs)")
+
+      var watchReplies: [Double] = []
+      for _ in 0..<Self.runs {
+        watchReplies.append(try await time { _ = try await store.watchReplicaReply(commandService: core) })
+      }
+      report("ios.watchReplicaReply", profile, median(watchReplies), "median/\(Self.runs)")
 
       var actions: [Double] = []
       var actionStalls: [Double] = []

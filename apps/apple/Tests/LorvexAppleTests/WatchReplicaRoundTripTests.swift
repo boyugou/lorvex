@@ -40,6 +40,41 @@ struct WatchReplicaRoundTripTests {
     #expect(decoded.workspaceInstanceID == envelope.workspaceInstanceID)
   }
 
+  @Test @MainActor func localReplyMatchesTheMirroredBytesWithoutStartingCloudSync() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let tracked = StubCoreService(preview: core)
+    let sync = TestCloudSync(store: core)
+    let recorder = RecordingReplicaPublisher()
+    let mirror = WatchSnapshotReplicaMirror(commandService: core, publisher: recorder)
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: url) }
+    let publisher = MobileFileWidgetSnapshotPublisher(
+      snapshotURL: url.appendingPathComponent("widget_snapshot.json"),
+      reloadTrigger: .init(reload: {}),
+      mirror: { await mirror.publish(snapshot: $0) })
+    let store = MobileStore(
+      core: tracked, widgetSnapshotPublisher: publisher, cloudSyncMode: .live,
+      cloudSyncController: sync.controller)
+
+    let data = try await store.watchReplicaReply(commandService: core)
+    let pushed = try #require(recorder.envelopes.last)
+    #expect(data == (try pushed.wireData()))
+    let (_, decoded) = try LorvexWatchReplicaFile.decode(data)
+    let first = try #require(decoded.tasks.first)
+    _ = try await core.completeTask(id: first.id)
+    let refreshed = try await store.watchReplicaReply(commandService: core)
+    let (_, next) = try LorvexWatchReplicaFile.decode(refreshed)
+    #expect(!next.tasks.contains { $0.id == first.id })
+    #expect(next.localChangeSequence > decoded.localChangeSequence)
+    #expect(tracked.loadTodayCallCount == 0)
+    #expect(sync.engines.latest == nil)
+    // A workspace switch between capture and reply must never return the old bytes.
+    let replacement = try SwiftLorvexCoreService.inMemory()
+    await #expect(throws: WatchReplicaSnapshotProjectionError.invalidSemanticField("workspace_instance_id")) {
+      try await store.watchReplicaReply(commandService: replacement)
+    }
+  }
+
   @Test func theWatchAcceptsAnIDSpelledInEitherCase() throws {
     let lower = "ce454839-1a2b-4c3d-8e9f-0123456789ab"
     let snapshot = WidgetSnapshot(

@@ -207,7 +207,7 @@ struct PhoneWatchConnectivityReceiverContractTests {
         .appending(path: "Sources/LorvexMobile/PhoneWatchConnectivityReceiver.swift"),
       encoding: .utf8)
     #expect(receiverSource.contains("guard activationState == .activated else { return }"))
-    #expect(receiverSource.contains("await self?.refreshReplicaBaseline()"))
+    #expect(receiverSource.contains("await self?.publishLocalReplica()"))
     #expect(source.contains("databaseAccess: PhoneWatchDatabaseAccess("))
   }
 }

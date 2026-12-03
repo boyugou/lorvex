@@ -108,6 +108,35 @@ func mobileActivationOpensCaptureWhileCloudFetchIsPending() async throws {
 
 @MainActor
 @Test
+func watchReplyFinishesWhileThePhoneIsWaitingForCloudKit() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let (store, sync) = makeLiveStore(core: core)
+  let gate = SyncGate()
+  let firstFetch = OnceFlag()
+  sync.engines.configure = { engine in
+    engine.onFetch = { if firstFetch.claim() { await gate.enter() } }
+  }
+
+  let refresh = Task { await store.refresh() }
+  await gate.waitForEntry()
+  // Release even if the reply regresses to waiting on the refresh.
+  let timedOut = LockedBox(false)
+  let watchdog = Task {
+    do { try await Task.sleep(for: .seconds(30)) } catch { return }
+    timedOut.set(true)
+    await gate.open()
+  }
+  let result = try? await store.watchReplicaReply(commandService: core.preview)
+  watchdog.cancel()
+  await gate.open()
+  _ = await refresh.value
+  #expect(!timedOut.value)
+  let envelope = try LorvexWatchReplicaEnvelope.decodeWireData(#require(result))
+  #expect(envelope.workspaceInstanceID == (try await core.preview.currentWatchWorkspaceInstanceID()))
+}
+
+@MainActor
+@Test
 func mobileAdoptsCompletedTaskWhileForegroundFetchIsPending() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let task = try #require(try await core.preview.loadToday().tasks.first)

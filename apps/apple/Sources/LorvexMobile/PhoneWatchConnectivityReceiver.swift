@@ -187,20 +187,36 @@ enum PhoneWatchCommandApplication {
       return await applyCommandData(data)
     }
 
-    /// Rebuilds the derived surfaces while holding the database.
-    /// `MobileStore.refresh()` coalesces concurrent triggers and republishes the
-    /// workspace-fenced replica through its ordinary widget snapshot publisher.
-    func refreshReplicaBaseline() async {
+    /// A watch install or session activation only needs the local snapshot.
+    /// Subsequent inbound changes are mirrored by the normal sync path.
+    private func publishLocalReplica() async {
       databaseAccess.begin()
       defer { databaseAccess.end() }
-      _ = await store.refresh()
-      complicationReloader.reloadTimelines()
+      do {
+        _ = try await store.publishWidgetSnapshot()
+      } catch {
+        Self.log.error("Could not publish the local Watch replica: \(String(describing: error), privacy: .public)")
+      }
+    }
+
+    private func replyWithLocalReplica() async -> Data? {
+      databaseAccess.begin()
+      defer { databaseAccess.end() }
+      do {
+        return try await store.watchReplicaReply(commandService: commandService)
+      } catch {
+        Self.log.error("Could not build the Watch reply: \(String(describing: error), privacy: .public)")
+        return nil
+      }
     }
 
     /// Best-effort derived-surface work after the application ACK boundary.
     func postCommitFanOut(for ack: LorvexWatchCommandAck) async {
       guard PhoneWatchReplicaRefreshPolicy.shouldRefresh(after: ack.outcome) else { return }
-      await refreshReplicaBaseline()
+      databaseAccess.begin()
+      defer { databaseAccess.end() }
+      _ = await store.refresh()
+      complicationReloader.reloadTimelines()
     }
   }
 
@@ -232,7 +248,7 @@ enum PhoneWatchCommandApplication {
       // refresh for nothing.
       guard session.isWatchAppInstalled else { return }
       Task { @MainActor [weak self] in
-        await self?.refreshReplicaBaseline()
+        await self?.publishLocalReplica()
       }
     }
 
@@ -243,7 +259,7 @@ enum PhoneWatchCommandApplication {
     nonisolated public func sessionWatchStateDidChange(_ session: WCSession) {
       guard session.activationState == .activated, session.isWatchAppInstalled else { return }
       Task { @MainActor [weak self] in
-        await self?.refreshReplicaBaseline()
+        await self?.publishLocalReplica()
       }
     }
 
@@ -262,8 +278,7 @@ enum PhoneWatchCommandApplication {
         return
       }
       Task { @MainActor [weak self] in
-        await self?.refreshReplicaBaseline()
-        let replica = session.applicationContext[LorvexWatchConnectivityKey.replicaEnvelopeV1] as? Data
+        let replica = await self?.replyWithLocalReplica()
         reply(replica.map { [LorvexWatchConnectivityKey.replicaEnvelopeV1: $0] } ?? [:])
       }
     }

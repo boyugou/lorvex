@@ -283,7 +283,7 @@
         "tab_app": "應用",
         "tab_site": "網站",
         "jump": "跳轉",
-        "v1_0_2_summary": "Mac、iPhone、iPad 與 Apple Watch 均已恢復 Lorvex 原本的白底 L 圖示。",
+        "v1_0_2_summary": "在 Mac 上切換到另一則記憶時，Lorvex 會先詢問是否捨棄尚未儲存的更改。",
         "v1_0_1_summary": "Mac 側邊欄的捲軸在淺色和深色模式下都能融入背景。",
         "v1_0_0_title": "首個版本",
         "v1_0_0_item_1": "Lorvex 的首個公開版本，支援 Mac、iPhone、iPad 和 Apple Watch，提供 14 種語言。",

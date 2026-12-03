@@ -141,7 +141,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   var loadMemoryCallCount = 0
   /// When set, `loadMemory` runs it first, so a test can change store state while a
   /// memory save is still in flight.
-  var loadMemoryGate: (@Sendable () async -> Void)?
+  var loadMemoryGate: (@Sendable () async throws -> Void)?
   var loadCalendarTimelineCallCount = 0
   var loadCalendarTimelineError: LorvexCoreError?
   var loadCalendarTimelineGate: (@Sendable (String, String) async -> Void)?

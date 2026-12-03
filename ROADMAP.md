@@ -324,7 +324,6 @@ person living with the app, and then a decision.
     missed because the preview window was not on the active desktop. The way
     to prove it is a DEBUG launch option that makes the preview window key
     and puts the focus on a row itself.
-  - Edit on a memory row replaces unsaved composer text.
 - Apple Watch:
   - Nothing on the wrist takes back a completed task or a habit check-in,
     and the wire has no reopen or uncheck. A few seconds' grace before the

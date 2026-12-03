@@ -23,7 +23,12 @@ extension AppStore {
 
   /// The original key of the entry being edited, or `nil` when composing a new
   /// entry. The composer reads this to show its edit banner and Cancel control.
-  var memoryEditingKey: String? { memoryStorage.memoryEditingKey }
+  var memoryEditingKey: String? { memoryStorage.originalEntry?.key }
+
+  private var hasUnsavedMemoryChanges: Bool {
+    memoryKeyDraft != (memoryStorage.originalEntry?.key ?? "")
+      || memoryContentDraft != (memoryStorage.originalEntry?.content ?? "")
+  }
 
   /// A key + content are both required, and not mid-save. Trimmed so a
   /// whitespace-only draft can't be saved.
@@ -35,7 +40,7 @@ extension AppStore {
 
   func loadMemory() async {
     await perform {
-      memoryStorage.memory = try await core.loadMemory()
+      adoptReloadedMemoryPreservingDraft(try await core.loadMemory())
     }
   }
 
@@ -44,20 +49,30 @@ extension AppStore {
   /// retaining a rename source that no longer exists.
   func adoptReloadedMemoryPreservingDraft(_ loaded: MemorySnapshot) {
     memoryStorage.memory = loaded
-    if let editingKey = memoryStorage.memoryEditingKey,
-      !loaded.entries.contains(where: { $0.key == editingKey })
-    {
-      memoryStorage.memoryEditingKey = nil
+    guard let key = memoryEditingKey else { return }
+    guard let refreshed = loaded.entries.first(where: { $0.key == key }) else {
+      memoryStorage.originalEntry = nil
+      return
+    }
+    if refreshed != memoryStorage.originalEntry, !hasUnsavedMemoryChanges {
+      setMemoryDraft(from: refreshed)
     }
   }
 
-  /// Begin editing an existing entry by loading it into the shared composer and
-  /// recording its original key, which puts the composer in a visible edit mode
-  /// and lets ``saveMemoryDraft()`` rename rather than duplicate on a key change.
-  func beginEditingMemory(_ entry: MemoryEntry) {
-    memoryStorage.memoryEditingKey = entry.key
-    memoryStorage.memoryKeyDraft = entry.key
-    memoryStorage.memoryContentDraft = entry.content
+  /// Pass nil for New Memory. A declined switch leaves both fields intact;
+  /// reopening the active composer preserves even a partially typed rename.
+  @discardableResult
+  func beginEditingMemory(_ entry: MemoryEntry?, discardingChanges: Bool = false) -> Bool {
+    if memoryEditingKey == entry?.key { return true }
+    guard discardingChanges || !hasUnsavedMemoryChanges else { return false }
+    setMemoryDraft(from: entry)
+    return true
+  }
+
+  private func setMemoryDraft(from entry: MemoryEntry?) {
+    memoryStorage.originalEntry = entry
+    memoryKeyDraft = entry?.key ?? ""
+    memoryContentDraft = entry?.content ?? ""
   }
 
   /// Abandon an in-progress edit or new draft, returning the composer to its
@@ -67,13 +82,11 @@ extension AppStore {
   }
 
   func clearMemoryDraft() {
-    memoryStorage.memoryKeyDraft = ""
-    memoryStorage.memoryContentDraft = ""
-    memoryStorage.memoryEditingKey = nil
+    setMemoryDraft(from: nil)
   }
 
   @discardableResult
-  func saveMemoryDraft() async -> Bool {
+  func saveMemoryDraft(onDraftCleared: (() -> Void)? = nil) async -> Bool {
     guard canSaveMemoryDraft else { return false }
     memoryStorage.isSavingMemory = true
     defer { memoryStorage.isSavingMemory = false }
@@ -82,22 +95,30 @@ extension AppStore {
     // not wiped along with it.
     let submitted = (
       key: memoryStorage.memoryKeyDraft, content: memoryStorage.memoryContentDraft,
-      editing: memoryStorage.memoryEditingKey
+      editing: memoryEditingKey
     )
     do {
-      let originalKey = memoryStorage.memoryEditingKey
+      let written: MemoryEntry
+      let originalKey = submitted.editing
       // Editing an entry under a new key is a rename, not a second entry. Route it
       // through the atomic core rename (one transaction, one in-place record edit)
       // so a crash can't leave the old + new keys both present.
       if let originalKey,
-        originalKey != memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        originalKey != submitted.key.trimmingCharacters(in: .whitespacesAndNewlines)
       {
-        _ = try await core.renameMemory(
-          oldKey: originalKey, newKey: memoryKeyDraft, content: memoryContentDraft)
+        written = try await core.renameMemory(
+          oldKey: originalKey, newKey: submitted.key, content: submitted.content)
       } else if originalKey == nil {
-        _ = try await core.createMemory(key: memoryKeyDraft, content: memoryContentDraft)
+        written = try await core.createMemory(key: submitted.key, content: submitted.content)
       } else {
-        _ = try await core.upsertMemory(key: memoryKeyDraft, content: memoryContentDraft)
+        written = try await core.upsertMemory(key: submitted.key, content: submitted.content)
+      }
+      // If editing continues, the next save must update the key we just
+      // wrote. This also holds when the write succeeds but the reload fails.
+      defer {
+        if memoryEditingKey == originalKey, originalKey != nil || memoryKeyDraft == submitted.key {
+          memoryStorage.originalEntry = written
+        }
       }
       let reloaded = try await core.loadMemory()
       lorvexAnimated(LorvexDesign.Motion.quick) {
@@ -106,9 +127,10 @@ extension AppStore {
       feedbackProvider.playFeedback(.contentSaved)
       if memoryStorage.memoryKeyDraft == submitted.key,
         memoryStorage.memoryContentDraft == submitted.content,
-        memoryStorage.memoryEditingKey == submitted.editing
+        memoryEditingKey == originalKey
       {
         clearMemoryDraft()
+        onDraftCleared?()
       }
       return true
     } catch {
@@ -130,7 +152,7 @@ extension AppStore {
       }
       // The composer was editing the deleted entry: reset it, so a later Save
       // cannot recreate the entry or rename a key that no longer exists.
-      if memoryStorage.memoryEditingKey == entry.key {
+      if memoryEditingKey == entry.key {
         clearMemoryDraft()
       }
       return true

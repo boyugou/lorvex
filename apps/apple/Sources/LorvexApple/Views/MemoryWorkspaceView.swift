@@ -13,6 +13,9 @@ struct MemoryWorkspaceView: View {
   @State private var isComposerPresented = false
   @State private var entryPendingDeletion: MemoryEntry?
 
+  @State private var confirmsDiscard = false
+  @State private var requestedEntryKey: String?
+
   var body: some View {
     VStack(spacing: 0) {
       header
@@ -27,7 +30,7 @@ struct MemoryWorkspaceView: View {
       // Leading edge: the window's search field holds the trailing one.
       ToolbarItem(placement: .primaryAction) {
         Button {
-          isComposerPresented = true
+          openComposer(for: nil)
         } label: {
           Label(
             String(localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -40,6 +43,21 @@ struct MemoryWorkspaceView: View {
     .lorvexOpenDestinationActivity(selection: .memory, isActive: store.selection == .memory)
     .task {
       await store.loadMemory()
+    }
+    .alert(
+      String(localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?", table: "Localizable", bundle: LorvexL10n.bundle),
+      isPresented: $confirmsDiscard
+    ) {
+      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+      Button(String(localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive) {
+        if let requestedEntryKey {
+          // The row may have been changed or deleted by a peer while the alert was open.
+          guard let entry = store.memoryEntries.first(where: { $0.key == requestedEntryKey }) else { return }
+          openComposer(for: entry, discardingChanges: true)
+        } else {
+          openComposer(for: nil, discardingChanges: true)
+        }
+      }
     }
     .confirmationDialog(
       entryPendingDeletion.map(deleteMemoryDialogTitle) ?? "",
@@ -61,6 +79,15 @@ struct MemoryWorkspaceView: View {
         table: "Localizable",
         bundle: LorvexL10n.bundle
       ))
+    }
+  }
+
+  private func openComposer(for entry: MemoryEntry?, discardingChanges: Bool = false) {
+    if store.beginEditingMemory(entry, discardingChanges: discardingChanges) {
+      isComposerPresented = entry == nil
+    } else {
+      requestedEntryKey = entry?.key
+      confirmsDiscard = true
     }
   }
 
@@ -176,7 +203,7 @@ struct MemoryWorkspaceView: View {
             }
             MemoryEntryRow(
               entry: entry,
-              edit: { store.beginEditingMemory(entry) },
+              edit: { openComposer(for: entry) },
               delete: { entryPendingDeletion = entry }
             )
             .lorvexArrowKeyFocus(

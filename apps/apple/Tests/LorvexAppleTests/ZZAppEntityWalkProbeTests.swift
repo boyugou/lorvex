@@ -609,7 +609,7 @@ private final class AppEntityWalk {
       steps.append(
         Step(weight: 3, name: "edit-memory \(memoryBrief(e))") { [self] in
           counter += 1
-          store.beginEditingMemory(e)
+          guard store.beginEditingMemory(e) else { return }
           if chance(2) { store.memoryKeyDraft = "key \(counter)" }
           store.memoryContentDraft = "edited \(counter)"
           await store.saveMemoryDraft()
@@ -620,7 +620,7 @@ private final class AppEntityWalk {
         })
       steps.append(
         Step(weight: 1, name: "begin-editing-then-delete \(memoryBrief(e))") { [self] in
-          store.beginEditingMemory(e)
+          guard store.beginEditingMemory(e) else { return }
           await store.deleteMemoryEntry(e)
         })
     }

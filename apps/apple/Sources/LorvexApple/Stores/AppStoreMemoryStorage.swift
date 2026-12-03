@@ -9,17 +9,11 @@ struct AppStoreMemoryStorage {
   var memory: MemorySnapshot?
   var memoryKeyDraft = ""
   var memoryContentDraft = ""
-  /// The original key of the entry currently being edited, or `nil` when the
-  /// composer is creating a new entry. Drives the editor's visible edit state
-  /// and lets a key change rename rather than duplicate the entry.
-  var memoryEditingKey: String?
+  /// Snapshot when this edit began, so a refresh cannot make local edits look clean.
+  var originalEntry: MemoryEntry?
   var isSavingMemory = false
 
   mutating func reset() {
-    memory = nil
-    memoryKeyDraft = ""
-    memoryContentDraft = ""
-    memoryEditingKey = nil
-    isSavingMemory = false
+    self = .init()
   }
 }

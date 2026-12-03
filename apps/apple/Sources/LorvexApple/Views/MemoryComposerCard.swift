@@ -9,7 +9,7 @@ import SwiftUI
 struct MemoryComposerCard: View {
   @Bindable var store: AppStore
   var cancelCreate: (() -> Void)?
-  /// Called after a draft is persisted, so the owner can dismiss the composer.
+  /// Dismiss only the composer whose contents were saved and cleared.
   var onSaved: (() -> Void)? = nil
 
   var body: some View {
@@ -84,7 +84,7 @@ struct MemoryComposerCard: View {
           }
           Button {
             Task {
-              if await store.saveMemoryDraft() { onSaved?() }
+              await store.saveMemoryDraft(onDraftCleared: onSaved)
             }
           } label: {
             Label(

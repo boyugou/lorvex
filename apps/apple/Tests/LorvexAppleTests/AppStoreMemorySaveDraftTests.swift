@@ -16,7 +16,9 @@ struct AppStoreMemorySaveDraftTests {
     store.memoryKeyDraft = "travel_notes"
     store.memoryContentDraft = "Prefers aisle seats."
 
-    let saved = await store.saveMemoryDraft()
+    var dismissed = false
+    let saved = await store.saveMemoryDraft { dismissed = true }
+    #expect(dismissed)
 
     #expect(saved)
     #expect(store.memoryKeyDraft.isEmpty && store.memoryContentDraft.isEmpty)
@@ -36,7 +38,9 @@ struct AppStoreMemorySaveDraftTests {
       }
     }
 
-    let saved = await store.saveMemoryDraft()
+    var dismissed = false
+    let saved = await store.saveMemoryDraft { dismissed = true }
+    #expect(!dismissed)
 
     #expect(saved)
     #expect(store.memoryKeyDraft == "next_entry")
@@ -73,5 +77,105 @@ struct AppStoreMemorySaveDraftTests {
     #expect(await store.saveMemoryDraft())
     let stored = try await preview.loadMemory().entries.first { $0.key == "travel_notes" }
     #expect(stored?.content == "Prefers window seats.")
+  }
+
+  @Test("A partially written new memory survives row selection until the user discards it")
+  func newMemorySwitchProtectsEitherField() async throws {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    await store.loadMemory()
+    let entry = try #require(store.memoryEntries.first)
+    for (key, content) in [("my key", ""), ("", "my text")] {
+      store.memoryKeyDraft = key
+      store.memoryContentDraft = content
+      #expect(store.beginEditingMemory(nil))
+      #expect(!store.beginEditingMemory(entry))
+      #expect(store.memoryKeyDraft == key && store.memoryContentDraft == content)
+      #expect(store.memoryEditingKey == nil)
+    }
+    #expect(store.beginEditingMemory(entry, discardingChanges: true))
+    #expect(store.memoryEditingKey == entry.key && store.memoryContentDraft == entry.content)
+  }
+
+  @Test("Reopening the same row and trying to switch preserve an unsaved rename")
+  func editedMemorySwitchPreservesRename() async throws {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    await store.loadMemory()
+    let first = try #require(store.memoryEntries.first)
+    let second = try #require(store.memoryEntries.first { $0.key != first.key })
+    #expect(store.beginEditingMemory(first))
+    store.memoryKeyDraft = "unfinished rename"
+    #expect(store.beginEditingMemory(first))
+    #expect(!store.beginEditingMemory(second))
+    #expect(!store.beginEditingMemory(nil))
+    #expect(store.memoryEditingKey == first.key && store.memoryKeyDraft == "unfinished rename")
+    #expect(store.beginEditingMemory(nil, discardingChanges: true))
+    #expect(store.memoryEditingKey == nil && store.memoryKeyDraft.isEmpty && store.memoryContentDraft.isEmpty)
+    #expect(store.beginEditingMemory(first))
+    #expect(store.beginEditingMemory(second))
+    #expect(store.memoryEditingKey == second.key)
+  }
+
+  @Test("Reloading adopts peer edits in a clean composer and preserves local work in a dirty one")
+  func memorySwitchAfterReload() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let store = AppStore(core: core)
+    await store.loadMemory()
+    let entry = try #require(store.memoryEntries.first)
+    #expect(store.beginEditingMemory(entry))
+    _ = try await core.upsertMemory(key: entry.key, content: "Remote update")
+    await store.loadMemory()
+    #expect(store.memoryContentDraft == "Remote update")
+    #expect(store.beginEditingMemory(nil))
+    let updated = try #require(store.memoryEntries.first { $0.key == entry.key })
+    #expect(store.beginEditingMemory(updated))
+    store.memoryContentDraft = "Unsaved local edit"
+    _ = try await core.upsertMemory(key: entry.key, content: "Another remote update")
+    await store.loadMemory()
+    #expect(!store.beginEditingMemory(nil))
+    #expect(store.memoryContentDraft == "Unsaved local edit")
+    _ = try await core.deleteMemory(key: entry.key)
+    await store.loadMemory()
+    #expect(store.memoryEditingKey == nil)
+    let remaining = try #require(store.memoryEntries.first)
+    #expect(!store.beginEditingMemory(remaining))
+    #expect(store.memoryContentDraft == "Unsaved local edit")
+  }
+
+  @Test("Typing through a rename keeps later edits attached to the renamed record")
+  func memoryDraftCanSaveAgainAfterRenaming() async throws {
+    let preview = try await makeSeededInMemoryCore()
+    let core = StubCoreService(preview: preview)
+    let store = AppStore(core: core)
+    await store.loadMemory()
+    let entry = try #require(store.memoryEntries.first)
+    #expect(store.beginEditingMemory(entry))
+    store.memoryKeyDraft = "renamed"
+    core.loadMemoryGate = { await MainActor.run { store.memoryContentDraft = "More text" } }
+    #expect(await store.saveMemoryDraft())
+    #expect(store.memoryEditingKey == "renamed")
+    #expect(!store.beginEditingMemory(nil))
+    core.loadMemoryGate = nil
+    #expect(await store.saveMemoryDraft())
+    let entries = try await preview.loadMemory().entries
+    #expect(entries.first { $0.key == "renamed" }?.content == "More text")
+    #expect(!entries.contains { $0.key == entry.key })
+  }
+
+  @Test("A successful write followed by a failed reload can be retried without a duplicate")
+  func canRetryMemoryAfterReloadFailure() async throws {
+    let preview = try await makeSeededInMemoryCore()
+    let core = StubCoreService(preview: preview)
+    let store = AppStore(core: core)
+    store.memoryKeyDraft = "next_trip"
+    store.memoryContentDraft = "Take the train."
+    core.loadMemoryGate = { throw LorvexCoreError.unsupportedOperation("Read unavailable") }
+    #expect(!(await store.saveMemoryDraft()))
+    #expect(store.memoryEditingKey == "next_trip")
+    #expect(store.memoryContentDraft == "Take the train.")
+    core.loadMemoryGate = nil
+    store.memoryContentDraft = "Take the early train."
+    #expect(await store.saveMemoryDraft())
+    let saved = try await preview.loadMemory().entries.filter { $0.key == "next_trip" }
+    #expect(saved.map(\.content) == ["Take the early train."])
   }
 }

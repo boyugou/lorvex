@@ -124,7 +124,8 @@ func appStoreInboundMemoryReloadPreservesDraft() async throws {
   let store = AppStore(core: core, cloudSyncMode: .off)
 
   await store.loadMemory()
-  store.beginEditingMemory(try #require(store.memoryEntries.first { $0.key == "remote-memory" }))
+  let entry = try #require(store.memoryEntries.first { $0.key == "remote-memory" })
+  store.beginEditingMemory(entry)
   store.memoryContentDraft = "unsaved local edit"
   _ = try await preview.deleteMemory(key: "remote-memory")
 

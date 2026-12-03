@@ -1,8 +1,8 @@
 # Roadmap
 
 Open work for Lorvex, grouped by what moves it forward. Shipped work is not
-listed here: each build has a record in `docs/releases/` (indexed in
-`docs/INDEX.md`), and the history of a change is in its commit.
+listed here. [GitHub Releases](https://github.com/boyugou/lorvex/releases)
+has the published builds. Verification records are in `docs/releases/`.
 
 Apple Swift is the only shipping line: macOS App Store, direct macOS builds,
 iOS, iPadOS, watchOS, WidgetKit, App Intents, EventKit, CloudKit/iCloud, and
@@ -189,8 +189,8 @@ person living with the app, and then a decision.
   first row as an expected failure on 26.5 until the layout is corrected.
 
 - Platform adaptation sprint (owner, 2026-11-16): iPhone Duo and useful
-  capabilities in macOS 27 and iOS 27. The deployment floor stays at 26, so
-  every 27 API sits behind an availability check. The system integration
+  capabilities in macOS 27 and iOS 27. The app supports macOS 15 on Apple
+  silicon and iOS 18. Guard newer APIs for their respective platform. The system integration
   changes were evaluated on 2026-11-22 against the 27.2 SDK, Apple's
   [SwiftUI](https://developer.apple.com/documentation/updates/swiftui) and
   [App Intents](https://developer.apple.com/documentation/updates/appintents)

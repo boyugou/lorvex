@@ -531,3 +531,8 @@ Check these at the start of a maintenance session. Dates are absolute.
   release commit as a second check from a clean checkout on a UTC machine; it
   takes about 80 minutes and does not hold up the upload
   (`docs/execution/CI_RELEASE_TRIGGER_POLICY.md`).
+- After publishing the Mac DMG, run
+  `gh workflow run mac-release-runtime.yml -f tag='v1.0.2+199'` with the
+  published tag. A fresh Apple silicon runner on macOS 15 verifies the
+  download, checks Gatekeeper, launches the installed app and verifies its
+  widget extension registration.

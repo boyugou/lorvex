@@ -504,7 +504,7 @@ that hides two items behind an extra hover.
   from any other workspace opens All Tasks across every list to search there.
   Sidebar is a `List` with `.sidebar` style.
   Content lists draw rows on the window background with `selectionFill` for
-  the selected row and `hoverFill` on hover. Deployment target macOS 26.
+  the selected row and `hoverFill` on hover.
 - **iPhone and iPad.** Tab bar: Today, Calendar, Tasks, Review, and a round +
   that opens capture from every tab (iPadOS draws the bar floating at the top
   of the window). Settings is a toolbar gear on Today; Memory and Habits live

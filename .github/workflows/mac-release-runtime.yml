@@ -1,0 +1,59 @@
+name: Mac release on Sequoia
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub release tag (for example v1.0.2+199)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the published disk image and verify its checksum
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Lorvex-macOS-arm64.dmg*'
+          shasum -a 256 -c Lorvex-macOS-arm64.dmg.sha256
+      - name: Install, launch and check widget registration
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          sw_vers
+          [[ "$(uname -m)" = arm64 && "$(sw_vers -productVersion)" = 15.* ]]
+          cd "$RUNNER_TEMP"
+          xcrun stapler validate Lorvex-macOS-arm64.dmg
+          mkdir volume runtime-evidence
+          hdiutil attach Lorvex-macOS-arm64.dmg -nobrowse -readonly -mountpoint "$PWD/volume"
+          trap 'hdiutil detach "$PWD/volume"' EXIT
+          ditto volume/Lorvex.app Lorvex.app
+          info=Lorvex.app/Contents/Info.plist
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$info")
+          build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$info")
+          [[ "v$version+$build" = "$TAG" ]]
+          codesign --verify --deep --strict Lorvex.app
+          spctl --assess --type execute --verbose Lorvex.app
+          python3 "$GITHUB_WORKSPACE/apps/apple/script/verify_production_app_runtime.py" \
+            --mounted-app "$PWD/volume/Lorvex.app" --installed-app "$PWD/Lorvex.app" \
+            --evidence-dir "$PWD/runtime-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sequoia-runtime
+          path: ${{ runner.temp }}/runtime-evidence/
+          if-no-files-found: ignore
+          retention-days: 7

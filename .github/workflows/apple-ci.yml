@@ -39,12 +39,8 @@ jobs:
           persist-credentials: false
       # The runner ships several Xcode releases and defaults to an older one, so
       # every subsequent step runs against an explicitly chosen DEVELOPER_DIR.
-      # The source needs the version 27 SDKs (the Siri reminder schema is
-      # declared there), while the app's deployment floor stays at 26; building
-      # against a newer SDK than the deployment target is the intended
-      # configuration. The newest installed release at or above 27 is the right
-      # choice. The job hard-fails when the image carries nothing recent
-      # enough, so a silent image change cannot quietly drop below it.
+      # The Siri reminder schema requires the version 27 SDKs. The deployment
+      # targets for each platform are defined in the project configuration.
       - name: Select the toolchain (Xcode 27 or newer)
         run: |
           set -euo pipefail

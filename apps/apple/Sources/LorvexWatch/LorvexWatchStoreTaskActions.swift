@@ -88,7 +88,8 @@ extension LorvexWatchStore {
       if let logicalDayOverride { return logicalDayOverride }
       return try await core.getSessionContext().date
     case .snapshot:
-      guard let logicalDay else {
+      let instant = now()
+      guard let logicalDay, let interval = snapshotDayInterval, interval.start <= instant, instant < interval.end else {
         throw LorvexCoreError.unsupportedOperation(
           "Refresh the watch snapshot before applying a day-scoped action.")
       }

@@ -14,6 +14,11 @@ public struct LorvexWatchRootView: View {
   @Environment(\.scenePhase) private var scenePhase
   @State var store: LorvexWatchStore
   @State private var page: LorvexWatchPage
+  @State private var clockRevision = 0
+  private struct DayWake: Equatable {
+    let end: Date?
+    let clockRevision: Int
+  }
   private let opensActions: Bool
   private let actionsTaskID: LorvexTask.ID?
 
@@ -31,7 +36,8 @@ public struct LorvexWatchRootView: View {
   }
 
   public var body: some View {
-    NavigationStack {
+    let dayEnd = scenePhase == .active ? store.snapshotDayInterval?.end : nil
+    return NavigationStack {
       content
         // Revalidate the materialized logical day every time the watch scene
         // becomes active. A long-lived view identity can otherwise retain
@@ -39,11 +45,25 @@ public struct LorvexWatchRootView: View {
         // expires yesterday's on-disk snapshot.
         .task(id: scenePhase) {
           guard scenePhase == .active else { return }
-          await store.refresh()
-          if store.needsReplica {
-            await store.requestReplicaAndRefresh()
-          }
+          await store.refreshTodayIfNeeded()
           await store.drainPendingCommands()
+        }
+        .task(id: DayWake(end: dayEnd, clockRevision: clockRevision)) {
+          if let dayEnd { await store.refreshAtDayEnd(dayEnd) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .lorvexWatchPhoneReachable)) { _ in
+          guard scenePhase == .active else { return }
+          Task { await store.refreshTodayIfNeeded() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemClockDidChange)
+          .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
+          .receive(on: RunLoop.main)) { _ in
+          guard scenePhase == .active else { return }
+          clockRevision &+= 1
+          Task { await store.refreshTodayIfNeeded() }
+        }
+        .onChange(of: store.habits.isEmpty) { _, empty in
+          if empty && page == .habits { page = .today }
         }
         .userActivity(
           LorvexActivityType.openTask,

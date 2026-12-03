@@ -46,6 +46,8 @@ extension LorvexWatchStore {
         throw LorvexCoreError.validation(
           field: "logical_day", message: "The watch snapshot has no valid logical day.")
       }
+      let calendar = WidgetSnapshotFreshnessPolicy().logicalCalendar(for: snapshot, fallback: .autoupdatingCurrent)
+      snapshotDayInterval = calendar.dateInterval(of: .day, for: refreshDate)
       logicalDay = snapshotDay
       timezone = snapshot.timezone
       self.tasks = tasks

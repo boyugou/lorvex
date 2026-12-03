@@ -52,6 +52,9 @@ public final class LorvexWatchStore {
   /// day in the watch process's timezone.
   public internal(set) var logicalDay: String?
 
+  /// The exact product day represented by the visible phone snapshot.
+  var snapshotDayInterval: DateInterval?
+
   /// Non-nil when an async operation is in flight.
   public internal(set) var isLoading: Bool = false
 
@@ -226,6 +229,7 @@ public final class LorvexWatchStore {
       }
     } catch {
       logicalDay = nil
+      snapshotDayInterval = nil
       replicaReceivedAt = nil
       staleAgeLabel = nil
       tasks = []
@@ -271,20 +275,54 @@ public final class LorvexWatchStore {
     await deliveryManager.dismissRejectedCommand(id: id)
   }
 
+  /// Called on activation, at the product-day boundary and on reconnection.
+  /// Expire local rows before waiting for a possibly unreachable phone.
+  func refreshTodayIfNeeded() async {
+    await refresh()
+    if needsReplica { await requestReplicaAndRefresh() }
+  }
+
+  /// Sleep only while the visible snapshot represents the current day. The
+  /// scene cancels and reschedules this when its clock, timezone or copy changes.
+  func refreshAtDayEnd(
+    _ end: Date, sleep: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+  ) async {
+    while !Task.isCancelled, let interval = snapshotDayInterval, interval.end == end {
+      let instant = now()
+      if instant < interval.start || instant >= end {
+        await refreshTodayIfNeeded()
+        return
+      }
+      do { try await sleep(.seconds(end.timeIntervalSince(instant))) } catch { return }
+    }
+  }
+
+  @ObservationIgnored private var isRequestingReplica = false
+  @ObservationIgnored private var requestPending = false
+
   /// Asks the paired iPhone for a fresh replica, then reloads Today. The phone
   /// rebuilds it on request even from the background, which is what recovers a
   /// missing replica or one left over from an earlier day.
   public func requestReplicaAndRefresh() async {
-    if let deliveryManager = mutationForwarder as? any LorvexWatchDeliveryManaging {
-      await deliveryManager.requestReplica()
+    if isRequestingReplica {
+      requestPending = true
+      return
     }
-    await refresh()
+    isRequestingReplica = true
+    defer { isRequestingReplica = false }
+    repeat {
+      requestPending = false
+      if let deliveryManager = mutationForwarder as? any LorvexWatchDeliveryManaging {
+        await deliveryManager.requestReplica()
+      }
+      await refresh()
+    } while requestPending && needsReplica
   }
 
   /// True when Today failed to load because the watch holds no current replica
   /// (none yet, or one from an earlier day), which a replica request can fix.
   public var needsReplica: Bool {
-    guard case LorvexWatchSnapshotError.unavailable(let fallback)? = error else { return false }
+    guard case .snapshot = backend, case LorvexWatchSnapshotError.unavailable(let fallback)? = error else { return false }
     return fallback.reason == .missingFile || fallback.reason == .expiredDay
   }
 

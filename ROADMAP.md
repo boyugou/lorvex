@@ -328,9 +328,8 @@ person living with the app, and then a decision.
   - Nothing on the wrist takes back a completed task or a habit check-in,
     and the wire has no reopen or uncheck. A few seconds' grace before the
     command is journaled would cover a mistaken tap with no protocol change.
-  - Smaller: the list shown at midnight stays until the app is next
-    activated; the watch asks the phone for a replica only when it has none
-    or one from an earlier day; the phone answers that request only after
+  - The watch asks the phone for a replica when the current day is missing.
+    The phone answers that request only after
     its full refresh, the iCloud pass included; the "Synced" line on the
     capture page is drawn as a row that looks tappable.
 - Polish: Settings > Diagnostics and the activity log show English changelog

@@ -12,14 +12,17 @@ extension LorvexWatchStore {
     case .completeTask(let id):
       if tasks.contains(where: { $0.id == id }) { completedTodayCount += 1 }
       tasks.removeAll { $0.id == id }
-    case .cancelTask(let id), .deferTaskToTomorrow(let id, _):
+    case .cancelTask(let id):
+      tasks.removeAll { $0.id == id }
+    case .deferTaskToTomorrow(let id, let plannedDate):
+      guard let logicalDay, plannedDate > logicalDay else { return }
       tasks.removeAll { $0.id == id }
     case .startTask(let id):
       setStatus(.inProgress, ofTask: id)
     case .pauseTask(let id):
       setStatus(.open, ofTask: id)
-    case .completeHabit(let id, _):
-      guard let index = habits.firstIndex(where: { $0.id == id }),
+    case .completeHabit(let id, let day):
+      guard day == logicalDay, let index = habits.firstIndex(where: { $0.id == id }),
         !habits[index].isDoneToday
       else { break }
       let current = habits[index]

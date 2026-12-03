@@ -8,14 +8,16 @@ struct LorvexWatchErrorNote: View {
 
   var body: some View {
     VStack(spacing: LorvexDesign.Spacing.xs) {
-      Label(errorTitle, systemImage: errorSymbol)
-        .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-        .foregroundStyle(LorvexDesign.Palette.error)
-        .multilineTextAlignment(.center)
-      Text(errorRemedy)
-        .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
+      VStack(spacing: LorvexDesign.Spacing.xs) {
+        Label(errorTitle, systemImage: store.needsReplica ? "iphone" : errorSymbol)
+          .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+          .foregroundStyle(store.needsReplica ? Color.primary : LorvexDesign.Palette.error)
+        Text(errorRemedy)
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
+      }
+      .multilineTextAlignment(.center)
+      .accessibilityElement(children: .combine)
       Button {
         Task { await store.requestReplicaAndRefresh() }
       } label: {
@@ -28,8 +30,7 @@ struct LorvexWatchErrorNote: View {
         localized: "watch.error.retry.hint", defaultValue: "Reloads Today from the snapshot or paired iPhone",
         table: "Localizable", bundle: WatchL10n.bundle))
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel("\(errorTitle). \(errorRemedy)")
+    .accessibilityElement(children: .contain)
   }
 
   // MARK: - Error classification (glance-friendly, with a remedy)
@@ -45,7 +46,10 @@ struct LorvexWatchErrorNote: View {
 
   /// Short headline for the error banner.
   private var errorTitle: String {
-    errorIsSnapshotUnavailable
+    if store.needsReplica {
+      return String(localized: "watch.sync.waiting.title", defaultValue: "Waiting for iPhone", table: "Localizable", bundle: WatchL10n.bundle)
+    }
+    return errorIsSnapshotUnavailable
       ? String(
         localized: "watch.error.unavailable.title", defaultValue: "Today unavailable",
         table: "Localizable", bundle: WatchL10n.bundle)
@@ -60,7 +64,10 @@ struct LorvexWatchErrorNote: View {
 
   /// What the user can do about it — a remedy, not a raw error string.
   private var errorRemedy: String {
-    errorIsSnapshotUnavailable
+    if store.needsReplica {
+      return String(localized: "watch.sync.waiting.detail", defaultValue: "Open Lorvex on your iPhone to sync today’s list.", table: "Localizable", bundle: WatchL10n.bundle)
+    }
+    return errorIsSnapshotUnavailable
       ? String(
         localized: "watch.error.unavailable.remedy", defaultValue: "Open Lorvex on your iPhone to sync, then retry.",
         table: "Localizable", bundle: WatchL10n.bundle)

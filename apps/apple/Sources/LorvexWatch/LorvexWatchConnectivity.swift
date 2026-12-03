@@ -3,6 +3,10 @@ import LorvexCore
 import LorvexWidgetKitSupport
 import OSLog
 
+extension Notification.Name {
+  static let lorvexWatchPhoneReachable = Notification.Name("LorvexWatchPhoneReachable")
+}
+
 #if canImport(WatchConnectivity)
   @preconcurrency import WatchConnectivity
 
@@ -240,6 +244,7 @@ import OSLog
       Self.log.info(
         "WCSession activated (state \(activationState.rawValue, privacy: .public), reachable \(session.isReachable, privacy: .public))"
       )
+      notifyIfReachable(session)
       let replicaData =
         session.receivedApplicationContext[
           LorvexWatchConnectivityKey.replicaEnvelopeV1] as? Data
@@ -251,7 +256,15 @@ import OSLog
     }
 
     public func sessionReachabilityDidChange(_ session: WCSession) {
+      notifyIfReachable(session)
       Task { await delivery?.drain() }
+    }
+
+    private func notifyIfReachable(_ session: WCSession) {
+      guard session.isReachable else { return }
+      Task { @MainActor in
+        NotificationCenter.default.post(name: .lorvexWatchPhoneReachable, object: nil)
+      }
     }
 
     public func session(

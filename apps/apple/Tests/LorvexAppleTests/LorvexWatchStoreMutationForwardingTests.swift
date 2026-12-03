@@ -355,15 +355,18 @@ private func makeSnapshotStore(
   tasks: [LorvexTask],
   forwarder: (any LorvexWatchMutationForwarding)?,
   date: String,
-  now: @escaping @Sendable () -> Date = Date.init
+  now: (@Sendable () -> Date)? = nil
 ) -> LorvexWatchStore {
+  let start = LorvexDateFormatters.ymdUTC.date(from: date)!
   let url = URL(fileURLWithPath: "/tmp/test-snapshot-\(UUID().uuidString).json")
   let store = LorvexWatchStore(
     snapshotURL: url,
-    now: now,
+    now: now ?? { start },
     mutationForwarder: forwarder
   )
   store.tasks = tasks
   store.logicalDay = date
+  store.timezone = "UTC"
+  store.snapshotDayInterval = DateInterval(start: start, duration: 24 * 3600)
   return store
 }

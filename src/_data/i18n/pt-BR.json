@@ -283,7 +283,7 @@
         "tab_app": "App",
         "tab_site": "Site",
         "jump": "Ir para",
-        "v1_0_2_summary": "O filtro de prioridade agora encontra tarefas em listas longas. Novas listas abrem assim que são criadas.",
+        "v1_0_2_summary": "O novo ícone mostra uma agenda aberta. Ao editar um evento, o calendário escolhido é mantido. Os widgets de Hoje tentam novamente se perderem temporariamente o acesso às suas tarefas.",
         "v1_0_1_summary": "No Mac, a barra de rolagem combina com o fundo da barra lateral nos modos claro e escuro.",
         "v1_0_0_title": "Primeiro lançamento",
         "v1_0_0_item_1": "A primeira versão pública do Lorvex, para Mac, iPhone, iPad e Apple Watch, em 14 idiomas.",

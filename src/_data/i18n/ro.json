@@ -283,7 +283,7 @@
         "tab_app": "Aplicație",
         "tab_site": "Site",
         "jump": "Salt",
-        "v1_0_2_summary": "Filtrul de prioritate găsește acum sarcini și în liste lungi. Listele noi se deschid imediat.",
+        "v1_0_2_summary": "Noua pictogramă arată o agendă deschisă. Când editezi un eveniment, calendarul ales se păstrează. Widgeturile Azi încearcă din nou dacă temporar nu îți pot citi sarcinile.",
         "v1_0_1_summary": "Pe Mac, bara de derulare se integrează în fundalul barei laterale în modul luminos și în cel întunecat.",
         "v1_0_0_title": "Prima lansare",
         "v1_0_0_item_1": "Prima versiune publică a Lorvex, pentru Mac, iPhone, iPad și Apple Watch, în 14 limbi.",

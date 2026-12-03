@@ -283,7 +283,7 @@
         "tab_app": "App",
         "tab_site": "Website",
         "jump": "Springen",
-        "v1_0_2_summary": "Der Prioritätsfilter findet jetzt auch Aufgaben in langen Listen. Neue Listen öffnen sich sofort.",
+        "v1_0_2_summary": "Das neue Symbol zeigt einen aufgeschlagenen Planer. Beim Bearbeiten eines Termins bleibt der gewählte Kalender erhalten. Heute-Widgets versuchen es erneut, wenn sie vorübergehend nicht auf deine Aufgaben zugreifen können.",
         "v1_0_1_summary": "Auf dem Mac passt sich die Bildlaufleiste der Seitenleiste dem hellen und dunklen Erscheinungsbild an.",
         "v1_0_0_title": "Erste Veröffentlichung",
         "v1_0_0_item_1": "Die erste öffentliche Version von Lorvex für Mac, iPhone, iPad und Apple Watch in 14 Sprachen.",

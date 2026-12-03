@@ -283,7 +283,7 @@
         "tab_app": "Aplikasi",
         "tab_site": "Situs",
         "jump": "Loncat ke",
-        "v1_0_2_summary": "Filter prioritas kini menemukan tugas dalam daftar panjang. Daftar baru langsung terbuka saat dibuat.",
+        "v1_0_2_summary": "Ikon baru menampilkan agenda terbuka. Kalender yang dipilih tetap sama saat acara diedit. Widget Hari Ini mencoba lagi jika untuk sementara tidak bisa membaca tugas Anda.",
         "v1_0_1_summary": "Di Mac, bilah gulir menyatu dengan latar bilah samping dalam mode terang dan gelap.",
         "v1_0_0_title": "Rilis pertama",
         "v1_0_0_item_1": "Versi publik pertama Lorvex, untuk Mac, iPhone, iPad, dan Apple Watch, dalam 14 bahasa.",

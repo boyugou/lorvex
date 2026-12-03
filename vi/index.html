@@ -2,6 +2,7 @@
 <html lang="vi" dir="ltr">
 <head>
   <meta charset="utf-8" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
   <meta name="description" content="Trợ lý AI quản lý công việc, đặt mức ưu tiên và lập kế hoạch trong ngày. Bạn mở ứng dụng và thấy chính xác cần làm gì tiếp." />
@@ -28,7 +29,7 @@
   <meta name="twitter:title" content="Lorvex — Trình lập kế hoạch do AI duy trì" />
   <meta name="twitter:description" content="Trợ lý AI quản lý công việc, đặt mức ưu tiên và lập kế hoạch trong ngày. Bạn mở ứng dụng và thấy chính xác cần làm gì tiếp." />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/styles.css?v=4d532ed31732" />
+  <link rel="stylesheet" href="/css/home.css?v=35e58c3313c5" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
   <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
@@ -339,7 +340,7 @@
                 Công việc
               </div>
               <div class="msb-item" data-view="list-personal">
-                <span class="msb-dot" style="background:rgb(94 190 111)"></span>
+                <span class="msb-dot" style="background:rgb(var(--positive))"></span>
                 Cá nhân
               </div>
             </div>
@@ -403,7 +404,7 @@
                 <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">Sự kiện hôm nay</div>
                 <div class="mockup-tasks" id="mcal-events-list">
                   <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">Họp nhóm</span><span class="mockup-task-time">10:00</span></div>
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(168 116 32)"></span><span class="mockup-task-name">Đánh giá thiết kế</span><span class="mockup-task-time">14:30</span></div>
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--warning))"></span><span class="mockup-task-name">Đánh giá thiết kế</span><span class="mockup-task-time">14:30</span></div>
                 </div>
               </div>
               
@@ -476,7 +477,7 @@
                 </div>
               </div>
               <div class="mockup-view" data-view-id="list-personal">
-                <div class="mockup-heading" style="border-left:3px solid rgb(94 190 111);padding-left:10px">Cá nhân</div>
+                <div class="mockup-heading" style="border-left:3px solid rgb(var(--positive));padding-left:10px">Cá nhân</div>
                 <div class="mockup-tasks">
                   <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Phản hồi địa điểm</span><span class="mockup-task-time">11:10 – 11:25</span></label>
                   <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Khối làm việc sâu</span><span class="mockup-task-time">13:30 – 15:00</span></label>
@@ -723,18 +724,22 @@
 
       <div class="trust-grid">
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           <h3>Ưu tiên cục bộ</h3>
           <p>SQLite trên thiết bị. Không cần tài khoản đám mây.</p>
         </article>
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <h3>Không có AI bên trong</h3>
           <p>Lorvex không có mô hình AI tích hợp. Trợ lý AI kết nối qua MCP — một ranh giới bên ngoài, rõ ràng, do bạn kiểm soát.</p>
         </article>
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4-3-9s1.34-9 3-9"/></svg>
           <h3>Đồng bộ tuỳ chọn</h3>
           <p>Đồng bộ iCloud tùy chọn giữa các thiết bị Apple của bạn.</p>
         </article>
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
           <h3>Mã nguồn mở</h3>
           <p>Apache 2.0. Mọi dòng code đều kiểm tra được trên GitHub.</p>
         </article>
@@ -774,7 +779,7 @@
     </footer>
   </main>
   
-  <script src="/site.js?v=1f92a9d95a88"></script>
+  <script src="/site.js?v=310da90476f2"></script>
 
   <script src="/lang-switcher.js?v=7f16e03c471d"></script>
 </body>

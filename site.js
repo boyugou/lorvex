@@ -298,9 +298,9 @@ if (!prefersReducedMotion.matches) {
     // Fake event data pool (relative to today)
     const eventPool = [
       { title: calTitle.textContent.includes('月') ? '团队站会' : 'Team standup', time: '10:00', color: 'rgb(var(--accent))' },
-      { title: calTitle.textContent.includes('月') ? '设计评审' : 'Design review', time: '14:30', color: 'rgb(168 116 32)' },
+      { title: calTitle.textContent.includes('月') ? '设计评审' : 'Design review', time: '14:30', color: 'rgb(var(--warning))' },
       { title: calTitle.textContent.includes('月') ? '1:1 会议' : '1:1 Meeting', time: '11:00', color: 'rgb(var(--accent))' },
-      { title: calTitle.textContent.includes('月') ? '项目演示' : 'Project demo', time: '15:00', color: 'rgb(94 190 111)' },
+      { title: calTitle.textContent.includes('月') ? '项目演示' : 'Project demo', time: '15:00', color: 'rgb(var(--positive))' },
       { title: calTitle.textContent.includes('月') ? '周计划' : 'Weekly planning', time: '09:30', color: 'rgb(var(--accent))' },
       { title: calTitle.textContent.includes('月') ? '截止：报告' : 'Due: Report', time: '17:00', color: 'rgb(var(--danger))' },
     ];
@@ -332,7 +332,7 @@ if (!prefersReducedMotion.matches) {
       const hasTask = taskDays.has(dayNum);
 
       if (!hasEvent && !hasTask) {
-        eventsList.innerHTML = '<div class="mockup-task" style="opacity:0.5;justify-content:center;font-size:11px;color:rgb(var(--text-muted))">' + (lang === 'zh-Hans' ? '无日程' : lang === 'zh-Hant' ? '無行程' : lang === 'ja' ? '予定なし' : lang === 'ko' ? '일정 없음' : 'No events') + '</div>';
+        eventsList.innerHTML = '<div class="mockup-task" style="justify-content:center;font-size:11px;color:rgb(var(--text-muted))">' + (lang === 'zh-Hans' ? '无日程' : lang === 'zh-Hant' ? '無行程' : lang === 'ja' ? '予定なし' : lang === 'ko' ? '일정 없음' : 'No events') + '</div>';
         return;
       }
 

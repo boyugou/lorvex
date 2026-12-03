@@ -2,6 +2,7 @@
 <html lang="hi" dir="ltr">
 <head>
   <meta charset="utf-8" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
   <meta name="description" content="आपका AI असिस्टेंट टास्क मैनेज करता है, प्राथमिकताएँ तय करता है, और आपका दिन प्लान करता है। आप ऐप खोलें और देखें कि अगला काम क्या है।" />
@@ -28,7 +29,7 @@
   <meta name="twitter:title" content="Lorvex — वह प्लानर जिसे आपका AI चलाता रहता है" />
   <meta name="twitter:description" content="आपका AI असिस्टेंट टास्क मैनेज करता है, प्राथमिकताएँ तय करता है, और आपका दिन प्लान करता है। आप ऐप खोलें और देखें कि अगला काम क्या है।" />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/styles.css?v=4d532ed31732" />
+  <link rel="stylesheet" href="/css/home.css?v=35e58c3313c5" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
   <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
@@ -339,7 +340,7 @@
                 कार्य
               </div>
               <div class="msb-item" data-view="list-personal">
-                <span class="msb-dot" style="background:rgb(94 190 111)"></span>
+                <span class="msb-dot" style="background:rgb(var(--positive))"></span>
                 व्यक्तिगत
               </div>
             </div>
@@ -403,7 +404,7 @@
                 <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">आज के कार्यक्रम</div>
                 <div class="mockup-tasks" id="mcal-events-list">
                   <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">टीम स्टैंडअप</span><span class="mockup-task-time">10:00</span></div>
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(168 116 32)"></span><span class="mockup-task-name">डिज़ाइन समीक्षा</span><span class="mockup-task-time">14:30</span></div>
+                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--warning))"></span><span class="mockup-task-name">डिज़ाइन समीक्षा</span><span class="mockup-task-time">14:30</span></div>
                 </div>
               </div>
               
@@ -476,7 +477,7 @@
                 </div>
               </div>
               <div class="mockup-view" data-view-id="list-personal">
-                <div class="mockup-heading" style="border-left:3px solid rgb(94 190 111);padding-left:10px">व्यक्तिगत</div>
+                <div class="mockup-heading" style="border-left:3px solid rgb(var(--positive));padding-left:10px">व्यक्तिगत</div>
                 <div class="mockup-tasks">
                   <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">वेन्यू को जवाब दें</span><span class="mockup-task-time">11:10 – 11:25</span></label>
                   <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">गहरे काम का ब्लॉक</span><span class="mockup-task-time">13:30 – 15:00</span></label>
@@ -723,18 +724,22 @@
 
       <div class="trust-grid">
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           <h3>लोकल-फ़र्स्ट</h3>
           <p>आपके डिवाइस पर SQLite। किसी क्लाउड की ज़रूरत नहीं।</p>
         </article>
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <h3>अंदर कोई AI नहीं</h3>
           <p>Lorvex में कोई बिल्ट-इन AI मॉडल नहीं। आपका AI असिस्टेंट MCP के ज़रिए जुड़ता है — एक बाहरी, स्पष्ट सीमा जो आपके नियंत्रण में है।</p>
         </article>
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4-3-9s1.34-9 3-9"/></svg>
           <h3>वैकल्पिक सिंक</h3>
           <p>आपके Apple डिवाइसों के बीच वैकल्पिक iCloud सिंक।</p>
         </article>
         <article class="trust-item reveal">
+          <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
           <h3>ओपन सोर्स</h3>
           <p>Apache 2.0। हर लाइन GitHub पर जाँची जा सकती है।</p>
         </article>
@@ -774,7 +779,7 @@
     </footer>
   </main>
   
-  <script src="/site.js?v=1f92a9d95a88"></script>
+  <script src="/site.js?v=310da90476f2"></script>
 
   <script src="/lang-switcher.js?v=7f16e03c471d"></script>
 </body>

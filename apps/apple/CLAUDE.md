@@ -481,8 +481,8 @@ finds nothing worth a tester's notice is a reason to stop.
   `script/package_local.sh` (development/CI `.app`),
   `script/archive_local.sh` (development/CI ZIP). Mac App Store packaging is a
   separate `script/archive_mas.sh` channel, never the DMG input.
-- **App icon:** `Resources/AppIcon/LorvexAppIcon.icns`, regenerated from
-  `Resources/AppIcon/master_1024.png` via `script/generate_app_icon.sh`.
+- **App icon:** edit the vector layers in `Resources/AppIcon/AppIcon.icon`, then run
+  `script/generate_app_icon.sh` to refresh the README preview and legacy Finder icon.
 - **XcodeGen project:** `script/verify_xcodegen_project.sh`
 
 ### In-repo docs

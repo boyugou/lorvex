@@ -12,6 +12,21 @@ component, not a default control). Native first: system materials, SF
 typography, system controls and gestures, then a considered layer of color,
 tiles, cards, and motion on top.
 
+### App icon
+
+The Daybook mark opens to the current day. Two entries cut into the right page
+stay visible in the clear and tinted appearances where a colored line would
+merge into the paper. The left page carries an amber ribbon. At 16 pixels the
+spine and spread carry the silhouette even where the entries lose detail.
+
+We compared the spread with staggered time blocks, a rising sun and a folded
+check at 16, 32, 64, 128 and 1024 pixels. The blocks described a schedule but
+lost their sequence at small sizes. The sun suggested a time of day and the
+check suggested completion. The open planner also fits a day still being planned
+or reviewed. The source is `Resources/AppIcon/AppIcon.icon`; iOS, watchOS and
+macOS compile that document. Run `script/generate_app_icon.sh` after editing
+its layers to refresh the README and the full set of legacy Finder sizes.
+
 ## 1. Color
 
 Color is semantic. A view never names a system hue (`.orange`, `Color.red`,

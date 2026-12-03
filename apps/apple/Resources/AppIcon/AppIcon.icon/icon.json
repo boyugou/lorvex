@@ -1,0 +1,70 @@
+{
+  "fill": {
+    "solid": "extended-srgb:0.25098,0.20392,0.32157,1"
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "extended-srgb:0.14118,0.11373,0.19608,1"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "Day ribbon",
+          "image-name": "day-ribbon.svg",
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:1.00000,0.69412,0.35686,1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verso",
+          "image-name": "verso.svg",
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.77647,0.70980,0.65490,1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recto",
+          "image-name": "recto.svg",
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:1.00000,0.94118,0.82353,1"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.16
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared",
+    "circles": "shared"
+  }
+}

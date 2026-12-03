@@ -65,6 +65,7 @@ swift test
 # launches no app, and never reads or writes Lorvex data. script/verify_static_gates.sh
 # runs exactly this region on its own in under a minute, which is how to check the gates
 # before cutting a TestFlight build. Keep builds, launches, and packaging out of it.
+./script/generate_app_icon.sh --check
 python3 -m py_compile \
   script/bump_build.py \
   script/clean_test_defaults.py \

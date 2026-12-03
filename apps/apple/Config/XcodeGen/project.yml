@@ -147,9 +147,18 @@ targets:
   LorvexMobileApp:
     type: application
     platform: iOS
+    preBuildScripts:
+      - &verifyIconExports
+        name: Verify app icon exports
+        script: '"$SRCROOT/../../script/generate_app_icon.sh" --check'
+        inputFiles:
+          - $(SRCROOT)/../../script/generate_app_icon.sh
+          - $(SRCROOT)/../../Resources/AppIcon
+        basedOnDependencyAnalysis: false
     sources:
       - path: Sources/LorvexMobileApp
-      - path: Config/Assets.xcassets
+      - path: Resources/AppIcon/AppIcon.icon
+        buildPhase: resources
       - path: Config/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: Config/InfoPlist/LorvexMobileApp
@@ -218,8 +227,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lorvex.apple
-        # The app icon ships in Config/Assets.xcassets; without naming it the
-        # Home Screen icon renders blank.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: $(SRCROOT)/../../Config/LorvexMobileApp.entitlements
         INFOPLIST_FILE: $(SRCROOT)/../../Config/LorvexMobileApp-Info.plist
@@ -432,9 +439,12 @@ targets:
   LorvexWatchApp:
     type: application
     platform: watchOS
+    preBuildScripts:
+      - *verifyIconExports
     sources:
       - path: Sources/LorvexWatchApp
-      - path: Config/Assets.xcassets
+      - path: Resources/AppIcon/AppIcon.icon
+        buildPhase: resources
       - path: Config/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: Config/InfoPlist/LorvexWatchApp
@@ -479,8 +489,6 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/Frameworks"
-        # Shares the AppIcon set in Config/Assets.xcassets (it carries a watchOS
-        # entry); without naming it the watch app ships a blank icon.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # watchOS is a read-only snapshot client (no CloudKit): this app-group-only
         # file is correct for every configuration, including the App Store archive

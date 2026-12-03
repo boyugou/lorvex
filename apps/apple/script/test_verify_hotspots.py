@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from verify_hotspots import hotspot_failures, swift_source_roots
+from verify_hotspots import SOURCE_MAX_LINES, TEST_MAX_LINES, WAIVERS, hotspot_failures, swift_source_roots
 
 
 class HotspotVerifierTests(unittest.TestCase):
@@ -64,6 +64,28 @@ class HotspotVerifierTests(unittest.TestCase):
 
             self.assertEqual(len(failures), 1)
             self.assertIn("core/Sources/LorvexDomain/Big.swift", failures[0])
+
+    def test_source_script_and_test_boundaries(self) -> None:
+        cases = {
+            "script/checks/module.py": SOURCE_MAX_LINES,
+            "script/ship.sh": SOURCE_MAX_LINES,
+            "script/test_contract.py": TEST_MAX_LINES,
+            "core/Tests/DomainTests/File.swift": TEST_MAX_LINES,
+            "Tests/UITests/File.swift": TEST_MAX_LINES,
+            "script/verify_sync_payload_contract.py": WAIVERS["script/verify_sync_payload_contract.py"][0],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, limit in cases.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"# line\n" * limit)
+            self.assertEqual(hotspot_failures(root=root), [])
+            for name in cases:
+                with (root / name).open("ab") as file:
+                    file.write(b"# last line")
+            failures = hotspot_failures(root=root)
+            self.assertEqual({message.split(" has ")[0] for message in failures}, set(cases))
 
 
 if __name__ == "__main__":

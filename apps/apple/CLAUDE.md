@@ -139,10 +139,8 @@ device.
 10. **One concern per file.** `AppStore` is split across `AppStore*.swift` by
     domain (actions, state, derived state). Follow this pattern everywhere —
     split by *concern*, when a file starts doing two things, not by line count.
-    A 400-700 line single-concern file is entirely fine. `script/verify_hotspots.py`
-    enforces an 800-line hard cap on the app's source targets (test files exempt);
-    it is a god-file guardrail, not a fragmentation nudge — never split a cohesive
-    file or trim explanatory comments just to satisfy it.
+    Follow the [file-size policy](docs/CONTRIBUTING.md#file-size) for source,
+    scripts and tests. Keep explanatory comments and cohesive units intact.
 11. **`LorvexCoreServicing` is the write contract.** Every mutation goes through
     the protocol. UI never writes to SQLite directly.
 12. **UI/UX quality over code minimalism — the bar is very high.** The final

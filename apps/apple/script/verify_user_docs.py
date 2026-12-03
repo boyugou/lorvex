@@ -137,7 +137,7 @@ CHECKS = {
             "script/verify_core_service_coverage.py",
             "fall through to an `unsupportedServiceOperation` default",
             "Hotspot checks (`script/verify_hotspots.py`)",
-            "current 800-line cap",
+            "[file-size verifier](../script/verify_hotspots.py)",
             "Python verification script compilation and unit tests, including MCP client config validation",
             "build matrix validation, system entrypoint drift checks",
             "shared quality gate metadata",

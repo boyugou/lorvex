@@ -360,10 +360,10 @@ boundaries, annotate it explicitly rather than relying on inference.
 
 ### File Size
 
-Keep files under approximately 400 lines. `AppStore` is the canonical example:
-it is split into `AppStore<Domain>Actions.swift` and
-`AppStore<Domain>DerivedState.swift` files, each covering one domain concern.
-Apply the same split whenever a file grows beyond that guideline.
+The [file-size verifier](../script/verify_hotspots.py) defines the limits for app
+and core Swift sources, developer scripts, and tests. Older files have named,
+bounded exceptions there. Split by responsibility. For example, `AppStore`
+keeps each domain’s actions together and its derived state in a separate file.
 
 ### One Concern Per File
 
@@ -459,8 +459,7 @@ when a change touches packaging, metadata, or entitlements. It runs:
    executable product is declared and built by the full gate
 8. System entrypoint checks (`script/verify_system_entrypoints.py`) for Home
    Screen quick actions and cross-device `NSUserActivityTypes`
-9. Hotspot checks (`script/verify_hotspots.py`) to keep Swift source files
-   under the current 800-line cap
+9. Hotspot checks (`script/verify_hotspots.py`) to check source, script and test file sizes
 10. MCP stdio smoke checks (`script/mcp_stdio_smoke.py`): unsandboxed builds use
     a disposable database. The separate credentialed production-DMG harness
     requires `LORVEX_ALLOW_DESTRUCTIVE_APP_GROUP_RESET=1`, clears the main app's

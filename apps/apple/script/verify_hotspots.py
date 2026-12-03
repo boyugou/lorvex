@@ -7,35 +7,30 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Guardrail against god-files, not a nudge toward fragmentation: a cohesive unit
-# (an apply pipeline, a coordinator, a service extension) legitimately runs
-# 400-600 lines in this data/sync-heavy, verbose-by-design Swift codebase.
-# Firing must be a reliable signal that a file stopped being one cohesive
-# concern, not a false alarm on a naturally-large one. A false positive here
-# actively corrupts code (bad splits, trimmed comments, widened access); a false
-# negative only permits human-catchable latent debt -- so err high. 800 sits
-# above this codebase's cohesive-file tail (~400-700) and below the ~1000-line
-# 'definitely a god-file' line (cf. SwiftLint error=1000), catching real monsters.
-SWIFT_SOURCE_MAX_LINES = 800
+# Keep a single concern together. Fixture-heavy test suites have a larger budget.
+SOURCE_MAX_LINES = 800
+TEST_MAX_LINES = 1600
 
-# Both Swift package roots this gate guards: the app-layer targets and the
-# on-disk pure-Swift core. Scanning only the app root while claiming to cover
-# every Swift target would let a core god-file grow unseen.
-SWIFT_SOURCES_ROOTS = [ROOT / "Sources", ROOT / "core" / "Sources"]
-
-# Cohesive core files that predate this gate's core coverage and legitimately run
-# over the cap as single concerns. CLAUDE.md forbids splitting a cohesive file
-# just to satisfy the guardrail, so these are GRANDFATHERED at a ceiling just
-# above their current size. Remove a waiver when its concern can be split. Keyed by path
-# relative to the app package root (ROOT), matching the failure-message paths.
-GRANDFATHERED_MAX_LINES = {
-    "core/Sources/LorvexSync/ApplyTask.swift": 850,
-    "core/Sources/LorvexSync/PendingInboxDrain.swift": 850,
+# Per-file ceilings keep older suites and pipelines bounded until their next
+# semantic split. The reason describes what has to move together.
+WAIVERS = {
+    "core/Sources/LorvexSync/ApplyTask.swift": (850, "Task merge and dependent field reconciliation"),
+    "core/Sources/LorvexSync/PendingInboxDrain.swift": (850, "Ordered inbox replay transaction"),
+    "script/localization_transfer.py": (1091, "Catalog translation exchange and markup round trip"),
+    "script/mcp_stdio_smoke.py": (925, "End-to-end MCP session with a disposable workspace"),
+    "script/verify_apple_platform_manifest.py": (976, "Platform ownership and dependency audit"),
+    "script/verify_migration_ladder.py": (986, "Released schema compatibility checks"),
+    "script/verify_sync_payload_contract.py": (1124, "Wire contract and frozen-version audit"),
+    "script/verify_localization_catalog.py": (2727, "Catalog, bundle and source checks predate coverage"),
+    "script/test_verify_localization_catalog.py": (2478, "Fixtures for the combined localization verifier"),
+    "Tests/LorvexCoreServiceTests/SwiftLorvexCoreServiceEnvelopeSyncTests.swift": (3400, "Service envelope integration fixtures"),
+    "Tests/LorvexAppleTests/ZZMCPToolFuzzProbeTests.swift": (1958, "MCP corpus and its probe harness"),
 }
-
-
-def line_count(path: Path) -> int:
-    return path.read_text(encoding="utf-8").count("\n") + 1
+# These per-language parser corpora keep phrases together with their expected parses.
+for language, ceiling in {
+    "Bengali": 1815, "Hebrew": 1641, "Marathi": 1643, "Tamil": 2142, "Telugu": 1948, "Vietnamese": 1704
+}.items():
+    WAIVERS[f"Tests/LorvexAppleTests/CaptureParser{language}Tests.swift"] = (ceiling, f"{language} phrase corpus")
 
 
 def swift_source_roots(sources_root: Path) -> list[Path]:
@@ -47,24 +42,25 @@ def swift_source_roots(sources_root: Path) -> list[Path]:
 def hotspot_failures(
     *,
     root: Path = ROOT,
-    sources_roots: list[Path] = SWIFT_SOURCES_ROOTS,
+    sources_roots: list[Path] | None = None,
 ) -> list[str]:
     failures: list[str] = []
-
-    for sources_root in sources_roots:
-        for source_root in swift_source_roots(sources_root):
-            for path in sorted(source_root.rglob("*.swift")):
-                rel = str(path.relative_to(root))
-                cap = GRANDFATHERED_MAX_LINES.get(rel, SWIFT_SOURCE_MAX_LINES)
-                lines = line_count(path)
-                if lines > cap:
-                    note = (
-                        "Split state, handlers, or subviews into focused files."
-                        if rel not in GRANDFATHERED_MAX_LINES
-                        else "This grandfathered core file grew past its ceiling; split it now."
-                    )
-                    failures.append(f"{rel} has {lines} lines; cap is {cap}. {note}")
-
+    swift_roots = sources_roots if sources_roots is not None else [root / "Sources", root / "core/Sources"]
+    budgets = {}
+    for source_root in swift_roots:
+        for target in swift_source_roots(source_root):
+            budgets.update(dict.fromkeys(target.rglob("*.swift"), SOURCE_MAX_LINES))
+    for test_root in (root / "Tests", root / "core/Tests"):
+        budgets.update(dict.fromkeys(test_root.rglob("*.swift"), TEST_MAX_LINES))
+    for path in (root / "script").rglob("*"):
+        if path.suffix in {".py", ".sh", ".swift"} and path.is_file():
+            budgets[path] = TEST_MAX_LINES if path.name.startswith("test_") else SOURCE_MAX_LINES
+    for path, budget in sorted(budgets.items()):
+        rel = path.relative_to(root).as_posix()
+        cap, reason = WAIVERS.get(rel, (budget, "Split the file by responsibility."))
+        lines = len(path.read_bytes().splitlines())
+        if lines > cap:
+            failures.append(f"{rel} has {lines} lines; cap is {cap}. {reason}")
     return failures
 
 
@@ -77,11 +73,8 @@ def main() -> int:
             print(f"- {failure}", file=sys.stderr)
         return 1
 
-    print(
-        "Hotspot verification passed: "
-        f"every app and core Swift source target <= {SWIFT_SOURCE_MAX_LINES} lines "
-        f"({len(GRANDFATHERED_MAX_LINES)} cohesive core files grandfathered at a bounded ceiling)"
-    )
+    print(f"Hotspot verification passed: sources and scripts <= {SOURCE_MAX_LINES} lines, "
+          f"tests <= {TEST_MAX_LINES}, with {len(WAIVERS)} named ceilings.")
     return 0
 
 

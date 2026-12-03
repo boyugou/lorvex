@@ -121,10 +121,15 @@ final class TaskPlanningTests: XCTestCase {
     let first = "Pack the notebook"
     let second = "Call the library"
     app.typeText(first)
+    // A fresh simulator can show the system's slide-to-type introduction
+    // over the keyboard while the Return key already exists underneath.
+    let keyboardContinue = app.buttons["Continue"].firstMatch
+    if keyboardContinue.exists, keyboardContinue.isHittable { keyboardContinue.tap() }
     let newline = app.keyboards.buttons.matching(
       NSPredicate(format: "label ==[c] 'return' OR label ==[c] 'next'")
     ).firstMatch
     XCTAssertTrue(newline.waitForExistence(timeout: 5))
+    XCTAssertTrue(newline.isHittable)
     newline.tap()
     app.typeText(second)
     XCTAssertEqual(field.value as? String, first + "\n" + second)

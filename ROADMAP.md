@@ -167,26 +167,28 @@ person living with the app, and then a decision.
 
   | Runtime | Editor | First character | Keyboard shown | Longest frame gap per opening |
   | --- | --- | ---: | ---: | ---: |
-  | 26.5 | Current | 672 ms | 1,103 ms | 139 ms |
+  | 26.5 | Original SwiftUI | 672 ms | 1,103 ms | 139 ms |
   | 26.5 | Dedicated title | 209 ms | 757 ms | 153 ms |
-  | 27.0 | Current | 152 ms | 737 ms | 237 ms |
+  | 27.0 | Original SwiftUI | 152 ms | 737 ms | 237 ms |
   | 27.0 | Dedicated title with native Return | 277 ms | 870 ms | 134 ms |
 
-  Keep the shipping editor on both versions. On iOS 27 the existing title
-  accepts input during the sheet transition. The replacement delays typing.
-  On 26.5 it lets typing start sooner, but the longest frame gap grows and
-  the first prototype sends the software keyboard’s Next key to Notes during
-  one-task-per-line entry. The revised editor uses Return. A 26-only change
-  would need to show a benefit on hardware with dictation and VoiceOver.
-  The simulator frame measurements include host rendering and scheduling.
-  `testCaptureInput` now measures frames and main-thread work over the same
-  opening as the first character, including a stall before the first callback.
+  The shipping implementation uses the native multiline title editor before
+  iOS 27. It requests focus on the next main-actor turn after layout, without
+  the prototype’s 120 ms delay. On the optimized iOS 26.5 simulator the first
+  character went from 939 to 366 ms on first presentation and from 685 to
+  159 ms across four repeat openings (median). The repeat median for the
+  keyboard to appear went from 1,116 to 703 ms. iOS 27 keeps the SwiftUI
+  field, which already accepts input during the sheet transition. These
+  timings are simulator measurements. Dictation and VoiceOver on iOS 26
+  hardware still need a separate check.
 
-  The new end-to-end keyboard test also uncovered a separate 26.5 issue:
-  after saving two tasks and opening the receipt from Today, the first row
-  can sit behind the navigation bar. Both tasks appear in the receipt and
-  the second opens. On 27.0 both rows open. The UI test records the obscured
-  first row as an expected failure on 26.5 until the layout is corrected.
+  On iOS 26.5 the navigation controller could place the first saved task
+  underneath the navigation bar. The receipt and task detail now reserve
+  space for the bar on affected systems. The keyboard UI test enters two
+  tasks with Return, saves them together and opens each from the receipt.
+  It checks that the first row and both detail headings clear the bar.
+  This path passed on fresh iPhone 17 Pro simulators running iOS 26.5 and
+  27.0 on 2026-12-03, including the first-use keyboard introduction.
 
 - Platform adaptation sprint (owner, 2026-11-16): iPhone Duo and useful
   capabilities in macOS 27 and iOS 27. The app supports macOS 15 on Apple

@@ -1,5 +1,6 @@
 import Foundation
 import LorvexDomain
+import Synchronization
 import Testing
 
 @testable import LorvexCore
@@ -91,6 +92,33 @@ struct DayTimesProposalStartTests {
     #expect(
       proposal.placements.map(\.time) == [655..<715, 725..<815],
       "the running time stays; the rest follows a break")
+  }
+
+  @Test("a plan expires at workspace midnight, including a bulk clear, and its history stays readable")
+  func workspaceMidnightProtectsTheSavedSchedule() async throws {
+    // Tokyo crosses midnight while UTC still names March 4.
+    let clock = Mutex(try Self.utcInstant("2026-03-04T14:59:59Z"))
+    let service = try SwiftLorvexCoreService.inMemory(wallClock: { clock.withLock { $0 } })
+    _ = try await service.setPreference(key: "timezone", value: #""Asia/Tokyo""#)
+    let date = "2026-03-04"
+    let task = try await service.createTask(title: "Keep the original appointment", notes: "")
+    let original = LorvexTaskTime(taskID: task.id, time: 540..<600)
+    _ = try await service.saveDayTimes(date: date, times: [original])
+    _ = try await service.proposeDayTimes(date: date)
+    let afterMidnight = try Self.utcInstant("2026-03-04T15:00:00Z")
+    clock.withLock { $0 = afterMidnight }
+
+    await #expect(throws: LorvexCoreError.self) { _ = try await service.proposeDayTimes(date: date) }
+    await #expect(throws: LorvexCoreError.self) {
+      _ = try await service.saveDayTimes(date: date, times: [.init(taskID: task.id, time: 720..<750)])
+    }
+    await #expect(throws: LorvexCoreError.self) {
+      _ = try await service.saveDayTimesForMcp(date: date, times: [])
+    }
+    let history = try await service.loadTimedTasks(from: date, through: date)
+    #expect(history.map(\.id) == [task.id])
+    #expect(history.first?.plannedTime == original.time)
+    _ = try await service.proposeDayTimes(date: "2026-03-05")
   }
 
   private static func task(_ id: String, _ title: String) -> LorvexTask {

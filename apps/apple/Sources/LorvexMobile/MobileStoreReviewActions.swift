@@ -161,6 +161,9 @@ extension MobileStore {
     let movesReview = source != next && (followsToday || source > next)
     if movesReview, source == previous { editingPastReviewDate = source }
     snapshot.today = updated
+    if let proposal = proposedDayTimes, proposal.date != updated.logicalDay {
+      dismissSuggestedDayTimes()
+    }
     guard movesReview else { return }
 
     // Another refresh or a date pick may arrive while the write is pending.

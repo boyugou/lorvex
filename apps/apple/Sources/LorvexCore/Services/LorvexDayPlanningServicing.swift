@@ -13,7 +13,8 @@ public protocol LorvexDayPlanningServicing: Sendable {
   func loadTimedTasks(from start: String, through end: String) async throws -> [LorvexTask]
 
   /// Suggested times for the tasks on `date` (``DayTimesProposal``), with the
-  /// stored working hours and the day's calendar. Nothing is stored.
+  /// stored working hours and the day's calendar. Planning is available for
+  /// today and future days in the workspace time zone.
   func proposeDayTimes(date: String) async throws -> DayTimesProposal
 
   /// A suggestion with per-call options: `workingHoursStart` and
@@ -31,6 +32,7 @@ public protocol LorvexDayPlanningServicing: Sendable {
   /// task is planned for `date` and takes its time, and every other unfinished
   /// task timed on `date` loses its time and keeps its planned date. Finished
   /// tasks keep their times as the day's record. Every listed task must be
-  /// unfinished and appear once. Returns the day's timed tasks in start order.
+  /// unfinished and appear once. The day must still be today or later when
+  /// the write runs. Returns the day's timed tasks in start order.
   func saveDayTimes(date: String, times: [LorvexTaskTime]) async throws -> [LorvexTask]
 }

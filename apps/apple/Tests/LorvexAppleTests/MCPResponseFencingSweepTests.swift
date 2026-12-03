@@ -621,7 +621,8 @@ struct MCPResponseFencingSweepTests {
   @Test("every tool fences each user-text field of a dataset it stores, rewrites, refuses, and reads")
   func toolsFenceStoredText() async throws {
     let recorder = Recorder()
-    let (registry, service) = try mcpInMemoryRegistryWithService()
+    let now = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-05-28"))
+    let (registry, service) = try mcpInMemoryRegistryWithService(wallClock: { now })
     let caller = Caller(registry: registry, recorder: recorder)
     let data = try await buildDataset(caller, service)
 
@@ -631,7 +632,7 @@ struct MCPResponseFencingSweepTests {
     }
 
     // The writes that end records run against a copy of the dataset.
-    let (spareRegistry, spareService) = try mcpInMemoryRegistryWithService()
+    let (spareRegistry, spareService) = try mcpInMemoryRegistryWithService(wallClock: { now })
     let spare = Caller(registry: spareRegistry, recorder: recorder)
     try await consumeDataset(spare, try await buildDataset(spare, spareService))
 

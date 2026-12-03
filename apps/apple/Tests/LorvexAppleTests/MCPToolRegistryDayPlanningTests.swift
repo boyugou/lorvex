@@ -13,7 +13,7 @@ struct DayPlanningToolTests {
   @Test("propose_daily_schedule suggests without saving; save_daily_schedule stores the times")
   func proposeSaveReadRoundTrip() async throws {
     let registry = try mcpInMemoryRegistry()
-    let date = "2026-05-24"
+    let date = seedToday(addingDays: 7)
     let taskID = try await createPlannedTaskID(registry, title: "Scheduled task", date: date)
 
     let proposed = try await mcpRegistryCall(
@@ -50,7 +50,7 @@ struct DayPlanningToolTests {
   @Test("an empty times array clears the day's times and keeps the tasks on the day")
   func emptySaveClearsTimes() async throws {
     let registry = try mcpInMemoryRegistry()
-    let date = "2026-05-24"
+    let date = seedToday(addingDays: 7)
     let taskID = try await createPlannedTaskID(registry, title: "Timed then cleared", date: date)
     _ = try await mcpRegistryCall(
       registry, tool: "save_daily_schedule",
@@ -73,7 +73,7 @@ struct DayPlanningToolTests {
   @Test("save_daily_schedule rejects a time that ends before it starts")
   func saveRejectsInvertedTime() async throws {
     let registry = try mcpInMemoryRegistry()
-    let date = "2026-05-24"
+    let date = seedToday(addingDays: 7)
     let taskID = try await createPlannedTaskID(registry, title: "Backwards time", date: date)
 
     let result = try await mcpRegistryCall(
@@ -82,6 +82,21 @@ struct DayPlanningToolTests {
 
     #expect(result.isError == true)
     #expect(try await timedTaskIDs(registry, date: date).isEmpty)
+  }
+
+  @Test("past schedules stay readable and refuse new suggestions and replacements")
+  func pastScheduleIsReadOnly() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let past = seedToday(addingDays: -7)
+    let proposed = try await mcpRegistryCall(
+      registry, tool: "propose_daily_schedule", arguments: ["date": .string(past)])
+    expectMCPStructuredError(proposed, code: "validation", tool: "propose_daily_schedule")
+    let cleared = try await mcpRegistryCall(
+      registry, tool: "save_daily_schedule", arguments: ["date": .string(past), "times": .array([])])
+    expectMCPStructuredError(cleared, code: "validation", tool: "save_daily_schedule")
+    let history = try await mcpRegistryCall(
+      registry, tool: "get_daily_schedule", arguments: ["date": .string(past)])
+    #expect(history.isError != true)
   }
 
   @Test("get_daily_schedule reads today when no date is given")
@@ -99,7 +114,7 @@ struct DayPlanningToolTests {
   @Test("propose_daily_schedule describes device events only as far as calendar access allows")
   func proposalHonorsCalendarAccess() async throws {
     let (registry, service) = try mcpInMemoryRegistryWithService()
-    let date = "2026-06-24"
+    let date = seedToday(addingDays: 7)
     _ = try await service.setPreference(
       key: PreferenceKeys.devCalendarAiAccessMode,
       value: CalendarAiAccessMode.fullDetails.asString)

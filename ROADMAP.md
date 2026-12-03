@@ -271,9 +271,6 @@ person living with the app, and then a decision.
   bookkeeping is not a field restore), and habits and lists. A record whose
   snapshot exceeds the 4000-byte log cap (long notes) cannot be undone from
   the log alone.
-- Suggested times can still be generated and saved for a day that has
-  passed. A date-only Shortcuts picker should keep the day shown on the
-  device; leaving it blank should use the workspace's current day.
 - Quick add, each gap confirmed by a probe or a test:
   - Lines typed in decomposed Unicode are misread in about fifteen languages
     (`ZZCaptureParserFuzzProbeTests`, `FUZZ_NFD`). Low priority in practice:

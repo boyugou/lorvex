@@ -212,11 +212,12 @@ struct MCPToolSweepFixTests {
     let firstID = try #require(first.structuredContent?.objectValue?["id"]?.stringValue)
     let secondID = try #require(second.structuredContent?.objectValue?["id"]?.stringValue)
 
+    let date = seedToday(addingDays: 7)
     let saved = try await mcpRegistryCall(
       fixture.registry,
       tool: "save_daily_schedule",
       arguments: [
-        "date": .string("2026-06-26"),
+        "date": .string(date),
         "times": .array([
           .object([
             "task_id": .string(secondID),
@@ -240,7 +241,7 @@ struct MCPToolSweepFixTests {
     let task = try await mcpRegistryCall(
       fixture.registry, tool: "get_task", arguments: ["id": .string(firstID)])
     let object = task.structuredContent?.objectValue
-    #expect(object?["planned_date"]?.stringValue == "2026-06-26")
+    #expect(object?["planned_date"]?.stringValue == date)
     #expect(object?["planned_start_time"]?.stringValue == "09:00")
     #expect(object?["planned_end_time"]?.stringValue == "09:30")
   }

@@ -16,10 +16,12 @@ func mcpInMemoryRegistry() throws -> ToolRegistry {
 /// ``mcpInMemoryRegistry()`` plus a handle on the backing service, for tests
 /// whose fixtures need core surfaces the MCP tools don't expose (e.g. the
 /// EventKit provider mirror).
-func mcpInMemoryRegistryWithService() throws -> (
+func mcpInMemoryRegistryWithService(
+  wallClock: @escaping @Sendable () -> Date = morningWallClock(in: .current)
+) throws -> (
   registry: ToolRegistry, service: SwiftLorvexCoreService
 ) {
-  let service = try makeInMemoryCore()
+  let service = try SwiftLorvexCoreService.inMemory(wallClock: wallClock)
   return (ToolRegistry(coreBridge: CoreBridgeClient(databasePath: nil, service: service)), service)
 }
 

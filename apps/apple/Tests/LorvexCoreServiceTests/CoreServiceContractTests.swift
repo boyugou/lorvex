@@ -413,14 +413,15 @@ struct CoreServiceContractTests {
   func dayTimesProposalHonorsWorkingHours() async throws {
     let service = try makeService()
     let marker = "contract-sched-hours-\(UUID().uuidString.prefix(8))"
-    let date = "2026-03-04"
+    let date = try await service.getSessionContext().date
+    let plannedDay = try #require(LorvexDateFormatters.ymdUTCAddingDays(date, days: 7))
     let created = try await service.createTask(title: "Task \(marker)", notes: "")
-    try await planForDay(service, taskID: created.id, date: date, minutes: 60)
+    try await planForDay(service, taskID: created.id, date: plannedDay, minutes: 60)
 
     // The override moves the whole suggestion window: the first task starts at
     // the requested opening and the response reports the applied hours.
     let custom = try await service.proposeDayTimes(
-      date: date, workingHoursStart: "10:00", workingHoursEnd: "12:00",
+      date: plannedDay, workingHoursStart: "10:00", workingHoursEnd: "12:00",
       includeCalendarEvents: false)
     #expect(custom.workingHours == 600..<720)
     #expect(custom.placements.first?.task.id == created.id)
@@ -429,7 +430,7 @@ struct CoreServiceContractTests {
     // An invalid override is rejected, not silently ignored.
     await #expect(throws: (any Error).self) {
       _ = try await service.proposeDayTimes(
-        date: date, workingHoursStart: "25:99", workingHoursEnd: nil,
+        date: plannedDay, workingHoursStart: "25:99", workingHoursEnd: nil,
         includeCalendarEvents: nil)
     }
   }
@@ -439,14 +440,15 @@ struct CoreServiceContractTests {
   func dayTimesProposalReadsWorkingHoursPreference() async throws {
     let service = try makeService()
     let marker = "contract-pref-hours-\(UUID().uuidString.prefix(8))"
-    let date = "2026-03-05"
+    let date = try await service.getSessionContext().date
+    let plannedDay = try #require(LorvexDateFormatters.ymdUTCAddingDays(date, days: 7))
     let created = try await service.createTask(title: "Task \(marker)", notes: "")
-    try await planForDay(service, taskID: created.id, date: date, minutes: 30)
+    try await planForDay(service, taskID: created.id, date: plannedDay, minutes: 30)
 
     _ = try await service.setPreference(
       key: "working_hours", value: #"{"start":"08:30","end":"16:00"}"#)
 
-    let proposal = try await service.proposeDayTimes(date: date)
+    let proposal = try await service.proposeDayTimes(date: plannedDay)
     #expect(proposal.workingHours == 510..<960)
     #expect(proposal.placements.first?.time == 510..<540)
   }

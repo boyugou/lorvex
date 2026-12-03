@@ -75,13 +75,14 @@ struct SwiftLorvexCoreServiceValidationTypedTests {
   @Test("a day's times take only open or started tasks")
   func dayTimesRejectUnknownTask() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
+    let day = try await service.getSessionContext().date
     await #expect(
       throws: LorvexCoreError.validation(
         field: "times",
         message: "Task not-a-uuid is not an open or started task, so it cannot take a time.")
     ) {
       _ = try await service.saveDayTimes(
-        date: "2026-07-16",
+        date: day,
         times: [LorvexTaskTime(taskID: "not-a-uuid", time: 540..<600)])
     }
   }

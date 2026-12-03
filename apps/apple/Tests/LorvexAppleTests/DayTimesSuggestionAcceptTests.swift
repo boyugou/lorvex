@@ -126,6 +126,48 @@ struct DayTimesSuggestionAcceptTests {
   }
 
   @MainActor
+  @Test(arguments: [false, true])
+  func anOvernightSuggestionExpiresBeforeEitherButtonCanChangeTasks(moveRemainder: Bool) async throws {
+    let preview = try await makeSeededInMemoryCore()
+    let core = StubCoreService(preview: preview)
+    let initial = try await preview.loadToday()
+    let day = try #require(initial.logicalDay)
+    let id = try #require(initial.tasks.first?.id)
+    _ = try await preview.saveDayTimes(date: day, times: [.init(taskID: id, time: 600..<630)])
+    let task = try await preview.loadTask(id: id)
+    let original = try await preview.loadToday()
+    var next = original
+    next.logicalDay = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: 1))
+    let proposal = DayTimesProposal(
+      date: day, workingHours: 540..<1020, availableMinutes: 480,
+      placements: moveRemainder ? [] : [.init(task: task, time: 720..<750)],
+      unscheduled: moveRemainder ? [task] : [])
+    let mac = AppStore(core: core)
+    mac.today = original
+    mac.proposedDayTimes = proposal
+    let phone = MobileStore(core: core, todayString: { day })
+    await phone.adoptToday(original)
+    phone.proposedDayTimes = proposal
+    core.todayOverride = next
+
+    if moveRemainder {
+      await mac.moveUnscheduledSuggestionToTomorrow()
+      await phone.moveUnscheduledSuggestionToTomorrow()
+    } else {
+      await mac.acceptSuggestedDayTimes(undoManager: nil)
+      await phone.useSuggestedDayTimes()
+    }
+
+    #expect(mac.proposedDayTimes == nil)
+    #expect(phone.proposedDayTimes == nil)
+    #expect(mac.today.logicalDay == next.logicalDay)
+    #expect(phone.snapshot.today.logicalDay == next.logicalDay)
+    #expect(try await preview.loadTask(id: task.id) == task)
+    #expect(mac.errorMessage == nil)
+    #expect(phone.errorMessage == nil)
+  }
+
+  @MainActor
   @Test
   func aSuggestionForADayThatEndedIsDropped() async throws {
     let core = try await makeSeededInMemoryCore()

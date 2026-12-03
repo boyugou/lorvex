@@ -292,6 +292,7 @@ struct MCPIdempotencyEnforcementTests {
   func keyedNoOpDayPlanningMutationsSucceedAndConsumeTheirKey() async throws {
     let registry = try mcpInMemoryRegistry()
 
+    let date = seedToday(addingDays: 7)
     // The date has no timed tasks and no briefing, so both mutations are pure
     // no-ops. A keyed no-op must still commit a durable claim: the host
     // finalizes every keyed non-error result against it, and the consumed key
@@ -299,7 +300,7 @@ struct MCPIdempotencyEnforcementTests {
     let clear = try await mcpRegistryCall(
       registry, tool: "save_daily_schedule",
       arguments: [
-        "date": .string("2026-07-18"),
+        "date": .string(date),
         "times": .array([]),
         "idempotency_key": .string("key-clear-noop"),
       ])
@@ -308,7 +309,7 @@ struct MCPIdempotencyEnforcementTests {
     let briefing = try await mcpRegistryCall(
       registry, tool: "set_daily_briefing",
       arguments: [
-        "date": .string("2026-07-18"),
+        "date": .string(date),
         "briefing": .string(""),
         "idempotency_key": .string("key-briefing-noop"),
       ])
@@ -320,7 +321,7 @@ struct MCPIdempotencyEnforcementTests {
     let replay = try await mcpRegistryCall(
       registry, tool: "save_daily_schedule",
       arguments: [
-        "date": .string("2026-07-18"),
+        "date": .string(date),
         "times": .array([]),
         "idempotency_key": .string("key-clear-noop"),
       ])
@@ -330,7 +331,7 @@ struct MCPIdempotencyEnforcementTests {
     let conflict = try await mcpRegistryCall(
       registry, tool: "save_daily_schedule",
       arguments: [
-        "date": .string("2026-07-19"),
+        "date": .string(seedToday(addingDays: 8)),
         "times": .array([]),
         "idempotency_key": .string("key-clear-noop"),
       ])

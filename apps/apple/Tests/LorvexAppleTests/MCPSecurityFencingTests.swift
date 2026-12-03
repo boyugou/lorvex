@@ -351,6 +351,7 @@ struct MCPSecurityFencingTests {
   func dayPlanningAndHabitReadsFenceUserContent() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()
     defer { cleanup() }
+    let date = seedToday(addingDays: 7)
     let created = try await mcpRegistryCall(
       registry,
       tool: "create_task",
@@ -364,7 +365,7 @@ struct MCPSecurityFencingTests {
       registry,
       tool: "save_daily_schedule",
       arguments: [
-        "date": .string("2026-06-03"),
+        "date": .string(date),
         "times": .array([
           .object([
             "task_id": .string(taskID),
@@ -386,7 +387,7 @@ struct MCPSecurityFencingTests {
     try expectFencedUserString(overview.structuredContent?.objectValue?["briefing"]?.stringValue)
 
     let schedule = try await mcpRegistryCall(
-      registry, tool: "get_daily_schedule", arguments: ["date": .string("2026-06-03")])
+      registry, tool: "get_daily_schedule", arguments: ["date": .string(date)])
     let timed = try #require(
       schedule.structuredContent?.objectValue?["timed_tasks"]?.arrayValue?.first?.objectValue)
     try expectFencedUserString(timed["title"]?.stringValue)

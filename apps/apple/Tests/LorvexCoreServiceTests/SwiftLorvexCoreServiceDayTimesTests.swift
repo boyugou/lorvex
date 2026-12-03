@@ -21,8 +21,9 @@ final class SwiftLorvexCoreServiceDayTimesTests: XCTestCase {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     let schemaSQL = try String(contentsOf: schemaURL, encoding: .utf8)
+    let now = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-07-14"))
     return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()), wallClock: { now })
   }
 
   /// The stored planned date and time of a task, read from its row.

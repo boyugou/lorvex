@@ -159,7 +159,7 @@ struct MCPNoOpHonestyTests {
   func clearDayTimesHonesty() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()
     defer { cleanup() }
-    let date = "2026-06-02"
+    let date = seedToday(addingDays: 7)
 
     // Clearing a day with no times is a no-op: no cleared tasks.
     let empty = try await mcpRegistryCall(
@@ -197,7 +197,7 @@ struct MCPNoOpHonestyTests {
   func dayTimesNoOpWritesNoChangelog() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()
     defer { cleanup() }
-    let date = "2026-06-05"
+    let date = seedToday(addingDays: 7)
 
     func dayChangelogCount(for day: String) async throws -> Int {
       let log = try await mcpRegistryCall(
@@ -207,7 +207,7 @@ struct MCPNoOpHonestyTests {
     }
 
     // Clearing a day that never had times is a pure no-op: no changelog row.
-    let emptyDate = "2026-06-06"
+    let emptyDate = seedToday(addingDays: 8)
     _ = try await mcpRegistryCall(
       registry, tool: "save_daily_schedule",
       arguments: ["date": .string(emptyDate), "times": .array([])])

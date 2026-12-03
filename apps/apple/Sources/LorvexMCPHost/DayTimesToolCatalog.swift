@@ -31,7 +31,7 @@ extension DayPlanningToolCatalog {
       "properties": .object([
         "date": .object([
           "type": .string("string"),
-          "description": .string("YYYY-MM-DD date to plan. Defaults to today."),
+          "description": .string("Today or a future YYYY-MM-DD date in the workspace's time zone. Defaults to today."),
         ]),
         "working_hours_start": .object([
           "type": .string("string"),
@@ -77,7 +77,7 @@ extension DayPlanningToolCatalog {
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
         "date": .object([
           "type": .string("string"),
-          "description": .string("YYYY-MM-DD date the times are for."),
+          "description": .string("Today or a future YYYY-MM-DD date in the workspace's time zone."),
         ]),
         "times": .object([
           "type": .string("array"),

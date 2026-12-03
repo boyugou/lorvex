@@ -232,7 +232,7 @@ func appStoreWorkingHoursPreferenceRoundTripsAndValidates() async throws {
   #expect(loaded.end == "16:15")
 
   // Suggested times fill the saved window.
-  let proposal = try await core.proposeDayTimes(date: "2026-03-06")
+  let proposal = try await core.proposeDayTimes(date: seedToday(addingDays: 7))
   #expect(proposal.workingHours.lowerBound == 8 * 60 + 30)
 
   // An inverted window is rejected and never persisted.

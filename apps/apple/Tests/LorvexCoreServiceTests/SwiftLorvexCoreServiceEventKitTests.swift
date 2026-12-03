@@ -687,12 +687,17 @@ final class SwiftLorvexCoreServiceEventKitTests: XCTestCase {
     XCTAssertNil(afterEvent.notes)
   }
 
+  private func serviceBeforePlannerFixture() throws -> SwiftLorvexCoreService {
+    let now = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-06-01"))
+    return try SwiftLorvexCoreService.inMemory(wallClock: { now })
+  }
+
   /// FIX 2 (read-layer redaction), day-times path: `proposeDayTimes` reads the
   /// effective tier from `device_state` too, so a full-detail provider row at
   /// rest under `busy_only` surfaces in the day's suggestion as untitled busy
   /// time, never the real event title.
   func testDayTimesProposalRedactsSurvivingFullDetailRowUnderBusyTier() async throws {
-    let service = try makeService()
+    let service = try serviceBeforePlannerFixture()
     try await optIntoFullDetailTier(service)
     // Pin the anchor timezone so the event's minute-of-day is deterministic.
     _ = try await service.setPreference(key: PreferenceKeys.prefTimezone, value: "UTC")
@@ -735,7 +740,7 @@ final class SwiftLorvexCoreServiceEventKitTests: XCTestCase {
   func testDayTimesProposalKeepsProvenanceOfOverlappingCanonicalAndProviderEvents()
     async throws
   {
-    let service = try makeService()
+    let service = try serviceBeforePlannerFixture()
     try await optIntoFullDetailTier(service)
     _ = try await service.setPreference(key: PreferenceKeys.prefTimezone, value: "UTC")
     let date = "2026-06-02"

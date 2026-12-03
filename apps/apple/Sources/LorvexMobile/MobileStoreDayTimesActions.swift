@@ -19,7 +19,9 @@ extension MobileStore {
       await adoptToday(try await core.loadToday())
       let date = logicalTodayString
       let timed = try await core.unfinishedTaskTimes(on: date)
-      proposedDayTimes = try await core.proposeDayTimes(date: date)
+      let proposal = try await core.proposeDayTimes(date: date)
+      guard date == logicalTodayString else { return }
+      proposedDayTimes = proposal
       timesWhenDayTimesWereSuggested = timed
     } catch {
       await presentUserFacingError(error)
@@ -35,6 +37,12 @@ extension MobileStore {
   /// suggestion stays under review; with nothing placed, it closes.
   public func moveUnscheduledSuggestionToTomorrow() async {
     guard let proposal = proposedDayTimes, !proposal.unscheduled.isEmpty else { return }
+    do {
+      guard try await currentDay(for: proposal) != nil else { return }
+    } catch {
+      await presentUserFacingError(error)
+      return
+    }
     guard await deferTasksToTomorrow(proposal.unscheduled.map(\.id)) else { return }
     if proposal.placements.isEmpty {
       proposedDayTimes = nil
@@ -50,13 +58,9 @@ extension MobileStore {
   /// A suggestion drawn for a day that has since ended is dropped.
   public func useSuggestedDayTimes() async {
     guard let proposal = proposedDayTimes else { return }
-    guard proposal.date == logicalTodayString else {
-      dismissSuggestedDayTimes()
-      return
-    }
     let times: [LorvexTaskTime]
     do {
-      let current = try await core.loadToday()
+      guard let current = try await currentDay(for: proposal) else { return }
       times = proposal.timesToStore(
         timedWhenSuggested: timesWhenDayTimesWereSuggested,
         timedNow: try await core.unfinishedTaskTimes(on: proposal.date),
@@ -65,7 +69,21 @@ extension MobileStore {
       await presentUserFacingError(error)
       return
     }
+    guard proposedDayTimes == proposal else { return }
     await replaceDayTimes(date: proposal.date, with: times)
+  }
+
+  /// Check the day under review against a fresh workspace snapshot. A
+  /// suspended app can receive a tap before its midnight refresh runs.
+  private func currentDay(for proposal: DayTimesProposal) async throws -> TodaySnapshot? {
+    let updated = try await core.loadToday()
+    guard proposedDayTimes == proposal else { return nil }
+    guard updated.logicalDay == proposal.date else {
+      dismissSuggestedDayTimes()
+      await adoptToday(updated)
+      return nil
+    }
+    return updated
   }
 
   /// Take the times off today's unfinished tasks. The tasks stay on today.

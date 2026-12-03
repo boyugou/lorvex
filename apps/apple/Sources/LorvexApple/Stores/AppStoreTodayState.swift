@@ -12,6 +12,9 @@ extension AppStore {
     let previous = logicalTodayDateString
     let timezoneChanged = todayStorage.today.timezone != updated.timezone
     todayStorage.today = updated
+    if let proposal = proposedDayTimes, proposal.date != updated.logicalDay {
+      dismissSuggestedDayTimes()
+    }
     if timezoneChanged { resetTaskDetailReminderDate() }
 
     if let pinned = dailyReviewStorage.selectedReviewDate {

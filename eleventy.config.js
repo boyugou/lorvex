@@ -41,6 +41,10 @@ module.exports = function (eleventyConfig) {
     return getSwitcherLanguageGroups(languages, currentCode);
   });
 
+  eleventyConfig.addFilter('regionName', (language, country) =>
+    new Intl.DisplayNames([language], { type: 'region' }).of(country)
+  );
+
   const assetUrls = new Map();
   eleventyConfig.on('eleventy.before', () => assetUrls.clear());
   eleventyConfig.addFilter('assetUrl', function (name) {

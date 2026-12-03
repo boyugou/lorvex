@@ -5,14 +5,10 @@ a roadmap. Public copy should describe only behavior that the current Apple
 implementation supports, and unreleased apps must remain labeled as coming
 soon.
 
-Last audited: 2026-09-28 against app repository commit
-`5241e00dc2d4a7a8016191bd566530a67dbb08be` (`origin/main`, build 1.0.0 (24)).
-The Today, scheduling, stored-data, and MCP-count claims were re-audited on
-2026-09-29 against commit `452a859bb74ebb8b15ba4bb037434310dba3ba5b`
-(build 1.0.0 (29)). The release-state, language, and download claims were
-re-audited on 2026-10-02 against commit
-`664c0246323d761a4b0f875fedee15d80cd7174f` (build 1.0.0 (59), the build in
-App Store review and on GitHub).
+Release facts audited on 2026-12-02 against GitHub release `v1.0.2+198`,
+commit `cda4ffa8eeed0d7aa1bac39ea254aa7714024771`, and the US App Store listing.
+The download and changelog templates read `src/_data/releaseFacts.json`.
+Earlier feature audits covered storage, scheduling and calendar behavior.
 
 ## Storage and sync
 
@@ -65,7 +61,7 @@ write-back rows) and `apps/apple/docs/SURFACE_DESIGN.md`.
   days, or a 10,000-entry maximum) or turns it off, which stops recording and
   clears retained entries. Do not claim that every change or every read is
   logged, or that every operation is reversible.
-- The current MCP catalog contains 114 tools. Treat the number as a versioned
+- The current MCP catalog contains 122 tools. Treat the number as a versioned
   implementation fact, not a timeless marketing promise.
 
 App sources: `PRIVACY.md`, `apps/apple/docs/reference/FEATURES.md`, and
@@ -80,12 +76,12 @@ App sources: `PRIVACY.md`, `apps/apple/docs/reference/FEATURES.md`, and
   Screen, and the Mac desktop; a Control Center control; Siri and Shortcuts
   phrases; Spotlight; the Mac menu bar Today view; and keyboard control on Mac
   and iPad.
-- The notarized Mac download requires an Apple silicon Mac and macOS 15 or
-  later. The current iPhone and iPad App Store release and Apple Watch app
-  require iOS and iPadOS 26 and watchOS 26, respectively.
-- The apps are localized into 14 languages: English, Arabic, Simplified and
-  Traditional Chinese, French, Hindi, Italian, Japanese, Korean, Polish,
-  Brazilian Portuguese, Russian, Spanish, and Ukrainian.
+- The notarized Mac download requires Apple silicon and macOS 15 or later.
+  The 1.0.2 (198) build targets iOS and iPadOS 18.0 and watchOS 26.0.
+  On the audit date the US App Store still served iPhone and iPad version 1.0.0
+  with a minimum OS of 26.0. Check the public listing before changing store copy.
+- The released build declares 30 localizations in its mobile Info.plist.
+
 - Version 1.0.0 is the first public release. The Mac app is published as a
   Developer ID-signed, Apple-notarized `.dmg` on the GitHub releases page of
   `github.com/boyugou/lorvex`, under the constant asset name
@@ -134,3 +130,9 @@ Before publishing changed product copy:
 4. Inspect the generated English home, vision, trust, download, privacy, and
    support pages.
 5. Update the audited app commit above when the implementation baseline moves.
+
+After each GitHub release, run `python3 scripts/release-facts.py --write` in the
+site checkout. It reads the tagged app source and public US App Store listing,
+and retains the previous version for the changelog. For a new marketing version,
+add its localized changelog summary to every language file. Build, verify, and
+publish the site with `scripts/deploy.sh`.

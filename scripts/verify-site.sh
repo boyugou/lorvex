@@ -389,6 +389,9 @@ assert_contains_fixed "$SITE_DIR/index.html" "<meta name=\"robots\" content=\"no
 if ! node scripts/verify-language-routing.js; then
   report_failure "saved preferences, browser languages, or legacy URLs do not route correctly"
 fi
+if ! python3 scripts/release-facts.py; then
+  report_failure "download, changelog, or MCP claims differ from published release facts"
+fi
 if ! python3 scripts/verify-app-languages.py; then
   report_failure "website languages differ from the app's declared localizations"
 fi

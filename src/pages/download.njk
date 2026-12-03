@@ -25,6 +25,7 @@ pageId: download
           <div class="release-tag release-available">{{ "download.direct_tag" | t(lang.code) }}</div>
         </div>
         <p class="release-note">{{ "download.mobile_note" | t(lang.code) }}</p>
+        <p>App Store ({{ lang.code | regionName("US") }}) · {{ releaseFacts.usStoreVersion }} · iOS / iPadOS {{ releaseFacts.usStoreMinimumOS }}+</p>
         <div class="actions">
           <a class="btn primary" href="{{ distribution.iosAppStore }}">App Store</a>
         </div>
@@ -38,7 +39,8 @@ pageId: download
           <div class="release-name">{{ "download.direct_name" | t(lang.code) }}</div>
           <div class="release-tag release-available">{{ "download.direct_tag" | t(lang.code) }}</div>
         </div>
-        <p class="release-note">{{ "download.direct_note" | t(lang.code) }}</p>
+        <p>macOS · {{ releaseFacts.version }} ({{ releaseFacts.build }})</p>
+        <p class="release-note">{{ "download.direct_note" | t(lang.code) | replace("{macOS}", releaseFacts.macOS) }}</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/boyugou/lorvex/releases/latest/download/Lorvex-macOS-arm64.dmg">{{ "download.direct_btn" | t(lang.code) }}</a>
           <a class="btn" href="https://github.com/boyugou/lorvex/releases/latest">{{ "download.direct_notes_btn" | t(lang.code) }}</a>

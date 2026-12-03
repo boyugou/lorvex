@@ -16,6 +16,20 @@ pageId: changelog
     <p class="lead">{{ "changelog.lead" | t(lang.code) }}</p>
 
     <div class="changelog-entries">
+      {% for release in [releaseFacts].concat(releaseFacts.previousReleases) %}
+      <article class="cl-entry">
+        <div class="cl-version-bar">
+          <span class="cl-version">{{ release.version }} ({{ release.build }})</span>
+          <span class="cl-date"><time datetime="{{ release.date }}">{{ release.date }}</time> · GitHub</span>
+        </div>
+        <h2 class="cl-title">{{ "download.direct_name" | t(lang.code) }}</h2>
+        <p>{{ ("changelog.v" ~ (release.version | replace(".", "_")) ~ "_summary") | t(lang.code) }}</p>
+        <div class="actions">
+          <a class="btn" href="{{ release.url }}">{{ "download.direct_notes_btn" | t(lang.code) }}</a>
+        </div>
+      </article>
+      {% endfor %}
+
       <article class="cl-entry">
         <div class="cl-version-bar">
           <span class="cl-version">1.0.0</span>

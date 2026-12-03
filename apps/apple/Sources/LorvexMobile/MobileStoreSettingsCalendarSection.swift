@@ -22,7 +22,7 @@ struct MobileStoreSettingsCalendarSection: View {
   var body: some View {
     Section {
       Toggle(isOn: eventKitEnabledBinding) {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           Text(
             String(
               localized: "settings.calendar.mirror_device_calendars",
@@ -184,13 +184,13 @@ struct MobileStoreSettingsCalendarSection: View {
     } else {
       ForEach(calendars) { calendar in
         Toggle(isOn: mirrorBinding(for: calendar.id)) {
-          HStack(spacing: 10) {
+          HStack(spacing: LorvexDesign.Spacing.s) {
             Circle()
               .fill(calendarSwatchColor(for: calendar.id))
               .frame(width: 12, height: 12)
               .overlay(Circle().stroke(.secondary.opacity(0.35), lineWidth: 0.5))
               .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
               Text(userContent: calendar.title)
               if let sourceTitle = calendar.sourceTitle {
                 Text(sourceTitle)

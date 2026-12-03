@@ -38,7 +38,7 @@ public struct LorvexFactsLine: View {
   }
 
   private func lines(splitAt split: Int) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       row(from: 0, to: split)
       row(from: split, to: facts.count)
     }
@@ -48,7 +48,7 @@ public struct LorvexFactsLine: View {
   /// wider than the line. The layout of last resort, so it takes whatever
   /// width it is given and grows downward.
   private var factPerLine: some View {
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       if facts.count > 0 { Text(verbatim: facts[0]) }
       if facts.count > 1 { Text(verbatim: facts[1]) }
       if facts.count > 2 { Text(verbatim: facts[2]) }
@@ -58,7 +58,7 @@ public struct LorvexFactsLine: View {
   }
 
   private func row(from start: Int, to end: Int) -> some View {
-    HStack(spacing: 4) {
+    HStack(spacing: LorvexDesign.Spacing.xs) {
       if start < end { fact(start, leadingDot: false) }
       if start + 1 < end { fact(start + 1, leadingDot: true) }
       if start + 2 < end { fact(start + 2, leadingDot: true) }

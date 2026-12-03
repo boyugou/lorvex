@@ -175,7 +175,7 @@ private struct AppearancePreviewCanvas: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      HStack(spacing: 3) {
+      HStack(spacing: LorvexDesign.Spacing.xxs) {
         Circle().fill(Color.red.opacity(0.85)).frame(width: 5, height: 5)  // lorvex-design-token: allow
         Circle().fill(Color.yellow.opacity(0.85)).frame(width: 5, height: 5)  // lorvex-design-token: allow
         Circle().fill(Color.green.opacity(0.85)).frame(width: 5, height: 5)  // lorvex-design-token: allow
@@ -185,7 +185,7 @@ private struct AppearancePreviewCanvas: View {
       .frame(height: 14)
       .background(barColor)
 
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Capsule().fill(lineColor).frame(width: 34, height: 4)
         Capsule().fill(lineColor.opacity(0.6)).frame(width: 48, height: 4)
         Capsule().fill(lineColor.opacity(0.6)).frame(width: 40, height: 4)

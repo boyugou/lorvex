@@ -213,7 +213,7 @@ extension CalendarWeekGridView {
   private func allDayTaskPill(_ task: LorvexTask, on day: CalendarGridDay) -> some View {
     let isDone = task.status == .completed
     let isOverdue = store.isOverdue(task)
-    return HStack(spacing: 3) {
+    return HStack(spacing: LorvexDesign.Spacing.xxs) {
       taskCompletionCircle(for: task)
         .accessibilityIdentifier("calendar.allDay.task.complete")
       Text(task.title)
@@ -229,7 +229,7 @@ extension CalendarWeekGridView {
           .accessibilityHidden(true)
       }
     }
-    .padding(.leading, 3)
+    .padding(.leading, LorvexDesign.Spacing.xs)
     .padding(.trailing, LorvexDesign.Spacing.sm)
     .padding(.vertical, LorvexDesign.Spacing.xxs)
     .frame(maxWidth: .infinity, alignment: .leading)

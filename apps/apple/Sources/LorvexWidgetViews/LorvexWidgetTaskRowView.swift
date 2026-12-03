@@ -81,7 +81,7 @@ struct WidgetLeadLine: View {
   var wraps = false
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 3) {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xxs) {
       if let delegation = lead.delegation {
         WidgetDelegationGlyph(marker: delegation)
       }
@@ -145,9 +145,9 @@ struct WidgetLeadBlock: View {
   var titleLines: Int = 1
 
   var body: some View {
-    HStack(alignment: .center, spacing: 12) {
+    HStack(alignment: .center, spacing: LorvexDesign.Spacing.s) {
       WidgetLeadRing(lead: lead, diameter: ringDiameter)
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         link(lead.urlString) {
           Text(userContent: lead.title)
             .font(titleFont)
@@ -159,7 +159,7 @@ struct WidgetLeadBlock: View {
             .privacySensitive()
         }
         if label != nil || lead.line != nil {
-          HStack(alignment: .firstTextBaseline, spacing: 4) {
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
             if let label {
               Text(label)
                 .font(WidgetType.label)
@@ -213,7 +213,7 @@ struct WidgetTaskRowView: View {
 
   var body: some View {
     // 12pt after a lead-width column is the lead block's ring-to-title gap.
-    HStack(spacing: leadRingDiameter == nil ? 0 : 12) {
+    HStack(spacing: leadRingDiameter == nil ? 0 : LorvexDesign.Spacing.s) {
       WidgetActionButton(
         intent: WidgetCompleteTaskIntent(taskID: row.id, title: row.title),
         systemName: WidgetPriorityMarking.circleGlyph(
@@ -245,7 +245,7 @@ struct WidgetTaskRowView: View {
     // Absolute colors, not the hierarchical styles: the enclosing `Link` sets
     // the foreground to the accent, so a hierarchical level would resolve to
     // a shade of blue instead of the label colors.
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
       Text(row.title)
         .font(WidgetType.row)
         .foregroundStyle(Color.primary)
@@ -253,7 +253,7 @@ struct WidgetTaskRowView: View {
         .privacySensitive()
       Spacer(minLength: 0)
       if row.delegation != nil || row.metadata != nil {
-        HStack(alignment: .firstTextBaseline, spacing: 3) {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xxs) {
           if let delegation = row.delegation {
             WidgetDelegationGlyph(marker: delegation)
           }
@@ -314,7 +314,7 @@ struct WidgetFootLine: View {
   var shownRowCount: Int?
 
   var body: some View {
-    HStack(spacing: 8) {
+    HStack(spacing: LorvexDesign.Spacing.s) {
       if let facts {
         Text(facts)
           .font(WidgetType.foot)

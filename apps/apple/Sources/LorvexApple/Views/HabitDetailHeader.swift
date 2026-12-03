@@ -148,7 +148,7 @@ struct HabitDetailHeader: View {
       segments: habit.ringSegments,
       action: ringTapped
     )
-    .padding(.top, 2)
+    .padding(.top, LorvexDesign.Spacing.xxs)
     .help(ringAction.label(for: habit))
     .accessibilityLabel(ringAction.label(for: habit))
     .accessibilityValue(habit.isSkipped ? HabitSkipText.skippedToday : "")

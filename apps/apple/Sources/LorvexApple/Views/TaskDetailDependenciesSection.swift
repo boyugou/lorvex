@@ -159,7 +159,7 @@ private struct TaskDetailDependencyRow: View {
       removeButton
     }
     .padding(.leading, LorvexDesign.Spacing.s)
-    .padding(.vertical, 6)
+    .padding(.vertical, LorvexDesign.Spacing.sm)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
@@ -190,7 +190,7 @@ private struct TaskDetailDependencyRow: View {
   }
 
   private func summary(_ task: LorvexTask) -> some View {
-    VStack(alignment: .leading, spacing: 1) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       Text(userContent: task.title)
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(task.status.isResolved ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
@@ -356,7 +356,7 @@ private struct TaskDetailDependencyPicker: View {
       onSelect(task)
       dismiss()
     } label: {
-      VStack(alignment: .leading, spacing: 1) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(task.title)
           .font(LorvexDesign.Typography.primaryText)
           .foregroundStyle(.primary)

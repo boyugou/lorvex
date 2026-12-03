@@ -171,7 +171,7 @@ struct ListCatalogRow: View {
         )
       )
 
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(list.displayName)
           .font(LorvexDesign.Typography.primaryEmphasis)
           .foregroundStyle(.primary)

@@ -15,7 +15,7 @@ struct DraftSheetHeader: View {
         .background(.tint.opacity(0.10), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
         .accessibilityHidden(true)
 
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(title)
           .font(LorvexDesign.Typography.primaryEmphasis)
         Text(subtitle)

@@ -17,7 +17,7 @@ public struct ImportSummaryView: View {
   }
 
   public var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       ForEach(lines) { line in
         switch line.style {
         case .headline(let systemImage):
@@ -28,10 +28,10 @@ public struct ImportSummaryView: View {
           Text(line.text)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(Self.style(line.tone))
-            .padding(.top, 4)
+            .padding(.top, LorvexDesign.Spacing.xs)
         case .item:
           // The bullet stands apart so a wrapped name hangs under its first line.
-          HStack(alignment: .firstTextBaseline, spacing: 4) {
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
             Text(verbatim: "•")
             Text(line.text)
           }

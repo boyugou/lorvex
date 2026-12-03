@@ -40,12 +40,12 @@
 
     var body: some View {
       ScrollView {
-        VStack(alignment: .leading, spacing: 28) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xl) {
           ForEach(sections, id: \.self) { section in
             self.section(section)
           }
         }
-        .padding(24)
+        .padding(LorvexDesign.Spacing.l)
       }
       .background(LorvexDesign.Palette.groupedBackground)
     }
@@ -55,11 +55,11 @@
       switch section {
       case .today:
         group("Today · small") {
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             cell("running", 158, 158) { LorvexWidgetView(model: Sample.model(.systemSmall)) }
             cell("next", 158, 158) { LorvexWidgetView(model: Sample.model(.systemSmall, at: Sample.earlyClock)) }
           }
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             cell("open day", 158, 158) { LorvexWidgetView(model: Sample.openDayModel(.systemSmall)) }
             cell("all done", 158, 158) { LorvexWidgetView(model: Sample.emptyModel(.systemSmall)) }
           }
@@ -72,7 +72,7 @@
         }
       case .large:
         group("Today · large") {
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             cell("systemLarge", 338, 354) { LorvexWidgetView(model: Sample.model(.systemLarge)) }
           }
           cell("systemLarge · open day", 338, 354) {
@@ -81,7 +81,7 @@
         }
       case .lock:
         group("Today · Lock Screen") {
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             accessoryCell("circular", 72, 72) {
               LorvexWidgetView(model: Sample.model(.accessoryCircular))
             }
@@ -92,7 +92,7 @@
               LorvexWidgetView(model: Sample.model(.accessoryCircular, at: Sample.earlyClock))
             }
           }
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             accessoryCell("rectangular", 170, 72) {
               LorvexWidgetView(model: Sample.model(.accessoryRectangular))
             }
@@ -109,7 +109,7 @@
         }
       case .more:
         group("Habits") {
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             cell("habits · small", 158, 158) {
               HabitsWidgetView(habits: Sample.habits, family: .systemSmall)
             }
@@ -125,7 +125,7 @@
           }
         }
         group("Progress") {
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             cell("progress · small", 158, 158) {
               ProgressWidgetView(snapshot: Sample.progressSnapshot, family: .systemSmall)
             }
@@ -133,7 +133,7 @@
               ProgressWidgetView(snapshot: Sample.finishedSnapshot, family: .systemSmall)
             }
           }
-          HStack(alignment: .top, spacing: 16) {
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             accessoryCell("progress · circular", 72, 72) {
               ProgressWidgetView(snapshot: Sample.progressSnapshot, family: .accessoryCircular)
             }
@@ -149,7 +149,7 @@
 
     @ViewBuilder
     private func group(_ title: String, @ViewBuilder _ content: () -> some View) -> some View {
-      VStack(alignment: .leading, spacing: 14) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         Text(title).font(.title3.weight(.semibold))
         content()
       }
@@ -159,12 +159,12 @@
       _ title: String, _ width: CGFloat, _ height: CGFloat,
       @ViewBuilder _ content: () -> some View
     ) -> some View {
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
         Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
         // The widget views draw inside WidgetKit's content margins and add
         // none of their own; 16pt is the system's margin on iPhone and iPad.
         content()
-          .padding(16)
+          .padding(LorvexDesign.Spacing.cardPadding)
           .frame(width: width, height: height, alignment: .top)
           .background(LorvexDesign.Palette.card)
           .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -176,11 +176,11 @@
       _ title: String, _ width: CGFloat, _ height: CGFloat,
       @ViewBuilder _ content: () -> some View
     ) -> some View {
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
         Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
         content()
           .frame(width: width, height: height)
-          .padding(10)
+          .padding(LorvexDesign.Spacing.s)
           .background(Color.black, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
           .environment(\.colorScheme, .dark)
       }

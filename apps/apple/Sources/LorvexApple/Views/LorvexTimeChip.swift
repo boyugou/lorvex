@@ -215,8 +215,8 @@ struct LorvexTimeChipPopover: View {
 
   private func grid<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
     LazyVGrid(
-      columns: Array(repeating: GridItem(.fixed(Self.cellSize), spacing: 2), count: 6),
-      spacing: 2,
+      columns: Array(repeating: GridItem(.fixed(Self.cellSize), spacing: LorvexDesign.Spacing.xxs), count: 6),
+      spacing: LorvexDesign.Spacing.xxs,
       content: content
     )
   }

@@ -23,7 +23,7 @@ struct MobileHabitSummary: View {
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       MobileIconTile(symbol: habit.tileSymbol, tint: habit.tileTint, size: 30)
-      VStack(alignment: .leading, spacing: 3) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: habit.name)
           .font(.body)
           .foregroundStyle(habit.isSkipped ? AnyShapeStyle(.secondary) : AnyShapeStyle(.foreground))

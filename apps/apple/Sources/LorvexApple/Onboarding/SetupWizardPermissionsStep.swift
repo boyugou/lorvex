@@ -77,7 +77,7 @@ private struct PermissionRequestRow: View {
         .frame(width: Self.iconWidth)
         .foregroundStyle(.tint)
         .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(title).fontWeight(.medium)
         Text(description)
           .font(LorvexDesign.Typography.tertiaryText)
@@ -88,7 +88,7 @@ private struct PermissionRequestRow: View {
       statusOrAction
     }
     .padding(.horizontal, Self.horizontalPadding)
-    .padding(.vertical, 10)
+    .padding(.vertical, LorvexDesign.Spacing.s)
   }
 
   @ViewBuilder

@@ -58,7 +58,7 @@ public struct HabitsWidgetView: View {
   }
 
   private func content(rows: Int, ringDiameter: CGFloat) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       header
       if habits.isEmpty {
         Text("widget.empty.no_habits", bundle: WidgetL10n.bundle)
@@ -82,7 +82,7 @@ public struct HabitsWidgetView: View {
   }
 
   private func headerRow(showsSeal: Bool) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 6) {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
       Text("widget.habits.title", bundle: WidgetL10n.bundle)
         .font(WidgetType.label)
         .foregroundStyle(LorvexDesign.Palette.accent)
@@ -122,7 +122,7 @@ public struct HabitsWidgetView: View {
   /// Swift 6's isolation check.
   private func grid(rows: Int, ringDiameter: CGFloat) -> some View {
     let tiles = HabitsWidgetLayout.tiles(habits, capacity: rows * columnCount)
-    return VStack(alignment: .leading, spacing: 8) {
+    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       gridRow(0, tiles: tiles, ringDiameter: ringDiameter)
       if tiles.count > columnCount {
         gridRow(1, tiles: tiles, ringDiameter: ringDiameter)
@@ -135,7 +135,7 @@ public struct HabitsWidgetView: View {
     _ row: Int, tiles: [HabitsWidgetLayout.Tile], ringDiameter: CGFloat
   ) -> some View {
     let first = row * columnCount
-    return HStack(alignment: .top, spacing: 6) {
+    return HStack(alignment: .top, spacing: LorvexDesign.Spacing.sm) {
       cell(first, tiles: tiles, ringDiameter: ringDiameter)
       cell(first + 1, tiles: tiles, ringDiameter: ringDiameter)
       if columnCount > 2 {

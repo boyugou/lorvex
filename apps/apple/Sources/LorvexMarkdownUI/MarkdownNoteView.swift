@@ -51,7 +51,7 @@ public struct MarkdownNoteView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
             ForEach(Array(note.renderedBlocks.enumerated()), id: \.offset) { _, block in
                 blockView(block)
             }
@@ -69,9 +69,9 @@ public struct MarkdownNoteView: View {
             Text(userContent: text)
                 .fixedSize(horizontal: false, vertical: true)
         case let .unorderedList(items):
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
                         Image(systemName: "circle.fill")
                             .font(.caption2)
                             .minimumScaleFactor(0.8)
@@ -82,9 +82,9 @@ public struct MarkdownNoteView: View {
                 }
             }
         case let .orderedList(start, items):
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
                 ForEach(Array(items.enumerated()), id: \.offset) { offset, item in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
                         Text("\(start + offset).")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
@@ -99,7 +99,7 @@ public struct MarkdownNoteView: View {
         case let .table(headers, rows):
             tableView(headers: headers, rows: rows)
         case let .code(language, text):
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
                 if let language, !language.isEmpty {
                     Text(language.uppercased())
                         .font(.caption2.weight(.semibold))
@@ -107,13 +107,13 @@ public struct MarkdownNoteView: View {
                 }
                 Text(userContent: text)
                     .font(.system(.body, design: .monospaced))
-                    .padding(10)
+                    .padding(LorvexDesign.Spacing.s)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
             }
         case let .quote(text):
             Text(userContent: text)
-                .padding(.leading, 10)
+                .padding(.leading, LorvexDesign.Spacing.s)
                 .overlay(alignment: .leading) {
                     Rectangle()
                         .fill(.tertiary)

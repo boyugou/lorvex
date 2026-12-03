@@ -126,7 +126,7 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
 
   /// The title over its time line.
   private func stacked(titleLines: Int, time: String) -> some View {
-    VStack(alignment: .leading, spacing: 1) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.hairline) {
       titleText.lineLimit(titleLines)
       ViewThatFits(in: .horizontal) {
         if let range { timeText(range) }

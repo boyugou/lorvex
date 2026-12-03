@@ -45,12 +45,12 @@ struct MobileTaskMetadataLine: View {
   }
 
   private var oneLine: some View {
-    HStack(spacing: 5) {
+    HStack(spacing: LorvexDesign.Spacing.xs) {
       if let delegation {
         // The hand-off leads: whether the assistant holds the task, or has
         // replied and waits on the person, is the first thing to read. It
         // keeps its whole width; the items after it give way first.
-        HStack(spacing: 4) {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
           Image(systemName: LorvexTaskDelegationMarker.systemImage).accessibilityHidden(true)
           Text(MobileTaskDisplayText.delegation(delegation))
         }
@@ -63,7 +63,7 @@ struct MobileTaskMetadataLine: View {
         if delegation != nil { separator }
         // The time leads the task's own facts: on Today it is when the work
         // happens.
-        HStack(spacing: 4) {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
           Image(systemName: "clock").accessibilityHidden(true)
           Text(verbatim: timeLabel).monospacedDigit()
         }
@@ -72,7 +72,7 @@ struct MobileTaskMetadataLine: View {
       }
       if let dueLabel {
         if delegation != nil || timeLabel != nil { separator }
-        HStack(spacing: 4) {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
           Image(systemName: dueSymbol).accessibilityHidden(true)
           Text(verbatim: dueLabel).monospacedDigit()
         }
@@ -89,7 +89,7 @@ struct MobileTaskMetadataLine: View {
         LorvexWholeLabelsLine(
           calmLabels,
           leadingSeparator: delegation != nil || timeLabel != nil || dueLabel != nil || repeats,
-          spacing: 5)
+          spacing: LorvexDesign.Spacing.xs)
       }
     }
     .lineLimit(1)

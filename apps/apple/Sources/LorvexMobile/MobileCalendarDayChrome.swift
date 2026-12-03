@@ -47,7 +47,7 @@ struct MobileCalendarColumnHeaders: View {
         }
       }
     }
-    .padding(.vertical, 4)
+    .padding(.vertical, LorvexDesign.Spacing.xs)
     .fixedSize(horizontal: false, vertical: true)
   }
 
@@ -67,12 +67,12 @@ struct MobileCalendarColumnHeaders: View {
       .background { if isToday && circlesToday { Circle().fill(.tint) } }
     return Group {
       if sidewaysPhone {
-        HStack(spacing: 4) {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
           weekday
           number
         }
       } else {
-        VStack(spacing: 2) {
+        VStack(spacing: LorvexDesign.Spacing.xxs) {
           weekday
           number
         }
@@ -172,7 +172,7 @@ struct MobileCalendarAllDayStrip: View {
         .mobileCalendarPageReachability()
       ForEach(columns) { day in
         let isFree = day.allDayEvents.isEmpty && day.scheduledTasks.isEmpty
-        VStack(spacing: 3) {
+        VStack(spacing: LorvexDesign.Spacing.xxs) {
           ForEach(day.allDayEvents) { event in
             allDayPill(
               title: event.title, time: isCompact ? nil : event.pillTimeLabel(on: day.dayKey),
@@ -212,7 +212,7 @@ struct MobileCalendarAllDayStrip: View {
           }
         }
         .frame(maxWidth: .infinity, minHeight: cellMinHeight, alignment: .topLeading)
-        .padding(.horizontal, 3)
+        .padding(.horizontal, LorvexDesign.Spacing.xxs)
         .contentShape(Rectangle())
         .background {
           if dropTargetedDay == day.date {
@@ -234,7 +234,7 @@ struct MobileCalendarAllDayStrip: View {
         .mobileCalendarPageReachability(hidden: isFree)
       }
     }
-    .padding(.vertical, hasContent ? 5 : 2)
+    .padding(.vertical, hasContent ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.xxs)
     .frame(minHeight: 24)
   }
 
@@ -250,7 +250,7 @@ struct MobileCalendarAllDayStrip: View {
     let isDone = task.status == .completed
     let isOverdue = LorvexTaskSections.isOverdue(task, logicalDay: logicalDay)
     let toggleLabel = MobileTaskActionCopy.completionToggle(isDone: isDone)
-    return HStack(spacing: 2) {
+    return HStack(spacing: LorvexDesign.Spacing.xxs) {
       if !isCompact {
         MobileCalendarTaskRing(isDone: isDone, font: LorvexDesign.Typography.tertiaryText, width: 18) {
           onToggleTask(task)
@@ -272,7 +272,9 @@ struct MobileCalendarAllDayStrip: View {
           .foregroundStyle(LorvexDesign.Palette.overdue)
       }
     }
-    .padding(.leading, isCompact ? 4 : 2).padding(.trailing, isCompact ? 2 : 6).padding(.vertical, 2)
+    .padding(.leading, isCompact ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.xxs)
+    .padding(.trailing, isCompact ? LorvexDesign.Spacing.xxs : LorvexDesign.Spacing.sm)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
     .frame(maxWidth: .infinity, alignment: .leading)
     .lorvexCalendarTaskSurface(isDone: isDone, cornerRadius: LorvexDesign.Radius.s)
     .contentShape(Rectangle())
@@ -316,7 +318,8 @@ struct MobileCalendarAllDayStrip: View {
   private func allDayPill(title: String, time: String?, color: Color) -> some View {
     LorvexCalendarStripLabel(title: title, time: time)
       .font(isCompact ? LorvexDesign.CalendarMetrics.compactBlockText : LorvexDesign.Typography.tertiaryText)
-      .padding(.horizontal, isCompact ? 4 : 6).padding(.vertical, 2)
+      .padding(.horizontal, isCompact ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.sm)
+      .padding(.vertical, LorvexDesign.Spacing.xxs)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(color.opacity(0.18), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
       .overlay(alignment: .leading) {

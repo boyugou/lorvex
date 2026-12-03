@@ -66,6 +66,6 @@ struct DetachedWindowLoadingView: View {
         .accessibilityIdentifier("detachedWindow.loading")
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .padding(40)
+    .padding(LorvexDesign.Spacing.xl)
   }
 }

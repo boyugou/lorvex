@@ -23,7 +23,7 @@ struct LorvexWatchDeliveryStatusSection: View {
         }
 
         ForEach(store.deliveryStatus.rejectedCommands) { command in
-          VStack(alignment: .leading, spacing: 5) {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
             Label(
               LorvexWatchCalmCopy.notApplied(command.mutation),
               systemImage: "exclamationmark.circle"

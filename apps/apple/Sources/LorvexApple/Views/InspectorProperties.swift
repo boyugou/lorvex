@@ -324,7 +324,7 @@ private struct InspectorPropertyRowLabel: View {
         .fixedSize(horizontal: false, vertical: true)
     }
     .padding(.horizontal, LorvexDesign.Spacing.xs)
-    .padding(.vertical, 6)
+    .padding(.vertical, LorvexDesign.Spacing.sm)
     .background(
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
         .fill(.quaternary.opacity(isActive ? 1 : isHovering ? 0.6 : 0)))

@@ -1314,7 +1314,7 @@ RULES = [
     ('contains', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), '.onHover { isHovering = $0 }'),
     ('contains', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), 'Divider()'),
     ('contains', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), '.opacity(0.45)'),
-    ('contains', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), '.padding(.bottom, 8)'),
+    ('contains', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), '.padding(.bottom, LorvexDesign.Spacing.s)'),
     ('absent', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), 'private struct SidebarUtilityFooterLabel: View'),
     ('absent', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), 'titlebarClearance'),
     ('absent', ('join', ['Sources/LorvexApple/Views/SidebarView.swift', 'Sources/LorvexApple/Views/SidebarComponents.swift', 'Sources/LorvexApple/Views/SidebarListSection.swift']), 'Text("Lorvex")'),

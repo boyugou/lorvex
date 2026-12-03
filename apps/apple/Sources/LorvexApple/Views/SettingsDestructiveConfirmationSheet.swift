@@ -22,8 +22,8 @@ struct SettingsDestructiveConfirmationSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      HStack(alignment: .top, spacing: 12) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+      HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
         Image(systemName: systemImage)
           .font(LorvexDesign.Typography.screenTitle.weight(.medium))
           .foregroundStyle(LorvexDesign.Palette.destructive)
@@ -58,7 +58,7 @@ struct SettingsDestructiveConfirmationSheet: View {
         .accessibilityIdentifier("\(accessibilityIdentifierPrefix).confirm")
       }
     }
-    .padding(20)
+    .padding(LorvexDesign.Spacing.l)
     .frame(width: 440)
   }
 }

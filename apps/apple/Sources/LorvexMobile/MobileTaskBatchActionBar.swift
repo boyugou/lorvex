@@ -133,7 +133,7 @@ struct MobileTaskBatchActionBar: View {
   }
 
   private func actionLabel(_ label: LocalizedStringResource, systemImage: String) -> some View {
-    VStack(spacing: 3) {
+    VStack(spacing: LorvexDesign.Spacing.xxs) {
       Image(systemName: systemImage)
         .font(.title3)
         .frame(height: iconHeight)

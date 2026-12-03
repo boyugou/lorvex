@@ -70,7 +70,7 @@ extension CalendarWeekGridView {
         }
       }
     }
-    .padding(.leading, 3)
+    .padding(.leading, LorvexDesign.Spacing.xs)
     .padding(
       .trailing,
       isCompact ? CalendarEventBlockMetrics.compactTrailingPadding : CalendarEventBlockMetrics.horizontalPadding

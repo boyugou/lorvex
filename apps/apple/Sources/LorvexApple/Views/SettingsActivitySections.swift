@@ -219,7 +219,7 @@ struct RuntimeEntryRow: View {
   var fallbackDetail: String?
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(displayTitle)
           .lineLimit(2)

@@ -12,9 +12,9 @@ struct AccessoryRectangularWidgetView: View {
 
   var body: some View {
     let metrics = LorvexWidgetViewMetrics.metrics(for: .accessoryRectangular)
-    VStack(alignment: .leading, spacing: 3) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       if let lead = model.lead {
-        HStack(spacing: 6) {
+        HStack(spacing: LorvexDesign.Spacing.sm) {
           ring(progress: lead.progress)
           // Absolute colors inside the links: a `Link` tints its content
           // with the accent, which would color the title on the Lock Screen.
@@ -65,7 +65,7 @@ struct AccessoryRectangularWidgetView: View {
           }
         }
       } else {
-        HStack(spacing: 4) {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
           Image(systemName: model.state == .fallback ? "exclamationmark.circle" : "checkmark.circle")
             .imageScale(.small)
             .accessibilityHidden(true)

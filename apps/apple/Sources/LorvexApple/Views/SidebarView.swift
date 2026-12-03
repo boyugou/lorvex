@@ -173,7 +173,7 @@ struct SidebarView: View {
         }
         .padding(.horizontal, SidebarMetrics.capsuleInset)
         .padding(.top, LorvexDesign.Spacing.sm)
-        .padding(.bottom, 8)
+        .padding(.bottom, LorvexDesign.Spacing.s)
         .overlay(alignment: .top) {
             Divider()
                 .opacity(0.45)

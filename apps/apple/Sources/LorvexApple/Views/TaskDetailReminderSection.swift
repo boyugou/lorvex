@@ -222,7 +222,7 @@ struct TaskDetailChoiceRow: View {
       }
       .font(LorvexDesign.Typography.primaryText)
       .padding(.horizontal, LorvexDesign.Spacing.s)
-      .padding(.vertical, 6)
+      .padding(.vertical, LorvexDesign.Spacing.sm)
       .background(
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
           .fill(.quaternary.opacity(isHovering || isHighlighted ? 1 : 0)))

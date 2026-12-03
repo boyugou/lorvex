@@ -120,6 +120,7 @@ private struct StickyTaskWindowContent: View {
 /// add-sub-item field fade in on hover or keyboard focus, like Apple Music's
 /// mini player. No standard title bar.
 private struct StickyTaskView: View {
+  private static let hoverControlsClearance: CGFloat = 44
   @Bindable var store: AppStore
   /// The main-window store. "Open in Lorvex" must select the task there — the
   /// per-window `store` is detached and invisible to the main window.
@@ -159,7 +160,7 @@ private struct StickyTaskView: View {
       Text(store.selectedTask?.title ?? "")
         .font(LorvexDesign.Typography.primaryEmphasis)
         .lineLimit(2)
-        .padding(.trailing, 44)  // leave room for the hover controls
+        .padding(.trailing, Self.hoverControlsClearance)
 
       notes
 

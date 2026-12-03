@@ -192,6 +192,34 @@ class DesignTokenVerifierTests(unittest.TestCase):
     def test_real_tree_passes(self) -> None:
         self.assertEqual(vdt.token_failures(), [])
 
+    def test_layout_literals_in_extension_views(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "Sources/LorvexWidgetViews/Sample.swift"
+            path.parent.mkdir(parents=True)
+            path.write_text(
+                "import SwiftUI\n"
+                "GridItem(.flexible(), spacing: 3)\n"
+                ".padding([.top, .leading],\n"
+                "         lineCount >= 2 ? -1.5 : 4)\n"
+                "VStack(spacing: wide ? 16 : 0) {}\n"
+                ".lineSpacing(2)\n", encoding="utf-8")
+            failures = vdt.token_failures(root)
+        self.assertEqual(failures, [
+            f"Sources/LorvexWidgetViews/Sample.swift:{line}: numeric layout spacing {amount} (use LorvexDesign.Spacing)"
+            for line, amount in [(2, 3), (4, -1.5), (4, 4), (5, 16), (6, 2)]
+        ])
+
+    def test_layout_geometry_and_deliberate_exceptions(self) -> None:
+        self.assertEqual(self.scan(
+            'import SwiftUI\nText("sample .padding(8)")\n'
+            '/* VStack(spacing: 3) */\n'
+            '.padding(.top, rows > 1 ? LorvexDesign.Spacing.s : 0)\n'
+            '.padding(.trailing, Self.controlsWidth)\n'
+            '.padding(-2)  // lorvex-design-token: allow\n'
+            'VStack(spacing: 0) {}.padding().frame(width: 44)\n'
+        ), [])
+
 
 if __name__ == "__main__":
     unittest.main()

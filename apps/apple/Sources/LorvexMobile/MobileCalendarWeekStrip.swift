@@ -17,7 +17,7 @@ struct MobileCalendarWeekStrip: View {
         Button {
           selectDay(day)
         } label: {
-          VStack(spacing: 3) {
+          VStack(spacing: LorvexDesign.Spacing.xxs) {
             Text(weekdaySymbol(day))
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
@@ -47,8 +47,8 @@ struct MobileCalendarWeekStrip: View {
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
       }
     }
-    .padding(.horizontal, 8)
-    .padding(.vertical, 6)
+    .padding(.horizontal, LorvexDesign.Spacing.s)
+    .padding(.vertical, LorvexDesign.Spacing.sm)
   }
 
   private func isToday(_ date: Date) -> Bool { calendar.isDate(date, inSameDayAs: today) }

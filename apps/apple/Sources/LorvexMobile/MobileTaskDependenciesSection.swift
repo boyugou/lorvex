@@ -82,7 +82,7 @@ struct MobileTaskDependenciesSection: View {
           LorvexTaskStatusCircle(task: dependency)
             .accessibilityHidden(true)
         }
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           Text(userContent: dependency.title)
             .foregroundStyle(dependency.status.isResolved ? .secondary : .primary)
           if let facts = MobileDependencyFacts(task: dependency, timeZone: productTimeZone) {

@@ -50,7 +50,7 @@ struct MobileDependencyPicker: View {
               onSelect(task)
               dismiss()
             } label: {
-              VStack(alignment: .leading, spacing: 2) {
+              VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
                 Text(userContent: task.title)
                   .font(LorvexDesign.Typography.primaryText)
                 if let facts = MobileDependencyFacts(task: task, timeZone: productTimeZone) {

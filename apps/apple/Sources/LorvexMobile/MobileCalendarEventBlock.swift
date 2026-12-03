@@ -110,7 +110,7 @@ extension MobileCalendarDayColumn {
   ) -> some View {
     if isCompact {
       LorvexCalendarCompactBlockTitle(title)
-        .padding(.vertical, isTight ? 0 : 3)
+        .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
     } else {
       LorvexCalendarBlockText(title: title, time: time, range: range, verticalPadding: 3) {
         if combined { CalendarCombinedEventMark() }

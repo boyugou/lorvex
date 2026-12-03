@@ -29,7 +29,7 @@ struct MobileEmptyState: View {
   private var inlineBody: some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       MobileIconTile(symbol: icon, tint: tint, size: 40)
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(title)
           .font(LorvexDesign.Typography.primaryEmphasis)
           .fixedSize(horizontal: false, vertical: true)

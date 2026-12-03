@@ -38,7 +38,7 @@ struct MobileHabitMilestoneCelebrationCard: View {
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       badge
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(String(localized: "habits.milestone.celebration.title", defaultValue: "Milestone reached!", table: "Localizable", bundle: MobileL10n.bundle))
           .font(LorvexDesign.Typography.primaryEmphasis)
           .foregroundStyle(.primary)
@@ -63,7 +63,7 @@ struct MobileHabitMilestoneCelebrationCard: View {
   }
 
   private var badge: some View {
-    HStack(spacing: 1) {
+    HStack(spacing: LorvexDesign.Spacing.hairline) {
       Image(systemName: "laurel.leading")
       Text("\(celebration.milestone)")
         .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())

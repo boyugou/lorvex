@@ -116,7 +116,7 @@ struct MobileTaskRowContent: View, Equatable {
           .accessibilityHidden(true)
       }
 
-      VStack(alignment: .leading, spacing: 3) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: task.title)
           .font(.body)
           .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
@@ -142,7 +142,7 @@ struct MobileTaskRowContent: View, Equatable {
 
   /// A host's status chip, in the same capsule as the status badges.
   private func chipBadge(_ chip: LorvexTaskRowChip) -> some View {
-    HStack(spacing: 3) {
+    HStack(spacing: LorvexDesign.Spacing.xxs) {
       if let systemImage = chip.systemImage {
         Image(systemName: systemImage).imageScale(.small).accessibilityHidden(true)
       }
@@ -150,8 +150,8 @@ struct MobileTaskRowContent: View, Equatable {
     }
     .font(.caption2.weight(.medium))
     .foregroundStyle(chip.tint)
-    .padding(.horizontal, 6)
-    .padding(.vertical, 2)
+    .padding(.horizontal, LorvexDesign.Spacing.sm)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
     .background(chip.tint.opacity(0.14), in: Capsule())
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("mobile.task.row.chip.\(chip.id)")
@@ -160,7 +160,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// A small accent capsule marking a started task, the "Started" the macOS
   /// row, the widgets, and the watch show.
   private var inProgressBadge: some View {
-    HStack(spacing: 3) {
+    HStack(spacing: LorvexDesign.Spacing.xxs) {
       Image(systemName: "play.fill").imageScale(.small).accessibilityHidden(true)
       Text(
         String(
@@ -169,8 +169,8 @@ struct MobileTaskRowContent: View, Equatable {
     }
     .font(.caption2)
     .foregroundStyle(.tint)
-    .padding(.horizontal, 6)
-    .padding(.vertical, 2)
+    .padding(.horizontal, LorvexDesign.Spacing.sm)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
     .background(Color.accentColor.opacity(0.14), in: Capsule())
     .accessibilityElement(children: .combine)
   }
@@ -179,14 +179,14 @@ struct MobileTaskRowContent: View, Equatable {
   /// than ``inProgressBadge`` and not tinted like an error: being blocked is a
   /// fact about the day's shape, not something the user did wrong.
   private var blockedBadge: some View {
-    HStack(spacing: 3) {
+    HStack(spacing: LorvexDesign.Spacing.xxs) {
       Image(systemName: "lock.fill").imageScale(.small).accessibilityHidden(true)
       Text(MobileTaskDisplayText.blocked)
     }
     .font(.caption2)
     .foregroundStyle(.secondary)
-    .padding(.horizontal, 6)
-    .padding(.vertical, 2)
+    .padding(.horizontal, LorvexDesign.Spacing.sm)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
     .background(Color.secondary.opacity(0.12), in: Capsule())
     .accessibilityElement(children: .combine)
   }

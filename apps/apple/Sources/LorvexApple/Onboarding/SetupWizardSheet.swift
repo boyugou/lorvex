@@ -32,7 +32,7 @@ struct SetupWizardSheet: View {
   var body: some View {
     VStack(spacing: 0) {
       if wizardState.currentStep != .welcome {
-        stepIndicator.padding(.top, 20)
+        stepIndicator.padding(.top, LorvexDesign.Spacing.l)
       }
 
       currentStepView
@@ -56,7 +56,7 @@ struct SetupWizardSheet: View {
           store.selection = .today
           finish()
         }
-        .padding(32)
+        .padding(LorvexDesign.Spacing.xl)
         .frame(maxWidth: 484)
       }
     case .cloudSync:
@@ -69,7 +69,7 @@ struct SetupWizardSheet: View {
   }
 
   private var stepIndicator: some View {
-    HStack(spacing: 8) {
+    HStack(spacing: LorvexDesign.Spacing.s) {
       ForEach(SetupWizardStep.allCases, id: \.self) { step in
         Circle()
           .fill(step.rawValue <= wizardState.currentStep.rawValue ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.3)))

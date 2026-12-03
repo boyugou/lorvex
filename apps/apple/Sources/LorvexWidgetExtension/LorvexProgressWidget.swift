@@ -103,7 +103,7 @@ private struct ProgressFallbackView: View {
             table: "Localizable",
             bundle: WidgetSupportL10n.bundle))
     default:
-      VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
         Text("widget.progress.title", bundle: WidgetSupportL10n.bundle)
           .font(WidgetType.label)
           .foregroundStyle(LorvexDesign.Palette.accent)

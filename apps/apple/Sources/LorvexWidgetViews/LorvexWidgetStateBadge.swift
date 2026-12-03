@@ -1,3 +1,4 @@
+import LorvexCore
 import LorvexWidgetKitSupport
 import SwiftUI
 
@@ -16,8 +17,8 @@ public struct WidgetStaleAgeLabel: View {
       .font(WidgetType.foot)
       .foregroundStyle(.secondary)
       .lineLimit(1)
-      .padding(.horizontal, 5)
-      .padding(.vertical, 2)
+      .padding(.horizontal, LorvexDesign.Spacing.xs)
+      .padding(.vertical, LorvexDesign.Spacing.xxs)
       .background(.quaternary, in: Capsule())
   }
 }

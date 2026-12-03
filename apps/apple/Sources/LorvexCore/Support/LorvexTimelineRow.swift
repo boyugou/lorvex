@@ -83,7 +83,7 @@ public struct LorvexTimelineRow<Marker: View>: View {
   /// The time in the column the rows and the now marker share, then the
   /// marker, the title, and the duration at the trailing edge.
   private var inline: some View {
-    HStack(spacing: LorvexDesign.Spacing.s + 2) {
+    HStack(spacing: LorvexDesign.Spacing.s) {
       timeText
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
@@ -101,7 +101,7 @@ public struct LorvexTimelineRow<Marker: View>: View {
 
   /// The marker, then the time and duration over the title.
   private var stacked: some View {
-    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s + 2) {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
       markerView
         .frame(width: stackedMarkerWidth)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
@@ -190,7 +190,7 @@ public struct LorvexTimelineNowMarker: View {
   }
 
   public var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.s + 2) {
+    HStack(spacing: LorvexDesign.Spacing.s) {
       if dynamicTypeSize.stacksTimeColumn {
         dot
           .frame(width: stackedMarkerWidth)

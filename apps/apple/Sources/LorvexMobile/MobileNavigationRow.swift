@@ -21,7 +21,7 @@ struct MobileNavigationRow: View {
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       MobileIconTile(symbol: systemImage, tint: tint, size: 30)
-      VStack(alignment: .leading, spacing: 1) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(title)
           .font(.body)
           .foregroundStyle(.primary)
@@ -40,7 +40,7 @@ struct MobileNavigationRow: View {
           .lineLimit(1)
       }
     }
-    .padding(.vertical, 2)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
     .accessibilityElement(children: .combine)
     .accessibilityLabel(accessibilityLabel)
   }

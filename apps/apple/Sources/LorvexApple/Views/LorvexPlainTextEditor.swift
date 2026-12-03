@@ -36,13 +36,10 @@ struct LorvexPlainTextEditor: View {
       editor
       if text.isEmpty && !placeholder.isEmpty {
         Text(placeholder)
-          // Must track the caller-supplied `fontSize` exactly: this overlay only
-          // stands in for the AppKit `NSTextView` below, whose real font is set
-          // to the same `fontSize`, so a fixed typography token here would
-          // desync the placeholder's size from the actual typed text.
+          // Match the underlying NSTextView so typing never changes the font size.
           .font(.system(size: fontSize))  // lorvex-design-token: allow
           .foregroundStyle(LorvexDesign.Palette.placeholderText)
-          .padding(.top, 1)
+          .padding(.top, LorvexDesign.Spacing.hairline)
           .allowsHitTesting(false)
           // The text view carries the placeholder as its accessibility
           // placeholder value; this copy would be a stop of its own.

@@ -164,9 +164,9 @@ public struct LorvexDecisionWell: View {
           .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
-    .padding(.vertical, LorvexDesign.Spacing.m - 2)
+    .padding(.vertical, LorvexDesign.Spacing.m)
     .padding(.leading, LorvexDesign.Spacing.cardPadding)
-    .padding(.trailing, LorvexDesign.Spacing.m - 2)
+    .padding(.trailing, LorvexDesign.Spacing.m)
     .background(
       LorvexDesign.Palette.insetFill,
       in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))

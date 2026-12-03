@@ -21,7 +21,7 @@ struct WidgetEventRowView: View {
   @ScaledMetric(relativeTo: WidgetType.rowTextStyle) private var height: CGFloat = 24
 
   var body: some View {
-    HStack(spacing: leadRingDiameter == nil ? 0 : 12) {
+    HStack(spacing: leadRingDiameter == nil ? 0 : LorvexDesign.Spacing.s) {
       bar
         .frame(
           width: leadRingDiameter ?? circleColumn,
@@ -42,7 +42,7 @@ struct WidgetEventRowView: View {
         Capsule()
           .fill(LorvexDesign.Palette.eventTint(row.color))
           .frame(width: 3)
-          .padding(.vertical, 2)
+          .padding(.vertical, LorvexDesign.Spacing.xxs)
           .widgetAccentable()
       }
       .accessibilityHidden(true)
@@ -51,7 +51,7 @@ struct WidgetEventRowView: View {
   private var label: some View {
     // Absolute colors: the enclosing `Link` sets the foreground to the
     // accent, as on a task row.
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
       Text(userContent: row.title)
         .font(WidgetType.row)
         .foregroundStyle(Color.primary)

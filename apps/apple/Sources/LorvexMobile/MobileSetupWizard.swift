@@ -321,17 +321,17 @@ public struct MobileSetupWizard: View {
           .font(LorvexDesign.Typography.screenTitle)
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
-          .padding(.top, 24)
+          .padding(.top, LorvexDesign.Spacing.l)
 
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
           content()
         }
-        .padding(.top, 32)
+        .padding(.top, LorvexDesign.Spacing.xl)
       }
       .frame(maxWidth: 480)
-      .padding(.horizontal, 28)
-      .padding(.top, 24)
-      .padding(.bottom, 16)
+      .padding(.horizontal, LorvexDesign.Spacing.xl)
+      .padding(.top, LorvexDesign.Spacing.l)
+      .padding(.bottom, LorvexDesign.Spacing.cardPadding)
       .frame(maxWidth: .infinity)
     }
     .scrollBounceBehavior(.basedOnSize)
@@ -341,14 +341,14 @@ public struct MobileSetupWizard: View {
   /// that explains it, read by VoiceOver as one element. The symbol takes its
   /// size from a text style, so it grows with the text, as does its column.
   private func featureRow(systemImage: String, title: String, detail: String) -> some View {
-    HStack(spacing: 16) {
+    HStack(spacing: LorvexDesign.Spacing.m) {
       Image(systemName: systemImage)
         .font(LorvexDesign.Typography.screenTitle)
         .fontWeight(.regular)
         .foregroundStyle(.tint)
         .frame(width: featureSymbolColumnWidth)
         .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(title)
           .font(LorvexDesign.Typography.primaryEmphasis)
         Text(detail)
@@ -378,7 +378,7 @@ public struct MobileSetupWizard: View {
     }
     .controlSize(.large)
     .padding(.horizontal)
-    .padding(.vertical, 12)
+    .padding(.vertical, LorvexDesign.Spacing.m)
   }
 
   /// A page's bottom buttons when it offers only its main action.

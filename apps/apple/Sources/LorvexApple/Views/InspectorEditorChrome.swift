@@ -35,8 +35,8 @@ struct InspectorEditorPill: View {
         .font(LorvexDesign.Typography.secondaryText)
         .fixedSize()
         .foregroundStyle(isOn ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.primary))
-        .padding(.horizontal, LorvexDesign.Spacing.s + 2)
-        .padding(.vertical, LorvexDesign.Spacing.xs + 1)
+        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .padding(.vertical, LorvexDesign.Spacing.xs)
         .background(
           Capsule().fill(isOn ? LorvexDesign.Palette.selectionFill : LorvexDesign.Palette.insetFill))
         .contentShape(Capsule())

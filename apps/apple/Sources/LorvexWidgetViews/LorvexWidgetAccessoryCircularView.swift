@@ -32,7 +32,7 @@ struct AccessoryCircularWidgetView: View {
             bundle: WidgetL10n.bundle))
     case .running(let minutesLeft):
       ring {
-        VStack(spacing: -2) {
+        VStack(spacing: -LorvexDesign.Spacing.xxs) {
           Text("\(minutesLeft)")
             .font(.system(.title3, design: .rounded).weight(.bold))
             .monospacedDigit()
@@ -47,7 +47,7 @@ struct AccessoryCircularWidgetView: View {
           table: "Localizable", bundle: WidgetL10n.bundle))
     case .remaining(let remaining):
       ring {
-        VStack(spacing: -2) {
+        VStack(spacing: -LorvexDesign.Spacing.xxs) {
           Text("\(remaining)")
             .font(.system(.title3, design: .rounded).weight(.bold))
             .monospacedDigit()
@@ -74,6 +74,6 @@ struct AccessoryCircularWidgetView: View {
       center()
         .widgetAccentable()
     }
-    .padding(2)
+    .padding(LorvexDesign.Spacing.xxs)
   }
 }

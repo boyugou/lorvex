@@ -256,11 +256,13 @@ Floating surfaces (toasts, celebrations, the command palette) use
 | `Radius.s` | 6 — chips, row selection, small controls |
 | `Radius.m` | 10 — inset panels, editors |
 | `Radius.card` | 12 on macOS; 26 on iOS and iPadOS, the corner of an inset-grouped list section; 16 on watchOS |
+| `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
 | `TextColumn.clockTime` | 60 on macOS, 72 on iOS and iPadOS — a column holding the widest clock time in `secondaryText`; views scale it with the text |
 
-Padding and corner radii in views come from these tokens. A literal number is
+Use spacing tokens for stack gaps and padding, including the alternatives in adaptive
+layouts. Zero represents adjoining elements. Use radius tokens for rounded corners. A literal number is
 allowed only for geometry that is not spacing (column widths, hour-row height,
 icon sizes), and `CalendarMetrics` owns the calendar grid's numbers.
 

@@ -50,13 +50,13 @@ struct ReviewTomorrowPlanSheet: View {
   var body: some View {
     let today = LorvexDateFormatters.ymdUTCAddingDays(dayKey, days: -1) ?? dayKey
     VStack(alignment: .leading, spacing: 0) {
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
         Text(ReviewCalmCopy.dayLabel(dayKey)).font(LorvexDesign.Typography.tertiaryText).foregroundStyle(.secondary)
         Text(Self.title, serifVoice: .pageSentence).accessibilityAddTraits(.isHeader)
       }
-      .padding([.horizontal, .top], 24)
+      .padding([.horizontal, .top], LorvexDesign.Spacing.l)
       ScrollView {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
           if let agenda, let workday {
             forecast(agenda, window: workday)
           } else if loading {
@@ -71,7 +71,7 @@ struct ReviewTomorrowPlanSheet: View {
             }
           }
           Divider()
-          VStack(alignment: .leading, spacing: 8) {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
             LorvexPageLabel(ReviewCalmCopy.stillOpenLabel)
             ForEach(tasks) { task in
               Toggle(isOn: Binding(
@@ -95,7 +95,7 @@ struct ReviewTomorrowPlanSheet: View {
             }
           }
         }
-        .padding(.horizontal, 24).padding(.vertical, 18)
+        .padding(.horizontal, LorvexDesign.Spacing.l).padding(.vertical, LorvexDesign.Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       Divider()
@@ -115,7 +115,7 @@ struct ReviewTomorrowPlanSheet: View {
         .keyboardShortcut(.defaultAction)
         .accessibilityIdentifier("reviews.plan.move")
       }
-      .padding(.horizontal, 24).padding(.vertical, 14)
+      .padding(.horizontal, LorvexDesign.Spacing.l).padding(.vertical, LorvexDesign.Spacing.m)
     }
     .frame(width: 500, height: todayRemaining == nil ? 500 : 550)
     .background(.background)
@@ -128,7 +128,7 @@ struct ReviewTomorrowPlanSheet: View {
     let caption = load.plannedMinutes > window.count
       ? CalendarWeekDayLoadCaption.over(minutes: load.plannedMinutes - window.count)
       : CalendarWeekDayLoadCaption.busy(minutes: load.plannedMinutes, freeMinutes: window.count - load.plannedMinutes)
-    return VStack(alignment: .leading, spacing: 9) {
+    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       HStack {
         LorvexPageLabel(String(localized: "settings.working_hours.title", defaultValue: "Day Hours", table: "Localizable", bundle: LorvexL10n.bundle))
         Spacer()
@@ -188,7 +188,7 @@ struct ReviewTomorrowPlanSheet: View {
       .disclosureGroupStyle(AgendaDisclosure())
       .accessibilityIdentifier("reviews.plan.agenda")
     }
-    .padding(14)
+    .padding(LorvexDesign.Spacing.m)
     .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
     .accessibilityIdentifier("reviews.plan.forecast")
   }

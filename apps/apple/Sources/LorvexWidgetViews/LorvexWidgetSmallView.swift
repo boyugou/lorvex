@@ -52,8 +52,8 @@ struct SmallSystemWidgetView: View {
   /// width a time range needs to stay on one line.
   private func leadPage(_ lead: WidgetLeadRender, showsFoot: Bool) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      VStack(alignment: .leading, spacing: 8) {
-        HStack(spacing: 8) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        HStack(spacing: LorvexDesign.Spacing.s) {
           WidgetLeadRing(lead: lead, diameter: 36)
           if let line = lead.line {
             WidgetLeadLine(lead: lead, line: line, wraps: true)
@@ -89,7 +89,7 @@ struct SmallSystemWidgetView: View {
   private var dayContent: some View {
     VStack(alignment: .leading, spacing: 0) {
       ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
           nameLabel
           Spacer(minLength: 0)
           if let dayWork = model.dayWork {
@@ -107,7 +107,7 @@ struct SmallSystemWidgetView: View {
         rowsAndFoot(showing: min(1, model.taskRows.count), titleLines: 1)
         rowsAndFoot(showing: 0, titleLines: 1)
       }
-      .padding(.top, 4)
+      .padding(.top, LorvexDesign.Spacing.xs)
     }
   }
 
@@ -132,7 +132,7 @@ struct SmallSystemWidgetView: View {
         // A title on two lines fills its row, so the next row keeps a gap to
         // read as another task.
         SmallTaskRow(row: model.taskRows[1], titleLines: titleLines)
-          .padding(.top, titleLines > 1 ? 4 : 0)
+          .padding(.top, titleLines > 1 ? LorvexDesign.Spacing.xs : 0)
       }
       Spacer(minLength: 0)
       WidgetFootLine(model: model, shownRowCount: count)
@@ -142,7 +142,7 @@ struct SmallSystemWidgetView: View {
   /// Nothing left: the seal where the lead's ring stands, "All clear" where
   /// its title does, and at the foot how many tasks got done today.
   private var allClear: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       Image(systemName: "checkmark.seal.fill")
         .font(.title)
         .foregroundStyle(LorvexDesign.Palette.done)
@@ -157,7 +157,7 @@ struct SmallSystemWidgetView: View {
 
   /// Use the available space for the reason or recovery action.
   private var unavailable: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       Image(systemName: "exclamationmark.circle")
         .font(.title2)
         .foregroundStyle(Color.secondary)

@@ -22,9 +22,9 @@ struct MobileDependencyFacts: View {
   }
 
   var body: some View {
-    HStack(spacing: 5) {
+    HStack(spacing: LorvexDesign.Spacing.xs) {
       if isStarted {
-        HStack(spacing: 3) {
+        HStack(spacing: LorvexDesign.Spacing.xxs) {
           Image(systemName: "play.fill").imageScale(.small)
           Text(
             String(
@@ -35,7 +35,7 @@ struct MobileDependencyFacts: View {
       }
       if let due {
         if isStarted { Text(verbatim: "·").foregroundStyle(.tertiary) }
-        HStack(spacing: 3) {
+        HStack(spacing: LorvexDesign.Spacing.xxs) {
           Image(systemName: isOverdue ? "clock.badge.exclamationmark" : "calendar")
           Text(due).monospacedDigit()
         }

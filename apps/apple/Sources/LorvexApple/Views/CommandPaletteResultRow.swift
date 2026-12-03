@@ -34,7 +34,7 @@ struct CommandPaletteResultRow: View {
     Button(action: activate) {
       HStack(spacing: LorvexDesign.Spacing.s) {
         icon
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           highlightedTitle(result.localizedTitle)
             .font(LorvexDesign.Typography.secondaryText)
             .lineLimit(1)
@@ -46,7 +46,7 @@ struct CommandPaletteResultRow: View {
           if let excerpt { LorvexSearchExcerptLine(match: excerpt) }
           if let captureDetails {
             QuickAddPreviewLine(preview: captureDetails, showsTitle: false)
-              .padding(.top, 1)
+              .padding(.top, LorvexDesign.Spacing.xxs)
           }
         }
         Spacer(minLength: 0)

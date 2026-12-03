@@ -80,6 +80,8 @@ public enum LorvexDesign {
 
   /// Spacing scale for consistent, generous padding and inter-element gaps.
   public enum Spacing {
+    /// A one-point optical inset or gap where two marks must almost touch.
+    public static let hairline: CGFloat = 1
     public static let xxs: CGFloat = 2
     public static let xs: CGFloat = 4
     public static let sm: CGFloat = 6

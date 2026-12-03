@@ -138,7 +138,7 @@ struct SidebarListRow<Icon: View, Title: View>: View {
                     .font(LorvexDesign.Typography.tertiaryText.monospacedDigit().weight(.medium))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, LorvexDesign.Spacing.sm)
-                    .padding(.vertical, 1)
+                    .padding(.vertical, LorvexDesign.Spacing.hairline)
                     .background(.quaternary.opacity(0.75), in: Capsule())
                     .fixedSize(horizontal: true, vertical: false)
             }

@@ -113,7 +113,7 @@ struct MobileHabitReminderList: View {
         rowMenu(policy)
       }
     }
-    .padding(.vertical, 2)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
   }
 
   private static var offLabel: String {

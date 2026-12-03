@@ -265,7 +265,7 @@ private struct TaskTableDueCell: View {
     let isOverdue = task.isOverdue(timeZone: productTimeZone)
     let isDueSoon = task.isDueSoon(timeZone: productTimeZone)
     if let label {
-      HStack(spacing: 4) {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
         if isOverdue {
           Image(systemName: "clock.badge.exclamationmark")
             .accessibilityHidden(true)

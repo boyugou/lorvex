@@ -67,7 +67,7 @@ struct HabitMilestoneCelebrationCard: View {
   }
 
   private var badge: some View {
-    HStack(spacing: 1) {
+    HStack(spacing: LorvexDesign.Spacing.hairline) {
       Image(systemName: "laurel.leading")
       Text("\(celebration.milestone)")
         .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())

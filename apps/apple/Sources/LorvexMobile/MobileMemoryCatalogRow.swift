@@ -10,7 +10,7 @@ struct MobileMemoryCatalogRow: View {
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: entry.displayTitle)
           .font(LorvexDesign.Typography.primaryText)
           .lineLimit(2)

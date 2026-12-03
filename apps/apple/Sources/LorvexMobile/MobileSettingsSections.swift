@@ -107,7 +107,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
       .accessibilityIdentifier("mobileSettings.cloudSync.mode")
 
       if let transitionDetail = modeTransitionDetail {
-        HStack(spacing: 8) {
+        HStack(spacing: LorvexDesign.Spacing.s) {
           ProgressView()
             .controlSize(.small)
           Text(transitionDetail)
@@ -200,7 +200,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
   /// confirmation.
   @ViewBuilder
   private var pausedNotice: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       Label(
         String(
           localized: "settings.sync.paused", defaultValue: "Sync Paused", table: "Localizable",

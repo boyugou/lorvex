@@ -127,9 +127,9 @@ struct MobileCalendarMonthDayCell: View, Equatable {
   // MARK: Marks
 
   private var marksContent: some View {
-    VStack(spacing: 3) {
+    VStack(spacing: LorvexDesign.Spacing.xxs) {
       dayNumber
-      HStack(spacing: 3) {
+      HStack(spacing: LorvexDesign.Spacing.xxs) {
         ForEach(day.entries.prefix(Self.maxMarks)) { entry in
           mark(for: entry)
         }
@@ -137,7 +137,7 @@ struct MobileCalendarMonthDayCell: View, Equatable {
       .frame(height: Self.markSize)
       .opacity(day.isCurrentMonth ? 1 : 0.5)
     }
-    .padding(.top, 3)
+    .padding(.top, LorvexDesign.Spacing.xxs)
   }
 
   @ViewBuilder
@@ -207,14 +207,14 @@ struct MobileCalendarMonthDayCell: View, Equatable {
           )
           .font(LorvexDesign.CalendarMetrics.compactBlockText.weight(.semibold))
           .foregroundStyle(.secondary)
-          .padding(.horizontal, 4)
+          .padding(.horizontal, LorvexDesign.Spacing.xs)
           .frame(maxWidth: .infinity, alignment: .leading)
           .frame(height: chipHeight)
         }
       }
       .opacity(day.isCurrentMonth ? 1 : 0.55)
     }
-    .padding(.horizontal, 3)
+    .padding(.horizontal, LorvexDesign.Spacing.xxs)
     .padding(.top, Self.titledTopInset)
   }
 
@@ -234,8 +234,8 @@ struct MobileCalendarMonthDayCell: View, Equatable {
     let color = eventColor(event)
     return LorvexCalendarStripLabel(title: event.title, time: event.pillTimeLabel(on: day.dayKey))
       .font(LorvexDesign.CalendarMetrics.compactBlockText)
-      .padding(.leading, 5)
-      .padding(.trailing, 3)
+      .padding(.leading, LorvexDesign.Spacing.sm)
+      .padding(.trailing, LorvexDesign.Spacing.xxs)
       .frame(maxWidth: .infinity, alignment: .leading)
       .frame(height: chipHeight)
       .background(color.opacity(0.18), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
@@ -251,7 +251,7 @@ struct MobileCalendarMonthDayCell: View, Equatable {
       .font(LorvexDesign.CalendarMetrics.compactBlockText)
       .strikethrough(isDone)
       .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-      .padding(.horizontal, 4)
+      .padding(.horizontal, LorvexDesign.Spacing.xs)
       .frame(maxWidth: .infinity, alignment: .leading)
       .frame(height: chipHeight)
       .lorvexCalendarTaskSurface(isDone: isDone, cornerRadius: LorvexDesign.Radius.s)

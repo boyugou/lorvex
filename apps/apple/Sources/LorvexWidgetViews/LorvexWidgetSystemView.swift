@@ -57,7 +57,7 @@ struct SystemWidgetView: View {
 
   var body: some View {
     let metrics = LorvexWidgetViewMetrics.metrics(for: model.family)
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       if model.state == .fallback {
         unavailable
       } else if model.lead != nil || model.remainingCount > 0 {
@@ -79,9 +79,9 @@ struct SystemWidgetView: View {
   private func leadContent(_ lead: WidgetLeadRender?, briefing: String?) -> some View {
     // 4pt between the blocks on large, whose height decides whether its last
     // row fits; the rows' own height already sets them off the lead.
-    VStack(alignment: .leading, spacing: layout == .large ? 4 : 6) {
+    VStack(alignment: .leading, spacing: layout == .large ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.sm) {
       if layout == .large {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           label
           if let briefing {
             // The assistant's note on the day is the user's private content;
@@ -171,11 +171,11 @@ struct SystemWidgetView: View {
           eventRow(1, shownEventCount: events)
           eventRow(2, shownEventCount: events)
         }
-        .padding(.top, count > 0 ? 6 : 0)
+        .padding(.top, count > 0 ? LorvexDesign.Spacing.sm : 0)
       }
       Spacer(minLength: 0)
       WidgetFootLine(model: model, showsDone: layout == .large, shownRowCount: count)
-        .padding(.top, 2)
+        .padding(.top, LorvexDesign.Spacing.xxs)
     }
   }
 
@@ -200,7 +200,7 @@ struct SystemWidgetView: View {
   /// The lead's place when no task leads: on medium the title, then what is
   /// left of the day (large shows its title above the briefing).
   private var dayHeader: some View {
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       if layout == .medium {
         label
       }
@@ -215,8 +215,8 @@ struct SystemWidgetView: View {
   }
 
   private var allClear: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 6) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+      HStack(spacing: LorvexDesign.Spacing.sm) {
         Image(systemName: "checkmark.seal.fill")
           .font(WidgetType.title)
           .foregroundStyle(LorvexDesign.Palette.done)
@@ -237,7 +237,7 @@ struct SystemWidgetView: View {
   }
 
   private var unavailable: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       Image(systemName: "exclamationmark.circle")
         .font(.title2)
         .foregroundStyle(Color.secondary)

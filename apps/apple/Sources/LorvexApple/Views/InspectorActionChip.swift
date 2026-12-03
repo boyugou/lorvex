@@ -41,7 +41,7 @@ struct InspectorActionChip: View {
       }
     }
     .foregroundStyle(isActive ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.primary))
-    .padding(.horizontal, 10)
+    .padding(.horizontal, LorvexDesign.Spacing.s)
     .padding(.vertical, LorvexDesign.Spacing.xs)
     .frame(maxHeight: .infinity)
     .background {

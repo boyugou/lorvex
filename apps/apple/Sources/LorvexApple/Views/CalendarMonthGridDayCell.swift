@@ -181,7 +181,7 @@ struct CalendarMonthGridDayCell: View {
   /// clock, as the week's all-day strip does for a task past its due day; a
   /// timed task's chip, like its week block, leaves it off.
   private func taskChip(title: String, time: String?, isDone: Bool, isOverdue: Bool) -> some View {
-    HStack(spacing: 2) {
+    HStack(spacing: LorvexDesign.Spacing.xxs) {
       LorvexCalendarStripLabel(title: title, time: time)
         .font(LorvexDesign.Typography.tertiaryText)
         .strikethrough(isDone)
@@ -195,8 +195,8 @@ struct CalendarMonthGridDayCell: View {
             String(localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable", bundle: LorvexL10n.bundle))
       }
     }
-      .padding(.horizontal, 4)
-      .padding(.vertical, 1)
+      .padding(.horizontal, LorvexDesign.Spacing.xs)
+      .padding(.vertical, LorvexDesign.Spacing.hairline)
       .frame(maxWidth: .infinity, alignment: .leading)
       .lorvexCalendarTaskSurface(
         isDone: isDone, cornerRadius: CalendarMonthGridDayCellMetrics.chipCornerRadius)
@@ -207,8 +207,8 @@ struct CalendarMonthGridDayCell: View {
   private func chip(title: String, time: String?, color: Color) -> some View {
     LorvexCalendarStripLabel(title: title, time: time)
       .font(LorvexDesign.Typography.tertiaryText)
-      .padding(.horizontal, 4)
-      .padding(.vertical, 1)
+      .padding(.horizontal, LorvexDesign.Spacing.xs)
+      .padding(.vertical, LorvexDesign.Spacing.hairline)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(color.opacity(0.18), in: RoundedRectangle(cornerRadius: CalendarMonthGridDayCellMetrics.chipCornerRadius))
       .overlay(alignment: .leading) {
@@ -224,7 +224,7 @@ struct CalendarMonthGridDayCell: View {
       Text(verbatim: "+" + count.formatted(.number.locale(LorvexClockFormat.displayLocale)))
         .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
         .foregroundStyle(.secondary)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, LorvexDesign.Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     .buttonStyle(.plain)

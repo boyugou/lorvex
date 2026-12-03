@@ -192,7 +192,7 @@ struct MobileCalendarAgendaPanel: View {
   /// `.secondary` inside it would compound to about 2.3:1. VoiceOver reads the
   /// two lines as one heading.
   private func header(for day: MobileCalendarAgendaDay) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       Text(dayTitle(day))
         .font(LorvexDesign.Typography.primaryEmphasis)
       Text(dateLine(day.date))

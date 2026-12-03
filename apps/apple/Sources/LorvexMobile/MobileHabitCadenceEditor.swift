@@ -84,12 +84,12 @@ struct MobileWeekdayPicker: View {
   let allowsEmpty: Bool
 
   var body: some View {
-    HStack(spacing: 6) {
+    HStack(spacing: LorvexDesign.Spacing.sm) {
       ForEach(LorvexWeekdayOrder.mondayFirstIndices(), id: \.self) { day in
         pill(for: day)
       }
     }
-    .padding(.vertical, 2)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
   }
 
   private func pill(for day: Int) -> some View {

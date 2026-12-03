@@ -11,6 +11,7 @@ UI targets and fails when a view
   a color from components (``Color(red:``);
 - uses a fixed point size (``.font(.system(size:``) instead of a typography
   token;
+- writes a nonzero literal spacing or padding value, including conditional branches;
 - passes a numeric corner radius (``cornerRadius: 12``) instead of a radius
   token;
 - names a fixed-direction glyph (``chevron.left``, ``arrow.right.to.line``,
@@ -44,6 +45,7 @@ line is printed to stderr).
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 import sys
 from pathlib import Path
 
@@ -143,6 +145,35 @@ BARE_STEPPER = re.compile(
 )
 
 
+# Match the layout argument rather than every number on its line. In
+# ".padding(.top, lines > 1 ? 4 : 0)" the threshold is geometry, only 4 is
+# a nonzero inset. Preserve character offsets for multiline diagnostics.
+SPACING_ARGUMENT = re.compile(
+    r"\b(?:spacing|lineSpacing)\s*:\s*(?P<gap>[^(){};,]*?)(?=[,){])"
+    r"|\.(?:padding|lineSpacing)\s*\((?P<inset>[^(){};]*)\)"
+)
+SPACING_VALUE = re.compile(r"(?:^|[?:])\s*(?P<amount>-?\d+(?:\.\d+)?)(?=\s*(?:$|:))")
+
+
+def spacing_literals(source: str) -> Iterator[tuple[int, str]]:
+    masked = re.sub(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*[\s\S]*?\*/',
+                    lambda m: " " * len(m[0]), source)
+    lines = source.splitlines()
+    for argument in SPACING_ARGUMENT.finditer(masked):
+        value = argument[argument.lastgroup]
+        start = argument.start(argument.lastgroup)
+        if argument.lastgroup == "inset" and "," in value:
+            # Skip the edge argument, which can itself be an array or a conditional.
+            offset = value.rfind(",") + 1
+            start += offset
+            value = value[offset:]
+        for literal in SPACING_VALUE.finditer(value):
+            position = start + literal.start("amount")
+            number = source.count("\n", 0, position)
+            if float(literal["amount"]) != 0 and ALLOW_MARKER not in lines[number]:
+                yield number + 1, literal["amount"]
+
+
 def scan_file(path: Path, root: Path = ROOT, rules: list | None = None) -> list[str]:
     """Returns a failure line for each line of `path` that a rule matches;
     `rules` defaults to every rule."""
@@ -184,6 +215,16 @@ def token_failures(root: Path = ROOT) -> list[str]:
                 [] if rel in MOTION_ALLOWED else [MOTION_RULE])
             if rules:
                 failures.extend(scan_file(path, root, rules))
+    # App extensions and the Markdown renderer also draw views. Check spacing
+    # throughout Sources without changing the scope of unrelated token rules.
+    for path in sorted((root / "Sources").rglob("*.swift")):
+        rel = path.relative_to(root).as_posix()
+        if rel in ALLOWED:
+            continue
+        source = path.read_text(encoding="utf-8")
+        if "import SwiftUI" in source:
+            for line, amount in spacing_literals(source):
+                failures.append(f"{rel}:{line}: numeric layout spacing {amount} (use LorvexDesign.Spacing)")
     return failures
 
 

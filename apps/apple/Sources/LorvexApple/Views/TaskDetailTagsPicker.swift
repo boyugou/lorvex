@@ -105,7 +105,7 @@ struct TaskDetailTagsPicker: View {
     }
     .font(LorvexDesign.Typography.primaryText)
     .padding(.horizontal, LorvexDesign.Spacing.s)
-    .padding(.vertical, 6)
+    .padding(.vertical, LorvexDesign.Spacing.sm)
     .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous))
   }
 

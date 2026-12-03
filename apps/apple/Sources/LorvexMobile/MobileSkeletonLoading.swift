@@ -26,12 +26,12 @@ struct MobileSkeletonRow: View {
   var showsTrailingDetail = false
 
   var body: some View {
-    HStack(spacing: 12) {
+    HStack(spacing: LorvexDesign.Spacing.m) {
       Circle()
         .fill(.secondary.opacity(0.24))
         .frame(width: 22, height: 22)
 
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
         Capsule()
           .fill(.secondary.opacity(0.24))
           .frame(maxWidth: .infinity)

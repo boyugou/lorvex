@@ -17,7 +17,7 @@ struct LorvexAppearancePicker: View {
   /// The width of the popover the picker fills, padded by `Spacing.m`.
   static let popoverWidth: CGFloat = 340
 
-  private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 8)
+  private let columns = Array(repeating: GridItem(.flexible(), spacing: LorvexDesign.Spacing.s), count: 8)
 
   @State private var iconQuery = ""
 
@@ -81,7 +81,7 @@ struct LorvexAppearancePicker: View {
       )
 
       ScrollView {
-        LazyVGrid(columns: columns, spacing: 8) {
+        LazyVGrid(columns: columns, spacing: LorvexDesign.Spacing.s) {
           iconButton(name: nil)
           ForEach(displayedIcons, id: \.self) { name in
             iconButton(name: name)

@@ -61,7 +61,7 @@ public struct LorvexWatchComplicationView: View {
         .accessibilityLabel(Self.allClear)
     case .running(let minutesLeft):
       ring(progress: model.lead?.progress ?? 0) {
-        VStack(spacing: -2) {
+        VStack(spacing: -LorvexDesign.Spacing.xxs) {
           Text("\(minutesLeft)")
             .font(.system(.title3, design: .rounded).weight(.bold))
             .monospacedDigit()
@@ -81,7 +81,7 @@ public struct LorvexWatchComplicationView: View {
           table: "Localizable", bundle: WatchL10n.bundle))
     case .remaining(let count):
       ring(progress: 0) {
-        VStack(spacing: -2) {
+        VStack(spacing: -LorvexDesign.Spacing.xxs) {
           Text("\(count)")
             .font(.system(.title3, design: .rounded).weight(.bold))
             .monospacedDigit()
@@ -107,8 +107,8 @@ public struct LorvexWatchComplicationView: View {
         .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
     } else if let lead = model.lead {
-      VStack(alignment: .leading, spacing: 1) {
-        HStack(spacing: 5) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.hairline) {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
           ring(progress: lead.progress, lineWidth: 2) { EmptyView() }
             .frame(width: 13, height: 13)
             .accessibilityHidden(true)
@@ -136,7 +136,7 @@ public struct LorvexWatchComplicationView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     } else if model.remainingCount > 0 {
-      VStack(alignment: .leading, spacing: 1) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.hairline) {
         LorvexFirstFittingLine(
           model.dayLineChoices.isEmpty ? [model.headline] : model.dayLineChoices
         ) {
@@ -156,7 +156,7 @@ public struct LorvexWatchComplicationView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     } else {
-      VStack(alignment: .leading, spacing: 1) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.hairline) {
         Label(Self.allClear, systemImage: "checkmark.circle")
           .font(.headline)
         Text(model.subheadline)
@@ -232,7 +232,7 @@ public struct LorvexWatchComplicationView: View {
       center()
         .widgetAccentable()
     }
-    .padding(lineWidth >= 3 ? 2 : 0)
+    .padding(lineWidth >= 3 ? LorvexDesign.Spacing.xxs : 0)
   }
 
   private static var allClear: String {

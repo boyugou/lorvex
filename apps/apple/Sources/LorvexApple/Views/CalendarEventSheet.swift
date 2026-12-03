@@ -44,15 +44,15 @@ struct CalendarEventSheet: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
-        .padding(20)
+        .padding(LorvexDesign.Spacing.l)
       Divider()
       ScrollView {
         CalendarEventFormFields(store: store, idPrefix: idPrefix)
-          .padding(20)
+          .padding(LorvexDesign.Spacing.l)
       }
       Divider()
       actionBar
-        .padding(20)
+        .padding(LorvexDesign.Spacing.l)
     }
     .frame(minWidth: 500, idealWidth: 540, minHeight: 440, idealHeight: 580, maxHeight: 760)
     .accessibilityIdentifier("calendar.event.sheet")

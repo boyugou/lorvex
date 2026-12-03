@@ -29,7 +29,7 @@ struct MobileBatchActionBar: View {
   @State private var isConfirmingDelete = false
 
   var body: some View {
-    HStack(spacing: 12) {
+    HStack(spacing: LorvexDesign.Spacing.m) {
       Text(countText)
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(.secondary)
@@ -55,8 +55,8 @@ struct MobileBatchActionBar: View {
         delete: delete
       )
     }
-    .padding(.horizontal, 20)
-    .padding(.vertical, 12)
+    .padding(.horizontal, LorvexDesign.Spacing.l)
+    .padding(.vertical, LorvexDesign.Spacing.m)
     .background(.bar)
     .accessibilityIdentifier(accessibilityID)
   }
@@ -91,7 +91,7 @@ struct MobileBatchSelectableRow<Content: View>: View {
   @ViewBuilder let content: Content
 
   var body: some View {
-    HStack(spacing: 12) {
+    HStack(spacing: LorvexDesign.Spacing.m) {
       if isBatchSelecting {
         MobileBatchSelectionIndicator(isSelected: isSelected, accessibilityLabel: selectionLabel)
       }

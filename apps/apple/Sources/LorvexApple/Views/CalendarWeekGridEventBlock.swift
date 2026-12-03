@@ -248,7 +248,7 @@ extension CalendarWeekGridView {
           .fill(color.opacity(0.55))
           .frame(width: CalendarEventBlockMetrics.resizeHandleWidth, height: 2)
           .clipShape(Capsule())
-          .padding(alignment == .top ? .top : .bottom, 1)
+          .padding(alignment == .top ? .top : .bottom, LorvexDesign.Spacing.hairline)
           .opacity(visible ? 1 : 0)
           .reduceMotionAnimation(LorvexDesign.Motion.fade, value: visible)
           .allowsHitTesting(false)

@@ -396,7 +396,7 @@ private struct LorvexMiniMonth: View {
   private func grid(_ days: [Date]) -> some View {
     LazyVGrid(
       columns: Array(repeating: GridItem(.fixed(Self.cellSize), spacing: 0), count: 7),
-      spacing: 2
+      spacing: LorvexDesign.Spacing.xxs
     ) {
       ForEach(days, id: \.self) { day in
         dayCell(day)
@@ -440,7 +440,7 @@ private struct LorvexMiniMonth: View {
           if hasEntry {
             Circle().fill(isSelected ? Color.white : Color.accentColor)
               .frame(width: 4, height: 4)
-              .padding(.bottom, 3)
+              .padding(.bottom, LorvexDesign.Spacing.xs)
               .accessibilityHidden(true)
           }
         }

@@ -28,12 +28,12 @@ struct LorvexToast: ViewModifier {
             // automatically, so the label stays readable across every accent
             // color choice, including light accents like Yellow or Mint.
             .foregroundStyle(.primary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.horizontal, LorvexDesign.Spacing.cardPadding)
+            .padding(.vertical, LorvexDesign.Spacing.s)
             // A toast floats over the workspace, so it wears system Liquid Glass on
             // macOS 26 (and a bordered material capsule on earlier releases).
             .lorvexFloatingGlass(in: Capsule())
-            .padding(.bottom, 20)
+            .padding(.bottom, LorvexDesign.Spacing.l)
             // Scope animation to the toast-only branch so a `message` change
             // doesn't animate descendant changes in the host content tree.
             .reduceMotionAnimation(LorvexDesign.Motion.standard, value: message)

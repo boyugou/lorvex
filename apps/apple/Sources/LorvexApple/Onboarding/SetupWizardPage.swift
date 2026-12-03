@@ -53,7 +53,7 @@ struct SetupWizardPage<Content: View, Actions: View>: View {
       HStack(spacing: LorvexDesign.Spacing.s) { actions }
         .controlSize(.large)
     }
-    .padding(.horizontal, 40)
+    .padding(.horizontal, LorvexDesign.Spacing.xl)
     .padding(.vertical, LorvexDesign.Spacing.xl)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }

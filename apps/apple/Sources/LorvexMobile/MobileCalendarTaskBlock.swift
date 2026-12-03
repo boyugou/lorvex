@@ -36,8 +36,8 @@ extension MobileCalendarDayColumn {
     return Group {
       if isCompact {
         LorvexCalendarCompactBlockTitle(block.task.title, isDone: block.isDone)
-          .padding(.leading, 1)
-          .padding(.vertical, isTight ? 0 : 3)
+          .padding(.leading, LorvexDesign.Spacing.hairline)
+          .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
       } else {
         LorvexCalendarBlockText(
           title: block.task.title,
@@ -55,8 +55,8 @@ extension MobileCalendarDayColumn {
         }
       }
     }
-    .padding(.leading, 2)
-    .padding(.trailing, isCompact ? 2 : 5)
+    .padding(.leading, LorvexDesign.Spacing.xxs)
+    .padding(.trailing, isCompact ? LorvexDesign.Spacing.xxs : LorvexDesign.Spacing.xs)
     .frame(width: max(laneWidth - 2, 10), height: height, alignment: .topLeading)
     .clipped()
     .lorvexCalendarTaskSurface(

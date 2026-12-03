@@ -23,7 +23,7 @@ struct MobileTagTokenField: View {
   private static let removeTapOutset: CGFloat = 10
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       if !tags.isEmpty {
         LorvexFlowLayout(spacing: LorvexDesign.Spacing.sm, lineSpacing: LorvexDesign.Spacing.sm, fillsWidth: true) {
           ForEach(tags, id: \.self) { tag in
@@ -63,8 +63,8 @@ struct MobileTagTokenField: View {
                 Text(suggestion)
               }
               .font(LorvexDesign.Typography.tertiaryText)
-              .padding(.horizontal, 8)
-              .padding(.vertical, 4)
+              .padding(.horizontal, LorvexDesign.Spacing.s)
+              .padding(.vertical, LorvexDesign.Spacing.xs)
               .background(.quaternary, in: Capsule())
             }
             .buttonStyle(.plain)
@@ -76,7 +76,7 @@ struct MobileTagTokenField: View {
   }
 
   private func tagChip(_ tag: String) -> some View {
-    HStack(spacing: 4) {
+    HStack(spacing: LorvexDesign.Spacing.xs) {
       Text(tag)
         .font(LorvexDesign.Typography.primaryText)
       Button {
@@ -96,9 +96,9 @@ struct MobileTagTokenField: View {
             localized: "tags.remove.a11y", defaultValue: "Remove tag %@", table: "Localizable",
             bundle: MobileL10n.bundle), tag))
     }
-    .padding(.leading, 10)
-    .padding(.trailing, 6)
-    .padding(.vertical, 5)
+    .padding(.leading, LorvexDesign.Spacing.s)
+    .padding(.trailing, LorvexDesign.Spacing.sm)
+    .padding(.vertical, LorvexDesign.Spacing.xs)
     .background(.tint.opacity(0.15), in: Capsule())
   }
 

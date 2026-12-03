@@ -4,9 +4,9 @@ import SwiftUI
 extension MarkdownNoteView {
     @ViewBuilder
     func taskListView(_ items: [MarkdownNote.RenderedTaskItem]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
                     Image(systemName: item.isChecked ? "checkmark.square.fill" : "square")
                         .foregroundStyle(item.isChecked ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                         .accessibilityHidden(true)
@@ -36,14 +36,14 @@ extension MarkdownNoteView {
                     tableRow(cells: row, columnCount: columnCount, isHeader: false)
                 }
             }
-            .padding(8)
+            .padding(LorvexDesign.Spacing.s)
         }
         .background(.quaternary.opacity(0.25), in: RoundedRectangle(cornerRadius: 6))
     }
 
     @ViewBuilder
     private func tableRow(cells: [AttributedString], columnCount: Int, isHeader: Bool) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
             ForEach(0..<columnCount, id: \.self) { column in
                 Text(column < cells.count ? cells[column] : AttributedString())
                     .font(isHeader ? .body.weight(.semibold) : .body)
@@ -51,7 +51,7 @@ extension MarkdownNoteView {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, LorvexDesign.Spacing.xs)
     }
 
     func headingFont(level: Int) -> Font {

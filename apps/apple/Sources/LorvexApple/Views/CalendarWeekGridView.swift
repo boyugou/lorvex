@@ -349,8 +349,8 @@ struct CalendarWeekGridView: View {
               Text(lorvexClockRangeLabel(startMinutes: startMin, endMinutes: startMin + span))
               .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
               .foregroundStyle(.tint)
-              .padding(.horizontal, 4)
-              .padding(.vertical, 1)
+              .padding(.horizontal, LorvexDesign.Spacing.xs)
+              .padding(.vertical, LorvexDesign.Spacing.hairline)
             }
           }
           .frame(height: max(bounds.bottom - bounds.top, 4))
@@ -424,7 +424,7 @@ struct CalendarWeekGridView: View {
         .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
         .foregroundStyle(.white)
         .padding(.horizontal, LorvexDesign.Spacing.xs)
-        .padding(.vertical, 1)
+        .padding(.vertical, LorvexDesign.Spacing.hairline)
         .background(Capsule().fill(.tint))
         .padding(.leading, LorvexDesign.Spacing.xxs)
         .padding(.top, LorvexDesign.Spacing.xxs)

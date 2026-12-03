@@ -141,7 +141,7 @@ private struct CalendarModePicker: View {
   @FocusState private var hasKeyboardFocus: Bool
 
   var body: some View {
-    HStack(spacing: 2) {
+    HStack(spacing: LorvexDesign.Spacing.xxs) {
       ForEach(CalendarPresentationMode.allCases, id: \.self) { option in
         Button {
           mode = option

@@ -92,8 +92,8 @@ public struct ProgressWidgetView: View {
   }
 
   private var smallView: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(alignment: .firstTextBaseline, spacing: 6) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
         Text("widget.progress.title", bundle: WidgetL10n.bundle)
           .font(WidgetType.label)
           .foregroundStyle(LorvexDesign.Palette.accent)
@@ -143,10 +143,10 @@ public struct ProgressWidgetView: View {
           .monospacedDigit()
           .lineLimit(1)
           .minimumScaleFactor(0.7)
-          .padding(.horizontal, 8)
+          .padding(.horizontal, LorvexDesign.Spacing.s)
       }
     }
-    .padding(4)
+    .padding(LorvexDesign.Spacing.xs)
     .aspectRatio(1, contentMode: .fit)
   }
 

@@ -87,7 +87,7 @@ private struct HabitsFallbackView: View {
   let statusText: String
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       Text("widget.habits.title", bundle: WidgetSupportL10n.bundle)
         .font(WidgetType.label)
         .foregroundStyle(LorvexDesign.Palette.accent)

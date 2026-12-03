@@ -38,7 +38,7 @@ struct ListCatalogPreviewTaskRow: View {
         }
         Spacer(minLength: 0)
       }
-      .padding(.vertical, 3)
+      .padding(.vertical, LorvexDesign.Spacing.xxs)
       .padding(.horizontal, LorvexDesign.Spacing.s)
       .background {
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)

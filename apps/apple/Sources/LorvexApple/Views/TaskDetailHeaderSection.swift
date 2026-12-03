@@ -118,7 +118,7 @@ extension TaskDetailView {
             tint: LorvexDesign.Palette.blocked)
         }
       }
-      .padding(.top, 1)
+      .padding(.top, LorvexDesign.Spacing.hairline)
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("task.detail.header.pills")
     }

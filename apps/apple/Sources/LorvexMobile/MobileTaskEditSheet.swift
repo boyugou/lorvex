@@ -239,7 +239,7 @@ struct MobileTaskEditSheet: View {
     }
     .accessibilityIdentifier("task.edit.\(idElement).toggle")
     if isOn.wrappedValue {
-      DatePicker(
+      MobileDateTimeField(
         String(
           localized: "task_edit.date", defaultValue: "Date", table: "Localizable",
           bundle: MobileL10n.bundle),

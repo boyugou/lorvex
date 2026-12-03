@@ -29,11 +29,11 @@ struct MobileStoreMemoryDetailDestination: View {
           delete: { deleteEntry(entry) }
         )
       } else {
-        ContentUnavailableView(
-          MobileDestination.memory.title,
-          systemImage: "brain",
-          description: Text(UserFacingError.Copy.standard.itemNoLongerExists)
+        MobileEmptyState(
+          icon: "brain", title: MobileDestination.memory.title,
+          message: UserFacingError.Copy.standard.itemNoLongerExists
         )
+        .detailPlaceholder()
       }
     }
     // The entry's own title is the headline of the content; the generic

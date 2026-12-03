@@ -189,6 +189,62 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testDueDateFieldSavesTheSelectedDay() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://firsttask/edit",
+    ]
+    app.launch()
+    let toggle = app.switches["task.edit.dueDate.toggle"]
+    XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15))
+    for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+    XCTAssertTrue(toggle.isHittable)
+    if toggle.value as? String != "1" { toggle.tap() }
+    let field = app.buttons["task.edit.dueDate.picker"]
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    if !field.isHittable { app.swipeUp() }
+    field.tap()
+    let tomorrow = app.buttons["Tomorrow"]
+    XCTAssertTrue(tomorrow.waitForExistence(timeout: 5))
+    attach(app, "Choose a task due date")
+    tomorrow.tap()
+    XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5))
+    let chosenDay = field.value as? String
+    XCTAssertFalse(chosenDay?.isEmpty ?? true)
+    app.buttons["Save"].tap()
+    XCTAssertTrue(field.waitForNonExistence(timeout: 8))
+    app.buttons["Edit"].tap()
+    for _ in 0..<4 where !field.isHittable { app.swipeUp() }
+    XCTAssertEqual(field.value as? String, chosenDay)
+  }
+
+  @MainActor
+  func testWorkingHoursFieldEditsMinutes() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://dest/settings",
+    ]
+    app.launch()
+    let start = app.buttons["settings.workingHours.start"]
+    XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
+    for _ in 0..<5 where !start.isHittable { app.swipeUp() }
+    XCTAssertTrue(start.isHittable)
+    start.tap()
+    let minutes = app.pickerWheels.element(boundBy: 1)
+    XCTAssertTrue(minutes.waitForExistence(timeout: 5))
+    let original = minutes.value as? String
+    let choice = original == "15" ? "30" : "15"
+    minutes.adjust(toPickerWheelValue: choice)
+    app.buttons["Done"].tap()
+    XCTAssertTrue(minutes.waitForNonExistence(timeout: 5))
+    XCTAssertTrue((start.value as? String)?.contains(choice) == true)
+  }
+
+  @MainActor
   private func openInboxRow(_ row: XCUIElement, in app: XCUIApplication) {
     let inbox = app.navigationBars["Inbox"]
     XCTAssertTrue(inbox.waitForExistence(timeout: 15))

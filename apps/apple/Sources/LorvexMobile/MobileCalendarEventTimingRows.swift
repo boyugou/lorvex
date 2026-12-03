@@ -23,7 +23,7 @@ struct MobileCalendarEventTimingRows: View {
         bundle: MobileL10n.bundle), isOn: $timing.allDay
     )
     .accessibilityIdentifier("\(idPrefix).allDay")
-    DatePicker(
+    MobileDateTimeField(
       String(
         localized: "calendar.field.start", defaultValue: "Start", table: "Localizable",
         bundle: MobileL10n.bundle),
@@ -34,13 +34,9 @@ struct MobileCalendarEventTimingRows: View {
     )
     .environment(\.timeZone, timing.calendar.timeZone)
     .accessibilityIdentifier("\(idPrefix).start")
-    // End takes any day, as Apple Calendar's does: an end before the start is
-    // reported by the warning row. A lower bound would also make the date-only
-    // compact picker show its day in the short numeric style ("10/4/26") beside
-    // Start's "Oct 2, 2026".
     if timing.allDay || timing.hasEndTime {
       HStack(spacing: LorvexDesign.Spacing.xs) {
-        DatePicker(
+        MobileDateTimeField(
           String(
             localized: "calendar.field.end", defaultValue: "End", table: "Localizable",
             bundle: MobileL10n.bundle),

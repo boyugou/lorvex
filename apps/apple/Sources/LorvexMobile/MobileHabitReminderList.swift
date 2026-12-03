@@ -193,11 +193,16 @@ struct MobileHabitReminderTimeSheet: View {
   var body: some View {
     NavigationStack {
       Form {
+        // native-picker-editor: this sheet edits just the reminder time.
         DatePicker(
           String(localized: "habits.reminders.time", defaultValue: "Time", table: "Localizable", bundle: MobileL10n.bundle),
           selection: $date,
           displayedComponents: .hourAndMinute
         )
+        #if os(iOS)
+          .datePickerStyle(.wheel)
+          .labelsHidden()
+        #endif
         .accessibilityIdentifier("mobileHabits.reminderTime.picker")
       }
       .mobileSheetTitle(

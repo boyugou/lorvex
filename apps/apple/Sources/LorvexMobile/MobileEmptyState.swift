@@ -51,6 +51,14 @@ struct MobileEmptyState: View {
     .padding(.vertical, LorvexDesign.Spacing.xs)
   }
 
+  /// A missing or unselected detail has a whole pane available, unlike a list row.
+  func detailPlaceholder() -> some View {
+    self
+      .frame(maxWidth: 360)
+      .padding(LorvexDesign.Spacing.l)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+  }
+
   private func messageText(_ message: String) -> Text {
     pointsAtToolbarAdd ? Text(Self.accentingAddSymbol(in: message)) : Text(message)
   }

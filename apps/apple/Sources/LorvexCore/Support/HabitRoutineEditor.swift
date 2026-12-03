@@ -41,6 +41,7 @@
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         Label(RoutineCopy.name(period), systemImage: RoutineCopy.symbol(period))
           .font(LorvexDesign.Typography.sectionHeader).accessibilityAddTraits(.isHeader)
+        // native-picker-editor: Clock entry inside the routine editor.
         DatePicker(RoutineCopy.start, selection: time, displayedComponents: .hourAndMinute)
           .environment(\.timeZone, TimeZone(secondsFromGMT: 0)!)
         if draft.startMinutes == otherStart {

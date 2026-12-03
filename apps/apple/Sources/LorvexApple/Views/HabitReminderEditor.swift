@@ -221,6 +221,7 @@ struct HabitReminderClockField: View {
   let label: String
 
   var body: some View {
+    // native-picker-editor: Direct keyboard entry of the reminder clock in the habit editor.
     DatePicker(label, selection: $date, displayedComponents: .hourAndMinute)
       .datePickerStyle(.field)
       .labelsHidden()

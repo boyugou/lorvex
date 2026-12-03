@@ -176,6 +176,7 @@ struct TaskDetailDayPicker: View {
     minutes: Int, label: String, onSet: @escaping (Int) -> Void
   ) -> some View {
     let day = calendar.startOfDay(for: selection ?? .now)
+    // native-picker-editor: Clock entry inside the time-block editor.
     return DatePicker(
       label,
       selection: Binding(

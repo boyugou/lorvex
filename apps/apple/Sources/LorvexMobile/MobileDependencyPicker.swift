@@ -25,29 +25,25 @@ struct MobileDependencyPicker: View {
           // Empty query with no candidates: there simply are no other open tasks
           // to depend on. "Try a different search term" would be misleading —
           // the user hasn't searched for anything.
-          ContentUnavailableView(
-            String(
+          MobileEmptyState(
+            icon: "checklist",
+            title: String(
               localized: "dependency.no_candidates", defaultValue: "No Tasks Available",
               table: "Localizable", bundle: MobileL10n.bundle),
-            systemImage: "checklist",
-            description: Text(
-              String(
-                localized: "dependency.no_candidates.message",
-                defaultValue: "There are no other open tasks to depend on.", table: "Localizable",
-                bundle: MobileL10n.bundle))
-          )
+            message: String(
+              localized: "dependency.no_candidates.message",
+              defaultValue: "There are no other open tasks to depend on.", table: "Localizable",
+              bundle: MobileL10n.bundle))
         } else if candidates.isEmpty {
-          ContentUnavailableView(
-            String(
+          MobileEmptyState(
+            icon: "magnifyingglass",
+            title: String(
               localized: "dependency.no_matching_tasks", defaultValue: "No Matching Tasks",
               table: "Localizable", bundle: MobileL10n.bundle),
-            systemImage: "magnifyingglass",
-            description: Text(
-              String(
-                localized: "dependency.try_different_search",
-                defaultValue: "Try a different search term.", table: "Localizable",
-                bundle: MobileL10n.bundle))
-          )
+            message: String(
+              localized: "dependency.try_different_search",
+              defaultValue: "Try a different search term.", table: "Localizable",
+              bundle: MobileL10n.bundle))
         } else {
           ForEach(candidates, id: \.id) { task in
             Button {

@@ -2108,6 +2108,7 @@ RULES = [
     # content closure run there traps (the iPad Today screen crashed this way).
     # Candidates are built from static branches; a dynamic list takes a single
     # container, such as one scroll view inside a custom Layout, instead.
+    ('form_controls', ('dir', 'Sources', True)),
     ('view_that_fits_no_foreach', ('dir', 'Sources', True)),
     # --- widgetButtonsAreDrawnByWidgetKit ---
     # WidgetKit draws only SwiftUI-rendered views. On macOS the borderless
@@ -2291,6 +2292,22 @@ def view_that_fits_foreach_failures(files: list[tuple[str, str]]) -> list[str]:
     return failures
 
 
+def form_control_failures(files: list[tuple[str, str]]) -> list[str]:
+    failures = []
+    for path, source in files:
+        if "DatePicker" not in source and "ContentUnavailableView" not in source:
+            continue
+        code = _code_only(source)
+        lines = source.splitlines()
+        for match in re.finditer(r"\b(?:Multi)?DatePicker\s*\(|\bContentUnavailableView\s*[.({]", code):
+            line = code.count("\n", 0, match.start())
+            if match.group().startswith("ContentUnavailableView"):
+                failures.append(f"{path}:{line + 1}: use the platform empty-state component")
+            elif not line or not re.match(r"\s*// native-picker-editor: \S", lines[line - 1]):
+                failures.append(f"{path}:{line + 1}: use a date/time field or document the native picker inside its editor")
+    return failures
+
+
 def token_scan_failures() -> list[str]:
     failures: list[str] = []
     for rel in TOKEN_SCAN_ROOTS:
@@ -2361,6 +2378,8 @@ def source_hygiene_failures(rules=RULES) -> list[str]:
                     elif label in exempt and unpaired < allowed:
                         failures.append(
                             f"{label}: the exemption for {rule[2]!r} without {rule[3]!r} is no longer needed")
+            elif kind == "form_controls":
+                failures.extend(form_control_failures(_scope_texts(rule[1])))
             elif kind == "view_that_fits_no_foreach":
                 failures.extend(view_that_fits_foreach_failures(_scope_texts(rule[1])))
             elif kind == "order":

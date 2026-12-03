@@ -31,6 +31,7 @@ struct ReviewScheduleSheet: View {
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       Text(userContent: task.title).font(.headline).accessibilityAddTraits(.isHeader)
+      // native-picker-editor: Month grid inside the review scheduling sheet.
       DatePicker(ReviewPlanCopy.setDate, selection: $date, displayedComponents: .date)
         .datePickerStyle(.graphical)
       HStack {

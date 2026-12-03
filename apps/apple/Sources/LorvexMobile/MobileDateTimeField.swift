@@ -1,0 +1,125 @@
+import LorvexCore
+import SwiftUI
+
+/// The value stays readable in a form. Only the open editor occupies space for
+/// the calendar or clock. The caller's binding owns validation and persistence.
+struct MobileDateTimeField: View {
+  let title: String
+  @Binding var selection: Date
+  let bounds: ClosedRange<Date>
+  let components: DatePickerComponents
+
+  @Environment(\.calendar) private var calendar
+  @Environment(\.timeZone) private var timeZone
+  @State private var editing = false
+
+  init(
+    _ title: String, selection: Binding<Date>,
+    in bounds: ClosedRange<Date> = .distantPast ... .distantFuture,
+    displayedComponents: DatePickerComponents
+  ) {
+    self.title = title
+    _selection = selection
+    self.bounds = bounds
+    components = displayedComponents
+  }
+
+  var body: some View {
+    Button {
+      editing = true
+    } label: {
+      LabeledContent {
+        Label(valueText, systemImage: components.contains(.date) ? "calendar" : "clock")
+          .font(LorvexDesign.Typography.secondaryText)
+          .padding(.horizontal, LorvexDesign.Spacing.s)
+          .padding(.vertical, LorvexDesign.Spacing.xs)
+          .background(.quaternary, in: Capsule())
+      } label: {
+        Text(title)
+      }
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.borderless)
+    .foregroundStyle(.primary)
+    .accessibilityLabel(title)
+    .accessibilityValue(valueText)
+    .popover(isPresented: $editing) {
+      #if os(iOS)
+        let height: CGFloat = components.contains(.date) ? 520 : 320
+        ScrollView { editorContent }
+          .scrollBounceBehavior(.basedOnSize)
+          .frame(idealWidth: 360, idealHeight: height)
+          .presentationCompactAdaptation(.sheet)
+          .mobileCompactEditorSheetPresentation(cardHeight: height)
+      #else
+        editorContent
+      #endif
+    }
+  }
+
+  private var editorContent: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+      HStack {
+        Text(title).font(.headline)
+        Spacer()
+        Button(MobileTaskFieldCopy.done) { editing = false }
+      }
+      if components == .date {
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          quickDay(MobileCaptureCopy.today, offset: 0)
+          quickDay(MobileCaptureCopy.tomorrow, offset: 1)
+        }
+      }
+      editor
+        .labelsHidden()
+        .accessibilityLabel(title)
+    }
+    .padding()
+    .lorvexClockLocale()
+  }
+
+  private var valueText: String {
+    if components == .date {
+      return LorvexDateFormatters.string(selection, dateStyle: .medium, timeZone: timeZone)
+    }
+    if components == .hourAndMinute {
+      return TaskReminderDateTime.displayTimeString(from: selection, timeZone: timeZone)
+    }
+    return LorvexDateFormatters.dayAndClockTime(selection, timeZone: timeZone)
+  }
+
+  @ViewBuilder
+  private var editor: some View {
+    // native-picker-editor: VoiceOver and locale-aware calendar and clock editing.
+    let picker = DatePicker(
+      title, selection: $selection, in: bounds, displayedComponents: components)
+    #if os(iOS)
+      if components == .hourAndMinute {
+        picker.datePickerStyle(.wheel)
+      } else {
+        picker.datePickerStyle(.graphical)
+      }
+    #else
+      picker
+    #endif
+  }
+
+  @ViewBuilder
+  private func quickDay(_ label: String, offset: Int) -> some View {
+    var localCalendar: Calendar {
+      var local = calendar
+      local.timeZone = timeZone
+      return local
+    }
+    if let day = localCalendar.date(
+      byAdding: .day, value: offset, to: localCalendar.startOfDay(for: Date())),
+      bounds.contains(day)
+    {
+      MobileFieldChip(title: label, isSelected: localCalendar.isDate(day, inSameDayAs: selection)) {
+        selection = day
+        editing = false
+      }
+    }
+  }
+}

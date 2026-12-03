@@ -320,11 +320,10 @@ public struct MobileStoreHabitsView: View {
   }
 
   private var placeholder: some View {
-    ContentUnavailableView {
-      Label(String(localized: "habits.detail.empty.title", defaultValue: "Select a Habit", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "repeat")
-    } description: {
-      Text(String(localized: "habits.detail.empty.description", defaultValue: "Choose a habit to see its progress.", table: "Localizable", bundle: MobileL10n.bundle))
-    }
+    MobileEmptyState(
+      icon: "repeat", title: String(localized: "habits.detail.empty.title", defaultValue: "Select a Habit", table: "Localizable", bundle: MobileL10n.bundle),
+      message: String(localized: "habits.detail.empty.description", defaultValue: "Choose a habit to see its progress.", table: "Localizable", bundle: MobileL10n.bundle))
+    .detailPlaceholder()
   }
 
   private var habitSelection: Binding<LorvexHabit.ID?> {

@@ -166,6 +166,7 @@ struct ReviewFollowUpSheet: View {
         .lineLimit(1...3)
         .focused($editing)
         .accessibilityIdentifier("review.followup.title")
+      // native-picker-editor: Date entry inside the follow-up task editor, using its UTC planning day.
       DatePicker(WeekJournalCopy.plannedDate, selection: $plannedDate, displayedComponents: .date)
         .environment(\.timeZone, .gmt)
         .accessibilityIdentifier("review.followup.date")

@@ -144,6 +144,7 @@ struct MobileTaskFieldEditor: View {
   @ViewBuilder
   private func monthCalendar(has: Binding<Bool>, date: Binding<Date>, calendar: Calendar) -> some View {
     #if os(iOS)
+      // native-picker-editor: A second tap on the selected day clears the optional date.
       MultiDatePicker(
         selection: Binding(
           get: {
@@ -165,6 +166,7 @@ struct MobileTaskFieldEditor: View {
         Text(MobileTaskFieldCopy.title(field))
       }
     #else
+      // native-picker-editor: Month grid in the desktop-hosted mobile field editor.
       DatePicker(
         MobileTaskFieldCopy.title(field),
         selection: Binding(
@@ -272,6 +274,7 @@ struct MobileTaskTimeRows: View {
     _ title: String, minutes: Int, onSet: @escaping (Int) -> Void
   ) -> some View {
     let midnight = calendar.startOfDay(for: day)
+    // native-picker-editor: Minute-precision clock inside the time-block editor.
     return DatePicker(
       title,
       selection: Binding(

@@ -27,20 +27,20 @@ struct MobileStoreSettingsWorkingHoursSection: View {
 
   var body: some View {
     Section {
-      DatePicker(
+      MobileDateTimeField(
         String(
           localized: "settings.working_hours.start", defaultValue: "Start", table: "Localizable",
           bundle: MobileL10n.bundle),
-        selection: $start, in: ...end.addingTimeInterval(-Self.minimumWindow),
+        selection: $start, in: Date.distantPast ... end.addingTimeInterval(-Self.minimumWindow),
         displayedComponents: .hourAndMinute
       )
       .accessibilityIdentifier("settings.workingHours.start")
 
-      DatePicker(
+      MobileDateTimeField(
         String(
           localized: "settings.working_hours.end", defaultValue: "End", table: "Localizable",
           bundle: MobileL10n.bundle),
-        selection: $end, in: start.addingTimeInterval(Self.minimumWindow)...,
+        selection: $end, in: start.addingTimeInterval(Self.minimumWindow) ... Date.distantFuture,
         displayedComponents: .hourAndMinute
       )
       .accessibilityIdentifier("settings.workingHours.end")

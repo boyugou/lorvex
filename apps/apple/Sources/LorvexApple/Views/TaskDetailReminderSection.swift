@@ -144,16 +144,15 @@ private struct TaskDetailRemindersPanel: View {
       }
 
       HStack(spacing: LorvexDesign.Spacing.s) {
-        DatePicker(
-          String(localized: "task_detail.reminders.date", defaultValue: "Reminder", table: "Localizable", bundle: LorvexL10n.bundle),
-          selection: $reminderDate,
-          in: Date()...,
-          displayedComponents: [.date, .hourAndMinute]
-        )
-        .labelsHidden()
-        .datePickerStyle(.field)
+        let label = String(localized: "task_detail.reminders.date", defaultValue: "Reminder", table: "Localizable", bundle: LorvexL10n.bundle)
+        LorvexDateChip(
+          date: reminderDate,
+          placeholder: label,
+          includesTime: true,
+          minDate: Date(),
+          accessibilityName: label
+        ) { reminderDate = $0 }
         .environment(\.timeZone, timeZone)
-        // Popover content does not inherit the scene root's clock locale.
         .lorvexClockLocale()
         Spacer(minLength: 0)
         Button(String(localized: "task_detail.reminders.add_short", defaultValue: "Add", table: "Localizable", bundle: LorvexL10n.bundle)) {

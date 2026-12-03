@@ -59,11 +59,11 @@ struct MobileStoreRouteView: View {
               store.selectTask(task.id)
             }
           } else if failedRouteTaskIDs.contains(id) {
-            ContentUnavailableView(
-              String(
+            MobileEmptyState(
+              icon: "questionmark.circle", title: String(
                 localized: "route.task_not_found", defaultValue: "Task Not Found",
-                table: "Localizable", bundle: MobileL10n.bundle),
-              systemImage: "questionmark.circle")
+                table: "Localizable", bundle: MobileL10n.bundle))
+            .detailPlaceholder()
           } else {
             List {
               MobileDetailSkeleton()
@@ -129,11 +129,11 @@ struct MobileStoreRouteView: View {
           } else if failedRouteHabitIDs.contains(id) {
             // Shown only after an authoritative reload confirmed the habit is
             // absent — never as a first guess against a not-yet-loaded list.
-            ContentUnavailableView(
-              String(
+            MobileEmptyState(
+              icon: "questionmark.circle", title: String(
                 localized: "route.habit_not_found", defaultValue: "Habit Not Found",
-                table: "Localizable", bundle: MobileL10n.bundle),
-              systemImage: "questionmark.circle")
+                table: "Localizable", bundle: MobileL10n.bundle))
+            .detailPlaceholder()
           } else {
             // The list hasn't loaded yet, or a reload is confirming the target:
             // show a skeleton rather than a false "Habit Not Found". A peer/MCP
@@ -166,11 +166,11 @@ struct MobileStoreRouteView: View {
         {
           // The loaded catalog has no such list: it was deleted elsewhere, or a
           // stale link named it. Say so rather than show an empty task list.
-          ContentUnavailableView(
-            String(
+          MobileEmptyState(
+            icon: "questionmark.circle", title: String(
               localized: "route.list_not_found", defaultValue: "List Not Found",
-              table: "Localizable", bundle: MobileL10n.bundle),
-            systemImage: "questionmark.circle")
+              table: "Localizable", bundle: MobileL10n.bundle))
+          .detailPlaceholder()
         } else {
           MobileStoreTasksView(
             store: store, scope: scope, scopeTitle: scope.displayTitle(store: store))

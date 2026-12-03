@@ -176,7 +176,7 @@ struct MobileReminderComposerRow: View {
     }
 
     HStack(spacing: LorvexDesign.Spacing.s) {
-      DatePicker(
+      MobileDateTimeField(
         String(
           localized: "reminder.other_time", defaultValue: "Other Time", table: "Localizable",
           bundle: MobileL10n.bundle),

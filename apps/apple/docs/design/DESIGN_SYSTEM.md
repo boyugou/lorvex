@@ -14,19 +14,9 @@ tiles, cards, and motion on top.
 
 ### App icon
 
-A broken dial marks the day’s time slots. Its two ivory hands meet in a check,
-and an amber arc marks the next slot. The gaps in the ring and the angle of the
-hands keep the mark recognizable when the system renders it in a single tint.
-
-The earlier open daybook read as a reading app. For this revision we compared
-four marks across the six system appearances, down to 16 pixels. The agenda
-rows resembled a playlist, the calendar check looked like a single dated task,
-and the stacked time blocks lost their timeline at Finder size. The dial
-retained both the time and task cues at that size.
-
-The source is `Resources/AppIcon/AppIcon.icon`. iOS, watchOS and macOS compile
-the same document. Run `script/generate_app_icon.sh` after editing its layers
-to refresh the README and the legacy Finder sizes.
+Use the original serif L on the light tile across the app and website.
+The approved master is `Resources/AppIcon/master_1024.png`. Preserve the
+original artwork, its colors and its proportions.
 
 ## 1. Color
 

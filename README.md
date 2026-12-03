@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="apps/apple/Resources/AppIcon/preview.png" alt="Lorvex" width="128" height="128">
+<img src="apps/apple/Resources/AppIcon/master_1024.png" alt="Lorvex" width="128" height="128">
 
 # Lorvex
 

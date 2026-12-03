@@ -1,45 +1,44 @@
 #!/usr/bin/env bash
-# Export the README preview and the full-resolution legacy Finder icon.
+#
+# Regenerate the Apple-native app icon (`Resources/AppIcon/LorvexAppIcon.icns`)
+# from the brand master PNG (`Resources/AppIcon/master_1024.png`).
+#
+# The master is the Lorvex brand mark. To refresh the brand, replace the master
+# and re-run this script; it only rebuilds the `.icns` from the local master.
+#
+# Usage: script/generate_app_icon.sh
 set -euo pipefail
-cd "$(dirname "$0")/../Resources/AppIcon"
-manifest=exports.sha256
-fingerprint() {
-  LC_ALL=C shasum -a 256 AppIcon.icon/icon.json AppIcon.icon/Assets/*.svg preview.png LorvexAppIcon.icns
-}
-if [[ "${1:-}" == --check ]]; then
-  if ! fingerprint | cmp -s - "$manifest"; then
-    echo "Icon artwork or exports changed. Run apps/apple/script/generate_app_icon.sh." >&2
-    exit 1
-  fi
-  exit 0
-fi
-[[ $# == 0 ]] || { echo "usage: generate_app_icon.sh [--check]" >&2; exit 2; }
-scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
-ictool="$(dirname "$(xcode-select -p)")/Applications/Icon Composer.app/Contents/Executables/ictool"
-"$ictool" AppIcon.icon --export-image --output-file "$scratch/body.png" \
-  --platform macOS --rendition Default --width 824 --height 824 --scale 1
-# Icon Composer exports edge to edge. Finder's legacy bitmap uses a centered
-# 824-point body on a 1024-point transparent canvas, matching the system icons.
-uv run --no-project --with pillow python - "$scratch" <<'PY'
-from pathlib import Path
-from sys import argv
-from PIL import Image
 
-scratch = Path(argv[1])
-canvas = Image.new("RGBA", (1024, 1024))
-with Image.open(scratch / "body.png") as body:
-    canvas.alpha_composite(body.convert("RGBA"), (100, 100))
-canvas.save(scratch / "preview.png")
-iconset = scratch / "Lorvex.iconset"
-iconset.mkdir()
-for points in (16, 32, 128, 256, 512):
-    for scale in (1, 2):
-        pixels = points * scale
-        suffix = "@2x" if scale == 2 else ""
-        canvas.resize((pixels, pixels), Image.Resampling.LANCZOS).save(iconset / f"icon_{points}x{points}{suffix}.png")
-PY
-iconutil -c icns "$scratch/Lorvex.iconset" -o "$scratch/LorvexAppIcon.icns"
-mv "$scratch/preview.png" preview.png
-mv "$scratch/LorvexAppIcon.icns" LorvexAppIcon.icns
-fingerprint > "$manifest"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MASTER="$ROOT_DIR/Resources/AppIcon/master_1024.png"
+ICNS_OUT="$ROOT_DIR/Resources/AppIcon/LorvexAppIcon.icns"
+
+test -f "$MASTER" || { echo "ERROR: missing master at $MASTER" >&2; exit 1; }
+
+dims="$(sips -g pixelWidth -g pixelHeight "$MASTER" | awk '/pixel/{print $2}' | paste -sd x -)"
+if [ "$dims" != "1024x1024" ]; then
+  echo "ERROR: master must be 1024x1024 (got $dims)" >&2
+  exit 1
+fi
+
+ICONSET="$(mktemp -d)/Lorvex.iconset"
+mkdir -p "$ICONSET"
+
+# Standard macOS iconset sizes (pt@scale).
+gen() { sips -z "$2" "$2" "$MASTER" --out "$ICONSET/$1.png" >/dev/null; }
+gen icon_16x16        16
+gen icon_16x16@2x     32
+gen icon_32x32        32
+gen icon_32x32@2x     64
+gen icon_128x128      128
+gen icon_128x128@2x   256
+gen icon_256x256      256
+gen icon_256x256@2x   512
+gen icon_512x512      512
+gen icon_512x512@2x   1024
+
+iconutil -c icns "$ICONSET" -o "$ICNS_OUT"
+rm -rf "$(dirname "$ICONSET")"
+
+echo "Wrote $ICNS_OUT"
+ls -lh "$ICNS_OUT"

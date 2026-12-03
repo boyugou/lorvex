@@ -175,18 +175,36 @@ stage_info_plist_strings() {
 }
 stage_info_plist_strings "$ROOT_DIR/Config/InfoPlist/LorvexApple" "$APP_CONTENTS/Resources"
 stage_info_plist_strings "$ROOT_DIR/Config/InfoPlist/LorvexWidgets" "$WIDGET_RESOURCES"
-# SwiftPM leaves app-icon compilation to the staging step. actool builds the
-# layered catalog for modern systems. Finder on older systems also uses a
-# full-size legacy bitmap at large zoom levels.
-"$ROOT_DIR/script/generate_app_icon.sh" --check
+cp "$ROOT_DIR/Resources/AppIcon/LorvexAppIcon.icns" "$APP_CONTENTS/Resources/LorvexAppIcon.icns"
+# Compile a macOS asset catalog carrying the app icon. App Store requires a
+# compiled Assets.car with a named app-icon set (reject ITMS-90546); the .icns
+# alone (Finder/dock fallback) is not enough. SwiftPM has no asset-catalog
+# build step, so synthesize a single-size macOS AppIcon from the 1024 master
+# and compile it with actool into the app's Resources. CFBundleIconName above
+# names this set ("AppIcon").
 ICON_CATALOG_DIR="$(mktemp -d)"
-xcrun actool "$ROOT_DIR/Resources/AppIcon/AppIcon.icon" \
-  --compile "$APP_CONTENTS/Resources" --platform macosx --target-device mac \
-  --minimum-deployment-target "$MIN_SYSTEM_VERSION" --app-icon AppIcon \
+mkdir -p "$ICON_CATALOG_DIR/Assets.xcassets/AppIcon.appiconset"
+cp "$ROOT_DIR/Resources/AppIcon/master_1024.png" \
+  "$ICON_CATALOG_DIR/Assets.xcassets/AppIcon.appiconset/icon_1024.png"
+cat > "$ICON_CATALOG_DIR/Assets.xcassets/Contents.json" <<'JSON'
+{ "info" : { "author" : "xcode", "version" : 1 } }
+JSON
+cat > "$ICON_CATALOG_DIR/Assets.xcassets/AppIcon.appiconset/Contents.json" <<'JSON'
+{
+  "images" : [
+    { "filename" : "icon_1024.png", "idiom" : "mac", "scale" : "2x", "size" : "512x512" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}
+JSON
+xcrun actool "$ICON_CATALOG_DIR/Assets.xcassets" \
+  --compile "$APP_CONTENTS/Resources" \
+  --platform macosx \
+  --minimum-deployment-target "$MIN_SYSTEM_VERSION" \
+  --app-icon AppIcon \
   --output-partial-info-plist "$ICON_CATALOG_DIR/partial.plist" \
   --output-format human-readable-text >/dev/null
-test -s "$APP_CONTENTS/Resources/Assets.car"
-cp "$ROOT_DIR/Resources/AppIcon/LorvexAppIcon.icns" "$APP_CONTENTS/Resources/AppIcon.icns"
+test -f "$APP_CONTENTS/Resources/Assets.car"
 rm -rf "$ICON_CATALOG_DIR"
 # NSHumanReadableCopyright (below) tells the user "See LICENSE"; stage the
 # actual file so that reference resolves inside the shipped bundle instead of
@@ -367,7 +385,7 @@ cat >"$INFO_PLIST" <<PLIST
     </dict>
   </array>
   <key>CFBundleIconFile</key>
-  <string>AppIcon</string>
+  <string>LorvexAppIcon</string>
   <key>CFBundleIconName</key>
   <string>AppIcon</string>
   <key>CFBundlePackageType</key>

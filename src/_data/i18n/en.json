@@ -283,7 +283,7 @@
     "tab_app": "App",
     "tab_site": "Site",
     "jump": "Jump",
-    "v1_0_2_summary": "The new icon is an open daybook. Editing an event keeps its selected calendar, and Today widgets retry when they temporarily lose access to your tasks.",
+    "v1_0_2_summary": "Priority filters now find matches in longer lists. New lists open immediately.",
     "v1_0_1_summary": "On Mac, the sidebar scroll bar blends into the sidebar in light and dark mode.",
     "v1_0_0_title": "First release",
     "v1_0_0_item_1": "The first public version of Lorvex, for Mac, iPhone, iPad, and Apple Watch, in 14 languages.",

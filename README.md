@@ -102,7 +102,3 @@ custom domain and is copied into every build.
 The CSS sources live in `src/styles/`. Each page loads one fingerprinted stylesheet.
 `config/stylesheets.js` lists its shared and page-specific parts; put appearance colors
 in `tokens.css`. The verifier checks both palettes, bundle contents, and the 800-line source limit.
-
-The web icons come from the app’s layered icon. Run
-`uv run scripts/export-icons.py /path/to/lorvex/apps/apple/Resources/AppIcon/AppIcon.icon`
-after changing the artwork. The 512-pixel export also serves as the social preview.

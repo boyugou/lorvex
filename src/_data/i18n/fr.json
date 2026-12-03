@@ -283,7 +283,7 @@
         "tab_app": "Application",
         "tab_site": "Site",
         "jump": "Aller à",
-        "v1_0_2_summary": "Sur Mac, si vous passez à une autre note, Lorvex vous demande de confirmer avant d’abandonner les modifications en cours.",
+        "v1_0_2_summary": "Si vous commencez une tâche avant sa date de disponibilité, elle reste visible parmi vos tâches actives.",
         "v1_0_1_summary": "Sur Mac, la barre de défilement se fond dans la barre latérale en mode clair comme en mode sombre.",
         "v1_0_0_title": "Première release",
         "v1_0_0_item_1": "La première version publique de Lorvex, pour Mac, iPhone, iPad et Apple Watch, en 14 langues.",

@@ -43,6 +43,7 @@ def released_facts():
         "iOS": re.search(r'^    iOS: "([\d.]+)"$', project, re.M)[1],
         "watchOS": re.search(r'^    watchOS: "([\d.]+)"$', project, re.M)[1],
         "usStoreVersion": app["version"], "usStoreMinimumOS": app["minimumOsVersion"],
+        "usStoreDate": app["currentVersionReleaseDate"][:10],
     }
 
 

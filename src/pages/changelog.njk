@@ -28,6 +28,19 @@ pageId: changelog
           <a class="btn" href="{{ release.url }}">{{ "download.direct_notes_btn" | t(lang.code) }}</a>
         </div>
       </article>
+      {% if loop.first and releaseFacts.usStoreVersion != "1.0.0" %}
+      <article class="cl-entry">
+        <div class="cl-version-bar">
+          <span class="cl-version">{{ releaseFacts.usStoreVersion }}</span>
+          <span class="cl-date"><time datetime="{{ releaseFacts.usStoreDate }}">{{ releaseFacts.usStoreDate }}</time> · App Store ({{ lang.code | regionName("US") }})</span>
+        </div>
+        <h2 class="cl-title">{{ "download.mobile_name" | t(lang.code) }}</h2>
+        <p>iOS / iPadOS {{ releaseFacts.usStoreMinimumOS }}+</p>
+        <div class="actions">
+          <a class="btn" href="{{ distribution.iosAppStore }}">App Store</a>
+        </div>
+      </article>
+      {% endif %}
       {% endfor %}
 
       <article class="cl-entry">

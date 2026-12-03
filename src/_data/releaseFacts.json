@@ -9,8 +9,9 @@
   "macOS": "15",
   "iOS": "18.0",
   "watchOS": "26.0",
-  "usStoreVersion": "1.0.0",
-  "usStoreMinimumOS": "26.0",
+  "usStoreVersion": "1.0.1",
+  "usStoreMinimumOS": "18.0",
+  "usStoreDate": "2026-12-02",
   "previousReleases": [
     {
       "version": "1.0.1",

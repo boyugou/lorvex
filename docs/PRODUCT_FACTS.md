@@ -78,8 +78,8 @@ App sources: `PRIVACY.md`, `apps/apple/docs/reference/FEATURES.md`, and
   and iPad.
 - The notarized Mac download requires Apple silicon and macOS 15 or later.
   The 1.0.2 (198) build targets iOS and iPadOS 18.0 and watchOS 26.0.
-  On the audit date the US App Store still served iPhone and iPad version 1.0.0
-  with a minimum OS of 26.0. Check the public listing before changing store copy.
+  On the audit date the US App Store served iPhone and iPad version 1.0.1
+  with a minimum OS of 18.0. Check the public listing before changing store copy.
 - The released build declares 30 localizations in its mobile Info.plist.
 
 - Version 1.0.0 is the first public release. The Mac app is published as a

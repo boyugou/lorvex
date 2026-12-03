@@ -464,6 +464,13 @@ for every build would bury the ones people choose between.
   few builds behind the newest VALID one. Package a build that has processed
   VALID in App Store Connect and passed the full suites.
 
+- After publishing the GitHub release, refresh the website in its separate
+  `site` checkout with `python3 scripts/release-facts.py --write`. The script
+  reads the release tag and public US App Store listing independently. Add a
+  translated changelog summary for a new marketing version, then build, commit,
+  push the site branch and run `scripts/deploy.sh`. The site verifier checks the
+  rendered pages against the tagged app and listing before publication.
+
 ## Standing maintenance
 
 Check these at the start of a maintenance session. Dates are absolute.

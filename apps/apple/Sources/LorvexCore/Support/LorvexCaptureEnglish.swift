@@ -295,7 +295,8 @@ extension LorvexCaptureVocabulary {
       if lead == "this" { offset = weekdayDelta(weekday, todayWeekday: match.todayWeekday) }
       if lead == "next", offset < 7 { offset += 7 }
     }
-    return Day(offset: offset, isEvening: word.lowercased() == "tonight")
+    return Day(offset: offset, isEvening: word.lowercased() == "tonight",
+      weekday: lead == nil || lead == "on" ? englishWeekdayIndex(word) : nil)
   }
 
   /// Each weekday's names, full name first, Sunday first.

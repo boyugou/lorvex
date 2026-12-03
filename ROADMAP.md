@@ -273,10 +273,6 @@ person living with the app, and then a decision.
   the log alone.
 - Quick add: "[pl,de] 15h" reads as 900 minutes; Vietnamese "3 giờ 15 phút"
   reads as 195 minutes; the Romanian reader drops English "in 15 min".
-  A later rule can also build a phrase across a gap left by an earlier one:
-  "Sporten elke di en do om 19:00." recognizes both details but adds the final
-  period to the weekday phrase. "Họp 3 giờ 30 ٣phút chiều" joins the time
-  words on either side of the recognized duration.
 - Locale follow-ups: weekday and Siri list joins, a few English strings
   outside the catalogs, and the week's first day.
 - Calendar:

@@ -264,6 +264,9 @@ extension LorvexCaptureVocabulary {
     /// True for the evening of a day ("tonight", 今晚), which puts a clock
     /// time written without AM, PM, or a part of the day in that evening.
     var isEvening = false
+    /// An unqualified weekday can fix a weekly cadence even when a clock time
+    /// separates the two details, as in "Monday at 9, every week".
+    var weekday: Int?
   }
 
   /// The first and the last day of a range a phrase names ("May 3-5").

@@ -507,7 +507,7 @@ extension LorvexCaptureVocabulary {
       if tokens.contains("nay") {
         return Day(offset: weekdayDelta(weekday, todayWeekday: todayWeekday), isEvening: isEvening)
       }
-      return Day(offset: comingWeekdayOffset(weekday, todayWeekday: todayWeekday), isEvening: isEvening)
+      return Day(offset: comingWeekdayOffset(weekday, todayWeekday: todayWeekday), isEvening: isEvening, weekday: weekday)
     }
     if isNextWeek { return Day(offset: 7) }
     if tokens.contains("kia") || (tokens.contains("ngay") && tokens.contains("mot")) { return Day(offset: 2) }

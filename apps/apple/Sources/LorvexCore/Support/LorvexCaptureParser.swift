@@ -177,6 +177,34 @@ public enum LorvexCaptureParser {
     }
   }
 
+  /// An unconsumed, contiguous slice of the original line. A read rule can see
+  /// the whole slice, including the words around its match.
+  private struct Fragment {
+    let text: String
+    let offset: Int
+    let line: MatchingLine
+    var readingForms: [Int: String] = [:]
+
+    init(_ text: Substring, offset: Int) {
+      self.text = String(text)
+      self.offset = offset
+      self.line = MatchingLine(self.text)
+    }
+
+    func piece(_ range: Range<String.Index>) -> Fragment? {
+      let slice = text[range]
+      guard !slice.allSatisfy(\.isWhitespace) else { return nil }
+      return Fragment(slice, offset: offset + NSRange(range, in: text).location)
+    }
+
+    mutating func readingForm(_ vocabulary: LorvexCaptureVocabulary, index: Int) -> String {
+      if let cached = readingForms[index] { return cached }
+      let form = vocabulary.readingForm(line.text)
+      readingForms[index] = form
+      return form
+    }
+  }
+
   private static func parse(
     _ text: String, lists: [ListOption], weekdayOverride: Int?, today: String?, languages: [String]
   ) -> LorvexCaptureParse {
@@ -191,23 +219,12 @@ public enum LorvexCaptureParser {
     let todayWeekday = weekdayOverride ?? todayDate.map { Vocabulary.utcCalendar.component(.weekday, from: $0) } ?? 1
     var clockTime: Vocabulary.ClockTime?
     var isPlannedForEvening = false
-    // The line as typed, without the phrases recognized so far; the title
-    // and the phrases come from it.
-    var remaining = text
-    var found: [(offset: Int, phrase: LorvexCaptureParse.Phrase)] = []
-    // Each removal changes the coordinates for subsequent rules. Undo those
-    // shifts when ordering recognized phrases in the original input.
-    var edits: [(replacementEnd: Int, shrink: Int)] = []
-    // The spans of `remaining` that a date range claimed without reading
-    // (``LorvexCaptureVocabulary/DayRangeReading/declined``), in its UTF-16
-    // offsets. No rule reads a match that overlaps one, so "May 5-3" is not
-    // read as the day "May 5" with "-3" left behind.
+    // Match against the input as typed. Removing one detail while looking for
+    // another could turn "every #work Monday" into an unintended repeat.
+    var found: [(range: NSRange, phrase: LorvexCaptureParse.Phrase)] = []
     var claimed: [NSRange] = []
-
+    var fragments = [Fragment(text[...], offset: 0)]
     let vocabularies = Vocabulary.vocabularies(for: languages)
-    // All rules of a language read the same form until a phrase is removed.
-    var matchingLine: MatchingLine?
-    var readingForms: [Int: String] = [:]
 
     // The first eligible match wins. Validate its original character boundaries
     // before recording any task detail, even if a regex matched only part of a letter.
@@ -216,47 +233,39 @@ public enum LorvexCaptureParser {
       _ handle: (NSTextCheckingResult, String, NSRange) -> LorvexCaptureParse.Kind?
     ) {
       guard let regex = expression else { return }
-      var matchable = remaining
-      if let index {
-        if let cached = readingForms[index] {
-          matchable = cached
+      var splits: [(index: Int, remaining: [Fragment])] = []
+      for i in fragments.indices {
+        let matchable: String
+        if let index {
+          matchable = fragments[i].readingForm(vocabularies[index], index: index)
         } else {
-          let line = matchingLine ?? MatchingLine(remaining)
-          matchingLine = line
-          matchable = vocabularies[index].readingForm(line.text)
-          readingForms[index] = matchable
+          matchable = fragments[i].text
+        }
+        let fragment = fragments[i]
+        let searchRange = NSRange(matchable.startIndex..., in: matchable)
+        var pieces: [Fragment] = []
+        var start = fragment.text.startIndex
+        for match in regex.matches(in: matchable, range: searchRange) {
+          let local = index == nil ? match.range : fragment.line.originalRange(match.range)
+          guard let local, let range = Range(local, in: fragment.text),
+            range.lowerBound.samePosition(in: fragment.text) != nil, range.upperBound.samePosition(in: fragment.text) != nil
+          else { continue }
+          let offsets = NSRange(location: fragment.offset + local.location, length: local.length)
+          guard !claimed.contains(where: { NSIntersectionRange($0, offsets).length > 0 }),
+            let kind = handle(match, matchable, offsets)
+          else { continue }
+          let typed = String(fragment.text[range]).trimmingCharacters(in: .whitespaces)
+          found.append((offsets, .init(kind: kind, text: typed)))
+          if let prefix = fragment.piece(start..<range.lowerBound) { pieces.append(prefix) }
+          start = range.upperBound
+        }
+        if start != fragment.text.startIndex {
+          if let suffix = fragment.piece(start..<fragment.text.endIndex) { pieces.append(suffix) }
+          splits.append((i, pieces))
         }
       }
-      let nsRange = NSRange(matchable.startIndex..., in: matchable)
-      let taken = regex.matches(in: matchable, range: nsRange).compactMap {
-        match -> (range: NSRange, kind: LorvexCaptureParse.Kind)? in
-        let offsets = index == nil ? match.range : matchingLine?.originalRange(match.range)
-        guard let offsets, let range = Range(offsets, in: remaining),
-          range.lowerBound.samePosition(in: remaining) != nil, range.upperBound.samePosition(in: remaining) != nil,
-          !claimed.contains(where: { NSIntersectionRange($0, offsets).length > 0 })
-        else { return nil }
-        return handle(match, matchable, offsets).map { (range: offsets, kind: $0) }
-      }
-      // Remove back to front so removing one leaves earlier ranges valid.
-      for (matchRange, kind) in taken.reversed() {
-        guard let range = Range(matchRange, in: remaining) else { continue }
-        let (span, replacement) = removal(of: range, in: remaining, at: matchRange, avoiding: claimed)
-        guard let removed = Range(span, in: remaining) else { continue }
-        let matched = String(remaining[range])
-        var originalOffset = matchRange.location
-        for edit in edits.reversed() where originalOffset >= edit.replacementEnd {
-          originalOffset += edit.shrink
-        }
-        found.append((originalOffset, .init(kind: kind, text: matched.trimmingCharacters(in: .whitespaces))))
-        remaining.replaceSubrange(removed, with: replacement)
-        readingForms.removeAll(keepingCapacity: true)
-        matchingLine = nil
-        // Claimed spans after the removed span move up with the text.
-        let shrink = span.length - replacement.utf16.count
-        if shrink != 0 { edits.append((span.location + replacement.utf16.count, shrink)) }
-        for index in claimed.indices where claimed[index].location >= NSMaxRange(span) {
-          claimed[index].location -= shrink
-        }
+      for split in splits.reversed() {
+        fragments.replaceSubrange(split.index...split.index, with: split.remaining)
       }
     }
 
@@ -345,7 +354,16 @@ public enum LorvexCaptureParser {
     }
     read(\.due, as: .due, while: { result.dueDayOffset == nil }) { result.dueDayOffset = $0.offset }
     read(\.when, as: .when, while: { result.plannedDayOffset == nil }) { day in
-      result.plannedDayOffset = day.offset
+      if let weekday = day.weekday, var rule = result.recurrence,
+        rule.freq == .weekly, rule.byDay == nil, rule.anchor == .schedule
+      {
+        rule.byDay = [Vocabulary.weekdayCodes[weekday]]
+        result.recurrence = rule
+        result.recurrenceStartOffset = Vocabulary.weekdayDelta(weekday, todayWeekday: todayWeekday)
+        result.plannedDayOffset = result.recurrenceStartOffset
+      } else {
+        result.plannedDayOffset = day.offset
+      }
       isPlannedForEvening = day.isEvening
     }
 
@@ -361,7 +379,22 @@ public enum LorvexCaptureParser {
       moveToNextDay(&result)
     }
 
-    result.phrases = found.sorted { $0.offset < $1.offset }.map(\.phrase)
+    let ordered = found.sorted { $0.range.location < $1.range.location }
+    result.phrases = ordered.map(\.phrase)
+    // Work from the end so all earlier source offsets remain valid.
+    var remaining = text
+    for index in ordered.indices.reversed() {
+      let detail = ordered[index]
+      let previousEnd = index == 0 ? 0 : NSMaxRange(ordered[index - 1].range)
+      guard let range = Range(detail.range, in: remaining) else { continue }
+      let (span, replacement) = removal(of: range, in: remaining, at: detail.range, after: previousEnd, avoiding: claimed)
+      guard let removed = Range(span, in: remaining) else { continue }
+      remaining.replaceSubrange(removed, with: replacement)
+      let shrink = span.length - replacement.utf16.count
+      for index in claimed.indices where claimed[index].location >= NSMaxRange(span) {
+        claimed[index].location -= shrink
+      }
+    }
     result.title = cleanTitle(remaining)
     // A line that is nothing but details keeps its text as the title rather than
     // creating a task with no name.
@@ -495,7 +528,7 @@ public enum LorvexCaptureParser {
   /// `offsets` is the phrase's UTF-16 range in `text`. A span that would reach
   /// into one of the `claimed` spans is not widened.
   private static func removal(
-    of phrase: Range<String.Index>, in text: String, at offsets: NSRange, avoiding claimed: [NSRange]
+    of phrase: Range<String.Index>, in text: String, at offsets: NSRange, after previousEnd: Int, avoiding claimed: [NSRange]
   ) -> (span: NSRange, replacement: String) {
     let plain = (span: offsets, replacement: joinsUnspaced(phrase, in: text) ? "" : " ")
     guard let mark = text[phrase.upperBound...].first, sentenceMarks.contains(mark) else { return plain }
@@ -514,7 +547,9 @@ public enum LorvexCaptureParser {
       widened = NSRange(location: offsets.location, length: offsets.length + marksLength)
       replacement = " "
     }
-    guard !claimed.contains(where: { NSIntersectionRange($0, widened).length > 0 }) else { return plain }
+    guard widened.location >= previousEnd,
+      !claimed.contains(where: { NSIntersectionRange($0, widened).length > 0 })
+    else { return plain }
     return (widened, replacement)
   }
 

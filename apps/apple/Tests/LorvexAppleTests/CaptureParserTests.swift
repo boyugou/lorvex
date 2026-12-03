@@ -55,6 +55,54 @@ func captureParserLeavesMarksAttachedWhenTrimmingPunctuation() {
 }
 
 @Test
+func captureParserNeverBuildsDetailsAcrossAnotherDetail() {
+  func dated(_ text: String) -> LorvexCaptureParse {
+    LorvexCaptureParser.parse(text, lists: lists, today: "2026-05-04", languages: ["en"])
+  }
+  #expect(dated("Call May 5 #home").plannedDayOffset == 1)
+  let date = dated("Call May #home 5")
+  #expect(date.title == "Call May 5")
+  #expect(date.listID == "list-home")
+  #expect(date.plannedDayOffset == nil)
+  let repeatLine = parse("Call every #work Monday")
+  #expect(repeatLine.recurrence == nil)
+  #expect(repeatLine.phrases.map(\.text) == ["#work", "Monday"])
+  let deadline = parse("Call by #work tomorrow")
+  #expect(deadline.dueDayOffset == nil)
+  #expect(deadline.plannedDayOffset == 1)
+}
+
+@Test
+func captureParserKeepsIndependentPartsOfAWeeklySchedule() {
+  for (language, line, pieces) in [
+    ("en", "Call Monday at 9am every week", ["Monday", "at 9am", "every week"]),
+    ("vi", "Họp thứ Hai lúc 9 giờ sáng hằng tuần", ["thứ Hai", "lúc 9 giờ sáng", "hằng tuần"]),
+  ] {
+    let result = LorvexCaptureParser.parse(line, lists: [], today: "2026-10-05", languages: [language])
+    #expect(result.recurrence == TaskRecurrenceRule(freq: .weekly, byDay: ["MO"]))
+    #expect(result.resolvedDueDayOffset == 0)
+    #expect(result.resolvedPlannedDayOffset == 0)
+    #expect(result.startMinutes == 540)
+    #expect(result.phrases.map(\.text) == pieces)
+  }
+}
+
+@Test
+func captureParserKeepsPunctuationAndWordsOutsideTheirTypedPhrases() {
+  let dutch = LorvexCaptureParser.parse(
+    "Sporten elke di en do om 19:00.", lists: [], today: "2026-10-08", languages: ["nl"])
+  #expect(dutch.title == "Sporten.")
+  #expect(dutch.recurrence == TaskRecurrenceRule(freq: .weekly, byDay: ["TU", "TH"]))
+  #expect(dutch.startMinutes == 19 * 60)
+  #expect(dutch.phrases.map(\.text) == ["elke di en do", "om 19:00"])
+  let vietnamese = LorvexCaptureParser.parse(
+    "Họp 3 giờ 30 ٣phút chiều", lists: [], today: "2026-10-08", languages: ["vi"])
+  #expect(vietnamese.title == "Họp chiều")
+  #expect(vietnamese.phrases.map(\.text) == ["3 giờ 30", "٣phút"])
+  #expect(vietnamese.estimatedMinutes == 3)
+}
+
+@Test
 func captureParserRequiresTheWholeLastLetterOfAKeyword() {
   for title in ["Call", "Cafe\u{301}"] {
     let word = "tomorrow\u{0338}"

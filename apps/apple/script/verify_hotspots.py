@@ -21,8 +21,6 @@ WAIVERS = {
     "script/verify_apple_platform_manifest.py": (976, "Platform ownership and dependency audit"),
     "script/verify_migration_ladder.py": (986, "Released schema compatibility checks"),
     "script/verify_sync_payload_contract.py": (1124, "Wire contract and frozen-version audit"),
-    "script/verify_localization_catalog.py": (2727, "Catalog, bundle and source checks predate coverage"),
-    "script/test_verify_localization_catalog.py": (2478, "Fixtures for the combined localization verifier"),
     "Tests/LorvexCoreServiceTests/SwiftLorvexCoreServiceEnvelopeSyncTests.swift": (3400, "Service envelope integration fixtures"),
     "Tests/LorvexAppleTests/ZZMCPToolFuzzProbeTests.swift": (1958, "MCP corpus and its probe harness"),
 }

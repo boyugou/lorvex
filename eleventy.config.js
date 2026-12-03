@@ -1,4 +1,5 @@
 const fs = require('fs');
+const styles = require('./config/stylesheets');
 const { createHash } = require('node:crypto');
 const path = require('path');
 const { getSwitcherLanguages, getSwitcherLanguageGroups } = require('./config/language-switcher-order');
@@ -51,6 +52,16 @@ module.exports = function (eleventyConfig) {
     if (!assetUrls.has(name)) {
       const bytes = fs.readFileSync(path.join(__dirname, 'public', name));
       const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+      assetUrls.set(name, `/${name}?v=${hash}`);
+    }
+    return assetUrls.get(name);
+  });
+
+  eleventyConfig.addWatchTarget(styles.styleDir);
+  eleventyConfig.addFilter('stylesheetUrl', function (page) {
+    const name = styles.filename(page);
+    if (!assetUrls.has(name)) {
+      const hash = createHash('sha256').update(styles.stylesheet(page)).digest('hex').slice(0, 12);
       assetUrls.set(name, `/${name}?v=${hash}`);
     }
     return assetUrls.get(name);

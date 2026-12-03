@@ -1,0 +1,128 @@
+/* ── Language Switcher ───────────────────────────────── */
+
+.lang-switcher {
+  position: relative;
+}
+
+.lang-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--surface-3) / 0.5);
+  background: rgb(var(--surface-card));
+  color: rgb(var(--text-secondary));
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.lang-switcher-btn:hover {
+  border-color: rgb(var(--accent) / 0.3);
+  background: rgb(var(--accent) / 0.03);
+}
+
+.lang-icon { flex: none; }
+
+.lang-current {
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lang-chevron {
+  flex: none;
+  transition: transform 200ms ease;
+}
+
+.lang-switcher-btn[aria-expanded="true"] .lang-chevron {
+  transform: rotate(180deg);
+}
+
+.lang-switcher-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 200;
+  min-width: 200px;
+  max-width: 440px;
+  max-height: 60vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--surface-3) / 0.5);
+  background: rgb(var(--surface-card));
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+}
+
+.lang-switcher-menu.is-open { display: block; }
+
+.lang-switcher-title {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(var(--text-muted));
+  font-weight: 600;
+}
+
+.lang-switcher-divider {
+  height: 1px;
+  background: rgb(var(--surface-2) / 0.5);
+  margin: 4px 10px 6px;
+}
+
+.lang-switcher-list { }
+
+.lang-switcher-section { }
+
+.lang-switcher-ltr-grid { }
+.lang-switcher-rtl { }
+
+.lang-switcher-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: rgb(var(--text-secondary));
+  text-decoration: none;
+  transition: background 120ms ease;
+}
+
+.lang-option:hover { background: rgb(var(--accent) / 0.05); }
+
+.lang-option.is-active {
+  background: rgb(var(--accent) / 0.08);
+  color: rgb(var(--accent));
+  font-weight: 500;
+}
+
+.lang-option-check {
+  width: 14px;
+  flex: none;
+  font-size: 12px;
+  text-align: center;
+}
+
+.lang-option.is-active .lang-option-check::before {
+  content: "\2713";
+  color: rgb(var(--accent));
+}
+
+.lang-option-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

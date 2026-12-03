@@ -1,0 +1,49 @@
+/* ── TOC (Vision page) ───────────────────────────────── */
+
+.toc {
+  margin-top: 14px;
+  max-width: 76ch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toc a {
+  text-decoration: none;
+  border: 1px solid rgb(var(--surface-3) / 0.5);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: rgb(var(--surface-card));
+  color: rgb(var(--text-secondary));
+  font-size: 12px;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.toc a:hover {
+  border-color: rgb(var(--accent) / 0.3);
+  background: rgb(var(--accent) / 0.04);
+  color: rgb(var(--text-primary));
+}
+
+/* ── Principles Grid ─────────────────────────────────── */
+
+.principles-grid {
+  margin-top: 14px;
+  display: grid;
+  gap: 14px;
+}
+
+.principle-card {
+  border: 1px solid rgb(var(--surface-3) / 0.5);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  background: rgb(var(--surface-card));
+  box-shadow: var(--shadow-sm);
+}
+
+.principle-card h3 { margin-bottom: 6px; font-size: 15px; }
+.principle-card p { margin: 0; font-size: 14px; line-height: 1.65; }
+
+@media (min-width: 640px) {
+  .principles-grid { grid-template-columns: 1fr 1fr; }
+}

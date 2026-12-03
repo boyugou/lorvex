@@ -1,0 +1,42 @@
+/* ── Final CTA ───────────────────────────────────────── */
+
+.cta-section {
+  text-align: center;
+  padding: 64px clamp(16px, 4vw, 48px);
+  border-top: none;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(var(--accent) / 0.1), transparent 65%),
+    linear-gradient(180deg, rgb(var(--accent) / 0.04), rgb(var(--accent) / 0.07));
+  margin: 0 calc(-1 * clamp(16px, 4vw, 48px));
+}
+
+.cta-quote {
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 2vw, 17px);
+  font-style: italic;
+  color: rgb(var(--text-muted));
+  max-width: 38ch;
+  margin: 0 auto 20px;
+  line-height: 1.6;
+}
+
+.cta-title {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 4.5vw, 40px);
+  margin: 0 0 24px;
+  max-width: none;
+}
+
+.cta-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.cta-platforms {
+  margin-top: 16px;
+  font-size: 14px;
+  color: rgb(var(--text-muted));
+}

@@ -1,0 +1,73 @@
+/* ── Cards (Vision, Download) ──────────────────────── */
+
+.panel-grid, .release-grid {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.panel, .release-card {
+  border: 1px solid rgb(var(--surface-3) / 0.5);
+  border-radius: var(--radius);
+  background: rgb(var(--surface-card));
+  box-shadow: var(--shadow-sm);
+}
+
+.panel { padding: 20px; min-height: 100%; }
+
+.panel-top, .release-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.panel-title, .release-name {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: rgb(var(--text-primary));
+  font-weight: 700;
+}
+
+.panel-tag, .release-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--text-muted));
+}
+
+.panel p, .release-card p { margin-top: 8px; }
+
+.release-card {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.release-card .actions { margin-top: auto; padding-top: 16px; }
+
+.release-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgb(var(--accent) / 0.08);
+  color: rgb(var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.release-planned .release-icon { color: rgb(var(--text-muted)); }
+.release-available { color: rgb(var(--text-success)); font-weight: 600; }
+.release-note { max-width: 36ch; }
+
+@media (min-width: 640px) {
+  .panel-grid    { grid-template-columns: repeat(3, 1fr); }
+  .release-grid  { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}

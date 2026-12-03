@@ -1,0 +1,242 @@
+/* ── Changelog ───────────────────────────────────────── */
+
+.changelog-layout {
+  margin-top: 20px;
+  display: grid;
+  gap: 24px;
+}
+
+.timeline-nav {
+  display: none;
+}
+
+.timeline-nav-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(var(--text-muted));
+  margin-bottom: 8px;
+}
+
+.timeline-link {
+  display: block;
+  font-size: 13px;
+  color: rgb(var(--text-secondary));
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.timeline-link:hover { color: rgb(var(--accent)); }
+
+.entry { padding-bottom: 24px; }
+.entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.entry-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.entry-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgb(var(--text-muted));
+  background: rgb(var(--surface-1));
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.entry-date {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: rgb(var(--text-muted));
+  margin-bottom: 12px;
+}
+
+.entry-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+
+.entry-list li {
+  position: relative;
+  padding-left: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgb(var(--text-secondary));
+}
+
+.entry-list li::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(var(--accent) / 0.4);
+}
+
+.entry + .entry {
+  margin-top: 8px;
+  padding-top: 28px;
+  border-top: 1px solid rgb(var(--surface-3) / 0.3);
+}
+
+.entry-links {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.entry-links a {
+  color: rgb(var(--text-muted));
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.entry-links a:hover {
+  color: rgb(var(--accent));
+}
+
+.entry-links-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(var(--text-muted) / 0.4);
+}
+
+.timeline-link-active {
+  color: rgb(var(--accent));
+  font-weight: 500;
+}
+
+/* ── Changelog Entries ───────────────────────────────── */
+
+.changelog-entries {
+  margin-top: 32px;
+  display: grid;
+  gap: 20px;
+}
+
+.cl-entry {
+  border: 1px solid rgb(var(--surface-3) / 0.35);
+  border-radius: var(--radius);
+  background: rgb(var(--surface-card));
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cl-version-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.cl-version {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.08);
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.cl-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgb(var(--text-muted));
+}
+
+.cl-title {
+  margin: 0 0 14px;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  color: rgb(var(--text-primary));
+  letter-spacing: -0.01em;
+}
+
+.cl-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0;
+}
+
+.cl-items li {
+  position: relative;
+  padding: 7px 0 7px 20px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgb(var(--text-secondary));
+  border-bottom: 1px solid rgb(var(--surface-2) / 0.35);
+}
+
+.cl-items li:last-child {
+  border-bottom: none;
+}
+
+.cl-items li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(var(--accent) / 0.35);
+}
+
+.cl-collapsed {
+  display: none;
+}
+
+.cl-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 5px 14px;
+  border: 1px solid rgb(var(--surface-3) / 0.4);
+  border-radius: 8px;
+  background: rgb(var(--surface-1) / 0.4);
+  color: rgb(var(--text-muted));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.cl-toggle:hover {
+  color: rgb(var(--accent));
+  border-color: rgb(var(--accent) / 0.3);
+}
+
+@media (min-width: 768px) {
+  .changelog-layout {
+    grid-template-columns: 140px 1fr;
+  }
+
+  .timeline-nav {
+    display: block;
+    position: sticky;
+    top: 80px;
+    align-self: start;
+  }
+}

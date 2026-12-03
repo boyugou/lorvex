@@ -463,12 +463,15 @@ if rg -n -i 'iCloud or shared folder|shared-folder sync|Tauri \+ React|Touch ID|
   report_failure "retired implementation or overbroad privacy claims found"
 fi
 
-if rg -n '\.features-secondary[^{]*\{[^}]*repeat\(4' public/styles.css >"$blocked_out"; then
+if rg -n '\.features-secondary[^{]*\{[^}]*repeat\(4' "$SITE_DIR/css/home.css" >"$blocked_out"; then
   cat "$blocked_out"
   report_failure "secondary feature cards must not regress to an empty four-column desktop grid"
 fi
 
 assert_contains_fixed "$SITE_DIR/en/index.html" "Optional iCloud sync between your Apple devices." "English home iCloud-only sync boundary missing"
+if ! node scripts/verify-styles.js; then
+  report_failure "stylesheet size, palette, or page bundle regression"
+fi
 if ! node scripts/verify-contrast.js; then
   report_failure "text contrast on published surfaces"
 fi

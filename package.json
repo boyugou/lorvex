@@ -10,6 +10,7 @@
     "audit:i18n-style": "node scripts/audit-i18n-style.js"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.0.0"
+    "@11ty/eleventy": "^3.0.0",
+    "css-tree": "^3.2.1"
   }
 }

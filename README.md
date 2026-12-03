@@ -98,3 +98,7 @@ message that names the source commit. No hosted workflow builds or publishes any
 
 The `gh-pages` branch contains only the built output (`_site/`), not the source code. `public/CNAME` holds the
 custom domain and is copied into every build.
+
+The CSS sources live in `src/styles/`. Each page loads one fingerprinted stylesheet.
+`config/stylesheets.js` lists its shared and page-specific parts; put appearance colors
+in `tokens.css`. The verifier checks both palettes, bundle contents, and the 800-line source limit.

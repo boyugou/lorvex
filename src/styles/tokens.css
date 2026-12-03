@@ -1,0 +1,66 @@
+/* ── Lorvex Design System ────────────────────────────── */
+/* Warm, calm, premium — a product launch site, not docs */
+
+:root {
+  color-scheme: light dark;
+  --surface-card: 255 255 255;
+  --surface-0: 250 247 241;
+  --surface-1: 243 238 229;
+  --surface-2: 233 227 216;
+  --surface-3: 218 211 198;
+  --text-primary: 32 28 22;
+  --text-secondary: 82 74 62;
+  --text-muted: 96 88 78;
+  --text-success: 43 102 36;
+  --accent: 85 68 196;
+  --accent-hover: 73 55 176;
+  --accent-soft: 107 92 231;
+  --danger: 154 44 35;
+  --warning: 118 78 17;
+
+  --on-accent: 255 255 255;
+  --positive: 46 119 65;
+  --on-positive: 255 255 255;
+  --toast: 32 28 22;
+  --on-toast: 255 255 255;
+  --window-close: 232 106 96;
+  --window-minimize: 233 193 78;
+  --window-zoom: 94 190 111;
+  --shadow-ink: 32 28 22;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "New York", "Iowan Old Style", "Georgia", ui-serif, serif;
+  --font-mono: "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-ink) / 0.04);
+  --shadow-md: 0 4px 12px rgb(var(--shadow-ink) / 0.06), 0 1px 3px rgb(var(--shadow-ink) / 0.04);
+  --shadow-lg: 0 12px 32px rgb(var(--shadow-ink) / 0.08), 0 4px 8px rgb(var(--shadow-ink) / 0.04);
+  --shadow-xl: 0 20px 48px rgb(var(--shadow-ink) / 0.1), 0 8px 16px rgb(var(--shadow-ink) / 0.06);
+  --radius: 14px;
+  --radius-lg: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-0: 26 24 22;
+    --surface-1: 33 31 28;
+    --surface-card: 40 37 34;
+    --surface-2: 49 45 41;
+    --surface-3: 67 62 56;
+    --text-primary: 247 242 233;
+    --text-secondary: 221 213 201;
+    --text-muted: 191 182 170;
+    --text-success: 160 221 171;
+    --accent: 191 177 255;
+    --accent-hover: 211 200 255;
+    --accent-soft: 171 153 255;
+    --on-accent: 32 23 55;
+    --danger: 255 171 158;
+    --warning: 241 195 123;
+    --positive: 139 209 151;
+    --on-positive: 24 38 28;
+    --toast: 239 233 223;
+    --on-toast: 33 30 25;
+    --shadow-ink: 0 0 0;
+  }
+}

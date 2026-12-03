@@ -1,0 +1,12 @@
+/* ── Links & Lists ───────────────────────────────────── */
+
+.link-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.link-list li { padding-left: 0; }
+.link-list a { text-decoration: none; color: rgb(var(--text-secondary)); }
+.link-list a:hover { color: rgb(var(--accent-hover)); }
+.link-list a::before {
+  content: "-> ";
+  color: rgb(var(--text-muted));
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

@@ -31,7 +31,9 @@ JOBS="${LORVEX_JOBS:-4}"
 
 swift build -j "$JOBS" --build-tests
 ./script/compile_xcstrings.sh
-swift test --skip-build -j "$JOBS" "$@"
+# Bound concurrently running test cases as well as compiler jobs. Thousands
+# of cases competing for the main actor can exhaust a silent push's real deadline.
+swift test --skip-build -j "$JOBS" --experimental-maximum-parallelization-width "$JOBS" "$@"
 if (( RUN_CORE )); then
   (cd core && swift test -j "$JOBS")
 fi

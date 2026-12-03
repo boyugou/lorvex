@@ -56,7 +56,8 @@ swift build --build-tests
 # bundles with neither compiled tables nor catalogs, or catalogs with no
 # `xcstringstool`, fail the gate rather than ship an untested localization path.
 ./script/compile_xcstrings.sh
-swift test
+# Keep the main actor available to tests exercising real background deadlines.
+swift test --experimental-maximum-parallelization-width "${LORVEX_JOBS:-4}"
 # The Swift core package is the parity oracle for the app backend; its tests
 # must pass on every full gate.
 ( cd core && swift test )

@@ -5,6 +5,7 @@ import json
 import plistlib
 import re
 import subprocess
+from time import time_ns
 from pathlib import Path
 from urllib.parse import quote
 
@@ -32,7 +33,10 @@ def released_facts():
     if tag != f"v{version}+{build}":
         raise ValueError(f"{tag} disagrees with version {version} and build {build}")
     locales = plistlib.loads(fetch(f"{root}/Config/LorvexMobileApp-Info.plist"))["CFBundleLocalizations"]
-    listing = json.loads(fetch("https://itunes.apple.com/lookup?id=6794125930&country=us"))
+    # During a rollout Apple's cached lookup URL can alternate between two versions.
+    # Get a fresh US storefront response before comparing or persisting its metadata.
+    lookup = f"https://itunes.apple.com/lookup?id=6794125930&country=us&entity=software&v={time_ns()}"
+    listing = json.loads(fetch(lookup))
     app, = (item for item in listing["results"] if item["trackId"] == 6794125930)
     return {
         "version": version, "build": build, "commit": revision,
@@ -87,7 +91,8 @@ if __name__ == "__main__":
     if options.write:
         DATA.write_text(json.dumps(facts, indent=2) + "\n")
     elif stored != facts:
-        raise SystemExit("Website facts have changed. Run python3 scripts/release-facts.py --write and review the changelog.")
+        changed = ", ".join(key for key in facts if facts[key] != stored.get(key))
+        raise SystemExit(f"Website facts changed ({changed}). Run python3 scripts/release-facts.py --write and review the changelog.")
     else:
         verify_pages(facts)
     print(f"Verified release {facts['version']} ({facts['build']}), {facts['toolCount']} MCP tools, "

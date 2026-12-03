@@ -2346,9 +2346,7 @@ widgets, and in Shortcuts.
   "la". The diacritics are optional: the parser reads ă, â, and î as the plain
   letter and both the comma-below forms (ș, ț) and the cedilla forms (ş, ţ) as
   s and t ("mâine" and "maine", "marți", "marţi", and "marti"), and the title
-  keeps the letters that were typed. A letter typed as a base letter and a
-  separate combining accent is left as it is, so a detail word typed that way
-  is not read. Romanian adds to the hour it names, where German and Dutch
+  keeps the letters that were typed. Detail words accept both composed and decomposed accents. Romanian adds to the hour it names, where German and Dutch
   count a half hour toward the next one, so "la 3 și jumătate" is 3:30, "la 3
   și un sfert" is 3:15, "la 3 fără un sfert" is 2:45, and "la 3 fără 10" is
   2:50. These spoken forms need "la" or "ora" before the hour,
@@ -3001,9 +2999,8 @@ and in Shortcuts.
   letters are optional: the parser reads ç, ğ, ö, ş, ü, and the circumflex
   vowels as the plain letter, and the dotted and dotless i in both cases as one
   letter ("SALI", "Salı", "sali", and "SALİ" are one word, as are "perşembe"
-  and "persembe"), and the title keeps the letters that were typed. A letter
-  typed as a base letter and a separate combining mark is left as it is, so a
-  detail word typed that way is not read. A case ending is part of a detail
+  and "persembe"), and the title keeps the letters that were typed. Detail words accept
+  both composed and decomposed accents. A case ending is part of a detail
   only where a rule lists it ("cumaya kadar", "15 Ekim'de", "saat 5'te"),
   with a straight, curly, or no apostrophe, so "Cuma'nın", "yarından", and
   "cumaya" alone stay in the title.
@@ -3415,9 +3412,8 @@ watch, widgets, and in Shortcuts.
   time example carries "στις". The accents and the diaeresis are optional: the
   parser reads every Greek letter without its mark and the final sigma ς as σ
   ("αύριο", "αυριο", and "ΑΥΡΙΟ" are one word, as are "Τετάρτη" and "ΤΕΤΑΡΤΗ"),
-  and the title keeps the letters that were typed. A letter typed as a base
-  letter and a separate combining mark is left as it is, so a detail word typed
-  that way is not read. A word is a detail only with no letter, digit, or
+  and the title keeps the letters that were typed. Detail words accept both composed
+  and decomposed accents. A word is a detail only with no letter, digit, or
   combining mark touching it and no letter joined to it by a hyphen, so
   "αυριανό", "σήμερα-αύριο", and "Δευτερόλεπτα" stay in the title.
   Greek says a time with "και" and "παρά": "και μισή" and "και τέταρτο" add to

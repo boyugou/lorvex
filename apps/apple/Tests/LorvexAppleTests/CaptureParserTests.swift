@@ -24,6 +24,48 @@ func captureParserReadsDayLengthAndList() {
 }
 
 @Test
+func captureParserPreservesTypedTextWhileMatchingComposedLetters() throws {
+  let title = "🧑🏽‍💻 Cafe\u{301}"
+  let tomorrow = "man\u{303}ana"
+  let tag = "revisio\u{301}n"
+  let result = LorvexCaptureParser.parse(
+    "\(title) 20 min May 5-3 \(tomorrow) #\(tag)", lists: [], today: "2026-04-01", languages: ["es", "en"])
+  #expect(result.plannedDayOffset == 1)
+  #expect(result.dueDayOffset == nil)
+  #expect(result.estimatedMinutes == 20)
+  #expect(result.title.utf8.elementsEqual("\(title) May 5-3".utf8))
+  #expect(try #require(result.tags.first).utf8.elementsEqual(tag.utf8))
+  #expect(try #require(result.phrases.first { $0.kind == .when }).text.utf8.elementsEqual(tomorrow.utf8))
+}
+
+@Test
+func captureParserKeepsDetailsInInputOrderAcrossRemovals() {
+  let result = parse("Call #first #second tomorrow")
+  #expect(result.phrases.map(\.text) == ["#first", "#second", "tomorrow"])
+}
+
+@Test
+func captureParserLeavesMarksAttachedWhenTrimmingPunctuation() {
+  let result = parse("Call tomorrow ,\u{094D}")
+  #expect(result.title.utf8.elementsEqual("Call,\u{094D}".utf8))
+  #expect(parse("\u{200B}Call tomorrow\u{200B}").title == "Call")
+  #expect(parse("tomorrow  \u{09C1}Call").title == "Call")
+  let leading = parse("tomorrow ,\u{094D} Call")
+  #expect(leading.title.utf8.elementsEqual(",\u{094D} Call".utf8))
+}
+
+@Test
+func captureParserRequiresTheWholeLastLetterOfAKeyword() {
+  for title in ["Call", "Cafe\u{301}"] {
+    let word = "tomorrow\u{0338}"
+    let result = parse("\(title) \(word) Friday")
+    #expect(result.plannedDayOffset == 3)
+    #expect(result.title.utf8.elementsEqual("\(title) \(word)".utf8))
+    #expect(result.phrases.map(\.text) == ["Friday"])
+  }
+}
+
+@Test
 func captureParserReadsWeekdaysFromTheProvidedLogicalDay() {
   func offset(on day: String) -> Int? {
     LorvexCaptureParser.parse("Prepare slides on Friday", lists: [], today: day, languages: ["en"]).plannedDayOffset

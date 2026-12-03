@@ -136,6 +136,47 @@ public enum LorvexCaptureParser {
     parse(text, lists: lists, weekdayOverride: todayWeekday, today: today, languages: languages)
   }
 
+  /// Detail vocabularies read composed letters. All edits and displayed phrases use
+  /// the original line, including the spelling of titles and tags pasted by the user.
+  private struct MatchingLine {
+    let text: String
+    private let originalOffsets: [Int]
+
+    init(_ original: String) {
+      guard !original.utf8.allSatisfy({ $0 < 128 }),
+        !original.utf8.elementsEqual(original.precomposedStringWithCanonicalMapping.utf8)
+      else {
+        text = original
+        originalOffsets = []
+        return
+      }
+      var composed = ""
+      var offsets = [0]
+      var originalEnd = 0
+      for character in original {
+        let typed = String(character)
+        let candidate = typed.precomposedStringWithCanonicalMapping
+        // Some precomposed Indic letters are excluded from canonical composition.
+        // Keep their spelling when NFC would expand them.
+        let form = candidate.utf16.count <= typed.utf16.count ? candidate : typed
+        composed += form
+        originalEnd += typed.utf16.count
+        offsets.append(contentsOf: repeatElement(-1, count: form.utf16.count - 1))
+        offsets.append(originalEnd)
+      }
+      text = composed
+      originalOffsets = offsets
+    }
+
+    func originalRange(_ range: NSRange) -> NSRange? {
+      guard !originalOffsets.isEmpty else { return range }
+      let start = originalOffsets[range.location]
+      let end = originalOffsets[NSMaxRange(range)]
+      guard start >= 0, end >= 0 else { return nil }
+      return NSRange(location: start, length: end - start)
+    }
+  }
+
   private static func parse(
     _ text: String, lists: [ListOption], weekdayOverride: Int?, today: String?, languages: [String]
   ) -> LorvexCaptureParse {
@@ -153,7 +194,10 @@ public enum LorvexCaptureParser {
     // The line as typed, without the phrases recognized so far; the title
     // and the phrases come from it.
     var remaining = text
-    var found: [(range: Range<String.Index>, phrase: LorvexCaptureParse.Phrase)] = []
+    var found: [(offset: Int, phrase: LorvexCaptureParse.Phrase)] = []
+    // Each removal changes the coordinates for subsequent rules. Undo those
+    // shifts when ordering recognized phrases in the original input.
+    var edits: [(replacementEnd: Int, shrink: Int)] = []
     // The spans of `remaining` that a date range claimed without reading
     // (``LorvexCaptureVocabulary/DayRangeReading/declined``), in its UTF-16
     // offsets. No rule reads a match that overlaps one, so "May 5-3" is not
@@ -162,16 +206,14 @@ public enum LorvexCaptureParser {
 
     let vocabularies = Vocabulary.vocabularies(for: languages)
     // All rules of a language read the same form until a phrase is removed.
+    var matchingLine: MatchingLine?
     var readingForms: [Int: String] = [:]
 
-    // Matches the expression against a form of `remaining` that keeps every
-    // UTF-16 offset, so one match range locates a phrase in both. The handler
-    // judges the matches front to back, so the first phrase of a kind is the
-    // one that counts, and reads each match's groups from the matching form.
-    // A match that overlaps a claimed span is not offered to the handler.
+    // The first eligible match wins. Validate its original character boundaries
+    // before recording any task detail, even if a regex matched only part of a letter.
     func take(
       _ expression: NSRegularExpression?, vocabulary index: Int? = nil,
-      _ handle: (NSTextCheckingResult, String) -> LorvexCaptureParse.Kind?
+      _ handle: (NSTextCheckingResult, String, NSRange) -> LorvexCaptureParse.Kind?
     ) {
       guard let regex = expression else { return }
       var matchable = remaining
@@ -179,29 +221,39 @@ public enum LorvexCaptureParser {
         if let cached = readingForms[index] {
           matchable = cached
         } else {
-          matchable = vocabularies[index].readingForm(remaining)
+          let line = matchingLine ?? MatchingLine(remaining)
+          matchingLine = line
+          matchable = vocabularies[index].readingForm(line.text)
           readingForms[index] = matchable
         }
       }
       let nsRange = NSRange(matchable.startIndex..., in: matchable)
       let taken = regex.matches(in: matchable, range: nsRange).compactMap {
         match -> (range: NSRange, kind: LorvexCaptureParse.Kind)? in
-        guard !claimed.contains(where: { NSIntersectionRange($0, match.range).length > 0 }) else { return nil }
-        return handle(match, matchable).map { (range: match.range, kind: $0) }
+        let offsets = index == nil ? match.range : matchingLine?.originalRange(match.range)
+        guard let offsets, let range = Range(offsets, in: remaining),
+          range.lowerBound.samePosition(in: remaining) != nil, range.upperBound.samePosition(in: remaining) != nil,
+          !claimed.contains(where: { NSIntersectionRange($0, offsets).length > 0 })
+        else { return nil }
+        return handle(match, matchable, offsets).map { (range: offsets, kind: $0) }
       }
       // Remove back to front so removing one leaves earlier ranges valid.
       for (matchRange, kind) in taken.reversed() {
         guard let range = Range(matchRange, in: remaining) else { continue }
         let (span, replacement) = removal(of: range, in: remaining, at: matchRange, avoiding: claimed)
-        guard let removed = Range(span, in: remaining), let removedMatchable = Range(span, in: matchable)
-        else { continue }
+        guard let removed = Range(span, in: remaining) else { continue }
         let matched = String(remaining[range])
-        found.append((range, .init(kind: kind, text: matched.trimmingCharacters(in: .whitespaces))))
+        var originalOffset = matchRange.location
+        for edit in edits.reversed() where originalOffset >= edit.replacementEnd {
+          originalOffset += edit.shrink
+        }
+        found.append((originalOffset, .init(kind: kind, text: matched.trimmingCharacters(in: .whitespaces))))
         remaining.replaceSubrange(removed, with: replacement)
         readingForms.removeAll(keepingCapacity: true)
-        matchable.replaceSubrange(removedMatchable, with: replacement)
+        matchingLine = nil
         // Claimed spans after the removed span move up with the text.
         let shrink = span.length - replacement.utf16.count
+        if shrink != 0 { edits.append((span.location + replacement.utf16.count, shrink)) }
         for index in claimed.indices where claimed[index].location >= NSMaxRange(span) {
           claimed[index].location -= shrink
         }
@@ -220,7 +272,7 @@ public enum LorvexCaptureParser {
       for (index, vocabulary) in vocabularies.enumerated() {
         for rule in vocabulary[keyPath: rules] {
           guard isOpen() else { return }
-          take(rule.expression, vocabulary: index) { match, source in
+          take(rule.expression, vocabulary: index) { match, source, _ in
             guard isOpen(), let value = rule.read(context(match, source)) else { return nil }
             record(value)
             return kind
@@ -229,7 +281,7 @@ public enum LorvexCaptureParser {
       }
     }
 
-    take(hashWord) { match, source in
+    take(hashWord) { match, source, _ in
       guard let range = Range(match.range(at: 1), in: source) else { return nil }
       let name = String(source[range])
       let key = normalized(name)
@@ -248,8 +300,8 @@ public enum LorvexCaptureParser {
     // Text to keep in the title claims its span, so no rule reads a part of it.
     for (index, vocabulary) in vocabularies.enumerated() {
       for rule in vocabulary.keptInTitle {
-        take(rule.expression, vocabulary: index) { match, source in
-          if rule.read(context(match, source)) == true { claimed.append(match.range) }
+        take(rule.expression, vocabulary: index) { match, source, offsets in
+          if rule.read(context(match, source)) == true { claimed.append(offsets) }
           return nil
         }
       }
@@ -258,7 +310,7 @@ public enum LorvexCaptureParser {
     // free; one that names no days claims its text instead.
     for (index, vocabulary) in vocabularies.enumerated() {
       for rule in vocabulary.dateRange {
-        take(rule.expression, vocabulary: index) { match, source in
+        take(rule.expression, vocabulary: index) { match, source, offsets in
           guard result.plannedDayOffset == nil, result.dueDayOffset == nil,
             let reading = rule.read(context(match, source))
           else { return nil }
@@ -268,7 +320,7 @@ public enum LorvexCaptureParser {
             result.dueDayOffset = days.end
             return .when
           case .declined:
-            claimed.append(match.range)
+            claimed.append(offsets)
             return nil
           }
         }
@@ -309,7 +361,7 @@ public enum LorvexCaptureParser {
       moveToNextDay(&result)
     }
 
-    result.phrases = found.sorted { $0.range.lowerBound < $1.range.lowerBound }.map(\.phrase)
+    result.phrases = found.sorted { $0.offset < $1.offset }.map(\.phrase)
     result.title = cleanTitle(remaining)
     // A line that is nothing but details keeps its text as the title rather than
     // creating a task with no name.
@@ -484,8 +536,12 @@ public enum LorvexCaptureParser {
     title = title.replacingOccurrences(of: #"\s*،(\s*[،,，])+"#, with: "،", options: .regularExpression)
     title = title.replacingOccurrences(of: #"\s+([,，،।۔])"#, with: "$1", options: .regularExpression)
     title = title.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
-    title = title.replacingOccurrences(
-      of: #"^[\s,;:\-–—，、：；،؛]+|[\s,;:\-–—，、：；،؛]+$"#, with: "", options: .regularExpression)
-    return title.trimmingCharacters(in: .whitespacesAndNewlines)
+    // Trim whole characters so a combining mark on punctuation keeps its base.
+    func keep(_ character: Character) -> Bool {
+      guard let base = character.unicodeScalars.first else { return false }
+      return !CharacterSet.whitespacesAndNewlines.contains(base) && !strandedSeparators.contains(character)
+    }
+    guard let first = title.firstIndex(where: keep), let last = title.lastIndex(where: keep) else { return "" }
+    return String(title[first...last])
   }
 }

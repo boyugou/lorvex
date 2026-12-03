@@ -64,9 +64,9 @@ struct LorvexCaptureVocabulary: Sendable {
   /// Indonesian and Malay, which are written without diacritics, for
   /// Vietnamese, whose patterns spell each word with its tone and vowel marks,
   /// without any, or with only the stroke of "đ" written as "d", and for Thai,
-  /// whose patterns spell each word with its vowel and tone marks, the line as
-  /// typed. It must keep every character at its UTF-16 offset, so a match range
-  /// in it is the same range in the typed line.
+  /// whose patterns spell each word with its vowel and tone marks, the composed input
+  /// unchanged. Each vocabulary preserves UTF-16 offsets within that input.
+  /// The parser maps its matches back to the original line.
   var readingForm: @Sendable (String) -> String = { $0 }
   /// High (p1), medium (p2), or low (p3) priority.
   var priority: [Rule<LorvexTask.Priority>] = []

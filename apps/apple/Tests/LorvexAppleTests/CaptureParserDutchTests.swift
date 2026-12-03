@@ -1112,7 +1112,7 @@ struct CaptureParserDutchTests {
     }
   }
 
-  @Test("Letters typed as a base letter and a combining mark keep their form, and an accent inside a detail word is left unread")
+  @Test("Combining accents in titles and recognized details keep their original spelling")
   func decomposedLetters() {
     // An accent in a title word changes nothing: both forms read the same, and each keeps its own scalars.
     let lines: [(typed: String, title: String)] = [
@@ -1131,14 +1131,14 @@ struct CaptureParserDutchTests {
       #expect(scalars(expected.title) == scalars(line.title.precomposedStringWithCanonicalMapping), "\(line.typed)")
       #expect(scalars(parsed.title) == scalars(line.title.decomposedStringWithCanonicalMapping), "\(line.typed)")
     }
-    // A detail word typed with a combining accent is not read, and the line stays whole as typed.
     for line in ["Afspraak om half één", "Rapport tweeënhalf uur", "Rapport één kwartier", "Rapport één keer per week"] {
       let composed = line.precomposedStringWithCanonicalMapping
       let decomposed = line.decomposedStringWithCanonicalMapping
       #expect(parse(composed).phrases.count == 1, "\(line)")
       let parsed = parse(decomposed)
-      #expect(parsed.phrases.isEmpty, "\(line): phrases")
-      #expect(scalars(parsed.title) == scalars(decomposed), "\(line): title")
+      let expected = parse(composed)
+      #expect(parsed == expected)
+      #expect(parsed.phrases.map { scalars($0.text) } == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
     }
     // A mark on a letter that is part of no detail changes nothing either.
     let stray = "e\u{0308}xtra Bru\u{0308}cke"

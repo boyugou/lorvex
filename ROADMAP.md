@@ -271,21 +271,12 @@ person living with the app, and then a decision.
   bookkeeping is not a field restore), and habits and lists. A record whose
   snapshot exceeds the 4000-byte log cap (long notes) cannot be undone from
   the log alone.
-- Quick add, each gap confirmed by a probe or a test:
-  - Lines typed in decomposed Unicode are misread in about fifteen languages
-    (`ZZCaptureParserFuzzProbeTests`, `FUZZ_NFD`). Low priority in practice:
-    keyboards, dictation, and most pasteboards give composed text;
-    decomposed text comes from file names and a few apps, and only a keyword
-    that carries an accent is affected. The fix keeps the typed text and
-    matches on a composed view with an offset table, composing per grapheme
-    rather than with full NFC (NFC splits composition-excluded letters such
-    as Devanagari U+0958 to U+095F); eight language suites pin the current
-    behavior and flip with the fix. The fuzz probe at its default seed
-    reports the same gap as 18 lines where a combining accent glued onto a
-    keyword's last letter ("tomorroẅ") still reads as the keyword and leaves
-    the mark in the title.
-  - "[pl,de] 15h" reads as 900 minutes; Vietnamese "3 giờ 15 phút" reads as
-    195 minutes; the Romanian reader drops English "in 15 min".
+- Quick add: "[pl,de] 15h" reads as 900 minutes; Vietnamese "3 giờ 15 phút"
+  reads as 195 minutes; the Romanian reader drops English "in 15 min".
+  A later rule can also build a phrase across a gap left by an earlier one:
+  "Sporten elke di en do om 19:00." recognizes both details but adds the final
+  period to the weekday phrase. "Họp 3 giờ 30 ٣phút chiều" joins the time
+  words on either side of the recognized duration.
 - Locale follow-ups: weekday and Siri list joins, a few English strings
   outside the catalogs, and the week's first day.
 - Calendar:

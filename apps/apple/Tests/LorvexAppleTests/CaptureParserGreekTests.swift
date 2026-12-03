@@ -1211,7 +1211,7 @@ struct CaptureParserGreekTests {
     }
   }
 
-  @Test("Letters typed as a base letter and a combining mark keep their form, and an accent inside a detail word is left unread")
+  @Test("Combining accents in titles and recognized details keep their original spelling")
   func decomposedLetters() {
     // An accent in a title word changes nothing: both forms read the same, and each keeps its own scalars.
     let lines: [(typed: String, title: String)] = [
@@ -1230,7 +1230,6 @@ struct CaptureParserGreekTests {
       #expect(scalars(expected.title) == scalars(line.title.precomposedStringWithCanonicalMapping), "\(line.typed)")
       #expect(scalars(parsed.title) == scalars(line.title.decomposedStringWithCanonicalMapping), "\(line.typed)")
     }
-    // A detail word typed with a combining accent is not read, and the line stays whole as typed.
     for line in [
       "Αναφορά αύριο", "Αναφορά τη Δευτέρα", "Αναφορά μέχρι την Παρασκευή", "Αναφορά 30 λεπτά", "Αναφορά 2 ώρες",
       "Γυμναστική κάθε μέρα", "Αναφορά επείγον", "Αναφορά 15 Οκτωβρίου", "Αναφορά υψηλή προτεραιότητα",
@@ -1239,14 +1238,14 @@ struct CaptureParserGreekTests {
       let decomposed = line.decomposedStringWithCanonicalMapping
       #expect(parse(composed).phrases.count == 1, "\(line)")
       let parsed = parse(decomposed)
-      #expect(parsed.phrases.isEmpty, "\(line): phrases")
-      #expect(scalars(parsed.title) == scalars(decomposed), "\(line): title")
+      let expected = parse(composed)
+      #expect(parsed == expected)
+      #expect(parsed.phrases.map { scalars($0.text) } == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
     }
-    // A decomposed letter in one word of a line leaves that word, and the other details still read.
     let partial = parse("Αναφορά αύριο στις 15:00".decomposedStringWithCanonicalMapping)
-    #expect(partial.plannedDayOffset == nil)
+    #expect(partial.plannedDayOffset == 1)
     #expect(partial.startMinutes == 15 * 60)
-    #expect(scalars(partial.title) == scalars("Αναφορά αύριο".decomposedStringWithCanonicalMapping))
+    #expect(scalars(partial.title) == scalars("Αναφορά".decomposedStringWithCanonicalMapping))
   }
 
   // MARK: - Beside other languages

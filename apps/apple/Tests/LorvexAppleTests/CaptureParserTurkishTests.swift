@@ -1033,7 +1033,7 @@ struct CaptureParserTurkishTests {
     expectLinesUnread(["ISLAK havlu", "Salıncak tamir et", "Salıcı ara", "SALIM bey"], languages: ["tr"])
   }
 
-  @Test("Letters typed as a base letter and a combining mark keep their form, and an accent inside a detail word is left unread")
+  @Test("Combining accents in titles and recognized details keep their original spelling")
   func decomposedLetters() {
     // An accent in a title word changes nothing: both forms read the same, and each keeps its own scalars.
     let lines: [(typed: String, title: String)] = [
@@ -1053,7 +1053,6 @@ struct CaptureParserTurkishTests {
       #expect(scalars(expected.title) == scalars(line.title.precomposedStringWithCanonicalMapping), "\(line.typed)")
       #expect(scalars(parsed.title) == scalars(line.title.decomposedStringWithCanonicalMapping), "\(line.typed)")
     }
-    // A detail word typed with a combining accent is not read, and the line stays whole as typed.
     for line in [
       "Rapor perşembe", "Toplantı öğleden sonra 3", "Toplantı saat üç buçukta", "Rapor yüksek öncelik",
       "Rapor çeyrek saat", "Rapor 15 Ağustos", "Toplantı öbür gün", "Rapor önümüzdeki hafta",
@@ -1063,17 +1062,16 @@ struct CaptureParserTurkishTests {
       let decomposed = line.decomposedStringWithCanonicalMapping
       #expect(parse(composed).phrases.count == 1, "\(line)")
       let parsed = parse(decomposed)
-      #expect(parsed.phrases.isEmpty, "\(line): phrases")
-      #expect(scalars(parsed.title) == scalars(decomposed), "\(line): title")
+      let expected = parse(composed)
+      #expect(parsed == expected)
+      #expect(parsed.phrases.map { scalars($0.text) } == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
     }
-    // A decomposed letter in the one word of a phrase leaves that word, and the other words still read.
-    let partial = parse("Diş doktoru yarın akşam".decomposedStringWithCanonicalMapping)
-    #expect(partial.plannedDayOffset == 1)
-    #expect(scalars(partial.title) == scalars("Diş doktoru akşam".decomposedStringWithCanonicalMapping))
-    // The dotted capital typed as I and a combining dot is a different spelling that is left unread.
-    let dotted = parse("Rapor CUMARTESI\u{0307}")
-    #expect(dotted.plannedDayOffset == nil)
-    #expect(scalars(dotted.title) == scalars("Rapor CUMARTESI\u{0307}"))
+    for line in ["Diş doktoru yarın akşam", "Rapor CUMARTESİ"] {
+      let expected = parse(line)
+      let parsed = parse(line.decomposedStringWithCanonicalMapping)
+      #expect(parsed == expected)
+      #expect(scalars(parsed.title) == scalars(expected.title.decomposedStringWithCanonicalMapping))
+    }
   }
 
   @Test("Straight, curly, and modifier apostrophes and none at all read alike before a case ending")

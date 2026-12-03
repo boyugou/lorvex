@@ -6,8 +6,7 @@ import Foundation
 /// validated shape the store persists. Free text (name, cue) is run through
 /// `UnicodeHygiene` and the `ValidationLimits` caps; `icon` is validated as a
 /// machine token (SF Symbol name or single emoji, never sanitized); `color` is
-/// hex-validated. Kept in its own file so `Habits.swift` stays under the
-/// god-file guardrail.
+/// hex-validated.
 
 // MARK: - Validated outputs
 

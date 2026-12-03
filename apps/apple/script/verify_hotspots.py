@@ -26,12 +26,9 @@ SWIFT_SOURCES_ROOTS = [ROOT / "Sources", ROOT / "core" / "Sources"]
 # Cohesive core files that predate this gate's core coverage and legitimately run
 # over the cap as single concerns. CLAUDE.md forbids splitting a cohesive file
 # just to satisfy the guardrail, so these are GRANDFATHERED at a ceiling just
-# above their current size: they may not grow into worse god-files, and a genuine
-# semantic split (Habits.swift is the strongest candidate) stays a separately
-# reviewed decision rather than a mechanical one this gate forces. Keyed by path
+# above their current size. Remove a waiver when its concern can be split. Keyed by path
 # relative to the app package root (ROOT), matching the failure-message paths.
 GRANDFATHERED_MAX_LINES = {
-    "core/Sources/LorvexDomain/Habits.swift": 1000,
     "core/Sources/LorvexSync/ApplyTask.swift": 850,
     "core/Sources/LorvexSync/PendingInboxDrain.swift": 850,
 }

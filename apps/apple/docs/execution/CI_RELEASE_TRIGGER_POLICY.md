@@ -10,6 +10,7 @@ corresponding workflow file lands in `.github/workflows`.
 | Workflow | Trigger | Scope | Release artifacts |
 |---|---|---|---|
 | `Apple CI` | `workflow_dispatch` only (manual) | Swift package build/tests, Apple static verifiers, schema/migration integrity, MCP stdio smoke | No |
+| `Mac release on Sequoia` | `workflow_dispatch` with a published release tag | Verify its DMG checksum, signature, notarization, cold launch and widget registration on macOS 15 | Runtime evidence logs |
 
 Current CI is verification-only and manual: `Apple CI`
 (`.github/workflows/apple-ci.yml`) fires solely on `workflow_dispatch`, and it
@@ -35,8 +36,8 @@ fixed that had passed only in the developer's own time zone. Between 00:00 and
 America/Los_Angeles, the time zone many fixtures set; the measured run started
 at 10:12 UTC, so those hours are not yet covered by a hosted run.
 
-A dispatched run must not package, sign, notarize, upload, or publish
-artifacts.
+Both workflows leave signing and publication to the release scripts. The
+Sequoia check downloads the public DMG and retains diagnostic logs for seven days.
 
 ## Implemented Checks
 

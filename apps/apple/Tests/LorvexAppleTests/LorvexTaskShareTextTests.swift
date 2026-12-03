@@ -97,6 +97,13 @@ struct LorvexTaskShareTextTests {
       availableFrom: Self.day("2026-10-05"), estimatedMinutes: nil, tags: [])
     #expect(Self.text(ahead) == "Renew\n\nHide until: Mon, Oct 5, 2026")
 
+    var started = ahead
+    started.status = .inProgress
+    #expect(!Self.text(started).contains("Hide until"))
+    var overdue = ahead
+    overdue.dueDate = Self.day("2026-09-20")
+    #expect(!Self.text(overdue).contains("Hide until"))
+
     let arrived = LorvexTask(
       id: "t", title: "Renew", notes: "", priority: .p2, status: .open, dueDate: nil,
       availableFrom: Self.day("2026-09-20"), estimatedMinutes: nil, tags: [])

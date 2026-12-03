@@ -56,7 +56,7 @@ extension TaskMutationToolCatalog {
         "available_from": .object([
           "type": .string("string"),
           "description": .string(
-            "Optional YYYY-MM-DD not-before date. The task stays hidden from day surfaces (Today, Upcoming, widgets) until this date, unless it is overdue. Independent of planned_date and due_date. Not defer_task — this does not move the planned day or count as a deferral. On a recurring task this rolls forward automatically: each spawned occurrence keeps the same day-offset from its own occurrence date (e.g. available_from = due_date hides every occurrence until its day; two days earlier shows each one two days ahead) — set it once, never per cycle."),
+            "Optional YYYY-MM-DD not-before date. The task stays hidden from day surfaces (Today, Upcoming, widgets) until this date, unless work has started or the deadline has passed. Independent of planned_date and due_date. Not defer_task — this does not move the planned day or count as a deferral. On a recurring task this rolls forward automatically: each spawned occurrence keeps the same day-offset from its own occurrence date (e.g. available_from = due_date hides every occurrence until its day; two days earlier shows each one two days ahead) — set it once, never per cycle."),
         ]),
         "tags": .object([
           "type": .string("array"),
@@ -167,7 +167,7 @@ extension TaskMutationToolCatalog {
         "available_from": .object([
           "type": .string("string"),
           "description": .string(
-            "Optional YYYY-MM-DD not-before date, or null/empty to clear. The task stays hidden from day surfaces until this date, unless it is overdue. Independent of planned_date and due_date. Not defer_task — this does not move the planned day or count as a deferral. On a recurring task this rolls forward automatically: each spawned occurrence keeps the same day-offset from its own occurrence date (e.g. available_from = due_date hides every occurrence until its day; two days earlier shows each one two days ahead) — set it once, never per cycle."),
+            "Optional YYYY-MM-DD not-before date, or null/empty to clear. The task stays hidden from day surfaces until this date, unless work has started or the deadline has passed. Independent of planned_date and due_date. Not defer_task — this does not move the planned day or count as a deferral. On a recurring task this rolls forward automatically: each spawned occurrence keeps the same day-offset from its own occurrence date (e.g. available_from = due_date hides every occurrence until its day; two days earlier shows each one two days ahead) — set it once, never per cycle."),
         ]),
         "tags": .object([
           "type": .string("array"),

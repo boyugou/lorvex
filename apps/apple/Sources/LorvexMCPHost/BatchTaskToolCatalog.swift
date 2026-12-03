@@ -56,7 +56,7 @@ enum BatchTaskToolCatalog {
                 "available_from": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "Optional YYYY-MM-DD not-before date. Hidden from day surfaces until then, unless overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."),
+                    "Optional YYYY-MM-DD not-before date. Hidden from day surfaces until then, unless started or overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."),
                 ]),
                 "list_id": .object(["type": .string("string")]),
                 "tags": .object([
@@ -168,7 +168,7 @@ enum BatchTaskToolCatalog {
                 "available_from": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "YYYY-MM-DD not-before date, or null to clear. Hidden from day surfaces until then, unless overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."),
+                    "YYYY-MM-DD not-before date, or null to clear. Hidden from day surfaces until then, unless started or overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."),
                 ]),
                 "tags": .object([
                   "type": .string("array"),

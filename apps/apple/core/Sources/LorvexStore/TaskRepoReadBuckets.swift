@@ -34,7 +34,7 @@ extension TaskRepo.Read {
 
   /// Open tasks currently hidden by `available_from` (defer-until) and not yet
   /// overdue — the "Scheduled" section. A row qualifies when
-  /// `available_from > today` AND it is not overdue (`hiddenScheduledPredicate`,
+  /// work has not started, `available_from > today`, and it is not overdue (`hiddenScheduledPredicate`,
   /// the exact negation of the day-surface visibility filter). Ordered
   /// date-first by `available_from ASC` with the canonical task key as the
   /// secondary tiebreaker (see `docs/design/SORT_KEYS.md`).

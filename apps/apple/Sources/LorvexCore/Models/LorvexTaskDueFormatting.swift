@@ -39,14 +39,10 @@ extension LorvexTask {
     return PlannedDayBridge.dayOffset(from: now, toStorageDate: dueDate, timeZone: timeZone) < 0
   }
 
-  /// Whether the task is hidden by a future defer-until date: `available_from`
-  /// is set, its day falls strictly after today (day-granular), and the task is
-  /// not overdue. Overdue-wins — a missed deadline always surfaces in the day
-  /// surfaces, so an overdue-but-hidden task never reads as "hidden." Matches
-  /// the day-surface filter's residual conjunct, so this bool answers exactly
-  /// "is this row currently suppressed from the day surfaces by `available_from`."
+  /// A future hide-until date takes effect until work starts or the deadline
+  /// passes. Pausing early-started work restores the original hide-until day.
   public func isHiddenUntilFuture(now: Date = Date(), timeZone: TimeZone = .current) -> Bool {
-    guard let availableFrom, !isPastDue(now: now, timeZone: timeZone) else { return false }
+    guard status != .inProgress, let availableFrom, !isPastDue(now: now, timeZone: timeZone) else { return false }
     return PlannedDayBridge.dayOffset(from: now, toStorageDate: availableFrom, timeZone: timeZone) > 0
   }
 

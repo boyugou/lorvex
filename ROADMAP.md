@@ -271,16 +271,9 @@ person living with the app, and then a decision.
   bookkeeping is not a field restore), and habits and lists. A record whose
   snapshot exceeds the 4000-byte log cap (long notes) cannot be undone from
   the log alone.
-- Day rules, small edges left open. A started task with a hide-until day
-  still ahead is on Today, shows "hidden until" on its row, and is also
-  listed under Scheduled: the hide-until rule knows nothing of started work
-  (`TaskReadBuckets.availableVisibilityPredicate` and its Swift mirror
-  `LorvexTask.isHiddenUntilFuture`). Making a started task never hidden
-  changes about a dozen reads and the `availability` filter at once. A
-  shortcut that asks for suggested times on a picked date names the day in
-  the device's time zone, which is another day when the product time zone
-  differs. A suggestion and a save of times are accepted for a day that has
-  passed.
+- Suggested times can still be generated and saved for a day that has
+  passed. A date-only Shortcuts picker should keep the day shown on the
+  device; leaving it blank should use the workspace's current day.
 - Quick add, each gap confirmed by a probe or a test:
   - Lines typed in decomposed Unicode are misread in about fifteen languages
     (`ZZCaptureParserFuzzProbeTests`, `FUZZ_NFD`). Low priority in practice:

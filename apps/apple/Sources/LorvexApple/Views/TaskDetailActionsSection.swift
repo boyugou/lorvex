@@ -168,7 +168,7 @@ extension TaskDetailView {
           String(localized: "task.snooze.title", defaultValue: "Snooze Until", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "eye.slash")
       }
-      .disabled(task.status.isResolved)
+      .disabled(!task.status.canSnooze)
       .accessibilityIdentifier("task.detail.snooze")
 
       if store.selectedTaskCanMarkSomeday {

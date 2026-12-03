@@ -42,7 +42,8 @@ A new sort deviation is allowed when:
 **Sort:** `available_from ASC, priority_effective ASC, due_date ASC NULLS LAST, id ASC`
 
 **Rationale:** The Scheduled section lists open tasks currently hidden by a
-future `available_from` (defer-until) that are not yet overdue. It is a
+future `available_from` (defer-until) that are not yet overdue. Starting a task early moves it out of Scheduled
+and onto Today. Pausing it before that date returns it to Scheduled. It is a
 date-first "when does this reappear" timeline, so the hide-until date leads;
 the canonical task key is the secondary tiebreaker within a day.
 

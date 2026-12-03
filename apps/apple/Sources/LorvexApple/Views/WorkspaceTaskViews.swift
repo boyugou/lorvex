@@ -198,7 +198,7 @@ struct WorkspaceTaskContextMenu: View {
         systemImage: "eye.slash"
       )
     }
-    .disabled(task.status.isResolved)
+    .disabled(!task.status.canSnooze)
     .accessibilityIdentifier("task.snooze.\(task.id)")
 
     Button {

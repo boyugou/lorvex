@@ -75,8 +75,7 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// `available_from ASC` then the canonical task key. Distinct from
   /// ``getScheduledTasks(from:to:limit:)``, which is the calendar due-window
   /// read; a hidden task surfaces here at query time until its `available_from`
-  /// day arrives (or its deadline passes, at which point overdue-wins moves it
-  /// into the day surfaces instead).
+  /// day arrives, work starts, or the deadline passes.
   func getHiddenScheduledTasks(limit: Int, offset: Int) async throws -> TaskPageResult
 
   /// Lists tasks through the core query path. Supported statuses are `all`,

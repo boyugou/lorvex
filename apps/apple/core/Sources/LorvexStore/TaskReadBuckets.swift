@@ -1,4 +1,4 @@
-import Foundation
+import LorvexDomain
 
 /// SQL predicate builders for the canonical open-task day buckets:
 /// `overdue`, `today_pool`, and `upcoming`.
@@ -54,32 +54,23 @@ public enum TaskReadBuckets {
       + " AND COALESCE(\(taskAlias).planned_date, \(taskAlias).due_date) <= \(toPlaceholder))"
   }
 
-  /// Defer-until (`available_from`) visibility conjunct, with **overdue-wins**:
-  /// a task is visible on `<date>` when it is not hidden (`available_from` is
-  /// null or already reached) OR it is overdue (`due_date` strictly before
-  /// `<date>`). An overdue task is never hidden — a hide-until must not silently
-  /// suppress a missed deadline. Callers AND this into `WHERE status = 'open'`
-  /// day-surface reads (today pool, upcoming, high-priority-undated). The
-  /// OVERDUE bucket deliberately omits it so hidden-but-overdue rows still
-  /// surface there.
+  /// Every row outside the hidden set is visible, including work started early.
   public static func availableVisibilityPredicate(
     taskAlias: String, datePlaceholder: String
   ) -> String {
-    "(\(taskAlias).available_from IS NULL"
-      + " OR \(taskAlias).available_from <= \(datePlaceholder)"
-      + " OR (\(taskAlias).due_date IS NOT NULL AND \(taskAlias).due_date < \(datePlaceholder)))"
+    let hidden = hiddenScheduledPredicate(taskAlias: taskAlias, datePlaceholder: datePlaceholder)
+    return "(NOT \(hidden))"
   }
 
-  /// Hidden-and-scheduled conjunct — the exact negation of
-  /// ``availableVisibilityPredicate(taskAlias:datePlaceholder:)``: rows whose
-  /// `available_from` is strictly after `<date>` AND that are not overdue.
-  /// Backs the Scheduled section read and the `availability = hidden` list
-  /// filter.
+  /// Keep the range comparison directly on available_from so Scheduled can use
+  /// its date index. Explicit null checks give the predicate a boolean value
+  /// even for undated tasks, including when it is negated for the visible set.
   public static func hiddenScheduledPredicate(
     taskAlias: String, datePlaceholder: String
   ) -> String {
     "(\(taskAlias).available_from IS NOT NULL"
       + " AND \(taskAlias).available_from > \(datePlaceholder)"
-      + " AND NOT (\(taskAlias).due_date IS NOT NULL AND \(taskAlias).due_date < \(datePlaceholder)))"
+      + " AND \(taskAlias).status <> '\(StatusName.inProgress)'"
+      + " AND (\(taskAlias).due_date IS NULL OR \(taskAlias).due_date >= \(datePlaceholder)))"
   }
 }

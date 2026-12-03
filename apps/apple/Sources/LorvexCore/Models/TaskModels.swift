@@ -71,6 +71,9 @@ public struct LorvexTask: Identifiable, Equatable, Sendable {
       }
     }
 
+    /// To snooze a task that is already underway, pause it first.
+    public var canSnooze: Bool { !isResolved && self != .inProgress }
+
     /// A terminal status: the task has been dealt with (`completed` or
     /// `cancelled`) and no longer needs action. The complement of ``isActive``.
     public var isResolved: Bool { domainStatus.isTerminal }

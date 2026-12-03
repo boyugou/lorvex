@@ -103,9 +103,11 @@ public enum LorvexTaskShareText {
       .recurrence,
       task.recurrence?.localizedCadence(anchorDay: task.recurrenceAnchorDay(logicalDay: logicalDay)))
     add(.tags, task.tags.isEmpty ? nil : task.tags.joined(separator: " · "))
-    add(
-      .hideUntil,
-      task.availableFrom.flatMap { (lorvexDayOffset(from: logicalDay, to: $0) ?? 1) > 0 ? dated($0) : nil })
+    if let until = task.availableFrom, let day = LorvexDateFormatters.utcMidnight(ofDayKey: logicalDay),
+      task.isHiddenUntilFuture(now: day, timeZone: .gmt)
+    {
+      add(.hideUntil, dated(until))
+    }
     return rows
   }
 

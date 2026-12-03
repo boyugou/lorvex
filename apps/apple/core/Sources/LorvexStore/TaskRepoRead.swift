@@ -283,9 +283,9 @@ extension TaskRepo {
           SELECT id, status, list_id, due_date, planned_date FROM tasks \
           WHERE status IN (\(StatusName.actionableStatusSqlList)) \
           AND tasks.archived_at IS NULL \
-          AND (status = :started OR \(visible))
+          AND \(visible)
           """,
-        arguments: ["today": today, "started": StatusName.inProgress]
+        arguments: ["today": today]
       ).map { row in
         WidgetCountRow(
           id: row["id"], status: row["status"], listId: row["list_id"],

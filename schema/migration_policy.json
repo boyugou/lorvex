@@ -27,6 +27,10 @@
       "006": {
         "name": "006_provider_calendar_origin.sql",
         "sha256": "323c7613fd0a075e2a8d7757d5fe9b2a32fec9f2a3dfbdb513e22df8e339c7bc"
+      },
+      "007": {
+        "name": "007_portable_task_restore_progress.sql",
+        "sha256": "4dc95c4d3d83edf56f09c69011afade33b37685d175a4b30fd832e05e7b3403c"
       }
     },
     "sync_payload_contracts": {

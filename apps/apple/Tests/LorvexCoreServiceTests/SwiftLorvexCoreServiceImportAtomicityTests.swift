@@ -336,6 +336,34 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     try await assertRetryRestoresFailedDependency(archivedAt: "2026-01-03T00:00:00.000Z")
   }
 
+  func testPortableRestorePreservesDependenciesWhenThePrerequisiteWasArchived() async throws {
+    let source = try makeService()
+    let prerequisite = try await source.createTask(title: "Approval", notes: "")
+    let task = try await source.createTask(title: "Publish the schedule", notes: "")
+    _ = try await source.updateTask(TaskUpdateDraft(id: task.id, dependsOn: [prerequisite.id]))
+    let archived = try await source.archiveTask(id: prerequisite.id)
+    let records = try await source.loadTasksForDataExport()
+    let root = try XCTUnwrap(records.first { $0.id == prerequisite.id })
+    let dependent = try XCTUnwrap(records.first { $0.id == task.id })
+    XCTAssertEqual(dependent.dependsOn, [prerequisite.id])
+
+    // The prerequisite is already archived by the time the dependent task's
+    // finalizer restores its edges. Use the portable projection used for merges.
+    let target = try makeService()
+    let payload = LorvexDataExportPayload(tasks: [root, dependent])
+    let plan = LorvexDataImporter.plan(for: payload)
+    let restored = await LorvexDataImporter.apply(plan: plan, payload: payload, using: target)
+    XCTAssertTrue(restored.issues.isEmpty, restored.issues.map(\.detail).joined(separator: "\n"))
+    let storedRoot = try await target.loadTask(id: prerequisite.id)
+    let storedDependent = try await target.loadTask(id: task.id)
+    XCTAssertEqual(storedRoot.archivedAt, archived.archivedAt)
+    XCTAssertEqual(storedDependent.dependsOn, [prerequisite.id])
+
+    let repeated = await LorvexDataImporter.apply(plan: plan, payload: payload, using: target)
+    XCTAssertTrue(repeated.issues.isEmpty)
+    XCTAssertEqual(repeated.totalSkipped, 2)
+  }
+
   private func assertRetryRestoresFailedDependency(archivedAt: String?) async throws {
     let service = try makeService()
     let dependencyID = uuid()

@@ -63,13 +63,16 @@ extension TaskRepo {
     /// ``insertDependencyEdgesBatch(_:taskId:dependsOnIds:version:now:)``
     /// when working from a fresh writer; reach for this when composing
     /// inside an already-open `BEGIN IMMEDIATE`.
+    /// A portable restore can replay an edge that survived its prerequisite's
+    /// archival. The task receiving the edge must still be unarchived.
     @discardableResult
     public static func insertDependencyEdgesBatchInner(
       _ db: Database,
       taskId: TaskId,
       dependsOnIds: [TaskId],
       version: String,
-      now: String
+      now: String,
+      allowArchivedPrerequisites: Bool = false
     ) throws -> Int {
       if dependsOnIds.isEmpty { return 0 }
 
@@ -79,9 +82,8 @@ extension TaskRepo {
             + "cannot depend on itself")
       }
 
-      // Gather every endpoint, dedupe, then verify the count of non-cancelled,
-      // non-archived rows matches. Completion preserves dependency history;
-      // cancellation is the lifecycle state that detaches it.
+      // Completion and archival preserve dependency history. Cancellation
+      // detaches the edges and is rejected for either endpoint.
       var endpointSet = Set<String>()
       var endpoints: [String] = []
       endpoints.reserveCapacity(1 + dependsOnIds.count)
@@ -94,12 +96,16 @@ extension TaskRepo {
       endpoints.sort()
 
       let placeholders = Sql.sqlInPlaceholders(endpoints.count, 0)
+      let archiveCondition = allowArchivedPrerequisites
+        ? "AND (archived_at IS NULL OR id <> ?)"
+        : "AND archived_at IS NULL"
+      let endpointArguments = allowArchivedPrerequisites ? endpoints + [taskId.rawValue] : endpoints
       let preflightSql =
         "SELECT COUNT(*) FROM tasks WHERE id IN (\(placeholders)) "
-        + "AND status <> '\(StatusName.cancelled)' AND archived_at IS NULL"
+        + "AND status <> '\(StatusName.cancelled)' \(archiveCondition)"
       let live =
         try Int64.fetchOne(
-          db, sql: preflightSql, arguments: StatementArguments(endpoints)) ?? 0
+          db, sql: preflightSql, arguments: StatementArguments(endpointArguments)) ?? 0
       if live != Int64(endpoints.count) {
         throw StoreError.validation(
           "task_dependency endpoint missing, archived, or cancelled")

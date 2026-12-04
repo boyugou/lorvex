@@ -92,7 +92,8 @@ extension TaskUpdate {
     now: String,
     syncEffects: inout TaskUpdateSyncEffects,
     depChangedIds: inout [String],
-    recurrenceHandler: RecurrenceSpawnHandler = LifecycleRecurrenceSpawnHandler()
+    recurrenceHandler: RecurrenceSpawnHandler = LifecycleRecurrenceSpawnHandler(),
+    allowArchivedPrerequisites: Bool = false
   ) throws {
     let prepared = try TaskUpdatePreparation.prepareTaskUpdate(
       db, update: update, beforeStatus: beforeStatus)
@@ -161,7 +162,7 @@ extension TaskUpdate {
       if let deps = prepared.newDependsOn {
         try TaskUpdateDependencies.replaceDependencyEdges(
           db, hlc: hlc, taskId: typedId, newDependsOn: deps,
-          effects: &syncEffects)
+          effects: &syncEffects, allowArchivedPrerequisites: allowArchivedPrerequisites)
       }
       depChangedIds.append(update.id)
     }

@@ -109,7 +109,8 @@ extension SwiftLorvexCoreService {
         guard let dependencies = task.dependsOn, !dependencies.isEmpty else { return }
         _ = try self.performTaskUpdate(
           db, hlc: hlc, deviceId: deviceId,
-          input: TaskUpdateInput(id: task.id, dependsOn: dependencies))
+          input: TaskUpdateInput(id: task.id, dependsOn: dependencies),
+          allowArchivedPrerequisites: true)
       }
       try applyStep(.lifecycle) { db in
         switch status {
@@ -132,8 +133,7 @@ extension SwiftLorvexCoreService {
       if remaining != startingSteps { remaining.insert(.metadata) }
       try applyStep(.metadata) { db in
         if task.archivedAt != nil, remaining.contains(.dependencies) {
-          // The live edge writer refuses archived endpoints. Leave the task
-          // eligible to attach its dependencies before restoring its archive state.
+          // Keep the dependent task unarchived until its outgoing edges are restored.
           throw LorvexCoreError.validation(
             field: "archived_at", message: "Restore the task's dependencies before archiving it.")
         }

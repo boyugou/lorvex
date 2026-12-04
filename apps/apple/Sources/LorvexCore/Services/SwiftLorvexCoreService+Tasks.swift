@@ -200,6 +200,7 @@ extension SwiftLorvexCoreService {
   /// characters, and line breaks in a title included).
   func performTaskUpdate(
     _ db: Database, hlc: HlcSession, deviceId: String, input rawInput: TaskUpdateInput,
+    allowArchivedPrerequisites: Bool = false,
     summary: ((_ title: String) -> String)? = nil
   ) throws -> LorvexTask {
     var input = rawInput
@@ -223,7 +224,8 @@ extension SwiftLorvexCoreService {
         try TaskUpdate.applySingleUpdateInSavepoint(
           db, hlc: hlc, update: input, beforeStatus: beforeStatus,
           now: SyncTimestampFormat.syncTimestampNow(),
-          syncEffects: &syncEffects, depChangedIds: &depChangedIds)
+          syncEffects: &syncEffects, depChangedIds: &depChangedIds,
+          allowArchivedPrerequisites: allowArchivedPrerequisites)
         try TaskUpdate.revalidateDependencyCycles(
           db, depChangedIds: depChangedIds, errorContext: "update_task")
         let after = try TaskResponse.loadEnrichedTaskJSON(db, taskId: typedId)

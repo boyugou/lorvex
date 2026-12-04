@@ -18,7 +18,8 @@ public enum TaskUpdateDependencies {
     hlc: HlcSession,
     taskId: TaskId,
     newDependsOn: [String],
-    effects: inout TaskUpdateSyncEffects
+    effects: inout TaskUpdateSyncEffects,
+    allowArchivedPrerequisites: Bool = false
   ) throws {
     let rows = try Row.fetchAll(
       db,
@@ -42,7 +43,8 @@ public enum TaskUpdateDependencies {
     let now = SyncTimestampFormat.syncTimestampNow()
     let depTyped = newDependsOn.map { TaskId(trusted: $0) }
     _ = try TaskRepo.Dependencies.insertDependencyEdgesBatchInner(
-      db, taskId: taskId, dependsOnIds: depTyped, version: version, now: now)
+      db, taskId: taskId, dependsOnIds: depTyped, version: version, now: now,
+      allowArchivedPrerequisites: allowArchivedPrerequisites)
     for dep in newDependsOn {
       let edgeId = TaskDependencyEdgeId(taskId: taskId, dependsOnTaskId: TaskId(trusted: dep))
       effects.dependencyEdgeUpsertIds.append(edgeId.asString)

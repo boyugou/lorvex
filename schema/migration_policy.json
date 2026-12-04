@@ -31,13 +31,18 @@
       "007": {
         "name": "007_portable_task_restore_progress.sql",
         "sha256": "4dc95c4d3d83edf56f09c69011afade33b37685d175a4b30fd832e05e7b3403c"
+      },
+      "008": {
+        "name": "008_task_recurrence_releases.sql",
+        "sha256": "099e355ef80da61ec9055db84c75bb27b36832b9d36b8eb56c3b94de29910413"
       }
     },
     "sync_payload_contracts": {
       "001": "8486a2ad7ce86060dde606245d51bbc8fd0c4ebbd8f097425d1693dc91f72a85",
       "002": "f3c5c2ca7c7ef5bc21e7a34a9f6ca78d7595df54830424386637e43d1dd1ebce",
       "003": "2e1bdd6a6f975047835e1f866bfc803221830fc90c0128ae68dbf088d3108da7",
-      "004": "eeca49653f353a784d2c518034f023fadc01c8c53bfd59f3df3cfc5657671563"
+      "004": "eeca49653f353a784d2c518034f023fadc01c8c53bfd59f3df3cfc5657671563",
+      "005": "987e377033ae51a11e72c48873be24da3b8834ee5f6590d3700f9030f9c8a2fc"
     }
   }
 }

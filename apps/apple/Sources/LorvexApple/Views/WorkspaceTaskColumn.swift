@@ -335,6 +335,43 @@ struct WorkspaceTaskArrowKeyNavigation {
   let extendSelection: (LorvexTask.ID) -> Void
 }
 
+private struct WorkspaceTaskRowFocus {
+  let row: FocusState<LorvexTask.ID?>.Binding
+  let pendingRowID: LorvexTask.ID?
+}
+
+private struct WorkspaceTaskRowFocusKey: EnvironmentKey {
+  static var defaultValue: WorkspaceTaskRowFocus? { nil }
+}
+
+private extension EnvironmentValues {
+  var workspaceTaskRowFocus: WorkspaceTaskRowFocus? {
+    get { self[WorkspaceTaskRowFocusKey.self] }
+    set { self[WorkspaceTaskRowFocusKey.self] = newValue }
+  }
+}
+
+private struct WorkspaceTaskRowFocusTarget: ViewModifier {
+  let id: LorvexTask.ID
+  @Environment(\.workspaceTaskRowFocus) private var focus
+  @State private var isVisible = false
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if let focus {
+      content
+        .focused(focus.row, equals: id)
+        .onScrollVisibilityChange(threshold: 0.01) { isVisible = $0 }
+        .onChange(of: isVisible && focus.pendingRowID == id) { _, shouldFocus in
+          // A distant destination can be created midway through the scroll.
+          if shouldFocus { focus.row.wrappedValue = id }
+        }
+    } else {
+      content
+    }
+  }
+}
+
 /// Layers arrow-key traversal onto a scrollable task list.
 ///
 /// ↑/↓ move `navigation.selectedTaskID` to the adjacent row (a plain click);
@@ -360,9 +397,13 @@ private struct WorkspaceTaskArrowKeyNavigationModifier: ViewModifier {
   let proxy: ScrollViewProxy
 
   @State private var keyboardEdge: LorvexTask.ID?
+  @FocusState private var focusedRowID: LorvexTask.ID?
+  @State private var pendingFocusID: LorvexTask.ID?
 
   func body(content: Content) -> some View {
-    content
+    let focus = WorkspaceTaskRowFocus(row: $focusedRowID, pendingRowID: pendingFocusID)
+    return content
+      .environment(\.workspaceTaskRowFocus, navigation == nil ? nil : focus)
       .onMoveCommand { direction in
         guard let navigation else { return }
         let step: WorkspaceTaskArrowKeyStep
@@ -385,6 +426,13 @@ private struct WorkspaceTaskArrowKeyNavigationModifier: ViewModifier {
       }
       .onChange(of: navigation?.selectedTaskID) { _, newValue in
         keyboardEdge = newValue
+        if pendingFocusID != newValue { pendingFocusID = nil }
+      }
+      .onChange(of: focusedRowID) { _, target in
+        if let target {
+          keyboardEdge = target
+          pendingFocusID = nil
+        }
       }
   }
 
@@ -394,22 +442,26 @@ private struct WorkspaceTaskArrowKeyNavigationModifier: ViewModifier {
     guard
       let target = WorkspaceTaskArrowKeyMovement.target(
         for: step,
-        anchor: keyboardEdge ?? navigation.selectedTaskID,
+        anchor: keyboardEdge ?? focusedRowID ?? navigation.selectedTaskID,
         orderedIDs: navigation.orderedTaskIDs)
     else { return }
     keyboardEdge = target
+    pendingFocusID = target
     if extending {
       navigation.extendSelection(target)
     } else {
       navigation.selectOnly(target)
     }
-    lorvexAnimated(LorvexDesign.Motion.quick) {
-      proxy.scrollTo(target, anchor: nil)
-    }
+    // Bring the target into view before the next key press can activate it.
+    proxy.scrollTo(target, anchor: nil)
   }
 }
 
 extension View {
+  func workspaceTaskRowFocusTarget(_ id: LorvexTask.ID) -> some View {
+    modifier(WorkspaceTaskRowFocusTarget(id: id))
+  }
+
   /// Layers the same arrow-key row traversal onto a scroll view that lays out
   /// its own rows instead of using ``WorkspaceReviewList`` (Today's main
   /// column). Each row must carry its task id as its view identity, as a

@@ -221,6 +221,7 @@ struct TodayEventRow: View {
     .contentShape(Rectangle())
     .onTapGesture(perform: open)
     .lorvexKeyboardActivation(open)
+    .workspaceTaskRowFocusTarget(event.id)
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Text(verbatim: calendarEventAccessibilityLabel(event)), isEnabled: !event.allDay)

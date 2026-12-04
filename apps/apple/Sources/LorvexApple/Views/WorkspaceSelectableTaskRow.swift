@@ -115,6 +115,7 @@ struct WorkspaceSelectableTaskRow: View {
       .accessibilityAction(.default, openTask)
       // Full Keyboard Access: Tab reaches the row and Return or Space opens it.
       .lorvexKeyboardActivation(openTask)
+      .workspaceTaskRowFocusTarget(task.id)
       .onHover { isHovering = $0 }
       .contextMenu {
         WorkspaceTaskContextMenu(store: store, task: task, batchItem: batchMenuItem)

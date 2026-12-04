@@ -546,8 +546,9 @@ Each is traced to the code; none is reproduced on devices.
   readable is copied into the new database and the unsent outbox rows stay
   in the set-aside file. A local marker lets the next open finish an interrupted
   quarantine and record the notice in the fresh database until the user sees
-  it. On an iPhone the file cannot be reached and no surface exports it. A
-  salvage pass and export of the set-aside file are open.
+  it. On iPhone and iPad, Settings › Database Recovery can save an archive
+  and the matching WAL/SHM files still present on the device. An automatic
+  salvage pass is open.
 - A long restore on an iPhone can still be cut short. The import holds the
   store while the system allows background time, about half a minute after
   the app is left; past that later records can fail. Portable task restore

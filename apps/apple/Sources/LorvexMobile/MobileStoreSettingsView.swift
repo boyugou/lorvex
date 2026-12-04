@@ -44,6 +44,18 @@ public struct MobileStoreSettingsView: View {
           describeError: {
             await store.userFacingBannerMessage(for: $0, source: "ios.ui.daily_backups_failed")
           })
+        #if canImport(UIKit)
+          if let recoveryService = store.core as? any LorvexDatabaseRecoveryExportServicing {
+            Section {
+              NavigationLink {
+                MobileDatabaseRecoveryView(service: recoveryService)
+              } label: {
+                Label(MobileDatabaseRecoveryView.title, systemImage: "externaldrive.badge.exclamationmark")
+              }
+              .accessibilityIdentifier("mobileSettings.databaseRecovery")
+            }
+          }
+        #endif
         MobileStoreSettingsChangelogRetentionSection(store: store)
         #if DEBUG
           // Invisible target immediately above Diagnostics so the screenshot

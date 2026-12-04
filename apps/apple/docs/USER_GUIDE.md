@@ -4192,6 +4192,20 @@ On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
 let an assistant find other missing items or see what changed. A backup can
 also be imported like any export. Import skips existing and deleted records.
 
+### Database Recovery
+
+When Lorvex sets aside a database it cannot open, you can keep a copy for
+recovery. On iPhone or iPad, open **Settings → Database Recovery**, then tap
+**Save ZIP** under the archive's date and choose a location in Files. The ZIP
+keeps the set-aside SQLite file and any WAL and SHM files available alongside
+it. Its contents can include your tasks, notes, and other private workspace
+data.
+
+Use **Daily Backups** to recover items inside Lorvex. The database recovery
+ZIP is a raw archive for examining the set-aside files outside Lorvex.
+Resetting this device removes its local recovery archives and any prepared
+ZIP files. Copies already saved to Files stay at the location you chose.
+
 ### Spotlight Indexing
 
 The Lorvex Mac app indexes tasks in macOS CoreSpotlight automatically. Search

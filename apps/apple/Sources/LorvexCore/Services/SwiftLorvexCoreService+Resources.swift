@@ -43,8 +43,8 @@ extension SwiftLorvexCoreService {
 
   /// Factory-reset cutover for the Lorvex-managed database: under the
   /// exclusive cross-process storage flock, bump the durable storage
-  /// generation, then delete the database, its sidecars, the quarantine marker,
-  /// the generation-bound Focus-filter sidecar, and the daily backups folder (see
+  /// generation, then delete the database and its local files, including daily
+  /// backups, quarantine archives and prepared exports (see
   /// `ManagedStorageGeneration.resetDatabase`). Callers must close/evict this
   /// process's open services first; other processes detect the bumped
   /// generation at their next operation and reopen the recreated store.
@@ -58,7 +58,12 @@ extension SwiftLorvexCoreService {
         url.path + LorvexProductMetadata.focusFilterStateFileSuffix,
         LorvexDailyBackups.directory(forDatabasePath: url.path).path,
       ],
-      finalSidecarPaths: [LorvexStore.quarantineMarkerURL(forDatabase: url).path])
+      finalSidecarPaths: {
+        [
+          LorvexStore.quarantineMarkerURL(forDatabase: url).path,
+          LorvexDatabaseRecoveryExport.rootDirectory(forDatabase: url).path,
+        ] + (try LorvexStore.quarantineArchiveMembers(at: url).map(\.path))
+      })
   }
 
   /// Current durable generation of a managed database, used by derived-file

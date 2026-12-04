@@ -121,6 +121,7 @@ struct ManagedStoreGuardTests {
       #expect(!fm.fileExists(atPath: url.path))
       let marker = LorvexStore.quarantineMarkerURL(forDatabase: url)
       #expect(fm.fileExists(atPath: marker.path))
+      #expect(try await resumed.databaseRecoveryArchives().isEmpty)
       if hasPartialReplacement {
         // Baseline DDL can commit before its schema bookkeeping is stamped.
         let partial = try DatabaseQueue(path: url.path)
@@ -133,6 +134,9 @@ struct ManagedStoreGuardTests {
       }
 
       let notice = try #require(await resumed.pendingDatabaseRecoveryNotice())
+      #expect(try await resumed.databaseRecoveryArchives().map(\.id) == [
+        URL(fileURLWithPath: notice.backupPath).lastPathComponent
+      ])
       #expect(try Data(contentsOf: URL(fileURLWithPath: notice.backupPath)) == previousDatabase)
       if !hasPartialReplacement {
         #expect(try Data(contentsOf: URL(fileURLWithPath: notice.backupPath + "-wal")) == previousWAL)

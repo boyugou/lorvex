@@ -14,15 +14,17 @@ extension MobileStore {
       databaseRecoveryMessage == nil
     else { return }
     presentedDatabaseRecoveryNotice = notice
-    // The backup lives in the app's sandbox container, a path the user can't
-    // navigate to on iOS, so the notice states only that the data is preserved.
     let format = String(
       localized: "database.recovery.notice",
       defaultValue: """
         Lorvex couldn’t open your previous database (%1$@), so it was set aside \
         and a fresh one was created. Your earlier data is preserved.
         """, table: "Localizable", bundle: MobileL10n.bundle)
-    databaseRecoveryMessage = String(format: format, notice.reason)
+    let exportLocation = String(
+      localized: "database.recovery.notice_export_location",
+      defaultValue: "You can save a copy in Settings → Database Recovery.",
+      table: "Localizable", bundle: MobileL10n.bundle)
+    databaseRecoveryMessage = String(format: format, notice.reason) + "\n\n" + exportLocation
   }
 
   /// The user has read the quarantine notice: close it and stop the fresh

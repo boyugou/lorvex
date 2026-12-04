@@ -64,11 +64,11 @@ public protocol CloudSyncEngineStore: AnyObject, Sendable {
   /// can carry the same clock, so version equality alone cannot retire one.
   func unsyncedOutboxIdsHeldByServer(_ envelopes: [SyncEnvelope]) throws -> [Int64]
 
-  /// One bounded FIFO page of eligible outbox rows after `afterOutboxId`.
+  /// At most `limit` raw FIFO rows after `afterOutboxId`.
   /// Rows waiting to retry are included only once due. Advance with
   /// ``PendingOutboundPage/lastScannedOutboxId``, which stays set even when
   /// every scanned row was filtered out.
-  func pendingOutboundPage(afterOutboxId: Int64?, now: String) throws -> PendingOutboundPage
+  func pendingOutboundPage(afterOutboxId: Int64?, now: String, limit: Int64) throws -> PendingOutboundPage
 
   /// Apply fetched envelopes through the HLC merge and park schema-ahead raw
   /// records in one transaction. `undecodable` counts records the transport

@@ -525,6 +525,34 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
 // MARK: - Outbound
 
 @Suite struct CloudSyncControllerOutboundTests {
+  @Test func aFullBatchLeavesTheNextPageForTheNextRequest() async throws {
+    let h = try await Harness()
+    let batchSize = CloudSyncController.maxBatchRecords
+    for index in 0..<(batchSize + 3) {
+      _ = try await h.core.createTask(title: "Queued task \(index)", notes: "")
+    }
+    _ = await h.controller.start()
+    let pending = try h.core.pendingOutbound()
+    let tail = try #require(pending.last)
+    try h.core.withStoreCutoverImmediateTransaction { db in
+      try db.execute(
+        sql: "UPDATE sync_outbox SET entity_type = 'unknown_test_entity' WHERE id = ?",
+        arguments: [tail.outboxId])
+    }
+
+    let first = await h.batch()
+    #expect(first.count == batchSize)
+    #expect(try h.core.earliestOutboundRetry() == nil, "building the first batch never decodes its successor")
+    await h.controller.handleSentRecords(saved: first, failed: [])
+    try h.engine.remove(pendingRecordZoneChanges: first.map { .saveRecord($0.recordID) })
+
+    let followUp = await h.batch()
+    #expect(followUp.count == pending.count - batchSize - 1)
+    #expect(Set(followUp.map(\.recordID)).isDisjoint(with: first.map(\.recordID)))
+    #expect(try h.core.earliestOutboundRetry() != nil, "the next request parks the malformed row")
+    await h.controller.stop()
+  }
+
   @Test(.timeLimit(.minutes(1)))
   func replacingTheEngineWhileBuildingABatchLeavesRowsPending() async throws {
     let read = ReviewGate()

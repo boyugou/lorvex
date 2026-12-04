@@ -92,10 +92,13 @@ extension CloudSyncController {
     var cursor: Int64?
     var scannedEverything = false
     let now = SyncTimestampFormat.syncTimestampNow()
+    // Avoid pulling several batches' payloads into one write transaction.
+    // Keep scans of sparse scopes efficient even after CloudKit shrinks a batch.
+    let pageLimit = Int64(max(batchRecordCap, 64))
     scan: while true {
       let page: PendingOutboundPage
       do {
-        page = try store.pendingOutboundPage(afterOutboxId: cursor, now: now)
+        page = try store.pendingOutboundPage(afterOutboxId: cursor, now: now, limit: pageLimit)
       } catch {
         Self.log.error("Reading the outbox failed: \(String(describing: error), privacy: .public)")
         break
@@ -112,10 +115,10 @@ extension CloudSyncController {
           groups[name]?.absorb(item)
           continue
         }
-        if order.count >= batchRecordCap || bytes >= Self.maxBatchBytes { break scan }
         groups[name] = CloudSyncOutboundGroup(item)
         order.append(name)
         bytes += item.envelope.payload.utf8.count + 512
+        if order.count >= batchRecordCap || bytes >= Self.maxBatchBytes { break scan }
       }
       guard let last = page.lastScannedOutboxId else {
         scannedEverything = true

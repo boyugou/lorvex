@@ -187,9 +187,10 @@ public enum Outbox {
   /// when every row is removed from the returned entries by defensive decode or
   /// future-record fencing. Transports must advance by
   /// ``PendingPage/lastScannedOutboxId`` rather than by the final decoded row.
+  /// A transport can lower the page size to match the batch it is building.
   public static func getPendingPage(
     _ db: Database, now: String = SyncTimestampFormat.syncTimestampNow(),
-    afterOutboxId: Int64? = nil
+    afterOutboxId: Int64? = nil, limit: Int64 = maxPendingFetch
   ) throws -> PendingPage {
     try rearmRetryableFailuresDue(
       db, now: now, afterOutboxId: afterOutboxId)
@@ -207,7 +208,7 @@ public enum Outbox {
         ORDER BY outbox.id ASC
         LIMIT ?
         """,
-      arguments: [afterOutboxId ?? 0, maxRetries, maxPendingFetch])
+      arguments: [afterOutboxId ?? 0, maxRetries, max(1, min(limit, maxPendingFetch))])
     let lastScannedOutboxId = rows.last.map { row -> Int64 in row["id"] }
 
     var entries: [OutboxEntry] = []

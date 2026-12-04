@@ -142,12 +142,14 @@ the outbox survives the restart.
 2. Before each explicit sync, and whenever `DatabaseChangeSignal` fires, the
    transport adds a `saveRecord` pending change for every record name with an
    unsynced, eligible outbox row. `CKSyncEngine` deduplicates pending changes.
-3. `nextRecordZoneChangeBatch` reads the next page of pending outbound
-   envelopes from the outbox (coalesced per entity by Core, rows in
-   `retry_wait` excluded until due), builds `LorvexEntity` records on top of
-   the cached server system fields when present, and records which outbox ids
-   each record carried. When the outbox has nothing eligible, it removes the
-   remaining record-zone saves from the engine state.
+3. `nextRecordZoneChangeBatch` reads FIFO pages sized to the current record
+   limit, with a minimum page size for sparse scopes. Core coalesces each
+   entity's outbox writes and excludes `retry_wait` rows until due. The
+   transport advances by the last SQL row even if an entire page was filtered
+   out, and stops scanning when the batch fills. It builds `LorvexEntity`
+   records with cached server system fields when present and tracks the
+   corresponding outbox ids. After a complete scan, it removes pending saves
+   whose outbox work is gone.
 4. `sentRecordZoneChanges` commits the whole result through
    `reconcileOutbound` in one transaction: saved records confirm their outbox
    ids and cache the returned system fields; failures are classified below.

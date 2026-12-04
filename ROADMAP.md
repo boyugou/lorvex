@@ -572,8 +572,11 @@ Each is traced to the code; none is reproduced on devices.
   write transaction) runs inside every fetched batch and after every
   refresh. The engine state is rewritten as base64 text in
   `sync_checkpoints` on every state update and lists every pending record.
-  `nextBatch` reads up to 1,000 outbox rows with their payloads, in a write
-  transaction, for each batch of 200. Each process has one connection
+  Uploads now bound each payload read to the current record cap (normally
+  200, with a 64-row floor for sparse scopes), down from 1,000. A sparse
+  batch can still traverse many pages. From `apps/apple/core`,
+  `LORVEX_BENCH=1 swift test --filter testPendingOutboxPage` compares both
+  page sizes on the same on-disk fixture. Each process has one connection
   (`DatabaseQueue`), so the refresh's parallel reads run one at a time and
   wait behind an inbound apply; `DatabasePool` would let them run beside it.
   `PRAGMA quick_check` runs on every open.

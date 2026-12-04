@@ -53,11 +53,17 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
   public func pendingOutboundPage(
     afterOutboxId: Int64?, now: String
   ) throws -> PendingOutboundPage {
+    try pendingOutboundPage(afterOutboxId: afterOutboxId, now: now, limit: Outbox.maxPendingFetch)
+  }
+
+  public func pendingOutboundPage(
+    afterOutboxId: Int64?, now: String, limit: Int64
+  ) throws -> PendingOutboundPage {
     // `Outbox.getPendingPage` may park an undecodable row inline, so this runs
     // in a write transaction even though the common no-poison path only reads.
     try write { db in
       let page = try Outbox.getPendingPage(
-        db, now: now, afterOutboxId: afterOutboxId)
+        db, now: now, afterOutboxId: afterOutboxId, limit: limit)
       return PendingOutboundPage(
         envelopes: page.entries.map {
           PendingOutboundEnvelope(outboxId: $0.id, envelope: $0.envelope)

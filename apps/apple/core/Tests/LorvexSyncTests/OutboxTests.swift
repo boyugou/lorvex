@@ -117,6 +117,31 @@ final class OutboxTests: XCTestCase {
     }
   }
 
+  func testBoundedPageRetainsItsCursorWhenEveryRowIsMalformed() throws {
+    try withDB { db in
+      var ids: [Int64] = []
+      for index in 0..<3 {
+        let envelope = makeEnvelope(
+          "task", String(format: "01966a3f-7c8b-7d4e-8f3a-000000005%03d", index),
+          "1711234567999_0000_a1b2c3d4a1b2c3d4")
+        try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, envelope)
+        ids.append(db.lastInsertedRowID)
+      }
+      try db.execute(
+        sql: "UPDATE sync_outbox SET entity_type = 'unknown_test_entity' WHERE id <= ?",
+        arguments: [ids[1]])
+
+      let first = try Outbox.getPendingPage(db, limit: 2)
+      XCTAssertTrue(first.entries.isEmpty)
+      XCTAssertEqual(first.lastScannedOutboxId, ids[1])
+
+      let second = try Outbox.getPendingPage(db, afterOutboxId: first.lastScannedOutboxId, limit: 2)
+      XCTAssertEqual(second.entries.map(\.id), [ids[2]])
+      XCTAssertEqual(second.lastScannedOutboxId, ids[2])
+      XCTAssertNotNil(try Outbox.earliestRetryAt(db))
+    }
+  }
+
   func testPendingCursorDoesNotRearmDueRowsBehindCursor() throws {
     try withDB { db in
       let pageSize = Int(Outbox.maxPendingFetch)

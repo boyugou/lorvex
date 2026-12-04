@@ -143,6 +143,43 @@ final class WriteSyncBenchmarks: XCTestCase {
   func testTaskComplete1k() throws { try BenchSupport.requireBenchEnabled(); try benchComplete(1_000) }
   func testTaskComplete10k() throws { try BenchSupport.requireBenchEnabled(); try benchComplete(10_000) }
 
+  func testPendingOutboxPage() throws {
+    try BenchSupport.requireBenchEnabled()
+    let (store, dir) = try BenchSupport.freshOnDiskStore()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let count = 1_000
+    let payload = "{\"notes\":\"\(String(repeating: "n", count: 16 * 1024))\"}"
+    try store.writer.write { db in
+      for index in 0..<count {
+        try db.execute(
+          sql: """
+            INSERT INTO sync_outbox
+              (entity_type, entity_id, operation, version, payload_schema_version, payload, device_id)
+            VALUES ('task', ?, 'upsert', '1711234567999_0000_a1b2c3d4a1b2c3d4', 1, ?, 'benchmark')
+            """,
+          arguments: [uuid(index), payload])
+      }
+    }
+
+    let limits: [Int64] = [200, Outbox.maxPendingFetch]
+    var trials: [Int64: [Double]] = [:]
+    for trial in 0..<10 {
+      for limit in (trial.isMultiple(of: 2) ? limits : Array(limits.reversed())) {
+        let ms = try BenchSupport.timeMs {
+          let page = try store.writer.write { try Outbox.getPendingPage($0, limit: limit) }
+          XCTAssertEqual(page.entries.count, Int(limit))
+        }
+        if trial > 0 { trials[limit, default: []].append(ms) }
+      }
+    }
+    for limit in limits {
+      BenchResults.shared.record(
+        path: "outbox-page-\(limit)-rows", scale: count,
+        ms: BenchSupport.median(trials[limit, default: []]),
+        method: "median/9, on-disk SQLite, 16 KiB payloads")
+    }
+  }
+
   // MARK: - sync applyEnvelope batch (1k inbound task-upsert envelopes)
 
   private func benchApply(_ scale: Int) throws {

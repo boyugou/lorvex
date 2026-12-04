@@ -123,7 +123,7 @@ enum BatchTaskToolCatalog {
       name: "batch_update_tasks",
       title: "Batch Update Tasks",
       description:
-        "Patch multiple tasks in one bounded call. Each update entry specifies task id and only the fields to change; omitted fields are left unchanged. Supports title, notes, priority, due_date, planned_date, planned_start_time/planned_end_time, available_from, tags, depends_on, and estimated_minutes per task. due_date (external deadline), planned_date (intended work day), and available_from (hide-until / not-before) are independent. To move tasks between lists use batch_move_tasks (or move_task_to_list for one); to change status use complete/cancel/reopen/defer or start/pause (the in_progress marker), or their batch variants. Returns {results, count, skipped} where results is the patched task objects, count is their number, and skipped is per-item failures ([{id, reason}], empty today).",
+        "Patch multiple tasks in one bounded call. Each update entry specifies task id and only the fields to change; omitted fields are left unchanged. Supports title, notes, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time, available_from, tags, depends_on, and estimated_minutes per task. due_date (external deadline), planned_date (intended work day), and available_from (hide-until / not-before) are independent. Give each row its own list_id to sort tasks into different lists. For one shared destination use batch_move_tasks; to change status use complete/cancel/reopen/defer or start/pause (the in_progress marker), or their batch variants. Returns {results, count, skipped} where results is the patched task objects, count is their number, and skipped lists id-only rows. An invalid update rolls back the batch.",
       inputSchema: .object([
         "type": .string("object"),
         "properties": .object([
@@ -134,6 +134,10 @@ enum BatchTaskToolCatalog {
               "type": .string("object"),
               "properties": .object([
                 "id": .object(["type": .string("string")]),
+                "list_id": .object([
+                  "type": .string("string"),
+                  "description": .string("Destination list ID for this task. Omit to keep its list; use inbox to return it to the Inbox."),
+                ]),
                 "title": .object(["type": .string("string")]),
                 "notes": .object(["type": .string("string")]),
                 "priority": .object([

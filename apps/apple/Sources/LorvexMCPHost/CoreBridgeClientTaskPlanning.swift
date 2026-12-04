@@ -151,12 +151,17 @@ extension CoreBridgeClient {
         throw LorvexCoreError.unsupportedOperation("Every update requires an id.")
       }
       let title = try Self.optionalNonEmptyTitle(from: object, key: "title")
+      if object["list_id"] == .null {
+        throw LorvexCoreError.validation(
+          field: "list_id", message: "Choose a destination list, or omit list_id to keep the current list.")
+      }
       return TaskUpdateDraft(
         id: id,
         title: title,
         notes: object.keys.contains("notes")
           ? (try StrictScalarArguments.optionalString(object["notes"], field: "notes") ?? "")
           : nil,
+        listID: try StrictScalarArguments.optionalString(object["list_id"], field: "list_id"),
         priority: try Self.priority(from: object["priority"]),
         estimatedMinutes: try Self.intPatch(from: object, key: "estimated_minutes"),
         dueDate: try Self.datePatch(from: object, key: "due_date"),

@@ -234,7 +234,7 @@
     "advertises_idempotency_key": true,
     "properties": {
       "idempotency_key": "string",
-      "updates": "array<object{available_from:string,depends_on:array<string>,due_date:string,estimated_minutes:integer,id:string,notes:string,planned_date:string,planned_end_time:string,planned_start_time:string,priority:enum[1,2,3],tags:array<string>,title:string}required[id]>"
+      "updates": "array<object{available_from:string,depends_on:array<string>,due_date:string,estimated_minutes:integer,id:string,list_id:string,notes:string,planned_date:string,planned_end_time:string,planned_start_time:string,priority:enum[1,2,3],tags:array<string>,title:string}required[id]>"
     },
     "required": [
       "updates"

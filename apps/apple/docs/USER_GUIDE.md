@@ -3956,6 +3956,13 @@ The MCP host exposes tools across these domains:
 Every write tool returns the complete updated object. The AI always sees the
 resulting state, not just a success flag.
 
+### Sorting an Inbox
+
+To sort an inbox in one call, give each row in `batch_update_tasks` its own
+`list_id`. A row can also set a planned date or change another field during
+the move. Omitting `list_id` keeps the current list. If a destination list
+does not exist, the whole update is rolled back.
+
 ### Idempotency Keys
 
 Create and update tools accept an optional `idempotency_key` string. If the

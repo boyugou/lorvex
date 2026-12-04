@@ -349,8 +349,8 @@ noticed.
   the tools an assistant reads first. What the runs left open:
   - Identifier arguments are `id` on 30 tools and `task_id` on 17. The one
     failed call was `get_task` given `task_id`.
-  - Bulk writes have gaps. `batch_update_tasks` sets neither a list nor a
-    status, so sorting an inbox into two lists took four write calls. No
+  - Bulk writes have gaps. Sorting an inbox into several lists now takes one
+    `batch_update_tasks` call. Status changes use separate lifecycle tools. No
     call sets a checklist on an existing task: five
     `add_task_checklist_item` calls returned 7,031 bytes. `create_task`
     takes neither reminders nor a repeat, so each costs a second call.

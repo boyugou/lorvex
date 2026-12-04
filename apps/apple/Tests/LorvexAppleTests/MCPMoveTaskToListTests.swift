@@ -74,6 +74,51 @@ struct MCPMoveTaskToListTests {
     expectMCPStructuredError(result, code: "not_found", tool: "move_task_to_list")
   }
 
+  @Test("one batch sorts an inbox into different lists and schedules a task")
+  func sortAndSchedule() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let work = try await createList(registry, "Work")
+    let home = try await createList(registry, "Home")
+    let draft = try await createTask(registry, "Draft report")
+    let shop = try await createTask(registry, "Buy groceries")
+    let call = try await createTask(registry, "Call the plumber", listID: home)
+    let result = try await mcpRegistryCall(
+      registry, tool: "batch_update_tasks", arguments: ["updates": .array([
+        .object(["id": .string(draft), "list_id": .string(work), "planned_date": .string("2027-01-04")]),
+        .object(["id": .string(shop), "list_id": .string(home)]),
+        .object(["id": .string(call), "estimated_minutes": .int(10)]),
+      ])])
+    #expect(result.isError != true)
+    #expect(result.structuredContent?.objectValue?["count"]?.intValue == 3)
+    for (task, destination) in [(draft, work), (shop, home), (call, home)] {
+      let read = try await mcpRegistryCall(registry, tool: "get_task", arguments: ["id": .string(task)])
+      let fields = try #require(read.structuredContent?.objectValue)
+      #expect(fields["list_id"]?.stringValue == destination)
+      if task == draft { #expect(fields["planned_date"]?.stringValue == "2027-01-04") }
+      if task == call { #expect(fields["estimated_minutes"]?.intValue == 10) }
+    }
+  }
+
+  @Test("an invalid destination leaves every task and its changelog intact")
+  func rejectInvalidBatchDestination() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let work = try await createList(registry, "Work")
+    let first = try await createTask(registry, "Draft report")
+    let second = try await createTask(registry, "Buy groceries")
+    let history = try await mcpChangelogTools(registry, entityID: first)
+    for invalid in [Value.string(unknownList), .null, .int(1), .string("")] {
+      let result = try await mcpRegistryCall(
+        registry, tool: "batch_update_tasks", arguments: ["updates": .array([
+          .object(["id": .string(first), "list_id": .string(work)]),
+          .object(["id": .string(second), "list_id": invalid]),
+        ])])
+      expectMCPStructuredError(result, code: "validation", tool: "batch_update_tasks")
+      let read = try await mcpRegistryCall(registry, tool: "get_task", arguments: ["id": .string(first)])
+      #expect(read.structuredContent?.objectValue?["list_id"]?.stringValue == "inbox")
+      #expect(try await mcpChangelogTools(registry, entityID: first) == history)
+    }
+  }
+
   @Test("batch_move_tasks names the reason each task stayed where it was")
   func batchReportsWhyATaskWasNotMoved() async throws {
     let registry = try mcpInMemoryRegistry()

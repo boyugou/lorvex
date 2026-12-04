@@ -20,6 +20,7 @@ struct LorvexWatchCommandDeliveryTests {
 
     #expect(try await harness.channel.directCommandIDs() == [first.id, second.id])
     #expect(await harness.journal.allEntries().isEmpty)
+    #expect(await harness.journal.deliveryStatus().appliedCommands.map(\.id) == [first.id, second.id])
   }
 
   @Test("a completion undone during its grace period never reaches the phone")
@@ -100,6 +101,7 @@ struct LorvexWatchCommandDeliveryTests {
       command: wireCommand, outcome: .applied)
     await harness.delivery.receiveAcknowledgementData(try acknowledgement.wireData())
     #expect(await harness.journal.allEntries().isEmpty)
+    #expect(await harness.journal.deliveryStatus().appliedCommands.map(\.id) == [command.id])
   }
 
   @Test("future and duplicate ACKs cannot consume the FIFO head")
@@ -186,7 +188,8 @@ private func makeDeliveryHarness(
     timezone: "UTC",
     stats: .init(todayCount: 0, overdueCount: 0, dueTodayCount: 0),
     briefing: nil,
-    tasks: [])
+    tasks: [],
+    watchTerminalSequences: [:])
   let replica = try LorvexWatchReplicaEnvelope(
     workspaceInstanceID: deliveryWorkspace,
     snapshotData: JSONEncoder().encode(snapshot))

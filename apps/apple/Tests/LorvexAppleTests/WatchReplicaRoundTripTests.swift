@@ -86,7 +86,7 @@ struct WatchReplicaRoundTripTests {
     #expect(throws: Never.self) { try LorvexWatchReplicaFile.decode(try envelope.wireData()) }
   }
 
-  @Test @MainActor func delayedReplicasKeepOnlyTheCheckInsThePhoneHasNotApplied() async throws {
+  @Test @MainActor func delayedReplicasAndAcknowledgementsKeepCheckInProgress() async throws {
     let core = try makeInMemoryCore()
     let habit = try await core.createHabit(name: "Drink water", cue: nil, targetCount: 3)
     let workspace = try await core.currentWatchWorkspaceInstanceID()
@@ -103,7 +103,8 @@ struct WatchReplicaRoundTripTests {
       .appendingPathComponent("watch-ack-boundary-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
-    let journal = try LorvexWatchCommandJournal(fileURL: directory.appendingPathComponent("commands.json"))
+    let journalURL = directory.appendingPathComponent("commands.json")
+    let journal = try LorvexWatchCommandJournal(fileURL: journalURL)
     let mutation = LorvexWatchMutation.completeHabit(id: habit.id, date: firstSource.logicalDay)
     let first = try await journal.enqueue(mutation: mutation, workspaceInstanceID: workspace, createdAt: created)
     let second = try await journal.enqueue(mutation: mutation, workspaceInstanceID: workspace, createdAt: created)
@@ -124,13 +125,40 @@ struct WatchReplicaRoundTripTests {
     try await deliver(firstSource)
     #expect(watch.habits.first?.completedToday == 2)
 
-    #expect(await core.applyWatchCommand(try first.wireCommand()).outcome == .applied)
-    try await deliver(core.loadWidgetSnapshotSource(date: nil))
+    let firstAck = await core.applyWatchCommand(try first.wireCommand())
+    #expect(firstAck.outcome == .applied)
+    #expect(try await journal.applyAcknowledgement(firstAck, retryAt: .distantFuture) == .applied)
+    let restartedJournal = try LorvexWatchCommandJournal(fileURL: journalURL)
+    let statusAfterAck = await restartedJournal.deliveryStatus()
+    #expect(statusAfterAck.pendingCommands.map(\.id) == [second.id])
+    let restartedWatch = LorvexWatchStore(snapshotURL: replicaURL, now: { now }, mutationForwarder: SilentForwarder())
+    await restartedWatch.refresh()
+    await restartedWatch.receiveDeliveryStatus(statusAfterAck)
+    #expect(restartedWatch.habits.first?.completedToday == 2)
+    await watch.receiveDeliveryStatus(statusAfterAck)
+    await watch.refresh()
     #expect(watch.habits.first?.completedToday == 2)
 
-    #expect(await core.applyWatchCommand(try second.wireCommand()).outcome == .applied)
-    try await deliver(core.loadWidgetSnapshotSource(date: nil))
+    let firstAppliedSource = try await core.loadWidgetSnapshotSource(date: nil)
+    try await deliver(firstAppliedSource)
     #expect(watch.habits.first?.completedToday == 2)
+    #expect(try await restartedJournal.reconcileReplica(
+      workspace, terminalSequences: firstAppliedSource.watchTerminalSequences))
+    #expect(await restartedJournal.deliveryStatus().appliedCommands.isEmpty)
+    watch.updateDeliveryStatus(await restartedJournal.deliveryStatus())
+
+    let secondAck = await core.applyWatchCommand(try second.wireCommand())
+    #expect(secondAck.outcome == .applied)
+    let allAppliedSource = try await core.loadWidgetSnapshotSource(date: nil)
+    try await deliver(allAppliedSource)
+    #expect(watch.habits.first?.completedToday == 2)
+    #expect(try await restartedJournal.applyAcknowledgement(secondAck, retryAt: .distantFuture) == .applied)
+    watch.updateDeliveryStatus(await restartedJournal.deliveryStatus())
+    await watch.refresh()
+    #expect(watch.habits.first?.completedToday == 2)
+    #expect(try await restartedJournal.reconcileReplica(
+      workspace, terminalSequences: allAppliedSource.watchTerminalSequences))
+    #expect(await restartedJournal.deliveryStatus() == .empty)
   }
 
   /// A task completed on the wrist stays gone across the refresh every wrist

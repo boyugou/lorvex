@@ -35,15 +35,18 @@ extension LorvexWatchStore {
     }
   }
 
-  /// Re-applies the actions still waiting for the phone's ACK over a freshly
-  /// read replica, so a task completed or a habit checked on the wrist does not
-  /// come back on the next refresh while the phone has yet to apply it.
+  /// Re-applies actions over a replica produced before the phone processed them.
+  /// An ACK can travel ahead of the replica, so confirmed commands also bridge
+  /// the gap while the watch can identify which operations the replica contains.
   ///
   /// A replica's terminal sequence belongs to one installation and workspace.
   /// Anything at or below it already has an outcome on the phone. Old replicas
   /// without sequence bounds use the watch's receipt time for habit check-ins.
   func reapplyPendingCommands(over snapshot: WidgetSnapshot) {
-    for command in deliveryStatus.pendingCommands {
+    let pending = deliveryStatus.pendingCommands
+    let commands = snapshot.watchTerminalSequences == nil
+      ? pending : deliveryStatus.appliedCommands + pending
+    for command in commands {
       if let workspace = command.workspaceInstanceID,
         workspace != snapshot.workspaceInstanceID.lowercased()
       {

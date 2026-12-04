@@ -187,11 +187,11 @@ public actor LorvexWatchReplicaStore {
     return true
   }
 
-  func currentWorkspaceInstanceID() throws -> String {
+  func currentSnapshot() throws -> WidgetSnapshot {
     let url = try replicaURL(containerURL: nil)
     do {
       let data = try Data(contentsOf: url, options: [.mappedIfSafe])
-      return try LorvexWatchReplicaFile.decode(data).envelope.workspaceInstanceID
+      return try LorvexWatchReplicaFile.decode(data).snapshot
     } catch {
       throw LorvexWatchReplicaStoreError.baselineUnavailable
     }

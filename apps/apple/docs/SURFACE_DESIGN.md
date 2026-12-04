@@ -294,9 +294,10 @@ Complications on the face.
   policies when no push arrives. ✅
 - A phone snapshot carries the last terminal Watch command from each
   installation, captured with the same revision as its tasks and habits.
-  While waiting for an acknowledgement, the watch overlays only pending
-  commands after its own sequence bound. Older snapshots still decode and
-  use receipt time for pending habit check-ins.
+  The watch overlays commands after its own sequence bound, including applied
+  commands whose acknowledgements arrived before the replica. A caught-up
+  replica clears those applied commands from the journal. Older snapshots
+  still use receipt time for pending habit check-ins.
 - The Digital Crown moves through the watch's pages — Today, then habits, then
   capture — and scrolls each page's list, so every task is reachable without
   hidden gestures. ✅

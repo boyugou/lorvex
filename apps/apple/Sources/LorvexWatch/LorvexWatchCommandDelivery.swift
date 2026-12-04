@@ -64,7 +64,7 @@ actor LorvexWatchCommandDelivery {
   func enqueue(
     _ mutation: LorvexWatchMutation, allowUndo: Bool = false
   ) async throws -> LorvexWatchJournalCommand {
-    let workspaceInstanceID = try await replicaStore.currentWorkspaceInstanceID()
+    let workspaceInstanceID = try await replicaStore.currentSnapshot().workspaceInstanceID.lowercased()
     let createdAt = now()
     let deliverAfter: Date?
     switch mutation {
@@ -188,11 +188,12 @@ actor LorvexWatchCommandDelivery {
     while true {
       let workspaceInstanceID: String
       do {
-        workspaceInstanceID = try await replicaStore.currentWorkspaceInstanceID()
-        let workspaceChanged = try await journal.rejectCommandsOutsideWorkspace(
+        let snapshot = try await replicaStore.currentSnapshot()
+        workspaceInstanceID = snapshot.workspaceInstanceID.lowercased()
+        let journalChanged = try await journal.reconcileReplica(
           workspaceInstanceID,
-          code: LorvexWatchDeliveryRejectionText.workspaceReplacedCode)
-        if workspaceChanged { await publishStatus() }
+          terminalSequences: snapshot.watchTerminalSequences)
+        if journalChanged { await publishStatus() }
       } catch {
         return
       }

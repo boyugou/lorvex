@@ -23,6 +23,7 @@ extension LorvexWatchStore {
         let status = deliveryStatus
         updateDeliveryStatus(LorvexWatchDeliveryStatus(
           pendingCommands: status.pendingCommands.filter { $0.id != id },
+          appliedCommands: status.appliedCommands,
           rejectedCommands: status.rejectedCommands, journalUnavailable: status.journalUnavailable))
         await refresh()
       }
@@ -204,10 +205,11 @@ extension LorvexWatchStore {
       defer { isLoading = false }
       do {
         try await forwarder.forward(mutation)
-        // Apply an optimistic update so the UI reflects the action immediately.
-        // The next phone-pushed snapshot is the source of truth and will overwrite
-        // this optimistic state when it arrives.
-        applyOptimisticUpdate(for: mutation)
+        // A journal-backed forwarder publishes status for one projection of the
+        // queued command. Lightweight forwarders only report enqueue completion.
+        if !(forwarder is any LorvexWatchDeliveryManaging) {
+          applyOptimisticUpdate(for: mutation)
+        }
       } catch {
         failAction(error)
       }

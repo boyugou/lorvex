@@ -653,9 +653,9 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
   takes corrupted bytes or a protocol change.
 - A Watch paired with an older phone build still uses receipt time to decide
   whether to reapply an offline check-in. New replicas carry terminal command
-  sequences in an optional field. The Watch can keep unapplied progress
-  through a delayed snapshot and skip commands already accounted for by the
-  phone. Verify this on a paired Watch and iPhone with background delivery.
+  sequences in an optional field. The Watch keeps visible progress through
+  delayed snapshots and acknowledgements in either order. Verify this on a
+  paired Watch and iPhone with background delivery.
 
 ## Verification still owed
 

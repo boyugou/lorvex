@@ -81,7 +81,7 @@ enum LorvexWatchDeliveryRejectionText {
   }
 }
 
-/// A durably queued command awaiting an application acknowledgement.
+/// A journaled command that can still affect the displayed replica.
 public struct LorvexWatchPendingCommand: Identifiable, Equatable, Sendable {
   public let id: String
   public let sequence: Int64
@@ -111,6 +111,8 @@ public struct LorvexWatchPendingCommand: Identifiable, Equatable, Sendable {
 /// User-visible summary of the watch command journal.
 public struct LorvexWatchDeliveryStatus: Equatable, Sendable {
   public let pendingCommands: [LorvexWatchPendingCommand]
+  /// The phone confirmed these actions and its next replica may still be in transit.
+  let appliedCommands: [LorvexWatchPendingCommand]
   public let rejectedCommands: [LorvexWatchRejectedCommand]
   public let journalUnavailable: Bool
 
@@ -119,7 +121,19 @@ public struct LorvexWatchDeliveryStatus: Equatable, Sendable {
     rejectedCommands: [LorvexWatchRejectedCommand] = [],
     journalUnavailable: Bool = false
   ) {
+    self.init(
+      pendingCommands: pendingCommands, appliedCommands: [],
+      rejectedCommands: rejectedCommands, journalUnavailable: journalUnavailable)
+  }
+
+  init(
+    pendingCommands: [LorvexWatchPendingCommand],
+    appliedCommands: [LorvexWatchPendingCommand],
+    rejectedCommands: [LorvexWatchRejectedCommand],
+    journalUnavailable: Bool = false
+  ) {
     self.pendingCommands = pendingCommands
+    self.appliedCommands = appliedCommands
     self.rejectedCommands = rejectedCommands
     self.journalUnavailable = journalUnavailable
   }

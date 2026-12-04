@@ -263,6 +263,17 @@ public final class LorvexWatchStore {
     deliveryStatus = status
   }
 
+  /// Rebuilds the projection when the journal changes what it can display.
+  /// The initial journal status can arrive after the first replica read.
+  public func receiveDeliveryStatus(_ status: LorvexWatchDeliveryStatus) async {
+    let priorCommands = (deliveryStatus.appliedCommands + deliveryStatus.pendingCommands).map(\.id)
+    updateDeliveryStatus(status)
+    guard case .snapshot = backend,
+      priorCommands != (status.appliedCommands + status.pendingCommands).map(\.id)
+    else { return }
+    await refresh()
+  }
+
   /// The newest durably journaled capture still awaiting a phone application
   /// ACK. This is derived from the journal status rather than callback timing or
   /// title equality, so an immediate ACK cannot leave a stale pending banner.

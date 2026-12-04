@@ -248,8 +248,7 @@ struct LorvexWatchCommandJournalTests {
       mutation: .captureTask(title: "New workspace"), workspaceInstanceID: workspaceNew,
       createdAt: "2026-07-16T12:00:01.000Z")
 
-    #expect(try await journal.rejectCommandsOutsideWorkspace(
-      workspaceNew, code: LorvexWatchDeliveryRejectionText.workspaceReplacedCode))
+    #expect(try await journal.reconcileReplica(workspaceNew, terminalSequences: [:]))
 
     let status = await journal.deliveryStatus()
     #expect(status.rejectedCommands.map(\.id) == [old.id])

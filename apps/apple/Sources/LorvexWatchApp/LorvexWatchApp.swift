@@ -65,7 +65,7 @@ struct LorvexWatchApp: App {
       snapshotRefreshRelay.setStore(builtStore)
       concreteForwarder.setDeliveryStatusHandler { [weak builtStore] status in
         Task { @MainActor in
-          builtStore?.updateDeliveryStatus(status)
+          await builtStore?.receiveDeliveryStatus(status)
         }
       }
       connectivityForwarder = concreteForwarder

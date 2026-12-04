@@ -11,6 +11,7 @@ from verify_macho_closure import (
     discover_contexts,
     is_system_load,
     parse_load_commands,
+    parse_symbol_tables,
     verify_bundle,
 )
 
@@ -137,6 +138,13 @@ class VerifyBundleTests(unittest.TestCase):
         self.fixture.set_commands(domain, loads=["/usr/lib/libobjc.A.dylib"])
         self.assertEqual(verify_bundle(self.app, self.fixture.macho_info), [])
 
+    def test_bare_executable_runpath_reaches_dylib_beside_executable(self) -> None:
+        executable = self.fixture.add_bundle(self.app, "Example")
+        self.fixture.add_image(self.app / "Example.debug.dylib")
+        self.fixture.set_commands(executable,
+            loads=["@rpath/Example.debug.dylib"], rpaths=["@executable_path"])
+        self.assertEqual(verify_bundle(self.app, self.fixture.macho_info), [])
+
     def test_missing_framework_is_reported(self) -> None:
         executable = self.fixture.add_bundle(self.app, "Example")
         core = self.framework("LorvexCore")
@@ -153,6 +161,40 @@ class VerifyBundleTests(unittest.TestCase):
         self.assertEqual(len(failures), 1)
         self.assertIn("@rpath/LorvexDomain.framework/LorvexDomain", failures[0])
         self.assertIn("LorvexCore", failures[0])
+
+    def test_present_framework_must_export_required_symbols_for_the_same_architecture(self) -> None:
+        executable = self.fixture.add_bundle(self.app, "Example")
+        core = self.framework("LorvexCore")
+        domain = self.framework("LorvexDomain")
+        self.fixture.set_commands(executable,
+            loads=["@rpath/LorvexCore.framework/LorvexCore"], rpaths=["@executable_path/Frameworks"])
+        self.fixture.set_commands(core, loads=["@rpath/LorvexDomain.framework/LorvexDomain"])
+        parse_symbol_tables("""Core [arm64]:
+    -exports:
+    -imports:
+      0x0000  _normalizePreference  (from LorvexDomain)
+      0x0001  _optionalNewAPI [weak-import] (from LorvexDomain)
+      0x0002  _systemAPI  (from libSystem)
+""", self.fixture.macho_info(core))
+        parse_symbol_tables("""Domain [arm64]:
+    -exports:
+        offset      symbol
+        0x000401B4  _anotherSymbol
+    -imports:
+Domain [arm64_32]:
+    -exports:
+        offset      symbol
+        0x000401B4  _normalizePreference
+    -imports:
+""", self.fixture.macho_info(domain))
+
+        failures = verify_bundle(self.app, self.fixture.macho_info)
+        self.assertEqual(len(failures), 1)
+        self.assertIn("missing 1 required arm64 symbol(s)", failures[0])
+        self.assertIn("_normalizePreference", failures[0])
+
+        self.fixture.macho_info(domain).exports["arm64"].add("_normalizePreference")
+        self.assertEqual(verify_bundle(self.app, self.fixture.macho_info), [])
 
     def test_executable_without_runpath_cannot_resolve_bundled_framework(self) -> None:
         # The H2 shape: the framework file exists, but the executable carries

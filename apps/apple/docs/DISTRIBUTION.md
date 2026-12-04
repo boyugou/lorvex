@@ -377,6 +377,10 @@ build.
    exports reject wildcard/development profiles, and each profile must authorize
    the restricted capabilities in that bundle's signed entitlements. This keeps
    the Focus Filter's App Group grant independent from the Widget profile.
+   The archive and exported IPA also check that each bundled library resolves
+   and that its required direct imports have matching exports in the same
+   architecture. This catches a mismatched copy of a framework even when its
+   file is present and the bundle is correctly signed.
 
 ### Export methods
 

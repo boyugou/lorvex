@@ -14,6 +14,11 @@ bundle, using the same run-path semantics dyld applies:
   chain (main executable first, then each loader down to the image issuing
   the load), which is how dyld actually searches.
 
+For each resolved bundled library, also check its directly imported required
+symbols against the export table for the same architecture. An older or
+newer copy of a framework at the right path can otherwise pass the load
+graph check and still cause a launch-time "Symbol not found" failure.
+
 `/System/...` and `/usr/lib/...` loads are trusted as OS-provided, as are
 `@rpath/libswift*.dylib` Swift-runtime loads (satisfied by the
 `/usr/lib/swift` LC_RPATH Xcode injects; the target OS file set cannot be
@@ -30,15 +35,17 @@ preset drift) is caught the same way: its loads have no run-path to resolve
 against and are reported as unresolved.
 
 Exit codes: 0 = closure complete; 1 = unresolved loads (listed on stderr);
-2 = usage / bundle not found; 78 = otool unavailable on this host (matching
+2 = usage / bundle not found; 78 = Mach-O tools unavailable (matching
 the verifier soft-skip convention).
 """
 from __future__ import annotations
 
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -54,10 +61,13 @@ LOAD_DYLIB_COMMANDS = {
 
 @dataclass
 class MachOInfo:
-    """Load commands of one image: dylib load paths and LC_RPATH entries."""
+    """Load commands and dynamic symbol tables for one image."""
 
     loads: list[str] = field(default_factory=list)
     rpaths: list[str] = field(default_factory=list)
+    reexports_library: bool = False
+    required_imports: dict[str, dict[str, set[str]]] = field(default_factory=dict)
+    exports: dict[str, set[str]] = field(default_factory=dict)
 
 
 @dataclass
@@ -92,6 +102,8 @@ def parse_load_commands(otool_output: str) -> MachOInfo:
         stripped = line.strip()
         if stripped.startswith("cmd "):
             current_cmd = stripped.split(None, 1)[1]
+            if current_cmd == "LC_REEXPORT_DYLIB":
+                info.reexports_library = True
         elif stripped.startswith("name ") and current_cmd in LOAD_DYLIB_COMMANDS:
             name = stripped[len("name "):].rsplit(" (offset", 1)[0]
             if name not in info.loads:
@@ -101,6 +113,53 @@ def parse_load_commands(otool_output: str) -> MachOInfo:
             if path not in info.rpaths:
                 info.rpaths.append(path)
     return info
+
+
+def parse_symbol_tables(output: str, info: MachOInfo) -> None:
+    """Read dyld_info's per-architecture imports and exports, including stripped images."""
+    architecture = ""
+    section = ""
+    for line in output.splitlines():
+        if not line.startswith(" "):
+            header = re.search(r" \[([^\]]+)\]:$", line)
+            if header:
+                architecture = header[1]
+                section = ""
+        elif line.strip() in ("-imports:", "-exports:"):
+            section = line.strip()
+            if section == "-exports:":
+                info.exports.setdefault(architecture, set())
+        elif section == "-imports:":
+            # `[weak-import]` entries may resolve to nil, so require the source
+            # indication to follow the symbol without an intervening annotation.
+            imported = re.match(r"\s+0x[0-9A-Fa-f]+\s+(\S+)\s+\(from ([^)]+)\)$", line)
+            if imported:
+                symbol, library = imported.groups()
+                info.required_imports.setdefault(architecture, {}).setdefault(library, set()).add(symbol)
+        elif section == "-exports:":
+            exported = re.match(r"\s+0x[0-9A-Fa-f]+\s+(\S+)", line)
+            if exported:
+                info.exports[architecture].add(exported[1])
+    if not info.exports:
+        raise ValueError("dyld_info did not report any architecture's exports")
+
+
+def missing_imports(importer: MachOInfo, load: str, provider: MachOInfo) -> Iterator[tuple[str, list[str]]]:
+    """Find unmet strong imports when dyld_info identifies a unique provider."""
+    library = Path(load).name.removesuffix(".dylib")
+    if provider.reexports_library or sum(
+        Path(other).name.removesuffix(".dylib") == library for other in importer.loads
+    ) != 1:
+        # A forwarded export may live in another library. Short-name output
+        # cannot distinguish two install paths with the same leaf name.
+        return
+    for architecture, libraries in importer.required_imports.items():
+        required = libraries.get(library)
+        exported = provider.exports.get(architecture)
+        if required and exported is not None:
+            missing = sorted(required - exported)
+            if missing:
+                yield architecture, missing
 
 
 def is_system_load(load: str) -> bool:
@@ -116,10 +175,11 @@ def is_system_load(load: str) -> bool:
 
 def resolve_special_prefix(path: str, executable_dir: Path, loader_dir: Path) -> Path | None:
     """Resolve an @executable_path/@loader_path prefix; None if absolute-system."""
-    if path.startswith("@executable_path/"):
-        return executable_dir / path[len("@executable_path/"):]
-    if path.startswith("@loader_path/"):
-        return loader_dir / path[len("@loader_path/"):]
+    prefix, _, suffix = path.partition("/")
+    if prefix == "@executable_path":
+        return executable_dir / suffix
+    if prefix == "@loader_path":
+        return loader_dir / suffix
     return None
 
 
@@ -201,6 +261,10 @@ def walk_context(
             if resolved is None:
                 report(image, load, chain + [image])
             elif root in resolved.parents:
+                for architecture, missing in missing_imports(info, load, macho_info(resolved)):
+                    symbols = ", ".join(missing[:5])
+                    report(image, f"{load} (missing {len(missing)} required {architecture} "
+                           f"symbol(s) in {resolved.relative_to(root)}: {symbols})", chain + [image])
                 visit(resolved, stack, chain + [image])
             else:
                 report(image, f"{load} (resolves outside bundle: {resolved})", chain + [image])
@@ -271,7 +335,10 @@ def is_macho(path: Path) -> bool:
 
 def otool_macho_info(path: Path) -> MachOInfo:
     output = subprocess.check_output(["otool", "-l", str(path)], text=True)
-    return parse_load_commands(output)
+    info = parse_load_commands(output)
+    symbols = subprocess.check_output(["dyld_info", "-imports", "-exports", str(path)], text=True)
+    parse_symbol_tables(symbols, info)
+    return info
 
 
 def verify_bundle(bundle: Path, macho_info=otool_macho_info) -> list[str]:
@@ -308,9 +375,10 @@ def main() -> int:
     if len(sys.argv) < 2:
         print("usage: verify_macho_closure.py <Bundle.app> [...]", file=sys.stderr)
         return 2
-    if shutil.which("otool") is None:
-        print("verify_macho_closure: otool not available on this host.", file=sys.stderr)
-        return 78
+    for tool in ("otool", "dyld_info"):
+        if shutil.which(tool) is None:
+            print(f"verify_macho_closure: {tool} not available on this host.", file=sys.stderr)
+            return 78
 
     status = 0
     for argument in sys.argv[1:]:

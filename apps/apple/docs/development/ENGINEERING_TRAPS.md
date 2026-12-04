@@ -509,10 +509,10 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   system's identifier with a stored one as strings. Sync apply keeps the
   strict rule (`Timezone.canonicalProductTimezoneName`): a peer writes
   canonical identifiers only, and rewriting its value would leave two devices
-  holding different bytes under one version. A zone with no canonical name,
-  such as `Etc/GMT+12`, has no product day: with no `timezone` preference
-  stored, the reads that need today (Today, task reads, the widget snapshot,
-  setup) fail on such a device.
+  holding different bytes under one version. When there is no shared zone,
+  a fixed system offset such as `Etc/GMT+12` anchors the local day. Implicit
+  setup leaves the preference unset in that case. Run `DeviceTimezoneSetupTests`
+  with `TZ=Etc/GMT+12` and `TZ=GMT+0530` to check the host, task and widget paths.
 - A time-zone picker closes only after the saved zone reaches the Today
   snapshot. The Mac's ordinary `refresh()` returns early when coalesced;
   `setLogicalTimeZone` uses `refreshAndWaitForLatest()` so the picker cannot

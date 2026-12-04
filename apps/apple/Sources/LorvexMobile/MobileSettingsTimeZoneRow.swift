@@ -34,8 +34,9 @@ struct MobileSettingsTimeZoneRow: View {
       }
     #endif
 
-    if let device = LorvexTimeZoneChoice(identifier: LorvexTimeZoneChoice.deviceIdentifier),
-      device.identifier != store.logicalTimezoneName
+    if let identifier = LorvexTimeZoneChoice.preferenceIdentifier(for: LorvexTimeZoneChoice.deviceIdentifier),
+      identifier != store.logicalTimezoneName,
+      let device = LorvexTimeZoneChoice(identifier: identifier)
     {
       Button {
         Task { await choose(device.identifier) }

@@ -31,16 +31,19 @@ public struct LorvexTimeZoneChoice: Identifiable, Hashable, Sendable {
 
   public var id: String { identifier }
 
-  /// This device's time zone under the identifier the `timezone` preference
-  /// stores for it. The system may report the zone under another of its names
-  /// ("US/Pacific" for "America/Los_Angeles"); comparing that name with the
-  /// stored identifier would call one zone two.
+  /// This device's time zone, using its canonical identifier when available.
+  /// A device on a fixed offset can still use that offset as its local zone.
   public static var deviceIdentifier: String { WorkflowTimezone.deviceTimezoneName }
+
+  /// A zone that can be saved as the shared `timezone` preference.
+  public static func preferenceIdentifier(for identifier: String) -> String? {
+    Timezone.normalizeProductTimezoneName(identifier)
+  }
 
   /// The identifier the `timezone` preference stores when asked for
   /// `identifier`, or `identifier` itself when the preference would refuse it.
   public static func storedIdentifier(for identifier: String) -> String {
-    Timezone.normalizeProductTimezoneName(identifier) ?? identifier
+    preferenceIdentifier(for: identifier) ?? identifier
   }
 
   /// The choice for `identifier`, or nil when it is not a time zone this
@@ -63,8 +66,11 @@ public struct LorvexTimeZoneChoice: Identifiable, Hashable, Sendable {
     self.offsetLabel = namer.offset(of: zone, at: now)
   }
 
-  /// "Los Angeles · GMT-7": how a settings row names the chosen zone.
-  public var summary: String { "\(city) · \(offsetLabel)" }
+  /// Use the actual offset on a fixed-offset device. Identifiers such as
+  /// `Etc/GMT+12` use the opposite sign and are unsuitable as labels.
+  public var summary: String {
+    Self.preferenceIdentifier(for: identifier) == nil ? offsetLabel : "\(city) · \(offsetLabel)"
+  }
 
   /// Whether `query` names this zone: a case- and accent-insensitive match on
   /// the city in the user's language or as the identifier spells it, the
@@ -108,8 +114,9 @@ public struct LorvexTimeZoneChoice: Identifiable, Hashable, Sendable {
     let namer = ZoneNamer(locale: locale)
     let english = ZoneNamer(locale: Locale(identifier: "en_US"))
     var zones: [String: [ZoneIdentifier]] = [:]
+    let savedChoices = kept.filter { preferenceIdentifier(for: $0) != nil }
     let identifiers = Set(TimeZone.knownTimeZoneIdentifiers.filter { $0.contains("/") })
-      .union(["UTC"]).union(kept)
+      .union(["UTC"]).union(savedChoices)
     for identifier in identifiers {
       guard let choice = LorvexTimeZoneChoice(identifier: identifier, now: now, namer: namer),
         let zone = TimeZone(identifier: identifier)

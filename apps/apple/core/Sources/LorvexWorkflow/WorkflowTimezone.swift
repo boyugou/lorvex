@@ -44,8 +44,8 @@ public enum WorkflowTimezone {
     return Timezone.normalizeProductTimezoneName(identifier) ?? identifier
   }
 
-  /// Resolve the anchored timezone: prefer the DB preference, fall back to
-  /// the system IANA timezone, error otherwise.
+  /// Resolve the anchored timezone: prefer the DB preference, then use the
+  /// system zone, including a fixed offset when no preference exists.
   public static func anchoredTimezoneName(_ db: Database) throws -> String {
     let active = try activeTimezoneName(db)
     switch Timezone.resolveAnchoredTimezoneName(

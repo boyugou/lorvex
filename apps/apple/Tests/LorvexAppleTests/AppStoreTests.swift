@@ -252,9 +252,11 @@ func appStoreMirrorsWizardCompletionIntoCoreSetupState() async throws {
   let core = try await makeSeededInMemoryCore()
   let store = AppStore(core: core, defaults: defaults)
 
+  _ = try await core.setPreference(key: "timezone", value: "Pacific/Kiritimati")
   await store.markCoreSetupComplete()
   #expect(store.errorMessage == nil)
   #expect(try await core.getPreference(key: "setup_completed") == "true")
+  #expect(try await core.getPreference(key: "timezone") == #""Pacific/Kiritimati""#)
   // The seeded preview core already carries working hours; completion must
   // not overwrite an existing window.
   #expect(

@@ -45,8 +45,7 @@ struct MobileSettingsLanguageSection: View {
       MobileSettingsClockFormatRow()
       MobileSettingsTimeZoneRow(store: store)
     } footer: {
-      // The time zone caption always; the reopen note above it while the
-      // chosen language differs from the one the app is showing.
+      // The shared time zone caption belongs to a zone that can sync.
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         if selection.needsRelaunch {
           Text(
@@ -57,7 +56,9 @@ struct MobileSettingsLanguageSection: View {
           )
           .accessibilityIdentifier("mobileSettings.language.reopenNote")
         }
-        Text(MobileSettingsTimeZoneRow.Copy.caption)
+        if LorvexTimeZoneChoice.preferenceIdentifier(for: store.logicalTimezoneName) != nil {
+          Text(MobileSettingsTimeZoneRow.Copy.caption)
+        }
       }
     }
   }

@@ -84,11 +84,9 @@ public enum Timezone {
 
   /// Resolve the anchored timezone used for calendar/day-boundary logic.
   ///
-  /// Preference order: an explicit validated active timezone, then the current
-  /// system IANA timezone (when resolvable and valid). When neither is available
-  /// the caller fails rather than silently substituting UTC, which would shift
-  /// calendar-day boundaries. The system lookup is passed in as a `Result` so
-  /// the domain layer stays free of implicit host-clock reads.
+  /// An explicit validated preference takes precedence over the system zone.
+  /// Without one, a resolvable system identifier can anchor this device's days
+  /// even if it represents a fixed offset and cannot be stored as a preference.
   public static func resolveAnchoredTimezoneName(
     activeTimezone: String?,
     systemTimezoneLookup: Result<String, TimezoneResolutionError>
@@ -102,14 +100,14 @@ public enum Timezone {
     case let .failure(error):
       return .failure(
         TimezoneResolutionError(
-          "anchored timezone requires a resolvable system IANA timezone: \(error.message)"))
+          "anchored timezone requires a resolvable system timezone: \(error.message)"))
     case let .success(timezone):
-      if let normalized = normalizeProductTimezoneName(timezone) {
+      if let normalized = normalizeProductTimezoneName(timezone) ?? normalizeTimezoneName(timezone) {
         return .success(normalized)
       }
       return .failure(
         TimezoneResolutionError(
-          "anchored timezone requires a valid IANA timezone, got '\(timezone)'"))
+          "anchored timezone requires a valid system timezone, got '\(timezone)'"))
     }
   }
 

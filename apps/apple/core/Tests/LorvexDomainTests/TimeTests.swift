@@ -83,19 +83,33 @@ final class TimeTests: XCTestCase {
     XCTAssertEqual(v, "America/New_York")
   }
 
+  func testFixedSystemOffsetsAnchorTheDayWithoutBecomingSharedPreferences() throws {
+    let now = utc(2026, 3, 8, 20, 0, 0)
+    let west = try Timezone.resolveAnchoredTimezoneName(
+      activeTimezone: nil, systemTimezoneLookup: .success("Etc/GMT+12")).get()
+    let east = try Timezone.resolveAnchoredTimezoneName(
+      activeTimezone: nil, systemTimezoneLookup: .success("GMT+0530")).get()
+    XCTAssertNil(Timezone.normalizeProductTimezoneName(west))
+    XCTAssertNil(Timezone.normalizeProductTimezoneName(east))
+    XCTAssertEqual(Timezone.todayYmdForTimezoneName(now: now, timezoneName: west, systemFallback: .gmt), "2026-03-08")
+    XCTAssertEqual(Timezone.todayYmdForTimezoneName(now: now, timezoneName: east, systemFallback: .gmt), "2026-03-09")
+    XCTAssertEqual(Timezone.nextMidnight(after: now, timezoneName: west), utc(2026, 3, 9, 12, 0, 0))
+    XCTAssertEqual(Timezone.nextMidnight(after: now, timezoneName: east), utc(2026, 3, 9, 18, 30, 0))
+  }
+
   func testResolveAnchoredTimezoneRejectsLookupFailure() {
     guard case let .failure(e) = Timezone.resolveAnchoredTimezoneName(
       activeTimezone: nil,
       systemTimezoneLookup: .failure(TimezoneResolutionError("timezone lookup failed")))
     else { return XCTFail() }
-    XCTAssertTrue(e.description.contains("resolvable system IANA timezone"))
+    XCTAssertTrue(e.description.contains("resolvable system timezone"))
   }
 
   func testResolveAnchoredTimezoneRejectsInvalidSystemTimezone() {
     guard case let .failure(e) = Timezone.resolveAnchoredTimezoneName(
       activeTimezone: nil, systemTimezoneLookup: .success("Mars/Phobos"))
     else { return XCTFail() }
-    XCTAssertTrue(e.description.contains("valid IANA timezone"))
+    XCTAssertTrue(e.description.contains("valid system timezone"))
   }
 
   func testTodayYmdUsesConfiguredTimezoneCalendarDay() {

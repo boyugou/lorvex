@@ -61,7 +61,9 @@ extension SettingsView {
       SettingsClockFormatRow()
       SettingsTimeZoneRow(store: store)
     } footer: {
-      Text(SettingsTimeZoneRow.caption)
+      if LorvexTimeZoneChoice.preferenceIdentifier(for: store.logicalTimezoneName) != nil {
+        Text(SettingsTimeZoneRow.caption)
+      }
     }
   }
 

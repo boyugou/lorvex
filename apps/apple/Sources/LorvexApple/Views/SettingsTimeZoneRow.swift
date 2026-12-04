@@ -90,7 +90,9 @@ struct SettingsTimeZoneRow: View {
   }
 
   private var device: LorvexTimeZoneChoice? {
-    LorvexTimeZoneChoice(identifier: LorvexTimeZoneChoice.deviceIdentifier)
+    guard let identifier = LorvexTimeZoneChoice.preferenceIdentifier(for: LorvexTimeZoneChoice.deviceIdentifier)
+    else { return nil }
+    return LorvexTimeZoneChoice(identifier: identifier)
   }
 
   fileprivate enum Copy {

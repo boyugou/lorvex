@@ -442,16 +442,10 @@ Each is traced to the code; none is reproduced on devices.
   wrong only in some time zones. A day type of its own (year, month, day)
   would make the mistake a compile error. The change touches every surface's
   model and draft types, so it is a planned refactor, not a fix.
-- The product time zone on a device whose zone has no canonical name. A
-  device reporting another name of a listed zone (`Asia/Kolkata`,
-  `US/Pacific`) is handled: local input resolves to a canonical identifier.
-  A device set to a fixed offset (`Etc/GMT+12`) with no stored preference
-  still fails every read that needs today, by design, with a validation
-  error. Not decided: whether setup should ask such a person to pick a city.
-  Separately, devices on different system versions can hold different
-  canonical lists, so a name one device writes may be refused by an older
-  one; inbound sync keeps the strict rule and does not rewrite a peer's
-  value.
+- Devices on different system versions can hold different canonical timezone
+  lists, so a name one device writes may be refused by an older one. Inbound
+  sync keeps the strict rule and does not rewrite a peer's value. A device on
+  a fixed offset can use its system zone locally until a shared zone is chosen.
 - CloudKit live sync on devices: the container `iCloud.com.lorvex.apple` is
   provisioned and its schema is deployed to Production. The `.live` mode runs
   `CloudSyncController`, an actor wrapping `CKSyncEngine` over one `Lorvex`

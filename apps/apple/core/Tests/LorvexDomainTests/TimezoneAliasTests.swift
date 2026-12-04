@@ -87,10 +87,6 @@ final class TimezoneAliasTests: XCTestCase {
       XCTAssertTrue(isCanonical(name), "\(reported) -> \(name)")
       XCTAssertEqual(zoneData(name), zoneData(reported), reported)
     }
-    guard
-      case .failure = Timezone.resolveAnchoredTimezoneName(
-        activeTimezone: nil, systemTimezoneLookup: .success("Etc/GMT+12"))
-    else { return XCTFail("a fixed offset was accepted as a product time zone") }
   }
 
   /// Every table entry names a canonical identifier, or UTC, of the same

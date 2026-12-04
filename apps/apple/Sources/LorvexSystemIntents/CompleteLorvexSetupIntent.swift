@@ -74,6 +74,6 @@ struct LorvexTimeZoneOptionsProvider: DynamicOptionsProvider {
   }
 
   func defaultResult() async -> String? {
-    LorvexTimeZoneChoice.deviceIdentifier
+    LorvexTimeZoneChoice.preferenceIdentifier(for: LorvexTimeZoneChoice.deviceIdentifier)
   }
 }

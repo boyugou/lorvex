@@ -52,6 +52,8 @@ struct LorvexTimeZoneChoiceTests {
       let fixed = try #require(
         LorvexTimeZoneChoice(identifier: "Etc/GMT+5", now: winter, locale: Locale(identifier: "zh-Hans")))
       #expect(fixed.city == "GMT+5")
+      #expect(fixed.secondsFromGMT == -5 * 60 * 60)
+      #expect(fixed.summary == fixed.offsetLabel)
     }
   }
 
@@ -128,9 +130,11 @@ struct LorvexTimeZoneChoiceTests {
 
   @Test func aStoredNonGeographicZoneStillHasASelectedRow() {
     let all = LorvexTimeZoneChoice.all(
-      now: winter, locale: Locale(identifier: "en_US"), keeping: ["GMT", "Nowhere/Atlantis"])
+      now: winter, locale: Locale(identifier: "en_US"),
+      keeping: ["GMT", "Nowhere/Atlantis", "Etc/GMT+12"])
     #expect(all.contains { $0.identifier == "GMT" })
     #expect(!all.contains { $0.identifier == "Nowhere/Atlantis" })
+    #expect(!all.contains { $0.identifier == "Etc/GMT+12" })
     #expect(Set(all.map(\.identifier)).count == all.count)
   }
 

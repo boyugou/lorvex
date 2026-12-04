@@ -209,10 +209,9 @@ extension SwiftLorvexCoreService {
   /// Complete onboarding by writing the setup preferences. Each preference is
   /// an independent LWW-stamped row: `working_hours` / `default_list_id` /
   /// `timezone` plus `setup_completed = true`. When the caller omits timezone,
-  /// the current anchored/system IANA zone is materialized explicitly: a
-  /// completed setup must never leave peers free to derive different logical
-  /// days from their unrelated device zones. Returns the full post-write
-  /// preference snapshot.
+  /// save the current anchor if it has a canonical identifier. A device on a
+  /// fixed offset can finish setup and use its local zone until a shared zone
+  /// is chosen. Returns the full post-write preference snapshot.
   public func completeSetup(
     workingHours: String?,
     defaultListID: String?,
@@ -230,23 +229,22 @@ extension SwiftLorvexCoreService {
           db, service: self, deviceId: deviceId, hlc: hlc,
           key: PreferenceKeys.prefDefaultListId, value: defaultListID)
       }
-      let requestedTimezone =
-        try timezone.trimmedNilIfEmpty ?? WorkflowTimezone.anchoredTimezoneName(db)
-      try Self.writePreference(
-        db, service: self, deviceId: deviceId, hlc: hlc,
-        key: PreferenceKeys.prefTimezone, value: requestedTimezone)
-      // Re-read the canonical value written by the shared preference contract.
-      // In particular, a caller may surround an otherwise-valid IANA name with
-      // whitespace; threading the raw argument into `original_tz` would violate
-      // its trimmed schema constraint and roll back setup.
-      guard let setupTimezone = try WorkflowTimezone.activeTimezoneName(db),
-        let newTz = Timezone.parseTimezoneName(setupTimezone)
-      else {
-        throw StoreError.invariant("validated setup timezone could not be resolved")
+      if let requestedTimezone = try timezone.trimmedNilIfEmpty
+        ?? Timezone.normalizeProductTimezoneName(WorkflowTimezone.anchoredTimezoneName(db))
+      {
+        try Self.writePreference(
+          db, service: self, deviceId: deviceId, hlc: hlc,
+          key: PreferenceKeys.prefTimezone, value: requestedTimezone)
+        // Use the stored canonical identifier for reminder materialization.
+        guard let setupTimezone = try WorkflowTimezone.activeTimezoneName(db),
+          let newTz = Timezone.parseTimezoneName(setupTimezone)
+        else {
+          throw StoreError.invariant("validated setup timezone could not be resolved")
+        }
+        try Self.rematerializeTaskReminderInstantsForTimezoneChange(
+          db, service: self, deviceId: deviceId, hlc: hlc,
+          newTzName: setupTimezone, newTz: newTz)
       }
-      try Self.rematerializeTaskReminderInstantsForTimezoneChange(
-        db, service: self, deviceId: deviceId, hlc: hlc,
-        newTzName: setupTimezone, newTz: newTz)
       _ = try Self.writePreferenceRaw(
         db, service: self, deviceId: deviceId, hlc: hlc,
         key: PreferenceKeys.prefSetupCompleted, storedValue: "true")

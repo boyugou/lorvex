@@ -21,7 +21,7 @@ extension AppStore {
       _ = try await core.completeSetup(
         workingHours: workingHours,
         defaultListID: nil,
-        timezone: TimeZone.current.identifier)
+        timezone: nil)
     } catch {
       // Onboarding itself is done; surface the sync failure without undoing it.
       await presentUserFacingError(error)

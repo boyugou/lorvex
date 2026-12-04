@@ -68,7 +68,7 @@
       return LorvexCalmToday.build(
         tasks: today.tasks,
         events: try await core.loadCalendarTimeline(from: day, to: day).events,
-        doneToday: try await core.loadWidgetStatsSource().completedTodayTasks.count,
+        doneToday: try await core.loadWidgetStatsSource().completedTodayCount,
         nowMinutes: nowMinutes, logicalDay: day, workingHours: workingHours)
     }
   }

@@ -361,8 +361,8 @@ private final class MobileWalk {
       fail("today-inprogress", "differs")
     }
 
-    if let stats = try? await core.loadWidgetStatsSource() {
-      let expected = Set(stats.completedTodayTasks.map(\.id))
+    if let completed = try? await core.loadCompletedTodayTasks() {
+      let expected = Set(completed.map(\.id))
       let shownDone = Set(store.doneTodayTasks.map(\.id))
       if expected != shownDone || store.doneTodayCount != expected.count {
         let message =

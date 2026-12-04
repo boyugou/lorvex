@@ -160,12 +160,9 @@ extension MobileStore {
   /// keeps the last value: the Done section is a record, not a reason to raise
   /// an error.
   func loadDoneTodayCount() async {
-    guard let source = try? await core.loadWidgetStatsSource() else { return }
-    doneTodayCount = source.completedTodayTasks.count
-    // Completion stamps are UTC ISO-8601 strings, which sort chronologically.
-    doneTodayTasks = source.completedTodayTasks.sorted {
-      ($0.completedAt ?? "") > ($1.completedAt ?? "")
-    }
+    guard let tasks = try? await core.loadCompletedTodayTasks() else { return }
+    doneTodayCount = tasks.count
+    doneTodayTasks = tasks
   }
 
   /// Load the working hours for Today's overbooked decision, the day strip,

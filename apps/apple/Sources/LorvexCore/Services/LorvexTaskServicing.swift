@@ -47,12 +47,16 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   func getUpcomingTaskPage(daysAhead: Int, limit: Int, offset: Int) async throws -> TaskPageResult
 
   /// Uncapped canonical task data for the widget snapshot's numeric stats: the
-  /// full actionable (open + in_progress) set and the recently-completed set,
+  /// full actionable (open + in_progress) set and completion counts,
   /// read in one transaction. Decouples the widget's counts from the day pool
   /// (``TodaySnapshot/tasks``) so overdue / due-today / per-list /
   /// completed-today counts reflect the whole workload rather than the tasks
   /// that claim today. See ``WidgetStatsSource``.
   func loadWidgetStatsSource() async throws -> WidgetStatsSource
+
+  /// Complete tasks for Today's Done list, ordered by completion, in the
+  /// same product-day window as the widget count.
+  func loadCompletedTodayTasks() async throws -> [LorvexTask]
 
   /// Every task the system search index (Spotlight) carries: each task that is
   /// neither cancelled nor in the Trash, in the canonical task order. Uncapped,

@@ -19,7 +19,9 @@ final class WidgetSnapshotSourceTests: XCTestCase {
     XCTAssertEqual(completion.changedIDs.count, 501)
     let completedStats = try await service.loadWidgetStatsSource()
     XCTAssertEqual(completedStats.actionableTasks.count, 0)
-    XCTAssertEqual(completedStats.completedTodayTasks.count, 501)
+    XCTAssertEqual(completedStats.completedTodayCount, 501)
+    let doneTasks = try await service.loadCompletedTodayTasks()
+    XCTAssertEqual(Set(doneTasks.map(\.id)), Set(ids))
   }
 
   /// The stats read only the columns the counts need; what they read must match the full task.
@@ -47,12 +49,16 @@ final class WidgetSnapshotSourceTests: XCTestCase {
   func testCompletedTodayUsesExactProductTimezoneSpringForwardWindow() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     _ = try await service.setPreference(key: "timezone", value: "America/Los_Angeles")
+    let list = try await service.createList(name: "Work", description: nil)
     let tasks = try await service.batchCreateTasks([
-      TaskCreateDraft(title: "Immediately before product day"),
-      TaskCreateDraft(title: "At inclusive product-day start"),
-      TaskCreateDraft(title: "At exclusive product-day end"),
+      TaskCreateDraft(title: "Immediately before product day", listID: list.id),
+      TaskCreateDraft(title: "At inclusive product-day start", listID: list.id),
+      TaskCreateDraft(title: "At exclusive product-day end", listID: list.id),
+      TaskCreateDraft(title: "Inbox completion"),
+      TaskCreateDraft(title: "Trashed completion", listID: list.id),
     ])
     _ = try await service.batchCompleteTasks(ids: tasks.map(\.id))
+    _ = try await service.archiveTask(id: tasks[4].id)
 
     // 2026-03-08 is the 23-hour spring-forward day in Los Angeles. Its exact
     // UTC interval is [08:00Z, 07:00Z next day); pin both boundaries so a
@@ -67,12 +73,16 @@ final class WidgetSnapshotSourceTests: XCTestCase {
       try db.execute(
         sql: "UPDATE tasks SET completed_at = ? WHERE id = ?",
         arguments: ["2026-03-09T07:00:00.000Z", tasks[2].id])
+      try db.execute(
+        sql: "UPDATE tasks SET completed_at = ? WHERE id IN (?, ?)",
+        arguments: ["2026-03-09T06:59:59.999Z", tasks[3].id, tasks[4].id])
     }
 
     let source = try await service.loadWidgetSnapshotSource(date: "2026-03-08")
     XCTAssertEqual(source.timezone, "America/Los_Angeles")
-    let completedIDs = Set(try XCTUnwrap(source.stats).completedTodayTasks.map(\.id))
-    XCTAssertEqual(completedIDs, Set([tasks[1].id]))
+    let stats = try XCTUnwrap(source.stats)
+    XCTAssertEqual(stats.completedTodayCount, 2)
+    XCTAssertEqual(stats.completedTodayCountsByList, [list.id: 1, LorvexListNaming.inboxID: 1])
   }
 
   func testRequestedLogicalDayAnchorsTodayAndEveryWidgetSubdomain() async throws {

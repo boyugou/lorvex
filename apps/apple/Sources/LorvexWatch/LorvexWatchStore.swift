@@ -215,7 +215,7 @@ public final class LorvexWatchStore {
         blockedTaskIDs = today.blockedTaskIDs
         tasks = listed
         moreCount = 0
-        completedTodayCount = (try? await core.loadWidgetStatsSource().completedTodayTasks.count) ?? 0
+        completedTodayCount = (try? await core.loadWidgetStatsSource().completedTodayCount) ?? 0
         let habitCatalog = try await core.loadHabits(date: dateString)
         habits = habitCatalog.habits
           .filter { !$0.archived && $0.isListed(on: dateString) }

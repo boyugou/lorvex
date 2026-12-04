@@ -8,21 +8,21 @@ import Foundation
 ///   counts read (``WidgetStatsTask``), so the widget's overdue / due-today /
 ///   per-list open counts and the app badge reflect the whole workload, not
 ///   only the tasks that claim today, without loading every task in full.
-/// - ``completedTodayTasks``: the exact, uncapped completion-day window from
-///   which the projector counts today's completions by completion instant. The dashboard pool is
-///   actionable-only and never contains a completed task, so without this the
-///   widget's completed-today count is structurally zero. Today's calm state
-///   lists them, so they are full tasks.
+/// - ``completedTodayCount`` and ``completedTodayCountsByList``: exact counts
+///   by completion instant within the product day.
 public struct WidgetStatsSource: Sendable, Equatable {
   public var actionableTasks: [WidgetStatsTask]
-  public var completedTodayTasks: [LorvexTask]
+  public var completedTodayCount: Int
+  public var completedTodayCountsByList: [LorvexList.ID: Int]
 
   public init(
     actionableTasks: [WidgetStatsTask] = [],
-    completedTodayTasks: [LorvexTask] = []
+    completedTodayCount: Int = 0,
+    completedTodayCountsByList: [LorvexList.ID: Int] = [:]
   ) {
     self.actionableTasks = actionableTasks
-    self.completedTodayTasks = completedTodayTasks
+    self.completedTodayCount = completedTodayCount
+    self.completedTodayCountsByList = completedTodayCountsByList
   }
 }
 

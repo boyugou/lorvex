@@ -40,14 +40,18 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  /// See ``LorvexTaskServicing/loadWidgetStatsSource()``. Unions the uncapped,
-  /// priority-ordered actionable pool with every started task — so a started
-  /// task hidden by defer-until or ranked below the dashboard cap is still
-  /// present — and reads the exact current-day completion window. Neither side
-  /// is a top-N slice, so glance-surface counts stay exact above 500 rows.
   public func loadWidgetStatsSource() async throws -> WidgetStatsSource {
     try read { db in
       try Self.loadWidgetStatsSource(db)
+    }
+  }
+
+  public func loadCompletedTodayTasks() async throws -> [LorvexTask] {
+    try read { db in
+      let logicalDay = try WorkflowTimezone.todayYmdForConn(db)
+      let window = try WorkflowTimezone.dayWindowUtcBoundsForConn(db, endingOn: logicalDay, spanDays: 1)
+      let rows = try TaskRepo.Read.getCompletedTasks(db, startUtc: window.startUtc, endUtc: window.endUtc)
+      return try Self.enrich(db, rows: rows)
     }
   }
 

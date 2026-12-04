@@ -64,13 +64,18 @@ extension SwiftLorvexCoreService: LorvexWidgetSnapshotSourceServicing {
             plannedDate: row.plannedDate.flatMap(Self.storedDay))
         }
       }
-    let completed = try Self.enrich(
-      db,
-      rows: TaskRepo.Read.getCompletedTasks(
-        db, startUtc: completionWindow.startUtc, endUtc: completionWindow.endUtc))
+    let completed = try TaskRepo.Read.getCompletedTaskListCounts(
+      db, startUtc: completionWindow.startUtc, endUtc: completionWindow.endUtc)
+    var completedTodayCount = 0
+    var completedTodayCountsByList: [LorvexList.ID: Int] = [:]
+    for row in completed {
+      completedTodayCount += row.count
+      completedTodayCountsByList[row.listId, default: 0] += row.count
+    }
     return WidgetStatsSource(
       actionableTasks: actionable,
-      completedTodayTasks: completed)
+      completedTodayCount: completedTodayCount,
+      completedTodayCountsByList: completedTodayCountsByList)
   }
 
   /// A stored `YYYY-MM-DD` day as the UTC midnight ``LorvexTask`` dates use,

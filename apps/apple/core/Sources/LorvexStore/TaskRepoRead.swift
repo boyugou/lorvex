@@ -341,6 +341,26 @@ extension TaskRepo {
       return try rows.map(TaskRepo.rowToTaskRow)
     }
 
+    private static let completedInWindow = """
+      status = ? AND tasks.archived_at IS NULL
+      AND completed_at >= ? AND completed_at < ?
+      """
+
+    /// Uncapped completion counts by list.
+    public static func getCompletedTaskListCounts(
+      _ db: Database, startUtc: String, endUtc: String
+    ) throws -> [(listId: String, count: Int)] {
+      try Row.fetchAll(
+        db,
+        sql: """
+          SELECT list_id, COUNT(*) AS task_count FROM tasks
+          WHERE \(completedInWindow)
+          GROUP BY list_id
+          """,
+        arguments: [StatusName.completed, startUtc, endUtc]
+      ).map { (listId: $0["list_id"], count: $0["task_count"]) }
+    }
+
     /// Completed tasks whose completion instant falls in the half-open UTC
     /// window `[startUtc, endUtc)`, uncapped and deterministically ordered.
     ///
@@ -354,8 +374,7 @@ extension TaskRepo {
         db,
         sql: """
           SELECT \(TaskRepo.taskColumns) FROM tasks \
-          WHERE status = ? AND tasks.archived_at IS NULL \
-          AND completed_at >= ? AND completed_at < ? \
+          WHERE \(completedInWindow)
           ORDER BY completed_at DESC, id ASC
           """,
         arguments: [StatusName.completed, startUtc, endUtc])

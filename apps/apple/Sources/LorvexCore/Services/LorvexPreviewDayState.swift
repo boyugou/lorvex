@@ -37,7 +37,7 @@
       let listed = Self.unique(today.inProgressTasks + today.tasks)
       switch self {
       case .empty:
-        let done = try await core.loadWidgetStatsSource().completedTodayTasks
+        let done = try await core.loadCompletedTodayTasks()
         for task in Self.unique(listed + done) {
           _ = try await core.archiveTask(id: task.id)
           try await core.deleteTask(id: task.id)

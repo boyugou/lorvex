@@ -211,19 +211,21 @@ func widgetSnapshotProjectorCountsFromUncappedStatsSourceNotTheDaysList() {
       id: "started-undated", title: "Started undated", priority: .p1,
       status: .inProgress, dueDate: nil, estimatedMinutes: nil, listID: "work"))
 
-  // The production stats source is already bounded to the product day's exact
-  // UTC interval, so every row in completedTodayTasks is a completion today.
-  let completedToday = (0..<3).map {
-    makeWidgetTask(
-      id: "done-\($0)", title: "Done \($0)", priority: .p3, status: .completed,
-      dueDate: nil, estimatedMinutes: nil, listID: "work", completedAt: "2026-05-22T10:00:00Z")
-  }
   let statsSource = WidgetStatsSource(
     actionableTasks: actionable.map(WidgetStatsTask.init),
-    completedTodayTasks: completedToday)
+    completedTodayCount: 3, completedTodayCountsByList: ["work": 2])
+  let lists = ListCatalogSnapshot(lists: [
+    LorvexList(
+      id: "work", name: "Work", color: nil, icon: "briefcase", description: nil,
+      openCount: 15, totalCount: 17, updatedAt: "2026-05-22T10:00:00Z"),
+    LorvexList(
+      id: "home", name: "Home", color: nil, icon: "house", description: nil,
+      openCount: 0, totalCount: 0, updatedAt: "2026-05-22T10:00:00Z"),
+  ])
 
   let projector = WidgetSnapshotProjector(calendar: calendar, now: { now })
-  let snapshot = projector.snapshot(today: today, timezone: "UTC", statsSource: statsSource)
+  let snapshot = projector.snapshot(
+    today: today, timezone: "UTC", listCatalog: lists, statsSource: statsSource)
 
   // Overdue and due-today reflect all 15 actionable tasks, and completed-today
   // is a real count. The today count is the day's list, which is what the
@@ -232,6 +234,7 @@ func widgetSnapshotProjectorCountsFromUncappedStatsSourceNotTheDaysList() {
   #expect(snapshot.stats.dueTodayCount == 4)
   #expect(snapshot.stats.attentionCount == 11)
   #expect(snapshot.stats.completedTodayCount == 3)
+  #expect(snapshot.listStats.map(\.stats.completedTodayCount) == [2, 0])
   #expect(snapshot.stats.todayCount == 10)
 
   // Without a stats source the projector falls back to the day's list, so the

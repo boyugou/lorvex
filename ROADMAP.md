@@ -100,6 +100,13 @@ person living with the app, and then a decision.
   with the same inert backend). A window with only an edited occurrence
   reads its series title in that same transaction.
 
+  With 4,000 tasks completed in the same product day on that fixture, the
+  same refresh benchmark measured widget snapshot preparation at 189.5 ms
+  before and 45.1 ms after grouping completion counts in SQLite (median of
+  five). The standalone badge refresh went from 154.1 ms to 4.0 ms. Both
+  use inert system destinations. The widget still reads the same workspace
+  revision, and Today reads full completed tasks for its Done list.
+
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;
   `script/ios_sim_responsiveness.sh --optimized`). Launch takes a median

@@ -106,7 +106,9 @@ extension StubCoreService {
     try await preview.markTaskSomeday(id: id)
   }
   func proposeDayTimes(date: String) async throws -> DayTimesProposal {
-    try await preview.proposeDayTimes(date: date)
+    let proposal = try await preview.proposeDayTimes(date: date)
+    await dayTimesProposalResultGate?()
+    return proposal
   }
   func proposeDayTimes(
     date: String, workingHoursStart: String?, workingHoursEnd: String?,

@@ -46,7 +46,7 @@ live.
 
 | Tab | Root view | Route path | What it shows |
 |---|---|---|---|
-| Today | `MobileStoreTodayView` | `routePath` | The day: header + briefing, a schedule strip that opens the schedule sheet, the task list, Habits, and Done (below) |
+| Today | `MobileStoreTodayView` | `routePath` | The day: header, briefing, the Schedule button and current or next appointment, the task list, Habits, and Done (below) |
 | Calendar | `MobileStoreCalendarView` | `calendarRoutePath` | One time grid (`MobileCalendarDayView`) showing a day (Day) or seven days (Week), segmented in that view's toolbar, under a month row with a fixed-slot Today button; event search, which lists the events it finds on any date by day over the grid (`MobileCalendarSearchResults`). The case is `MobileTab.calendar` |
 | Tasks | `MobileStoreTasksHomeView` | `tasksRoutePath` | Search, 2×2 smart-collection grid, Lists, Completed / Cancelled, then Habits and Memory rows (below) |
 | Review | `MobileStoreReviewView` | `reviewRoutePath` | Day / Week picker; daily review form plus day evidence, or the weekly review plus this week's digest |
@@ -194,6 +194,7 @@ on iOS) with a white spinner while saving.
   suggestion under review offers Use These Times or Dismiss above its rows,
   and Move to Tomorrow under the tasks that did not fit.
   Tapping a task or event row opens it, dismissing the sheet first on iPhone.
+  Closing the sheet discards the proposal, including a result still being calculated.
 - Habit row (Today's strip or its accessibility-size list row): tap the ring
   to complete or reset today; the long-press context menu offers Open
   Details, which opens the edit sheet. The Habits section header pushes the

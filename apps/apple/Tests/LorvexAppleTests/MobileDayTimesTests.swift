@@ -77,6 +77,73 @@ func mobileStoreDismissingASuggestionKeepsTheSavedTimes() async throws {
 
 @MainActor
 @Test
+func mobileStoreDismissingScheduleDropsAnInFlightSuggestion() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let date = try #require(try await core.loadToday().logicalDay)
+  let store = MobileStore(core: core, todayString: { date })
+  await store.refresh()
+
+  let gate = ReviewGate()
+  core.dayTimesProposalResultGate = { await gate.hold() }
+  let suggestion = Task { await store.suggestDayTimes() }
+  await gate.waitUntilHeld()
+  #expect(store.isSuggestingDayTimes)
+  store.dismissSuggestedDayTimes()
+  #expect(!store.isSuggestingDayTimes)
+  await gate.release()
+  await suggestion.value
+
+  #expect(store.proposedDayTimes == nil)
+  #expect(store.errorMessage == nil)
+  core.dayTimesProposalResultGate = nil
+  await store.suggestDayTimes()
+  #expect(store.proposedDayTimes?.date == date)
+}
+
+@MainActor
+@Test
+func mobileStoreSuggestsFreshTimesWithAnExpiredProposalStillVisible() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let date = try #require(try await core.loadToday().logicalDay)
+  let yesterday = try #require(LorvexDateFormatters.ymdUTCAddingDays(date, days: -1))
+  let store = MobileStore(core: core, todayString: { date })
+  await store.refresh()
+  store.proposedDayTimes = DayTimesProposal(date: yesterday, workingHours: 540..<1020,
+    availableMinutes: 480, placements: [])
+
+  await store.suggestDayTimes()
+
+  #expect(store.proposedDayTimes?.date == date)
+  #expect(!store.isSuggestingDayTimes)
+  #expect(store.errorMessage == nil)
+}
+
+@MainActor
+@Test
+func mobileStoreClearedTimesStayClearWhenTheTodayReadFails() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let today = try await core.loadToday()
+  let date = try #require(today.logicalDay)
+  let task = try #require(today.tasks.first)
+  _ = try await core.saveDayTimes(date: date, times: [.init(taskID: task.id, time: 600..<630)])
+  let store = MobileStore(core: core, todayString: { date })
+  await store.refresh()
+  await store.refreshCalendarTimeline(from: date, to: date)
+  #expect(store.todaySchedule.contains { $0.id == "task:\(task.id)" })
+
+  core.loadTodayError = .unsupportedOperation("Today temporarily unavailable")
+  await store.clearDayTimes()
+
+  #expect(try await core.loadTask(id: task.id).plannedTime == nil)
+  #expect(!store.todaySchedule.contains { $0.id == "task:\(task.id)" })
+  let calendarCopy = try #require(store.calendarScheduledTasks.first { $0.id == task.id })
+  #expect(calendarCopy.plannedTime == nil)
+  #expect(store.errorMessage == nil)
+  #expect(!store.isSavingDayTimes)
+}
+
+@MainActor
+@Test
 func mobileStoreClearDayTimesKeepsTheTasksOnToday() async throws {
   let core = try await makeSeededInMemoryCore()
   let today = try await core.loadToday()

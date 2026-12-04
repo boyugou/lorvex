@@ -10,26 +10,44 @@ extension MobileStore {
   /// uses or dismisses them. Nothing is stored.
   public func suggestDayTimes() async {
     guard !isSuggestingDayTimes, !isSavingDayTimes else { return }
-    isSuggestingDayTimes = true
-    defer { isSuggestingDayTimes = false }
+    let request = UUID()
+    dayTimesSuggestionID = request
+    defer {
+      if dayTimesSuggestionID == request { dayTimesSuggestionID = nil }
+    }
+    func isCurrent() -> Bool {
+      dayTimesSuggestionID == request && !Task.isCancelled
+    }
     do {
       // The core suggests the Today list only for the day it calls today, so
       // the day comes from a snapshot read now, not one loaded before the
       // product day changed.
-      await adoptToday(try await core.loadToday())
+      let today = try await core.loadToday()
+      guard isCurrent() else { return }
+      await adoptToday(today)
+      guard isCurrent() else { return }
       let date = logicalTodayString
       let timed = try await core.unfinishedTaskTimes(on: date)
+      guard isCurrent() else { return }
       let proposal = try await core.proposeDayTimes(date: date)
-      guard date == logicalTodayString else { return }
+      guard isCurrent(), date == logicalTodayString else { return }
       proposedDayTimes = proposal
       timesWhenDayTimesWereSuggested = timed
     } catch {
+      guard isCurrent() else { return }
       await presentUserFacingError(error)
     }
   }
 
   public func dismissSuggestedDayTimes() {
+    dayTimesSuggestionID = nil
+    clearDayTimesProposal()
+  }
+
+  /// Clear a displayed proposal without cancelling a request for new times.
+  func clearDayTimesProposal() {
     proposedDayTimes = nil
+    timesWhenDayTimesWereSuggested = [:]
   }
 
   /// Defer the suggestion's tasks that did not fit to tomorrow, so a full
@@ -103,17 +121,15 @@ extension MobileStore {
     // lose their time.
     let previouslyTimed = Set(
       (snapshot.today.tasks + calendarScheduledTasks).filter { $0.time(on: date) != nil }.map(\.id))
-    let timed: [LorvexTask]
-    do {
-      timed = try await core.saveDayTimes(date: date, times: times)
-      proposedDayTimes = nil
-      await adoptToday(try await core.loadToday())
+    guard let timed = await performCanonicalMutation({ try await core.saveDayTimes(date: date, times: times) }) else {
       isSavingDayTimes = false
-    } catch {
-      isSavingDayTimes = false
-      await presentUserFacingError(error)
       return
     }
+    dismissSuggestedDayTimes()
+    await reconcileAfterCommittedMutation(source: "today.schedule") {
+      await adoptToday(try await core.loadToday())
+    }
+    isSavingDayTimes = false
     for task in timed { replaceKnownTask(task) }
     for id in previouslyTimed.subtracting(timed.map(\.id)) {
       if let task = try? await core.loadTask(id: id) { replaceKnownTask(task) }

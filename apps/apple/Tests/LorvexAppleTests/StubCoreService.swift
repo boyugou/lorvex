@@ -65,6 +65,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
 
   var todayOverride: TodaySnapshot?
   var loadTodayError: LorvexCoreError?
+  var dayTimesProposalResultGate: (@Sendable () async -> Void)?
   var loadTodayCallCount = 0
   /// Optional async barrier invoked inside `loadToday` AFTER the return value
   /// has been captured, so a test can model an older read that completes after

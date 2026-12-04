@@ -202,7 +202,7 @@ extension MobileStore {
     }
     dayReviewEvidence = nil
     weekJournal = WeekReviewJournal()
-    proposedDayTimes = nil
+    dismissSuggestedDayTimes()
     selectedTaskID = nil
     captureReceipt = nil
     invalidateAllViewOwnedData()

@@ -162,7 +162,7 @@ extension MobileStore {
     if movesReview, source == previous { editingPastReviewDate = source }
     snapshot.today = updated
     if let proposal = proposedDayTimes, proposal.date != updated.logicalDay {
-      dismissSuggestedDayTimes()
+      clearDayTimesProposal()
     }
     guard movesReview else { return }
 

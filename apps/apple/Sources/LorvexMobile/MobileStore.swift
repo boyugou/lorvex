@@ -40,7 +40,8 @@ public final class MobileStore {
   /// The times the day's unfinished tasks had when ``proposedDayTimes`` was
   /// drawn, so using it can tell a time set since from one it replaces.
   @ObservationIgnored var timesWhenDayTimesWereSuggested: [LorvexTask.ID: Range<Int>] = [:]
-  public internal(set) var isSuggestingDayTimes = false
+  var dayTimesSuggestionID: UUID?
+  public var isSuggestingDayTimes: Bool { dayTimesSuggestionID != nil }
   public internal(set) var isSavingDayTimes = false
   var dailyReviewSave: (edit: DailyReviewDraftWrite, task: Task<Bool, Never>)?
   public var isSavingReview: Bool { dailyReviewSave != nil }

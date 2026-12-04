@@ -461,16 +461,14 @@ Each is traced to the code; none is reproduced on devices.
   rule when a task is cancelled with its series, when a repeat is turned off
   after a completion was undone, and on the receiving device. Open, each
   reproduced by a test run on 2026-11-22 or traced to the code:
-  - A cancelled occurrence can stay linked to an earlier occurrence that no
-    longer records it, and every export then stops with "Task sync is still
-    reconciling related records". One path is left: undo a completion, change
-    the repeat so it ends on or before that day, and complete again. Rows
-    written by builds before 174 in the undo-then-turn-off-repeat order have
-    the same shape. Sync accepts the shape, so it cannot be repaired the way
-    the refused rows are: a device shows it briefly between two records of
-    one change, and a repair there would overwrite the record still on its
-    way. To weigh: drop the link where the task is written, or have the
-    export leave out a link the earlier occurrence does not record.
+  - A cancelled occurrence can still carry a link the earlier occurrence
+    no longer records. This occurs after undoing a completion, shortening
+    the repeat so that completing again generates nothing, and in older
+    databases after undoing a completion and removing the repeat. The
+    backup keeps both tasks and omits that link when both lifecycle versions
+    are newer than the original generation and the child is cancelled. A
+    valid revoked link stays in the archive. The live rows keep their links
+    because related sync records can arrive separately.
   - A task that kept its link, lost its series and later got a repeat of its
     own (a link beside another series, no occurrence key) is refused by
     other devices and not repaired. The owner's Mac held none on 2026-11-22.
@@ -494,7 +492,8 @@ Each is traced to the code; none is reproduced on devices.
   - Two devices editing at once: one completes the earlier occurrence again
     while the other changes the later task's schedule outside the series.
     Both end with the earlier occurrence naming a next one that does not
-    link back; they agree with each other, and export stops as above.
+    link back; they agree with each other, and export stops on that
+    inconsistent pair.
   - Turning the repeat off on an occurrence withdraws the occurrences
     generated after it. Through build 174 that included completed ones: a
     daily task completed twice, with the repeat then turned off on the first

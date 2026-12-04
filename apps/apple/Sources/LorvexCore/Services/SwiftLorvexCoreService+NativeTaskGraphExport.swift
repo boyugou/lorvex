@@ -1,5 +1,6 @@
 import GRDB
 import LorvexDomain
+import LorvexStore
 
 extension SwiftLorvexCoreService {
   /// Captures both task representations under one SQLite read transaction. The
@@ -65,7 +66,7 @@ extension SwiftLorvexCoreService {
         FROM tasks
         ORDER BY id ASC
         """)
-    let tasks = try taskRows.map(Self.nativeTaskSnapshot)
+    let tasks = Self.detachEndedRecurrenceLinks(try taskRows.map(Self.nativeTaskSnapshot))
 
     Self.afterNativeTaskRowsExportReadForTesting?()
 
@@ -215,6 +216,42 @@ extension SwiftLorvexCoreService {
           "Task sync is still reconciling related records. Retry the export after sync finishes.")
     }
     return snapshot
+  }
+
+  /// A completed repeat can discard a revoked rollover without clearing the
+  /// cancelled child left by its previous completion. Older builds could also
+  /// leave that child behind after removing the repeat. Preserve each task and
+  /// its recurrence ID in the backup, omitting the superseded link. The live
+  /// rows stay untouched because sync may still be delivering related writes.
+  private static func detachEndedRecurrenceLinks(
+    _ tasks: [NativeTaskSnapshot]
+  ) -> [NativeTaskSnapshot] {
+    let tasksByID = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
+    return tasks.map { task in
+      guard task.status == TaskStatus.cancelled.asString,
+        task.recurrenceRolloverState == TaskRecurrenceRolloverState.ended.rawValue,
+        task.recurrenceSuccessorID == nil,
+        let parentID = task.spawnedFrom, let parent = tasksByID[parentID],
+        let generation = task.spawnedFromVersion,
+        generation < task.lifecycleVersion, generation < parent.lifecycleVersion,
+        parent.recurrenceSuccessorID == nil,
+        let groupID = task.recurrenceGroupID,
+        parent.recurrenceGroupID == nil || parent.recurrenceGroupID == groupID,
+        BackupV1NativeTaskGraphSemantics.recurrenceSuccessorID(
+          parentTaskID: parentID, groupID: groupID) == task.id
+      else { return task }
+
+      let parentEnded = parent.recurrenceRolloverState == TaskRecurrenceRolloverState.ended.rawValue
+      let parentRemovedRepeat =
+        parent.recurrenceRolloverState == TaskRecurrenceRolloverState.none.rawValue
+        && parent.recurrence == nil
+      guard parentEnded || parentRemovedRepeat else { return task }
+
+      var detached = task
+      detached.spawnedFrom = nil
+      detached.spawnedFromVersion = nil
+      return detached
+    }
   }
 
   private static func nativeTaskSnapshot(_ row: Row) throws -> NativeTaskSnapshot {

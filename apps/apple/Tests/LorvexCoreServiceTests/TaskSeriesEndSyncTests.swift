@@ -369,6 +369,77 @@ final class TaskSeriesEndSyncTests: XCTestCase {
     }
   }
 
+  func testBackupRestoresBothTasksAfterEndingAReopenedSeries() async throws {
+    let service = try makeService()
+    let first = try await service.createTask(title: "Water the plants", notes: "")
+    _ = try await service.setTaskRecurrence(taskID: first.id, rule: .init(freq: .daily))
+    _ = try await service.completeTask(id: first.id)
+    let secondID = try XCTUnwrap(lineage(service, first.id)?.successor)
+
+    _ = try await service.reopenTask(id: first.id)
+    let reopened = try await service.loadTaskExportBundleForDataExport().nativeGraph
+    XCTAssertEqual(reopened.tasks.first { $0.id == secondID }?.spawnedFrom, first.id)
+
+    _ = try await service.setTaskRecurrence(taskID: first.id, rule: .init(freq: .daily, count: 1))
+    _ = try await service.completeTask(id: first.id)
+
+    let backup = try await service.loadSnapshotForDataExport(entities: [], includeNativeTaskGraph: true)
+    let graph = try XCTUnwrap(backup.payload.nativeTaskGraph)
+    let firstRow = try XCTUnwrap(graph.tasks.first { $0.id == first.id })
+    let secondRow = try XCTUnwrap(graph.tasks.first { $0.id == secondID })
+    XCTAssertEqual(firstRow.status, "completed")
+    XCTAssertEqual(firstRow.recurrenceRolloverState, "ended")
+    XCTAssertEqual(secondRow.status, "cancelled")
+    XCTAssertNil(secondRow.spawnedFrom)
+    XCTAssertNil(secondRow.spawnedFromVersion)
+    XCTAssertEqual(try lineage(service, secondID)?.predecessor, first.id,
+      "Export must not rewrite the live generation or queue a local edit")
+
+    let restored = try makeService()
+    let disposition = try await restored.importNativeTaskGraphIfFresh(graph)
+    XCTAssertEqual(disposition, .imported(taskCount: 2))
+    let roundTrip = try await restored.loadTaskExportBundleForDataExport().nativeGraph
+    XCTAssertEqual(roundTrip, graph)
+
+    _ = try await restored.reopenTask(id: first.id)
+    _ = try await restored.setTaskRecurrence(taskID: first.id, rule: .init(freq: .daily))
+    _ = try await restored.completeTask(id: first.id)
+    XCTAssertEqual(try lineage(restored, first.id)?.successor, secondID)
+    XCTAssertEqual(try lineage(restored, secondID)?.predecessor, first.id)
+    XCTAssertEqual(try lineage(restored, secondID)?.status, "open")
+  }
+
+  func testBackupExportsHistoricalCancelledChildAfterItsParentStoppedRepeating() async throws {
+    let service = try makeService()
+    let first = try await service.createTask(
+      .init(title: "Water the plants", priority: .p3, dueDate: Date(), recurrence: .init(freq: .daily)))
+    _ = try await service.completeTask(id: first.id)
+    let secondID = try XCTUnwrap(lineage(service, first.id)?.successor)
+    _ = try await service.reopenTask(id: first.id)
+    let version = try service.read { db in
+      try XCTUnwrap(
+        String.fetchOne(db, sql: "SELECT spawned_from_version FROM tasks WHERE id = ?",
+          arguments: [secondID]))
+    }
+    _ = try await service.removeTaskRecurrence(taskID: first.id)
+    XCTAssertEqual(try lineage(service, first.id)?.rollover, "none")
+
+    // Before the removal path cleared both ends, the cancelled child could
+    // still point to this parent after it lost its recurrence group.
+    try service.write { db in
+      try db.execute(
+        sql: "UPDATE tasks SET spawned_from = ?, spawned_from_version = ? WHERE id = ?",
+        arguments: [first.id, version, secondID])
+    }
+
+    let backup = try await service.loadTaskExportBundleForDataExport().nativeGraph
+    let child = try XCTUnwrap(backup.tasks.first { $0.id == secondID })
+    XCTAssertEqual(child.status, "cancelled")
+    XCTAssertNil(child.spawnedFrom)
+    XCTAssertNil(child.spawnedFromVersion)
+    XCTAssertEqual(try lineage(service, secondID)?.predecessor, first.id)
+  }
+
   /// A device holds the completed occurrence without the one it generated,
   /// whose record has not reached it. There the completion is undone, the
   /// repeat is changed to end, and the task is completed again, this time
@@ -411,6 +482,9 @@ final class TaskSeriesEndSyncTests: XCTestCase {
       XCTAssertEqual(try lineage(device, first.id)?.rollover, "ended")
       XCTAssertEqual(try lineage(device, second)?.status, "cancelled")
       XCTAssertEqual(try heldBack(device), 0)
+      let backup = try await device.loadTaskExportBundleForDataExport().nativeGraph
+      XCTAssertEqual(backup.tasks.first { $0.id == second }?.status, "cancelled")
+      XCTAssertNil(backup.tasks.first { $0.id == second }?.spawnedFrom)
     }
   }
 

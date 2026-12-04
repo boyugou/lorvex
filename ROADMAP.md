@@ -286,7 +286,6 @@ person living with the app, and then a decision.
     validation before changing the mirror contract; the human editor retains
     an absent canonical end explicitly.
 - Mac:
-  - Keyboard: list cards show Edit and Delete only on hover.
   - Focus ring on task rows: a row that was clicked or reached with the
     arrow keys draws the system focus ring around its selection fill, which
     reads as a focused text field (owner's screenshot, 2026-11-10). A lighter

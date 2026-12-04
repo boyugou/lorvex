@@ -179,18 +179,14 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexMobile/LorvexMobileStoreRootView.swift'), 'third affordance was redundant'),
     ('absent', ('file', 'docs/design/wireframes/macos-shell.md'), 'detail (third) column is task-only'),
     ('absent', ('file', 'docs/design/POLISH_BACKLOG.md'), 'stale comment'),
-    # --- macOSCatalogRowsHoverRevealInlineActions ---
+    # --- macOSCatalogRowCommands ---
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitMomentumCard.swift'), 'isShowingActions'),
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitMomentumCard.swift'), '.accessibilityIdentifier("habit.action.edit")'),
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitMomentumCard.swift'), '.accessibilityIdentifier("habit.action.delete")'),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitMomentumCard.swift'), 'struct HabitProgressRing: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitMomentumCard.swift'), '.contextMenu { contextMenu }'),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitMomentumCard.swift'), 'Button(String(localized: "common.edit"'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '@State private var isShowingActions = false'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.onHover { isShowingActions = $0 }'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.overlay(alignment: .trailing)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'if isShowingActions {\n        actions'),
-    ('absent', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'actions\n        .opacity(isShowingActions ? 1 : 0)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.contextMenu { listCommands }'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'systemName: "chevron.right"'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'LorvexListIconView('),
     ('absent', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'Image(systemName: list.icon ?? "folder")'),
@@ -206,7 +202,6 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.disabled(!canMoveDown)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'LorvexDesign.Palette.hoverFill'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'AnyShapeStyle(Color.clear)'),
-    ('absent', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.quaternary.opacity(isShowingActions ? 0.45 : 0.18)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.background(.quaternary.opacity(list.openCount == 0 ? 0.55 : 1), in: Capsule())'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '"list_row.open_scope.help"'),
     # --- macOSGlobalErrorAlertUsesErrorTitle ---

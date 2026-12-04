@@ -15,9 +15,8 @@ private enum ListCatalogRowMetrics {
 /// progress, then its first open tasks in the canonical order with a count of
 /// the rest, so the catalog shows what each list holds next. Clicking the card
 /// opens the list's Tasks scope; clicking a previewed task opens that task
-/// there. Edit and Delete appear on hover at the card's top edge. The Inbox is
-/// the list every task falls back to, so its card offers Edit only: no Delete,
-/// no Archive.
+/// there. The menu beside the name holds the list commands. The Inbox can
+/// be edited, but cannot be archived or deleted.
 struct ListCatalogRow: View {
   let list: LorvexList
   /// The list's first open tasks; empty shows the counts alone.
@@ -32,7 +31,7 @@ struct ListCatalogRow: View {
   let moveUp: () -> Void
   let moveDown: () -> Void
   @State private var isShowingDeleteConfirmation = false
-  @State private var isShowingActions = false
+  @State private var isHovering = false
   @Environment(\.openWindow) private var openWindow
 
   private var tint: Color {
@@ -40,79 +39,17 @@ struct ListCatalogRow: View {
   }
 
   var body: some View {
-    rowContent
-    .padding(.horizontal, ListCatalogRowMetrics.horizontalPadding)
-    .padding(.vertical, ListCatalogRowMetrics.verticalPadding)
-    .background {
-      RoundedRectangle(cornerRadius: ListCatalogRowMetrics.cornerRadius, style: .continuous)
-        .fill(rowBackground)
+    ZStack(alignment: .topLeading) {
+      // Keep the full card clickable, including its padding. The menu and
+      // task previews sit above this target and receive their own clicks.
+      openList
+      rowContent
+        .padding(.horizontal, ListCatalogRowMetrics.horizontalPadding)
+        .padding(.vertical, ListCatalogRowMetrics.verticalPadding)
     }
-    // After the padding, so the whole card opens the list, not only the text
-    // inside it.
-    .contentShape(Rectangle())
-    .onTapGesture(perform: select)
-    // Full Keyboard Access: Tab reaches the row and Return or Space opens its
-    // Tasks scope.
-    .lorvexKeyboardActivation(select)
-    .overlay(alignment: .trailing) {
-      if isShowingActions {
-        actions
-          .padding(.trailing, LorvexDesign.Spacing.s)
-          // Level with the header line, not the middle of a tall card.
-          .padding(.top, ListCatalogRowMetrics.verticalPadding)
-          .frame(maxHeight: .infinity, alignment: .top)
-          .transition(.opacity)
-      }
-    }
-    .reduceMotionAnimation(LorvexDesign.Motion.fade, value: isShowingActions)
-    .onHover { isShowingActions = $0 }
-    .help(String(localized: "list_row.open_scope.help", defaultValue: "Open Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle))
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(list.spokenSummary)
-    .accessibilityHint(list.description ?? "")
-    // The row opens its Tasks scope on tap / Return / Space, but a raw
-    // `.onTapGesture` is invisible to VoiceOver. Announce it as a button and
-    // expose the same open affordance as the default accessibility action so VO
-    // users can activate it, mirroring `HabitMomentumCard`.
-    .accessibilityAddTraits(.isButton)
-    .accessibilityAction { select() }
-    // The hover-only Edit and Delete buttons are not in the accessibility tree,
-    // so VoiceOver reaches the same commands here (the Inbox offers Edit only).
-    .accessibilityActions {
-      Button(String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), action: edit)
-      if !list.isInbox {
-        Button(String(localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle), action: archive)
-        Button(String(localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle)) {
-          isShowingDeleteConfirmation = true
-        }
-      }
-    }
-    .accessibilityIdentifier("list.row.\(list.id)")
-    .contextMenu {
-      Button(String(localized: "list_row.move_up", defaultValue: "Move Up", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.up") {
-        moveUp()
-      }
-      .disabled(!canMoveUp)
-
-      Button(String(localized: "list_row.move_down", defaultValue: "Move Down", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.down") {
-        moveDown()
-      }
-      .disabled(!canMoveDown)
-
-      Divider()
-
-      Button(String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "pencil", action: edit)
-      Button(String(localized: "list_row.open_new_window", defaultValue: "Open in New Window", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "macwindow.on.rectangle") {
-        openWindow(value: list.id)
-      }
-      if !list.isInbox {
-        Divider()
-        Button(String(localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "archivebox", action: archive)
-        Button(String(localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "trash", role: .destructive) {
-          isShowingDeleteConfirmation = true
-        }
-      }
-    }
+    .fixedSize(horizontal: false, vertical: true)
+    .onHover { isHovering = $0 }
+    .contextMenu { listCommands }
     .confirmationDialog(
       deleteDialogTitle,
       isPresented: $isShowingDeleteConfirmation,
@@ -134,7 +71,12 @@ struct ListCatalogRow: View {
 
   private var rowContent: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      header
+      HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
+        header
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+        actionsMenu
+      }
       if !previewTasks.isEmpty {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(previewTasks) { task in
@@ -145,6 +87,7 @@ struct ListCatalogRow: View {
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
               .padding(.vertical, LorvexDesign.Spacing.xxs)
+              .allowsHitTesting(false)
           }
         }
         // Under the name, past the icon column.
@@ -192,7 +135,7 @@ struct ListCatalogRow: View {
   }
 
   private var rowBackground: AnyShapeStyle {
-    if isShowingActions {
+    if isHovering {
       return AnyShapeStyle(LorvexDesign.Palette.hoverFill)
     }
     return AnyShapeStyle(Color.clear)
@@ -219,39 +162,76 @@ struct ListCatalogRow: View {
     }
   }
 
-  private var actions: some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
-      Button(action: edit) {
-        Image(systemName: "pencil")
-          .frame(width: 18, height: 18)
-          .contentShape(Rectangle())
-      }
-      .buttonStyle(.borderless)
-      .help(String(localized: "list_row.edit.help", defaultValue: "Edit list", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(
-        String(
-          format: String(localized: "list_row.edit.a11y", defaultValue: "Edit %@", table: "Localizable", bundle: LorvexL10n.bundle),
-          list.displayName
-        ))
-      .accessibilityIdentifier("list.action.edit")
-
-      if !list.isInbox {
-        Button(role: .destructive) {
-          isShowingDeleteConfirmation = true
-        } label: {
-          Image(systemName: "trash")
-            .frame(width: 18, height: 18)
-            .contentShape(Rectangle())
+  private var openList: some View {
+    RoundedRectangle(cornerRadius: ListCatalogRowMetrics.cornerRadius, style: .continuous)
+      .fill(rowBackground)
+      .contentShape(Rectangle())
+      .onTapGesture(perform: select)
+      .lorvexKeyboardActivation(select)
+      .help(String(localized: "list_row.open_scope.help", defaultValue: "Open Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(list.spokenSummary)
+      .accessibilityHint(list.description ?? "")
+      .accessibilityAddTraits(.isButton)
+      .accessibilityAction { select() }
+      .accessibilityActions {
+        Button(String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), action: edit)
+        if !list.isInbox {
+          Button(String(localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle), action: archive)
+          Button(String(localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle)) {
+            isShowingDeleteConfirmation = true
+          }
         }
-        .buttonStyle(.borderless)
-        .help(String(localized: "list_row.delete.help", defaultValue: "Delete list", table: "Localizable", bundle: LorvexL10n.bundle))
-        .accessibilityLabel(
-          String(
-            format: String(localized: "list_row.delete.a11y", defaultValue: "Delete %@", table: "Localizable", bundle: LorvexL10n.bundle),
-            list.displayName
-          ))
-        .accessibilityIdentifier("list.action.delete")
       }
+      .accessibilityIdentifier("list.row.\(list.id)")
+  }
+
+  private var actionsMenu: some View {
+    Menu { listCommands } label: {
+      Image(systemName: "ellipsis")
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .foregroundStyle(.secondary)
+        .frame(width: 28, height: 24)
+        .contentShape(Rectangle())
+    }
+    .menuStyle(.button)
+    .buttonStyle(.plain)
+    .menuIndicator(.hidden)
+    .fixedSize()
+    .help(String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityLabel(String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityValue(Text(verbatim: list.displayName))
+    .accessibilityIdentifier("list.actions.\(list.id)")
+  }
+
+  @ViewBuilder
+  private var listCommands: some View {
+    Button(String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "pencil", action: edit)
+      .help(String(localized: "list_row.edit.help", defaultValue: "Edit list", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(String(format: String(localized: "list_row.edit.a11y", defaultValue: "Edit %@", table: "Localizable", bundle: LorvexL10n.bundle), list.displayName))
+      .accessibilityIdentifier("list.action.edit")
+    Button(String(localized: "list_row.open_new_window", defaultValue: "Open in New Window", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "macwindow.on.rectangle") {
+      openWindow(value: list.id)
+    }
+    Divider()
+    Button(String(localized: "list_row.move_up", defaultValue: "Move Up", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.up") {
+      moveUp()
+    }
+    .disabled(!canMoveUp)
+
+    Button(String(localized: "list_row.move_down", defaultValue: "Move Down", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.down") {
+      moveDown()
+    }
+    .disabled(!canMoveDown)
+    if !list.isInbox {
+      Divider()
+      Button(String(localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "archivebox", action: archive)
+      Button(String(localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "trash", role: .destructive) {
+        isShowingDeleteConfirmation = true
+      }
+      .help(String(localized: "list_row.delete.help", defaultValue: "Delete list", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(String(format: String(localized: "list_row.delete.a11y", defaultValue: "Delete %@", table: "Localizable", bundle: LorvexL10n.bundle), list.displayName))
+      .accessibilityIdentifier("list.action.delete")
     }
   }
 

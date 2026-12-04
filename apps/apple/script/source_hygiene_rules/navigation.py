@@ -220,11 +220,10 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.accessibilityAction { select() }'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '.lorvexKeyboardActivation(select)'),
     # --- macOSInboxOffersNeitherArchiveNorDelete ---
-    # The Inbox is the list every task falls back to; the catalog card (hover
-    # button and context menu) and the sidebar row's context menu leave out
+    # The Inbox is the list every task falls back to; the catalog card (More
+    # menu and context menu) and the sidebar row's context menu leave out
     # Archive and Delete for it, as the iPhone list menu does.
-    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '      if !list.isInbox {\n        Divider()'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '      if !list.isInbox {\n        Button(role: .destructive) {'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), '    if !list.isInbox {\n      Divider()'),
     ('contains', ('file', 'Sources/LorvexApple/Views/SidebarListSection.swift'), 'if !list.isInbox {\n                        Divider()'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), 'if isBatchSelected'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), '.fill(.tint.opacity(0.035))'),

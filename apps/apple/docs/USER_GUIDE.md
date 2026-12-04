@@ -3329,7 +3329,8 @@ Open the **Lists** catalog from the **Navigate** menu or the Command Palette
 (⌘K) — it has no sidebar row of its own; the sidebar's list rows scope the Tasks
 workspace instead. Each list shows its open and total counts and its first
 three open tasks, each with its due day; click a task to open it in that list,
-or the card to open the whole list. The macOS workspace can create, edit, and delete empty lists
+or the card to open the whole list. Click **More** (•••) to edit or reorder the list. With macOS Keyboard
+Navigation enabled, Tab to **More** and press Space to open the same menu. The macOS workspace can create, edit, and delete empty lists
 through the same core list catalog used by MCP and mobile. Drag task rows onto a
 list card to move them; lists with assigned tasks must be emptied before deletion.
 

@@ -19,7 +19,6 @@ private func matchCount(_ pattern: String, in text: String) throws -> Int {
 @Test(
   "A small icon button on a Mac row is clickable over its whole frame, not only over its glyph",
   arguments: [
-    ("ListCatalogRow.swift", 2),
     ("MemoryEntryRow.swift", 2),
     ("HabitMomentumCard.swift", 2),
   ])
@@ -36,7 +35,6 @@ func smallIconButtonFramesCarryAContentShape(file: String, buttons: Int) throws 
 func listCatalogCardTapIncludesItsPadding() throws {
   let text = try macViewSource("ListCatalogRow.swift")
 
-  let padding = try #require(text.range(of: ".padding(.vertical, ListCatalogRowMetrics.verticalPadding)"))
-  let shape = try #require(text.range(of: ".contentShape(Rectangle())\n    .onTapGesture(perform: select)"))
-  #expect(padding.lowerBound < shape.lowerBound)
+  #expect(text.contains("openList\n      rowContent\n        .padding(.horizontal"))
+  #expect(text.contains(".fill(rowBackground)\n      .contentShape(Rectangle())\n      .onTapGesture(perform: select)"))
 }

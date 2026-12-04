@@ -37,9 +37,10 @@ public struct MobileStoreSettingsView: View {
         #endif
         LorvexDailyBackupsSection(
           core: store.core,
-          isDisabled: store.isDataImportRunning || store.isLocalDataResetRunning,
+          isDisabled: store.isDataImportRunning || store.isLocalDataResetRunning || store.isCloudDataDeletionRunning,
           idPrefix: "mobileSettings.dailyBackups",
           backUpNow: { await store.runDailyBackupIfDue() },
+          didRecover: { Task { await store.refresh() } },
           describeError: {
             await store.userFacingBannerMessage(for: $0, source: "ios.ui.daily_backups_failed")
           })

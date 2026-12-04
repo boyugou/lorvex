@@ -253,6 +253,130 @@ final class DailyBackupTests: XCTestCase {
     guard case .written = later else { return XCTFail("\(String(describing: later))") }
   }
 
+  // MARK: - Task recovery
+
+  func testRecoversOnlyMissingTasksAsAnAtomicCopy() async throws {
+    let core = try makeCore()
+    let list = try await core.createList(name: "Studio", description: nil)
+    let prerequisite = try await core.createTask(title: "Get the door code", notes: "")
+    let day = "2026-11-23"
+    let date = try XCTUnwrap(LorvexDateFormatters.ymdUTC.date(from: day))
+    let task = try await core.createTask(TaskCreateDraft(
+      title: "Book the studio", notes: "Keep the booking reference", listID: list.id,
+      priority: .p1, estimatedMinutes: 20, dueDate: date, plannedDate: date, plannedTime: 600..<620,
+      tags: ["Music"], dependsOn: [prerequisite.id]))
+    let checklist = try await core.addTaskChecklistItem(taskID: task.id, text: "Check availability")
+    let item = try XCTUnwrap(checklist.checklistItems.first)
+    _ = try await core.toggleTaskChecklistItem(itemID: item.id, completed: true)
+    _ = try await core.addTaskReminder(taskID: task.id, reminderAt: "2027-01-23T10:00:00Z")
+    let backup = try await core.writeDailyBackupIfDue(day: day, appVersion: nil, now: Date())
+    guard case .written = backup else { return XCTFail("Expected a written backup, received \(backup)") }
+
+    _ = try await core.archiveTask(id: task.id)
+    let trashed = try await core.recoverableBackupTasks(day: day)
+    XCTAssertTrue(trashed.isEmpty, "Trash is still live storage")
+    try await core.permanentlyDeleteTask(id: task.id)
+    let missing = try await core.recoverableBackupTasks(day: day)
+    XCTAssertEqual(missing.map(\.id), [task.id])
+    let request = LorvexBackupTaskRecoveryRequest(task: try XCTUnwrap(missing.first))
+    async let first = core.recoverBackupTask(request)
+    async let retry = core.recoverBackupTask(request)
+    let results = try await [first, retry]
+    XCTAssertEqual(results, [true, true])
+    let copy = try await core.loadTask(id: request.copyID)
+    XCTAssertNotEqual(copy.id, task.id)
+    XCTAssertEqual(copy.title, task.title)
+    XCTAssertEqual(copy.notes, task.notes)
+    XCTAssertEqual(copy.priority, task.priority)
+    XCTAssertEqual(copy.estimatedMinutes, task.estimatedMinutes)
+    XCTAssertEqual(copy.dueDate, task.dueDate)
+    XCTAssertEqual(copy.listID, list.id)
+    XCTAssertEqual(copy.tags, task.tags)
+    XCTAssertEqual(copy.status, .open)
+    XCTAssertNil(copy.plannedDate)
+    XCTAssertNil(copy.plannedTime)
+    XCTAssertTrue(copy.reminders.isEmpty)
+    XCTAssertTrue(copy.dependsOn.isEmpty)
+    XCTAssertEqual(copy.checklistItems.map(\.text), [item.text])
+    XCTAssertNotEqual(copy.checklistItems.first?.id, item.id)
+    XCTAssertNotNil(copy.checklistItems.first?.completedAt)
+
+    try await core.setDailyBackupsEnabled(false)
+    let repeated = try await core.recoverBackupTask(request)
+    XCTAssertTrue(repeated)
+    let repeatedCopy = try await core.loadTask(id: request.copyID)
+    XCTAssertEqual(repeatedCopy.checklistItems.first?.id, copy.checklistItems.first?.id)
+    do {
+      _ = try await core.loadTask(id: task.id)
+      XCTFail("Recovery must leave the original task deleted")
+    } catch LorvexCoreError.taskNotFound {}
+  }
+
+  func testCannotRecoverAfterTheSelectedBackupWasRemoved() async throws {
+    let core = try makeCore()
+    let task = try await core.createTask(title: "A missing task", notes: "")
+    let day = "2026-11-23"
+    _ = try await core.writeDailyBackupIfDue(day: day, appVersion: nil, now: Date())
+    try await core.permanentlyDeleteTask(id: task.id)
+    let candidates = try await core.recoverableBackupTasks(day: day)
+    XCTAssertEqual(candidates.map(\.id), [task.id])
+    let request = LorvexBackupTaskRecoveryRequest(task: try XCTUnwrap(candidates.first))
+    try await core.setDailyBackupsEnabled(false)
+    do {
+      _ = try await core.recoverBackupTask(request)
+      XCTFail("The selected backup no longer exists")
+    } catch LorvexCoreError.validation {}
+    do {
+      _ = try await core.loadTask(id: request.copyID)
+      XCTFail("Recovery from a removed backup must create nothing")
+    } catch LorvexCoreError.taskNotFound {}
+  }
+
+  func testSameDayReplacementInvalidatesRecoverySelection() async throws {
+    let core = try makeCore()
+    let task = try await core.createTask(title: "Removed task", notes: "")
+    _ = try await core.createTask(title: "Kept task", notes: "")
+    let day = "2026-11-23"
+    _ = try await core.writeDailyBackupIfDue(day: day, appVersion: nil, now: Date())
+    try await core.permanentlyDeleteTask(id: task.id)
+    let candidates = try await core.recoverableBackupTasks(day: day)
+    let request = LorvexBackupTaskRecoveryRequest(task: try XCTUnwrap(candidates.first))
+    try await core.setDailyBackupsEnabled(false)
+    try await core.setDailyBackupsEnabled(true)
+    let replacement = try await core.writeDailyBackupIfDue(day: day, appVersion: nil, now: Date())
+    guard case .written = replacement else { return XCTFail("Expected a backup at the same path") }
+    do {
+      _ = try await core.recoverBackupTask(request)
+      XCTFail("A candidate from the old backup must not be recovered")
+    } catch let LorvexCoreError.validation(field, _) {
+      XCTAssertEqual(field, "backup")
+    }
+  }
+
+  func testBackupReplacementBetweenDecodeAndWritePreventsRecovery() async throws {
+    let core = try makeCore()
+    let task = try await core.createTask(title: "Removed task", notes: "")
+    let day = "2026-11-23"
+    let backup = try await core.writeDailyBackupIfDue(day: day, appVersion: nil, now: Date())
+    guard case .written(let original) = backup else { return XCTFail("Expected a written backup") }
+    try await core.permanentlyDeleteTask(id: task.id)
+    let candidates = try await core.recoverableBackupTasks(day: day)
+    let request = LorvexBackupTaskRecoveryRequest(task: try XCTUnwrap(candidates.first))
+    let replacement = directory.appendingPathComponent("replacement.zip")
+    try FileManager.default.copyItem(at: original.url, to: replacement)
+
+    do {
+      _ = try await SwiftLorvexCoreService.$afterWriteStateBarrierForTesting.withValue({
+        XCTAssertEqual(rename(replacement.path, original.url.path), 0)
+      }) {
+        try await core.recoverBackupTask(request)
+      }
+      XCTFail("A write must check the file again even after it has decoded successfully")
+    } catch let LorvexCoreError.validation(field, _) {
+      XCTAssertEqual(field, "backup")
+    }
+  }
+
   // MARK: - Fixture
 
   private var databasePath: String { directory.appendingPathComponent("lorvex.sqlite").path }

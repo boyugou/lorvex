@@ -142,7 +142,7 @@ extension SwiftLorvexCoreService: LorvexDailyBackupServicing {
   @TaskLocal static var beforeDailyBackupPublishForTesting: (@Sendable () -> Void)?
 
   /// The path of the opened database file, or `nil` for an in-memory store.
-  private func onDiskDatabasePath() throws -> String? {
+  func onDiskDatabasePath() throws -> String? {
     let path = try store().writer.path
     guard !path.isEmpty, path != ":memory:", FileManager.default.fileExists(atPath: path)
     else { return nil }

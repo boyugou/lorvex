@@ -13,9 +13,10 @@ extension SettingsView {
       LorvexDailyBackupsSection(
         core: store.core,
         isDisabled: resetInProgress || store.isDataImportRunning
-          || store.isLocalFactoryResetRunning,
+          || store.isLocalFactoryResetRunning || store.isCloudDataDeletionRunning,
         idPrefix: "settings.dailyBackups",
         backUpNow: { await store.runDailyBackupIfDue() },
+        didRecover: { Task { await store.refresh() } },
         describeError: {
           await store.userFacingBannerMessage(for: $0, source: "macos.ui.daily_backups_failed")
         })

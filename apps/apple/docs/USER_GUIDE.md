@@ -3571,8 +3571,8 @@ they came from. The banner holds the latest change only.
 Cancel keeps the record. On iPhone and iPad, open the task and choose **More → Delete Permanently…**. On the Mac, choose the same
 command from the task's right-click menu or its detail. Either way a
 confirmation comes first, and the task with its checklist items, reminders,
-and links is removed. Lorvex itself cannot bring it back; the daily backups
-keep a copy until they age out (see [Daily Backups](#daily-backups)).
+and links is removed. If a daily backup still has the task, you can recover
+a copy (see [Daily Backups](#daily-backups)).
 
 **Copy or share a task** as plain text to paste into a message or a note.
 On the Mac, right-click the task and choose **Copy as Text** to put it on the
@@ -4181,13 +4181,16 @@ Daily Backups** off asks first and then deletes every copy on that device. The
 switch belongs to that device alone: it is not synced, and erasing the device
 returns it to on with every other setting.
 
-To bring something back, ask your assistant. The `list_daily_backups` MCP tool
-lists the Mac's copies, and `compare_with_daily_backup` shows what a copy has
-that is gone now, what is new since, and what changed. The assistant then
-creates the missing items again, or restores the changed fields, with its usual
-tools. A copy can also be imported like any export, but import skips records
-that already exist and never brings back a record deleted since, so it suits a
-device with no data rather than undoing a change.
+To recover a task, choose **Recover Tasks**, select a backup date, then select
+the task and confirm **Recover a Copy**. The list shows tasks missing from the
+current workspace. A recovered copy is a new open task with its notes, checklist,
+tags, priority, estimate, and due date. It goes back to its original list if that
+list is still active. Set up any planned date or time, reminders, repeating
+schedule, or dependencies again.
+
+On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
+let an assistant find other missing items or see what changed. A backup can
+also be imported like any export. Import skips existing and deleted records.
 
 ### Spotlight Indexing
 

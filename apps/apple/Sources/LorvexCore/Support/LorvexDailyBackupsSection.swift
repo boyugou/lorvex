@@ -8,20 +8,23 @@ import SwiftUI
 /// for keeping backups on this device (``LorvexDailyBackupServicing``), the
 /// date of the latest backup, and a way to reach the files. On iPhone and iPad
 /// the latest backup row opens the list of backups, each with a share button;
-/// on the Mac it reveals the newest backup in Finder. Turning backups off while
+/// on the Mac it reveals the newest backup in Finder. If a local backup exists,
+/// Recover Tasks can copy a missing task back into the workspace. Turning backups off while
 /// some are kept asks first, because it deletes them. The latest backup row
 /// shows while backups are on or any are still kept.
 ///
 /// The section reloads when it appears and whenever `isDisabled` changes, so
 /// an erase or import that finishes while it is on screen is reflected.
 /// Renders nothing for a core that keeps no backups. The identifiers are
-/// `\(idPrefix).toggle`, `\(idPrefix).latest`, `\(idPrefix).error`, and, on the
+/// `\(idPrefix).toggle`, `\(idPrefix).latest`, `\(idPrefix).recover`, `\(idPrefix).error`, and, on the
 /// Mac, `\(idPrefix).showInFinder`.
 public struct LorvexDailyBackupsSection: View {
   private let service: (any LorvexDailyBackupServicing)?
+  private let recovery: (any LorvexBackupTaskRecovering)?
   private let isDisabled: Bool
   private let idPrefix: String
   private let backUpNow: @MainActor () async -> Void
+  private let didRecover: @MainActor () -> Void
   private let describeError: @MainActor (Error) async -> String
 
   @State private var isEnabled = true
@@ -29,6 +32,7 @@ public struct LorvexDailyBackupsSection: View {
   @State private var isLoaded = false
   @State private var isApplying = false
   @State private var isConfirmingTurnOff = false
+  @State private var isShowingRecovery = false
   @State private var errorMessage: String?
   @Environment(\.locale) private var locale
 
@@ -44,12 +48,15 @@ public struct LorvexDailyBackupsSection: View {
     isDisabled: Bool,
     idPrefix: String,
     backUpNow: @escaping @MainActor () async -> Void,
+    didRecover: @escaping @MainActor () -> Void = {},
     describeError: @escaping @MainActor (Error) async -> String
   ) {
     self.service = core as? any LorvexDailyBackupServicing
+    self.recovery = core as? any LorvexBackupTaskRecovering
     self.isDisabled = isDisabled
     self.idPrefix = idPrefix
     self.backUpNow = backUpNow
+    self.didRecover = didRecover
     self.describeError = describeError
   }
 
@@ -80,6 +87,21 @@ public struct LorvexDailyBackupsSection: View {
         }
 
         if isLoaded, isEnabled || !backups.isEmpty { latestRow }
+        #if os(macOS) || os(iOS)
+          if isEnabled, !backups.isEmpty, let recovery {
+            Button {
+              isShowingRecovery = true
+            } label: {
+              Label(RecoveryCopy.title, systemImage: "arrow.uturn.backward.circle")
+            }
+            .disabled(isDisabled || isApplying)
+            .accessibilityIdentifier("\(idPrefix).recover")
+            .sheet(isPresented: $isShowingRecovery) {
+              LorvexDailyBackupRecoveryView(backups: backups, service: recovery,
+                didRecover: didRecover, describeError: describeError)
+            }
+          }
+        #endif
 
         if let errorMessage {
           Label(errorMessage, systemImage: "exclamationmark.triangle")
@@ -226,7 +248,7 @@ public struct LorvexDailyBackupsSection: View {
 /// the day named in any time zone. The label is formatted here rather than by
 /// `Text(_:format:)`, which formats in the environment's time zone and would
 /// show the day before west of UTC.
-private enum LorvexDailyBackupDay {
+enum LorvexDailyBackupDay {
   static func label(_ day: String, _ dateStyle: Date.FormatStyle.DateStyle, _ locale: Locale)
     -> String
   {
@@ -276,26 +298,13 @@ private enum Strings {
       comment: "Mac button that opens Finder at the newest daily backup file.")
   }
 
-  /// On the Mac the footer ends by pointing at the assistant, which reads the
-  /// Mac's backups through the MCP server; iPhone and iPad have no such server.
   static var footer: String {
-    #if os(macOS)
-      String(
-        localized: "settings.daily_backups.footer",
-        defaultValue:
-          "Once a day, Lorvex saves a copy of your data on this device. It keeps the last 7 days and one copy from each of the 4 weeks before. The copies stay on this device and are not synced. Items you delete stay in them until they age out. To bring something back, ask your assistant to compare your data with a backup.",
-        table: "Localizable", bundle: CoreL10n.bundle,
-        comment: "Footer under the daily backups switch.")
-    #else
-      String(
-        localized: "settings.daily_backups.footer_mobile",
-        defaultValue:
-          "Once a day, Lorvex saves a copy of your data on this device. It keeps the last 7 days and one copy from each of the 4 weeks before. The copies stay on this device and are not synced. Items you delete stay in them until they age out.",
-        table: "Localizable", bundle: CoreL10n.bundle,
-        comment:
-          "Footer under the daily backups switch on iPhone and iPad, where no assistant can read the backups."
-      )
-    #endif
+    String(
+      localized: "settings.daily_backups.footer",
+      defaultValue:
+        "Once a day, Lorvex saves a copy of your data on this device. It keeps the last 7 days and one copy from each of the 4 weeks before. The copies stay on this device and are not synced. Items you delete stay in them until they age out.",
+      table: "Localizable", bundle: CoreL10n.bundle,
+      comment: "Footer under the daily backups switch.")
   }
 
   static var listFooter: String {

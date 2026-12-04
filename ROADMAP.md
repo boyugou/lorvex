@@ -390,15 +390,11 @@ noticed.
   batch bar's Complete and Defer) are about 2.2:1 on white at the default
   contrast setting (the green measured on a capture, the orange computed
   from the system color) and darken only under Increase Contrast.
-- Bringing an item back from a daily backup without an assistant. Each
-  device keeps daily backups (7 days plus 4 weeks), and on the Mac an
-  assistant can compare them with the current data
-  (`compare_with_daily_backup`) and recreate what is gone. Two gaps remain:
-  a person without an assistant has no way to restore one item, because
-  import skips existing records and never revives a deleted one; and the
-  iPhone's backups are reachable only by sharing the file, since the MCP
-  server runs on the Mac. A "Deleted since…" screen in Settings that lists a
-  backup's removed items and recreates the chosen ones would close both.
+- Selective backup recovery for other item types and edited fields.
+  Recover Tasks in Settings already copies individual missing tasks from
+  a device's own backups. On the Mac, assistants can compare every
+  category with `compare_with_daily_backup` and recreate missing items
+  or update changed fields.
 - Disk writes and launch time on a real store. MetricKit on the owner's Mac,
   whose database is 2.5 MB, reported 28.5 MB written on 2026-11-22 and
   10.2 MB on 2026-11-14, against 1.2 to 4.1 MB on three other days, and one

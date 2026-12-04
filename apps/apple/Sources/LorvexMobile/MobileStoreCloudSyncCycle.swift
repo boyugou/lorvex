@@ -136,6 +136,7 @@ extension MobileStore {
       || report.fetchedRecordCount > 0
       || report.inbound.applied > 0
       || report.inbound.deferred > 0
+      || report.inbound.deferredUnknownType > 0
       || report.inbound.remapped > 0
       || report.inbound.drainReplayed > 0
   }

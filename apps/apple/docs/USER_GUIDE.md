@@ -4105,7 +4105,11 @@ The inbound boundary applies decoded CloudKit records through the native
 `Apply.applyEnvelope` registry with typed HLC LWW gates, tombstones,
 redirect-aware pending inbox draining, and conflict logging. Settings shows the
 applied, skipped, deferred, remapped, replayed, and undecodable counts from the
-latest sync pass.
+latest sync pass. Status can remain **Waiting to sync** after an upload
+finishes if this device still has downloaded records awaiting a dependency,
+a compatible app version, or a replacement. On Mac, `get_sync_status`
+reports those deferred and quarantined record versions separately from the
+outbox counts.
 
 ### JSON / CSV / ZIP Export
 

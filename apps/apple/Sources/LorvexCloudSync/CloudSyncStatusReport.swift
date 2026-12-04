@@ -50,12 +50,16 @@ public struct CloudSyncStatusReport: Equatable, Sendable {
     self.pendingCount = pendingCount
   }
 
-  /// Local upload and account state for Settings. A completed cycle can still
-  /// have rejected records, and a device-only changelog never goes to iCloud.
+  /// Local upload, download, and account state for Settings. A completed
+  /// cycle can leave inbound records parked or quarantined.
   public func activity(for queue: SyncStatusSnapshot?) -> CloudSyncActivityState {
     guard mode == .live else { return .disabled }
     guard let queue else { return .checking }
-    if pauseReason != nil || lastPullError != nil || queue.reseedRequired { return .waiting }
+    if pauseReason != nil || lastPullError != nil || queue.reseedRequired
+      || queue.inboundDeferredCount > 0 || queue.inboundQuarantinedCount > 0
+    {
+      return .waiting
+    }
     if accountAvailability == .couldNotDetermine { return .checking }
     guard accountAvailability == .available, queue.cloudWaitingCount == 0 else { return .waiting }
     if queue.cloudOutstandingCount > 0 { return .syncing }

@@ -83,10 +83,10 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  /// Reads the Cloud Sync queue state on its own, without the rest of the
-  /// diagnostics surface.
+  /// Reads the Cloud Sync queue state on its own, including durable inbound
+  /// records that could not be applied.
   ///
-  /// Touches only `sync_outbox` and the two sync checkpoints — no Overview
+  /// Touches only the sync queues, quarantine list, and two checkpoints. No Overview
   /// snapshot, preferences, task/list counts, changelog page, or merged log
   /// stream — so a status surface can re-read it whenever it repaints. The
   /// result is field-for-field the `sync` member ``loadRuntimeDiagnostics()``
@@ -104,7 +104,7 @@ extension SwiftLorvexCoreService {
   static let outboxReadyPredicate =
     "synced_at IS NULL AND disposition IS NULL AND retry_count < \(Outbox.maxRetries)"
 
-  /// Builds the outbox-derived sync status inside an open read.
+  /// Builds the local sync status inside an open read.
   ///
   /// The single definition behind both ``loadSyncStatus()`` and the `sync`
   /// member of ``loadRuntimeDiagnostics()``, so a narrow status refresh and a
@@ -157,6 +157,8 @@ extension SwiftLorvexCoreService {
       failedCount: counts?["failed"] ?? 0,
       cloudOutstandingCount: counts?["cloudOutstanding"] ?? 0,
       cloudWaitingCount: counts?["cloudWaiting"] ?? 0,
+      inboundDeferredCount: Int(try PendingInbox.countPending(db)),
+      inboundQuarantinedCount: try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sync_quarantine_blocklist") ?? 0,
       oldestPendingAt: counts?["oldest"],
       newestPendingAt: counts?["newest"],
       lastSyncedAt: nil,

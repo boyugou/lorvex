@@ -1,9 +1,14 @@
 import Foundation
-import LorvexCore
-import Testing
 import LorvexCloudSync
+import LorvexDomain
+import LorvexSync
+import MCP
+import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
+@testable import LorvexMCPHost
+@testable import LorvexMobile
 
 // MARK: - Status report aggregation
 
@@ -146,4 +151,106 @@ func macCloudStatusTracksRejectedUploadAndRecoveryWhileSettingsIsOpen() async th
   let uploadedAt = try #require(store.cloudSyncStatusReport.lastPushAt)
   await store.handleCompletedCloudSyncReport(.empty)
   #expect(store.cloudSyncStatusReport.lastPushAt == uploadedAt)
+}
+
+@MainActor
+@Test
+func cloudStatusWaitsForIncomingChecklistOnBothPlatforms() async throws {
+  let sender = try makeInMemoryCore()
+  let task = try await sender.createTask(title: "Pack for the trip", notes: "")
+  _ = try await sender.addTaskChecklistItem(taskID: task.id, text: "Bring the adapter")
+  let outgoing = try sender.pendingOutbound().map(\.envelope)
+  let parent = try #require(outgoing.first { $0.entityType == .task && $0.entityId == task.id })
+  let checklist = try #require(outgoing.first { $0.entityType == .taskChecklistItem })
+
+  let receiver = try makeInMemoryCore()
+  let mac = AppStore(core: receiver, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
+                     cloudSyncMode: .live)
+  let mobile = MobileStore(core: receiver, cloudSyncMode: .live)
+  await mac.loadRuntimeDiagnostics()
+  await mobile.refreshSyncStatus()
+  mac.cloudKitAccountAvailability = .available
+
+  let deferred = try receiver.applyFetchedRecords([checklist], parking: [], undecodable: 0)
+  #expect(deferred.deferred == 1)
+  let incomplete = CloudSyncCycleReport(
+    pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 1, inbound: deferred)
+  await mac.handleCompletedCloudSyncReport(incomplete)
+  await mobile.handleEngineCloudSyncReport(incomplete)
+  #expect(mac.cloudSyncStatusReport.pendingCount == 0)
+  #expect(mobile.mobileCloudSyncStatusReport.pendingCount == 0)
+  #expect(mac.runtimeDiagnostics?.sync.inboundDeferredCount == 1)
+  #expect(mobile.syncStatus?.inboundDeferredCount == 1)
+  #expect(mac.cloudSyncStatusReport.activity(for: mac.runtimeDiagnostics?.sync) == .waiting)
+  #expect(mobile.cloudSyncActivityState == .waiting)
+
+  let replayed = try receiver.applyFetchedRecords([parent], parking: [], undecodable: 0)
+  #expect(replayed.drainReplayed == 1)
+  let complete = CloudSyncCycleReport(
+    pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 1, inbound: replayed)
+  await mac.handleCompletedCloudSyncReport(complete)
+  await mobile.handleEngineCloudSyncReport(complete)
+  #expect(mac.runtimeDiagnostics?.sync.inboundDeferredCount == 0)
+  #expect(mobile.syncStatus?.inboundDeferredCount == 0)
+  #expect(mac.cloudSyncStatusReport.activity(for: mac.runtimeDiagnostics?.sync) == .upToDate)
+  #expect(mobile.cloudSyncActivityState == .upToDate)
+}
+
+@MainActor
+@Test
+func quarantinedIncomingVersionsRemainVisibleUntilReplacementArrives() async throws {
+  let sender = try makeInMemoryCore()
+  let task = try await sender.createTask(title: "Review the itinerary", notes: "")
+  let parent = try #require(try sender.pendingOutbound().first { $0.envelope.entityId == task.id }?.envelope)
+  let receiver = try makeInMemoryCore()
+  try receiver.write { db in
+    try db.execute(sql: """
+      INSERT INTO sync_quarantine_blocklist (entity_type, entity_id, version, quarantined_at)
+      VALUES ('task', ?, '1711234567891_0000_b1c2d3e4b1c2d3e4', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+             ('task', ?, '1711234567891_0001_b1c2d3e4b1c2d3e4', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      """, arguments: [task.id, task.id])
+  }
+
+  let bridge = CoreBridgeClient(databasePath: nil, service: receiver)
+  let registry = ToolRegistry(coreBridge: bridge)
+  let mobile = MobileStore(core: receiver, cloudSyncMode: .live)
+  await mobile.refreshSyncStatus()
+  await mobile.handleEngineCloudSyncReport(.empty)
+  #expect(mobile.cloudSyncActivityState == .waiting)
+
+  let blocked = try await mcpRegistryCall(registry, tool: "get_sync_status")
+  #expect(blocked.structuredContent?.objectValue?["inbound_deferred_count"] == .int(0))
+  #expect(blocked.structuredContent?.objectValue?["inbound_quarantined_count"] == .int(2))
+  #expect(blocked.structuredContent?.objectValue?["pending_count"] == .int(0))
+
+  let replacement = try receiver.applyFetchedRecords([parent], parking: [], undecodable: 0)
+  #expect(replacement.applied == 1)
+  await mobile.handleEngineCloudSyncReport(.init(
+    pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 1, inbound: replacement))
+  #expect(mobile.cloudSyncActivityState == .upToDate)
+  let recovered = try await mcpRegistryCall(registry, tool: "get_sync_status")
+  #expect(recovered.structuredContent?.objectValue?["inbound_quarantined_count"] == .int(0))
+}
+
+@MainActor
+@Test
+func mobileStatusRefreshesWhenACycleOnlyParksAnUnknownRecord() async throws {
+  let receiver = try makeInMemoryCore()
+  let mobile = MobileStore(core: receiver, cloudSyncMode: .live)
+  await mobile.refreshSyncStatus()
+  await mobile.handleEngineCloudSyncReport(.empty)
+  #expect(mobile.cloudSyncActivityState == .upToDate)
+
+  let raw = RawEnvelopeFields(
+    entityType: "future_planning_record", entityId: "01966a3f-7c8b-7d4e-8f3a-00000000a702",
+    operation: "upsert", version: "1711234567891_0000_b1c2d3e4b1c2d3e4",
+    payloadSchemaVersion: LorvexVersion.payloadSchemaVersion + 1,
+    payload: #"{"future_field":"retained"}"#, deviceId: "future-device")
+  let parked = try receiver.applyFetchedRecords([], parking: [raw], undecodable: 0)
+  #expect(parked.deferredUnknownType == 1)
+  #expect(!parked.canonicalStateChanged)
+  await mobile.handleEngineCloudSyncReport(.init(
+    pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 0, inbound: parked))
+  #expect(mobile.syncStatus?.inboundDeferredCount == 1)
+  #expect(mobile.cloudSyncActivityState == .waiting)
 }

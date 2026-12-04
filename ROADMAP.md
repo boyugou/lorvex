@@ -271,8 +271,6 @@ person living with the app, and then a decision.
   bookkeeping is not a field restore), and habits and lists. A record whose
   snapshot exceeds the 4000-byte log cap (long notes) cannot be undone from
   the log alone.
-- Quick add: Vietnamese "3 giờ 15 phút"
-  reads as 195 minutes; the Romanian reader drops English "in 15 min".
 - Locale follow-ups: weekday and Siri list joins, a few English strings
   outside the catalogs, and the week's first day.
 - Calendar:

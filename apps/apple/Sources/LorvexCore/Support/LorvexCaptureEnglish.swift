@@ -55,6 +55,7 @@ extension LorvexCaptureVocabulary {
     LorvexCaptureVocabulary(
       priority: [Rule(pattern: englishPriorityPattern, read: englishPriority)],
       dateRange: [Rule(pattern: englishDateRangePattern, read: englishDateRange)],
+      keptInTitle: [Rule(pattern: englishRelativeClockPattern) { _ in true }],
       length: [Rule(pattern: englishLengthPattern) { englishLength($0, readsHoursWithH: readsHoursWithH) }],
       time: [
         Rule(pattern: englishRangePattern, read: englishRange),
@@ -87,11 +88,23 @@ extension LorvexCaptureVocabulary {
 
   // MARK: - Length
 
-  /// "1h30m", "20 min", "1.5h", "20m", "half an hour", each optionally after
-  /// "for". Groups: 1 and 2 the hours and minutes of "1h30m"; 3 an amount,
-  /// with its unit in 4 (a word) or 5 (a letter); 6 half an hour.
+  /// Groups: 1 and 2 the hours and minutes of "1h30m"; 3 an amount,
+  /// with its unit in 4 (a word) or 5 (a letter).
+  private static let englishNumericLength =
+    #"(\d+)\s*h\s*(\d+)\s*m(?:in)?|(\d+(?:\.\d+)?)(?:\s*(minutes|minute|mins|min|hours|hour|hrs|hr)|(m|h))"#
+
+  /// A duration may have "for" before it. Group 6 is "half an hour".
   private static let englishLengthPattern =
-    #"(?<![\p{Latin}\p{N}.])(?:for\s+)?(?:(\d+)\s*h\s*(\d+)\s*m(?:in)?|(\d+(?:\.\d+)?)(?:\s*(minutes|minute|mins|min|hours|hour|hrs|hr)|(m|h)))(?![\p{Latin}\p{N}])|(?<![\p{Latin}\p{N}])(?:for\s+)?(half an hour)(?![\p{Latin}\p{N}])"#
+    #"(?<![\p{Latin}\p{N}.])(?:for\s+)?(?:\#(englishNumericLength))(?![\p{Latin}\p{N}])|(?<![\p{Latin}\p{N}])(?:for\s+)?(half an hour)(?![\p{Latin}\p{N}])"#
+
+  /// A clock offset has no start time without a reference instant. Claim its
+  /// whole span before any duration or clock reader can take just the amount.
+  private static let englishRelativeClockPattern: String = {
+    let compound = #"\d+\s*(?:hours?|hrs?|h)\s+(?:and\s+)?\d+\s*(?:minutes?|mins?|m)"#
+    let rangeLead = #"(?:\d+(?:\.\d+)?\s*(?:[-–—]|\s+to\s+)\s*)?"#
+    let amount = #"(?:\#(compound)|\d+\s*h\s*\d{1,2}|\#(englishNumericLength)|half an hour)"#
+    return #"\#(latinStart)(?:(?:in|within|after)\s+\#(rangeLead)\#(amount)|\#(rangeLead)\#(amount)\s+(?:from\s+now|later|ago))\#(latinEnd)"#
+  }()
 
   /// The length a match names. Without `readsHoursWithH`, an hour count
   /// written with the letter h ("2h", "1h30m") names none.

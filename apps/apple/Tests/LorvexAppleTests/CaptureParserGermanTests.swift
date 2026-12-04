@@ -876,9 +876,11 @@ struct CaptureParserGermanTests {
     #expect(before.estimatedMinutes == 30)
     #expect(before.recurrence == TaskRecurrenceRule(freq: .daily))
     #expect(before.title == "Lesen")
-    // In English alone a moment "in 15 min" is a length; with German it stays whole.
-    #expect(parse("Call in 15 min", languages: ["en"]).estimatedMinutes == 15)
-    #expect(parse("Call in 15 min").estimatedMinutes == nil)
+    // The offset stays whole whether German is enabled or not.
+    let englishOffset = parse("Call in 15 min", languages: ["en"])
+    #expect(englishOffset.title == "Call in 15 min")
+    #expect(englishOffset.estimatedMinutes == nil)
+    #expect(parse("Call in 15 min") == englishOffset)
   }
 
   // MARK: - Repeats

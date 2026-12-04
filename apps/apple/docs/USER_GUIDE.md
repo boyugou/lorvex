@@ -299,6 +299,10 @@ When a line names two days, two times, or two lengths, the first one counts
 and the later one stays in the title: "明天准备周五的汇报" plans "准备周五的汇报"
 for tomorrow.
 
+“Call in 15 min” keeps the time offset in the title. To add a duration estimate,
+type “Call for 15 min.” To schedule the call, type a clock time like “Call at
+3:15 PM.”
+
 Japanese and Korean words are read too when Japanese or Korean is among your
 device's preferred languages (Language & Region in Settings). Japanese needs
 no spaces, and the particle after a day or a time goes with it: "金曜日に資料を送る"

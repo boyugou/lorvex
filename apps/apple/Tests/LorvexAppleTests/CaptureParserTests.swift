@@ -23,6 +23,26 @@ func captureParserReadsDayLengthAndList() {
   #expect(result.phrases.map(\.text) == ["tomorrow", "20 min", "#offsite2026"])
 }
 
+@Test("Relative clock phrases stay in the title without setting an estimate")
+func captureParserKeepsRelativeClockPhrases() {
+  for text in [
+    "Call in 15 min", "Check in 1h30m", "Call within 2 hours", "Call after half an hour",
+    "Call 15 min from now", "Call 2 hours later", "Called 15 min ago",
+    "Call in 1 hour and 20 minutes", "Call in 10–15 min", "Call in 10 to 15 min",
+  ] {
+    let result = parse(text)
+    #expect(result.title == text)
+    #expect(result.estimatedMinutes == nil)
+    #expect(result.startMinutes == nil)
+  }
+  let mixed = parse("Call tomorrow at noon for 15 min after 2 hours")
+  #expect(mixed.title == "Call after 2 hours")
+  #expect(mixed.plannedDayOffset == 1)
+  #expect(mixed.startMinutes == 12 * 60)
+  #expect(mixed.estimatedMinutes == 15)
+  #expect(parse("Call in 2 days").plannedDayOffset == 2)
+}
+
 @Test
 func captureParserPreservesTypedTextWhileMatchingComposedLetters() throws {
   let title = "🧑🏽‍💻 Cafe\u{301}"

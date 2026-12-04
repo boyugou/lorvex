@@ -1289,14 +1289,13 @@ struct CaptureParserRomanianTests {
     let clock = parse("Meet at 15h", languages: ["en", "ro"])
     #expect(clock.estimatedMinutes == 15 * 60)
     #expect(clock.startMinutes == nil)
-    // "În 15 min" is a moment in Romanian, so beside it English's "in 15 min" is no length.
-    let alone = parse("Call in 15 min", languages: ["en"])
-    #expect(alone.estimatedMinutes == 15)
-    #expect(alone.title == "Call in")
-    for languages in [["en", "ro"], ["ro", "en"]] {
-      let beside = parse("Call in 15 min", languages: languages)
-      #expect(beside.estimatedMinutes == nil, "\(languages)")
-      #expect(beside.title == "Call in 15 min", "\(languages): title")
+    for phrase in ["Call in 15 min", "Call in 1h30m", "Call 15 min from now"] {
+      let alone = parse(phrase, languages: ["en"])
+      #expect(alone.estimatedMinutes == nil)
+      #expect(alone.title == phrase)
+      for languages in [["en", "ro"], ["ro", "en"]] {
+        #expect(parse(phrase, languages: languages) == alone, "\(phrase) \(languages)")
+      }
     }
     // A line may mix both languages.
     let mixed = parse("Call mom mâine at 3pm", languages: ["en", "ro"])

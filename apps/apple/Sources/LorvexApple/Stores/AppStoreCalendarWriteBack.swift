@@ -14,7 +14,8 @@ extension AppStore {
     _ event: CalendarTimelineEvent, notesPatch: EventKitNotesPatch,
     taskID: String?, operation: String,
     lorvexEventID: String? = nil,
-    target: EventKitWriteTarget = .lorvexDefault
+    target: EventKitWriteTarget = .lorvexDefault,
+    previousDays: [String] = []
   ) async -> Bool {
     let replacementNotes: String?
     switch notesPatch {
@@ -49,7 +50,9 @@ extension AppStore {
         location: export.location,
         notesPatch: notesPatch,
         recurrence: export.recurrence,
-        target: target)
+        target: target,
+        timeZone: export.timeZone,
+        previousDays: previousDays)
       lastCalendarExportReport = .succeeded(
         operation: operation, eventCount: 1, eventID: resolvedEventID)
       return true

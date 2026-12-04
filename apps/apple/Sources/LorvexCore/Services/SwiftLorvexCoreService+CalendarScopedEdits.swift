@@ -76,7 +76,7 @@ extension SwiftLorvexCoreService {
 
   struct DecisionSweepResult {
     var deletedAny = false
-    var invalidatedReplacementEventIDs: [String] = []
+    var invalidatedReplacementEventDays: [String: String] = [:]
   }
 
   /// Delete every locally-known decision row linked to `seriesId` matching
@@ -102,7 +102,7 @@ extension SwiftLorvexCoreService {
     }
     let rows = try Row.fetchAll(
       db,
-      sql: "SELECT id, occurrence_state FROM calendar_events "
+      sql: "SELECT id, occurrence_state, start_date FROM calendar_events "
         + "WHERE series_id = ?\(predicate) ORDER BY id",
       arguments: StatementArguments(arguments))
     var result = DecisionSweepResult()
@@ -112,7 +112,7 @@ extension SwiftLorvexCoreService {
       if try deleteCalendarEventRowInline(db, hlc: hlc, deviceId: deviceId, id: id) {
         result.deletedAny = true
         if state == CalendarOccurrenceState.replacement.rawValue {
-          result.invalidatedReplacementEventIDs.append(id)
+          result.invalidatedReplacementEventDays[id] = row["start_date"]
         }
       }
     }

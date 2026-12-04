@@ -247,7 +247,8 @@ extension AppStore {
       recurrenceWasEdited: calendarDraftStorage.draftCalendarRecurrenceWasEdited,
       recurrenceBaseline: calendarDraftStorage.draftCalendarRecurrenceBaseline,
       editBaseline: calendarDraftStorage.draftCalendarEditBaseline,
-      targetCalendarID: draftCalendarTargetCalendarID)
+      targetCalendarID: draftCalendarTargetCalendarID,
+      targetCalendarWasEdited: calendarDraftStorage.targetCalendarWasEdited)
   }
 
   /// Restore the draft stashed by ``stashCalendarDraftForCreate()`` (a no-op when
@@ -265,6 +266,7 @@ extension AppStore {
     calendarDraftStorage.draftCalendarRecurrenceWasEdited = stashed.recurrenceWasEdited
     calendarDraftStorage.draftCalendarRecurrenceBaseline = stashed.recurrenceBaseline
     calendarDraftStorage.draftCalendarEditBaseline = stashed.editBaseline
-    draftCalendarTargetCalendarID = stashed.targetCalendarID
+    calendarDraftStorage.draftCalendarTargetCalendarID = stashed.targetCalendarID
+    calendarDraftStorage.targetCalendarWasEdited = stashed.targetCalendarWasEdited
   }
 }

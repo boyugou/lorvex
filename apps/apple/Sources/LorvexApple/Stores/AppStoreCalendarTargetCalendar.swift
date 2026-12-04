@@ -24,13 +24,21 @@ extension AppStore {
   /// the event form's calendar picker.
   var draftCalendarTargetCalendarID: String? {
     get { calendarDraftStorage.draftCalendarTargetCalendarID }
-    set { calendarDraftStorage.draftCalendarTargetCalendarID = newValue }
+    set {
+      calendarDraftStorage.draftCalendarTargetCalendarID = newValue
+      calendarDraftStorage.targetCalendarWasEdited = true
+    }
   }
 
-  /// The draft's calendar choice as an ``EventKitWriteTarget`` for the write
-  /// path: a concrete id targets that calendar, nil the dedicated Lorvex one.
   var draftEventKitWriteTarget: EventKitWriteTarget {
     draftCalendarTargetCalendarID.map(EventKitWriteTarget.calendar(id:)) ?? .lorvexDefault
+  }
+
+  /// Keep the calendar where the existing mirror lives unless the user
+  /// explicitly picked one. Picker prefill can still be loading or can belong
+  /// to a detached occurrence when the action edits its whole series.
+  var draftExistingEventKitWriteTarget: EventKitWriteTarget {
+    calendarDraftStorage.targetCalendarWasEdited ? draftEventKitWriteTarget : .keepExisting
   }
 
   /// Readable EventKit calendars for the mirror include/exclude settings list.
@@ -60,11 +68,12 @@ extension AppStore {
       guard event.editable, let eventKitCoordinator else { return }
       // A replacement has its own mirror. A natural occurrence uses the master.
       let mirrorID = event.occurrenceState == .replacement ? event.id : event.eventID
-      let resolved = await eventKitCoordinator.lorvexEventCalendarID(lorvexEventID: mirrorID)
+      let resolved = await eventKitCoordinator.lorvexEventCalendarID(
+        lorvexEventID: mirrorID, dayHint: event.startDate)
       guard selectedCalendarEventID == event.id,
         calendarDraftStorage.targetCalendarRevision == revision
       else { return }
-      draftCalendarTargetCalendarID = resolved
+      calendarDraftStorage.draftCalendarTargetCalendarID = resolved
     }
   }
 }

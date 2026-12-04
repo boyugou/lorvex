@@ -43,10 +43,7 @@ extension AppStore {
         scope: scope.rawValue,
         updates: updates
       )
-      await mirrorScopedEditToEventKit(
-        result, scope: scope, eventID: event.eventID,
-        occurrenceDate: event.scopedOccurrenceStartDate,
-        notes: result.replacementEvent?.notes)
+      await mirrorScopedEditToEventKit(result, scope: scope, addressedEvent: event)
       try await refreshCurrentCalendarTimeline()
       draftCalendarTitle = ""
       draftCalendarLocation = ""
@@ -79,9 +76,7 @@ extension AppStore {
         occurrenceDate: occurrenceDate,
         scope: scope.rawValue
       )
-      await mirrorScopedDeleteToEventKit(
-        result, scope: scope, eventID: event.eventID,
-        occurrenceDate: event.scopedOccurrenceStartDate)
+      await mirrorScopedDeleteToEventKit(result, scope: scope, addressedEvent: event)
       try await refreshCurrentCalendarTimeline()
     }
   }
@@ -94,14 +89,14 @@ extension AppStore {
   private func mirrorScopedEditToEventKit(
     _ result: ScopedCalendarEventEditResult,
     scope: CalendarEventEditScope,
-    eventID: String,
-    occurrenceDate: Date?,
-    notes: String?
+    addressedEvent: CalendarTimelineEvent
   ) async {
     guard eventKitCoordinator != nil, !result.noop,
       let replacement = result.replacementEvent
     else { return }
-    let seriesID = result.seriesID ?? eventID
+    let seriesID = result.seriesID ?? addressedEvent.eventID
+    let occurrenceDate = addressedEvent.scopedOccurrenceStartDate
+    let notes = replacement.notes
     if scope == .thisAndFollowing {
       guard let coordinator = eventKitCoordinator,
         let occurrenceDate
@@ -124,9 +119,10 @@ extension AppStore {
         _ = try await coordinator.replaceFutureWriteBack(
           originalLorvexEventID: seriesID,
           occurrenceDate: occurrenceDate,
+          occurrenceDay: addressedEvent.occurrenceDate,
           replacement: export,
           replacementLorvexEventID: replacement.id,
-          target: draftEventKitWriteTarget)
+          target: draftExistingEventKitWriteTarget)
         lastCalendarExportReport = .succeeded(
           operation: "eventkit-scope-edit", eventCount: 1, eventID: replacement.id)
       } catch {
@@ -134,10 +130,16 @@ extension AppStore {
         return
       }
       await removeInvalidatedReplacementMirrors(
-        result.invalidatedReplacementEventIDs, coordinator: coordinator)
+        result.invalidatedReplacementEventIDs, days: result.invalidatedReplacementEventDays,
+        coordinator: coordinator)
       return
     }
 
+    let previousDays = scope == .allEvents
+      ? addressedEvent.seriesMirrorDayHints(seriesStartDay: result.previousSeriesStartDay)
+      : [addressedEvent.startDate]
+    let target = scope == .thisEvent && addressedEvent.occurrenceState != .replacement
+      ? draftEventKitWriteTarget : draftExistingEventKitWriteTarget
     // Never remove the old EventKit occurrence/series unless its replacement
     // was written successfully. The Lorvex database remains authoritative, but
     // a failed best-effort mirror must not turn a visible old event into data
@@ -147,14 +149,16 @@ extension AppStore {
         replacement, notesPatch: .replace(notes), taskID: nil,
         operation: "eventkit-scope-edit",
         lorvexEventID: replacement.id,
-        target: draftEventKitWriteTarget)
+        target: target, previousDays: previousDays)
     else { return }
     if scope == .thisEvent {
-      await removeScopedOccurrenceFromEventKit(eventID: seriesID, occurrenceDate: occurrenceDate)
+      await removeScopedOccurrenceFromEventKit(
+        eventID: seriesID, occurrenceDate: occurrenceDate, occurrenceDay: addressedEvent.occurrenceDate)
     }
     if let coordinator = eventKitCoordinator {
       await removeInvalidatedReplacementMirrors(
-        result.invalidatedReplacementEventIDs, coordinator: coordinator)
+        result.invalidatedReplacementEventIDs, days: result.invalidatedReplacementEventDays,
+        coordinator: coordinator)
     }
   }
 
@@ -164,37 +168,42 @@ extension AppStore {
   private func mirrorScopedDeleteToEventKit(
     _ result: ScopedCalendarEventDeleteResult,
     scope: CalendarEventEditScope,
-    eventID: String,
-    occurrenceDate: Date?
+    addressedEvent: CalendarTimelineEvent
   ) async {
     guard !result.noop, let coordinator = eventKitCoordinator else { return }
     guard await coordinator.integrationEnabled() else {
       lastCalendarExportReport = .skipped(operation: "eventkit-scope-delete")
       return
     }
-    let seriesID = result.seriesID ?? eventID
+    let seriesID = result.seriesID ?? addressedEvent.eventID
+    let occurrenceDate = addressedEvent.scopedOccurrenceStartDate
     if scope == .thisEvent {
-      await removeScopedOccurrenceFromEventKit(eventID: seriesID, occurrenceDate: occurrenceDate)
+      await removeScopedOccurrenceFromEventKit(
+        eventID: seriesID, occurrenceDate: occurrenceDate, occurrenceDay: addressedEvent.occurrenceDate)
       await removeInvalidatedReplacementMirrors(
-        result.invalidatedReplacementEventIDs, coordinator: coordinator)
+        result.invalidatedReplacementEventIDs, days: result.invalidatedReplacementEventDays,
+        coordinator: coordinator)
       return
     }
     if scope == .allEvents {
       do {
-        try await coordinator.removeWriteBack(taskID: nil, lorvexEventID: seriesID)
+        try await coordinator.removeWriteBack(
+          taskID: nil, lorvexEventID: seriesID,
+          dayHints: addressedEvent.seriesMirrorDayHints(seriesStartDay: result.previousSeriesStartDay))
         lastCalendarExportReport = .succeeded(operation: "eventkit-scope-delete", eventCount: 1)
       } catch {
         lastCalendarExportReport = .failed(operation: "eventkit-scope-delete", error: error)
         return
       }
       await removeInvalidatedReplacementMirrors(
-        result.invalidatedReplacementEventIDs, coordinator: coordinator)
+        result.invalidatedReplacementEventIDs, days: result.invalidatedReplacementEventDays,
+        coordinator: coordinator)
       return
     }
     guard let occurrenceDate else { return }
     do {
       try await coordinator.removeFutureWriteBack(
-        lorvexEventID: seriesID, occurrenceDate: occurrenceDate)
+        lorvexEventID: seriesID, occurrenceDate: occurrenceDate, occurrenceDay: addressedEvent.occurrenceDate)
       lastCalendarExportReport = .succeeded(
         operation: "eventkit-scope-delete", eventCount: 1, eventID: seriesID)
     } catch {
@@ -202,15 +211,17 @@ extension AppStore {
       return
     }
     await removeInvalidatedReplacementMirrors(
-      result.invalidatedReplacementEventIDs, coordinator: coordinator)
+      result.invalidatedReplacementEventIDs, days: result.invalidatedReplacementEventDays,
+      coordinator: coordinator)
   }
 
   private func removeInvalidatedReplacementMirrors(
-    _ ids: [String], coordinator: EventKitCoordinator
+    _ ids: [String], days: [String: String], coordinator: EventKitCoordinator
   ) async {
     for id in Set(ids).sorted() {
       do {
-        try await coordinator.removeWriteBack(taskID: nil, lorvexEventID: id)
+        try await coordinator.removeWriteBack(
+          taskID: nil, lorvexEventID: id, dayHints: days[id].map { [$0] } ?? [])
       } catch {
         lastCalendarExportReport = .failed(
           operation: "eventkit-scope-replacement-delete", error: error)
@@ -218,11 +229,13 @@ extension AppStore {
     }
   }
 
-  private func removeScopedOccurrenceFromEventKit(eventID: String, occurrenceDate: Date?) async {
+  private func removeScopedOccurrenceFromEventKit(
+    eventID: String, occurrenceDate: Date?, occurrenceDay: String?
+  ) async {
     guard let coordinator = eventKitCoordinator, let occurrenceDate else { return }
     do {
       try await coordinator.removeOccurrenceWriteBack(
-        lorvexEventID: eventID, occurrenceDate: occurrenceDate)
+        lorvexEventID: eventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
       lastCalendarExportReport = .succeeded(
         operation: "eventkit-scope-occurrence-delete", eventCount: 1, eventID: eventID)
     } catch {
@@ -233,11 +246,23 @@ extension AppStore {
 }
 
 extension CalendarTimelineEvent {
+  fileprivate func seriesMirrorDayHints(seriesStartDay: String?) -> [String] {
+    let day = occurrenceState == .replacement ? occurrenceDate ?? startDate : startDate
+    guard let seriesStartDay, seriesStartDay != day else { return [day] }
+    return [day, seriesStartDay]
+  }
+
   fileprivate var scopedOccurrenceStartDate: Date? {
     var occurrence = self
     let timing = CalendarEventTiming(event: self, fallbackDay: .distantPast).storing(for: self)
     occurrence.startDate = occurrenceDate ?? timing.startDate
     occurrence.startTime = timing.startTime
+    if occurrenceState == .replacement {
+      // A replacement can display a different day from its original series slot.
+      occurrence.projection = nil
+      occurrence.endDate = nil
+      occurrence.endTime = nil
+    }
     return CalendarEventExport(event: occurrence, notes: nil)?.startDate
   }
 }

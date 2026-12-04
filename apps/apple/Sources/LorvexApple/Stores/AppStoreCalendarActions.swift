@@ -28,7 +28,8 @@ extension AppStore {
     calendarDraftStorage.draftCalendarRecurrenceWasEdited = false
     // Default to the Lorvex calendar; the edit-open path resolves the mirror's
     // actual calendar asynchronously (`resolveDraftTargetCalendar(for:)`).
-    draftCalendarTargetCalendarID = nil
+    calendarDraftStorage.draftCalendarTargetCalendarID = nil
+    calendarDraftStorage.targetCalendarWasEdited = false
     calendarDraftStorage.draftCalendarEditBaseline =
       AppStoreCalendarDraftStorage.CalendarEditBaseline(
         title: draftCalendarTitle.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -57,7 +58,8 @@ extension AppStore {
     calendarDraftStorage.draftCalendarRecurrenceWasEdited = false
     calendarDraftStorage.draftCalendarRecurrenceBaseline = .known(nil)
     calendarDraftStorage.draftCalendarEditBaseline = nil
-    draftCalendarTargetCalendarID = nil
+    calendarDraftStorage.draftCalendarTargetCalendarID = nil
+    calendarDraftStorage.targetCalendarWasEdited = false
   }
 
   func createDraftCalendarEvent() async {
@@ -146,7 +148,7 @@ extension AppStore {
       await writeBackToEventKit(
         updated, notesPatch: .replace(mirroredNotes.trimmedNilIfEmpty), taskID: nil,
         operation: "eventkit-update",
-        target: draftEventKitWriteTarget)
+        target: draftExistingEventKitWriteTarget, previousDays: [event.startDate])
       try await refreshCurrentCalendarTimeline()
       draftCalendarTitle = ""
       draftCalendarLocation = ""
@@ -225,7 +227,7 @@ extension AppStore {
       let notesPatch: EventKitNotesPatch = notes.map { .replace($0.trimmedNilIfEmpty) } ?? .preserve
       await writeBackToEventKit(
         updated, notesPatch: notesPatch, taskID: nil, operation: "eventkit-reschedule",
-        target: .keepExisting)
+        target: .keepExisting, previousDays: [event.startDate])
       try await refreshCurrentCalendarTimeline()
       registerEventTimingUndo(
         eventID: event.eventID, undo: previous, redo: timing, undoManager: undoManager)
@@ -284,7 +286,7 @@ extension AppStore {
     )
     await writeBackToEventKit(
       updated, notesPatch: .preserve, taskID: nil, operation: "eventkit-reschedule",
-      target: .keepExisting)
+      target: .keepExisting, previousDays: [stored.startDate])
     try await refreshCurrentCalendarTimeline()
   }
 
@@ -295,7 +297,8 @@ extension AppStore {
       if let coordinator = eventKitCoordinator {
         do {
           if await coordinator.integrationEnabled() {
-            try await coordinator.removeWriteBack(taskID: nil, lorvexEventID: event.eventID)
+            try await coordinator.removeWriteBack(
+              taskID: nil, lorvexEventID: event.eventID, dayHints: [event.startDate])
             lastCalendarExportReport = .succeeded(operation: "eventkit-delete", eventCount: 1)
           } else {
             lastCalendarExportReport = .skipped(operation: "eventkit-delete")

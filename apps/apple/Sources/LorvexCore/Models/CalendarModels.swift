@@ -326,6 +326,9 @@ public struct ScopedCalendarEventEditResult: Sendable {
   /// layers use these ids to remove their corresponding one-off artifacts only
   /// after any surviving/replacement series has been written successfully.
   public var invalidatedReplacementEventIDs: [String]
+  /// The pre-edit local start day by replacement ID, for locating each mirror.
+  public var invalidatedReplacementEventDays: [String: String]
+  public var previousSeriesStartDay: String?
   public var noop: Bool
 
   public init(
@@ -333,12 +336,17 @@ public struct ScopedCalendarEventEditResult: Sendable {
     originalEvent: CalendarTimelineEvent? = nil,
     replacementEvent: CalendarTimelineEvent? = nil,
     invalidatedReplacementEventIDs: [String] = [],
+    invalidatedReplacementEventDays: [String: String] = [:],
+    previousSeriesStartDay: String? = nil,
     noop: Bool = false
   ) {
     self.seriesID = seriesID
     self.originalEvent = originalEvent
     self.replacementEvent = replacementEvent
-    self.invalidatedReplacementEventIDs = invalidatedReplacementEventIDs
+    self.invalidatedReplacementEventIDs = invalidatedReplacementEventIDs.isEmpty
+      ? invalidatedReplacementEventDays.keys.sorted() : invalidatedReplacementEventIDs
+    self.invalidatedReplacementEventDays = invalidatedReplacementEventDays
+    self.previousSeriesStartDay = previousSeriesStartDay
     self.noop = noop
   }
 }
@@ -349,17 +357,25 @@ public struct ScopedCalendarEventDeleteResult: Sendable {
   public var event: CalendarTimelineEvent?
   /// Materialized replacement-decision rows made obsolete by the delete scope.
   public var invalidatedReplacementEventIDs: [String]
+  /// The pre-delete local start day by replacement ID, for locating each mirror.
+  public var invalidatedReplacementEventDays: [String: String]
+  public var previousSeriesStartDay: String?
   public var noop: Bool
 
   public init(
     seriesID: String? = nil,
     event: CalendarTimelineEvent? = nil,
     invalidatedReplacementEventIDs: [String] = [],
+    invalidatedReplacementEventDays: [String: String] = [:],
+    previousSeriesStartDay: String? = nil,
     noop: Bool = false
   ) {
     self.seriesID = seriesID
     self.event = event
-    self.invalidatedReplacementEventIDs = invalidatedReplacementEventIDs
+    self.invalidatedReplacementEventIDs = invalidatedReplacementEventIDs.isEmpty
+      ? invalidatedReplacementEventDays.keys.sorted() : invalidatedReplacementEventIDs
+    self.invalidatedReplacementEventDays = invalidatedReplacementEventDays
+    self.previousSeriesStartDay = previousSeriesStartDay
     self.noop = noop
   }
 }

@@ -337,7 +337,7 @@ func appStoreFollowingEditUsesOneAtomicFutureSeriesReplacement() async throws {
   #expect(call.replacement.title == "New cadence")
   #expect(call.replacement.notes == "Keep existing EventKit notes")
   #expect(call.replacement.recurrence?.contains(#""FREQ":"DAILY""#) == true)
-  #expect(call.target == .lorvexDefault)
+  #expect(call.target == .keepExisting)
   #expect(await access.recordedWrites().isEmpty)
   #expect(await access.recordedDeletes().isEmpty)
   #expect(await access.recordedOccurrenceRemovals().isEmpty)

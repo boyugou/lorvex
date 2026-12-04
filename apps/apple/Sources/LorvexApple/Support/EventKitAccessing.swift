@@ -108,7 +108,7 @@ protocol EventKitAccessing: Sendable {
   /// `nil` when the mirror is in the dedicated Lorvex calendar (the picker's
   /// default), when the event has no resolvable mirror, when its calendar is no
   /// longer writable, or when read access is not granted — never throws.
-  func lorvexEventCalendarID(lorvexEventID: String) async -> String?
+  func lorvexEventCalendarID(lorvexEventID: String, dayHint: String?) async -> String?
 
   /// Resolve the origin calendar (title + account) of a system-calendar event by
   /// its stable key (external or event identifier), for inspector display.
@@ -141,7 +141,8 @@ protocol EventKitAccessing: Sendable {
   /// otherwise a new event is created. Updating an existing recurring mirror is a
   /// whole-series edit — it rewrites every occurrence via `EKSpan.futureEvents`
   /// on the series' first occurrence, never detaching a single one. Returns the
-  /// stable provider event key.
+  /// stable provider event key. `previousDays` are the event's day labels before
+  /// the edit, so a move can locate its mirror at the old date.
   func upsertLorvexEvent(
     existingKey: String?,
     title: String,
@@ -152,7 +153,9 @@ protocol EventKitAccessing: Sendable {
     notesPatch: EventKitNotesPatch,
     recurrence: String?,
     lorvexEventID: String,
-    target: EventKitWriteTarget
+    target: EventKitWriteTarget,
+    timeZone: TimeZone?,
+    previousDays: [String]
   ) async throws -> EventKitWriteResult
 
   /// Atomically split a mirrored recurring series at `occurrenceDate` and turn
@@ -165,6 +168,7 @@ protocol EventKitAccessing: Sendable {
   func replaceFutureLorvexEventSeries(
     originalLorvexEventID: String,
     occurrenceDate: Date,
+    occurrenceDay: String?,
     replacement: CalendarEventExport,
     replacementLorvexEventID: String,
     target: EventKitWriteTarget
@@ -179,20 +183,22 @@ protocol EventKitAccessing: Sendable {
   /// Delete the Lorvex-calendar event whose notes carry the marker for
   /// `lorvexEventID` (used when no provider key was cached). A recurring mirror
   /// deletes the entire series. No-op when absent.
-  func deleteLorvexEvent(lorvexEventID: String) async throws
+  func deleteLorvexEvent(lorvexEventID: String, dayHints: [String]) async throws
 
   /// Remove one occurrence of the mirrored recurring Lorvex event by writing an
   /// EventKit `.thisEvent` exception. This is the single-occurrence counterpart
   /// to `deleteLorvexEvent`, which removes the whole series. No-op when the
   /// occurrence is absent.
-  func removeLorvexEventOccurrence(lorvexEventID: String, occurrenceDate: Date) async throws
+  func removeLorvexEventOccurrence(
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String?
+  ) async throws
 
   /// Remove the addressed occurrence and every later occurrence from a
   /// recurring mirror with one native `EKSpan.futureEvents` operation. This is
   /// the EventKit adapter for Lorvex's durable `this_and_following` cutover;
   /// provider-side truncation is never written back into Lorvex recurrence.
   func removeFutureLorvexEventSeries(
-    lorvexEventID: String, occurrenceDate: Date
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String?
   ) async throws
 }
 
@@ -214,7 +220,8 @@ extension EventKitAccessing {
     try await upsertLorvexEvent(
       existingKey: existingKey, title: title, start: start, end: end,
       isAllDay: isAllDay, location: location, notesPatch: .replace(notes),
-      recurrence: recurrence, lorvexEventID: lorvexEventID, target: target)
+      recurrence: recurrence, lorvexEventID: lorvexEventID, target: target,
+      timeZone: nil, previousDays: [])
   }
 }
 

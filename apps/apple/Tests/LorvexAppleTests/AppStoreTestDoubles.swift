@@ -246,7 +246,7 @@ actor FakeEventKitAccess: EventKitAccessing {
     return writableCalendarResult
   }
 
-  func lorvexEventCalendarID(lorvexEventID: String) async -> String? {
+  func lorvexEventCalendarID(lorvexEventID: String, dayHint: String?) async -> String? {
     guard readAccessGranted else { return nil }
     calendarIDLookups.append(lorvexEventID)
     return lorvexEventCalendarIDResult
@@ -287,7 +287,9 @@ actor FakeEventKitAccess: EventKitAccessing {
     existingKey: String?, title: String, start: Date, end: Date,
     isAllDay: Bool, location: String?, notesPatch: EventKitNotesPatch,
     recurrence: String?, lorvexEventID: String,
-    target: EventKitWriteTarget = .lorvexDefault
+    target: EventKitWriteTarget = .lorvexDefault,
+    timeZone: TimeZone?,
+    previousDays: [String]
   ) async throws -> EventKitWriteResult {
     if let upsertError { throw upsertError }
     writes.append((key: existingKey, title: title, lorvexID: lorvexEventID))
@@ -301,6 +303,7 @@ actor FakeEventKitAccess: EventKitAccessing {
   func replaceFutureLorvexEventSeries(
     originalLorvexEventID: String,
     occurrenceDate: Date,
+    occurrenceDay: String?,
     replacement: CalendarEventExport,
     replacementLorvexEventID: String,
     target: EventKitWriteTarget = .lorvexDefault
@@ -318,12 +321,16 @@ actor FakeEventKitAccess: EventKitAccessing {
   }
 
   func deleteLorvexEvent(providerEventKey: String) async throws { deletes.append(providerEventKey) }
-  func deleteLorvexEvent(lorvexEventID: String) async throws { deletes.append(lorvexEventID) }
-  func removeLorvexEventOccurrence(lorvexEventID: String, occurrenceDate: Date) async throws {
+  func deleteLorvexEvent(lorvexEventID: String, dayHints: [String]) async throws {
+    deletes.append(lorvexEventID)
+  }
+  func removeLorvexEventOccurrence(
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String?
+  ) async throws {
     occurrenceRemovals.append((lorvexID: lorvexEventID, occurrenceDate: occurrenceDate))
   }
   func removeFutureLorvexEventSeries(
-    lorvexEventID: String, occurrenceDate: Date
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String?
   ) async throws {
     futureSeriesRemovals.append((lorvexID: lorvexEventID, occurrenceDate: occurrenceDate))
   }

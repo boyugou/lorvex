@@ -7,12 +7,16 @@ struct CalendarEventExport: Equatable, Sendable {
   var startDate: Date
   var endDate: Date
   var isAllDay: Bool
+  var timeZone: TimeZone?
   var location: String?
   var notes: String?
   var recurrence: String?
 
-  init?(event: CalendarTimelineEvent, notes: String?, calendar: Calendar = .current) {
+  init?(event: CalendarTimelineEvent, notes: String?, calendar deviceCalendar: Calendar = .current) {
     let projection = event.allDay ? nil : event.projection
+    let timeZone = event.allDay ? nil : event.timezone.flatMap(TimeZone.init(identifier:))
+    var calendar = deviceCalendar
+    if let timeZone { calendar.timeZone = timeZone }
     guard
       let startDate = projection?.start ?? Self.date(from: event.startDate, time: event.startTime, calendar: calendar)
     else { return nil }
@@ -50,6 +54,7 @@ struct CalendarEventExport: Equatable, Sendable {
     self.startDate = startDate
     self.endDate = resolvedEndDate
     self.isAllDay = event.allDay
+    self.timeZone = timeZone
     self.location = event.location.trimmedNilIfEmpty
     self.notes = notes.trimmedNilIfEmpty
     self.recurrence = event.recurrenceRule

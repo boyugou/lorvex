@@ -40,6 +40,9 @@ struct AppStoreCalendarDraftStorage {
   var draftCalendarTargetCalendarID: String? {
     didSet { targetCalendarRevision &+= 1 }
   }
+  /// Distinguishes explicitly selecting the Lorvex calendar from a nil picker
+  /// value while an existing event's calendar is still being resolved.
+  var targetCalendarWasEdited = false
   /// Includes explicit reselection of the default (nil) and draft resets.
   private(set) var targetCalendarRevision: UInt64 = 0
   /// A copy of the live event draft captured before the create sheet overwrites
@@ -62,6 +65,7 @@ struct AppStoreCalendarDraftStorage {
     var recurrenceBaseline: CalendarRecurrenceBaseline
     var editBaseline: CalendarEditBaseline?
     var targetCalendarID: String?
+    var targetCalendarWasEdited: Bool
   }
 
   enum CalendarRecurrenceBaseline: Equatable {

@@ -626,8 +626,12 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
 - What Lorvex wrote into Apple Calendar is updated only by Mac actions
   (`AppStoreCalendarWriteBack`): an event deleted or moved on the iPhone or
   by the assistant keeps its old copy in Apple Calendar, which Lorvex itself
-  hides. The lookup reaches back 90 days, so editing an older event writes a
-  second copy.
+  hides. The Mac looks near the previous event day before its general search,
+  updating or removing old mirrors in place. Scoped edits and deletes also
+  carry the original dates of the detached copies they invalidate. Timed
+  mirrors keep the event's stored time zone, and a missing occurrence cannot
+  select a neighboring day's event. If a mirror was moved in Apple Calendar
+  to a time outside all search windows, the Mac can still miss it.
 - The Watch complications show Today as unavailable from midnight until the
   phone app publishes a snapshot for the new day (the Watch app asks the
   phone for one when opened): the iPhone widgets rebuild their own file when

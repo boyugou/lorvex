@@ -434,7 +434,8 @@ extension SwiftLorvexCoreService {
     return ScopedCalendarEventEditResult(
       seriesID: master.id,
       replacementEvent: try SwiftLorvexCalendarDeserializers.event(result.event),
-      invalidatedReplacementEventIDs: sweep.invalidatedReplacementEventIDs)
+      invalidatedReplacementEventDays: sweep.invalidatedReplacementEventDays,
+      previousSeriesStartDay: master.startDate.asString)
   }
 
   func editThisAndFollowingCalendarEvent(
@@ -601,7 +602,7 @@ extension SwiftLorvexCoreService {
         seriesID: master.id,
         originalEvent: SwiftLorvexCalendarDeserializers.event(master),
         replacementEvent: try SwiftLorvexCalendarDeserializers.event(event),
-        invalidatedReplacementEventIDs: sweep.invalidatedReplacementEventIDs)
+        invalidatedReplacementEventDays: sweep.invalidatedReplacementEventDays)
     }
   }
 
@@ -614,17 +615,17 @@ extension SwiftLorvexCoreService {
     try withWrite { db, hlc, deviceId in
       let context = try Self.seriesContext(
         db, eventID: eventID, occurrenceDate: occurrenceDate)
-      let invalidatedReplacementEventIDs =
+      let invalidatedReplacementEventDays =
         context.decision.flatMap { decision in
-          decision.occurrenceState == .replacement ? [decision.id] : nil
-        } ?? []
+          decision.occurrenceState == .replacement ? [decision.id: decision.startDate.asString] : nil
+        } ?? [:]
       _ = try self.upsertOccurrenceDecision(
         db, hlc: hlc, deviceId: deviceId, context: context,
         occurrenceDate: occurrenceDate, state: .cancelled)
       return ScopedCalendarEventDeleteResult(
         seriesID: context.master.id,
         event: SwiftLorvexCalendarDeserializers.event(context.master),
-        invalidatedReplacementEventIDs: invalidatedReplacementEventIDs)
+        invalidatedReplacementEventDays: invalidatedReplacementEventDays)
     }
   }
 
@@ -681,7 +682,8 @@ extension SwiftLorvexCoreService {
       db, hlc: hlc, deviceId: deviceId, id: master.id)
     return ScopedCalendarEventDeleteResult(
       seriesID: master.id,
-      invalidatedReplacementEventIDs: sweep.invalidatedReplacementEventIDs,
+      invalidatedReplacementEventDays: sweep.invalidatedReplacementEventDays,
+      previousSeriesStartDay: master.startDate.asString,
       noop: !deleted && !sweep.deletedAny)
   }
 
@@ -689,24 +691,16 @@ extension SwiftLorvexCoreService {
     eventID: CalendarTimelineEvent.ID,
     occurrenceDate: String
   ) throws -> ScopedCalendarEventDeleteResult {
-    let outcome = try withWrite {
-      db, hlc, deviceId -> (
-        seriesID: String, event: CalendarTimelineEvent?, invalidatedIDs: [String], noop: Bool
-      ) in
+    try withWrite { db, hlc, deviceId in
       let context = try Self.seriesContext(
         db, eventID: eventID, occurrenceDate: occurrenceDate)
       let master = context.master
       if occurrenceDate == (try Self.segmentFirstOccurrenceDate(
         master: master, ownership: context.ownership)
       ) {
-        let deleted = try self.deleteCurrentSeriesSegmentInTx(
+        return try self.deleteCurrentSeriesSegmentInTx(
           db, hlc: hlc, deviceId: deviceId,
           master: master, ownership: context.ownership)
-        return (
-          deleted.seriesID ?? master.id,
-          deleted.event,
-          deleted.invalidatedReplacementEventIDs,
-          deleted.noop)
       }
 
       let cutover = try self.upsertCalendarSeriesCutover(
@@ -722,16 +716,11 @@ extension SwiftLorvexCoreService {
         db, hlc: hlc, deviceId: deviceId, seriesId: cutover.id, scope: .all)
       _ = try self.deleteCalendarEventRowInline(
         db, hlc: hlc, deviceId: deviceId, id: cutover.id)
-      return (
-        master.id,
-        SwiftLorvexCalendarDeserializers.event(master),
-        predecessorSweep.invalidatedReplacementEventIDs
-          + tailSweep.invalidatedReplacementEventIDs,
-        false)
+      return ScopedCalendarEventDeleteResult(
+        seriesID: master.id,
+        event: SwiftLorvexCalendarDeserializers.event(master),
+        invalidatedReplacementEventDays: predecessorSweep.invalidatedReplacementEventDays
+          .merging(tailSweep.invalidatedReplacementEventDays) { previous, _ in previous })
     }
-    return ScopedCalendarEventDeleteResult(
-      seriesID: outcome.seriesID, event: outcome.event,
-      invalidatedReplacementEventIDs: outcome.invalidatedIDs,
-      noop: outcome.noop)
   }
 }

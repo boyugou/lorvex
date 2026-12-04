@@ -145,9 +145,12 @@ actor LiveEventKitAccess: EventKitAccessing {
       }
   }
 
-  func lorvexEventCalendarID(lorvexEventID: String) async -> String? {
+  func lorvexEventCalendarID(lorvexEventID: String, dayHint: String?) async -> String? {
     guard isReadAuthorized() else { return nil }
-    guard let calendar = resolveLorvexEvent(key: nil, lorvexID: lorvexEventID)?.calendar else {
+    guard
+      let calendar = resolveLorvexEvent(
+        key: nil, lorvexID: lorvexEventID, dayHints: dayHint.map { [$0] } ?? [])?.calendar
+    else {
       return nil
     }
     // A mirror in the dedicated Lorvex calendar maps to the picker's nil default.
@@ -232,19 +235,22 @@ actor LiveEventKitAccess: EventKitAccessing {
     notesPatch: EventKitNotesPatch,
     recurrence: String?,
     lorvexEventID: String,
-    target: EventKitWriteTarget = .lorvexDefault
+    target: EventKitWriteTarget = .lorvexDefault,
+    timeZone: TimeZone? = nil,
+    previousDays: [String] = []
   ) async throws -> EventKitWriteResult {
     guard try await requestAccess() else {
       throw EventKitAccessError.writeAccessDenied
     }
-    let marker = "\(lorvexCalendarEventPrefix)\(lorvexEventID)"
     // Reuse an existing mirror only when it carries the Lorvex marker or, for the
     // by-key path, already sits in the target — never hijack an unrelated event.
     let reused: EKEvent? = {
-      guard let found = resolveLorvexEvent(key: existingKey, lorvexID: lorvexEventID) else {
+      guard let found = resolveLorvexEvent(
+        key: existingKey, lorvexID: lorvexEventID, dayHints: previousDays, newStart: start)
+      else {
         return nil
       }
-      if found.notes?.contains(marker) == true { return found }
+      if Self.hasLorvexEventMarker(found, id: lorvexEventID) { return found }
       if case .calendar(let id) = target, found.calendar?.calendarIdentifier == id {
         return found
       }
@@ -265,6 +271,7 @@ actor LiveEventKitAccess: EventKitAccessing {
     // already set, so a reused all-day event would floor new times to
     // midnight and stretch a new end to 23:59:59 of its day.
     ekEvent.isAllDay = isAllDay
+    if isAllDay || timeZone != nil { ekEvent.timeZone = timeZone }
     ekEvent.startDate = start
     ekEvent.endDate = end
     ekEvent.location = location
@@ -286,6 +293,7 @@ actor LiveEventKitAccess: EventKitAccessing {
   func replaceFutureLorvexEventSeries(
     originalLorvexEventID: String,
     occurrenceDate: Date,
+    occurrenceDay: String? = nil,
     replacement: CalendarEventExport,
     replacementLorvexEventID: String,
     target: EventKitWriteTarget = .lorvexDefault
@@ -295,7 +303,7 @@ actor LiveEventKitAccess: EventKitAccessing {
     }
     guard
       let occurrence = resolveLorvexOccurrence(
-        lorvexID: originalLorvexEventID, occurrenceDate: occurrenceDate)
+        lorvexID: originalLorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
     else {
       throw EventKitAccessError.originalMirrorOccurrenceUnresolved(
         eventID: originalLorvexEventID)
@@ -306,6 +314,7 @@ actor LiveEventKitAccess: EventKitAccessing {
     occurrence.title = replacement.title
     // The all-day flag before the dates, as in `upsertLorvexEvent`.
     occurrence.isAllDay = replacement.isAllDay
+    if replacement.isAllDay || replacement.timeZone != nil { occurrence.timeZone = replacement.timeZone }
     occurrence.startDate = replacement.startDate
     occurrence.endDate = replacement.endDate
     occurrence.location = replacement.location
@@ -346,32 +355,36 @@ actor LiveEventKitAccess: EventKitAccessing {
     try removeWholeSeries(ekEvent)
   }
 
-  func deleteLorvexEvent(lorvexEventID: String) async throws {
+  func deleteLorvexEvent(lorvexEventID: String, dayHints: [String] = []) async throws {
     guard try await requestAccess() else {
       throw EventKitAccessError.writeAccessDenied
     }
-    guard let ekEvent = resolveLorvexEvent(key: nil, lorvexID: lorvexEventID) else { return }
+    guard let ekEvent = resolveLorvexEvent(key: nil, lorvexID: lorvexEventID, dayHints: dayHints)
+    else { return }
     try removeWholeSeries(ekEvent)
   }
 
-  func removeLorvexEventOccurrence(lorvexEventID: String, occurrenceDate: Date) async throws {
+  func removeLorvexEventOccurrence(
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String? = nil
+  ) async throws {
     guard try await requestAccess() else {
       throw EventKitAccessError.writeAccessDenied
     }
-    guard let occurrence = resolveLorvexOccurrence(lorvexID: lorvexEventID, occurrenceDate: occurrenceDate)
+    guard let occurrence = resolveLorvexOccurrence(
+      lorvexID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
     else { return }
     try store.remove(occurrence, span: .thisEvent, commit: true)
   }
 
   func removeFutureLorvexEventSeries(
-    lorvexEventID: String, occurrenceDate: Date
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String? = nil
   ) async throws {
     guard try await requestAccess() else {
       throw EventKitAccessError.writeAccessDenied
     }
     guard
       let occurrence = resolveLorvexOccurrence(
-        lorvexID: lorvexEventID, occurrenceDate: occurrenceDate)
+        lorvexID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
     else { return }
     try store.remove(occurrence, span: .futureEvents, commit: true)
   }
@@ -424,34 +437,69 @@ actor LiveEventKitAccess: EventKitAccessing {
   /// Resolve the EKEvent for a Lorvex-originated event: by cached `key` when
   /// present, else by the `lorvex-event-id:` notes marker (the
   /// device-independent breadcrumb written on every Lorvex export).
-  private func resolveLorvexEvent(key: String?, lorvexID: String) -> EKEvent? {
+  private func resolveLorvexEvent(
+    key: String?, lorvexID: String, dayHints: [String], newStart: Date? = nil
+  ) -> EKEvent? {
     if let key, let byKey = resolveEvent(key: key) {
       return byKey
     }
-    let marker = "\(lorvexCalendarEventPrefix)\(lorvexID)"
-    let now = Date()
-    // EventKit silently truncates a fetch predicate to ~4 years from its start,
-    // so the old 7-year span dropped far-future Lorvex events and resolved them
-    // as missing — writing a duplicate EKEvent on the next update. Keep the
-    // window just under 4 years, biased to the future where Lorvex events live.
     let day: TimeInterval = 24 * 3600
-    let start = now.addingTimeInterval(-90 * day)
-    let end = now.addingTimeInterval(1350 * day)
+    var centers = dayHints.compactMap { LorvexDateFormatters.ymdUTC.date(from: $0) }
+    if let newStart { centers.append(newStart) }
+    for center in centers {
+      // A day label is independent of the device zone and can differ from the
+      // provider's date. Allow for either side of midnight and either offset.
+      if let found = findLorvexEvent(
+        id: lorvexID,
+        from: center.addingTimeInterval(-2 * day), to: center.addingTimeInterval(2 * day))
+      {
+        return found
+      }
+    }
+    let now = Date()
+    // Keep the fallback below EventKit's four-year cap. This also lets us find
+    // mirrors moved in Apple Calendar when their new date is unknown to Lorvex.
+    return findLorvexEvent(
+      id: lorvexID, from: now.addingTimeInterval(-90 * day), to: now.addingTimeInterval(1350 * day))
+  }
+
+  private func findLorvexEvent(id: String, from start: Date, to end: Date) -> EKEvent? {
     let predicate = store.predicateForEvents(withStart: start, end: end, calendars: nil)
-    return store.events(matching: predicate).first { $0.notes?.contains(marker) == true }
+    return store.events(matching: predicate).first { Self.hasLorvexEventMarker($0, id: id) }
+  }
+
+  private static func hasLorvexEventMarker(_ event: EKEvent, id: String) -> Bool {
+    let marker = "\(lorvexCalendarEventPrefix)\(id)"
+    guard let notes = event.notes, notes.contains(marker) else { return false }
+    return notes.split(whereSeparator: \.isNewline).contains { $0 == marker }
   }
 
   /// Resolve a specific occurrence instance of a mirrored Lorvex recurring
   /// event. Removing that occurrence with `.thisEvent` records EventKit's EXDATE.
-  private func resolveLorvexOccurrence(lorvexID: String, occurrenceDate: Date) -> EKEvent? {
-    let marker = "\(lorvexCalendarEventPrefix)\(lorvexID)"
+  private func resolveLorvexOccurrence(
+    lorvexID: String, occurrenceDate: Date, occurrenceDay: String?
+  ) -> EKEvent? {
     let calendar = Calendar.current
-    let dayStart = calendar.startOfDay(for: occurrenceDate)
-    let start = dayStart.addingTimeInterval(-60 * 60)
-    let end = dayStart.addingTimeInterval(25 * 60 * 60)
+    // A detached replacement's clock and zone can differ from the series.
+    // Use the original civil slot for identity and its approximate time only
+    // to break ties within the matching slot.
+    let center = occurrenceDay.flatMap { LorvexDateFormatters.ymdUTC.date(from: $0) }
+      ?? occurrenceDate
+    let span: TimeInterval = 2 * 24 * 3600
+    let start = center.addingTimeInterval(-span)
+    let end = center.addingTimeInterval(span)
     let predicate = store.predicateForEvents(withStart: start, end: end, calendars: nil)
     return store.events(matching: predicate)
-      .filter { $0.notes?.contains(marker) == true }
+      .filter { event in
+        guard Self.hasLorvexEventMarker(event, id: lorvexID) else { return false }
+        var occurrenceCalendar = calendar
+        if !event.isAllDay, let zone = event.timeZone { occurrenceCalendar.timeZone = zone }
+        guard let original = event.occurrenceDate ?? event.startDate else { return false }
+        if let occurrenceDay {
+          return Self.ymdString(from: original, timeZone: occurrenceCalendar.timeZone) == occurrenceDay
+        }
+        return occurrenceCalendar.isDate(original, inSameDayAs: occurrenceDate)
+      }
       .min {
         abs($0.startDate.timeIntervalSince(occurrenceDate))
           < abs($1.startDate.timeIntervalSince(occurrenceDate))

@@ -103,9 +103,9 @@ actor EventKitCoordinator {
   /// The calendar the mirror of `lorvexEventID` currently lives in, for
   /// preselecting the edit form's picker. Nil when the integration is disabled,
   /// the mirror is in the dedicated Lorvex calendar, or it can't be resolved.
-  func lorvexEventCalendarID(lorvexEventID: String) async -> String? {
+  func lorvexEventCalendarID(lorvexEventID: String, dayHint: String) async -> String? {
     guard await isEnabled() else { return nil }
-    return await access.lorvexEventCalendarID(lorvexEventID: lorvexEventID)
+    return await access.lorvexEventCalendarID(lorvexEventID: lorvexEventID, dayHint: dayHint)
   }
 
   /// Resolve the fine-grained origin calendar (title + account) of a mirrored
@@ -238,7 +238,9 @@ actor EventKitCoordinator {
     location: String?,
     notesPatch: EventKitNotesPatch,
     recurrence: String? = nil,
-    target: EventKitWriteTarget = .lorvexDefault
+    target: EventKitWriteTarget = .lorvexDefault,
+    timeZone: TimeZone? = nil,
+    previousDays: [String] = []
   ) async throws -> String {
     guard await isEnabled() else {
       throw EventKitAccessError.integrationDisabled
@@ -246,7 +248,7 @@ actor EventKitCoordinator {
     let result = try await access.upsertLorvexEvent(
       existingKey: existingKey, title: title, start: start, end: end,
       isAllDay: isAllDay, location: location, notesPatch: notesPatch, recurrence: recurrence,
-      lorvexEventID: lorvexEventID, target: target)
+      lorvexEventID: lorvexEventID, target: target, timeZone: timeZone, previousDays: previousDays)
     if let taskID {
       try provider.linkTaskToEventKitEvent(
         taskID: taskID, providerEventKey: result.providerEventKey)
@@ -262,6 +264,7 @@ actor EventKitCoordinator {
   func replaceFutureWriteBack(
     originalLorvexEventID: String,
     occurrenceDate: Date,
+    occurrenceDay: String? = nil,
     replacement: CalendarEventExport,
     replacementLorvexEventID: String,
     target: EventKitWriteTarget
@@ -272,6 +275,7 @@ actor EventKitCoordinator {
     let result = try await access.replaceFutureLorvexEventSeries(
       originalLorvexEventID: originalLorvexEventID,
       occurrenceDate: occurrenceDate,
+      occurrenceDay: occurrenceDay,
       replacement: replacement,
       replacementLorvexEventID: replacementLorvexEventID,
       target: target)
@@ -281,7 +285,7 @@ actor EventKitCoordinator {
   /// Delete the Lorvex-calendar event for a Lorvex item and drop the binding
   /// (when bound to a task). Resolves the EKEvent by the task's link row when
   /// `taskID` is given, else by the `lorvexEventID` notes marker.
-  func removeWriteBack(taskID: String?, lorvexEventID: String) async throws {
+  func removeWriteBack(taskID: String?, lorvexEventID: String, dayHints: [String] = []) async throws {
     guard await isEnabled() else {
       throw EventKitAccessError.integrationDisabled
     }
@@ -291,28 +295,32 @@ actor EventKitCoordinator {
       try await access.deleteLorvexEvent(providerEventKey: key)
       _ = try provider.unlinkTaskFromEventKitEvent(taskID: taskID, providerEventKey: key)
     } else {
-      try await access.deleteLorvexEvent(lorvexEventID: lorvexEventID)
+      try await access.deleteLorvexEvent(lorvexEventID: lorvexEventID, dayHints: dayHints)
     }
   }
 
   /// Remove a single mirrored recurring occurrence from the dedicated Lorvex
   /// calendar. EventKit persists this as an EXDATE on the recurring event.
-  func removeOccurrenceWriteBack(lorvexEventID: String, occurrenceDate: Date) async throws {
+  func removeOccurrenceWriteBack(
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String? = nil
+  ) async throws {
     guard await isEnabled() else {
       throw EventKitAccessError.integrationDisabled
     }
     try await access.removeLorvexEventOccurrence(
-      lorvexEventID: lorvexEventID, occurrenceDate: occurrenceDate)
+      lorvexEventID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
   }
 
   /// Mirror a durable Lorvex cutover by removing the corresponding EventKit
   /// occurrence and its future siblings with the provider's native span.
-  func removeFutureWriteBack(lorvexEventID: String, occurrenceDate: Date) async throws {
+  func removeFutureWriteBack(
+    lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String? = nil
+  ) async throws {
     guard await isEnabled() else {
       throw EventKitAccessError.integrationDisabled
     }
     try await access.removeFutureLorvexEventSeries(
-      lorvexEventID: lorvexEventID, occurrenceDate: occurrenceDate)
+      lorvexEventID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
   }
 
   /// The bound EventKit event key for a task, if any.

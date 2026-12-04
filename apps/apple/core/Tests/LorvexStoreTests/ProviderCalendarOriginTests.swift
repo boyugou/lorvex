@@ -82,8 +82,9 @@ final class ProviderCalendarOriginTests: XCTestCase {
 
   func testUpgradeRebuildsOnlyTheDisposableMirrorAndRetainsTaskLinks() throws {
     let migrations = try TestSupport.loadSchemaMigrations()
+    let originMigration = try XCTUnwrap(migrations.first { $0.name == "provider_calendar_origin" })
     let store = try LorvexStore.openInMemory(
-      schemaSQL: TestSupport.loadSchemaSQL(), migrations: Array(migrations.dropLast()))
+      schemaSQL: TestSupport.loadSchemaSQL(), migrations: migrations.filter { $0.version < originMigration.version })
     try store.writer.write { db in
       try insertLinkedTask(db)
       try db.execute(
@@ -92,7 +93,7 @@ final class ProviderCalendarOriginTests: XCTestCase {
             (provider_kind, provider_scope, provider_event_key, title, start_date, all_day, last_seen_at)
           VALUES ('eventkit', 'device', 'legacy', 'Cached event', '2026-11-16', 1, '2026-11-16T08:00:00Z')
           """)
-      try db.execute(sql: XCTUnwrap(migrations.last).sql)
+      try db.execute(sql: originMigration.sql)
       XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT count(*) FROM tasks"), 1)
       XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT count(*) FROM task_provider_event_links"), 1)
       XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT count(*) FROM provider_calendar_events"), 0)

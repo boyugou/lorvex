@@ -207,10 +207,9 @@ public protocol LorvexNativeImportServicing: Sendable {
   /// already-existing dependency ids and commit them with the task. Cancelled /
   /// in-progress state and exact metadata are applied by the caller after this
   /// record transaction. Returns an exact creation witness when the task was
-  /// imported, `nil` when
-  /// a task with the same id already existed or the id is tombstoned (import
-  /// never overwrites or resurrects a task). Throws on any failure, having rolled
-  /// the record back.
+  /// created or the same unfinished restore can resume. An existing task
+  /// without a matching receipt, an edited task or a tombstone returns nil.
+  /// Throws on a write failure, having rolled the record back.
   func importTaskRecordTransactionally(
     _ task: ExportTask, priority: LorvexTask.Priority, dueDate: Date?, plannedDate: Date?,
     availableFrom: Date?, dependenciesToApply: [LorvexTask.ID]

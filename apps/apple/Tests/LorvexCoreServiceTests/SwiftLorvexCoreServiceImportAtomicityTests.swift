@@ -221,6 +221,10 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     _ = try await service.updateTask(
       TaskUpdateDraft(id: taskID, title: "Concurrent user edit", notes: "Keep me"))
 
+    let resumed = try await service.importTaskRecordTransactionally(
+      backup, priority: .p2, dueDate: nil, plannedDate: nil,
+      availableFrom: nil, dependenciesToApply: [])
+    XCTAssertNil(resumed)
     let result = try await service.finalizeImportedTaskRecordTransactionally(
       backup, creationWitness: witness)
 
@@ -231,6 +235,97 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     XCTAssertEqual(preserved.notes, "Keep me")
     XCTAssertEqual(preserved.deferCount, 0)
     XCTAssertTrue(preserved.dependsOn.isEmpty)
+  }
+
+  func testReimportCompletesAnInterruptedPortableRestoreAfterReopening() async throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let path = folder.appendingPathComponent("restore.sqlite").path
+    let dependencyID = uuid()
+    let backup = ExportTask(
+      id: uuid(), title: "Started review", notes: "From backup", priority: "P2",
+      status: "in_progress", dueDate: nil, estimatedMinutes: nil,
+      dependsOn: [dependencyID], deferCount: 4,
+      createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-02T00:00:00.000Z")
+    let dependency = ExportTask(
+      id: dependencyID, title: "Reference", notes: nil, priority: "P2",
+      status: "open", dueDate: nil, estimatedMinutes: nil)
+    var differentBackup = backup
+    differentBackup.dependsOn = []
+
+    do {
+      let first = SwiftLorvexCoreService(databasePath: path, writeInitiatorDefault: "user")
+      let witness = try await first.importTaskRecordTransactionally(
+        backup, priority: .p2, dueDate: nil, plannedDate: nil,
+        availableFrom: nil, dependenciesToApply: [])
+      XCTAssertNotNil(witness)
+      let wrongRecord = try await first.importTaskRecordTransactionally(
+        differentBackup, priority: .p2, dueDate: nil, plannedDate: nil,
+        availableFrom: nil, dependenciesToApply: [])
+      XCTAssertNil(wrongRecord)
+      let wrongFinalize = try await first.finalizeImportedTaskRecordTransactionally(
+        differentBackup, creationWitness: try XCTUnwrap(witness))
+      XCTAssertFalse(wrongFinalize.matchedCreationWitness)
+      let partial = try await first.loadTask(id: backup.id)
+      XCTAssertEqual(partial.status, .open)
+      XCTAssertTrue(partial.dependsOn.isEmpty)
+      // The first process stops before the deferred pass.
+      first.closeStoreForCutover()
+    }
+
+    let reopened = SwiftLorvexCoreService(databasePath: path, writeInitiatorDefault: "user")
+    let payload = LorvexDataExportPayload(tasks: [backup, dependency])
+    let plan = LorvexDataImporter.plan(for: payload)
+    let resumed = await LorvexDataImporter.apply(plan: plan, payload: payload, using: reopened)
+    XCTAssertTrue(resumed.issues.isEmpty)
+    XCTAssertEqual(resumed.totalImported, 2)
+    let restored = try await reopened.loadTask(id: backup.id)
+    XCTAssertEqual(restored.dependsOn, [dependencyID])
+    XCTAssertEqual(restored.status, .inProgress)
+    XCTAssertEqual(restored.deferCount, 4)
+    XCTAssertEqual(restored.createdAt, backup.createdAt)
+    XCTAssertEqual(restored.updatedAt, backup.updatedAt)
+
+    let repeated = await LorvexDataImporter.apply(plan: plan, payload: payload, using: reopened)
+    XCTAssertTrue(repeated.issues.isEmpty)
+    XCTAssertEqual(repeated.totalSkipped, 2)
+  }
+
+  func testPortableRestoreKeepsEditsThatDoNotAdvanceTheTaskVersion() async throws {
+    let service = try makeService()
+    let dependency = try await service.createTask(title: "Live reference", notes: "")
+    let editedRow = ExportTask(
+      id: uuid(), title: "Archived title", notes: nil, priority: "P2",
+      status: "cancelled", dueDate: nil, estimatedMinutes: nil)
+    let editedEdges = ExportTask(
+      id: uuid(), title: "Task with edits", notes: nil, priority: "P2",
+      status: "cancelled", dueDate: nil, estimatedMinutes: nil)
+
+    for record in [editedRow, editedEdges] {
+      let witness = try await service.importTaskRecordTransactionally(
+        record, priority: .p2, dueDate: nil, plannedDate: nil,
+        availableFrom: nil, dependenciesToApply: [])
+      XCTAssertNotNil(witness)
+    }
+    // A grouped sync merge can change a field at the same task high-water mark.
+    try seed(service, "UPDATE tasks SET title = 'Changed by sync' WHERE id = ?", [editedRow.id])
+    // Incoming dependency edges can land without a parent-row version bump.
+    try seed(service, """
+      INSERT INTO task_dependencies (task_id, depends_on_task_id, version, created_at)
+      VALUES (?, ?, ?, ?)
+      """, [editedEdges.id, dependency.id, Self.seedVersion, Self.seedTime])
+
+    let payload = LorvexDataExportPayload(tasks: [editedRow, editedEdges])
+    let summary = await LorvexDataImporter.apply(
+      plan: LorvexDataImporter.plan(for: payload), payload: payload, using: service)
+    XCTAssertEqual(summary.totalSkipped, 2)
+    let row = try await service.loadTask(id: editedRow.id)
+    XCTAssertEqual(row.title, "Changed by sync")
+    XCTAssertEqual(row.status, .open)
+    let edges = try await service.loadTask(id: editedEdges.id)
+    XCTAssertEqual(edges.dependsOn, [dependency.id])
+    XCTAssertEqual(edges.status, .open)
   }
 
   func testTaskImportCannotReparentAnotherTasksChecklistIdentity() async throws {

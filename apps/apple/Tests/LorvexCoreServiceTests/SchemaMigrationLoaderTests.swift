@@ -32,11 +32,11 @@ import Testing
   /// Resolve the shipped ladder and its pinned checksums from real resources.
   @Test func productionLadderResolvesTheShippedMigrations() throws {
     let migrations = try SwiftLorvexCoreService.resolveSchemaMigrations()
-    #expect(migrations.map(\.version) == [2, 3, 4, 5, 6])
+    #expect(migrations.map(\.version) == [2, 3, 4, 5, 6, 7])
     #expect(
       migrations.map(\.name) == [
         "retire_custom_sync_transport", "habit_skips", "task_delegations",
-        "provider_occurrence_instants", "provider_calendar_origin",
+        "provider_occurrence_instants", "provider_calendar_origin", "portable_task_restore_progress",
       ])
   }
 

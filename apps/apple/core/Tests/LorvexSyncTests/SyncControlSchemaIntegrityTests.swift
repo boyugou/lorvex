@@ -158,6 +158,7 @@ final class SyncControlSchemaIntegrityTests: XCTestCase {
         "habit_skips.version",
         "habits.version",
         "lists.version",
+        "local_task_restore_progress.created_version",
         "memories.version",
         "preferences.version",
         "sync_entity_redirects.version",

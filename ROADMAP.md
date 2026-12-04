@@ -555,11 +555,11 @@ Each is traced to the code; none is reproduced on devices.
   pass and an export of the set-aside file would cover it.
 - A long restore on an iPhone can still be cut short. The import holds the
   store while the system allows background time, about half a minute after
-  the app is left; past that every later record fails. The tasks already
-  created have not had their deferred pass (`applyDeferredTaskWork`:
-  dependencies, the cancelled or in-progress status, the original dates),
-  and a second run skips them because they exist. Finishing the deferred
-  pass for a task the same archive created earlier would cover it.
+  the app is left; past that later records can fail. Portable task restore
+  now resumes its unfinished dependency, lifecycle and history work when
+  the same backup record is imported again, provided the staged task is
+  still at its imported version. Verify resumption after an actual iPhone
+  suspension in addition to the on-disk reopening test.
 - Scale, none measured on a large store: the first upload queues the whole
   database in one transaction inside `startEngine()`
   (`Outbox.enqueueAllLiveForFullResync`), during which another process's

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import GRDB
 import LorvexDomain
@@ -17,15 +18,28 @@ extension SwiftLorvexCoreService {
     _ task: ExportTask, priority: LorvexTask.Priority, dueDate: Date?, plannedDate: Date?,
     availableFrom: Date?, dependenciesToApply: [LorvexTask.ID]
   ) async throws -> ImportedTaskRecordCreationWitness? {
-    try withWrite { db, hlc, deviceId in
+    let recordDigest = try Self.portableTaskRestoreDigest(task)
+    return try withWrite { db, hlc, deviceId in
       let imported = try self.importTaskRecordInTx(
         db, hlc: hlc, deviceId: deviceId, task: task, priority: priority, dueDate: dueDate,
         plannedDate: plannedDate, availableFrom: availableFrom,
         dependenciesToApply: dependenciesToApply)
-      guard imported,
-        let version = try String.fetchOne(
-          db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [task.id])
-      else { return nil }
+      if !imported {
+        let version = try String.fetchOne(db, sql: """
+          SELECT progress.created_version
+          FROM local_task_restore_progress AS progress
+          JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.created_version
+          WHERE progress.task_id = ? AND progress.record_digest = ?
+          """, arguments: [task.id, recordDigest])
+        return version.map { ImportedTaskRecordCreationWitness(taskID: task.id, rowVersion: $0) }
+      }
+      guard let version = try String.fetchOne(
+        db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [task.id])
+      else { throw LorvexCoreError.taskNotFound }
+      try db.execute(sql: """
+        INSERT INTO local_task_restore_progress (task_id, record_digest, created_version)
+        VALUES (?, ?, ?)
+        """, arguments: [task.id, recordDigest, version])
       return ImportedTaskRecordCreationWitness(taskID: task.id, rowVersion: version)
     }
   }
@@ -41,7 +55,17 @@ extension SwiftLorvexCoreService {
     guard let status = LorvexTask.Status(rawValue: task.status) else {
       throw LorvexCoreError.unsupportedOperation("Unknown status \"\(task.status)\".")
     }
+    let recordDigest = try Self.portableTaskRestoreDigest(task)
     return try withWrite { db, hlc, deviceId in
+      // Consume the receipt in the same transaction as the deferred writes.
+      // If the process stops before commit, the receipt survives for the retry.
+      try db.execute(sql: """
+        DELETE FROM local_task_restore_progress
+        WHERE task_id = ? AND record_digest = ? AND created_version = ?
+        """, arguments: [task.id, recordDigest, creationWitness.rowVersion])
+      guard db.changesCount == 1 else {
+        return ImportedTaskRecordFinalizeResult(matchedCreationWitness: false)
+      }
       let currentVersion = try String.fetchOne(
         db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [task.id])
       guard currentVersion == creationWitness.rowVersion else {
@@ -81,6 +105,13 @@ extension SwiftLorvexCoreService {
           }
         }
       }
+      if status == .inProgress {
+        try applyStep(.lifecycle) { db in
+          try self.restoreImportedTaskLifecycleStateInTx(
+            db, hlc: hlc, deviceId: deviceId, id: task.id, status: .inProgress)
+        }
+      }
+      // Lifecycle writes stamp the present time. Restore the backup's dates last.
       try applyStep(.metadata) { db in
         try self.restoreImportedTaskMetadataInTx(
           db, hlc: hlc, deviceId: deviceId, id: task.id,
@@ -89,15 +120,15 @@ extension SwiftLorvexCoreService {
           completedAt: task.completedAt, createdAt: task.createdAt,
           updatedAt: task.updatedAt)
       }
-      if status == .inProgress {
-        try applyStep(.lifecycle) { db in
-          try self.restoreImportedTaskLifecycleStateInTx(
-            db, hlc: hlc, deviceId: deviceId, id: task.id, status: .inProgress)
-        }
-      }
       return ImportedTaskRecordFinalizeResult(
         matchedCreationWitness: true, failures: failures)
     }
+  }
+
+  private static func portableTaskRestoreDigest(_ task: ExportTask) throws -> Data {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+    return Data(SHA256.hash(data: try encoder.encode(task)))
   }
 
   private static func isImportWriteFunnelControlFlow(_ error: any Error) -> Bool {

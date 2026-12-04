@@ -1,4 +1,5 @@
 import Foundation
+import LorvexDomain
 import Testing
 
 @testable import LorvexApple
@@ -31,6 +32,28 @@ struct ReminderReplanTests {
     ) async -> TaskReminderScheduleReport {
       replacements.append(occurrences)
       return .scheduled(occurrences.count)
+    }
+  }
+
+  private actor PausingTaskScheduler: TaskReminderScheduling {
+    let firstReplacement = ReviewGate()
+    let now: Date
+    private var beganFirstReplacement = false
+    private(set) var appliedReminders: [[ScheduledTaskReminder]] = []
+
+    init(now: Date) { self.now = now }
+
+    nonisolated func candidates(for tasks: [LorvexTask], includeNotes: Bool) -> [ScheduledTaskReminder] {
+      ScheduledTaskReminder.reminders(for: tasks, now: now, includeNotes: includeNotes)
+    }
+
+    func scheduleReminders(_ reminders: [ScheduledTaskReminder]) async -> TaskReminderScheduleReport {
+      if !beganFirstReplacement {
+        beganFirstReplacement = true
+        await firstReplacement.hold()
+      }
+      appliedReminders.append(reminders)
+      return .scheduled(reminders.count)
     }
   }
 
@@ -192,5 +215,64 @@ struct ReminderReplanTests {
     #expect(await tasks.replacements.isEmpty)
     #expect(store.lastTaskReminderScheduleReport.status == .failed)
     #expect(try await Self.loggedFailures(core, source: "ios.reminders.schedule") == 1)
+  }
+
+  @MainActor
+  @Test("A later re-plan wins over stale cancellations and notification text", arguments: [false, true])
+  func concurrentCancellationWins(mobile: Bool) async throws {
+    let now = Date()
+    let core = try SwiftLorvexCoreService.inMemory(wallClock: { now })
+    _ = try await core.setPreference(key: "timezone", value: "America/Los_Angeles")
+    let task = try await core.createTask(title: "Check the door", notes: "")
+    let fireAt = LorvexDateFormatters.iso8601.string(from: now.addingTimeInterval(3_600))
+    let reminder = try #require(try await core.addTaskReminder(
+      taskID: task.id, reminderAt: fireAt).reminders.first)
+    let privateNotes = "Private notes on the lock screen"
+    let keptTask = try await core.createTask(title: "Check the mail", notes: privateNotes)
+    let keptReminder = try #require(try await core.addTaskReminder(
+      taskID: keptTask.id, reminderAt: fireAt).reminders.first)
+    _ = try await core.setPreference(key: PreferenceKeys.prefNotificationShowTaskNotes, value: "true")
+    let scheduler = PausingTaskScheduler(now: now)
+    let suiteName = "ReminderReplanTests.concurrent.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let mac = AppStore(core: core, taskReminderScheduler: scheduler, now: { now }, defaults: defaults)
+    let phone = MobileStore(core: core, taskReminderScheduler: scheduler, now: { now }, defaults: defaults)
+    let flight = mobile ? phone.reminderReplanFlight : mac.reminderReplanFlight
+
+    func replan() async {
+      if mobile { await phone.rescheduleReminders() }
+      else { await mac.rescheduleReminders() }
+    }
+
+    let first = Task { await replan() }
+    await scheduler.firstReplacement.waitUntilHeld()
+    // Release the first pass even if mutating the fixture throws.
+    defer { Task { await scheduler.firstReplacement.release() } }
+    _ = try await core.removeTaskReminder(taskID: task.id, reminderID: reminder.id)
+    let later = Task {
+      if mobile { return await phone.saveShowTaskNotesInNotificationsPreference(false) }
+      return await mac.saveShowTaskNotesInNotificationsPreference(false)
+    }
+    for _ in 0..<300 {
+      if flight.isPendingRerun { break }
+      if await !scheduler.appliedReminders.isEmpty { break }
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    #expect(flight.isPendingRerun)
+    #expect(await scheduler.appliedReminders.isEmpty)
+
+    await scheduler.firstReplacement.release()
+    #expect(await later.value)
+    await first.value
+
+    let applied = await scheduler.appliedReminders
+    #expect(applied.count == 2)
+    #expect(Set(applied.first?.map(\.reminderID) ?? []) == [reminder.id, keptReminder.id])
+    #expect(applied.first?.contains { $0.body == privateNotes } == true)
+    #expect(applied.last?.map(\.reminderID) == [keptReminder.id])
+    #expect(applied.last?.first?.body != privateNotes)
+    let finalReport = mobile ? phone.lastTaskReminderScheduleReport : mac.lastTaskReminderScheduleReport
+    #expect(finalReport == .scheduled(1))
   }
 }

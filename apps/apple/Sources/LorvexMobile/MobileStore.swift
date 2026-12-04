@@ -258,6 +258,9 @@ public final class MobileStore {
 
   @ObservationIgnored let taskCreationSurfacesFlight = RefreshSingleFlight<Void>()
 
+  /// Serializes reminder reads, notification replacement, and delivery receipts.
+  @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
+
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands
   /// while a pass is in flight arms one trailing pass instead of re-planning

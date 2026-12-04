@@ -83,18 +83,20 @@ extension AppStore {
   /// a pass that stopped before habits keeps the previous habit report, which
   /// still describes them.
   func rescheduleReminders() async {
-    let signpost = LorvexSignpost.begin(.notificationsReplace)
-    defer { LorvexSignpost.end(signpost) }
-    let outcome = await ReminderReplan.run(
-      core: core, taskScheduler: taskReminderScheduler, habitScheduler: habitReminderScheduler,
-      includeTaskNotes: await loadShowTaskNotesInNotificationsPreference(),
-      setupCompleted: isSetupCompleted,
-      authorizationStatus: notificationAuthorizationStatusProvider, now: now,
-      diagnosticSource: "macos.reminders.schedule")
-    lastTaskReminderScheduleReport = outcome.taskReport
-    lastScheduledReminderCount = outcome.taskReport.scheduledCount
-    if let habitReport = outcome.habitReport {
-      lastHabitReminderScheduleReport = habitReport
+    await reminderReplanFlight.run {
+      let signpost = LorvexSignpost.begin(.notificationsReplace)
+      defer { LorvexSignpost.end(signpost) }
+      let outcome = await ReminderReplan.run(
+        core: core, taskScheduler: taskReminderScheduler, habitScheduler: habitReminderScheduler,
+        includeTaskNotes: await loadShowTaskNotesInNotificationsPreference(),
+        setupCompleted: isSetupCompleted,
+        authorizationStatus: notificationAuthorizationStatusProvider, now: now,
+        diagnosticSource: "macos.reminders.schedule")
+      lastTaskReminderScheduleReport = outcome.taskReport
+      lastScheduledReminderCount = outcome.taskReport.scheduledCount
+      if let habitReport = outcome.habitReport {
+        lastHabitReminderScheduleReport = habitReport
+      }
     }
   }
 

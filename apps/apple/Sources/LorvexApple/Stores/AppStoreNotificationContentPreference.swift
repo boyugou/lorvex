@@ -18,6 +18,7 @@ extension AppStore {
     do {
       _ = try await core.setPreference(
         key: PreferenceKeys.prefNotificationShowTaskNotes, value: enabled ? "true" : "false")
+      await rescheduleReminders()
       return true
     } catch {
       await presentUserFacingError(error)

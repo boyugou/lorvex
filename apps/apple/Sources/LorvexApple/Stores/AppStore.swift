@@ -234,6 +234,9 @@ final class AppStore {
   /// of mid-flight triggers collapse into a single rerun.
   @ObservationIgnored let refreshFlight = RefreshSingleFlight<Void>()
 
+  /// Serializes reminder reads, notification replacement, and delivery receipts.
+  @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
+
   /// Coalescing single-flight for CloudKit cycles. A local mutation, remote
   /// push, or lifecycle trigger that arrives after an in-flight cycle's final
   /// outbound scan must arm one trailing pass instead of being dropped; that

@@ -7,17 +7,19 @@ extension MobileStore {
   /// a pass that stopped before habits keeps the previous habit report, which
   /// still describes them.
   func rescheduleReminders() async {
-    let signpost = LorvexSignpost.begin(.notificationsReplace)
-    defer { LorvexSignpost.end(signpost) }
-    let outcome = await ReminderReplan.run(
-      core: core, taskScheduler: taskReminderScheduler, habitScheduler: habitReminderScheduler,
-      includeTaskNotes: await loadShowTaskNotesInNotificationsPreference(),
-      setupCompleted: isSetupCompleted,
-      authorizationStatus: notificationAuthorizationStatusProvider, now: now,
-      diagnosticSource: "ios.reminders.schedule")
-    lastTaskReminderScheduleReport = outcome.taskReport
-    if let habitReport = outcome.habitReport {
-      lastHabitReminderScheduleReport = habitReport
+    await reminderReplanFlight.run {
+      let signpost = LorvexSignpost.begin(.notificationsReplace)
+      defer { LorvexSignpost.end(signpost) }
+      let outcome = await ReminderReplan.run(
+        core: core, taskScheduler: taskReminderScheduler, habitScheduler: habitReminderScheduler,
+        includeTaskNotes: await loadShowTaskNotesInNotificationsPreference(),
+        setupCompleted: isSetupCompleted,
+        authorizationStatus: notificationAuthorizationStatusProvider, now: now,
+        diagnosticSource: "ios.reminders.schedule")
+      lastTaskReminderScheduleReport = outcome.taskReport
+      if let habitReport = outcome.habitReport {
+        lastHabitReminderScheduleReport = habitReport
+      }
     }
   }
 

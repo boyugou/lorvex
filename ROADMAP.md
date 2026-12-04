@@ -622,9 +622,17 @@ Each is traced to the code; none is reproduced on devices.
 Found by read-only audits (2026-11-09) and a read-through of the Watch app
 (2026-11-11). Each is traced to the code; none is reproduced on devices.
 
-- Four items of
+- Reminder re-plans within each app store run in order. A trigger that arrives
+  during a pass queues a new read after that pass, so cancellation and delivery
+  receipts cannot be overwritten by an older pass in the same store. Changing
+  whether notes appear in notifications re-plans the pending reminders after
+  saving the preference. The app and a widget extension can still race each
+  other across processes (N5).
+- Reminder replacement preserves exact pending requests when an add fails.
+  A newly scheduled or edited request can still be missing until the next
+  re-plan (N6). The combined snooze budget and the authorization preflight in
   `apps/apple/docs/reference/apple-official/APPLE_NOTIFICATION_REMINDER_AUDIT.md`
-  still stand (N5, N6, N8, N10).
+  remain open (N8, N10).
 - What Lorvex wrote into Apple Calendar is updated only by Mac actions
   (`AppStoreCalendarWriteBack`): an event deleted or moved on the iPhone or
   by the assistant keeps its old copy in Apple Calendar, which Lorvex itself

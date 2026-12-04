@@ -10,6 +10,10 @@ extension SwiftLorvexCoreService {
       switch change.kind {
       case .task:
         return try self.undoTaskUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
+      case .taskDeferral:
+        return try self.undoTaskDeferral(
+          db, hlc: hlc, deviceId: deviceId, taskID: change.entityID,
+          before: change.before, after: change.after)
       case .calendarEvent:
         return try self.undoCalendarEventUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
       }
@@ -92,12 +96,13 @@ extension SwiftLorvexCoreService {
 
   private struct RecordedUpdate {
     enum Kind {
-      case task, calendarEvent
+      case task, taskDeferral, calendarEvent
 
-      init?(entityType: String) {
-        switch entityType {
-        case EntityName.task: self = .task
-        case EntityName.calendarEvent: self = .calendarEvent
+      init?(operation: String, entityType: String) {
+        switch (operation, entityType) {
+        case ("update", EntityName.task): self = .task
+        case ("defer", EntityName.task): self = .taskDeferral
+        case ("update", EntityName.calendarEvent): self = .calendarEvent
         default: return nil
         }
       }
@@ -108,7 +113,7 @@ extension SwiftLorvexCoreService {
     var after: [String: JSONValue]
   }
 
-  /// The update `changelogID` recorded, with the item as it was before and after. Anything else
+  /// The change `changelogID` recorded, with the item as it was before and after. Anything else
   /// (no such row, another kind of change, no snapshot, a snapshot too large to be kept whole) is
   /// a refusal that says why.
   private static func recordedUpdate(_ db: Database, changelogID: String) throws -> RecordedUpdate {
@@ -125,10 +130,10 @@ extension SwiftLorvexCoreService {
     }
     let operation: String = row["operation"]
     let entityType: String = row["entity_type"]
-    guard operation == "update", let kind = RecordedUpdate.Kind(entityType: entityType),
+    guard let kind = RecordedUpdate.Kind(operation: operation, entityType: entityType),
       let entityID: String = row["entity_id"]
     else {
-      throw undoRefusal("Only an update to a task or a calendar event can be undone.")
+      throw undoRefusal("Only an update to a task or a calendar event, or a task deferral, can be undone.")
     }
     // What a person did stays theirs: an assistant never undoes it.
     let initiator: String? = row["initiated_by"]

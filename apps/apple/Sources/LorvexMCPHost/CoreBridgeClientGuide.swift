@@ -94,7 +94,7 @@ extension CoreBridgeClient {
           "Break work down with add_task_checklist_item; set deadlines with update_task (due_date); add_task_reminder schedules a notification.",
           "Change status with complete_task / cancel_task / reopen_task / defer_task; mark active work with start_task and clear it with pause_task.",
           "Surface load with get_upcoming_tasks, get_deferred_tasks, and search_tasks.",
-          "To take back an update you made, find it in get_ai_changelog (undoable) and call undo_ai_change; a field the user edited since stays.",
+          "To take back an update or task deferral you made, find its undoable entry in get_ai_changelog and call undo_ai_change. Later edits stay in place.",
           "For something deleted or overwritten that undo cannot reach, see the data_and_export guide.",
         ])
     case "planning":

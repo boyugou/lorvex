@@ -23,11 +23,13 @@ extension ToolRegistry {
     }
     let value = try await coreBridge.undoAIChange(changelogID: changelogID)
     let reverted = value.objectValue?["reverted"]?.arrayValue?.compactMap(\.stringValue) ?? []
-    let subject = value.objectValue?["entity_type"]?.stringValue == "calendar_event" ? "event" : "task"
-    let text =
-      reverted.isEmpty
-      ? "Nothing to undo: the \(subject) already differs from that change everywhere."
-      : "Undid the change: restored \(reverted.joined(separator: ", "))."
+    let labels = Set(reverted.map { $0.hasPrefix("reminders.") ? "reminders" : $0 }).sorted()
+    let isEvent = value.objectValue?["entity_type"]?.stringValue == "calendar_event"
+    let text = labels.isEmpty
+      ? (isEvent
+        ? "Nothing to undo: the event already differs from that change everywhere."
+        : "Nothing to undo: no task fields could be restored safely.")
+      : "Undid the change: restored \(labels.joined(separator: ", "))."
     return successResult(text: text, value: value)
   }
 

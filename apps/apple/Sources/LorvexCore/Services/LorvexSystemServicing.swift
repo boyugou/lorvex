@@ -27,13 +27,10 @@ public protocol LorvexSystemServicing: Sendable {
     since: String?
   ) async throws -> AIChangelogSnapshot
 
-  /// Undoes an update to a task or a one-off calendar event that the change log
-  /// (`loadAIChangelog`) recorded, restoring each field that change moved to its earlier value,
-  /// but only where the field still holds what the change set: a field edited since is left
-  /// alone and reported as kept. The restore goes through the ordinary update, so it is
-  /// attributed, synced, and logged like any other. Only an `update` an assistant made, with a
-  /// recorded before and after, can be undone, never one to an event that repeats, and a record
-  /// too large to be kept whole cannot.
+  /// Undoes a logged assistant update to a task or one-off event, or a task
+  /// deferral. Restores only fields still carrying the recorded state. A
+  /// deferral treats its plan and history as a unit and checks shifted
+  /// reminders individually. The restore is attributed, synced and logged.
   func undoAIChange(changelogID: String) async throws -> UndoAIChangeResult
 
   /// Merged, newest-first diagnostic log stream across `error_logs`,

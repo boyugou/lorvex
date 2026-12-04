@@ -25,6 +25,9 @@ extension CoreBridgeClient {
       let entityID = entry.entityId.map { id in
         Value.string(entry.entityType == EntityName.memory ? SecurityFencing.fence(id) : id)
       }
+      let supportedOperation =
+        (entry.entityType == EntityName.task && (entry.operation == "update" || entry.operation == "defer"))
+        || (entry.entityType == EntityName.calendarEvent && entry.operation == "update")
       return .object([
         "id": .string(entry.id),
         "timestamp": entry.timestamp.map(Value.string) ?? .null,
@@ -34,12 +37,9 @@ extension CoreBridgeClient {
         "summary": .string(entry.summary),
         "initiated_by": entry.initiatedBy.map(Value.string) ?? .null,
         "mcp_tool": entry.mcpTool.map(Value.string) ?? .null,
-        // An assistant's update to a task or a calendar event with a recorded before-and-after:
-        // what undo_ai_change takes (it still refuses an event that repeats).
+        // A candidate still needs a complete, eligible snapshot at undo time.
         "undoable": .bool(
-          entry.operation == "update"
-            && (entry.entityType == EntityName.task || entry.entityType == EntityName.calendarEvent)
-            && entry.initiatedBy == "assistant" && entry.hasBefore && entry.hasAfter),
+          supportedOperation && entry.initiatedBy == "assistant" && entry.hasBefore && entry.hasAfter),
       ])
     }
     // The changelog snapshot is an offset-paged stream with no precomputed

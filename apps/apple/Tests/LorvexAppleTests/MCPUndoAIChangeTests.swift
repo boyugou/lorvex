@@ -51,6 +51,39 @@ struct MCPUndoAIChangeTests {
     #expect(!title.contains("Q3"))
   }
 
+  @Test("an assistant's deferral is marked undoable and restores its prior plan")
+  func undoRestoresTheDeferral() async throws {
+    let (registry, _, cleanup) = mcpOnDiskRegistry()
+    defer { cleanup() }
+    let created = try await mcpRegistryCall(
+      registry, tool: "create_task", arguments: ["title": .string("Write report")])
+    let taskID = try #require(created.structuredContent?.objectValue?["id"]?.stringValue)
+    let formatter = DateFormatter()
+    formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = .gmt
+    formatter.dateFormat = "yyyy-MM-dd"
+    let day = formatter.string(from: Date().addingTimeInterval(3 * 86_400))
+
+    let deferred = try await mcpRegistryCall(
+      registry, tool: "defer_task",
+      arguments: ["id": .string(taskID), "until_date": .string(day)])
+    #expect(deferred.isError != true, "\(mcpTextContent(deferred))")
+    let entry = try await changelogEntry(registry, operation: "defer")
+    #expect(entry["undoable"]?.boolValue == true)
+    let changelogID = try #require(entry["id"]?.stringValue)
+    let undone = try await mcpRegistryCall(
+      registry, tool: "undo_ai_change", arguments: ["changelog_id": .string(changelogID)])
+
+    #expect(undone.isError != true, "\(mcpTextContent(undone))")
+    #expect(undone.structuredContent?.objectValue?["reverted"]?.arrayValue?.compactMap(\.stringValue)
+      == ["planned_date"])
+    let task = try await mcpRegistryCall(
+      registry, tool: "get_task", arguments: ["id": .string(taskID)])
+    #expect(task.structuredContent?.objectValue?["planned_date"] == .null)
+    #expect(task.structuredContent?.objectValue?["defer_count"] == .int(0))
+  }
+
   @Test("a field edited since is kept, and a second undo changes nothing")
   func laterEditsSurvive() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()

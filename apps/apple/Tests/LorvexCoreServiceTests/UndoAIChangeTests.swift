@@ -44,6 +44,125 @@ final class UndoAIChangeTests: XCTestCase {
     try service.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ai_changelog") ?? -1 }
   }
 
+  private func assistantDefer(
+    _ service: SwiftLorvexCoreService, taskID: String, until: Date
+  ) async throws -> String {
+    _ = try await SwiftLorvexCoreService.$currentInitiator.withValue(
+      SwiftLorvexCoreService.ChangelogInitiator.assistant
+    ) {
+      try await service.deferTaskReturningTask(
+        id: taskID, until: until, reason: "blocked", note: "Waiting for feedback")
+    }
+    return try service.read { db in
+      try XCTUnwrap(String.fetchOne(
+        db, sql: "SELECT id FROM ai_changelog WHERE entity_id = ? AND operation = 'defer' ORDER BY id DESC LIMIT 1",
+        arguments: [taskID]))
+    }
+  }
+
+  func testUndoDeferralRestoresPlanStartedStatusAndShiftedReminder() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let created = try await service.createTask(title: "Read the report", notes: "")
+    let day = try XCTUnwrap(ymd(Date().addingTimeInterval(86_400)))
+    let oldDate = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: day))
+    _ = try await service.updateTask(.init(
+      id: created.id, plannedDate: .set(oldDate), plannedTime: .set(540..<600)))
+    let reminderAt = LorvexDateFormatters.iso8601.string(from: Date().addingTimeInterval(4 * 86_400))
+    let withReminder = try await service.addTaskReminder(taskID: created.id, reminderAt: reminderAt)
+    let reminder = try XCTUnwrap(withReminder.reminders.first)
+    let before = try await service.startTaskReturningTask(id: created.id)
+    let id = try await assistantDefer(service, taskID: created.id, until: oldDate.addingTimeInterval(3 * 86_400))
+    _ = try await service.updateTask(.init(id: created.id, notes: "Keep my follow-up"))
+
+    let result = try await service.undoAIChange(changelogID: id)
+
+    let restored = try XCTUnwrap(result.task)
+    XCTAssertEqual(restored.plannedDate, before.plannedDate)
+    XCTAssertEqual(restored.plannedTime, 540..<600)
+    XCTAssertEqual(restored.status, .inProgress)
+    XCTAssertEqual(restored.deferCount, before.deferCount)
+    XCTAssertEqual(restored.lastDeferReason, before.lastDeferReason)
+    XCTAssertEqual(restored.lastDeferredAt, before.lastDeferredAt)
+    XCTAssertEqual(restored.reminders.first?.reminderAt, reminder.reminderAt)
+    XCTAssertEqual(restored.notes, "Keep my follow-up")
+    XCTAssertEqual(Set(result.reverted), ["planned_date", "status", "reminders.\(reminder.id)"])
+    XCTAssertTrue(result.kept.isEmpty)
+    let afterUndo = try changelogCount(service)
+    let repeated = try await service.undoAIChange(changelogID: id)
+    XCTAssertTrue(repeated.reverted.isEmpty)
+    XCTAssertEqual(try changelogCount(service), afterUndo)
+  }
+
+  func testUndoDeferralKeepsALaterPlanAndItsReminder() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let created = try await service.createTask(title: "Pick up a parcel", notes: "")
+    let day = try XCTUnwrap(ymd(Date().addingTimeInterval(86_400)))
+    let oldDate = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: day))
+    _ = try await service.updateTask(.init(id: created.id, plannedDate: .set(oldDate)))
+    let reminderAt = LorvexDateFormatters.iso8601.string(from: Date().addingTimeInterval(4 * 86_400))
+    let task = try await service.addTaskReminder(taskID: created.id, reminderAt: reminderAt)
+    let reminder = try XCTUnwrap(task.reminders.first)
+    let id = try await assistantDefer(service, taskID: task.id, until: oldDate.addingTimeInterval(3 * 86_400))
+    let updated = try await service.updateTask(.init(
+      id: task.id, plannedDate: .set(oldDate.addingTimeInterval(5 * 86_400))))
+
+    let result = try await service.undoAIChange(changelogID: id)
+
+    XCTAssertTrue(result.reverted.isEmpty)
+    XCTAssertEqual(Set(result.kept), ["planned_date", "reminders.\(reminder.id)"])
+    XCTAssertEqual(result.task?.plannedDate, updated.plannedDate)
+    XCTAssertEqual(result.task?.reminders, updated.reminders)
+  }
+
+  func testUndoOlderDeferralRestoresPlanWhenPauseVersionWasNotRecorded() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let created = try await service.createTask(title: "Read the draft", notes: "")
+    _ = try await service.startTaskReturningTask(id: created.id)
+    let changeID = try await assistantDefer(
+      service, taskID: created.id, until: Date().addingTimeInterval(3 * 86_400))
+    try service.withWrite { db, _, _ in
+      try db.execute(sql: """
+        UPDATE ai_changelog SET after_json = json_remove(after_json, '$._defer.pause_version')
+        WHERE id = ?
+        """, arguments: [changeID])
+    }
+
+    let result = try await service.undoAIChange(changelogID: changeID)
+
+    XCTAssertNil(result.task?.plannedDate)
+    XCTAssertEqual(result.task?.status, .open)
+    XCTAssertEqual(result.reverted, ["planned_date"])
+    XCTAssertEqual(result.kept, ["status"])
+  }
+
+  func testUndoDeferralKeepsARemovedReminderAndALaterPause() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let created = try await service.createTask(title: "Read the report", notes: "")
+    let day = try XCTUnwrap(ymd(Date().addingTimeInterval(86_400)))
+    let oldDate = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: day))
+    _ = try await service.updateTask(.init(id: created.id, plannedDate: .set(oldDate)))
+    let times = [4.0, 5.0].map {
+      LorvexDateFormatters.iso8601.string(from: Date().addingTimeInterval($0 * 86_400))
+    }
+    let task = try await service.setTaskReminders(taskID: created.id, reminderAts: times)
+    let removed = try XCTUnwrap(task.reminders.first)
+    let kept = try XCTUnwrap(task.reminders.last)
+
+    _ = try await service.startTaskReturningTask(id: task.id)
+    let id = try await assistantDefer(service, taskID: task.id, until: oldDate.addingTimeInterval(3 * 86_400))
+    _ = try await service.startTaskReturningTask(id: task.id)
+    _ = try await service.pauseTaskReturningTask(id: task.id)
+    try await service.removeTaskReminder(taskID: task.id, reminderID: removed.id)
+
+    let result = try await service.undoAIChange(changelogID: id)
+
+    XCTAssertEqual(Set(result.reverted), ["planned_date", "reminders.\(kept.id)"])
+    XCTAssertEqual(Set(result.kept), ["status", "reminders.\(removed.id)"])
+    XCTAssertEqual(result.task?.status, .open)
+    XCTAssertEqual(result.task?.reminders.map(\.id), [kept.id])
+    XCTAssertEqual(result.task?.reminders.first?.reminderAt, kept.reminderAt)
+  }
+
   func testUndoPutsBackEveryFieldTheChangeMoved() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let task = try await service.createTask(title: "Write report", notes: "Draft first")

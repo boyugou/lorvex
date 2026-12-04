@@ -55,10 +55,8 @@ public struct AIChangelogEntry: Identifiable, Equatable, Sendable {
   }
 }
 
-/// What undoing an assistant's update to a task or a one-off calendar event did: the item as it is
-/// now, the fields that went back to what they were before the change, and the fields left as they
-/// are because they changed again after it (a person's or another assistant's later edit is never
-/// overwritten).
+/// The item after an undo of an assistant's update or deferral, with the
+/// restored fields and the fields left in their current state.
 public struct UndoAIChangeResult: Equatable, Sendable {
   /// The item the change was about, as it is now.
   public enum Subject: Equatable, Sendable {
@@ -67,9 +65,9 @@ public struct UndoAIChangeResult: Equatable, Sendable {
   }
 
   public var subject: Subject
-  /// Wire names of the fields restored to their earlier value.
+  /// Restored field names, including `reminders.<id>` for individual reminders.
   public var reverted: [String]
-  /// Wire names of the fields the change touched that hold something else now.
+  /// Fields the change touched that could not be restored safely.
   public var kept: [String]
 
   public init(subject: Subject, reverted: [String], kept: [String]) {

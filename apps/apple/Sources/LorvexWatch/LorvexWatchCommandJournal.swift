@@ -302,6 +302,10 @@ actor LorvexWatchCommandJournal {
         return .applied
       case .retryable:
         document.entries[matchingIndex].nextAttemptAt = retryAt
+        if acknowledgement.code == LorvexWatchCommandAck.sequenceGapCode {
+          Self.restoreUnacknowledgedLegacyEntry(
+            before: matchingIndex, in: &document, retryAt: retryAt)
+        }
         return .retryable
       case .rejected:
         document.entries[matchingIndex].disposition = .rejected
@@ -340,18 +344,6 @@ actor LorvexWatchCommandJournal {
     }
   }
 
-  /// Marks the FIFO head terminal without a phone ACK: the phone keeps
-  /// answering it without one. It stays visible and dismissible like any
-  /// rejection.
-  func rejectPendingHead(commandID: String, code: String) throws {
-    try persistMutation { document in
-      let index = try Self.requirePendingHead(commandID: commandID, in: document)
-      document.entries[index].disposition = .rejected
-      document.entries[index].nextAttemptAt = nil
-      document.entries[index].rejectionCode = code
-    }
-  }
-
   @discardableResult
   func dismissRejected(commandID: String) throws -> Bool {
     try persistMutation { document in
@@ -370,6 +362,25 @@ actor LorvexWatchCommandJournal {
 
   private func firstPendingEntry() -> LorvexWatchJournalEntry? {
     document.entries.first { $0.disposition == .pending }
+  }
+
+  /// Older Watch builds could reject a command after invalid replies, without
+  /// a terminal phone receipt. When the phone confirms a gap, replay the
+  /// original command so an existing receipt can still deduplicate it.
+  private static func restoreUnacknowledgedLegacyEntry(
+    before headIndex: Int, in document: inout Document, retryAt: Date
+  ) {
+    let workspace = document.entries[headIndex].command.workspaceInstanceID
+    let latestApplied = document.appliedCommands?.last?.sequence ?? 0
+    guard let index = document.entries[..<headIndex].firstIndex(where: { entry in
+      entry.disposition == .rejected
+        && entry.rejectionCode == LorvexWatchDeliveryRejectionText.unreadableCode
+        && entry.command.workspaceInstanceID == workspace
+        && entry.command.sequence > latestApplied
+    }) else { return }
+    document.entries[index].disposition = .pending
+    document.entries[index].nextAttemptAt = retryAt
+    document.entries[index].rejectionCode = nil
   }
 
   private func persistMutation<T>(

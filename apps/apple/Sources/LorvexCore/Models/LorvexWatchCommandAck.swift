@@ -1,4 +1,5 @@
 import Foundation
+import LorvexStore
 
 /// The phone's durable application result for one exact Watch command.
 public struct LorvexWatchCommandAck: Sendable, Equatable {
@@ -21,6 +22,7 @@ public struct LorvexWatchCommandAck: Sendable, Equatable {
   /// The phone's rejection code for a command whose action this build cannot
   /// read (``LorvexWatchCommand/identityOfUnreadableAction(in:)``).
   public static let unreadableActionCode = "unreadable_action"
+  public static let sequenceGapCode = WatchCommandLedger.sequenceGapCode
 
   public init(
     command: LorvexWatchCommand,

@@ -289,6 +289,9 @@ Complications on the face.
 - On device, the watch reads the App Group snapshot and forwards mutations to
   the phone through `WCSession`; the phone applies the write and publishes a
   fresh snapshot. ✅ Snapshot-only previews remain read-only by design.
+  The watch retains a sent action until the phone returns a matching
+  application acknowledgement. Lost replies retry the same command, which
+  the phone can answer from its durable receipt without repeating the action.
 - Phone-pushed snapshots write into the watch App Group and reload WidgetKit
   timelines immediately; complication providers also use periodic refresh
   policies when no push arrives. ✅

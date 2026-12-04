@@ -32,7 +32,7 @@ public struct LorvexWatchRejectedCommand: Identifiable, Equatable, Sendable {
 /// diagnostics, not user-facing localized content.
 enum LorvexWatchDeliveryRejectionText {
   static let workspaceReplacedCode = "workspace_replaced"
-  /// Watch-side code for a command the phone kept answering without an ACK.
+  /// Legacy Watch-side rejection written without a matching phone ACK.
   static let unreadableCode = "unreadable_on_phone"
 
   static func localizedMessage(for code: String) -> String {

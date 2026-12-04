@@ -647,13 +647,14 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
   A simulated add failure verifies the preserved requests and their delivery
   receipts. Interrupting this pass on an iPhone with notifications already
   armed still needs a device check.
-- A Watch command the phone cannot verify at all (bytes that do not match
-  their checksum, another protocol version) is rejected on the watch after
-  three tries without renumbering, and the phone then refuses every later
-  command as a sequence gap. The case that version skew produces, a verified
-  command whose action the phone cannot read, is rejected by the phone at
-  its sequence (`unreadable_action`), so the stream moves on; what remains
-  takes corrupted bytes or a protocol change.
+- An invalid or missing Watch acknowledgement leaves the original command
+  queued with backoff. If a paired phone reports a sequence gap, a retained
+  local rejection from an older Watch build can be replayed under its original
+  identity. A dismissed legacy rejection has no command left to replay.
+  Persistent failures to verify the wire data, such as an incompatible
+  protocol version, still wait for the phone to understand it. An action the
+  phone can verify but cannot decode receives a terminal
+  `unreadable_action` receipt and the queue moves on.
 - A Watch paired with an older phone build still uses receipt time to decide
   whether to reapply an offline check-in. New replicas carry terminal command
   sequences in an optional field. The Watch keeps visible progress through

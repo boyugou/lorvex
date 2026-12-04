@@ -14,8 +14,7 @@ import SwiftUI
 struct CalendarPlanRail: View {
   @Bindable var store: AppStore
   let openTask: (LorvexTask) -> Void
-
-  static let width: CGFloat = 280
+  var isVisible = true
 
   @State private var searchText = ""
   @FocusState private var searchFocused: Bool
@@ -44,11 +43,20 @@ struct CalendarPlanRail: View {
         Spacer(minLength: 0)
       }
     }
-    .frame(width: Self.width)
-    .frame(maxHeight: .infinity, alignment: .top)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .opacity(isVisible ? 1 : 0)
+    .disabled(!isVisible)
+    .allowsHitTesting(isVisible)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(CalendarPlanRailCopy.title)
     .accessibilityIdentifier("calendar.planRail")
+    .accessibilityHidden(!isVisible)
+    .onChange(of: isVisible) { _, visible in
+      if !visible {
+        searchFocused = false
+        focusedTaskID = nil
+      }
+    }
     .task(id: phrase) {
       let query = phrase
       guard await LorvexSearchDebounce.shouldSearch(query) else { return }

@@ -5,7 +5,8 @@
     /// The Calendar stops that follow the default week: the day grid, the month
     /// grid, the week with the Unplanned Tasks rail open beside it, and the week
     /// with a timed task or a timed event open, whose block is drawn selected
-    /// with its resize grips.
+    /// with its resize grips. The rail is open before and after selecting one
+    /// of the events to show the shared pane changing contents.
     ///
     /// The workspace reads its persisted presentation (`calendar.workspace.mode`,
     /// `calendar.workspace.planRail`) from the preview defaults when it is
@@ -19,6 +20,7 @@
         (.day, false, .nothing, "calendar-day"),
         (.month, false, .nothing, "calendar-month"),
         (.week, true, .nothing, "calendar-rail"),
+        (.week, true, .timedEvent, "calendar-rail-event"),
         (.week, false, .timedTask, "calendar-task"),
         (.week, false, .timedEvent, "calendar-event"),
         (.week, false, .search, "calendar-search"),
@@ -66,6 +68,11 @@
           }
         }
         await emitStop(stop.name)
+        if stop.showsRail && stop.opens == .timedEvent {
+          store.clearSelectedCalendarEvent()
+          try? await Task.sleep(for: .seconds(1))
+          await emitStop("calendar-rail-restored")
+        }
         store.searchText = ""
         store.selectedTaskID = nil
         store.selectedCalendarEventID = nil

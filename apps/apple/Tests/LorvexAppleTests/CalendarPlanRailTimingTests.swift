@@ -46,7 +46,7 @@ import Testing
     }
     let cell = try #require(destination(host))
     let expandedWidth = cell.bounds.width
-    let narrowWidth = expandedWidth - (CalendarPlanRail.width + 1) / 7
+    let narrowWidth = expandedWidth - (MainWindowLayoutMetrics.inspectorIdealWidth + 1) / 7
     print("RAIL baseline cell=\(expandedWidth), events=\(store.calendarTimeline?.events.count ?? 0)")
     for open in [true,false,true,false,true,false] {
       let t = CACurrentMediaTime()
@@ -68,6 +68,30 @@ import Testing
       // A sample may catch the initial width before the defaults change is delivered.
       #expect(!hasIntermediateWidth)
       try await Task.sleep(for: .milliseconds(350))
+    }
+
+    // Switching panes must keep each day column at its existing width.
+    defaults.set(true, forKey: "calendar.workspace.planRail")
+    try await Task.sleep(for: .milliseconds(350))
+    host.layoutSubtreeIfNeeded()
+    try #require(abs(cell.bounds.width - narrowWidth) < 1)
+    let event = try #require(store.calendarTimeline?.events.first)
+    for selected in [true, false] {
+      if selected {
+        store.selectCalendarEvent(event)
+      } else {
+        store.clearSelectedCalendarEvent()
+      }
+      #expect(store.selectedCalendarEvent?.id == (selected ? event.id : nil))
+      var widths = Set<Int>()
+      for _ in 0..<25 {
+        try await Task.sleep(for: .milliseconds(8))
+        host.layoutSubtreeIfNeeded()
+        let width = try #require(destination(host)?.bounds.width)
+        widths.insert(Int(width.rounded()))
+        #expect(abs(width - narrowWidth) < 1)
+      }
+      print("CALENDAR \(selected ? "event details" : "unplanned tasks") widths=\(widths.sorted())")
     }
   }
 }

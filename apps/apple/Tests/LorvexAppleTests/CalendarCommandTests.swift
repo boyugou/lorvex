@@ -65,7 +65,7 @@ func theViewMenuHoldsTheCalendarCommandsBesideTheSidebarToggle() throws {
   let publish = try #require(workspace.range(of: ".focusedSceneValue("))
   let published = workspace[publish.upperBound...].prefix(260)
   #expect(published.contains("\\.lorvexCalendarCommandContext"))
-  #expect(published.contains("mode: $mode, showsPlanRail: $showsPlanRail"))
+  #expect(published.contains("mode: $mode"))
   #expect(published.contains("isViewingCurrent: isViewingCurrent"))
   #expect(published.contains("jumpToCurrent: jumpToCurrent"))
 }

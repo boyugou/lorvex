@@ -1,7 +1,7 @@
 import LorvexCore
 import SwiftUI
 
-/// An event's detail panel: the Calendar workspace's third pane, which opens
+/// An event's detail panel: the Calendar workspace's trailing pane, which opens
 /// when an event is clicked, the main window's inspector for an event opened
 /// from Today's schedule, and the popover an event row opens in Review.
 /// Imported (non-`editable`) events render read-only with a "managed by
@@ -25,8 +25,7 @@ struct CalendarEventInspector: View {
   /// Live origin fallback for a legacy observation without cached provenance.
   /// Defaults to no-op for previews/tests.
   var resolveSource: (CalendarTimelineEvent) async -> EventKitEventSource? = { _ in nil }
-  /// The panel's width beside the Calendar grid. Nil fills the width it is
-  /// given, as in the main window's resizable inspector column.
+  /// Nil fills the width offered by a parent pane, such as Calendar's sidebar.
   var fixedWidth: CGFloat? = 320
   var selectCopy: (CalendarTimelineEvent) -> Void = { _ in }
 

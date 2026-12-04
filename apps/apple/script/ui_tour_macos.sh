@@ -49,6 +49,8 @@
 # that is not the Inbox), tasks-search (Tasks searched for a word the notes
 # hold, where the rows quote the notes), lists, calendar, calendar-day,
 # calendar-month, calendar-rail (the week with the Unplanned Tasks rail open),
+# calendar-rail-event and calendar-rail-restored (an event takes the same pane,
+# then closing it restores the rail),
 # calendar-task and calendar-event (the week with a timed task, or a timed
 # event, open: its block selected and its resize grips drawn),
 # calendar-search (the toolbar search over the grid, listing the matches by

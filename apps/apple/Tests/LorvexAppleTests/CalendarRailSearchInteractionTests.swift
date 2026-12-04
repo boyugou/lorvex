@@ -14,9 +14,10 @@ struct CalendarRailSearchInteractionTests {
     _ = try await core.createTask(title: "Book the meeting room", notes: "")
     let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
       widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
+    let width = MainWindowLayoutMetrics.inspectorIdealWidth
     let host = NSHostingView(rootView: CalendarPlanRail(store: store, openTask: { _ in })
-      .frame(width: CalendarPlanRail.width, height: 500))
-    let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: CalendarPlanRail.width, height: 500),
+      .frame(width: width, height: 500))
+    let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: width, height: 500),
       styleMask: [.titled], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
     window.contentView = host

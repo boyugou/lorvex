@@ -35,10 +35,15 @@ public struct UpdateTaskCancelledSuccessor: Sendable {
   public let successorId: String
   public let summary: String
   public let afterTask: JSONValue
-  public init(successorId: String, summary: String, afterTask: JSONValue) {
+  public let isSeriesWithdrawal: Bool
+
+  public init(
+    successorId: String, summary: String, afterTask: JSONValue, isSeriesWithdrawal: Bool = false
+  ) {
     self.successorId = successorId
     self.summary = summary
     self.afterTask = afterTask
+    self.isSeriesWithdrawal = isSeriesWithdrawal
   }
 }
 

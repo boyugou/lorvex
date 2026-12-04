@@ -99,6 +99,10 @@ enum ApplyTask {
       db, row: joined)
     joined = incomingReconciliation.row
     repairIntent.formUnion(incomingReconciliation.repairIntent)
+    if incomingReconciliation.projectsCancellation {
+      repairIntent.remove(.lifecycle)
+      needsRootReemit = needsRootReemit || joined != local
+    }
     let row = joined.asApplyRow()
     let rowExists = local != nil
 

@@ -26,12 +26,11 @@ extension SwiftLorvexCoreService {
     let severed = Set(effects.severedPredecessorIds)
     for taskID in Set(effects.taskUpsertIds).sorted() {
       // A task released from its parent changed its schedule register, where
-      // the link lives; a cancelled successor changed its lifecycle register
-      // as well; a predecessor that stopped recording its next occurrence
-      // changed its lifecycle register. One task can be several of these.
+      // the link lives. A withdrawn successor keeps its last authored
+      // lifecycle clock. A predecessor that stopped recording its next
+      // occurrence changed its lifecycle register.
       var intent: TaskRegisterIntent = []
-      if rerooted.contains(taskID) { intent.insert(.schedule) }
-      if cancelled.contains(taskID) { intent.formUnion([.lifecycle, .schedule]) }
+      if rerooted.contains(taskID) || cancelled.contains(taskID) { intent.insert(.schedule) }
       if severed.contains(taskID) || intent.isEmpty { intent.insert(.lifecycle) }
       try enqueueUpsert(
         db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: taskID,
@@ -156,14 +155,13 @@ extension SwiftLorvexCoreService {
       db, hlc: hlc, deviceId: deviceId, kind: .taskReminder,
       entityIds: effects.spawnedSuccessorReminderIds)
 
-    // 6. Cancelled successors (the row was updated to cancelled). Both causes,
-    // a reopen and a recurrence disable, stamp the lifecycle and the schedule
-    // register; the disable also drops the row's link to its parent there.
+    // 6. Reopening stamps both registers. A series withdrawal stamps the
+    // detached schedule and preserves the child's authored lifecycle clock.
     for successor in effects.cancelledSuccessors {
+      let intent: TaskRegisterIntent = successor.isSeriesWithdrawal ? .schedule : [.lifecycle, .schedule]
       try enqueueUpsert(
         db, hlc: hlc, deviceId: deviceId, kind: .task,
-        entityId: successor.successorId,
-        registerIntent: .task([.lifecycle, .schedule]))
+        entityId: successor.successorId, registerIntent: .task(intent))
     }
   }
 

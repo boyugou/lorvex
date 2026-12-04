@@ -5,6 +5,17 @@ import LorvexStore
 /// Cross-record convergence for a recurring task parent's durable rollover
 /// decision and its deterministic successor row.
 enum TaskRolloverReconciliation {
+  private struct ReconciledSuccessor {
+    let row: TaskSyncRow
+    var projectsCancellation = false
+
+    func repairIntent(comparedTo original: TaskSyncRow) throws -> TaskRegisterIntent {
+      var intent = try row.changedRegisters(comparedTo: original)
+      if projectsCancellation { intent.remove(.lifecycle) }
+      return intent
+    }
+  }
+
   /// Hold an early successor until the exact parent authorization clock has
   /// arrived. A parent tombstone is terminal authority and lets apply re-root
   /// the surviving successor instead of waiting forever.
@@ -48,8 +59,8 @@ enum TaskRolloverReconciliation {
   /// than `spawned_from_version` here.
   static func reconcileIncoming(
     _ db: Database, row: TaskSyncRow
-  ) throws -> (row: TaskSyncRow, repairIntent: TaskRegisterIntent) {
-    guard let parentId = row.spawnedFrom else { return (row, []) }
+  ) throws -> (row: TaskSyncRow, repairIntent: TaskRegisterIntent, projectsCancellation: Bool) {
+    guard let parentId = row.spawnedFrom else { return (row, [], false) }
     guard let parent = try TaskSyncRow.load(db, id: parentId) else {
       guard
         let tombstone = try Tombstone.getTombstone(
@@ -60,10 +71,10 @@ enum TaskRolloverReconciliation {
       }
       var survivor = row
       try survivor.reRootSuccessor(at: tombstone.version)
-      return (survivor, try survivor.changedRegisters(comparedTo: row))
+      return (survivor, try survivor.changedRegisters(comparedTo: row), false)
     }
     let reconciled = try reconcile(child: row, parent: parent, releasedSuccessorId: nil)
-    return (reconciled, try reconciled.changedRegisters(comparedTo: row))
+    return (reconciled.row, try reconciled.repairIntent(comparedTo: row), reconciled.projectsCancellation)
   }
 
   /// The successor a parent stopped recording in the write that turned
@@ -143,12 +154,10 @@ enum TaskRolloverReconciliation {
       guard let child = try TaskSyncRow.load(db, id: id) else { continue }
       let reconciled = try reconcile(
         child: child, parent: parent, releasedSuccessorId: releasedSuccessorId)
-      if reconciled != child {
-        try ApplyTask.writeReconciledTask(db, row: reconciled)
+      if reconciled.row != child {
+        try ApplyTask.writeReconciledTask(db, row: reconciled.row)
         changed.append(
-          .taskUpsert(
-            taskId: id,
-            registerIntent: try reconciled.changedRegisters(comparedTo: child)))
+          .taskUpsert(taskId: id, registerIntent: try reconciled.repairIntent(comparedTo: child)))
         changed += try TaskGraphReconciliation.repairTargetsAfterTaskWrite(
           db, taskId: id, applyTs: applyTs)
       }
@@ -158,7 +167,7 @@ enum TaskRolloverReconciliation {
 
   private static func reconcile(
     child: TaskSyncRow, parent: TaskSyncRow, releasedSuccessorId: String?
-  ) throws -> TaskSyncRow {
+  ) throws -> ReconciledSuccessor {
     if child.spawnedFrom == parent.id {
       guard let groupId = child.recurrenceGroupId,
         TaskRecurrenceSuccessorID.make(
@@ -186,7 +195,7 @@ enum TaskRolloverReconciliation {
       !(parent.recurrenceRolloverState == "authorized"
         && parent.recurrenceSuccessorId == child.id)
     {
-      return child
+      return ReconciledSuccessor(row: child)
     }
     let authorized =
       parent.recurrenceRolloverState == "authorized"
@@ -200,12 +209,20 @@ enum TaskRolloverReconciliation {
       // register; until then the parent names a successor that does not link
       // back.
       if child.spawnedFrom == nil, child.recurrenceGroupId != parent.recurrenceGroupId {
-        return child
+        return ReconciledSuccessor(row: child)
       }
       try result.acceptAuthorization(
         parentId: parent.id, parentVersion: parent.lifecycleVersion,
         reviveIfDominated: true)
-      return result
+      return ReconciledSuccessor(row: result)
+    }
+
+    // A parent can withdraw an unfinished occurrence. A completion is a
+    // separate fact authored on the child, even when it arrives at an older
+    // clock than the unrelated parent decision.
+    if child.status == StatusName.completed {
+      try result.reRootSuccessor(at: parent.lifecycleVersion)
+      return ReconciledSuccessor(row: result)
     }
 
     // A genuine edit that causally follows the contradicting parent decision is
@@ -225,12 +242,13 @@ enum TaskRolloverReconciliation {
     switch resolution {
     case .rerootAdvancedSuccessor:
       try result.reRootSuccessor(at: parent.lifecycleVersion)
+      return ReconciledSuccessor(row: result)
     case .cancelStableSuccessor:
       // The parent's author took this row out of the series in the same
       // write, so the row's own record decides what became of it.
-      if child.id == releasedSuccessorId { return child }
-      try result.cancelRevokedSuccessor(at: parent.lifecycleVersion)
+      if child.id == releasedSuccessorId { return ReconciledSuccessor(row: child) }
+      try result.projectRevokedSuccessorCancellation(at: parent.lifecycleVersion)
+      return ReconciledSuccessor(row: result, projectsCancellation: true)
     }
-    return result
   }
 }

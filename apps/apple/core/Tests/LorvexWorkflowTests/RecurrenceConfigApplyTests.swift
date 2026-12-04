@@ -283,7 +283,7 @@ final class RecurrenceConfigApplyTests: XCTestCase {
         arguments: [successorId])!
       XCTAssertEqual(child[0] as String?, "cancelled")
       XCTAssertEqual(child[1] as String?, "ended")
-      XCTAssertEqual(child[2] as String?, version)
+      XCTAssertEqual(child[2] as String?, baseVersion)
       XCTAssertEqual(
         try Int.fetchOne(
           db, sql: "SELECT COUNT(*) FROM task_dependencies WHERE task_id = ?1",

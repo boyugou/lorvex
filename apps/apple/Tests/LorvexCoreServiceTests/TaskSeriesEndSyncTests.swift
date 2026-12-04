@@ -440,6 +440,88 @@ final class TaskSeriesEndSyncTests: XCTestCase {
     XCTAssertEqual(try lineage(service, secondID)?.predecessor, first.id)
   }
 
+  func testEndingARepeatWithoutSeeingItsSuccessorPreservesAConcurrentCompletion() async throws {
+    for replayGeneratedRow in [false, true] {
+      let author = try makeService()
+      let stopper = try makeService()
+      let task = try await author.createTask(
+        .init(title: "Water the plants", priority: .p3, dueDate: Date(), recurrence: .init(freq: .daily)))
+      _ = try await author.completeTask(id: task.id)
+      let secondID = try XCTUnwrap(lineage(author, task.id)?.successor)
+      let generated = try XCTUnwrap(
+        author.pendingOutbound().first { $0.envelope.entityId == secondID }?.envelope)
+      XCTAssertEqual(try deliver(from: author, to: stopper, holdingBack: [secondID]), [])
+      XCTAssertNil(try lineage(stopper, secondID))
+
+      let completed = try await author.completeTaskReturningTask(id: secondID)
+      let nextID = try XCTUnwrap(lineage(author, secondID)?.successor)
+      let completionRecord = try XCTUnwrap(
+        author.pendingOutbound().first { $0.envelope.entityId == secondID })
+      // CloudKit may already acknowledge the writer while this record is
+      // still delayed on the other device.
+      try author.markOutboundSynced(outboxIds: [completionRecord.outboxId])
+      try await Task.sleep(for: .milliseconds(5))
+      _ = try await stopper.removeTaskRecurrence(taskID: task.id)
+
+      if replayGeneratedRow {
+        _ = try stopper.applyInbound([generated], undecodable: 0)
+        XCTAssertEqual(try lineage(stopper, secondID)?.status, "cancelled")
+        // A repair can reach the writer before the parent edit that produced it.
+        XCTAssertEqual(try deliver(from: stopper, to: author, holdingBack: [task.id]), [])
+        XCTAssertEqual(try lineage(author, secondID)?.status, "completed")
+      }
+
+      XCTAssertEqual(try deliver(from: stopper, to: author), [])
+      _ = try stopper.applyInbound([completionRecord.envelope], undecodable: 0)
+      XCTAssertEqual(try deliver(from: author, to: stopper, reversed: true), [])
+      XCTAssertEqual(try deliver(from: stopper, to: author), [])
+      for device in [author, stopper] {
+        let current = try await device.loadTask(id: secondID)
+        XCTAssertEqual(current.status, .completed, "replayed generated row: \(replayGeneratedRow)")
+        XCTAssertEqual(current.completedAt, completed.completedAt)
+        XCTAssertNil(try lineage(device, secondID)?.predecessor)
+        XCTAssertEqual(try lineage(device, secondID)?.successor, nextID)
+        XCTAssertEqual(try lineage(device, nextID)?.status, "open")
+        XCTAssertEqual(try heldBack(device), 0)
+        XCTAssertTrue(canExport(device))
+      }
+    }
+  }
+
+  func testEndingARepeatWithAnOlderCopyOfItsSuccessorPreservesAConcurrentCompletion()
+    async throws
+  {
+    let author = try makeService()
+    let stopper = try makeService()
+    let (first, second) = try await completedOnceOnBothDevices(author: author, receiver: stopper)
+    let completed = try await author.completeTaskReturningTask(id: second)
+    let completionRecord = try XCTUnwrap(
+      author.pendingOutbound().first { $0.envelope.entityId == second })
+    try author.markOutboundSynced(outboxIds: [completionRecord.outboxId])
+    try await Task.sleep(for: .milliseconds(5))
+    _ = try await stopper.removeTaskRecurrence(taskID: first)
+    XCTAssertEqual(try lineage(stopper, second)?.status, "cancelled")
+
+    // The descendant upsert can reach the completing device before the
+    // original task's new rule. It must still preserve the completion.
+    XCTAssertEqual(try deliver(from: stopper, to: author, holdingBack: [first]), [])
+    let afterWithdrawal = try await author.loadTask(id: second)
+    XCTAssertEqual(afterWithdrawal.status, .completed)
+    XCTAssertEqual(afterWithdrawal.completedAt, completed.completedAt)
+    XCTAssertEqual(try deliver(from: stopper, to: author), [])
+    _ = try stopper.applyInbound([completionRecord.envelope], undecodable: 0)
+    XCTAssertEqual(try deliver(from: author, to: stopper, reversed: true), [])
+    XCTAssertEqual(try deliver(from: stopper, to: author), [])
+    for device in [author, stopper] {
+      let current = try await device.loadTask(id: second)
+      XCTAssertEqual(current.status, .completed)
+      XCTAssertEqual(current.completedAt, completed.completedAt)
+      XCTAssertNil(try lineage(device, second)?.predecessor)
+      XCTAssertEqual(try lineage(device, first)?.hasRule, false)
+      XCTAssertTrue(canExport(device))
+    }
+  }
+
   /// A device holds the completed occurrence without the one it generated,
   /// whose record has not reached it. There the completion is undone, the
   /// repeat is changed to end, and the task is completed again, this time

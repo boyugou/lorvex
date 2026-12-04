@@ -233,7 +233,7 @@ extension SwiftLorvexCoreService {
         task.recurrenceSuccessorID == nil,
         let parentID = task.spawnedFrom, let parent = tasksByID[parentID],
         let generation = task.spawnedFromVersion,
-        generation < task.lifecycleVersion, generation < parent.lifecycleVersion,
+        generation <= task.lifecycleVersion, generation < parent.lifecycleVersion,
         parent.recurrenceSuccessorID == nil,
         let groupID = task.recurrenceGroupID,
         parent.recurrenceGroupID == nil || parent.recurrenceGroupID == groupID,

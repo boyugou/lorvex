@@ -333,8 +333,8 @@ final class TaskRegisterIntentProvenanceTests: XCTestCase {
       XCTAssertEqual(
         parentIntent,
         TaskRegisterIntent.schedule.rawValue | TaskRegisterIntent.lifecycle.rawValue)
-      // The cancelled successor also drops its link to the parent, which is
-      // in its schedule register.
+      // Withdrawal changes the successor's link in the schedule register.
+      // The projected cancellation keeps the last authored lifecycle clock.
       XCTAssertNil(
         try String.fetchOne(
           db, sql: "SELECT spawned_from FROM tasks WHERE id = ?", arguments: [successorID]))
@@ -343,7 +343,7 @@ final class TaskRegisterIntentProvenanceTests: XCTestCase {
           db,
           sql: "SELECT register_intent FROM sync_outbox WHERE entity_type = 'task' AND entity_id = ?",
           arguments: [successorID]),
-        TaskRegisterIntent.schedule.rawValue | TaskRegisterIntent.lifecycle.rawValue)
+        TaskRegisterIntent.schedule.rawValue)
       XCTAssertNil(
         try Int64.fetchOne(
           db,
@@ -368,7 +368,7 @@ final class TaskRegisterIntentProvenanceTests: XCTestCase {
   /// A repeat cleared as part of a task update queues its cancelled successor
   /// through the task-update flush, which has to name both registers the
   /// cancel wrote: the status and the dropped link to the parent.
-  func testRecurrenceClearedInATaskUpdateQueuesTheCancelledSuccessorWithBothRegisters()
+  func testRecurrenceClearedInATaskUpdateQueuesTheWithdrawnSuccessorAsAScheduleChange()
     async throws
   {
     let service = try makeService()
@@ -403,7 +403,7 @@ final class TaskRegisterIntentProvenanceTests: XCTestCase {
     }
     XCTAssertEqual(
       try pendingTaskIntent(service, taskID: successorID),
-      TaskRegisterIntent.schedule.rawValue | TaskRegisterIntent.lifecycle.rawValue)
+      TaskRegisterIntent.schedule.rawValue)
   }
 
   func testMarkSomedayRewindsAuthorizedRecurringSuccessorAndFlushesGraph() async throws {

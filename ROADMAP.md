@@ -465,8 +465,8 @@ Each is traced to the code; none is reproduced on devices.
     no longer records. This occurs after undoing a completion, shortening
     the repeat so that completing again generates nothing, and in older
     databases after undoing a completion and removing the repeat. The
-    backup keeps both tasks and omits that link when both lifecycle versions
-    are newer than the original generation and the child is cancelled. A
+    backup keeps both tasks and omits that link when the parent's lifecycle
+    version supersedes the generation and its child is cancelled. A
     valid revoked link stays in the archive. The live rows keep their links
     because related sync records can arrive separately.
   - A task that kept its link, lost its series and later got a repeat of its
@@ -503,13 +503,15 @@ Each is traced to the code; none is reproduced on devices.
     that had been reopened. The device now refuses a write that would
     withdraw a completed occurrence and says to turn the repeat off on the
     latest one; a list cancelled with its series fails as a whole on such a
-    task, as it does for the other refusals. Open: the cancel a receiving
-    device works out from the earlier occurrence's record has no such check,
-    so two devices editing the same series before they sync can still cancel
-    an occurrence one of them completed. To weigh: instead of refusing, keep
-    a completed later occurrence as it is and withdraw only the open one,
-    which needs the status stamp described above so the kept status holds on
-    the other devices.
+    task, as it does for the other refusals. When a device ends a repeat
+    before seeing a completion on another device, the withdrawal keeps the
+    child's authored lifecycle clock. An actual completion then survives
+    regardless of record order, and its branch is independent of the ended
+    repeat. The receiving device also detaches an already completed child
+    when reconciling an earlier occurrence. Both paths are verified with
+    two databases and delayed delivery. Older clients can still send
+    cancellations stamped as lifecycle edits. Explicit reopen-and-cancel
+    conflicts continue to use the authored lifecycle order.
 - The iPhone database and suspension. The store refuses work while the app
   is in the background so the system never suspends the process holding a
   file lock (crash `0xdead10cc`). One such crash was recorded on the owner's

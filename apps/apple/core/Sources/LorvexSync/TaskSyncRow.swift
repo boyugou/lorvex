@@ -184,10 +184,8 @@ struct TaskSyncRow: Equatable {
     {
       result.copySchedule(from: incoming)
     }
-    if try incomingWins(
-      localVersion: local.lifecycleVersion, incomingVersion: incoming.lifecycleVersion,
-      localBytes: local.lifecycleBytes(), incomingBytes: incoming.lifecycleBytes(),
-      preferIncomingOnEqual: preferIncomingOnEqual)
+    if try incomingLifecycleWins(
+      local: local, incoming: incoming, preferIncomingOnEqual: preferIncomingOnEqual)
     {
       result.copyLifecycle(from: incoming)
     }
@@ -225,9 +223,7 @@ struct TaskSyncRow: Equatable {
       || incomingWins(
         localVersion: local.scheduleVersion, incomingVersion: incoming.scheduleVersion,
         localBytes: local.scheduleBytes(), incomingBytes: incoming.scheduleBytes())
-      || incomingWins(
-        localVersion: local.lifecycleVersion, incomingVersion: incoming.lifecycleVersion,
-        localBytes: local.lifecycleBytes(), incomingBytes: incoming.lifecycleBytes())
+      || incomingLifecycleWins(local: local, incoming: incoming)
       || incomingWins(
         localVersion: local.archiveVersion, incomingVersion: incoming.archiveVersion,
         localBytes: local.archiveBytes(), incomingBytes: incoming.archiveBytes())
@@ -436,16 +432,15 @@ struct TaskSyncRow: Equatable {
     try validate()
   }
 
-  mutating func cancelRevokedSuccessor(at decisionVersion: String) throws {
+  /// Derive visibility from the parent decision while preserving the child's
+  /// last authored lifecycle clock. A later-arriving child edit must be able
+  /// to beat the projection, regardless of the parent's clock.
+  mutating func projectRevokedSuccessorCancellation(at decisionVersion: String) throws {
     let decision = try Self.canonical(decisionVersion, field: "parent decision version")
     status = StatusName.cancelled
     completedAt = nil
     recurrenceRolloverState = "ended"
     recurrenceSuccessorId = nil
-    lifecycleVersion =
-      max(
-        try Self.canonical(lifecycleVersion, field: "lifecycle_version"), decision
-      ).description
     version = max(try Self.canonical(version, field: "version"), decision).description
     try validate()
   }
@@ -588,6 +583,44 @@ struct TaskSyncRow: Equatable {
     do { return Array(try SyncCanonicalize.canonicalizeJSON(.object(object)).utf8) } catch {
       throw ApplyError.invalidPayload("task group canonicalization failed: \(error)")
     }
+  }
+
+  private static func incomingLifecycleWins(
+    local: TaskSyncRow, incoming: TaskSyncRow, preferIncomingOnEqual: Bool = false
+  ) throws -> Bool {
+    if !preferIncomingOnEqual, local.lifecycleVersion == incoming.lifecycleVersion {
+      // An ended generated occurrence may carry a cancellation projected
+      // from its parent's decision at the original child clock. Prefer that
+      // projection to its unchanged active replica. A newer authored
+      // lifecycle edit still wins by its clock in the ordinary comparison.
+      if let incomingWins = try projectedCancellationWins(incoming, against: local) {
+        return incomingWins
+      }
+      if let localWins = try projectedCancellationWins(local, against: incoming) {
+        return !localWins
+      }
+    }
+    return try incomingWins(
+      localVersion: local.lifecycleVersion, incomingVersion: incoming.lifecycleVersion,
+      localBytes: local.lifecycleBytes(), incomingBytes: incoming.lifecycleBytes(),
+      preferIncomingOnEqual: preferIncomingOnEqual)
+  }
+
+  private static func projectedCancellationWins(
+    _ candidate: TaskSyncRow, against active: TaskSyncRow
+  ) throws -> Bool? {
+    guard candidate.status == StatusName.cancelled,
+      candidate.recurrenceRolloverState == "ended",
+      candidate.recurrenceInstanceKey != nil,
+      TaskStatus.parse(active.status)?.isActive == true
+    else { return nil }
+
+    let decisionVersion = candidate.spawnedFrom == nil ? candidate.scheduleVersion : candidate.version
+    return try TaskRolloverPolicy.resolveContradiction(
+      decisionVersion: decisionVersion,
+      childClocks: TaskRolloverRegisterClocks(
+        content: active.contentVersion, schedule: active.scheduleVersion,
+        lifecycle: active.lifecycleVersion, archive: active.archiveVersion)) == .cancelStableSuccessor
   }
 
   private static func incomingWins(

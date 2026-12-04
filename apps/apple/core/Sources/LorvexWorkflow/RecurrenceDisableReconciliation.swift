@@ -193,14 +193,15 @@ enum RecurrenceDisableReconciliation {
       }
       // The parent stops recording this row in this transaction, so the row
       // drops its link with the cancel: a link is valid only while the parent
-      // records it.
+      // records it. The cancellation is derived from the parent's decision:
+      // keep the child's authored lifecycle clock so a completion from
+      // another device can still win.
       try db.execute(
         sql:
           "UPDATE tasks SET status = 'cancelled', completed_at = NULL, "
           + "recurrence_rollover_state = 'ended', recurrence_successor_id = NULL, "
           + "spawned_from = NULL, spawned_from_version = NULL, "
-          + "lifecycle_version = ?1, schedule_version = ?1, "
-          + "version = MAX(version, ?1), updated_at = ?2 "
+          + "schedule_version = ?1, version = MAX(version, ?1), updated_at = ?2 "
           + "WHERE id = ?3",
         arguments: [decisionVersion, now, successorId])
       effects.taskUpsertIds.append(successorId)

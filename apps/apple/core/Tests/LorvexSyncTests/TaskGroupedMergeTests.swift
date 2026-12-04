@@ -232,7 +232,7 @@ final class TaskGroupedMergeTests: XCTestCase {
     let child = try successorEnvelope()
     let childAndParentTargets = TaskGraphRepairTarget.coalesced([
       .taskUpsert(taskId: taskId, registerIntent: .lifecycle),
-      .taskUpsert(taskId: successorId, registerIntent: .lifecycle),
+      .taskUpsert(taskId: successorId, registerIntent: []),
     ])
     let left = try SyncTestSupport.freshStore()
     let right = try SyncTestSupport.freshStore()
@@ -261,7 +261,7 @@ final class TaskGroupedMergeTests: XCTestCase {
         try Apply.applyEnvelope(db, registry: registry, envelope: child),
         .repairRequired(
           .propagateTaskRollover(
-            targets: [.taskUpsert(taskId: successorId, registerIntent: .lifecycle)],
+            targets: [.taskUpsert(taskId: successorId, registerIntent: [])],
             additionalFloor: try Hlc.parseCanonical(completion))))
     }
 
@@ -278,6 +278,7 @@ final class TaskGroupedMergeTests: XCTestCase {
     XCTAssertEqual(leftChild.status, "cancelled")
     XCTAssertEqual(leftChild.recurrenceRolloverState, "ended")
     XCTAssertEqual(leftChild.spawnedFrom, taskId)
+    XCTAssertEqual(leftChild.lifecycleVersion, completion)
   }
 
   func testMismatchedInstanceKeyCannotMergeOrRedirectAnUnrelatedTask() throws {
@@ -428,7 +429,7 @@ final class TaskGroupedMergeTests: XCTestCase {
     let store = try SyncTestSupport.freshStore()
     let expectedTargets = TaskGraphRepairTarget.coalesced([
       .taskUpsert(taskId: taskId, registerIntent: []),
-      .taskUpsert(taskId: successorId, registerIntent: .lifecycle),
+      .taskUpsert(taskId: successorId, registerIntent: []),
     ])
 
     try store.writer.write { db in
@@ -445,13 +446,14 @@ final class TaskGroupedMergeTests: XCTestCase {
         try Row.fetchOne(
           db,
           sql: """
-            SELECT status, recurrence_rollover_state, spawned_from
+            SELECT status, recurrence_rollover_state, spawned_from, lifecycle_version
               FROM tasks WHERE id = ?
             """,
           arguments: [successorId]))
       XCTAssertEqual(row["status"] as String, "cancelled")
       XCTAssertEqual(row["recurrence_rollover_state"] as String, "ended")
       XCTAssertEqual(row["spawned_from"] as String?, taskId)
+      XCTAssertEqual(row["lifecycle_version"] as String, completion)
     }
   }
 

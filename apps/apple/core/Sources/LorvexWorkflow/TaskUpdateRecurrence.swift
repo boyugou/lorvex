@@ -52,7 +52,7 @@ public enum TaskUpdateRecurrence {
         UpdateTaskCancelledSuccessor(
           successorId: successorId,
           summary: "Cancelled recurrence successor after recurrence was removed",
-          afterTask: task))
+          afterTask: task, isSeriesWithdrawal: true))
     }
   }
 

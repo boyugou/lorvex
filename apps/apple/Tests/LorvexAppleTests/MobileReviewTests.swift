@@ -446,15 +446,19 @@ func mobileCompletingAStillOpenTaskMovesItIntoTheDaysDoneList() async throws {
 @MainActor
 @Test("The iPhone Review Undo banner restores a planned-only task")
 func undoReviewPlanOnPhone() async throws {
-  let core = try SwiftLorvexCoreService.inMemory()
-  let plannedDay = try #require(PlannedDayBridge.storageDate(forLogicalDay: mobileReviewToday))
+  let now = Date()
+  let core = try SwiftLorvexCoreService.inMemory(wallClock: { now })
+  // Today comes from the core snapshot. Read it in this test so the suite's
+  // shared Review date cannot still point to yesterday after a midnight run.
+  let today = try #require(try await core.loadToday().logicalDay)
+  let plannedDay = try #require(PlannedDayBridge.storageDate(forLogicalDay: today))
   let task = try await core.createTask(.init(title: "Read on the train", plannedDate: plannedDay))
   let held = try await core.createTask(.init(title: "Keep today", plannedDate: plannedDay))
-  let store = MobileStore(core: core, todayString: { mobileReviewToday })
+  let store = MobileStore(core: core, todayString: { today }, now: { now })
   await store.refresh()
   let rows = try #require(store.dayReviewEvidence?.unfinishedTasks)
-  let next = mobileReviewYmdAddingDays(mobileReviewToday, 1)
-  await store.arrangeReviewTasks(rows.filter { $0.id == task.id }, reviewedOn: mobileReviewToday, destination: .day(next), tomorrow: next)
+  let next = mobileReviewYmdAddingDays(today, 1)
+  await store.arrangeReviewTasks(rows.filter { $0.id == task.id }, reviewedOn: today, destination: .day(next), tomorrow: next)
   #expect(store.undoOffer != nil)
   #expect(store.dayReviewEvidence?.unfinishedTasks.map(\.id) == [held.id])
   let moved = try #require(await store.loadTomorrowAgenda())

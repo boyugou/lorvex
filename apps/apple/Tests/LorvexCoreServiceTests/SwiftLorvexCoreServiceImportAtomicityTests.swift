@@ -328,6 +328,69 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     XCTAssertEqual(edges.status, .open)
   }
 
+  func testRetryRestoresFailedDependencyWithoutReplayingLifecycle() async throws {
+    try await assertRetryRestoresFailedDependency(archivedAt: nil)
+  }
+
+  func testRetryAttachesDependenciesBeforeArchivingTheTask() async throws {
+    try await assertRetryRestoresFailedDependency(archivedAt: "2026-01-03T00:00:00.000Z")
+  }
+
+  private func assertRetryRestoresFailedDependency(archivedAt: String?) async throws {
+    let service = try makeService()
+    let dependencyID = uuid()
+    let backup = ExportTask(
+      id: uuid(), title: "Started task", priority: "P2", status: "in_progress",
+      dueDate: nil, estimatedMinutes: nil, dependsOn: [dependencyID],
+      updatedAt: "2026-01-02T00:00:00.000Z", archivedAt: archivedAt)
+    let dependency = ExportTask(
+      id: dependencyID, title: "Reference", priority: "P2", status: "open",
+      dueDate: nil, estimatedMinutes: nil)
+    let payload = LorvexDataExportPayload(tasks: [backup, dependency])
+    let plan = LorvexDataImporter.plan(for: payload)
+    var expectedIssues: [LorvexImportIssue.Outcome] = [.restoredWithout(.dependencies)]
+    if archivedAt != nil { expectedIssues.append(.restoredWithout(.history)) }
+
+    try seed(service, """
+      CREATE TRIGGER temporary_dependency_failure BEFORE INSERT ON task_dependencies
+      BEGIN SELECT RAISE(ABORT, 'Dependency temporarily unavailable'); END
+      """, [])
+    let partial = await LorvexDataImporter.apply(plan: plan, payload: payload, using: service)
+    XCTAssertEqual(partial.issues.map(\.outcome), expectedIssues)
+    let staged = try await service.loadTask(id: backup.id)
+    XCTAssertEqual(staged.status, .inProgress)
+    XCTAssertNil(staged.archivedAt)
+    if archivedAt == nil { XCTAssertEqual(staged.updatedAt, backup.updatedAt) }
+    XCTAssertTrue(staged.dependsOn.isEmpty)
+    let stagedVersion = try service.read { db in
+      try String.fetchOne(db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [backup.id])
+    }
+
+    let stillBlocked = await LorvexDataImporter.apply(plan: plan, payload: payload, using: service)
+    XCTAssertEqual(stillBlocked.issues.map(\.outcome), expectedIssues)
+    let retryVersion = try service.read { db in
+      try String.fetchOne(db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [backup.id])
+    }
+    XCTAssertEqual(retryVersion, stagedVersion)
+    try seed(service, "DROP TRIGGER temporary_dependency_failure", [])
+
+    let completed = await LorvexDataImporter.apply(plan: plan, payload: payload, using: service)
+    XCTAssertTrue(completed.issues.isEmpty, completed.issues.map(\.detail).joined(separator: "\n"))
+    let restored = try await service.loadTask(id: backup.id)
+    XCTAssertEqual(restored.dependsOn, [dependencyID])
+    XCTAssertEqual(restored.status, .inProgress)
+    XCTAssertEqual(restored.archivedAt, archivedAt)
+    XCTAssertEqual(restored.updatedAt, backup.updatedAt)
+    let lifecycleWrites = try service.read { db in
+      try Int.fetchOne(db, sql: """
+        SELECT COUNT(*) FROM ai_changelog WHERE entity_id = ? AND operation = 'restore_lifecycle'
+        """, arguments: [backup.id])
+    }
+    XCTAssertEqual(lifecycleWrites, 1)
+    let repeated = await LorvexDataImporter.apply(plan: plan, payload: payload, using: service)
+    XCTAssertEqual(repeated.totalSkipped, 2)
+  }
+
   func testTaskImportCannotReparentAnotherTasksChecklistIdentity() async throws {
     let service = try makeService()
     let original = try await service.createTask(title: "Original parent", notes: "")

@@ -519,7 +519,7 @@ final class HlcSeedCoverageTests: XCTestCase {
       "sync_outbox.payload_schema_version",
       "sync_payload_shadow.payload_schema_version",
       // A restore receipt copies an existing row version. The task owns the clock.
-      "local_task_restore_progress.created_version",
+      "local_task_restore_progress.task_row_version",
       // Remote-only or loser-only observations must not seed a local writer.
       "sync_conflict_log.loser_version",
       "sync_outbox.future_record_version",

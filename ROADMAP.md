@@ -556,10 +556,10 @@ Each is traced to the code; none is reproduced on devices.
 - A long restore on an iPhone can still be cut short. The import holds the
   store while the system allows background time, about half a minute after
   the app is left; past that later records can fail. Portable task restore
-  now resumes its unfinished dependency, lifecycle and history work when
-  the same backup record is imported again, provided the staged task is
-  still at its imported version. Verify resumption after an actual iPhone
-  suspension in addition to the on-disk reopening test.
+  resumes unfinished dependency, lifecycle and history work when the same
+  backup record is imported again. A failed detail remains eligible for retry
+  while the task has no intervening edits. Verify resumption after an actual
+  iPhone suspension in addition to the on-disk reopening test.
 - Scale, none measured on a large store: the first upload queues the whole
   database in one transaction inside `startEngine()`
   (`Outbox.enqueueAllLiveForFullResync`), during which another process's

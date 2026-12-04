@@ -6,6 +6,25 @@ import LorvexStore
 import LorvexSync
 import LorvexWorkflow
 
+private struct PortableTaskRestoreSteps: OptionSet {
+  let rawValue: Int
+
+  static let dependencies = Self(rawValue: 1)
+  static let lifecycle = Self(rawValue: 2)
+  static let metadata = Self(rawValue: 4)
+  static let all: Self = [.dependencies, .lifecycle, .metadata]
+
+  init(rawValue: Int) { self.rawValue = rawValue }
+
+  init(_ step: ImportedTaskRecordFinalizeStep) {
+    switch step {
+    case .dependencies: self = .dependencies
+    case .lifecycle: self = .lifecycle
+    case .metadata: self = .metadata
+    }
+  }
+}
+
 /// Transactional native-import of the two multi-part record kinds — tasks and
 /// habits — so a failure part-way through a record rolls the whole record, and
 /// every sync-outbox envelope it enqueued, back cleanly. Each record runs in one
@@ -26,21 +45,15 @@ extension SwiftLorvexCoreService {
         dependenciesToApply: dependenciesToApply)
       if !imported {
         let version = try String.fetchOne(db, sql: """
-          SELECT progress.created_version
+          SELECT progress.task_row_version
           FROM local_task_restore_progress AS progress
-          JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.created_version
+          JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.task_row_version
           WHERE progress.task_id = ? AND progress.record_digest = ?
           """, arguments: [task.id, recordDigest])
         return version.map { ImportedTaskRecordCreationWitness(taskID: task.id, rowVersion: $0) }
       }
-      guard let version = try String.fetchOne(
-        db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [task.id])
-      else { throw LorvexCoreError.taskNotFound }
-      try db.execute(sql: """
-        INSERT INTO local_task_restore_progress (task_id, record_digest, created_version)
-        VALUES (?, ?, ?)
-        """, arguments: [task.id, recordDigest, version])
-      return ImportedTaskRecordCreationWitness(taskID: task.id, rowVersion: version)
+      return try Self.savePortableTaskRestoreProgress(
+        db, taskID: task.id, recordDigest: recordDigest, remaining: .all)
     }
   }
 
@@ -57,28 +70,32 @@ extension SwiftLorvexCoreService {
     }
     let recordDigest = try Self.portableTaskRestoreDigest(task)
     return try withWrite { db, hlc, deviceId in
-      // Consume the receipt in the same transaction as the deferred writes.
-      // If the process stops before commit, the receipt survives for the retry.
-      try db.execute(sql: """
-        DELETE FROM local_task_restore_progress
-        WHERE task_id = ? AND record_digest = ? AND created_version = ?
+      guard let savedSteps = try Int.fetchOne(db, sql: """
+        SELECT progress.remaining_steps
+        FROM local_task_restore_progress AS progress
+        JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.task_row_version
+        WHERE progress.task_id = ? AND progress.record_digest = ? AND progress.task_row_version = ?
         """, arguments: [task.id, recordDigest, creationWitness.rowVersion])
-      guard db.changesCount == 1 else {
+      else {
         return ImportedTaskRecordFinalizeResult(matchedCreationWitness: false)
       }
-      let currentVersion = try String.fetchOne(
-        db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [task.id])
-      guard currentVersion == creationWitness.rowVersion else {
-        return ImportedTaskRecordFinalizeResult(matchedCreationWitness: false)
-      }
+      // Consume the receipt before our own edits. Commit the remaining steps
+      // with the new row version, or let a rollback restore the original receipt.
+      try db.execute(
+        sql: "DELETE FROM local_task_restore_progress WHERE task_id = ?", arguments: [task.id])
 
+      let startingSteps = PortableTaskRestoreSteps(rawValue: savedSteps)
+      var remaining = startingSteps
       var failures: [ImportedTaskRecordFinalizeFailure] = []
       func applyStep(
         _ step: ImportedTaskRecordFinalizeStep,
         _ body: (Database) throws -> Void
       ) throws {
+        let flag = PortableTaskRestoreSteps(step)
+        guard remaining.contains(flag) else { return }
         do {
           try StoreTransactions.withSavepoint(db, "import_task_\(step.rawValue)", body)
+          remaining.remove(flag)
         } catch let error where Self.isImportWriteFunnelControlFlow(error) {
           throw error
         } catch {
@@ -88,31 +105,38 @@ extension SwiftLorvexCoreService {
         }
       }
 
-      if let dependencies = task.dependsOn, !dependencies.isEmpty {
-        try applyStep(.dependencies) { db in
-          _ = try self.performTaskUpdate(
-            db, hlc: hlc, deviceId: deviceId,
-            input: TaskUpdateInput(id: task.id, dependsOn: dependencies))
-        }
+      try applyStep(.dependencies) { db in
+        guard let dependencies = task.dependsOn, !dependencies.isEmpty else { return }
+        _ = try self.performTaskUpdate(
+          db, hlc: hlc, deviceId: deviceId,
+          input: TaskUpdateInput(id: task.id, dependsOn: dependencies))
       }
-      if status == .cancelled {
-        try applyStep(.lifecycle) { db in
+      try applyStep(.lifecycle) { db in
+        switch status {
+        case .cancelled:
           _ = try self.applyLifecycleTransition(
             db, hlc: hlc, deviceId: deviceId, id: task.id, operation: "cancel"
           ) { db, hlc, deviceId in
             try self.applyCancelMutation(
               db, hlc: hlc, deviceId: deviceId, id: task.id)
           }
-        }
-      }
-      if status == .inProgress {
-        try applyStep(.lifecycle) { db in
+        case .inProgress:
           try self.restoreImportedTaskLifecycleStateInTx(
             db, hlc: hlc, deviceId: deviceId, id: task.id, status: .inProgress)
+        default:
+          break
         }
       }
-      // Lifecycle writes stamp the present time. Restore the backup's dates last.
+      // A newly successful dependency or lifecycle write stamps the present time.
+      // Reapply the backup dates after that write, even if metadata succeeded earlier.
+      if remaining != startingSteps { remaining.insert(.metadata) }
       try applyStep(.metadata) { db in
+        if task.archivedAt != nil, remaining.contains(.dependencies) {
+          // The live edge writer refuses archived endpoints. Leave the task
+          // eligible to attach its dependencies before restoring its archive state.
+          throw LorvexCoreError.validation(
+            field: "archived_at", message: "Restore the task's dependencies before archiving it.")
+        }
         try self.restoreImportedTaskMetadataInTx(
           db, hlc: hlc, deviceId: deviceId, id: task.id,
           archivedAt: task.archivedAt, deferCount: task.deferCount,
@@ -120,9 +144,26 @@ extension SwiftLorvexCoreService {
           completedAt: task.completedAt, createdAt: task.createdAt,
           updatedAt: task.updatedAt)
       }
+      if !remaining.isEmpty {
+        _ = try Self.savePortableTaskRestoreProgress(
+          db, taskID: task.id, recordDigest: recordDigest, remaining: remaining)
+      }
       return ImportedTaskRecordFinalizeResult(
         matchedCreationWitness: true, failures: failures)
     }
+  }
+
+  private static func savePortableTaskRestoreProgress(
+    _ db: Database, taskID: String, recordDigest: Data, remaining: PortableTaskRestoreSteps
+  ) throws -> ImportedTaskRecordCreationWitness {
+    guard let version = try String.fetchOne(
+      db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [taskID])
+    else { throw LorvexCoreError.taskNotFound }
+    try db.execute(sql: """
+      INSERT INTO local_task_restore_progress (task_id, record_digest, task_row_version, remaining_steps)
+      VALUES (?, ?, ?, ?)
+      """, arguments: [taskID, recordDigest, version, remaining.rawValue])
+    return ImportedTaskRecordCreationWitness(taskID: taskID, rowVersion: version)
   }
 
   private static func portableTaskRestoreDigest(_ task: ExportTask) throws -> Data {

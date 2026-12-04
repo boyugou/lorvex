@@ -10287,181 +10287,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يجب أن يكون وقت الانتهاء بعد وقت البدء"
+            "value": "لا يمكن أن يسبق وقت الانتهاء وقت البدء"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "শেষ হওয়ার সময় অবশ্যই শুরুর সময়ের পরে হতে হবে"
+            "value": "শেষের সময় শুরুর সময়ের আগে হতে পারে না"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Endzeit muss nach der Startzeit liegen"
+            "value": "Die Endzeit darf nicht vor der Startzeit liegen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Η ώρα λήξης πρέπει να είναι μετά την ώρα έναρξης"
+            "value": "Η ώρα λήξης δεν μπορεί να προηγείται της ώρας έναρξης"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The end time must be after the start time"
+            "value": "The end time can’t be before the start time"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La hora de fin debe ser posterior a la de inicio"
+            "value": "La hora de fin no puede ser anterior a la de inicio"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "زمان پایان باید بعد از زمان شروع باشد"
+            "value": "زمان پایان نمی‌تواند پیش از زمان شروع باشد"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’heure de fin doit être postérieure à l’heure de début"
+            "value": "L’heure de fin ne peut pas précéder l’heure de début"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שעת הסיום חייבת להיות אחרי שעת ההתחלה"
+            "value": "שעת הסיום לא יכולה להיות לפני שעת ההתחלה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "समाप्ति का समय शुरू होने के समय के बाद होना चाहिए"
+            "value": "समाप्ति का समय प्रारंभ समय से पहले नहीं हो सकता"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waktu berakhir harus setelah waktu mulai"
+            "value": "Waktu selesai tidak boleh sebelum waktu mulai"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ora di fine deve essere successiva all’ora di inizio"
+            "value": "L’ora di fine non può precedere l’ora di inizio"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "終了時刻は開始時刻より後にしてください"
+            "value": "終了時刻を開始時刻より前に設定することはできません"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종료 시간은 시작 시간보다 늦어야 합니다"
+            "value": "종료 시간은 시작 시간보다 빠를 수 없습니다"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "समाप्तीची वेळ सुरुवातीच्या वेळेनंतर असणे आवश्यक आहे"
+            "value": "समाप्तीची वेळ सुरुवातीच्या वेळेपूर्वी असू शकत नाही"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masa tamat mesti selepas masa mula"
+            "value": "Waktu tamat tidak boleh mendahului waktu mula"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De eindtijd moet na de starttijd liggen"
+            "value": "De eindtijd mag niet vóór de begintijd liggen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Godzina zakończenia musi być późniejsza niż godzina rozpoczęcia"
+            "value": "Godzina zakończenia nie może być wcześniejsza niż godzina rozpoczęcia"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O horário de término deve ser posterior ao horário de início"
+            "value": "O horário de término não pode ser anterior ao de início"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ora de sfârșit trebuie să fie după ora de început"
+            "value": "Ora de încheiere nu poate fi anterioară orei de început"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Время окончания должно быть позже времени начала"
+            "value": "Время окончания не может быть раньше времени начала"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "முடிவு நேரம் தொடக்க நேரத்துக்குப் பிறகு இருக்க வேண்டும்"
+            "value": "முடிவு நேரம் தொடக்க நேரத்திற்கு முன் இருக்கக் கூடாது"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ముగింపు సమయం ప్రారంభ సమయం తర్వాత ఉండాలి"
+            "value": "ముగింపు సమయం ప్రారంభ సమయానికి ముందు ఉండకూడదు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่มต้น"
+            "value": "เวลาสิ้นสุดต้องไม่มาก่อนเวลาเริ่มต้น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bitiş saati, başlangıç saatinden sonra olmalıdır"
+            "value": "Bitiş saati başlangıç saatinden önce olamaz"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Час завершення має бути пізніше за час початку"
+            "value": "Час завершення не може передувати часу початку"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختتامی وقت آغاز کے وقت کے بعد ہونا چاہیے"
+            "value": "اختتامی وقت آغاز کے وقت سے پہلے نہیں ہو سکتا"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giờ kết thúc phải sau giờ bắt đầu"
+            "value": "Giờ kết thúc không được sớm hơn giờ bắt đầu"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "结束时间必须晚于开始时间"
+            "value": "结束时间不能早于开始时间"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "結束時間必須晚於開始時間"
+            "value": "結束時間不能早於開始時間"
           }
         }
       }

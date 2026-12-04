@@ -198,10 +198,8 @@ extension AppStore {
     guard event.editable, !event.allDay, !event.supportsScopedMutation, !event.isMultiDay
     else { return }
     let displayZone = event.projection.flatMap { TimeZone(identifier: $0.timezone) } ?? logicalTimeZone
-    let timing = CalendarEventTiming(
-      start: newStart, end: newEnd, allDay: false,
-      hasEndTime: isResize || event.endTime != nil)
-      .interpretingWallClock(in: displayZone, preserving: event.projection).storing(for: event)
+    let timing = CalendarEventTiming.gridDrop(
+      for: event, start: newStart, end: newEnd, displayZone: displayZone, isResize: isResize)
     let previous = CalendarEventTiming(event: event, fallbackDay: newStart).storing(for: event)
     // A nil title, location, or notes leaves that column as stored (the core
     // maps nil to `.unset`). Sending the grid's copy would write back a title

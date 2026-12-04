@@ -8,6 +8,17 @@ import Testing
 @MainActor
 @Suite("Calendar detail edits preserve source clocks and missing endpoints")
 struct CalendarSourceTimingPreservationTests {
+  @Test(arguments: [false, true], [.thisEvent, .thisAndFollowing, .allEvents] as [CalendarEventEditScope])
+  func editingAnOccurrenceCollapsedByASpringGapPreservesTheSeries(mobile: Bool, scope: CalendarEventEditScope) async throws {
+    let (core, before, occurrence) = try await fixture(openEnd: false, timedEnd: "03:00")
+    let projection = try #require(occurrence.projection)
+    #expect(projection.start == projection.end)
+    #expect(occurrence.sourceTiming?.startTime == "02:30")
+    #expect(occurrence.sourceTiming?.endTime == "03:00")
+    try await editDetails(core, occurrence, mobile: mobile, scope: scope)
+    try await expectSameSchedule(core, before: before, scope: scope)
+  }
+
   @Test(
     arguments: [false, true],
     [.thisEvent, .thisAndFollowing, .allEvents] as [CalendarEventEditScope])
@@ -173,14 +184,14 @@ struct CalendarSourceTimingPreservationTests {
     })
   }
 
-  private func fixture(openEnd: Bool) async throws -> (
+  private func fixture(openEnd: Bool, timedEnd: String = "03:30") async throws -> (
     SwiftLorvexCoreService, [CalendarTimelineEvent], CalendarTimelineEvent
   ) {
     let core = try await makeSeededInMemoryCore()
     _ = try await core.setPreference(key: "timezone", value: "America/New_York")
     let master = try await core.createCalendarEvent(
       title: "Original", startDate: "2026-03-07", endDate: nil,
-      startTime: openEnd ? "09:00" : "02:30", endTime: openEnd ? nil : "03:30",
+      startTime: openEnd ? "09:00" : "02:30", endTime: openEnd ? nil : timedEnd,
       allDay: false, location: "Room", notes: "Original notes",
       recurrence: TaskRecurrenceRule(freq: .daily, interval: 1, count: 4),
       timezone: "America/New_York", url: nil, color: nil, eventType: nil, personName: nil,
@@ -200,6 +211,7 @@ struct CalendarSourceTimingPreservationTests {
       store.prepareCalendarDraft(for: occurrence)
       store.calendarDraft.title = "Renamed"
       store.calendarDraft.notes = "Changed notes"
+      #expect(store.calendarDraft.canSubmit)
       #expect(await store.saveScopedCalendarEvent(occurrence, scope: scope))
       #expect(store.errorMessage == nil)
     } else {
@@ -207,6 +219,7 @@ struct CalendarSourceTimingPreservationTests {
       store.prepareCalendarDraft(for: occurrence)
       store.draftCalendarTitle = "Renamed"
       store.draftCalendarNotes = "Changed notes"
+      #expect(store.draftCalendarTiming.isValid)
       await store.saveScopedCalendarEvent(occurrence, scope: scope)
       #expect(store.errorMessage == nil)
     }

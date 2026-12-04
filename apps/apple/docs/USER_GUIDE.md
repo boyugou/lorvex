@@ -3705,8 +3705,9 @@ several days. A timed event can also have no end: choose **Add end time** to
 give it one, or the clear button beside **End** to remove it. Changing the start
 moves an existing end with it, so the event keeps its length. Moving an event
 with no end keeps it that way. Picking an end time earlier than the start time
-ends the event the next day. An event with an end can't be saved while that
-end is not after its start.
+ends the event the next day. To mark a single moment, such as doors opening
+at 9 AM, set both times to 9 AM on the same day. You can rename or move
+that event and it will keep its zero duration.
 
 On the Mac, **Repeat** shows **Custom** for patterns such as the last day of
 each month, several dates per month, or the last matching weekday. The summary

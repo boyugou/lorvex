@@ -107,7 +107,7 @@ public struct MobileCalendarDraft: Equatable, Sendable {
     notes.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
-  /// True when the draft can be saved: it has a title and ends after it starts.
+  /// True when the draft can be saved: it has a title and valid timing.
   public var canSubmit: Bool {
     !trimmedTitle.isEmpty && timing.isValid
   }

@@ -64,7 +64,8 @@ public struct CalendarEventTiming: Equatable, Sendable {
     let calendar = gregorian(calendar)
     let (day, minute) = dayAndMinute(start, in: calendar)
     return CalendarEventTiming(
-      start: start, end: instant(on: day, minute: minute + minutes, in: calendar, preservingOffsetOf: start), allDay: false,
+      start: start, end: minutes == 0 ? start : instant(
+        on: day, minute: minute + minutes, in: calendar, preservingOffsetOf: start), allDay: false,
       calendar: calendar)
   }
 
@@ -158,7 +159,7 @@ public struct CalendarEventTiming: Equatable, Sendable {
     }
     let length = wallMinutes(from: start, to: end)
     let elapsed = end.timeIntervalSince(start)
-    if !allDay, length <= 0, elapsed > 0 {
+    if !allDay, length <= 0, elapsed >= 0 {
       start = newStart
       end = newStart.addingTimeInterval(elapsed)
       return
@@ -195,7 +196,7 @@ public struct CalendarEventTiming: Equatable, Sendable {
 
   /// Ends the event at the clock time of `time` (its day is ignored). While the
   /// event ends on its start day or the next, a repeated-hour end keeps its
-  /// current reading when valid; otherwise it lands at the first moment after
+  /// current reading when valid; otherwise it lands at the first moment at or after
   /// the start that shows that clock time: a 22:00 start and a 01:00 end
   /// make an overnight event, and picking 23:00 afterwards brings the end back
   /// to the start day. An event that ends two or more days after it starts
@@ -203,7 +204,7 @@ public struct CalendarEventTiming: Equatable, Sendable {
   public mutating func setEndTime(_ time: Date) {
     if !allDay { hasEndTime = true }
     let minute = Self.dayAndMinute(time, in: calendar).minute
-    if minute == Self.dayAndMinute(end, in: calendar).minute, allDay || end > start { return }
+    if minute == Self.dayAndMinute(end, in: calendar).minute, allDay || end >= start { return }
     let startDay = Self.dayAndMinute(start, in: calendar).day
     let endDay = Self.dayAndMinute(end, in: calendar).day
     if allDay || days(from: startDay, to: endDay) > 1 {
@@ -214,9 +215,12 @@ public struct CalendarEventTiming: Equatable, Sendable {
       let preferred = Self.instant(on: startDay, minute: minute, in: calendar, preservingOffsetOf: end)
       let first = Self.instant(on: startDay, minute: minute, in: calendar)
       let last = Self.instant(on: startDay, minute: minute, in: calendar, repeatedTimePolicy: .last)
-      end = preferred > start ? preferred
-        : [first, last].filter { $0 > start }.min()
-          ?? Self.instant(on: startDay, minute: minute + 24 * 60, in: calendar)
+      // A picker edits minutes. When it selects the minute containing the
+      // start, use the exact start instant, including any hidden seconds.
+      let earliest = calendar.dateInterval(of: .minute, for: start)?.start ?? start
+      let selected = [preferred, first, last].first { $0 >= earliest }
+        ?? Self.instant(on: startDay, minute: minute + 24 * 60, in: calendar)
+      end = max(start, selected)
     }
   }
 
@@ -247,6 +251,20 @@ public struct CalendarEventTiming: Equatable, Sendable {
       calendar: LorvexDateFormatters.gregorianCalendar(timeZone: zone), hasEndTime: hasEndTime)
   }
 
+  /// Converts a grid drop back to storage fields. A point's on-screen block
+  /// has a minimum hit area. Only a resize can turn that area into a duration.
+  public static func gridDrop(
+    for event: CalendarTimelineEvent, start: Date, end: Date, displayZone: TimeZone,
+    isResize: Bool = false
+  ) -> CalendarEventTiming {
+    let original = CalendarEventTiming(event: event, fallbackDay: start, fallbackTimeZone: displayZone)
+    let keepsPoint = !isResize && original.hasEndTime && original.start == original.end
+    return CalendarEventTiming(
+      start: start, end: keepsPoint ? start : end, allDay: false,
+      hasEndTime: isResize || original.hasEndTime
+    ).interpretingWallClock(in: displayZone, preserving: event.projection).storing(for: event)
+  }
+
   /// Interprets the same day and clock labels in `timeZone`. Grid coordinates
   /// use device-local dates as labels; their drops belong to the product zone.
   /// An unchanged endpoint keeps its original instant so resizing the other
@@ -274,12 +292,12 @@ public struct CalendarEventTiming: Equatable, Sendable {
       ?? calendar.timeZone.identifier
   }
 
-  /// An explicit timed end must follow the start. An all-day event's last day
+  /// An explicit timed end may equal the start for a point event. An all-day event's last day
   /// cannot precede its first. A timed event may have no end.
   public var isValid: Bool {
     allDay
       ? calendar.startOfDay(for: end) >= calendar.startOfDay(for: start)
-      : !hasEndTime || end > start
+      : !hasEndTime || end >= start
   }
 
   /// Days from the start day to the end day: 0 for an event within one day, 1
@@ -400,8 +418,7 @@ public struct CalendarEventTiming: Equatable, Sendable {
   /// Turning All Day off with an end before the start (the end clock time was
   /// kept at 00:00 while the span ended the day before) puts the end at the
   /// first moment after the start that shows its clock time, as
-  /// ``setEndTime(_:)`` does. An end at the start's own instant is left for the
-  /// form's end-after-start warning.
+  /// ``setEndTime(_:)`` does. Equal endpoints already describe a valid point.
   private mutating func restoreEndAfterStart() {
     guard end < start else { return }
     setEndTime(end)

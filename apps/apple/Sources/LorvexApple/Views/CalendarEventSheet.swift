@@ -304,7 +304,7 @@ struct CalendarEventSheet: View {
     if !store.draftCalendarTiming.isValid {
       return String(
         localized: "calendar.event.end_after_start.help",
-        defaultValue: "The end time must be after the start time",
+        defaultValue: "The end time can’t be before the start time",
         table: "Localizable",
         bundle: LorvexL10n.bundle)
     }

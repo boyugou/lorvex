@@ -127,9 +127,8 @@ extension MobileStore {
     isMutatingCalendarEvent = true
     defer { isMutatingCalendarEvent = false }
     let displayZone = event.projection.flatMap { TimeZone(identifier: $0.timezone) } ?? logicalTimeZone
-    let timing = CalendarEventTiming(
-      start: newStart, end: newEnd, allDay: false, hasEndTime: event.endTime != nil)
-      .interpretingWallClock(in: displayZone, preserving: event.projection).storing(for: event)
+    let timing = CalendarEventTiming.gridDrop(
+      for: event, start: newStart, end: newEnd, displayZone: displayZone)
     do {
       _ = try await core.updateCalendarEvent(
         id: event.eventID,

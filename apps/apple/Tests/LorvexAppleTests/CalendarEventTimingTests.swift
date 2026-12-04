@@ -92,9 +92,9 @@ func anEndTimeBeforeTheStartRunsTheEventOvernight() {
   // Picking a later time again brings the end back to the start day.
   event.setEndTime(at(2000, 1, 1, 23, 30))
   #expect(event.end == at(2026, 10, 2, 23, 30))
-  // The start's own clock time is a full day later, never a zero-length event.
+  // Picking the start's time makes an explicit point on the same day.
   event.setEndTime(at(2000, 1, 1, 22))
-  #expect(event.end == at(2026, 10, 3, 22))
+  #expect(event.end == at(2026, 10, 2, 22))
 
   // An event that ends two or more days after it starts keeps its end day.
   var conference = CalendarEventTiming(
@@ -102,6 +102,23 @@ func anEndTimeBeforeTheStartRunsTheEventOvernight() {
   conference.setEndTime(at(2000, 1, 1, 8))
   #expect(conference.end == at(2026, 10, 4, 8))
   #expect(conference.isValid)
+}
+
+@Test
+func movingAPointKeepsItsExplicitEndIncludingDuringARepeatedHour() {
+  var point = timing(storedEvent(start: "2026-10-02", startTime: "09:00", endTime: "09:00"))
+  #expect(point.hasEndTime && point.isValid)
+  point.setEnd(point.start)
+  #expect(point.end == point.start)
+  let laterReading = at(2026, 11, 1, 1, 15).addingTimeInterval(3_600 + 27)
+  point.moveStart(to: laterReading)
+  #expect(point.start == laterReading && point.end == laterReading)
+  #expect(point.endTime == "01:15" && point.isValid)
+  point.setEndTime(laterReading.addingTimeInterval(600))
+  point.setEndTime(laterReading)
+  #expect(point.end == laterReading)
+  let newPoint = CalendarEventTiming.timed(startingAt: laterReading, minutes: 0, calendar: timingCalendar)
+  #expect(newPoint.end == laterReading && newPoint.isValid)
 }
 
 @Test
@@ -137,7 +154,7 @@ func oneDayEventsStoreNoEndDateAndUpdatesWriteItOut() {
   let allDay = CalendarEventTiming(
     start: at(2026, 10, 2, 9), end: at(2026, 10, 2, 8), allDay: true, calendar: timingCalendar)
   #expect(allDay.isValid)
-  #expect(!CalendarEventTiming(
+  #expect(CalendarEventTiming(
     start: at(2026, 10, 2, 9), end: at(2026, 10, 2, 9), allDay: false, calendar: timingCalendar
   ).isValid)
 }
@@ -283,6 +300,6 @@ func anAllDayEventWhoseEndSharesItsStartInstantStaysAsItWasWhenAllDayTurnsOff() 
     start: at(2026, 10, 2, 9), end: at(2026, 10, 2, 9), allDay: true, calendar: timingCalendar)
   draft.allDay = false
   #expect(draft.end == at(2026, 10, 2, 9))
-  #expect(!draft.isValid)
+  #expect(draft.isValid)
 }
 

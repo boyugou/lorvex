@@ -285,10 +285,6 @@ person living with the app, and then a decision.
     writes. Audit that adapter's point-event semantics and external
     validation before changing the mirror contract; the human editor retains
     an absent canonical end explicitly.
-  - Zero-length timing alignment: core validation accepts equal endpoints,
-    while the human editor requires a positive duration. Cover explicit point
-    events and recurrence intervals collapsed by a DST gap so their details
-    remain editable without forcing a new duration.
 - Mac:
   - Keyboard: list cards show Edit and Delete only on hover.
   - Focus ring on task rows: a row that was clicked or reached with the

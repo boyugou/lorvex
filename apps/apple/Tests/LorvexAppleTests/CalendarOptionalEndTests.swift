@@ -8,6 +8,33 @@ import Testing
 @MainActor
 @Suite("Calendar editors preserve optional ends")
 struct CalendarOptionalEndTests {
+  @Test(arguments: [false, true])
+  func renamingAnExplicitPointPreservesItsEnd(mobile: Bool) async throws {
+    let core = try await makeSeededInMemoryCore()
+    let raw = try await core.createCalendarEvent(
+      title: "Doors open", startDate: "2026-04-01", endDate: nil, startTime: "09:00", endTime: "09:00",
+      allDay: false, location: nil, notes: nil)
+    let window = try await core.loadCalendarTimeline(from: "2026-04-01", to: "2026-04-01")
+    let event = try #require(window.events.first { $0.eventID == raw.eventID })
+    if mobile {
+      let store = MobileStore(core: core)
+      store.prepareCalendarDraft(for: event)
+      store.calendarDraft.title = "Doors open downstairs"
+      #expect(store.calendarDraft.canSubmit)
+      #expect(await store.updateCalendarEvent(event))
+    } else {
+      let store = AppStore(core: core, cloudSyncMode: .off)
+      store.prepareCalendarDraft(for: event)
+      store.draftCalendarTitle = "Doors open downstairs"
+      #expect(store.draftCalendarTiming.isValid)
+      await store.updateCalendarEvent(event)
+      #expect(store.errorMessage == nil)
+    }
+    let saved = try #require(await core.getCalendarEvent(id: raw.eventID))
+    #expect(saved.title == "Doors open downstairs" && saved.startDate == "2026-04-01")
+    #expect(saved.startTime == "09:00" && saved.endTime == "09:00" && saved.endDate == nil)
+  }
+
   @Test(arguments: [false, true], [nil, .thisEvent, .thisAndFollowing, .allEvents] as [CalendarEventEditScope?])
   func anEndCanBeExplicitlyAddedAndRemoved(mobile: Bool, scope: CalendarEventEditScope?) async throws {
     let core = try await makeSeededInMemoryCore()
@@ -55,12 +82,12 @@ struct CalendarOptionalEndTests {
     #expect(changed.endDate == nil && changed.endTime == nil && changed.projection?.end == nil)
   }
 
-  @Test(arguments: [false, true])
-  func movingAPointDoesNotGiveItTheGridsVisualLength(mobile: Bool) async throws {
+  @Test(arguments: [false, true], [nil, "09:00"] as [String?])
+  func movingAPointDoesNotGiveItTheGridsVisualLength(mobile: Bool, explicitEnd: String?) async throws {
     let core = try await makeSeededInMemoryCore()
     _ = try await core.setPreference(key: "timezone", value: "UTC")
     let raw = try await core.createCalendarEvent(
-      title: "Point", startDate: "2026-04-01", endDate: nil, startTime: "09:00", endTime: nil,
+      title: "Point", startDate: "2026-04-01", endDate: nil, startTime: "09:00", endTime: explicitEnd,
       allDay: false, location: nil, notes: nil)
     let events = try await core.loadCalendarTimeline(from: "2026-04-01", to: "2026-04-01").events
     let event = try #require(events.first { $0.eventID == raw.eventID })
@@ -79,7 +106,7 @@ struct CalendarOptionalEndTests {
     #expect(moved.startDate == "2026-04-02")
     #expect(moved.startTime == "23:30")
     #expect(moved.endDate == nil)
-    #expect(moved.endTime == nil)
+    #expect(moved.endTime == (explicitEnd == nil ? nil : "23:30"))
   }
 
   @Test func theProposedEndDoesNotCountAsAnActualEndpoint() throws {

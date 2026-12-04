@@ -13,11 +13,23 @@ public enum LorvexDataExportFormat: String, Sendable {
 public struct LorvexDataExportSnapshot: Sendable {
   public var payload: LorvexDataExportPayload
   public var sourceDeviceID: String?
+  /// The exact task graph was requested and a proven stale recurrence link
+  /// limited this document to a portable task restore.
+  public let needsPortableTaskRestore: Bool
 
-  public init(payload: LorvexDataExportPayload, sourceDeviceID: String?) {
+  public init(
+    payload: LorvexDataExportPayload, sourceDeviceID: String?, needsPortableTaskRestore: Bool = false
+  ) {
     self.payload = payload
     self.sourceDeviceID = sourceDeviceID
+    self.needsPortableTaskRestore = needsPortableTaskRestore
   }
+}
+
+/// Bytes and a filename for a Settings export.
+public struct LorvexPreparedDataExport: Sendable {
+  public let data: Data
+  public let filename: String
 }
 
 /// Top-level `manifest.json` for a ZIP package export.

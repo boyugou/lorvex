@@ -4159,6 +4159,12 @@ ends with a count of the rest.
 
 The AI client can request portable exports via the `export_data` MCP tool.
 
+If a repeat was changed on two devices and the newer schedule made its next
+task independent, an export can use the portable task records. Settings
+names that file `lorvex-export-portable.json` or `lorvex-export-portable.zip`.
+It saves both tasks and their details. Import rebuilds the selected task records
+from portable data, without the exact recurrence lineage or sync history.
+
 ### Daily Backups
 
 Once a day, the Lorvex app on the Mac, iPhone, and iPad saves a full copy of
@@ -4167,6 +4173,8 @@ category selected. It keeps the copies from the last 7 days it ran and, of the
 older ones, the first copy of each of the 4 weeks before. Nothing is saved
 while the device holds no tasks, habits, events, reviews, briefings, or
 memory, so an emptied device never pushes the good copies out.
+The daily backup also keeps the portable task records when this recurrence
+conflict prevents an exact backup. **Recover Tasks** works with that copy.
 
 The copies stay on the device that made them. They are not synced, and they
 are left out of iCloud Backup and Time Machine. Items you delete stay in them

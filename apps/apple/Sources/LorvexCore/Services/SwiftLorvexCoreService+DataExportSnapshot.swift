@@ -21,15 +21,18 @@ extension SwiftLorvexCoreService {
 
       let tasks: [ExportTask]?
       let nativeTaskGraph: NativeTaskGraphSnapshot?
+      var needsPortableFallback = false
       if include(.tasks) {
         tasks = try Self.portableTasksForDataExport(db)
         if includeNativeTaskGraph {
-          let graph = try Self.nativeTaskGraphForDataExport(
+          let projection = try Self.validatedNativeTaskExport(
             db,
-            includeTaskCalendarEventLinkControlState: include(.taskCalendarEventLinks))
+            includeTaskCalendarEventLinkControlState: include(.taskCalendarEventLinks),
+            allowPortableFallback: true)
           try Self.validateTaskExportIdentityClosure(
-            portableTasks: tasks ?? [], nativeGraph: graph)
-          nativeTaskGraph = graph
+            portableTasks: tasks ?? [], nativeGraph: projection.graph)
+          nativeTaskGraph = projection.graph
+          needsPortableFallback = projection.needsPortableFallback
         } else {
           nativeTaskGraph = nil
         }
@@ -91,14 +94,16 @@ extension SwiftLorvexCoreService {
       }
 
       let payload = LorvexDataExportPayload(
-        tasks: tasks, nativeTaskGraph: nativeTaskGraph, lists: lists, tags: tags,
+        tasks: tasks, nativeTaskGraph: needsPortableFallback ? nil : nativeTaskGraph,
+        lists: lists, tags: tags,
         habits: habits, calendarSeriesCutovers: calendarBundle?.cutovers,
         calendarEvents: calendarBundle?.events, dailyReviews: dailyReviews,
         dailyBriefings: dailyBriefings,
         taskCalendarEventLinks: taskCalendarEventLinks, memory: memory,
         preferences: preferences)
       let deviceID = try SyncCheckpoints.get(db, key: SyncCheckpoints.keyDeviceId)
-      return LorvexDataExportSnapshot(payload: payload, sourceDeviceID: deviceID)
+      return LorvexDataExportSnapshot(
+        payload: payload, sourceDeviceID: deviceID, needsPortableTaskRestore: needsPortableFallback)
     }
   }
 

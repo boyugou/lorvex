@@ -5,13 +5,14 @@ import UniformTypeIdentifiers
 struct MobileDataExportTransferable: Transferable {
   let content: Data
   let format: MobileDataExportFormat
+  let filename: String
 
   static var transferRepresentation: some TransferRepresentation {
     DataRepresentation(exportedContentType: .data) { item in
       item.content
     }
     .suggestedFileName { item in
-      "lorvex-export.\(item.format.fileExtension)"
+      item.filename
     }
   }
 }
@@ -39,5 +40,4 @@ public enum MobileDataExportFormat: String, CaseIterable, Identifiable, Sendable
     }
   }
 
-  var fileExtension: String { rawValue }
 }

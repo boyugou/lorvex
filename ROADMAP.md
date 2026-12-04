@@ -484,9 +484,11 @@ Each is traced to the code; none is reproduced on devices.
     out.
   - Two devices editing at once: one completes the earlier occurrence again
     while the other changes the later task's schedule outside the series.
-    Both end with the earlier occurrence naming a next one that does not
-    link back; they agree with each other, and export stops on that
-    inconsistent pair.
+    They can converge with the earlier occurrence still naming that independent
+    task. For a proven newer detachment, backups retain the portable tasks
+    and omit the exact task graph. Releasing the stale authorization in sync
+    needs a distinguishable decision: sending an inferred end can make a
+    lagging peer cancel the task and remove its reminders or dependencies.
   - Turning the repeat off on an occurrence withdraws the occurrences
     generated after it. Through build 174 that included completed ones: a
     daily task completed twice, with the repeat then turned off on the first

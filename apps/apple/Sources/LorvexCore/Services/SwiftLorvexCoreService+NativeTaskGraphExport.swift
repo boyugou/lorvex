@@ -51,6 +51,17 @@ extension SwiftLorvexCoreService {
   static func nativeTaskGraphForDataExport(
     _ db: Database, includeTaskCalendarEventLinkControlState: Bool
   ) throws -> NativeTaskGraphSnapshot {
+    try validatedNativeTaskExport(
+      db, includeTaskCalendarEventLinkControlState: includeTaskCalendarEventLinkControlState,
+      allowPortableFallback: false).graph
+  }
+
+  /// A proven stale authorization can be omitted while checking the rest of
+  /// the graph. The adjusted graph is for validation only: restoring it as an
+  /// exact graph would publish an inferred lifecycle decision over sync.
+  static func validatedNativeTaskExport(
+    _ db: Database, includeTaskCalendarEventLinkControlState: Bool, allowPortableFallback: Bool
+  ) throws -> (graph: NativeTaskGraphSnapshot, needsPortableFallback: Bool) {
     let taskRows = try Row.fetchAll(
       db,
       sql: """
@@ -66,7 +77,8 @@ extension SwiftLorvexCoreService {
         FROM tasks
         ORDER BY id ASC
         """)
-    let tasks = Self.detachEndedRecurrenceLinks(try taskRows.map(Self.nativeTaskSnapshot))
+    let (tasks, needsPortableFallback) = Self.exportRecurrenceLinks(
+      try taskRows.map(Self.nativeTaskSnapshot), allowPortableFallback: allowPortableFallback)
 
     Self.afterNativeTaskRowsExportReadForTesting?()
 
@@ -215,7 +227,26 @@ extension SwiftLorvexCoreService {
         message:
           "Task sync is still reconciling related records. Retry the export after sync finishes.")
     }
-    return snapshot
+    return (snapshot, needsPortableFallback)
+  }
+
+  /// A newer schedule of the deterministic task can settle its independence
+  /// even when the prior occurrence retains an authorization. Missing children,
+  /// older schedules, and unrelated invalid links still fail full validation.
+  private static func hasSupersededAuthorization(
+    _ parent: NativeTaskSnapshot, tasksByID: [String: NativeTaskSnapshot]
+  ) -> Bool {
+    guard parent.recurrenceRolloverState == TaskRecurrenceRolloverState.authorized.rawValue,
+      parent.recurrence != nil,
+      let groupID = parent.recurrenceGroupID,
+      let successorID = parent.recurrenceSuccessorID,
+      let child = tasksByID[successorID],
+      child.spawnedFrom == nil, child.spawnedFromVersion == nil,
+      child.recurrenceGroupID != groupID,
+      child.scheduleVersion > parent.lifecycleVersion
+    else { return false }
+    return BackupV1NativeTaskGraphSemantics.recurrenceSuccessorID(
+      parentTaskID: parent.id, groupID: groupID) == successorID
   }
 
   /// A completed repeat can discard a revoked rollover without clearing the
@@ -223,11 +254,19 @@ extension SwiftLorvexCoreService {
   /// leave that child behind after removing the repeat. Preserve each task and
   /// its recurrence ID in the backup, omitting the superseded link. The live
   /// rows stay untouched because sync may still be delivering related writes.
-  private static func detachEndedRecurrenceLinks(
-    _ tasks: [NativeTaskSnapshot]
-  ) -> [NativeTaskSnapshot] {
+  private static func exportRecurrenceLinks(
+    _ tasks: [NativeTaskSnapshot], allowPortableFallback: Bool
+  ) -> ([NativeTaskSnapshot], Bool) {
     let tasksByID = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
-    return tasks.map { task in
+    var needsPortableFallback = false
+    let projected = tasks.map { task in
+      if allowPortableFallback, hasSupersededAuthorization(task, tasksByID: tasksByID) {
+        var ended = task
+        ended.recurrenceRolloverState = TaskRecurrenceRolloverState.ended.rawValue
+        ended.recurrenceSuccessorID = nil
+        needsPortableFallback = true
+        return ended
+      }
       guard task.status == TaskStatus.cancelled.asString,
         task.recurrenceRolloverState == TaskRecurrenceRolloverState.ended.rawValue,
         task.recurrenceSuccessorID == nil,
@@ -252,6 +291,7 @@ extension SwiftLorvexCoreService {
       detached.spawnedFromVersion = nil
       return detached
     }
+    return (projected, needsPortableFallback)
   }
 
   private static func nativeTaskSnapshot(_ row: Row) throws -> NativeTaskSnapshot {

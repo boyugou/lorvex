@@ -12,6 +12,13 @@ extension MobileStore {
     format: MobileDataExportFormat,
     categories: Set<LorvexDataExportCategory>
   ) async -> Data? {
+    await prepareDataExport(format: format, categories: categories)?.data
+  }
+
+  func prepareDataExport(
+    format: MobileDataExportFormat,
+    categories: Set<LorvexDataExportCategory>
+  ) async -> LorvexPreparedDataExport? {
     guard !isExportingData, !categories.isEmpty else { return nil }
     isExportingData = true
     defer { isExportingData = false }
@@ -20,23 +27,10 @@ extension MobileStore {
       let entities = LorvexDataExportCategory.allCases
         .filter { categories.contains($0) }
         .map(\.rawValue)
-      let output: Data
-      switch format {
-      case .zip:
-        output = try await core.exportDataZip(
-          entities: entities,
-          generatedAt: LorvexDateFormatters.iso8601.string(from: Date()),
-          appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-        )
-      case .json, .csv:
-        let string = try await core.exportData(
-          entities: entities,
-          format: format.rawValue,
-          appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-          generatedAt: LorvexDateFormatters.iso8601.string(from: Date()))
-        output = Data(string.utf8)
-      }
-      return output
+      return try await core.prepareDataExport(
+        entities: entities, format: format.rawValue,
+        appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+        generatedAt: LorvexDateFormatters.iso8601.string(from: Date()))
     } catch {
       await presentUserFacingError(error)
       return nil

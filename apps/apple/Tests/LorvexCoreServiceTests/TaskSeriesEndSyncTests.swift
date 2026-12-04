@@ -607,6 +607,105 @@ final class TaskSeriesEndSyncTests: XCTestCase {
     }
   }
 
+  func testConcurrentRecompletionLeavesARestorablePortableBackup() async throws {
+    for reversed in [false, true] {
+      let completing = try makeService()
+      let detaching = try makeService()
+      let (first, second) = try await completedOnceOnBothDevices(
+        author: completing, receiver: detaching)
+      _ = try await detaching.removeTaskRecurrence(taskID: second)
+      try await Task.sleep(for: .milliseconds(5))
+      _ = try await completing.reopenTask(id: first)
+      _ = try await completing.completeTask(id: first)
+      try await Task.sleep(for: .milliseconds(5))
+      _ = try await detaching.updateTask(
+        TaskUpdateDraft(id: second, dueDate: .set(Date().addingTimeInterval(5 * 86_400))))
+      let independent = try XCTUnwrap(try lineage(detaching, second))
+      let expectedDueDate = try await detaching.loadTask(id: second).dueDate
+      let expectedCompletion = try await completing.loadTask(id: first).completedAt
+
+      XCTAssertEqual(try deliver(from: completing, to: detaching, reversed: reversed), [])
+      XCTAssertEqual(try deliver(from: detaching, to: completing, reversed: reversed), [])
+      XCTAssertEqual(try deliver(from: completing, to: detaching), [])
+      XCTAssertEqual(try deliver(from: detaching, to: completing), [])
+      for device in [completing, detaching] {
+        XCTAssertEqual(try lineage(device, first)?.status, "completed")
+        XCTAssertEqual(try lineage(device, first)?.successor, second)
+        XCTAssertEqual(try lineage(device, second), independent)
+        XCTAssertFalse(canExport(device), "Exact native task exports cannot encode this live pair")
+        XCTAssertEqual(try heldBack(device), 0)
+        for format in ["json", "zip"] {
+          let export = try await device.prepareDataExport(
+            entities: [], format: format, appVersion: nil, generatedAt: nil)
+          XCTAssertEqual(export.filename, "lorvex-export-portable.\(format)")
+          let payload = try LorvexDataImporter.decode(export.data)
+          XCTAssertNil(payload.nativeTaskGraph)
+          XCTAssertEqual(Set(payload.tasks?.map(\.id) ?? []), [first, second])
+
+          let restored = try makeService()
+          let summary = await LorvexDataImporter.apply(
+            plan: LorvexDataImporter.plan(for: payload), payload: payload, using: restored)
+          XCTAssertTrue(summary.issues.isEmpty, "\(summary.issues)")
+          let completed = try await restored.loadTask(id: first)
+          let detached = try await restored.loadTask(id: second)
+          XCTAssertEqual(completed.status, .completed)
+          XCTAssertEqual(completed.completedAt, expectedCompletion)
+          XCTAssertEqual(detached.status, .open)
+          XCTAssertEqual(detached.dueDate, expectedDueDate)
+          XCTAssertNil(detached.recurrence)
+        }
+        XCTAssertEqual(try lineage(device, first)?.successor, second, "Export never updates live rows")
+        XCTAssertTrue(try device.pendingOutbound().isEmpty)
+      }
+    }
+  }
+
+  func testPortableFallbackDoesNotHideASecondInvalidSeries() async throws {
+    let author = try makeService()
+    let receiver = try makeService()
+    let (first, second) = try await completedOnceOnBothDevices(author: author, receiver: receiver)
+    let authorizedAt = try lifecycleVersion(author, first)
+    _ = try await author.removeTaskRecurrence(taskID: second)
+    XCTAssertEqual(try deliver(from: author, to: receiver), [])
+
+    // Recreate the stored pair left by an earlier build: the schedule for the
+    // independent task is present, along with an older authorized parent.
+    try author.write { db in
+      try db.execute(
+        sql: """
+          UPDATE tasks SET recurrence_rollover_state = 'authorized',
+            recurrence_successor_id = ?, lifecycle_version = ? WHERE id = ?
+          """,
+        arguments: [second, authorizedAt, first])
+    }
+    XCTAssertFalse(canExport(author))
+    let firstSnapshot = try await author.loadSnapshotForDataExport(
+      entities: [], includeNativeTaskGraph: true)
+    XCTAssertTrue(firstSnapshot.needsPortableTaskRestore)
+    let other = try await completedOnceOnBothDevices(author: author, receiver: receiver)
+    // An authorized predecessor without its child can be an incomplete
+    // delivery. The older detachment must not mask it.
+    try author.write { db in
+      try db.execute(sql: "DELETE FROM tasks WHERE id = ?", arguments: [other.second])
+    }
+    do {
+      _ = try await author.loadSnapshotForDataExport(entities: [], includeNativeTaskGraph: true)
+      XCTFail("A second, unresolved series must still block the export")
+    } catch let error as LorvexCoreError {
+      guard case .validation(let field, _) = error else {
+        return XCTFail("Unexpected error: \(error)")
+      }
+      XCTAssertEqual(field, "nativeTaskGraph")
+    }
+  }
+
+  private func lifecycleVersion(_ service: SwiftLorvexCoreService, _ taskID: String) throws -> String {
+    try service.read { db in
+      try XCTUnwrap(String.fetchOne(
+        db, sql: "SELECT lifecycle_version FROM tasks WHERE id = ?", arguments: [taskID]))
+    }
+  }
+
   /// Leaves a generated occurrence cancelled and outside its series while it
   /// still names its predecessor: the state the repair exists for.
   private static let loseTheSeriesAndKeepThePredecessor = """

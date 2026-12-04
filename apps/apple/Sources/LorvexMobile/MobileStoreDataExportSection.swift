@@ -92,7 +92,7 @@ struct MobileStoreDataExportSection: View {
       if let exportItem {
         ShareLink(
           item: exportItem,
-          preview: SharePreview("lorvex-export.\(exportItem.format.fileExtension)")
+          preview: SharePreview(exportItem.filename)
         ) {
           Label(
             String(
@@ -157,8 +157,9 @@ struct MobileStoreDataExportSection: View {
   }
 
   private func prepareExport(_ format: MobileDataExportFormat) async {
-    guard let content = await store.exportData(format: format, categories: selectedCategories)
+    guard let export = await store.prepareDataExport(format: format, categories: selectedCategories)
     else { return }
-    exportItem = MobileDataExportTransferable(content: content, format: format)
+    exportItem = MobileDataExportTransferable(
+      content: export.data, format: format, filename: export.filename)
   }
 }

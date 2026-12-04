@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import LorvexDomain
 import LorvexRuntime
 import XCTest
@@ -92,6 +93,41 @@ final class DailyBackupTests: XCTestCase {
     let folder = LorvexDailyBackups.directory(forDatabasePath: databasePath)
     XCTAssertEqual(
       try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+  }
+
+  func testDailyBackupKeepsTaskDataWhenASupersededAuthorizationBlocksExactRestore() async throws {
+    let core = try makeCore()
+    let first = try await core.createTask(title: "Water plants", notes: "")
+    _ = try await core.setTaskRecurrence(taskID: first.id, rule: .init(freq: .daily))
+    _ = try await core.completeTask(id: first.id)
+    let (second, lifecycleVersion) = try core.read { db in
+      let row = try XCTUnwrap(try Row.fetchOne(
+        db,
+        sql: "SELECT recurrence_successor_id, lifecycle_version FROM tasks WHERE id = ?",
+        arguments: [first.id]))
+      return (row[0] as String, row[1] as String)
+    }
+    _ = try await core.writeDailyBackupIfDue(day: "2026-11-22", appVersion: nil, now: Date())
+    _ = try await core.removeTaskRecurrence(taskID: second)
+    try core.write { db in
+      try db.execute(
+        sql: """
+          UPDATE tasks SET recurrence_rollover_state = 'authorized',
+            recurrence_successor_id = ?, lifecycle_version = ? WHERE id = ?
+          """,
+        arguments: [second, lifecycleVersion, first.id])
+    }
+
+    let outcome = try await core.writeDailyBackupIfDue(day: "2026-11-23", appVersion: nil, now: Date())
+
+    guard case .written = outcome else { return XCTFail("\(outcome)") }
+    let latest = try core.dailyBackupPayload(day: "2026-11-23")
+    XCTAssertNil(latest.nativeTaskGraph)
+    let tasks = try XCTUnwrap(latest.tasks)
+    XCTAssertEqual(Set(tasks.map(\.id)), [first.id, second])
+    XCTAssertEqual(tasks.first { $0.id == first.id }?.status, "completed")
+    XCTAssertEqual(tasks.first { $0.id == second }?.status, "open")
+    XCTAssertNotNil(try core.dailyBackupPayload(day: "2026-11-22").nativeTaskGraph)
   }
 
   func testAWrittenBackupPrunesOlderOnesByTheKeepRule() async throws {

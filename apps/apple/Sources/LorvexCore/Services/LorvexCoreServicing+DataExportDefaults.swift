@@ -17,13 +17,8 @@ extension LorvexDataExportServicing {
     let exportFormat: LorvexDataExportFormat = format == "csv" ? .csv : .json
     let snapshot = try await loadSnapshotForDataExport(
       entities: entities, includeNativeTaskGraph: exportFormat == .json)
-    var payload = snapshot.payload
-    if exportFormat == .json {
-      payload.manifest = makeExportManifest(
-        for: payload, sourceDeviceID: snapshot.sourceDeviceID,
-        appVersion: appVersion, generatedAt: generatedAt)
-    }
-    return try LorvexDataExporter.render(payload: payload, format: exportFormat)
+    return try renderTextExport(
+      snapshot, format: exportFormat, appVersion: appVersion, generatedAt: generatedAt)
   }
 
   /// AI-facing counterpart to ``exportData(entities:format:)``: the same
@@ -34,13 +29,42 @@ extension LorvexDataExportServicing {
     let exportFormat: LorvexDataExportFormat = format == "csv" ? .csv : .json
     let snapshot = try await loadSnapshotForDataExport(
       entities: entities, includeNativeTaskGraph: false)
+    return try renderTextExport(
+      snapshot, format: exportFormat, appVersion: appVersion, generatedAt: generatedAt)
+  }
+
+  /// Settings names a backup requiring a portable restore explicitly.
+  public func prepareDataExport(
+    entities: [String], format: String, appVersion: String?, generatedAt: String?
+  ) async throws -> LorvexPreparedDataExport {
+    let isZip = format == "zip"
+    let textFormat: LorvexDataExportFormat = format == "csv" ? .csv : .json
+    let snapshot = try await loadSnapshotForDataExport(
+      entities: entities, includeNativeTaskGraph: isZip || textFormat == .json)
+    let data: Data
+    if isZip {
+      data = try LorvexDataExporter.renderZip(
+        payload: snapshot.payload, generatedAt: generatedAt, appVersion: appVersion)
+    } else {
+      data = Data(try renderTextExport(
+        snapshot, format: textFormat, appVersion: appVersion, generatedAt: generatedAt).utf8)
+    }
+    let name = snapshot.needsPortableTaskRestore ? "lorvex-export-portable" : "lorvex-export"
+    let fileExtension = isZip ? "zip" : textFormat.rawValue
+    return LorvexPreparedDataExport(data: data, filename: "\(name).\(fileExtension)")
+  }
+
+  private func renderTextExport(
+    _ snapshot: LorvexDataExportSnapshot, format: LorvexDataExportFormat,
+    appVersion: String?, generatedAt: String?
+  ) throws -> String {
     var payload = snapshot.payload
-    if exportFormat == .json {
+    if format == .json {
       payload.manifest = makeExportManifest(
         for: payload, sourceDeviceID: snapshot.sourceDeviceID,
         appVersion: appVersion, generatedAt: generatedAt)
     }
-    return try LorvexDataExporter.render(payload: payload, format: exportFormat)
+    return try LorvexDataExporter.render(payload: payload, format: format)
   }
 
   /// Build the single-file JSON provenance manifest: the format/schema versions,

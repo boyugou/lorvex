@@ -64,6 +64,11 @@ enum LorvexWatchReplicaFile {
     else {
       throw LorvexWatchReplicaStoreError.invalidSnapshot
     }
+    if let sequences = snapshot.watchTerminalSequences {
+      guard sequences.count <= LorvexWatchReplicaEnvelope.maximumCommandStreams,
+        sequences.allSatisfy({ LorvexWatchWire.isCanonicalUUID($0.key) && $0.value > 0 })
+      else { throw LorvexWatchReplicaStoreError.invalidSnapshot }
+    }
     let elementCount =
       snapshot.tasks.count + snapshot.habits.count
       + snapshot.lists.count + snapshot.listStats.count

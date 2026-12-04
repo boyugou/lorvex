@@ -86,6 +86,8 @@ public struct LorvexWatchPendingCommand: Identifiable, Equatable, Sendable {
   public let id: String
   public let sequence: Int64
   public let mutation: LorvexWatchMutation
+  public let sourceInstallID: String?
+  public let workspaceInstanceID: String?
   /// When the watch journaled the command, by the watch's clock. A command
   /// whose time is unknown reads as the distant past, which is older than any
   /// replica.
@@ -94,11 +96,13 @@ public struct LorvexWatchPendingCommand: Identifiable, Equatable, Sendable {
 
   public init(
     id: String, sequence: Int64, mutation: LorvexWatchMutation, createdAt: Date = .distantPast,
-    undoUntil: Date? = nil
+    undoUntil: Date? = nil, sourceInstallID: String? = nil, workspaceInstanceID: String? = nil
   ) {
     self.id = id
     self.sequence = sequence
     self.mutation = mutation
+    self.sourceInstallID = sourceInstallID
+    self.workspaceInstanceID = workspaceInstanceID
     self.createdAt = createdAt
     self.undoUntil = undoUntil
   }

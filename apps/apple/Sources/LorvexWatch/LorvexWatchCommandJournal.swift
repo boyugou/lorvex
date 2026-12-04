@@ -196,7 +196,9 @@ actor LorvexWatchCommandJournal {
         mutation: entry.command.mutation,
         createdAt: LorvexDateFormatters.iso8601Fractional.date(from: entry.command.createdAt)
           ?? .distantPast,
-        undoUntil: entry.command.sequence == document.nextSequence - 1 ? entry.undoDeadline : nil)
+        undoUntil: entry.command.sequence == document.nextSequence - 1 ? entry.undoDeadline : nil,
+        sourceInstallID: entry.command.installID,
+        workspaceInstanceID: entry.command.workspaceInstanceID)
     }
     let rejected = document.entries.compactMap { entry -> LorvexWatchRejectedCommand? in
       guard entry.disposition == .rejected, let code = entry.rejectionCode else { return nil }

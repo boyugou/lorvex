@@ -25,6 +25,9 @@ public struct WidgetSnapshotSource: Sendable, Equatable {
   /// day's agenda (``Swift/Sequence/sortedForAgenda(on:)``), read as the
   /// app's calendar reads them.
   public let events: [CalendarTimelineEvent]
+  /// Last terminal Watch command by installation, read alongside the same
+  /// revision's tasks and habits. Nil means the bounds are unavailable.
+  public let watchTerminalSequences: [String: Int64]?
 
   public init(
     storageGeneration: Int,
@@ -34,7 +37,8 @@ public struct WidgetSnapshotSource: Sendable, Equatable {
     habits: HabitCatalogSnapshot?,
     lists: ListCatalogSnapshot?,
     stats: WidgetStatsSource?,
-    events: [CalendarTimelineEvent] = []
+    events: [CalendarTimelineEvent] = [],
+    watchTerminalSequences: [String: Int64]? = nil
   ) {
     self.storageGeneration = max(0, storageGeneration)
     self.logicalDay = logicalDay
@@ -44,6 +48,7 @@ public struct WidgetSnapshotSource: Sendable, Equatable {
     self.lists = lists
     self.stats = stats
     self.events = events
+    self.watchTerminalSequences = watchTerminalSequences
   }
 }
 

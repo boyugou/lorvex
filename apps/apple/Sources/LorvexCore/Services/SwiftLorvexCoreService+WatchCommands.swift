@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import LorvexDomain
+import LorvexRuntime
 import LorvexStore
 import LorvexWorkflow
 
@@ -134,18 +135,23 @@ extension SwiftLorvexCoreService: LorvexWatchCommandServicing {
     try withWatchCommandMaintenanceWrite { db in
       let ledgerCommand = ledgerCommand(command)
       let gate = try WatchCommandLedger.preflight(db, command: ledgerCommand)
+      let receipt: WatchCommandTerminalReceipt
       switch gate {
       case .apply:
-        return try WatchCommandLedger.recordTerminal(
+        receipt = try WatchCommandLedger.recordTerminal(
           db, command: ledgerCommand, receipt: desired)
       case .replay(let receipt):
         return receipt
       case .rejectAndRecord(let code, let message):
-        return try WatchCommandLedger.recordPreflightRejection(
+        receipt = try WatchCommandLedger.recordPreflightRejection(
           db, command: ledgerCommand, code: code, message: message)
       case .retryable, .rejected:
         throw WatchCommandGateSignal(gate: gate)
       }
+      // The replica includes terminal receipts even when the task or habit
+      // did not change. Give that boundary a newer revision than earlier snapshots.
+      try LocalChangeSeq.bump(db)
+      return receipt
     }
   }
 

@@ -27,6 +27,7 @@ extension WidgetSnapshot {
       habits: habits,
       lists: lists,
       listStats: listStats,
-      scopeList: lists.first { $0.id == listID })
+      scopeList: lists.first { $0.id == listID },
+      watchTerminalSequences: watchTerminalSequences)
   }
 }

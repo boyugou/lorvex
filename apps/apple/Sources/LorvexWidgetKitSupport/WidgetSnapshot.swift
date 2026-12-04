@@ -4,7 +4,7 @@ import LorvexCore
 /// The App-Group snapshot the host app writes for widgets/complications to read.
 ///
 /// Codable is synthesized and strict for the v4 fields: every field
-/// except the nullable `timezone`, `logicalDay`, `briefing`, and `events` must be present,
+/// except the nullable timezone, logical day, briefing, events and Watch command bounds must be present,
 /// so a snapshot must carry `version` and all
 /// data arrays (empty arrays, never omitted). `WidgetSnapshotLoader` owns compat:
 /// it gates on `version == supportedVersion` and turns any decode failure into a
@@ -29,6 +29,9 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
   /// display/freshness metadata and never decides which state is newer.
   public let workspaceInstanceID: String
   public let localChangeSequence: Int
+  /// Terminal Watch command sequences for this snapshot's workspace. The
+  /// optional field keeps older widget and Watch snapshots readable.
+  public let watchTerminalSequences: [String: Int64]?
   public let timezone: String?
   /// Calendar day for which Today/habit/progress fields were materialized.
   /// Producers set it; when it is absent, freshness derives the source day
@@ -68,6 +71,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     version == other.version && storageGeneration == other.storageGeneration
       && focusFilterRevision == other.focusFilterRevision
       && workspaceInstanceID == other.workspaceInstanceID
+      && watchTerminalSequences == other.watchTerminalSequences
       && localChangeSequence == other.localChangeSequence && timezone == other.timezone
       && logicalDay == other.logicalDay && stats == other.stats && briefing == other.briefing
       && tasks == other.tasks && habits == other.habits && lists == other.lists
@@ -81,6 +85,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     case focusFilterRevision = "focus_filter_revision"
     case workspaceInstanceID = "workspace_instance_id"
     case localChangeSequence = "local_change_sequence"
+    case watchTerminalSequences = "watch_terminal_sequences"
     case timezone
     case logicalDay = "logical_day"
     case stats
@@ -108,7 +113,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     lists: [ListSummary] = [],
     listStats: [ListStats] = [],
     events: [TodayEvent] = [],
-    scopeList: ListSummary? = nil
+    scopeList: ListSummary? = nil,
+    watchTerminalSequences: [String: Int64]? = nil
   ) {
     self.version = version
     self.generatedAt = generatedAt
@@ -116,6 +122,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     self.focusFilterRevision = max(0, focusFilterRevision)
     self.workspaceInstanceID = workspaceInstanceID
     self.localChangeSequence = localChangeSequence
+    self.watchTerminalSequences = watchTerminalSequences
     self.timezone = timezone
     self.logicalDay = logicalDay
     self.stats = stats

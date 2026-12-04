@@ -4,6 +4,7 @@ import Foundation
 public struct LorvexWatchReplicaEnvelope: Sendable, Equatable {
   public static let currentProtocolVersion = 1
   public static let maximumSnapshotBytes = 45 * 1024
+  public static let maximumCommandStreams = 64
 
   public let protocolVersion: Int
   public let workspaceInstanceID: String

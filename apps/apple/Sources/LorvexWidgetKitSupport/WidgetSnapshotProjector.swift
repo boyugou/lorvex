@@ -38,7 +38,8 @@ public struct WidgetSnapshotProjector: Sendable {
     habitCatalog: HabitCatalogSnapshot? = nil,
     listCatalog: ListCatalogSnapshot? = nil,
     statsSource: WidgetStatsSource? = nil,
-    events: [CalendarTimelineEvent] = []
+    events: [CalendarTimelineEvent] = [],
+    watchTerminalSequences: [String: Int64]? = nil
   ) -> WidgetSnapshot {
     // The day's list as every glance shows it: Today's order, narrowed to the
     // Focus filter's lists while one is active.
@@ -170,7 +171,8 @@ public struct WidgetSnapshotProjector: Sendable {
         WidgetSnapshot.ListSummary(id: $0.id, name: $0.name, icon: $0.icon)
       } ?? [],
       listStats: listStats,
-      events: Self.todayEvents(events, on: todayYmd, hideTitles: hideTitles)
+      events: Self.todayEvents(events, on: todayYmd, hideTitles: hideTitles),
+      watchTerminalSequences: watchTerminalSequences
     )
   }
 

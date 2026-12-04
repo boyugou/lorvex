@@ -107,7 +107,8 @@ struct WatchReplicaSnapshotProjector: Sendable {
         habits: Array(habits.prefix(habitCount)),
         lists: [],
         // The Watch draws no events.
-        listStats: [])
+        listStats: [],
+        watchTerminalSequences: source.watchTerminalSequences)
       let data = try encoder.encode(projected)
       if data.count <= LorvexWatchReplicaEnvelope.maximumSnapshotBytes {
         return data

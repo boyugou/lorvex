@@ -65,6 +65,7 @@ extension LorvexWatchStore {
       let freshnessPolicy = WidgetSnapshotFreshnessPolicy(warningAfterSeconds: Self.replicaRefreshAgeSeconds)
       staleAgeLabel = freshnessPolicy.classify(snapshot: snapshot, now: refreshDate)
         .staleAgeLabel(policy: freshnessPolicy)
+      reapplyPendingCommands(over: snapshot)
     case .fallback(let fallback):
       self.tasks = []
       moreCount = 0

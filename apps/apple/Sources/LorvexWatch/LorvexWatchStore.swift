@@ -230,7 +230,6 @@ public final class LorvexWatchStore {
           table: "Localizable", bundle: WatchL10n.bundle)
       case .snapshot(let url):
         try refreshFromSnapshot(url: url)
-        reapplyPendingCommands()
       case .snapshotUnavailable(let fallback):
         throw LorvexWatchSnapshotError.unavailable(fallback)
       }

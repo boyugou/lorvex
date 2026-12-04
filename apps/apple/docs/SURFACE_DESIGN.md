@@ -292,6 +292,11 @@ Complications on the face.
 - Phone-pushed snapshots write into the watch App Group and reload WidgetKit
   timelines immediately; complication providers also use periodic refresh
   policies when no push arrives. ✅
+- A phone snapshot carries the last terminal Watch command from each
+  installation, captured with the same revision as its tasks and habits.
+  While waiting for an acknowledgement, the watch overlays only pending
+  commands after its own sequence bound. Older snapshots still decode and
+  use receipt time for pending habit check-ins.
 - The Digital Crown moves through the watch's pages — Today, then habits, then
   capture — and scrolls each page's list, so every task is reachable without
   hidden gestures. ✅

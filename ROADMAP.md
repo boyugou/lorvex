@@ -651,14 +651,11 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
   command whose action the phone cannot read, is rejected by the phone at
   its sequence (`unreadable_action`), so the stream moves on; what remains
   takes corrupted bytes or a protocol change.
-- A habit checked on the wrist while the phone was out of reach: on
-  reconnect the system first delivers a replica the phone published while
-  out of reach, received after the check-in, so the ring reads unchecked
-  until the phone applies the command and sends its next replica. Exact
-  either way would need the replica to carry the phone's applied sequence
-  for this watch (`local_watch_command_streams.last_terminal_sequence`), so
-  the watch re-applies exactly the pending commands above it; that changes
-  the envelope and needs a compatibility plan.
+- A Watch paired with an older phone build still uses receipt time to decide
+  whether to reapply an offline check-in. New replicas carry terminal command
+  sequences in an optional field. The Watch can keep unapplied progress
+  through a delayed snapshot and skip commands already accounted for by the
+  phone. Verify this on a paired Watch and iPhone with background delivery.
 
 ## Verification still owed
 

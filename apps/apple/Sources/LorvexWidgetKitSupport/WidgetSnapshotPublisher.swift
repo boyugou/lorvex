@@ -420,7 +420,8 @@ public struct WidgetSnapshotPublisher: Sendable {
     habitCatalog: HabitCatalogSnapshot? = nil,
     lists: ListCatalogSnapshot? = nil,
     statsSource: WidgetStatsSource? = nil,
-    events: [CalendarTimelineEvent] = []
+    events: [CalendarTimelineEvent] = [],
+    watchTerminalSequences: [String: Int64]? = nil
   ) async throws -> WidgetSnapshot {
     let focusState = try await destination.focusFilterStore?.loadState() ?? .inactive
     let snapshot = projector.snapshot(
@@ -434,7 +435,8 @@ public struct WidgetSnapshotPublisher: Sendable {
       habitCatalog: habitCatalog,
       listCatalog: lists,
       statsSource: statsSource,
-      events: events
+      events: events,
+      watchTerminalSequences: watchTerminalSequences
     )
     // The reload is posted only after a durable write succeeds, so a glance
     // surface never reloads onto a stale or half-written file, and only when
@@ -468,7 +470,8 @@ public struct WidgetSnapshotPublisher: Sendable {
       habitCatalog: source.habits,
       lists: source.lists,
       statsSource: source.stats,
-      events: source.events)
+      events: source.events,
+      watchTerminalSequences: source.watchTerminalSequences)
   }
 
   /// Publishes a snapshot loaded fresh from `core`, like the interactive

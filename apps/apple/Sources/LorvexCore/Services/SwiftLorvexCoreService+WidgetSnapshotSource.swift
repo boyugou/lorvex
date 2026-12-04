@@ -42,7 +42,10 @@ extension SwiftLorvexCoreService: LorvexWidgetSnapshotSourceServicing {
         habits: habits,
         lists: lists,
         stats: stats,
-        events: events)
+        events: events,
+        watchTerminalSequences: try WatchCommandLedger.terminalSequences(
+          db, workspaceInstanceID: workspaceID.lowercased(),
+          limit: LorvexWatchReplicaEnvelope.maximumCommandStreams))
     }
   }
 

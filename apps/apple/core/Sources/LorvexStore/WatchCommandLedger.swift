@@ -70,6 +70,20 @@ public enum WatchCommandLedger {
   public static let sequenceReuseCode = "sequence_reuse"
   public static let sequenceGapCode = "sequence_gap"
 
+  /// Capture the complete set of terminal sequence bounds for this workspace.
+  /// When it exceeds the caller's budget, omit the whole set so a missing
+  /// installation cannot be mistaken for one the phone has never processed.
+  public static func terminalSequences(
+    _ db: Database, workspaceInstanceID: String, limit: Int
+  ) throws -> [String: Int64]? {
+    let rows = try Row.fetchAll(db, sql: """
+      SELECT source_install_id, last_terminal_sequence FROM local_watch_command_streams
+      WHERE workspace_instance_id = ? LIMIT ?
+      """, arguments: [workspaceInstanceID, limit + 1])
+    guard rows.count <= limit else { return nil }
+    return Dictionary(uniqueKeysWithValues: rows.map { ($0[0] as String, $0[1] as Int64) })
+  }
+
   /// Canonical lowercase UUID for the physical database owning `db`.
   public static func currentWorkspaceInstanceID(_ db: Database) throws -> String {
     let raw = try SyncCheckpoints.getOrCreateDatabaseInstanceId(db)

@@ -86,6 +86,53 @@ struct WatchReplicaRoundTripTests {
     #expect(throws: Never.self) { try LorvexWatchReplicaFile.decode(try envelope.wireData()) }
   }
 
+  @Test @MainActor func delayedReplicasKeepOnlyTheCheckInsThePhoneHasNotApplied() async throws {
+    let core = try makeInMemoryCore()
+    let habit = try await core.createHabit(name: "Drink water", cue: nil, targetCount: 3)
+    let workspace = try await core.currentWatchWorkspaceInstanceID()
+    let now = Date()
+    let created = LorvexDateFormatters.iso8601Fractional.string(from: now.addingTimeInterval(-30))
+    let otherWatch = try LorvexWatchCommand(
+      sourceInstallID: UUID().uuidString.lowercased(), workspaceInstanceID: workspace,
+      sequence: 42, commandID: UUID().uuidString.lowercased(), createdAt: created,
+      mutation: .captureTask(title: "Captured on another Watch"))
+    #expect(await core.applyWatchCommand(otherWatch).outcome == .applied)
+    let firstSource = try await core.loadWidgetSnapshotSource(date: nil)
+    #expect(firstSource.watchTerminalSequences == [otherWatch.sourceInstallID: 42])
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("watch-ack-boundary-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let journal = try LorvexWatchCommandJournal(fileURL: directory.appendingPathComponent("commands.json"))
+    let mutation = LorvexWatchMutation.completeHabit(id: habit.id, date: firstSource.logicalDay)
+    let first = try await journal.enqueue(mutation: mutation, workspaceInstanceID: workspace, createdAt: created)
+    let second = try await journal.enqueue(mutation: mutation, workspaceInstanceID: workspace, createdAt: created)
+
+    let replicaURL = directory.appendingPathComponent("watch_replica_v1.json")
+    let watch = LorvexWatchStore(snapshotURL: replicaURL, now: { now }, mutationForwarder: SilentForwarder())
+    watch.updateDeliveryStatus(await journal.deliveryStatus())
+    let publisher = WidgetSnapshotPublisher(destination: .init(snapshotURL: nil, reload: {}))
+    func deliver(_ source: WidgetSnapshotSource) async throws {
+      let snapshot = try await publisher.publish(source: source)
+      let envelope = try await WatchSnapshotReplicaMirror.envelope(for: snapshot, commandService: core)
+      try envelope.wireData().write(to: replicaURL, options: .atomic)
+      // Even an old phone snapshot can arrive after the watch queued both taps.
+      try FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: replicaURL.path)
+      await watch.refresh()
+    }
+
+    try await deliver(firstSource)
+    #expect(watch.habits.first?.completedToday == 2)
+
+    #expect(await core.applyWatchCommand(try first.wireCommand()).outcome == .applied)
+    try await deliver(core.loadWidgetSnapshotSource(date: nil))
+    #expect(watch.habits.first?.completedToday == 2)
+
+    #expect(await core.applyWatchCommand(try second.wireCommand()).outcome == .applied)
+    try await deliver(core.loadWidgetSnapshotSource(date: nil))
+    #expect(watch.habits.first?.completedToday == 2)
+  }
+
   /// A task completed on the wrist stays gone across the refresh every wrist
   /// raise runs, while its command still waits for the phone's ACK.
   @Test @MainActor func aPendingCompleteSurvivesTheNextRefresh() async throws {

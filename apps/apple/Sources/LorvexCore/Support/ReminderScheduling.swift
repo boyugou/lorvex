@@ -13,8 +13,8 @@ public protocol TaskReminderScheduling: Sendable {
   func candidates(for tasks: [LorvexTask], includeNotes: Bool) -> [ScheduledTaskReminder]
 
   /// Replace every pending task-reminder notification with exactly `reminders`
-  /// (reap the prefix, then arm the given set). The cross-scheduler budgeter uses
-  /// this to arm only the earliest-due subset that fits the shared OS cap.
+  /// by removing obsolete requests and arming the given set. The cross-scheduler
+  /// budgeter uses this to arm only the earliest-due subset that fits the shared OS cap.
   func scheduleReminders(_ reminders: [ScheduledTaskReminder]) async -> TaskReminderScheduleReport
 
   /// Task IDs that currently have a pending one-shot snooze notification.
@@ -102,6 +102,14 @@ public struct TaskReminderScheduleReport: Equatable, Sendable {
   public var requestedCount: Int
   public var errorMessage: String?
 
+  /// Pending requests confirmed by the preflight read that a failed pass
+  /// preserved. These are distinct from the successful additions it counted.
+  var retainedRequestIDs: Set<String> = []
+
+  func confirmedRequest(at index: Int, identifier: String) -> Bool {
+    index < scheduledCount || retainedRequestIDs.contains(identifier)
+  }
+
   public init(
     status: Status,
     scheduledCount: Int,
@@ -144,10 +152,8 @@ public struct ScheduledTaskReminder: Equatable, Sendable {
   public static let identifierPrefix = "lorvex-reminder:"
 
   /// Identifier prefix for one-shot snooze notifications. Deliberately distinct
-  /// from `identifierPrefix` so `scheduleReminders` — which reaps every pending
-  /// request under `identifierPrefix` before arming the given set — never sweeps
-  /// a live snooze (which is not a stored reminder and whose original fire date
-  /// is already past, so it would not be re-added).
+  /// from `identifierPrefix` so replacing the stored reminders leaves live
+  /// snoozes alone.
   public static let snoozeIdentifierPrefix = "lorvex-snooze:"
 
   public var identifier: String
@@ -268,36 +274,12 @@ public struct UserNotificationTaskReminderScheduler: TaskReminderScheduling {
   public func scheduleReminders(_ reminders: [ScheduledTaskReminder]) async
     -> TaskReminderScheduleReport
   {
-    let center = UNUserNotificationCenter.current()
-    // Removal needs no authorization; do it first so clearing the last
-    // reminder still removes its pending notification. With nothing to
-    // schedule, never request authorization — the re-plan runs inside every
-    // refresh, and a user with zero reminders must not see a permission
-    // prompt (least of all racing the setup wizard's own permission step).
-    let pending = await center.pendingNotificationRequests()
-    let existingIDs = pending.map(\.identifier).filter {
-      $0.hasPrefix(ScheduledTaskReminder.identifierPrefix)
-    }
-    center.removePendingNotificationRequests(withIdentifiers: existingIDs)
-    guard !reminders.isEmpty else { return .scheduled(0) }
-    do {
-      let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
-      guard granted else {
-        return .permissionDenied(requestedCount: reminders.count)
-      }
-    } catch {
-      return .failed(scheduledCount: 0, requestedCount: reminders.count, error: error)
-    }
-    var scheduledCount = 0
-    for reminder in reminders {
-      do {
-        try await center.add(reminder.notificationRequest)
-        scheduledCount += 1
-      } catch {
-        return .failed(scheduledCount: scheduledCount, requestedCount: reminders.count, error: error)
-      }
-    }
-    return .scheduled(scheduledCount)
+    let reports = await ReminderNotificationScheduler.live.replace([Self.batch(for: reminders)])
+    return reports[0]
+  }
+
+  static func batch(for reminders: [ScheduledTaskReminder]) -> ReminderNotificationScheduler.Batch {
+    .init(prefix: ScheduledTaskReminder.identifierPrefix, requests: reminders.map(\.notificationRequest))
   }
 
   public func pendingSnoozeTaskIDs() async -> Set<LorvexTask.ID> {

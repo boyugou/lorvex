@@ -639,10 +639,11 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
   setting (the app's own defaults) or reach the Watch (no WatchConnectivity
   in an extension): the badge does not change until the phone app next runs,
   and neither the write nor a Focus filter change reaches the Watch until
-  the phone app publishes. The re-plan removes every pending reminder before
-  arming up to 60 again, so an extension stopped midway leaves none until
-  the app runs; adding first (the same identifiers replace in place) and
-  then removing only the stale ones would close that.
+  the phone app publishes. The re-plan now leaves unchanged pending requests
+  in place and clears obsolete requests from both kinds before adding either.
+  A simulated add failure verifies the preserved requests and their delivery
+  receipts. Interrupting this pass on an iPhone with notifications already
+  armed still needs a device check.
 - A Watch command the phone cannot verify at all (bytes that do not match
   their checksum, another protocol version) is rejected on the watch after
   three tries without renumbering, and the phone then refuses every later

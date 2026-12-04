@@ -39,9 +39,7 @@ public struct ScheduledHabitReminder: Equatable, Sendable {
   public var fireDate: Date
 
   public init(occurrence: DueHabitReminderOccurrence, body: String) {
-    let key = Self.fireInstantKey(occurrence.fireDate)
-    identifier = UserNotificationHabitReminderScheduler.identifierPrefix
-      + occurrence.policy.id + ":" + key
+    identifier = Self.identifier(for: occurrence)
     habitID = occurrence.policy.habitID
     title = occurrence.policy.habitName
     self.body = body
@@ -63,6 +61,11 @@ public struct ScheduledHabitReminder: Equatable, Sendable {
     ]
     let trigger = UNCalendarNotificationTrigger.oneShot(at: fireDate)
     return UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+  }
+
+  static func identifier(for occurrence: DueHabitReminderOccurrence) -> String {
+    UserNotificationHabitReminderScheduler.identifierPrefix + occurrence.policy.id
+      + ":" + fireInstantKey(occurrence.fireDate)
   }
 
   /// Stable per-instant identifier suffix (`yyyyMMddHHmmss`, UTC) so the same
@@ -96,36 +99,13 @@ public struct UserNotificationHabitReminderScheduler: HabitReminderScheduling {
   public func replaceScheduledHabitReminders(
     for occurrences: [DueHabitReminderOccurrence]
   ) async -> TaskReminderScheduleReport {
-    let center = UNUserNotificationCenter.current()
-    let reminders = occurrences.map { ScheduledHabitReminder(occurrence: $0, body: body) }
-    // Removal needs no authorization; do it first so disabling, completing, or
-    // deleting the last habit reminder still clears its pending notification.
-    // With nothing to schedule, never request authorization — a user with zero
-    // habit reminders must not see a permission prompt on app refresh.
-    let pending = await center.pendingNotificationRequests()
-    let existingIDs = pending.map(\.identifier).filter {
-      $0.hasPrefix(Self.identifierPrefix)
-    }
-    center.removePendingNotificationRequests(withIdentifiers: existingIDs)
-    guard !reminders.isEmpty else { return .scheduled(0) }
-    do {
-      let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
-      guard granted else {
-        return .permissionDenied(requestedCount: reminders.count)
-      }
-    } catch {
-      return .failed(scheduledCount: 0, requestedCount: reminders.count, error: error)
-    }
-    var scheduledCount = 0
-    for reminder in reminders {
-      do {
-        try await center.add(reminder.notificationRequest)
-        scheduledCount += 1
-      } catch {
-        return .failed(
-          scheduledCount: scheduledCount, requestedCount: reminders.count, error: error)
-      }
-    }
-    return .scheduled(scheduledCount)
+    let reports = await ReminderNotificationScheduler.live.replace([batch(for: occurrences)])
+    return reports[0]
+  }
+
+  func batch(for occurrences: [DueHabitReminderOccurrence]) -> ReminderNotificationScheduler.Batch {
+    .init(
+      prefix: Self.identifierPrefix,
+      requests: occurrences.map { ScheduledHabitReminder(occurrence: $0, body: body).notificationRequest })
   }
 }

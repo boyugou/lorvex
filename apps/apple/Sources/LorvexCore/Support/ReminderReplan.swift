@@ -121,33 +121,45 @@ public enum ReminderReplan {
       tasks: budgeted.tasks, habits: budgeted.habits, setupCompleted: setupCompleted,
       authorizationStatus: status)
 
-    let taskReport = await taskScheduler.scheduleReminders(gated.tasks)
-    // The scheduler arms in order and stops at the first refusal, so the
-    // accepted reminders are the prefix it reports (none when denied or
-    // disabled). Stamps outside it are cleared, so the armed record mirrors
-    // the pending request set. Best-effort: a failure only over-returns.
-    let armedReminderIDs = gated.tasks.prefix(taskReport.scheduledCount).map(\.reminderID)
+    let reports = await schedule(
+      tasks: gated.tasks, habits: habitReadError == nil ? gated.habits : nil,
+      taskScheduler: taskScheduler, habitScheduler: habitScheduler)
+    let taskReport = reports.task
+    // A failed pass may leave an exact pending request intact past its
+    // successful prefix. Carry both forward as confirmed delivery receipts.
+    let armedReminderIDs = gated.tasks.enumerated().compactMap { index, reminder in
+      taskReport.confirmedRequest(at: index, identifier: reminder.identifier)
+        ? reminder.reminderID : nil
+    }
     try? await core.replaceArmedTaskReminders(reminderIDs: armedReminderIDs, asOf: now())
 
-    let habitReport: TaskReminderScheduleReport
+    let habitReport: TaskReminderScheduleReport?
     if let habitReadError {
       habitReport = .failed(scheduledCount: 0, requestedCount: 0, error: habitReadError)
       await log(
         "Couldn't read habit reminders; pending habit notifications kept.", error: habitReadError,
         core: core, source: diagnosticSource)
-    } else {
-      habitReport = await habitScheduler.replaceScheduledHabitReminders(for: gated.habits)
-      // The same accepted-prefix rule per habit reminder policy. The delivered
-      // reconciler only records occurrences at or before a policy's stamp, so
-      // a nudge that was never armed keeps surfacing as due.
+    } else if let report = reports.habit {
+      habitReport = report
+      // The store keeps one watermark per policy. A later retained request
+      // cannot advance it across an earlier occurrence that was not armed.
       var armedThroughByPolicyID: [String: Date] = [:]
-      for occurrence in gated.habits.prefix(habitReport.scheduledCount) {
+      var incompletePolicies: Set<String> = []
+      for (index, occurrence) in gated.habits.enumerated() {
         let policyID = occurrence.policy.id
+        guard !incompletePolicies.contains(policyID) else { continue }
+        let identifier = ScheduledHabitReminder.identifier(for: occurrence)
+        guard report.confirmedRequest(at: index, identifier: identifier) else {
+          incompletePolicies.insert(policyID)
+          continue
+        }
         armedThroughByPolicyID[policyID] = max(
           armedThroughByPolicyID[policyID] ?? .distantPast, occurrence.fireDate)
       }
       try? await core.replaceArmedHabitReminders(
         armedThroughByPolicyID: armedThroughByPolicyID, asOf: now())
+    } else {
+      habitReport = nil
     }
 
     // The replace above leaves snoozes alone; drop the ones whose task resolved
@@ -159,12 +171,32 @@ public enum ReminderReplan {
         "Task reminder scheduling failed.", message: taskReport.errorMessage, core: core,
         source: diagnosticSource)
     }
-    if habitReadError == nil, habitReport.status == .failed {
+    if habitReadError == nil, let habitReport, habitReport.status == .failed {
       await log(
         "Habit reminder scheduling failed.", message: habitReport.errorMessage, core: core,
         source: diagnosticSource)
     }
     return Outcome(taskReport: taskReport, habitReport: habitReport)
+  }
+
+  private static func schedule(
+    tasks: [ScheduledTaskReminder], habits: [DueHabitReminderOccurrence]?,
+    taskScheduler: any TaskReminderScheduling, habitScheduler: any HabitReminderScheduling
+  ) async -> (task: TaskReminderScheduleReport, habit: TaskReminderScheduleReport?) {
+    if taskScheduler is UserNotificationTaskReminderScheduler,
+      let habitScheduler = habitScheduler as? UserNotificationHabitReminderScheduler, let habits
+    {
+      let reports = await ReminderNotificationScheduler.live.replace([
+        UserNotificationTaskReminderScheduler.batch(for: tasks),
+        habitScheduler.batch(for: habits),
+      ])
+      return (reports[0], reports[1])
+    }
+
+    let taskReport = await taskScheduler.scheduleReminders(tasks)
+    guard let habits else { return (taskReport, nil) }
+    let habitReport = await habitScheduler.replaceScheduledHabitReminders(for: habits)
+    return (taskReport, habitReport)
   }
 
   /// Whether this device lets a task's notes become its reminder's body, the

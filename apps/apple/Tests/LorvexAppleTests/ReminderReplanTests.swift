@@ -1,8 +1,8 @@
 import Foundation
-import LorvexCore
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
 @testable import LorvexMobile
 
 /// The reminder re-plan both app shells run (`ReminderReplan`): which kinds of
@@ -12,9 +12,15 @@ import Testing
 struct ReminderReplanTests {
   private actor TaskSchedulerSpy: TaskReminderScheduling {
     private(set) var replacements: [[ScheduledTaskReminder]] = []
+    let report: TaskReminderScheduleReport?
+
+    init(report: TaskReminderScheduleReport? = nil) {
+      self.report = report
+    }
+
     func scheduleReminders(_ reminders: [ScheduledTaskReminder]) async -> TaskReminderScheduleReport {
       replacements.append(reminders)
-      return .scheduled(reminders.count)
+      return report ?? .scheduled(reminders.count)
     }
   }
 
@@ -44,7 +50,7 @@ struct ReminderReplanTests {
   }
 
   private static func run(
-    _ core: StubCoreService, _ tasks: TaskSchedulerSpy, _ habits: HabitSchedulerSpy
+    _ core: any LorvexCoreServicing, _ tasks: TaskSchedulerSpy, _ habits: HabitSchedulerSpy
   ) async -> ReminderReplan.Outcome {
     await ReminderReplan.run(
       core: core, taskScheduler: tasks, habitScheduler: habits, includeTaskNotes: false,
@@ -72,6 +78,33 @@ struct ReminderReplanTests {
     #expect(outcome.taskReport.status == .scheduled)
     #expect(outcome.habitReport?.status == .scheduled)
     #expect(try await Self.loggedFailures(core, source: Self.source) == 0)
+  }
+
+  @Test("A retained request keeps its delivery receipt after an add failure")
+  func retainedRequestStaysArmed() async throws {
+    let now = Date()
+    let core = try await makeSeededInMemoryCore(wallClock: { now })
+    let fireDate = now.addingTimeInterval(3_600)
+    let timestamp = LorvexDateFormatters.iso8601.string(from: fireDate)
+    let retainedTask = try await core.createTask(title: "Retained", notes: "")
+    let refusedTask = try await core.createTask(title: "Refused", notes: "")
+    let retained = try #require(try await core.addTaskReminder(
+      taskID: retainedTask.id, reminderAt: timestamp).reminders.first)
+    let refused = try #require(try await core.addTaskReminder(
+      taskID: refusedTask.id, reminderAt: timestamp).reminders.first)
+    try await core.replaceArmedTaskReminders(reminderIDs: [retained.id], asOf: now)
+
+    var report = TaskReminderScheduleReport.failed(
+      scheduledCount: 0, requestedCount: 2, error: CancellationError())
+    report.retainedRequestIDs = [ScheduledTaskReminder.identifierPrefix + retained.id]
+    let tasks = TaskSchedulerSpy(report: report)
+    _ = await Self.run(core, tasks, HabitSchedulerSpy())
+
+    let afterFire = fireDate.addingTimeInterval(1)
+    #expect(try await core.markDueTaskRemindersDelivered(asOf: afterFire) == 1)
+    let due = try await core.getDueTaskReminders(
+      asOf: LorvexDateFormatters.iso8601.string(from: afterFire), limit: 20)
+    #expect(due.map(\.id) == [refused.id])
   }
 
   @Test("A failed task read stops the pass before either kind is replaced")

@@ -263,8 +263,8 @@ enum PhoneWatchCommandApplication {
       }
     }
 
-    /// The watch asks for a fresh replica (its own copy is missing or from an
-    /// earlier day). The system wakes this app in the background to answer, so
+    /// The watch asks for a fresh replica when its copy is missing or aged,
+    /// or the user asks to refresh. The system can wake this app to answer, so
     /// the rebuild holds the database; the reply carries the replica the
     /// rebuild just published.
     nonisolated public func session(

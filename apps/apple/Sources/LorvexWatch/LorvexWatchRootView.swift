@@ -47,15 +47,16 @@ public struct LorvexWatchRootView: View {
         // expires yesterday's on-disk snapshot.
         .task(id: scenePhase) {
           guard scenePhase == .active else { return }
+          async let drain: Void = store.drainPendingCommands()
           await store.refreshTodayIfNeeded()
-          await store.drainPendingCommands()
+          await drain
         }
         .task(id: DayWake(end: dayEnd, clockRevision: clockRevision)) {
           if let dayEnd { await store.refreshAtDayEnd(dayEnd) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .lorvexWatchPhoneReachable)) { _ in
           guard scenePhase == .active else { return }
-          Task { await store.refreshTodayIfNeeded() }
+          Task { await store.refreshTodayIfNeeded(onReconnect: true) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemClockDidChange)
           .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
@@ -134,15 +135,7 @@ public struct LorvexWatchRootView: View {
         List {
           LorvexWatchCaptureSection(store: store)
           LorvexWatchDeliveryStatusSection(store: store)
-          Section {
-            Label(store.snapshotStatusText, systemImage: "arrow.triangle.2.circlepath")
-              .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(.secondary)
-              .accessibilityLabel(String(
-                localized: "watch.status.a11y", defaultValue: "Watch data status",
-                table: "Localizable", bundle: WatchL10n.bundle))
-              .accessibilityValue(store.snapshotStatusText)
-          }
+          Section { replicaStatus }
         }
         .tag(LorvexWatchPage.capture)
       }
@@ -151,4 +144,36 @@ public struct LorvexWatchRootView: View {
       #endif
     }
   }
+
+  @ViewBuilder
+  private var replicaStatus: some View {
+    if store.canRequestReplica {
+      Button {
+        Task { await store.requestReplicaAndRefresh() }
+      } label: {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+          Label(String(
+            localized: "watch.status.refresh", defaultValue: "Refresh",
+            table: "Localizable", bundle: WatchL10n.bundle), systemImage: "arrow.clockwise")
+          Text(store.snapshotStatusText)
+            .font(LorvexDesign.Typography.tertiaryText)
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
+        }
+      }
+      .disabled(store.isRequestingReplica)
+      .accessibilityValue(store.snapshotStatusText)
+      .accessibilityIdentifier("watch.status.refresh")
+    } else {
+      Text(store.snapshotStatusText)
+        .font(LorvexDesign.Typography.tertiaryText)
+        .foregroundStyle(.secondary)
+        .listRowBackground(Color.clear)
+        .accessibilityLabel(String(
+          localized: "watch.status.a11y", defaultValue: "Watch data status",
+          table: "Localizable", bundle: WatchL10n.bundle))
+        .accessibilityValue(store.snapshotStatusText)
+    }
+  }
+
 }

@@ -292,10 +292,6 @@ person living with the app, and then a decision.
     missed because the preview window was not on the active desktop. The way
     to prove it is a DEBUG launch option that makes the preview window key
     and puts the focus on a row itself.
-- Apple Watch:
-  - The watch asks the phone for a replica when the current day is missing.
-    Same-day copies can still age while the watch is disconnected. The
-    "Synced" line on the capture page is drawn as a row that looks tappable.
 - Polish: Settings > Diagnostics and the activity log show English changelog
   summaries; German Memory sheet titles truncated at 375 pt (rechecked
   2026-10-12 at 402 pt: "Neuer Gedächtniseintrag" wraps to two lines in the

@@ -4057,6 +4057,11 @@ After completing a task or checking in a habit, tap **Undo** within five
 seconds to take back the most recent action before it is sent to iPhone. The
 Watch keeps actions you leave in the queue until it can deliver them.
 
+The Watch asks the paired iPhone for a new copy when Today is missing or when
+it reconnects or becomes active with a copy that is at least five minutes old.
+It keeps the current day's copy visible if the phone is out of range. Turn the
+Digital Crown to Capture and tap **Refresh** to request a new copy at any time.
+
 ### Watch Complications
 
 Lorvex ships the "Lorvex Today" complication, backed by the Watch's atomically

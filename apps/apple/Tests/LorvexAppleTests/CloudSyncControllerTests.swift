@@ -21,7 +21,8 @@ private struct Harness {
   init(
     storedAccount: String? = nil, currentAccount: String? = "account-a",
     recreateZone: @escaping @Sendable (CKRecordZone.ID) async throws -> Void = { _ in },
-    accountChecker: any CloudKitAccountStatusChecking = StubAccountStatusChecker()
+    accountChecker: any CloudKitAccountStatusChecking = StubAccountStatusChecker(),
+    systemFieldsStore: (any CloudSyncRecordSystemFieldsStoring)? = nil
   ) async throws {
     core = try SwiftLorvexCoreService.inMemory()
     engines = FakeCloudSyncEngineBox()
@@ -36,7 +37,7 @@ private struct Harness {
       accountIdentifier: account,
       accountIdentityStore: identities,
       pauseStore: pause,
-      systemFieldsStore: fields,
+      systemFieldsStore: systemFieldsStore ?? fields,
       recreateZone: recreateZone, makeEngine: engines.factory)
   }
 
@@ -52,6 +53,24 @@ private struct Harness {
   func batch() async -> [CKRecord] {
     await controller.nextBatch(scope: .all)
   }
+}
+
+private struct GatedOutboundSystemFields: CloudSyncRecordSystemFieldsStoring {
+  var read: ReviewGate?
+  var write: ReviewGate?
+
+  func systemFields(accountIdentifier: String, zoneName: String, recordName: String) async -> Data? {
+    await read?.hold()
+    return nil
+  }
+
+  func store(_ systemFields: Data, accountIdentifier: String, zoneName: String, recordName: String) async {
+    await write?.hold()
+  }
+
+  func remove(accountIdentifier: String, zoneName: String, recordName: String) async {}
+  func removeAll(accountIdentifier: String, zoneName: String) async {}
+  func removeAll() async {}
 }
 
 /// Captures a controller state reported from inside an engine callback.
@@ -506,6 +525,57 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
 // MARK: - Outbound
 
 @Suite struct CloudSyncControllerOutboundTests {
+  @Test(.timeLimit(.minutes(1)))
+  func replacingTheEngineWhileBuildingABatchLeavesRowsPending() async throws {
+    let read = ReviewGate()
+    let h = try await Harness(systemFieldsStore: GatedOutboundSystemFields(read: read))
+    let task = try await h.core.createTask(title: "Pending after restart", notes: "")
+    let name = SyncRecordName.opaque(entityType: EntityName.task, entityId: task.id)
+    _ = await h.controller.start()
+    let retired = try h.engine
+
+    let building = Task { await h.batch() }
+    await read.waitUntilHeld()
+    await h.controller.stop()
+    _ = await h.controller.start()
+    await read.release()
+
+    #expect(try h.engine !== retired)
+    #expect(await building.value.isEmpty)
+    #expect(await h.controller.inFlight.isEmpty)
+    #expect(try h.core.unsyncedOutboundRecordNames().contains(name))
+    #expect(await h.batch().contains { $0.recordID.recordName == name })
+    await h.controller.stop()
+  }
+
+  @Test(.timeLimit(.minutes(1)))
+  func retiredEngineCannotPauseUploadsAfterFinishingItsCacheWrite() async throws {
+    let write = ReviewGate()
+    let h = try await Harness(systemFieldsStore: GatedOutboundSystemFields(write: write))
+    let task = try await h.core.createTask(title: "Retry after restart", notes: "")
+    let name = SyncRecordName.opaque(entityType: EntityName.task, entityId: task.id)
+    _ = await h.controller.start()
+    let retired = try h.engine
+    let batch = await h.batch()
+    let refused = try #require(batch.first { $0.recordID.recordName == name })
+    let saved = try #require(batch.first { $0.recordID != refused.recordID })
+
+    let completing = Task {
+      await h.controller.handleSentRecords(saved: [saved], failed: [(refused, CKError(.quotaExceeded))])
+    }
+    await write.waitUntilHeld()
+    await h.controller.stop()
+    _ = await h.controller.start()
+    await write.release()
+    await completing.value
+
+    #expect(try h.engine !== retired)
+    #expect(!(await h.controller.isHoldingSendsForFullStorage))
+    #expect(!(await h.controller.takePendingReport().iCloudStorageFull))
+    #expect(await h.batch().contains { $0.recordID == refused.recordID })
+    await h.controller.stop()
+  }
+
   @Test func aSavedBatchConfirmsItsOutboxRowsAndCachesSystemFields() async throws {
     let h = try await Harness()
     _ = try await h.core.createTask(title: "Send me", notes: "")

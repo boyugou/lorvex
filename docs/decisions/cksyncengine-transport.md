@@ -129,10 +129,12 @@ every consecutive failure up to 10 minutes. A successful fetch resets the
 backoff. A record is never marked fetched unless it was applied or durably
 parked.
 
-An engine that has been set aside, for any reason, can no longer act: every
-callback first checks that it comes from the current engine, and a sent batch
-whose engine was replaced while it was being committed is not committed. Its
-rows stay unsynced and go out on the next engine.
+Every callback checks that it comes from the current engine. Outbound
+callbacks check again after awaiting the system-fields cache before tracking
+records in flight, reconciling a response, or updating retry and quota state.
+If the engine is replaced before reconciliation, its unconfirmed rows stay
+in the outbox for the next engine. A reconciliation already committed to
+the outbox survives the restart.
 
 ### Outbound
 

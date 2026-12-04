@@ -139,7 +139,11 @@ extension CloudSyncController {
     records.reserveCapacity(order.count)
     for name in order {
       guard let group = groups[name] else { continue }
-      records.append(await record(for: group.envelope, accountID: accountID))
+      let record = await record(for: group.envelope, accountID: accountID)
+      // The cache lookup can outlive this engine. Teardown already cleared
+      // its in-flight groups, and the next engine will read the outbox again.
+      guard self.engine === engine, acceptsSyncTraffic else { return [] }
+      records.append(record)
       inFlight[name] = group
     }
     return records
@@ -170,9 +174,6 @@ extension CloudSyncController {
   /// is not committed: its rows stay unsynced and go out on the next engine.
   func handleSentRecords(saved: [CKRecord], failed: [(CKRecord, CKError)]) async {
     guard acceptsSyncTraffic, let accountID, let sendingEngine = engine else { return }
-    func engineUnchanged() -> Bool {
-      engine.map { ObjectIdentifier($0) == ObjectIdentifier(sendingEngine) } ?? false
-    }
     defer { refreshOutboundRetryWake(for: sendingEngine) }
     var request = OutboundReconciliationRequest()
     var cacheAfterCommit: [CKRecord] = []
@@ -279,12 +280,15 @@ extension CloudSyncController {
       return
     }
 
-    if !cacheNow.isEmpty { await cacheSystemFields(of: cacheNow, accountID: accountID) }
+    if !cacheNow.isEmpty {
+      await cacheSystemFields(of: cacheNow, accountID: accountID)
+      guard engine === sendingEngine, acceptsSyncTraffic else { return }
+    }
     if !forget.isEmpty {
       await systemFieldsStore.remove(
         recordNames: forget, accountIdentifier: accountID, zoneName: zoneID.zoneName)
+      guard engine === sendingEngine, acceptsSyncTraffic else { return }
     }
-    guard engineUnchanged(), acceptsSyncTraffic else { return }
 
     if request != OutboundReconciliationRequest() {
       do {
@@ -317,10 +321,14 @@ extension CloudSyncController {
       }
     }
     let (cacheable, withheld) = recordsSafeToCache(cacheAfterCommit)
-    if !cacheable.isEmpty { await cacheSystemFields(of: cacheable, accountID: accountID) }
+    if !cacheable.isEmpty {
+      await cacheSystemFields(of: cacheable, accountID: accountID)
+      guard engine === sendingEngine, acceptsSyncTraffic else { return }
+    }
     if !withheld.isEmpty {
       await systemFieldsStore.remove(
         recordNames: withheld, accountIdentifier: accountID, zoneName: zoneID.zoneName)
+      guard engine === sendingEngine, acceptsSyncTraffic else { return }
     }
     if batchTooLarge {
       batchRecordCap = max(1, batchRecordCap / 2)
@@ -335,11 +343,11 @@ extension CloudSyncController {
       storageFullHoldEnd = nil
       storageFullRefusals = 0
     }
-    if !requeue.isEmpty, engineUnchanged(), let engine {
+    if !requeue.isEmpty {
       if !forget.isEmpty, (try? store.cloudSyncEngineCheckpoint(.zoneEstablished)) != "1" {
-        ensureZoneSaveQueued(on: engine)
+        ensureZoneSaveQueued(on: sendingEngine)
       }
-      engine.add(pendingRecordZoneChanges: requeue.map { .saveRecord(recordID($0)) })
+      sendingEngine.add(pendingRecordZoneChanges: requeue.map { .saveRecord(recordID($0)) })
     }
   }
 

@@ -21,7 +21,8 @@ enum SwiftLorvexReviewDeserializers {
       timezone: row.timezone,
       updatedAt: row.updatedAt,
       linkedTaskIDs: row.linkedTaskIds,
-      linkedListIDs: row.linkedListIds)
+      linkedListIDs: row.linkedListIds,
+      storageVersion: row.version)
   }
 
   /// Lower a `WeeklyReview.Snapshot` onto the app `WeeklyReviewSnapshot`. The

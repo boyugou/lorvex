@@ -248,12 +248,13 @@ extension MobileStore {
   private func writeDailyReview(_ edit: DailyReviewDraftWrite, playsFeedback: Bool) async -> Bool {
     do {
       let saved = try await core.saveDailyReviewEdits(date: edit.date, base: edit.base, draft: edit.submitted)
+      let latest = saved.preferringNewerVersion(dailyReview)
       if selectedReviewDate == edit.date {
         dailyReviewDraft = dailyReviewDraft.rebased(
-          from: edit.expectedDraft(over: dailyReview), onto: .init(review: saved))
-        dailyReview = saved
+          from: edit.expectedDraft(over: dailyReview), onto: .init(review: latest))
+        dailyReview = latest
       }
-      weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayString)
+      weekJournal.record(latest, weekEnding: weeklyReviewAnchor ?? logicalTodayString)
       if playsFeedback { feedbackProvider.playFeedback(.contentSaved) }
       return true
     } catch {
@@ -282,8 +283,9 @@ extension MobileStore {
   /// the incoming review while the field being edited keeps the user’s text.
   func adoptLoadedDailyReview(_ loaded: DailyReviewEntry?, readFor date: String) {
     guard selectedReviewDate == date else { return }
-    dailyReviewDraft = dailyReviewDraft.adopting(loaded, replacing: dailyReview, on: date, pending: dailyReviewSave?.edit)
-    dailyReview = loaded
+    let latest = loaded?.preferringNewerVersion(dailyReview)
+    dailyReviewDraft = dailyReviewDraft.adopting(latest, replacing: dailyReview, on: date, pending: dailyReviewSave?.edit)
+    dailyReview = latest
     reviewDraftDate = date
   }
 

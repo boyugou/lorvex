@@ -198,12 +198,13 @@ extension AppStore {
       do {
         let saved = try await core.saveDailyReviewEdits(date: savingDate, base: edit.base, draft: edit.submitted)
         guard dailyReviewStorage.pendingSave?.id == id else { return false }
+        let latest = saved.preferringNewerVersion(dailyReview)
         if dailyReviewEditorDate == savingDate {
           dailyReviewDraftValues = dailyReviewDraftValues.rebased(
-            from: edit.expectedDraft(over: dailyReview), onto: .init(review: saved))
-          dailyReview = saved
+            from: edit.expectedDraft(over: dailyReview), onto: .init(review: latest))
+          dailyReview = latest
         }
-        dailyReviewStorage.weekJournal.record(saved, weekEnding: weeklyReviewAnchor ?? logicalTodayDateString)
+        dailyReviewStorage.weekJournal.record(latest, weekEnding: weeklyReviewAnchor ?? logicalTodayDateString)
         return true
       } catch {
         if dailyReviewStorage.pendingSave?.id == id { await presentUserFacingError(error) }
@@ -232,8 +233,9 @@ extension AppStore {
   /// incoming review and the Mac field being edited keeps the user's text.
   func adoptLoadedDailyReview(_ loaded: DailyReviewEntry?, readFor date: String) {
     guard dailyReviewEditorDate == date else { return }
-    dailyReviewDraftValues = dailyReviewDraftValues.adopting(loaded, replacing: dailyReview, on: date,
+    let latest = loaded?.preferringNewerVersion(dailyReview)
+    dailyReviewDraftValues = dailyReviewDraftValues.adopting(latest, replacing: dailyReview, on: date,
       pending: dailyReviewStorage.pendingSave?.edit)
-    dailyReview = loaded
+    dailyReview = latest
   }
 }

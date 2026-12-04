@@ -41,8 +41,9 @@ public struct WeekReviewJournal {
       if savedDuringRead.isEmpty {
         entries = rows
       } else {
-        entries = rows.filter { savedDuringRead[$0.date] == nil }
-        entries += savedDuringRead.values.filter { read.dates.contains($0.date) }
+        let readDates = Set(rows.map(\.date))
+        entries = rows.map { savedDuringRead[$0.date]?.preferringNewerVersion($0) ?? $0 }
+        entries += savedDuringRead.values.filter { !readDates.contains($0.date) && read.dates.contains($0.date) }
         entries.sort { $0.date > $1.date }
       }
     }
@@ -52,12 +53,14 @@ public struct WeekReviewJournal {
   }
 
   public mutating func record(_ saved: DailyReviewEntry, weekEnding day: String) {
-    if latestRead != nil { savedDuringRead[saved.date] = saved }
+    let latest = saved.preferringNewerVersion(entries.first { $0.date == saved.date })
+      .preferringNewerVersion(savedDuringRead[saved.date])
+    if latestRead != nil { savedDuringRead[saved.date] = latest }
     let dates = Self.dates(endingOn: day)
     entries.removeAll { $0.date == saved.date || !dates.contains($0.date) }
     if dates.contains(saved.date) {
       let index = entries.firstIndex { $0.date < saved.date } ?? entries.endIndex
-      entries.insert(saved, at: index)
+      entries.insert(latest, at: index)
     }
   }
 }

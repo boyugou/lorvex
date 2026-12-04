@@ -139,7 +139,9 @@ extension StubCoreService {
   {
     await upsertDailyReviewGate?()
     if let upsertDailyReviewError { throw upsertDailyReviewError }
-    return try await preview.saveDailyReviewEdits(date: date, base: base, draft: draft)
+    let saved = try await preview.saveDailyReviewEdits(date: date, base: base, draft: draft)
+    await dailyReviewSaveResultGate?()
+    return saved
   }
   func loadMemory() async throws -> MemorySnapshot {
     loadMemoryCallCount += 1

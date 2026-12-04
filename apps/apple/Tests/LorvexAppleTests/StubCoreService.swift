@@ -117,6 +117,8 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   /// before the delegated write, so a test can hold a daily-review save
   /// mid-write.
   var upsertDailyReviewGate: (@Sendable () async -> Void)?
+  /// Holds the save acknowledgement after the row has committed.
+  var dailyReviewSaveResultGate: (@Sendable () async -> Void)?
   /// When set, `upsertDailyReviewPreservingLinks` throws this after the gate, modelling
   /// a daily-review write the store refuses.
   var upsertDailyReviewError: LorvexCoreError?

@@ -9,12 +9,13 @@ import os
 import subprocess
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 
 def run_notary_submission(
     artifact: Path,
-    keychain_profile: str,
+    auth_args: Sequence[str],
     evidence_prefix: Path,
     *,
     runner=subprocess.run,
@@ -25,8 +26,7 @@ def run_notary_submission(
             "notarytool",
             "submit",
             str(artifact),
-            "--keychain-profile",
-            keychain_profile,
+            *auth_args,
             "--wait",
             "--output-format",
             "json",
@@ -63,8 +63,7 @@ def run_notary_submission(
             "notarytool",
             "log",
             submission_id,
-            "--keychain-profile",
-            keychain_profile,
+            *auth_args,
         ],
         capture_output=True,
         text=True,
@@ -125,9 +124,29 @@ def write_json_atomically(path: Path, payload: dict) -> None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifact", required=True, type=Path)
-    parser.add_argument("--keychain-profile", required=True)
     parser.add_argument("--evidence-prefix", required=True, type=Path)
-    return parser.parse_args()
+    auth = parser.add_mutually_exclusive_group(required=True)
+    auth.add_argument("--keychain-profile")
+    auth.add_argument("--key", type=Path)
+    parser.add_argument("--key-id")
+    parser.add_argument("--issuer")
+    args = parser.parse_args()
+
+    if args.keychain_profile is not None:
+        if not args.keychain_profile:
+            parser.error("--keychain-profile must not be empty")
+        if args.key_id is not None or args.issuer is not None:
+            parser.error("--key-id and --issuer require --key")
+        args.auth_args = ["--keychain-profile", args.keychain_profile]
+    else:
+        if not args.key_id or not args.issuer:
+            parser.error("--key requires both --key-id and --issuer")
+        args.auth_args = [
+            "--key", str(args.key),
+            "--key-id", args.key_id,
+            "--issuer", args.issuer,
+        ]
+    return args
 
 
 def main() -> int:
@@ -138,7 +157,7 @@ def main() -> int:
     try:
         submit, _ = run_notary_submission(
             args.artifact,
-            args.keychain_profile,
+            args.auth_args,
             args.evidence_prefix,
         )
     except RuntimeError as error:

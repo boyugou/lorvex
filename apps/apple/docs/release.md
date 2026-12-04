@@ -52,7 +52,7 @@ is an advisory no-op only while `launched` is `false`. See
 ```
 
 This command has no ad-hoc or pre-freeze fallback. It requires a Developer ID
-Application identity, expected team, notarytool keychain profile, explicit
+Application identity, expected team, notarytool credentials, explicit
 Developer ID provisioning profiles for the app/helper/widget, and production
 CloudKit/App Group portal authorization. It also requires a clean Git worktree
 so the evidence names reproducible committed source. It builds Release arm64 binaries,
@@ -229,7 +229,8 @@ TeamIdentifier, and a secure timestamp on the top-level app and every nested
 executable. Set `APPLE_TEAM_ID` to require an expected team; without it,
 preflight derives the team from the app signature and checks the nested code
 against it. Preflight performs no notary authentication or network submission,
-so it cannot prove the keychain profile or Apple-service acceptance.
+so it cannot prove credential validity or Apple-service acceptance. To submit,
+set `APPLE_TEAM_ID` and use the same notary credentials as the DMG command.
 
 Release manifest verification also opens the zip archive and rejects AppleDouble
 sidecar files, `__MACOSX` metadata entries, symlink entries, and entries outside
@@ -375,23 +376,27 @@ Failures and what they mean:
 
 ## Produce the direct-distribution release
 
-The credentials live in a notarytool keychain profile created once, so no
-secret is passed on the command line. The App Store Connect API key that signs
-the TestFlight builds also notarizes, so the profile needs no password:
+From `apps/apple`, load the App Store Connect team API key used for TestFlight
+uploads. The script uses `ASC_KEY_PATH`, `ASC_KEY_ID`, and `ASC_ISSUER_ID` to
+submit both the app ZIP and DMG and read their notary logs. It passes the path
+to the key file to `notarytool`.
 
 ```bash
-xcrun notarytool store-credentials "lorvex-notary" \
-  --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID"
+source ../../secrets/apple-developer.env
+unset NOTARY_KEYCHAIN_PROFILE
 
 export APPLE_TEAM_ID="TEAMID"
 export CODE_SIGN_IDENTITY="Developer ID Application: Example, Inc. (TEAMID)"
-export NOTARY_KEYCHAIN_PROFILE="lorvex-notary"
 export DEVELOPER_ID_APP_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexApple.devid.provisionprofile"
 export DEVELOPER_ID_MCP_HOST_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexMCPHost.devid.provisionprofile"
 export DEVELOPER_ID_WIDGET_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexWidgets.devid.provisionprofile"
 export LORVEX_ALLOW_DESTRUCTIVE_APP_GROUP_RESET=1
 ./script/package_dmg.sh
 ```
+
+To use an existing `notarytool` keychain profile, export
+`NOTARY_KEYCHAIN_PROFILE` with its name. An explicit profile takes precedence
+over the API key variables.
 
 If duplicate identities share a display name, `CODE_SIGN_IDENTITY` may be the
 SHA-1 value from `security find-identity -v -p codesigning`; the script still

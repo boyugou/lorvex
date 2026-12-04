@@ -276,12 +276,23 @@ class NotaryEvidenceTests(unittest.TestCase):
             artifact.write_bytes(b"fixture")
             prefix = root / "evidence" / "dmg-notary"
 
-            run_notary_submission(
-                artifact, "LorvexNotary", prefix, runner=runner
-            )
+            auth = [
+                "--key", str(root / "Fixture key.p8"),
+                "--key-id", "fixture",
+                "--issuer", "fixture-issuer",
+            ]
+            run_notary_submission(artifact, auth, prefix, runner=runner)
 
-            self.assertEqual(calls[0][2], "submit")
-            self.assertEqual(calls[1][2], "log")
+            self.assertEqual(
+                calls,
+                [
+                    [
+                        "xcrun", "notarytool", "submit", str(artifact), *auth,
+                        "--wait", "--output-format", "json",
+                    ],
+                    ["xcrun", "notarytool", "log", "submission-1", *auth],
+                ],
+            )
             self.assertEqual(
                 json.loads((prefix.parent / "dmg-notary-submit.json").read_text())["status"],
                 "Accepted",
@@ -325,7 +336,7 @@ class NotaryEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "not accepted"):
                 run_notary_submission(
                     artifact,
-                    "LorvexNotary",
+                    ["--keychain-profile", "LorvexNotary"],
                     prefix,
                     runner=runner,
                 )
@@ -375,7 +386,7 @@ class NotaryEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "not accepted"):
                 run_notary_submission(
                     artifact,
-                    "LorvexNotary",
+                    ["--keychain-profile", "LorvexNotary"],
                     prefix,
                     runner=runner,
                 )

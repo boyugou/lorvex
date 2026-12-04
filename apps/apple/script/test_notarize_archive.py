@@ -146,7 +146,10 @@ exit 0
         # the script fail on a team mismatch before it ever reaches the condition
         # the test is asserting, so the suite would pass on CI and fail on the
         # owner's machine. Tests that need one set it explicitly.
-        for inherited in ("APPLE_TEAM_ID", "CODE_SIGN_IDENTITY", "NOTARY_KEYCHAIN_PROFILE"):
+        for inherited in (
+            "APPLE_TEAM_ID", "CODE_SIGN_IDENTITY", "NOTARY_KEYCHAIN_PROFILE",
+            "ASC_KEY_PATH", "ASC_KEY_ID", "ASC_ISSUER_ID",
+        ):
             environment.pop(inherited, None)
         environment.update(
             {
@@ -248,6 +251,7 @@ exit 0
             "--submit",
             APPLE_TEAM_ID="ABCDE12345",
             NOTARY_KEYCHAIN_PROFILE="lorvex-notary",
+            ASC_KEY_ID="FIXTUREKEY",
         )
 
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -262,6 +266,30 @@ exit 0
         self.assertTrue(calls[5].startswith("stapler validate "))
         self.assertIn("lorvex-notarize-verify.", calls[5])
         self.assertIn("Distribution archive rebuilt", result.stdout)
+
+    def test_submit_uses_complete_api_credentials_without_a_profile(self) -> None:
+        key = self.temporary_directory / "Fixture API key.p8"
+        key.write_text("fixture", encoding="utf-8")
+        result = self._run(
+            "--submit", APPLE_TEAM_ID="ABCDE12345", ASC_KEY_PATH=str(key),
+            ASC_KEY_ID="FIXTUREKEY", ASC_ISSUER_ID="fixture-issuer",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.xcrun_log.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            calls[2],
+            f"notarytool submit {self.archive_path} --key {key} "
+            "--key-id FIXTUREKEY --issuer fixture-issuer --wait",
+        )
+        self.assertIn("Distribution archive rebuilt", result.stdout)
+
+    def test_submit_rejects_partial_api_credentials_before_notary(self) -> None:
+        result = self._run("--submit", APPLE_TEAM_ID="ABCDE12345", ASC_KEY_ID="FIXTUREKEY")
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("ASC_ISSUER_ID", result.stderr)
+        self.assertFalse(self.xcrun_log.exists())
 
     def test_appledouble_archive_check_uses_extended_regex(self) -> None:
         source = NOTARIZE_ARCHIVE.read_text(encoding="utf-8")

@@ -45,19 +45,20 @@ The output is
 `dist/Lorvex-macOS-<version>+<build>-arm64.dmg` plus a sibling `.sha256` and
 `dist/release-evidence/<artifact>/release-evidence.json`.
 
-Before running it, arm the schema freeze and create a notarytool keychain
-profile. The app, MCP helper and widget need three explicit **Developer ID**
+Before running it, arm the schema freeze and load the App Store Connect
+team API key (`ASC_KEY_PATH`, `ASC_KEY_ID`, and `ASC_ISSUER_ID`). An explicitly
+set `NOTARY_KEYCHAIN_PROFILE` takes precedence. The app, MCP helper and
+widget need three explicit **Developer ID**
 macOS provisioning profiles for their own bundle IDs; the app profile must
 authorize the production CloudKit container and push environment, and all
 three must authorize `group.com.lorvex.apple`.
 
 ```bash
-xcrun notarytool store-credentials LorvexNotary \
-  --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID"
+source ../../secrets/apple-developer.env
+unset NOTARY_KEYCHAIN_PROFILE
 
 export APPLE_TEAM_ID="ABCDE12345"
 export CODE_SIGN_IDENTITY="Developer ID Application: Team Name (ABCDE12345)"
-export NOTARY_KEYCHAIN_PROFILE="LorvexNotary"
 export DEVELOPER_ID_APP_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexApple.devid.provisionprofile"
 export DEVELOPER_ID_MCP_HOST_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexMCPHost.devid.provisionprofile"
 export DEVELOPER_ID_WIDGET_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexWidgets.devid.provisionprofile"

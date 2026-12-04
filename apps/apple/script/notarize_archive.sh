@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/script/app_metadata.sh"
+source "$ROOT_DIR/script/lib_notary_auth.sh"
 
 MODE="${1:---preflight}"
 ARCHIVE_PATH="${ARCHIVE_PATH:-"$ROOT_DIR/dist/$APP_NAME-$MARKETING_VERSION+$BUILD_VERSION.zip"}"
@@ -42,10 +43,9 @@ Environment for --preflight and --submit:
                            match it. Required for --submit.
 
 Environment for --submit:
-  NOTARY_KEYCHAIN_PROFILE  notarytool keychain profile holding the Apple ID and
-                           app-specific password. Create it once with
-                           'xcrun notarytool store-credentials' so no secret is
-                           passed on the command line.
+  NOTARY_KEYCHAIN_PROFILE  optional notarytool stored-credential profile
+  ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID
+                           team API credentials when no profile is set
 
 Optional artifact paths:
   APP_BUNDLE            App bundle expected to match the archived app
@@ -283,16 +283,11 @@ verify_final_archive() {
 
 submit() {
   : "${APPLE_TEAM_ID:?APPLE_TEAM_ID is required for --submit}"
-  : "${NOTARY_KEYCHAIN_PROFILE:?NOTARY_KEYCHAIN_PROFILE is required for --submit}"
+  configure_notary_auth
 
   preflight
-  # Authenticate with a stored keychain profile so the app-specific password is
-  # never passed as a CLI argument (which would leak it into the process table).
-  # Create the profile once, outside CI logs, with:
-  #   xcrun notarytool store-credentials "$NOTARY_KEYCHAIN_PROFILE" \
-  #     --apple-id <apple-id> --team-id <team-id> --password <app-specific-password>
   xcrun notarytool submit "$ARCHIVE_PATH" \
-    --keychain-profile "$NOTARY_KEYCHAIN_PROFILE" \
+    "${NOTARY_AUTH_ARGS[@]}" \
     --wait
   xcrun stapler staple "$APP_BUNDLE"
   xcrun stapler validate "$APP_BUNDLE"

@@ -26,5 +26,9 @@
   "007": {
     "name": "007_portable_task_restore_progress.sql",
     "sha256": "4dc95c4d3d83edf56f09c69011afade33b37685d175a4b30fd832e05e7b3403c"
+  },
+  "008": {
+    "name": "008_task_recurrence_releases.sql",
+    "sha256": "099e355ef80da61ec9055db84c75bb27b36832b9d36b8eb56c3b94de29910413"
   }
 }

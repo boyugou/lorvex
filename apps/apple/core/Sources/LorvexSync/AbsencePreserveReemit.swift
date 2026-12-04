@@ -190,6 +190,10 @@ public enum AbsencePreserveReemit {
         knownPayload: known
       ).payload
     } catch { throw ApplyError.lift(error) }
+    // Ordinary task writes omit the empty default from the wire.
+    if incoming[TaskRecurrenceReleases.payloadKey] == nil {
+      incoming[TaskRecurrenceReleases.payloadKey] = .array([])
+    }
     // A tombstoned/missing payload list is intentionally rewritten to this
     // device's valid fallback. That one known difference belongs to the
     // `(task,payload_list_id)` one-shot ledger below, not the generic grouped-
@@ -306,9 +310,14 @@ public enum AbsencePreserveReemit {
     introductions: [SyncPayloadFieldIntroduction]
   ) throws -> AbsenceReemitTarget? {
     guard envelope.operation == .upsert else { return nil }
+    // Task release history is joined and re-emitted by TaskSyncRow when the
+    // incoming payload lacks facts the device knows. An empty default should
+    // not cause ordinary v3 task rows to re-emit forever.
+    let applicable = introductions.filter {
+      $0.entityType != .task || $0.fieldName != TaskRecurrenceReleases.payloadKey
+    }
     let knowsLaterField = SyncPayloadEvolution.hasFieldIntroduced(
-      after: envelope.payloadSchemaVersion, for: envelope.entityType,
-      in: introductions)
+      after: envelope.payloadSchemaVersion, for: envelope.entityType, in: applicable)
     let shadow: PayloadShadow.Row?
     do {
       shadow = try PayloadShadow.getShadow(

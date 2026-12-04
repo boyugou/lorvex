@@ -258,6 +258,7 @@ final class SyncFieldRoundTripProbeTests: XCTestCase {
     var exclusions: Set<String> = []
     var variants: [[String: Seed]] = [[:]]
     var parents: [ParentKind] = []
+    var expectedPayloadSchemaVersion: UInt32 = 3
   }
 
   // MARK: - Column enumeration + sentinel synthesis
@@ -408,7 +409,7 @@ final class SyncFieldRoundTripProbeTests: XCTestCase {
       envelope, "no outbound envelope produced for \(spec.kind.asString)", file: file, line: line)
     XCTAssertEqual(env.operation, .upsert, file: file, line: line)
     XCTAssertEqual(
-      env.payloadSchemaVersion, LorvexVersion.compatiblePayloadVersion(for: spec.kind, id: spec.entityId),
+      env.payloadSchemaVersion, spec.expectedPayloadSchemaVersion,
       file: file, line: line)
     XCTAssertEqual(
       try SyncPayloadContractFixture.violations(for: env), [],
@@ -477,6 +478,8 @@ final class SyncFieldRoundTripProbeTests: XCTestCase {
           "archive_version": .text("1743274000000_0001_4444444444444444"),
           "recurrence_rollover_state": .text("ended"),
           "recurrence_successor_id": .null,
+          "recurrence_release_versions": .text(
+            #"[{"authorized_through":"1743273000000_0001_3333333333333333","successor_id":"d5c50113-e7fd-8438-bf6f-0d453a38f81a"}]"#),
           "version": .text(taskVersion),
           // `available_from` is a civil date validated on apply, but its name
           // does not match the `_date` heuristic, so seed a valid date directly.
@@ -488,7 +491,8 @@ final class SyncFieldRoundTripProbeTests: XCTestCase {
           "recurrence": .text(#"{"FREQ":"DAILY"}"#),
         ],
         exclusions: ["recurrence"],
-        parents: [.recurringTask]))
+        parents: [.recurringTask],
+        expectedPayloadSchemaVersion: 5))
   }
 
   func testRoundTripList() throws {

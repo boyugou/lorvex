@@ -36,7 +36,9 @@ public enum SyncPayloadEvolution {
   /// Add one entry for every field in the current manifest's `field_evolution`
   /// object. Version 1 introduced no field relative to an older shipped
   /// contract, so the initial table is intentionally empty.
-  public static let fieldIntroductions: [SyncPayloadFieldIntroduction] = []
+  public static let fieldIntroductions: [SyncPayloadFieldIntroduction] = [
+    SyncPayloadFieldIntroduction(entityType: .task, fieldName: "recurrence_release_versions", introducedIn: 5)
+  ]
 
   /// Whether this runtime knows any field on `entityType` that the incoming
   /// payload schema predates. Such an upsert can legitimately preserve a value

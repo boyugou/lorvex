@@ -445,7 +445,9 @@ final class SyncPayloadContractTests: XCTestCase {
         if shape.name == "tombstone" {
           XCTAssertNil(shape.markerKey)
           XCTAssertEqual(Set(shape.requiredKeys), ["version"])
-          XCTAssertEqual(Set(shape.optionalKeys), canonicalWireKeys.subtracting(["version"]))
+          let upsertOnlyKeys =
+            entityType == EntityName.task ? ["version", "recurrence_release_versions"] : ["version"]
+          XCTAssertEqual(Set(shape.optionalKeys), canonicalWireKeys.subtracting(upsertOnlyKeys))
         }
         XCTAssertTrue(
           Set(shape.requiredKeys).union(shape.optionalKeys).isSubset(of: entity.fields.keys))

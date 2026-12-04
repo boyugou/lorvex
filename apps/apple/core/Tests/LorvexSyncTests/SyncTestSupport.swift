@@ -307,6 +307,7 @@ enum SyncTestSupport {
       object["recurrence_exceptions"] = .null
       object["recurrence_group_id"] = .null
       object["recurrence_instance_key"] = .null
+      object[TaskRecurrenceReleases.payloadKey] = nil
       object["recurrence_rollover_state"] = .string("none")
       object["recurrence_successor_id"] = .null
       object["spawned_from"] = .null

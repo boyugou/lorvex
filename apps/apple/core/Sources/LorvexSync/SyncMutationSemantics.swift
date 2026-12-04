@@ -51,10 +51,10 @@ public enum SyncMutationSemantics {
       entityId: envelope.entityId,
       operation: envelope.operation,
       version: envelope.version.description,
-      // The v3 and v4 interpretations of existing record IDs are identical.
-      // Exact replay must not mint another change when a peer stamps either.
       payloadSchemaVersion: LorvexVersion.compatiblePayloadVersion(
-        for: envelope.entityType, id: envelope.entityId, version: envelope.payloadSchemaVersion),
+        for: envelope.entityType, id: envelope.entityId, version: envelope.payloadSchemaVersion,
+        hasTaskRecurrenceReleases: envelope.entityType == .task && envelope.operation == .upsert
+          && JSONValue.parse(envelope.payload).map(TaskRecurrenceReleases.hasReleases) == true),
       canonicalPayload: try normalizedPayload(
         envelope.payload, operation: envelope.operation,
         version: envelope.version.description,
@@ -111,6 +111,9 @@ public enum SyncMutationSemantics {
           entityType: entityType, entityId: entityId)
       }
       object["version"] = .string(version)
+      if entityType == EntityName.task, object[TaskRecurrenceReleases.payloadKey] == .array([]) {
+        object.removeValue(forKey: TaskRecurrenceReleases.payloadKey)
+      }
       value = .object(object)
     }
     do {

@@ -40,7 +40,6 @@ CROSS_ID_COLLISION_ENTITIES = frozenset(
         "habit_reminder_policy",
         "memory",
         "tag",
-        "task",
     }
 )
 

@@ -65,6 +65,14 @@ extension OutboxEnqueue {
         try RecurrenceExceptionsRepo.loadTaskExceptionsJSON(db, taskId: entityId)
       }
       object["recurrence_exceptions"] = exceptionsJSON.map(JSONValue.string) ?? .null
+      if case .string(let serialized)? = object[TaskRecurrenceReleases.payloadKey] {
+        guard let releases = JSONValue.parse(serialized), case .array = releases else {
+          throw EnqueueError.store(.invariant("malformed stored recurrence release data"))
+        }
+        object[TaskRecurrenceReleases.payloadKey] = releases
+      } else {
+        object[TaskRecurrenceReleases.payloadKey] = .array([])
+      }
       // A receiving device stores an empty free-text field as NULL, the way it
       // stores a clear. Sent as `""`, a task written with an empty note would
       // read back on every receiver as a different snapshot and be re-emitted
@@ -561,6 +569,11 @@ extension OutboxEnqueue {
       if operation == .upsert || obj["version"] == nil {
         obj["version"] = .string(context.version)
       }
+      if entityKind == .task,
+        operation == .delete || obj[TaskRecurrenceReleases.payloadKey] == .array([])
+      {
+        obj.removeValue(forKey: TaskRecurrenceReleases.payloadKey)
+      }
       versioned = .object(obj)
     } else {
       versioned = transformed
@@ -588,7 +601,8 @@ extension OutboxEnqueue {
     // same-schema peer takes the parse-forward-compat path and re-stashes those
     // keys, rather than parsing fully and reaping its own shadow (dropping the
     // keys). `max` keeps the local schema when it already meets/exceeds it.
-    let authoredVersion = LorvexVersion.compatiblePayloadVersion(for: entityKind, id: entityId)
+    let authoredVersion = LorvexVersion.compatiblePayloadVersion(
+      for: entityKind, id: entityId, hasTaskRecurrenceReleases: TaskRecurrenceReleases.hasReleases(in: versioned))
     let effectiveSchemaVersion: UInt32
     if let mergedShadow {
       let shadowSchemaVersion = try mapStore {
@@ -674,7 +688,9 @@ extension OutboxEnqueue {
     }
     let remappedEnvelope = SyncEnvelope(
       entityType: kind, entityId: chase.finalId, operation: .upsert, version: version,
-      payloadSchemaVersion: LorvexVersion.compatiblePayloadVersion(for: kind, id: chase.finalId),
+      payloadSchemaVersion: LorvexVersion.compatiblePayloadVersion(
+        for: kind, id: chase.finalId,
+        hasTaskRecurrenceReleases: TaskRecurrenceReleases.hasReleases(in: remappedPayload)),
       payload: canonical, deviceId: context.deviceId)
     let result: ApplyResult
     do {

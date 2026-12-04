@@ -586,7 +586,6 @@ class MonotonicEvolutionTests(unittest.TestCase):
             "habit_reminder_policy",
             "memory",
             "tag",
-            "task",
         }
         self.assertEqual(CROSS_ID_COLLISION_ENTITIES, expected)
         for entity_name in sorted(expected):

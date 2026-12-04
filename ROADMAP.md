@@ -481,20 +481,13 @@ Each is traced to the code; none is reproduced on devices.
     Repairing it ends the earlier occurrence's record, which a device on a
     build before 174 answers by cancelling the task when that record arrives
     first.
-  - Devices on builds before 174 still cancel a generated occurrence whose
-    repeat was turned off when the earlier occurrence's record arrives
-    first. It ends when every device runs 174 or later.
-  - Build 174 itself still cancels it, on every device, in two cases. One:
-    the earlier occurrence's record says more than that it stopped recording
-    the later task, and arrives first. That happens when the earlier
-    occurrence's own repeat was turned off as well, or it was reopened,
-    before the device synced. Two: the receiving device had not yet applied
-    the completion that generated the later task. A device keeps the later
-    task only when the record it applies changes nothing about the earlier
-    occurrence except ending that record. To weigh: have the device that
-    takes a task out of its series stamp the task's status in the same
-    write, so the task's own record outlasts a cancel another device works
-    out.
+  - Payload schema v5 records an explicit release on the earlier occurrence.
+    This survives coalescing with later edits, including turning off the
+    earlier occurrence's own repeat. Upgraded peers preserve the released
+    generation's task, reminders and dependencies in either delivery order.
+    Older peers still infer release from the previous parent snapshot. They
+    can cancel the task if the parent record includes a separate edit or they
+    skipped the completion snapshot.
   - Two devices editing at once: one completes the earlier occurrence again
     while the other changes the later task's schedule outside the series.
     They can converge with the earlier occurrence still naming that independent

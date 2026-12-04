@@ -247,6 +247,14 @@ enum TaskRolloverReconciliation {
       // The parent's author took this row out of the series in the same
       // write, so the row's own record decides what became of it.
       if child.id == releasedSuccessorId { return ReconciledSuccessor(row: child) }
+      // A later authorization of the same task ID is a different generation.
+      if child.spawnedFrom == parent.id,
+        let releasedThrough = parent.recurrenceReleases[child.id],
+        let authorization = child.spawnedFromVersion,
+        try Hlc.parseCanonical(authorization) <= releasedThrough
+      {
+        return ReconciledSuccessor(row: child)
+      }
       try result.projectRevokedSuccessorCancellation(at: parent.lifecycleVersion)
       return ReconciledSuccessor(row: result, projectsCancellation: true)
     }

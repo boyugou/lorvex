@@ -41,6 +41,7 @@ struct TaskSyncRow: Equatable {
   var archiveVersion: String
   var recurrenceRolloverState: String
   var recurrenceSuccessorId: String?
+  var recurrenceReleases: [String: Hlc]
   var createdAt: String
   var updatedAt: String
   var version: String
@@ -63,7 +64,7 @@ struct TaskSyncRow: Equatable {
                  planned_end_minutes, available_from, defer_count,
                  recurrence_instance_key, archived_at, content_version,
                  schedule_version, lifecycle_version, archive_version,
-                 recurrence_rollover_state, recurrence_successor_id,
+                 recurrence_rollover_state, recurrence_successor_id, recurrence_release_versions,
                  created_at, updated_at, version
             FROM tasks WHERE id = ?
           """,
@@ -88,6 +89,9 @@ struct TaskSyncRow: Equatable {
       lifecycleVersion: row["lifecycle_version"], archiveVersion: row["archive_version"],
       recurrenceRolloverState: row["recurrence_rollover_state"],
       recurrenceSuccessorId: row["recurrence_successor_id"],
+      recurrenceReleases: try (row["recurrence_release_versions"] as String?).map {
+        try TaskRecurrenceReleases.decode($0, through: Hlc.parseCanonical(row["version"]))
+      } ?? [:],
       createdAt: row["created_at"], updatedAt: row["updated_at"], version: row["version"])
   }
 
@@ -150,6 +154,7 @@ struct TaskSyncRow: Equatable {
       recurrenceSuccessorId: str(
         row.recurrenceSuccessorId, row.recurrenceSuccessorIdPresent,
         local?.recurrenceSuccessorId),
+      recurrenceReleases: row.recurrenceReleases,
       createdAt: row.createdAt, updatedAt: row.updatedAt, version: row.version)
     try result.validate(payloadSchemaVersion: payloadSchemaVersion)
     return result
@@ -204,13 +209,14 @@ struct TaskSyncRow: Equatable {
       result.updatedAt = incoming.updatedAt
     }
     result.version = try maxHlc(local.version, incoming.version)
+    result.recurrenceReleases.merge(incoming.recurrenceReleases, uniquingKeysWith: max)
     let preNormalization = result
     try result.normalizeRolloverProduct()
     try result.validate()
     return (
       result,
       try result.changedRegisters(comparedTo: preNormalization),
-      result.createdAt != local.createdAt
+      result.createdAt != local.createdAt || result.recurrenceReleases != incoming.recurrenceReleases
     )
   }
 
@@ -228,6 +234,9 @@ struct TaskSyncRow: Equatable {
         localVersion: local.archiveVersion, incomingVersion: incoming.archiveVersion,
         localBytes: local.archiveBytes(), incomingBytes: incoming.archiveBytes())
       || incoming.createdAt < local.createdAt
+      || incoming.recurrenceReleases.contains { id, authorization in
+        local.recurrenceReleases[id].map { $0 < authorization } ?? true
+      }
   }
 
   func asApplyRow() -> ApplyTask.TaskRow {
@@ -256,6 +265,7 @@ struct TaskSyncRow: Equatable {
       lifecycleVersion: lifecycleVersion, archiveVersion: archiveVersion,
       recurrenceRolloverState: recurrenceRolloverState,
       recurrenceSuccessorId: recurrenceSuccessorId, recurrenceSuccessorIdPresent: 1,
+      recurrenceReleases: recurrenceReleases,
       version: version)
   }
 

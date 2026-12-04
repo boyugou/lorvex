@@ -235,7 +235,6 @@ enum ApplyLwwGate {
   private static func localMutationAtSameVersion(
     _ db: Database, envelope: SyncEnvelope
   ) throws -> SyncEnvelope? {
-    let authoredVersion = LorvexVersion.compatiblePayloadVersion(for: envelope.entityType, id: envelope.entityId)
     if let tombstone = try Tombstone.getTombstone(
       db, entityType: envelope.entityType.asString, entityId: envelope.entityId),
       tombstone.version == envelope.version.description
@@ -243,7 +242,8 @@ enum ApplyLwwGate {
       return SyncEnvelope(
         entityType: envelope.entityType, entityId: envelope.entityId,
         operation: .delete, version: envelope.version,
-        payloadSchemaVersion: authoredVersion,
+        payloadSchemaVersion: LorvexVersion.compatiblePayloadVersion(
+          for: envelope.entityType, id: envelope.entityId),
         payload: "{}", deviceId: "local-equal-hlc")
     }
 
@@ -262,6 +262,9 @@ enum ApplyLwwGate {
     } catch {
       throw ApplyError.lift(error)
     }
+    let authoredVersion = LorvexVersion.compatiblePayloadVersion(
+      for: envelope.entityType, id: envelope.entityId,
+      hasTaskRecurrenceReleases: TaskRecurrenceReleases.hasReleases(in: payload))
     let merged: (payload: JSONValue, mergedShadow: PayloadShadow.Row?)
     do {
       merged = try PayloadShadow.mergePayloadWithShadowReporting(

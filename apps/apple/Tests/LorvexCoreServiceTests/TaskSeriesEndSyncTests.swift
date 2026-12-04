@@ -254,6 +254,11 @@ final class TaskSeriesEndSyncTests: XCTestCase {
         XCTAssertEqual(try lineage(author, second), later, context)
         XCTAssertEqual(try lineage(receiver, second), later, context)
         XCTAssertTrue(canExport(receiver), context)
+
+        _ = try await author.reopenTask(id: first)
+        XCTAssertEqual(try deliver(from: author, to: receiver, reversed: reversed), [], context)
+        XCTAssertEqual(try lineage(receiver, second)?.status, "cancelled", context)
+        XCTAssertEqual(try lineage(receiver, second), try lineage(author, second), context)
       }
     }
   }
@@ -327,6 +332,48 @@ final class TaskSeriesEndSyncTests: XCTestCase {
           XCTAssertTrue(canExport(device), context)
         }
         XCTAssertEqual(try heldBack(receiver), 0, context)
+      }
+    }
+  }
+
+  func testStoppingBothRepeatsKeepsTheIndependentTaskInEitherDeliveryOrder() async throws {
+    for parentFirst in [true, false] {
+      let author = try makeService()
+      let peer = try makeService()
+      let (first, second) = try await completedOnceOnBothDevices(author: author, receiver: peer)
+      let dependent = try await author.createTask(
+        TaskCreateDraft(title: "Watering follow-up", dependsOn: [second]))
+      let reminder = try await author.addTaskReminder(taskID: second, reminderAt: "2099-06-22T17:00:00Z")
+      let reminderID = try XCTUnwrap(reminder.reminders.first?.id)
+      XCTAssertEqual(try deliver(from: author, to: peer), [])
+      _ = try await author.removeTaskRecurrence(taskID: second)
+      _ = try await author.removeTaskRecurrence(taskID: first)
+
+      let context = "parent snapshot first: \(parentFirst)"
+      let parent = try XCTUnwrap(try author.pendingOutbound().first { $0.envelope.entityId == first })
+      XCTAssertEqual(parent.envelope.payloadSchemaVersion, 5, context)
+      let held = parentFirst ? second : first
+      XCTAssertEqual(try deliver(from: author, to: peer, holdingBack: [held]), [], context)
+      XCTAssertEqual(try lineage(peer, second)?.status, "open", context)
+      XCTAssertEqual(try deliver(from: peer, to: author), [], context)
+      XCTAssertEqual(try deliver(from: author, to: peer), [], context)
+      XCTAssertEqual(try deliver(from: peer, to: author), [], context)
+      XCTAssertEqual(try deliver(from: author, to: peer), [], context)
+
+      for device in [author, peer] {
+        let later = try XCTUnwrap(try lineage(device, second))
+        XCTAssertEqual(later.status, "open", context)
+        XCTAssertNil(later.predecessor, context)
+        XCTAssertFalse(later.hasRule, context)
+        XCTAssertEqual(try lineage(device, first)?.status, "completed", context)
+        XCTAssertNil(try lineage(device, first)?.successor, context)
+        let retainedTask = try await device.loadTask(id: second)
+        let retainedDependent = try await device.loadTask(id: dependent.id)
+        XCTAssertEqual(retainedTask.reminders.map(\.id), [reminderID], context)
+        XCTAssertEqual(retainedDependent.dependsOn, [second], context)
+        XCTAssertEqual(try heldBack(device), 0, context)
+        XCTAssertTrue(try device.pendingOutbound().isEmpty, context)
+        XCTAssertTrue(canExport(device), context)
       }
     }
   }

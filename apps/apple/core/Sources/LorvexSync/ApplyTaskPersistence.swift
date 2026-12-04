@@ -55,6 +55,7 @@ extension ApplyTask {
                  recurrence_rollover_state = :recurrence_rollover_state,
                  recurrence_successor_id = CASE WHEN :recurrence_successor_id_present
                      THEN :recurrence_successor_id ELSE tasks.recurrence_successor_id END,
+                 recurrence_release_versions = :recurrence_release_versions,
                  version = :version
              WHERE id = :id AND :version \(versionCmp(tieBreak)) version
     """
@@ -73,7 +74,8 @@ extension ApplyTask {
                         planned_date, planned_start_minutes, planned_end_minutes,
                         available_from, defer_count, recurrence_instance_key,
                         content_version, schedule_version, lifecycle_version, archive_version,
-                        recurrence_rollover_state, recurrence_successor_id, version, archived_at)
+                        recurrence_rollover_state, recurrence_successor_id,
+                        recurrence_release_versions, version, archived_at)
      VALUES (:id, :title, :body, :raw_input, :ai_notes,
              :status, :list_id,
              :priority, :due_date, :estimated_minutes,
@@ -85,12 +87,14 @@ extension ApplyTask {
              :planned_date, :planned_start_minutes, :planned_end_minutes,
              :available_from, :defer_count, :recurrence_instance_key,
              :content_version, :schedule_version, :lifecycle_version, :archive_version,
-             :recurrence_rollover_state, :recurrence_successor_id, :version, :archived_at)
+             :recurrence_rollover_state, :recurrence_successor_id,
+             :recurrence_release_versions, :version, :archived_at)
     """
 
   static func executeTaskUpdate(
     _ db: Database, row: TaskRow, tieBreak: LwwTieBreak
   ) throws {
+    let releaseVersions = try TaskRecurrenceReleases.encode(row.recurrenceReleases)
     let args: StatementArguments = [
       "id": row.entityId, "title": row.title,
       "body": row.body, "body_present": row.bodyPresent,
@@ -129,6 +133,7 @@ extension ApplyTask {
       "recurrence_rollover_state": row.recurrenceRolloverState,
       "recurrence_successor_id": row.recurrenceSuccessorId,
       "recurrence_successor_id_present": row.recurrenceSuccessorIdPresent,
+      "recurrence_release_versions": releaseVersions,
       "version": row.version,
       "archived_at": row.archivedAt, "archived_at_present": row.archivedAtPresent,
     ]
@@ -143,6 +148,7 @@ extension ApplyTask {
   }
 
   private static func executeTaskInsertRaw(_ db: Database, row: TaskRow) throws {
+    let releaseVersions = try TaskRecurrenceReleases.encode(row.recurrenceReleases)
     let args: StatementArguments = [
       "id": row.entityId, "title": row.title, "body": row.body,
       "raw_input": row.rawInput, "ai_notes": row.aiNotes, "status": row.status,
@@ -162,6 +168,7 @@ extension ApplyTask {
       "lifecycle_version": row.lifecycleVersion, "archive_version": row.archiveVersion,
       "recurrence_rollover_state": row.recurrenceRolloverState,
       "recurrence_successor_id": row.recurrenceSuccessorId,
+      "recurrence_release_versions": releaseVersions,
       "version": row.version, "archived_at": row.archivedAt,
     ]
     try db.execute(sql: taskInsertSQL, arguments: args)

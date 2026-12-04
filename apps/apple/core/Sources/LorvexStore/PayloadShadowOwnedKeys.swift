@@ -10,7 +10,7 @@ extension PayloadShadow {
     "planned_end_minutes", "available_from", "defer_count", "last_defer_reason", "recurrence_instance_key",
     "archived_at", "content_version", "schedule_version", "lifecycle_version",
     "archive_version", "recurrence_rollover_state", "recurrence_successor_id",
-    "version",
+    "recurrence_release_versions", "version",
   ]
 
   private static let aiChangelogWireKeys = [

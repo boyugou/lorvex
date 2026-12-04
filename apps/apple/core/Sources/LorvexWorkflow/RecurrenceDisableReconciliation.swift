@@ -98,7 +98,8 @@ enum RecurrenceDisableReconciliation {
       let row = try Row.fetchOne(
         db,
         sql:
-          "SELECT recurrence_rollover_state, recurrence_successor_id, lifecycle_version "
+          "SELECT recurrence_rollover_state, recurrence_successor_id, lifecycle_version, "
+          + "recurrence_release_versions, version "
           + "FROM tasks WHERE id = ?1",
         arguments: [predecessorId])
     else { return false }
@@ -111,13 +112,19 @@ enum RecurrenceDisableReconciliation {
     guard version > lifecycleVersion else {
       throw StoreError.staleVersion(entity: EntityName.task, id: predecessorId)
     }
+    let authorization = try Hlc.parseCanonical(lifecycleVersion)
+    let rowVersion = try Hlc.parseCanonical(row[4])
+    var releases = try TaskRecurrenceReleases.decode(row[3], through: rowVersion)
+    releases[successorId] = max(releases[successorId] ?? authorization, authorization)
+    let serializedReleases = try TaskRecurrenceReleases.encode(releases)
     let nextState = state == "authorized" ? "ended" : "none"
     try db.execute(
       sql:
         "UPDATE tasks SET recurrence_rollover_state = ?1, "
         + "recurrence_successor_id = NULL, lifecycle_version = ?2, "
-        + "version = MAX(version, ?2), updated_at = ?3 WHERE id = ?4",
-      arguments: [nextState, version, now, predecessorId])
+        + "version = MAX(version, ?2), updated_at = ?3, recurrence_release_versions = ?4 "
+        + "WHERE id = ?5",
+      arguments: [nextState, version, now, serializedReleases, predecessorId])
     return db.changesCount == 1
   }
 

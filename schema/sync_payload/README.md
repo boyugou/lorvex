@@ -67,8 +67,8 @@ registry cannot express:
   map, exactly to the manifest metadata.
 
   A stricter rule applies to `calendar_event`, `habit`,
-  `habit_reminder_policy`, `memory`, `tag`, and `task`. Those aggregates can
-  merge independently minted rows with different IDs. Their whole-row HLC does
+  `habit_reminder_policy`, `memory`, and `tag`. This gate protects aggregates
+  that can merge independently minted rows with different IDs. A whole-row HLC does
   not retain enough per-field provenance to infer how a field absent from an
   older payload should survive that collision. The verifier therefore rejects
   every `field_evolution` entry for those entities today; there is no waiver.
@@ -81,7 +81,8 @@ registry cannot express:
   cross-ID collision whenever any participant still has an opaque payload
   shadow. This generic hold is what prevents an older binary—one that cannot
   possibly contain the future adapter—from discarding the new field before an
-  upgrade can promote it.
+  upgrade can promote it. Tasks use deterministic recurrence identities and
+  reject a different ID claiming the same occurrence key.
 
 Each manifest also pins one checked-in canonical fixture under `fixtures/` by
 relative path and SHA-256. The fixture contains exactly one populated upsert
@@ -108,6 +109,14 @@ catalog fetches the zone once from the beginning. This recovers routine records
 an older binary could have classified as undecodable before advancing its
 cursor. The version adapter admits just these two extra `preference.key` values
 at the 3-to-4 transition.
+
+Version 5 adds the optional task upsert field `recurrence_release_versions`.
+An explicit detachment records its successor ID and the last authorization
+covered by the release on the predecessor. Merges keep the greatest released
+clock per successor, including through edits from older clients. The receiver
+uses that history to avoid projecting cancellation for a released generation
+and uses the successor's own snapshot for its lifecycle. A later authorization
+of the same ID has a new clock. Only tasks carrying this history need version 5.
 
 Wire evolution is additive. An existing
 entity, field specification, required/optional classification, delete semantic,

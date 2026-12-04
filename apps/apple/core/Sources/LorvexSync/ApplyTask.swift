@@ -248,6 +248,7 @@ enum ApplyTask {
     var recurrenceRolloverState: String
     var recurrenceSuccessorId: String?
     var recurrenceSuccessorIdPresent: Int64
+    var recurrenceReleases: [String: Hlc]
     var version: String
   }
 
@@ -459,6 +460,13 @@ enum ApplyTask {
 
     let recurrenceSuccessorIdTri =
       try ApplyAggregate.optionalStrPreservingEmpty(val, "recurrence_successor_id", "task")
+    let recurrenceReleases: [String: Hlc]
+    do {
+      recurrenceReleases = try TaskRecurrenceReleases.decode(
+        val[TaskRecurrenceReleases.payloadKey] ?? .array([]), through: Hlc.parseCanonical(version))
+    } catch {
+      throw ApplyError.invalidPayload("task \(entityId) has invalid recurrence releases")
+    }
     let rolloverDefault =
       (statusStr == StatusName.completed || statusStr == StatusName.cancelled) ? "ended" : "none"
     let recurrenceRolloverState =
@@ -565,6 +573,7 @@ enum ApplyTask {
       recurrenceRolloverState: recurrenceRolloverState,
       recurrenceSuccessorId: recurrenceSuccessorIdBind,
       recurrenceSuccessorIdPresent: recurrenceSuccessorIdPresent,
+      recurrenceReleases: recurrenceReleases,
       version: version)
   }
 

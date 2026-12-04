@@ -53,7 +53,7 @@ public enum LorvexProductMetadata {
   public static let appGroupIdentifier = "group.com.lorvex.apple"
   public static let cloudKitContainerIdentifier = "iCloud.com.lorvex.apple"
   public static let marketingVersion = "1.0.2"
-  public static let buildVersion = "207"
+  public static let buildVersion = "208"
   public static let minimumSystemVersion = "15.0"
   public static let minimumMobileSystemVersion = "18.0"
   public static let minimumWatchSystemVersion = "26.0"

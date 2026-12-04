@@ -44,19 +44,11 @@ extension AppStore {
     }
   }
 
-  func calendarEventsForSpotlight() async throws -> [CalendarTimelineEvent] {
+  func calendarEventsForSpotlight() async throws -> [CalendarSearchIndexEntry] {
     let anchor = now()
     let from = Self.dateString(days: -Self.calendarSpotlightPastHorizonDays, from: anchor)
     let to = Self.dateString(days: Self.calendarSpotlightFutureHorizonDays, from: anchor)
-    let events = try await core.loadCalendarTimeline(from: from, to: to).events
-    let representatives = CalendarTimelineEvent.stableSourceRepresentatives(in: events)
-    let canonical = try await core.getCalendarEvents(
-      ids: representatives.filter(\.editable).map(\.eventID))
-    return representatives.compactMap { representative in
-      // Provider rows are device-local and have no canonical row lookup. An
-      // editable row whose canonical event is gone is left out.
-      representative.editable ? canonical[representative.eventID] : representative
-    }
+    return try await core.loadCalendarSearchIndex(from: from, to: to)
   }
 
   // The task and habit reminder schedulers share the OS 64-pending-notification

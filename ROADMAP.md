@@ -94,6 +94,12 @@ person living with the app, and then a decision.
   an inert Spotlight backend, so this covers the database read and index
   preparation. The system index still receives the complete searchable set.
 
+  The Spotlight content pass on the same fixture (including 1,000 calendar
+  events) fell from 268.2 ms to 44.4 ms after the calendar index reused the
+  projected window's titles (median of five calls to `reindexContentForSpotlight`,
+  with the same inert backend). A window with only an edited occurrence
+  reads its series title in that same transaction.
+
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;
   `script/ios_sim_responsiveness.sh --optimized`). Launch takes a median

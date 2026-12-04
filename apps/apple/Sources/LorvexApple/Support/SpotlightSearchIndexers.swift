@@ -201,7 +201,7 @@ struct SpotlightContentSearchIndexer: ContentSearchIndexing {
     try await indexer.replace(domain: SpotlightDailyReviewDocument.domainIdentifier, items: items)
   }
 
-  func replaceIndexedCalendarEvents(_ events: [CalendarTimelineEvent]) async throws {
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {
     let items = events.map { SpotlightCalendarEventDocument(event: $0).searchableItem }
     try await indexer.replace(domain: SpotlightCalendarEventDocument.domainIdentifier, items: items)
   }

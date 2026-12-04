@@ -16,6 +16,17 @@ public struct CalendarTimelineWindow: Equatable, Sendable {
   }
 }
 
+/// The stable event identity and title carried by the system search index.
+public struct CalendarSearchIndexEntry: Equatable, Sendable {
+  public let eventID: String
+  public let title: String
+
+  public init(eventID: String, title: String) {
+    self.eventID = eventID
+    self.title = title
+  }
+}
+
 public struct CalendarTimelineSnapshot: Equatable, Sendable {
   public var from: String
   public var to: String

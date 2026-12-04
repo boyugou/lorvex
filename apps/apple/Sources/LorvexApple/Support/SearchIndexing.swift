@@ -9,7 +9,7 @@ protocol ContentSearchIndexing: Sendable {
   func replaceIndexedLists(_ lists: [LorvexList]) async throws
   func replaceIndexedHabits(_ habits: [LorvexHabit]) async throws
   func replaceIndexedDailyReview(_ review: DailyReviewEntry?) async throws
-  func replaceIndexedCalendarEvents(_ events: [CalendarTimelineEvent]) async throws
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws
 }
 
 struct NoopTaskSearchIndexer: TaskSearchIndexing {
@@ -20,5 +20,5 @@ struct NoopContentSearchIndexer: ContentSearchIndexing {
   func replaceIndexedLists(_ lists: [LorvexList]) async throws {}
   func replaceIndexedHabits(_ habits: [LorvexHabit]) async throws {}
   func replaceIndexedDailyReview(_ review: DailyReviewEntry?) async throws {}
-  func replaceIndexedCalendarEvents(_ events: [CalendarTimelineEvent]) async throws {}
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {}
 }

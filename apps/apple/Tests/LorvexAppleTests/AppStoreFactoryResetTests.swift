@@ -405,7 +405,7 @@ private actor FactoryResetContentIndexer: ContentSearchIndexing {
     #expect(review == nil)
     reviewReplacementCount += 1
   }
-  func replaceIndexedCalendarEvents(_ events: [CalendarTimelineEvent]) async throws {
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {
     calendarReplacements.append(events.map(\.eventID))
   }
 }
@@ -418,7 +418,7 @@ private actor FactoryResetFailingContentIndexer: ContentSearchIndexing {
   }
   func replaceIndexedHabits(_ habits: [LorvexHabit]) async throws {}
   func replaceIndexedDailyReview(_ review: DailyReviewEntry?) async throws {}
-  func replaceIndexedCalendarEvents(_ events: [CalendarTimelineEvent]) async throws {}
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {}
 }
 
 private actor FactoryResetTaskReminderScheduler: TaskReminderScheduling {

@@ -121,10 +121,7 @@ struct SpotlightCalendarEventDocument: Equatable, Sendable {
   var identifier: String
   var title: String
 
-  init(event: CalendarTimelineEvent) {
-    // Expanded occurrence ids are transient render identity and churn whenever
-    // recurrence generation changes. This title-only, calendar-level document
-    // represents the durable source event or series segment instead.
+  init(event: CalendarSearchIndexEntry) {
     identifier = Self.identifierPrefix + event.eventID
     title = event.title
   }

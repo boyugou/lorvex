@@ -51,13 +51,12 @@ func appStoreInboundHabitsOnlyReloadsHabitsOnly() async throws {
   // The fan-out loaded every surface once; the inline selective reload re-read
   // ONLY habits (`loadHabits` goes 1 → 2).
   #expect(core.loadHabitsCallCount == 2)
-  // Untouched surfaces stayed at their fan-out baseline. Lists and diagnostics are
-  // each read once per fan-out (clean baseline 1); the calendar timeline is read
-  // twice per fan-out — once for the timeline surface, once for the Spotlight
-  // content index — so its unchanged baseline is 2.
+  // The untouched surfaces, including the calendar search index, stayed at
+  // their single fan-out read.
   #expect(core.loadListsCallCount == 1)
   #expect(core.loadRuntimeDiagnosticsCallCount == 1)
-  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarTimelineCallCount == 1)
+  #expect(core.loadCalendarSearchIndexCallCount == 1)
   // The widget was republished from the reloaded habits (habits feed the habits
   // widget): once in the fan-out, once in the selective reload.
   #expect(widget.publishedSnapshots().count == 2)
@@ -80,11 +79,11 @@ func appStoreInboundTaskReloadsTaskSurfacesNotHabits() async throws {
   await store.refresh()
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.task])
-  // today / lists each go 1 → 2 (fan-out + selective); the calendar timeline goes
-  // 2 → 3 (its fan-out baseline is 2: surface + Spotlight index).
+  // Today, lists, and the calendar timeline each go 1 → 2.
   #expect(core.loadTodayCallCount == 2)
   #expect(core.loadListsCallCount == 2)
-  #expect(core.loadCalendarTimelineCallCount == 3)
+  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarSearchIndexCallCount == 1)
   // A task change never reloads the independent habits surface.
   #expect(core.loadHabitsCallCount == 1)
   #expect(store.refreshPending == false)
@@ -106,9 +105,10 @@ func appStoreInboundMultiDomainReloadsAll() async throws {
   await store.refresh()
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit, .calendarEvent])
-  // Both affected surfaces reload: habits 1 → 2, calendar timeline 2 → 3.
+  // Both affected surfaces reload from 1 → 2.
   #expect(core.loadHabitsCallCount == 2)
-  #expect(core.loadCalendarTimelineCallCount == 3)
+  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarSearchIndexCallCount == 1)
   // The list / diagnostics surfaces stayed at their single fan-out load.
   #expect(core.loadListsCallCount == 1)
   #expect(core.loadRuntimeDiagnosticsCallCount == 1)

@@ -85,23 +85,7 @@ func spotlightDailyReviewDocumentIndexesDateTitleOnly() {
 
 @Test
 func spotlightCalendarEventDocumentIndexesTitleOnly() {
-  let event = CalendarTimelineEvent(
-    id: "rendered-occurrence-planning",
-    eventID: "event-planning",
-    title: "Planning Block",
-    source: "Lorvex",
-    editable: true,
-    startDate: "2026-05-24",
-    startTime: "09:00",
-    endDate: "2026-05-24",
-    endTime: "10:00",
-    allDay: false,
-    location: "Studio",
-    color: nil,
-    eventType: "focus",
-    timezone: "America/Los_Angeles",
-    isRecurring: false
-  )
+  let event = CalendarSearchIndexEntry(eventID: "event-planning", title: "Planning Block")
   let doc = SpotlightCalendarEventDocument(event: event)
 
   #expect(doc.identifier == "lorvex-calendar-event:event-planning")

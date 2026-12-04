@@ -7,6 +7,16 @@ import LorvexSync
 import LorvexWorkflow
 
 extension SwiftLorvexCoreService {
+  public func loadCalendarSearchIndex(from: String, to: String) async throws -> [CalendarSearchIndexEntry] {
+    try read { db in
+      let timezone = try WorkflowTimezone.activeTimezoneName(db) ?? WorkflowTimezone.deviceTimezoneName
+      let accessMode = try DeviceStateRepo.readCalendarAiAccessMode(db)
+      return try CalendarTimelineQueries.getCalendarSearchIndexRows(
+        db, from: from, to: to, accessMode: accessMode, anchorTimezone: timezone
+      ).map { CalendarSearchIndexEntry(eventID: $0.eventID, title: $0.title) }
+    }
+  }
+
   public func loadCalendarTimeline(from: String, to: String) async throws
     -> CalendarTimelineSnapshot
   {

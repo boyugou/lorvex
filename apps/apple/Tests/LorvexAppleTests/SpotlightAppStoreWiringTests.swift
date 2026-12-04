@@ -25,7 +25,7 @@ actor RecordingContentSearchIndexer: ContentSearchIndexing {
     reviewIndexCallCount += 1
   }
 
-  func replaceIndexedCalendarEvents(_ events: [CalendarTimelineEvent]) async throws {
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {
     indexedCalendarEventIDs = events.map(\.eventID)
     indexedCalendarEventTitles = Dictionary(
       uniqueKeysWithValues: events.map { ($0.eventID, $0.title) })
@@ -58,7 +58,7 @@ actor FailingCalendarContentSearchIndexer: ContentSearchIndexing {
   func replaceIndexedHabits(_ habits: [LorvexHabit]) async throws {}
   func replaceIndexedDailyReview(_ review: DailyReviewEntry?) async throws {}
 
-  func replaceIndexedCalendarEvents(_ events: [CalendarTimelineEvent]) async throws {
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {
     throw Failure()
   }
 }

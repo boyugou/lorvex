@@ -146,6 +146,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   /// memory save is still in flight.
   var loadMemoryGate: (@Sendable () async throws -> Void)?
   var loadCalendarTimelineCallCount = 0
+  var loadCalendarSearchIndexCallCount = 0
   var loadCalendarTimelineError: LorvexCoreError?
   var loadCalendarTimelineGate: (@Sendable (String, String) async -> Void)?
   var forwardsCalendarCreates = false

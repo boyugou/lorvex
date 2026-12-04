@@ -230,6 +230,17 @@ public enum CalendarTimelineQueries {
     _ db: Database, from: String, to: String,
     accessMode: CalendarAiAccessMode, anchorTimezone: String
   ) throws -> [CalendarTimelineItem] {
+    let items = try projectedWindow(
+      db, from: from, to: to, accessMode: accessMode, anchorTimezone: anchorTimezone)
+    return try CalendarTimeline.sorted(items, anchorTimezone: anchorTimezone)
+  }
+
+  /// Shared visibility, recurrence expansion, and provider privacy for
+  /// consumers of the window. Only the rendered timeline needs display order.
+  static func projectedWindow(
+    _ db: Database, from: String, to: String,
+    accessMode: CalendarAiAccessMode, anchorTimezone: String
+  ) throws -> [CalendarTimelineItem] {
     guard let fromDate = try? CalendarRecurrence.parseYmd(from) else {
       throw StoreError.validation("from: invalid YYYY-MM-DD")
     }
@@ -249,7 +260,7 @@ public enum CalendarTimelineQueries {
       items.append(contentsOf: providerItems)
     }
 
-    return try CalendarTimeline.sorted(items, anchorTimezone: anchorTimezone)
+    return items
   }
 
   // -- canonical timeline -------------------------------------------------

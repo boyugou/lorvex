@@ -90,14 +90,17 @@ public struct LorvexWatchPendingCommand: Identifiable, Equatable, Sendable {
   /// whose time is unknown reads as the distant past, which is older than any
   /// replica.
   public let createdAt: Date
+  public let undoUntil: Date?
 
   public init(
-    id: String, sequence: Int64, mutation: LorvexWatchMutation, createdAt: Date = .distantPast
+    id: String, sequence: Int64, mutation: LorvexWatchMutation, createdAt: Date = .distantPast,
+    undoUntil: Date? = nil
   ) {
     self.id = id
     self.sequence = sequence
     self.mutation = mutation
     self.createdAt = createdAt
+    self.undoUntil = undoUntil
   }
 }
 
@@ -130,6 +133,7 @@ public protocol LorvexWatchDeliveryManaging: LorvexWatchMutationForwarding {
   func setDeliveryStatusHandler(
     _ handler: @escaping @Sendable (LorvexWatchDeliveryStatus) -> Void
   )
+  func undoCompletion(id: String) async throws -> Bool
   func dismissRejectedCommand(id: String) async
   func drain() async
   func handleBackgroundWake() async
@@ -137,6 +141,10 @@ public protocol LorvexWatchDeliveryManaging: LorvexWatchMutationForwarding {
   /// reply. Returns once the phone answered or the request failed; does nothing
   /// while the phone is unreachable.
   func requestReplica() async
+}
+
+extension LorvexWatchDeliveryManaging {
+  public func undoCompletion(id: String) async throws -> Bool { false }
 }
 
 /// Connectivity state consumed by the pure delivery coordinator. An inactive

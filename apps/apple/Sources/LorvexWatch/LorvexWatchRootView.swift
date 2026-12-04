@@ -15,6 +15,7 @@ public struct LorvexWatchRootView: View {
   @State var store: LorvexWatchStore
   @State private var page: LorvexWatchPage
   @State private var clockRevision = 0
+  @State private var expiredUndoID: String?
   private struct DayWake: Equatable {
     let end: Date?
     let clockRevision: Int
@@ -39,6 +40,7 @@ public struct LorvexWatchRootView: View {
     let dayEnd = scenePhase == .active ? store.snapshotDayInterval?.end : nil
     return NavigationStack {
       content
+        .safeAreaInset(edge: .bottom, spacing: 0) { completionUndo }
         // Revalidate the materialized logical day every time the watch scene
         // becomes active. A long-lived view identity can otherwise retain
         // yesterday's task/habit state in memory even though the reader now
@@ -72,6 +74,42 @@ public struct LorvexWatchRootView: View {
           guard let task = store.lead(at: Date()) else { return }
           configureOpenTaskActivity(activity, taskID: task.id, title: task.title)
         }
+    }
+  }
+
+  @ViewBuilder
+  private var completionUndo: some View {
+    if let offer = store.deliveryStatus.pendingCommands.last,
+      let deadline = offer.undoUntil, deadline > store.now(), expiredUndoID != offer.id
+    {
+      Button {
+        Task { await store.undoCompletion(id: offer.id) }
+      } label: {
+        Label {
+          Text(String(
+            localized: "watch.completion.undo", defaultValue: "Undo", table: "Localizable",
+            bundle: WatchL10n.bundle))
+        } icon: {
+          Image(systemName: "arrow.uturn.backward")
+        }
+        .frame(minWidth: 88, minHeight: 44)
+        .contentShape(Capsule())
+      }
+      .buttonStyle(.plain)
+      .background(LorvexDesign.Palette.accent, in: Capsule())
+      .foregroundStyle(.black)
+      .padding(.bottom, LorvexDesign.Spacing.xs)
+      .disabled(store.isLoading)
+      .accessibilityValue(Text(verbatim: store.subject(of: offer.mutation) ?? ""))
+      .accessibilityIdentifier("watch.completion.undo")
+      .task(id: offer.id) {
+        do {
+          try await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSince(store.now()))))
+          expiredUndoID = offer.id
+        } catch {
+          // A new offer replaced this one, or it was taken back.
+        }
+      }
     }
   }
 

@@ -61,14 +61,32 @@ actor LorvexWatchCommandDelivery {
   /// deliberately a separate trigger so the store can apply optimistic UI at
   /// this exact durability boundary rather than waiting for the phone.
   @discardableResult
-  func enqueue(_ mutation: LorvexWatchMutation) async throws -> LorvexWatchJournalCommand {
+  func enqueue(
+    _ mutation: LorvexWatchMutation, allowUndo: Bool = false
+  ) async throws -> LorvexWatchJournalCommand {
     let workspaceInstanceID = try await replicaStore.currentWorkspaceInstanceID()
+    let createdAt = now()
+    let deliverAfter: Date?
+    switch mutation {
+    case .completeTask, .completeHabit:
+      deliverAfter = allowUndo ? createdAt.addingTimeInterval(5) : nil
+    default:
+      deliverAfter = nil
+    }
     let command = try await journal.enqueue(
       mutation: mutation,
       workspaceInstanceID: workspaceInstanceID,
-      createdAt: LorvexDateFormatters.iso8601Fractional.string(from: now()))
+      createdAt: LorvexDateFormatters.iso8601Fractional.string(from: createdAt),
+      deliverAfter: deliverAfter)
     await publishStatus()
     return command
+  }
+
+  func undoCompletion(id: String) async throws -> Bool {
+    guard try await journal.undoCompletion(commandID: id, now: now()) else { return false }
+    await publishStatus()
+    Task { await drain() }
+    return true
   }
 
   func dismissRejectedCommand(id: String) async {

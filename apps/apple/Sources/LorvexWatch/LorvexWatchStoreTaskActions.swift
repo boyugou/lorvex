@@ -14,6 +14,23 @@ extension LorvexWatchStore {
     }
   }
 
+  func undoCompletion(id: String) async {
+    guard !isLoading, let delivery = mutationForwarder as? any LorvexWatchDeliveryManaging else { return }
+    isLoading = true
+    defer { isLoading = false }
+    do {
+      if try await delivery.undoCompletion(id: id) {
+        let status = deliveryStatus
+        updateDeliveryStatus(LorvexWatchDeliveryStatus(
+          pendingCommands: status.pendingCommands.filter { $0.id != id },
+          rejectedCommands: status.rejectedCommands, journalUnavailable: status.journalUnavailable))
+        await refresh()
+      }
+    } catch {
+      failAction(error)
+    }
+  }
+
   /// Marks a task started (`in_progress`), which moves it up with the other
   /// started tasks at the top of Today.
   public func startTask(id: LorvexTask.ID) async {

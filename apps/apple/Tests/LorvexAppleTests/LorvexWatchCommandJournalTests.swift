@@ -31,6 +31,38 @@ struct LorvexWatchCommandJournalTests {
     #expect(await restarted.nextSequence() == 3)
   }
 
+  @Test("a restarted watch can retract its unattempted tail and reuse its sequence")
+  func undoSurvivesWatchRestart() async throws {
+    let url = makeJournalURL()
+    defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+    let journal = try LorvexWatchCommandJournal(fileURL: url, newInstallID: watchInstallID)
+    let created = "2026-07-16T12:00:00.000Z"
+    let now = try #require(LorvexDateFormatters.iso8601Fractional.date(from: created))
+    let deadline = now.addingTimeInterval(5)
+    let task = try await journal.enqueue(
+      mutation: .completeTask(id: task1), workspaceInstanceID: workspaceA,
+      createdAt: created, deliverAfter: deadline)
+    let habit = try await journal.enqueue(
+      mutation: .completeHabit(id: task2, date: "2026-07-16"), workspaceInstanceID: workspaceA,
+      createdAt: created, deliverAfter: deadline)
+
+    let restarted = try LorvexWatchCommandJournal(fileURL: url)
+    #expect(await restarted.nextDeliverable(at: now) == nil)
+    #expect(await restarted.deliveryStatus().pendingCommands.map(\.undoUntil) == [nil, deadline])
+    #expect(try await restarted.undoCompletion(commandID: task.id, now: now) == false)
+    #expect(try await restarted.undoCompletion(commandID: habit.id, now: now))
+    #expect(try await restarted.undoCompletion(commandID: task.id, now: deadline) == false)
+    #expect(await restarted.nextDeliverable(at: deadline)?.command.id == task.id)
+    try await restarted.markAttemptStarted(commandID: task.id)
+    #expect(try await restarted.undoCompletion(commandID: task.id, now: now) == false)
+
+    let next = try await restarted.enqueue(
+      mutation: .startTask(id: task2), workspaceInstanceID: workspaceA, createdAt: created)
+    #expect(next.sequence == habit.sequence)
+    let restored = try LorvexWatchCommandJournal(fileURL: url)
+    #expect(await restored.allEntries().map(\.command.id) == [task.id, next.id])
+  }
+
   @Test("a pending command reports when the watch journaled it")
   func pendingCommandCarriesItsJournalTime() async throws {
     let url = makeJournalURL()

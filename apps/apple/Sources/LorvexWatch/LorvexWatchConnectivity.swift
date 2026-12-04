@@ -164,7 +164,7 @@ extension Notification.Name {
       guard let delivery else {
         throw startupFailure ?? WatchForwardingError.unavailable
       }
-      try await delivery.enqueue(mutation)
+      try await delivery.enqueue(mutation, allowUndo: true)
       Task {
         await Task.yield()
         await delivery.drain()
@@ -181,6 +181,10 @@ extension Notification.Name {
         return
       }
       Task { await delivery.setStatusHandler(handler) }
+    }
+
+    public func undoCompletion(id: String) async throws -> Bool {
+      try await delivery?.undoCompletion(id: id) ?? false
     }
 
     public func dismissRejectedCommand(id: String) async {

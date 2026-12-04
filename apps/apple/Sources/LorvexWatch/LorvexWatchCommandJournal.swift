@@ -62,6 +62,14 @@ struct LorvexWatchJournalEntry: Codable, Equatable, Sendable {
   var attemptCount: Int
   var nextAttemptAt: Date?
   var rejectionCode: String?
+
+  var undoDeadline: Date? {
+    guard disposition == .pending, attemptCount == 0 else { return nil }
+    switch command.mutation {
+    case .completeTask, .completeHabit: return nextAttemptAt
+    default: return nil
+    }
+  }
 }
 
 enum LorvexWatchAcknowledgementResolution: Equatable, Sendable {
@@ -71,9 +79,9 @@ enum LorvexWatchAcknowledgementResolution: Equatable, Sendable {
   case duplicate
 }
 
-/// An atomic, append-only-until-acknowledged command journal.
+/// An atomic command journal that retains attempted commands until acknowledged.
 ///
-/// The actor never evicts an unacknowledged command. Every mutation works on a
+/// Only the user can retract an unattempted completion. Every mutation works on a
 /// copy and replaces in-memory state only after the JSON file has been atomically
 /// replaced, so an I/O failure cannot create a false durable success in this
 /// process. Existing but undecodable state is never overwritten.
@@ -131,7 +139,8 @@ actor LorvexWatchCommandJournal {
     mutation: LorvexWatchMutation,
     workspaceInstanceID: String,
     commandID: String = UUID().uuidString.lowercased(),
-    createdAt: String
+    createdAt: String,
+    deliverAfter: Date? = nil
   ) throws -> LorvexWatchJournalCommand {
     guard Self.isCanonicalUUID(workspaceInstanceID),
       Self.isCanonicalUUID(commandID),
@@ -156,10 +165,25 @@ actor LorvexWatchCommandJournal {
           command: command,
           disposition: .pending,
           attemptCount: 0,
-          nextAttemptAt: nil,
+          nextAttemptAt: deliverAfter,
           rejectionCode: nil))
       document.nextSequence += 1
       return command
+    }
+  }
+
+  /// Only the unattempted tail can be removed. Reuse its sequence so the
+  /// phone's contiguous stream never receives a gap.
+  func undoCompletion(commandID: String, now: Date) throws -> Bool {
+    guard let tail = document.entries.last, tail.command.id == commandID,
+      tail.command.sequence == document.nextSequence - 1,
+      let deadline = tail.undoDeadline, now < deadline
+    else { return false }
+
+    return try persistMutation { document in
+      document.entries.removeLast()
+      document.nextSequence -= 1
+      return true
     }
   }
 
@@ -171,7 +195,8 @@ actor LorvexWatchCommandJournal {
         sequence: entry.command.sequence,
         mutation: entry.command.mutation,
         createdAt: LorvexDateFormatters.iso8601Fractional.date(from: entry.command.createdAt)
-          ?? .distantPast)
+          ?? .distantPast,
+        undoUntil: entry.command.sequence == document.nextSequence - 1 ? entry.undoDeadline : nil)
     }
     let rejected = document.entries.compactMap { entry -> LorvexWatchRejectedCommand? in
       guard entry.disposition == .rejected, let code = entry.rejectionCode else { return nil }

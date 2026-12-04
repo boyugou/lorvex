@@ -4053,6 +4053,10 @@ domain write, then publishes a fresh authoritative replica. Quick capture and
 habit completion use the same durable path. A terminal rejection remains visible
 on the Watch until dismissed; previews without a forwarder stay read-only.
 
+After completing a task or checking in a habit, tap **Undo** within five
+seconds to take back the most recent action before it is sent to iPhone. The
+Watch keeps actions you leave in the queue until it can deliver them.
+
 ### Watch Complications
 
 Lorvex ships the "Lorvex Today" complication, backed by the Watch's atomically

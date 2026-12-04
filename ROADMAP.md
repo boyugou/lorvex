@@ -293,9 +293,6 @@ person living with the app, and then a decision.
     to prove it is a DEBUG launch option that makes the preview window key
     and puts the focus on a row itself.
 - Apple Watch:
-  - Nothing on the wrist takes back a completed task or a habit check-in,
-    and the wire has no reopen or uncheck. A few seconds' grace before the
-    command is journaled would cover a mistaken tap with no protocol change.
   - The watch asks the phone for a replica when the current day is missing.
     Same-day copies can still age while the watch is disconnected. The
     "Synced" line on the capture page is drawn as a row that looks tappable.

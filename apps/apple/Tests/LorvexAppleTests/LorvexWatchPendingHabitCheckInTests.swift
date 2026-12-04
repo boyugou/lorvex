@@ -5,8 +5,14 @@ import Testing
 
 @testable import LorvexWatch
 
-private final class DroppingForwarder: LorvexWatchMutationForwarding, @unchecked Sendable {
+private struct DroppingForwarder: LorvexWatchDeliveryManaging {
   func forward(_ mutation: LorvexWatchMutation) async throws {}
+  func undoCompletion(id: String) async throws -> Bool { id == "c2" }
+  func setDeliveryStatusHandler(_ handler: @escaping @Sendable (LorvexWatchDeliveryStatus) -> Void) {}
+  func dismissRejectedCommand(id: String) async {}
+  func drain() async {}
+  func handleBackgroundWake() async {}
+  func requestReplica() async {}
 }
 
 /// A habit checked on the wrist while the phone is out of reach must stay
@@ -71,6 +77,22 @@ struct LorvexWatchPendingHabitCheckInTests {
       ]))
     await store.refresh()
 
+    #expect(store.habits.first?.completedToday == 2)
+  }
+
+  @Test("undoing one habit check-in restores the previous effective count")
+  func undoOneOfTwoPendingCheckIns() async throws {
+    let (store, directory) = try await makeStore(completed: 1, target: 4)
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    let first = checkIn(1, at: Self.received.addingTimeInterval(20))
+    let second = checkIn(2, at: Self.received.addingTimeInterval(30))
+    store.updateDeliveryStatus(.init(pendingCommands: [first, second]))
+    await store.refresh()
+    #expect(store.habits.first?.completedToday == 3)
+
+    await store.undoCompletion(id: second.id)
+    #expect(store.deliveryStatus.pendingCommands == [first])
     #expect(store.habits.first?.completedToday == 2)
   }
 

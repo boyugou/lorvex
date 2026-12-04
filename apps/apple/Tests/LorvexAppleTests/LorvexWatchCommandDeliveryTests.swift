@@ -22,6 +22,22 @@ struct LorvexWatchCommandDeliveryTests {
     #expect(await harness.journal.allEntries().isEmpty)
   }
 
+  @Test("a completion undone during its grace period never reaches the phone")
+  func retractedCompletionDoesNotSend() async throws {
+    let harness = try await makeDeliveryHarness(state: .reachable, directReplies: [.acknowledgement(.applied)])
+    defer { harness.removeFiles() }
+
+    let pending = try await harness.delivery.enqueue(.completeTask(id: deliveryTask1), allowUndo: true)
+    await harness.delivery.drain()
+    #expect(try await harness.channel.directCommandIDs().isEmpty)
+    #expect(try await harness.delivery.undoCompletion(id: pending.id))
+
+    let next = try await harness.delivery.enqueue(.startTask(id: deliveryTask2))
+    #expect(next.sequence == pending.sequence)
+    await harness.delivery.drainAndWait()
+    #expect(try await harness.channel.directCommandIDs() == [next.id])
+  }
+
   @Test("direct transport failure retains the head with deterministic backoff")
   func directFailureRetainsHead() async throws {
     let harness = try await makeDeliveryHarness(

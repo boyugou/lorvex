@@ -67,7 +67,11 @@ extension LorvexWatchStore {
   /// What a rejected action was for: the captured title, or the task's title
   /// or habit's name when the watch has listed it since launch.
   public func subject(of command: LorvexWatchRejectedCommand) -> String? {
-    switch command.mutation {
+    subject(of: command.mutation)
+  }
+
+  func subject(of mutation: LorvexWatchMutation) -> String? {
+    switch mutation {
     case .captureTask(let title):
       title
     case .completeTask(let id), .startTask(let id), .pauseTask(let id), .cancelTask(let id),

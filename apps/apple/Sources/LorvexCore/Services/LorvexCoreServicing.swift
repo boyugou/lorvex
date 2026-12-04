@@ -38,9 +38,8 @@ public protocol LorvexCoreServicing: LorvexCalendarServicing,
   /// before the notice was shown). `nil` when there is none.
   func pendingDatabaseRecoveryNotice() async -> DatabaseRecoveryNotice?
 
-  /// Records that the user has seen the quarantine notice, so it is not shown
-  /// again.
-  func acknowledgeDatabaseRecoveryNotice() async
+  /// Acknowledges the specific quarantine notice the user saw.
+  func acknowledgeDatabaseRecoveryNotice(_ notice: DatabaseRecoveryNotice) async
 }
 
 public extension LorvexCoreServicing {
@@ -49,7 +48,7 @@ public extension LorvexCoreServicing {
 
   func pendingDatabaseRecoveryNotice() async -> DatabaseRecoveryNotice? { databaseRecoveryNotice }
 
-  func acknowledgeDatabaseRecoveryNotice() async {}
+  func acknowledgeDatabaseRecoveryNotice(_ notice: DatabaseRecoveryNotice) async {}
 }
 
 /// The kind of stored entity a ``LorvexCoreError/notFound(entity:id:)`` lookup

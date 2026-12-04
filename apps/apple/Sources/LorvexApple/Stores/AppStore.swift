@@ -391,17 +391,11 @@ final class AppStore {
 
   /// Drives a one-time, dismissible alert in `ContentView` when the on-disk
   /// database had to be quarantined on open (schema mismatch / corruption) and a
-  /// fresh one was created. Composed once from the core's `databaseRecoveryNotice`
-  /// on the first refresh so the quarantine is never silent; `nil` otherwise.
+  /// fresh one was created. Composed from the pending notice after a refresh.
   var databaseRecoveryMessage: String?
 
-  /// Latches `databaseRecoveryMessage` so the quarantine notice surfaces exactly
-  /// once — across repeated refreshes and after the user dismisses it.
-  @ObservationIgnored var hasSurfacedDatabaseRecoveryNotice = false
-
-  /// Whether this run has asked the database for a quarantine notice left by
-  /// another process; it is asked once.
-  @ObservationIgnored var hasReadStoredDatabaseRecoveryNotice = false
+  /// The exact recovery notice last presented, used for dismissal and deduplication.
+  @ObservationIgnored var presentedDatabaseRecoveryNotice: DatabaseRecoveryNotice?
 
   // MARK: - Services
 

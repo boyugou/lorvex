@@ -78,10 +78,76 @@ struct ManagedStoreGuardTests {
       #expect(app.databaseRecoveryNotice == nil)
       #expect(await app.pendingDatabaseRecoveryNotice() == own)
 
-      await app.acknowledgeDatabaseRecoveryNotice()
+      await app.acknowledgeDatabaseRecoveryNotice(own)
       #expect(await app.pendingDatabaseRecoveryNotice() == nil)
       app.closeStoreForCutover()
 
+      let later = SwiftLorvexCoreService(databasePath: nil, writeInitiatorDefault: "user")
+      #expect(await later.pendingDatabaseRecoveryNotice() == nil)
+    }
+  }
+
+  @Test(arguments: [false, true])
+  func interruptedQuarantineFinishesOnTheNextManagedOpen(hasPartialReplacement: Bool) async throws {
+    try await withManagedRoot {
+      let fm = FileManager.default
+      let resumed = SwiftLorvexCoreService(databasePath: nil, writeInitiatorDefault: "user")
+      let url = URL(fileURLWithPath: try resumed.resolveDatabaseForOpen().path)
+      let wal = URL(fileURLWithPath: url.path + "-wal")
+      let previousDatabase = Data("damaged database".utf8)
+      let previousWAL = Data("isolated test WAL".utf8)
+      let schema = try SwiftLorvexCoreService.resolveSchemaSQL()
+      let checksum = try SwiftLorvexCoreService.resolveSchemaChecksum()
+      let ladder = try SwiftLorvexCoreService.resolveSchemaMigrations()
+      try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try previousDatabase.write(to: url)
+
+      // Simulate an extension stopping after moving the damaged main file,
+      // before the old WAL has moved or the replacement has been opened.
+      enum SimulatedExit: Error { case afterRename }
+      try ManagedStorageGeneration.withExclusiveCutoverLock(forDatabase: url.path) { advance in
+        _ = try advance()
+        #expect(throws: SimulatedExit.self) {
+          _ = try LorvexStore.open(
+            at: url, schemaSQL: schema, schemaChecksum: checksum, migrations: ladder,
+            managed: true,
+            checkAvailability: {
+              guard !fm.fileExists(atPath: url.path) else { return }
+              if !hasPartialReplacement { try previousWAL.write(to: wal) }
+              throw SimulatedExit.afterRename
+            })
+        }
+      }
+      #expect(!fm.fileExists(atPath: url.path))
+      let marker = LorvexStore.quarantineMarkerURL(forDatabase: url)
+      #expect(fm.fileExists(atPath: marker.path))
+      if hasPartialReplacement {
+        // Baseline DDL can commit before its schema bookkeeping is stamped.
+        let partial = try DatabaseQueue(path: url.path)
+        try await partial.write { db in
+          try db.execute(sql: "CREATE TABLE tasks (id TEXT PRIMARY KEY)")
+        }
+        try partial.close()
+      } else {
+        #expect(fm.fileExists(atPath: wal.path))
+      }
+
+      let notice = try #require(await resumed.pendingDatabaseRecoveryNotice())
+      #expect(try Data(contentsOf: URL(fileURLWithPath: notice.backupPath)) == previousDatabase)
+      if !hasPartialReplacement {
+        #expect(try Data(contentsOf: URL(fileURLWithPath: notice.backupPath + "-wal")) == previousWAL)
+      }
+      #expect(ManagedStorageGeneration.read(forDatabase: url.path) == (hasPartialReplacement ? 2 : 1))
+      #expect(!fm.fileExists(atPath: marker.path))
+      resumed.closeStoreForCutover()
+
+      let app = SwiftLorvexCoreService(databasePath: nil, writeInitiatorDefault: "user")
+      #expect(await app.pendingDatabaseRecoveryNotice() == notice)
+      let olderNotice = DatabaseRecoveryNotice(backupPath: "/tmp/previous-recovery.bak", reason: notice.reason)
+      await app.acknowledgeDatabaseRecoveryNotice(olderNotice)
+      #expect(await app.pendingDatabaseRecoveryNotice() == notice)
+      await app.acknowledgeDatabaseRecoveryNotice(notice)
+      app.closeStoreForCutover()
       let later = SwiftLorvexCoreService(databasePath: nil, writeInitiatorDefault: "user")
       #expect(await later.pendingDatabaseRecoveryNotice() == nil)
     }

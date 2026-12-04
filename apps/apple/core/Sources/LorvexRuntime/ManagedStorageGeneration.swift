@@ -128,6 +128,7 @@ public enum ManagedStorageGeneration {
   public static func resetDatabase(
     atPath databasePath: String,
     relatedSidecarPaths: [String] = [],
+    finalSidecarPaths: [String] = [],
     lockConfiguration: ManagedStorageLock.LockConfiguration = .init()
   ) throws -> Int {
     let fm = FileManager.default
@@ -180,6 +181,12 @@ public enum ManagedStorageGeneration {
     }
     if fm.fileExists(atPath: databasePath) {
       try fm.removeItem(atPath: databasePath)
+    }
+    // Keep quarantine recovery state available until every active SQLite file
+    // is gone. An interrupted reset before then must still be able to tell
+    // which archive an outstanding WAL belongs to.
+    for sidecarPath in Set(finalSidecarPaths) where fm.fileExists(atPath: sidecarPath) {
+      try fm.removeItem(atPath: sidecarPath)
     }
     return next
   }

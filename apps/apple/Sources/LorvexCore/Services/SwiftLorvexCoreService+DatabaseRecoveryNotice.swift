@@ -22,15 +22,14 @@ extension SwiftLorvexCoreService {
   /// The process that met the unreadable file may be a helper (the MCP host, a
   /// widget intent) or may end before anyone reads its in-memory notice; the
   /// app would then open an empty database with nothing to explain it.
-  /// Best-effort: the in-memory notice still serves this process.
+  /// The quarantine marker remains on disk until this transaction commits.
   static func recordDatabaseRecovery(
     _ recovery: LorvexStore.DatabaseRecovery, in store: LorvexStore
-  ) {
+  ) throws {
     let fields = ["backup_path": recovery.backupURL.path, "reason": recovery.reason]
-    guard let data = try? JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys]),
-      let value = String(data: data, encoding: .utf8)
-    else { return }
-    try? store.writer.write { db in
+    let data = try JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])
+    let value = String(decoding: data, as: UTF8.self)
+    try store.writer.write { db in
       try db.execute(
         sql: """
           INSERT INTO device_state (key, value) VALUES (?, ?)
@@ -40,16 +39,16 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  /// See ``LorvexCoreServicing/pendingDatabaseRecoveryNotice()``: this
-  /// process's own quarantine, or the one a fresh database still remembers.
+  /// A committed notice is authoritative across processes, including after
+  /// another window or process acknowledged it.
   public func pendingDatabaseRecoveryNotice() async -> DatabaseRecoveryNotice? {
-    let stored: String? = try? read { db in
-      try String.fetchOne(
-        db, sql: "SELECT value FROM device_state WHERE key = ?",
-        arguments: [Self.databaseRecoveryNoticeKey])
-    }
-    // The read above opened the store, so a quarantine it performed is known.
-    if let notice = databaseRecoveryNotice { return notice }
+    try? read { try Self.readDatabaseRecoveryNotice(in: $0) }
+  }
+
+  private static func readDatabaseRecoveryNotice(in db: Database) throws -> DatabaseRecoveryNotice? {
+    let stored = try String.fetchOne(
+      db, sql: "SELECT value FROM device_state WHERE key = ?",
+      arguments: [databaseRecoveryNoticeKey])
     guard let stored, let data = stored.data(using: .utf8),
       let fields = (try? JSONSerialization.jsonObject(with: data)) as? [String: String],
       let backupPath = fields["backup_path"], let reason = fields["reason"]
@@ -57,13 +56,15 @@ extension SwiftLorvexCoreService {
     return DatabaseRecoveryNotice(backupPath: backupPath, reason: reason)
   }
 
-  /// See ``LorvexCoreServicing/acknowledgeDatabaseRecoveryNotice()``.
-  public func acknowledgeDatabaseRecoveryNotice() async {
-    forgetDatabaseRecovery()
+  /// Only remove the notice that was shown. This transaction can run in a
+  /// newer storage generation than the window that presented it.
+  public func acknowledgeDatabaseRecoveryNotice(_ notice: DatabaseRecoveryNotice) async {
     try? write { db in
+      guard try Self.readDatabaseRecoveryNotice(in: db) == notice else { return }
       try db.execute(
         sql: "DELETE FROM device_state WHERE key = ?",
         arguments: [Self.databaseRecoveryNoticeKey])
     }
+    forgetDatabaseRecovery(atPath: notice.backupPath)
   }
 }

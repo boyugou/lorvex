@@ -9,23 +9,23 @@ import Testing
 /// Before this the notice was dead code and a set-aside database was silent.
 @Suite("Database-recovery notice reaches the stores exactly once")
 struct DatabaseRecoveryNoticeWiringTests {
-  private func seededCore() async throws -> StubCoreService {
-    let core = StubCoreService(preview: try await makeSeededInMemoryCore())
-    core.databaseRecoveryNotice = DatabaseRecoveryNotice(
-      backupPath: "/tmp/lorvex.incompatible-20260701.bak",
-      reason: "schema checksum mismatch")
-    return core
-  }
+  private let recovery = DatabaseRecoveryNotice(
+    backupPath: "/tmp/lorvex.incompatible-20260701.bak",
+    reason: "schema checksum mismatch")
 
   @MainActor
-  @Test("AppStore surfaces the recovery message on first refresh and not again")
+  @Test("AppStore surfaces a recovery that occurs after its first refresh")
   func appStoreSurfacesRecoveryMessageOnce() async throws {
+    let core = StubCoreService(preview: try await makeSeededInMemoryCore())
     let store = AppStore(
-      core: try await seededCore(),
+      core: core,
       taskSearchIndexer: RecordingTaskSearchIndexer(),
       widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher()
     )
 
+    await store.refresh()
+    #expect(store.databaseRecoveryMessage == nil)
+    core.databaseRecoveryNotice = recovery
     await store.refresh()
     let message = store.databaseRecoveryMessage
     #expect(message?.contains("/tmp/lorvex.incompatible-20260701.bak") == true)
@@ -38,10 +38,14 @@ struct DatabaseRecoveryNoticeWiringTests {
   }
 
   @MainActor
-  @Test("MobileStore surfaces the recovery message on first refresh and not again")
+  @Test("MobileStore surfaces a recovery that occurs after its first refresh")
   func mobileStoreSurfacesRecoveryMessageOnce() async throws {
-    let store = MobileStore(core: try await seededCore())
+    let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+    let store = MobileStore(core: core)
 
+    await store.refresh()
+    #expect(store.databaseRecoveryMessage == nil)
+    core.databaseRecoveryNotice = recovery
     await store.refresh()
     let message = store.databaseRecoveryMessage
     #expect(message?.contains("schema checksum mismatch") == true)

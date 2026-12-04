@@ -544,12 +544,10 @@ Each is traced to the code; none is reproduced on devices.
 - A set-aside database is not salvaged. When the open path quarantines a
   corrupt file (`LorvexStore.open`, `recoverManagedByQuarantine`), nothing
   readable is copied into the new database and the unsent outbox rows stay
-  in the set-aside file. Once recreation succeeds, the fresh database
-  remembers the quarantine until the user has seen the notice. An
-  interruption between moving the file and recreating the database can
-  leave the preserved copy without a notice. On an iPhone the file cannot
-  be reached and no surface exports it. A durable notice, salvage pass and
-  export of the set-aside file are open.
+  in the set-aside file. A local marker lets the next open finish an interrupted
+  quarantine and record the notice in the fresh database until the user sees
+  it. On an iPhone the file cannot be reached and no surface exports it. A
+  salvage pass and export of the set-aside file are open.
 - A long restore on an iPhone can still be cut short. The import holds the
   store while the system allows background time, about half a minute after
   the app is left; past that later records can fail. Portable task restore

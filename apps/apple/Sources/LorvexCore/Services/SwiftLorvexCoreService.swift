@@ -146,10 +146,10 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
   }
 
   /// Drops this process's own quarantine notice once the user has seen it.
-  func forgetDatabaseRecovery() {
+  func forgetDatabaseRecovery(atPath path: String) {
     openLock.lock()
     defer { openLock.unlock() }
-    _lastDatabaseRecovery = nil
+    if _lastDatabaseRecovery?.backupURL.path == path { _lastDatabaseRecovery = nil }
   }
 
   static let log = Logger(subsystem: "com.lorvex.apple", category: "store")
@@ -431,6 +431,7 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
       Self.log.notice("Reopening managed storage after a generation or inode change.")
       try? openedStore.writer.close()
       self.openedStore = nil
+      _lastDatabaseRecovery = nil
       openedManagedDatabasePath = nil
       openedGeneration = nil
       openedMarkerSignature = nil
@@ -498,7 +499,8 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
   /// ``ManagedStorageGeneration/withExclusiveCutoverLock(forDatabase:lockConfiguration:_:)``).
   ///
   /// The re-open first runs with `onFaultQuarantine: false`, so it RE-RUNS the
-  /// same fault detection under the lock and branches on the CURRENT result: a
+  /// same fault detection under the lock after completing any interrupted
+  /// quarantine. It branches on the CURRENT result: a
   /// peer that already recreated a healthy database in the window is opened
   /// as-is (no second quarantine and no generation bump). If the file is still
   /// faulted, recovery advances the durable physical-store generation *before*
@@ -522,7 +524,8 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
     ) {
       advanceGenerationForReplacement in
       do {
-        let store = try performOpen(resolution: resolution, onFaultQuarantine: false)
+        let store = try performOpen(
+          resolution: resolution, onFaultQuarantine: false, resumeInterruptedQuarantine: true)
         captureManagedGeneration(managedPath)
         return store
       } catch let currentFault where LorvexStore.isQuarantineRecoverable(currentFault) {
@@ -688,14 +691,16 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
   /// tableless or `quick_check`-failing file is quarantined and recreated) and
   /// the idempotent inbox-row ensure. Dev/test-injected stores skip both.
   ///
-  /// `onFaultQuarantine` is forwarded to ``LorvexStore/open(at:schemaSQL:schemaChecksum:migrations:managed:onFaultQuarantine:)``.
+  /// `onFaultQuarantine` and `resumeInterruptedQuarantine` are forwarded to the
+  /// underlying store.
   /// The managed fast path passes `false` so a corrupt/incomplete file surfaces
   /// its fault under the shared cutover lock instead of self-quarantining there;
   /// the exclusive-locked recovery re-opens with `true`. Dev/test-injected opens
   /// keep the default `true` (in-process quarantine, no cross-process lock).
-  private func performOpen(resolution: ResolvedDatabase, onFaultQuarantine: Bool = true) throws
-    -> LorvexStore
-  {
+  private func performOpen(
+    resolution: ResolvedDatabase, onFaultQuarantine: Bool = true,
+    resumeInterruptedQuarantine: Bool = false
+  ) throws -> LorvexStore {
     let signpost = LorvexSignpost.begin(.databaseOpen)
     defer { LorvexSignpost.end(signpost) }
     let url = URL(fileURLWithPath: resolution.path)
@@ -708,10 +713,11 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
       at: url, schemaSQL: schemaSQL, schemaChecksum: schemaChecksum,
       migrations: try schemaMigrationsProvider(),
       managed: resolution.managedGenerationDatabasePath != nil,
-      onFaultQuarantine: onFaultQuarantine, checkAvailability: DatabaseSuspension.requireActive)
+      onFaultQuarantine: onFaultQuarantine, resumeInterruptedQuarantine: resumeInterruptedQuarantine,
+      persistRecovery: Self.recordDatabaseRecovery,
+      checkAvailability: DatabaseSuspension.requireActive)
+    _lastDatabaseRecovery = opened.recovery
     if let recovery = opened.recovery {
-      _lastDatabaseRecovery = recovery
-      Self.recordDatabaseRecovery(recovery, in: opened)
       Self.log.warning(
         """
         Existing database at \(url.path, privacy: .private) could not be opened \
@@ -759,6 +765,7 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
       try? openedStore.writer.close()
     }
     openedStore = nil
+    _lastDatabaseRecovery = nil
     openedManagedDatabasePath = nil
     openedGeneration = nil
     openedMarkerSignature = nil

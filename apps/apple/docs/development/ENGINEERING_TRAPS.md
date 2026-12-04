@@ -566,11 +566,14 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   cutover guard) and refuses with `SchemaDowngrade` once a newer build has
   migrated the database. A new write funnel goes through
   `assertCommittingDatabaseIdentity`, which makes both checks.
-- **A quarantine is remembered in the fresh database.** The process that set
-  an unreadable file aside may be a helper, so the open path writes the notice
-  into `device_state` and the stores read it once per run
-  (`pendingDatabaseRecoveryNotice()`) until the user dismisses the alert
-  (`dismissDatabaseRecoveryNotice()`).
+- **A quarantine can resume after a process exits.** The open path records a
+  local marker before moving the unreadable database. An opener that finds the
+  archived file completes any outstanding WAL/SHM moves before opening a
+  replacement, under the exclusive cutover lock for managed storage. The
+  notice still points to the original archive if the replacement was half
+  created. The marker is removed after the notice commits to `device_state`.
+  The stores check for it after refresh and acknowledge the exact notice that
+  was displayed.
 - **The Mac inspector edits a draft against its baseline.** The draft
   (`taskDetail*` in `AppStoreTaskDetailStorage`) is compared only with
   `taskDetailDraftSource`, the record it was filled from, never with the live

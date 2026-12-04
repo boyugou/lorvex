@@ -225,6 +225,46 @@ final class LorvexStoreOnDiskTests: XCTestCase {
     XCTAssertTrue(tables.contains("ai_changelog"))
   }
 
+  func testNoticeWriteFailureDoesNotQuarantineTheReplacement() throws {
+    let dir = Self.makeTempDir("lorvex-quarantine-notice")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let url = dir.appendingPathComponent("db.sqlite")
+    let previous = Data("not sqlite".utf8)
+    try previous.write(to: url)
+    let schema = try Self.loadSchemaSQL()
+
+    let marker = LorvexStore.quarantineMarkerURL(forDatabase: url)
+    var originalRecovery: LorvexStore.DatabaseRecovery?
+    XCTAssertThrowsError(
+      try LorvexStore.open(
+        at: url, schemaSQL: schema,
+        persistRecovery: { recovery, store in
+          originalRecovery = recovery
+          try store.writer.write { db in
+            try db.execute(sql: "CREATE TABLE replacement_probe (id INTEGER PRIMARY KEY)")
+          }
+          throw DatabaseError(resultCode: .SQLITE_ERROR)
+        })
+    ) { error in
+      XCTAssertFalse(LorvexStore.isQuarantineRecoverable(error))
+    }
+    XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path))
+
+    XCTAssertThrowsError(
+      try LorvexStore.open(at: url, schemaSQL: schema, onFaultQuarantine: false)
+    ) { error in
+      XCTAssertTrue(LorvexStore.isQuarantineRecoverable(error))
+    }
+
+    let resumed = try LorvexStore.open(
+      at: url, schemaSQL: schema, onFaultQuarantine: false, resumeInterruptedQuarantine: true)
+    let recovery = try XCTUnwrap(resumed.recovery)
+    XCTAssertEqual(recovery, originalRecovery)
+    XCTAssertEqual(try Data(contentsOf: recovery.backupURL), previous)
+    XCTAssertTrue(try SchemaIntrospection.dump(resumed).contains { $0.name == "replacement_probe" })
+    XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
+  }
+
   func testTransientOpenFailureDoesNotTouchTheFile() throws {
     // SQLITE_CANTOPEN (a missing parent directory) is environmental, not an
     // unreadable database: the open must re-throw and never rename anything.

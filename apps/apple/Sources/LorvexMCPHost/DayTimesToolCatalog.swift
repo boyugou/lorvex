@@ -18,14 +18,15 @@ extension DayPlanningToolCatalog {
       + "keeps it, work whose time passed unfinished is placed again, and tasks that no longer "
       + "fit come back in unscheduled. A day with no open tasks returns no placements and still "
       + "lists its events. Returns {date, working_hours: {start, end}, "
-      + "available_minutes, placements: [{task, start_time, end_time}], events: [{start_time, "
+      + "eventkit_cache, available_minutes, placements: [{task, start_time, end_time}], events: [{start_time, "
       + "end_time, title, event_id, source}], unscheduled}; a placement's start_time/end_time is "
       + "the suggested time, and an event's title is null when the calendar setting shares only "
       + "busy time. available_minutes is the working time the day's events leave free, counted "
       + "from the current time for today: compare it with the day's estimated work to judge "
       + "whether the day is realistic, whether or not the user wants times. Most people never "
       + "time their day; offer the times when the user asks for a timetable, then call "
-      + "save_daily_schedule with the ones they accept.",
+      + "save_daily_schedule with the ones they accept."
+      + " eventkit_cache reports this device's cached coverage for its selected Apple calendars. Treat unobserved time as unknown when discussing availability.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

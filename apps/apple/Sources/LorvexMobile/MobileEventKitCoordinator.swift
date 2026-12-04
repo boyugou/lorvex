@@ -87,7 +87,7 @@ actor MobileEventKitCoordinator: MobileEventKitCoordinating {
       builtAtMode: accessMode,
       windowStart: windowStart,
       windowEnd: windowEnd,
-      fetchedWindow: from < to ? DateInterval(start: from, end: to) : nil
+      fetchedWindow: from < to ? DateInterval(start: from, end: to) : nil, calendarFilter: calendarFilter
     )
   }
 }

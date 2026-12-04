@@ -22,6 +22,6 @@ extension ToolRegistry {
     } else {
       text = "Suggested times for \(placed) task(s) on \(date); \(unplaced) did not fit"
     }
-    return fencedReadResult(text: text, value: value)
+    return fencedReadResult(text: text + "." + Self.eventKitCacheCaveat(value), value: value)
   }
 }

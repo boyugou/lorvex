@@ -194,6 +194,19 @@ extension CoreBridgeClient {
     ])
   }
 
+  static func eventKitCacheValue(_ coverage: EventKitCacheCoverage) -> Value {
+    let format = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    return .object([
+      "status": .string(coverage.status.rawValue),
+      "observed": .array(coverage.observed.map { window in
+        .object([
+          "start_at": .string(window.start.formatted(format)),
+          "end_before": .string(window.end.formatted(format)),
+        ])
+      }),
+    ])
+  }
+
   static func calendarTimelineValue(
     from snapshot: CalendarTimelineSnapshot,
     options: CalendarEventValueOptions = .full
@@ -207,6 +220,7 @@ extension CoreBridgeClient {
       "timezone": snapshot.timezone.map(Value.string) ?? .null,
       "events": .array(snapshot.events.map { calendarEventValue(from: $0, options: options) }),
       "truncated": .bool(snapshot.truncated),
+      "eventkit_cache": eventKitCacheValue(snapshot.eventKitCache),
     ])
   }
 }

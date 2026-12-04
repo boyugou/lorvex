@@ -274,10 +274,9 @@ person living with the app, and then a decision.
 - Locale follow-ups: weekday and Siri list joins, a few English strings
   outside the catalogs, and the week's first day.
 - Calendar:
-  - Provider coverage: expose which queried days were actually fetched, so
-    MCP/planning can distinguish an uncached range from a confirmed empty
-    range. iOS already mirrors enumerated occurrences; precise Mac imports
-    follow that same observation-based contract.
+  - Calendar availability uses this device’s cache. MCP timeline and schedule
+    results now show which instants were observed. Fetching a date on demand
+    from an assistant without opening Calendar remains a separate task.
   - EventKit requires an end for timed events. The Mac export uses 30 minutes
     for an open end and preserves explicit end times, including point events.
     Verify how external calendar accounts round-trip events that Lorvex

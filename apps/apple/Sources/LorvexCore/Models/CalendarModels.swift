@@ -24,6 +24,7 @@ public struct CalendarTimelineSnapshot: Equatable, Sendable {
   public var nextOffset: Int?
   /// The display timezone used for both the inclusive day bounds and timed rows.
   public var timezone: String?
+  public var eventKitCache: EventKitCacheCoverage
 
   public init(
     from: String,
@@ -31,7 +32,8 @@ public struct CalendarTimelineSnapshot: Equatable, Sendable {
     events: [CalendarTimelineEvent],
     truncated: Bool,
     nextOffset: Int?,
-    timezone: String? = nil
+    timezone: String? = nil,
+    eventKitCache: EventKitCacheCoverage = .init(status: .unavailable)
   ) {
     self.from = from
     self.to = to
@@ -39,6 +41,7 @@ public struct CalendarTimelineSnapshot: Equatable, Sendable {
     self.truncated = truncated
     self.nextOffset = nextOffset
     self.timezone = timezone
+    self.eventKitCache = eventKitCache
   }
 }
 

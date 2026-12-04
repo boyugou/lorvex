@@ -23,7 +23,7 @@ public enum EventKitCalendarFilterMode: String, CaseIterable, Sendable {
 /// `excludedCalendarIDs` always wins over the include set. A nil/empty calendar
 /// identifier is allowed only in the all-except shape, since it cannot match an
 /// allow-list entry.
-public struct EventKitCalendarFilter: Sendable, Equatable {
+public struct EventKitCalendarFilter: Sendable, Equatable, Codable {
   public static let all = EventKitCalendarFilter(includedCalendarIDs: [], excludedCalendarIDs: [])
 
   public let includedCalendarIDs: Set<String>

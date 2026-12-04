@@ -20,7 +20,7 @@ public protocol EventKitProviderServicing: AnyObject, Sendable {
   ) throws -> Int
   @discardableResult func ingestEventKitEvents(
     _ events: [ProviderEventData], builtAtMode: CalendarAiAccessMode,
-    windowStart: String, windowEnd: String, fetchedWindow: DateInterval?
+    windowStart: String, windowEnd: String, fetchedWindow: DateInterval?, calendarFilter: EventKitCalendarFilter
   ) throws -> Int
   func setEventKitScopeEnabled(_ enabled: Bool) throws
   /// The keys of the mirrored repeating series.
@@ -38,12 +38,21 @@ public protocol EventKitProviderServicing: AnyObject, Sendable {
 }
 
 extension EventKitProviderServicing {
+  public func ingestEventKitEvents(
+    _ events: [ProviderEventData], builtAtMode: CalendarAiAccessMode,
+    windowStart: String, windowEnd: String, fetchedWindow: DateInterval?
+  ) throws -> Int {
+    try ingestEventKitEvents(
+      events, builtAtMode: builtAtMode, windowStart: windowStart, windowEnd: windowEnd,
+      fetchedWindow: fetchedWindow, calendarFilter: .all)
+  }
+
   /// Compatibility for providers without an instant cache. Live coordinators
   /// supply the exact request window so a concurrent zone switch cannot change
   /// which cached observations that request is allowed to replace.
   public func ingestEventKitEvents(
     _ events: [ProviderEventData], builtAtMode: CalendarAiAccessMode,
-    windowStart: String, windowEnd: String, fetchedWindow: DateInterval?
+    windowStart: String, windowEnd: String, fetchedWindow: DateInterval?, calendarFilter: EventKitCalendarFilter
   ) throws -> Int {
     try ingestEventKitEvents(
       events, builtAtMode: builtAtMode,
@@ -110,13 +119,13 @@ extension SwiftLorvexCoreService: EventKitProviderServicing {
   ) throws -> Int {
     try ingestEventKitEvents(
       incomingEvents, builtAtMode: builtAtMode,
-      windowStart: windowStart, windowEnd: windowEnd, fetchedWindow: nil)
+      windowStart: windowStart, windowEnd: windowEnd, fetchedWindow: nil, calendarFilter: .all)
   }
 
   @discardableResult
   public func ingestEventKitEvents(
     _ incomingEvents: [ProviderEventData], builtAtMode: CalendarAiAccessMode,
-    windowStart: String, windowEnd: String, fetchedWindow: DateInterval?
+    windowStart: String, windowEnd: String, fetchedWindow: DateInterval?, calendarFilter: EventKitCalendarFilter
   ) throws -> Int {
     let scope = Self.eventKitScope
     let now = SyncTimestamp.now().asString
@@ -180,6 +189,11 @@ extension SwiftLorvexCoreService: EventKitProviderServicing {
       try ProviderRepo.updateProviderScopeState(
         db, providerKind: ProviderKind.eventkit, providerScope: scope,
         transition: .refreshSuccess(now: now))
+      if let fetchedWindow {
+        try EventKitCacheObservations.record(db, window: fetchedWindow, filter: calendarFilter)
+      } else {
+        try EventKitCacheObservations.clear(db)
+      }
       return events.count
     }
   }
@@ -265,6 +279,7 @@ extension SwiftLorvexCoreService: EventKitProviderServicing {
       try ProviderRepo.updateProviderScopeState(
         db, providerKind: ProviderKind.eventkit, providerScope: Self.eventKitScope,
         transition: .toggle(enabled: enabled))
+      if !enabled { try EventKitCacheObservations.clear(db) }
     }
   }
 
@@ -278,6 +293,7 @@ extension SwiftLorvexCoreService: EventKitProviderServicing {
       try ProviderRepo.updateProviderScopeState(
         db, providerKind: ProviderKind.eventkit, providerScope: Self.eventKitScope,
         transition: .toggle(enabled: false))
+      try EventKitCacheObservations.clear(db)
       return removed
     }
   }

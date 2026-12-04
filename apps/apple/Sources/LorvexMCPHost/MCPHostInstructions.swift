@@ -36,9 +36,9 @@ enum MCPHostInstructions {
     (status in_progress) first. Read the routines memory, then put work on a day with \
     update_task or batch_update_tasks and move what does not fit with defer_task or \
     batch_defer_tasks: a deferred task leaves Today until the day it moved to and keeps its \
-    due_date. Keep the day realistic: propose_daily_schedule saves nothing and reports the \
-    working time the day's events leave free (available_minutes). Then write two or three \
-    sentences with set_daily_briefing: what matters and why, and what you moved. Times are \
+    due_date. Preview working time around known events (available_minutes) with \
+    propose_daily_schedule. Treat unobserved time in eventkit_cache as unknown. Use \
+    set_daily_briefing to explain what matters, why, and what moved. Times are \
     optional: update_task sets one (planned_start_time, planned_end_time), and \
     save_daily_schedule keeps the proposed times the user accepts.
     - Weekly review: start from get_weekly_brief, present what you found, suggest changes, and \

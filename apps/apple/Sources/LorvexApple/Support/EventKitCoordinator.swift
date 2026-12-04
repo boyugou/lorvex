@@ -174,7 +174,7 @@ actor EventKitCoordinator {
       rows, builtAtMode: mode,
       windowStart: resolvedWindowStart,
       windowEnd: resolvedWindowEnd,
-      fetchedWindow: from < to ? DateInterval(start: from, end: to) : nil)
+      fetchedWindow: from < to ? DateInterval(start: from, end: to) : nil, calendarFilter: calendarFilter)
     try await removeSeriesCalendarNoLongerHas(
       fetchedKeys: Set(fetched.map(\.key)), calendarFilter: calendarFilter)
     return IngestReport(ingestedCount: count)

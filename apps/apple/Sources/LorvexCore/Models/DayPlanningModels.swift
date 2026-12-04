@@ -74,10 +74,12 @@ public struct DayTimesProposal: Equatable, Sendable {
   public var events: [Event]
   /// The tasks that did not fit, in Today's order.
   public var unscheduled: [LorvexTask]
+  public var eventKitCache: EventKitCacheCoverage
 
   public init(
     date: String, workingHours: Range<Int>, availableMinutes: Int, placements: [Placement],
-    events: [Event] = [], unscheduled: [LorvexTask] = []
+    events: [Event] = [], unscheduled: [LorvexTask] = [],
+    eventKitCache: EventKitCacheCoverage = .init(status: .unavailable)
   ) {
     self.date = date
     self.workingHours = workingHours
@@ -85,6 +87,7 @@ public struct DayTimesProposal: Equatable, Sendable {
     self.placements = placements
     self.events = events
     self.unscheduled = unscheduled
+    self.eventKitCache = eventKitCache
   }
 
   /// The times saved when the user accepts.

@@ -203,6 +203,7 @@ extension SwiftLorvexCoreService {
     try ProviderRepo.updateProviderScopeState(
       db, providerKind: ProviderKind.eventkit, providerScope: eventKitScope,
       transition: .toggle(enabled: false))
+    try EventKitCacheObservations.clear(db)
   }
 
   /// Complete onboarding by writing the setup preferences. Each preference is

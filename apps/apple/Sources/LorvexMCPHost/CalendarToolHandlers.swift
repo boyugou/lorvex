@@ -16,7 +16,20 @@ extension ToolRegistry {
     let offset = try PagingArguments.offset(arguments)
     let value = try await calendarTimelinePayload(
       from: from, to: to, outputOptions: outputOptions, limit: limit, offset: offset)
-    return fencedReadResult(text: "Loaded calendar timeline.", value: value)
+    return fencedReadResult(
+      text: "Loaded calendar timeline." + Self.eventKitCacheCaveat(value),
+      value: value)
+  }
+
+  static func eventKitCacheCaveat(_ value: Value) -> String {
+    switch value.objectValue?["eventkit_cache"]?.objectValue?["status"]?.stringValue {
+    case "unknown", "partial":
+      " This device has incomplete cached Apple Calendar coverage for the requested dates."
+    case "unavailable":
+      " Apple Calendar data is unavailable on this device."
+    default:
+      ""
+    }
   }
 
   func createCalendarEventResult(arguments: [String: Value]) async throws -> CallTool.Result {

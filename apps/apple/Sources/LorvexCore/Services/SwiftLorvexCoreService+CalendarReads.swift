@@ -18,7 +18,10 @@ extension SwiftLorvexCoreService {
         events: try Self.calendarTimelineEvents(db, from: from, to: to, anchorTimezone: timezone),
         truncated: false,
         nextOffset: nil,
-        timezone: timezone)
+        timezone: timezone,
+        eventKitCache: try EventKitCacheObservations.coverage(
+          db, from: from, to: to, timezone: timezone,
+          includesProvider: DeviceStateRepo.readCalendarAiAccessMode(db).includesProvider))
     }
   }
 

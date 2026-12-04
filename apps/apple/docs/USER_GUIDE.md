@@ -3960,6 +3960,15 @@ The MCP host exposes tools across these domains:
 Every write tool returns the complete updated object. The AI always sees the
 resulting state, not just a success flag.
 
+### Checking Apple Calendar Availability
+
+The calendar timeline and suggested schedules include an `eventkit_cache` field.
+Its `observed` intervals show the ranges fetched from the selected Apple calendars
+on this device. An empty event list within those intervals means the fetch found
+no matching events. Outside them, Apple Calendar availability is unknown.
+Cached results reflect the calendar selection at the time of the fetch and can
+age until the app refreshes them. Open the dates in Calendar to refresh the mirror.
+
 ### Sorting an Inbox
 
 To sort an inbox in one call, give each row in `batch_update_tasks` its own

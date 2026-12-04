@@ -42,13 +42,18 @@ extension SwiftLorvexCoreService {
       // device calendar events, in the app and to the assistant alike. A
       // malformed tier fails the read instead of sharing more than it allows.
       let accessMode = try DeviceStateRepo.readCalendarAiAccessMode(db)
+      let includesEvents = includeCalendarEvents ?? true
       let proposal = try DayScheduleProposal.propose(
         db, date: day, today: today, anchorTimezone: anchorTimezone, accessMode: accessMode,
         workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd,
-        includeCalendarEvents: includeCalendarEvents ?? true,
+        includeCalendarEvents: includesEvents,
         notBefore: Self.proposalStartFloor(date: day, timezoneName: anchorTimezone, now: now))
-      return try Self.dayTimesProposal(
-        db, proposal, sharesEventDetails: accessMode.includesDetails)
+      var result = try Self.dayTimesProposal(db, proposal, sharesEventDetails: accessMode.includesDetails)
+      result.eventKitCache = includesEvents
+        ? try EventKitCacheObservations.coverage(
+          db, from: day, to: day, timezone: anchorTimezone, includesProvider: accessMode.includesProvider)
+        : EventKitCacheCoverage(status: .excluded)
+      return result
     }
   }
 

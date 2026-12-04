@@ -14,6 +14,7 @@ import zipfile
 from pathlib import Path
 
 from metadata_env import ROOT, load_metadata
+from release_symbols import preserve_symbols
 
 
 def host_identity(package: Path, platform: str) -> tuple[str, str, str]:
@@ -62,6 +63,12 @@ def transfer(platform: str, mode: str, package: Path, auth: list[str]) -> int:
             if receipt.read_text().strip() != sha:
                 raise ValueError("package changed after validation; run validate on the intended package")
             validated = True
+
+        if symbols_dir := os.environ.get("LORVEX_RELEASE_SYMBOLS_DIR"):
+            preserve_symbols(
+                platform, staged, Path(symbols_dir),
+                Path(os.environ["LORVEX_RELEASE_SYMBOLS_OUTPUT"]),
+            )
 
         args = ["-f", str(staged), "--type", platform, *auth]
         if platform == "ios":

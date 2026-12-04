@@ -382,7 +382,7 @@ uv run script/ax_audit_contrast.py /tmp/audit/findings-light.txt /tmp/audit/ligh
 script/verify_static_gates.sh
 
 # TestFlight: bump the build number (eight files) and commit, then archive,
-# validate, and upload both store channels, then poll
+# validate, save matched dSYMs beside the logs, and upload both channels, then poll
 script/bump_build.py
 script/release_testflight.sh upload /tmp/release
 script/release_testflight.sh poll <ios-delivery-id> <mac-delivery-id> /tmp/release

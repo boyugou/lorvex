@@ -76,6 +76,26 @@ sys.exit(1 if os.environ.get('FAIL_ACTION') == action else 0)
     def actions(self):
         return [line.split()[0] for line in self.events.read_text().splitlines()] if self.events.exists() else []
 
+    def test_symbol_mismatch_blocks_validation_and_upload(self):
+        ipa(self.package, body=b"the staged executable")
+        expected = self.package.read_bytes()
+        symbols = self.root / "dSYMs"
+        output = self.root / "ios-symbols.tar.gz"
+
+        def reject_symbols(platform, staged, source, destination):
+            self.assertEqual(platform, "ios")
+            self.assertEqual(staged.read_bytes(), expected)
+            self.assertNotEqual(staged, self.package)
+            self.assertEqual((source, destination), (symbols, output))
+            raise ValueError("missing dSYM UUID")
+
+        with patch.dict(os.environ, {"LORVEX_RELEASE_SYMBOLS_DIR": str(symbols),
+                                     "LORVEX_RELEASE_SYMBOLS_OUTPUT": str(output)}):
+            with patch.object(transfer, "preserve_symbols", side_effect=reject_symbols):
+                with self.assertRaisesRegex(ValueError, "missing dSYM UUID"):
+                    self.run_transfer("upload")
+        self.assertEqual(self.actions(), [])
+
     def test_ios_host_identity_in_either_zip_order(self):
         for watch_first in (True, False):
             ipa(self.package, watch_first=watch_first)

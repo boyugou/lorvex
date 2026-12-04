@@ -11,7 +11,8 @@
 #
 # `validate` runs everything `upload` does except the two uploads: both archives,
 # their signing, and App Store Connect's own validation of each package. Run it
-# whenever the machine, the toolchain, or the signing changed.
+# whenever the machine, the toolchain, or the signing changed. Both validate
+# and upload verify app and extension UUIDs and save dSYM archives in log-dir.
 #
 # `deliver` uploads the packages that `validate` (or an earlier `upload`) left in
 # dist/, without archiving again, so exactly the validated bits reach TestFlight;
@@ -73,6 +74,8 @@ ios_channel() {
   if [[ "$mode" != "deliver" ]]; then
     run_masked "$log" ./script/archive_ios.sh --scheme LorvexMobileApp --export \
       || { echo "IOS_ARCHIVE_FAILED" >> "$log"; return 1; }
+    export LORVEX_RELEASE_SYMBOLS_DIR="$ROOT_DIR/dist/ios-archive/LorvexMobileApp.xcarchive/dSYMs"
+    export LORVEX_RELEASE_SYMBOLS_OUTPUT="$1/ios-$MARKETING_VERSION+$BUILD_VERSION-dSYMs.tar.gz"
   fi
   local transfer_log="$log"
   if [[ "$mode" != "validate" ]]; then
@@ -97,6 +100,8 @@ mac_channel() {
   if [[ "$mode" != "deliver" ]]; then
     run_masked "$log" ./script/archive_mas.sh --package \
       || { echo "MAC_package_FAILED" >> "$log"; return 1; }
+    export LORVEX_RELEASE_SYMBOLS_DIR="$ROOT_DIR/.build/release"
+    export LORVEX_RELEASE_SYMBOLS_OUTPUT="$1/mac-$MARKETING_VERSION+$BUILD_VERSION-dSYMs.tar.gz"
   fi
   if [[ "$mode" == "validate" ]]; then
     run_masked "$log" ./script/archive_mas.sh --validate \

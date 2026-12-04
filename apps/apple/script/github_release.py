@@ -8,9 +8,9 @@
 DMG in `dist/` and the packaged source commit filled in, and a marked place for
 what changed. `publish` checks the DMG (its checksum file, Apple's notarization verdict, its
 staple), refuses notes that still hold the marker or miss the checksum or commit, copies the
-DMG and checksum under the two names every release uses, creates the release `v<version>+<build>`
-at the build's commit with `--latest`, and deletes the older builds' release pages of that
-marketing version (their tags stay, naming the commits they were built from).
+DMG and checksum under the two names every release uses, and creates the release
+`v<version>+<build>` at the build's commit with `--latest`. It verifies both public asset
+digests after creation and on repeat runs. Older release pages remain available.
 
 Run it from anywhere inside the repository after `script/package_dmg.sh` has written the DMG.
 `--dry-run` does every check and prints what it would do without touching GitHub.
@@ -27,12 +27,14 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 APP_DIR = Path(__file__).resolve().parent.parent
 DIST = APP_DIR / "dist"
 REPO_ROOT = APP_DIR.parents[1]
 PLACEHOLDER = "<!-- WHAT CHANGED: replace this line with the bullets, then delete the marker -->"
 DMG_PATTERN = re.compile(r"^Lorvex-macOS-(\d+\.\d+\.\d+)\+(\d+)-arm64\.dmg$")
+RELEASE_TAG_PATTERN = re.compile(r"v(\d+\.\d+\.\d+)\+(\d+)")
 ASSET_DMG = "Lorvex-macOS-arm64.dmg"
 ASSET_SHA = "Lorvex-macOS-arm64.dmg.sha256"
 
@@ -105,16 +107,6 @@ def notes_problems(notes: str, sha: str, commit: str) -> list[str]:
     return problems
 
 
-def releases_to_delete(tags: list[str], version: str, build: int) -> list[str]:
-    """The older builds' release tags of the same marketing version."""
-    found = []
-    for tag in tags:
-        match = re.fullmatch(r"v(\d+\.\d+\.\d+)\+(\d+)", tag)
-        if match and match.group(1) == version and int(match.group(2)) < build:
-            found.append(tag)
-    return sorted(found)
-
-
 def run(command: list[str], *, capture: bool = True, check: bool = True) -> str:
     result = subprocess.run(
         command, cwd=REPO_ROOT, check=check, capture_output=capture, text=True
@@ -170,7 +162,7 @@ def previous_release_suffix(build: int) -> str:
 def changes_since(build: int, tags: list[str]) -> str:
     earlier = []
     for tag in tags:
-        match = re.fullmatch(r"v(\d+\.\d+\.\d+)\+(\d+)", tag)
+        match = RELEASE_TAG_PATTERN.fullmatch(tag)
         if match and int(match[2]) < build:
             earlier.append((int(match[2]), match[1]))
     if not earlier:
@@ -215,6 +207,59 @@ def verify_dmg(dmg: Path, sha: str) -> None:
         raise SystemExit(f"{dmg.name} has no valid notarization ticket stapled to it")
 
 
+def github_repository(url: str) -> str:
+    if "://" not in url:
+        host, _, path = url.partition(":")
+        url = f"ssh://{host}/{path}"
+    parts = urlsplit(url)
+    repo = parts.path.strip("/").removesuffix(".git")
+    host = parts.hostname
+    if parts.scheme == "ssh" and host == "ssh.github.com":
+        host = "github.com"
+    if (
+        parts.scheme not in {"https", "http", "ssh", "git"}
+        or host != "github.com"
+        or not re.fullmatch(r"[\w.-]+/[\w.-]+", repo, flags=re.ASCII)
+    ):
+        raise SystemExit("origin must identify a GitHub repository")
+    return f"{host}/{repo.lower()}"
+
+
+def release_repository() -> str:
+    fetch = run(["git", "remote", "get-url", "--all", "origin"]).splitlines()
+    push = run(["git", "remote", "get-url", "--push", "--all", "origin"]).splitlines()
+    targets = {github_repository(url) for url in fetch + push}
+    if len(targets) != 1:
+        raise SystemExit("origin fetch and push must identify the same GitHub repository")
+    return targets.pop()
+
+
+def release_record(repo: str, tag: str | None = None) -> dict | None:
+    """Distinguish an absent release from a failed lookup."""
+    command = ["gh", "release", "view"]
+    if tag is not None:
+        command.append(tag)
+    command.extend(["--repo", repo, "--json", "tagName,isDraft,isPrerelease,assets,url"])
+    try:
+        result = run(command)
+    except subprocess.CalledProcessError as error:
+        if error.returncode == 1 and error.stderr.strip() in {"release not found", "no releases found"}:
+            return None
+        raise
+    return json.loads(result)
+
+
+def verify_published_release(tag: str, release: dict, sha: str, checksum: bytes) -> str:
+    if release["tagName"] != tag or release["isDraft"] or release["isPrerelease"]:
+        raise SystemExit(f"{tag} is not a published stable release")
+    uploaded = {asset["name"]: asset.get("digest") for asset in release["assets"] if asset["state"] == "uploaded"}
+    expected = {ASSET_DMG: sha, ASSET_SHA: hashlib.sha256(checksum).hexdigest()}
+    for name, digest in expected.items():
+        if uploaded.get(name) != f"sha256:{digest}":
+            raise SystemExit(f"{tag} has a missing or different SHA-256 for {name}; review its assets before retrying")
+    return release["url"]
+
+
 def command_publish(build: int, notes_path: Path, dry_run: bool, legacy_commit: str | None = None) -> int:
     # gh runs from the repository root, while callers may invoke this script
     # from apps/apple. Preserve the notes file the caller actually selected.
@@ -229,13 +274,9 @@ def command_publish(build: int, notes_path: Path, dry_run: bool, legacy_commit: 
         raise SystemExit("not publishing: " + "; ".join(problems))
     verify_dmg(dmg, sha)
 
+    repo = release_repository()
     tag = f"v{version}+{build}"
-    existing = run(["gh", "release", "list", "--limit", "100", "--json", "tagName", "--jq", ".[].tagName"])
-    tags = existing.splitlines()
-    if tag in tags:
-        raise SystemExit(f"{tag} already has a release; repackaging replaces its assets with `gh release upload --clobber`")
-    # GitHub ignores --target when the tag already exists. An annotated tag
-    # resolves to its peeled commit on the second line of ls-remote.
+    # An annotated tag resolves to its peeled commit on the second line of ls-remote.
     ref = f"refs/tags/{tag}"
     remote_tags = {}
     for line in run(["git", "ls-remote", "origin", ref, ref + "^{}"]).splitlines():
@@ -244,23 +285,38 @@ def command_publish(build: int, notes_path: Path, dry_run: bool, legacy_commit: 
     tagged = remote_tags.get(ref + "^{}", remote_tags.get(ref))
     if tagged is not None and tagged != commit:
         raise SystemExit(f"existing tag {tag} points to {tagged}, expected {commit}")
-    stale = releases_to_delete(tags, version, build)
+
+    checksum = f"{sha}  {ASSET_DMG}\n".encode("ascii")
+    existing = release_record(repo, tag)
+    if existing is not None:
+        if tagged is None:
+            raise SystemExit(f"{tag} already has a release but its Git tag is missing")
+        url = verify_published_release(tag, existing, sha, checksum)
+        print(f"verified existing release {url}")
+        return 0
+
+    latest = release_record(repo)
+    if latest is not None:
+        latest_tag = latest["tagName"]
+        latest_build = RELEASE_TAG_PATTERN.fullmatch(latest_tag)
+        if latest_build is None or int(latest_build[2]) >= build:
+            raise SystemExit(f"cannot publish {tag} as latest while {latest_tag} is latest")
 
     with tempfile.TemporaryDirectory() as staging_name:
         staging = Path(staging_name)
         shutil.copyfile(dmg, staging / ASSET_DMG)
         if sha256_of(staging / ASSET_DMG) != sha:
             raise SystemExit("the DMG changed during release staging")
-        (staging / ASSET_SHA).write_text(f"{sha}  {ASSET_DMG}\n")
+        (staging / ASSET_SHA).write_bytes(checksum)
         create = [
-            "gh", "release", "create", tag,
+            "gh", "release", "create", tag, "--repo", repo,
             "--verify-tag",
             "--title", f"Lorvex {version} ({build})",
             "--notes-file", str(notes_path),
             "--latest",
             str(staging / ASSET_DMG), str(staging / ASSET_SHA),
         ]
-        print(f"release {tag} at {commit[:7]}; sha256 {sha[:12]}...; older pages to delete: {stale or 'none'}")
+        print(f"release {tag} at {commit[:7]}; sha256 {sha[:12]}...")
         if tagged is None:
             push_tag = ["git", "push", "origin", f"{commit}:{ref}"]
             if dry_run:
@@ -271,9 +327,10 @@ def command_publish(build: int, notes_path: Path, dry_run: bool, legacy_commit: 
             print("dry run: " + " ".join(create))
             return 0
         run(create, capture=False)
-    for old in stale:
-        run(["gh", "release", "delete", old, "--yes"], capture=False)
-    print(run(["gh", "release", "view", tag, "--json", "url", "--jq", ".url"]))
+    published = release_record(repo, tag)
+    if published is None:
+        raise SystemExit(f"could not read back GitHub release {tag}")
+    print(verify_published_release(tag, published, sha, checksum))
     return 0
 
 
@@ -282,7 +339,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     notes = commands.add_parser("notes", help="print a skeleton of the release notes")
     notes.add_argument("build", type=int)
-    publish = commands.add_parser("publish", help="create the release and retire the older pages")
+    publish = commands.add_parser("publish", help="publish a release or verify an existing one")
     publish.add_argument("build", type=int)
     publish.add_argument("notes", type=Path)
     publish.add_argument("--dry-run", action="store_true")

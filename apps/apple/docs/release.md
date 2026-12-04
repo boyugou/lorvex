@@ -432,11 +432,9 @@ for every build would bury the ones people choose between.
   never a pre-release, never left as a draft. The marketing version belongs to
   the App Store's version train and does not move for a DMG; the build number
   tells two DMGs of one version apart.
-- The page keeps the newest published build of each marketing version, so
-  nobody downloads an outdated build of the version they want. When a newer
-  build of the same version is published, delete the older build's release with
-  `gh release delete <tag>` and keep its tag, which still names the commit it
-  was built from. The owner removed the first release (build 59) the same way.
+- The website and README point to GitHub's latest release. Keep earlier
+  published DMGs and their release pages available for links in release records
+  and for comparisons when a tester reports a regression.
 - The tag marks the commit the DMG was built from and never moves, so the
   source archive GitHub attaches to a release is the source of its DMG. New
   code that DMG users should get is a new release. Only repackaging the same
@@ -459,10 +457,17 @@ for every build would bury the ones people choose between.
   full SHA with `--source-commit` to both commands. `publish <build> notes.md`
   checks the DMG (its checksum file, Gatekeeper's notarization verdict, its
   staple), refuses notes that still hold the marker or miss the checksum or the
-  commit, renames the two assets, creates the release at the build's commit with
-  `--latest`, and deletes the older builds' pages of that marketing version.
-  `--dry-run` runs every check and changes nothing. Notes paths are resolved
-  relative to the invoking shell before GitHub commands run from the repo root.
+  commit, renames the two assets, and creates the release at the build's commit
+  with `--latest`. It reads back the public release and checks the SHA-256 of
+  both uploaded assets. Rerunning with an existing tag and matching published
+  assets verifies the release and returns its URL. New releases must have a
+  higher build number than the current latest release. Git and GitHub CLI
+  operations target the repository configured as `origin` for both fetch and
+  push. Run one publisher per repository at a time because the latest pointer
+  is shared across checkouts. A draft or mismatched release requires
+  inspection. `--dry-run` runs the preflight and changes nothing. Notes paths
+  are resolved relative to the invoking shell before GitHub commands run from
+  the repo root.
 - Keep the page current: cut a release after each batch of changes DMG users
   would notice (a crash or data fix, a feature people asked for, a new set of
   languages), not per TestFlight build, and never leave the page more than a

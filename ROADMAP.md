@@ -508,16 +508,17 @@ Each is traced to the code; none is reproduced on devices.
 - The iPhone database and suspension. The store refuses work while the app
   is in the background so the system never suspends the process holding a
   file lock (crash `0xdead10cc`). One such crash was recorded on the owner's
-  phone in the week of 2026-11-15; which path held the lock is not known,
-  and the entry's detail (process, build, call stacks) settles it. Open
-  paths, each traced to the code and none reproduced: opening the store
-  (schema check, migrations, `PRAGMA optimize`) runs before the suspension
-  check and outside the count of work in flight; suspending is decided by
+  phone in the week of 2026-11-15; which path held the lock is not known.
+  Lazy opens and install identity resolution now check the suspended state
+  and count toward lock drain. A contested file lock can exit its wait when
+  the host suspends. Tests exercise cold open, first write and interrupted
+  quarantine against isolated stores. Remaining paths to verify on devices:
+  suspending is decided by
   `UIApplication.applicationState` and resuming by the scene phase, two
   signals that could disagree; work that takes longer than one second to
   unwind outlives the wait; and the widget and Focus filter extensions
-  write with no protection. No test covers the scene-phase resume, the
-  suspend at launch, or the open path.
+  have separate process lifecycles. No test covers the scene-phase resume
+  or the app-delegate suspend at launch.
 - CloudKit traffic and scale (reviewed against Apple's CKSyncEngine guidance;
   none loses data): every local write and every push runs a full
   fetch-then-send pass (`runCloudSyncCycle`), where Apple's pattern is to
@@ -543,10 +544,12 @@ Each is traced to the code; none is reproduced on devices.
 - A set-aside database is not salvaged. When the open path quarantines a
   corrupt file (`LorvexStore.open`, `recoverManagedByQuarantine`), nothing
   readable is copied into the new database and the unsent outbox rows stay
-  in the set-aside file. The fresh database remembers the quarantine until
-  the user has seen the notice, whichever process met the bad file, but on
-  an iPhone the file cannot be reached and no surface exports it. A salvage
-  pass and an export of the set-aside file would cover it.
+  in the set-aside file. Once recreation succeeds, the fresh database
+  remembers the quarantine until the user has seen the notice. An
+  interruption between moving the file and recreating the database can
+  leave the preserved copy without a notice. On an iPhone the file cannot
+  be reached and no surface exports it. A durable notice, salvage pass and
+  export of the set-aside file are open.
 - A long restore on an iPhone can still be cut short. The import holds the
   store while the system allows background time, about half a minute after
   the app is left; past that later records can fail. Portable task restore

@@ -14,6 +14,74 @@ import Testing
 @Suite(.serialized)
 struct DatabaseSuspensionLeaseTests {
   @Test
+  func suspendedColdReadCreatesNeitherDatabaseNorLock() async throws {
+    try await withManagedFixture { service, database in
+      let state = DatabaseSuspension.State { _ in }
+      try await DatabaseSuspension.$stateOverride.withValue(state) {
+        DatabaseSuspension.suspend()
+        await expectSuspended { try await service.getPreference(key: "theme") }
+        #expect(!FileManager.default.fileExists(atPath: database.path))
+        #expect(!FileManager.default.fileExists(atPath: database.path + ".storage-lock"))
+        #expect(state.operations.waitUntilIdle(deadline: Date()))
+
+        DatabaseSuspension.resume()
+        let theme = try await service.getPreference(key: "theme")
+        #expect(theme == nil)
+        #expect(FileManager.default.fileExists(atPath: database.path))
+      }
+    }
+  }
+
+  @Test
+  func suspendedFirstWriteDoesNotCreateIdentityLock() async throws {
+    try await withManagedFixture { service, database in
+      _ = try await service.getPreference(key: "theme")
+      let lock = database.path + ".install-identity-lock"
+      #expect(!FileManager.default.fileExists(atPath: lock))
+      let state = DatabaseSuspension.State { _ in }
+      try await DatabaseSuspension.$stateOverride.withValue(state) {
+        DatabaseSuspension.suspend()
+        await expectSuspended { try await service.setPreference(key: "theme", value: "system") }
+        #expect(!FileManager.default.fileExists(atPath: lock))
+        #expect(state.operations.waitUntilIdle(deadline: Date()))
+
+        DatabaseSuspension.resume()
+        _ = try await service.setPreference(key: "theme", value: "system")
+        let theme = try await service.getPreference(key: "theme")
+        #expect(theme == "\"system\"")
+      }
+    }
+  }
+
+  @Test
+  func suspensionAfterOpenFaultDefersQuarantine() async throws {
+    try await withManagedFixture { service, database in
+      try FileManager.default.createDirectory(
+        at: database.deletingLastPathComponent(), withIntermediateDirectories: true)
+      let damaged = Data("not a database".utf8)
+      try damaged.write(to: database)
+      let state = DatabaseSuspension.State { _ in }
+      try await DatabaseSuspension.$stateOverride.withValue(state) {
+        await SwiftLorvexCoreService.$beforeManagedQuarantineRecoveryForTesting.withValue({
+          #expect(!state.operations.waitUntilIdle(deadline: Date()))
+          DatabaseSuspension.suspend()
+        }) {
+          await expectSuspended { try await service.getPreference(key: "theme") }
+        }
+        let bytes = try Data(contentsOf: database)
+        #expect(bytes == damaged)
+        #expect(ManagedStorageGeneration.read(forDatabase: database.path) == nil)
+        #expect(state.operations.waitUntilIdle(deadline: Date()))
+
+        DatabaseSuspension.resume()
+        let theme = try await service.getPreference(key: "theme")
+        #expect(theme == nil)
+        #expect(ManagedStorageGeneration.read(forDatabase: database.path) == 1)
+      }
+    }
+  }
+
+  @Test
   func managedWorkIsRefusedWithoutTheLeaseWhileSuspendedAndRunsAfterwards() async throws {
     let fm = FileManager.default
     let root = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -119,13 +187,35 @@ struct DatabaseSuspensionLeaseTests {
       #expect(!DatabaseSuspension.isSuspended)
       DatabaseSuspension.suspend()
       #expect(DatabaseSuspension.isSuspended)
-      DatabaseSuspension.suspendConnectionOpenedWhileSuspended()
       DatabaseSuspension.resume()
       #expect(!DatabaseSuspension.isSuspended)
-      DatabaseSuspension.suspendConnectionOpenedWhileSuspended()
     }
-    #expect(
-      posted.withLock { $0 }
-        == [Database.suspendNotification, Database.suspendNotification, Database.resumeNotification])
+    #expect(posted.withLock { $0 } == [Database.suspendNotification, Database.resumeNotification])
+  }
+
+  private func withManagedFixture(
+    _ body: (SwiftLorvexCoreService, URL) async throws -> Void
+  ) async throws {
+    let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let data = root.appending(path: "AppSupport")
+    let env = InMemoryDbLocatorEnv(dataDir: data.path, homeDir: root.path, platform: .current)
+    try await SwiftLorvexCoreService.$dbLocatorEnvironmentOverride.withValue(env) {
+      let service = SwiftLorvexCoreService(databasePath: nil)
+      let path = try SwiftLorvexCoreService.managedDatabasePath()
+      try await body(service, URL(fileURLWithPath: path))
+    }
+  }
+
+  private func expectSuspended<T>(_ body: () async throws -> T) async {
+    do {
+      _ = try await body()
+      Issue.record("database work ran after suspension")
+    } catch let error as DatabaseError {
+      #expect(error.resultCode == .SQLITE_ABORT)
+    } catch {
+      Issue.record("unexpected error \(error)")
+    }
   }
 }

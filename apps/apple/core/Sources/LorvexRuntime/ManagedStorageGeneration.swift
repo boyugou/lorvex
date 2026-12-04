@@ -143,7 +143,7 @@ public enum ManagedStorageGeneration {
       throw ResetError.lockUnavailable("the lock file could not be created")
     }
     defer { lock.release() }
-    guard ManagedStorageLock.acquire(lock, mode: .exclusive, configuration: lockConfiguration)
+    guard try ManagedStorageLock.acquire(lock, mode: .exclusive, configuration: lockConfiguration)
     else {
       throw ResetError.lockUnavailable("held by another process")
     }
@@ -232,7 +232,7 @@ public enum ManagedStorageGeneration {
       throw ResetError.lockUnavailable("the lock file could not be created")
     }
     defer { lock.release() }
-    guard ManagedStorageLock.acquire(lock, mode: .shared, configuration: lockConfiguration) else {
+    guard try ManagedStorageLock.acquire(lock, mode: .shared, configuration: lockConfiguration) else {
       throw ResetError.lockUnavailable("held exclusively by a factory reset")
     }
     return try body()
@@ -295,7 +295,7 @@ public enum ManagedStorageGeneration {
       throw ResetError.lockUnavailable("the lock file could not be created")
     }
     defer { lock.release() }
-    guard ManagedStorageLock.acquire(lock, mode: .exclusive, configuration: lockConfiguration)
+    guard try ManagedStorageLock.acquire(lock, mode: .exclusive, configuration: lockConfiguration)
     else {
       throw ResetError.lockUnavailable("held by another storage-lifecycle operation")
     }

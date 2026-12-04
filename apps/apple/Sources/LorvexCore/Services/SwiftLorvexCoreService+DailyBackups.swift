@@ -76,9 +76,9 @@ extension SwiftLorvexCoreService: LorvexDailyBackupServicing {
     // suspension either waits for it or refuses it.
     DatabaseSuspension.operationWillBegin()
     defer { DatabaseSuspension.operationDidEnd() }
-    if DatabaseSuspension.isSuspended { throw DatabaseSuspension.suspendedError }
+    try DatabaseSuspension.requireActive()
     let published = try ManagedStorageGeneration.withSharedCutoverLock(
-      forDatabase: databasePath
+      forDatabase: databasePath, lockConfiguration: DatabaseSuspension.storageLockConfiguration
     ) { () throws -> Bool in
       guard ManagedStorageGeneration.read(forDatabase: databasePath) == generation else {
         return false

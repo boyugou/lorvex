@@ -49,7 +49,12 @@ extension SwiftLorvexCoreService {
     // as absent — would spuriously rotate, churning the device identity. Under
     // the lock the loser blocks until the winner publishes the marker, then reads
     // it and takes the ordinary-reopen no-op path below.
-    return try ManagedInstallIdentity.withMintLock(forDatabase: managedPath) {
+    DatabaseSuspension.operationWillBegin()
+    defer { DatabaseSuspension.operationDidEnd() }
+    try DatabaseSuspension.requireActive()
+    return try ManagedInstallIdentity.withMintLock(
+      forDatabase: managedPath, lockConfiguration: DatabaseSuspension.storageLockConfiguration
+    ) {
       // Lock order is deliberately mint lock OUTERMOST, shared cutover lease
       // INNERMOST. Keep the lease through marker publication: if reset could
       // delete the freshly-stamped DB after the transaction but before this

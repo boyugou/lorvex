@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import LorvexStore
+import Synchronization
 import XCTest
 
 @testable import LorvexRuntime
@@ -166,7 +167,7 @@ final class ManagedStorageCutoverTests: XCTestCase {
       ManagedStorageLock.FileLock(
         path: ManagedStorageLock.lockFilePath(forDatabase: targetDbPath)))
     defer { reset.release() }
-    XCTAssertTrue(ManagedStorageLock.acquire(reset, mode: .exclusive, configuration: shortLock))
+    XCTAssertTrue(try ManagedStorageLock.acquire(reset, mode: .exclusive, configuration: shortLock))
 
     var bodyRan = false
     XCTAssertThrowsError(
@@ -178,6 +179,31 @@ final class ManagedStorageCutoverTests: XCTestCase {
       }
     }
     XCTAssertFalse(bodyRan, "the opener ran its body unguarded while a reset held the exclusive lock")
+  }
+
+  func testWaitingLockCanBeInterruptedBeforeItsTimeout() throws {
+    struct Interrupted: Error {}
+    let attempts = Mutex(0)
+    let configuration = ManagedStorageLock.LockConfiguration(
+      acquireTimeout: 0.3, retryInterval: 0.001,
+      checkAvailability: {
+        let count = attempts.withLock { count in
+          count += 1
+          return count
+        }
+        if count == 2 { throw Interrupted() }
+      })
+    try ManagedStorageGeneration.withExclusiveCutoverLock(forDatabase: targetDbPath) { _ in
+      XCTAssertThrowsError(try ManagedStorageGeneration.withSharedCutoverLock(
+        forDatabase: targetDbPath, lockConfiguration: configuration
+      ) {
+        XCTFail("A cancelled waiter must never run its body")
+      }) { error in
+        XCTAssertTrue(error is Interrupted, "\(error)")
+      }
+    }
+    XCTAssertEqual(attempts.withLock { $0 }, 2)
+    XCTAssertEqual(try ManagedStorageGeneration.resetDatabase(atPath: targetDbPath), 1)
   }
 
   /// A torn (present-but-unparseable) marker must fail the reset closed rather

@@ -24,10 +24,16 @@ public enum ManagedStorageLock {
   public struct LockConfiguration: Sendable {
     public var acquireTimeout: TimeInterval
     public var retryInterval: TimeInterval
+    /// A caller can stop waiting when its host can no longer use storage.
+    public var checkAvailability: (@Sendable () throws -> Void)?
 
-    public init(acquireTimeout: TimeInterval = 20, retryInterval: TimeInterval = 0.05) {
+    public init(
+      acquireTimeout: TimeInterval = 20, retryInterval: TimeInterval = 0.05,
+      checkAvailability: (@Sendable () throws -> Void)? = nil
+    ) {
       self.acquireTimeout = acquireTimeout
       self.retryInterval = retryInterval
+      self.checkAvailability = checkAvailability
     }
   }
 
@@ -44,14 +50,16 @@ public enum ManagedStorageLock {
   }
 
   /// Non-blocking `flock` attempts retried until `configuration.acquireTimeout`
-  /// elapses. Polling (instead of a blocking `flock`) keeps the wait bounded
-  /// and interruption-free on this synchronous open path.
+  /// elapses. Check host availability before each attempt and again after
+  /// acquisition, so the caller can release the lock without entering its body.
   static func acquire(
     _ lock: FileLock, mode: LockMode, configuration: LockConfiguration
-  ) -> Bool {
+  ) throws -> Bool {
     let deadline = DispatchTime.now() + configuration.acquireTimeout
     while true {
+      try configuration.checkAvailability?()
       if lock.tryLock(operation: mode.operation) {
+        try configuration.checkAvailability?()
         return true
       }
       guard DispatchTime.now() < deadline else {

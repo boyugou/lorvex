@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import LorvexRuntime
 import Synchronization
 
 /// Releases the managed store's file locks for as long as the host process is
@@ -25,13 +26,11 @@ import Synchronization
 /// not suspend this way (macOS) need neither; the notifications are simply
 /// never posted and every connection behaves as if this type did not exist.
 ///
-/// Suspension is a flag on each open connection, not on the process. A
-/// connection that was open when ``suspend()`` was posted stays suspended until
-/// a ``resume()``, and a connection opened afterwards starts resumed. Work that
-/// the system starts in a backgrounded process through a cached service — an
-/// App Intent, a notification action — can therefore find its connection
-/// suspended; ``withBackgroundAccess(_:)`` is how such work takes the store
-/// back.
+/// A process-wide flag refuses new opens and lock acquisitions. Open
+/// connections also observe suspension so they can interrupt running SQLite
+/// statements. Work started by the system in a backgrounded process — an App
+/// Intent or a notification action — uses ``withBackgroundAccess(_:)`` to
+/// resume the store for the duration of that work.
 public enum DatabaseSuspension {
   /// The suspended flag and how a change of it reaches the open connections.
   /// There is one for the process; a test binds its own (``stateOverride``) so it
@@ -44,9 +43,8 @@ public enum DatabaseSuspension {
     /// suspended.
     let suspended = Mutex<Bool>(false)
     let post: @Sendable (Notification.Name) -> Void
-    /// Counts the store operations in flight, each holding the storage lock
-    /// and whatever SQLite locks its statements took, and wakes a waiter when
-    /// the last one ends.
+    /// Counts open, maintenance and transaction work from before it can
+    /// acquire an App Group lock until it has released those locks.
     let operations = OperationGate()
 
     init(post: @escaping @Sendable (Notification.Name) -> Void) { self.post = post }
@@ -138,23 +136,23 @@ public enum DatabaseSuspension {
   /// its locks are released.
   public static func operationDidEnd() { state.operations.leave() }
 
+  static func requireActive() throws {
+    if isSuspended { throw suspendedError }
+  }
+
+  /// A wait for an App Group lock must stop when its host suspends. In
+  /// particular, a writer waiting for the cutover lock may already hold
+  /// the outer install-identity lock.
+  static var storageLockConfiguration: ManagedStorageLock.LockConfiguration {
+    .init(checkAvailability: requireActive)
+  }
+
   /// Let the managed store acquire database locks again. Idempotent, and
   /// required before database work that follows a ``suspend()``.
   public static func resume() {
     let state = state
     state.suspended.withLock { $0 = false }
     state.post(Database.resumeNotification)
-  }
-
-  /// Suspends the connection a store has just opened when the process is
-  /// already suspended. A connection starts resumed, so one opened by a
-  /// background launch (a push, a task, a watch message) after ``suspend()`` would
-  /// otherwise take locks the system may suspend the process on.
-  static func suspendConnectionOpenedWhileSuspended() {
-    let state = state
-    if state.suspended.withLock({ $0 }) {
-      state.post(Database.suspendNotification)
-    }
   }
 
   /// The error database work meets, without taking any lock, while the store is

@@ -93,7 +93,7 @@ public enum ManagedInstallIdentity {
       throw LockError.lockUnavailable("the lock file could not be created")
     }
     defer { lock.release() }
-    guard ManagedStorageLock.acquire(lock, mode: .exclusive, configuration: lockConfiguration)
+    guard try ManagedStorageLock.acquire(lock, mode: .exclusive, configuration: lockConfiguration)
     else {
       throw LockError.lockUnavailable("held by another process")
     }

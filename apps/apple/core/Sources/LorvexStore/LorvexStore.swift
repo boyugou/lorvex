@@ -159,27 +159,30 @@ public final class LorvexStore: @unchecked Sendable {
   /// already recreated a healthy file in the window is found healthy and never
   /// moved. A non-recoverable fault (checksum mismatch, downgrade, a
   /// transient/environmental error) re-throws regardless of this flag.
+  /// `checkAvailability` lets a suspending host refuse a new connection or
+  /// schema work before the connection can observe its suspend notifications.
   public static func open(
     at url: URL, schemaSQL: String, schemaChecksum: String? = nil,
     migrations: [SchemaMigration] = [], managed: Bool = false,
-    onFaultQuarantine: Bool = true
+    onFaultQuarantine: Bool = true, checkAvailability: (() throws -> Void)? = nil
   ) throws
     -> LorvexStore
   {
     do {
       return try openOnce(
         at: url, schemaSQL: schemaSQL, schemaChecksum: schemaChecksum, migrations: migrations,
-        managed: managed)
+        managed: managed, checkAvailability: checkAvailability)
     } catch {
       guard onFaultQuarantine,
         shouldQuarantineAndRecreate(error),
         FileManager.default.fileExists(atPath: url.path)
       else { throw error }
+      try checkAvailability?()
       let reason = describe(error)
       let backupURL = try quarantineDatabaseFile(at: url)
       let store = try openOnce(
         at: url, schemaSQL: schemaSQL, schemaChecksum: schemaChecksum, migrations: migrations,
-        managed: managed)
+        managed: managed, checkAvailability: checkAvailability)
       store.recovery = DatabaseRecovery(backupURL: backupURL, reason: reason)
       return store
     }
@@ -195,7 +198,7 @@ public final class LorvexStore: @unchecked Sendable {
   /// dev-injected stores, which carry no managed self-heal contract.
   private static func openOnce(
     at url: URL, schemaSQL: String, schemaChecksum: String?, migrations: [SchemaMigration],
-    managed: Bool
+    managed: Bool, checkAvailability: (() throws -> Void)?
   ) throws
     -> LorvexStore
   {
@@ -219,7 +222,11 @@ public final class LorvexStore: @unchecked Sendable {
     // never post the notification are unaffected.
     config.observesSuspensionNotifications = true
     registerSearchFunctions(in: &config)
+    try checkAvailability?()
     let queue = try DatabaseQueue(path: url.path, configuration: config)
+    // DatabaseQueue registers its observers at the end of initialization. If
+    // suspension was posted during that window, the new queue missed it.
+    try checkAvailability?()
     try applySchema(
       queue, sql: schemaSQL, schemaChecksum: schemaChecksum, migrations: migrations,
       managed: managed)

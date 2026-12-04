@@ -115,6 +115,9 @@ enum SchemaMigrationRunner {
         // transaction into the caller's autocommit context).
         try? db.execute(sql: "ROLLBACK")
         if error is LorvexStore.SchemaMismatch { throw error }
+        if let databaseError = error as? DatabaseError, databaseError.isInterruptionError {
+          throw databaseError
+        }
         throw LorvexStore.SchemaMigrationFailed(
           version: migration.version, name: migration.name, underlying: error)
       }

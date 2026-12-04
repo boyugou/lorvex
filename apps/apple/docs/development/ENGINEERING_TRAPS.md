@@ -115,9 +115,13 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   Group container, and the database is such a file. So a process that is
   suspended, or launched in the background, takes no database lock:
   `DatabaseSuspension` keeps a process-wide flag besides the per-connection one
-  (a connection opened after `suspend()` starts suspended, and the cutover
-  lease, a `flock`, is refused before it is taken), and a suspended queue
-  throws `SQLITE_ABORT`. The cold-launch refresh in the root view skips itself
+  so a suspended process refuses lazy opens, install identity resolution and
+  cutover leases before they acquire locks. Those operations count toward the
+  suspension wait, and a contended `flock` exits its retry loop on suspension.
+  After registering the new connection for suspension notifications, the
+  opener checks availability again before applying the schema. The store
+  reports `SQLITE_ABORT` so callers can retry on resume.
+  The cold-launch refresh in the root view skips itself
   while suspended; the scene turning active resumes and refreshes. App Intents
   and notification actions that run in a backgrounded process wrap their work in
   `DatabaseSuspension.withBackgroundAccess(_:)` and report success only after

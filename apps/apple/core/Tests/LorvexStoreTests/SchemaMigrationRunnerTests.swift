@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import Synchronization
 import XCTest
 
 @testable import LorvexStore
@@ -31,6 +32,62 @@ final class SchemaMigrationRunnerTests: XCTestCase {
   /// `schema/migrations/checksums.lock` pins.
   private func checksum(_ sql: String) -> String {
     MigrationSqlChecksum.hexDigest(sql)
+  }
+
+  func testInterruptedOpenDoesNotStartSchemaSetup() throws {
+    struct OpeningInterrupted: Error {}
+    let url = tempDatabaseURL()
+    defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+    try FileManager.default.createDirectory(
+      at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let schema = try loadSchema()
+    var checks = 0
+    let checkAvailability = {
+      checks += 1
+      if checks == 2 { throw OpeningInterrupted() }
+    }
+    XCTAssertThrowsError(
+      try LorvexStore.open(
+        at: url, schemaSQL: schema, schemaChecksum: checksum(schema), managed: true,
+        checkAvailability: checkAvailability)
+    ) { error in
+      XCTAssertTrue(error is OpeningInterrupted, "\(error)")
+    }
+    XCTAssertEqual(checks, 2)
+    let queue = try DatabaseQueue(path: url.path)
+    try queue.read { db in
+      XCTAssertFalse(try db.tableExists("schema_migrations"))
+      XCTAssertFalse(try db.tableExists("tasks"))
+    }
+    try queue.close()
+    let reopened = try LorvexStore.open(
+      at: url, schemaSQL: schema, schemaChecksum: checksum(schema), managed: true)
+    XCTAssertNil(reopened.recovery)
+  }
+
+  func testInterruptedMigrationRollsBackAndCanRetry() throws {
+    let store = try LorvexStore.openInMemory(schemaSQL: loadSchema())
+    let interrupted = Mutex(true)
+    let step = LorvexStore.SchemaMigration(
+      version: v2.version, name: v2.name, sql: v2.sql + " SELECT check_migration_availability();")
+    try store.writer.writeWithoutTransaction { db in
+      let check = DatabaseFunction("check_migration_availability", argumentCount: 0) { _ in
+        if interrupted.withLock({ $0 }) { throw DatabaseError(resultCode: .SQLITE_INTERRUPT) }
+        return nil
+      }
+      db.add(function: check)
+      let versionQuery = "SELECT version FROM schema_migrations WHERE version = 2"
+      XCTAssertThrowsError(try SchemaMigrationRunner.run(db, migrations: [step])) { error in
+        XCTAssertEqual((error as? DatabaseError)?.resultCode, .SQLITE_INTERRUPT)
+      }
+      XCTAssertFalse(try db.tableExists("widgets"))
+      XCTAssertNil(try Int.fetchOne(db, sql: versionQuery))
+
+      interrupted.withLock { $0 = false }
+      try SchemaMigrationRunner.run(db, migrations: [step])
+      XCTAssertTrue(try db.tableExists("widgets"))
+      XCTAssertEqual(try Int.fetchOne(db, sql: versionQuery), 2)
+    }
   }
 
   /// The current shipping configuration: an empty ladder on a baseline-schema

@@ -31,8 +31,6 @@ person living with the app, and then a decision.
   ([build 172](docs/releases/1.0.0-172.md)): whether it replaces trips to
   Calendar, and whether suggested times should be drawn on it as draft
   blocks.
-- The Medium Today widget has no room for the day's calendar events beside
-  its two rows: whether it should show the next event in place of a row.
 - Siri working with tasks ([build 173](docs/releases/1.0.0-173.md)), on a
   device where Siri AI is available: whether Siri picks Lorvex for a request
   that names it; whether a day given to Siri should be the planned day, as
@@ -695,8 +693,8 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
 
 ## Waiting on the owner
 
-- Decisions: dark and tinted app-icon art, a Share extension, and the App
-  Store "Differentiate Without Color Alone" claim.
+- Decisions: a Share extension and the App Store "Differentiate Without Color
+  Alone" claim.
 - The App Store listing, on hold until the owner resumes it. The listing
   (`apps/apple/docs/APP_STORE_METADATA.md`) carries its name, subtitle,
   description, and keywords in App Store Connect for every shipped language

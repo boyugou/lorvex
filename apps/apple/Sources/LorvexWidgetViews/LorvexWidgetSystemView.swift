@@ -39,9 +39,9 @@ enum SystemWidgetLayout {
 /// today. The briefing keeps up to three lines, whole where it fits them; the
 /// rows are as many as the height left holds, and the ones that give way (to
 /// the briefing or to a larger text size) are counted by the foot line's "N
-/// more today" instead of the foot line being clipped. Under its tasks, large
-/// lists the day's calendar events still ahead, which give way to the first
-/// two tasks but not to the ones after them.
+/// more today" instead of the foot line being clipped. Medium keeps one
+/// calendar event beside the most relevant tasks. Large lists the day's
+/// calendar events still ahead and prioritizes the first two task rows.
 struct SystemWidgetView: View {
   let model: WidgetRenderModel
   let layout: SystemWidgetLayout
@@ -60,7 +60,7 @@ struct SystemWidgetView: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       if model.state == .fallback {
         unavailable
-      } else if model.lead != nil || model.remainingCount > 0 {
+      } else if model.remainingCount > 0 || !model.eventRows.isEmpty {
         leadContent(model.lead, briefing: metrics.showsBriefing ? model.briefing : nil)
       } else {
         allClear
@@ -100,7 +100,7 @@ struct SystemWidgetView: View {
           lead: lead, label: layout == .large ? nil : model.headline,
           ringDiameter: layout.ringDiameter, titleFont: layout.titleFont,
           titleLines: layout.titleLines)
-      } else {
+      } else if layout == .medium || model.remainingCount > 0 {
         dayHeader
       }
       // The candidates, most rows first, are static, as the rows in each
@@ -110,7 +110,15 @@ struct SystemWidgetView: View {
       let rowCount = model.taskRows.count
       let events = model.eventRows.count
       ViewThatFits(in: .vertical) {
-        if events > 0 {
+        if events > 0, layout == .medium {
+          nextRowsAndFoot(showing: min(rowCount, 2), events: 1)
+          if rowCount > 1 {
+            nextRowsAndFoot(showing: 1, events: 1)
+          }
+          if rowCount > 0 {
+            nextRowsAndFoot(showing: 0, events: 1)
+          }
+        } else if events > 0 {
           // The day's events stay while two tasks fit above them: tasks past
           // the second give way first, counted by the foot line, since an
           // event is a fixed commitment and those tasks come later in
@@ -174,8 +182,11 @@ struct SystemWidgetView: View {
         .padding(.top, count > 0 ? LorvexDesign.Spacing.sm : 0)
       }
       Spacer(minLength: 0)
-      WidgetFootLine(model: model, showsDone: layout == .large, shownRowCount: count)
-        .padding(.top, LorvexDesign.Spacing.xxs)
+      WidgetFootLine(
+        model: model, showsDone: layout == .large || model.remainingCount == 0,
+        shownRowCount: count
+      )
+      .padding(.top, LorvexDesign.Spacing.xxs)
     }
   }
 

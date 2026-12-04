@@ -3,7 +3,7 @@ import LorvexWidgetKitSupport
 import SwiftUI
 import WidgetKit
 
-/// One of the day's calendar events under the large Today widget's tasks, as
+/// One of the day's calendar events under the Today widget's tasks, as
 /// the app's schedule draws an event: a thin bar in the event's color where a
 /// task has its circle, since an event is not the person's to complete, then
 /// its title, and its time at the trailing edge in the column a task's time

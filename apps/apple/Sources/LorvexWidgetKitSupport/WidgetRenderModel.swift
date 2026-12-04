@@ -45,9 +45,13 @@ public enum WidgetFamilyKind: Equatable, Sendable {
 
 extension WidgetFamilyKind {
   /// How many of the day's calendar events still ahead the family lists
-  /// under its tasks, at most: only the large family has room for them.
+  /// under its tasks, at most.
   public var maxEventRows: Int {
-    self == .systemLarge ? 3 : 0
+    switch self {
+    case .systemMedium: 1
+    case .systemLarge: 3
+    default: 0
+    }
   }
 }
 
@@ -195,8 +199,8 @@ public struct WidgetRenderModel: Equatable, Sendable {
   /// Every task after `lead`, uncapped, so a family without rows can still say
   /// "2 more today".
   public let upcomingCount: Int
-  /// The day's calendar events the clock has not cleared, in the agenda's
-  /// order, capped at the family's ``WidgetFamilyKind/maxEventRows``.
+  /// The day's calendar events the clock has not cleared, capped at the
+  /// family's ``WidgetFamilyKind/maxEventRows``. Medium prefers a timed event.
   public let eventRows: [WidgetEventRenderRow]
   /// How many tasks are left ("4 left today"), for a family that has tasks
   /// left but no lead to show.

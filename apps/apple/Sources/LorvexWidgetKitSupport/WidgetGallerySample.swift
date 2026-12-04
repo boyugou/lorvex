@@ -96,6 +96,14 @@
       model(finishedSnapshot, family: family, at: runningClock)
     }
 
+    /// The tasks are done but the day's calendar still has events.
+    public static func eventsOnlyModel(_ family: WidgetFamilyKind) -> WidgetRenderModel {
+      let snapshot = WidgetSnapshot(
+        generatedAt: finishedSnapshot.generatedAt, timezone: finishedSnapshot.timezone,
+        stats: finishedSnapshot.stats, briefing: nil, tasks: [], events: events)
+      return model(snapshot, family: family, at: runningClock)
+    }
+
     /// Three of eight done, five left on Today.
     public static var progressSnapshot: WidgetSnapshot {
       WidgetSnapshot(

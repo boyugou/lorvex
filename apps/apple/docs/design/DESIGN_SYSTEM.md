@@ -534,7 +534,11 @@ that hides two items behind an extra hover.
   configured Today widget shows, "Habits", "Progress"), except where the lead
   task's ring or the all-clear seal stands at the top-left of the small Today
   widget. A task's circle completes it in place and takes its priority's
-  tint; the lead's ring fills while its time runs. Widget buttons are
+  tint; the lead's ring fills while its time runs. Medium Today keeps a row
+  for the current or next timed event, or an all-day event when no timed
+  event remains. Large Today keeps its agenda order. Both show the agenda
+  when it is the only thing left on Today. A widget scoped to a list shows
+  that list's tasks. Widget buttons are
   `.plain`: on macOS the borderless style is an AppKit control, which WidgetKit
   cannot draw, so a widget would show its unsupported-view placeholder.
 

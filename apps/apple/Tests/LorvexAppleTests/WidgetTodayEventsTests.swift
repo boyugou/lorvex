@@ -7,9 +7,8 @@ import Testing
 @testable import LorvexMobile
 @testable import LorvexWidgetKitSupport
 
-/// The large Today widget lists the day's calendar events still ahead under
-/// its tasks, as the app's schedule reads them: an all-day event first, then
-/// by start, each gone once it ends.
+/// Today widgets draw calendar events that are still ahead, even when there
+/// are no tasks left.
 @Suite("Today widget events")
 struct WidgetTodayEventsTests {
   private static let day = "2026-06-30"
@@ -223,7 +222,40 @@ struct WidgetTodayEventsTests {
     let evening = Self.model(snapshot, at: "21:00")
     #expect(evening.eventRows.map(\.id) == ["holiday"], "each timed event left once it ended")
 
-    #expect(Self.model(snapshot, at: "09:05", family: .systemMedium).eventRows.isEmpty)
+    #expect(Self.model(snapshot, at: "09:05", family: .systemSmall).eventRows.isEmpty)
+  }
+
+  @Test("the medium widget picks one timed event and then falls back to an all-day event")
+  func mediumEventRow() {
+    let snapshot = Self.snapshot(events: [
+      Self.event("holiday"),
+      Self.event("standup", start: 540, end: 555),
+      Self.event("review", start: 840, end: 900),
+    ])
+    let upcoming = Self.model(snapshot, at: "08:30", family: .systemMedium)
+    #expect(upcoming.eventRows.map(\.id) == ["standup"])
+    #expect(upcoming.eventRows.first?.tone == .plain)
+
+    let running = Self.model(snapshot, at: "09:05", family: .systemMedium)
+    #expect(running.eventRows.map(\.id) == ["standup"])
+    #expect(running.eventRows.first?.tone == .running)
+    #expect(Self.model(snapshot, at: "09:15", family: .systemMedium).eventRows.map(\.id) == ["review"])
+    #expect(Self.model(snapshot, at: "15:00", family: .systemMedium).eventRows.map(\.id) == ["holiday"])
+  }
+
+  @Test("a day with only a remaining event is content until the event ends")
+  func eventOnlyDay() {
+    let snapshot = Self.snapshot(events: [Self.event("review", start: 840, end: 900)])
+    for family in [WidgetFamilyKind.systemMedium, .systemLarge] {
+      let before = Self.model(snapshot, at: "13:00", family: family)
+      #expect(before.state == .content)
+      #expect(before.remainingCount == 0)
+      #expect(before.eventRows.map(\.id) == ["review"])
+
+      let after = Self.model(snapshot, at: "15:00", family: family)
+      #expect(after.state == .empty)
+      #expect(after.eventRows.isEmpty)
+    }
   }
 
   @Test("the widget redraws when an event starts and when it ends")

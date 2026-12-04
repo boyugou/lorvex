@@ -50,12 +50,13 @@ public struct WidgetRenderModelBuilder: Sendable {
     let upcomingCount = max(
       glance.rest.count, snapshot.stats.todayCount - (glance.lead == nil ? 0 : 1))
     let remainingCount = upcomingCount + (glance.lead == nil ? 0 : 1)
+    let events = Self.eventRows(snapshot.events, family: family, nowMinutes: nowMinutes)
     let state: WidgetRenderState =
       switch freshness {
       case .stale:
         .stale
       case .fresh, .warning, .unknownTimestamp:
-        remainingCount == 0 ? .empty : .content
+        remainingCount == 0 && events.isEmpty ? .empty : .content
       }
     let briefing = snapshot.briefing?.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -71,13 +72,23 @@ public struct WidgetRenderModelBuilder: Sendable {
       lead: lead,
       taskRows: rows,
       upcomingCount: upcomingCount,
-      eventRows: snapshot.events.filter { !$0.hasEnded(at: nowMinutes) }
-        .prefix(family.maxEventRows).map { Self.eventRow($0, nowMinutes: nowMinutes) },
+      eventRows: events,
       dayLeft: remainingCount > 0 ? Self.dayLeft(remainingCount) : nil,
       dayWork: remainingCount > 0 ? Self.dayWork(glance.workMinutes) : nil,
       urlString: family == .accessoryInline
         ? (lead?.urlString ?? Self.todayURLString) : Self.todayURLString
     )
+  }
+
+  private static func eventRows(
+    _ events: [WidgetSnapshot.TodayEvent], family: WidgetFamilyKind, nowMinutes: Int
+  ) -> [WidgetEventRenderRow] {
+    guard family.maxEventRows > 0 else { return [] }
+    let agenda = events.lazy.filter { !$0.hasEnded(at: nowMinutes) }
+    if family == .systemMedium, let timed = agenda.first(where: { !$0.isAllDay }) {
+      return [eventRow(timed, nowMinutes: nowMinutes)]
+    }
+    return agenda.prefix(family.maxEventRows).map { eventRow($0, nowMinutes: nowMinutes) }
   }
 
   /// "4 left today".

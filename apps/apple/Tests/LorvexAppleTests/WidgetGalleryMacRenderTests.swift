@@ -97,6 +97,18 @@
               }
             })
         ),
+        (
+          "events-only",
+          AnyView(
+            HStack(alignment: .top, spacing: 18) {
+              cell("medium", Self.medium) {
+                LorvexWidgetView(model: Sample.eventsOnlyModel(.systemMedium))
+              }
+              cell("large", Self.large) {
+                LorvexWidgetView(model: Sample.eventsOnlyModel(.systemLarge))
+              }
+            })
+        ),
       ]
     }
 

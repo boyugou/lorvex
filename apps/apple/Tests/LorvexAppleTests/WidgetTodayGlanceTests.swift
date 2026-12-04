@@ -109,4 +109,67 @@ struct WidgetTodayGlanceTests {
       WidgetTodayGlance.changeDates(tasks: [task("loose")], from: now, until: until, timezoneName: "UTC")
         .isEmpty)
   }
+
+  @Test("a repeated hour revisits the clock change and upcoming marks in absolute order")
+  func changeDatesThroughRepeatedHour() throws {
+    let formatter = ISO8601DateFormatter()
+    let now = try #require(formatter.date(from: "2026-11-01T08:55:00Z"))
+    let tasks = [task("repeat", start: "01:10", end: "01:30")]
+    let dates = WidgetTodayGlance.changeDates(
+      tasks: tasks, from: now, until: now.addingTimeInterval(3600),
+      timezoneName: "America/Los_Angeles")
+    #expect(dates.map(formatter.string(from:)) == [
+      "2026-11-01T09:00:00Z", "2026-11-01T09:10:00Z",
+      "2026-11-01T09:20:00Z", "2026-11-01T09:30:00Z",
+    ])
+
+    let afterClockChange = now.addingTimeInterval(8 * 60)
+    let laterDates = WidgetTodayGlance.changeDates(
+      tasks: tasks, from: afterClockChange, until: now.addingTimeInterval(3600),
+      timezoneName: "America/Los_Angeles")
+    #expect(laterDates == Array(dates.dropFirst()))
+  }
+
+  @Test("a half-hour clock change still resolves both occurrences of a wall time")
+  func changeDatesThroughRepeatedHalfHour() throws {
+    let formatter = ISO8601DateFormatter()
+    let now = try #require(formatter.date(from: "2026-04-04T14:55:00Z"))
+    let dates = WidgetTodayGlance.changeDates(
+      tasks: [task("repeat", start: "01:40", end: "01:55")],
+      from: now, until: now.addingTimeInterval(3600), timezoneName: "Australia/Lord_Howe")
+    #expect(dates.map(formatter.string(from:)) == [
+      "2026-04-04T15:00:00Z", "2026-04-04T15:10:00Z",
+      "2026-04-04T15:20:00Z", "2026-04-04T15:25:00Z",
+    ])
+  }
+
+  @Test("skipped clock times share one update and leave room for later entries")
+  func changeDatesThroughSkippedHour() throws {
+    let formatter = ISO8601DateFormatter()
+    let now = try #require(formatter.date(from: "2026-03-08T09:50:00Z"))
+    let dates = WidgetTodayGlance.changeDates(
+      tasks: [task("gap", start: "02:00", end: "03:20")],
+      from: now, until: now.addingTimeInterval(3600), timezoneName: "America/Los_Angeles",
+      limit: 3)
+    #expect(dates.map(formatter.string(from:)) == [
+      "2026-03-08T10:00:00Z", "2026-03-08T10:10:00Z", "2026-03-08T10:20:00Z",
+    ])
+  }
+
+  @Test("the old day's timeline ends at the same instant as its Smart Stack relevance")
+  func dayEndsWhenMidnightWasSkippedAtItsStart() throws {
+    let formatter = ISO8601DateFormatter()
+    let now = try #require(formatter.date(from: "2026-09-07T02:45:00Z"))
+    let end = try #require(formatter.date(from: "2026-09-07T03:00:00Z"))
+    let timezone = "America/Santiago"
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: timezone))
+    #expect(WidgetTimelineRefreshPolicy().nextLocalMidnight(after: now, calendar: calendar) == end)
+    let relevance = WidgetSmartStackRelevancePolicy.relevance(taskCount: 1, date: now, timezoneName: timezone)
+    #expect(relevance?.duration == 900)
+    let dates = WidgetTodayGlance.changeDates(
+      tasks: [task("end", start: "23:30", end: "24:00")],
+      from: now, until: end.addingTimeInterval(2 * 3600), timezoneName: timezone)
+    #expect(dates.map(formatter.string(from:)) == ["2026-09-07T02:50:00Z"])
+  }
 }

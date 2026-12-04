@@ -342,7 +342,10 @@ A productivity app earns its home screen with more than one widget.
   line that counts them. The Mac desktop widgets set the same layouts in
   macOS's larger text styles (`WidgetType`). The timeline carries an entry at every saved time's edge and every ten minutes
   inside one, and at each event's start and end, so the ring advances and a
-  finished event leaves between snapshot refreshes. The Lock
+  finished event leaves between snapshot refreshes. Today widgets and Watch
+  complications follow the workspace clock through offset changes. Timed
+  timelines include the clock change and both occurrences of a repeated time.
+  A reload is scheduled at the next day boundary. The Lock
   Screen accessoryCircular fills the lead's ring and holds its minutes left
   while its time runs, else holds how many tasks are left, with a checkmark
   once nothing is left; accessoryRectangular shows a small ring beside the

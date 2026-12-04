@@ -25,9 +25,8 @@ public enum WidgetSmartStackRelevancePolicy {
     if let timezoneName, let timezone = TimeZone(identifier: timezoneName) {
       calendar.timeZone = timezone
     }
-    let startOfDay = calendar.startOfDay(for: date)
-    let duration = calendar.date(byAdding: .day, value: 1, to: startOfDay)
-      .map { $0.timeIntervalSince(date) }
+    let duration = calendar.dateInterval(of: .day, for: date)
+      .map { $0.end.timeIntervalSince(date) }
       .flatMap { $0 > 0 ? $0 : nil }
     return WidgetSmartStackRelevance(score: score, duration: duration)
   }

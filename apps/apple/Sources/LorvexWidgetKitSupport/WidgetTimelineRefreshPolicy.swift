@@ -51,22 +51,16 @@ public struct WidgetTimelineRefreshPolicy: Equatable, Sendable {
     return max(Self.minimumIntervalSeconds, interval)
   }
 
-  /// The next local-calendar midnight strictly after `date`.
+  /// The start of the next local-calendar day after `date`.
   ///
   /// The widget snapshot bakes day-relative stats (due-today / overdue /
   /// completed-today) at the host's publish instant, so those numbers silently
   /// go stale the moment the local day rolls over. Scheduling a reload at the day
   /// boundary lets the widget pick up a freshly republished snapshot promptly
   /// instead of drifting until the next age-based refresh. `calendar` carries the
-  /// user's time zone, so this is DST- and time-zone-correct (00:00 is resolved on
-  /// the wall clock, not by adding a fixed 86 400 s).
+  /// product time zone and supplies the boundary even when midnight is skipped.
   public func nextLocalMidnight(after date: Date, calendar: Calendar) -> Date {
-    calendar.nextDate(
-      after: date,
-      matching: DateComponents(hour: 0, minute: 0, second: 0),
-      matchingPolicy: .nextTime,
-      direction: .forward
-    ) ?? calendar.startOfDay(for: date.addingTimeInterval(24 * 60 * 60))
+    calendar.dateInterval(of: .day, for: date)?.end ?? date.addingTimeInterval(24 * 60 * 60)
   }
 
   /// When WidgetKit should be asked to reload: whichever comes first, the

@@ -106,12 +106,13 @@ public struct WidgetTodayGlance: Equatable, Sendable {
     return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
   }
 
-  /// The instants after `date` and not after `until` at which a glance built
+  /// The instants on the same day after `date` and not after `until` at which a glance built
   /// from `tasks` and `events` changes: every saved time's start and end
   /// still ahead (the lead can change at each), plus a tick every
   /// `tickMinutes` inside each time so a running ring keeps filling, and each
   /// event's start and end still ahead, where its time turns to "Until" and
-  /// where it leaves. Sorted, unique, at most `limit` dates.
+  /// where it leaves. Also includes a clock change that can alter the glance
+  /// between saved times. Sorted, unique, at most `limit` dates.
   public static func changeDates(
     tasks: [WidgetSnapshot.TodayTask],
     events: [WidgetSnapshot.TodayEvent] = [],
@@ -124,36 +125,49 @@ public struct WidgetTodayGlance: Equatable, Sendable {
   ) -> [Date] {
     guard until > date, tickMinutes > 0, limit > 0 else { return [] }
     let calendar = Self.calendar(base, timezoneName: timezoneName)
-    let nowMinutes = minutes(at: date, timezoneName: timezoneName, calendar: base)
+    guard let day = calendar.dateInterval(of: .day, for: date) else { return [] }
+    let zone = calendar.timeZone
+    let transition = zone.nextDaylightSavingTimeTransition(after: day.start)
+      .flatMap { $0 < day.end ? $0 : nil }
+    // On a clock-change day even a wall time before the current clock may
+    // occur again. Resolve both occurrences, then filter by actual instant.
+    let floor = transition == nil ? minutes(at: date, timezoneName: nil, calendar: calendar) : -1
     var marks = Set<Int>()
     for task in tasks where task.isActionable {
       guard let time = time(of: task) else { continue }
-      var minute = time.lowerBound
-      while minute < time.upperBound {
-        if minute > nowMinutes { marks.insert(minute) }
-        minute += tickMinutes
+      for minute in stride(from: time.lowerBound, to: time.upperBound, by: tickMinutes) where minute > floor {
+        marks.insert(minute)
       }
-      if time.upperBound > nowMinutes { marks.insert(time.upperBound) }
+      if time.upperBound > floor { marks.insert(time.upperBound) }
     }
     for event in events {
       for minute in [event.startMinutes, event.endMinutes].compactMap({ $0 })
-      where minute > nowMinutes {
+      where minute > floor {
         marks.insert(minute)
       }
     }
-    let startOfDay = calendar.startOfDay(for: date)
-    let dates = marks.sorted().compactMap { minute -> Date? in
-      let instant: Date?
-      if minute >= 24 * 60 {
-        instant = calendar.date(byAdding: .day, value: 1, to: startOfDay)
-      } else {
-        instant = calendar.date(
-          bySettingHour: minute / 60, minute: minute % 60, second: 0, of: startOfDay)
+    guard !marks.isEmpty else { return [] }
+
+    let startOffset = zone.secondsFromGMT(for: day.start)
+    let startClock = calendar.dateComponents([.hour, .minute, .second], from: day.start)
+    let startClockSeconds = (startClock.hour ?? 0) * 3600
+      + (startClock.minute ?? 0) * 60 + (startClock.second ?? 0)
+    let midnightAtStartOffset = day.start.addingTimeInterval(-Double(startClockSeconds))
+    // Resolve each clock mark under the offsets in effect on this day. A
+    // skipped mark has no matching offset and a repeated mark can match both.
+    let offsets = transition.map { [startOffset, zone.secondsFromGMT(for: $0)] } ?? [startOffset]
+    var dates = Set<Date>()
+    if let transition { dates.insert(transition) }
+    for minute in marks where minute < 24 * 60 {
+      for offset in offsets {
+        let instant = midnightAtStartOffset.addingTimeInterval(Double(minute * 60 + startOffset - offset))
+        if zone.secondsFromGMT(for: instant) == offset {
+          dates.insert(instant)
+        }
       }
-      guard let instant, instant > date, instant <= until else { return nil }
-      return instant
     }
-    return Array(dates.prefix(limit))
+    // Midnight is a reload point. The entries before it still describe today.
+    return Array(dates.filter { $0 > date && $0 <= until && $0 < day.end }.sorted().prefix(limit))
   }
 
   private static func calendar(_ base: Calendar, timezoneName: String?) -> Calendar {

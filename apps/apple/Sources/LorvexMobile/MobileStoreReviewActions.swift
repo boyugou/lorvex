@@ -84,7 +84,9 @@ extension MobileStore {
       let loadedReview = try await core.loadDailyReview(date: loadingDate)
       guard token == reviewDraftLoadToken, selectedReviewDate == loadingDate else { return }
       if hadDraftForDate {
-        if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedReview, readFor: loadingDate) }
+        if DailyReviewEntry.canAdoptRead(loadedReview, over: dailyReview, startedFrom: reviewBeforeRead) {
+          adoptLoadedDailyReview(loadedReview, readFor: loadingDate)
+        }
       } else if reviewDraftDate != loadingDate {
         // A sync that already installed this day's entry has a newer read.
         dailyReview = loadedReview

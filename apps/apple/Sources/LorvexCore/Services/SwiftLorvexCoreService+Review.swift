@@ -449,9 +449,6 @@ extension SwiftLorvexCoreService {
     if let linkedListIds {
       try DailyReviewOpsRepo.materializeReviewListLinks(db, date: date, listIds: linkedListIds)
     }
-    guard let row = try DailyReviewOpsRepo.getDailyReviewRow(db, date: date) else {
-      throw StoreError.notFound(entity: EntityName.dailyReview, id: date)
-    }
     try service.enqueueUpsert(
       db, hlc: hlc, deviceId: deviceId, kind: .dailyReview, entityId: date)
     try service.writeChangelogRow(
@@ -460,6 +457,10 @@ extension SwiftLorvexCoreService {
         operation: operation, entityType: EntityName.dailyReview, entityId: date,
         summary: "Daily review for \(date)", initiatedBy: initiatedBy),
       deviceId: deviceId)
+    // The outbox stamps the row. Return that committed version to the editor.
+    guard let row = try DailyReviewOpsRepo.getDailyReviewRow(db, date: date) else {
+      throw StoreError.notFound(entity: EntityName.dailyReview, id: date)
+    }
     return SwiftLorvexReviewDeserializers.dailyReview(row)
   }
 }

@@ -153,7 +153,9 @@ extension AppStore {
       guard !Task.isCancelled, dailyReviewStorage.pendingDay?.request == request, selectedReviewDate == sourceDay else { return false }
       if date == sourceDay {
         // A peer update or an autosave may have advanced this entry during the read.
-        if dailyReview == entryBeforeRead { adoptLoadedDailyReview(loaded, readFor: date) }
+        if DailyReviewEntry.canAdoptRead(loaded, over: dailyReview, startedFrom: entryBeforeRead) {
+          adoptLoadedDailyReview(loaded, readFor: date)
+        }
         return await settleDailyReviewDraftBeforeMoving()
       }
       guard await settleDailyReviewDraftBeforeMoving(), !Task.isCancelled,

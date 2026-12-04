@@ -137,6 +137,12 @@ public struct DailyReviewEntry: Equatable, Sendable {
     return entry
   }
 
+  /// A missing row has no version to order. Apply it only while the editor
+  /// still holds the same stored entry it held when the read began.
+  public static func canAdoptRead(_ read: Self?, over current: Self?, startedFrom baseline: Self?) -> Bool {
+    current == baseline && (read != nil || current?.storageVersion == baseline?.storageVersion)
+  }
+
   /// A storage version can advance independently of the entry's content.
   public static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.date == rhs.date

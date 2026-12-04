@@ -439,10 +439,11 @@ extension AppStore {
       async let loadedHabits = core.loadHabits(date: date)
       async let loadedRuntimeDiagnostics = try? core.loadRuntimeDiagnostics()
 
-      // Keep an in-progress daily review the user is typing — only adopt the
-      // freshly-loaded values when the draft has no unsaved edits.
+      // Merge fresh values into the untouched fields of the daily-review draft.
       let loadedEntry = try await loadedDailyReview
-      if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedEntry, readFor: reviewDate) }
+      if DailyReviewEntry.canAdoptRead(loadedEntry, over: dailyReview, startedFrom: reviewBeforeRead) {
+        adoptLoadedDailyReview(loadedEntry, readFor: reviewDate)
+      }
       let activity = try await loadedWeeklyReview
       if weeklyReviewAnchor == weekAnchor { weeklyReview = activity }
       adoptDayReviewEvidence(await loadedDayEvidence, readFor: reviewDate)

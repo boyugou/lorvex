@@ -117,7 +117,9 @@ extension MobileStore {
       // The reads above suspend the main actor, so the editor may have moved or
       // been typed in since they started; adoption checks both.
       let loadedEntry = try await loadedDailyReview
-      if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loadedEntry, readFor: reviewDate) }
+      if DailyReviewEntry.canAdoptRead(loadedEntry, over: dailyReview, startedFrom: reviewBeforeRead) {
+        adoptLoadedDailyReview(loadedEntry, readFor: reviewDate)
+      }
       adoptDayReviewEvidence(await loadedDayEvidence, readFor: reviewDate)
       let rows = await loadedWeekDigest
       weekJournal.finish(journalRead, with: rows)

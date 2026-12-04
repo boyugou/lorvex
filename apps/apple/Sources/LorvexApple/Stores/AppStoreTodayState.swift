@@ -47,7 +47,9 @@ extension AppStore {
     let base = dailyReview
     do {
       let loaded = try await core.loadDailyReview(date: date)
-      if dailyReview == base { adoptLoadedDailyReview(loaded, readFor: date) }
+      if DailyReviewEntry.canAdoptRead(loaded, over: dailyReview, startedFrom: base) {
+        adoptLoadedDailyReview(loaded, readFor: date)
+      }
       if dailyReviewEditorDate == date { await loadDayReviewEvidence(date: date) }
     } catch {
       if dailyReviewEditorDate == date { await presentUserFacingError(error) }

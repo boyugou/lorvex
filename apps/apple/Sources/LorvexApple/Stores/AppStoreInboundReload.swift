@@ -71,8 +71,7 @@ extension AppStore {
         // Reload whatever window is on screen at its own span (day/week/month).
         try? await refreshCurrentCalendarTimeline()
       case .reviews:
-        // Preserve an in-progress daily-review draft: only adopt freshly-loaded
-        // values when the editor has no unsaved edits, mirroring `performLocalRefresh`.
+        // Merge fresh values into the untouched fields of the daily-review draft.
         let reviewDate = dailyReviewEditorDate
         let reviewBeforeRead = dailyReview
         // do/catch, not `try?`: the read returns an optional whose `nil` is a
@@ -81,7 +80,9 @@ extension AppStore {
         // error keeps the old value.
         do {
           let loaded = try await core.loadDailyReview(date: reviewDate)
-          if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loaded, readFor: reviewDate) }
+          if DailyReviewEntry.canAdoptRead(loaded, over: dailyReview, startedFrom: reviewBeforeRead) {
+            adoptLoadedDailyReview(loaded, readFor: reviewDate)
+          }
         } catch {}
         await reloadViewedWeekActivity()
         let evidenceDate = selectedReviewDate

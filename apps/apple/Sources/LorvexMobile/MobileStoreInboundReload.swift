@@ -52,8 +52,7 @@ extension MobileStore {
         if let loaded = try? await core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor) {
           snapshot.weeklyReview = loaded
         }
-        // Preserve an in-progress daily-review draft: adopt freshly-loaded values
-        // only when the editor has no unsaved edits, mirroring `loadLocalSurfaces`.
+        // Merge fresh values into the untouched fields of the daily-review draft.
         // do/catch, not `try?`: the read returns an optional whose nil is a
         // legitimate remote clear that must be reflected; only a thrown read
         // error keeps the old value.
@@ -61,7 +60,9 @@ extension MobileStore {
         let reviewBeforeRead = dailyReview
         do {
           let loaded = try await core.loadDailyReview(date: reviewDate)
-          if dailyReview == reviewBeforeRead { adoptLoadedDailyReview(loaded, readFor: reviewDate) }
+          if DailyReviewEntry.canAdoptRead(loaded, over: dailyReview, startedFrom: reviewBeforeRead) {
+            adoptLoadedDailyReview(loaded, readFor: reviewDate)
+          }
         } catch {}
         let evidenceDate = selectedReviewDate
         if let loaded = try? await core.loadDaySummary(date: evidenceDate) {

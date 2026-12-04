@@ -5,9 +5,9 @@ import LorvexDomain
 extension TaskRepo {
   /// Read-side queries against the `tasks` table.
   ///
-  /// Every query returns rows projected through ``TaskRepo/taskColumns``
-  /// and mapped through ``TaskRepo/rowToTaskRow(_:)``. Active-row callers
-  /// must layer `archived_at IS NULL` explicitly — single-row lookups
+  /// Full-task queries use ``TaskRepo/taskColumns`` and ``TaskRepo/rowToTaskRow(_:)``.
+  /// Count and index queries have their own smaller projections. Active-row
+  /// callers must layer `archived_at IS NULL` explicitly — single-row lookups
   /// (``getTask(_:taskId:)``) intentionally include Trash rows for the
   /// restore / permanent-delete flows.
   public enum Read {
@@ -293,23 +293,34 @@ extension TaskRepo {
       }
     }
 
+    /// Only the columns the system search index reads from a task.
+    public struct SearchIndexRow: Sendable, Equatable {
+      public let id: String
+      public let title: String
+      public let dueDate: LorvexDate?
+    }
+
     /// Every task the system search index carries: each task that is neither
     /// cancelled nor in the Trash, in the canonical task order.
     ///
     /// Deliberately uncapped, like ``getWidgetActionableCountRows(_:today:)``: the
     /// caller replaces the whole index from this set, so a top-N page would
     /// drop every task ranked past its cap from search.
-    public static func getSearchIndexTasks(_ db: Database) throws -> [TaskRow] {
-      let rows = try Row.fetchAll(
+    public static func getSearchIndexTasks(_ db: Database) throws -> [SearchIndexRow] {
+      try Row.fetchAll(
         db,
         sql: """
-          SELECT \(TaskRepo.taskColumns) FROM tasks \
+          SELECT id, title, due_date FROM tasks \
           WHERE status != :cancelled \
           AND tasks.archived_at IS NULL \
           ORDER BY \(TaskRepo.taskOrderBy)
           """,
-        arguments: ["cancelled": StatusName.cancelled])
-      return try rows.map(TaskRepo.rowToTaskRow)
+        arguments: ["cancelled": StatusName.cancelled]
+      ).map { row in
+        SearchIndexRow(
+          id: row["id"], title: row["title"],
+          dueDate: try TaskRepo.parseOptionalDate(row["due_date"], column: "due_date"))
+      }
     }
 
     /// Recently completed tasks in deterministic overview order.

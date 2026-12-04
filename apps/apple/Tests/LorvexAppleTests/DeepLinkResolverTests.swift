@@ -5,24 +5,6 @@ import Testing
 
 @testable import LorvexApple
 
-private func makeDeepLinkTestTask(
-  id: String,
-  title: String,
-  notes: String = "",
-  tags: [String] = []
-) -> LorvexTask {
-  LorvexTask(
-    id: id,
-    title: title,
-    notes: notes,
-    priority: .p2,
-    status: .open,
-    dueDate: nil,
-    estimatedMinutes: nil,
-    tags: tags
-  )
-}
-
 // MARK: - LorvexDeepLinkRoute: URL round-trip
 
 @Test
@@ -166,7 +148,7 @@ func deepLinkRouteRejectsUnknownAndEmptySpotlightIdentifiers() {
 func spotlightDocumentIdentifierResolvesBackToItsRoute() {
   // The document builder stamps `lorvex-task:<id>`; the resolver must invert it,
   // so a tapped Spotlight result opens the indexed task.
-  let task = makeDeepLinkTestTask(id: "round-trip-task", title: "Title")
+  let task = TaskSearchIndexEntry(id: "round-trip-task", title: "Title", dueDate: nil)
   let document = SpotlightTaskDocument(task: task)
   let route = LorvexDeepLinkRoute(spotlightIdentifier: document.identifier)
   #expect(route == .task("round-trip-task"))
@@ -178,40 +160,30 @@ func spotlightDocumentIdentifierResolvesBackToItsRoute() {
 
 @MainActor
 @Test
-func spotlightReindexLoadsAllTasksFromCore() async throws {
-  // The reindex narrows silently to `today.tasks` only if the bulk
-  // `listTasks(status: "all")` read throws; assert the core actually serves it,
-  // so the index covers every task, not just today's.
+func spotlightReindexLoadsTasksOutsideToday() async throws {
   let core = try await makeSeededInMemoryCore()
-  let page = try? await core.listTasks(
-    status: "all", listID: nil, priority: nil, text: nil, limit: 5000, offset: 0)
-  #expect(page != nil)
-  #expect((page?.tasks.count ?? 0) > 0)
+  let task = try await core.createTask(title: "Find later", notes: "")
+  _ = try await core.completeTask(id: task.id)
+  let today = try await core.loadToday()
+  #expect(!today.tasks.contains { $0.id == task.id })
+  #expect(try await core.loadSearchIndexTasks().contains { $0.id == task.id })
 }
 
 @Test
 func spotlightTaskDocumentHasStableIdentifierAndTitle() {
-  let task = makeDeepLinkTestTask(
-    id: "task-77",
-    title: "Write the report",
-    notes: "Outline first",
-    tags: ["work", "urgent"]
-  )
+  let task = TaskSearchIndexEntry(id: "task-77", title: "Write the report", dueDate: nil)
   let document = SpotlightTaskDocument(task: task)
   #expect(document.identifier == "lorvex-task:task-77")
   #expect(document.title == "Write the report")
   #expect(document.deepLink == LorvexDeepLinkRoute.task("task-77").url)
 
-  // Notes and tags must not reach the system index.
   let attributes = document.searchableItem.attributeSet
   #expect(attributes.title == "Write the report")
-  #expect(attributes.contentDescription == nil)
-  #expect(attributes.keywords == nil)
 }
 
 @Test
 func spotlightTaskDocumentSearchableItemCarriesIdentifierAndContentURL() {
-  let task = makeDeepLinkTestTask(id: "task-88", title: "Ship it")
+  let task = TaskSearchIndexEntry(id: "task-88", title: "Ship it", dueDate: nil)
   let item = SpotlightTaskDocument(task: task).searchableItem
   #expect(item.uniqueIdentifier == "lorvex-task:task-88")
   #expect(item.domainIdentifier == SpotlightTaskDocument.domainIdentifier)

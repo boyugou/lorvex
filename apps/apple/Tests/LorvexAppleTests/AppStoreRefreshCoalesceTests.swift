@@ -14,7 +14,7 @@ private actor GatingTaskSearchIndexer: TaskSearchIndexing {
   private var reachedContinuation: CheckedContinuation<Void, Never>?
   private var releaseContinuation: CheckedContinuation<Void, Never>?
 
-  func replaceIndexedTasks(_ tasks: [LorvexTask]) async throws {
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
     count += 1
     guard count == 1 else { return }
     reached = true

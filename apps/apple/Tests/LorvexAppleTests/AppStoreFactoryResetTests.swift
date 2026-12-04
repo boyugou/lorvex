@@ -384,7 +384,7 @@ private struct FactoryResetFailingWidgetPublisher: WidgetSnapshotPublishing {
 
 private actor FactoryResetTaskIndexer: TaskSearchIndexing {
   private(set) var replacements: [[String]] = []
-  func replaceIndexedTasks(_ tasks: [LorvexTask]) async throws {
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
     replacements.append(tasks.map(\.id))
   }
 }

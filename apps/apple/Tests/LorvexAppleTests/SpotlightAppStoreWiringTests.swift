@@ -44,7 +44,7 @@ actor FailingTaskSearchIndexer: TaskSearchIndexing {
     var errorDescription: String? { "task spotlight failed" }
   }
 
-  func replaceIndexedTasks(_ tasks: [LorvexTask]) async throws {
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
     throw Failure()
   }
 }
@@ -222,8 +222,6 @@ func appStoreCalendarSpotlightIndexesOneStableDocumentPerRecurringSegment() asyn
 @Test
 func appStoreTaskSpotlightFailureDoesNotOverwriteSuccessfulCount() async throws {
   let core = try await makeSeededInMemoryCore()
-  let page = try await core.listTasks(
-    status: "all", listID: nil, priority: nil, text: nil, limit: 10, offset: 0)
   let store = AppStore(
     core: core,
     taskSearchIndexer: FailingTaskSearchIndexer(),
@@ -231,7 +229,7 @@ func appStoreTaskSpotlightFailureDoesNotOverwriteSuccessfulCount() async throws 
   )
   store.lastSpotlightIndexedTaskCount = 9
 
-  await store.reindexTasksForSpotlight(tasks: page.tasks)
+  await store.reindexTasksForSpotlight()
 
   #expect(store.lastSpotlightIndexedTaskCount == 9)
   #expect(store.appleSurfaceDiagnostics.spotlight.value == "Failed")

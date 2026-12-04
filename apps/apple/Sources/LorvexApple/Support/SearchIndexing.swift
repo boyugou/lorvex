@@ -2,7 +2,7 @@ import Foundation
 import LorvexCore
 
 protocol TaskSearchIndexing: Sendable {
-  func replaceIndexedTasks(_ tasks: [LorvexTask]) async throws
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws
 }
 
 protocol ContentSearchIndexing: Sendable {
@@ -13,7 +13,7 @@ protocol ContentSearchIndexing: Sendable {
 }
 
 struct NoopTaskSearchIndexer: TaskSearchIndexing {
-  func replaceIndexedTasks(_ tasks: [LorvexTask]) async throws {}
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {}
 }
 
 struct NoopContentSearchIndexer: ContentSearchIndexing {

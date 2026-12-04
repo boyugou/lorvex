@@ -11,7 +11,7 @@ import LorvexCloudSync
 actor RecordingTaskSearchIndexer: TaskSearchIndexing {
   private var indexedIDs: [LorvexTask.ID] = []
 
-  func replaceIndexedTasks(_ tasks: [LorvexTask]) async throws {
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
     indexedIDs = tasks.map(\.id)
   }
 

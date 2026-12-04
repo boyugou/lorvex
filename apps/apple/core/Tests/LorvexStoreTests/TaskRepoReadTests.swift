@@ -200,23 +200,28 @@ final class TaskRepoReadTests: XCTestCase {
 
   func testGetSearchIndexTasksIsUncappedAndSkipsCancelledAndTrashedTasks() throws {
     let store = try TestSupport.freshStore()
-    let rows = try store.writer.write { db -> [TaskRow] in
+    let rows = try store.writer.write { db -> [TaskRepo.Read.SearchIndexRow] in
       for index in 0..<600 {
         try self.insertTask(db, id: String(format: "open-%03d", index), priority: 1)
       }
-      try self.insertTask(db, id: "done", status: StatusName.completed, priority: 3)
+      try self.insertTask(
+        db, id: "done", title: "Finished report", status: StatusName.completed,
+        priority: 3, dueDate: "2026-01-09")
       try self.insertTask(db, id: "parked", status: StatusName.someday, priority: 3)
       try self.insertTask(db, id: "started", status: StatusName.inProgress, priority: 3)
       try self.insertTask(db, id: "dropped", status: StatusName.cancelled, priority: 1)
       try self.insertTask(db, id: "trashed", priority: 1, archivedAt: "2026-01-02T00:00:00.000Z")
       return try TaskRepo.Read.getSearchIndexTasks(db)
     }
-    let ids = rows.map(\.core.id)
+    let ids = rows.map(\.id)
     XCTAssertEqual(ids.count, 603)
     XCTAssertFalse(ids.contains("dropped"))
     XCTAssertFalse(ids.contains("trashed"))
     // Canonical order: every P1 task, then the P3 tasks by id.
     XCTAssertEqual(Array(ids.suffix(3)), ["done", "parked", "started"])
+    let done = try XCTUnwrap(rows.first { $0.id == "done" })
+    XCTAssertEqual(done.title, "Finished report")
+    XCTAssertEqual(done.dueDate?.asString, "2026-01-09")
   }
 
   // MARK: - getTasksByTag

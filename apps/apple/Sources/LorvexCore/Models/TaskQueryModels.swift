@@ -1,3 +1,18 @@
+import Foundation
+
+/// A task projected for system search, with its deadline stored at UTC midnight.
+public struct TaskSearchIndexEntry: Equatable, Sendable {
+  public let id: LorvexTask.ID
+  public let title: String
+  public let dueDate: Date?
+
+  public init(id: LorvexTask.ID, title: String, dueDate: Date?) {
+    self.id = id
+    self.title = title
+    self.dueDate = dueDate
+  }
+}
+
 public struct TaskSearchResult: Equatable, Sendable {
   public var query: String
   public var tasks: [LorvexTask]

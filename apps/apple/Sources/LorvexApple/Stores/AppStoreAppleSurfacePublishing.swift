@@ -15,16 +15,11 @@ extension AppStore {
   /// than shrinking it.
   func reindexTasksForSpotlight() async {
     guard let tasks = try? await core.loadSearchIndexTasks() else { return }
-    await reindexTasksForSpotlight(tasks: tasks)
-  }
-
-  func reindexTasksForSpotlight(tasks: [LorvexTask]) async {
     let signpost = LorvexSignpost.begin(.spotlightReplace)
     defer { LorvexSignpost.end(signpost) }
-    let searchableTasks = tasks.filter { $0.status != .cancelled }
     do {
-      try await taskSearchIndexer.replaceIndexedTasks(searchableTasks)
-      lastSpotlightIndexedTaskCount = searchableTasks.count
+      try await taskSearchIndexer.replaceIndexedTasks(tasks)
+      lastSpotlightIndexedTaskCount = tasks.count
       lastSpotlightTaskIndexErrorMessage = nil
     } catch {
       lastSpotlightTaskIndexErrorMessage = error.localizedDescription

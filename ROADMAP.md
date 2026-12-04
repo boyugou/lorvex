@@ -88,6 +88,12 @@ person living with the app, and then a decision.
   snapshot's read instead of making its own, and the Spotlight calendar
   index reads its events in one transaction.
 
+  On 2026-12-04 the same 4,400-task fixture measured 160.4 ms before and
+  9.1 ms after reducing the Spotlight task read to id, title, and due day
+  (median of five calls to `reindexTasksForSpotlight`). The benchmark uses
+  an inert Spotlight backend, so this covers the database read and index
+  preparation. The system index still receives the complete searchable set.
+
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;
   `script/ios_sim_responsiveness.sh --optimized`). Launch takes a median

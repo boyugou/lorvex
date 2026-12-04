@@ -59,7 +59,7 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// unlike the paged list reads, because the caller replaces the whole index
   /// from this set; a capped page would drop every task ranked past the cap
   /// from search.
-  func loadSearchIndexTasks() async throws -> [LorvexTask]
+  func loadSearchIndexTasks() async throws -> [TaskSearchIndexEntry]
 
   /// Returns the tasks of every status whose calendar day (the planned day,
   /// else the due day) falls inside the inclusive window, ordered by the

@@ -221,10 +221,7 @@ func benchmarkMCPToolRegistryListTasks() async throws {
 @Test("Benchmark: Spotlight document creation for 100 tasks/lists/habits under 50ms median", .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
 func benchmarkSpotlightDocumentCreation() async throws {
   let tasks = (0 ..< 100).map { i in
-    LorvexTask(
-      id: "spot-task-\(i)", title: "Spotlight Task \(i)", notes: "Spotlight notes",
-      priority: .p2, status: .open, dueDate: nil, estimatedMinutes: nil, tags: ["spotlight"]
-    )
+    TaskSearchIndexEntry(id: "spot-task-\(i)", title: "Spotlight Task \(i)", dueDate: nil)
   }
   let lists = (0 ..< 100).map { i in
     LorvexList(

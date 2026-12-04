@@ -20,7 +20,7 @@ struct SpotlightTaskDocument: Equatable, Sendable {
   /// Spotlight shows the day the task is due wherever the device is.
   var dueDate: Date?
 
-  init(task: LorvexTask) {
+  init(task: TaskSearchIndexEntry) {
     identifier = Self.identifierPrefix + task.id
     title = task.title
     dueDate = task.dueDate.map { PlannedDayBridge.displayDate(forStorageDate: $0) }

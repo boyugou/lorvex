@@ -6,36 +6,23 @@ import Testing
 @testable import LorvexApple
 
 @Test
-func spotlightTaskDocumentIndexesTitleAndDueDateOnly() {
-  let task = LorvexTask(
-    id: "task-spotlight",
-    title: "Index native Lorvex tasks",
-    notes: "Make Spotlight useful.",
-    aiNotes: "Prefer system search over custom-only search.",
-    priority: .p1,
-    status: .open,
-    dueDate: Date(timeIntervalSince1970: 1_779_494_400),
-    estimatedMinutes: 30,
-    tags: ["apple", "spotlight", "apple"],
-    checklistItems: [
-      TaskChecklistItem(
-        id: "check-1",
-        taskID: "task-spotlight",
-        position: 0,
-        text: "Build searchable item",
-        completedAt: nil
-      )
-    ]
-  )
+func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  _ = try await core.setPreference(key: "timezone", value: "America/Los_Angeles")
+  let dueDate = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-05-23"))
+  let task = try await core.createTask(TaskCreateDraft(
+    title: "Index native Lorvex tasks", notes: "Private task notes.",
+    dueDate: dueDate, tags: ["apple", "spotlight"]))
+  let entry = try #require(try await core.loadSearchIndexTasks().first { $0.id == task.id })
+  let document = SpotlightTaskDocument(task: entry)
 
-  let document = SpotlightTaskDocument(task: task)
-
-  #expect(document.identifier == "lorvex-task:task-spotlight")
+  #expect(entry.dueDate == dueDate)
+  #expect(document.identifier == "lorvex-task:\(task.id)")
   #expect(document.title == "Index native Lorvex tasks")
   // The stored due day is 2026-05-23; Spotlight reads the attribute in the
   // device's time zone, where it must still be that day.
   #expect(document.dueDate.map { LorvexDateFormatters.ymd.string(from: $0) } == "2026-05-23")
-  #expect(document.deepLink.absoluteString == "lorvex://task/task-spotlight")
+  #expect(document.deepLink == LorvexDeepLinkRoute.task(task.id).url)
 
   // Only the title and structured due date are indexed; notes, ai_notes,
   // checklist text, and tags never reach the system index.
@@ -48,18 +35,7 @@ func spotlightTaskDocumentIndexesTitleAndDueDateOnly() {
 
 @Test
 func spotlightTaskDocumentEscapesDeepLinkTaskIdentifiers() {
-  let task = LorvexTask(
-    id: "task with/slash",
-    title: "Escaped Spotlight task",
-    notes: "",
-    aiNotes: nil,
-    priority: .p3,
-    status: .open,
-    dueDate: nil,
-    estimatedMinutes: nil,
-    tags: [],
-    checklistItems: []
-  )
+  let task = TaskSearchIndexEntry(id: "task with/slash", title: "Escaped Spotlight task", dueDate: nil)
 
   let document = SpotlightTaskDocument(task: task)
 

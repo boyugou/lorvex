@@ -51,9 +51,13 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func loadSearchIndexTasks() async throws -> [LorvexTask] {
+  public func loadSearchIndexTasks() async throws -> [TaskSearchIndexEntry] {
     try read { db in
-      try Self.enrich(db, rows: TaskRepo.Read.getSearchIndexTasks(db))
+      try TaskRepo.Read.getSearchIndexTasks(db).map { row in
+        TaskSearchIndexEntry(
+          id: row.id, title: row.title,
+          dueDate: row.dueDate.flatMap { LorvexDateFormatters.utcMidnight(ofDayKey: $0.asString) })
+      }
     }
   }
 

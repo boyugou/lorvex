@@ -173,7 +173,7 @@ struct SpotlightTaskSearchIndexer: TaskSearchIndexing {
     self.indexer = indexer
   }
 
-  func replaceIndexedTasks(_ tasks: [LorvexTask]) async throws {
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
     let items = tasks.map { SpotlightTaskDocument(task: $0).searchableItem }
     try await indexer.replace(domain: SpotlightTaskDocument.domainIdentifier, items: items)
   }

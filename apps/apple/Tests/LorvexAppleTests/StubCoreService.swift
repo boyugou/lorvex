@@ -178,7 +178,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
     await widgetStatsGate?()
     return try await preview.loadWidgetStatsSource()
   }
-  func loadSearchIndexTasks() async throws -> [LorvexTask] {
+  func loadSearchIndexTasks() async throws -> [TaskSearchIndexEntry] {
     try await preview.loadSearchIndexTasks()
   }
   func loadWidgetSnapshotSource(date: String?) async throws -> WidgetSnapshotSource {

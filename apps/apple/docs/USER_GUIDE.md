@@ -507,7 +507,9 @@ the end of the line or before a word that can follow a time ("o 3 z Anią"), so
 "o 3 osoby" stays in the title, and so does a clock time that names a deadline
 ("do 18:00", "przed 18:00", "po 18:00", "najpóźniej o 18:00"). A time written
 without a Polish word ("3pm", "14:00-16:30") is read by English, which also
-takes an English "at" or "from" in front of it.
+takes an English "at" or "from" in front of it. If you also read German,
+"Meeting um 15h" schedules the meeting at 15:00. Write "przez 15h" for a
+15-hour estimate. With Polish alone, "15h" is still a duration.
 
 | Detail | Polish |
 |---|---|

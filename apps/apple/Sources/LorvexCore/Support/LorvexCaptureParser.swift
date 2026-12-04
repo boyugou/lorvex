@@ -225,12 +225,13 @@ public enum LorvexCaptureParser {
     var claimed: [NSRange] = []
     var fragments = [Fragment(text[...], offset: 0)]
     let vocabularies = Vocabulary.vocabularies(for: languages)
+    let hourClockReaders = vocabularies.indices.filter { vocabularies[$0].writesClockTimesWithH }
 
     // The first eligible match wins. Validate its original character boundaries
     // before recording any task detail, even if a regex matched only part of a letter.
     func take(
       _ expression: NSRegularExpression?, vocabulary index: Int? = nil,
-      _ handle: (NSTextCheckingResult, String, NSRange) -> LorvexCaptureParse.Kind?
+      _ handle: (NSTextCheckingResult, String, NSRange, Fragment) -> LorvexCaptureParse.Kind?
     ) {
       guard let regex = expression else { return }
       var splits: [(index: Int, remaining: [Fragment])] = []
@@ -252,7 +253,7 @@ public enum LorvexCaptureParser {
           else { continue }
           let offsets = NSRange(location: fragment.offset + local.location, length: local.length)
           guard !claimed.contains(where: { NSIntersectionRange($0, offsets).length > 0 }),
-            let kind = handle(match, matchable, offsets)
+            let kind = handle(match, matchable, offsets, fragment)
           else { continue }
           let typed = String(fragment.text[range]).trimmingCharacters(in: .whitespaces)
           found.append((offsets, .init(kind: kind, text: typed)))
@@ -272,6 +273,40 @@ public enum LorvexCaptureParser {
     func context(_ match: NSTextCheckingResult, _ source: String) -> Vocabulary.Match {
       Vocabulary.Match(result: match, source: source, todayWeekday: todayWeekday, today: todayDate)
     }
+    // Some duration vocabularies read a bare "15h" even inside another
+    // language's "um 15h". Yield only to an actual clock or duration
+    // phrase in this fragment. Explicit lengths such as Polish "przez 15h"
+    // still belong to their own reader.
+    var hourReadingEnds: [NSRange: [Int]] = [:]
+    func hasHourReading(_ range: NSRange, in fragment: Fragment) -> Bool {
+      let key = NSRange(location: fragment.offset, length: fragment.text.utf16.count)
+      let end = NSMaxRange(range)
+      if let cached = hourReadingEnds[key] { return cached[range.location] >= end }
+      // Each position holds the furthest end of a single reading that covers
+      // it. Two adjacent phrases cannot jointly cover one candidate.
+      var ends = Array(repeating: 0, count: fragment.line.text.utf16.count)
+      for index in hourClockReaders {
+        let reader = vocabularies[index]
+        let source = fragment.readingForms[index] ?? reader.readingForm(fragment.line.text)
+        func collect<Value>(_ rules: [Vocabulary.Rule<Value>]) {
+          for rule in rules {
+            for match in rule.expression?.matches(in: source, range: NSRange(source.startIndex..., in: source)) ?? [] {
+              guard let local = fragment.line.originalRange(match.range),
+                rule.read(context(match, source)) != nil
+              else { continue }
+              let offsets = NSRange(location: fragment.offset + local.location, length: local.length)
+              guard !claimed.contains(where: { NSIntersectionRange($0, offsets).length > 0 }) else { continue }
+              let upper = NSMaxRange(match.range)
+              for position in match.range.location..<upper { ends[position] = max(ends[position], upper) }
+            }
+          }
+        }
+        collect(reader.time)
+        collect(reader.length)
+      }
+      hourReadingEnds[key] = ends
+      return ends[range.location] >= end
+    }
     // Tries every vocabulary's rules for one kind of detail. A match is taken
     // while `isOpen` holds and its rule reads a value from it.
     func read<Value>(
@@ -281,8 +316,14 @@ public enum LorvexCaptureParser {
       for (index, vocabulary) in vocabularies.enumerated() {
         for rule in vocabulary[keyPath: rules] {
           guard isOpen() else { return }
-          take(rule.expression, vocabulary: index) { match, source, _ in
-            guard isOpen(), let value = rule.read(context(match, source)) else { return nil }
+          take(rule.expression, vocabulary: index) { match, source, _, fragment in
+            guard isOpen() else { return nil }
+            let candidate = context(match, source)
+            guard let value = rule.read(candidate) else { return nil }
+            if kind == .length, !hourClockReaders.isEmpty, !vocabulary.writesClockTimesWithH,
+              candidate.group(0)?.prefixMatch(of: /\d{1,2}[hH]/) != nil,
+              hasHourReading(match.range, in: fragment)
+            { return nil }
             record(value)
             return kind
           }
@@ -290,7 +331,7 @@ public enum LorvexCaptureParser {
       }
     }
 
-    take(hashWord) { match, source, _ in
+    take(hashWord) { match, source, _, _ in
       guard let range = Range(match.range(at: 1), in: source) else { return nil }
       let name = String(source[range])
       let key = normalized(name)
@@ -309,7 +350,7 @@ public enum LorvexCaptureParser {
     // Text to keep in the title claims its span, so no rule reads a part of it.
     for (index, vocabulary) in vocabularies.enumerated() {
       for rule in vocabulary.keptInTitle {
-        take(rule.expression, vocabulary: index) { match, source, offsets in
+        take(rule.expression, vocabulary: index) { match, source, offsets, _ in
           if rule.read(context(match, source)) == true { claimed.append(offsets) }
           return nil
         }
@@ -319,7 +360,7 @@ public enum LorvexCaptureParser {
     // free; one that names no days claims its text instead.
     for (index, vocabulary) in vocabularies.enumerated() {
       for rule in vocabulary.dateRange {
-        take(rule.expression, vocabulary: index) { match, source, offsets in
+        take(rule.expression, vocabulary: index) { match, source, offsets, _ in
           guard result.plannedDayOffset == nil, result.dueDayOffset == nil,
             let reading = rule.read(context(match, source))
           else { return nil }

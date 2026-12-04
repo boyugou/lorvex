@@ -62,14 +62,16 @@ public enum ReminderReplan {
     public var habitReport: TaskReminderScheduleReport?
   }
 
-  /// Runs one pass.
+  /// Re-plans from the current workspace. An app window and a widget can both
+  /// reach the system notification center while one of them is suspended. Skip
+  /// a plan that became stale before it reached the system, and repair one that
+  /// crossed a write while the system was applying it. This needs no file lock
+  /// across an async notification operation.
   ///
   /// - Parameters:
   ///   - core: the store the reminders are read from and armed stamps written to.
   ///   - taskScheduler: replaces the pending task-reminder notifications.
   ///   - habitScheduler: replaces the pending habit-reminder notifications.
-  ///   - includeTaskNotes: whether a task's notes may become its notification
-  ///     body, the device's `notification_show_task_notes` preference.
   ///   - setupCompleted: whether first-run setup has finished; while it has
   ///     not, `authorizationStatus` is read for the onboarding gate.
   ///   - authorizationStatus: the OS notification authorization status.
@@ -80,16 +82,45 @@ public enum ReminderReplan {
     core: any LorvexCoreServicing,
     taskScheduler: any TaskReminderScheduling,
     habitScheduler: any HabitReminderScheduling,
-    includeTaskNotes: Bool,
     setupCompleted: Bool,
     authorizationStatus: @Sendable () async -> UNAuthorizationStatus,
     now: @Sendable () -> Date,
     diagnosticSource: String
   ) async -> Outcome {
+    do {
+      // Bound the work of a widget intent or background wake under sustained
+      // writes. The next regular trigger can retry an unsettled projection.
+      for _ in 0..<3 {
+        if let outcome = try await runPass(
+          core: core, taskScheduler: taskScheduler, habitScheduler: habitScheduler,
+          setupCompleted: setupCompleted, authorizationStatus: authorizationStatus,
+          now: now, diagnosticSource: diagnosticSource)
+        { return outcome }
+      }
+      throw LorvexCoreError.unsupportedOperation("The workspace changed while scheduling reminders.")
+    } catch {
+      await log("Couldn't reconcile reminder notifications.", error: error, core: core, source: diagnosticSource)
+      return Outcome(
+        taskReport: .failed(scheduledCount: 0, requestedCount: 0, error: error), habitReport: nil)
+    }
+  }
+
+  private static func runPass(
+    core: any LorvexCoreServicing,
+    taskScheduler: any TaskReminderScheduling,
+    habitScheduler: any HabitReminderScheduling,
+    setupCompleted: Bool,
+    authorizationStatus: @Sendable () async -> UNAuthorizationStatus,
+    now: @Sendable () -> Date,
+    diagnosticSource: String
+  ) async throws -> Outcome? {
     // Best-effort: a failure only over-returns due reminders, never blocks.
     _ = try? await core.markDueTaskRemindersDelivered(asOf: now())
     try? await core.reconcileDeliveredHabitReminders(asOf: now())
 
+    let workspace = core as? SwiftLorvexCoreService
+    let revision = try workspace?.readReminderPlanRevision()
+    let includeTaskNotes = await includesTaskNotes(core: core)
     let reminderTasks: [LorvexTask]
     do {
       reminderTasks = try await core.getTasksWithUpcomingReminders(
@@ -121,6 +152,9 @@ public enum ReminderReplan {
       tasks: budgeted.tasks, habits: budgeted.habits, setupCompleted: setupCompleted,
       authorizationStatus: status)
 
+    if let workspace, let revision, try workspace.readReminderPlanRevision() != revision {
+      return nil
+    }
     let reports = await schedule(
       tasks: gated.tasks, habits: habitReadError == nil ? gated.habits : nil,
       taskScheduler: taskScheduler, habitScheduler: habitScheduler)
@@ -131,9 +165,9 @@ public enum ReminderReplan {
       taskReport.confirmedRequest(at: index, identifier: reminder.identifier)
         ? reminder.reminderID : nil
     }
-    try? await core.replaceArmedTaskReminders(reminderIDs: armedReminderIDs, asOf: now())
 
     let habitReport: TaskReminderScheduleReport?
+    var armedThroughByPolicyID: [String: Date]?
     if let habitReadError {
       habitReport = .failed(scheduledCount: 0, requestedCount: 0, error: habitReadError)
       await log(
@@ -141,25 +175,24 @@ public enum ReminderReplan {
         core: core, source: diagnosticSource)
     } else if let report = reports.habit {
       habitReport = report
-      // The store keeps one watermark per policy. A later retained request
-      // cannot advance it across an earlier occurrence that was not armed.
-      var armedThroughByPolicyID: [String: Date] = [:]
-      var incompletePolicies: Set<String> = []
-      for (index, occurrence) in gated.habits.enumerated() {
-        let policyID = occurrence.policy.id
-        guard !incompletePolicies.contains(policyID) else { continue }
-        let identifier = ScheduledHabitReminder.identifier(for: occurrence)
-        guard report.confirmedRequest(at: index, identifier: identifier) else {
-          incompletePolicies.insert(policyID)
-          continue
-        }
-        armedThroughByPolicyID[policyID] = max(
-          armedThroughByPolicyID[policyID] ?? .distantPast, occurrence.fireDate)
-      }
-      try? await core.replaceArmedHabitReminders(
-        armedThroughByPolicyID: armedThroughByPolicyID, asOf: now())
+      armedThroughByPolicyID = confirmedHabitWatermarks(gated.habits, report: report)
     } else {
       habitReport = nil
+    }
+
+    if let workspace, let revision {
+      // The receipt check and write share a transaction. A stale pass cannot
+      // clear receipts from a newer pass while it re-plans the OS requests.
+      guard try workspace.recordReminderPlan(
+        taskIDs: armedReminderIDs, habitArmedThrough: armedThroughByPolicyID,
+        asOf: now(), revision: revision)
+      else { return nil }
+    } else {
+      try? await core.replaceArmedTaskReminders(reminderIDs: armedReminderIDs, asOf: now())
+      if let armedThroughByPolicyID {
+        try? await core.replaceArmedHabitReminders(
+          armedThroughByPolicyID: armedThroughByPolicyID, asOf: now())
+      }
     }
 
     // The replace above leaves snoozes alone; drop the ones whose task resolved
@@ -177,6 +210,26 @@ public enum ReminderReplan {
         source: diagnosticSource)
     }
     return Outcome(taskReport: taskReport, habitReport: habitReport)
+  }
+
+  private static func confirmedHabitWatermarks(
+    _ occurrences: [DueHabitReminderOccurrence], report: TaskReminderScheduleReport
+  ) -> [String: Date] {
+    // A retained request cannot advance the watermark across a missed occurrence.
+    var armedThroughByPolicyID: [String: Date] = [:]
+    var incompletePolicies: Set<String> = []
+    for (index, occurrence) in occurrences.enumerated() {
+      let policyID = occurrence.policy.id
+      guard !incompletePolicies.contains(policyID) else { continue }
+      let identifier = ScheduledHabitReminder.identifier(for: occurrence)
+      guard report.confirmedRequest(at: index, identifier: identifier) else {
+        incompletePolicies.insert(policyID)
+        continue
+      }
+      armedThroughByPolicyID[policyID] = max(
+        armedThroughByPolicyID[policyID] ?? .distantPast, occurrence.fireDate)
+    }
+    return armedThroughByPolicyID
   }
 
   private static func schedule(

@@ -623,11 +623,14 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
 (2026-11-11). Each is traced to the code; none is reproduced on devices.
 
 - Reminder re-plans within each app store run in order. A trigger that arrives
-  during a pass queues a new read after that pass, so cancellation and delivery
-  receipts cannot be overwritten by an older pass in the same store. Changing
-  whether notes appear in notifications re-plans the pending reminders after
-  saving the preference. The app and a widget extension can still race each
-  other across processes (N5).
+  during a pass queues a new read after that pass. Changing whether notes
+  appear in notifications re-plans the pending reminders after saving the
+  preference. Across app windows and widget processes, a workspace revision
+  check skips an outdated plan before touching notifications. If a write
+  lands during the system calls, the stale pass cannot replace the delivery
+  receipts and retries the plan from current data (N5). A pass that is
+  interrupted or exhausts its retry budget needs the next app or widget
+  refresh. Verify system delivery during suspension on a physical device.
 - Reminder replacement preserves exact pending requests when an add fails.
   A newly scheduled or edited request can still be missing until the next
   re-plan (N6). The combined snooze budget and the authorization preflight in

@@ -5,6 +5,7 @@ import Testing
 @testable import LorvexApple
 @testable import LorvexCore
 @testable import LorvexMobile
+@testable import LorvexWidgetIntents
 
 /// The reminder re-plan both app shells run (`ReminderReplan`): which kinds of
 /// pending notifications a pass replaces, what a failed read leaves alone, and
@@ -38,18 +39,21 @@ struct ReminderReplanTests {
   private actor PausingTaskScheduler: TaskReminderScheduling {
     let firstReplacement = ReviewGate()
     let now: Date
-    private var beganFirstReplacement = false
+    private var pauseNextReplacement: Bool
     private(set) var appliedReminders: [[ScheduledTaskReminder]] = []
 
-    init(now: Date) { self.now = now }
+    init(now: Date, pauseFirstReplacement: Bool = true) {
+      self.now = now
+      pauseNextReplacement = pauseFirstReplacement
+    }
 
     nonisolated func candidates(for tasks: [LorvexTask], includeNotes: Bool) -> [ScheduledTaskReminder] {
       ScheduledTaskReminder.reminders(for: tasks, now: now, includeNotes: includeNotes)
     }
 
     func scheduleReminders(_ reminders: [ScheduledTaskReminder]) async -> TaskReminderScheduleReport {
-      if !beganFirstReplacement {
-        beganFirstReplacement = true
+      if pauseNextReplacement {
+        pauseNextReplacement = false
         await firstReplacement.hold()
       }
       appliedReminders.append(reminders)
@@ -76,7 +80,7 @@ struct ReminderReplanTests {
     _ core: any LorvexCoreServicing, _ tasks: TaskSchedulerSpy, _ habits: HabitSchedulerSpy
   ) async -> ReminderReplan.Outcome {
     await ReminderReplan.run(
-      core: core, taskScheduler: tasks, habitScheduler: habits, includeTaskNotes: false,
+      core: core, taskScheduler: tasks, habitScheduler: habits,
       setupCompleted: true, authorizationStatus: { .authorized }, now: { Date() },
       diagnosticSource: source)
   }
@@ -267,12 +271,68 @@ struct ReminderReplanTests {
     await first.value
 
     let applied = await scheduler.appliedReminders
-    #expect(applied.count == 2)
+    // The workspace revision check may repair the in-flight pass before the
+    // app store drains the queued request. Both passes must use the new state.
+    #expect(applied.count >= 2)
     #expect(Set(applied.first?.map(\.reminderID) ?? []) == [reminder.id, keptReminder.id])
     #expect(applied.first?.contains { $0.body == privateNotes } == true)
-    #expect(applied.last?.map(\.reminderID) == [keptReminder.id])
-    #expect(applied.last?.first?.body != privateNotes)
+    for replacement in applied.dropFirst() {
+      #expect(replacement.map(\.reminderID) == [keptReminder.id])
+      #expect(replacement.first?.body != privateNotes)
+    }
     let finalReport = mobile ? phone.lastTaskReminderScheduleReport : mac.lastTaskReminderScheduleReport
     #expect(finalReport == .scheduled(1))
+  }
+
+  @Test("A widget commit wins over an older app plan", arguments: [true, false])
+  func widgetCommitDuringAppReplan(pauseBeforeScheduling: Bool) async throws {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("lorvex-reminder-peers-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let path = directory.appendingPathComponent("workspace.sqlite").path
+    let now = Date()
+    let appCore = SwiftLorvexCoreService(databasePath: path, wallClock: { now })
+    let widgetCore = SwiftLorvexCoreService(databasePath: path, wallClock: { now })
+    _ = try await appCore.setPreference(key: "timezone", value: "America/Los_Angeles")
+    _ = try await appCore.setPreference(key: PreferenceKeys.prefNotificationShowTaskNotes, value: "true")
+    let finished = try await appCore.createTask(title: "Check the door", notes: "")
+    let privateNotes = "Private notes on the lock screen"
+    let kept = try await appCore.createTask(title: "Check the mail", notes: privateNotes)
+    let fireAt = LorvexDateFormatters.iso8601.string(from: now.addingTimeInterval(3_600))
+    _ = try await appCore.addTaskReminder(taskID: finished.id, reminderAt: fireAt)
+    _ = try await appCore.addTaskReminder(taskID: kept.id, reminderAt: fireAt)
+
+    let scheduler = PausingTaskScheduler(now: now, pauseFirstReplacement: !pauseBeforeScheduling)
+    let gate = pauseBeforeScheduling ? ReviewGate() : scheduler.firstReplacement
+    let oldAppPass = Task {
+      await ReminderReplan.run(
+        core: appCore, taskScheduler: scheduler, habitScheduler: HabitSchedulerSpy(),
+        setupCompleted: !pauseBeforeScheduling,
+        authorizationStatus: { await gate.hold(); return .authorized }, now: { now },
+        diagnosticSource: Self.source)
+    }
+    await gate.waitUntilHeld()
+    defer { Task { await gate.release() } }
+
+    _ = try await widgetCore.completeTask(id: finished.id)
+    _ = try await widgetCore.setPreference(key: PreferenceKeys.prefNotificationShowTaskNotes, value: "false")
+    let widget = WidgetReminderReplan(
+      authorizationStatus: { .authorized }, taskScheduler: { scheduler },
+      habitScheduler: { HabitSchedulerSpy() }, now: { now })
+    let widgetOutcome = await widget.run(core: widgetCore)
+    #expect(widgetOutcome?.taskReport == .scheduled(1))
+
+    await gate.release()
+    let appOutcome = await oldAppPass.value
+    let applied = await scheduler.appliedReminders
+    #expect(applied.count == (pauseBeforeScheduling ? 2 : 3))
+    #expect(applied.first?.map(\.taskID) == [kept.id])
+    #expect(applied.last?.map(\.taskID) == [kept.id])
+    #expect(applied.last?.first?.body != privateNotes)
+    #expect(appOutcome.taskReport == .scheduled(1))
+    if !pauseBeforeScheduling {
+      #expect(applied.dropFirst().first?.contains { $0.taskID == finished.id } == true)
+    }
   }
 }

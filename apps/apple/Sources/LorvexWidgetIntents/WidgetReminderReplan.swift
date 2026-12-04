@@ -76,7 +76,6 @@ public struct WidgetReminderReplan: Sendable {
     guard Self.allowsArming(status) else { return nil }
     return await ReminderReplan.run(
       core: core, taskScheduler: makeTaskScheduler(), habitScheduler: makeHabitScheduler(),
-      includeTaskNotes: await ReminderReplan.includesTaskNotes(core: core),
       // The status is settled, so the onboarding gate has nothing to hold.
       setupCompleted: true, authorizationStatus: { status }, now: now,
       diagnosticSource: Self.diagnosticSource)

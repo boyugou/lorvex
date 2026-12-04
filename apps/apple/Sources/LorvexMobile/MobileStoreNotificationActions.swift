@@ -12,7 +12,6 @@ extension MobileStore {
       defer { LorvexSignpost.end(signpost) }
       let outcome = await ReminderReplan.run(
         core: core, taskScheduler: taskReminderScheduler, habitScheduler: habitReminderScheduler,
-        includeTaskNotes: await loadShowTaskNotesInNotificationsPreference(),
         setupCompleted: isSetupCompleted,
         authorizationStatus: notificationAuthorizationStatusProvider, now: now,
         diagnosticSource: "ios.reminders.schedule")

@@ -823,19 +823,38 @@ func calendarEventExportMapsAllDayAndTimedEvents() throws {
   #expect(multiDayExport.endDate.timeIntervalSince(multiDayExport.startDate) == 3 * 24 * 60 * 60 - 1)
 }
 
+@Test("Calendar export uses the exact end when present and a default only for an open end")
+func calendarEventExportPreservesShortAndPointEvents() throws {
+  let start = Date(timeIntervalSince1970: 1_904_979_600)
+  for (endTime, seconds) in [("09:00" as String?, 0), ("09:02", 120), (nil, 1800)] {
+    var event = CalendarTimelineEvent(
+      id: "brief-event", title: "Brief event", source: "lorvex", editable: true,
+      startDate: "2030-05-23", startTime: "09:00", endDate: nil, endTime: endTime,
+      allDay: false, location: nil, color: nil, eventType: "event", timezone: nil,
+      isRecurring: false)
+    let civil = try #require(CalendarEventExport(event: event, notes: nil))
+    #expect(civil.endDate.timeIntervalSince(civil.startDate) == Double(seconds))
+    event.endDate = event.startDate
+    let explicitDay = try #require(CalendarEventExport(event: event, notes: nil))
+    #expect(explicitDay.endDate == civil.endDate)
+    event.projection = CalendarEventProjection(
+      timezone: "UTC", start: start,
+      end: endTime.map { _ in start.addingTimeInterval(Double(seconds)) })
+    let projected = try #require(CalendarEventExport(event: event, notes: nil))
+    #expect(projected.startDate == start)
+    #expect(projected.endDate == start.addingTimeInterval(Double(seconds)))
+  }
+}
+
 @Test
 func calendarEventExportRollsCrossMidnightNilEndDateToNextDay() throws {
-  // Timed event with no endDate and an endTime that is at/before the start time
-  // on the start day (22:00 → 00:00) crosses midnight. The export must roll the
-  // end into the next day, not collapse it via the 5-minute floor to a tiny
-  // sub-minute event.
+  // An earlier end clock in a legacy span with no end day crosses midnight.
   let crossMidnight = CalendarTimelineEvent(
     id: "event-cross-midnight", title: "Late session", source: "lorvex", editable: true,
     startDate: "2030-05-23", startTime: "22:00", endDate: nil, endTime: "00:00",
     allDay: false, location: nil, color: nil, eventType: "event", timezone: nil,
     isRecurring: false)
   let export = try #require(CalendarEventExport(event: crossMidnight, notes: nil))
-  // 22:00 → next-day 00:00 == a 2-hour event, not a collapsed 5-minute one.
   #expect(export.endDate.timeIntervalSince(export.startDate) == 2 * 60 * 60)
 }
 

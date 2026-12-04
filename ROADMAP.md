@@ -278,11 +278,10 @@ person living with the app, and then a decision.
     MCP/planning can distinguish an uncached range from a confirmed empty
     range. iOS already mirrors enumerated occurrences; precise Mac imports
     follow that same observation-based contract.
-  - Optional-end external fidelity: the Mac's `CalendarEventExport` still
-    supplies a fallback duration and a minimum span for system-calendar
-    writes. Audit that adapter's point-event semantics and external
-    validation before changing the mirror contract; the human editor retains
-    an absent canonical end explicitly.
+  - EventKit requires an end for timed events. The Mac export uses 30 minutes
+    for an open end and preserves explicit end times, including point events.
+    Verify how external calendar accounts round-trip events that Lorvex
+    stores without an end.
 - Mac:
   - Focus ring on task rows: a row that was clicked or reached with the
     arrow keys draws the system focus ring around its selection fill, which

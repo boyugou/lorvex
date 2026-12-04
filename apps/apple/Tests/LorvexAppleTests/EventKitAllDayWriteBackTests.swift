@@ -71,5 +71,19 @@ final class EventKitAllDayWriteBackTests: XCTestCase {
     XCTAssertFalse(retimed.isAllDay)
     XCTAssertEqual(retimed.startDate, try instant(24, 9))
     XCTAssertEqual(retimed.endDate, try instant(24, 10))
+
+    let point = try XCTUnwrap(
+      CalendarEventExport(
+        event: timelineEvent(
+          startDate: "2030-05-24", startTime: "09:00", endDate: nil, endTime: "09:00",
+          allDay: false),
+        notes: nil))
+    let savedPoint = try await write(point)
+    XCTAssertTrue(savedPoint === created)
+    XCTAssertEqual(savedPoint.startDate, try instant(24, 9))
+    XCTAssertEqual(savedPoint.endDate, savedPoint.startDate)
+    let fetched = try XCTUnwrap(LiveEventKitAccess.fetchedEvent(from: savedPoint))
+    XCTAssertEqual(fetched.startTime, "09:00")
+    XCTAssertEqual(fetched.endTime, fetched.startTime)
   }
 }

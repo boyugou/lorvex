@@ -19,7 +19,8 @@ struct CalendarEventExport: Equatable, Sendable {
 
     let resolvedEndDate: Date
     if let projection {
-      resolvedEndDate = projection.end ?? projection.start.addingTimeInterval(30 * 60)
+      // EventKit requires an end date. Use the default span only when Lorvex has no end.
+      resolvedEndDate = projection.end ?? startDate.addingTimeInterval(30 * 60)
     } else if event.allDay {
       // Lorvex stores the last occupied day; EventKit's all-day end is that
       // day at 23:59:59. A nil end remains a one-day event.
@@ -28,31 +29,26 @@ struct CalendarEventExport: Equatable, Sendable {
         ?? startDate
       resolvedEndDate = AllDayEventSpan.eventKitEnd(
         start: startDate, inclusiveEnd: inclusiveEnd, calendar: calendar)
-    } else if let endDate = event.endDate,
-      let parsedEnd = Self.date(from: endDate, time: event.endTime, calendar: calendar)
+    } else if let endTime = event.endTime,
+      let parsedEnd = Self.date(from: event.endDate ?? event.startDate, time: endTime, calendar: calendar)
     {
-      resolvedEndDate = parsedEnd
-    } else if let parsedEnd = Self.date(
-      from: event.startDate,
-      time: event.endTime,
-      calendar: calendar
-    ) {
-      // No `endDate`: the end time is anchored to the start day. If it lands at
-      // or before the start, the event crosses midnight (e.g. 22:00 → 00:00), so
-      // roll the end into the next day rather than letting the 5-minute floor
-      // below collapse it into a sub-minute event.
-      resolvedEndDate =
-        parsedEnd > startDate
-        ? parsedEnd
-        : (calendar.date(byAdding: .day, value: 1, to: parsedEnd) ?? parsedEnd)
+      // For legacy input, an earlier clock with no end day crosses midnight.
+      // A clock equal to the start represents a point on that day.
+      if event.endDate == nil, parsedEnd < startDate {
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: parsedEnd) else { return nil }
+        resolvedEndDate = tomorrow
+      } else {
+        resolvedEndDate = parsedEnd
+      }
     } else {
       resolvedEndDate = startDate.addingTimeInterval(30 * 60)
     }
 
+    guard resolvedEndDate >= startDate else { return nil }
+
     self.title = event.title
     self.startDate = startDate
-    self.endDate = projection?.end.flatMap { $0 > startDate ? $0 : nil }
-      ?? max(resolvedEndDate, startDate.addingTimeInterval(5 * 60))
+    self.endDate = resolvedEndDate
     self.isAllDay = event.allDay
     self.location = event.location.trimmedNilIfEmpty
     self.notes = notes.trimmedNilIfEmpty

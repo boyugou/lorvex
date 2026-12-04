@@ -16,7 +16,8 @@ tiles, cards, and motion on top.
 
 Use the original serif L on the light tile across the app and website.
 The approved master is `Resources/AppIcon/master_1024.png`. Preserve the
-original artwork, its colors and its proportions.
+original artwork, its colors and its proportions. The owner has closed icon
+design exploration. Use the original artwork for any new distribution surface.
 
 ## 1. Color
 

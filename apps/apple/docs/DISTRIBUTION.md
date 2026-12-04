@@ -54,37 +54,37 @@ authorize the production CloudKit container and push environment, and all
 three must authorize `group.com.lorvex.apple`.
 
 ```bash
+set -a
 source ../../secrets/apple-developer.env
+set +a
 unset NOTARY_KEYCHAIN_PROFILE
 
-export APPLE_TEAM_ID="ABCDE12345"
 export CODE_SIGN_IDENTITY="Developer ID Application: Team Name (ABCDE12345)"
 export DEVELOPER_ID_APP_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexApple.devid.provisionprofile"
 export DEVELOPER_ID_MCP_HOST_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexMCPHost.devid.provisionprofile"
 export DEVELOPER_ID_WIDGET_PROVISIONING_PROFILE="$PWD/secrets/profiles/LorvexWidgets.devid.provisionprofile"
-export LORVEX_ALLOW_DESTRUCTIVE_APP_GROUP_RESET=1
-./script/package_dmg.sh
+./script/package_dmg.sh --skip-runtime-verification
 ```
 
-On a Mac that holds real Lorvex data, pass `--skip-runtime-verification` and
-leave `LORVEX_ALLOW_DESTRUCTIVE_APP_GROUP_RESET` unset. The command then stops
-after the read-only verification of the mounted final DMG: the DMG is signed,
-notarized, stapled, and statically verified as below, but nothing is
-installed, launched, quiesced, or reset. It writes the `.sha256` and
-`runtime-verification-skipped.txt` in place of `release-evidence.json`.
+When several Developer ID certificates share a subject name, pass the SHA-1
+fingerprint of the identity authorized by the profiles. The
+`security find-identity -v -p codesigning` command lists the local identities.
 
-The final verification installs the app at `/Applications/Lorvex.app`. The
-calling user must be able to write `/Applications`; the script is intentionally
-noninteractive and never invokes `sudo`. A release-only machine may instead set
-`LORVEX_PRODUCTION_INSTALL_PATH` to another existing, writable, absolute path
-whose last component is `Lorvex.app`. The existing app at that path is deleted,
-not backed up or restored. A version/build output is immutable: if its exact DMG,
-checksum, or release-evidence path already exists, packaging refuses to overwrite
-it and the build number must advance. Before starting, move previously retained
-`dist/Lorvex-macOS-*.dmg` releases out of `dist/`: any differently named Lorvex
-DMG also makes the production command fail so an old unsigned image cannot be
-mistaken for the new output. A failed attempt that has already reserved its
-evidence path likewise consumes that build number.
+The sample command stops after read-only verification of the mounted DMG. It
+signs, notarizes, and staples the DMG and writes its `.sha256` and
+`runtime-verification-skipped.txt`. The published image can then be exercised
+on the disposable Sequoia runner.
+
+Run the script without `--skip-runtime-verification` only on a disposable
+release machine with `LORVEX_ALLOW_DESTRUCTIVE_APP_GROUP_RESET=1`. That path
+erases the app group and installs the app at `/Applications/Lorvex.app`. The
+calling user needs write access to `/Applications`. A release-only machine may
+set `LORVEX_PRODUCTION_INSTALL_PATH` to another existing, writable, absolute
+path whose last component is `Lorvex.app`. The runtime check deletes any app
+already at that path. Keep signed DMGs and checksums immutable. Before
+packaging, archive earlier DMGs out of `dist/`. To retry a failure that stopped
+before signing the app or creating a DMG, archive the incomplete evidence
+directory with its logs.
 
 The command enforces all of the following before reporting success:
 

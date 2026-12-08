@@ -8,9 +8,9 @@ import SwiftUI
 /// `TextField(axis: .vertical)`. Those have intermittent macOS bugs where an
 /// edit (notably deleting to empty) is not committed to the binding and the
 /// field reverts to a stale value on focus change, and where a computed binding
-/// causes the caret to jump. The AppKit text view commits every change through
-/// its delegate — including clearing the field — so editing is reliable. The
-/// scroll bar is suppressed for a calm surface; scrolling still works.
+/// causes the caret to jump. The AppKit text view publishes committed edits,
+/// including clearing the field, and keeps input-method marked text local until
+/// composition ends. The scroll bar is suppressed; scrolling still works.
 ///
 /// By default the editor takes the height its container gives it, at least
 /// `minHeight`, and scrolls text that does not fit. With `growsWithContent` it
@@ -113,8 +113,45 @@ private final class PlainTextScrollView: NSScrollView {
 /// owns keyboard navigation before the first character is entered.
 private final class PlainTextView: NSTextView {
   var onFocusChange: (@MainActor @Sendable (Bool) -> Void)?
+  var onCompositionEnd: (@MainActor (PlainTextView, String) -> Void)?
+  private(set) var compositionStart: String?
+  private var inputDepth = 0
 
   var focusAtEndOnMount = false
+
+  override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+    if !hasMarkedText(), compositionStart == nil {
+      compositionStart = self.string
+    }
+    inputDepth += 1
+    defer { endInput() }
+    super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+  }
+
+  override func insertText(_ insertString: Any, replacementRange: NSRange) {
+    inputDepth += 1
+    defer { endInput() }
+    super.insertText(insertString, replacementRange: replacementRange)
+  }
+
+  override func unmarkText() {
+    inputDepth += 1
+    defer { endInput() }
+    super.unmarkText()
+  }
+
+  private func endInput() {
+    inputDepth -= 1
+    finishCompositionIfNeeded()
+  }
+
+  private func finishCompositionIfNeeded() {
+    // AppKit nests these methods (unmark can remove and reinsert the marked
+    // range). Publish only after the outer input operation has settled.
+    guard inputDepth == 0, !hasMarkedText(), let original = compositionStart else { return }
+    compositionStart = nil
+    onCompositionEnd?(self, original)
+  }
 
   override func viewDidMoveToWindow() {
     super.viewDidMoveToWindow()
@@ -134,7 +171,10 @@ private final class PlainTextView: NSTextView {
 
   override func resignFirstResponder() -> Bool {
     let accepted = super.resignFirstResponder()
-    if accepted { reportFocus(false) }
+    if accepted {
+      finishCompositionIfNeeded()
+      reportFocus(false)
+    }
     return accepted
   }
 
@@ -163,6 +203,9 @@ private struct PlainTextNSEditor: NSViewRepresentable {
   func makeNSView(context: Context) -> NSScrollView {
     let textView = PlainTextView()
     textView.onFocusChange = onFocusChange
+    textView.onCompositionEnd = { [weak coordinator = context.coordinator] view, original in
+      coordinator?.finishComposition(in: view, startedFrom: original)
+    }
     textView.focusAtEndOnMount = focusAtEndOnMount
     textView.delegate = context.coordinator
     textView.isRichText = false
@@ -195,13 +238,14 @@ private struct PlainTextNSEditor: NSViewRepresentable {
 
   func updateNSView(_ scroll: NSScrollView, context: Context) {
     guard let textView = scroll.documentView as? PlainTextView else { return }
+    context.coordinator.text = $text
     textView.onFocusChange = onFocusChange
     if textView.accessibilityPlaceholderValue() != placeholder {
       textView.setAccessibilityPlaceholderValue(placeholder)
     }
-    // Only push external changes (e.g. a draft sync) into the view; never while
-    // the user is the source of the change, to avoid fighting the caret.
-    if textView.string != text {
+    // Marked text belongs to the input method, not the committed Binding.
+    // Autosave/peer refreshes must not replace it or end the composition.
+    if !textView.hasMarkedText(), textView.compositionStart == nil, textView.string != text {
       textView.string = text
     }
     if textView.font?.pointSize != fontSize {
@@ -212,7 +256,7 @@ private struct PlainTextNSEditor: NSViewRepresentable {
   }
 
   final class Coordinator: NSObject, NSTextViewDelegate {
-    private let text: Binding<String>
+    var text: Binding<String>
     var onContentHeightChange: (@MainActor (CGFloat) -> Void)?
     private var reportedContentHeight: CGFloat = -1
 
@@ -252,8 +296,24 @@ private struct PlainTextNSEditor: NSViewRepresentable {
 
     func textDidChange(_ notification: Notification) {
       guard let textView = notification.object as? NSTextView else { return }
-      text.wrappedValue = textView.string
+      // Some input methods send change notifications before committing.
+      // The outer input operation publishes its settled text instead.
+      if !textView.hasMarkedText(), (textView as? PlainTextView)?.compositionStart == nil {
+        text.wrappedValue = textView.string
+      }
       MainActor.assumeIsolated { reportContentHeight(of: textView) }
+    }
+
+    @MainActor
+    func finishComposition(in textView: NSTextView, startedFrom original: String) {
+      if textView.string == original {
+        // Cancellation/no net edit: adopt a refresh deferred during composition.
+        if textView.string != text.wrappedValue { textView.string = text.wrappedValue }
+      } else {
+        // A committed local edit owns this field, as ordinary typing does.
+        text.wrappedValue = textView.string
+      }
+      reportContentHeight(of: textView)
     }
   }
 }

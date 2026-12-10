@@ -198,6 +198,7 @@ struct CalendarEventFormFields: View {
         ) {
           LorvexPlainTextEditor(
             text: $store.draftCalendarNotes,
+            documentID: idPrefix,
             placeholder: String(localized: "calendar.section.notes", defaultValue: "Notes", table: "Localizable", bundle: LorvexL10n.bundle),
             minHeight: 80,
             fontSize: 14

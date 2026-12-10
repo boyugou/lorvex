@@ -360,8 +360,12 @@ struct DailyReviewForm: View {
   }
 
   // The first local change owns the editor until Done, even after autosave.
+  // The store holds one draft, for the selected day. A form for another day
+  // can still hold input for a moment after the selection moved, and its
+  // writes are refused.
   private func journalBinding<Value>(_ value: Binding<Value>) -> Binding<Value> {
     Binding(get: { value.wrappedValue }, set: {
+      guard store.selectedReviewDate == date else { return }
       readingSavedEntry = false
       value.wrappedValue = $0
     })
@@ -404,7 +408,9 @@ struct DailyReviewForm: View {
   private func editor(
     _ prompt: String, label: String, text: Binding<String>, minHeight: CGFloat, id: String
   ) -> some View {
-    LorvexPlainTextEditor(text: journalBinding(text), placeholder: prompt, minHeight: minHeight,
+    LorvexPlainTextEditor(
+      text: journalBinding(text), documentID: "\(date)/\(id)",
+      placeholder: prompt, minHeight: minHeight,
       fontSize: 15, growsWithContent: true, focusAtEndOnMount: fieldToResume == id, onFocusChange: { focused in
         if focused {
           readingSavedEntry = false

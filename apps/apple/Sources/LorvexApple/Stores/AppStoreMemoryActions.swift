@@ -25,6 +25,10 @@ extension AppStore {
   /// entry. The composer reads this to show its edit banner and Cancel control.
   var memoryEditingKey: String? { memoryStorage.originalEntry?.key }
 
+  /// Names the draft the composer holds, for the editor of its content: one
+  /// draft keeps one editor while it is saved, renamed, or refreshed.
+  var memoryDraftGeneration: Int { memoryStorage.draftGeneration }
+
   private var hasUnsavedMemoryChanges: Bool {
     memoryKeyDraft != (memoryStorage.originalEntry?.key ?? "")
       || memoryContentDraft != (memoryStorage.originalEntry?.content ?? "")
@@ -65,6 +69,7 @@ extension AppStore {
   func beginEditingMemory(_ entry: MemoryEntry?, discardingChanges: Bool = false) -> Bool {
     if memoryEditingKey == entry?.key { return true }
     guard discardingChanges || !hasUnsavedMemoryChanges else { return false }
+    memoryStorage.draftGeneration += 1
     setMemoryDraft(from: entry)
     return true
   }
@@ -82,6 +87,7 @@ extension AppStore {
   }
 
   func clearMemoryDraft() {
+    memoryStorage.draftGeneration += 1
     setMemoryDraft(from: nil)
   }
 

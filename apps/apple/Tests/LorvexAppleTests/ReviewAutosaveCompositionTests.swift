@@ -5,6 +5,8 @@ import Testing
 
 @testable import LorvexApple
 
+/// The review page's own autosave, with its real delay and a real database
+/// write, while the note field holds text an input method has not committed.
 @MainActor
 struct ReviewAutosaveCompositionTests {
   private func note(in view: NSView) -> NSTextView? {
@@ -18,14 +20,20 @@ struct ReviewAutosaveCompositionTests {
     return nil
   }
 
+  /// Waits until the autosave has stored `summary`, then until the view update
+  /// that follows the save has reached `host`. Without the second wait, the
+  /// assertions could run before the refresh they are about.
   private func waitForAutosave(
-    _ summary: String, in core: SwiftLorvexCoreService, store: AppStore
+    _ summary: String, in core: SwiftLorvexCoreService, store: AppStore, host: NSView
   ) async throws -> Bool {
     let clock = ContinuousClock()
-    let deadline = clock.now.advanced(by: .seconds(5))
+    let deadline = clock.now.advanced(by: .seconds(30))
     while clock.now < deadline {
       if try await core.loadDailyReview(date: store.dailyReviewEditorDate)?.summary == summary,
         store.dailyReviewDraftMatchesLoaded {
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(20))
+        host.layoutSubtreeIfNeeded()
         return true
       }
       try await Task.sleep(for: .milliseconds(20))
@@ -36,8 +44,11 @@ struct ReviewAutosaveCompositionTests {
   @Test("The real review autosave preserves marked text, then persists the committed Chinese")
   func autosaveDuringComposition() async throws {
     _ = NSApplication.shared
+    let suiteName = "ReviewAutosaveCompositionTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
     let core = try makeInMemoryCore()
-    let store = AppStore(core: core)
+    let store = AppStore(core: core, defaults: defaults)
     await store.refresh()
     store.selection = .reviews
     let host = NSHostingView(rootView: ReviewsWorkspaceView(store: store, mode: .constant(.daily)))
@@ -56,7 +67,7 @@ struct ReviewAutosaveCompositionTests {
       replacementRange: NSRange(location: editor.string.utf16.count, length: 0))
     let markedRange = editor.markedRange()
     let selection = editor.selectedRange()
-    try #require(await waitForAutosave("已写内容", in: core, store: store))
+    try #require(await waitForAutosave("已写内容", in: core, store: store, host: host))
 
     #expect(note(in: host) === editor)
     #expect(editor.string == "已写内容zhongwen")
@@ -66,7 +77,7 @@ struct ReviewAutosaveCompositionTests {
     #expect(store.dailyReviewSummaryDraft == "已写内容")
 
     editor.insertText("中文", replacementRange: editor.markedRange())
-    try #require(await waitForAutosave("已写内容中文", in: core, store: store))
+    try #require(await waitForAutosave("已写内容中文", in: core, store: store, host: host))
     #expect(!editor.hasMarkedText())
     #expect(editor.string == "已写内容中文")
     #expect(store.dailyReviewSummaryDraft == editor.string)

@@ -12,6 +12,18 @@ struct MemoryComposerCard: View {
   /// Dismiss only the composer whose contents were saved and cleared.
   var onSaved: (() -> Void)? = nil
 
+  /// The content draft, for the editor made while the composer held draft
+  /// `generation`. The editor of an earlier draft is refused: it may still hold
+  /// input for a moment after the composer moved on.
+  private func contentBinding(generation: Int) -> Binding<String> {
+    Binding(
+      get: { store.memoryContentDraft },
+      set: { newValue in
+        guard store.memoryDraftGeneration == generation else { return }
+        store.memoryContentDraft = newValue
+      })
+  }
+
   var body: some View {
     MemoryCard {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
@@ -44,7 +56,8 @@ struct MemoryComposerCard: View {
           table: "Localizable",
           bundle: LorvexL10n.bundle))
         LorvexPlainTextEditor(
-          text: $store.memoryContentDraft,
+          text: contentBinding(generation: store.memoryDraftGeneration),
+          documentID: store.memoryDraftGeneration,
           placeholder: String(
             localized: "memory.field.content",
             defaultValue: "What should the assistant remember?",

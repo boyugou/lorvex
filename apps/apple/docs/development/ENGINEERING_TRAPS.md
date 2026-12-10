@@ -354,6 +354,41 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   to a space itself (`UnicodeHygiene.sanitizeSingleLineText`, on every local
   write of a task title, list name, habit name, and event title), so a field
   without that modifier still stores one line.
+- **A wrapped `NSTextView` is not a mirror of its binding.** While an input
+  method composes (Chinese, Japanese, Korean, a dead key), the text view holds
+  marked text the binding does not: AppKit posts no `textDidChange` for an
+  edit made while text is marked, and none for undo or redo under TextKit 2.
+  An `updateNSView` that assigns `string` whenever it differs from the binding
+  therefore erases the composition, or puts undone text back, on any refresh,
+  such as the one an autosave causes. Compare the binding with the value the
+  editor last wrote or showed instead, and assign only when the binding moved
+  (`LorvexPlainTextEditor`, `PlainTextEditorCompositionTests`). SwiftUI's own
+  `TextField` keeps marked text through a refresh and needs none of this.
+- **A text view that outlives its document carries the document with it.** A
+  `Binding<String>` says what the text is, not whose it is. Where one view
+  shows whichever record is selected, as the task inspector does, an editor
+  kept across the change still holds the last record's marked text and undo
+  steps, and each can end up saved in the next record: the composition when it
+  commits, and an undo step when Command-Z replays a range of the old text
+  inside the new one. Two records with the same text are the worst case,
+  because nothing in the value changes. Three rules close it, and
+  `TaskNotesCompositionTests` holds them:
+  - Name the document. `LorvexPlainTextEditor` takes a `documentID` and builds
+    a new text view when it changes. The ID names the draft the person began,
+    not a value a save can change: a memory entry gets its key when it is
+    first saved, and an ID made from the key rebuilt the editor under the
+    person's hands (`memoryDraftGeneration`, `MemoryComposerEditorTests`).
+  - Give the text view its own undo manager (`undoManager(for:)`), and empty
+    it whenever the text is replaced from outside. The window's undo manager
+    is shared with every other undoable action in the window.
+  - Guard the write as well as the read. The selection changes before SwiftUI
+    updates the views, so for a moment the editor on screen still holds a
+    binding made for the previous record. A binding that reads "the draft, if
+    it is this record's" must also refuse a write when the draft is another
+    record's (`taskNotesBinding(for:)`, the review form's `journalBinding`,
+    the memory composer's `contentBinding(generation:)`). The editor leaves a
+    refused write's text where it was and offers it again with the next
+    change or when focus leaves.
 - XXXL is a standard text size, not an accessibility size. Rows with a time
   column switch layout on `DynamicTypeSize.stacksTimeColumn` (xxLarge and up,
   `LorvexTextSizeLayout.swift`). A `@ScaledMetric` base must hold at the

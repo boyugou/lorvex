@@ -190,6 +190,7 @@ private struct StickyTaskView: View {
   private var notes: some View {
     LorvexPlainTextEditor(
       text: $store.taskDetailNotes,
+      documentID: taskID,
       placeholder: String(localized: "sticky.notes_placeholder", defaultValue: "Jot a note…", table: "Localizable", bundle: LorvexL10n.bundle),
       minHeight: 60,
       fontSize: 12

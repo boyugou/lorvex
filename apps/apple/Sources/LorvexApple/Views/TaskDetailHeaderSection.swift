@@ -132,49 +132,45 @@ extension TaskDetailView {
     }
   }
 
-  /// The header can render before `TaskDetailView.onAppear`/selection-change
-  /// has hydrated the draft for the newly selected task. In that short window,
-  /// read from the current task so the inspector never shows stale blank
-  /// placeholders like "Title" or the default P2 for a real selected task.
-  func taskTitleBinding(for task: LorvexTask) -> Binding<String> {
+  /// A binding to one field of the inspector's draft, for the view that shows
+  /// `task`: the draft's value while the draft is `task`'s, and `ownValue`,
+  /// the task's stored value, otherwise.
+  ///
+  /// The draft holds one task at a time and is refilled when the selection
+  /// changes, which can be a moment before or after the view that holds this
+  /// binding changes. Until both agree, the binding reads the task itself, so
+  /// the inspector never shows another task's text or a blank placeholder, and
+  /// it drops a write, so text typed or committed in that moment never lands
+  /// in another task's draft.
+  private func draftBinding<Value>(
+    _ field: ReferenceWritableKeyPath<AppStore, Value>, of task: LorvexTask,
+    ownValue: @escaping @autoclosure () -> Value
+  ) -> Binding<Value> {
     Binding {
-      store.taskDetailDraftTaskID == task.id ? store.taskDetailTitle : task.title
+      store.taskDetailDraftTaskID == task.id ? store[keyPath: field] : ownValue()
     } set: { newValue in
       // No draft sync here: hydration happens on appear / selection change. A
       // force-sync inside the setter reset every draft field on each keystroke,
       // forcing a heavy re-render that jumped the caret.
-      store.taskDetailTitle = newValue
+      guard store.taskDetailDraftTaskID == task.id else { return }
+      store[keyPath: field] = newValue
     }
+  }
+
+  func taskTitleBinding(for task: LorvexTask) -> Binding<String> {
+    draftBinding(\.taskDetailTitle, of: task, ownValue: task.title)
   }
 
   func taskPriorityBinding(for task: LorvexTask) -> Binding<LorvexTask.Priority> {
-    Binding {
-      displayPriority(for: task)
-    } set: { newValue in
-      store.taskDetailPriority = newValue
-    }
+    draftBinding(\.taskDetailPriority, of: task, ownValue: task.priority)
   }
 
-  /// Identity-guarded notes binding, mirroring ``taskTitleBinding(for:)``. Until
-  /// the draft re-hydrates for the newly selected task, read the task's own notes
-  /// rather than the prior task's draft — otherwise the editor briefly shows (and
-  /// fast typing could mis-save onto) the previous selection's notes.
   func taskNotesBinding(for task: LorvexTask) -> Binding<String> {
-    Binding {
-      store.taskDetailDraftTaskID == task.id ? store.taskDetailNotes : task.notes
-    } set: { newValue in
-      store.taskDetailNotes = newValue
-    }
+    draftBinding(\.taskDetailNotes, of: task, ownValue: task.notes)
   }
 
-  /// Identity-guarded tags binding, mirroring ``taskTitleBinding(for:)``.
   func taskTagsBinding(for task: LorvexTask) -> Binding<String> {
-    Binding {
-      store.taskDetailDraftTaskID == task.id
-        ? store.taskDetailTagsText : task.tags.joined(separator: ", ")
-    } set: { newValue in
-      store.taskDetailTagsText = newValue
-    }
+    draftBinding(\.taskDetailTagsText, of: task, ownValue: task.tags.joined(separator: ", "))
   }
 
   func displayPriority(for task: LorvexTask) -> LorvexTask.Priority {

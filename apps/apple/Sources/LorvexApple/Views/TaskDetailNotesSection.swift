@@ -9,7 +9,8 @@ extension TaskDetailView {
     // a three-way Edit / Preview / Split mode switcher (that belonged to the
     // heavier standalone notes surface). Assistant context is rendered separately.
     let notes = taskNotesBinding(for: task)
-    return TaskDetailNotesPanel(notes: notes, characterCount: notes.wrappedValue.count)
+    return TaskDetailNotesPanel(
+      notes: notes, taskID: task.id, characterCount: notes.wrappedValue.count)
   }
 
   func aiNotesContent(task: LorvexTask) -> some View {
@@ -126,6 +127,7 @@ private struct TaskDetailAINotesPanel: View {
 
 private struct TaskDetailNotesPanel: View {
   @Binding var notes: String
+  let taskID: LorvexTask.ID
   let characterCount: Int
 
   /// Within 10% of the body cap — the only zone where a character count
@@ -186,6 +188,7 @@ private struct TaskDetailNotesPanel: View {
   private var notesEditor: some View {
     LorvexPlainTextEditor(
       text: $notes,
+      documentID: taskID,
       placeholder: String(localized: "task_detail.notes.empty_placeholder", defaultValue: "Add notes", table: "Localizable", bundle: LorvexL10n.bundle),
       minHeight: editorMinHeight,
       fontSize: 14,

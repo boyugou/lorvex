@@ -181,8 +181,6 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), '.pickerStyle(.segmented)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'func taskTitleBinding(for task: LorvexTask) -> Binding<String>'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'func taskPriorityBinding(for task: LorvexTask) -> Binding<LorvexTask.Priority>'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'store.taskDetailDraftTaskID == task.id ? store.taskDetailTitle : task.title'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'store.taskDetailDraftTaskID == task.id ? store.taskDetailPriority : task.priority'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'store.syncSelectedTaskDraft(force: true)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'axis: .vertical'),
     # The inspector scrolls, so a title, habit name, or checklist item wraps to

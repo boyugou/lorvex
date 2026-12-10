@@ -420,6 +420,11 @@ noticed.
   launch of 3.3 s against 0.7 to 1.2 s. The causes are not established; the
   rewrite-whole sync caches under "CloudKit traffic and scale" below are the
   first suspects. First step: attribute the writes on a day of normal use.
+  The day ending 2026-12-09 recorded a launch of 52.9 s while the app used
+  1 s of processor time. The log keeps the mean of MetricKit's launch
+  histogram and neither the number of launches nor the buckets, so one
+  launch in a wide bucket and a real slow launch read the same. First step
+  for that: record the count and the slowest bucket beside the mean.
 - Hosted CI. `Apple CI` passes on the hosted `xcode-27` runner (first passing
   run 2026-11-23, 79 min 42 s) and is dispatched by hand on each release
   commit, because a run that long says little about a push made 80 minutes
@@ -429,6 +434,21 @@ noticed.
   on three cores from a cold checkout: caching the SwiftPM build would make an
   automatic trigger worth having again. First step: dispatch one run in that
   window.
+- The tests on a Mac whose language is not English. A contributor's first
+  full run on a Chinese-language Mac failed in tests that assert English
+  text, and passed once the test runner's language was set to English
+  (`AppleLanguages` and `AppleLocale` in the `swiftpm-testing-helper`,
+  `xctest`, and `com.apple.dt.xctest.tool` preference domains). Not
+  reproduced on the development Mac, which runs in English, so which tests
+  fail is not known. First step: run `script/verify_swift.sh` with those
+  domains set to another language and list the failures, then choose between
+  a script that pins the runner's language and assertions that read their
+  expected text from the catalog.
+- Pasted line and paragraph separators. The core removes U+2028 and U+2029
+  from text it stores, so text pasted with either loses those line breaks on
+  the next save. The Mac editor's own Control-Return inserts a newline.
+  First step: decide whether the sanitizer should turn the two separators
+  into newlines in multi-line fields instead of removing them.
 
 ## Sync and data
 
@@ -682,6 +702,21 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
 
 ## Verification still owed
 
+- The Mac text editor (`LorvexPlainTextEditor`: task notes, the review
+  fields, memory, event notes, sticky notes) with a real input method. Its
+  tests call the text view's input methods directly in a window that is
+  never the key window, so no input method takes part, and they ran on
+  macOS 27 only. Check with the system Pinyin input method, and once on
+  macOS 15 or 26: pinyin left uncommitted in the review note is still there
+  after the autosave that follows a pause; pinyin left uncommitted in a
+  task's notes when another task is selected, by a click and by the
+  keyboard, does not appear in the second task's notes; Command-Z after
+  selecting another task changes nothing in it; and an empty notes field
+  hides "Add notes" while pinyin shows. Also check what the input method does
+  when the same record is edited elsewhere during a composition (a sync or an
+  assistant's edit): the editor shows the new text and discards the
+  composition, and an input method that commits after that point must not
+  put its text into the replaced one.
 - The widget's reminder re-plan after Complete and check-in is verified by
   tests with stand-in schedulers and four mutation checks, not yet on a
   device. It assumes the extension's notification center is the app's; if it

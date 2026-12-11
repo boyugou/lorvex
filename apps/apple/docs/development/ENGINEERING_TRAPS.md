@@ -322,6 +322,12 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 - A Mac view with only `.onTapGesture` has no Tab stop. Add
   `lorvexKeyboardActivation(_:)` (hygiene rule `paired`); VoiceOver still needs
   an `accessibilityAction`.
+- **A custom keyboard ring must not add another `.focused` binding.** Task
+  rows already bind through `workspaceTaskRowFocusTarget`; read `isFocused`
+  from a child overlay placed before `.focusable(true)` instead. Disabling the
+  system ring also disables descendant focus effects. An inner
+  `.focusEffectDisabled(false)` cannot override an outer `true`; restore
+  `.environment(\.isFocusEffectEnabled, true)` on independent child controls.
 - Every animation goes through `Sources/LorvexCore/Support/LorvexReduceMotion.swift`
   (`lorvexAnimated`, `.reduceMotionAnimation`, `.reduceMotionBounce`,
   `.reduceMotionPop`); SwiftUI does not gate `withAnimation` or `.animation` on

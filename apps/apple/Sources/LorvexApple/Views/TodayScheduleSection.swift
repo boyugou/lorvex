@@ -220,7 +220,8 @@ struct TodayEventRow: View {
     }
     .contentShape(Rectangle())
     .onTapGesture(perform: open)
-    .lorvexKeyboardActivation(open)
+    .lorvexKeyboardActivation(
+      focusRingCornerRadius: LorvexDesign.Radius.s, suppressesFocusRing: isSelected, open)
     .workspaceTaskRowFocusTarget(event.id)
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
     .accessibilityElement(children: .combine)

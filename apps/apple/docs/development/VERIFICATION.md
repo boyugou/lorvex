@@ -271,6 +271,17 @@ Popovers cannot be toured, and `ImageRenderer` draws a placeholder glyph for
 AppKit-backed views. `script/widget_gallery_macos.sh <outdir>` renders the Mac
 widgets offscreen in light and dark.
 
+The Today tour also captures `today-featured-selected` (when a featured task
+exists) and `today-row-selected` after the event stop. Use a
+`1000x600` window to include the in-column schedule and its event selection.
+
+For actual keyboard focus, run the isolated offscreen-window test with
+`LORVEX_TEST_TASK_NAVIGATION_FOCUS=1 script/verify_swift.sh --filter macTaskNavigationFocusFollowsSelection`.
+It checks regular rows and featured cards, including a click on the card's
+independent action button. Optionally set `LORVEX_TEST_TASK_ROW_CAPTURES` to an
+output directory to save the focused and selected states without activating a
+window or sending desktop events.
+
 ### iOS and iPadOS simulator
 
 `script/ios_sim_build.sh`, then

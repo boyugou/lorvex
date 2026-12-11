@@ -2,6 +2,23 @@
   import LorvexCore
 
   extension LorvexUIPreview {
+    /// The complete featured card and the ordinary task row in their selected states.
+    @MainActor
+    static func emitTodaySelectionStops(store: AppStore) async {
+      if let featured = store.todayColumnContent.featured {
+        store.selectOnlyTodayTask(featured.id)
+        try? await Task.sleep(for: .seconds(1))
+        await emitStop("today-featured-selected")
+        store.setTodaySelection([])
+      }
+      if let task = store.todayColumnContent.listItems.first {
+        store.selectOnlyTodayTask(task.id)
+        try? await Task.sleep(for: .seconds(1))
+        await emitStop("today-row-selected")
+        store.setTodaySelection([])
+      }
+    }
+
     /// The Tasks stops that follow the workspace's own: the inspector on
     /// Today's first task, on a task that waits on an unfinished one, and on a
     /// task the assistant handed back; with the stress seed, the inspector on

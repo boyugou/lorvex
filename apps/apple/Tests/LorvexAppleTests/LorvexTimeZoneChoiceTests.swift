@@ -197,6 +197,8 @@ struct LorvexTimeZoneChoiceTests {
 
     #expect(LorvexTimeZoneChoice.onlyMatch(in: all, for: "Tokyo")?.identifier == "Asia/Tokyo")
     #expect(LorvexTimeZoneChoice.onlyMatch(in: all, for: "  tokyo ")?.identifier == "Asia/Tokyo")
+    #expect(LorvexTimeZoneChoice.onlyMatch(in: all, for: "Beijing")?.identifier == "Asia/Shanghai")
+    #expect(LorvexTimeZoneChoice.onlyMatch(in: all, for: "北京")?.identifier == "Asia/Shanghai")
     // Several zones match, none match, or nothing is typed: Return picks nothing.
     #expect(all.filter { $0.matches("san") }.count > 1)
     #expect(LorvexTimeZoneChoice.onlyMatch(in: all, for: "san") == nil)

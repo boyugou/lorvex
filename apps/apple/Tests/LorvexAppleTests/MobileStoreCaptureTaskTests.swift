@@ -64,6 +64,26 @@ func mobileCaptureUsesVisibleListByDefault() async throws {
 }
 
 @MainActor
+@Test("Home Screen capture starts in Inbox after dismissing an untouched list capture")
+func quickCaptureClearsUnusedListDestination() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let list = try await core.createList(name: "Reading", description: nil)
+  let store = MobileStore(core: core)
+  await store.refresh()
+  store.openListRouteOnCurrentStack(list.id)
+  store.openCaptureFromCurrentScope()
+  #expect(store.captureDraft.defaultListID == list.id)
+
+  store.performQuickAction(.quickCapture)
+  #expect(store.captureDraft.defaultListID == list.id)
+
+  store.isPresentingCapture = false
+  store.performQuickAction(.quickCapture)
+  #expect(store.isPresentingCapture)
+  #expect(store.captureDraft.defaultListID == nil)
+}
+
+@MainActor
 @Test("A committed capture can be opened and the next draft started while Today is still loading")
 func mobileCaptureConfirmsBeforeReload() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())

@@ -315,3 +315,30 @@ func calendarWorkspaceSearchOverlaysTheGrid() throws {
   #expect(days.map(\.key) == [tomorrow])
   #expect(days.first?.events.first?.occurrenceDate == tomorrow)
 }
+
+@MainActor
+@Test(arguments: ["Vet appointment", "Team design check-in"])
+func calendarSearchRespectsTheReplacementTitle(_ replacementTitle: String) async throws {
+  let core = try await makeSeededInMemoryCore()
+  let store = AppStore(core: core)
+  let today = store.logicalTodayDateString
+  let yesterday = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -1))
+  let tomorrow = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: 1))
+  let master = try await core.createCalendarEvent(
+    title: "Team design", startDate: yesterday, endDate: nil, startTime: nil,
+    endTime: nil, allDay: true, location: nil, notes: nil,
+    recurrence: TaskRecurrenceRule(freq: .daily), timezone: nil, url: nil, color: nil,
+    eventType: nil, personName: nil, attendees: nil)
+  _ = try await core.editScopedCalendarEvent(
+    eventID: master.eventID, occurrenceDate: today, scope: "this_only",
+    updates: ScopedCalendarEventUpdates(title: replacementTitle))
+
+  let matchingReplacement = replacementTitle == "Team design check-in"
+  let sharedResults = await store.searchCalendarDays(matching: "Team design").flatMap(\.events)
+  #expect(sharedResults.map(\.title) == [matchingReplacement ? replacementTitle : master.title])
+  #expect(sharedResults.map(\.startDate) == [matchingReplacement ? today : tomorrow])
+
+  let exactResults = await store.searchCalendarDays(matching: replacementTitle).flatMap(\.events)
+  #expect(exactResults.map(\.title) == [replacementTitle])
+  #expect(exactResults.map(\.startDate) == [today])
+}

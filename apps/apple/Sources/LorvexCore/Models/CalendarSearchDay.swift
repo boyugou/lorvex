@@ -49,13 +49,21 @@ extension LorvexCalendarServicing {
     guard !unresolved.isEmpty, let through = LorvexDateFormatters.ymdUTCAddingDays(todayKey, days: 62),
       let timeline = try? await loadCalendarTimeline(from: todayKey, to: through)
     else { return events }
+    let matchingIDs = Set(events.map(\.id))
+    var projectedReplacements: [String: CalendarTimelineEvent] = [:]
     var firstBySeries: [String: CalendarTimelineEvent] = [:]
-    for occurrence in timeline.events
-    where occurrence.startDate >= todayKey && unresolved.contains(occurrence.eventID)
-    {
+    for occurrence in timeline.events where occurrence.startDate >= todayKey {
+      if occurrence.occurrenceState == .replacement {
+        // A scoped edit can change the indexed fields. Use the search index's
+        // result for that row instead of assuming it matched its series' query.
+        guard matchingIDs.contains(occurrence.id) else { continue }
+        projectedReplacements[occurrence.id] = occurrence
+      }
+      guard unresolved.contains(occurrence.eventID) else { continue }
       if firstBySeries[occurrence.eventID] == nil { firstBySeries[occurrence.eventID] = occurrence }
     }
-    return events.map { event in
+    let projected = events.map { event in
+      if let replacement = projectedReplacements[event.id] { return replacement }
       guard event.isRecurring, event.seriesID == nil else { return event }
       if let first = firstBySeries[event.eventID] { return first }
       let estimated = event.movedToNextOccurrence(from: todayKey)
@@ -64,6 +72,8 @@ extension LorvexCalendarServicing {
       // Lorvex-owned rules beyond the bounded projection.
       return event.editable && estimated.startDate > through ? estimated : event
     }
+    var seen: Set<String> = []
+    return projected.filter { seen.insert($0.id).inserted }
   }
 }
 

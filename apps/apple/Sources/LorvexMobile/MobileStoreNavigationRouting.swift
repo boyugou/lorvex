@@ -50,6 +50,8 @@ extension MobileStore {
   public func performQuickAction(_ action: LorvexQuickAction) {
     switch action {
     case .quickCapture:
+      guard !isPresentingCapture else { return }
+      if !captureDraft.hasContent { captureDraft.defaultListID = nil }
       isPresentingCapture = true
     case .openToday:
       openDeepLink(action.deepLinkURL)

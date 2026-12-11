@@ -314,7 +314,7 @@ private enum Strings {
     String(
       localized: "settings.daily_backups.restore_guide",
       defaultValue:
-        "Backups include every export category. Recover Tasks copies one missing task. For habits, events, reviews, and other data, open the backup ZIP in Import Data. Import adds records without replacing existing data or reviving records marked as deleted.",
+        "Backups include every export category. Recover Tasks copies one missing task. For habits, events, reviews, and other data, open the backup ZIP in Import Data. Import keeps existing records and skips records marked as deleted. Settings included in the backup can replace your current settings.",
       table: "Localizable", bundle: CoreL10n.bundle,
       comment: "How to recover tasks individually or import other categories from a daily backup.")
   }

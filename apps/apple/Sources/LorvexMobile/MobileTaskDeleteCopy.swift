@@ -7,7 +7,7 @@ enum MobileTaskDeleteCopy {
   /// The row at the end of a task's detail.
   static var action: String {
     String(
-      localized: "task.permanent_delete.action", defaultValue: "Delete Permanently…",
+      localized: "task.permanent_delete.action", defaultValue: "Delete…",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 

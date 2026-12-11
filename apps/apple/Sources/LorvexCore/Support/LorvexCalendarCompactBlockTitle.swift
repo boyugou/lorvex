@@ -13,9 +13,8 @@ import Synchronization
 /// many lines as the block is tall, then truncated, with no time beside it.
 /// A finished task's title is struck through and secondary. A block that an
 /// overlap has narrowed below ``LorvexCalendarCompactTitleFit/minimumLegibleEms``
-/// draws no title, since a letter or two a line reads as noise; its color and
-/// place on the time axis remain, and the block still opens and speaks its
-/// full label.
+/// uses a more indicator where there is room. The block still opens and
+/// speaks its full label.
 ///
 /// Lines break between words: when the title's longest word is wider than the
 /// block ("Roadmap" in a phone week's 40pt lane), the face shrinks just
@@ -31,32 +30,37 @@ import Synchronization
 public struct LorvexCalendarCompactBlockTitle: View {
   private let title: String
   private let isDone: Bool
-  @State private var width: CGFloat = 0
+  private let width: CGFloat
   /// ``LorvexDesign/CalendarMetrics/compactBlockText``'s size, scaled with
   /// the text.
   @ScaledMetric(relativeTo: .caption2) private var baseSize: CGFloat = 11
 
-  public init(_ title: String, isDone: Bool = false) {
+  public init(_ title: String, width: CGFloat, isDone: Bool = false) {
     self.title = title
+    self.width = width
     self.isDone = isDone
   }
 
   public var body: some View {
-    Text(userContent: title)
-      // Scaled with the text through baseSize, then fitted to the block.
-      .font(.system(size: fittedSize, weight: LorvexDesign.CalendarMetrics.blockTitleWeight).width(.condensed))  // lorvex-design-token: allow
-      .strikethrough(isDone)
-      .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-      .lineLimit(
-        LorvexCalendarCompactTitleFit.splitsAWord(title: title, size: baseSize, width: width) ? 1 : nil
-      )
-      .frame(maxWidth: .infinity, alignment: .topLeading)
-      .opacity(LorvexCalendarCompactTitleFit.isLegible(width: width, size: baseSize) ? 1 : 0)
-      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-  }
-
-  private var fittedSize: CGFloat {
-    baseSize * LorvexCalendarCompactTitleFit.scale(title: title, size: baseSize, width: width)
+    let size = baseSize * LorvexCalendarCompactTitleFit.scale(title: title, size: baseSize, width: width)
+    Group {
+      if LorvexCalendarCompactTitleFit.isLegible(width: width, size: size) {
+        Text(userContent: title)
+          .font(.system(size: size, weight: LorvexDesign.CalendarMetrics.blockTitleWeight).width(.condensed))  // lorvex-design-token: allow
+          .strikethrough(isDone)
+          .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+          .lineLimit(
+            LorvexCalendarCompactTitleFit.splitsAWord(title: title, size: baseSize, width: width) ? 1 : nil
+          )
+      } else {
+        Image(systemName: "ellipsis")
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .topLeading)
+    .clipped()
   }
 }
 

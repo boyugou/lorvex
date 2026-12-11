@@ -39991,6 +39991,191 @@
         }
       }
     },
+    "calendar.event.join_meeting": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انضم إلى الاجتماع"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মিটিংয়ে যোগ দিন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Besprechung teilnehmen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συμμετοχή στη σύσκεψη"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join Meeting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unirse a la reunión"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیوستن به جلسه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoindre la réunion"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצטרפות לפגישה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मीटिंग में शामिल हों"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gabung Rapat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partecipa alla riunione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会議に参加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회의 참여"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बैठकीत सामील व्हा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sertai Mesyuarat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deelnemen aan vergadering"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dołącz do spotkania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar na reunião"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alătură-te întâlnirii"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Присоединиться к встрече"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கூட்டத்தில் சேரவும்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సమావేశంలో చేరండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เข้าร่วมการประชุม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplantıya Katıl"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приєднатися до зустрічі"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میٹنگ میں شامل ہوں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tham gia cuộc họp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入会议"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入會議"
+          }
+        }
+      }
+    },
     "calendar.block.until": {
       "comment": "On the calendar grids and in Today's schedule, the time an event that started on an earlier day shows on the day it ends: when it ends. %@ is a clock time (\"1:00 AM\").",
       "extractionState": "manual",
@@ -72473,6 +72658,192 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享 %@ 的備份"
+          }
+        }
+      }
+    },
+    "settings.daily_backups.restore_guide": {
+      "comment": "How to recover tasks individually or import other categories from a daily backup.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشمل النسخ الاحتياطية كل فئات التصدير. ينسخ استرداد المهام مهمة مفقودة واحدة. لاسترداد العادات والأحداث والمراجعات وغيرها، افتح ملف ZIP الاحتياطي في استيراد البيانات. يضيف الاستيراد السجلات دون استبدال البيانات الموجودة أو إعادة السجلات المعلَّمة كمحذوفة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপে রপ্তানির সব বিভাগ থাকে। টাস্ক পুনরুদ্ধার একটি অনুপস্থিত টাস্কের কপি তৈরি করে। অভ্যাস, ইভেন্ট, পর্যালোচনা ও অন্য তথ্যের জন্য ডেটা আমদানি থেকে ব্যাকআপ ZIP খুলুন। আমদানি বিদ্যমান তথ্য প্রতিস্থাপন করে না বা মুছে ফেলা হিসেবে চিহ্নিত রেকর্ড ফেরায় না।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherungen enthalten alle Exportkategorien. „Aufgaben wiederherstellen“ kopiert eine fehlende Aufgabe. Für Gewohnheiten, Termine, Rückblicke und andere Daten öffne die ZIP-Sicherung unter „Daten importieren“. Der Import ergänzt Daten, ohne vorhandene Daten zu ersetzen oder als gelöscht markierte Einträge zurückzuholen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα αντίγραφα περιέχουν όλες τις κατηγορίες εξαγωγής. Η ανάκτηση εργασιών δημιουργεί αντίγραφο μιας εργασίας που λείπει. Για συνήθειες, γεγονότα, ανασκοπήσεις και άλλα δεδομένα, ανοίξτε το ZIP στην εισαγωγή δεδομένων. Η εισαγωγή προσθέτει εγγραφές χωρίς να αντικαθιστά υπάρχοντα δεδομένα ή να επαναφέρει διαγραμμένες εγγραφές."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backups include every export category. Recover Tasks copies one missing task. For habits, events, reviews, and other data, open the backup ZIP in Import Data. Import adds records without replacing existing data or reviving records marked as deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las copias de seguridad incluyen todas las categorías de exportación. Recuperar tareas crea una copia de una tarea que falta. Para recuperar hábitos, eventos, revisiones y otros datos, abre el ZIP en Importar datos. La importación añade registros sin reemplazar datos existentes ni recuperar registros marcados como eliminados."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخه‌های پشتیبان همه دسته‌های برون‌بری را شامل می‌شوند. بازیابی کارها یک کپی از یک کار ناموجود می‌سازد. برای عادت‌ها، رویدادها، مرورها و سایر داده‌ها، فایل ZIP پشتیبان را در بخش ورود داده باز کنید. ورود داده رکورد اضافه می‌کند و دادهٔ موجود یا رکورد علامت‌خورده به‌عنوان حذف‌شده را بازنویسی یا بازیابی نمی‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sauvegardes contiennent toutes les catégories d’exportation. Récupérer des tâches crée une copie d’une tâche manquante. Pour les habitudes, les événements, les bilans et d’autres données, ouvrez le ZIP dans Importer des données. L’importation ajoute des éléments sans remplacer les données existantes ni rétablir les éléments marqués comme supprimés."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גיבויים כוללים את כל קטגוריות הייצוא. שחזור משימות מעתיק משימה חסרה אחת. כדי לשחזר הרגלים, אירועים, סקירות ונתונים נוספים, יש לפתוח את קובץ ה-ZIP בייבוא נתונים. הייבוא מוסיף רשומות בלי להחליף נתונים קיימים או להחזיר רשומות שסומנו כמחוקות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बैकअप में निर्यात की सभी श्रेणियाँ होती हैं। टास्क वापस पाएँ एक गुम टास्क की कॉपी बनाता है। आदतें, इवेंट, समीक्षाएँ और अन्य डेटा पाने के लिए डेटा आयात में बैकअप ZIP खोलें। आयात मौजूदा डेटा बदले बिना या हटाए गए चिह्नित रिकॉर्ड वापस लाए बिना रिकॉर्ड जोड़ता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan mencakup semua kategori ekspor. Pulihkan Tugas menyalin satu tugas yang hilang. Untuk kebiasaan, acara, ulasan, dan data lainnya, buka ZIP cadangan di Impor Data. Impor menambahkan data tanpa mengganti data yang ada atau memulihkan catatan yang ditandai telah dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I backup includono tutte le categorie di esportazione. Recupera attività crea una copia di un’attività mancante. Per abitudini, eventi, resoconti e altri dati, apri lo ZIP del backup in Importa dati. L’importazione aggiunge elementi senza sostituire i dati esistenti né ripristinare quelli contrassegnati come eliminati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップにはすべての書き出し項目が含まれます。「タスクを復元」では見つからないタスクを1件コピーできます。習慣、予定、レビューなどは「データを読み込む」でバックアップのZIPを開いてください。既存データは上書きされず、削除済みの項目は復元されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업에는 모든 내보내기 범주가 포함됩니다. 작업 복구는 누락된 작업 하나를 복사합니다. 습관, 일정, 리뷰 및 기타 데이터는 데이터 가져오기에서 백업 ZIP을 여세요. 가져오기는 기존 데이터를 바꾸거나 삭제 표시된 항목을 되살리지 않고 추가합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॅकअपमध्ये निर्यातीच्या सर्व श्रेणी असतात. कामे परत मिळवताना एका नसलेल्या कामाची प्रत तयार होते. सवयी, कार्यक्रम, आढावा व इतर डेटासाठी डेटा आयातीत बॅकअप ZIP उघडा. आयात विद्यमान डेटा बदलत नाही किंवा हटवलेल्या म्हणून चिन्हांकित नोंदी परत आणत नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandaran mengandungi semua kategori eksport. Pulihkan Tugas menyalin satu tugas yang tiada. Untuk tabiat, acara, ulasan dan data lain, buka ZIP sandaran dalam Import Data. Import menambah rekod tanpa menggantikan data sedia ada atau memulihkan rekod yang ditandakan telah dipadam."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back-ups bevatten alle exportcategorieën. Met Taken herstellen maak je een kopie van één ontbrekende taak. Open voor gewoonten, activiteiten, terugblikken en andere gegevens het ZIP-bestand via Gegevens importeren. Importeren voegt gegevens toe zonder bestaande gegevens te vervangen of als verwijderd gemarkeerde items terug te zetten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie zapasowe zawierają wszystkie kategorie eksportu. Odzyskiwanie zadań kopiuje jedno brakujące zadanie. Aby odzyskać nawyki, wydarzenia, przeglądy i inne dane, otwórz plik ZIP w sekcji Importuj dane. Import dodaje rekordy bez zastępowania istniejących danych ani przywracania rekordów oznaczonych jako usunięte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os backups incluem todas as categorias de exportação. Recuperar tarefas cria uma cópia de uma tarefa ausente. Para hábitos, eventos, revisões e outros dados, abra o ZIP do backup em Importar dados. A importação adiciona registros sem substituir dados existentes nem restaurar registros marcados como excluídos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiile de siguranță includ toate categoriile de export. Recuperarea sarcinilor copiază o singură sarcină lipsă. Pentru obiceiuri, evenimente, retrospective și alte date, deschide arhiva ZIP în Importă date. Importul adaugă înregistrări fără a înlocui datele existente sau a readuce înregistrările marcate ca șterse."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервные копии содержат все категории экспорта. Восстановление задач создаёт копию одной отсутствующей задачи. Для восстановления привычек, событий, обзоров и других данных откройте ZIP-архив в разделе импорта. Импорт добавляет записи, не заменяя существующие данные и не восстанавливая записи, отмеченные как удалённые."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "காப்புப்பிரதிகளில் ஏற்றுமதியின் அனைத்துப் பிரிவுகளும் இருக்கும். பணிகளை மீட்டல், இல்லாத ஒரு பணியின் நகலை உருவாக்கும். பழக்கங்கள், நிகழ்வுகள், மீளாய்வுகள் மற்றும் பிற தரவுகளுக்காகத் தரவை இறக்குமதி செய்வதில் காப்புப்பிரதி ZIP கோப்பைத் திறக்கவும். ஏற்கெனவே உள்ள தரவையோ நீக்கப்பட்டதாகக் குறிக்கப்பட்ட பதிவுகளையோ மாற்றாமல் புதிய பதிவுகள் சேர்க்கப்படும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బ్యాకప్‌లో అన్ని ఎగుమతి విభాగాలు ఉంటాయి. పనుల పునరుద్ధరణలో లేని ఒక పని కాపీ అవుతుంది. అలవాట్లు, ఈవెంట్‌లు, సమీక్షలు, ఇతర డేటా కోసం డేటా దిగుమతిలో బ్యాకప్ ZIP తెరవండి. దిగుమతి ప్రస్తుతం ఉన్న డేటాను భర్తీ చేయదు లేదా తొలగించినట్లు గుర్తించిన రికార్డులను తిరిగి తీసుకురాదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อมูลสำรองมีทุกหมวดหมู่การส่งออก กู้คืนงานจะคัดลอกงานที่หายไปครั้งละหนึ่งงาน สำหรับนิสัย กิจกรรม บททบทวน และข้อมูลอื่น ๆ ให้เปิด ZIP สำรองในนำเข้าข้อมูล การนำเข้าจะเพิ่มรายการโดยไม่แทนที่ข้อมูลเดิมหรือกู้รายการที่ทำเครื่องหมายว่าลบแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedekler tüm dışa aktarma kategorilerini içerir. Görevleri Kurtar, eksik bir görevin kopyasını oluşturur. Alışkanlıklar, etkinlikler, değerlendirmeler ve diğer veriler için yedek ZIP dosyasını Verileri İçe Aktar’da açın. İçe aktarma, mevcut verileri değiştirmeden veya silinmiş kayıtları geri getirmeden yeni kayıt ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервні копії містять усі категорії експорту. Відновлення завдань створює копію одного відсутнього завдання. Для звичок, подій, оглядів та інших даних відкрийте ZIP-архів у розділі імпорту. Імпорт додає записи, не замінюючи наявні дані й не повертаючи записи, позначені як видалені."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ میں برآمد کی سب اقسام شامل ہیں۔ ٹاسک بحال کریں ایک گم شدہ ٹاسک کی نقل بناتا ہے۔ عادات، ایونٹس، جائزوں اور دوسرے ڈیٹا کے لیے ڈیٹا درآمد میں بیک اپ ZIP کھولیں۔ درآمد موجودہ ڈیٹا کو بدلے بغیر اور حذف شدہ نشان والے ریکارڈ واپس لائے بغیر ریکارڈ شامل کرتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu chứa mọi danh mục xuất. Khôi phục công việc tạo bản sao của một công việc bị thiếu. Để lấy lại thói quen, sự kiện, đánh giá và dữ liệu khác, hãy mở tệp ZIP trong Nhập dữ liệu. Nhập sẽ thêm bản ghi mà không thay thế dữ liệu hiện có hay đưa trở lại những bản ghi đã đánh dấu xóa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份包含所有导出类别。「恢复任务」每次复制一个缺失的任务。若要恢复习惯、日程、回顾或其他数据，请在「导入数据」中打开备份 ZIP。导入会添加记录，保留现有数据，也会跳过已标记为删除的记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份包含所有匯出類別。「復原任務」每次複製一個缺少的任務。若要復原習慣、行事曆事件、回顧及其他資料，請在「匯入資料」中開啟備份 ZIP。匯入會新增記錄，保留現有資料，並略過已標記為刪除的記錄。"
           }
         }
       }

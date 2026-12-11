@@ -42,3 +42,18 @@ struct LorvexLinkedTextTests {
     #expect(links(in: LorvexLinkedText.attributed(accented)).count == 1)
   }
 }
+
+@Test func eventConferenceLinksPreferTheEventURLAndOnlyPromoteMeetingDestinations() {
+  var event = CalendarTimelineEvent(
+    id: "sample", title: "Example call", source: "eventkit", editable: false,
+    startDate: "2026-12-10", startTime: "09:00", endDate: nil, endTime: "10:00",
+    allDay: false, location: nil, notes: "Join https://meet.google.com/abc-defg-hij",
+    url: "https://example.com/agenda", color: nil, eventType: "default", timezone: "UTC", isRecurring: false)
+
+  #expect(event.conferenceURL?.absoluteString == "https://meet.google.com/abc-defg-hij")
+  event.url = "https://us02web.zoom.us/j/123456"
+  #expect(event.conferenceURL?.absoluteString == event.url)
+  event.notes = "Avoid https://meet.google.com.example.com/abc-defg-hij"
+  event.url = "https://zoom.us/support"
+  #expect(event.conferenceURL == nil)
+}

@@ -108,6 +108,7 @@ struct EventKitCalendarFilterPicker: View {
             }
           }
         }
+        .accessibilityLabel(Text(verbatim: [calendar.title, calendar.sourceTitle].compactMap { $0 }.joined(separator: ", ")))
         .accessibilityIdentifier("settings.eventkit.calendar.\(calendar.id)")
       }
     }

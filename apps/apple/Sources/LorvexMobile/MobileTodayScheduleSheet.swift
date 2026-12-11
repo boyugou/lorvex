@@ -226,14 +226,16 @@ struct MobileTodaySuggestedTimesRows: View {
       .padding(.top, LorvexDesign.Spacing.s)
       .accessibilityIdentifier("today.suggestion")
 
-    if proposal.placesNothing {
-      Text(MobileTodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours))
+    if !proposal.unscheduled.isEmpty {
+      Text(proposal.placesNothing
+        ? MobileTodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours)
+        : MobileTodayCalmCopy.suggestTimesHelp(workingHours: proposal.workingHours))
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
         .padding(.vertical, LorvexDesign.Spacing.xs)
-        .accessibilityIdentifier("today.suggestion.noTimeLeft")
+        .accessibilityIdentifier(proposal.placesNothing ? "today.suggestion.noTimeLeft" : "today.suggestion.dayHours")
     }
 
     answers
@@ -258,7 +260,8 @@ struct MobileTodaySuggestedTimesRows: View {
       Button {
         Task { await store.moveUnscheduledSuggestionToTomorrow() }
       } label: {
-        Text(MobileTodayCalmCopy.overbookedAction)
+        Text(MobileTodayCalmCopy.moveUnscheduledLabel(proposal.unscheduled.count))
+          .fixedSize(horizontal: false, vertical: true)
       }
       .buttonStyle(.bordered)
       .buttonBorderShape(.capsule)

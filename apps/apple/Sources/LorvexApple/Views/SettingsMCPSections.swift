@@ -131,6 +131,9 @@ struct SettingsAssistantSessionsSection: View {
           }
           .help(Text(verbatim: [session.clientName, session.clientVersion].compactMap { $0 }
             .joined(separator: " ")))
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text(verbatim: session.displayName))
+          .accessibilityValue(Text(verbatim: lastUsed(session)))
           .accessibilityIdentifier("settings.mcp.session")
         }
       }

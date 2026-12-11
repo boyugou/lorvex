@@ -13,18 +13,47 @@ extension MobileStore {
   /// location. A blank query finds nothing; a failed read is shown to the
   /// user and finds nothing.
   func searchCalendarAgenda(
-    matching query: String, calendar: Calendar
+    matching query: String, calendar: Calendar, pastWindow: CalendarTimelineWindow? = nil
   ) async -> [MobileCalendarAgendaDay] {
     let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return [] }
     do {
+      if let pastWindow {
+        return try await searchPastCalendarAgenda(matching: trimmed, calendar: calendar, window: pastWindow)
+      }
       let events = try await core.searchCalendarEvents(
         query: trimmed, from: nil, to: nil, limit: Self.calendarSearchLimit)
       return MobileCalendarAgendaDay.searchResults(
         calendarDuplicateGrouping.events(events), todayKey: logicalTodayString, calendar: calendar)
     } catch {
-      await presentUserFacingError(error)
+      if !Task.isCancelled { await presentUserFacingError(error) }
       return []
     }
+  }
+
+  /// Search projected occurrences so an original, a cancelled slot, and a
+  /// replacement are treated exactly as they are in the calendar grid.
+  private func searchPastCalendarAgenda(
+    matching query: String, calendar: Calendar, window: CalendarTimelineWindow
+  ) async throws -> [MobileCalendarAgendaDay] {
+    var timeline = try await core.loadCalendarTimeline(from: window.from, to: window.to)
+    try Task.checkCancellation()
+    if timeline.eventKitCache.status != .cached, eventKitEnabled,
+      await effectiveCalendarAiAccessMode().includesDetails
+    {
+      await ingestEventKitWindow(fromDay: window.from, throughDay: window.to)
+      try Task.checkCancellation()
+      timeline = try await core.loadCalendarTimeline(from: window.from, to: window.to)
+    }
+    try Task.checkCancellation()
+    let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+    let matches = timeline.events.filter { event in
+      guard (window.from...window.to).contains(event.startDate) else { return false }
+      let fields = [event.title, event.location, event.notes, event.personName].compactMap { $0 }
+      return terms.allSatisfy { term in fields.contains { $0.containsSearchTerm(term) } }
+    }
+    return MobileCalendarAgendaDay.searchResults(
+      calendarDuplicateGrouping.events(matches), todayKey: logicalTodayString, calendar: calendar,
+      projectSeries: false)
   }
 }

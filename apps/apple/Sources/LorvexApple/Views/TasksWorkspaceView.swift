@@ -159,7 +159,10 @@ struct TasksView: View {
         if store.taskWorkspaceSelectionCount > 1 {
           TasksSelectionActionMenu(store: store)
         }
-        TasksReviewOptionsMenu(isTableMode: $isTableMode, priorityFilter: $store.taskWorkspacePriorityFilter)
+        TasksReviewOptionsMenu(
+          isTableMode: $isTableMode, priorityFilter: $store.taskWorkspacePriorityFilter,
+          sortOrder: $tableSortOrder, listNames: store.taskListNamesByID,
+          isListScoped: store.taskWorkspaceListScopeID != nil)
       }
     }
     .lorvexOpenDestinationActivity(selection: .tasks, isActive: store.selection == .tasks)

@@ -73,6 +73,42 @@ public struct MarkdownNote: Equatable, Sendable {
         renderedBlocks = built.renderedBlocks
     }
 
+    /// A short, single-line excerpt for list rows. Use the rendered text so
+    /// formatting punctuation and link destinations do not appear as prose.
+    public var excerpt: String {
+        let limit = 220
+        var words = ""
+        for block in renderedBlocks {
+            let parts: [String]
+            switch block {
+            case let .heading(_, text), let .paragraph(text), let .quote(text):
+                parts = [String(text.characters)]
+            case let .unorderedList(items), let .orderedList(_, items):
+                parts = items.map { String($0.characters) }
+            case let .taskList(items):
+                parts = items.map { String($0.text.characters) }
+            case let .code(_, text):
+                parts = [text]
+            case let .table(headers, _):
+                parts = headers.map { String($0.characters) }
+            case .divider:
+                continue
+            }
+            for part in parts {
+                for word in part.split(whereSeparator: \.isWhitespace) {
+                    let separator = words.isEmpty ? "" : " "
+                    let available = limit - words.count - separator.count
+                    if word.count > available {
+                        if available > 0 { words += separator + word.prefix(available) }
+                        return words + "…"
+                    }
+                    words += separator + word
+                }
+            }
+        }
+        return words
+    }
+
     /// The longest source, in Unicode scalars, that is parsed as markdown. It is
     /// twice the longest note the product accepts (50,000 characters), so every
     /// note that passed validation parses. A longer one comes only from an import

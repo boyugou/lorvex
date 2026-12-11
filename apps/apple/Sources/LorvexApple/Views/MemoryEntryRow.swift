@@ -1,5 +1,6 @@
 import AppKit
 import LorvexCore
+import LorvexMarkdownUI
 import SwiftUI
 
 /// One memory entry as a native macOS list row: the entry's title
@@ -10,7 +11,7 @@ import SwiftUI
 /// taps to edit. With the keyboard, the row takes a focus stop: Return or Space
 /// edits it, and Delete starts the same removal the context menu does. Memory is
 /// AI-managed context the assistant keeps about the user; the app edits it as the
-/// AI actor. VoiceOver reads the title and content as the row's label and the
+/// AI actor. VoiceOver reads the title and excerpt as the row's label and the
 /// day it was last updated as its value.
 struct MemoryEntryRow: View {
   let entry: MemoryEntry
@@ -20,13 +21,17 @@ struct MemoryEntryRow: View {
   @State private var isHovering = false
 
   var body: some View {
+    let excerpt = MarkdownNote(String(entry.content.prefix(4_096))).excerpt
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       headerLine
-      Text(userContent: entry.content)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .textSelection(.enabled)
+      if !excerpt.isEmpty {
+        Text(userContent: excerpt)
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(.secondary)
+          .lineLimit(2)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .textSelection(.enabled)
+      }
       footerLine
     }
     .padding(.vertical, LorvexDesign.Spacing.xs)
@@ -39,7 +44,7 @@ struct MemoryEntryRow: View {
       if hovering { NSCursor.pointingHand.push() } else { NSCursor.pop() }
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(accessibilityLabel)
+    .accessibilityLabel(excerpt.isEmpty ? entry.displayTitle : "\(entry.displayTitle). \(excerpt)")
     .accessibilityValue(spokenUpdatedDay)
     // After the combine, so the tooltip is the one help text of the row; above
     // it every text in the row would carry its own copy and the row would read
@@ -111,10 +116,6 @@ struct MemoryEntryRow: View {
       systemImage: "trash",
       role: .destructive,
       action: delete)
-  }
-
-  private var accessibilityLabel: String {
-    "\(entry.displayTitle). \(entry.content)"
   }
 
   /// The day the entry was last updated, as the footer shows it.

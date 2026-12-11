@@ -268,10 +268,12 @@ public enum HabitRhythmStrip {
   /// oldest first, ending on the day `today` falls on in `timeZone`, so the
   /// strip reads as this week rather than seven anonymous marks. Empty for a
   /// weekly or monthly strip.
-  public static func dayLabels(habit: LorvexHabit, today: Date, timeZone: TimeZone = .current) -> [String] {
+  public static func dayLabels(
+    habit: LorvexHabit, today: Date, timeZone: TimeZone = .current, spoken: Bool = false
+  ) -> [String] {
     guard granularity(forFrequencyType: habit.frequencyType) == .day else { return [] }
     let calendar = habitCalendar(timeZone)
-    var style = Date.FormatStyle().weekday(.narrow)
+    var style = spoken ? Date.FormatStyle().weekday(.wide).month(.wide).day() : Date.FormatStyle().weekday(.narrow)
     style.timeZone = timeZone
     return (0..<7).reversed().compactMap { daysAgo in
       calendar.date(byAdding: .day, value: -daysAgo, to: today)?.formatted(style)

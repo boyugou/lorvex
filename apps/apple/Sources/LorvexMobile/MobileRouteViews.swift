@@ -12,6 +12,13 @@ struct MobileStoreRouteView: View {
   @State private var editingHabit: LorvexHabit?
   @State private var editingMemoryEntry: MemoryEntry?
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.scenePhase) private var scenePhase
+
+  private struct TaskReadKey: Equatable {
+    let taskID: LorvexTask.ID
+    let revision: UInt64
+    let isActive: Bool
+  }
 
   var body: some View {
     routeContent
@@ -75,7 +82,10 @@ struct MobileStoreRouteView: View {
         // not-found branch. A transient read failure or later peer recreation
         // therefore retries when the canonical task revision advances instead
         // of leaving this route permanently stuck on its error placeholder.
-        .task(id: "\(id)|\(store.taskWorkspaceRevision)") {
+        .task(id: TaskReadKey(taskID: id, revision: store.taskWorkspaceRevision, isActive: scenePhase == .active)) {
+          // Incoming links can push the route before the scene resumes its
+          // database. Becoming active retries from any visible route state.
+          guard scenePhase == .active, !DatabaseSuspension.isSuspended else { return }
           await loadRouteTask(id)
         }
       case .habit(let id):
@@ -196,7 +206,9 @@ struct MobileStoreRouteView: View {
   }
 
   private func loadRouteTask(_ id: LorvexTask.ID) async {
-    if await store.refreshTaskForRoute(id) {
+    let isAvailable = await store.refreshTaskForRoute(id)
+    guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return }
+    if isAvailable {
       failedRouteTaskIDs.remove(id)
     } else {
       failedRouteTaskIDs.insert(id)

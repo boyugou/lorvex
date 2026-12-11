@@ -177,40 +177,13 @@ public struct MobileStoreTasksView: View {
   private var taskList: some View {
     ScrollViewReader { proxy in
       List(selection: horizontalSizeClass == .regular ? regularSelection : $selectedTaskID) {
-        Section {
-          if isLoading && page.tasks.isEmpty {
-            MobileSkeletonRows(count: 5)
-          } else if page.tasks.isEmpty {
-            MobileStoreTaskEmptyState(
-              store: store,
-              title: scope.emptyTitle,
-              message: scope.emptyMessage
-            )
-          } else {
-            let timeLabels = store.todayTimeLabels
-            ForEach(page.tasks) { task in
-              taskRow(task, timeLabel: timeLabels[task.id])
-                .id(task.id)
-            }
-          }
-        } footer: {
-          // Reaching the end of the loaded rows fetches the next page, so the
-          // list scrolls on without a Load More button.
+        if scope == .scheduled, trimmedQuery.isEmpty, !page.tasks.isEmpty {
+          scheduledSections
           if page.nextOffset != nil {
-            ProgressView()
-              .frame(maxWidth: .infinity)
-              .accessibilityLabel(
-                String(
-                  localized: "tasks.results.loading_more", defaultValue: "Loading more tasks",
-                  table: "Localizable", bundle: MobileL10n.bundle)
-              )
-              .accessibilityIdentifier("mobileTasks.loadingMore")
-              .onAppear {
-                isLoadedEndVisible = true
-                loadMoreIfAtLoadedEnd()
-              }
-              .onDisappear { isLoadedEndVisible = false }
+            Section { loadingMore }
           }
+        } else {
+          ungroupedSection
         }
       }
       .focusable()
@@ -233,6 +206,63 @@ public struct MobileStoreTasksView: View {
         openSelectedTaskFromKeyboard() ? .handled : .ignored
       }
     }
+  }
+
+  private var ungroupedSection: some View {
+    Section {
+      if isLoading && page.tasks.isEmpty {
+        MobileSkeletonRows(count: 5)
+      } else if page.tasks.isEmpty {
+        MobileStoreTaskEmptyState(store: store, title: scope.emptyTitle, message: scope.emptyMessage)
+      } else {
+        taskRows(page.tasks)
+      }
+    } footer: {
+      if page.nextOffset != nil { loadingMore }
+    }
+  }
+
+  private var scheduledSections: some View {
+    let groups = Dictionary(grouping: page.tasks) { task in
+      (task.plannedDate ?? task.dueDate).map(LorvexDateFormatters.ymdUTC.string(from:)) ?? ""
+    }
+    var dayStyle = Date.FormatStyle().weekday(.wide).month(.abbreviated).day().year()
+    dayStyle.timeZone = store.logicalTimeZone
+    return ForEach(groups.keys.sorted(), id: \.self) { day in
+      Section {
+        taskRows(groups[day] ?? [])
+      } header: {
+        if let date = PlannedDayBridge.displayDate(forLogicalDay: day, timeZone: store.logicalTimeZone) {
+          Text(date.formatted(dayStyle))
+        }
+      }
+    }
+  }
+
+  private func taskRows(_ tasks: [LorvexTask]) -> some View {
+    let timeLabels = store.todayTimeLabels
+    return ForEach(tasks) { task in
+      taskRow(task, timeLabel: timeLabels[task.id])
+        .id(task.id)
+    }
+  }
+
+  /// Reaching the end of the loaded rows fetches the next page, so the list
+  /// scrolls on without a Load More button.
+  private var loadingMore: some View {
+    ProgressView()
+      .frame(maxWidth: .infinity)
+      .accessibilityLabel(
+        String(
+          localized: "tasks.results.loading_more", defaultValue: "Loading more tasks",
+          table: "Localizable", bundle: MobileL10n.bundle)
+      )
+      .accessibilityIdentifier("mobileTasks.loadingMore")
+      .onAppear {
+        isLoadedEndVisible = true
+        loadMoreIfAtLoadedEnd()
+      }
+      .onDisappear { isLoadedEndVisible = false }
   }
 
   /// What the rows quote a match against: the search text, or empty outside a search.

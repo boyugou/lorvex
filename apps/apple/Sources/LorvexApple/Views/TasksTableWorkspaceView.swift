@@ -39,8 +39,7 @@ struct TasksTableWorkspaceView: View {
   var body: some View {
     // Compute the list-name lookup once per render and thread it into the table,
     // rather than rebuilding the dictionary on every `body`/cell access.
-    let listNames = Dictionary(
-      uniqueKeysWithValues: (store.lists?.lists ?? []).map { ($0.id, $0.displayName) })
+    let listNames = store.taskListNamesByID
     return WorkspaceAuditLane {
       table(sortedTasks: tasks, listNames: listNames)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -31,12 +31,14 @@ extension MobileCalendarDayColumn {
     // every point of the narrow lane.
     let leadingPadding: CGFloat = 5
     let trailingPadding: CGFloat = isCompact ? 1 : 5
+    let blockWidth = max(laneWidth - 2, 10)
     return blockContent(
       isCompact: isCompact, isTight: isTight, title: block.event.title, time: block.timeLabel,
-      range: block.rangeLabel, combined: !block.event.combinedEventCopies.isEmpty
+      range: block.rangeLabel, combined: !block.event.combinedEventCopies.isEmpty,
+      textWidth: blockWidth - leadingPadding - trailingPadding
     )
     .padding(.leading, leadingPadding).padding(.trailing, trailingPadding)
-    .frame(width: max(laneWidth - 2, 10), height: height, alignment: .topLeading)
+    .frame(width: blockWidth, height: height, alignment: .topLeading)
     .clipped()
     .lorvexOpaqueTintBackground(
       color.opacity(0.22), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
@@ -106,10 +108,11 @@ extension MobileCalendarDayColumn {
   /// (``LorvexCalendarBlockText``).
   @ViewBuilder
   private func blockContent(
-    isCompact: Bool, isTight: Bool, title: String, time: String?, range: String?, combined: Bool
+    isCompact: Bool, isTight: Bool, title: String, time: String?, range: String?, combined: Bool,
+    textWidth: CGFloat
   ) -> some View {
     if isCompact {
-      LorvexCalendarCompactBlockTitle(title)
+      LorvexCalendarCompactBlockTitle(title, width: textWidth)
         .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
     } else {
       LorvexCalendarBlockText(title: title, time: time, range: range, verticalPadding: 3) {

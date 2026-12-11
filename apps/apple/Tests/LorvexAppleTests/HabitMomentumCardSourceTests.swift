@@ -14,7 +14,7 @@ func habitCardRhythmLettersAreAtLeastSecondary() throws {
   let card = try source("Sources/LorvexApple/Views/HabitMomentumCard.swift")
   let start = try #require(card.range(of: "private var rhythmRow: some View {"))
   let end = try #require(
-    card.range(of: "private var rhythmDayLabels: [String] {", range: start.upperBound..<card.endIndex))
+    card.range(of: "private func historyLabel(", range: start.upperBound..<card.endIndex))
   let row = card[start.upperBound..<end.lowerBound]
 
   // The letters name the days the capsules stand for. The tertiary style

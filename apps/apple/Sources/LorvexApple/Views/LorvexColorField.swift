@@ -16,6 +16,21 @@ struct LorvexColorField: View {
     "#EF4444", "#EC4899", "#8B5CF6", "#6366F1",
   ]
 
+  static func swatchName(_ hex: String?) -> String {
+    switch hex?.uppercased() {
+    case nil: String(localized: "appearance.color.default", defaultValue: "Default color", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#3B82F6": String(localized: "appearance.color.blue", defaultValue: "Blue", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#14B8A6": String(localized: "appearance.color.teal", defaultValue: "Teal", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#22C55E": String(localized: "appearance.color.green", defaultValue: "Green", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#F59E0B": String(localized: "appearance.color.orange", defaultValue: "Orange", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#EF4444": String(localized: "appearance.color.red", defaultValue: "Red", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#EC4899": String(localized: "appearance.color.pink", defaultValue: "Pink", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#8B5CF6": String(localized: "appearance.color.purple", defaultValue: "Purple", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#6366F1": String(localized: "appearance.color.indigo", defaultValue: "Indigo", table: "Localizable", bundle: LorvexL10n.bundle)
+    default: hex ?? ""
+    }
+  }
+
   /// Two-way bridge between the stored `#RRGGBB` string and a `ColorPicker`, so a
   /// custom color outside the eight presets can be chosen (and round-trips back
   /// to a hex string the core persists).
@@ -51,9 +66,9 @@ struct LorvexColorField: View {
   }
 
   private func swatch(hex: String?) -> some View {
-    let isSelected = color == hex
+    let isSelected = color?.uppercased() == hex
     let fill = Color(lorvexHex: hex) ?? .secondary
-    let label = hex ?? String(localized: "appearance.color.default", defaultValue: "Default color", table: "Localizable", bundle: LorvexL10n.bundle)
+    let label = LorvexColorField.swatchName(hex)
     return Button {
       color = hex
     } label: {
@@ -76,6 +91,7 @@ struct LorvexColorField: View {
     .buttonStyle(.plain)
     .help(label)
     .accessibilityLabel(label)
+    .accessibilityValue(hex ?? "")
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     .accessibilityIdentifier("\(idPrefix).color.\(hex ?? "default")")
   }

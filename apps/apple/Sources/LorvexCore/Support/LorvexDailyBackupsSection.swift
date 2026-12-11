@@ -112,7 +112,10 @@ public struct LorvexDailyBackupsSection: View {
       } header: {
         Text(Strings.title)
       } footer: {
-        Text(Strings.footer)
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          Text(Strings.footer)
+          Text(Strings.restoreGuide)
+        }
       }
     }
   }
@@ -305,6 +308,15 @@ private enum Strings {
         "Once a day, Lorvex saves a copy of your data on this device. It keeps the last 7 days and one copy from each of the 4 weeks before. The copies stay on this device and are not synced. Items you delete stay in them until they age out.",
       table: "Localizable", bundle: CoreL10n.bundle,
       comment: "Footer under the daily backups switch.")
+  }
+
+  static var restoreGuide: String {
+    String(
+      localized: "settings.daily_backups.restore_guide",
+      defaultValue:
+        "Backups include every export category. Recover Tasks copies one missing task. For habits, events, reviews, and other data, open the backup ZIP in Import Data. Import adds records without replacing existing data or reviving records marked as deleted.",
+      table: "Localizable", bundle: CoreL10n.bundle,
+      comment: "How to recover tasks individually or import other categories from a daily backup.")
   }
 
   static var listFooter: String {

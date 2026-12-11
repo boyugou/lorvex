@@ -15,11 +15,7 @@ public enum LorvexLinkedText {
   /// text's own: a link's text is what was written, not the address it opens.
   public static func attributed(_ text: String) -> AttributedString {
     var result = AttributedString(text)
-    guard !text.isEmpty,
-      let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
-    else { return result }
-    let whole = NSRange(text.startIndex..., in: text)
-    for match in detector.matches(in: text, range: whole) {
+    for match in matches(in: text) {
       guard let url = match.url, openableSchemes.contains(url.scheme?.lowercased() ?? ""),
         let range = Range(match.range, in: text),
         let target = Range(range, in: result)
@@ -27,5 +23,45 @@ public enum LorvexLinkedText {
       result[target].link = url
     }
     return result
+  }
+}
+
+extension LorvexLinkedText {
+  fileprivate static func matches(in text: String) -> [NSTextCheckingResult] {
+    guard !text.isEmpty,
+      let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+    else { return [] }
+    return detector.matches(in: text, range: NSRange(text.startIndex..., in: text))
+  }
+}
+
+extension CalendarTimelineEvent {
+  /// Prefer a meeting URL in the event's URL field, then look in its location
+  /// and notes. Ordinary links still appear in their original fields.
+  public var conferenceURL: URL? {
+    if let openableURL, Self.isConferenceURL(openableURL) { return openableURL }
+    for text in [location, notes].compactMap({ $0 }) {
+      if let url = LorvexLinkedText.matches(in: text).compactMap(\.url).first(where: Self.isConferenceURL) {
+        return url
+      }
+    }
+    return nil
+  }
+
+  private static func isConferenceURL(_ url: URL) -> Bool {
+    guard url.scheme?.lowercased() == "https", let host = url.host?.lowercased(),
+      url.user == nil, url.password == nil
+    else { return false }
+    let path = url.path.lowercased()
+    switch host {
+    case "meet.google.com":
+      return path.range(of: #"^/[a-z]{3}-[a-z]{4}-[a-z]{3}/?$"#, options: .regularExpression) != nil
+        || path.hasPrefix("/lookup/")
+    case "teams.microsoft.com", "teams.live.com":
+      return path.hasPrefix("/l/meetup-join/") || path.hasPrefix("/meet/")
+    default:
+      guard host == "zoom.us" || host.hasSuffix(".zoom.us") else { return false }
+      return path.hasPrefix("/j/") || path.hasPrefix("/my/") || path.hasPrefix("/wc/join/")
+    }
   }
 }

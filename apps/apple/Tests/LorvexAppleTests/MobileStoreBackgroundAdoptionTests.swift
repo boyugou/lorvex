@@ -26,6 +26,26 @@ func aRefreshWhileTheStoreIsClosedChangesNothing() async throws {
 }
 
 @MainActor
+@Test("A task link delivered before foregrounding can load once the store reopens")
+func taskLinkBeforeForegroundDoesNotRaiseAFailure() async throws {
+  let core = try makeInMemoryCore()
+  let task = try await core.createTask(title: "Prepare the outline", notes: "")
+  let store = MobileStore(core: core)
+  store.openDeepLink(LorvexDeepLinkContract.taskURL(task.id))
+
+  await DatabaseSuspension.$suspendedOverride.withValue(true) {
+    let loaded = await store.refreshTaskForRoute(task.id)
+    #expect(!loaded)
+    #expect(store.errorMessage == nil)
+    #expect(store.selectedTaskID == task.id)
+  }
+
+  #expect(await store.refreshTaskForRoute(task.id))
+  #expect(store.resolveTask(task.id)?.title == task.title)
+  #expect(store.errorMessage == nil)
+}
+
+@MainActor
 @Test("a write made in the background is adopted with the store taken back for the refresh")
 func aBackgroundWriteIsAdoptedInsideTheStoreBracket() async throws {
   let core = try makeInMemoryCore()

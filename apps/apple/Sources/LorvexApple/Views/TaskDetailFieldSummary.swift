@@ -112,10 +112,7 @@ extension AppStore {
   }
 
   func taskDetailListSummary(task: LorvexTask) -> String? {
-    guard let listID = task.listID,
-      let list = lists?.lists.first(where: { $0.id == listID })
-    else { return nil }
-    return list.displayName
+    taskOwningList(task).map(taskListDisplayName)
   }
 
   /// The draft's tags as the Tags row reads them: each name whole, joined by

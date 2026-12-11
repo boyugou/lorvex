@@ -89,3 +89,18 @@ func taskWorkspacePrioritySurvivesBothWindowsSwitchingToAuditAndBack() throws {
   for _ in 0..<2 { store.setTaskWorkspaceTableMode(false) }
   #expect(store.taskWorkspacePriorityFilter == .p1)
 }
+
+@MainActor
+@Test func archivedListTasksKeepTheirStatusAndDisplayTheirOwningList() async throws {
+  let core = try makeInMemoryCore()
+  let list = try await core.createList(name: "Past projects", description: nil)
+  let task = try await core.createTask(.init(title: "Finish the checklist", listID: list.id))
+  let store = AppStore(core: core)
+  await store.archiveList(list)
+  let loaded = try await core.loadTask(id: task.id)
+
+  #expect(loaded.listID == list.id)
+  #expect(loaded.status == .open)
+  #expect(store.taskDetailListSummary(task: loaded) == "Past projects · Archived")
+  #expect(store.taskListNamesByID[list.id] == store.taskDetailListSummary(task: loaded))
+}

@@ -15,20 +15,51 @@ struct MobileCalendarSearchResults: View {
   let query: String
   let calendar: Calendar
 
+  @State private var showsPast = false
+  @State private var pastPage = 0
+  @State private var searchRevision = 0
+  private static let pastPageSize = 90
+
   @State private var days: [MobileCalendarAgendaDay] = []
   @State private var isLoading = true
   @State private var editingEvent: CalendarTimelineEvent?
 
+  private var pastWindow: CalendarTimelineWindow? {
+    guard showsPast else { return nil }
+    let today = store.logicalTodayString
+    let offset = pastPage * Self.pastPageSize
+    guard let to = LorvexDateFormatters.ymdUTCAddingDays(today, days: -offset - 1),
+      let from = LorvexDateFormatters.ymdUTCAddingDays(today, days: -offset - Self.pastPageSize)
+    else { return nil }
+    return CalendarTimelineWindow(from: from, to: to)
+  }
+
+  private var loadKey: ReloadKey {
+    ReloadKey(query: query, duplicates: store.calendarDuplicateGrouping.rawValue, window: pastWindow,
+      revision: searchRevision)
+  }
+
+  private struct ReloadKey: Equatable {
+    let query: String
+    let duplicates: String
+    let window: CalendarTimelineWindow?
+    let revision: Int
+  }
+
   var body: some View {
-    content
+    VStack(spacing: 0) {
+      scopeControls
+      content
+    }
       .mobileReadableWidth()
       // The agenda's plain list is clear so it can continue a grid's surface;
       // here it must hide the grid under it.
       .background(.background)
       .scrollDismissesKeyboard(.interactively)
       .accessibilityIdentifier("mobileCalendar.searchResults")
-      .task(id: query + "\u{0}" + store.calendarDuplicateGrouping.rawValue) {
+      .task(id: loadKey) {
         isLoading = true
+        days = []
         guard await LorvexSearchDebounce.shouldSearch(query) else { return }
         await reload()
         // A newer query cancels this one without awaiting it; the flag then
@@ -39,7 +70,7 @@ struct MobileCalendarSearchResults: View {
       // An edit or delete from the list, or from the editor it opens, changes
       // what the query finds.
       .onChange(of: store.isMutatingCalendarEvent) { _, isMutating in
-        if !isMutating { Task { await reload() } }
+        if !isMutating { searchRevision &+= 1 }
       }
       .sheet(item: $editingEvent) { event in
         MobileStoreCalendarEventSheet(
@@ -53,6 +84,54 @@ struct MobileCalendarSearchResults: View {
           )
         )
       }
+  }
+
+  private var scopeControls: some View {
+    VStack(spacing: LorvexDesign.Spacing.xs) {
+      Picker(
+        String(localized: "calendar.search.prompt", defaultValue: "Search events",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        selection: $showsPast
+      ) {
+        Text(String(localized: "tasks.scope.all", defaultValue: "All",
+          table: "Localizable", bundle: MobileL10n.bundle)).tag(false)
+        Text(String(localized: "calendar.search.past", defaultValue: "Past Events",
+          table: "Localizable", bundle: MobileL10n.bundle)).tag(true)
+      }
+      .pickerStyle(.segmented)
+      .accessibilityIdentifier("mobileCalendar.searchScope")
+      if let window = pastWindow {
+        HStack {
+          Button {
+            pastPage += 1
+          } label: {
+            Image(systemName: "chevron.backward").frame(minWidth: 44, minHeight: 44)
+          }
+          .accessibilityLabel(String(localized: "calendar.search.older", defaultValue: "Earlier dates",
+            table: "Localizable", bundle: MobileL10n.bundle))
+          if let start = PlannedDayBridge.displayDate(forLogicalDay: window.from, timeZone: calendar.timeZone),
+            let end = PlannedDayBridge.displayDate(forLogicalDay: window.to, timeZone: calendar.timeZone)
+          {
+            Text(LorvexDateFormatters.dayRange(from: start, to: end, now: Date(), calendar: calendar))
+              .font(LorvexDesign.Typography.secondaryText)
+              .multilineTextAlignment(.center)
+              .frame(maxWidth: .infinity)
+              .accessibilityAddTraits(.isHeader)
+          }
+          Button {
+            pastPage -= 1
+          } label: {
+            Image(systemName: "chevron.forward").frame(minWidth: 44, minHeight: 44)
+          }
+          .disabled(pastPage == 0)
+          .accessibilityLabel(String(localized: "calendar.search.newer", defaultValue: "More recent dates",
+            table: "Localizable", bundle: MobileL10n.bundle))
+        }
+        .buttonStyle(.borderless)
+      }
+    }
+    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.xs)
   }
 
   @ViewBuilder
@@ -78,9 +157,9 @@ struct MobileCalendarSearchResults: View {
   /// query the field has since moved past is dropped, so a slow search never
   /// overwrites a newer one.
   private func reload() async {
-    let asked = query
-    let found = await store.searchCalendarAgenda(matching: asked, calendar: calendar)
-    guard asked == query else { return }
+    let asked = loadKey
+    let found = await store.searchCalendarAgenda(matching: asked.query, calendar: calendar, pastWindow: asked.window)
+    guard !Task.isCancelled, asked == loadKey else { return }
     days = found
   }
 }

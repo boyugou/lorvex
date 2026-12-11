@@ -94,6 +94,9 @@ struct CalendarEventInspector: View {
           }))
       }
       scheduleRow
+      if let conferenceURL = displayedEvent.conferenceURL {
+        LorvexConferenceLink(conferenceURL)
+      }
       if let location = displayedEvent.location, !location.isEmpty {
         detailRow(icon: "mappin.and.ellipse", title: locationTitle) { plainText(location) }
       }

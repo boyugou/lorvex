@@ -8,19 +8,22 @@ extension MobileStore {
   /// the error instead of masquerading as a deletion.
   @discardableResult
   public func refreshTaskForRoute(_ id: LorvexTask.ID) async -> Bool {
+    guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return resolveTask(id) != nil }
     do {
-      replaceKnownTask(try await core.loadTask(id: id))
+      let current = try await core.loadTask(id: id)
+      guard !Task.isCancelled else { return resolveTask(id) != nil }
+      replaceKnownTask(current)
       return true
-    } catch let error as LorvexCoreError {
-      switch error {
-      case .taskNotFound:
+    } catch {
+      // A widget link can arrive while iOS is bringing the scene to the
+      // foreground. A read interrupted by suspension or cancelled by a
+      // newer route read does not describe a failure of the requested task.
+      guard !Task.isCancelled, !DatabaseSuspension.isSuspended, !(error is CancellationError)
+      else { return resolveTask(id) != nil }
+      if case .taskNotFound? = error as? LorvexCoreError {
         evictKnownTask(id)
         return false
-      default:
-        await presentUserFacingError(error)
-        return resolveTask(id) != nil
       }
-    } catch {
       await presentUserFacingError(error)
       return resolveTask(id) != nil
     }

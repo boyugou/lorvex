@@ -156,10 +156,10 @@ private struct ChecklistItemRow: View {
       .help(item.completedAt == nil
         ? String(localized: "task_detail.checklist.mark_complete", defaultValue: "Mark Complete", table: "Localizable", bundle: LorvexL10n.bundle)
         : String(localized: "task_detail.checklist.mark_incomplete", defaultValue: "Mark Incomplete", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(
+      .accessibilityLabel(Text(verbatim: draft.trimmedNilIfEmpty ?? String(
         localized: "task_detail.checklist.item_a11y", defaultValue: "Checklist item",
         table: "Localizable",
-        bundle: LorvexL10n.bundle))
+        bundle: LorvexL10n.bundle)))
       .accessibilityValue(Text(item.completedAt == nil
         ? LocalizedStringResource("task_detail.checklist.open_a11y", defaultValue: "Not completed", table: "Localizable", bundle: LorvexL10n.bundle)
         : LocalizedStringResource("task_detail.checklist.completed_a11y", defaultValue: "Completed", table: "Localizable", bundle: LorvexL10n.bundle)))

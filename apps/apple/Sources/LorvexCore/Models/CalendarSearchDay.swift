@@ -24,8 +24,11 @@ public struct CalendarSearchDay: Identifiable, Equatable, Sendable {
   /// day when it has none left.
   ///
   /// - Parameter todayKey: the logical today as `yyyy-MM-dd`.
-  public static func days(for events: [CalendarTimelineEvent], todayKey: String) -> [CalendarSearchDay] {
-    let eventsByDay = Dictionary(grouping: events.map { $0.movedToNextOccurrence(from: todayKey) }, by: \.startDate)
+  public static func days(
+    for events: [CalendarTimelineEvent], todayKey: String, projectSeries: Bool = true
+  ) -> [CalendarSearchDay] {
+    let rows = projectSeries ? events.map { $0.movedToNextOccurrence(from: todayKey) } : events
+    let eventsByDay = Dictionary(grouping: rows, by: \.startDate)
     let keys = eventsByDay.keys.sorted()
     let ordered = keys.filter { $0 >= todayKey } + keys.filter { $0 < todayKey }.reversed()
     return ordered.map { key in

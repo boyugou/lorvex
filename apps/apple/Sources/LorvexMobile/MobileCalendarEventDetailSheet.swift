@@ -78,6 +78,9 @@ struct MobileCalendarEventDetailContent: View {
       header
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         whenRow
+        if let conferenceURL = event.conferenceURL {
+          LorvexConferenceLink(conferenceURL)
+        }
         if let location = nonBlank(event.location) {
           row(icon: "mappin.and.ellipse", label: MobileCalendarEventCopy.location) {
             valueText(location)

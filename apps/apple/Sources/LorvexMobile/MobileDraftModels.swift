@@ -24,6 +24,10 @@ public struct MobileCaptureDraft: Equatable, Sendable {
     !trimmedTitle.isEmpty
   }
 
+  var hasContent: Bool {
+    canSubmit || notes.trimmedNilIfEmpty != nil
+  }
+
   public var parsedTitles: [String] {
     CaptureTitleParser.titles(from: title)
   }

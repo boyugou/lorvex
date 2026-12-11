@@ -200,7 +200,29 @@ extension MobileStore {
     await journal
   }
 
+  func stepReviewWeek(by weeks: Int) async {
+    let today = logicalTodayString
+    let viewedDay = weeklyReviewAnchor ?? today
+    guard !isNavigatingReviewWeek,
+      let target = LorvexDateFormatters.ymdUTCAddingDays(viewedDay, days: weeks * 7)
+    else { return }
+    let anchor = target < today ? target : nil
+    guard anchor != weeklyReviewAnchor else { return }
+    isNavigatingReviewWeek = true
+    defer { isNavigatingReviewWeek = false }
+    do {
+      let activity = try await core.getWeeklyReviewSnapshot(weekOf: anchor)
+      guard !Task.isCancelled else { return }
+      weeklyReviewAnchor = anchor
+      snapshot.weeklyReview = activity
+      await loadWeekReviewDigest(weekOf: anchor)
+    } catch {
+      if !Task.isCancelled { await presentUserFacingError(error) }
+    }
+  }
+
   public func loadWeekReviewDigest(weekOf anchor: String?) async {
+    guard weeklyReviewAnchor == anchor else { return }
     let read = weekJournal.beginRead(endingOn: anchor ?? logicalTodayString)
     do {
       let rows = try await read.load(from: core)

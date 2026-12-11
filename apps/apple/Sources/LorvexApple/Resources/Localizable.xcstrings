@@ -109847,6 +109847,192 @@
         }
       }
     },
+    "settings.cloud_sync.last_upload": {
+      "comment": "Time of the last successful upload to iCloud observed by this Mac.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر تحميل إلى iCloud"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শেষ আপলোড"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Upload"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τελευταία μεταφόρτωση"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Upload"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última subida"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخرین بارگذاری"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier envoi"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העלאה אחרונה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला अपलोड"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unggahan terakhir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimo caricamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のアップロード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 업로드"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेवटचे अपलोड"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muat naik terakhir"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatste upload"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie przesłanie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último envio"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultima încărcare"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя отправка"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கடைசிப் பதிவேற்றம்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "చివరి అప్‌లోడ్"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อัปโหลดล่าสุด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son yükleme"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останнє вивантаження"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخری اپ لوڈ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần tải lên gần nhất"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次上传"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次上傳"
+          }
+        }
+      }
+    },
     "settings.cloud_sync.last_sync": {
       "extractionState": "manual",
       "localizations": {
@@ -114843,376 +115029,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud 同步"
-          }
-        }
-      }
-    },
-    "settings.cloud_sync.summary.live_last_push": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المزامنة المباشرة نشطة. آخر رفع %@."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "লাইভ সিঙ্ক সক্রিয়। সর্বশেষ আপলোড: %@।"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live-Synchronisierung aktiv. Letzter Upload (%@)."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ο ζωντανός συγχρονισμός είναι ενεργός. Τελευταία αποστολή: %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live sync active. Last push %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronización en vivo activa. Último envío: %@."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "همگام‌سازی زنده فعال است. آخرین بارگذاری %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Synchronisation en direct active. Dernier envoi : %@."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "סנכרון חי פעיל. ההעלאה האחרונה %@."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लाइव सिंक चालू है। आख़िरी अपलोड %@।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Penyelarasan langsung aktif. Terakhir diunggah %@."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronizzazione live attiva. Ultimo invio: %@."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブ同期が有効です。前回のアップロード：%@。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실시간 동기화가 활성화되어 있습니다. 마지막 업로드: %@."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लाइव्ह सिंक सक्रिय. शेवटचे अपलोड: %@."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Penyelarasan langsung aktif. Terakhir dimuat naik %@."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live synchronisatie actief. Laatste upload %@."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Synchronizacja na żywo jest aktywna. Ostatnie wysłanie: %@."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronização em tempo real ativa. Último envio: %@."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronizare live activă. Ultima încărcare (%@)."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизация в реальном времени активна. Последняя отправка: %@."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "நேரலை ஒத்திசைவு செயலில் உள்ளது. கடைசிப் பதிவேற்றம் %@."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "లైవ్ సింక్ యాక్టివ్‌గా ఉంది. చివరి అప్‌లోడ్ %@."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "การเชื่อมข้อมูลแบบเรียลไทม์ทำงานอยู่ ส่งล่าสุด %@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canlı eşzamanlama etkin. Son gönderim: %@."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронізація в реальному часі активна. Останнє надсилання: %@."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لائیو سنک فعال ہے۔ آخری اپ لوڈ %@۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đồng bộ hóa trực tiếp đang hoạt động. Lần tải lên gần nhất: %@."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实时同步已启用。上次推送：%@。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "即時同步已啟用。上次上傳：%@。"
-          }
-        }
-      }
-    },
-    "settings.cloud_sync.summary.live_no_push": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المزامنة المباشرة نشطة. لم يتم الرفع بعد."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "লাইভ সিঙ্ক সক্রিয়। এখনও কোনো আপলোড হয়নি।"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live-Synchronisierung aktiv. Noch kein Upload."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ο ζωντανός συγχρονισμός είναι ενεργός. Δεν έχει γίνει αποστολή ακόμη."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live sync active. No push yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronización en vivo activa. Aún sin envíos."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "همگام‌سازی زنده فعال است. هنوز بارگذاری انجام نشده است."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Synchronisation en direct active. Aucun envoi pour l’instant."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "סנכרון חי פעיל. עדיין לא הועלו נתונים."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लाइव सिंक चालू है। अभी तक कोई अपलोड नहीं।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Penyelarasan langsung aktif. Belum ada yang diunggah."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronizzazione live attiva. Nessun invio finora."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブ同期が有効です。まだアップロードされていません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실시간 동기화가 활성화되어 있습니다. 아직 업로드한 내용이 없습니다."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लाइव्ह सिंक सक्रिय. अजून कोणतेही अपलोड झालेले नाही."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Penyelarasan langsung aktif. Belum ada muat naik."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live synchronisatie actief. Nog geen upload."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Synchronizacja na żywo jest aktywna. Nic jeszcze nie wysłano."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronização em tempo real ativa. Nenhum envio ainda."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronizare live activă. Nicio încărcare încă."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизация в реальном времени активна. Отправок пока не было."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "நேரலை ஒத்திசைவு செயலில் உள்ளது. இன்னும் பதிவேற்றம் இல்லை."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "లైవ్ సింక్ యాక్టివ్‌గా ఉంది. ఇంకా అప్‌లోడ్ కాలేదు."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "การเชื่อมข้อมูลแบบเรียลไทม์ทำงานอยู่ ยังไม่มีการส่ง"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canlı eşzamanlama etkin. Henüz gönderim yok."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронізація в реальному часі активна. Надсилань поки що не було."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لائیو سنک فعال ہے۔ ابھی تک کوئی اپ لوڈ نہیں ہوا۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đồng bộ hóa trực tiếp đang hoạt động. Chưa tải lên lần nào."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实时同步已启用。尚未推送。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "即時同步已啟用。尚未上傳。"
           }
         }
       }
@@ -192642,192 +192458,6 @@
         }
       }
     },
-    "review.week.decision.message": {
-      "comment": "Week review decision detail.",
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هل تريد وضعها في \"يومًا ما\" إلى أن تصبح ذات أهمية؟"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "এটি গুরুত্বপূর্ণ না হওয়া পর্যন্ত “কোনোদিন” বিভাগে রেখে দেবেন?"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In „Irgendwann“ ablegen, bis es wichtig wird?"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Να μεταφερθεί στο «Κάποτε» μέχρι να αποκτήσει σημασία;"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Park it in Someday until it matters?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Dejarla en Algún día hasta que importe?"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تا وقتی اهمیت پیدا کند، آن را در «شاید بعدها» نگه دارید؟"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La mettre de côté dans Un jour jusqu’à ce qu’elle compte ?"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "להעביר אל \"מתישהו\" עד שזה יהיה חשוב?"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "जब तक यह ज़रूरी न हो जाए, इसे “किसी दिन” में रख दें?"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Simpan di Suatu Hari sampai tugas ini kembali penting?"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metterla in Prima o poi finché non diventa importante?"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重要になるまで「いつか」に置いておきますか？"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중요해질 때까지 ‘언젠가’에 보관할까요?"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ते महत्त्वाचे होईपर्यंत ‘कधीतरी’ मध्ये ठेवायचे का?"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Simpan dalam Suatu Hari sehingga ia penting semula?"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zet het in ‘Ooit’ tot het ertoe doet?"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odłożyć do „Kiedyś”, dopóki nie stanie się ważne?"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deixá-la em Algum dia até que se torne importante?"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mutați-o în „Cândva” până când devine importantă?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Убрать в «Когда-нибудь», пока это не станет важным?"
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "அது முக்கியமாகும் வரை என்றாவது ஒரு நாள் பிரிவில் வைக்கவா?"
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "అది ముఖ్యమయ్యే వరకు ఏదో ఒక రోజు విభాగంలో ఉంచాలా?"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เก็บไว้ใน “สักวัน” จนกว่าจะสำคัญหรือไม่"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Önem kazanana kadar “Bir gün”e taşınsın mı?"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прибрати в «Колись», доки це не стане важливим?"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جب تک ضروری نہ ہو اسے \"کسی دن\" میں رکھ دیں؟"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cất vào Một ngày nào đó cho đến khi nó quan trọng trở lại?"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先放进“将来某天”，等需要时再拿出来？"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要先放進「將來某天」，等重要時再處理嗎？"
-          }
-        }
-      }
-    },
     "review.week.decision.action": {
       "comment": "Week review decision button.",
       "extractionState": "manual",
@@ -206064,187 +205694,188 @@
         }
       }
     },
-    "calendar.week.load.nothing_planned": {
+    "calendar.week.load.remaining_hours": {
+      "comment": "Scope of the work-hours load announced for today in the Mac calendar week header.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا شيء مخطط له"
+            "value": "ساعات العمل المتبقية"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কিছু প্ল্যান করা নেই"
+            "value": "বাকি কাজের সময়"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nichts geplant"
+            "value": "Verbleibende Arbeitszeit"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τίποτα προγραμματισμένο"
+            "value": "Ώρες εργασίας που απομένουν"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing planned"
+            "value": "Remaining day hours"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada planificado"
+            "value": "Horas de trabajo restantes"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "چیزی برنامه‌ریزی نشده"
+            "value": "ساعت‌های کاری باقی‌مانده"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien de prévu"
+            "value": "Heures de travail restantes"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אין תוכניות"
+            "value": "שעות עבודה שנותרו"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुछ प्लान नहीं"
+            "value": "काम के बचे हुए घंटे"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada rencana"
+            "value": "Sisa jam kerja"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niente in programma"
+            "value": "Ore di lavoro rimanenti"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "予定なし"
+            "value": "残りの作業時間"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계획 없음"
+            "value": "남은 작업 시간"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "काहीही प्लॅन केलेले नाही"
+            "value": "कामाचे उरलेले तास"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiada yang dirancang"
+            "value": "Baki waktu kerja"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niets gepland"
+            "value": "Resterende werkuren"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nic nie zaplanowano"
+            "value": "Pozostałe godziny pracy"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada planejado"
+            "value": "Horas de trabalho restantes"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nimic planificat"
+            "value": "Ore de lucru rămase"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ничего не запланировано"
+            "value": "Оставшиеся рабочие часы"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "எதுவும் திட்டமிடப்படவில்லை"
+            "value": "மீதமுள்ள வேலை நேரம்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఏదీ ప్లాన్ చేయలేదు"
+            "value": "మిగిలిన పని గంటలు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่มีสิ่งที่วางแผนไว้"
+            "value": "เวลาทำงานที่เหลือ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Planlanmış bir şey yok"
+            "value": "Kalan çalışma saatleri"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нічого не заплановано"
+            "value": "Робочі години, що залишилися"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کچھ طے نہیں"
+            "value": "باقی کام کے اوقات"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa có kế hoạch nào"
+            "value": "Giờ làm việc còn lại"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有安排"
+            "value": "今日剩余工作时间"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "沒有安排"
+            "value": "今日剩餘工作時間"
           }
         }
       }

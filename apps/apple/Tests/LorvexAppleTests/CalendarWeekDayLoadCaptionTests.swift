@@ -24,6 +24,8 @@ func weekHeaderCaptionNamesOnlyPlannedTime() throws {
   #expect(busy == .busy(minutes: 90, freeMinutes: 390))
   #expect(busy.fill == 90.0 / 480.0)
   #expect(busy.visibleText == nil)
+  #expect(busy.scopedSentence(isToday: true).hasPrefix("Remaining day hours, "))
+  #expect(busy.scopedSentence(isToday: false).hasPrefix("Day Hours, "))
   let over = try #require(CalendarWeekDayLoadCaption(load.days[2]))
   #expect(over == .over(minutes: 120))
   #expect(over.fill == 1)

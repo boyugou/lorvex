@@ -15,10 +15,10 @@ extension TasksView {
     if usesReviewQueuePreview && showOpenBacklog {
       tasks += visibleOpenBacklogTasks
     }
-    if showLater {
+    if laterExpansion.wrappedValue {
       tasks += visibleLaterTasks
     }
-    if showHistory {
+    if historyExpansion.wrappedValue {
       tasks += visibleHistoryTaskPool
     }
     return tasks.map(\.id)

@@ -28,7 +28,7 @@ extension MobileStore {
   /// app's navigation. A retained draft keeps the destination it opened with.
   public func openCaptureFromCurrentScope() {
     guard !isPresentingCapture else { return }
-    if captureDraft.title.isEmpty && captureDraft.notes.isEmpty {
+    if !captureDraft.hasContent {
       let path = selectedTab == .tasks ? tasksRoutePath : selectedTab == .today ? routePath : []
       if case .tasksScope(.list(let id))? = path.last,
         lists?.lists.contains(where: { $0.id == id && !$0.isArchived && !$0.isInbox }) == true

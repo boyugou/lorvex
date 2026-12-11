@@ -2,6 +2,55 @@ import XCTest
 
 final class TaskPlanningTests: XCTestCase {
   @MainActor
+  func testAllTasksHasAVisibleSearchControl() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://taskscope/all",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let toolbar = app.navigationBars["All"]
+    XCTAssertTrue(toolbar.waitForExistence(timeout: 12), app.debugDescription)
+    let search = toolbar.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "search")).firstMatch
+    XCTAssertTrue(search.isHittable, app.debugDescription)
+    search.tap()
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    field.typeText("sync layer")
+    let result = app.descendants(matching: .any).matching(NSPredicate(
+      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+      "Refactor the sync layer")).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+    let unrelated = app.staticTexts["Buy groceries for the week"]
+    XCTAssertTrue(unrelated.waitForNonExistence(timeout: 8))
+  }
+
+  @MainActor
+  func testSomedayTaskKeepsItsNavigationTitleAndFullStatusAction() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://taskscope/someday",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let row = app.descendants(matching: .any).matching(NSPredicate(
+      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+      "Plan the spring offsite")).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 12))
+    row.tap()
+
+    let bar = app.navigationBars["Task"]
+    XCTAssertTrue(bar.waitForExistence(timeout: 8))
+    XCTAssertTrue(bar.staticTexts["Task"].exists)
+    let action = app.buttons["task.detail.moveToOpen"]
+    XCTAssertTrue(action.isHittable)
+    XCTAssertEqual(action.label, "Move to Open")
+    XCTAssertGreaterThan(action.frame.minY, bar.frame.maxY)
+  }
+
+  @MainActor
   func testPlanAnInboxTaskAndKeepItsDeadline() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -82,7 +131,7 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
-  func testCaptureKeepsTitleAndNotesWhenReopened() {
+  func testCaptureCancelProtectsTheDraftAndCanDiscardIt() {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -99,12 +148,19 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertEqual(title.value as? String, "Read the guide")
     XCTAssertEqual(notes.value as? String, "Bring a pencil")
     app.buttons["mobileCapture.cancel"].tap()
+    let confirmation = app.alerts["Discard unsaved changes?"]
+    XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+    confirmation.buttons["Cancel"].tap()
+    XCTAssertEqual(title.value as? String, "Read the guide")
+    XCTAssertEqual(notes.value as? String, "Bring a pencil")
+    app.buttons["mobileCapture.cancel"].tap()
+    confirmation.buttons["Discard"].tap()
     XCTAssertTrue(title.waitForNonExistence(timeout: 5))
     capture.tap()
     XCTAssertTrue(title.waitForExistence(timeout: 10))
-    app.typeText(" tomorrow")
-    XCTAssertEqual(title.value as? String, "Read the guide tomorrow")
-    XCTAssertEqual(notes.value as? String, "Bring a pencil")
+    XCTAssertNotEqual(title.value as? String, "Read the guide")
+    XCTAssertNotEqual(notes.value as? String, "Bring a pencil")
+    XCTAssertFalse(app.buttons["mobileCapture.confirm"].isEnabled)
   }
 
   @MainActor

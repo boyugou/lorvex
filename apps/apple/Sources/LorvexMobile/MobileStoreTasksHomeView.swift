@@ -48,7 +48,7 @@ public struct MobileStoreTasksHomeView: View {
       }
     }
     .navigationTitle(MobileDestination.tasks.title)
-    .searchable(text: $searchQuery, prompt: String(localized: "tasks.search.prompt", defaultValue: "Search tasks", table: "Localizable", bundle: MobileL10n.bundle))
+    .mobileTaskSearch(text: $searchQuery)
     #if DEBUG
       .onAppear {
         if let query = MobileSearchDebugState.takeInitialQuery(for: .tasks) {

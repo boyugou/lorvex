@@ -118,13 +118,13 @@ public struct LorvexPageLabel: View {
 /// narrow column. Without an action the well states the fact alone.
 public struct LorvexDecisionWell: View {
   public var title: String
-  public var message: String
+  public var message: String?
   public var actionTitle: String?
   public var actionIdentifier: String
   public var action: (() -> Void)?
 
   public init(
-    title: String, message: String, actionTitle: String,
+    title: String, message: String?, actionTitle: String,
     actionIdentifier: String = "today.decision.action", action: @escaping () -> Void
   ) {
     self.title = title
@@ -179,10 +179,12 @@ public struct LorvexDecisionWell: View {
       Text(title)
         .font(LorvexDesign.Typography.primaryEmphasis)
         .fixedSize(horizontal: false, vertical: true)
-      Text(message)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
+      if let message {
+        Text(message)
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
     }
   }
 

@@ -329,7 +329,7 @@ struct MobileStoreWorkspaceViewsTests {
     #expect(!taskContentSource.contains(".navigationTitle("))
     #expect(taskContentSource.contains("if presentation == .pane {"))
     #expect(taskDetailSource.contains("if presentation == .screen {"))
-    #expect(taskDetailSource.contains("} paneActions: {"))
+    #expect(taskDetailSource.contains("} headerActions: {"))
   }
 
   @Test("Mobile Tasks workspace queries completed deferred and cancelled tasks from core")

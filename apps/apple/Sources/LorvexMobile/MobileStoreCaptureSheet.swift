@@ -6,6 +6,7 @@ import SwiftUI
 /// native Cancel / Capture bar actions rather than occupying a primary tab.
 struct MobileStoreCaptureSheet: View {
   @Bindable var store: MobileStore
+  @State private var confirmsDiscard = false
   /// True when the presenting window is regular width, where the sheet shows as
   /// a card. The sheet's own size class reads compact there, so the presenter
   /// passes it in.
@@ -15,6 +16,11 @@ struct MobileStoreCaptureSheet: View {
   /// two-line preview, the notes box, and the hint under it in a script whose
   /// lines run tall, such as Telugu.
   private static let cardHeight: CGFloat = 530
+
+  private func discard() {
+    store.captureDraft = MobileCaptureDraft()
+    store.isPresentingCapture = false
+  }
 
   private var lineNamesItsList: Bool {
     let titles = store.captureDraft.parsedTitles
@@ -86,7 +92,8 @@ struct MobileStoreCaptureSheet: View {
               localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
               bundle: MobileL10n.bundle)
           ) {
-            store.isPresentingCapture = false
+            if store.captureDraft.hasContent { confirmsDiscard = true }
+            else { discard() }
           }
           .disabled(store.isCapturing)
           .accessibilityIdentifier("mobileCapture.cancel")
@@ -118,8 +125,25 @@ struct MobileStoreCaptureSheet: View {
           .accessibilityIdentifier("mobileCapture.confirm")
         }
       }
+      .alert(
+        String(
+          localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        isPresented: $confirmsDiscard
+      ) {
+        Button(
+          String(
+            localized: "capture.discard", defaultValue: "Discard",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          role: .destructive, action: discard)
+        Button(role: .cancel) {} label: {
+          Text(String(
+            localized: "common.cancel", defaultValue: "Cancel",
+            table: "Localizable", bundle: MobileL10n.bundle))
+        }
+      }
     }
-    .interactiveDismissDisabled(store.isCapturing)
+    .interactiveDismissDisabled(store.isCapturing || store.captureDraft.hasContent)
     .mobileCompactEditorSheetPresentation(cardHeight: showsAsCard ? Self.cardHeight : nil)
   }
 }

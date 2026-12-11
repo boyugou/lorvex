@@ -169,12 +169,15 @@ struct MobileStoreSettingsCloudSyncSection: View {
         )
         .accessibilityIdentifier("mobileSettings.syncStatus")
       }
-      if let lastSuccess = syncLastSuccessValue {
-        LabeledContent(
-          String(
-            localized: "settings.cloud_sync.last_sync", defaultValue: "Last Sync",
-            table: "Localizable", bundle: MobileL10n.bundle), value: lastSuccess
-        )
+      if let date = store.lastCloudSyncRemoteChangeSucceededAt {
+        TimelineView(.periodic(from: .now, by: 1)) { clock in
+          LabeledContent(
+            String(
+              localized: "settings.cloud_sync.last_sync", defaultValue: "Last Sync",
+              table: "Localizable", bundle: MobileL10n.bundle),
+            value: LorvexDateFormatters.relative(min(date, clock.date), to: clock.date,
+              unitsStyle: .abbreviated, dateTimeStyle: .named))
+        }
         .accessibilityIdentifier("mobileSettings.syncLastSuccess")
       }
       if let lastError = syncLastError {
@@ -452,9 +455,4 @@ struct MobileStoreSettingsCloudSyncSection: View {
     store.lastCloudSyncRemoteChangeErrorMessage
   }
 
-  private var syncLastSuccessValue: String? {
-    guard let date = store.lastCloudSyncRemoteChangeSucceededAt else { return nil }
-    return LorvexDateFormatters.relative(
-      date, to: store.now(), unitsStyle: .abbreviated, dateTimeStyle: .numeric)
-  }
 }

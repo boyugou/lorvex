@@ -1,6 +1,49 @@
 import XCTest
 
 final class TodayScheduleButtonTests: XCTestCase {
+  @MainActor func testClosingAnEarlierEventReturnsToTheExpandedSchedule() {
+    continueAfterFailure = false
+    let app = openScheduleFromSeed()
+    let earlier = app.buttons["today.schedule.earlier.toggle"]
+    XCTAssertTrue(earlier.waitForExistence(timeout: 8))
+    earlier.tap()
+    let event = app.buttons.matching(NSPredicate(
+      format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Team standup")).firstMatch
+    XCTAssertTrue(event.waitForExistence(timeout: 5))
+    event.tap()
+    let close = app.buttons["mobileEditCalendarEvent.cancel"]
+    XCTAssertTrue(close.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertEqual(app.textFields["mobileEditCalendarEvent.title"].value as? String, "Team standup")
+    close.tap()
+    XCTAssertTrue(app.navigationBars["Schedule"].waitForExistence(timeout: 8))
+    XCTAssertTrue(event.isHittable)
+  }
+
+  @MainActor func testSuggestTimesIsVisibleAndOpensAPreview() {
+    continueAfterFailure = false
+    let app = openScheduleFromSeed()
+    let suggest = app.buttons["today.schedule.suggest"]
+    XCTAssertTrue(suggest.isHittable)
+    suggest.tap()
+    let dismiss = app.buttons["today.suggestion.dismiss"]
+    XCTAssertTrue(dismiss.waitForExistence(timeout: 8))
+    dismiss.tap()
+    XCTAssertTrue(suggest.waitForExistence(timeout: 8))
+  }
+
+  @MainActor private func openScheduleFromSeed() -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexPreviewNow", "11:20", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let schedule = app.buttons["today.schedule.open"]
+    XCTAssertTrue(schedule.waitForExistence(timeout: 12))
+    schedule.tap()
+    XCTAssertTrue(app.navigationBars["Schedule"].waitForExistence(timeout: 6))
+    return app
+  }
+
   @MainActor func testCompletedTimedTaskRemainsReachableFromToday() {
     continueAfterFailure = false
     let app = XCUIApplication()

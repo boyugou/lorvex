@@ -289,7 +289,8 @@ public struct DayReviewSummary: Equatable, Sendable {
   /// The first still-open tasks due that day, in the canonical task order;
   /// `dueOpenCount` is the total.
   public var dueOpenTasks: [ReviewTaskSummary]
-  /// All still-actionable work planned for or due on the reviewed day.
+  /// Actionable work planned for or due on the reviewed day. The current
+  /// day's review also includes the tasks carried in the Today list.
   public var unfinishedTasks: [ReviewTaskSummary]
   public var habitsCompleted: Int
   public var habitsTotal: Int

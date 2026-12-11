@@ -118,10 +118,10 @@ public struct LorvexWeekReviewPage: View {
   public struct Decision {
     public var taskID: String
     public var title: String
-    public var message: String
+    public var message: String?
     public var actionTitle: String
 
-    public init(taskID: String, title: String, message: String, actionTitle: String) {
+    public init(taskID: String, title: String, message: String?, actionTitle: String) {
       self.taskID = taskID
       self.title = title
       self.message = message
@@ -129,7 +129,7 @@ public struct LorvexWeekReviewPage: View {
     }
   }
 
-  public var dateLine: String
+  public var dateLine: String?
   public var review: WeeklyReviewSnapshot
   private let availableWidth: CGFloat
   public var days: [DailyReviewEntry]
@@ -191,7 +191,7 @@ public struct LorvexWeekReviewPage: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
   public init(
-    dateLine: String, review: WeeklyReviewSnapshot, days: [DailyReviewEntry], words: Words,
+    dateLine: String?, review: WeeklyReviewSnapshot, days: [DailyReviewEntry], words: Words,
     availableWidth: CGFloat = 0, currentWeekEnding: String? = nil,
     openDay: @escaping (String) -> Void, openTask: @escaping (String) -> Void,
     decide: @escaping (String) -> Void,
@@ -278,10 +278,12 @@ public struct LorvexWeekReviewPage: View {
 
   private func header(sideBySide: Bool) -> some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      Text(dateLine)
-        .font(LorvexDesign.Typography.pageLabel)
-        .foregroundStyle(.secondary)
-        .accessibilityIdentifier("review.week.date")
+      if let dateLine {
+        Text(dateLine)
+          .font(LorvexDesign.Typography.pageLabel)
+          .foregroundStyle(.secondary)
+          .accessibilityIdentifier("review.week.date")
+      }
       let headingLayout = typeSize.stacksTimeColumn
         ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
         : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s))

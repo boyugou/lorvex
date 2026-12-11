@@ -94,12 +94,7 @@ public struct MobileStoreTasksView: View {
       await store.refresh()
       await load()
     }
-    .searchable(
-      text: $query,
-      prompt: String(
-        localized: "tasks.search.prompt", defaultValue: "Search tasks", table: "Localizable",
-        bundle: MobileL10n.bundle)
-    )
+    .mobileTaskSearch(text: $query)
     .task(id: loadKey) {
       guard await LorvexSearchDebounce.shouldSearch(query) else { return }
       await load()
@@ -276,4 +271,23 @@ public struct MobileStoreTasksView: View {
     }
   }
 
+}
+
+extension View {
+  /// Give task search a visible entry point in both the collection overview
+  /// and its scoped lists. The navigation drawer stays visible on older iOS.
+  @ViewBuilder
+  func mobileTaskSearch(text: Binding<String>) -> some View {
+    let prompt = String(localized: "tasks.search.prompt", defaultValue: "Search tasks",
+      table: "Localizable", bundle: MobileL10n.bundle)
+    #if os(iOS)
+      if #available(iOS 26, *) {
+        searchable(text: text, prompt: prompt).searchToolbarBehavior(.minimize)
+      } else {
+        searchable(text: text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
+      }
+    #else
+      searchable(text: text, prompt: prompt)
+    #endif
+  }
 }

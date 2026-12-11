@@ -32,6 +32,8 @@ struct MobileTodayScheduleList: View {
           }
           if let proposal = store.proposedDayTimes {
             MobileTodaySuggestedTimesRows(store: store, proposal: proposal, dayRows: rows)
+          } else if !unfinished.isEmpty {
+            suggestTimes
           }
           if drawsRows {
             if store.proposedDayTimes != nil {
@@ -42,8 +44,8 @@ struct MobileTodayScheduleList: View {
             MobileTodayScheduleTimelineSection(
               store: store, items: rows, openTask: openTask, openEvent: openEvent)
           }
-          if store.proposedDayTimes == nil, let hint = hint(drawsRows: drawsRows) {
-            Text(hint)
+          if store.proposedDayTimes == nil, unfinished.isEmpty, !drawsRows {
+            Text(MobileTodayCalmCopy.scheduleEmpty)
               .font(LorvexDesign.Typography.secondaryText)
               .foregroundStyle(.secondary)
               .fixedSize(horizontal: false, vertical: true)
@@ -65,14 +67,33 @@ struct MobileTodayScheduleList: View {
     .accessibilityIdentifier("today.schedule")
   }
 
-  /// What the schedule says under its rows: that today's tasks have no times
-  /// yet, or, with nothing drawn at all, that the day is open.
-  private func hint(drawsRows: Bool) -> String? {
-    let unfinished = store.snapshot.today.tasks.filter(\.status.isActionable)
-    if !unfinished.isEmpty, !unfinished.contains(where: { $0.time(on: store.logicalTodayString) != nil }) {
-      return MobileTodayCalmCopy.scheduleUntimedHint
+  private var unfinished: [LorvexTask] {
+    store.snapshot.today.tasks.filter(\.status.isActionable)
+  }
+
+  private var suggestTimes: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      Button {
+        Task { await store.suggestDayTimes() }
+      } label: {
+        Label(
+          store.isSuggestingDayTimes ? MobileTodayCalmCopy.suggestingTimes : MobileTodayCalmCopy.suggestTimes,
+          systemImage: "calendar.badge.clock")
+          .frame(minHeight: 44)
+      }
+      .buttonStyle(.borderless)
+      .disabled(store.isSuggestingDayTimes || store.isSavingDayTimes)
+      .accessibilityIdentifier("today.schedule.suggest")
+      if !unfinished.contains(where: { $0.time(on: store.logicalTodayString) != nil }) {
+        Text(MobileTodayCalmCopy.scheduleUntimedHint)
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("today.schedule.hint")
+      }
     }
-    return drawsRows ? nil : MobileTodayCalmCopy.scheduleEmpty
+    .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
+    .padding(.bottom, LorvexDesign.Spacing.s)
   }
 
   private var header: some View {
@@ -88,11 +109,8 @@ struct MobileTodayScheduleList: View {
   }
 }
 
-/// The schedule's ⋯ menu: Suggest Times, and Clear Times once a task has a
-/// time today. Neither is a standing button, so the day itself stays the thing
-/// on screen. Draws nothing while today holds no unfinished task, since there
-/// is then nothing to time. Clearing asks first: iPhone and iPad have no Edit
-/// menu to undo it from.
+/// The schedule's ⋯ menu for clearing existing task times. Clearing asks
+/// first because it affects several rows at once.
 struct MobileTodayScheduleMenu: View {
   @Bindable var store: MobileStore
   /// How far the tap target reaches past the glyph on every side, without
@@ -110,31 +128,15 @@ struct MobileTodayScheduleMenu: View {
   }
 
   var body: some View {
-    let tasks = unfinishedTasks
-    if !tasks.isEmpty {
-      let hasTimedTask = tasks.contains { $0.time(on: store.logicalTodayString) != nil }
+    if unfinishedTasks.contains(where: { $0.time(on: store.logicalTodayString) != nil }) {
       Menu {
-        Button {
-          Task { await store.suggestDayTimes() }
+        Button(role: .destructive) {
+          isConfirmingClear = true
         } label: {
-          Label(
-            store.isSuggestingDayTimes
-              ? MobileTodayCalmCopy.suggestingTimes : MobileTodayCalmCopy.suggestTimes,
-            systemImage: "calendar.badge.clock")
+          Label(MobileTodayCalmCopy.clearTimes, systemImage: "xmark.circle")
         }
         .disabled(isBusy)
-        .accessibilityIdentifier("today.schedule.suggest")
-
-        if hasTimedTask {
-          Divider()
-          Button(role: .destructive) {
-            isConfirmingClear = true
-          } label: {
-            Label(MobileTodayCalmCopy.clearTimes, systemImage: "xmark.circle")
-          }
-          .disabled(isBusy)
-          .accessibilityIdentifier("today.schedule.clear")
-        }
+        .accessibilityIdentifier("today.schedule.clear")
       } label: {
         // The label's padding widens the tap target, and the negative padding
         // outside the menu gives the layout the glyph's own size back.
@@ -161,13 +163,12 @@ struct MobileTodayScheduleMenu: View {
 }
 
 /// ``MobileTodayScheduleList`` as a sheet, opened from Today's Schedule button on
-/// iPhone. Opening a task or an event from a row dismisses the sheet first,
-/// then hands the item to the page underneath. Closing the sheet dismisses a
-/// suggestion still under review, since nothing else on iPhone shows it.
+/// iPhone. Event details open above its list, so closing one leaves the
+/// schedule in place. Task details still open on Today's navigation stack.
 struct MobileTodayScheduleSheet: View {
   @Bindable var store: MobileStore
   var openTask: (LorvexTask) -> Void = { _ in }
-  var openEvent: (CalendarTimelineEvent) -> Void = { _ in }
+  @State private var inspectedEvent: CalendarTimelineEvent?
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -179,8 +180,8 @@ struct MobileTodayScheduleSheet: View {
           openTask(task)
         },
         openEvent: { event in
-          dismiss()
-          openEvent(event)
+          if event.editable { store.prepareCalendarDraft(for: event) }
+          inspectedEvent = event
         }
       )
       .navigationTitle(MobileTodayCalmCopy.scheduleTitle)
@@ -198,7 +199,10 @@ struct MobileTodayScheduleSheet: View {
       }
     }
     .mobileCompactEditorSheetPresentation()
-    .onDisappear { store.dismissSuggestedDayTimes() }
+    .sheet(item: $inspectedEvent) { event in
+      MobileStoreCalendarEventSheet(event: event, store: store, isPresented: Binding(
+        get: { true }, set: { if !$0 { inspectedEvent = nil } }))
+    }
   }
 }
 

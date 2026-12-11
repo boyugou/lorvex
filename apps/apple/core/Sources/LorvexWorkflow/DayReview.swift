@@ -39,7 +39,8 @@ public enum DayReview {
     /// The first still-open tasks due that day, in the canonical task order;
     /// ``dueOpenCount`` is the total.
     public let dueOpenTasks: [TaskItem]
-    /// Every actionable task planned for or due on this day, once per task.
+    /// Every actionable task planned for or due on this day, plus any
+    /// actionable work on the Today list when reviewing today.
     public let unfinishedTasks: [TaskItem]
     public let habitsCompleted: Int64
     public let habitsTotal: Int64
@@ -75,7 +76,8 @@ public enum DayReview {
     SELECT id, title, status, defer_count, planned_date, due_date, estimated_minutes
       FROM tasks
       WHERE status IN (\(StatusName.actionableStatusSqlList)) AND archived_at IS NULL
-        AND (planned_date = ?1 OR due_date = ?1)
+        AND (planned_date = :day OR due_date = :day
+          OR (:includesToday AND \(TaskReadBuckets.todayListPredicate(taskAlias: "tasks", datePlaceholder: ":day"))))
       ORDER BY \(TaskRepo.taskOrderBy)
     """
   /// The active habits that belong to the day and the subset whose logged
@@ -163,7 +165,9 @@ public enum DayReview {
       arguments: [window.startUtc, window.endUtc, completedLimit]).map(item)
     let createdCount =
       try Int64.fetchOne(db, sql: createdCountSQL, arguments: [window.startUtc, window.endUtc]) ?? 0
-    let unfinished = try Row.fetchAll(db, sql: unfinishedItemsSQL, arguments: [day]).map(item)
+    let isToday = try WorkflowTimezone.todayYmdForConn(db) == day
+    let unfinished = try Row.fetchAll(db, sql: unfinishedItemsSQL,
+      arguments: ["day": day, "includesToday": isToday]).map(item)
     let due = unfinished.filter { $0.dueDate == day }
 
     // An unparseable day (the window above already rejects one) matches no

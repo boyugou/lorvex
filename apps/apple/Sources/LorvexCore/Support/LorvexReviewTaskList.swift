@@ -2,8 +2,8 @@ import SwiftUI
 
 /// A labeled list of tasks on a review page. Each row shows the task's title
 /// and an optional quiet fact about it ("Due 3 days ago"), and opens the task
-/// when tapped; under a pointer the row takes the hover fill, since a plain
-/// title on the page ground does not otherwise say it can be clicked. When
+/// when tapped. A disclosure chevron marks the destination on iPhone and iPad,
+/// and the row takes a hover fill under a pointer. When
 /// the list is a capped slice of a count the page's sentence states,
 /// `hiddenCount` is how many it leaves out, and a last line says so ("2 more")
 /// so the sentence and the list never seem to disagree.
@@ -328,24 +328,34 @@ public struct LorvexReviewTaskList: View {
 
   private func openButton(_ task: ReviewTaskSummary) -> some View {
     Button { openTask(task.id) } label: {
-      Group {
-        if dynamicTypeSize.isAccessibilitySize {
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-            title(task)
-            if let fact = detail(task) {
-              factText(fact)
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-          titleLine(task, fact: detail(task))
-        }
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        taskLabel(task)
+        #if os(iOS)
+          Image(systemName: "chevron.forward")
+            .font(LorvexDesign.Typography.tertiaryText)
+            .foregroundStyle(.tertiary)
+            .accessibilityHidden(true)
+        #endif
       }
       .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("\(identifier).\(task.id)")
+  }
+
+  @ViewBuilder
+  private func taskLabel(_ task: ReviewTaskSummary) -> some View {
+    let fact = detail(task)
+    if dynamicTypeSize.isAccessibilitySize {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        title(task)
+        if let fact { factText(fact) }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      titleLine(task, fact: fact)
+    }
   }
 
   /// The title with its fact, if any, at the trailing end of the line. On

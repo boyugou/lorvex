@@ -20,6 +20,8 @@ extension CalendarWeekGridView {
         // secondary style its weekday and caption already have. The column
         // never fades as a whole, which would put its words under 2.5:1.
         let isPast = loadDay?.isPast == true
+        let today = isToday(day.date)
+        let loadDescription = caption?.scopedSentence(isToday: today)
         VStack(spacing: LorvexDesign.Spacing.xxs) {
           Text(LorvexDateFormatters.string(day.date, template: "EEE", timeZone: calendar.timeZone))
             .textCase(.uppercase)
@@ -28,19 +30,18 @@ extension CalendarWeekGridView {
           Text(LorvexDateFormatters.dayNumber(day.date, timeZone: calendar.timeZone))
             .font(LorvexDesign.Typography.primaryEmphasis)
             .foregroundStyle(
-              isToday(day.date) ? AnyShapeStyle(.tint) : isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+              today ? AnyShapeStyle(.tint) : isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
             .frame(width: CalendarWeekGridMetrics.dayNumberSize, height: CalendarWeekGridMetrics.dayNumberSize)
             .background {
-              if isToday(day.date) {
+              if today {
                 Circle().fill(.tint.opacity(0.15))
               }
             }
-          CalendarWeekDayLoadLine(caption: caption, isPast: isPast)
+          CalendarWeekDayLoadLine(caption: caption, description: loadDescription, isPast: isPast)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-          "\(headerAccessibilityLabel(day.date)), \(caption?.sentence ?? CalendarWeekDayLoadCaption.nothingPlanned)")
+        .accessibilityLabel([headerAccessibilityLabel(day.date), loadDescription].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(.isHeader)
       }
     }

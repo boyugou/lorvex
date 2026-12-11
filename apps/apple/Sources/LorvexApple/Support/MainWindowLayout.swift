@@ -8,6 +8,7 @@ enum MainWindowLayoutMetrics {
   static let inspectorMinWidth: CGFloat = 300
   static let inspectorIdealWidth: CGFloat = 320
   static let inspectorMaxWidth: CGFloat = 380
+  static let taskInspectorMaxWidth: CGFloat = InspectorColumnMetrics.maxContentWidth
 }
 
 /// The main window's columns: whether the sidebar shows, how wide the window
@@ -61,6 +62,15 @@ final class MainWindowLayout {
     guard let windowWidth else { return nil }
     guard isSidebarVisible || sidebarHiddenForInspector else { return windowWidth }
     return windowWidth - sidebarColumnWidth
+  }
+
+  /// Give notes and checklists more room when the workspace can keep its
+  /// normal minimum width. The default and the window's floor stay compact.
+  var taskInspectorIdealWidth: CGFloat {
+    guard let detailAreaWidth else { return MainWindowLayoutMetrics.inspectorIdealWidth }
+    let workspace = Self.columnsWidth(sidebar: false, inspector: false)
+    return min(MainWindowLayoutMetrics.taskInspectorMaxWidth,
+      max(MainWindowLayoutMetrics.inspectorIdealWidth, detailAreaWidth - workspace))
   }
 
   /// The sidebar's width as laid out, or its ideal width before it is laid

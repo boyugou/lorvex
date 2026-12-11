@@ -15,6 +15,10 @@ struct TasksView: View {
   /// Deferred/someday work is real context, but it should not dominate the
   /// default review path. Keep it folded until the user intentionally audits it.
   @AppStorage("tasks.workspace.showLater") var showLater = false
+  /// Search starts with matching groups visible. Folding them while searching
+  /// does not change the user's browsing preferences.
+  @State private var showSearchLater = true
+  @State private var showSearchHistory = true
   /// The default Tasks surface is a review queue, not an infinite audit sheet.
   /// Keep overflow open tasks folded so the first screen stays actionable.
   @AppStorage("tasks.workspace.showOpenBacklog") var showOpenBacklog = false
@@ -25,6 +29,9 @@ struct TasksView: View {
     // (priority + due date alone leave equal rows in arbitrary order).
     KeyPathComparator(\.id),
   ]
+
+  var laterExpansion: Binding<Bool> { store.hasActiveSearch ? $showSearchLater : $showLater }
+  var historyExpansion: Binding<Bool> { store.hasActiveSearch ? $showSearchHistory : $showHistory }
 
   /// The inline quick-add both view modes lead with, so ⌘N always has a field
   /// to focus. With an active list scope this surface IS the list (the sidebar
@@ -97,14 +104,14 @@ struct TasksView: View {
                 accessibilityIdentifier: "tasks.openBacklog.disclosure")
             }
             TaskFoldSection(
-              isExpanded: $showLater,
+              isExpanded: laterExpansion,
               title: String(localized: "tasks.section.later", defaultValue: "Later", table: "Localizable", bundle: LorvexL10n.bundle),
               tasks: visibleLaterTasks,
               pagedSections: [.deferred, .scheduled, .someday],
               store: store,
               accessibilityIdentifier: "tasks.later.disclosure")
             TaskFoldSection(
-              isExpanded: $showHistory,
+              isExpanded: historyExpansion,
               title: String(localized: "tasks.section.history", defaultValue: "History", table: "Localizable", bundle: LorvexL10n.bundle),
               tasks: visibleHistoryTaskPool,
               pagedSections: [.completed, .cancelled],
@@ -132,6 +139,12 @@ struct TasksView: View {
     }
     .onChange(of: isTableMode, initial: true) { _, tableMode in
       store.setTaskWorkspaceTableMode(tableMode)
+    }
+    .onChange(of: store.hasActiveSearch) { _, hasQuery in
+      if !hasQuery {
+        showSearchLater = true
+        showSearchHistory = true
+      }
     }
     .onAppear {
       store.setTaskWorkspaceVisibleOrderedTaskIDs(visibleOrderedTaskIDs)

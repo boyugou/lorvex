@@ -213,7 +213,7 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/SettingsRuntimeSection.swift'), 'private var databaseLocationTitle: String'),
     # --- macOSSettingsCloudSyncUsesOverviewAndCyclePanels ---
     ('contains', ('file', 'Sources/LorvexApple/Views/SettingsCloudSyncSection.swift'), 'SettingsCloudSyncModePanel(mode: $settings.cloudSyncMode)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/SettingsCloudSyncSection.swift'), 'SettingsCloudSyncOverviewPanel(rows: cloudSyncOverviewRows(statusReport))'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/SettingsCloudSyncSection.swift'), 'SettingsCloudSyncOverviewPanel(rows: cloudSyncOverviewRows(statusReport, now: clock.date))'),
     ('contains', ('file', 'Sources/LorvexApple/Views/SettingsCloudSyncSection.swift'), 'SettingsCloudSyncCyclePanel('),
     ('contains', ('file', 'Sources/LorvexApple/Views/SettingsCloudSyncSection.swift'), 'private struct SettingsCloudSyncModePanel: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/SettingsCloudSyncSection.swift'), 'private struct SettingsCloudSyncOverviewPanel: View'),

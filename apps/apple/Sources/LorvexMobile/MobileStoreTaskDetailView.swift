@@ -10,6 +10,7 @@ struct MobileStoreTaskDetailView: View {
   @Environment(\.mobileDetailPresentation) private var presentation
   @Environment(\.dismiss) private var dismiss
   @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   @Bindable var store: MobileStore
   let task: LorvexTask
@@ -28,6 +29,10 @@ struct MobileStoreTaskDetailView: View {
   let tagSuggestions: [String]
   let searchDependencyCandidates: (String, Set<LorvexTask.ID>) async -> [LorvexTask]
   let resolveDependencyTasks: ([LorvexTask.ID]) async -> [LorvexTask]
+
+  private var showsStatusInContent: Bool {
+    task.status == .someday || dynamicTypeSize.isAccessibilitySize
+  }
 
   var body: some View {
     MobileTaskDetailContent(
@@ -64,27 +69,30 @@ struct MobileStoreTaskDetailView: View {
         markSomeday: markSomeday
       )
       MobileTaskDelegationSection(task: task, isMutating: isMutating, delegate: actions.delegate)
-    } paneActions: {
-      paneStatusButton
-      editButton
-        .labelStyle(.iconOnly)
-        .buttonStyle(.bordered)
+    } headerActions: {
+      if presentation == .pane || showsStatusInContent { headerStatusButton }
+      if presentation == .pane {
+        editButton
+          .labelStyle(.iconOnly)
+          .buttonStyle(.bordered)
+      }
     }
     .toolbar {
       // A screen of its own carries the actions in its bar; a split's pane
-      // shows them in its header row instead (`paneActions` above).
+      // shows them in its header row instead (`headerActions` above).
       if presentation == .screen {
         ToolbarItem(placement: .primaryAction) {
           editButton
         }
-        // The status transition is the detail's one prominent control: a tinted
-        // filled capsule at the trailing edge, split from More and Edit
-        // so it reads as the primary action rather than one more icon.
-        if #available(iOS 26, macOS 26, *) {
-          ToolbarSpacer(.fixed, placement: .primaryAction)
-        }
-        ToolbarItem(placement: .primaryAction) {
-          primaryStatusButton
+        // Keep the longer Someday action and accessibility-size actions
+        // beside the task title, where the label has room to wrap.
+        if !showsStatusInContent {
+          if #available(iOS 26, macOS 26, *) {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+          }
+          ToolbarItem(placement: .primaryAction) {
+            primaryStatusButton
+          }
         }
       }
     }
@@ -196,14 +204,13 @@ struct MobileStoreTaskDetailView: View {
     .accessibilityIdentifier(action.accessibilityIdentifier)
   }
 
-  /// The same transition as `primaryStatusButton`, as the prominent button of
-  /// a split pane. Edit and More sit beside the full status action title.
-  private var paneStatusButton: some View {
+  /// The full status action beside the task title when it lives in the detail.
+  private var headerStatusButton: some View {
     let action = MobileTaskPrimaryStatusAction(status: task.status)
     return Button {
       perform(action)
     } label: {
-      Text(action.title)
+      Text(action.title).fixedSize(horizontal: false, vertical: true)
     }
     .buttonStyle(.borderedProminent)
     .tint(action.tint(labelIsDark: false))

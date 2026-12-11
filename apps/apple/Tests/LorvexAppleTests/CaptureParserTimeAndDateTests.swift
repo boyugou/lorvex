@@ -130,7 +130,7 @@ struct CaptureParserTimeAndDateTests {
     #expect(long.resolvedPlannedDayOffset == 1)
     #expect(long.plannedTime == 10 * 60..<(12 * 60))
 
-    #expect(parse("Late call 11:45pm 1h").plannedTime == (23 * 60)..<(24 * 60))
+    #expect(parse("Late call 11:45pm 1h").plannedTime == (23 * 60 + 45)..<(24 * 60))
     #expect(parse("No time here tomorrow").plannedTime == nil)
     #expect(parse("Plain title").resolvedPlannedDayOffset == nil)
   }

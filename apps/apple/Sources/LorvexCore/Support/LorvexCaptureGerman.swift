@@ -181,11 +181,7 @@ extension LorvexCaptureVocabulary {
   /// The text of the line just before `match`: at most ``germanContextLength``
   /// characters, ending where the match starts.
   static func germanTextBefore(_ match: Match) -> String {
-    guard let start = Range(match.result.range, in: match.source)?.lowerBound else { return "" }
-    let from =
-      match.source.index(start, offsetBy: -germanContextLength, limitedBy: match.source.startIndex)
-      ?? match.source.startIndex
-    return String(match.source[from..<start])
+    textBefore(match, length: germanContextLength)
   }
 
   // MARK: - Counts

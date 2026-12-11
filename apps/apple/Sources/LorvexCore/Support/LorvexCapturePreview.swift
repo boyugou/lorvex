@@ -92,7 +92,7 @@ public struct LorvexCapturePreview: Equatable, Sendable {
       words.append(Word(id: "length", label: LorvexDurationFormat.minutes(minutes), role: .plan))
     }
     if let rule = parse.recurrence {
-      words.append(Word(id: "repeats", label: rule.localizedCadence, role: .plan))
+      words.append(Word(id: "repeats", label: rule.localizedDisplaySummary(), role: .plan))
     }
     if let dueDay = parse.resolvedDueDayOffset, parse.dueDayOffset != nil || dueDay != plannedDay,
       let phrase = day(dueDay, .inline)

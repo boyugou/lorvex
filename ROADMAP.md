@@ -310,6 +310,25 @@ person living with the app, and then a decision.
   none is installed here); the Urdu Today medium widget shows one row; in
   German at the largest accessibility text size on iPhone the Habits large
   title truncates ("Gewohnheit…").
+- Quick Add readers beyond English and Chinese. A probe on 2026-12-10 gave
+  each of ja, ko, fr, de, es, it, pt, and ru one sentence of each of three
+  kinds that were misread in English and Chinese: a repeat's end ("until
+  Dec 31"), a clock written as a bound ("by 3pm"), and a length counted
+  from now ("in 30 minutes"). All three are fixed in English and Chinese,
+  and the last also in ja, ko, and fr. Still open:
+  - A repeat's end is read in English and Chinese only. In every other
+    language the day after the equivalent word ("jusqu'au 31 décembre",
+    "bis 31. Dezember", "12月31日まで") becomes the due day of the repeating
+    task's first occurrence.
+  - A length counted from now was not probed in ar, bn, el, fa, he, hi, id,
+    ms, mr, nl, pl, ro, ta, te, th, tr, uk, ur, or vi. German, Spanish,
+    Italian, Portuguese, and Russian already keep it in the title.
+  - Spanish reads "antes de las 3pm" as a start time at 15:00 and leaves
+    "antes de las" in the title, where the form without "pm" ("antes de las
+    3") stays whole.
+  - The adverbs daily, weekly, monthly, and yearly make a repeat only at the
+    end of the line, so "Stretch daily until Jan 31" has no repeat and its
+    date becomes the planned day.
 
 ## Areas not yet examined
 

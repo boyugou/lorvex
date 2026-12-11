@@ -43,6 +43,27 @@ func mobileStoreCaptureWritesThroughCoreIntoTheInbox() async throws {
 }
 
 @MainActor
+@Test("Capture from a list uses that list, and a named list overrides it for its own line")
+func mobileCaptureUsesVisibleListByDefault() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let reading = try await core.createList(name: "Reading", description: nil)
+  let errands = try await core.createList(name: "Errands", description: nil)
+  let store = MobileStore(core: core, todayString: { "2026-05-23" })
+  await store.refresh()
+  store.openListRouteOnCurrentStack(reading.id)
+  store.openCaptureFromCurrentScope()
+  store.captureDraft.title = "Pick a book\nReturn the parcel #Errands"
+
+  await store.submitCaptureDraft()
+
+  let open = try await core.listTasks(
+    status: "open", listID: nil, priority: nil, text: nil, limit: 50, offset: 0)
+  #expect(open.tasks.first { $0.title == "Pick a book" }?.listID == reading.id)
+  #expect(open.tasks.first { $0.title == "Return the parcel" }?.listID == errands.id)
+  #expect(store.captureDraft == MobileCaptureDraft())
+}
+
+@MainActor
 @Test("A committed capture can be opened and the next draft started while Today is still loading")
 func mobileCaptureConfirmsBeforeReload() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())

@@ -7,6 +7,9 @@ public struct MobileCaptureDraft: Equatable, Sendable {
     didSet { if title.isEmpty { keepsOriginalTitle = false } }
   }
   public var notes: String
+  /// The list selected in the sheet, or nil for Inbox. A list named in a
+  /// parsed title applies to that line.
+  var defaultListID: LorvexList.ID?
 
   public init(title: String = "", notes: String = "") {
     self.title = title

@@ -6,9 +6,16 @@ struct ContentView: View {
   var settings: AppSettingsStore
 
   @State private var layout = MainWindowLayout()
+  @State private var toolbarContext = WorkspaceToolbarContext()
   @State private var showSetupWizard: Bool = false
-  /// The edit sheet and delete confirmations for an event opened from Today.
-  @State private var todayEventActions = CalendarEventActions()
+  /// Owns the event sheet and confirmations for Today and Calendar.
+  @State private var eventActions = CalendarEventActions()
+
+  init(store: AppStore, settings: AppSettingsStore, layout: MainWindowLayout = MainWindowLayout()) {
+    self.store = store
+    self.settings = settings
+    _layout = State(initialValue: layout)
+  }
 
   var body: some View {
     NavigationSplitView(columnVisibility: $layout.columnVisibility) {
@@ -24,29 +31,31 @@ struct ContentView: View {
     } detail: {
       // The workspace owns the full main area, so the calendar grid, Habits, and
       // every other workspace render edge-to-edge rather than in a middle
-      // column. A task's, habit's, or Today event's detail rides in a trailing
+      // column. A task's, habit's, or event's detail rides in a trailing
       // inspector that appears only while one is selected, so nothing heavy
       // shows by default.
       WorkspaceView(store: store)
+        .environment(toolbarContext)
+        .background(WorkspaceToolbarBoundary(layout: layout, selection: store.selection))
         .environment(settings)
         // Today reads the width right of the sidebar from the layout.
         .environment(layout)
         // Mounted here rather than in the inspector, so an edit sheet or a
         // delete confirmation outlives the inspector closing under it.
-        .calendarEventActions(todayEventActions, store: store)
-        .environment(\.todayEventActions, todayEventActions)
+        .calendarEventActions(eventActions, store: store)
+        .environment(\.mainCalendarEventActions, eventActions)
         .inspector(isPresented: inspectorPresented) {
           Group {
             if store.selectedTaskID != nil {
               TaskDetailView(store: store)
             } else if let habitID = store.selectedHabitID {
               HabitDetailInspector(store: store, habitID: habitID)
-            } else if let event = store.todayInspectorEvent {
+            } else if let event = store.inspectorCalendarEvent {
               CalendarEventInspector(
                 event: event,
                 actions: .manage(
-                  edit: { todayEventActions.beginEditing(event, store: store) },
-                  requestDelete: { todayEventActions.requestDelete(event) }),
+                  edit: { eventActions.beginEditing(event, store: store) },
+                  requestDelete: { eventActions.requestDelete(event) }),
                 close: { store.clearSelectedCalendarEvent() },
                 resolveSource: { await store.calendarEventSource(for: $0) },
                 fixedWidth: nil,
@@ -63,6 +72,7 @@ struct ContentView: View {
           )
         }
     }
+    .toolbar { WorkspaceModeToolbar(store: store, context: toolbarContext) }
     .navigationSplitViewStyle(.balanced)
     .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { layout.windowWidth = $0 }
     .lorvexWorkspaceSearchField(store: store, selection: store.selection)
@@ -191,8 +201,8 @@ struct ContentView: View {
     }
   }
 
-  /// The inspector is shown whenever a task, a habit, or an event opened from
-  /// Today's schedule is selected (``AppStore/isMainInspectorOpen``). The
+  /// The inspector is shown whenever a task, habit, or event in Today or
+  /// Calendar is selected (``AppStore/isMainInspectorOpen``). The
   /// selection is cleared on navigation into workspaces that don't surface
   /// it (see `AppStore.selection`'s didSet), so this stays empty by default;
   /// tapping a scheduled task in the Calendar, which sets the selection

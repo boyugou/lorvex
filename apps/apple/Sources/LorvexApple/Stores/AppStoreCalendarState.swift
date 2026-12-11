@@ -40,6 +40,9 @@ extension AppStore {
   /// the series' occurrence in the window once it is loaded
   /// (``adoptSelectedCalendarOccurrence()``).
   func selectCalendarEvent(_ event: CalendarTimelineEvent) {
+    if selectedTaskID != nil, selection == .today || selection == .calendar {
+      selectedTaskID = nil
+    }
     calendarStorage.selectedCalendarEventID = event.id
     calendarStorage.selectedCalendarEventReference = event
     adoptSelectedCalendarOccurrence()
@@ -88,12 +91,12 @@ extension AppStore {
     calendarStorage.selectedCalendarEventID = nil
   }
 
-  /// The event shown in the main window's trailing inspector: the selected
-  /// event while Today is showing, where its schedule rows open it. Nil on
-  /// every other workspace; Calendar shows its selected event in its own
-  /// panel beside the grid.
-  var todayInspectorEvent: CalendarTimelineEvent? {
-    selection == .today ? selectedCalendarEvent : nil
+  /// Events can open in the shared main-window inspector from Today or Calendar.
+  var inspectorCalendarEvent: CalendarTimelineEvent? {
+    switch selection {
+    case .today, .calendar: selectedCalendarEvent
+    default: nil
+    }
   }
 
   /// Opens `event` in Today's inspector, or closes it when it is already
@@ -104,7 +107,6 @@ extension AppStore {
       clearSelectedCalendarEvent()
       return
     }
-    selectedTaskID = nil
     selectCalendarEvent(event)
   }
 
@@ -113,7 +115,6 @@ extension AppStore {
   /// event in the menu bar panel's Today.
   func showEventInToday(_ event: CalendarTimelineEvent) {
     selection = .today
-    selectedTaskID = nil
     selectCalendarEvent(event)
   }
 

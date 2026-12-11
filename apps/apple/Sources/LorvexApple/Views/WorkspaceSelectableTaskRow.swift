@@ -8,7 +8,18 @@ private enum WorkspaceSelectableTaskRowMetrics {
   static let trailingControlSpacing: CGFloat = 4
 }
 
-struct WorkspaceSelectableTaskRow: View {
+enum WorkspaceTaskRowStyle {
+  case row, featured
+
+  var cornerRadius: CGFloat {
+    self == .featured ? LorvexDesign.Radius.m : LorvexDesign.Radius.s
+  }
+
+  var padding: CGFloat { self == .featured ? LorvexDesign.Spacing.s : 0 }
+  var fill: Color { self == .featured ? LorvexDesign.Palette.insetFill : .clear }
+}
+
+struct WorkspaceSelectableTaskRow<Supplement: View>: View {
   let task: LorvexTask
   @Bindable var store: AppStore
   let selectionSurface: AppStoreBatchCancelSurface
@@ -35,7 +46,40 @@ struct WorkspaceSelectableTaskRow: View {
   /// See ``TaskRowItem/searchQuery``.
   var searchQuery = ""
 
+  var style: WorkspaceTaskRowStyle
+  let supplement: Supplement
+
+  init(
+    task: LorvexTask, store: AppStore, selectionSurface: AppStoreBatchCancelSurface,
+    isBatchSelected: Bool, batchAccessibilityIdentifier: String,
+    toggleBatchSelection: @escaping () -> Void, openTask: @escaping () -> Void,
+    isBlocked: Bool = false, showsOwningList: Bool = false, showsTodayActions: Bool = false,
+    showsRowStart: Bool = true, timeLabel: String? = nil, timeIsRunning: Bool = false,
+    chips: [LorvexTaskRowChip] = [], searchQuery: String = "",
+    style: WorkspaceTaskRowStyle = .row,
+    @ViewBuilder supplement: () -> Supplement = { EmptyView() }
+  ) {
+    self.task = task
+    self.store = store
+    self.selectionSurface = selectionSurface
+    self.isBatchSelected = isBatchSelected
+    self.batchAccessibilityIdentifier = batchAccessibilityIdentifier
+    self.toggleBatchSelection = toggleBatchSelection
+    self.openTask = openTask
+    self.isBlocked = isBlocked
+    self.showsOwningList = showsOwningList
+    self.showsTodayActions = showsTodayActions
+    self.showsRowStart = showsRowStart
+    self.timeLabel = timeLabel
+    self.timeIsRunning = timeIsRunning
+    self.chips = chips
+    self.searchQuery = searchQuery
+    self.style = style
+    self.supplement = supplement()
+  }
+
   @State private var isHovering = false
+  private var isSelected: Bool { store.selectedTaskID == task.id }
 
   /// More than one task is selected. A plain click selects the task it opens,
   /// so a single selected task is just the open one; only a real batch shows
@@ -59,73 +103,86 @@ struct WorkspaceSelectableTaskRow: View {
   }
 
   var body: some View {
-    TaskRowItem(
-      store: store, task: task, isBlocked: isBlocked,
-      showsOwningList: showsOwningList, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
-      chips: chips, searchQuery: searchQuery,
-      dragPayload: { store.taskDragPayload(for: task, on: selectionSurface) },
-      dragCount: isBatchSelected && batchIsActive
-        ? store.taskSelectionCount(on: selectionSurface) : 1)
-      // macOS multi-select conventions: ⌘-click toggles a row in/out of the
-      // batch, ⇧-click extends the range from the last plain-clicked anchor, a
-      // plain click opens the task. Modifiers are read at click time via
-      // `NSEvent` because SwiftUI's `TapGesture` doesn't surface them.
-      .onTapGesture {
-        let flags = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        if flags.contains(.command) {
-          toggleBatchSelection()
-        } else if flags.contains(.shift) {
-          store.extendTaskSelection(on: selectionSurface, to: task.id)
-        } else if store.selectedTaskID == task.id {
-          // Re-clicking the open task collapses its detail, matching the
-          // inspector's ✕ and the habit / calendar panels.
-          store.selectedTaskID = nil
-        } else {
-          openTask()
-        }
-      }
-      .overlay(alignment: .topTrailing) {
-        // Trailing affordances are secondary. Keep them out of the leading scan
-        // path so selected rows do not grow a noisy gutter beside the completion
-        // circle. Start and defer sit left of batch-select and reveal on hover;
-        // batch-select shows only during a batch, since outside one its circle
-        // would read as a second completion circle.
-        HStack(spacing: WorkspaceSelectableTaskRowMetrics.trailingControlSpacing) {
-          if showsTodayActions, task.status.isActionable {
-            // A task held up by an unfinished one shows no Start: its
-            // blocked badge already says why.
-            if showsRowStart, !store.startIsHeldUp(for: task) {
-              WorkspaceRowStartButton(store: store, task: task, isVisible: isHovering)
+    VStack(alignment: .leading, spacing: 0) {
+      TaskRowItem(
+        store: store, task: task, isBlocked: isBlocked,
+        showsOwningList: showsOwningList, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
+        chips: chips, searchQuery: searchQuery,
+        dragPayload: { store.taskDragPayload(for: task, on: selectionSurface) },
+        dragCount: isBatchSelected && batchIsActive
+          ? store.taskSelectionCount(on: selectionSurface) : 1,
+        showsSelectionBackground: false)
+        .overlay(alignment: .topTrailing) {
+          // Trailing affordances are secondary. Keep them out of the leading scan
+          // path so selected rows do not grow a noisy gutter beside the completion
+          // circle. Start and defer sit left of batch-select and reveal on hover;
+          // batch-select shows only during a batch, since outside one its circle
+          // would read as a second completion circle.
+          HStack(spacing: WorkspaceSelectableTaskRowMetrics.trailingControlSpacing) {
+            if showsTodayActions, task.status.isActionable {
+              // A task held up by an unfinished one shows no Start: its
+              // blocked badge already says why.
+              if showsRowStart, !store.startIsHeldUp(for: task) {
+                WorkspaceRowStartButton(store: store, task: task, isVisible: isHovering)
+              }
+              WorkspaceRowDeferButton(store: store, task: task, isVisible: isHovering)
             }
-            WorkspaceRowDeferButton(store: store, task: task, isVisible: isHovering)
+            WorkspaceBatchSelectionButton(
+              isSelected: isBatchSelected && batchIsActive,
+              isVisible: isHovering && batchIsActive,
+              accessibilityIdentifier: batchAccessibilityIdentifier,
+              action: toggleBatchSelection
+            )
           }
-          WorkspaceBatchSelectionButton(
-            isSelected: isBatchSelected && batchIsActive,
-            isVisible: isHovering && batchIsActive,
-            accessibilityIdentifier: batchAccessibilityIdentifier,
-            action: toggleBatchSelection
-          )
+          .environment(\.isFocusEffectEnabled, true)
+          .padding(.top, WorkspaceSelectableTaskRowMetrics.batchControlTopPadding)
+          .padding(.trailing, WorkspaceSelectableTaskRowMetrics.batchControlTrailingPadding)
         }
-        .padding(.top, WorkspaceSelectableTaskRowMetrics.batchControlTopPadding)
-        .padding(.trailing, WorkspaceSelectableTaskRowMetrics.batchControlTrailingPadding)
-      }
-      // VoiceOver: the default activation opens the task detail inspector,
-      // matching a plain mouse click. The "Complete" named action remains on
-      // the row via `LorvexTaskRow`'s accessibilityAction.
-      .accessibilityAction(.default, openTask)
-      // Full Keyboard Access: Tab reaches the row and Return or Space opens it.
-      .lorvexKeyboardActivation(openTask)
-      .workspaceTaskRowFocusTarget(task.id)
-      .onHover { isHovering = $0 }
-      .contextMenu {
-        WorkspaceTaskContextMenu(store: store, task: task, batchItem: batchMenuItem)
-      }
-      .background {
-        if isBatchSelected {
-          RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+      supplement
+        .environment(\.isFocusEffectEnabled, true)
+    }
+    .padding(style.padding)
+    .background {
+      ZStack {
+        RoundedRectangle(cornerRadius: style.cornerRadius)
+          .fill(isSelected ? LorvexDesign.Palette.selectionFill : style.fill)
+        if isBatchSelected, !isSelected {
+          RoundedRectangle(cornerRadius: style.cornerRadius)
             .fill(.tint.opacity(0.035))
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .contentShape(RoundedRectangle(cornerRadius: style.cornerRadius))
+    // macOS multi-select conventions: ⌘-click toggles a row in/out of the
+    // batch, ⇧-click extends the range from the last plain-clicked anchor, a
+    // plain click opens the task. Modifiers are read at click time via
+    // `NSEvent` because SwiftUI's `TapGesture` doesn't surface them.
+    .onTapGesture {
+      let flags = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask)
+      if flags.contains(.command) {
+        toggleBatchSelection()
+      } else if flags.contains(.shift) {
+        store.extendTaskSelection(on: selectionSurface, to: task.id)
+      } else if store.selectedTaskID == task.id {
+        // Re-clicking the open task collapses its detail, matching the
+        // inspector's ✕ and the habit / calendar panels.
+        store.selectedTaskID = nil
+      } else {
+        openTask()
+      }
+    }
+    // VoiceOver: the default activation opens the task detail inspector,
+    // matching a plain mouse click. The "Complete" named action remains on
+    // the row via `LorvexTaskRow`'s accessibilityAction.
+    .accessibilityAction(.default, openTask)
+    // Full Keyboard Access: Tab reaches the row and Return or Space opens it.
+    .lorvexKeyboardActivation(focusRingCornerRadius: style.cornerRadius, openTask)
+    .workspaceTaskRowFocusTarget(task.id)
+    .onHover { isHovering = $0 }
+    .contextMenu {
+      WorkspaceTaskContextMenu(store: store, task: task, batchItem: batchMenuItem)
+    }
+    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

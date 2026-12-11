@@ -27,6 +27,7 @@ import SwiftUI
 struct LorvexTaskRow: View {
   let task: LorvexTask
   var isSelected: Bool = false
+  var showsSelectionBackground = true
   /// Mark the task as waiting on a dependency. Supplied by the host rather than
   /// derived here: whether a task is blocked depends on the *other* rows' statuses,
   /// which a single row cannot see. The row stays fully interactive — the answer to
@@ -140,7 +141,7 @@ struct LorvexTaskRow: View {
 
   @ViewBuilder
   private var rowBackground: some View {
-    if isSelected {
+    if isSelected && showsSelectionBackground {
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
         .fill(LorvexDesign.Palette.selectionFill)
     }
@@ -162,6 +163,7 @@ struct LorvexTaskRow: View {
         .contentShape(Circle())
     }
     .buttonStyle(.plain)
+    .environment(\.isFocusEffectEnabled, true)
     // Cancelled and someday tasks have no "check it off" affordance — a parked
     // task is activated from its menu, not by tapping a completion circle.
     .disabled(onToggleComplete == nil || isCancelled || isSomeday)
@@ -387,6 +389,8 @@ struct TaskRowItem: View {
   var dragCount: Int = 1
   @Environment(\.undoManager) private var undoManager
 
+  var showsSelectionBackground = true
+
   private var isSelected: Bool { store.selectedTaskID == task.id }
 
   /// Resolve the task's owning list to a row label, when the surface asks for it.
@@ -400,7 +404,8 @@ struct TaskRowItem: View {
 
   var body: some View {
     LorvexTaskRow(
-      task: task, isSelected: isSelected, isBlocked: isBlocked,
+      task: task, isSelected: isSelected, showsSelectionBackground: showsSelectionBackground,
+      isBlocked: isBlocked,
       owningList: owningListLabel, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
       chips: chips,
       searchMatch: searchQuery.isEmpty

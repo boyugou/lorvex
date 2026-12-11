@@ -39,6 +39,8 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
   let step: (Int) -> Void
   let jumpToCurrent: () -> Void
   let createEvent: () -> Void
+  var toolbarLayout: WorkspaceToolbarLayout? = nil
+  var showsModePicker = true
 
   var body: some ToolbarContent {
     ToolbarItemGroup(placement: .navigation) {
@@ -59,6 +61,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
         onSet: { anchorDate = $0 }
       )
       .accessibilityIdentifier("calendar.nav.datepicker")
+      .frame(maxWidth: toolbarLayout?.dateChipWidth(showsCurrentJump: !isViewingCurrent))
 
       Button {
         step(1)
@@ -70,16 +73,23 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
       .lorvexStepShortcut(.forward)
 
       if !isViewingCurrent {
-        Button(mode.currentPeriodTitle, action: jumpToCurrent)
-          .accessibilityIdentifier("calendar.nav.today")
+        Button(action: jumpToCurrent) {
+          WorkspaceToolbarCurrentJumpLabel(title: mode.currentPeriodTitle)
+        }
+        .frame(maxWidth: toolbarLayout?.currentJumpWidth)
+        .help(mode.currentPeriodTitle)
+        .accessibilityLabel(mode.currentPeriodTitle)
+        .accessibilityIdentifier("calendar.nav.today")
       }
     }
 
-    ToolbarItem(id: "calendar.viewmode", placement: .principal) {
-      CalendarModePicker(mode: $mode)
+    if showsModePicker {
+      ToolbarItem(id: "calendar.viewmode", placement: .principal) {
+        WorkspaceCenteredToolbarContent(layout: toolbarLayout) { CalendarModePicker(mode: $mode) }
+      }
     }
 
-    ToolbarItem(placement: .primaryAction) {
+    ToolbarItem(id: "calendar.planRail.toggle", placement: .primaryAction) {
       Toggle(isOn: $showsPlanRail) {
         Label(CalendarPlanRailCopy.title, systemImage: "sidebar.trailing")
       }
@@ -88,7 +98,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
       .accessibilityIdentifier("calendar.planRail.toggle")
     }
 
-    ToolbarItem(placement: .primaryAction) {
+    ToolbarItem(id: "calendar.create", placement: .primaryAction) {
       Button(action: createEvent) {
         Label(
           String(localized: "calendar.create_event", defaultValue: "Create Event", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -134,7 +144,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
 }
 
 /// Day/Week/Month view-mode toggle.
-private struct CalendarModePicker: View {
+struct CalendarModePicker: View {
   @Binding var mode: CalendarPresentationMode
 
   @Environment(\.layoutDirection) private var layoutDirection

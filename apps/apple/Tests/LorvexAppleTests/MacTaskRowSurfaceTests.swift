@@ -1,0 +1,91 @@
+import AppKit
+import SwiftUI
+import Testing
+@testable import LorvexApple
+@testable import LorvexCore
+
+@MainActor
+@Suite("Mac task row selection surface")
+struct MacTaskRowSurfaceTests {
+  private func bitmap<V: View>(_ view: V) throws -> NSBitmapImageRep {
+    let renderer = ImageRenderer(content: view.frame(width: 440).padding(4).background(.white))
+    renderer.scale = 1
+    return NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+  }
+
+  private func rgb(_ image: NSBitmapImageRep, x: Int, y: Int) throws -> [CGFloat] {
+    let color = try #require(image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB))
+    return [color.redComponent, color.greenComponent, color.blueComponent]
+  }
+
+  @Test("Selection covers both the task and its action, without nested fills", arguments: [false, true])
+  func selectionIncludesAction(isFeatured: Bool) async throws {
+    let core = try makeInMemoryCore()
+    let task = try await core.createTask(title: "Write a draft", notes: "")
+    let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
+      widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
+    let cue = TodayWorkCue(taskID: task.id, action: .start, upcoming: nil)
+    func row() -> some View {
+      TodayTaskRow(task: task, store: store, workCue: cue, isFeatured: isFeatured)
+        .environment(\.colorScheme, .light)
+    }
+    let idle = try bitmap(row())
+    store.selectedTaskID = task.id
+    let selected = try bitmap(row())
+    #expect(selected.pixelsHigh == idle.pixelsHigh)
+    let top = try rgb(selected, x: 420, y: 20)
+    let bottom = try rgb(selected, x: 420, y: selected.pixelsHigh - 14)
+    #expect(zip(top, bottom).allSatisfy { abs($0 - $1) < 0.01 })
+    let idleBottom = try rgb(idle, x: 420, y: idle.pixelsHigh - 14)
+    #expect(zip(bottom, idleBottom).contains { abs($0 - $1) > 0.02 })
+    // The blank gap beside the completion circle belongs to the same fill.
+    let inner = try rgb(selected, x: 40, y: 20)
+    #expect(zip(top, inner).allSatisfy { abs($0 - $1) < 0.01 })
+  }
+
+  @Test("A secondary batch selection remains visible above the featured card fill")
+  func batchTintCoversCard() async throws {
+    let core = try makeInMemoryCore()
+    let task = try await core.createTask(title: "Write a draft", notes: "")
+    let store = AppStore(core: core)
+    func row(selected: Bool) -> some View {
+      WorkspaceSelectableTaskRow(
+        task: task, store: store, selectionSurface: .today, isBatchSelected: selected,
+        batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {}, openTask: {},
+        style: .featured) {
+          Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
+        }
+        .tint(LorvexDesign.Palette.accent)
+    }
+    let idle = try bitmap(row(selected: false))
+    let batch = try bitmap(row(selected: true))
+    let before = try rgb(idle, x: 420, y: idle.pixelsHigh - 14)
+    let after = try rgb(batch, x: 420, y: batch.pixelsHigh - 14)
+    #expect(zip(before, after).contains { abs($0 - $1) > 0.005 })
+  }
+
+  @Test("Independent child controls regain focus effects inside a custom-ring row")
+  func childFocusEffectIsRestored() async throws {
+    let core = try makeInMemoryCore()
+    let task = try await core.createTask(title: "Write a draft", notes: "")
+    let store = AppStore(core: core)
+    var permitsFocusEffect: Bool?
+    let row = WorkspaceSelectableTaskRow(
+      task: task, store: store, selectionSurface: .today, isBatchSelected: false,
+      batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {}, openTask: {}) {
+        FocusEffectProbe { permitsFocusEffect = $0 }
+      }
+    _ = try bitmap(row)
+    #expect(permitsFocusEffect == true)
+  }
+}
+
+private struct FocusEffectProbe: View {
+  let report: (Bool) -> Void
+  @Environment(\.isFocusEffectEnabled) private var isFocusEffectEnabled
+
+  var body: some View {
+    report(isFocusEffectEnabled)
+    return Color.clear.frame(height: 20)
+  }
+}

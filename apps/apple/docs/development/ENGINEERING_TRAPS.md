@@ -244,6 +244,13 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   store when it changes, such as where Today places its schedule, is
   overwritten by the other window; write it again when the window becomes key
   (`TodayView`).
+- **Keep the main window's search and principal toolbar owners outside the
+  changing workspace branches.** AppKit can keep outgoing toolbar items alive
+  during navigation. Updating geometry shared with a retiring workspace can
+  register its native identifier twice. `WorkspaceModeToolbar` owns the mode
+  items once at the window root, while `WorkspaceToolbarOwner` publishes live
+  workspace bindings and retires old geometry models. Toolbar bookkeeping is
+  coalesced on the main queue; never force a nested window layout from it.
 - **An `NSViewRepresentable` that needs its window must wait for
   `viewDidMoveToWindow`.** SwiftUI can build the view before the window holds
   it, so `view.window` read once after `makeNSView` is sometimes nil, and
@@ -322,6 +329,12 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 - A Mac view with only `.onTapGesture` has no Tab stop. Add
   `lorvexKeyboardActivation(_:)` (hygiene rule `paired`); VoiceOver still needs
   an `accessibilityAction`.
+- **A custom keyboard ring must not add another `.focused` binding.** Task
+  rows already bind through `workspaceTaskRowFocusTarget`; read `isFocused`
+  from a child overlay placed before `.focusable(true)` instead. Disabling the
+  system ring also disables descendant focus effects. An inner
+  `.focusEffectDisabled(false)` cannot override an outer `true`; restore
+  `.environment(\.isFocusEffectEnabled, true)` on independent child controls.
 - Every animation goes through `Sources/LorvexCore/Support/LorvexReduceMotion.swift`
   (`lorvexAnimated`, `.reduceMotionAnimation`, `.reduceMotionBounce`,
   `.reduceMotionPop`); SwiftUI does not gate `withAnimation` or `.animation` on

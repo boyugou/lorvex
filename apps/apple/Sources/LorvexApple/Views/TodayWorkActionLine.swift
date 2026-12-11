@@ -47,6 +47,7 @@ struct TodayWorkActionLine: View {
       Label(title, systemImage: cue.bringsTaskToTop ? "play.fill" : "calendar")
     }
     .buttonStyle(.bordered)
+    .environment(\.isFocusEffectEnabled, true)
     .controlSize(.small)
     .accessibilityIdentifier("today.work.action.\(cue.taskID)")
   }

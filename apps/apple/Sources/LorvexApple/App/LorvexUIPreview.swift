@@ -146,6 +146,9 @@
               try? await Task.sleep(for: .seconds(0.5))
             }
           }
+          if selection == .today {
+            await emitTodaySelectionStops(store: store)
+          }
           if selection == .tasks {
             await emitTaskStops(store: store)
           }

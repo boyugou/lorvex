@@ -1,0 +1,220 @@
+import AppKit
+import LorvexCore
+import SwiftUI
+
+/// SwiftUI installs the sidebar separator, but omits the inspector separator
+/// when that inspector has no toolbar of its own. Keep the native separator
+/// after *all* workspace items, including the window-owned search item.
+/// AppKit owns tracking and search-field compression. Its centered group has
+/// asymmetric native insets, so the hosted mode control gets a measured visual
+/// correction with reserved hit-testing room in its toolbar item.
+struct WorkspaceToolbarBoundary: NSViewRepresentable {
+  let layout: MainWindowLayout
+  let selection: SidebarSelection
+
+  func makeNSView(context: Context) -> BoundaryView {
+    let view = BoundaryView()
+    view.layoutState = layout
+    view.selection = selection
+    return view
+  }
+  func updateNSView(_ view: BoundaryView, context: Context) {
+    view.selection = selection
+    view.scheduleUpdate()
+  }
+
+  final class BoundaryView: NSView {
+    weak var layoutState: MainWindowLayout?
+    private var observers: [Task<Void, Never>] = []
+    var selection: SidebarSelection = .today
+    private var updateScheduled = false
+    private var toolbarViewIDs: Set<ObjectIdentifier> = []
+    private weak var searchItem: NSSearchToolbarItem?
+    private var searchWidthLimit: NSLayoutConstraint?
+    private var preferredSearchWidth: CGFloat = 0
+
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      observers.forEach { $0.cancel() }
+      observers = []
+      guard let window else { return }
+      for name in [NSToolbar.willAddItemNotification, NSToolbar.didRemoveItemNotification] {
+        observers.append(Task { @MainActor [weak self, weak window] in
+          for await notification in NotificationCenter.default.notifications(named: name) {
+            guard let self, let toolbar = notification.object as? NSToolbar,
+              toolbar === window?.toolbar else { continue }
+            self.scheduleUpdate()
+          }
+        })
+      }
+      for name in [NSWindow.didResizeNotification, NSSplitView.didResizeSubviewsNotification, NSView.frameDidChangeNotification] {
+        observers.append(Task { @MainActor [weak self, weak window] in
+          for await notification in NotificationCenter.default.notifications(named: name) {
+            guard let self else { return }
+            let sourceWindow = (notification.object as? NSWindow) ?? (notification.object as? NSView)?.window
+            guard sourceWindow === window else { continue }
+            if name == NSView.frameDidChangeNotification {
+              guard let source = notification.object as? NSView,
+                self.toolbarViewIDs.contains(ObjectIdentifier(source)) else { continue }
+            }
+            self.scheduleUpdate()
+          }
+        })
+      }
+      scheduleUpdate()
+    }
+
+    override func layout() {
+      super.layout()
+      scheduleUpdate()
+    }
+
+    func scheduleUpdate() {
+      guard !updateScheduled else { return }
+      updateScheduled = true
+      // Leave SwiftUI/AppKit's current item reconciliation before reading or
+      // changing the toolbar. Do not force a nested window layout here.
+      DispatchQueue.main.async { [weak self] in
+        guard let self else { return }
+        self.updateScheduled = false
+        self.installSeparator()
+        self.centerModeControl()
+        self.fitSearchBesideModeControl()
+      }
+    }
+
+    private func installSeparator() {
+      guard let toolbar = window?.toolbar else { return }
+      let identifier = NSToolbarItem.Identifier.inspectorTrackingSeparator
+      if let index = toolbar.items.firstIndex(where: { $0.itemIdentifier == identifier }),
+        index != toolbar.items.count - 1 {
+        toolbar.removeItem(at: index)
+      }
+      if !toolbar.items.contains(where: { $0.itemIdentifier == identifier }) {
+        toolbar.insertItem(withItemIdentifier: identifier, at: toolbar.items.count)
+      }
+      // SwiftUI can replace its native inspector split while keeping the
+      // toolbar alive. Automatic discovery runs only when the item is made;
+      // explicitly rebind to this workspace's current enclosing split.
+      guard let separator = toolbar.items.last as? NSTrackingSeparatorToolbarItem else { return }
+      var ancestor = superview
+      while let view = ancestor {
+        if let split = view as? NSSplitView, split.isVertical, split.arrangedSubviews.count == 2,
+          isDescendant(of: split.arrangedSubviews[0]) {
+          if separator.splitView !== split { separator.splitView = split }
+          return
+        }
+        ancestor = view.superview
+      }
+    }
+
+    /// A hidden sidebar gives its content width back, but window controls and
+    /// the sidebar toggle still occupy the toolbar's leading region.
+    private func toolbarWorkspaceRect(_ toolbar: NSToolbar) -> CGRect {
+      var rect = convert(bounds, to: nil)
+      if let divider = toolbar.items.firstIndex(where: {
+        $0 is NSTrackingSeparatorToolbarItem && $0.itemIdentifier != .inspectorTrackingSeparator
+      }) {
+        let chromeRight = toolbar.items[..<divider].compactMap { item -> CGFloat? in
+          guard let view = item.view, view.window === window else { return nil }
+          return view.convert(view.bounds, to: nil).maxX
+        }.max() ?? rect.minX
+        let left = max(rect.minX, chromeRight + LorvexDesign.Spacing.s)
+        rect.size.width = max(0, rect.maxX - left)
+        rect.origin.x = left
+      }
+      return rect
+    }
+
+    private func activeMode(in toolbar: NSToolbar) -> (NSView, WorkspaceToolbarLayout)? {
+      guard let window,
+        let item = toolbar.visibleItems?.first(where: { toolbar.centeredItemIdentifiers.contains($0.itemIdentifier) }),
+        let view = item.view, view.window === window else { return nil }
+      func marker(in view: NSView) -> WorkspaceToolbarControlMarker.MarkerView? {
+        if let marker = view as? WorkspaceToolbarControlMarker.MarkerView { return marker }
+        return view.subviews.lazy.compactMap { marker(in: $0) }.first
+      }
+      guard let model = marker(in: view)?.layoutState, model.workspace == selection, !model.isRetired,
+        model.ownerWindow === window else { return nil }
+      return (view, model)
+    }
+
+    private func centerModeControl() {
+      guard let window, let toolbar = window.toolbar, let windowLayout = layoutState,
+        let (view, model) = activeMode(in: toolbar) else { return }
+      model.contentDidLayout = { [weak self] in self?.scheduleUpdate() }
+      // Item viewers can move a hosted control without laying out its own
+      // content. Observe only the toolbar item's local ancestors, never the
+      // window's frame or the workspace's split hierarchy.
+      toolbarViewIDs = []
+      var tracked: NSView? = view
+      for _ in 0..<3 {
+        guard let current = tracked, current !== window.contentView?.superview else { break }
+        current.postsFrameChangedNotifications = true
+        toolbarViewIDs.insert(ObjectIdentifier(current))
+        tracked = current.superview
+      }
+      let workspace = toolbarWorkspaceRect(toolbar)
+      let native = view.convert(view.bounds, to: nil)
+      // Reserve the leading chrome's half-width independently of the visual
+      // correction. Deriving padding from that correction feeds toolbar
+      // compression back into its own item size. Keep the largest chrome
+      // reading during a sidebar transition, then reset when it is visible.
+      let chromePadding = max(0, workspace.minX - convert(bounds, to: nil).minX) / 2
+        + LorvexDesign.Spacing.s
+      let interactionPadding = windowLayout.isSidebarVisible
+        ? LorvexDesign.Spacing.s : max(model.interactionPadding, chromePadding)
+      if model.interactionPadding != interactionPadding {
+        model.interactionPadding = interactionPadding
+      }
+      let navigationWidth = max(0, workspace.width / 2 - native.width / 2 - LorvexDesign.Spacing.m)
+      if model.navigationWidth != navigationWidth {
+        model.navigationWidth = navigationWidth
+      }
+      let scale = window.backingScaleFactor
+      let correction = ((workspace.midX - native.midX) * scale).rounded() / scale
+      if model.centerOffset != correction {
+        model.centerOffset = correction
+      }
+    }
+
+    /// Reserve the centered control and the trailing actions before letting
+    /// search expand. Native search collapses on its own when this cap is small;
+    /// its focused width uses the same budget, so Find cannot displace the mode.
+    private func fitSearchBesideModeControl() {
+      guard let toolbar = window?.toolbar,
+        let search = toolbar.items.compactMap({ $0 as? NSSearchToolbarItem }).first else { return }
+      if search !== searchItem {
+        searchWidthLimit?.isActive = false
+        searchItem = search
+        preferredSearchWidth = search.preferredWidthForSearchField
+        searchWidthLimit = search.searchField.widthAnchor.constraint(lessThanOrEqualToConstant: preferredSearchWidth)
+        searchWidthLimit?.isActive = true
+      }
+      let actionIDs: Set<String> = ["calendar.planRail.toggle", "calendar.create"]
+      let actions = toolbar.items.filter { actionIDs.contains($0.itemIdentifier.rawValue) }
+      let mode = toolbar.items.first { toolbar.centeredItemIdentifiers.contains($0.itemIdentifier) }
+      let protectedItems = actions + [mode].compactMap { $0 }
+      for item in protectedItems where item.visibilityPriority != .high {
+        item.visibilityPriority = .high
+      }
+      guard let modeView = mode?.view else {
+        searchWidthLimit?.constant = preferredSearchWidth
+        search.preferredWidthForSearchField = preferredSearchWidth
+        return
+      }
+      let workspace = toolbarWorkspaceRect(toolbar)
+      let spacing = LorvexDesign.Spacing.s
+      let reserved = actions.reduce(CGFloat.zero) { $0 + ($1.view?.fittingSize.width ?? 0) } + spacing * CGFloat(actions.count + 2)
+      let modeWidth = activeMode(in: toolbar)?.0.bounds.width ?? modeView.fittingSize.width
+      let available = workspace.width / 2 - modeWidth / 2 - reserved
+      let width = min(preferredSearchWidth, max(search.searchField.bounds.height, available.rounded(.down)))
+      if searchWidthLimit?.constant != width { searchWidthLimit?.constant = width }
+      if search.preferredWidthForSearchField != width { search.preferredWidthForSearchField = width }
+    }
+
+    deinit {
+      observers.forEach { $0.cancel() }
+    }
+  }
+}

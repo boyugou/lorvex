@@ -89,9 +89,8 @@ final class AppStore {
         if selectedHabitID != nil {
           selectedHabitID = nil
         }
-        // Today's inspector shows one subject: a task opened there replaces
-        // an open event.
-        if selection == .today, selectedCalendarEventID != nil {
+        // The task and event share the main inspector.
+        if (selection == .today || selection == .calendar), selectedCalendarEventID != nil {
           clearSelectedCalendarEvent()
         }
       }
@@ -106,14 +105,13 @@ final class AppStore {
   }
 
   /// Whether the main window's trailing inspector is open: for a selected
-  /// task, a selected habit, or an event opened from Today's schedule
-  /// (``todayInspectorEvent``).
+  /// task, habit, or event in Today or Calendar.
   var isMainInspectorOpen: Bool {
-    selectedTaskID != nil || selectedHabitID != nil || todayInspectorEvent != nil
+    selectedTaskID != nil || selectedHabitID != nil || inspectorCalendarEvent != nil
   }
 
-  /// Collapse whichever right-hand inspector is open (task, habit, or Today's
-  /// event), the same effect as its ✕ or re-clicking the open row. Returns
+  /// Collapse whichever right-hand inspector is open, the same effect as its
+  /// ✕ or re-clicking the open row. Returns
   /// whether anything was dismissed so an Escape handler can let the key fall
   /// through when no inspector is open.
   @discardableResult
@@ -121,7 +119,7 @@ final class AppStore {
     guard isMainInspectorOpen else { return false }
     selectedTaskID = nil
     selectedHabitID = nil
-    if todayInspectorEvent != nil {
+    if inspectorCalendarEvent != nil {
       clearSelectedCalendarEvent()
     }
     return true

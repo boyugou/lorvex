@@ -26,7 +26,7 @@ struct TodayScheduleSection: View {
   /// Today's list entries by task id, for the chips a row carries.
   let items: [LorvexTask.ID: LorvexCalmToday.Item]
   @Environment(\.undoManager) private var undoManager
-  @Environment(\.todayEventActions) private var eventActions
+  @Environment(\.mainCalendarEventActions) private var eventActions
 
   @State private var showsPast = false
 
@@ -220,7 +220,7 @@ struct TodayEventRow: View {
     }
     .contentShape(Rectangle())
     .onTapGesture(perform: open)
-    .lorvexKeyboardActivation(open)
+    .lorvexKeyboardActivation(focusRingCornerRadius: LorvexDesign.Radius.s, open)
     .workspaceTaskRowFocusTarget(event.id)
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
     .accessibilityElement(children: .combine)

@@ -91,7 +91,7 @@ func theWeekGridAllDayPillsShareTheEventMenu() throws {
 @Test
 func todaysScheduleEventRowsShareTheEventMenuThroughTheMainWindowActions() throws {
   let schedule = try source("Sources/LorvexApple/Views/TodayScheduleSection.swift")
-  #expect(schedule.contains("@Environment(\\.todayEventActions) private var eventActions"))
+  #expect(schedule.contains("@Environment(\\.mainCalendarEventActions) private var eventActions"))
   let row = try #require(schedule.range(of: "TodayEventRow("))
   let body = schedule[row.upperBound...].prefix(900)
   #expect(body.contains("if let eventActions {"))
@@ -108,6 +108,6 @@ func todaysScheduleEventRowsShareTheEventMenuThroughTheMainWindowActions() throw
 
   // The window hands Today's rows the same actions its sheet and dialogs present.
   let content = try source("Sources/LorvexApple/Views/ContentView.swift")
-  let host = try #require(content.range(of: ".calendarEventActions(todayEventActions, store: store)"))
-  #expect(content[host.upperBound...].prefix(80).contains(".environment(\\.todayEventActions, todayEventActions)"))
+  let host = try #require(content.range(of: ".calendarEventActions(eventActions, store: store)"))
+  #expect(content[host.upperBound...].prefix(80).contains(".environment(\\.mainCalendarEventActions, eventActions)"))
 }

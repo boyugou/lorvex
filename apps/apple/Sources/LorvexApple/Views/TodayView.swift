@@ -239,35 +239,35 @@ struct TodayTaskRow: View {
   var chips: [LorvexTaskRowChip] = []
 
   var workCue: TodayWorkCue? = nil
+  var isFeatured = false
 
   private var isBatchSelected: Bool {
     store.todaySelectedTaskIDs.contains(task.id)
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      WorkspaceSelectableTaskRow(
-        task: task,
-        store: store,
-        selectionSurface: .today,
-        isBatchSelected: isBatchSelected,
-        batchAccessibilityIdentifier: "today.row.batchSelect.\(task.id)",
-        toggleBatchSelection: { store.toggleTodayTaskBatchSelection(task.id) },
-        openTask: { store.selectOnlyTodayTask(task.id) },
-        isBlocked: isBlocked,
-        // Today mixes tasks from every list, so each row shows its owning list.
-        showsOwningList: true,
-        // Starting and deferring are the day's own verbs, one hover away.
-        showsTodayActions: true,
-        showsRowStart: workCue == nil || task.status == .inProgress,
-        timeLabel: timeLabel,
-        timeIsRunning: timeIsRunning,
-        chips: chips
-      )
-      .environment(\.lorvexTaskRowDay, store.logicalTodayDateString)
+    WorkspaceSelectableTaskRow(
+      task: task,
+      store: store,
+      selectionSurface: .today,
+      isBatchSelected: isBatchSelected,
+      batchAccessibilityIdentifier: "today.row.batchSelect.\(task.id)",
+      toggleBatchSelection: { store.toggleTodayTaskBatchSelection(task.id) },
+      openTask: { store.selectOnlyTodayTask(task.id) },
+      isBlocked: isBlocked,
+      // Today mixes tasks from every list, so each row shows its owning list.
+      showsOwningList: true,
+      // Starting and deferring are the day's own verbs, one hover away.
+      showsTodayActions: true,
+      showsRowStart: workCue == nil || task.status == .inProgress,
+      timeLabel: timeLabel,
+      timeIsRunning: timeIsRunning,
+      chips: chips, style: isFeatured ? .featured : .row
+    ) {
       if let workCue {
         TodayWorkActionLine(store: store, task: task, cue: workCue)
       }
     }
+    .environment(\.lorvexTaskRowDay, store.logicalTodayDateString)
   }
 }

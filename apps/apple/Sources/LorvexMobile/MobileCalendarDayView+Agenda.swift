@@ -15,9 +15,12 @@ extension MobileCalendarDayView {
         selectDay: { day in weekDayIndex = Self.dayIndexInWeek(of: day, calendar: calendar) },
         editEvent: { editingEvent = $0 })
         .onChange(of: loaded, initial: true) { _, ready in
-          // Open the current week at its focused day. Earlier sections stay
-          // within reach. A different week opens at its first listed day.
-          if ready, dayOffset == 0 { reader.scrollTo(focus, anchor: .top) }
+          // Start at the day carried from the grid or the previous mode.
+          // Keep earlier days in the list so they can still be reached.
+          if ready { reader.scrollTo(focus, anchor: .top) }
+        }
+        .onChange(of: agendaJumpCount) { _, _ in
+          if loaded { reader.scrollTo(focus, anchor: .top) }
         }
     }
     .id(visibleDate)

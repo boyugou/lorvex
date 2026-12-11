@@ -88,6 +88,19 @@ struct CalendarModeSwitchTests {
     #expect(handedBack == viewed)
   }
 
+  @Test("iOS: New Event targets the agenda day in both current and distant weeks")
+  func mobileWeekAgendaCreatesOnFocusedDay() {
+    let calendar = Self.calendar(firstWeekday: 2)
+    let today = Self.thursday
+    for focus in [Self.day(2026, 9, 29), Self.day(2026, 10, 15), Self.day(2027, 1, 1)] {
+      let week = CalendarGridModel.startOfWeek(containing: focus, calendar: calendar)
+      #expect(
+        MobileCalendarDayView.defaultCreateDate(
+          weekMode: true, visibleDate: week, today: today, calendar: calendar,
+          agendaDay: focus) == focus)
+    }
+  }
+
   @Test("iOS: paging weeks keeps the focused weekday")
   func mobileWeekPagingKeepsTheWeekday() {
     let calendar = Self.calendar(firstWeekday: 2)

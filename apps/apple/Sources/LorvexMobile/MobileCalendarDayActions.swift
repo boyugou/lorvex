@@ -14,6 +14,7 @@ extension MobileCalendarDayView {
       dayOffset = target
     }
     focusWeek(on: day)
+    if weekMode { agendaJumpCount &+= 1 }
   }
 
   private func focusWeek(on day: Date) {

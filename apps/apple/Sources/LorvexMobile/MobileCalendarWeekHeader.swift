@@ -2,26 +2,31 @@ import LorvexCore
 import SwiftUI
 
 /// Week navigation stays in the same place when the person switches between
-/// the timetable and its chronological agenda. A short window or larger type
-/// moves the controls below the date range.
+/// the timetable and its chronological agenda. Compact screens keep the
+/// date on its own row so changing weeks cannot move the buttons.
 struct MobileCalendarWeekHeader: View {
   let title: String
   let showsAgenda: Bool
   @Binding var offset: Int
   let pageRange: ClosedRange<Int>
+  let isOnToday: Bool
   let goToToday: () -> Void
   let toggleLayout: () -> Void
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: LorvexDesign.Spacing.m) {
-        dateTitle.fixedSize(horizontal: true, vertical: true)
-        Spacer(minLength: 0)
-        controls
-      }
-      VStack(alignment: .leading, spacing: 0) {
-        dateTitle
-        controls
+    Group {
+      if horizontalSizeClass == .regular && !typeSize.isAccessibilitySize {
+        HStack(spacing: LorvexDesign.Spacing.m) {
+          dateTitle.layoutPriority(1)
+          controls
+        }
+      } else {
+        VStack(alignment: .leading, spacing: 0) {
+          dateTitle
+          controls
+        }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -31,6 +36,8 @@ struct MobileCalendarWeekHeader: View {
   private var dateTitle: some View {
     Text(title)
       .font(LorvexDesign.Typography.primaryEmphasis)
+      .lineLimit(typeSize.isAccessibilitySize ? 2 : 1, reservesSpace: true)
+      .minimumScaleFactor(0.8)
       .accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("mobileCalendar.header")
   }
@@ -61,14 +68,17 @@ struct MobileCalendarWeekHeader: View {
           bundle: MobileL10n.bundle)
       )
       .accessibilityIdentifier("mobileCalendar.week.next")
-      if offset != 0 {
-        Button(
-          String(
-            localized: "calendar.today", defaultValue: "Today", table: "Localizable",
-            bundle: MobileL10n.bundle), action: goToToday
-        )
-        .accessibilityIdentifier("mobileCalendar.today")
+      Button(action: goToToday) {
+        Image(systemName: "calendar.badge.clock").frame(minWidth: 44, minHeight: 44)
       }
+      .disabled(isOnToday)
+      .accessibilityLabel(
+        String(
+          localized: "calendar.today", defaultValue: "Today", table: "Localizable",
+          bundle: MobileL10n.bundle)
+      )
+      .accessibilityIdentifier("mobileCalendar.today")
+      Spacer(minLength: 0)
       Button(action: toggleLayout) {
         ViewThatFits(in: .horizontal) {
           Label(layoutTitle, systemImage: layoutSymbol)

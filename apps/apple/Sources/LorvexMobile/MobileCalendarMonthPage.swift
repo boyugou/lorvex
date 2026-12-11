@@ -12,7 +12,7 @@ struct MobileCalendarMonthPageSource: Equatable {
   let tasks: [LorvexTask]
   /// The first day of today's month, the month that offset 0 shows.
   let currentMonthStart: Date
-  /// The rows every month's grid keeps.
+  /// The minimum number of rows a month's grid keeps.
   let weeks: Int
   /// The logical today as `yyyy-MM-dd`.
   let todayKey: String

@@ -1,0 +1,70 @@
+import XCTest
+
+final class CalendarWeekTests: XCTestCase {
+  @MainActor func testWeekNavigationControlsStayInPlace() {
+    continueAfterFailure = false
+    let app = launchWeek()
+    let next = app.buttons["mobileCalendar.week.next"]
+    let title = app.staticTexts["mobileCalendar.header"]
+    XCTAssertTrue(next.waitForExistence(timeout: 10))
+    let frame = next.frame
+    let current = title.label
+    next.tap()
+    XCTAssertNotEqual(title.label, current)
+    XCTAssertEqual(next.frame.midX, frame.midX, accuracy: 1)
+    XCTAssertEqual(next.frame.midY, frame.midY, accuracy: 1)
+
+    let today = app.buttons["mobileCalendar.today"]
+    XCTAssertTrue(today.isHittable)
+    today.tap()
+    XCTAssertEqual(title.label, current)
+  }
+
+  @MainActor func testFutureWeekAgendaCreatesOnTheFocusedDay() throws {
+    continueAfterFailure = false
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = Locale(identifier: "en_US")
+    calendar.timeZone = .gmt
+    let week = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: Date()))
+    let focusedDay = try XCTUnwrap(calendar.date(byAdding: .day, value: 17, to: week.start))
+    let calendarKey = DateFormatter()
+    calendarKey.locale = Locale(identifier: "en_US_POSIX")
+    calendarKey.timeZone = .gmt
+    calendarKey.dateFormat = "yyyy-MM-dd"
+
+    let app = launchWeek(dayKey: calendarKey.string(from: focusedDay))
+    let layout = app.buttons["mobileCalendar.week.layout"]
+    XCTAssertTrue(layout.waitForExistence(timeout: 10))
+    if layout.label == "Agenda" { layout.tap() }
+
+    app.buttons["mobileCalendar.toolbarCreate"].tap()
+    let start = app.buttons["mobileCreateCalendarEvent.start"]
+    XCTAssertTrue(start.waitForExistence(timeout: 10))
+    let dateLabel = DateFormatter()
+    dateLabel.locale = Locale(identifier: "en_US")
+    dateLabel.timeZone = .gmt
+    dateLabel.dateStyle = .medium
+    XCTAssertTrue((start.value as? String)?.contains(dateLabel.string(from: focusedDay)) == true)
+
+    let end = app.buttons["mobileCreateCalendarEvent.end"]
+    XCTAssertTrue(end.exists)
+    XCTAssertLessThan(end.frame.midY - start.frame.midY, 80)
+
+    let allDay = app.switches["mobileCreateCalendarEvent.allDay"]
+    XCTAssertTrue(allDay.isHittable)
+    allDay.tap()
+    XCTAssertTrue(end.isHittable)
+    XCTAssertLessThan(end.frame.midY - start.frame.midY, 80)
+  }
+
+  @MainActor private func launchWeek(dayKey: String? = nil) -> XCUIApplication {
+    let app = XCUIApplication()
+    let route = "lorvex://tab/calendar/week" + (dayKey.map { "/" + $0 } ?? "")
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", route,
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    return app
+  }
+}

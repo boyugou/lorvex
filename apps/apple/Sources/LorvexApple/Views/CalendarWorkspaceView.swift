@@ -3,11 +3,13 @@ import SwiftUI
 
 struct CalendarWorkspaceView: View {
   @Bindable var store: AppStore
+  @Environment(WorkspaceToolbarContext.self) private var toolbarContext: WorkspaceToolbarContext?
   /// The create/edit sheet and the delete confirmations, raised from the
   /// inspector, the toolbar, and the event blocks' context menus. Create and
   /// edit share one modal (`CalendarEventSheet`); the read-only
   /// `CalendarEventInspector` stays in the trailing panel behind it.
   @State private var eventActions = CalendarEventActions()
+  @State private var toolbarLayout = WorkspaceToolbarLayout(workspace: .calendar)
   /// The day the calendar is on, and the one date every mode shows from: Day
   /// shows it, Week the week containing it, Month the month containing it.
   /// Stepping moves it by the visible period and the toolbar chip's popover
@@ -54,6 +56,12 @@ struct CalendarWorkspaceView: View {
     }
     // Snap to the final width instead of reflowing the event chips on every frame.
     .transaction(value: showsTrailingPanel) { $0.animation = nil }
+    .background(WorkspaceToolbarOwner(layout: toolbarLayout))
+    .onAppear {
+      if toolbarLayout.isRetired { toolbarLayout = WorkspaceToolbarLayout(workspace: .calendar) }
+      toolbarLayout.calendarMode = $mode
+    }
+    .onDisappear { toolbarLayout.retire() }
     .calendarEventActions(eventActions, store: store)
     .focusedSceneValue(
       \.lorvexCalendarCommandContext,
@@ -179,7 +187,9 @@ struct CalendarWorkspaceView: View {
         isViewingCurrent: isViewingCurrent,
         step: step,
         jumpToCurrent: jumpToCurrent,
-        createEvent: { eventActions.beginCreating(store: store) }
+        createEvent: { eventActions.beginCreating(store: store) },
+        toolbarLayout: toolbarLayout,
+        showsModePicker: toolbarContext == nil
       )
     }
     .lorvexOpenDestinationActivity(selection: .calendar, isActive: store.selection == .calendar)

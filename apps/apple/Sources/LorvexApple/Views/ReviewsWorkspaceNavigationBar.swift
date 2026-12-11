@@ -105,6 +105,8 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
   /// (``View/lorvexStepShortcut(_:isEnabled:)``), unless the daily editor
   /// holds keyboard focus.
   var dayStepShortcutsEnabled = true
+  var toolbarLayout: WorkspaceToolbarLayout? = nil
+  var showsModePicker = true
 
   var body: some ToolbarContent {
     ToolbarItemGroup(placement: .navigation) {
@@ -121,7 +123,7 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
         date: state.chipDate,
         placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
         displayTextOverride: mode == .weekly ? state.weekRangeTitle : nil,
-        style: .toolbar,
+        style: dateChipStyle,
         history: state.history,
         onSet: { picked in
           let day = LorvexDateFormatters.ymdUTC.string(from: picked)
@@ -136,6 +138,7 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
       .environment(store)
       .environment(\.timeZone, .gmt)
       .accessibilityIdentifier("reviews.nav.datepicker")
+      .frame(maxWidth: toolbarLayout?.dateChipWidth(showsCurrentJump: !state.isViewingCurrent))
 
       Button {
         Task { await step(1) }
@@ -151,14 +154,30 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
       .disabled(state.isViewingCurrent)
 
       if !state.isViewingCurrent {
-        Button(mode.currentPeriodLabel) { Task { await jumpToCurrent() } }
-          .accessibilityIdentifier("reviews.nav.current")
+        Button { Task { await jumpToCurrent() } } label: {
+          WorkspaceToolbarCurrentJumpLabel(title: mode.currentPeriodLabel)
+        }
+        .frame(maxWidth: toolbarLayout?.currentJumpWidth)
+        .help(mode.currentPeriodLabel)
+        .accessibilityLabel(mode.currentPeriodLabel)
+        .accessibilityIdentifier("reviews.nav.current")
       }
     }
 
-    ToolbarItem(placement: .principal) {
-      ReviewModePicker(mode: $mode)
+    if showsModePicker {
+      ToolbarItem(placement: .principal) {
+        WorkspaceCenteredToolbarContent(layout: toolbarLayout) { ReviewModePicker(mode: $mode) }
+      }
     }
+  }
+
+  /// Native toolbar date buttons retain their full label's allocation even
+  /// when the hosted text narrows. Use a real icon item before that allocation
+  /// could collide with the centered mode control. The date stays in help/AX.
+  private var dateChipStyle: LorvexDateChip.Style {
+    guard let width = toolbarLayout?.dateChipWidth(showsCurrentJump: !state.isViewingCurrent)
+    else { return .toolbarRange }
+    return width < 160 ? .toolbarCompact : .toolbarRange
   }
 
   private func step(_ delta: Int) async {

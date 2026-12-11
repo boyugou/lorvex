@@ -45,9 +45,7 @@ struct TodayColumn: View {
         TodayTaskRow(
           task: item.task, store: store, isBlocked: store.isBlocked(item.task),
           timeLabel: item.time.map { TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) },
-          timeIsRunning: item.isRunning, chips: Self.chips(for: item), workCue: cue)
-        .padding(LorvexDesign.Spacing.s)
-        .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
+          timeIsRunning: item.isRunning, chips: Self.chips(for: item), workCue: cue, isFeatured: true)
         .padding(.top, LorvexDesign.Spacing.m)
         .id(item.id)
       }

@@ -487,13 +487,27 @@ that hides two items behind an extra hover.
   text is hidden; each workspace names itself with a large in-content title
   (subtitle and digest beneath it) while its date navigation, mode pickers,
   and actions ride in the unified window toolbar.
-  Actions sit at the toolbar's trailing edge, except in All Tasks, Memory, and
-  Calendar: those three show the toolbar search field, which holds the trailing edge, so
-  their actions sit at the leading edge. The window owns that one field and
-  only changes its prompt with the workspace; a workspace never attaches a
-  toolbar search of its own, because two at once make the toolbar insert a
-  duplicate item. Find (⌘F) focuses that field, and
-  from any other workspace opens All Tasks across every list to search there.
+  Workspace toolbar items belong to the area between the sidebar and the
+  system inspector. `WorkspaceToolbarBoundary` keeps AppKit's native inspector
+  tracking separator after the window-owned search item, leaving the inspector's
+  toolbar empty. The separator follows live divider resizing, including wider
+  inspectors; never reserve a fixed inspector width. Calendar and Review mode
+  controls belong to the stable window toolbar (`WorkspaceModeToolbar`), using
+  the live workspace's own bindings and geometry. They retain the native centered
+  group and apply a measured, pixel-aligned
+  correction to its hosted content, reserving room so clicks and focus follow
+  the corrected control. Search expansion
+  reserves the mode control and adjacent actions first. Date navigation shares
+  the remaining leading budget; Review's date chip becomes a calendar button
+  before its native label allocation would collide, retaining the date in help
+  and accessibility. A current-period jump similarly uses an icon when its name
+  cannot fit. The native
+  search item narrows and then becomes a magnifying-glass button when space is
+  tight; Find (⌘F) opens and focuses search within the same width budget, and
+  Escape clears/exits search.
+  Keep one search owner beside the split view: changing workspaces updates its
+  prompt without mounting competing `NSSearchToolbarItem`s. Find from a workspace
+  without search opens All Tasks across every list.
   Sidebar is a `List` with `.sidebar` style.
   Content lists draw rows on the window background with `selectionFill` for
   the selected row and `hoverFill` on hover.

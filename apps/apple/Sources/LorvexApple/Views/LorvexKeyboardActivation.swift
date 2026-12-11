@@ -1,3 +1,4 @@
+import LorvexCore
 import SwiftUI
 
 extension View {
@@ -9,8 +10,20 @@ extension View {
   /// could not reach the row, pill, or card at all. VoiceOver is separate: a
   /// focus stop gives it no action, so the view still needs its own
   /// `accessibilityAction`.
-  func lorvexKeyboardActivation(_ action: @escaping () -> Void) -> some View {
-    focusable(true)
+  ///
+  /// Supply a corner radius to replace the system ring. A selected surface
+  /// can suppress this ring while retaining its keyboard stop and activation.
+  func lorvexKeyboardActivation(
+    focusRingCornerRadius: CGFloat? = nil, suppressesFocusRing: Bool = false,
+    _ action: @escaping () -> Void
+  ) -> some View {
+    overlay {
+      if let focusRingCornerRadius {
+        LorvexKeyboardFocusRing(cornerRadius: focusRingCornerRadius, isSuppressed: suppressesFocusRing)
+      }
+    }
+      .focusable(true)
+      .focusEffectDisabled(focusRingCornerRadius != nil)
       .onKeyPress(.return) {
         action()
         return .handled
@@ -58,5 +71,20 @@ extension View {
       .onKeyPress(.downArrow) { move(.next) }
       .onKeyPress(.home) { move(.first) }
       .onKeyPress(.end) { move(.last) }
+  }
+}
+
+/// Reads the enclosing focus stop without introducing a second FocusState binding.
+private struct LorvexKeyboardFocusRing: View {
+  let cornerRadius: CGFloat
+  let isSuppressed: Bool
+  @Environment(\.isFocused) private var isFocused
+
+  var body: some View {
+    RoundedRectangle(cornerRadius: cornerRadius)
+      .strokeBorder(LorvexDesign.Palette.accent.opacity(0.65), lineWidth: 1.5)
+      .opacity(isFocused && !isSuppressed ? 1 : 0)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
   }
 }

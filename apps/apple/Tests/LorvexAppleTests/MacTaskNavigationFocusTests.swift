@@ -14,6 +14,7 @@ private final class TaskNavigationTestPanel: NSPanel {
 private struct TaskNavigationFixture: View {
   let tasks: [LorvexTask]
   let store: AppStore
+  let style: WorkspaceTaskRowStyle
   let activate: (LorvexTask.ID) -> Void
 
   var body: some View {
@@ -25,7 +26,11 @@ private struct TaskNavigationFixture: View {
         WorkspaceSelectableTaskRow(
           task: task, store: store, selectionSurface: .taskWorkspace, isBatchSelected: false,
           batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {},
-          openTask: { activate(task.id) })
+          openTask: { activate(task.id) }, style: style) {
+            if style == .featured {
+              Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
+            }
+          }
           .id(task.id)
       }
     }
@@ -42,6 +47,13 @@ private struct TaskNavigationFixture: View {
 @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_NAVIGATION_FOCUS"] == "1",
   "Run the offscreen window test in isolation with LORVEX_TEST_TASK_NAVIGATION_FOCUS=1."))
 func macTaskNavigationFocusFollowsSelection() async throws {
+  try await checkTaskNavigation(style: .row)
+  try await checkTaskNavigation(style: .featured)
+  try await checkSupplementClick()
+}
+
+@MainActor
+private func checkTaskNavigation(style: WorkspaceTaskRowStyle) async throws {
   let core = try await makeSeededInMemoryCore()
   var tasks: [LorvexTask] = []
   for number in 1...20 {
@@ -50,7 +62,7 @@ func macTaskNavigationFocusFollowsSelection() async throws {
   let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
     widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
   var activatedTaskID: LorvexTask.ID?
-  let host = NSHostingView(rootView: TaskNavigationFixture(tasks: tasks, store: store) {
+  let host = NSHostingView(rootView: TaskNavigationFixture(tasks: tasks, store: store, style: style) {
     activatedTaskID = $0
   })
   let window = TaskNavigationTestPanel(
@@ -72,6 +84,7 @@ func macTaskNavigationFocusFollowsSelection() async throws {
   try press("\r", code: 36)
   try await Task.sleep(for: .milliseconds(120))
   try #require(activatedTaskID == tasks[0].id)
+  try saveCapture(host, name: "\(style)-focused")
   let steps: [(key: String, code: UInt16, expected: Int)] = [
     ("\u{F701}", 125, 1), // Down
     ("\u{F72B}", 119, 19), // End, past the initially realized rows
@@ -91,8 +104,65 @@ func macTaskNavigationFocusFollowsSelection() async throws {
       try await Task.sleep(for: .milliseconds(25))
     }
     try #require(store.selectedTaskID == tasks[expected].id, "Selection after key code \(code)")
+    if expected == 1 { try saveCapture(host, name: "\(style)-selected") }
     activatedTaskID = nil
     try press("\r", code: 36)
     try #require(activatedTaskID == tasks[expected].id, "Activation after key code \(code)")
   }
+}
+
+@MainActor
+private func saveCapture(_ host: NSView, name: String) throws {
+  guard let directory = ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_ROW_CAPTURES"] else { return }
+  let url = URL(fileURLWithPath: directory, isDirectory: true)
+  try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+  let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+  host.cacheDisplay(in: host.bounds, to: bitmap)
+  let png = try #require(bitmap.representation(using: .png, properties: [:]))
+  try png.write(to: url.appendingPathComponent("\(name).png"))
+}
+
+@MainActor
+private func checkSupplementClick() async throws {
+  let core = try makeInMemoryCore()
+  let task = try await core.createTask(title: "Write a draft", notes: "")
+  let store = AppStore(core: core)
+  store.selectedTaskID = task.id
+  var starts = 0
+  var buttonFrame: CGRect?
+  let row = WorkspaceSelectableTaskRow(
+    task: task, store: store, selectionSurface: .today, isBatchSelected: false,
+    batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {},
+    openTask: { store.selectedTaskID = task.id }, style: .featured) {
+      Button("Start") { starts += 1 }
+        .buttonStyle(.bordered)
+        .onGeometryChange(for: CGRect.self) { proxy in
+          proxy.frame(in: .named("clickFixture"))
+        } action: { buttonFrame = $0 }
+        .padding(.leading, LorvexTaskRow.titleInset)
+        .padding(.bottom, LorvexDesign.Spacing.s)
+    }
+    .padding(20)
+    .frame(width: 440, height: 180)
+    .coordinateSpace(name: "clickFixture")
+  let host = NSHostingView(rootView: row)
+  let window = TaskNavigationTestPanel(
+    contentRect: NSRect(x: -16000, y: -16000, width: 440, height: 180),
+    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+  window.contentView = host
+  window.orderBack(nil)
+  defer { window.orderOut(nil); window.contentView = nil }
+  try await Task.sleep(for: .milliseconds(350))
+  let button = try #require(buttonFrame)
+  let point = host.convert(NSPoint(
+    x: button.midX, y: host.isFlipped ? button.midY : host.bounds.height - button.midY), to: nil)
+  for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+    let event = try #require(NSEvent.mouseEvent(
+      with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+    window.sendEvent(event)
+  }
+  try await Task.sleep(for: .milliseconds(150))
+  #expect(starts == 1)
+  #expect(store.selectedTaskID == task.id, "The action must not toggle the enclosing row closed")
 }

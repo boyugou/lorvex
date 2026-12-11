@@ -6,9 +6,16 @@ struct ContentView: View {
   var settings: AppSettingsStore
 
   @State private var layout = MainWindowLayout()
+  @State private var toolbarContext = WorkspaceToolbarContext()
   @State private var showSetupWizard: Bool = false
   /// The edit sheet and delete confirmations for an event opened from Today.
   @State private var todayEventActions = CalendarEventActions()
+
+  init(store: AppStore, settings: AppSettingsStore, layout: MainWindowLayout = MainWindowLayout()) {
+    self.store = store
+    self.settings = settings
+    _layout = State(initialValue: layout)
+  }
 
   var body: some View {
     NavigationSplitView(columnVisibility: $layout.columnVisibility) {
@@ -28,6 +35,8 @@ struct ContentView: View {
       // inspector that appears only while one is selected, so nothing heavy
       // shows by default.
       WorkspaceView(store: store)
+        .environment(toolbarContext)
+        .background(WorkspaceToolbarBoundary(layout: layout, selection: store.selection))
         .environment(settings)
         // Today reads the width right of the sidebar from the layout.
         .environment(layout)
@@ -63,6 +72,7 @@ struct ContentView: View {
           )
         }
     }
+    .toolbar { WorkspaceModeToolbar(store: store, context: toolbarContext) }
     .navigationSplitViewStyle(.balanced)
     .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { layout.windowWidth = $0 }
     .lorvexWorkspaceSearchField(store: store, selection: store.selection)

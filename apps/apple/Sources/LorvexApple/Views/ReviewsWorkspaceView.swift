@@ -10,9 +10,11 @@ enum ReviewMode: String, CaseIterable, Hashable {
 
 struct ReviewsWorkspaceView: View {
   @Bindable var store: AppStore
+  @Environment(WorkspaceToolbarContext.self) private var toolbarContext: WorkspaceToolbarContext?
   var windowQuery: String?
   @Binding var mode: ReviewMode
   @State private var dailyReviewEditorFocused = false
+  @State private var toolbarLayout = WorkspaceToolbarLayout(workspace: .reviews)
 
   private struct WeekVisit: Equatable {
     let day: String
@@ -67,6 +69,15 @@ struct ReviewsWorkspaceView: View {
           .id(query)
       }
     }
+    .background(WorkspaceToolbarOwner(layout: toolbarLayout, isPresented: query.isEmpty))
+    .onAppear {
+      if toolbarLayout.isRetired { toolbarLayout = WorkspaceToolbarLayout(workspace: .reviews) }
+      toolbarLayout.reviewMode = Binding(get: { mode }, set: chooseMode)
+    }
+    .onChange(of: mode) {
+      // The stored getter captures this view's Binding value at registration.
+      toolbarLayout.reviewMode = Binding(get: { mode }, set: chooseMode)
+    }
     .navigationTitle(String(localized: "sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle))
     .toolbar {
       if query.isEmpty {
@@ -74,7 +85,9 @@ struct ReviewsWorkspaceView: View {
           store: store,
           state: ReviewsNavigationState(store: store, mode: mode),
           mode: Binding(get: { mode }, set: chooseMode),
-          dayStepShortcutsEnabled: !dailyReviewEditorFocused
+          dayStepShortcutsEnabled: !dailyReviewEditorFocused,
+          toolbarLayout: toolbarLayout,
+          showsModePicker: toolbarContext == nil
         )
       }
     }
@@ -115,6 +128,10 @@ struct ReviewsWorkspaceView: View {
     }
     .onChange(of: weekEnding) { weekVisit = nil }
     .onChange(of: query) {
+      if query.isEmpty {
+        toolbarLayout = WorkspaceToolbarLayout(workspace: .reviews)
+        toolbarLayout.reviewMode = Binding(get: { mode }, set: chooseMode)
+      } else { toolbarLayout.retire() }
       weekVisit = nil
       dayToLeave = nil
     }
@@ -128,6 +145,7 @@ struct ReviewsWorkspaceView: View {
       }
     }
     .onDisappear {
+      toolbarLayout.retire()
       dayToLeave = nil
       weekVisit = nil
       dailyReviewEditorFocused = false

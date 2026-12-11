@@ -245,6 +245,18 @@ to exercise the regular Mac window with a seeded, in-memory store. The check
 switches workspaces during toolbar animations, checks each search prompt and
 its absence on other pages, then drives ⌘F, text entry, and Escape.
 
+The toolbar geometry check hosts the production `ContentView` in an isolated
+`NSWindow` and measures its actual workspace, mode-control, and search frames:
+`LORVEX_TEST_WORKSPACE_TOOLBAR=1 script/verify_swift.sh --filter WorkspaceToolbarGeometryTests`.
+Run it separately from other AppKit interaction suites. It covers the inspector
+at its supported minimum/maximum widths, a 1320 pt window, a hidden sidebar, a non-current calendar period,
+and compressed/focused search; it also clicks the visually corrected mode control
+after hiding the sidebar. It rejects boundary crossings and overlapping controls
+and requires mode centering within half a point. It uses sample data
+and checks the native Review segment after programmatic Daily/Weekly changes,
+and never opens the managed store. Real IME composition and the smoothness of
+live divider dragging still need hands-on verification.
+
 `script/ui_tour_macos.sh <light|dark> <outdir>` photographs the DEBUG
 `--ui-preview` window, which never becomes key, at about 57 stops over a seeded
 in-memory core with EventKit and CloudKit off. Toolbar and prominent buttons

@@ -58,6 +58,10 @@ day, works through Today's list, and drives keyboard-first workflows.
   both macOS and the iPhone/iPad habit surfaces. ✅
 - List and habit drag reordering with persistence. ✅
 - Global transient error toast. ✅
+- Main-window toolbar actions and search stay before the native inspector
+  tracking separator, which follows its live width. Calendar and Review mode
+  controls center within the workspace; search narrows and collapses natively
+  when that workspace has less room. The inspector toolbar stays empty. ✅
 - Calendar opens in Day, Week, or Month, chosen with the toolbar's mode control,
   stepped by the visible period, and reset with Today, This Week, or This Month.
   The View menu repeats the mode choice and holds the reset (⌘T) and the

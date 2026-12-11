@@ -95,6 +95,7 @@ func taskWorkspacePrioritySurvivesBothWindowsSwitchingToAuditAndBack() throws {
   let core = try makeInMemoryCore()
   let list = try await core.createList(name: "Past projects", description: nil)
   let task = try await core.createTask(.init(title: "Finish the checklist", listID: list.id))
+  let staleActiveCatalog = try await core.loadLists()
   let store = AppStore(core: core)
   await store.archiveList(list)
   let loaded = try await core.loadTask(id: task.id)
@@ -103,4 +104,10 @@ func taskWorkspacePrioritySurvivesBothWindowsSwitchingToAuditAndBack() throws {
   #expect(loaded.status == .open)
   #expect(store.taskDetailListSummary(task: loaded) == "Past projects · Archived")
   #expect(store.taskListNamesByID[list.id] == store.taskDetailListSummary(task: loaded))
+
+  // A refresh may briefly contain both catalog versions. Use the active
+  // reading consistently with the inspector and leave task state intact.
+  store.lists = staleActiveCatalog
+  #expect(store.taskListNamesByID[list.id] == "Past projects")
+  #expect(store.taskDetailListSummary(task: loaded) == "Past projects")
 }

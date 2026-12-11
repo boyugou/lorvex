@@ -170,7 +170,7 @@ func calendarGridModelPlacesEventsAcrossDaysByTheirLength() throws {
 }
 
 @Test
-func calendarGridModelAnchorsToTodaysEarlyEventInsteadOfHidingItAboveTheFold() throws {
+func calendarGridModelOpensNearNowDespiteAnEarlierEvent() throws {
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
   let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 6, day: 19)))
@@ -192,11 +192,11 @@ func calendarGridModelAnchorsToTodaysEarlyEventInsteadOfHidingItAboveTheFold() t
     dayKeyFor: { calendarGridYMD.string(from: $0) }
   )
 
-  // Opened at 2pm: a now-only anchor would scroll to 13:00 and hide the 5am
-  // flight above the fold. The smart anchor opens at the event's hour instead.
+  // The 5am flight is above the initial viewport once it has ended.
+  // Opening at 2pm brings the current hour into the visible grid.
   #expect(
     CalendarGridModel.initialScrollAnchorHour(
-      for: days, todayKey: "2026-06-19", nowMinute: 14 * 60) == 5)
+      for: days, todayKey: "2026-06-19", nowMinute: 14 * 60) == 13)
 
   // When today's earliest event is after the now-anchor, the familiar
   // now-anchored position (one hour before now) is preserved.
@@ -395,12 +395,12 @@ func calendarGridModelPlacesTimedTasksOnTheTimeAxisAndOutOfTheAllDayStrip() thro
   // A task drawn on the clock leaves the all-day strip; an untimed one stays.
   #expect(day.scheduledTasks.map(\.id) == ["untimed"])
   #expect(day.timedBlocks.map(\.event.id) == ["standup"])
-  // The task block is the earliest thing on the axis and moves the anchor.
+  // Browsing another date can open on its early task. Today opens near now.
   #expect(day.earliestBlockStart == 7 * 60)
   #expect(CalendarGridModel.initialScrollAnchorHour(for: days) == 0)
   #expect(
     CalendarGridModel.initialScrollAnchorHour(
-      for: days, todayKey: "2026-06-19", nowMinute: 14 * 60) == 7)
+      for: days, todayKey: "2026-06-19", nowMinute: 14 * 60) == 13)
 }
 
 @Test

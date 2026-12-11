@@ -84,18 +84,19 @@ func calendarSearchResultOfASeriesOpensItsOccurrence() async throws {
     eventType: nil, personName: nil, attendees: nil)
   let row = try #require(
     await store.searchCalendarDays(matching: "zeppelin").first?.events.first)
-  #expect(row.id == series.id)
+  // Search resolves the actual occurrence even before the grid loads it.
+  #expect(row.eventID == series.id)
+  #expect(row.occurrenceDate == today)
 
   // The window is not loaded yet, so there is nothing to open.
   store.selectCalendarEvent(row)
   #expect(store.selectedCalendarEvent == nil)
   #expect(store.isCalendarEventSelected(row))
 
-  // Loading it lists the series as occurrences; the selection moves onto the
-  // one the row stands for.
+  // The loaded grid keeps the search result on the same occurrence.
   try await store.refreshCalendarTimeline(ingestingEventKit: false)
   let open = try #require(store.selectedCalendarEvent)
-  #expect(open.id != row.id)
+  #expect(open.id == row.id)
   #expect(open.eventID == series.id)
   #expect(open.startDate == today)
   #expect(store.selectedCalendarEventID == open.id)
@@ -209,7 +210,8 @@ func calendarSearchResultOfAnOldSeriesOpensTodaysOccurrence() async throws {
   let day = try #require(await store.searchCalendarDays(matching: "zeppelin").first)
   #expect(day.key == today)
   let row = try #require(day.events.first)
-  #expect(row.id == created.id)
+  #expect(row.eventID == created.id)
+  #expect(row.occurrenceDate == today)
   #expect(row.startDate == today)
 
   store.selectCalendarEvent(row)
@@ -293,4 +295,23 @@ func calendarWorkspaceSearchOverlaysTheGrid() throws {
   // field; each ends the search instead of changing a grid nobody can see.
   #expect(text.contains(".onChange(of: anchorDate)"))
   #expect(text.contains(".onChange(of: mode)"))
+}
+
+@MainActor
+@Test func calendarSearchSkipsAnOccurrenceCancelledForToday() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let store = AppStore(core: core)
+  let today = store.logicalTodayDateString
+  let yesterday = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -1))
+  let tomorrow = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: 1))
+  let master = try await core.createCalendarEvent(
+    title: "Design review series", startDate: yesterday, endDate: nil, startTime: "09:00",
+    endTime: "10:00", allDay: false, location: nil, notes: nil,
+    recurrence: TaskRecurrenceRule(freq: .daily), timezone: "UTC", url: nil, color: nil,
+    eventType: nil, personName: nil, attendees: nil)
+  _ = try await core.deleteScopedCalendarEvent(
+    eventID: master.eventID, occurrenceDate: today, scope: "this_only")
+  let days = await store.searchCalendarDays(matching: "Design review")
+  #expect(days.map(\.key) == [tomorrow])
+  #expect(days.first?.events.first?.occurrenceDate == tomorrow)
 }

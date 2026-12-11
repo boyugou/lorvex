@@ -3359,7 +3359,9 @@ through the same core list catalog used by MCP and mobile. Drag task rows onto a
 list card to move them; lists with assigned tasks must be emptied before deletion.
 
 **Archive** a list you have finished with to take it out of the active lists
-while keeping every task and its history. On the Mac, right-click the list in
+while keeping every task and its history. Open tasks from an archived list
+keep their status and can still appear in your working queues. On Mac, their list labels
+show that the source list is archived. Right-click the list in
 the sidebar or its card in the Lists catalog and choose **Archive List**; an
 **Archived** section keeps it, and **Unarchive List** brings it back. On iPhone
 and iPad, swipe the list's row on the Tasks tab and tap **Archive**, or open the

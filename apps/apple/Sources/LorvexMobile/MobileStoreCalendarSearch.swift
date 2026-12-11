@@ -23,8 +23,11 @@ extension MobileStore {
       }
       let events = try await core.searchCalendarEvents(
         query: trimmed, from: nil, to: nil, limit: Self.calendarSearchLimit)
-      return MobileCalendarAgendaDay.searchResults(
-        calendarDuplicateGrouping.events(events), todayKey: logicalTodayString, calendar: calendar)
+      let today = logicalTodayString
+      let resolved = await core.resolveCalendarSearchSeries(events, todayKey: today)
+      try Task.checkCancellation()
+      return MobileCalendarAgendaDay.searchResults(calendarDuplicateGrouping.events(resolved),
+        todayKey: today, calendar: calendar, projectSeries: false)
     } catch {
       if !Task.isCancelled { await presentUserFacingError(error) }
       return []

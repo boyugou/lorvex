@@ -37,6 +37,36 @@ public struct CalendarSearchDay: Identifiable, Equatable, Sendable {
   }
 }
 
+extension LorvexCalendarServicing {
+  /// Resolve representative results for UI search from the same projected
+  /// occurrences as the grid. A stored provider row can describe a whole
+  /// batch of observed dates; its first cached date is not necessarily next.
+  /// Keep the result as a raw series when no occurrence in range is available.
+  public func resolveCalendarSearchSeries(
+    _ events: [CalendarTimelineEvent], todayKey: String
+  ) async -> [CalendarTimelineEvent] {
+    let unresolved = Set(events.filter { $0.isRecurring && $0.seriesID == nil }.map(\.eventID))
+    guard !unresolved.isEmpty, let through = LorvexDateFormatters.ymdUTCAddingDays(todayKey, days: 62),
+      let timeline = try? await loadCalendarTimeline(from: todayKey, to: through)
+    else { return events }
+    var firstBySeries: [String: CalendarTimelineEvent] = [:]
+    for occurrence in timeline.events
+    where occurrence.startDate >= todayKey && unresolved.contains(occurrence.eventID)
+    {
+      if firstBySeries[occurrence.eventID] == nil { firstBySeries[occurrence.eventID] = occurrence }
+    }
+    return events.map { event in
+      guard event.isRecurring, event.seriesID == nil else { return event }
+      if let first = firstBySeries[event.eventID] { return first }
+      let estimated = event.movedToNextOccurrence(from: todayKey)
+      // An estimate inside the loaded window could be an exception or an
+      // occurrence that isn't in the provider cache. Only extrapolate
+      // Lorvex-owned rules beyond the bounded projection.
+      return event.editable && estimated.startDate > through ? estimated : event
+    }
+  }
+}
+
 extension CalendarTimelineEvent {
   /// A repeating series that a search found as its stored row, which holds the
   /// series' first day, moved to the series' first occurrence on or after

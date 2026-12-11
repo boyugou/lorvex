@@ -17,8 +17,11 @@ extension AppStore {
     do {
       let events = try await core.searchCalendarEvents(
         query: trimmed, from: nil, to: nil, limit: Self.calendarSearchLimit)
-      return CalendarSearchDay.days(
-        for: calendarDuplicateGrouping.events(events), todayKey: logicalTodayDateString)
+      let today = logicalTodayDateString
+      let resolved = await core.resolveCalendarSearchSeries(events, todayKey: today)
+      guard !Task.isCancelled else { return [] }
+      return CalendarSearchDay.days(for: calendarDuplicateGrouping.events(resolved),
+        todayKey: today, projectSeries: false)
     } catch {
       await presentUserFacingError(error)
       return []

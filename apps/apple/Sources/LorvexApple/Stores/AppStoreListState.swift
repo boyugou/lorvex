@@ -18,7 +18,11 @@ extension AppStore {
   }
 
   var taskListNamesByID: [LorvexList.ID: String] {
-    Dictionary(uniqueKeysWithValues: (orderedLists + orderedArchivedLists).map { ($0.id, taskListDisplayName($0)) })
+    // Catalogs are read separately. A peer may unarchive a list between
+    // those reads, so prefer the active snapshot if both contain its ID.
+    Dictionary(
+      (orderedLists + orderedArchivedLists).map { ($0.id, taskListDisplayName($0)) },
+      uniquingKeysWith: { active, _ in active })
   }
 
   func taskOwningList(_ task: LorvexTask) -> LorvexList? {

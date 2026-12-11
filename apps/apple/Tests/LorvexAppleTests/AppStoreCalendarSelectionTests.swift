@@ -95,12 +95,12 @@ func todayEventOpensInTheInspectorInPlaceOfATask() async throws {
 
   store.toggleTodayEventSelection(owned)
   #expect(store.selectedTaskID == nil)
-  #expect(store.todayInspectorEvent?.id == "owned")
+  #expect(store.inspectorCalendarEvent?.id == "owned")
   #expect(store.isMainInspectorOpen)
 
   // Clicking the open event again closes it, as re-clicking a task row does.
   store.toggleTodayEventSelection(owned)
-  #expect(store.todayInspectorEvent == nil)
+  #expect(store.inspectorCalendarEvent == nil)
   #expect(!store.isMainInspectorOpen)
 
   // A task opened on Today replaces the open event.
@@ -108,6 +108,29 @@ func todayEventOpensInTheInspectorInPlaceOfATask() async throws {
   store.selectedTaskID = "some-task"
   #expect(store.selectedCalendarEventID == nil)
   #expect(store.isMainInspectorOpen)
+}
+
+@MainActor
+@Test
+func calendarTaskAndEventTakeTurnsInTheMainInspector() async throws {
+  let owned = event(id: "owned", editable: true)
+  let store = try await makeStore(events: [owned])
+  store.selection = .calendar
+  store.selectedTaskID = "task"
+
+  store.toggleCalendarEventSelection(owned)
+  #expect(store.selectedTaskID == nil)
+  #expect(store.inspectorCalendarEvent?.id == owned.id)
+  #expect(store.isMainInspectorOpen)
+
+  store.selectedTaskID = "task"
+  #expect(store.selectedCalendarEventID == nil)
+  #expect(store.isMainInspectorOpen)
+
+  store.toggleCalendarEventSelection(owned)
+  #expect(store.dismissOpenInspector())
+  #expect(store.selectedCalendarEventID == nil)
+  #expect(!store.isMainInspectorOpen)
 }
 
 @MainActor
@@ -128,6 +151,6 @@ func todayEventInspectorClosesOnEscapeAndOnNavigation() async throws {
   store.navigateToWorkspace(.calendar)
   #expect(store.selectedCalendarEventID == nil)
   store.selectCalendarEvent(owned)
-  #expect(store.todayInspectorEvent == nil)
+  #expect(store.inspectorCalendarEvent == nil)
   #expect(!store.isMainInspectorOpen)
 }

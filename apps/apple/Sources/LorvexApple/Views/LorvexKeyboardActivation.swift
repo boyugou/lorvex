@@ -11,15 +11,14 @@ extension View {
   /// focus stop gives it no action, so the view still needs its own
   /// `accessibilityAction`.
   ///
-  /// Supply a corner radius to replace the system ring. A selected surface
-  /// can suppress this ring while retaining its keyboard stop and activation.
+  /// Supply a corner radius to draw keyboard focus around the interactive surface.
   func lorvexKeyboardActivation(
-    focusRingCornerRadius: CGFloat? = nil, suppressesFocusRing: Bool = false,
+    focusRingCornerRadius: CGFloat? = nil,
     _ action: @escaping () -> Void
   ) -> some View {
     overlay {
       if let focusRingCornerRadius {
-        LorvexKeyboardFocusRing(cornerRadius: focusRingCornerRadius, isSuppressed: suppressesFocusRing)
+        LorvexKeyboardFocusRing(cornerRadius: focusRingCornerRadius)
       }
     }
       .focusable(true)
@@ -77,13 +76,12 @@ extension View {
 /// Reads the enclosing focus stop without introducing a second FocusState binding.
 private struct LorvexKeyboardFocusRing: View {
   let cornerRadius: CGFloat
-  let isSuppressed: Bool
   @Environment(\.isFocused) private var isFocused
 
   var body: some View {
     RoundedRectangle(cornerRadius: cornerRadius)
       .strokeBorder(LorvexDesign.Palette.accent.opacity(0.65), lineWidth: 1.5)
-      .opacity(isFocused && !isSuppressed ? 1 : 0)
+      .opacity(isFocused ? 1 : 0)
       .allowsHitTesting(false)
       .accessibilityHidden(true)
   }

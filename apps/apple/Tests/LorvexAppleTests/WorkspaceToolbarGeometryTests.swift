@@ -11,12 +11,14 @@ struct WorkspaceToolbarGeometryTests {
   @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_WORKSPACE_TOOLBAR"] == "1"))
   func workspaceItemsStayBeforeTheLiveInspectorDivider() async throws {
     let core = try await LorvexPreviewCoreFactory.makeUIPreviewSeeded(todaySchedule: true, plannedDay: true)
-    let store = AppStore(core: core)
-    await store.refresh()
-    let suite = "com.lorvex.tests.toolbarGeometry"
+    let suite = "com.lorvex.tests.toolbarGeometry.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
-    defaults.removePersistentDomain(forName: suite)
     defer { defaults.removePersistentDomain(forName: suite) }
+    let store = AppStore(core: core, defaults: defaults)
+    let calendarEvent = try await core.createCalendarEvent(
+      title: "Design review", startDate: "2020-01-01", endDate: nil, startTime: "09:00",
+      endTime: "10:00", allDay: false, location: nil, notes: nil)
+    await store.refresh()
     let settings = AppSettingsStore(defaults: defaults)
     settings.setupCompleted = true
     let layout = MainWindowLayout()
@@ -39,6 +41,27 @@ struct WorkspaceToolbarGeometryTests {
       store.navigateToWorkspace(page)
       try await settle(window, store: store)
       try check(window, page: page, inspector: false)
+      if page == .calendar {
+        let week = try #require(LorvexDateFormatters.ymdUTC.date(from: "2019-12-29"))
+        try await store.refreshCalendarTimeline(anchorDate: week, dayCount: 7, ingestingEventKit: false)
+        let event = try #require(store.calendarTimeline?.events.first { $0.eventID == calendarEvent.id })
+        defaults.set(true, forKey: "calendar.workspace.planRail")
+        try await settle(window, store: store)
+        store.selectCalendarEvent(event)
+        try await settle(window, store: store)
+        #expect(store.inspectorCalendarEvent?.id == event.id)
+        try check(window, page: page, inspector: true)
+        window.setContentSize(NSSize(width: 1320, height: 800))
+        try await settle(window, store: store)
+        try check(window, page: page, inspector: true)
+        store.dismissOpenInspector()
+        try await settle(window, store: store)
+        #expect(store.inspectorCalendarEvent == nil)
+        try check(window, page: page, inspector: false)
+        defaults.set(false, forKey: "calendar.workspace.planRail")
+        window.setContentSize(NSSize(width: 1440, height: 800))
+        try await settle(window, store: store)
+      }
       if page == .reviews {
         for mode in [ReviewMode.weekly, .daily] {
           store.mainReviewMode = mode
@@ -77,6 +100,27 @@ struct WorkspaceToolbarGeometryTests {
             #expect(search.searchField.currentEditor() != nil)
             search.endSearchInteraction()
           }
+        }
+        if page == .calendar {
+          let width = MainWindowLayoutMetrics.taskInspectorMaxWidth
+          window.setContentSize(NSSize(width: 1440, height: 800))
+          try await settle(window, store: store)
+          let separator = try inspectorSeparator(window)
+          let split = separator.splitView
+          split.setPosition(split.bounds.width - width - split.dividerThickness,
+            ofDividerAt: separator.dividerIndex)
+          try await settle(window, store: store)
+          let pane = split.arrangedSubviews[separator.dividerIndex + 1]
+          #expect(abs(pane.frame.width - width) <= 2, "The divider must reach the new task inspector width")
+          let search = try #require(window.toolbar?.items.compactMap { $0 as? NSSearchToolbarItem }.first)
+          store.beginSearch()
+          try await settle(window, store: store)
+          try check(window, page: page, inspector: true)
+          #expect(search.searchField.currentEditor() != nil)
+          search.endSearchInteraction()
+          window.setContentSize(NSSize(width: layout.minimumContentWidth(inspectorOpen: true), height: 800))
+          try await settle(window, store: store)
+          try check(window, page: page, inspector: true)
         }
         layout.columnVisibility = .detailOnly
         try await settle(window, store: store)

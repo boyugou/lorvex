@@ -191,22 +191,23 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         searchWidthLimit = search.searchField.widthAnchor.constraint(lessThanOrEqualToConstant: preferredSearchWidth)
         searchWidthLimit?.isActive = true
       }
-      guard let (mode, _) = activeMode(in: toolbar)
-      else {
+      let actionIDs: Set<String> = ["calendar.planRail.toggle", "calendar.create"]
+      let actions = toolbar.items.filter { actionIDs.contains($0.itemIdentifier.rawValue) }
+      let mode = toolbar.items.first { toolbar.centeredItemIdentifiers.contains($0.itemIdentifier) }
+      let protectedItems = actions + [mode].compactMap { $0 }
+      for item in protectedItems where item.visibilityPriority != .high {
+        item.visibilityPriority = .high
+      }
+      guard let modeView = mode?.view else {
         searchWidthLimit?.constant = preferredSearchWidth
         search.preferredWidthForSearchField = preferredSearchWidth
         return
       }
       let workspace = toolbarWorkspaceRect(toolbar)
-      let actionIDs: Set<String> = ["calendar.planRail.toggle", "calendar.create"]
-      let actions = toolbar.items.filter { actionIDs.contains($0.itemIdentifier.rawValue) }
-      for item in toolbar.items where actionIDs.contains(item.itemIdentifier.rawValue)
-        || toolbar.centeredItemIdentifiers.contains(item.itemIdentifier) {
-        item.visibilityPriority = .high
-      }
       let spacing = LorvexDesign.Spacing.s
       let reserved = actions.reduce(CGFloat.zero) { $0 + ($1.view?.fittingSize.width ?? 0) } + spacing * CGFloat(actions.count + 2)
-      let available = workspace.width / 2 - mode.bounds.width / 2 - reserved
+      let modeWidth = activeMode(in: toolbar)?.0.bounds.width ?? modeView.fittingSize.width
+      let available = workspace.width / 2 - modeWidth / 2 - reserved
       let width = min(preferredSearchWidth, max(search.searchField.bounds.height, available.rounded(.down)))
       if searchWidthLimit?.constant != width { searchWidthLimit?.constant = width }
       if search.preferredWidthForSearchField != width { search.preferredWidthForSearchField = width }

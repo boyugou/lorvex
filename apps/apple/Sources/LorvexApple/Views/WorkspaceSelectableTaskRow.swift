@@ -176,8 +176,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     // the row via `LorvexTaskRow`'s accessibilityAction.
     .accessibilityAction(.default, openTask)
     // Full Keyboard Access: Tab reaches the row and Return or Space opens it.
-    .lorvexKeyboardActivation(
-      focusRingCornerRadius: style.cornerRadius, suppressesFocusRing: isSelected, openTask)
+    .lorvexKeyboardActivation(focusRingCornerRadius: style.cornerRadius, openTask)
     .workspaceTaskRowFocusTarget(task.id)
     .onHover { isHovering = $0 }
     .contextMenu {

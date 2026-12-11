@@ -22,7 +22,7 @@ import SwiftUI
 struct TodayDayRail: View {
   @Bindable var store: AppStore
   @Environment(\.calendar) private var calendar
-  @Environment(\.todayEventActions) private var eventActions
+  @Environment(\.mainCalendarEventActions) private var eventActions
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {

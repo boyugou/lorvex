@@ -104,7 +104,7 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.navigationSplitViewColumnWidth(MainWindowLayoutMetrics.sidebarIdealWidth)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.navigationSplitViewColumnWidth(min: 240, ideal: 268, max: 340)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'get: { store.isMainInspectorOpen }'),
-    ('contains', ('file', 'Sources/LorvexApple/Stores/AppStore.swift'), 'selectedTaskID != nil || selectedHabitID != nil || todayInspectorEvent != nil'),
+    ('contains', ('file', 'Sources/LorvexApple/Stores/AppStore.swift'), 'selectedTaskID != nil || selectedHabitID != nil || inspectorCalendarEvent != nil'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.onExitCommand { store.dismissOpenInspector() }'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.lorvexMainWindowToolbar(store: store)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'private var minimumWindowWidth: CGFloat'),

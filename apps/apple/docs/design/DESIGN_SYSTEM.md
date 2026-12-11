@@ -491,7 +491,9 @@ that hides two items behind an extra hover.
   system inspector. `WorkspaceToolbarBoundary` keeps AppKit's native inspector
   tracking separator after the window-owned search item, leaving the inspector's
   toolbar empty. The separator follows live divider resizing, including wider
-  inspectors; never reserve a fixed inspector width. Calendar and Review mode
+  inspectors; never reserve a fixed inspector width. Main-window Calendar
+  events use that same inspector; the Unplanned Tasks rail keeps its search and
+  scroll position while an event is open. Calendar and Review mode
   controls belong to the stable window toolbar (`WorkspaceModeToolbar`), using
   the live workspace's own bindings and geometry. They retain the native centered
   group and apply a measured, pixel-aligned

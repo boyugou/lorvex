@@ -4,11 +4,8 @@ import SwiftUI
 struct CalendarWorkspaceView: View {
   @Bindable var store: AppStore
   @Environment(WorkspaceToolbarContext.self) private var toolbarContext: WorkspaceToolbarContext?
-  /// The create/edit sheet and the delete confirmations, raised from the
-  /// inspector, the toolbar, and the event blocks' context menus. Create and
-  /// edit share one modal (`CalendarEventSheet`); the read-only
-  /// `CalendarEventInspector` stays in the trailing panel behind it.
-  @State private var eventActions = CalendarEventActions()
+  @Environment(\.mainCalendarEventActions) private var mainEventActions
+  @State private var detachedEventActions = CalendarEventActions()
   @State private var toolbarLayout = WorkspaceToolbarLayout(workspace: .calendar)
   /// The day the calendar is on, and the one date every mode shows from: Day
   /// shows it, Week the week containing it, Month the month containing it.
@@ -43,15 +40,33 @@ struct CalendarWorkspaceView: View {
         ?? calendar.startOfDay(for: Date()))
   }
 
+  private var eventActions: CalendarEventActions { mainEventActions ?? detachedEventActions }
+
   var body: some View {
+    if mainEventActions != nil {
+      workspace
+    } else {
+      workspace.calendarEventActions(detachedEventActions, store: store)
+    }
+  }
+
+  private var workspace: some View {
     let event = store.selectedCalendarEvent
-    let showsTrailingPanel = showsPlanRail || event != nil
-    HStack(spacing: 0) {
+    let inlineEvent = mainEventActions == nil ? event : nil
+    let railVisible = showsPlanRail && event == nil
+    let showsTrailingPanel = railVisible || inlineEvent != nil
+    return HStack(spacing: 0) {
       calendarColumn
         .frame(maxWidth: .infinity)
       if showsTrailingPanel {
         Divider()
-        trailingPanel(event: event)
+      }
+      if showsPlanRail || inlineEvent != nil {
+        trailingPanel(event: inlineEvent, railVisible: railVisible)
+          .frame(width: MainWindowLayoutMetrics.inspectorIdealWidth)
+          .frame(width: showsTrailingPanel ? MainWindowLayoutMetrics.inspectorIdealWidth : 0)
+          .clipped()
+          .accessibilityHidden(!showsTrailingPanel)
       }
     }
     // Snap to the final width instead of reflowing the event chips on every frame.
@@ -62,7 +77,6 @@ struct CalendarWorkspaceView: View {
       toolbarLayout.calendarMode = $mode
     }
     .onDisappear { toolbarLayout.retire() }
-    .calendarEventActions(eventActions, store: store)
     .focusedSceneValue(
       \.lorvexCalendarCommandContext,
       LorvexCalendarCommandContext(
@@ -79,11 +93,11 @@ struct CalendarWorkspaceView: View {
       })
   }
 
-  private func trailingPanel(event: CalendarTimelineEvent?) -> some View {
+  private func trailingPanel(event: CalendarTimelineEvent?, railVisible: Bool) -> some View {
     ZStack(alignment: .topLeading) {
       if showsPlanRail {
-        // Keep the rail mounted behind the event to preserve search and scroll.
-        CalendarPlanRail(store: store, openTask: { store.selectTaskFromList($0.id) }, isVisible: event == nil)
+        // Keep the rail mounted while inspecting an event to preserve search and scroll.
+        CalendarPlanRail(store: store, openTask: { store.selectTaskFromList($0.id) }, isVisible: railVisible)
       }
       if let event {
         CalendarEventInspector(
@@ -99,7 +113,6 @@ struct CalendarWorkspaceView: View {
         .transition(.identity)
       }
     }
-    .frame(width: MainWindowLayoutMetrics.inspectorIdealWidth)
     .transition(.identity)
   }
 

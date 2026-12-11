@@ -145,12 +145,14 @@ func todayEventInspectorClosesOnEscapeAndOnNavigation() async throws {
   #expect(store.selectedCalendarEventID == nil)
   #expect(!store.dismissOpenInspector())
 
-  // The event's detail belongs to Today: another workspace drops it, and
-  // the main inspector never shows an event outside Today.
+  // The event selection belongs to the workspace that opened it.
   store.toggleTodayEventSelection(owned)
   store.navigateToWorkspace(.calendar)
   #expect(store.selectedCalendarEventID == nil)
+  #expect(!store.isMainInspectorOpen)
   store.selectCalendarEvent(owned)
+  #expect(store.inspectorCalendarEvent?.id == owned.id)
+  store.navigateToWorkspace(.habits)
   #expect(store.inspectorCalendarEvent == nil)
   #expect(!store.isMainInspectorOpen)
 }

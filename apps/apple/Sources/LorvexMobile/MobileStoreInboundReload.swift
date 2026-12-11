@@ -49,7 +49,10 @@ extension MobileStore {
           calendarScheduledTasks = loaded
         }
       case .reviews:
-        if let loaded = try? await core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor) {
+        let weeklyAnchor = weeklyReviewAnchor
+        if let loaded = try? await core.getWeeklyReviewSnapshot(weekOf: weeklyAnchor),
+          weeklyReviewAnchor == weeklyAnchor
+        {
           snapshot.weeklyReview = loaded
         }
         // Merge fresh values into the untouched fields of the daily-review draft.

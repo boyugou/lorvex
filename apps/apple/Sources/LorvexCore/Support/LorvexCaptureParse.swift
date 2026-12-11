@@ -63,12 +63,14 @@ public struct LorvexCaptureParse: Equatable, Sendable {
   }
 
   /// The task's time on its planned day: from the clock time the line named,
-  /// for its length or half an hour, kept inside the day.
+  /// for its length or half an hour. A time block lies inside one day, so one
+  /// that would pass midnight ends there ("11pm to 1am" is 11 PM to midnight)
+  /// and the start stays the time the line named.
   public var plannedTime: Range<Int>? {
-    startMinutes.map {
-      LorvexTaskFieldChoices.time(
-        LorvexTaskFieldChoices.newTime(length: estimatedMinutes, nowMinutes: nil, isToday: false),
-        movingStartTo: $0)
+    startMinutes.map { start in
+      let begin = min(max(start, 0), 24 * 60 - 1)
+      let length = min(max(estimatedMinutes ?? 30, 5), 24 * 60)
+      return begin..<min(begin + length, 24 * 60)
     }
   }
 }

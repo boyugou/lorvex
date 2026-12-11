@@ -334,3 +334,21 @@ func agendaTaskFactsBreakOnlyBetweenFacts() {
       == "Due\u{00A0}· \(blocked)")
   #expect(MobileCalendarAgendaTaskRow.subtitle(for: task(), dayKey: day, isBlocked: true) == blocked)
 }
+
+@MainActor
+@Test func pastCalendarSearchFindsActualEarlierOccurrences() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let series = try await core.createCalendarEvent(
+    title: "Daily review", startDate: "2026-05-20", endDate: nil,
+    startTime: "10:00", endTime: "11:00", allDay: false,
+    location: nil, notes: "Read the notes", recurrence: TaskRecurrenceRule(freq: .daily),
+    timezone: "UTC", url: nil, color: nil, eventType: nil, personName: nil, attendees: nil)
+  let store = MobileStore(core: core, todayString: { "2026-05-25" })
+
+  let days = await store.searchCalendarAgenda(
+    matching: "daily notes", calendar: Calendar(identifier: .gregorian),
+    pastWindow: CalendarTimelineWindow(from: "2026-05-22", to: "2026-05-24"))
+
+  #expect(days.map(\.key) == ["2026-05-24", "2026-05-23", "2026-05-22"])
+  #expect(days.flatMap(\.events).allSatisfy { $0.eventID == series.id && $0.occurrenceDate == $0.startDate })
+}

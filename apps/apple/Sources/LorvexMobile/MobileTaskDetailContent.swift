@@ -12,7 +12,7 @@ import SwiftUI
 /// unfinished (``LorvexTask/isHeldUp(by:)``), judged from the same resolved
 /// tasks the Waits On rows show, so Start is unavailable exactly while a row
 /// above it shows an unfinished task.
-struct MobileTaskDetailContent<Actions: View, PaneActions: View>: View {
+struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   let task: LorvexTask
   let timeZone: TimeZone
   /// The product's logical today, `yyyy-MM-dd`, which the reminders' days
@@ -40,7 +40,7 @@ struct MobileTaskDetailContent<Actions: View, PaneActions: View>: View {
   let cancelRecurring: (RecurringTaskCancelScope) async -> Void
   let deleteTask: () async -> Void
   @ViewBuilder let actions: (_ isHeldUp: Bool) -> Actions
-  @ViewBuilder let paneActions: () -> PaneActions
+  @ViewBuilder let headerActions: () -> HeaderActions
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.mobileDetailPresentation) private var presentation
 
@@ -75,7 +75,7 @@ struct MobileTaskDetailContent<Actions: View, PaneActions: View>: View {
     cancelRecurring: @escaping (RecurringTaskCancelScope) async -> Void,
     deleteTask: @escaping () async -> Void,
     @ViewBuilder actions: @escaping (_ isHeldUp: Bool) -> Actions,
-    @ViewBuilder paneActions: @escaping () -> PaneActions
+    @ViewBuilder headerActions: @escaping () -> HeaderActions
   ) {
     self.task = task
     self.timeZone = timeZone
@@ -97,7 +97,7 @@ struct MobileTaskDetailContent<Actions: View, PaneActions: View>: View {
     self.cancelRecurring = cancelRecurring
     self.deleteTask = deleteTask
     self.actions = actions
-    self.paneActions = paneActions
+    self.headerActions = headerActions
   }
 
   var body: some View {
@@ -109,6 +109,7 @@ struct MobileTaskDetailContent<Actions: View, PaneActions: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
           statusChips
+          if presentation == .screen { headerActions() }
           if !task.notes.isEmpty, !checklistLeads {
             taskNotes
           }
@@ -279,7 +280,7 @@ struct MobileTaskDetailContent<Actions: View, PaneActions: View>: View {
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
       : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
     return layout {
-      paneActions()
+      headerActions()
       moreMenu
         .labelStyle(.iconOnly)
         .buttonStyle(.bordered)

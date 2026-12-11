@@ -72,3 +72,22 @@ import Testing
   let listPage = await store.taskWorkspacePage(scope: .list(list.id), query: "Passport", limit: 1)
   #expect(listPage.totalMatching == 1 && listPage.tasks.map(\.id) == [planned.id])
 }
+
+@MainActor
+@Test func scheduledBrowseOrdersAllPagesByPlannedDayThenDeadlineFallback() async throws {
+  let core = try makeInMemoryCore()
+  let store = MobileStore(core: core)
+  let saturday = try #require(LorvexDateFormatters.ymdUTC.date(from: "2026-12-12"))
+  let sunday = try #require(LorvexDateFormatters.ymdUTC.date(from: "2026-12-13"))
+  let monday = try #require(LorvexDateFormatters.ymdUTC.date(from: "2026-12-14"))
+  let laterPlan = try await core.createTask(.init(title: "Later plan", priority: .p1,
+    dueDate: saturday, plannedDate: monday))
+  let deadline = try await core.createTask(.init(title: "Deadline only", priority: .p2, dueDate: sunday))
+  let earlierPlan = try await core.createTask(.init(title: "Earlier plan", priority: .p3, plannedDate: saturday))
+
+  let first = await store.taskWorkspacePage(scope: .scheduled, query: "", limit: 1)
+  let next = try #require(first.nextOffset)
+  let second = await store.taskWorkspacePage(scope: .scheduled, query: "", limit: 2, offset: next)
+  #expect(first.appending(second).tasks.map(\.id) == [earlierPlan.id, deadline.id, laterPlan.id])
+  #expect(second.nextOffset == nil)
+}

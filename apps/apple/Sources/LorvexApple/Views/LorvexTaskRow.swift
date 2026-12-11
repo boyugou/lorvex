@@ -391,11 +391,11 @@ struct TaskRowItem: View {
 
   /// Resolve the task's owning list to a row label, when the surface asks for it.
   private var owningListLabel: TaskRowListLabel? {
-    guard showsOwningList, let listID = task.listID,
-      let list = store.lists?.lists.first(where: { $0.id == listID })
-    else { return nil }
+    guard let list = store.taskOwningList(task), showsOwningList || list.archivedAt != nil else { return nil }
     return TaskRowListLabel(
-      name: list.displayName, icon: list.icon, tint: Color(lorvexHex: list.color) ?? .secondary)
+      name: store.taskListDisplayName(list),
+      icon: list.archivedAt == nil ? list.icon : "archivebox",
+      tint: Color(lorvexHex: list.color) ?? .secondary)
   }
 
   var body: some View {

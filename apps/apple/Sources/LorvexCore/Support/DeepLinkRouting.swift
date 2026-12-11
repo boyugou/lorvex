@@ -20,6 +20,7 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
   public static let reviewHost = LorvexDeepLinkContract.reviewHost
 
   case destination(SidebarSelection)
+  case calendarDay(String)
   case task(LorvexTask.ID)
   case list(String)
   case habit(String)
@@ -44,13 +45,19 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       guard let id = pathID, let validID = Self.validatedID(id) else { return nil }
       self = .habit(validID)
     case Self.reviewHost:
-      guard let date = pathID, let validDate = Self.validatedReviewDate(date) else { return nil }
+      guard let date = pathID, let validDate = Self.validatedDay(date) else { return nil }
       self = .review(date: validDate)
     case Self.openHost:
       guard let rawDestination = pathID,
         let destination = SidebarSelection.matching(rawDestination)
       else { return nil }
-      self = .destination(destination)
+      let day = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+        .queryItems?.first { $0.name == "day" }?.value
+      if destination == .calendar, let day, let validDay = Self.validatedDay(day) {
+        self = .calendarDay(validDay)
+      } else {
+        self = .destination(destination)
+      }
     default:
       guard let rawDestination = host,
         let destination = SidebarSelection.matching(rawDestination)
@@ -108,7 +115,7 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
     } else if let value = id(after: "lorvex-habit:"), let validID = Self.validatedID(value) {
       self = .habit(validID)
     } else if let value = id(after: "lorvex-review:"),
-      let validDate = Self.validatedReviewDate(value)
+      let validDate = Self.validatedDay(value)
     {
       self = .review(date: validDate)
     } else { return nil }
@@ -120,7 +127,7 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
   /// `nil` for a destination, which is not an indexed entity.
   public var spotlightIdentifier: String? {
     switch self {
-    case .destination: nil
+    case .destination, .calendarDay: nil
     case .task(let id): "lorvex-task:\(id)"
     case .list(let id): "lorvex-list:\(id)"
     case .habit(let id): "lorvex-habit:\(id)"
@@ -132,6 +139,8 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
     switch self {
     case .destination(let destination):
       LorvexDeepLinkContract.destinationURL(destination)
+    case .calendarDay(let day):
+      LorvexDeepLinkContract.calendarURL(day: day)
     case .task(let id):
       LorvexDeepLinkContract.taskURL(id)
     case .list(let id):
@@ -165,11 +174,11 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
     return trimmed
   }
 
-  /// Validates a `.review` route's date as a real calendar date in the
+  /// Validates a route's date as a real calendar date in the
   /// canonical `YYYY-MM-DD` storage form, via the same ``LorvexDate`` parser
   /// every persisted date column is validated through — rather than accepting
   /// any nonempty string. Returns the canonical string, or nil to reject.
-  private static func validatedReviewDate(_ raw: String) -> String? {
+  private static func validatedDay(_ raw: String) -> String? {
     guard case .success(let date) = LorvexDate.parse(raw) else { return nil }
     return date.asString
   }

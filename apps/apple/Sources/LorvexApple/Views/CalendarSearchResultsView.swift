@@ -8,8 +8,10 @@ import SwiftUI
 /// Today's schedule uses (``TodayEventRow``). Clicking it opens the event in
 /// the inspector and moves the grid to the event's day, so clearing the
 /// search lands on it; its context menu opens details, edits, or deletes it,
-/// as on the grid. The grid stays in the hierarchy under the results, so its
-/// period and scroll position are still there when the search clears.
+/// as on the grid. A repeating event is one row, on its next occurrence from
+/// today on, and its row says how it repeats. The grid stays in the hierarchy
+/// under the results, so its period and scroll position are still there when
+/// the search clears.
 ///
 /// The list reads from the core, not from the loaded window, and reads again
 /// each time the timeline loads, which follows every event create, edit, and
@@ -101,8 +103,7 @@ struct CalendarSearchResultsView: View {
   private func row(_ event: CalendarTimelineEvent, on day: CalendarSearchDay) -> some View {
     TodayEventRow(
       event: event,
-      timeLabel: event.listTimeLabel(on: day.key, range: TodayCalmCopy.timeRange)
-        ?? TodayCalmCopy.allDay,
+      timeLabel: rowTimeLabel(event, on: day),
       isPast: day.key < store.logicalTodayDateString,
       isSelected: store.isCalendarEventSelected(event),
       identifier: "calendar.searchResults.event.\(event.id)",
@@ -112,6 +113,14 @@ struct CalendarSearchResultsView: View {
       CalendarEventContextMenu(
         event: event, select: reveal, edit: edit, requestDelete: requestDelete)
     }
+  }
+
+  /// The event's time on the day, with how it repeats after it when it does, so
+  /// a row that stands for a whole series says so.
+  private func rowTimeLabel(_ event: CalendarTimelineEvent, on day: CalendarSearchDay) -> String {
+    let time = event.listTimeLabel(on: day.key, range: TodayCalmCopy.timeRange) ?? TodayCalmCopy.allDay
+    guard event.isRecurring else { return time }
+    return "\(time) · \(CalendarEventInspector.recurrenceLabel(for: event))"
   }
 
   /// "Today" on the logical today, else the weekday.

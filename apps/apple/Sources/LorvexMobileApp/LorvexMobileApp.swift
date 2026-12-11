@@ -230,7 +230,7 @@ private extension Scene {
         Divider()
 
         Button(MobileCommandTitles.newCapture) {
-          store.isPresentingCapture = true
+          store.openCaptureFromCurrentScope()
         }
         .keyboardShortcut("n", modifiers: .command)
       }

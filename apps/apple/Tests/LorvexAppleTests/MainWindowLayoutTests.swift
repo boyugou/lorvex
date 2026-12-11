@@ -49,6 +49,19 @@ struct MainWindowLayoutTests {
     #expect(layout.minimumContentWidth(inspectorOpen: true) == 1320)
   }
 
+  @Test("A wide workspace gives a task inspector room for longer notes")
+  func taskInspectorUsesAvailableWidth() {
+    let layout = Self.layout(screenWidth: 1_728)
+    layout.sidebarWidth = 232
+    layout.windowWidth = 1_320
+    #expect(layout.taskInspectorIdealWidth == 320)
+    layout.windowWidth = 1_440
+    #expect(layout.taskInspectorIdealWidth == 440)
+    layout.windowWidth = 1_728
+    #expect(layout.taskInspectorIdealWidth == 500)
+    #expect(layout.minimumContentWidth(inspectorOpen: true) == 1_320)
+  }
+
   @Test("The floor never exceeds the screen, even without the sidebar")
   func floorStaysWithinTheScreen() {
     let layout = Self.layout(screenWidth: 1024)

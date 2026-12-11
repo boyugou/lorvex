@@ -158,7 +158,8 @@ struct ViewSnapshotTests {
           id: "done-1", title: "Ship native review pane", status: "completed", deferCount: 0)
       ],
       frequentlyDeferred: [
-        ReviewTaskSummary(id: "defer-1", title: "Calendar recurrence", status: "open", deferCount: 3)
+        ReviewTaskSummary(
+          id: "defer-1", title: "Calendar recurrence", status: "open", deferCount: 3, dueDate: "2026-05-22")
       ],
       overdueTasks: [
         ReviewTaskSummary(
@@ -176,8 +177,9 @@ struct ViewSnapshotTests {
         wins: nil, blockers: nil, learnings: nil,
         timezone: nil, updatedAt: nil, linkedTaskIDs: [], linkedListIDs: [])
     ]
-    let words = WeeklyReviewPage.words(review)
+    let words = WeeklyReviewPage.words(review, logicalToday: "2026-05-23")
     #expect(words.decision?.taskID == "defer-1")
+    #expect(words.decision?.message == "due yesterday")
     #expect(words.sentence.hasPrefix("You finished 4 tasks."))
 
     let data = renderSnapshot(

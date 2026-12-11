@@ -41,6 +41,7 @@ public struct MobileCalendarDayView: View {
   /// days from the week's first day. It starts on today, or on the day Day
   /// mode handed over, and keeps its weekday as the weeks page.
   @State var weekDayIndex = 0
+  @State var agendaJumpCount = 0
   @State var loadedAnchor: Date?
   @State var isShowingCreateEvent = false
   @State var editingEvent: CalendarTimelineEvent?
@@ -104,19 +105,22 @@ public struct MobileCalendarDayView: View {
       weekMode: weekMode,
       visibleDate: visibleDate,
       today: today,
-      calendar: calendar)
+      calendar: calendar,
+      agendaDay: showsWeekAgenda ? modeSwitchDay : nil)
   }
 
-  /// A week-level plus button has no selected day. In the current week it
-  /// should create on today; in any other week it anchors to that week's first
-  /// visible day. Day and multi-day modes retain their visible-date behavior.
+  /// The agenda has a focused day. The grid's plus button has no selected
+  /// column, so it creates on today in the current week and on the first
+  /// day in other weeks. Day and multi-day modes use the first visible day.
   nonisolated static func defaultCreateDate(
     weekMode: Bool,
     visibleDate: Date,
     today: Date,
-    calendar: Calendar
+    calendar: Calendar,
+    agendaDay: Date? = nil
   ) -> Date {
     guard weekMode else { return visibleDate }
+    if let agendaDay { return agendaDay }
     let visibleWeekStart = CalendarGridModel.startOfWeek(
       containing: visibleDate, calendar: calendar)
     let currentWeekStart = CalendarGridModel.startOfWeek(containing: today, calendar: calendar)
@@ -131,7 +135,10 @@ public struct MobileCalendarDayView: View {
         VStack(spacing: 0) {
           MobileCalendarWeekHeader(
             title: headerTitle, showsAgenda: showsWeekAgenda, offset: $dayOffset,
-            pageRange: pageRange, goToToday: { jump(to: today) },
+            pageRange: pageRange,
+            isOnToday: dayOffset == 0
+              && (!showsWeekAgenda || calendar.isDate(modeSwitchDay, inSameDayAs: today)),
+            goToToday: { jump(to: today) },
             toggleLayout: {
               if typeSize.isAccessibilitySize { accessibilityAgenda.toggle() }
               else { standardAgenda.toggle() }
@@ -184,9 +191,10 @@ public struct MobileCalendarDayView: View {
       if store.workdayEndMinutes == nil { await store.loadWorkdayWindow() }
     }
     .onAppear {
-      // The view opened on the handed-over day (see init); the next mode to
-      // appear opens on its own.
-      store.calendarPendingDayKey = nil
+      if let day = store.consumeCalendarPendingDay(in: calendar) { jump(to: day) }
+    }
+    .onChange(of: store.calendarPendingDayKey) {
+      if let day = store.consumeCalendarPendingDay(in: calendar) { jump(to: day) }
     }
     #if DEBUG
       .onAppear {
@@ -405,13 +413,10 @@ public struct MobileCalendarDayView: View {
     #if os(iOS)
       .tabViewStyle(.page(indexDisplayMode: .never))
     #endif
-    // A paged tab view stops at the bottom safe area, which cuts the time
-    // axis off above the tab bar and leaves a blank band where there is no
-    // bar (iPhone Duo's outer display has its tab bar at the side). Reaching
-    // the screen edge lets the hours pass beneath the bar; each column's
-    // scroll view still insets its content by the safe area, so the last hour
-    // comes to rest above it.
-    .ignoresSafeArea(.container, edges: .bottom)
+    // The week pager sits below its separate navigation header. Letting the
+    // pager expand into the bottom safe area can pull its weekday labels
+    // behind that header when the current page is laid out.
+    .ignoresSafeArea(.container, edges: weekMode ? [] : .bottom)
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pagerWidth = $0 }
   }
 

@@ -223,14 +223,10 @@ public enum CalendarGridModel {
 
   /// Chooses the hour row a scrollable time-axis view should reveal first.
   ///
-  /// When today is among `days` and `nowMinute` is known, opens one hour before
-  /// the current time so the now-line is in view on launch (matching first-party
-  /// Calendar) — unless today has a timed event or task starting before
-  /// that now-anchor, in which case it opens at that earliest block's hour so an
-  /// early-morning appointment isn't scrolled off the top when the day is opened
-  /// in the afternoon. Otherwise, if the visible days contain pre-workday timed
-  /// content the anchor moves to midnight; failing that it opens at
-  /// `fallbackHour`.
+  /// When today is among `days`, opens one hour before the current time.
+  /// Earlier appointments remain above the initial viewport. For another
+  /// date or an unavailable clock, pre-workday blocks anchor at midnight.
+  /// Otherwise the grid opens at `fallbackHour`.
   ///
   /// `todayKey`/`nowMinute` are the `yyyy-MM-dd` key and minutes-since-midnight
   /// of the current moment; both nil reproduces the content-only behavior.
@@ -241,16 +237,7 @@ public enum CalendarGridModel {
     fallbackHour: Int = 8
   ) -> Int {
     if let todayKey, let nowMinute, days.contains(where: { $0.dayKey == todayKey }) {
-      let nowAnchorHour = max(0, nowMinute / 60 - 1)
-      let todaysEarliestHour =
-        days
-        .first(where: { $0.dayKey == todayKey })?
-        .earliestBlockStart
-        .map { $0 / 60 }
-      if let todaysEarliestHour, todaysEarliestHour < nowAnchorHour {
-        return todaysEarliestHour
-      }
-      return nowAnchorHour
+      return max(0, nowMinute / 60 - 1)
     }
     let fallbackMinute = max(0, min(23, fallbackHour)) * 60
     let earliest = days.compactMap(\.earliestBlockStart).min()

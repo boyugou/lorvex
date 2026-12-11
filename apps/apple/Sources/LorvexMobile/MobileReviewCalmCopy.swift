@@ -142,9 +142,6 @@ enum MobileReviewCalmCopy {
   static func decisionTitle(_ task: ReviewTaskSummary) -> String {
     String(localized: "review.week.decision.title", defaultValue: "“\(task.title)” was pushed \(task.deferCount) times.", table: "Localizable", bundle: MobileL10n.bundle)
   }
-  static var decisionMessage: String {
-    String(localized: "review.week.decision.message", defaultValue: "Park it in Someday until it matters?", table: "Localizable", bundle: MobileL10n.bundle)
-  }
   static var decisionAction: String {
     String(localized: "review.week.decision.action", defaultValue: "Move to Someday", table: "Localizable", bundle: MobileL10n.bundle)
   }

@@ -159,6 +159,9 @@ public struct WidgetEventRenderRow: Equatable, Sendable, Identifiable {
 
   public let id: String
   public let title: String
+  /// The day this occurrence appears on in the widget's agenda. This can
+  /// differ from its start date when an event continues into another day.
+  public let day: String?
   /// "Until" and the end while the event runs or when it began on an
   /// earlier day, else its start as a clock label, else "All day".
   public let timeLabel: String
@@ -166,12 +169,21 @@ public struct WidgetEventRenderRow: Equatable, Sendable, Identifiable {
   /// The event's `#RRGGBB` color, nil when it has none.
   public let color: String?
 
-  public init(id: String, title: String, timeLabel: String, tone: Tone = .plain, color: String? = nil) {
+  public init(
+    id: String, title: String, timeLabel: String, tone: Tone = .plain, color: String? = nil,
+    day: String? = nil
+  ) {
     self.id = id
     self.title = title
     self.timeLabel = timeLabel
     self.tone = tone
     self.color = color
+    self.day = day
+  }
+
+  public var calendarURL: URL {
+    day.map(LorvexDeepLinkContract.calendarURL(day:))
+      ?? LorvexDeepLinkContract.destinationURL(.calendar)
   }
 }
 

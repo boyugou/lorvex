@@ -239,9 +239,9 @@ characters you typed.
 | Day | today, tonight, tomorrow, Friday, this Friday, next Friday, next week, weekend, in 3 days | 今天, 明天, 后天, 大后天, 周三 / 星期三 / 礼拜三, 这周三, 下周三, 下周, 周末, 3天后 |
 | Date | Oct 5, October 5th, 5 Oct, 2026-10-05 | 10月5日, 10月5号, 5号 |
 | Date range | May 3-5, May 3 to 5, May 3 through 5, May 30 - June 2, 3-5 May, from May 3 to May 5, between May 3 and May 5 | 5月3日到5日, 5月3日至5日, 5月3日-5日, 5月3日到5月5日, 5月30日到6月2日, 从5月3日到5月5日, 3号到5号 |
-| Due day | by Friday, by next Friday, due tomorrow, by Oct 5 | 周五前, 明天之前, 10月5日前 |
+| Due day | by Friday, by next Friday, due tomorrow, by Oct 5 | 周五前, 明天之前, 10月5日前, 周五下午5点前 |
 | Time | 3pm, 3:30 pm, at 15:30, noon, at midnight; 3-4pm, 11am to 1pm, 15:00–16:30 | 下午3点, 晚上8点半, 晚上12点, 三点一刻, 9点20分, 15:30; 下午3点到5点, 下午3-5点 |
-| Repeat | every day, every weekday, every other week, every 3 days, every Monday, every Mon and Thu, every month, every year; daily, weekly, monthly, yearly at the end | 每天, 每隔一天, 每3天, 每周, 每两周, 每周一, 每周一三五, 每个工作日, 每月, 每月5号, 每年 |
+| Repeat | every day, every weekday, every other week, every 3 days, every Monday, every Mon and Thu, every month, every year; daily, weekly, monthly, yearly at the end; until Dec 31 ends it | 每天, 每隔一天, 每3天, 每周, 每两周, 每周一, 每周一三五, 每个工作日, 每月, 每月5号, 每年, 每周一直到12月31日 |
 | Length | 20 min, 1.5h, 20m, 1h30m, half an hour | 30分钟, 2小时, 2个钟头, 半小时, 半个钟头, 一个半小时 |
 | Priority | !, !!, !!!, p1–p3, high priority, low priority, urgent (at the end, or "Urgent:" at the start) | 紧急 |
 | List or tag | #listname (a list when the name matches one, a tag otherwise) | #清单名 |
@@ -276,6 +276,26 @@ range ending in AM or PM is a time ("May 3-5pm"), and a weekday range
 ("Mon-Fri") is not a date range. English needs a month in a range, so "the 3rd
 to the 5th" stays in the title; Chinese reads a range of days of the month in
 号 ("3号到5号") and leaves "3日到5日" alone.
+
+A repeat ends on the day an "until" phrase names ("Water plants every Monday
+until Dec 31", 每周一浇花直到12月31日). That day is the repeat's last
+possible occurrence, and it neither plans the task nor makes it due. An
+"until" phrase on a line with no repeat, or naming a day before the repeat's
+first occurrence, stays in the title whole. Only English and Chinese read an
+end; in the other languages the day after the equivalent word is read as the
+due day.
+
+A clock time written as a bound is a deadline, not a time to start, and it
+stays in the title with its words: "Submit report by 3pm", "Reply before
+noon", "Call after 6pm", 下午3点前提交报告. When a due day comes first, the
+day becomes the due day and the clock stays: "Report by Friday at 5pm" is due
+Friday and keeps "at 5pm", and 周五下午5点前交报告 is due Friday and keeps
+"下午5点前". A length counted from now is no length and no start: "in 30
+minutes", "30分钟后", "半小时以后", "2時間後", "30분 후", and "dans 30 minutes"
+stay in the title, while "30 min" or 开会30分钟 is a length.
+
+A time block lies inside one day: a time that would run past midnight keeps
+its start and ends at midnight ("Party 10pm to 1am" plans 10 PM to midnight).
 
 A time range plans the task from its start for as long as the range lasts,
 unless the line also names a length: "3-4pm" plans an hour from 3 PM. A side
@@ -3339,7 +3359,9 @@ through the same core list catalog used by MCP and mobile. Drag task rows onto a
 list card to move them; lists with assigned tasks must be emptied before deletion.
 
 **Archive** a list you have finished with to take it out of the active lists
-while keeping every task and its history. On the Mac, right-click the list in
+while keeping every task and its history. Open tasks from an archived list
+keep their status and can still appear in your working queues. On Mac, their list labels
+show that the source list is archived. Right-click the list in
 the sidebar or its card in the Lists catalog and choose **Archive List**; an
 **Archived** section keeps it, and **Unarchive List** brings it back. On iPhone
 and iPad, swipe the list's row on the Tasks tab and tap **Archive**, or open the
@@ -3682,8 +3704,9 @@ field in the toolbar; on iPhone and iPad, tap the search button in the
 screen, and matches the start of a word in an event's title, notes, or
 location. The matches list by day over the calendar: today and later days come
 first, earliest first, and earlier days follow, most recent first, faded. A
-repeating event is listed once, on its first day. On the Mac, click a result to
-open its details and move the calendar to that day, or right-click it for
+repeating event is listed once, on its next occurrence from today (on its
+first day when it has none left), and a Mac row says how it repeats. On the
+Mac, click a result to open its details and move the calendar to that day, or right-click it for
 **Open Details**, **Edit**, and **Delete**; on iPhone and iPad, tap a result to
 edit it, or touch and hold it for **Edit** and **Delete**. Clear the search to
 return to the calendar as you left it. Changing the view or the period with the

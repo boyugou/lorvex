@@ -28,7 +28,7 @@ struct WeeklyReviewPage: View {
               dateLine: review.windowRangeLabel(),
               review: review,
               days: store.weekReviewDigest,
-              words: Self.words(review),
+              words: Self.words(review, logicalToday: store.logicalTodayDateString),
               availableWidth: geometry.size.width,
               currentWeekEnding: store.isViewingCurrentWeek ? store.logicalTodayDateString : nil,
               openDay: openDay,
@@ -104,10 +104,11 @@ struct WeeklyReviewPage: View {
       dayLabel: Copy.dayLabel, moreLine: Copy.moreCount, timeRange: TodayCalmCopy.timeRange(start:end:))
   }
 
-  static func words(_ review: WeeklyReviewSnapshot) -> LorvexWeekReviewPage.Words {
+  static func words(_ review: WeeklyReviewSnapshot, logicalToday: String) -> LorvexWeekReviewPage.Words {
     let decision = LorvexWeekReviewSentence.decisionTask(review).map { task in
       LorvexWeekReviewPage.Decision(
-        taskID: task.id, title: Copy.decisionTitle(task), message: Copy.decisionMessage,
+        taskID: task.id, title: Copy.decisionTitle(task),
+        message: task.reviewDeadline(relativeTo: logicalToday),
         actionTitle: Copy.decisionAction)
     }
     return LorvexWeekReviewPage.Words(

@@ -36,13 +36,15 @@ struct TodaySuggestedTimesSection: View {
       .padding(.top, LorvexDesign.Spacing.s)
       .padding(.bottom, LorvexDesign.Spacing.xs)
 
-      if proposal.placesNothing {
-        Text(TodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours))
+      if !proposal.unscheduled.isEmpty {
+        Text(proposal.placesNothing
+          ? TodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours)
+          : TodayCalmCopy.suggestTimesHelp(workingHours: proposal.workingHours))
           .font(LorvexDesign.Typography.secondaryText)
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
           .padding(.horizontal, LorvexDesign.Spacing.l)
-          .accessibilityIdentifier("today.suggestion.noTimeLeft")
+          .accessibilityIdentifier(proposal.placesNothing ? "today.suggestion.noTimeLeft" : "today.suggestion.dayHours")
       }
 
       // No inner inset: the rows carry the timeline's own padding, so their
@@ -59,9 +61,11 @@ struct TodaySuggestedTimesSection: View {
       // the rows that say what did not fit.
       if !proposal.unscheduled.isEmpty {
         HStack(spacing: 0) {
-          Button(TodayCalmCopy.overbookedAction, action: moveUnscheduledToTomorrow)
-            .help(TodayCalmCopy.moveUnscheduledHelp(proposal.unscheduled.count))
-            .accessibilityIdentifier("today.suggestion.moveToTomorrow")
+          Button(action: moveUnscheduledToTomorrow) {
+            Text(TodayCalmCopy.moveUnscheduledHelp(proposal.unscheduled.count))
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          .accessibilityIdentifier("today.suggestion.moveToTomorrow")
           Spacer(minLength: 0)
         }
         .controlSize(.small)

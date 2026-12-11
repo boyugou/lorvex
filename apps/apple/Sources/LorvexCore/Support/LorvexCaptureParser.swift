@@ -393,6 +393,20 @@ public enum LorvexCaptureParser {
         result.recurrenceStartOffset = Vocabulary.offset(to: .init(day: monthDay), from: todayDate)
       }
     }
+    // The day a repeat ends on is read before the day rules, which would take
+    // its date for the day the task is planned, and applied after them, once
+    // the first occurrence is known.
+    var repeatEnd: (offset: Int, range: NSRange)?
+    for (index, vocabulary) in vocabularies.enumerated() {
+      for rule in vocabulary.repeatEnd {
+        take(rule.expression, vocabulary: index) { match, source, offsets, _ in
+          guard result.recurrence != nil, repeatEnd == nil, let day = rule.read(context(match, source))
+          else { return nil }
+          repeatEnd = (day.offset, offsets)
+          return .repeats
+        }
+      }
+    }
     read(\.due, as: .due, while: { result.dueDayOffset == nil }) { result.dueDayOffset = $0.offset }
     read(\.when, as: .when, while: { result.plannedDayOffset == nil }) { day in
       if let weekday = day.weekday, var rule = result.recurrence,
@@ -406,6 +420,19 @@ public enum LorvexCaptureParser {
         result.plannedDayOffset = day.offset
       }
       isPlannedForEvening = day.isEvening
+    }
+    // A day before the first occurrence, or a rule that already counts its
+    // occurrences, leaves the phrase in the title whole.
+    if let end = repeatEnd {
+      if var rule = result.recurrence, rule.count == nil, rule.until == nil,
+        end.offset >= (result.resolvedDueDayOffset ?? 0), let todayDate,
+        let last = Vocabulary.utcCalendar.date(byAdding: .day, value: end.offset, to: todayDate)
+      {
+        rule.until = LorvexDateFormatters.ymdUTC.string(from: last)
+        result.recurrence = rule
+      } else {
+        found.removeAll { $0.range == end.range }
+      }
     }
 
     // "Tonight 8:00" and "今晚8点" mean that evening, and "今晚12点" the

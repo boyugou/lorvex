@@ -330,6 +330,10 @@ struct TaskDetailView: View {
         get: { task.listID ?? "" },
         set: { id in Task { await store.moveSelectedTaskToList(id) } })
     ) {
+      if let archived = store.taskOwningList(task), archived.archivedAt != nil {
+        Label(store.taskListDisplayName(archived), systemImage: "archivebox")
+          .tag(archived.id)
+      }
       ForEach(lists.filter(\.isInbox) + lists.filter { !$0.isInbox }) { list in
         LorvexListMenuLabel(list: list).tag(list.id)
       }

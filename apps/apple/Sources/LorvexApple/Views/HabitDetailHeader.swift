@@ -150,8 +150,8 @@ struct HabitDetailHeader: View {
     )
     .padding(.top, LorvexDesign.Spacing.xxs)
     .help(ringAction.label(for: habit))
-    .accessibilityLabel(ringAction.label(for: habit))
-    .accessibilityValue(habit.isSkipped ? HabitSkipText.skippedToday : "")
+    .accessibilityLabel("\(habit.name), \(ringAction.label(for: habit))")
+    .accessibilityValue(HabitDisplayText.ringProgress(progress, habit: habit))
     .accessibilityIdentifier("habit.detail.ring")
     .popover(isPresented: $isChoosingAppearance, arrowEdge: .bottom) {
       LorvexAppearancePicker(icon: $icon, color: $color, idPrefix: "habit.detail.appearance")

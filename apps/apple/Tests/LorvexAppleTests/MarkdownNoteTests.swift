@@ -236,3 +236,12 @@ func markdownNoteCountsCharactersNotBytesAgainstTheParseLimit() {
 
     #expect(note.blocks == [.paragraph("**" + String(repeating: "字", count: 50_000) + "**")])
 }
+
+@Test
+func markdownExcerptUsesReadableTextAndStopsAtItsLimit() {
+    let note = MarkdownNote("# Plan\n\nSend **the summary** to [the group](https://example.com).")
+    #expect(note.excerpt == "Plan Send the summary to the group.")
+    #expect(MarkdownNote("  ").excerpt.isEmpty)
+    let longNote = MarkdownNote(String(repeating: "字", count: 500))
+    #expect(longNote.excerpt == String(repeating: "字", count: 220) + "…")
+}

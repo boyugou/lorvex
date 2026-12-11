@@ -87,6 +87,20 @@ enum HabitDisplayText {
     }
   }
 
+  static func ringProgress(_ progress: HabitPeriodProgress.Value, habit: LorvexHabit) -> String {
+    if HabitPeriodProgress.isSetAside(habit) { return HabitSkipText.skippedToday }
+    let period = HabitPeriodProgress.period(for: habit)
+    let status: String
+    if progress.isComplete {
+      status = periodDoneLabel(period)
+    } else if progress.required > 1 {
+      status = periodCountLabel(completed: progress.completed, required: progress.required, period: period)
+    } else {
+      status = periodNotYetLabel(period)
+    }
+    return habit.isSkipped ? "\(status). \(HabitSkipText.skippedToday)" : status
+  }
+
   // MARK: - Milestones
 
   /// The next milestone as a short phrase in the reading's own unit, for a

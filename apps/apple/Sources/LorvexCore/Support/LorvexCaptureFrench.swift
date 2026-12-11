@@ -66,6 +66,11 @@ extension LorvexCaptureVocabulary {
     readingForm: unaccentedForMatching,
     priority: [Rule(pattern: frenchPriorityPattern, read: frenchPriority)],
     dateRange: [Rule(pattern: frenchDateRangePattern, read: frenchDateRange)],
+    // A length counted from now ("dans 30 minutes", "d'ici 2 heures", "il y a
+    // une heure") is no length.
+    keptInTitle: [
+      Rule(pattern: #"\#(latinStart)(?:dans|d['’]ici|il\s+y\s+a)\s+(?:\#(frenchLengthPattern))"#) { _ in true }
+    ],
     length: [Rule(pattern: frenchLengthPattern, read: frenchLength)],
     time: [
       Rule(pattern: frenchRangePattern, read: frenchRange),

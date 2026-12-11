@@ -31,6 +31,8 @@ public struct MobileNavigationTarget: Equatable, Sendable {
       self.init(selectedTab: .tasks, path: [.workspace(.habits), .habit(id)])
     case .review:
       self.init(selectedTab: .review)
+    case .calendarDay:
+      self.init(selectedTab: .calendar)
     case .destination(let destination):
       self.init(destination: destination)
     }

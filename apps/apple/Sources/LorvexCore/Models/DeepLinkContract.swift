@@ -44,6 +44,13 @@ public enum LorvexDeepLinkContract {
     makeURL(host: reviewHost, pathComponent: date)
   }
 
+  public static func calendarURL(day: String) -> URL {
+    let destination = destinationURL(.calendar)
+    var components = URLComponents(url: destination, resolvingAgainstBaseURL: false)
+    components?.queryItems = [URLQueryItem(name: "day", value: day)]
+    return components?.url ?? destination
+  }
+
   public static func encodedPathComponent(_ value: String) -> String {
     let allowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/?#"))
     return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value

@@ -329,7 +329,7 @@ struct MobileStoreWorkspaceViewsTests {
     #expect(!taskContentSource.contains(".navigationTitle("))
     #expect(taskContentSource.contains("if presentation == .pane {"))
     #expect(taskDetailSource.contains("if presentation == .screen {"))
-    #expect(taskDetailSource.contains("} paneActions: {"))
+    #expect(taskDetailSource.contains("} headerActions: {"))
   }
 
   @Test("Mobile Tasks workspace queries completed deferred and cancelled tasks from core")
@@ -517,7 +517,7 @@ struct MobileStoreWorkspaceViewsTests {
     #expect(taskCase.contains("Group {"))
     #expect(
       taskCase.contains(
-        ".task(id: \"\\(id)|\\(store.taskWorkspaceRevision)\")"),
+        ".task(id: TaskReadKey(taskID: id, revision: store.taskWorkspaceRevision, isActive: scenePhase == .active))"),
       "the revision-keyed reload must wrap loading, content, and not-found branches")
     #expect(
       String(taskCase).components(separatedBy: "taskWorkspaceRevision").count == 2,

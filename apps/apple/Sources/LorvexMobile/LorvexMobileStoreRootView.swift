@@ -142,7 +142,7 @@ public struct LorvexMobileStoreRootView: View {
       set: { item in
         switch item {
         case .tab(let tab): store.selectedTab = tab
-        case .capture: store.isPresentingCapture = true
+        case .capture: store.openCaptureFromCurrentScope()
         }
       })
   }

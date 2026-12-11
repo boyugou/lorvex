@@ -11,12 +11,17 @@ extension MobileStore {
       ?? calendar.startOfDay(for: now())
   }
 
-  /// The day the next calendar mode to appear opens on
-  /// (``calendarPendingDayKey``), as the start of that day in `calendar`'s
-  /// time zone; `nil` when no mode switch is pending.
+  /// The day requested by a mode switch or a link, as the start of that day
+  /// in `calendar`'s time zone.
   func calendarPendingDay(in calendar: Calendar) -> Date? {
     calendarPendingDayKey.flatMap {
       PlannedDayBridge.displayDate(forLogicalDay: $0, timeZone: calendar.timeZone)
     }
+  }
+
+  func consumeCalendarPendingDay(in calendar: Calendar) -> Date? {
+    let day = calendarPendingDay(in: calendar)
+    calendarPendingDayKey = nil
+    return day
   }
 }

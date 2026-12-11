@@ -52,6 +52,7 @@ extension TaskRepo {
     case priorityDue
     case dueDate
     case plannedDate
+    case scheduledDate
     case updatedAt
     case createdAt
     case title
@@ -511,6 +512,9 @@ extension TaskRepo.Read {
         + "NULLIF(priority_effective, 4) ASC NULLS LAST, id ASC"
     case .plannedDate:
       return "planned_date \(dir) NULLS LAST, "
+        + "NULLIF(priority_effective, 4) ASC NULLS LAST, id ASC"
+    case .scheduledDate:
+      return "COALESCE(planned_date, due_date) \(dir) NULLS LAST, "
         + "NULLIF(priority_effective, 4) ASC NULLS LAST, id ASC"
     case .updatedAt:
       return "updated_at \(dir), id ASC"

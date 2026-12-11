@@ -38,6 +38,11 @@ extension AppStore {
       if destination == .tasks { setTaskWorkspaceListScope(nil) }
       selection = destination
       return nil
+    case .calendarDay(let day):
+      searchText = ""
+      calendarPendingDayKey = day
+      selection = .calendar
+      return nil
     case .task(let id):
       setTaskWorkspaceListScope(nil)
       selectedTaskID = id

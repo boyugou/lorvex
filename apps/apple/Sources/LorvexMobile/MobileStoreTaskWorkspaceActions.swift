@@ -17,7 +17,8 @@ extension MobileStore {
       if trimmed.isEmpty {
         let result = try await core.listTasks(query: TaskListQueryRequest(
           status: status.coreStatus, listID: scope.listID, priority: priority,
-          requiresScheduledDate: requiresDate, limit: limit, offset: offset))
+          requiresScheduledDate: requiresDate, sortBy: requiresDate ? "scheduled_date" : "priority_due",
+          limit: limit, offset: offset))
         page = MobileTaskWorkspacePage(tasks: result.tasks, totalMatching: result.totalMatching,
           nextOffset: result.nextOffset, blockedTaskIDs: await blockedTaskIDs(in: result.tasks))
       } else {

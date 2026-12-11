@@ -40,7 +40,7 @@ func cloudSyncStatusReportSummaryWhenLiveModeNoAccount() {
     lastPullError: nil,
     pendingCount: 0
   )
-  #expect(report.localizedSettingsSummary.contains("iCloud"))
+  #expect(report.localizedSettingsSummary?.contains("iCloud") == true)
   #expect(report.isOperational == false)
 }
 
@@ -57,7 +57,15 @@ func cloudSyncStatusReportIsOperationalWhenLiveAndAvailable() {
     pendingCount: 2
   )
   #expect(report.isOperational == true)
-  #expect(report.localizedSettingsSummary.contains("Live sync active"))
+  #expect(report.localizedSettingsSummary == nil)
+}
+
+@Test
+func completedCloudSyncTimeAdvancesAndNeverReadsAsFuture() {
+  let completed = Date(timeIntervalSince1970: 1_000)
+  #expect(cloudSyncRelativeDateString(for: completed, now: completed) == "now")
+  #expect(cloudSyncRelativeDateString(for: completed, now: completed.addingTimeInterval(15)) == "15s ago")
+  #expect(cloudSyncRelativeDateString(for: completed, now: completed.addingTimeInterval(-15)) == "now")
 }
 
 @Test

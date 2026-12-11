@@ -33,7 +33,15 @@ extension LorvexCaptureVocabulary {
   ///   3 days, every month, every year, every Monday, every Mon and Thu,
   ///   every other Friday, and daily / weekly / monthly / yearly at the end of
   ///   the line ("Weekly review" stays a title).
-  /// - Due: "by" or "due" before a day.
+  /// - Repeat end: "until" or "till" before a day, on a line that names a
+  ///   repeat ("every Monday until December 31"). The day is the repeat's last
+  ///   possible occurrence and plans nothing; one before the repeat's first
+  ///   occurrence stays in the title.
+  /// - Due: "by" or "due" before a day. A clock time that is a bound ("by
+  ///   3pm", "before noon", "after 6pm", "no later than 17:00") names no start
+  ///   time and stays in the title, and so does the clock after a due day ("by
+  ///   Friday at 5pm"). An offset from now ("in 2 hours", "30 minutes from
+  ///   now") is no length and stays in the title too.
   /// - Time: "3pm", "3:30 pm", "at 15:30", "noon", "at midnight". A time with
   ///   no AM or PM from 1 to 6 o'clock is the afternoon. Midnight ends the day
   ///   it is named with. A range ("3-4pm", "11am to 1pm", "from 9am until
@@ -55,13 +63,22 @@ extension LorvexCaptureVocabulary {
     LorvexCaptureVocabulary(
       priority: [Rule(pattern: englishPriorityPattern, read: englishPriority)],
       dateRange: [Rule(pattern: englishDateRangePattern, read: englishDateRange)],
-      keptInTitle: [Rule(pattern: englishRelativeClockPattern) { _ in true }],
+      keptInTitle: [
+        Rule(pattern: englishRelativeClockPattern) { _ in true },
+        Rule(pattern: englishDeadlineClockPattern) { _ in true },
+        Rule(pattern: englishTimePattern) { englishIsClockAfterDueDay($0) ? true : nil },
+      ],
       length: [Rule(pattern: englishLengthPattern) { englishLength($0, readsHoursWithH: readsHoursWithH) }],
       time: [
         Rule(pattern: englishRangePattern, read: englishRange),
         Rule(pattern: englishTimePattern, read: englishTime),
       ],
       repeats: [Rule(pattern: englishRepeatPattern, read: englishRepeat)],
+      repeatEnd: [
+        Rule(
+          pattern: #"\#(latinStart)(?:until|till)\s+(?:(this|next)\s+)?(\#(englishDayPattern))\#(latinEnd)"#,
+          read: englishDue)
+      ],
       due: [
         Rule(
           pattern: #"\#(latinStart)(?:by|due)\s+(?:(this|next)\s+)?(\#(englishDayPattern))\#(latinEnd)"#,
@@ -105,6 +122,26 @@ extension LorvexCaptureVocabulary {
     let amount = #"(?:\#(compound)|\d+\s*h\s*\d{1,2}|\#(englishNumericLength)|half an hour)"#
     return #"\#(latinStart)(?:(?:in|within|after)\s+\#(rangeLead)\#(amount)|\#(rangeLead)\#(amount)\s+(?:from\s+now|later|ago))\#(latinEnd)"#
   }()
+
+  /// A clock time written as a bound ("by 3pm", "before noon", "after 6pm",
+  /// "no later than 17:00"), which names no start time and stays in the title
+  /// with the words that make it a bound.
+  private static let englishDeadlineClockPattern =
+    #"\#(latinStart)(?:by|before|after|no\s+later\s+than|no\s+earlier\s+than)\s+(?:\#(englishTimePattern))"#
+
+  /// The text before a clock that makes it the clock of a due day: "by" or
+  /// "due", the day, and maybe a comma ("by tomorrow at 3pm", "due Friday,
+  /// 5pm").
+  private static let englishAfterDueDayPattern =
+    #"(?:^|\s)(?:by|due)\s+(?:(?:this|next)\s+)?(?:\#(englishDayPattern))\s*,?\s*$"#
+
+  /// Whether the text before `match` ends with a due day, which makes the
+  /// clock that follows it the deadline's and not a time to start.
+  private static func englishIsClockAfterDueDay(_ match: Match) -> Bool {
+    let before = textBefore(match)
+    guard let regex = LorvexCapturePatterns.regex(englishAfterDueDayPattern) else { return false }
+    return regex.firstMatch(in: before, range: NSRange(before.startIndex..., in: before)) != nil
+  }
 
   /// The length a match names. Without `readsHoursWithH`, an hour count
   /// written with the letter h ("2h", "1h30m") names none.

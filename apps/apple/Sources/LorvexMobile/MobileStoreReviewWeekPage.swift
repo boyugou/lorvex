@@ -19,10 +19,11 @@ struct MobileStoreReviewWeekPage: View {
   var body: some View {
     GeometryReader { geometry in
       ScrollView {
-        Group {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          periodNavigation
           if let review = store.snapshot.weeklyReview {
             LorvexWeekReviewPage(
-              dateLine: review.windowRangeLabel(),
+              dateLine: nil,
               review: review,
               days: store.weekReviewDigest,
               words: words(review),
@@ -79,6 +80,52 @@ struct MobileStoreReviewWeekPage: View {
     }
   }
 
+  private var periodNavigation: some View {
+    let date = Text(store.snapshot.weeklyReview?.windowRangeLabel(
+      includesYear: store.weeklyReviewAnchor != nil) ?? "")
+      .font(LorvexDesign.Typography.pageLabel)
+      .foregroundStyle(.secondary)
+      .accessibilityIdentifier("review.week.date")
+    let controls = HStack(spacing: LorvexDesign.Spacing.xxs) {
+      periodButton(
+        label: String(localized: "calendar.nav.previous_week", defaultValue: "Previous week",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        symbol: "chevron.backward", identifier: "review.week.previous", step: -1)
+      periodButton(
+        label: String(localized: "calendar.nav.next_week", defaultValue: "Next week",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        symbol: "chevron.forward", identifier: "review.week.next", step: 1)
+        .disabled(store.weeklyReviewAnchor == nil)
+    }
+    .disabled(store.isNavigatingReviewWeek)
+    return ViewThatFits(in: .horizontal) {
+      HStack {
+        date.fixedSize(horizontal: true, vertical: false)
+        Spacer(minLength: LorvexDesign.Spacing.s)
+        controls
+      }
+      VStack(alignment: .leading, spacing: 0) {
+        date
+        controls
+      }
+    }
+    .frame(maxWidth: 640, alignment: .leading)
+  }
+
+  private func periodButton(label: String, symbol: String, identifier: String, step: Int) -> some View {
+    Button {
+      Task { await store.stepReviewWeek(by: step) }
+    } label: {
+      Image(systemName: symbol)
+        .frame(width: 44, height: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .foregroundStyle(.tint)
+    .accessibilityLabel(label)
+    .accessibilityIdentifier(identifier)
+  }
+
   private var shapeWords: LorvexWeekShapeStrip.Words {
     LorvexWeekShapeStrip.Words(label: Copy.shapeLabel, dayCount: Copy.shapeDay)
   }
@@ -92,7 +139,8 @@ struct MobileStoreReviewWeekPage: View {
   private func words(_ review: WeeklyReviewSnapshot) -> LorvexWeekReviewPage.Words {
     let decision = LorvexWeekReviewSentence.decisionTask(review).map { task in
       LorvexWeekReviewPage.Decision(
-        taskID: task.id, title: Copy.decisionTitle(task), message: Copy.decisionMessage,
+        taskID: task.id, title: Copy.decisionTitle(task),
+        message: task.reviewDeadline(relativeTo: store.logicalTodayString),
         actionTitle: Copy.decisionAction)
     }
     return LorvexWeekReviewPage.Words(

@@ -87,6 +87,10 @@ struct LorvexCaptureVocabulary: Sendable {
   var time: [Rule<ClockTime>] = []
   /// How the task repeats.
   var repeats: [Rule<Repeat>] = []
+  /// The last day a repeat falls on ("until December 31"): the day the
+  /// phrase names, which the parser reads only for a line that names a repeat
+  /// and keeps whole in the title when no repeat can end on that day.
+  var repeatEnd: [Rule<Day>] = []
   /// The day the task is due.
   var due: [Rule<Day>] = []
   /// The day the task is planned for.
@@ -343,6 +347,16 @@ extension LorvexCaptureVocabulary {
       result += unaccented.utf16.count == typed.utf16.count ? unaccented : typed
     }
     return result
+  }
+
+  /// The text of the line just before `match`: at most `length` characters,
+  /// ending where the match starts. A rule reads it to judge a match by what
+  /// leads up to it, and the limit keeps a parse of a long line linear in its
+  /// length.
+  static func textBefore(_ match: Match, length: Int = 60) -> String {
+    guard let start = Range(match.result.range, in: match.source)?.lowerBound else { return "" }
+    let from = match.source.index(start, offsetBy: -length, limitedBy: match.source.startIndex) ?? match.source.startIndex
+    return String(match.source[from..<start])
   }
 
   /// The word just before `match` in its line, lowercased, with a curly

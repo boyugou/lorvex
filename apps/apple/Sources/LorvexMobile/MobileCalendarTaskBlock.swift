@@ -33,9 +33,11 @@ extension MobileCalendarDayColumn {
       laneWidth < LorvexDesign.CalendarMetrics.compactLaneWidth + Self.taskRingAllowance
     let isRunning = isRunningNow(block, day) && !block.isDone
     let toggleLabel = MobileTaskActionCopy.completionToggle(isDone: block.isDone)
+    let blockWidth = max(laneWidth - 2, 10)
+    let compactTitleWidth = blockWidth - 2 * LorvexDesign.Spacing.xxs - LorvexDesign.Spacing.hairline
     return Group {
       if isCompact {
-        LorvexCalendarCompactBlockTitle(block.task.title, isDone: block.isDone)
+        LorvexCalendarCompactBlockTitle(block.task.title, width: compactTitleWidth, isDone: block.isDone)
           .padding(.leading, LorvexDesign.Spacing.hairline)
           .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
       } else {
@@ -57,7 +59,7 @@ extension MobileCalendarDayColumn {
     }
     .padding(.leading, LorvexDesign.Spacing.xxs)
     .padding(.trailing, isCompact ? LorvexDesign.Spacing.xxs : LorvexDesign.Spacing.xs)
-    .frame(width: max(laneWidth - 2, 10), height: height, alignment: .topLeading)
+    .frame(width: blockWidth, height: height, alignment: .topLeading)
     .clipped()
     .lorvexCalendarTaskSurface(
       isDone: block.isDone,

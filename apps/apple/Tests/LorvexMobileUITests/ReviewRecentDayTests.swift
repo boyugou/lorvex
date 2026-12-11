@@ -92,6 +92,57 @@ final class ReviewRecentDayTests: XCTestCase {
     expectText(note, contains: yesterdaysNote)
   }
 
+  @MainActor func testDatePickerCanBrowsePastTheRecentDayMenu() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    let header = app.buttons["review.day.date"]
+    XCTAssertTrue(header.waitForExistence(timeout: 8))
+
+    app.open(try XCTUnwrap(URL(string: "lorvex://review/2001-03-07")))
+    let oldDate = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label CONTAINS %@", "March 7"), object: header)
+    XCTAssertEqual(XCTWaiter.wait(for: [oldDate], timeout: 8), .completed)
+    header.tap()
+    app.buttons["review.day.browse"].tap()
+
+    let otherDay = app.buttons.matching(NSPredicate(
+      format: "label CONTAINS %@ OR value CONTAINS %@", "March 10", "March 10")).firstMatch
+    XCTAssertTrue(otherDay.waitForExistence(timeout: 5), app.debugDescription)
+    otherDay.tap()
+    app.navigationBars["Date"].buttons["Done"].tap()
+    let newDate = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label CONTAINS %@", "March 10"), object: header)
+    XCTAssertEqual(XCTWaiter.wait(for: [newDate], timeout: 8), .completed)
+    XCTAssertTrue(app.staticTexts["review.day.empty"].exists)
+    XCTAssertTrue(app.buttons["review.day.returnToday"].isHittable)
+  }
+
+  @MainActor func testWeekReviewCanStepToAnOlderPeriodAndBack() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    app.buttons["Week"].firstMatch.tap()
+    let date = app.staticTexts["review.week.date"]
+    XCTAssertTrue(date.waitForExistence(timeout: 8))
+    XCTAssertFalse(date.label.isEmpty)
+    let original = date.label
+    let next = app.buttons["review.week.next"]
+    XCTAssertFalse(next.isEnabled)
+    app.buttons["review.week.previous"].tap()
+    let older = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label != %@", original), object: date)
+    XCTAssertEqual(XCTWaiter.wait(for: [older], timeout: 8), .completed)
+    let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == YES"), object: next)
+    XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 8), .completed)
+    next.tap()
+    let back = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label == %@", original), object: date)
+    XCTAssertEqual(XCTWaiter.wait(for: [back], timeout: 8), .completed)
+  }
+
   @MainActor func testDatedLinkRevealsTheEntryFromWeekAndFromSearch() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

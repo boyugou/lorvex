@@ -66,10 +66,10 @@ struct LorvexFinalPeriodTests {
   }
 }
 
-/// The Today sentences that end on a formatted value, and the sync summary's
-/// last push, pass through ``lorvexSingleFinalPeriod(_:)``. The sentences are
-/// built from catalog text in the app's language, which a test cannot switch,
-/// so the wiring is pinned in the source.
+/// The Today sentences that end on a formatted value pass through
+/// ``lorvexSingleFinalPeriod(_:)``. The sentences are built from catalog text
+/// in the app's language, which a test cannot switch, so the wiring is pinned
+/// in the source.
 @Suite("Final period wiring")
 struct LorvexFinalPeriodWiringTests {
   private var packageRoot: URL {
@@ -88,10 +88,5 @@ struct LorvexFinalPeriodWiringTests {
   func todayCopyCollapsesTheFinalPeriod() throws {
     #expect(try uses("Sources/LorvexApple/Views/TodayCalmCopy.swift") == 2)
     #expect(try uses("Sources/LorvexMobile/MobileTodayCalmCopy.swift") == 2)
-  }
-
-  @Test("the sync summary's last push closes with one period")
-  func syncSummaryCollapsesTheFinalPeriod() throws {
-    #expect(try uses("Sources/LorvexApple/Views/SettingsCloudSyncLocalization.swift") == 1)
   }
 }

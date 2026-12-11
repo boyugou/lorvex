@@ -17,6 +17,26 @@ extension AppStore {
     archivedLists?.lists ?? []
   }
 
+  var taskListNamesByID: [LorvexList.ID: String] {
+    // Catalogs are read separately. A peer may unarchive a list between
+    // those reads, so prefer the active snapshot if both contain its ID.
+    Dictionary(
+      (orderedLists + orderedArchivedLists).map { ($0.id, taskListDisplayName($0)) },
+      uniquingKeysWith: { active, _ in active })
+  }
+
+  func taskOwningList(_ task: LorvexTask) -> LorvexList? {
+    guard let id = task.listID else { return nil }
+    return orderedLists.first { $0.id == id } ?? orderedArchivedLists.first { $0.id == id }
+  }
+
+  func taskListDisplayName(_ list: LorvexList) -> String {
+    guard list.archivedAt != nil else { return list.displayName }
+    let archived = String(localized: "sidebar.section.archived_lists", defaultValue: "Archived",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+    return "\(list.displayName) · \(archived)"
+  }
+
   var selectedListID: LorvexList.ID? {
     get { listsStorage.selectedListID }
     set { listsStorage.selectedListID = newValue }

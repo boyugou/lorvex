@@ -140,20 +140,14 @@ extension TaskRepo {
     public static func getTodayPoolTasks(
       _ db: Database, today: String
     ) throws -> [TaskRow] {
-      let overdue = TaskReadBuckets.overdueBucketPredicate(
-        taskAlias: "tasks", datePlaceholder: ":today")
-      let todayPool = TaskReadBuckets.todayPoolBucketPredicate(
-        taskAlias: "tasks", datePlaceholder: ":today")
-      let visible = TaskReadBuckets.availableVisibilityPredicate(
+      let todayList = TaskReadBuckets.todayListPredicate(
         taskAlias: "tasks", datePlaceholder: ":today")
       let rows = try Row.fetchAll(
         db,
         sql: """
           SELECT \(TaskRepo.taskColumns) FROM tasks \
           WHERE status IN (\(StatusName.actionableStatusSqlList)) AND tasks.archived_at IS NULL \
-          AND (\(overdue) \
-               OR (\(todayPool) AND \(visible)) \
-               OR tasks.status = '\(StatusName.inProgress)') \
+          AND \(todayList) \
           ORDER BY tasks.status = '\(StatusName.inProgress)' DESC, \(TaskRepo.taskOrderBy)
           """,
         arguments: ["today": today])

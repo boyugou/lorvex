@@ -56,8 +56,10 @@ struct ContentView: View {
           }
           .inspectorColumnWidth(
             min: MainWindowLayoutMetrics.inspectorMinWidth,
-            ideal: MainWindowLayoutMetrics.inspectorIdealWidth,
-            max: MainWindowLayoutMetrics.inspectorMaxWidth
+            ideal: store.selectedTaskID == nil
+              ? MainWindowLayoutMetrics.inspectorIdealWidth : layout.taskInspectorIdealWidth,
+            max: store.selectedTaskID == nil
+              ? MainWindowLayoutMetrics.inspectorMaxWidth : MainWindowLayoutMetrics.taskInspectorMaxWidth
           )
         }
     }

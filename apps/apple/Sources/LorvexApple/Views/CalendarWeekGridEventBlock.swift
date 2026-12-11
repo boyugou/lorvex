@@ -62,9 +62,11 @@ extension CalendarWeekGridView {
       of: block.startMin..<block.endMin, hourHeight: hourHeight,
       minimumLength: Self.minimumBlockMinutes)
 
+    let blockWidth = max(laneWidth - CalendarEventBlockMetrics.laneGap, 8)
+    let compactTitleWidth = blockWidth - CalendarEventBlockMetrics.horizontalPadding - CalendarEventBlockMetrics.compactTrailingPadding
     return Group {
       if isCompact {
-        LorvexCalendarCompactBlockTitle(block.event.title)
+        LorvexCalendarCompactBlockTitle(block.event.title, width: compactTitleWidth)
           .padding(.vertical, isTight ? 0 : CalendarEventBlockMetrics.verticalPadding)
       } else {
         LorvexCalendarBlockText(
@@ -85,7 +87,7 @@ extension CalendarWeekGridView {
       isCompact ? CalendarEventBlockMetrics.compactTrailingPadding : CalendarEventBlockMetrics.horizontalPadding
     )
     .frame(
-      width: max(laneWidth - CalendarEventBlockMetrics.laneGap, 8),
+      width: blockWidth,
       height: renderedHeight,
       alignment: .topLeading
     )

@@ -18,12 +18,18 @@ struct MobileTodayFactsLineTests {
     #expect(parts.count == 3)
     #expect(parts.first == "25 tasks left")
     #expect(parts[1].hasSuffix("of work"))
-    #expect(parts.last == "5 events")
+    #expect(parts.last == "5 timed events left")
+  }
+
+  @Test("one event is singular and zero events use no separate fragment")
+  func remainingEventCount() {
+    #expect(MobileTodayCalmCopy.facts(.day(tasks: 2, workMinutes: nil, meetings: 1)).last == "1 timed event left")
+    #expect(MobileTodayCalmCopy.facts(.day(tasks: 2, workMinutes: nil, meetings: 0)) == ["2 tasks left"])
   }
 
   @Test("a page that states the work elsewhere leaves it out of the line")
   func leavesOutStatedWork() {
-    #expect(MobileTodayCalmCopy.facts(busyDay, workIsStated: true) == ["25 tasks left", "5 events"])
+    #expect(MobileTodayCalmCopy.facts(busyDay, workIsStated: true) == ["25 tasks left", "5 timed events left"])
   }
 
   @Test("a day without an estimate reads the same whether or not the work is stated")

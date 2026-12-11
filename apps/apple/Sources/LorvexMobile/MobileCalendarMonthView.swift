@@ -1,7 +1,7 @@
 import LorvexCore
 import SwiftUI
 
-/// Month mode of the mobile calendar: six weeks of days, swiped by month,
+/// Month mode of the mobile calendar: whole weeks of days, swiped by month,
 /// over or beside the agenda of the chosen day.
 ///
 /// A phone held upright stacks the agenda under a grid of fixed-height rows
@@ -9,8 +9,8 @@ import SwiftUI
 /// on its side stand the agenda beside a grid that fills the height, and an
 /// iPad's narrower window stacks it under one; where a cell is tall and wide
 /// enough, it names its entries instead of marking them
-/// (``MobileCalendarMonthDayCell``). Every month keeps six rows, so the grid
-/// never changes height as the months page.
+/// (``MobileCalendarMonthDayCell``). The fixed-height rows on a phone show
+/// only the weeks that contain days in the displayed month.
 ///
 /// Tapping a day chooses it, and paging to another month chooses its first
 /// day, or today in today's month. Over the grid sit the header row (the
@@ -43,8 +43,8 @@ struct MobileCalendarMonthView: View {
   /// Ten years each way: a bounded page range, so the pager never
   /// materializes an unbounded one.
   private let pageRange = -120...120
-  /// Every month's grid has six rows.
-  private static let gridWeeks = 6
+  /// A grid that fills the available height keeps six rows for consistent cells.
+  private static let fillGridWeeks = 6
 
   /// Opens on the day a switch from Day or Week mode handed over
   /// (``MobileStore/calendarPendingDay(in:)``), chosen in its month, or on
@@ -114,9 +114,10 @@ struct MobileCalendarMonthView: View {
     }
     .task(id: monthOffset) { await loadWindow() }
     .onAppear {
-      // The view opened on the handed-over day (see init); the next mode to
-      // appear opens on its own.
-      store.calendarPendingDayKey = nil
+      if let day = store.consumeCalendarPendingDay(in: calendar) { choose(day) }
+    }
+    .onChange(of: store.calendarPendingDayKey) {
+      if let day = store.consumeCalendarPendingDay(in: calendar) { choose(day) }
     }
     .lorvexSensoryFeedback(.selection, trigger: chooseCount)
     .sheet(isPresented: $isShowingCreateEvent) {
@@ -143,9 +144,14 @@ struct MobileCalendarMonthView: View {
   /// cells have fixed geometry, so at accessibility sizes day numbers would
   /// overflow their circles. The agenda keeps growing.
   private func monthColumn(events: [CalendarTimelineEvent], fillsHeight: Bool) -> some View {
+    let minimumWeeks = fillsHeight ? Self.fillGridWeeks : 0
+    let visibleMonth = monthStart(forOffset: monthOffset)
+    let visibleWeeks = CalendarMonthGridModel.gridRange(
+      forMonthContaining: visibleMonth, calendar: calendar, minimumWeeks: minimumWeeks
+    ).dayCount / 7
     let source = MobileCalendarMonthPageSource(
       events: events, tasks: store.calendarScheduledTasks, currentMonthStart: currentMonthStart,
-      weeks: Self.gridWeeks, todayKey: store.logicalTodayString, calendar: calendar)
+      weeks: minimumWeeks, todayKey: store.logicalTodayString, calendar: calendar)
     let actions = gridActions
     let currentMonthIndex = Self.monthIndex(of: currentMonthStart, calendar: calendar)
     let chosenMonthIndex = Self.monthIndex(of: selectedDay, calendar: calendar)
@@ -160,7 +166,7 @@ struct MobileCalendarMonthView: View {
       weekdayRow
       MobileCalendarMonthPager(
         monthOffset: Binding(get: { monthOffset }, set: { page(to: $0) }),
-        pageRange: pageRange, weeks: Self.gridWeeks, fillsHeight: fillsHeight
+        pageRange: pageRange, weeks: visibleWeeks, fillsHeight: fillsHeight
       ) { offset in
         let holdsGrid = MobileLivePages.holdsContent(offset: offset, visibleOffset: monthOffset)
         MobileCalendarMonthPage(
@@ -300,7 +306,7 @@ struct MobileCalendarMonthView: View {
     let visible = monthStart(forOffset: monthOffset)
     let loaded = store.calendarWindowToReload.map { (from: $0.from, to: $0.to) }
     switch Self.windowLoad(
-      loaded: loaded, visibleMonthStart: visible, weeks: Self.gridWeeks, calendar: calendar,
+      loaded: loaded, visibleMonthStart: visible, weeks: Self.fillGridWeeks, calendar: calendar,
       dayKey: { Self.keyFormatter.string(from: $0) })
     {
     case .none:
@@ -312,7 +318,7 @@ struct MobileCalendarMonthView: View {
       guard !Task.isCancelled else { return }
     }
     let window = Self.loadWindow(
-      forMonthStarting: visible, weeks: Self.gridWeeks, neighborMonths: 2, calendar: calendar)
+      forMonthStarting: visible, weeks: Self.fillGridWeeks, neighborMonths: 2, calendar: calendar)
     await store.refreshCalendarTimeline(
       from: Self.keyFormatter.string(from: window.from),
       to: Self.keyFormatter.string(from: window.through))

@@ -24,6 +24,23 @@ extension MobileStore {
     navigate(to: route)
   }
 
+  /// Opens capture from the visible list when the entry point belongs to the
+  /// app's navigation. A retained draft keeps the destination it opened with.
+  public func openCaptureFromCurrentScope() {
+    guard !isPresentingCapture else { return }
+    if !captureDraft.hasContent {
+      let path = selectedTab == .tasks ? tasksRoutePath : selectedTab == .today ? routePath : []
+      if case .tasksScope(.list(let id))? = path.last,
+        lists?.lists.contains(where: { $0.id == id && !$0.isArchived && !$0.isInbox }) == true
+      {
+        captureDraft.defaultListID = id
+      } else {
+        captureDraft.defaultListID = nil
+      }
+    }
+    isPresentingCapture = true
+  }
+
   /// Applies a Home Screen / Dock quick action to the running mobile UI.
   ///
   /// `.quickCapture` presents the capture sheet immediately — matching the
@@ -33,6 +50,8 @@ extension MobileStore {
   public func performQuickAction(_ action: LorvexQuickAction) {
     switch action {
     case .quickCapture:
+      guard !isPresentingCapture else { return }
+      if !captureDraft.hasContent { captureDraft.defaultListID = nil }
       isPresentingCapture = true
     case .openToday:
       openDeepLink(action.deepLinkURL)

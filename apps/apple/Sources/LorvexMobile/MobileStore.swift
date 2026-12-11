@@ -32,6 +32,7 @@ public final class MobileStore {
   var weekJournal = WeekReviewJournal()
   public var weekReviewDigest: [DailyReviewEntry] { weekJournal.entries }
   public internal(set) var weeklyReviewAnchor: String?
+  var isNavigatingReviewWeek = false
   public var dailyReviewDraft: MobileDailyReviewDraft
   public internal(set) var isLoadingDailyReviewDraft = true
   /// Suggested times for today's tasks while the user decides on them in the

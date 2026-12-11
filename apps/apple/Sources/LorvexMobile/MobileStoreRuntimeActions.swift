@@ -97,14 +97,16 @@ extension MobileStore {
       let loadedToday = try await core.loadToday()
       await adoptToday(loadedToday, reloadingJournal: true)
       let date = logicalTodayString
-      let journalRead = weekJournal.beginRead(endingOn: weeklyReviewAnchor ?? date)
+      let weeklyAnchor = weeklyReviewAnchor
+      let journalRead = weekJournal.beginRead(endingOn: weeklyAnchor ?? date)
       let reviewDate = selectedReviewDate
       let reviewBeforeRead = dailyReview
       async let loadedDailyReview = core.loadDailyReview(date: reviewDate)
       async let loadedDayEvidence = try? core.loadDaySummary(date: reviewDate)
-      async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weeklyReviewAnchor)
+      async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weeklyAnchor)
       async let loadedWeekDigest = try? journalRead.load(from: core)
-      snapshot.weeklyReview = try await loadedWeeklyReview
+      let weeklyActivity = try await loadedWeeklyReview
+      if weeklyReviewAnchor == weeklyAnchor { snapshot.weeklyReview = weeklyActivity }
       // The initial Today view can appear while protected storage is still closed.
       // Read the working hours alongside the day they govern, including after sync.
       await loadWorkdayWindow()

@@ -72,11 +72,9 @@ extension SwiftLorvexCoreService {
     let source = try LorvexDate.parse(day).get()
     if case .day(let key) = destination { _ = try LorvexDate.parse(key).get() }
     return try withWrite { db, hlc, deviceId in
-      var todayIDs: Set<String>?
-      if fromToday {
-        guard try WorkflowTimezone.todayYmdForConn(db) == day else { return [] }
-        todayIDs = Set(try TaskRepo.Read.getTodayPoolTasks(db, today: day).map(\.core.id))
-      }
+      let isToday = try WorkflowTimezone.todayYmdForConn(db) == day
+      guard !fromToday || isToday else { return [] }
+      let todayIDs = isToday ? Set(try TaskRepo.Read.getTodayPoolTasks(db, today: day).map(\.core.id)) : []
       var seen = Set<String>()
       var changes: [ReviewTaskChange] = []
       for task in tasks where seen.insert(task.id).inserted {
@@ -86,13 +84,15 @@ extension SwiftLorvexCoreService {
         else { continue }
         let before = try ReviewTaskChange.State(row)
         guard before.status.isActionable else { continue }
-        if let todayIDs {
+        if fromToday {
           guard todayIDs.contains(task.id), before.status.rawValue == task.status, before.status != .inProgress,
             row.scheduling.plannedDate != source || row.scheduling.plannedTime == nil,
             row.scheduling.dueDate.map({ $0 > source }) ?? true,
             let estimate = task.estimatedMinutes, estimate > 0, row.scheduling.estimatedMinutes == Int64(estimate)
           else { continue }
-        } else if row.scheduling.plannedDate != source && row.scheduling.dueDate != source {
+        } else if !todayIDs.contains(task.id),
+          row.scheduling.plannedDate != source, row.scheduling.dueDate != source
+        {
           continue
         }
         var reminders: [ReviewTaskChange.Reminder] = []

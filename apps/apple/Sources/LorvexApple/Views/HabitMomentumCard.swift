@@ -135,19 +135,25 @@ struct HabitMomentumCard: View {
   /// Real recent-activity cells at the habit's cadence granularity: days for a
   /// daily habit, rolling weeks for weekly/custom, months for monthly — so a
   /// weekly or monthly habit isn't shown a near-empty last-7-days strip.
-  private var rhythmCells: [HabitRhythmStrip.Cell] {
+  private func rhythmCells(at now: Date) -> [HabitRhythmStrip.Cell] {
     HabitRhythmStrip.cells(
       completions: Set(stats?.recentCompletions ?? []),
       skips: Set(stats?.recentSkips ?? []),
       habit: habit,
-      today: Date(),
+      today: now,
       timeZone: productTimeZone)
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       header
-      Spacer(minLength: LorvexDesign.Spacing.s)
+      if let cue = habit.cue, !cue.isEmpty {
+        Text(userContent: cue)
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
+          .lineLimit(3)
+          .fixedSize(horizontal: false, vertical: true)
+      }
       rhythmRow
       if showsFooter { footer }
       if let milestone = habit.milestone, milestone.value > 0 {
@@ -159,7 +165,7 @@ struct HabitMomentumCard: View {
       }
     }
     .padding(LorvexDesign.Spacing.m)
-    .frame(maxWidth: .infinity, minHeight: 124, maxHeight: .infinity, alignment: .topLeading)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .background(cardBackground)
     .overlay(cardBorder)
     .clipShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous))
@@ -213,12 +219,6 @@ struct HabitMomentumCard: View {
             .foregroundStyle(.secondary)
             .lineLimit(1)
         }
-        if let cue = habit.cue, !cue.isEmpty {
-          Text(userContent: cue)
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-        }
       }
       // The title takes the height its lines need, whatever height the card's
       // stack offers the header, so a title that wraps never truncates mid-word.
@@ -234,8 +234,8 @@ struct HabitMomentumCard: View {
         action: ringTapped
       )
       .help(ringAction.label(for: habit))
-      .accessibilityLabel(ringAction.label(for: habit))
-      .accessibilityValue(habit.isSkipped ? HabitSkipText.skippedToday : "")
+      .accessibilityLabel("\(habit.name), \(ringAction.label(for: habit))")
+      .accessibilityValue(HabitDisplayText.ringProgress(progress, habit: habit))
       .accessibilityIdentifier(ringAction.cardIdentifier)
     }
   }
@@ -258,9 +258,12 @@ struct HabitMomentumCard: View {
   /// days, so they stay legible), so the strip reads as "this week" rather
   /// than seven anonymous marks; a weekly or monthly strip stays unlabeled.
   private var rhythmRow: some View {
-    let labels = rhythmDayLabels
+    let now = Date()
+    let cells = rhythmCells(at: now)
+    let labels = HabitRhythmStrip.dayLabels(habit: habit, today: now, timeZone: productTimeZone)
+    let spokenLabels = HabitRhythmStrip.dayLabels(habit: habit, today: now, timeZone: productTimeZone, spoken: true)
     return HStack(alignment: .top, spacing: LorvexDesign.Spacing.xs) {
-      ForEach(Array(rhythmCells.enumerated()), id: \.offset) { index, cell in
+      ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
         VStack(spacing: LorvexDesign.Spacing.xs) {
           Capsule()
             // A skipped day's track is not filled: its dashed outline stands in.
@@ -283,15 +286,25 @@ struct HabitMomentumCard: View {
               .fixedSize()
           }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(index < spokenLabels.count ? historyLabel(spokenLabels[index], cell: cell) : "")
+        .accessibilityHidden(stats == nil || index >= spokenLabels.count)
       }
     }
-    .accessibilityHidden(true)
   }
 
-  /// Narrow weekdays for a daily habit's seven cells, oldest first; empty for
-  /// a weekly or monthly strip.
-  private var rhythmDayLabels: [String] {
-    HabitRhythmStrip.dayLabels(habit: habit, today: Date(), timeZone: productTimeZone)
+  private func historyLabel(_ day: String, cell: HabitRhythmStrip.Cell) -> String {
+    if cell.isSkipped {
+      return String(
+        format: String(localized: "habit_detail.history.cell.skipped", defaultValue: "%@ · Skipped",
+          table: "Localizable", bundle: LorvexL10n.bundle), day)
+    }
+    let status = cell.filled
+      ? String(localized: "task_detail.checklist.completed_a11y", defaultValue: "Completed",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+      : String(localized: "task_detail.checklist.open_a11y", defaultValue: "Not completed",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    return "\(day), \(status)"
   }
 
   /// Whether the card has a footer: a streak to state, or the stepper of a

@@ -28,16 +28,19 @@ struct MobileDateTimeField: View {
     Button {
       editing = true
     } label: {
-      LabeledContent {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Text(title)
+        Spacer(minLength: LorvexDesign.Spacing.xs)
         Label(valueText, systemImage: components.contains(.date) ? "calendar" : "clock")
           .font(LorvexDesign.Typography.secondaryText)
           .padding(.horizontal, LorvexDesign.Spacing.s)
           .padding(.vertical, LorvexDesign.Spacing.xs)
           .background(.quaternary, in: Capsule())
-      } label: {
-        Text(title)
       }
+      // Keep the Form row at its content height. The editor has its own
+      // preferred presentation height and must not expand the closed row.
       .frame(minHeight: 44)
+      .fixedSize(horizontal: false, vertical: true)
       .contentShape(Rectangle())
     }
     .buttonStyle(.borderless)

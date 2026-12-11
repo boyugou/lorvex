@@ -28,7 +28,15 @@ extension LorvexCaptureVocabulary {
   ///   end in 前 or 之前 ("5月3日到5日前").
   /// - Repeat: 每天, 每日, 每隔一天, 每3天, 每周, 每两周, 每周一, 每周一三五,
   ///   每个工作日, 每月, 每月5号, 每年.
-  /// - Due: a day before 前 or 之前 ("周五前").
+  /// - Repeat end: 直到, 一直到, 截至, or 截止到 before a day, on a line that
+  ///   names a repeat ("每周一直到12月31日"), maybe with 为止 or 止 after it. The
+  ///   day is the repeat's last possible occurrence and plans nothing.
+  /// - Due: a day before 前 or 之前 ("周五前"), or before a clock that ends in
+  ///   前 ("周五下午5点前"), whose clock stays in the title. A clock that ends
+  ///   in 前 or 之前 is a deadline and names no start time ("下午3点前提交报告"
+  ///   stays whole); the 前 of 前往, 前天, 前面, and the like is no deadline
+  ///   word. A length counted from now ("30分钟后", "半小时以后", "2小时内",
+  ///   "再过半小时") is no length and stays in the title.
   /// - Time: 下午3点, 晚上8点半, 三点一刻, 9点20分, 下午3:30, 15：30. A time with no
   ///   part of the day from 1 to 6 o'clock is the afternoon. The night of a
   ///   day (晚上, 半夜, 午夜) runs past midnight: 6 to 11 o'clock is that
@@ -42,6 +50,10 @@ extension LorvexCaptureVocabulary {
     readingForm: simplifiedForMatching,
     priority: [Rule(pattern: #"(?<!不)紧急"#) { _ in .p1 }],
     dateRange: [Rule(pattern: chineseDateRangePattern, read: chineseDateRange)],
+    keptInTitle: [
+      Rule(pattern: chineseRelativeOffsetPattern) { _ in true },
+      Rule(pattern: chineseDeadlineClockPattern) { _ in true },
+    ],
     length: [Rule(pattern: chineseLengthPattern, read: chineseLength)],
     time: [
       Rule(pattern: chineseRangePattern, read: chineseRange),
@@ -56,7 +68,13 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: #"每(隔)?(\d{1,2}|[一两二三四五六七八九十]{1,2})?个?月(?:(\d{1,2})[日号])?"#, read: chineseMonthlyRepeat),
       Rule(pattern: #"每(隔)?(\d{1,2}|[一两二三四五六七八九十]{1,2})?个?(天|日|年)"#, read: chineseDailyRepeat),
     ],
-    due: [Rule(pattern: #"(\#(chineseDayPattern))(?:之前|前)"#, read: chineseDue)],
+    repeatEnd: [Rule(pattern: #"(?:直到|一直到|截至|截止到?)(\#(chineseDayPattern))(?:为止|止)?"#, read: chineseDue)],
+    due: [
+      Rule(pattern: #"(\#(chineseDayPattern))(?:之前|前)"#, read: chineseDue),
+      // The day before a deadline's clock ("周五下午5点前"): the day is the due
+      // day, and the clock stays in the title.
+      Rule(pattern: #"(\#(chineseDayPattern))(?=\#(chineseDeadlineClockPattern))"#, read: chineseDue),
+    ],
     when: [Rule(pattern: #"(\#(chineseDayPattern))"#, read: chineseWhen)])
 
   // MARK: - Traditional characters
@@ -99,6 +117,25 @@ extension LorvexCaptureVocabulary {
     case nil: return nil
     }
   }
+
+  /// A length counted from now ("30分钟后", "2小时之后", "半小时以后", "2小时内",
+  /// "再过半小时"): a clock offset has no start time and no length, so its
+  /// whole phrase stays in the title.
+  private static let chineseRelativeOffsetPattern: String = {
+    let amount =
+      #"(?:\d+(?:\.\d+)?\s*(?:分钟|个?小时|个?钟头)|一个半小时|一个半钟头|一个小时|一个钟头|一小时|两个小时|两个钟头|两小时|半个?小时|半个钟头)"#
+    return #"(?<![\p{Latin}\p{N}.])(?:再?过\s*\#(amount)|\#(amount)\s*(?:之后|以后|后|内))"#
+  }()
+
+  /// A clock time that ends in 前 or 之前 ("下午3点前", "3点半之前", "15:30前"),
+  /// which is a deadline and names no start time. The 前 of 前往, 前天, 前面 and
+  /// the like is no deadline word. A clock that ends a range ("下午3点到5点前")
+  /// is left to the range.
+  private static let chineseDeadlineClockPattern: String = {
+    let rangeSigns = #"[到至~～\-–—]"#
+    let clock = #"(?:\#(chineseTimePattern)|(?<![\d:：])\d{1,2}[:：]\d{2}(?![\d:：]))"#
+    return #"(?<!\#(rangeSigns))(?<!\#(rangeSigns)\#(chineseDayPart))\#(clock)(?:之前|前(?![往天年面后进线排夕列辈任期景台途方]))"#
+  }()
 
   // MARK: - Time
 

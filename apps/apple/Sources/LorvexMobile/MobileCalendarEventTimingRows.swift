@@ -67,6 +67,18 @@ struct MobileCalendarEventTimingRows: View {
       }
       .accessibilityIdentifier("\(idPrefix).addEndTime")
     }
+    if !timing.isValid {
+      Label(
+        String(
+          localized: "calendar.event.end_after_start.help",
+          defaultValue: "The end time can’t be before the start time", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        systemImage: "exclamationmark.triangle"
+      )
+      .font(.footnote)
+      .foregroundStyle(LorvexDesign.Palette.warning)
+      .accessibilityIdentifier("\(idPrefix).timesInvalid")
+    }
     if !timing.allDay {
       LabeledContent(
         String(localized: "settings.time_zone", defaultValue: "Time Zone",
@@ -81,18 +93,6 @@ struct MobileCalendarEventTimingRows: View {
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityIdentifier("\(idPrefix).clockOffsets")
       }
-    }
-    if !timing.isValid {
-      Label(
-        String(
-          localized: "calendar.event.end_after_start.help",
-          defaultValue: "The end time can’t be before the start time", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        systemImage: "exclamationmark.triangle"
-      )
-      .font(.footnote)
-      .foregroundStyle(LorvexDesign.Palette.warning)
-      .accessibilityIdentifier("\(idPrefix).timesInvalid")
     }
   }
 

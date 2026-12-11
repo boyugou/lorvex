@@ -120,9 +120,9 @@ struct LorvexAppearancePicker: View {
   }
 
   private func colorSwatch(hex: String?) -> some View {
-    let isSelected = color == hex
+    let isSelected = color?.uppercased() == hex
     let fill = Color(lorvexHex: hex) ?? .secondary
-    let label = hex ?? String(localized: "appearance.color.default", defaultValue: "Default color", table: "Localizable", bundle: LorvexL10n.bundle)
+    let label = LorvexColorField.swatchName(hex)
     return Button {
       color = hex
     } label: {
@@ -145,6 +145,7 @@ struct LorvexAppearancePicker: View {
     .buttonStyle(.plain)
     .help(label)
     .accessibilityLabel(label)
+    .accessibilityValue(hex ?? "")
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     .accessibilityIdentifier("\(idPrefix).color.\(hex ?? "default")")
   }
@@ -170,10 +171,12 @@ struct LorvexAppearancePicker: View {
             .strokeBorder(isSelected ? selectedTint : .clear, lineWidth: 1.5)
         )
         .contentShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous))
+        .accessibilityHidden(true)
     }
     .buttonStyle(.plain)
     .help(label)
     .accessibilityLabel(label)
+    .accessibilityRemoveTraits(isSelected ? [] : .isSelected)
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     .accessibilityIdentifier("\(idPrefix).icon.\(name ?? "default")")
   }

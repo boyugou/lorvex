@@ -43,6 +43,15 @@ public enum TaskReadBuckets {
       + " AND (\(taskAlias).due_date IS NULL OR \(taskAlias).due_date >= \(datePlaceholder)))"
   }
 
+  /// Date and visibility rules for the Today list. The caller also filters
+  /// for actionable tasks outside Trash.
+  public static func todayListPredicate(taskAlias: String, datePlaceholder: String) -> String {
+    let overdue = overdueBucketPredicate(taskAlias: taskAlias, datePlaceholder: datePlaceholder)
+    let today = todayPoolBucketPredicate(taskAlias: taskAlias, datePlaceholder: datePlaceholder)
+    let visible = availableVisibilityPredicate(taskAlias: taskAlias, datePlaceholder: datePlaceholder)
+    return "(\(overdue) OR (\(today) AND \(visible)) OR \(taskAlias).status = '\(StatusName.inProgress)')"
+  }
+
   /// Upcoming predicate: action date falls inside `(from, to]`.
   /// `fromPlaceholder` is exclusive (`> from`); `toPlaceholder` is inclusive
   /// (`<= to`). The deadline plays no part, so a task whose deadline has

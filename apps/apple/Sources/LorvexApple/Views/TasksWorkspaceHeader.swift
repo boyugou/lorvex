@@ -37,6 +37,21 @@ struct TasksWorkspaceHeader: View {
 struct TasksReviewOptionsMenu: View {
   @Binding var isTableMode: Bool
   @Binding var priorityFilter: LorvexTask.Priority?
+  @Binding var sortOrder: [KeyPathComparator<LorvexTask>]
+  let listNames: [String: String]
+  let isListScoped: Bool
+
+  private var sortColumn: Binding<TasksAuditSortColumn> {
+    Binding(
+      get: {
+        let column = TasksAuditSortColumn.allCases.first { $0.keyPath == sortOrder.first?.keyPath }
+        if isListScoped && column == .list { return .priority }
+        return column ?? .priority
+      },
+      set: { column in
+        sortOrder = [column.comparator(order: .forward, listNames: listNames), KeyPathComparator(\.id)]
+      })
+  }
 
   private var label: String {
     String(localized: "tasks.view.menu", defaultValue: "View Options", table: "Localizable", bundle: LorvexL10n.bundle)
@@ -69,20 +84,11 @@ struct TasksReviewOptionsMenu: View {
 
       Divider()
 
-      Picker(
-        String(localized: "tasks.filter.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle),
-        selection: $priorityFilter
-      ) {
-        Text(String(localized: "tasks.filter.all", defaultValue: "All", table: "Localizable", bundle: LorvexL10n.bundle))
-          .tag(nil as LorvexTask.Priority?)
-        ForEach(LorvexTask.Priority.allCases, id: \.self) { priority in
-          Text(priority.localizedName)
-            .tag(Optional(priority))
-        }
+      if isTableMode {
+        auditSorting
+      } else {
+        queuePriority
       }
-      .pickerStyle(.inline)
-      .accessibilityIdentifier("tasks.header.priorityFilter")
-      .disabled(isTableMode)
     } label: {
       Label(label, systemImage: systemImage)
         .labelStyle(.titleAndIcon)
@@ -90,6 +96,83 @@ struct TasksReviewOptionsMenu: View {
     .help(label)
     .accessibilityLabel(label)
     .accessibilityIdentifier("tasks.header.viewOptions")
+  }
+
+  private var queuePriority: some View {
+    Picker(
+      String(localized: "tasks.filter.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle),
+      selection: $priorityFilter
+    ) {
+      Text(String(localized: "tasks.filter.all", defaultValue: "All", table: "Localizable", bundle: LorvexL10n.bundle))
+        .tag(nil as LorvexTask.Priority?)
+      ForEach(LorvexTask.Priority.allCases, id: \.self) { priority in
+        Text(priority.localizedName)
+          .tag(Optional(priority))
+      }
+    }
+    .pickerStyle(.inline)
+    .accessibilityIdentifier("tasks.header.priorityFilter")
+  }
+
+  @ViewBuilder
+  private var auditSorting: some View {
+    Picker(
+      String(localized: "tasks.audit.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: LorvexL10n.bundle),
+      selection: sortColumn
+    ) {
+      ForEach(TasksAuditSortColumn.allCases.filter { !isListScoped || $0 != .list }, id: \.self) { column in
+        Text(column.title).tag(column)
+      }
+    }
+    .pickerStyle(.inline)
+    .accessibilityIdentifier("tasks.header.sortColumn")
+
+    Toggle(
+      String(localized: "tasks.audit.reverse_sort", defaultValue: "Reverse Order", table: "Localizable", bundle: LorvexL10n.bundle),
+      isOn: Binding(
+        get: { sortOrder.first?.order == .reverse },
+        set: { reverse in
+          let direction: SortOrder = reverse ? .reverse : .forward
+          sortOrder = [
+            sortColumn.wrappedValue.comparator(order: direction, listNames: listNames), KeyPathComparator(\.id),
+          ]
+        })
+    )
+    .accessibilityIdentifier("tasks.header.reverseSort")
+  }
+}
+
+enum TasksAuditSortColumn: CaseIterable {
+  case status, priority, title, due, list
+
+  var title: String {
+    switch self {
+    case .status: String(localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .priority: String(localized: "tasks.column.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .title: String(localized: "tasks.column.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .due: String(localized: "tasks.column.due", defaultValue: "Due", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .list: String(localized: "tasks.column.list", defaultValue: "List", table: "Localizable", bundle: LorvexL10n.bundle)
+    }
+  }
+
+  var keyPath: PartialKeyPath<LorvexTask> {
+    switch self {
+    case .status: \LorvexTask.status
+    case .priority: \LorvexTask.priority
+    case .title: \LorvexTask.title
+    case .due: \LorvexTask.dueDate
+    case .list: \LorvexTask.listID
+    }
+  }
+
+  func comparator(order: SortOrder, listNames: [String: String]) -> KeyPathComparator<LorvexTask> {
+    switch self {
+    case .status: KeyPathComparator(\.status, order: order)
+    case .priority: KeyPathComparator(\.priority, order: order)
+    case .title: KeyPathComparator(\.title, order: order)
+    case .due: KeyPathComparator(\.dueDate, comparator: OptionalDateComparator(), order: order)
+    case .list: KeyPathComparator(\.listID, comparator: ListNameComparator(namesByID: listNames), order: order)
+    }
   }
 }
 

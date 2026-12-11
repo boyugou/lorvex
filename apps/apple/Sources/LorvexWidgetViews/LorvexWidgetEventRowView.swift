@@ -8,7 +8,7 @@ import WidgetKit
 /// task has its circle, since an event is not the person's to complete, then
 /// its title, and its time at the trailing edge in the column a task's time
 /// takes ("2:00 PM", "Until 3:00 PM" in the accent while it runs, "All day").
-/// The row opens the calendar.
+/// The row opens the calendar on the day shown in the widget.
 ///
 /// The bar stands in a column as wide as a task's circle and centered on it,
 /// on the lead ring's axis under a lead task, so the titles start where the
@@ -26,7 +26,7 @@ struct WidgetEventRowView: View {
         .frame(
           width: leadRingDiameter ?? circleColumn,
           alignment: leadRingDiameter == nil ? .leading : .center)
-      Link(destination: LorvexDeepLinkContract.destinationURL(.calendar)) { label }
+      Link(destination: row.calendarURL) { label }
     }
     .frame(height: height)
   }

@@ -109,7 +109,8 @@ struct MobileCalendarDayColumn: View {
     let columns = days
     let anchorHour = CalendarGridModel.initialScrollAnchorHour(
       for: columns, todayKey: productClock.logicalDay, nowMinute: productClock.nowMinutes())
-    let scrollSignature = scrollAnchorSignature(columns: columns, anchorHour: anchorHour)
+    let scrollSignature = scrollAnchorSignature(
+      columns: columns, anchorHour: CalendarGridModel.initialScrollAnchorHour(for: columns))
     let gutter = gutterWidth
     VStack(spacing: 0) {
       if dayCount > 1 && showsHeaders {

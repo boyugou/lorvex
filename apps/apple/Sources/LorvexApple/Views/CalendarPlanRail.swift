@@ -7,8 +7,8 @@ import SwiftUI
 /// month cell without leaving the calendar; planning it removes it from the
 /// rail. A row opens its task on a click, Return, or Space and carries the same
 /// context menu as every other task list. Its metadata line leaves out the
-/// owning list, so the due day and the estimate, which decide where a task goes,
-/// never get cut off in the narrow column.
+/// active list names so due days and estimates fit in the narrow column.
+/// An archived list is still named to explain where an active task came from.
 ///
 /// Search covers every eligible task. Load More extends the visible list in place.
 struct CalendarPlanRail: View {

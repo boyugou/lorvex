@@ -207,14 +207,10 @@ private struct MobileTodayPageChrome: ViewModifier {
           )
         )
       }
-      .sheet(isPresented: $isShowingSchedule) {
+      .sheet(isPresented: $isShowingSchedule, onDismiss: { store.dismissSuggestedDayTimes() }) {
         MobileTodayScheduleSheet(
           store: store,
-          openTask: { task in store.routePath.append(.task(task.id)) },
-          openEvent: { event in
-            store.prepareCalendarDraft(for: event)
-            editingCalendarEvent = event
-          })
+          openTask: { task in store.routePath.append(.task(task.id)) })
       }
       .sheet(item: $editingCalendarEvent) { event in
         MobileStoreCalendarEventSheet(

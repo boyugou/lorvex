@@ -25,8 +25,8 @@ public struct LorvexTimeZoneChoice: Identifiable, Hashable, Sendable {
   public let offsetLabel: String
   /// Seconds from GMT at the moment the choice was built; the list's order.
   public let secondsFromGMT: Int
-  /// The cities of other identifiers that name this same zone and are not
-  /// listed ("Montreal" for Toronto's Eastern Time), a search term only.
+  /// Cities served by the listed identifier, including unlisted aliases such
+  /// as Montreal for Toronto's Eastern Time. Used for search only.
   public private(set) var searchAliases: [String] = []
 
   public var id: String { identifier }
@@ -169,6 +169,11 @@ public struct LorvexTimeZoneChoice: Identifiable, Hashable, Sendable {
     choice.searchAliases = ranked.map(\.choice)
       .filter { $0.identifier != choice.identifier }
       .map(\.identifierCity)
+    // The canonical zone serves Beijing, but IANA has no Beijing city
+    // identifier from which the search could discover that spelling.
+    if ranked.contains(where: { $0.choice.identifier == "Asia/Shanghai" }) {
+      choice.searchAliases.append(contentsOf: ["Beijing", "北京市"])
+    }
     return choice
   }
 }

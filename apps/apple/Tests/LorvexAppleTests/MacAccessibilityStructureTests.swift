@@ -218,8 +218,8 @@ struct MacAccessibilityStructureTests {
     #expect(Self.follows(".accessibilityHidden(true)", ".frame(width: gutter)", in: chrome, within: 240))
     #expect(
       Self.follows(
-        ".accessibilityAddTraits(.isHeader)", "CalendarWeekDayLoadCaption.nothingPlanned)\")", in: chrome,
-        within: 80))
+        ".accessibilityAddTraits(.isHeader)", ".accessibilityLabel([headerAccessibilityLabel(day.date), loadDescription]", in: chrome,
+        within: 150))
   }
 
   @Test("the all-day strip's day columns are containers named by their day; the grid's are not")

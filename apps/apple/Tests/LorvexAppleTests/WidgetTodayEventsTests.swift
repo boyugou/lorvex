@@ -214,10 +214,14 @@ struct WidgetTodayEventsTests {
     #expect(morning.eventRows[1].tone == .running)
     #expect(morning.eventRows[2].timeLabel == lorvexClockTimeLabel(minutes: 840))
     #expect(morning.eventRows[2].tone == .plain)
+    #expect(morning.eventRows.allSatisfy {
+      LorvexDeepLinkRoute(url: $0.calendarURL) == .calendarDay(Self.day)
+    })
 
     let night = Self.model(snapshot, at: "00:30")
     #expect(night.eventRows.map(\.id).prefix(2) == ["holiday", "late-flight"])
     #expect(night.eventRows[1].timeLabel == "Until \(lorvexClockTimeLabel(minutes: 60))")
+    #expect(LorvexDeepLinkRoute(url: night.eventRows[1].calendarURL) == .calendarDay(Self.day))
 
     let evening = Self.model(snapshot, at: "21:00")
     #expect(evening.eventRows.map(\.id) == ["holiday"], "each timed event left once it ended")
@@ -235,6 +239,8 @@ struct WidgetTodayEventsTests {
     let upcoming = Self.model(snapshot, at: "08:30", family: .systemMedium)
     #expect(upcoming.eventRows.map(\.id) == ["standup"])
     #expect(upcoming.eventRows.first?.tone == .plain)
+    #expect(upcoming.eventRows.first.flatMap { LorvexDeepLinkRoute(url: $0.calendarURL) }
+      == .calendarDay(Self.day))
 
     let running = Self.model(snapshot, at: "09:05", family: .systemMedium)
     #expect(running.eventRows.map(\.id) == ["standup"])

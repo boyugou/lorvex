@@ -191,9 +191,10 @@ public struct MobileCalendarDayView: View {
       if store.workdayEndMinutes == nil { await store.loadWorkdayWindow() }
     }
     .onAppear {
-      // The view opened on the handed-over day (see init); the next mode to
-      // appear opens on its own.
-      store.calendarPendingDayKey = nil
+      if let day = store.consumeCalendarPendingDay(in: calendar) { jump(to: day) }
+    }
+    .onChange(of: store.calendarPendingDayKey) {
+      if let day = store.consumeCalendarPendingDay(in: calendar) { jump(to: day) }
     }
     #if DEBUG
       .onAppear {

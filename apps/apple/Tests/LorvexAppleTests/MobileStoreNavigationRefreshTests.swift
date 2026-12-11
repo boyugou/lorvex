@@ -1,7 +1,7 @@
 import Foundation
 import LorvexCore
-import LorvexMobile
 import Testing
+@testable import LorvexMobile
 
 @MainActor
 @Test
@@ -249,6 +249,25 @@ func mobileStoreRoutesDeepLinksIntoTabAndPathState() async throws {
   #expect(store.selectedTab == .today)
   #expect(store.routePath == [.task("task with/slash")])
   #expect(store.selectedTaskID == "task with/slash")
+}
+
+@MainActor
+@Test
+func mobileStoreRoutesCalendarDayLinksWithoutChangingLayout() async throws {
+  let store = MobileStore(
+    core: try await makeSeededInMemoryCore(),
+    selectedTab: .today,
+    todayString: { "2026-05-23" })
+  store.calendarPresentationMode = .week
+
+  store.openDeepLink(LorvexDeepLinkContract.calendarURL(day: "2026-05-22"))
+  #expect(store.selectedTab == .calendar)
+  #expect(store.calendarPendingDayKey == "2026-05-22")
+  #expect(store.calendarPresentationMode == .week)
+  _ = store.consumeCalendarPendingDay(in: .current)
+
+  store.openDeepLink(LorvexDeepLinkContract.calendarURL(day: "2026-02-30"))
+  #expect(store.calendarPendingDayKey == nil)
 }
 
 @MainActor

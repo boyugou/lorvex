@@ -20,6 +20,58 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertEqual(title.label, current)
   }
 
+  @MainActor func testDatedCalendarLinkMovesTheOpenWeek() throws {
+    continueAfterFailure = false
+    let app = launchWeek()
+    let next = app.buttons["mobileCalendar.week.next"]
+    let title = app.staticTexts["mobileCalendar.header"]
+    XCTAssertTrue(next.waitForExistence(timeout: 10))
+    let current = title.label
+    next.tap()
+    next.tap()
+    XCTAssertNotEqual(title.label, current)
+
+    let dateKey = DateFormatter()
+    dateKey.locale = Locale(identifier: "en_US_POSIX")
+    dateKey.dateFormat = "yyyy-MM-dd"
+    let day = dateKey.string(from: Date())
+    app.open(try XCTUnwrap(URL(string: "lorvex://open/calendar?day=\(day)")))
+    let returned = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", current), object: title)
+    XCTAssertEqual(XCTWaiter.wait(for: [returned], timeout: 8), .completed)
+  }
+
+  @MainActor func testInvalidAllDayEndShowsAWarningUntilCorrected() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://sheet/event/days",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let start = app.buttons["mobileCreateCalendarEvent.start"]
+    XCTAssertTrue(start.waitForExistence(timeout: 12))
+    start.tap()
+    let tomorrow = app.buttons["Tomorrow"].firstMatch
+    XCTAssertTrue(tomorrow.waitForExistence(timeout: 6))
+    tomorrow.tap()
+
+    let end = app.buttons["mobileCreateCalendarEvent.end"]
+    end.tap()
+    let today = app.buttons["Today"].firstMatch
+    XCTAssertTrue(today.waitForExistence(timeout: 6))
+    today.tap()
+
+    let warning = app.descendants(matching: .any).matching(identifier: "mobileCreateCalendarEvent.timesInvalid").firstMatch
+    XCTAssertTrue(warning.waitForExistence(timeout: 6))
+    let create = app.buttons["mobileCreateCalendarEvent.confirm"]
+    XCTAssertFalse(create.isEnabled)
+    end.tap()
+    XCTAssertTrue(tomorrow.waitForExistence(timeout: 6))
+    tomorrow.tap()
+    XCTAssertTrue(warning.waitForNonExistence(timeout: 6))
+    XCTAssertTrue(create.isEnabled)
+  }
+
   @MainActor func testFutureWeekAgendaCreatesOnTheFocusedDay() throws {
     continueAfterFailure = false
     var calendar = Calendar(identifier: .gregorian)

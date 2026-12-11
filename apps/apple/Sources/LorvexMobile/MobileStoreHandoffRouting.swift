@@ -31,6 +31,7 @@ extension MobileStore {
   /// Mirrors `AppStore.applyRouteNavigation` on macOS.
   @discardableResult
   func applyRouteNavigation(_ route: LorvexDeepLinkRoute) -> (() async -> Void)? {
+    if case .calendarDay(let day) = route { calendarPendingDayKey = day }
     openNavigationTarget(MobileNavigationTarget(route: route))
     guard case .review(let date) = route else { return nil }
     return { [weak self] in

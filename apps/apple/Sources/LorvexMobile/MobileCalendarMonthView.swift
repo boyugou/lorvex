@@ -114,9 +114,10 @@ struct MobileCalendarMonthView: View {
     }
     .task(id: monthOffset) { await loadWindow() }
     .onAppear {
-      // The view opened on the handed-over day (see init); the next mode to
-      // appear opens on its own.
-      store.calendarPendingDayKey = nil
+      if let day = store.consumeCalendarPendingDay(in: calendar) { choose(day) }
+    }
+    .onChange(of: store.calendarPendingDayKey) {
+      if let day = store.consumeCalendarPendingDay(in: calendar) { choose(day) }
     }
     .lorvexSensoryFeedback(.selection, trigger: chooseCount)
     .sheet(isPresented: $isShowingCreateEvent) {

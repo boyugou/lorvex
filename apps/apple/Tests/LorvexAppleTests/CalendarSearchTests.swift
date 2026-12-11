@@ -126,6 +126,99 @@ func calendarSearchResultOfAOneOffEventKeepsItsID() async throws {
   #expect(store.isCalendarEventSelected(row))
 }
 
+private func series(
+  _ rule: TaskRecurrenceRule, from start: String, to end: String? = nil, startTime: String? = "09:00",
+  seriesID: String? = nil
+) -> CalendarTimelineEvent {
+  CalendarTimelineEvent(
+    id: "series", seriesID: seriesID, occurrenceDate: start, title: "Standup", source: "canonical",
+    editable: true, startDate: start, startTime: startTime, endDate: end ?? start, endTime: "09:15",
+    allDay: false, location: nil, color: nil, eventType: "event", timezone: nil, isRecurring: true,
+    recurrenceRule: rule.canonicalRecurrenceJSON())
+}
+
+@Test("A repeating series moves to its next occurrence from today on, and keeps its own fields")
+func seriesMovesToItsNextOccurrence() {
+  // 2026-06-01 is a Monday and 2026-06-10 a Wednesday.
+  let daily = series(TaskRecurrenceRule(freq: .daily), from: "2026-06-01")
+  let moved = daily.movedToNextOccurrence(from: "2026-06-10")
+  #expect(moved.startDate == "2026-06-10")
+  #expect(moved.endDate == "2026-06-10")
+  #expect(moved.occurrenceDate == "2026-06-10")
+  #expect(moved.id == daily.id)
+  #expect(moved.title == daily.title)
+  #expect(moved.startTime == "09:00")
+
+  let weekly = series(TaskRecurrenceRule(freq: .weekly, byDay: ["MO"]), from: "2026-06-01")
+  #expect(weekly.movedToNextOccurrence(from: "2026-06-10").startDate == "2026-06-15")
+  #expect(weekly.movedToNextOccurrence(from: "2026-06-15").startDate == "2026-06-15")
+
+  // An event that spans days keeps its span.
+  let overnight = series(TaskRecurrenceRule(freq: .daily), from: "2026-06-01", to: "2026-06-02")
+  let movedOvernight = overnight.movedToNextOccurrence(from: "2026-06-10")
+  #expect(movedOvernight.startDate == "2026-06-10")
+  #expect(movedOvernight.endDate == "2026-06-11")
+}
+
+@Test("A series that has not started, has ended, is one occurrence, or does not repeat stays where it is")
+func seriesStaysWhenThereIsNoNextOccurrence() {
+  let daily = series(TaskRecurrenceRule(freq: .daily), from: "2026-06-10")
+  #expect(daily.movedToNextOccurrence(from: "2026-06-10") == daily)
+  #expect(daily.movedToNextOccurrence(from: "2026-06-05") == daily)
+
+  var ended = TaskRecurrenceRule(freq: .daily)
+  ended.until = "2026-06-03"
+  let past = series(ended, from: "2026-06-01")
+  #expect(past.movedToNextOccurrence(from: "2026-06-10") == past)
+
+  let occurrence = series(TaskRecurrenceRule(freq: .daily), from: "2026-06-01", seriesID: "master")
+  #expect(occurrence.movedToNextOccurrence(from: "2026-06-10") == occurrence)
+
+  let oneOff = searchEvent(id: "one", title: "Once", startDate: "2026-06-01")
+  #expect(oneOff.movedToNextOccurrence(from: "2026-06-10") == oneOff)
+
+  var unreadable = series(TaskRecurrenceRule(freq: .daily), from: "2026-06-01")
+  unreadable.recurrenceRule = "not json"
+  #expect(unreadable.movedToNextOccurrence(from: "2026-06-10") == unreadable)
+}
+
+@Test("A search lists a repeating series on its next occurrence, not on the day it began")
+func searchListsASeriesOnItsNextOccurrence() {
+  let daily = series(TaskRecurrenceRule(freq: .daily), from: "2026-06-01")
+  let earlier = searchEvent(id: "old", title: "Standup retro", startDate: "2026-06-03")
+  let days = CalendarSearchDay.days(for: [daily, earlier], todayKey: "2026-06-10")
+  #expect(days.map(\.key) == ["2026-06-10", "2026-06-03"])
+  #expect(days.first?.events.map(\.id) == ["series"])
+}
+
+@MainActor
+@Test("Opening a series that began weeks ago from a search result opens its occurrence today")
+func calendarSearchResultOfAnOldSeriesOpensTodaysOccurrence() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let store = AppStore(core: core)
+  let today = store.logicalTodayDateString
+  let began = try #require(
+    LorvexDateFormatters.ymdUTC.date(from: today).map { $0.addingTimeInterval(-10 * 86_400) })
+  let start = LorvexDateFormatters.ymdUTC.string(from: began)
+  let created = try await core.createCalendarEvent(
+    title: "Zeppelin standup", startDate: start, endDate: nil, startTime: "09:00",
+    endTime: "09:15", allDay: false, location: nil, notes: nil,
+    recurrence: TaskRecurrenceRule(freq: .daily), timezone: nil, url: nil, color: nil,
+    eventType: nil, personName: nil, attendees: nil)
+
+  let day = try #require(await store.searchCalendarDays(matching: "zeppelin").first)
+  #expect(day.key == today)
+  let row = try #require(day.events.first)
+  #expect(row.id == created.id)
+  #expect(row.startDate == today)
+
+  store.selectCalendarEvent(row)
+  try await store.refreshCalendarTimeline(ingestingEventKit: false)
+  let open = try #require(store.selectedCalendarEvent)
+  #expect(open.eventID == created.id)
+  #expect(open.startDate == today)
+}
+
 @Test("A series row and its occurrence are the same event only at the same recurrence slot")
 func seriesRowAndOccurrenceShareASlot() {
   func recurring(id: String, seriesID: String?, slot: String) -> CalendarTimelineEvent {

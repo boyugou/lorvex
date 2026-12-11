@@ -165,7 +165,7 @@ struct HabitWeekdayPicker: View {
   var allowsEmpty: Bool = false
 
   var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.sm) {
+    HStack(spacing: LorvexDesign.Spacing.xs) {
       ForEach(LorvexWeekdayOrder.mondayFirstIndices(), id: \.self) { raw in
         let isOn = selection.contains(raw)
         Button {
@@ -173,6 +173,10 @@ struct HabitWeekdayPicker: View {
         } label: {
           Text(Self.shortSymbol(raw))
             .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+            // A day's name is one word: in a narrow form it shrinks, and it
+            // never breaks across lines.
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, minHeight: 28)
             .background(
               isOn

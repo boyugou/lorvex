@@ -206,6 +206,59 @@ func calendarGridModelAnchorsToTodaysEarlyEventInsteadOfHidingItAboveTheFold() t
 }
 
 @Test
+func calendarGridModelDoesNotAnchorToTheTailOfAnOvernightEvent() throws {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+  let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 6, day: 19)))
+
+  let days = CalendarGridModel.buildDays(
+    rangeStart: start,
+    dayCount: 1,
+    calendar: calendar,
+    events: [
+      // Begins the evening before, so today draws it from midnight to 06:00.
+      calendarGridEvent(
+        id: "overnight", title: "Overnight", startDate: "2026-06-18", startTime: "22:00",
+        endTime: "06:00", endDate: "2026-06-19"),
+      calendarGridEvent(
+        id: "review", title: "Review", startDate: "2026-06-19", startTime: "16:00", endTime: "17:00"),
+    ],
+    tasks: [],
+    dayKeyFor: { calendarGridYMD.string(from: $0) }
+  )
+
+  let day = try #require(days.first)
+  #expect(day.timedBlocks.first { $0.event.id == "overnight" }?.part == .lastDay)
+  #expect(day.timedBlocks.first { $0.event.id == "overnight" }?.startMin == 0)
+  #expect(day.earliestBlockStart == 16 * 60)
+  // Opened at 3 PM, the grid shows the hours around now, not the night before.
+  #expect(
+    CalendarGridModel.initialScrollAnchorHour(
+      for: days, todayKey: "2026-06-19", nowMinute: 15 * 60) == 14)
+  // A day that only holds the tail opens at the usual hour.
+  let tailOnly = CalendarGridModel.buildDays(
+    rangeStart: start, dayCount: 1, calendar: calendar,
+    events: [
+      calendarGridEvent(
+        id: "overnight", title: "Overnight", startDate: "2026-06-18", startTime: "22:00",
+        endTime: "06:00", endDate: "2026-06-19")
+    ],
+    tasks: [], dayKeyFor: { calendarGridYMD.string(from: $0) })
+  #expect(CalendarGridModel.initialScrollAnchorHour(for: tailOnly) == 8)
+  // The evening it starts on is a block that starts there.
+  let evening = CalendarGridModel.buildDays(
+    rangeStart: try #require(calendar.date(from: DateComponents(year: 2026, month: 6, day: 18))),
+    dayCount: 1, calendar: calendar,
+    events: [
+      calendarGridEvent(
+        id: "overnight", title: "Overnight", startDate: "2026-06-18", startTime: "22:00",
+        endTime: "06:00", endDate: "2026-06-19")
+    ],
+    tasks: [], dayKeyFor: { calendarGridYMD.string(from: $0) })
+  #expect(try #require(evening.first).earliestBlockStart == 22 * 60)
+}
+
+@Test
 func calendarGridModelUsesPlannedFirstStorageDaysWithoutTimezoneShift() throws {
   let timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
   var calendar = Calendar(identifier: .gregorian)

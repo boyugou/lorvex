@@ -3702,8 +3702,9 @@ field in the toolbar; on iPhone and iPad, tap the search button in the
 screen, and matches the start of a word in an event's title, notes, or
 location. The matches list by day over the calendar: today and later days come
 first, earliest first, and earlier days follow, most recent first, faded. A
-repeating event is listed once, on its first day. On the Mac, click a result to
-open its details and move the calendar to that day, or right-click it for
+repeating event is listed once, on its next occurrence from today (on its
+first day when it has none left), and a Mac row says how it repeats. On the
+Mac, click a result to open its details and move the calendar to that day, or right-click it for
 **Open Details**, **Edit**, and **Delete**; on iPhone and iPad, tap a result to
 edit it, or touch and hold it for **Edit** and **Delete**. Clear the search to
 return to the calendar as you left it. Changing the view or the period with the

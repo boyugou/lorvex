@@ -111,7 +111,7 @@ struct CalendarEventInspector: View {
         }
       }
       if let notes = displayedEvent.notes, !notes.isEmpty {
-        detailRow(icon: "note.text", title: notesTitle) { plainText(notes) }
+        detailRow(icon: "note.text", title: notesTitle) { plainText(notes, linked: true) }
       }
       if let attendees = displayedEvent.attendees, !attendees.isEmpty {
         detailRow(icon: "person.2", title: attendeesTitle) {
@@ -270,8 +270,10 @@ struct CalendarEventInspector: View {
     }
   }
 
-  private func plainText(_ value: String) -> some View {
-    Text(userContent: value)
+  /// `value` as written. With `linked`, the web, mail, and phone links in it are
+  /// links.
+  private func plainText(_ value: String, linked: Bool = false) -> some View {
+    (linked ? Text(userContent: LorvexLinkedText.attributed(value)) : Text(userContent: value))
       .font(LorvexDesign.Typography.primaryText)
       .foregroundStyle(.primary)
       .textSelection(.enabled)

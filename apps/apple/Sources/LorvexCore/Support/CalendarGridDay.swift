@@ -132,8 +132,11 @@ public struct CalendarGridDay: Identifiable, Equatable, Sendable {
     timedBlocks.isEmpty && taskBlocks.isEmpty && allDayEvents.isEmpty && scheduledTasks.isEmpty
   }
 
-  /// The first minute any positioned block starts, events and tasks alike.
+  /// The first minute a block starts on this day, events and tasks alike. The
+  /// last day of an event that began the day before is drawn from midnight but
+  /// does not start there, so it does not count: an overnight event would
+  /// otherwise make every day it ends on start at 00:00.
   public var earliestBlockStart: Int? {
-    (timedBlocks.map(\.startMin) + taskBlocks.map(\.startMin)).min()
+    (timedBlocks.filter { $0.part != .lastDay }.map(\.startMin) + taskBlocks.map(\.startMin)).min()
   }
 }

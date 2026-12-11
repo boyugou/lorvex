@@ -228,7 +228,8 @@ public enum CalendarGridModel {
   /// Calendar) — unless today has a timed event or task starting before
   /// that now-anchor, in which case it opens at that earliest block's hour so an
   /// early-morning appointment isn't scrolled off the top when the day is opened
-  /// in the afternoon. Otherwise, if the visible days contain pre-workday timed
+  /// in the afternoon. The tail of an event that began the day before is no
+  /// such appointment and does not move the anchor. Otherwise, if the visible days contain pre-workday timed
   /// content the anchor moves to midnight; failing that it opens at
   /// `fallbackHour`.
   ///

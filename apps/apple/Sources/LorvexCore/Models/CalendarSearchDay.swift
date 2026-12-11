@@ -1,4 +1,5 @@
 import Foundation
+import LorvexStore
 
 /// One day of a calendar search's results: the events the search found that
 /// start on that day, in the order the agenda lists a day
@@ -18,15 +19,47 @@ public struct CalendarSearchDay: Identifiable, Equatable, Sendable {
   /// The days a search lists for the `events` it found: one day per start
   /// date. Days from today on come first, earliest first, so the next match
   /// leads; days before today follow, most recent first. A repeating event is
-  /// one row on its first day.
+  /// one row, on its next occurrence from today on
+  /// (``CalendarTimelineEvent/movedToNextOccurrence(from:)``), or on its first
+  /// day when it has none left.
   ///
   /// - Parameter todayKey: the logical today as `yyyy-MM-dd`.
   public static func days(for events: [CalendarTimelineEvent], todayKey: String) -> [CalendarSearchDay] {
-    let eventsByDay = Dictionary(grouping: events, by: \.startDate)
+    let eventsByDay = Dictionary(grouping: events.map { $0.movedToNextOccurrence(from: todayKey) }, by: \.startDate)
     let keys = eventsByDay.keys.sorted()
     let ordered = keys.filter { $0 >= todayKey } + keys.filter { $0 < todayKey }.reversed()
     return ordered.map { key in
       CalendarSearchDay(key: key, events: (eventsByDay[key] ?? []).sortedForAgenda(on: key))
     }
+  }
+}
+
+extension CalendarTimelineEvent {
+  /// A repeating series that a search found as its stored row, which holds the
+  /// series' first day, moved to the series' first occurrence on or after
+  /// `todayKey`: its dates and its recurrence slot are that occurrence's, and
+  /// every other field is the series'. An event that does not repeat, one that
+  /// is already one occurrence of a series, one whose first day is not before
+  /// `todayKey`, one that has no occurrence left, and one whose rule cannot be
+  /// read are returned as they are.
+  ///
+  /// - Parameter todayKey: the logical today as `yyyy-MM-dd`.
+  public func movedToNextOccurrence(from todayKey: String) -> CalendarTimelineEvent {
+    guard isRecurring, seriesID == nil, startDate < todayKey,
+      let rule = recurrenceRule, !rule.isEmpty,
+      let next = try? CalendarRecurrence.firstOccurrenceOnOrAfter(
+        recurrenceJson: rule, baseDateYmd: startDate, targetDateYmd: todayKey),
+      next != startDate,
+      let first = LorvexDateFormatters.ymdUTC.date(from: startDate),
+      let shifted = LorvexDateFormatters.ymdUTC.date(from: next)
+    else { return self }
+    var moved = self
+    moved.startDate = next
+    moved.occurrenceDate = next
+    if let endDate, let end = LorvexDateFormatters.ymdUTC.date(from: endDate) {
+      let span = end.timeIntervalSince(first)
+      moved.endDate = LorvexDateFormatters.ymdUTC.string(from: shifted.addingTimeInterval(span))
+    }
+    return moved
   }
 }

@@ -252,12 +252,14 @@ struct CalendarEventFormFields: View {
     return DraftSheetMenuRow(
       title: String(localized: "calendar.event.field.calendar", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle),
       systemImage: "calendar",
-      value: selected?.title ?? (selectedID == nil ? defaultTitle : unavailableTitle),
+      value: selected.map { writableCalendars.displayTitle(of: $0) }
+        ?? (selectedID == nil ? defaultTitle : unavailableTitle),
       dot: selectedID == nil ? LorvexDesign.Palette.accent : selected.flatMap { Color(lorvexHex: $0.colorHex) } ?? .secondary
     ) {
       calendarOption(id: nil, title: defaultTitle, dot: LorvexDesign.Palette.accent)
-      ForEach(writableCalendars) { calendar in
-        calendarOption(id: calendar.id, title: calendar.title, dot: Color(lorvexHex: calendar.colorHex) ?? .secondary)
+      EventKitCalendarMenuGroups(calendars: writableCalendars) { calendar in
+        calendarOption(
+          id: calendar.id, title: calendar.title, dot: Color(lorvexHex: calendar.colorHex) ?? .secondary)
       }
     }
     .accessibilityLabel(String(

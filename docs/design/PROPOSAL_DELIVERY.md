@@ -158,12 +158,44 @@ The new service recovered one weekly series, two steps and one reminder,
 cleared the receipt and produced no outbound changes. It did not simulate
 the operating system killing a phone app.
 
-The experiment does not transfer ownership of an active Mac card,
-update an existing task, send an alert, or register
-these records with the main sync engine. The user-facing source queue
-remains local. The shipping main apps still need to own the opt-in generation,
-resume pending decisions, surface comparisons and handle account changes,
-restore and erasure. Work that also updates an existing tag or another shared
+### Source ownership and discovery
+
+In the development build an explicit source grant applies to newly proposed
+tasks only. The helper stores the publication in the same transaction as
+the suggestion and audit row. It leaves the local-only pending field empty.
+The helper can revise or withdraw a shared card with the correct receipt.
+Existing local proposals, even when revised, and changes to existing
+deadlines stay local. No CloudKit calls run in the helper.
+
+The source main app reads its own scoped intents, checks the server and
+publishes conditionally. The Mac reviews the same server revision as a
+peer. A server decision closes the entire chain even if a newer revision
+has not left the Mac yet. Consume the source receipt and apply any task
+and children in a single transaction. If withdrawal wins before the first
+publish is acknowledged, insert a bodyless marker so a delayed creation
+cannot resurrect the draft. Disabling the test grant stops new sharing
+and schedules withdrawal of the remaining offers.
+
+In the disposable zone the receiver starts with no proposal IDs. Fetch
+all change pages, checking record errors and deletions, and advance the
+in-memory inbox and cursor together. A cold receiver can rebuild from
+scratch. The test keeps this cursor separate from ordinary task sync.
+In the signed Development run, a fresh inbox discovered the original
+offer without knowing the ID. The next fetch saw only the revision.
+After the peer accepted it, both an incremental read and a fresh scan
+returned no pending cards. The source had exactly one task with the
+revised title and its checklist. The old local action and helper receipt
+could no longer affect it.
+See [CloudKit zone changes](https://developer.apple.com/documentation/cloudkit/ckdatabase/recordzonechanges%28inzonewith%3Asince%3Adesiredkeys%3Aresultslimit%3A%29).
+
+The shipping source queue remains local. Shared review still needs the
+main apps to drive the opt-in, show synchronized cards, publish and resume
+on lifecycle events, surface comparisons, clean up expired records and
+handle account changes, restore and erasure. The development grant is
+only for disposable stores. Older versions can drop unknown local fields
+on rewrite. Do not enable it in a shared installation before migration,
+mixed-version recovery and production record handling are verified.
+Notifications and changes to existing tasks are separate release gates. Work that also updates an existing tag or another shared
 entity needs its own change-tag checks. The preparation path accepts only
 small supported batches and never splits one decision across saves.
 

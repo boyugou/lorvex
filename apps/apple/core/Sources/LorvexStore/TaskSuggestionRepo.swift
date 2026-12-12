@@ -96,6 +96,31 @@ public enum TaskSuggestionRepo {
     let referenceHash: String
     var pending: Card?
     var revisionHash: String?
+    #if DEBUG
+      var publication: Publication?
+    #endif
+
+    // Only helper operations may address a shared card by receipt. The
+    // original local review and resolve paths still read only "pending".
+    var offered: Card? {
+      get {
+        #if DEBUG
+          if let publication { return publication.card }
+        #endif
+        return pending
+      }
+      set {
+        #if DEBUG
+          if var shared = publication {
+            shared.card = newValue
+            if let newValue { shared.revision = newValue.id }
+            publication = shared
+            return
+          }
+        #endif
+        pending = newValue
+      }
+    }
   }
 
   private static func load(_ db: Database) throws -> [Seen] {
@@ -248,7 +273,7 @@ public enum TaskSuggestionRepo {
       return nil
     })
     let candidates = rows.compactMap { row -> (String, Candidate, String)? in
-      guard let card = row.pending, card.targetID == nil else { return nil }
+      guard let card = row.offered, card.targetID == nil else { return nil }
       return (card.id, Candidate(title: card.title, listID: card.listID, occurrence: card.occurrence,
         timing: card.comparisonTiming), row.dayStartUTC)
     }
@@ -291,7 +316,7 @@ public enum TaskSuggestionRepo {
     let nextHash = revisionToken.map { Sha256Checksum.hexDigest(Data($0.utf8)) }
     if let replacing {
       guard let nextHash, let index = revisionIndex(rows, referenceHash: referenceHash, token: replacing),
-        let old = rows[index].pending, old.targetID == deadline?.taskID, nextHash != rows[index].revisionHash
+        let old = rows[index].offered, old.targetID == deadline?.taskID, nextHash != rows[index].revisionHash
       else { return .skipped }
       let revised = Card(
         id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: old.offeredOn,
@@ -300,7 +325,7 @@ public enum TaskSuggestionRepo {
       // Reuse the existing slot and expiry. Rotating the card ID also
       // invalidates any open acceptance, edited acceptance or dismissal.
       var candidate = rows[index]
-      candidate.pending = revised
+      candidate.offered = revised
       candidate.titleHash = titleHash
       candidate.revisionHash = nextHash
       let collision = rows.indices.contains { $0 != index && rows[$0].titleHash == titleHash }
@@ -308,7 +333,7 @@ public enum TaskSuggestionRepo {
       if collision || !covered.isEmpty {
         // Either version is already covered. Never leave the old, now
         // incorrect suggestion visible or revive a manual capture.
-        rows[index].pending = nil
+        rows[index].offered = nil
         rows[index].revisionHash = nil
         try save(db, rows)
         return .retired(old.id)
@@ -327,11 +352,11 @@ public enum TaskSuggestionRepo {
       day: day, dayStartUTC: dayStartUTC, titleHash: titleHash, referenceHash: referenceHash,
       pending: card, revisionHash: nextHash))
     let (taken, _) = try classify(db, rows: rows)
-    for i in rows.indices where rows[i].pending.map({ taken.contains($0.id) }) == true {
-      rows[i].pending = nil
+    for i in rows.indices where rows[i].offered.map({ taken.contains($0.id) }) == true {
+      rows[i].offered = nil
       rows[i].revisionHash = nil
     }
-    let pending = rows.compactMap(\.pending)
+    let pending = rows.compactMap(\.offered)
     guard !taken.contains(card.id), pending.count <= 12 else { return .skipped }
     if let deadline, pending.contains(where: { $0.id != card.id && $0.targetID == deadline.taskID }) {
       return .skipped
@@ -345,7 +370,7 @@ public enum TaskSuggestionRepo {
   private static func revisionIndex(_ rows: [Seen], referenceHash: String, token: String) -> Int? {
     guard !token.isEmpty, token.utf8.count <= 128 else { return nil }
     let hash = Sha256Checksum.hexDigest(Data(token.utf8))
-    return rows.firstIndex { $0.pending != nil && $0.referenceHash == referenceHash && $0.revisionHash == hash }
+    return rows.firstIndex { $0.offered != nil && $0.referenceHash == referenceHash && $0.revisionHash == hash }
   }
 
   public static func withdraw(
@@ -356,8 +381,8 @@ public enum TaskSuggestionRepo {
     guard let index = revisionIndex(
       rows, referenceHash: Sha256Checksum.hexDigest(Data(reference.utf8)), token: token)
     else { return nil }
-    let id = rows[index].pending?.id
-    rows[index].pending = nil
+    let id = rows[index].offered?.id
+    rows[index].offered = nil
     rows[index].revisionHash = nil
     try save(db, rows)
     return id
@@ -412,6 +437,98 @@ public enum TaskSuggestionRepo {
 }
 
 #if DEBUG
+  extension TaskSuggestionRepo {
+    /// The source app owns the opt-in. The helper only reads this opaque
+    /// binding inside the write transaction that created a *new* suggestion.
+    public struct Sharing: Codable, Sendable, Equatable {
+      public let scope: String
+      public let generation: UUID
+    }
+
+    public struct Publication: Codable, Sendable, Equatable {
+      public let sharing: Sharing
+      public let id: String
+      public fileprivate(set) var revision: String
+      public let created: Date
+      public let expires: Date
+      public fileprivate(set) var card: Card?
+      public fileprivate(set) var published: Bool
+    }
+
+    private static let sourceKey = "proposal_source_v1"
+
+    public static func sharing(_ db: Database) throws -> Sharing? {
+      guard let value = try String.fetchOne(db, sql: "SELECT value FROM device_state WHERE key = ?",
+        arguments: [sourceKey]) else { return nil }
+      return try JSONDecoder().decode(Sharing.self, from: Data(value.utf8))
+    }
+
+    public static func startSharing(_ db: Database, scope: String) throws -> Sharing {
+      guard !scope.isEmpty else { throw StoreError.validation("Missing proposal scope.") }
+      if let active = try sharing(db) {
+        guard active.scope == scope else { throw StoreError.validation("Proposal scope changed.") }
+        return active
+      }
+      let binding = Sharing(scope: scope, generation: UUID())
+      let value = String(decoding: try JSONEncoder().encode(binding), as: UTF8.self)
+      try db.execute(sql: "INSERT INTO device_state (key, value) VALUES (?, ?)", arguments: [sourceKey, value])
+      return binding
+    }
+
+    public static func routeNewOffer(
+      _ db: Database, card: Card, sharing: Sharing, created: Date, expires: Date
+    ) throws {
+      var rows = try load(db)
+      guard card.targetID == nil, card.payload != nil, card.id == card.reviewID,
+        created < expires, let index = rows.firstIndex(where: { $0.pending == card }),
+        rows[index].publication == nil, try self.sharing(db) == sharing
+      else { throw StoreError.validation("Cannot route this suggestion.") }
+      rows[index].publication = Publication(sharing: sharing, id: card.reviewID, revision: card.id,
+        created: created, expires: expires, card: card, published: false)
+      rows[index].pending = nil
+      try save(db, rows)
+    }
+
+    public static func publications(_ db: Database, scope: String) throws -> [Publication] {
+      try load(db).compactMap(\.publication).filter { $0.sharing.scope == scope }
+    }
+
+    public static func stopSharing(_ db: Database, sharing: Sharing) throws {
+      guard try self.sharing(db) == sharing else { throw StoreError.validation("Proposal scope changed.") }
+      var rows = try load(db)
+      for i in rows.indices where rows[i].publication?.sharing == sharing {
+        rows[i].offered = nil
+        rows[i].revisionHash = nil
+      }
+      try save(db, rows)
+      try db.execute(sql: "DELETE FROM device_state WHERE key = ?", arguments: [sourceKey])
+    }
+
+    /// A server decision wins even if the helper revised the card while
+    /// the answer travelled back. A pending acknowledgement must instead
+    /// refer to the precise revision and cannot undo a withdrawal.
+    public static func acknowledge(
+      _ db: Database, publication: Publication, terminalDay: String?
+    ) throws {
+      var rows = try load(db)
+      guard let index = rows.firstIndex(where: {
+        $0.publication?.id == publication.id && $0.publication?.sharing == publication.sharing
+      }) else { throw StoreError.validation("The publication is no longer active.") }
+      if let terminalDay {
+        rows[index].publication = nil
+        rows[index].revisionHash = nil
+        rows[index].day = terminalDay
+      } else {
+        guard rows[index].publication?.revision == publication.revision,
+          rows[index].publication?.card != nil else {
+          throw StoreError.validation("The suggestion changed during publication.")
+        }
+        rows[index].publication?.published = true
+      }
+      try save(db, rows)
+    }
+  }
+
   // A local confirmation applies only to this exact compared task/version.
   // Never include this value in a shared offer.
   extension TaskSuggestionRepo.Match: Codable {}

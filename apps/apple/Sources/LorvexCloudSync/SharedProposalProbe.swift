@@ -112,7 +112,13 @@
       let source = try SwiftLorvexCoreService.inMemory()
       let mac = ProposalPublisher(commit: .init(zone: zone), store: source)
       let grant = try source.enableProposalSource(scope: zone.scope)
-      let phone = SharedSuggestionReview(zone: zone, store: try .inMemory(), sharingID: UUID())
+      let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      defer { try? FileManager.default.removeItem(at: folder) }
+      func newReceiver() -> SwiftLorvexCoreService {
+        SwiftLorvexCoreService(databasePath: folder.appendingPathComponent("receiver.sqlite").path,
+          writeInitiatorDefault: SwiftLorvexCoreService.ChangelogInitiator.user)
+      }
       guard let token = try await source.proposeTaskForMcp(draft: .init(title: "Prepare a print"),
         reason: "Synthetic entry", reference: "source-proof"),
         let first = try mac.publications().first, try await source.loadToday().suggestions.isEmpty else {
@@ -129,10 +135,28 @@
       guard original.record.id == sent.record.id, original.record.revision != sent.record.revision,
         revisedInbox.pending.count == 1, let incoming = revisedInbox.pending.first,
         incoming.record == sent.record else { throw ProposalCommitError.incomplete }
-      let page = try await phone.refresh()
-      guard let card = page.items.first?.card, card.title == "Prepare a framed print",
-        card.id == sent.record.revision.uuidString.lowercased() else { throw ProposalCommitError.incomplete }
+      let alertScope: String
+      do {
+        let receiver = newReceiver()
+        defer { receiver.closeStoreForCutover() }
+        let binding = try receiver.enableProposalReceiver(scope: zone.scope, alerts: .discreet)
+        guard let phone = try SharedSuggestionReview.reopen(zone: zone, store: receiver),
+          phone.alertScope == binding.decisionScope,
+          let card = try await phone.refresh().items.first?.card, card.title == "Prepare a framed print",
+          card.id == sent.record.revision.uuidString.lowercased() else { throw ProposalCommitError.incomplete }
+        alertScope = phone.alertScope
+      }
+      let reopened = newReceiver()
+      defer { reopened.closeStoreForCutover() }
+      guard let phone = try SharedSuggestionReview.reopen(zone: zone, store: reopened),
+        phone.alertScope == alertScope, phone.receiver?.alerts == .discreet,
+        let card = try await phone.refresh().items.first?.card, card.id == sent.record.revision.uuidString.lowercased()
+      else { throw ProposalCommitError.incomplete }
       let decision = try await phone.perform(.decide(.accept), on: card)
+      try phone.revokeReceiver()
+      guard try SharedSuggestionReview.reopen(zone: zone, store: reopened) == nil,
+        try await reopened.loadSearchIndexTasks().count == 1 else { throw ProposalCommitError.incomplete }
+      print("Reopened a disk receiver with the same grant. Accepted once. Revocation prevented reconnect.")
       guard decision.result == .resolved, decision.items.isEmpty, decision.addedTask,
         let waiting = try mac.publications().first,
         case .added(let id, _) = try await mac.refresh(waiting).record.state else { throw ProposalCommitError.incomplete }

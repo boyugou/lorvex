@@ -74,7 +74,7 @@
 
   /// The snapshot token belongs to the exact review on screen. Refetching
   /// the latest tag must never authorize an earlier Add against a replacement.
-  struct ProposalSnapshot: Sendable {
+  struct ProposalSnapshot: Codable, Sendable {
     let record: ProposalRecord
     let tag: String
     let scope: String

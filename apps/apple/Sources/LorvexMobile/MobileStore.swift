@@ -21,6 +21,7 @@ public final class MobileStore {
       @ObservationIgnored var previewArrival: (@Sendable () async throws -> Void)?
     #endif
     var sharedReviewBusy = false
+    @ObservationIgnored var reviewWaiters: [CheckedContinuation<Void, Never>] = []
     var recoveredSuggestions: [String: SharedSuggestionReview.Result] = [:]
   #endif
   public var captureDraft: MobileCaptureDraft

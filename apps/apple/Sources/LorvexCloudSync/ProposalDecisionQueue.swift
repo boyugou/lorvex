@@ -11,6 +11,7 @@
     let store: SwiftLorvexCoreService
     /// The caller retains this across launches, rotating on each new opt-in.
     let sharingID: UUID
+    var receiver: ProposalReceiver? = nil
 
     var scope: String {
       CloudSyncEnvelopeRecord.recordName(entityType: "proposal-queue",
@@ -133,7 +134,7 @@
         edited: draft != nil && draft != original)
       let id = view.record.id
       try attempt.validate(id)
-      try store.stageDecision(receipt(.queued(attempt), id: id))
+      try store.stageDecision(receipt(.queued(attempt), id: id), receiver: receiver)
     }
 
     /// Cancellation is safe only until a sender claims this exact row.

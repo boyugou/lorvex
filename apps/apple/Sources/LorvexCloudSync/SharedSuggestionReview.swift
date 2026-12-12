@@ -52,8 +52,39 @@
       read = { try await inbox.pending() }
     }
 
+    /// The transport supplies the authenticated account and zone. A cold
+    /// launch must not synthesize an opt-in or redirect an earlier grant.
+    static func reopen(
+      zone: any ProposalZone, store: SwiftLorvexCoreService,
+      read: @escaping @Sendable () async throws -> [ProposalSnapshot]
+    ) throws -> SharedSuggestionReview? {
+      guard let receiver = try store.proposalReceiver() else { return nil }
+      guard receiver.scope == zone.scope else { throw ProposalCommitError.accountChanged }
+      return SharedSuggestionReview(queue: .init(commit: .init(zone: zone), store: store,
+        sharingID: receiver.generation, receiver: receiver), read: read)
+    }
+
+    static func reopen(zone: CloudKitProposalZone, store: SwiftLorvexCoreService) throws -> SharedSuggestionReview? {
+      let inbox = ReviewInbox(zone: zone)
+      return try reopen(zone: zone, store: store) { try await inbox.pending() }
+    }
+
+    public nonisolated var receiver: ProposalReceiver? { queue.receiver }
+
+    public nonisolated func revokeReceiver() throws {
+      if let receiver { try queue.store.disableProposalReceiver(receiver) }
+    }
+
+    private func checkReceiver() throws {
+      if let receiver, try queue.store.proposalReceiver() != receiver {
+        throw ProposalCommitError.accountChanged
+      }
+    }
+
     private func reload() async throws {
+      try checkReceiver()
       let incoming = try await read()
+      try checkReceiver()
       var seen = Set<UUID>()
       for view in incoming {
         guard view.scope == queue.commit.zone.scope else { throw ProposalCommitError.accountChanged }
@@ -66,6 +97,7 @@
     }
 
     private func page(_ result: Result, added: Bool = false) throws -> Update {
+      try checkReceiver()
       var items: [Item] = []
       var handled = Set<UUID>()
       for snapshot in cards {

@@ -18,10 +18,25 @@ final class SuggestionReviewTests: XCTestCase {
     try exerciseSystemBanner(.review)
   }
 
+  @MainActor
+  func testColdReviewFromSystemSuggestionBanner() throws {
+    try exerciseSystemBanner(.review, cold: true)
+  }
+
+  @MainActor
+  func testColdAddFromSystemSuggestionBanner() throws {
+    try exerciseSystemBanner(.add, cold: true)
+  }
+
+  @MainActor
+  func testColdDeclineFromSystemSuggestionBanner() throws {
+    try exerciseSystemBanner(.decline, cold: true)
+  }
+
   private enum BannerAction { case add, decline, review }
 
   @MainActor
-  private func exerciseSystemBanner(_ action: BannerAction) throws {
+  private func exerciseSystemBanner(_ action: BannerAction, cold: Bool = false) throws {
     #if !targetEnvironment(simulator)
       throw XCTSkip("Simulator only")
     #endif
@@ -44,6 +59,10 @@ final class SuggestionReviewTests: XCTestCase {
     let banner = home.descendants(matching: .any).matching(NSPredicate(
       format: "label CONTAINS %@", title)).firstMatch
     XCTAssertTrue(banner.waitForExistence(timeout: 12))
+    if cold {
+      app.terminate()
+      XCTAssertTrue(app.wait(for: .notRunning, timeout: 5))
+    }
     if action == .review {
       banner.tap()
       XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 12))
@@ -66,20 +85,36 @@ final class SuggestionReviewTests: XCTestCase {
     capture.lifetime = .keepAlways
     self.add(capture)
     (action == .add ? add : decline).tap()
-    XCTAssertNotEqual(app.state, .notRunning)
+    if cold {
+      XCTAssertTrue(app.wait(for: .runningBackground, timeout: 8)
+        || app.state == .runningBackgroundSuspended || app.state == .runningForeground)
+    } else {
+      XCTAssertNotEqual(app.state, .notRunning)
+    }
     app.activate()
+    // A background action should not navigate. With no previous scene,
+    // the next foreground launch opens Today, as it normally would.
+    if cold {
+      let tasks = app.tabBars.buttons["Tasks"].firstMatch
+      XCTAssertTrue(tasks.waitForExistence(timeout: 12))
+      tasks.tap()
+    }
     let inbox = app.descendants(matching: .any).matching(identifier: "mobileTasks.list.inbox").firstMatch
     XCTAssertTrue(inbox.waitForExistence(timeout: 12))
     XCTAssertFalse(app.alerts.firstMatch.exists, app.alerts.debugDescription)
     XCTAssertTrue(app.buttons["suggestions.open"].firstMatch.waitForNonExistence(timeout: 8))
     inbox.tap()
     XCTAssertFalse(app.alerts.firstMatch.exists, app.alerts.debugDescription)
-    let task = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+    // The completion circle also names the task for VoiceOver.
+    let rows = app.descendants(matching: .any).matching(NSPredicate(
+      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+      title))
     if action == .add {
-      XCTAssertTrue(task.waitForExistence(timeout: 10))
+      XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
+      XCTAssertEqual(rows.count, 1)
     } else {
       XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 8))
-      XCTAssertFalse(task.exists)
+      XCTAssertEqual(rows.count, 0)
     }
   }
 

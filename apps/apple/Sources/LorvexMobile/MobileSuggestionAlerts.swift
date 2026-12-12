@@ -64,7 +64,7 @@
   @MainActor
   final class MobileSuggestionAlerts {
     typealias Category = MobileSuggestionNotification
-    enum Mode: String, Codable { case off, discreet, titles }
+    typealias Mode = ProposalReceiver.Alerts
     enum Intent: Equatable { case review, add, decline }
 
     struct Ticket: Codable, Equatable {

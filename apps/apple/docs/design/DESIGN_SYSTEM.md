@@ -499,11 +499,12 @@ that hides two items behind an extra hover.
   group and apply a measured, pixel-aligned
   correction to its hosted content, reserving room so clicks and focus follow
   the corrected control. Search expansion
-  reserves the mode control and adjacent actions first. Date navigation shares
-  the remaining leading budget; Review's date chip becomes a calendar button
-  before its native label allocation would collide, retaining the date in help
-  and accessibility. A current-period jump similarly uses an icon when its name
-  cannot fit. The native
+  reserves the mode control and adjacent actions first. Calendar and Review
+  use one leading period-navigation item sized by the available window space.
+  The step arrows and current-period action lead the date and stay in place
+  as the range changes. When the space contracts, the actions use icons with
+  full help and VoiceOver labels. Calendar shows the period below its title
+  when the picker uses an icon. The native
   search item narrows and then becomes a magnifying-glass button when space is
   tight; Find (⌘F) opens and focuses search within the same width budget, and
   Escape clears/exits search.

@@ -26,16 +26,6 @@ final class WorkspaceToolbarLayout {
     reviewMode = nil
     contentDidLayout = nil
   }
-
-  // Two native arrow hit targets and their gaps (2 × 44 pt). Date text gets
-  // the larger share when the current-period jump is also present.
-  func dateChipWidth(showsCurrentJump: Bool) -> CGFloat? {
-    navigationWidth.map { max(24, ($0 - 88) * (showsCurrentJump ? 0.65 : 1)) }
-  }
-
-  var currentJumpWidth: CGFloat? {
-    navigationWidth.map { max(24, ($0 - 88) * 0.35) }
-  }
 }
 
 /// One active content owner per main window. Geometry remains in that owner's

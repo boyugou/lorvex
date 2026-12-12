@@ -118,10 +118,9 @@ struct CalendarWorkspaceView: View {
 
   private var calendarColumn: some View {
     VStack(spacing: 0) {
-      // One title row only: the range, the view mode, and the create action
-      // ride in the window toolbar, so the header only names the surface,
-      // leaving the vertical band to the grid.
-      CalendarWorkspaceHeader()
+      CalendarWorkspaceHeader(
+        periodTitle: WorkspacePeriodNavigationMetrics.showsDateText(available: toolbarLayout.navigationWidth)
+          ? "" : rangeTitle)
 
       Divider()
 
@@ -195,8 +194,7 @@ struct CalendarWorkspaceView: View {
         anchorDate: $anchorDate,
         mode: $mode,
         showsPlanRail: planRailVisibility,
-        weekRangeTitle: weekRangeTitle,
-        monthRangeTitle: monthRangeTitle,
+        rangeTitle: rangeTitle,
         isViewingCurrent: isViewingCurrent,
         step: step,
         jumpToCurrent: jumpToCurrent,
@@ -290,14 +288,16 @@ struct CalendarWorkspaceView: View {
       ?? calendar.startOfDay(for: Date())
   }
 
-  private var weekRangeTitle: String {
-    LorvexDateFormatters.weekRange(
-      startingOn: weekStart, now: logicalTodayAnchor, calendar: calendar)
-  }
-
-  private var monthRangeTitle: String {
-    LorvexDateFormatters.string(
-      monthAnchor, template: "yMMMM", timeZone: calendar.timeZone, position: .leading)
+  private var rangeTitle: String {
+    switch mode {
+    case .day:
+      LorvexDateFormatters.string(anchorDate, dateStyle: .medium, timeZone: calendar.timeZone)
+    case .week:
+      LorvexDateFormatters.weekRange(startingOn: weekStart, now: logicalTodayAnchor, calendar: calendar)
+    case .month:
+      LorvexDateFormatters.string(
+        monthAnchor, template: "yMMMM", timeZone: calendar.timeZone, position: .leading)
+    }
   }
 
   /// Moves `anchorDate` by one visible period. A week step keeps the weekday

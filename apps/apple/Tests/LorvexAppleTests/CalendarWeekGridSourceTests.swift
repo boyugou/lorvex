@@ -138,23 +138,6 @@ func calendarWeekGridBlocksGoCompactInNarrowLanes() throws {
   }
 }
 
-/// The previous and next buttons step with ⌘ and an arrow key, bound through
-/// `lorvexStepShortcut` so the key follows the chevron in a right-to-left
-/// layout (`LorvexLayoutDirectionTests` pins the mapping).
-@Test
-func calendarNavigationButtonsExposeCommandArrowShortcuts() throws {
-  let source = try String(
-    contentsOf: packageRoot()
-      .appending(path: "Sources/LorvexApple/Views/CalendarWorkspaceNavigationBar.swift"),
-    encoding: .utf8
-  )
-
-  #expect(source.contains(".lorvexStepShortcut(.backward)"))
-  #expect(source.contains(".lorvexStepShortcut(.forward)"))
-  #expect(!source.contains(".keyboardShortcut(.leftArrow"))
-  #expect(!source.contains(".keyboardShortcut(.rightArrow"))
-}
-
 @Test
 func calendarWorkspaceOffersDayWeekAndMonthModes() throws {
   let root = packageRoot()

@@ -42,19 +42,6 @@ struct WorkspaceToolbarControlMarker: NSViewRepresentable {
   }
 }
 
-/// Preserve the full period name when it fits; the compact jump keeps the
-/// same help, accessibility name, action, and keyboard command.
-struct WorkspaceToolbarCurrentJumpLabel: View {
-  let title: String
-
-  var body: some View {
-    ViewThatFits(in: .horizontal) {
-      Text(title).fixedSize()
-      Image(systemName: "arrow.uturn.backward")
-    }
-  }
-}
-
 /// Registers the content owner separately from the toolbar host, which AppKit
 /// can keep alive while animating a workspace's outgoing toolbar items.
 struct WorkspaceToolbarOwner: NSViewRepresentable {
@@ -98,6 +85,20 @@ struct WorkspaceToolbarOwner: NSViewRepresentable {
       super.viewDidMoveToWindow()
       publishOwner()
     }
+
+    override func layout() {
+      super.layout()
+      // Detached Calendar and Review windows have no workspace boundary.
+      // Their leading toolbar space starts after the standard window buttons.
+      guard context == nil, isPresented, let model = layoutState, window != nil else { return }
+      let width = max(0, bounds.width / 2 - 128).rounded(.down)
+      guard model.navigationWidth != width else { return }
+      DispatchQueue.main.async { [weak self, weak model] in
+        guard let self, let model, self.layoutState === model, !model.isRetired else { return }
+        model.navigationWidth = width
+      }
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
   }
 }

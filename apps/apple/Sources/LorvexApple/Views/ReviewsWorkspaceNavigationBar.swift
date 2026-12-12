@@ -87,15 +87,8 @@ struct ReviewDateHistory: Equatable {
   }
 }
 
-/// The Reviews toolbar: prev chevron · date chip · next chevron · a
-/// "Today / This Week" jump (only while not viewing the current period) in the
-/// navigation slot, and the Daily/Weekly scope toggle in the principal slot.
-/// Daily scope picks/steps a single day; Weekly scope shows the viewed week's
-/// range on the same single-day chip (picking any day jumps to its week) and
-/// steps week-to-week. Reuses the Calendar nav localization keys.
-///
-/// `store` is used for the mutations only; everything rendered comes from
-/// `state`, which the owning view derives on each render.
+/// Review shares the Calendar's period navigator. A day picked in Weekly
+/// mode selects the review week ending on that day.
 struct ReviewsWorkspaceToolbar: ToolbarContent {
   let store: AppStore
   let state: ReviewsNavigationState
@@ -109,58 +102,38 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
   var showsModePicker = true
 
   var body: some ToolbarContent {
-    ToolbarItemGroup(placement: .navigation) {
-      Button {
-        Task { await step(-1) }
-      } label: {
-        Label(previousLabel, systemImage: "chevron.backward")
-      }
-      .help(previousLabel)
-      .accessibilityIdentifier("reviews.nav.prev")
-      .lorvexStepShortcut(.backward, isEnabled: dayStepShortcutsEnabled)
-
-      LorvexDateChip(
-        date: state.chipDate,
-        placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
-        displayTextOverride: mode == .weekly ? state.weekRangeTitle : nil,
-        style: dateChipStyle,
-        history: state.history,
-        onSet: { picked in
-          let day = LorvexDateFormatters.ymdUTC.string(from: picked)
-          Task {
-            switch mode {
-            case .daily: await store.selectReviewDay(day)
-            case .weekly: await store.selectReviewWeek(of: day)
+    ToolbarItem(id: "reviews.periodNavigation", placement: .navigation) {
+      WorkspacePeriodNavigation(
+        availableWidth: toolbarLayout?.navigationWidth,
+        previousTitle: previousLabel,
+        nextTitle: nextLabel,
+        currentTitle: mode.currentPeriodLabel,
+        identifierPrefix: "reviews.nav",
+        currentIdentifier: "reviews.nav.current",
+        isViewingCurrent: state.isViewingCurrent,
+        canStepForward: !state.isViewingCurrent,
+        shortcutsEnabled: dayStepShortcutsEnabled,
+        step: { delta in Task { await step(delta) } },
+        jumpToCurrent: { Task { await jumpToCurrent() } }
+      ) { style in
+        LorvexDateChip(
+          date: state.chipDate,
+          placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
+          displayTextOverride: mode == .weekly ? state.weekRangeTitle : nil,
+          style: style,
+          history: state.history,
+          onSet: { picked in
+            let day = LorvexDateFormatters.ymdUTC.string(from: picked)
+            Task {
+              switch mode {
+              case .daily: await store.selectReviewDay(day)
+              case .weekly: await store.selectReviewWeek(of: day)
+              }
             }
           }
-        }
-      )
-      .environment(store)
-      .environment(\.timeZone, .gmt)
-      .accessibilityIdentifier("reviews.nav.datepicker")
-      .frame(maxWidth: toolbarLayout?.dateChipWidth(showsCurrentJump: !state.isViewingCurrent))
-
-      Button {
-        Task { await step(1) }
-      } label: {
-        Label(nextLabel, systemImage: "chevron.forward")
-      }
-      .help(nextLabel)
-      .accessibilityIdentifier("reviews.nav.next")
-      .lorvexStepShortcut(.forward, isEnabled: dayStepShortcutsEnabled)
-      // Both scopes clamp forward at the current period: Daily can't step past
-      // today, Weekly can't step past the current week (this also disables the
-      // forward shortcut).
-      .disabled(state.isViewingCurrent)
-
-      if !state.isViewingCurrent {
-        Button { Task { await jumpToCurrent() } } label: {
-          WorkspaceToolbarCurrentJumpLabel(title: mode.currentPeriodLabel)
-        }
-        .frame(maxWidth: toolbarLayout?.currentJumpWidth)
-        .help(mode.currentPeriodLabel)
-        .accessibilityLabel(mode.currentPeriodLabel)
-        .accessibilityIdentifier("reviews.nav.current")
+        )
+        .environment(store)
+        .environment(\.timeZone, .gmt)
       }
     }
 
@@ -169,15 +142,6 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
         WorkspaceCenteredToolbarContent(layout: toolbarLayout) { ReviewModePicker(mode: $mode) }
       }
     }
-  }
-
-  /// Native toolbar date buttons retain their full label's allocation even
-  /// when the hosted text narrows. Use a real icon item before that allocation
-  /// could collide with the centered mode control. The date stays in help/AX.
-  private var dateChipStyle: LorvexDateChip.Style {
-    guard let width = toolbarLayout?.dateChipWidth(showsCurrentJump: !state.isViewingCurrent)
-    else { return .toolbarRange }
-    return width < 160 ? .toolbarCompact : .toolbarRange
   }
 
   private func step(_ delta: Int) async {

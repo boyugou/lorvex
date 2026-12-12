@@ -466,7 +466,7 @@ struct MobileAccessibilityStructureTests {
   func habitDetailPrimaryButtonsAreLarge() throws {
     let panel = try Self.source("Sources/LorvexMobile/MobileHabitDetailPanel.swift")
     // A bordered button at the regular size is 34 pt tall; the large size is a thumb-sized target.
-    #expect(Self.follows(".controlSize(.large)", "private var completeAction", in: panel, within: 1100))
+    #expect(Self.follows(".controlSize(.large)", "private func completeAction", in: panel, within: 1100))
     #expect(Self.follows(".controlSize(.large)", "private var editAction", in: panel, within: 500))
     // Archive and Delete are the page's rare actions and keep the regular size.
     #expect(!Self.follows(".controlSize(.large)", "private var archiveAction", in: panel, within: 400))

@@ -94,6 +94,58 @@ extension MobileStore {
     }
   }
 
+  /// The day and operation are fixed at tap time. A stale detail, a second
+  /// tap while a write is running or a day rollover must not redirect an edit.
+  @discardableResult
+  func changeHabitDay(_ day: MobileHabitDay, by change: MobileHabitDay.Change) async -> Bool {
+    guard !isDeletingHabit, !isMutatingHabit, !isMutatingHabitReminder,
+      let habit = habits?.habits.first(where: { $0.id == day.habitID && !$0.archived }),
+      MobileHabitDay.recent(habit: habit, today: logicalTodayString, detail: habitDetail(for: habit.id))
+        .contains(day)
+    else { return false }
+    switch change {
+    case .add: guard day.canAdd else { return false }
+    case .remove: guard day.count > 0 else { return false }
+    case .skip: guard day.allowsSkip && !day.skipped else { return false }
+    case .unskip: guard day.skipped else { return false }
+    }
+    return await mutateHabit {
+      let updated: HabitCatalogSnapshot
+      switch change {
+      case .add, .remove:
+        updated = try await core.adjustHabitCompletion(
+          id: habit.id, date: day.id, delta: change == .add ? 1 : -1)
+      case .skip:
+        updated = try await core.skipHabit(id: habit.id, date: day.id)
+      case .unskip:
+        updated = try await core.unskipHabit(id: habit.id, date: day.id)
+      }
+      // A write returns the catalog as of the edited day. Never publish that
+      // snapshot as Today after a correction to an earlier date.
+      if day.id == logicalTodayString {
+        habits = updated
+      } else {
+        do {
+          habits = try await core.loadHabits(date: logicalTodayString)
+        } catch {
+          // The edit committed. Still refresh detail, widgets and reminders.
+          await presentUserFacingError(error)
+        }
+      }
+    } afterWrite: {
+      switch change {
+      case .add:
+        if day.id != logicalTodayString || !stageMilestoneCelebrationIfReached(habitID: habit.id) {
+          feedbackProvider.playFeedback(.habitCompleted)
+        }
+      case .remove, .unskip: feedbackProvider.playFeedback(.habitReset)
+      case .skip: feedbackProvider.playFeedback(.habitSkipped)
+      }
+      await refreshHabitDetailIfLoaded(id: habit.id)
+      await reloadReviewEvidenceAfterTaskMutation()
+    }
+  }
+
   func undoOneHabitCheckIn(_ habit: LorvexHabit) async {
     guard habit.targetCount > 1, habit.completionsToday > 0 else { return }
     _ = await mutateHabit {

@@ -15,8 +15,21 @@ struct MobileHabitVisualizationSection: View {
         .accessibilityAddTraits(.isHeader)
 
       if let detail {
-        MobileHabitMomentumPanel(habit: habit, stats: detail.stats)
-        MobileHabitRhythmPanel(habit: habit, stats: detail.stats, timeZone: productTimeZone)
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
+          MobileHabitMomentumPanel(habit: habit, stats: detail.stats)
+          if let milestone = habit.milestone {
+            Divider()
+            MobileHabitMilestoneProgressView(
+              milestone: milestone, frequencyType: habit.frequencyType,
+              tint: habit.tileTint, style: .detail)
+          }
+        }
+        .padding(LorvexDesign.Spacing.l)
+        .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+        // Daily marks are already visible and selectable in the check-in card.
+        if HabitRhythmStrip.granularity(forFrequencyType: habit.frequencyType) != .day {
+          MobileHabitRhythmPanel(habit: habit, stats: detail.stats, timeZone: productTimeZone)
+        }
         MobileHabitHeatmapPanel(habit: habit, detail: detail, timeZone: productTimeZone)
       } else {
         MobileSkeletonRows(count: 3, showsTrailingDetail: true)
@@ -67,8 +80,6 @@ private struct MobileHabitMomentumPanel: View {
         }
       }
     }
-    .padding(LorvexDesign.Spacing.l)
-    .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
     .accessibilityElement(children: .combine)
     .accessibilityLabel(momentumAccessibilityLabel)
     .accessibilityIdentifier("mobileHabits.detail.momentum")
@@ -105,7 +116,7 @@ private struct MobileHabitMomentumPanel: View {
         .font(LorvexDesign.Typography.primaryEmphasis)
       Text(periodCaption)
         .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.primary.opacity(0.68))
     }
   }
 
@@ -175,10 +186,10 @@ private struct MobileHabitMomentumPanel: View {
   {
     let label = Text(title)
       .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Color.primary.opacity(0.68))
     let reading = Text(value)
       .font(LorvexDesign.Typography.primaryEmphasis)
-      .foregroundStyle(tint)
+      .foregroundStyle(tint.mix(with: .primary, by: 0.38))
       .monospacedDigit()
     switch layout {
     case .column:
@@ -293,7 +304,7 @@ private struct MobileHabitMomentumDial: View {
             .minimumScaleFactor(0.7)
           Text("/\(required)")
             .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.primary.opacity(0.68))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)

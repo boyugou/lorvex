@@ -731,6 +731,25 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · Correcting a habit on iPhone and iPad
+
+1. Opening a habit should answer “Did I log yesterday?” before asking for
+   a change. A tap selects one of seven dates. Only the actions below it
+   write a record. Use the habit's icon and name to identify the page and
+   keep Edit beside them. Group streaks and the milestone below the actions.
+   Weekly and monthly summaries still show longer runs of periods.
+2. The first pass crowded the date labels at large text sizes. Give each
+   date at least 44 points, switch to a date menu where the row cannot fit,
+   and move the cue below the actions at accessibility sizes. Show a mark
+   for completion, a partial ring for a tally and a distinct skip symbol.
+   The minus button always removes one, even after lowering a goal.
+
+Use Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+and [Steppers](https://developer.apple.com/design/human-interface-guidelines/steppers)
+guidance. Compare the sample habit at `lorvex://firsthabit` in the local
+captures under `.build/habits/before`, `.build/habits/build1` and
+`.build/habits/final`. Reproduce both corrections with `HabitDayTests`.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

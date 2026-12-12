@@ -59,7 +59,7 @@ extension ListHabitToolCatalog {
   static let adjustHabitCompletionTool = Tool(
     name: "adjust_habit_completion",
     title: "Adjust Habit Completion",
-    description: "Increment or decrement the completion count for an accumulative habit (target_count > 1) on a date (defaults to today). Positive delta adds completions, negative removes them; the resulting count is clamped to [0, target_count]. A delta of 0 toggles the day: a day at target is cleared, and any other day is filled to target_count. For binary (target_count = 1) habits prefer complete_habit / uncomplete_habit. Returns the full updated habit, including completions_today reflecting the new count and reached_milestone (the milestone a positive adjust just crossed, or null).",
+    description: "Increment or decrement the completion count for an accumulative habit (target_count > 1) on a date (defaults to today). Add up to the target or subtract down to zero. If a goal was lowered, adding preserves an existing higher count and subtracting removes only the requested amount. A delta of 0 toggles the day: a day at target is cleared, and any other day is filled to target_count. For binary (target_count = 1) habits prefer complete_habit / uncomplete_habit. Returns the full updated habit, including completions_today reflecting the new count and reached_milestone (the milestone a positive adjust just crossed, or null).",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -75,7 +75,7 @@ extension ListHabitToolCatalog {
         "delta": .object([
           "type": .string("integer"),
           "description": .string(
-            "Completions to add (positive) or remove (negative); the new count is clamped to [0, target_count]"),
+            "Add completions up to the target (positive), remove down to zero (negative), or toggle (zero)"),
         ]),
       ]),
       "required": .array([.string("id"), .string("delta")]),

@@ -7,6 +7,7 @@ struct TaskDetailView: View {
   @Environment(\.openWindow) var openWindow
 
   @FocusState var titleFieldFocused: Bool
+  @State var editHistoryTask: LorvexTask?
 
   var body: some View {
     Group {
@@ -39,6 +40,9 @@ struct TaskDetailView: View {
     // workspace (Today / Calendar / …). The standalone task-detail window (the
     // `.taskDetail` `Window` scene in `lorvexWorkspaceScenes`) supplies its own
     // static "Task Detail" title from the scene initializer, so this view adds none.
+    .sheet(item: $editHistoryTask) { task in
+      AssistantTaskEdits(store: store, taskID: task.id)
+    }
     .onAppear {
       store.syncSelectedTaskDraft()
       Task { await store.loadSelectedTaskDetail() }

@@ -799,6 +799,28 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · Inspecting an assistant edit on Mac
+
+From a task, open the most recent edit for that task. From Settings,
+let the person choose a task before revealing previous values. Use the
+task's current title and the local timestamp. Only one comparison is
+open. Reserve a consistent column on each side of the arrow for earlier
+and assistant values. Notes wrap in place.
+
+1. The first render gave the historical priority the same weight as a
+   later manual correction. Dim the pair that will stay untouched and
+   keep the actual current value in primary ink with a lock and words.
+2. In the second render a changed date, time block, length and later
+   priority fit together in a 570 × 480 pt sheet. Keep Undo below the
+   comparison. Replace it with the outcome, leaving locked fields visible.
+   A stale review loses its action and the refresh button stays in place.
+
+Checked English and Simplified Chinese in light and dark appearances,
+including a cross-day reschedule. Exercised successful and stale restores
+with isolated records. See Apple's [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo.md)
+and [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md)
+guidance, consulted 2026-12-12.
+
 ### 2026-12-12 · Reviewing assistant drafts on Mac
 
 One quiet entry below today's commitments or below Quick Add in All Tasks

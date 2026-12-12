@@ -376,6 +376,12 @@ extension StubCoreService {
   func exportCalendarICS(from: String?, to: String?) async throws -> String {
     throw unsupportedStubCoreOperation()
   }
+  func previewAssistantEdit(id: String) async throws -> AssistantTaskEdit {
+    try await preview.previewAssistantEdit(id: id)
+  }
+  func undoAssistantEdit(_ reviewed: AssistantTaskEdit) async throws -> UndoAIChangeResult? {
+    try await preview.undoAssistantEdit(reviewed)
+  }
   func undoAIChange(changelogID: String) async throws -> UndoAIChangeResult {
     try await preview.undoAIChange(changelogID: changelogID)
   }

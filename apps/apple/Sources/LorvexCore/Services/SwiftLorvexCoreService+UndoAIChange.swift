@@ -7,16 +7,22 @@ extension SwiftLorvexCoreService {
   public func undoAIChange(changelogID: String) async throws -> UndoAIChangeResult {
     try withWrite { db, hlc, deviceId in
       let change = try Self.recordedUpdate(db, changelogID: changelogID)
-      switch change.kind {
-      case .task:
-        return try self.undoTaskUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
-      case .taskDeferral:
-        return try self.undoTaskDeferral(
-          db, hlc: hlc, deviceId: deviceId, taskID: change.entityID,
-          before: change.before, after: change.after)
-      case .calendarEvent:
-        return try self.undoCalendarEventUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
-      }
+      return try applyUndo(db, hlc: hlc, deviceId: deviceId, change: change)
+    }
+  }
+
+  func applyUndo(
+    _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate
+  ) throws -> UndoAIChangeResult {
+    switch change.kind {
+    case .task:
+      return try self.undoTaskUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
+    case .taskDeferral:
+      return try self.undoTaskDeferral(
+        db, hlc: hlc, deviceId: deviceId, taskID: change.entityID,
+        before: change.before, after: change.after)
+    case .calendarEvent:
+      return try self.undoCalendarEventUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
     }
   }
 
@@ -94,7 +100,7 @@ extension SwiftLorvexCoreService {
 
   // MARK: - The recorded change
 
-  private struct RecordedUpdate {
+  struct RecordedUpdate {
     enum Kind {
       case task, taskDeferral, calendarEvent
 
@@ -116,7 +122,7 @@ extension SwiftLorvexCoreService {
   /// The change `changelogID` recorded, with the item as it was before and after. Anything else
   /// (no such row, another kind of change, no snapshot, a snapshot too large to be kept whole) is
   /// a refusal that says why.
-  private static func recordedUpdate(_ db: Database, changelogID: String) throws -> RecordedUpdate {
+  static func recordedUpdate(_ db: Database, changelogID: String) throws -> RecordedUpdate {
     guard
       let row = try Row.fetchOne(
         db,
@@ -162,7 +168,7 @@ extension SwiftLorvexCoreService {
 
   /// One field (or a group that only makes sense together) an undo can restore: its wire name, the
   /// keys it reads in the recorded JSON, and how a restore writes it into the update's input.
-  private struct UndoableField<Input>: Sendable {
+  struct UndoableField<Input>: Sendable {
     var name: String
     var keys: [String]
     var restore: @Sendable (_ before: [String: JSONValue], _ input: inout Input) -> Void
@@ -237,7 +243,7 @@ extension SwiftLorvexCoreService {
     return .clear
   }
 
-  private static let undoableTaskFields: [UndoableField<TaskUpdateInput>] = [
+  static let undoableTaskFields: [UndoableField<TaskUpdateInput>] = [
     UndoableField(name: "title", keys: ["title"]) { before, input in
       if let title = text(before["title"]) { input.title = .set(title) }
     },

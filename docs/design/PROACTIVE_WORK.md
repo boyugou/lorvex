@@ -71,6 +71,28 @@ shell access remain outside this boundary.
   suppression ledger. These are initial noise and retention limits, not
   collection targets. A full queue refuses more offers without eviction.
 
+## When trust breaks
+
+Suppose Wednesday becomes Thursday. Start at the task. A person should
+be able to tell what the assistant changed, what stayed theirs, and what
+one click would put back. The Mac task menu opens the latest recorded
+edit for that task. Settings offers a cross-task view on demand. A quiet
+assistant leaves nothing to clear. The history lives on the Mac that
+recorded the edit. Undo changes the underlying task and can sync normally.
+
+A task suggestion and a recorded edit have different consequences.
+Rejecting a draft leaves existing work alone. Undo restores eligible
+fields on an existing task. A lock marks the value that stays, whether
+because it changed later or because the original operation is outside
+the restore contract. Only a valid historical comparison can lead to a
+restore. If a second window changes the task after preview, review again.
+
+History has limits. It identifies assistant writes, without reliably
+identifying a client or its motivation. Never infer an explanation from
+the title, show a technical tool call as a reason, or suggest an undo
+for an external effect such as a sent invitation. Task creation, event
+changes and batch jobs are outside this first Mac review surface.
+
 ## What a longer-running agent still needs
 
 1. **Withdraw stale evidence.** A stable reference currently suppresses
@@ -84,9 +106,8 @@ shell access remain outside this boundary.
    scoped lookup with pause and revocation per source. A repeating approval
    applies to that series only. Repeated acceptance must never silently
    grant write authority.
-3. **Make mistakes cheap.** Provide recent assistant changes with the
-   previous value and a safe undo that protects subsequent human edits.
-   Distinguish “already done” from “stop suggesting this kind of work”
+3. **Make corrections meaningful.** Distinguish “already done” from
+   “stop suggesting this kind of work”
    before learning a lasting preference. A dismissal is ambiguous.
 4. **Cross-device review.** Syncing private inferences by default would
    change the privacy promise. A future opt-in design needs duplicate-safe

@@ -8,6 +8,12 @@ extension SettingsView {
   var mcpSection: some View {
     Group {
       SettingsAssistantConnectSection()
+      Section {
+        Button { showingAssistantEdits = true } label: {
+          Label(AssistantEditCopy.title, systemImage: "clock.arrow.circlepath")
+        }
+        .accessibilityIdentifier("settings.assistantEdits")
+      }
       SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
       SettingsMCPConnectionPanel(setup: MCPClientSetup.current())
     }

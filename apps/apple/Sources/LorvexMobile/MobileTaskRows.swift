@@ -37,6 +37,7 @@ struct MobileTaskRow: View, Equatable {
   var chips: [LorvexTaskRowChip] = []
   /// See ``MobileTaskRowContent/searchMatch``.
   var searchMatch: LorvexTaskSearchMatch? = nil
+  var searchQuery = ""
   /// See ``MobileTaskRowContent/timeZone``.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
@@ -47,7 +48,8 @@ struct MobileTaskRow: View, Equatable {
       MobileTaskRowContent(
         task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
         timeLabel: timeLabel, timeIsRunning: timeIsRunning, chips: chips,
-        searchMatch: searchMatch, timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured
+        searchMatch: searchMatch, searchQuery: searchQuery,
+        timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured
       )
       .equatable()
     }
@@ -89,6 +91,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// (``LorvexTask/searchMatch(for:visibleTagCount:)``), quoted under the
   /// title. `nil` outside a search and for a task whose title explains it.
   var searchMatch: LorvexTaskSearchMatch? = nil
+  var searchQuery = ""
   /// The zone the due facts count days in: the product time zone the host
   /// reads from the environment (`lorvexProductTimeZone`), so they agree with
   /// the lists the product's logical day builds. A stored
@@ -119,9 +122,9 @@ struct MobileTaskRowContent: View, Equatable {
       }
 
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(userContent: task.title)
+        Text(userContent: task.title, matching: searchQuery)
           .font(isFeatured ? LorvexDesign.Typography.leadTitle : .body)
-          .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+          .foregroundStyle(isDormant ? AnyShapeStyle(LorvexDesign.Palette.taskMetadata) : AnyShapeStyle(.primary))
           .strikethrough(isInactive, color: .secondary)
           .lineLimitUnlessAccessibilitySize(2)
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
@@ -186,7 +189,7 @@ struct MobileTaskRowContent: View, Equatable {
       Text(MobileTaskDisplayText.blocked)
     }
     .font(.caption2)
-    .foregroundStyle(.secondary)
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
     .padding(.horizontal, LorvexDesign.Spacing.sm)
     .padding(.vertical, LorvexDesign.Spacing.xxs)
     .background(Color.secondary.opacity(0.12), in: Capsule())
@@ -202,7 +205,10 @@ struct MobileTaskRowContent: View, Equatable {
     if timeLabel == nil, let minutes = task.estimatedMinutes {
       parts.append(LorvexDurationFormat.minutes(minutes))
     }
-    parts.append(contentsOf: task.tags.prefix(Self.visibleTagCount))
+    for tag in task.tags.prefix(Self.visibleTagCount) {
+      // In a mixed search result a bare tag can look like a list name.
+      parts.append(searchQuery.isEmpty || tag.hasPrefix("#") ? tag : "#" + tag)
+    }
     return parts
   }
 
@@ -277,7 +283,8 @@ struct MobileActionTaskRow: View {
       MobileTaskRow(
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
         timeIsRunning: timeIsRunning, chips: chips,
-        searchMatch: task.mobileSearchMatch(for: searchQuery), timeZone: productTimeZone, rowDay: rowDay, isFeatured: isFeatured
+        searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery,
+        timeZone: productTimeZone, rowDay: rowDay, isFeatured: isFeatured
       )
       .equatable()
     }

@@ -26,7 +26,7 @@ public struct LorvexSearchExcerptLine: View {
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
     }
     .font(LorvexDesign.Typography.tertiaryText)
-    .foregroundStyle(.secondary)
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
   }
 
   private var excerpt: AttributedString {

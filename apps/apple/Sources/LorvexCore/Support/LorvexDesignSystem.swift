@@ -61,6 +61,25 @@ extension LorvexDesign {
     /// Low priority: the neutral ring, quieter.
     public static let priorityLow: Color = Color.secondary.opacity(0.5)
 
+    /// Footnote-sized task metadata needs more contrast than iOS secondary
+    /// labels provide on grouped backgrounds. Preserve the platform label
+    /// on other systems and the primary text color of the current appearance.
+    #if os(iOS)
+      public static let taskMetadata = Color.primary.opacity(0.68)
+    #else
+      public static let taskMetadata = Color.secondary
+    #endif
+
+    /// Keep the hue of the status icon but draw small text closer to
+    /// the label color, darkening in light mode and lifting it in dark mode.
+    public static func taskMetadataTint(_ tint: Color) -> Color {
+      #if os(iOS)
+        tint.mix(with: .primary, by: 0.36)
+      #else
+        tint
+      #endif
+    }
+
     // MARK: Severity — system state in Settings, diagnostics, editors, banners.
 
     public static let neutral: Color = .secondary

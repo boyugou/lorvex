@@ -13,8 +13,8 @@ import SwiftUI
 public struct MobileStoreTasksHomeView: View {
   @Bindable var store: MobileStore
   @State private var searchQuery = ""
-  @State private var searchResults = MobileTaskWorkspacePage.empty
-  @State private var isSearching = false
+  @State private var search = MobileHomeTaskSearch()
+  @State private var expandedListQuery: String?
   /// Counts for the smart-collection cards and the Completed / Cancelled rows,
   /// keyed by the scope's description.
   @State private var smartCounts: [String: Int] = [:]
@@ -39,8 +39,13 @@ public struct MobileStoreTasksHomeView: View {
 
   private var hasQuery: Bool { !trimmedQuery.isEmpty }
 
+  private var searchKey: MobileHomeTaskSearch.Key {
+    .init(query: trimmedQuery, revision: store.taskWorkspaceRevision)
+  }
+
   public var body: some View {
-    Group {
+    let request = search.request(for: searchKey)
+    return Group {
       if hasQuery {
         searchResultsList
       } else {
@@ -48,7 +53,12 @@ public struct MobileStoreTasksHomeView: View {
       }
     }
     .navigationTitle(MobileDestination.tasks.title)
-    .mobileTaskSearch(text: $searchQuery)
+    #if os(iOS)
+      // A large title can linger at the leading screen edge behind the
+      // search toolbar, or reserve a blank line after returning from a list.
+      .navigationBarTitleDisplayMode(hasQuery ? .inline : .automatic)
+    #endif
+    .mobileTaskSearch(text: $searchQuery, includesLists: true)
     #if DEBUG
       .onAppear {
         if let query = MobileSearchDebugState.takeInitialQuery(for: .tasks) {
@@ -87,20 +97,18 @@ public struct MobileStoreTasksHomeView: View {
       await reloadSmartCounts()
       await store.loadArchivedLists()
     }
-    .task(id: "\(searchQuery)|\(store.taskWorkspaceRevision)") {
-      guard hasQuery else {
-        searchResults = .empty
-        isSearching = false
-        return
+    .onChange(of: trimmedQuery) { _, query in
+      expandedListQuery = nil
+      if query.isEmpty { search = MobileHomeTaskSearch() }
+    }
+    .task(id: request) {
+      guard let request else { return }
+      if request.offset == 0 {
+        guard await LorvexSearchDebounce.shouldSearch(request.key.query) else { return }
       }
-      isSearching = true
-      guard await LorvexSearchDebounce.shouldSearch(searchQuery) else { return }
-      let results = await store.taskWorkspacePage(scope: .all, query: searchQuery)
-      // A newer query or revision cancels this search without awaiting it; its
-      // late reply must not replace the newer results.
+      let result = await store.homeTaskSearchPage(query: request.key.query, offset: request.offset)
       guard !Task.isCancelled else { return }
-      searchResults = results
-      isSearching = false
+      search.receive(result, for: request, current: searchKey)
     }
     .sheet(isPresented: $isShowingCreateList) {
       MobileStoreCreateListSheet(store: store, isPresented: $isShowingCreateList)
@@ -243,6 +251,7 @@ public struct MobileStoreTasksHomeView: View {
         HStack(spacing: LorvexDesign.Spacing.s) {
           Text(String(localized: "destination.lists", defaultValue: "Lists", table: "Localizable", bundle: MobileL10n.bundle))
             .font(LorvexDesign.Typography.pageLabel)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
             .layoutPriority(1)
           Spacer(minLength: 0)
           Button {
@@ -397,22 +406,99 @@ public struct MobileStoreTasksHomeView: View {
   // MARK: - Search results
 
   private var searchResultsList: some View {
-    List {
-      if isSearching && searchResults.tasks.isEmpty {
-        MobileSkeletonRows(count: 5)
-      } else if searchResults.tasks.isEmpty {
-        MobileEmptyState.search(text: searchQuery)
-      } else {
-        ForEach(searchResults.tasks) { task in
-          MobileActionTaskRow(
-            task: task,
-            isBlocked: searchResults.blockedTaskIDs.contains(task.id),
-            isMutating: store.taskIsMutating(task.id),
-            actions: store.rowActions(for: task.id),
-            searchQuery: trimmedQuery
-          )
+    let lists = MobileHomeTaskSearch.matchingLists(userLists, query: trimmedQuery)
+    let page = search.results(for: searchKey)
+    // Two destinations leave the first task in reach above the keyboard.
+    let previewCount = 2
+    let showAll = expandedListQuery == trimmedQuery
+    return List {
+      if !lists.isEmpty {
+        Section {
+          ForEach(lists.prefix(showAll ? lists.count : previewCount)) { list in
+            NavigationLink(value: MobileRoute.tasksScope(.list(list.id))) {
+              MobileListCatalogRow(list: list, searchQuery: trimmedQuery)
+            }
+            .swipeActions(edge: .leading, allowsFullSwipe: false) {
+              captureButton(list).tint(.accentColor)
+            }
+            .contextMenu { captureButton(list) }
+            .accessibilityIdentifier("mobileTasks.search.list.\(list.id)")
+          }
+        } header: {
+          if lists.count > previewCount {
+            Button {
+              lorvexAnimated(LorvexDesign.Motion.quick) {
+                expandedListQuery = showAll ? nil : trimmedQuery
+              }
+            } label: {
+              HStack {
+                Text(MobileDestination.lists.title)
+                Text(lists.count, format: .number).monospacedDigit()
+                Spacer()
+                Text(showAll ? MobileTodayCalmCopy.briefingLess : MobileTodayCalmCopy.briefingMore)
+                  .foregroundStyle(.tint)
+                MobileFoldChevron(isExpanded: showAll)
+              }
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+            .lorvexFoldState(isExpanded: showAll)
+            .accessibilityIdentifier("mobileTasks.search.moreLists")
+          } else {
+            Text(MobileDestination.lists.title)
+              .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          }
         }
       }
+      if let page {
+        ForEach(MobileTaskWorkspaceStatus.allCases) { status in
+          let rows = page.tasks.filter(status.includes)
+          if !rows.isEmpty {
+            Section {
+              ForEach(rows) { task in
+                MobileActionTaskRow(
+                  task: task,
+                  isBlocked: page.blockedTaskIDs.contains(task.id),
+                  isMutating: store.taskIsMutating(task.id),
+                  actions: store.rowActions(for: task.id),
+                  searchQuery: trimmedQuery
+                )
+              }
+            } header: {
+              Text(searchSectionTitle(status))
+                .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+            }
+          }
+        }
+      }
+      if search.failed(for: searchKey) {
+        Button(String(localized: "common.try_again", defaultValue: "Try Again",
+          table: "Localizable", bundle: MobileL10n.bundle)) { search.retry() }
+      } else if search.request(for: searchKey) != nil {
+        if page == nil && lists.isEmpty {
+          MobileSkeletonRows(count: 3)
+        } else {
+          ProgressView().frame(maxWidth: .infinity)
+        }
+      } else if page?.nextOffset != nil {
+        Button(String(localized: "tasks.results.load_more", defaultValue: "Load More",
+          table: "Localizable", bundle: MobileL10n.bundle)) { search.loadMore() }
+          .accessibilityIdentifier("mobileTasks.search.moreTasks")
+      } else if lists.isEmpty && page?.tasks.isEmpty == true && store.lists != nil {
+        MobileEmptyState.search(text: trimmedQuery)
+      }
+    }
+    .scrollDismissesKeyboard(.interactively)
+  }
+
+  private func searchSectionTitle(_ status: MobileTaskWorkspaceStatus) -> String {
+    switch status {
+    case .open: MobileDestination.tasks.title
+    case .someday: MobileTasksScope.someday.displayTitle(store: store)
+    case .completed: MobileTasksScope.completed.displayTitle(store: store)
+    case .cancelled: MobileTasksScope.cancelled.displayTitle(store: store)
     }
   }
 

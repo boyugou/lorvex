@@ -8,6 +8,7 @@ import SwiftUI
 /// list a row is.
 struct MobileListCatalogRow: View {
   let list: LorvexList
+  var searchQuery = ""
 
   private var tileTint: Color { Color(lorvexHex: list.color) ?? LorvexDesign.Palette.accent }
 
@@ -15,21 +16,22 @@ struct MobileListCatalogRow: View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       MobileIconTile(icon: list.icon, fallback: "tray.fill", tint: tileTint, size: 30)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(userContent: list.displayName)
+        Text(userContent: list.displayName, matching: searchQuery)
           .font(.body)
-          .lineLimit(2)
+          .lineLimitUnlessAccessibilitySize(2)
         if let description = list.description, !description.isEmpty {
-          Text(userContent: description)
+          Text(userContent: description, matching: searchQuery)
             .font(.footnote)
-            .foregroundStyle(.secondary)
-            .lineLimit(2)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+            .lineLimitUnlessAccessibilitySize(2)
         }
       }
       Spacer(minLength: LorvexDesign.Spacing.s)
       if list.openCount > 0 {
         Text("\(list.openCount)")
           .font(.subheadline.monospacedDigit())
-          .foregroundStyle(.secondary)
+          .fixedSize()
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
           .accessibilityLabel(
             String(
               localized: "today.metrics.open_tasks.a11y",

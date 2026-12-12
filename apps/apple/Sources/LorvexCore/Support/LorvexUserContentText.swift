@@ -58,6 +58,15 @@ extension Text {
     self = Text(verbatim: content).userContentTypesetting(content)
   }
 
+  /// User text in a searchable row. Ordinary rows skip rich text construction.
+  public init(userContent content: String, matching query: String) {
+    if query.isEmpty {
+      self.init(userContent: content)
+    } else {
+      self.init(userContent: content.highlightingSearchTerms(query))
+    }
+  }
+
   /// Rich `content`, written by the user or the assistant, typeset by the
   /// rules of its own script rather than the interface language's
   /// (``LorvexUserContentTypesetting``).

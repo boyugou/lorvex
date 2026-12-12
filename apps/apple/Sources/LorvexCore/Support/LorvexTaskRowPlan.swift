@@ -61,7 +61,7 @@ public struct LorvexTaskRowPlanLine: View {
   public var body: some View {
     LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xxs) {
       Text(plan.work)
-        .foregroundStyle(plan.sharesDeadline ? deadlineStyle : AnyShapeStyle(.secondary))
+        .foregroundStyle(plan.sharesDeadline ? deadlineStyle : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
         .fixedSize(horizontal: false, vertical: true)
       if let deadline = plan.deadline {
         Text(deadline).foregroundStyle(deadlineStyle).fixedSize(horizontal: false, vertical: true)
@@ -76,7 +76,9 @@ public struct LorvexTaskRowPlanLine: View {
   }
 
   private var deadlineStyle: AnyShapeStyle {
-    if plan.overdue { return AnyShapeStyle(LorvexDesign.Palette.overdue) }
-    return plan.dueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon) : AnyShapeStyle(.secondary)
+    if plan.overdue { return AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue)) }
+    return plan.dueSoon
+      ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
+      : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
   }
 }

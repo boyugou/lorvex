@@ -158,10 +158,13 @@ predict a phone's.
 
 The Mac probe measures the main window the same way. With the DEBUG launch
 argument `-uiPreviewFrameProbe <scenario>[:<workspace>]` beside `--ui-preview`,
-the app opens the preview window, brings it in front without activating the
-app, closes the window its own scene opened at launch, drives one scenario
+the app takes the window that its own scene opened, gives it the tour's size,
+brings it in front without activating the app, drives one scenario
 (`workspaces`, `sidebar`, `inspector`, `complete`, `capture`) through the
-store and the split view, and prints one `FRAMEPROBE` line per step;
+store and the split view, and prints one `FRAMEPROBE` line per step. The
+window's view options are a new install's (All Tasks as a list with History
+collapsed, Calendar by week), because a `--ui-preview` run reads them from the
+settings it empties at launch;
 `script/macos_responsiveness.sh` builds with the optimizer on, runs each
 scenario in a process of its own, and prints the median and the worst of every
 measure. A step is the 0.7 s after its action. `response_ms` is the first
@@ -169,24 +172,34 @@ unbroken stretch of main-thread work from the action on, during which nothing
 new is drawn; `busy_ms` and `worst_busy_ms` are the total and the longest
 stretch of main-thread work, counted from the run loop waking to its next wait
 so that layout and the Core Animation commit are inside it; `late_frames` and
-`worst_frame_ms` are the display-link gaps beyond one and a half refresh
-intervals and the longest gap. The window has to be on screen: a covered
+`worst_frame_ms` are the display-link gaps beyond one and a half frame
+intervals and the longest gap. The interval is the one the display link kept
+during the run (`hz`, from the median gap), because the system can offer a
+window fewer frames than its display's fastest rate: a 120 Hz display has
+been seen to give this window 60. The window has to be on screen: a covered
 window draws no frames, and the script fails a run that reports `visible=0`.
-The numbers are the Mac's own, at its display's refresh rate (`hz`), and they
-rise when anything else is building or testing on the Mac, so compare two
-builds by running them in turn. A step that awaits the store first
+The numbers are the Mac's own, and they rise when anything else is building
+or testing on the Mac, so compare two builds by running them in turn. A step that awaits the store first
 (`complete`, `capture`) reports a `response_ms` near zero, because the main
 thread is free while the write runs; read its `worst_busy_ms` and
-`worst_frame_ms` instead. The `tasks` scenarios run with the History section
-open, as the preview window shows that workspace.
+`worst_frame_ms` instead.
 
-A `--ui-preview` run has two main windows unless one is closed: the window the
-app's scene opens at launch and the preview window, both drawing the same
-store, so each change to the store is laid out twice. The frame probe closes
-the first. `-uiPreviewResponse` on the tour keeps both and needs neither on
-screen; it reports main-thread CPU and the largest gap between timer ticks,
-which rank changes against each other but are neither frame times nor one
-window's cost.
+The probe measures one window, the scene's own, because every window that
+shows a store lays out each change to it. A window that was closed was
+measured to keep doing so, which is why the probe does not open a window of
+its own and close the scene's. The tour opens a preview window beside the scene's, so
+`-uiPreviewResponse` on the tour measures two; it needs neither on screen and
+reports main-thread CPU and the largest gap between timer ticks, which rank
+changes against each other but are neither frame times nor one window's cost.
+
+Each step is also a point of interest (`frameprobe.step`, with the step's
+name), so a recording of a probe run can be read step by step. Record one with
+`xcrun xctrace record --template 'Time Profiler' --output <file>.trace --launch
+-- <built LorvexApple> --ui-preview -uiPreviewPlannedDay -uiPreviewFrameProbe
+<scenario>`, then export the `os-signpost` table for the time of each step and
+the `time-profile` table for the samples between two of them. Main-thread CPU
+from the samples moves far less than the probe's wall-clock figures when
+other work shares the Mac.
 
 To see what that main-thread work is, launch the installed app with a test's
 arguments through `xcrun simctl launch`, then record it with

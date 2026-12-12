@@ -8,6 +8,7 @@ extension MobileStore {
     applyPendingIntentHandoff()
     await refresh()
     #if DEBUG
+      restoreSuggestionReceiver()
       await refreshSharedSuggestions()
     #endif
   }

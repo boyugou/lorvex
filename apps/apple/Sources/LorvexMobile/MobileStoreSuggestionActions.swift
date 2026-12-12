@@ -66,7 +66,12 @@ extension MobileStore {
     ) async -> MobileSuggestionOutcome {
       guard !sharedReviewBusy, !DatabaseSuspension.isSuspended, !isDataImportRunning else { return .failed }
       sharedReviewBusy = true
-      defer { sharedReviewBusy = false }
+      defer {
+        sharedReviewBusy = false
+        let waiters = reviewWaiters
+        reviewWaiters.removeAll()
+        for waiter in waiters { waiter.resume() }
+      }
       do {
         let update = try await operation()
         guard sharedReview === session else { return .stale }
@@ -102,7 +107,7 @@ extension MobileStore {
       } catch {
         guard sharedReview === session else { return .stale }
         if error as? ProposalCommitError == .accountChanged {
-          disconnectSharedReview()
+          detachSharedReview()
         }
         await presentUserFacingError(error)
         return .failed

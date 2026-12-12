@@ -9,17 +9,26 @@
       -> (SharedSuggestionReview, @Sendable () async throws -> Void)
     {
       let source = try SwiftLorvexCoreService.inMemory()
-      let zone = PreviewZone()
+      let receiver = try store.enableProposalReceiver(scope: PreviewZone.alertScope, alerts: .titles)
+      let zone = try PreviewZone(generation: receiver.generation, create: true)
       _ = try source.enableProposalSource(scope: zone.scope)
       _ = try await source.proposeTaskForMcp(draft: .init(title: "Collect the print samples"),
         reason: "The studio confirmed the proofs are ready.", reference: "sample-prints")
       let publisher = ProposalPublisher(commit: .init(zone: zone), store: source)
-      let session = SharedSuggestionReview(
-        queue: .init(commit: .init(zone: zone), store: store, sharingID: UUID()),
-        read: { await zone.pending() })
+      guard let session = try reopen(zone: zone, store: store, read: { await zone.pending() }) else {
+        throw ProposalCheckpointError.changed
+      }
       return (session, {
         for item in try publisher.publications() { _ = try await publisher.refresh(item) }
       })
+    }
+
+    /// A launch by SpringBoard has none of Xcode's arguments. Require
+    /// both the existing receiver and its separate synthetic server.
+    public static func reopenPreview(store: SwiftLorvexCoreService) throws -> SharedSuggestionReview? {
+      guard let receiver = try store.proposalReceiver(), receiver.scope == PreviewZone.alertScope else { return nil }
+      let zone = try PreviewZone(generation: receiver.generation, create: false)
+      return try reopen(zone: zone, store: store, read: { await zone.pending() })
     }
 
     /// A disposable single-offer server. Use the real publisher, decision
@@ -45,9 +54,42 @@
   }
 
   private actor PreviewZone: ProposalZone {
-    let scope = "simulator"
-    private var view: ProposalSnapshot?
-    private var entities: [SyncEnvelope] = []
+    static let alertScope = SyncRecordName.opaque(entityType: "proposal-simulator", entityId: "notification")
+    nonisolated let scope: String
+    private struct Server: Codable {
+      var view: ProposalSnapshot?
+      var entities: [SyncEnvelope] = []
+    }
+    private let file: URL?
+    private var server: Server
+    private var view: ProposalSnapshot? { server.view }
+    private var entities: [SyncEnvelope] { server.entities }
+
+    init() {
+      scope = "simulator"
+      file = nil
+      server = Server()
+    }
+
+    /// Only synthetic sample data lives in this simulator-only file.
+    /// Keep it separate from the receiver and atomically replace the whole
+    /// server image so an app kill cannot split a task from its decision.
+    init(generation: UUID, create: Bool) throws {
+      scope = Self.alertScope
+      let directory = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask,
+        appropriateFor: nil, create: true)
+      let url = directory.appendingPathComponent("offer-simulator-" + generation.uuidString)
+      file = url
+      if create {
+        server = Server()
+        try JSONEncoder().encode(server).write(to: url, options: .withoutOverwriting)
+      } else {
+        let loaded = try JSONDecoder().decode(Server.self, from: Data(contentsOf: url))
+        guard loaded.view == nil || loaded.view?.scope == Self.alertScope else { throw ProposalCheckpointError.invalid }
+        try loaded.view?.record.validate()
+        server = loaded
+      }
+    }
     private var interrupt = false
 
     func pending() -> [ProposalSnapshot] {
@@ -67,8 +109,10 @@
 
     func saveAtomically(_ change: ProposalChange) throws {
       try change.check(current: view, now: Date())
-      view = ProposalSnapshot(record: change.record, tag: UUID().uuidString, scope: scope)
-      entities = change.entities
+      let next = Server(view: ProposalSnapshot(record: change.record, tag: UUID().uuidString, scope: scope),
+        entities: change.entities)
+      if let file { try JSONEncoder().encode(next).write(to: file, options: .atomic) }
+      server = next
     }
 
     func fetchEntities(_ keys: [String]) throws -> [SyncEnvelope] {

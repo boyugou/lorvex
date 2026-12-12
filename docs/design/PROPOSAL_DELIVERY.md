@@ -52,7 +52,14 @@ an empty sample store and launch using `-setupCompleted YES`,
 finishes, send the app to the background. The sample publisher releases
 one new offer. SpringBoard presents a real local notification. Long press
 to choose Add to Inbox or Decline, or tap the banner to open the editor.
-The simulator's in-memory publisher and receiver cannot survive app exit.
+For the cold-launch cases, use `testColdReviewFromSystemSuggestionBanner`,
+`testColdAddFromSystemSuggestionBanner` and `testColdDeclineFromSystemSuggestionBanner`.
+Each test terminates only the sample app
+after delivery. The notification must start a fresh process with no Xcode
+launch arguments. The simulator keeps the synthetic server image separate
+from the receiver, in an atomic file in Caches named for the opt-in
+generation. An absent file cannot bootstrap a new server or grant. No
+CloudKit access occurs on the simulator.
 
 The device maintains one outstanding alert and a baseline of pending IDs,
 scoped to the private zone and sharing generation. The OS request gets a
@@ -66,8 +73,36 @@ Inbox with no hidden fields. Both the receiver and the commit path recheck
 the decision. Revoking alerts removes pending and delivered requests.
 
 Only the simulator launch fixture enables this experiment. Shipping still
-requires a persistent session on cold launch, notification preferences,
-real background discovery, and verification with physical devices.
+requires a live mobile account and zone resolver, notification preferences,
+real background discovery and verification with physical devices.
+
+## Reopening a receiver
+
+An explicit opt-in stores an opaque account and zone scope, a new random
+sharing generation, the local alert preference and the database instance
+identity in one device-only row. This grant is independent of Mac publishing.
+A launch can look it up but cannot create it. Never take a zone or an
+account identifier from a notification. A different database instance,
+scope or generation invalidates the action. Revocation clears local decision
+receipts for that generation in the same database transaction. A stale actor
+cannot insert a new receipt after revocation or apply an old response to
+a new workspace. As with any remote write, revocation cannot recall a
+request the server has already received. An account notification alone
+hides cards and withdraws alerts. It does not erase pending work because
+the same person may be reauthenticating. Reconnecting requires the same
+verified scope. Explicit opt-out invalidates the grant and decisions.
+
+The signed Mac Development probe now closes a disk receiver after reading
+a revised proposal. It reopens the database, reconstructs the same receiver
+against the authenticated zone, accepts once, verifies one task, and
+verifies revocation prevents reconnecting. The December 12 run passed
+and removed the temporary zone. The mobile experiment can reopen only a
+synthetic simulator receiver. It has no background CloudKit connection.
+A background action arriving during an activation refresh waits for that
+refresh and rechecks the active session and ticket before acting.
+A cold launch has to fetch the authorized offer again. It cannot queue
+an unseen draft while offline. A warm receiver that already has the draft
+can still stage a decision offline.
 
 ## What the person should be able to do
 
@@ -146,7 +181,7 @@ preference would both expose local data and preserve the race.
 The signed macOS Debug app accepts `--probe-shared-proposals` before its
 normal bootstrap. It requires an explicit **Development** entitlement. It
 uses the app's private database, a fresh `LorvexProposalQA-<UUID>` zone,
-synthetic entries and in-memory stores. It attempts to remove only the zone
+synthetic entries and independent in-memory and temporary disk stores. It attempts to remove only the zone
 it created on success or failure. If interrupted, check that exact zone
 before another run. Never reset the container to clean up a probe.
 

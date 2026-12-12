@@ -1,0 +1,109 @@
+import LorvexCore
+import SwiftUI
+
+/// The two destinations sit between the title and notes. Their labels wrap
+/// independently of the text fields, including when a list has a long name.
+struct MobileCaptureOption: View {
+  let title: String
+  var icon: String?
+  let fallback: String
+  let tint: Color
+
+  var body: some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      MobileIconTile(icon: icon, fallback: fallback, tint: tint, size: 26)
+      Text(userContent: title)
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(.primary)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+      Image(systemName: "chevron.down")
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(Color.primary.opacity(0.72))
+        .accessibilityHidden(true)
+    }
+    .frame(minHeight: 44)
+    .contentShape(Rectangle())
+  }
+}
+
+struct MobileCaptureDayButton: View {
+  /// The persisted day is expressed at UTC midnight. Only the month grid
+  /// uses the local time zone.
+  @Binding var selection: Date?
+  let logicalDay: String
+  let hasTime: Bool
+  @State private var editing = false
+  @Environment(\.calendar) private var calendar
+
+  private var today: Date? { PlannedDayBridge.storageDate(forLogicalDay: logicalDay) }
+  private var day: Date? { selection ?? (hasTime ? today : nil) }
+  private var label: String { MobileTaskFieldCopy.title(.doOn) }
+  private var value: String {
+    day.map { LorvexDayPhrase.phrase(for: $0, logicalDay: logicalDay, position: .leading) }
+      ?? MobileTaskFieldCopy.noDate
+  }
+
+  var body: some View {
+    Button { editing = true } label: {
+      MobileCaptureOption(title: day == nil ? label : value, fallback: "calendar",
+        tint: day == nil ? .secondary : LorvexDesign.Palette.accent)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(label)
+    .accessibilityValue(value)
+    .accessibilityHint(MobileTaskFieldCopy.doOnHint)
+    .accessibilityIdentifier("mobileCapture.day")
+    .popover(isPresented: $editing) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+          HStack {
+            Text(label).font(.headline)
+            Spacer()
+            Button(MobileTaskFieldCopy.done) { editing = false }
+          }
+          LorvexFlowLayout(spacing: LorvexDesign.Spacing.s,
+            lineSpacing: LorvexDesign.Spacing.s, fillsWidth: true) {
+            quickDay(MobileCaptureCopy.today, offset: 0)
+            quickDay(MobileCaptureCopy.tomorrow, offset: 1)
+            if selection != nil && !hasTime {
+              MobileFieldChip(title: MobileTaskFieldCopy.noDate, isSelected: false) { choose(nil) }
+                .accessibilityIdentifier("mobileCapture.day.clear")
+            }
+          }
+          #if os(iOS)
+            MobileOptionalDayGrid(title: label,
+              selection: day.map { PlannedDayBridge.displayDate(forStorageDate: $0, timeZone: calendar.timeZone) },
+              calendar: calendar) { picked in
+                choose(picked.map { PlannedDayBridge.storageDate(forLocalInstant: $0, timeZone: calendar.timeZone) })
+              }
+              .frame(maxWidth: 380)
+              .frame(maxWidth: .infinity)
+          #endif
+          Text(MobileTaskFieldCopy.doOnHint)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        }
+        .padding()
+      }
+      .scrollBounceBehavior(.basedOnSize)
+      .frame(idealWidth: 380, idealHeight: 520)
+      #if os(iOS)
+        .presentationCompactAdaptation(.sheet)
+        .mobileCompactEditorSheetPresentation(cardHeight: 520)
+      #endif
+    }
+  }
+
+  @ViewBuilder private func quickDay(_ title: String, offset: Int) -> some View {
+    if let date = PlannedDayBridge.storageDate(forLogicalDay: logicalDay, addingDays: offset) {
+      MobileFieldChip(title: title, isSelected: day == date) { choose(date) }
+        .accessibilityIdentifier("mobileCapture.day.\(offset)")
+    }
+  }
+
+  private func choose(_ date: Date?) {
+    selection = date
+    editing = false
+  }
+}

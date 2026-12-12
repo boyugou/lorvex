@@ -144,27 +144,11 @@ struct MobileTaskFieldEditor: View {
   @ViewBuilder
   private func monthCalendar(has: Binding<Bool>, date: Binding<Date>, calendar: Calendar) -> some View {
     #if os(iOS)
-      // native-picker-editor: A second tap on the selected day clears the optional date.
-      MultiDatePicker(
-        selection: Binding(
-          get: {
-            LorvexTaskFieldChoices.calendarSelection(
-              for: has.wrappedValue ? date.wrappedValue : nil, calendar: calendar)
-          },
-          set: { selection in
-            if let day = LorvexTaskFieldChoices.day(
-              afterSelecting: selection, replacing: has.wrappedValue ? date.wrappedValue : nil,
-              calendar: calendar)
-            {
-              has.wrappedValue = true
-              date.wrappedValue = day
-            } else {
-              has.wrappedValue = false
-            }
-          })
-      ) {
-        Text(MobileTaskFieldCopy.title(field))
-      }
+      MobileOptionalDayGrid(title: MobileTaskFieldCopy.title(field),
+        selection: has.wrappedValue ? date.wrappedValue : nil, calendar: calendar) { day in
+          has.wrappedValue = day != nil
+          if let day { date.wrappedValue = day }
+        }
     #else
       // native-picker-editor: Month grid in the desktop-hosted mobile field editor.
       DatePicker(

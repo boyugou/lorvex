@@ -16,27 +16,19 @@ public struct LorvexCaptureTitleToggle: View {
   }
 
   public var body: some View {
-    #if os(iOS)
-      Button {
-        keepsOriginalTitle.toggle()
-      } label: {
-        HStack {
-          Text(Self.title)
-          Spacer(minLength: LorvexDesign.Spacing.s)
-          Image(systemName: keepsOriginalTitle ? "checkmark.circle.fill" : "circle")
-            .foregroundStyle(keepsOriginalTitle ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-            .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .accessibilityAddTraits(keepsOriginalTitle ? .isSelected : [])
-      .accessibilityIdentifier("capture.keepOriginalTitle")
-    #else
-      Toggle(Self.title, isOn: $keepsOriginalTitle)
-        .font(LorvexDesign.Typography.secondaryText)
-        .accessibilityIdentifier("capture.keepOriginalTitle")
-    #endif
+    Toggle(isOn: $keepsOriginalTitle) {
+      #if os(iOS)
+        // In a Form the native switch responds at the trailing end. Give
+        // the label the rest of the row without intercepting switch drags.
+        Text(Self.title)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
+          .onTapGesture { keepsOriginalTitle.toggle() }
+      #else
+        Text(Self.title)
+      #endif
+    }
+    .font(LorvexDesign.Typography.secondaryText)
+    .accessibilityIdentifier("capture.keepOriginalTitle")
   }
 }

@@ -22,13 +22,6 @@ struct MobileStoreCaptureSheet: View {
     store.isPresentingCapture = false
   }
 
-  private var lineNamesItsList: Bool {
-    let titles = store.captureDraft.parsedTitles
-    guard !store.captureDraft.keepsOriginalTitle, titles.count == 1, let title = titles.first
-    else { return false }
-    return store.captureParse(title).listID != nil
-  }
-
   private var listMenu: some View {
     let lists = (store.lists?.lists ?? []).filter { !$0.isArchived && !$0.isInbox }
     let current = lists.first { $0.id == store.captureDraft.defaultListID }
@@ -50,15 +43,12 @@ struct MobileStoreCaptureSheet: View {
         }
       }
     } label: {
-      LabeledContent(label) {
-        HStack(spacing: LorvexDesign.Spacing.xs) {
-          Text(userContent: current?.displayName ?? inbox)
-          Image(systemName: "chevron.up.chevron.down")
-            .accessibilityHidden(true)
-        }
-        .foregroundStyle(.secondary)
-      }
+      MobileCaptureOption(
+        title: current?.displayName ?? inbox,
+        icon: current?.icon, fallback: "tray.fill",
+        tint: current.flatMap { Color(lorvexHex: $0.color) } ?? LorvexDesign.Palette.accent)
     }
+    .buttonStyle(.plain)
     .disabled(store.isCapturing)
     .accessibilityLabel(label)
     .accessibilityValue(current?.displayName ?? inbox)
@@ -66,13 +56,32 @@ struct MobileStoreCaptureSheet: View {
   }
 
   var body: some View {
+    let lines = store.captureDraft.parsedTitles
+    let line = lines.count == 1 && !store.captureDraft.keepsOriginalTitle
+      ? lines.first.map(store.captureParse) : nil
+    let showDay = line?.acceptsCaptureDay ?? true
     NavigationStack {
       Form {
-        if !lineNamesItsList { Section { listMenu } }
         MobileCaptureSections(
           draft: $store.captureDraft,
           isCapturing: store.isCapturing,
-          preview: store.capturePreview
+          preview: line.map(store.capturePreview) ?? .empty,
+          isBatch: lines.count > 1,
+          showsDayPicker: showDay,
+          destinations: {
+            if line?.listID == nil || showDay {
+              LorvexFlowLayout(spacing: LorvexDesign.Spacing.m,
+                lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+                if line?.listID == nil { listMenu }
+                if showDay {
+                  MobileCaptureDayButton(
+                    selection: $store.captureDraft.defaultPlannedDate,
+                    logicalDay: store.logicalTodayString,
+                    hasTime: line?.startMinutes != nil)
+                }
+              }
+            }
+          }
         ) {
           await store.submitCaptureDraft()
         }

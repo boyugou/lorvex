@@ -376,11 +376,49 @@ It does not exercise old binaries, reset, migration or a mixed-device sync.
 
 None of those tags contains the `task_suggestions_v1` key in the app or
 core sources. The first implementation of that ledger (ccfed80a) follows
-v1.0.4+221. A different risk applies to builds that do understand the
-ledger but omit the development-only publication field. Re-encoding an
-older row model can discard an outstanding cleanup receipt. Keep the QA
-grants isolated and move durable publication ownership out of that shared
-JSON before rollout.
+v1.0.4+221. We also compiled the ledger from a4073c03 against an isolated
+test store. Its normal write of an unrelated suggestion erased the inline
+publication, preventing withdrawal. With the separate journal, that same
+older writer could add local work and prune its whole cache. The current
+writer still found the publication and withdrew it with its original token.
+A second probe used the ledger from 9a05846a to create and acknowledge an
+inline offer. After upgrade, that older helper saw no grant or shared card.
+It could still add local work. The current helper recovered the original
+generation, ID, revision and acknowledged state. These probes reused
+the current store dependencies and did not run archived application binaries.
+
+### Source journal in development
+
+The device-only `proposal_source_v2` row owns the source grant and all
+outstanding publications, including withdrawal receipts that outlive a
+grant. A shared offer occupies a local history slot with its dates and
+deduplication hashes only. There is no title, rationale, payload, revision
+hash or pending action in that slot. On load the current writer substitutes
+the journal entries for matching reservations. New local cards are never
+promoted by matching their reference. Today reads the local cache alone.
+
+Reopening sharing for the same scope or saving through the new writer
+moves intact inline entries and the existing grant together. The journal,
+legacy grant removal and local cache rewrite share a SQLite savepoint
+inside the calling transaction. A cache failure rolls the migration back
+even when the caller catches the error. Unknown journal versions, duplicate
+identities and conflicting grants fail closed. The journal cannot restore
+an inline draft already discarded by an older writer before migration.
+
+A second test linked two independent executables to the Debug and
+Release LorvexStore objects from this change. On one temporary on-disk
+database the Debug writer marked a publication acknowledged and exited.
+The Release process could neither read it through the pending API nor
+withdraw it. It suppressed a duplicate, resolved an unrelated local card
+and pruned history. A new Debug process recovered the acknowledged offer
+and withdrew it with the original receipt. This tests store behavior,
+not a sandbox boundary. A process with direct file access could read the
+journal.
+
+The development and production stores must stay separate. Before rollout,
+verify the actual signed upgrade path, reset, restoration and recovery
+when the journal is missing. Older helpers can still create independent
+local suggestions after they prune the reservation.
 
 ### Expiration and offline cleanup
 
@@ -415,9 +453,8 @@ In release builds of main the queue remains local. Shared review still needs the
 main apps to drive the opt-in, show synchronized cards, publish and resume
 on lifecycle events, surface comparisons, reclaim orphaned records and
 handle account changes, restore and erasure. The development grant is
-only for disposable stores. Older versions can drop unknown local fields
-on rewrite. Do not enable it in a shared installation before migration,
-mixed-version recovery and production record handling are verified.
+only for disposable stores. Do not enable it in a shared installation
+before mixed-version recovery and production record handling are verified.
 Notifications and changes to existing tasks are separate release gates. Work that also updates an existing tag or another shared
 entity needs its own change-tag checks. The preparation path accepts only
 small supported batches and never splits one decision across saves.

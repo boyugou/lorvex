@@ -89,7 +89,7 @@ public enum TaskSuggestionRepo {
     }
   }
 
-  private struct Seen: Codable {
+  struct Seen: Codable {
     var day: String
     let dayStartUTC: String
     var titleHash: String
@@ -123,7 +123,16 @@ public enum TaskSuggestionRepo {
     }
   }
 
-  private static func load(_ db: Database) throws -> [Seen] {
+  static func load(_ db: Database) throws -> [Seen] {
+    let local = try loadLocal(db)
+    #if DEBUG
+      return try restoringPublications(db, local: local)
+    #else
+      return local
+    #endif
+  }
+
+  private static func loadLocal(_ db: Database) throws -> [Seen] {
     guard let raw = try String.fetchOne(
       db, sql: "SELECT value FROM device_state WHERE key = ?",
       arguments: [PreferenceKeys.devTaskSuggestions]) else { return [] }
@@ -135,7 +144,15 @@ public enum TaskSuggestionRepo {
     return rows
   }
 
-  private static func save(_ db: Database, _ rows: [Seen]) throws {
+  static func save(_ db: Database, _ rows: [Seen]) throws {
+    #if DEBUG
+      try saveJournal(db, rows: rows, grant: sharing(db))
+    #else
+      try saveLocal(db, rows)
+    #endif
+  }
+
+  static func saveLocal(_ db: Database, _ rows: [Seen]) throws {
     let value = String(decoding: try JSONEncoder().encode(rows), as: UTF8.self)
     try db.execute(
       sql: "INSERT INTO device_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -425,7 +442,7 @@ public enum TaskSuggestionRepo {
 
   public static func review(_ db: Database, cutoff: String) throws -> [(card: Card, match: Match?)] {
     let rows: [Seen]
-    do { rows = try load(db).filter { $0.day >= cutoff } }
+    do { rows = try loadLocal(db).filter { $0.day >= cutoff } }
     catch is DecodingError { return [] }
     let (taken, matches) = try classify(db, rows: rows)
     return rows.compactMap(\.pending).filter { !taken.contains($0.id) }.map { ($0, matches[$0.id]) }
@@ -460,104 +477,6 @@ public enum TaskSuggestionRepo {
 }
 
 #if DEBUG
-  extension TaskSuggestionRepo {
-    /// The source app owns the opt-in. The helper only reads this opaque
-    /// binding inside the write transaction that created a *new* suggestion.
-    public struct Sharing: Codable, Sendable, Equatable {
-      public let scope: String
-      public let generation: UUID
-    }
-
-    public struct Publication: Codable, Sendable, Equatable {
-      public let sharing: Sharing
-      public let id: String
-      public fileprivate(set) var revision: String
-      public let created: Date
-      public let expires: Date
-      public fileprivate(set) var card: Card?
-      public fileprivate(set) var published: Bool
-    }
-
-    private static let sourceKey = "proposal_source_v1"
-
-    public static func sharing(_ db: Database) throws -> Sharing? {
-      guard let value = try String.fetchOne(db, sql: "SELECT value FROM device_state WHERE key = ?",
-        arguments: [sourceKey]) else { return nil }
-      return try JSONDecoder().decode(Sharing.self, from: Data(value.utf8))
-    }
-
-    public static func startSharing(_ db: Database, scope: String) throws -> Sharing {
-      guard !scope.isEmpty else { throw StoreError.validation("Missing proposal scope.") }
-      if let active = try sharing(db) {
-        guard active.scope == scope else { throw StoreError.validation("Proposal scope changed.") }
-        return active
-      }
-      let binding = Sharing(scope: scope, generation: UUID())
-      let value = String(decoding: try JSONEncoder().encode(binding), as: UTF8.self)
-      try db.execute(sql: "INSERT INTO device_state (key, value) VALUES (?, ?)", arguments: [sourceKey, value])
-      return binding
-    }
-
-    public static func routeNewOffer(
-      _ db: Database, card: Card, sharing: Sharing, created: Date, expires: Date
-    ) throws {
-      var rows = try load(db)
-      guard card.targetID == nil, card.payload != nil, card.id == card.reviewID,
-        created < expires, let index = rows.firstIndex(where: { $0.pending == card }),
-        rows[index].publication == nil, try self.sharing(db) == sharing
-      else { throw StoreError.validation("Cannot route this suggestion.") }
-      rows[index].publication = Publication(sharing: sharing, id: card.reviewID, revision: card.id,
-        created: created, expires: expires, card: card, published: false)
-      rows[index].pending = nil
-      try save(db, rows)
-    }
-
-    public static func publications(_ db: Database, scope: String) throws -> [Publication] {
-      try load(db).compactMap(\.publication).filter { $0.sharing.scope == scope }
-    }
-
-    public static func stopSharing(_ db: Database, sharing: Sharing) throws {
-      guard try self.sharing(db) == sharing else { throw StoreError.validation("Proposal scope changed.") }
-      var rows = try load(db)
-      for i in rows.indices where rows[i].publication?.sharing == sharing {
-        rows[i].offered = nil
-        rows[i].revisionHash = nil
-      }
-      try save(db, rows)
-      try db.execute(sql: "DELETE FROM device_state WHERE key = ?", arguments: [sourceKey])
-    }
-
-    /// A server decision wins even if the helper revised the card while
-    /// the answer travelled back. A pending acknowledgement must instead
-    /// refer to the precise revision and cannot undo a withdrawal.
-    public static func acknowledge(
-      _ db: Database, publication: Publication, terminalDay: String?, expired: Bool = false
-    ) throws {
-      var rows = try load(db)
-      guard let index = rows.firstIndex(where: {
-        $0.publication?.id == publication.id && $0.publication?.sharing == publication.sharing
-      }) else { throw StoreError.validation("The publication is no longer active.") }
-      if expired {
-        // Expiry is not a user decision. Do not suppress a new suggestion
-        // with the same reference for another month after cleanup.
-        guard terminalDay != nil, publication.card == nil, publication.expires <= Date(),
-          rows[index].publication == publication else { throw StoreError.validation("Invalid expiry receipt.") }
-        rows.remove(at: index)
-      } else if let terminalDay {
-        rows[index].publication = nil
-        rows[index].revisionHash = nil
-        rows[index].day = terminalDay
-      } else {
-        guard rows[index].publication?.revision == publication.revision,
-          rows[index].publication?.card != nil else {
-          throw StoreError.validation("The suggestion changed during publication.")
-        }
-        rows[index].publication?.published = true
-      }
-      try save(db, rows)
-    }
-  }
-
   // A local confirmation applies only to this exact compared task/version.
   // Never include this value in a shared offer.
   extension TaskSuggestionRepo.Match: Codable {}

@@ -224,9 +224,10 @@ Rules that follow from the table:
 Severity for system state (Settings status rows, diagnostics, permissions,
 sync) uses `neutral`, `success`, `warning`, `error`.
 
-The one decorative color family is `Palette.Sky` (morning, day, evening, sun):
-the time-of-day wash at the top of Today and the sun on the day arc. It never
-carries status, so it sits outside the table above (§8).
+`Palette.Sky` supplies the wash and landscape on Today, the sun on the empty
+day arc, and the moon tint on mobile Review. It never carries status.
+The landscape follows the product clock and gives up its space to long dates
+or large type. Keep it silent to VoiceOver (§8).
 
 ## 2. Surfaces
 
@@ -249,9 +250,9 @@ Two panel chromes exist and every panel uses one of them:
 - `.lorvexInsetPanel()` — a nested group inside a card or a workspace column:
   `insetFill` at `Radius.m`, no stroke.
 
-No surface is raised. The lead task is a row of Today's list whose `card`
-fill is tinted with the accent, so it stands out without leaving the list the
-user reads top to bottom (§8).
+No surface is raised. The current task sits on a flat card. A heavier title
+and the Start or Continue button distinguish it from other work. The Mac
+reserves selection color for the selected row (§8).
 
 Floating surfaces (toasts, celebrations, the command palette) use
 `lorvexFloatingGlass`, which is `glassEffect` on macOS 26 / iOS 26.
@@ -517,8 +518,8 @@ that hides two items behind an extra hover.
 - **iPhone and iPad.** Tab bar: Today, Calendar, Tasks, Review, and a round +
   that opens capture from every tab (iPadOS draws the bar floating at the top
   of the window). Settings is a toolbar gear on Today; Memory and Habits live
-  on the Tasks home. Today is the calm page; on iPhone its day strip opens the
-  schedule as a sheet, and at regular width (iPad) the page keeps a readable
+  on the Tasks home. A toolbar button opens Schedule as a sheet on iPhone,
+  even after scrolling. At regular width (iPad) the page keeps a readable
   column with the schedule standing beside it as a pane. Other screens lay
   the same components out for the width, never a stretched phone. A compact
   calendar block measures its title before falling back to a more indicator.
@@ -611,6 +612,16 @@ that hides two items behind an extra hover.
   keeps full width while a visible scroller narrows the content under it, so
   the two drift apart; the week grid suppresses its scroller for this reason.
 
+### 2026-12-11 · Today and Review
+
+On mobile, group the daily note and optional prompts on one writing surface.
+Keep ratings outside it. Show the week's activity before the journal entries.
+On Mac, the filter takes its label's width so the journal remains the focus.
+Local comparison captures under `.build/day-design/` in the checkout root use
+sample data. Compare `before`, `first`, and `mac-final` on Mac and `phone-before`,
+`phone-first`, `phone-final`, `review-first`, and `review-final` on iPhone.
+The second pass increased the action's contrast and tightened the note spacing.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of
@@ -620,15 +631,16 @@ iPhone, and iPad share them with their own copy tables.
 
 | Part | What it is | Component |
 |---|---|---|
-| Ground | the page background itself; the header, the day strip, and the wells sit directly on it | — |
-| Task list | every task the day holds, in one list with no section headers; a timed task's time leads its metadata line, after the hand-off marker of a task handed to the assistant, status chips ("Until 3:00 PM", "Started", "Pushed 3 times") sit under its title, and the lead task's row is tinted with the accent | `LorvexTaskRow` (macOS), `MobileActionTaskRow` (iOS), `LorvexTaskRowChip` |
+| Ground | the page background itself; the header, briefing, and wells sit directly on it | — |
+| Task list | every task the day holds, in one list with no section headers; a timed task's time leads its metadata line, after the hand-off marker of a task handed to the assistant, status chips ("Until 3:00 PM", "Started", "Pushed 3 times") sit under its title, and the current task leads with a heavier title | `LorvexTaskRow` (macOS), `MobileActionTaskRow` (iOS), `LorvexTaskRowChip` |
 | Labels | a row's estimate and tags on one line; the last ones drop whole when the line runs out of room, never cut to "w…" | `LorvexWholeLabelsLine` |
 | Ring | a task's circle grown into a timer; it fills as a running time passes, and is also the Done control (the menu bar panel, the task detail) | `LorvexTaskRing` |
 | Well | one question for the user with one verb: today is overbooked ("Move to Tomorrow"), or suggested times wait ("Use These Times"); the button moves under the words where they would not fit beside it | `LorvexDecisionWell` |
 | Timeline row | the day as rows in a schedule pane: a time, a marker (a task's circle, a hold's thin bar), a title, a quiet duration; the lead task's row tinted; a red marker where the clock sits | `LorvexTimelineRow`, `LorvexTimelineNowMarker` |
 | Label | a quiet group label on the ground in the secondary style, with an optional trailing note | `LorvexPageLabel` |
-| Strip | the day drawn to scale (iPhone and iPad Today) | `LorvexDayStrip` |
-| Sky | the time-of-day wash; the sun arc takes the list's place on an empty day | `LorvexSkyWash`, `LorvexSunArc` |
+| Current work | one high-contrast action aligned with the task title, with a separate target for the next appointment | `LorvexWorkButtonStyle` |
+| Strip | the day drawn to scale on iPad when the schedule stands beside the list | `LorvexDayStrip` |
+| Sky | the time-of-day wash; the sun arc takes the list's place on an empty day | `LorvexDayHeading`, `LorvexSkyWash`, `LorvexSunArc` |
 
 Working pages and reflective pages speak differently. Today is a working
 page, set entirely in the system face: the date in `Typography.pageTitle`, a
@@ -659,8 +671,8 @@ so each row already says what a header would. Nothing the user or the
 assistant put on today is folded away; only Done (on request) and the
 assistant's change log (by default) fold, because they are records rather
 than work. A task pushed off three or more times carries a "Pushed N times"
-chip. The schedule beside the list (on iPhone, a sheet opened from the day
-strip) draws what is on the clock: calendar holds and the day's timed tasks
+chip. The schedule beside the list (a sheet on iPhone) shows calendar
+holds and timed tasks. Cancelled occurrences leave the agenda and free time
 (`LorvexTodayTimeline.build`). On macOS it is a rail beside the column, the
 Calendar's day grid for today (`CalendarGridModel`), 320 to 460 pt wide, with
 an all-day strip on a day that has an all-day event; a window too narrow for
@@ -668,10 +680,10 @@ a 480 pt column beside it, and Today in a window of its own, move the
 schedule into the column as rows above the tasks without a time
 (`TodayPageLayout`).
 
-On the Mac, after the briefing, the current task row offers Start or
-Continue while the calendar permits work. It shows the time until the next
-timed event. It occurs once, leading both visual and keyboard order, and
-Continue opens its inspector. Future tasks retain their chronological place.
+After the briefing, the current task offers Start or Continue while the
+calendar permits work. Its next appointment opens the event independently
+of the task. The current task appears once, leading visual and keyboard
+order. Continue opens the task. Future tasks retain their chronological place.
 An overlap on the upcoming lead names the event alongside Open Details.
 
 While day hours remain and the day's estimated work exceeds the free

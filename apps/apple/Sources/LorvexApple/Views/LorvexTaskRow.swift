@@ -26,6 +26,7 @@ import SwiftUI
 /// needs no redundant "Open" / "P2" status or priority text.
 struct LorvexTaskRow: View {
   let task: LorvexTask
+  @Environment(\.lorvexFeaturedTask) private var isFeatured
   var isSelected: Bool = false
   var showsSelectionBackground = true
   /// Mark the task as waiting on a dependency. Supplied by the host rather than
@@ -93,7 +94,7 @@ struct LorvexTaskRow: View {
 
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: task.title)
-          .font(LorvexDesign.Typography.primaryText)
+          .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryText)
           .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
           .strikethrough(isInactive, color: .secondary)
           .lineLimit(2)

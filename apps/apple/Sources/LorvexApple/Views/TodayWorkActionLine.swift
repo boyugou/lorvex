@@ -25,11 +25,11 @@ struct TodayWorkActionLine: View {
         ViewThatFits(in: .horizontal) {
           HStack(spacing: LorvexDesign.Spacing.s) {
             if showButton { action }
-            if let detail { Text(verbatim: detail).lineLimit(1).fixedSize() }
+            if let detail { detailView(detail).lineLimit(1).fixedSize() }
           }
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
             if showButton { action }
-            if let detail { Text(verbatim: detail).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+            if let detail { detailView(detail).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
           }
         }
       }
@@ -40,15 +40,39 @@ struct TodayWorkActionLine: View {
     }
   }
 
+  @ViewBuilder
+  private func detailView(_ detail: String) -> some View {
+    if let upcoming = cue.upcoming {
+      Button {
+        // Resolve the occurrence again at click time in case the day changed.
+        if let event = store.todayScheduleEvents.first(where: { $0.id == upcoming.id && $0.occurrenceState != .cancelled }) {
+          store.toggleTodayEventSelection(event)
+        }
+      } label: {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
+          Image(systemName: "calendar")
+          Text(verbatim: detail)
+          Image(systemName: "chevron.forward").imageScale(.small)
+        }
+        .frame(minHeight: 28)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(detail)
+      .accessibilityIdentifier("today.work.upcoming")
+    } else {
+      Text(verbatim: detail)
+    }
+  }
+
   private var action: some View {
     Button {
       Task { await store.performTodayWorkAction(cue) }
     } label: {
       Label(title, systemImage: cue.bringsTaskToTop ? "play.fill" : "calendar")
     }
-    .buttonStyle(.bordered)
+    .buttonStyle(LorvexWorkButtonStyle())
     .environment(\.isFocusEffectEnabled, true)
-    .controlSize(.small)
     .accessibilityIdentifier("today.work.action.\(cue.taskID)")
   }
 

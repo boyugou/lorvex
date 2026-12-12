@@ -9,7 +9,7 @@ import Foundation
 /// re-implements the predicate (and the day-window mismatch that comes with
 /// reading the raw 14-day `events` array unfiltered).
 extension CalendarTimelineSnapshot {
-  /// The events that occur on `day` (a `YYYY-MM-DD` string), ordered as a day
+  /// The noncancelled events that occur on `day` (a `YYYY-MM-DD` string), ordered as a day
   /// agenda by ``Swift/Sequence/sortedForAgenda(on:)``. Multi-day events appear
   /// on every day they take time on (``CalendarTimelineEvent/occurs(on:)``).
   ///
@@ -17,7 +17,7 @@ extension CalendarTimelineSnapshot {
   /// collide with the stored `events` property (which would shadow the method at
   /// call sites).
   public func eventsOccurring(on day: String) -> [CalendarTimelineEvent] {
-    events.filter { $0.occurs(on: day) }.sortedForAgenda(on: day)
+    events.filter { $0.occurrenceState != .cancelled && $0.occurs(on: day) }.sortedForAgenda(on: day)
   }
 }
 

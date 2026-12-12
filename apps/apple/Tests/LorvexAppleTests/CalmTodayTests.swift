@@ -251,6 +251,26 @@ struct TodayWorkCueTests {
     #expect(cue([task], [], at: 690)?.action == .resume)
   }
 
+  @Test func cancelledOccurrencesDoNotConsumeTimeOrDisplaceTheNextAppointment() {
+    let task = Fixture.task("draft", time: 600..<660)
+    var current = Fixture.event("Old call", start: "09:45", end: "11:00")
+    current.occurrenceState = .cancelled
+    var next = Fixture.event("Old review", start: "10:30", end: "11:00")
+    next.occurrenceState = .cancelled
+    let events = [current, next, Fixture.event("Catch up", start: "12:00", end: "12:20")]
+    let work = cue([task], events, at: 600)
+    #expect(work?.action == .start)
+    #expect(work?.upcoming?.title == "Catch up")
+    let page = Fixture.page(tasks: [task], events: events, now: 600, workingHours: 600..<660)
+    #expect(page.remainingMeetings == 1)
+    #expect(page.overbooked == nil)
+    let rows = LorvexTodayTimeline.build(day: Fixture.day, events: events, tasks: [], times: [:], nowMinutes: 600)
+    #expect(rows.compactMap { row -> String? in
+      if case .event(let event) = row.kind { return event.id }
+      return nil
+    } == ["Catch up"])
+  }
+
   @Test func showConflictsInPlaceAndStartOnlyAtUsableTimes() {
     let timed = Fixture.task("draft", time: 600..<660)
     let review = Fixture.event("Review", start: "10:30", end: "11:00")

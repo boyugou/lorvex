@@ -29,6 +29,12 @@ final class CalendarTimelineAgendaTests: XCTestCase {
       from: "2026-06-01", to: "2026-06-30", events: events, truncated: false, nextOffset: nil)
   }
 
+  func testCancelledOccurrenceLeavesTheAgendaClear() {
+    var cancelled = event(id: "cancelled", startDate: "2026-06-15", startTime: "10:00")
+    cancelled.occurrenceState = .cancelled
+    XCTAssertTrue(snapshot([cancelled]).eventsOccurring(on: "2026-06-15").isEmpty)
+  }
+
   func testEventsOccurringFiltersToDay() {
     let snap = snapshot([
       event(id: "today-am", startDate: "2026-06-15", startTime: "09:00"),

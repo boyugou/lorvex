@@ -270,8 +270,7 @@ public struct LorvexDayStrip: View {
 
 // MARK: - Sky wash
 
-/// The page's time-of-day tint, fading from the top. Morning before 11, day
-/// until 17, evening after.
+/// The page's time-of-day tint, fading from the top. Night runs from 20 to 6.
 public struct LorvexSkyWash: View {
   public var nowMinutes: Int?
   @Environment(\.colorScheme) private var colorScheme
@@ -280,6 +279,7 @@ public struct LorvexSkyWash: View {
 
   private var tint: Color {
     guard let nowMinutes else { return LorvexDesign.Palette.Sky.day }
+    if nowMinutes < 6 * 60 || nowMinutes >= 20 * 60 { return LorvexDesign.Palette.Sky.moon }
     if nowMinutes < 11 * 60 { return LorvexDesign.Palette.Sky.morning }
     if nowMinutes < 17 * 60 { return LorvexDesign.Palette.Sky.day }
     return LorvexDesign.Palette.Sky.evening

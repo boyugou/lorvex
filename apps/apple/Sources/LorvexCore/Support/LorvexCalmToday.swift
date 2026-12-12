@@ -186,7 +186,7 @@ public struct LorvexCalmToday: Equatable, Sendable {
     let work = items.compactMap { $0.workMinutes(nowMinutes: nowMinutes) }
     let workMinutes = work.isEmpty ? nil : work.reduce(0, +)
     let remainingMeetings = events.filter { event in
-      guard event.clockSpan(on: logicalDay) != nil else { return false }
+      guard event.occurrenceState != .cancelled, event.clockSpan(on: logicalDay) != nil else { return false }
       return !event.hasPassed(on: logicalDay, nowMinutes: nowMinutes, now: now, includingPointEvents: true)
     }.count
     return LorvexCalmToday(

@@ -257,6 +257,20 @@ import LorvexSystemIntents
       if let item = connectionOptions.shortcutItem { _ = perform(item) }
     }
 
+    func sceneWillResignActive(_ scene: UIScene) {
+      // SwiftUI may coalesce the inactive phase with background entry. Start
+      // the draft write at UIKit's first interruption signal. The background
+      // flush joins this write and picks up any remaining keyboard changes.
+      guard let store = LorvexMobileAppDelegate.launchStore,
+        !store.dailyReviewDraftMatchesLoaded, !DatabaseSuspension.isSuspended else { return }
+      BackgroundDatabaseWork.begin()
+      Task(priority: .userInitiated) {
+        defer { BackgroundDatabaseWork.end() }
+        guard !DatabaseSuspension.isSuspended else { return }
+        await store.flushAutosaveDraftsBeforeSuspension()
+      }
+    }
+
     func windowScene(
       _ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
       completionHandler: @escaping (Bool) -> Void

@@ -20,6 +20,21 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertEqual(title.label, current)
   }
 
+  @MainActor func testLargeTextWeekPagingKeepsControlsAboveTheDate() {
+    continueAfterFailure = false
+    let app = launchWeek(dayKey: "2026-12-23", largeText: true)
+    let next = app.buttons["mobileCalendar.week.next"]
+    let title = app.staticTexts["mobileCalendar.header"]
+    XCTAssertTrue(next.waitForExistence(timeout: 15))
+    let position = next.frame
+    let previous = title.label
+    XCTAssertLessThanOrEqual(position.maxY, title.frame.minY + 1)
+    next.tap()
+    XCTAssertNotEqual(title.label, previous)
+    XCTAssertEqual(next.frame.midY, position.midY, accuracy: 1)
+    XCTAssertEqual(next.frame.midX, position.midX, accuracy: 1)
+  }
+
   @MainActor func testDatedCalendarLinkMovesTheOpenWeek() throws {
     continueAfterFailure = false
     let app = launchWeek()
@@ -109,13 +124,14 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertLessThan(end.frame.midY - start.frame.midY, 80)
   }
 
-  @MainActor private func launchWeek(dayKey: String? = nil) -> XCUIApplication {
+  @MainActor private func launchWeek(dayKey: String? = nil, largeText: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     let route = "lorvex://tab/calendar/week" + (dayKey.map { "/" + $0 } ?? "")
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", route,
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
+    if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
     app.launch()
     return app
   }

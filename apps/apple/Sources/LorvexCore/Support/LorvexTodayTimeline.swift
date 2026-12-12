@@ -101,7 +101,7 @@ public enum LorvexTodayTimeline {
     var timed: [LorvexTodayTimelineItem] = []
     var allDay: [LorvexTodayTimelineItem] = []
 
-    for event in events {
+    for event in events where event.occurrenceState != .cancelled {
       let part = event.dayPart(on: day)
       guard let span = event.clockSpan(on: day) else {
         allDay.append(

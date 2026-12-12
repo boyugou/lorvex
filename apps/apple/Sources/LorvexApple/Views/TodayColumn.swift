@@ -146,15 +146,10 @@ struct TodayColumn: View {
 
   private var header: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      Text(TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString))
-        .font(LorvexDesign.Typography.pageTitle)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("today.date")
-      LorvexFactsLine(TodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil))
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityIdentifier("today.headline")
+      LorvexDayHeading(
+        date: TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString),
+        facts: TodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil),
+        nowMinutes: nowMinutes)
       if let briefing = LorvexCalmToday.briefing(from: store.today.briefing) {
         briefingView(briefing)
           .padding(.top, LorvexDesign.Spacing.s)
@@ -187,9 +182,8 @@ struct TodayColumn: View {
         }
       }
     }
-    .padding(LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.xs)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
     .accessibilityElement(children: .contain)
     .accessibilityLabel(TodayCalmCopy.briefingLabel)
     .accessibilityIdentifier("today.briefing")

@@ -29,20 +29,22 @@ struct MobileTodayWorkAction: View {
       Button {
         Task { await store.openTodayWork(cue) }
       } label: {
-        Text(verbatim: title)
-          .padding(.horizontal, LorvexDesign.Spacing.s)
-          .frame(minHeight: 32)
+        Label(title, systemImage: "play.fill")
       }
-      .buttonStyle(.borderedProminent)
-      .buttonBorderShape(.capsule)
-      .tint(LorvexDesign.Palette.accent)
-      .font(LorvexDesign.Typography.primaryText.weight(.semibold))
+      .buttonStyle(LorvexWorkButtonStyle())
       .accessibilityValue(Text(userContent: item.task.title))
       .accessibilityIdentifier("today.work.action.\(item.id)")
       .disabled(store.taskIsMutating(item.id))
     }
     .font(LorvexDesign.Typography.secondaryText)
+    .padding(.leading, typeSize.isAccessibilitySize ? 0 : titleInset)
+    #if os(iOS)
+    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+    #endif
   }
+
+  @ScaledMetric(relativeTo: .title3) private var circleWidth: CGFloat = MobileTaskCircleFrame.baseSide
+  private var titleInset: CGFloat { circleWidth + LorvexDesign.Spacing.m }
 
   private var title: String {
     if cue.action == .start {

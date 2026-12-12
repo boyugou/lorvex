@@ -185,9 +185,7 @@ private struct MobileTodayPageChrome: ViewModifier {
       }
       .refreshable { await store.refresh() }
       .toolbar {
-        // Capture is the tab bar's round + on every tab, so the bar here holds
-        // only Settings: a typed route on the Today stack, so keyboard mnemonics
-        // and debug deep links push the same screen.
+        // Settings stays opposite the compact layout's Schedule button.
         NavigationLink(value: MobileRoute.workspace(.settings)) {
           Label(
             String(

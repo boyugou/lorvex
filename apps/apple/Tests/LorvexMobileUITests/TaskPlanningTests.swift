@@ -272,26 +272,28 @@ final class TaskPlanningTests: XCTestCase {
     let list = app.buttons["mobileCapture.list"]
     XCTAssertTrue(list.waitForExistence(timeout: 6))
     let top = field.frame.minY
-    app.typeText(" #Reading")
+    // The sample data loader skips nonempty stores. Inbox still exists
+    // when a previous test has already saved a task without sample data.
+    app.typeText(" #Inbox")
     XCTAssertTrue(list.waitForNonExistence(timeout: 6))
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
     app.typeText(" tomorrow")
     XCTAssertTrue(app.buttons["mobileCapture.day"].waitForNonExistence(timeout: 6))
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
-    XCTAssertEqual(field.value as? String, "Read #Reading tomorrow")
+    XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
     attach(app, "Typed details")
     let literal = app.switches["capture.keepOriginalTitle"]
     XCTAssertTrue(literal.waitForExistence(timeout: 5))
     literal.tap()
     XCTAssertTrue(list.waitForExistence(timeout: 6))
     XCTAssertTrue(app.buttons["mobileCapture.day"].exists)
-    XCTAssertEqual(field.value as? String, "Read #Reading tomorrow")
+    XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
     // Tap the native control itself after using the middle of its row.
     literal.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap()
     XCTAssertTrue(list.waitForNonExistence(timeout: 6))
     XCTAssertTrue(app.buttons["mobileCapture.day"].waitForNonExistence(timeout: 6))
-    XCTAssertEqual(field.value as? String, "Read #Reading tomorrow")
+    XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
   }
 
   @MainActor

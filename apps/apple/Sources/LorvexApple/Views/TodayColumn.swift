@@ -20,7 +20,7 @@ import SwiftUI
 ///   everything finished today.
 ///
 /// Either list puts started tasks first and the rest in the canonical order.
-/// The quick-add field and what is already done close the column; Done folds
+/// Quick Add stays in its own row below this scrolling column. Done folds
 /// on request, since it is a record rather than work.
 struct TodayColumn: View {
   @Bindable var store: AppStore
@@ -85,17 +85,6 @@ struct TodayColumn: View {
         .padding(.top, LorvexDesign.Spacing.l)
         .accessibilityIdentifier("today.sun")
       }
-      QuickAddRow(
-        draft: store.inlineDraft(for: .today),
-        placeholder: String(
-          localized: "today.quick_add.placeholder", defaultValue: "Add a task for today",
-          table: "Localizable", bundle: LorvexL10n.bundle),
-        focusToken: store.quickAddFocusToken,
-        preview: store.quickAddPreview
-      ) { text, keep in
-        await store.createInlineTask(text, destination: .today, keepOriginalTitle: keep)
-      }
-      .padding(.top, LorvexDesign.Spacing.m)
       if !content.doneListTasks.isEmpty {
         doneSection
           .padding(.top, LorvexDesign.Spacing.l)
@@ -205,8 +194,7 @@ struct TodayColumn: View {
   /// The task list, started tasks first. Under an in-column schedule its
   /// tasks have no time; beside the rail a timed task reads its time on its
   /// row, "Until 12:30 PM" while that time runs.
-  /// Defer offscreen rows on long days. Quick Add below the stack stays
-  /// mounted so a keyboard shortcut can focus it even at the top of the day.
+  /// Defer offscreen rows on long days.
   private var taskList: some View {
     LazyVStack(alignment: .leading, spacing: 0) {
       ForEach(listItems) { item in
@@ -303,5 +291,27 @@ struct TodayColumn: View {
       }
     }
     .accessibilityIdentifier("today.done")
+  }
+}
+
+/// Sits outside the scroller so adding several tasks keeps the current
+/// reading position. The day rail gets its full height alongside this field.
+struct TodayQuickAdd: View {
+  let store: AppStore
+
+  var body: some View {
+    QuickAddRow(
+      draft: store.inlineDraft(for: .today),
+      placeholder: String(
+        localized: "today.quick_add.placeholder", defaultValue: "Add a task for today",
+        table: "Localizable", bundle: LorvexL10n.bundle),
+      edge: .bottom,
+      focusToken: store.quickAddFocusToken,
+      claimFocus: store.claimQuickAddFocus,
+      preview: store.quickAddPreview
+    ) { text, keep in
+      await store.createInlineTask(text, destination: .today, keepOriginalTitle: keep)
+    }
+    .frame(maxWidth: TodayPageMetrics.columnMaxWidth)
   }
 }

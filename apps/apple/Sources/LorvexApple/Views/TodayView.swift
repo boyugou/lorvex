@@ -119,12 +119,19 @@ private struct TodayPage: View {
       TimelineView(.everyMinute) { tick in
         let content = store.todayColumnContent(at: tick.date, placement: layout.schedulePlacement)
         HStack(spacing: 0) {
-          ScrollViewReader { scroll in
-            ScrollView {
-              mainColumn(content)
+          VStack(spacing: 0) {
+            ScrollViewReader { scroll in
+              ScrollView {
+                mainColumn(content)
+              }
+              .workspaceTaskArrowKeyNavigation(
+                store.arrowKeyTaskNavigation(on: .today), proxy: scroll)
             }
-            .workspaceTaskArrowKeyNavigation(
-              store.arrowKeyTaskNavigation(on: .today), proxy: scroll)
+            TodayQuickAdd(store: store)
+              .padding(.leading, TodayPageMetrics.columnLeadingInset)
+              .padding(.trailing, trailingInset)
+              .padding(.vertical, LorvexDesign.Spacing.m)
+              .frame(maxWidth: .infinity)
           }
           // On the column alone: a task dropped on the rail takes the time it
           // lands on, which the rail's grid handles itself.
@@ -149,6 +156,11 @@ private struct TodayPage: View {
     .reduceMotionAnimation(LorvexDesign.Motion.standard, value: layout.showsRail)
   }
 
+  private var trailingInset: CGFloat {
+    layout.schedulePlacement == .besideColumn
+      ? TodayPageMetrics.columnTrailingInsetBesideRail : TodayPageMetrics.columnLeadingInset
+  }
+
   /// The day's column. Its date line is Today's title, so the column insets by
   /// the amount every other workspace's title does
   /// (``WorkspaceHeaderTitleMetrics/titleInset``) and the title stays on one
@@ -157,11 +169,7 @@ private struct TodayPage: View {
   private func mainColumn(_ content: TodayColumnContent) -> some View {
     TodayColumn(store: store, content: content)
       .padding(.leading, TodayPageMetrics.columnLeadingInset)
-      .padding(
-        .trailing,
-        content.schedulePlacement == .besideColumn
-          ? TodayPageMetrics.columnTrailingInsetBesideRail : TodayPageMetrics.columnLeadingInset
-      )
+      .padding(.trailing, trailingInset)
       .padding(.top, LorvexDesign.Spacing.xl)
       .padding(.bottom, LorvexDesign.Spacing.xl)
       .frame(maxWidth: .infinity, alignment: .leading)

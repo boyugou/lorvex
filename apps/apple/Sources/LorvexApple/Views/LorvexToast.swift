@@ -2,10 +2,11 @@ import LorvexCore
 import SwiftUI
 
 /// A lightweight in-app toast that displays `message` as a brief pill banner
-/// anchored to the bottom of its container. Dismisses automatically after
+/// above or below the workspace. Dismisses automatically after
 /// `duration` seconds or when tapped.
 struct LorvexToast: ViewModifier {
   let message: String?
+  let edge: VerticalEdge
   let duration: Double
   let dismiss: () -> Void
 
@@ -20,7 +21,7 @@ struct LorvexToast: ViewModifier {
         guard let newValue else { return }
         AccessibilityNotification.Announcement(newValue).post()
       }
-      .overlay(alignment: .bottom) {
+      .overlay(alignment: edge == .top ? .top : .bottom) {
         if let message {
           Text(message)
             .font(LorvexDesign.Typography.secondaryText)
@@ -33,11 +34,11 @@ struct LorvexToast: ViewModifier {
             // A toast floats over the workspace, so it wears system Liquid Glass on
             // macOS 26 (and a bordered material capsule on earlier releases).
             .lorvexFloatingGlass(in: Capsule())
-            .padding(.bottom, LorvexDesign.Spacing.l)
+            .padding(.vertical, LorvexDesign.Spacing.l)
             // Scope animation to the toast-only branch so a `message` change
             // doesn't animate descendant changes in the host content tree.
             .reduceMotionAnimation(LorvexDesign.Motion.standard, value: message)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(.move(edge: edge == .top ? .top : .bottom).combined(with: .opacity))
             .onTapGesture { dismiss() }
             .task(id: message) {
               try? await Task.sleep(for: .seconds(duration))
@@ -57,9 +58,9 @@ extension View {
   ///   - message: The text to display. Pass `nil` to hide the toast.
   ///   - duration: Seconds before the toast auto-dismisses. Defaults to 3.5.
   ///   - dismiss: Called when the toast should be cleared (auto-dismiss or tap).
-  func lorvexToast(message: String?, duration: Double = 3.5, dismiss: @escaping () -> Void)
+  func lorvexToast(message: String?, edge: VerticalEdge = .bottom, duration: Double = 3.5, dismiss: @escaping () -> Void)
     -> some View
   {
-    modifier(LorvexToast(message: message, duration: duration, dismiss: dismiss))
+    modifier(LorvexToast(message: message, edge: edge, duration: duration, dismiss: dismiss))
   }
 }

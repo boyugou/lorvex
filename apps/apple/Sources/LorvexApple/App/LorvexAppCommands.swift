@@ -6,6 +6,7 @@ struct LorvexAppCommands: Commands {
   @Environment(\.openWindow) private var openWindow
   @FocusedValue(\.lorvexTaskCommandContext) private var taskCommandContext
 
+  @FocusedValue(\.focusWindowQuickAdd) private var focusWindowQuickAdd
   @FocusedValue(\.findInDetachedReview) private var findInDetachedReview
 
   let store: AppStore
@@ -104,10 +105,12 @@ struct LorvexAppCommands: Commands {
 
     CommandGroup(after: .newItem) {
       Button(AppCommand.newTask.title) {
-        // Surface the main window so the focused inline quick-add is visible if
-        // ⌘N was pressed while a detached workspace window held focus.
-        openWindow(.main)
-        AppCommand.newTask.perform(in: store)
+        if let focusWindowQuickAdd {
+          focusWindowQuickAdd()
+        } else {
+          openWindow(.main)
+          AppCommand.newTask.perform(in: store)
+        }
       }
       .keyboardShortcut(AppCommand.newTask.keyboardShortcut)
 

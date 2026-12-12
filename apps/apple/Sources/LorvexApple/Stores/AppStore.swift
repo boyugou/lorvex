@@ -58,6 +58,7 @@ final class AppStore {
       if selection != oldValue {
         // A query narrows only the workspace it was typed in.
         searchText = ""
+        pendingQuickAddFocus = nil
         if oldValue == .reviews { mainReviewMode = .daily }
         // An event's detail belongs to the workspace it was opened in.
         clearSelectedCalendarEvent()
@@ -155,11 +156,10 @@ final class AppStore {
 
   // MARK: - Task capture
 
-  /// Monotonic counter the New Task command (⌘N) bumps via
-  /// `requestQuickAddFocus()`. Every `QuickAddRow` observes it and claims
-  /// keyboard focus when the value changes, so capture happens inline in the
-  /// current surface instead of in a popup window.
+  /// Commands routed through the main workspace can precede the field
+  /// mounting. A detached window has its own scene command instead.
   var quickAddFocusToken = 0
+  @ObservationIgnored var pendingQuickAddFocus: InlineCaptureDestination?
 
   // MARK: - Search (kept flat)
 

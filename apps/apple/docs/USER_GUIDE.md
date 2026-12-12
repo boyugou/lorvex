@@ -177,10 +177,15 @@ your current activity.
 
 ### Keyboard Shortcut
 
-With Lorvex active, press **⌘N** (or **File → New Task**) to focus the inline
-quick-add field — under today's tasks on Today, at the top of the Tasks list.
-Lorvex switches to Tasks first if you are on another workspace. Type a task title and press **Return** to
-save it; the field clears and keeps focus so you can add several in a row.
+On Mac, press **⌘N** (or choose **File → New Task**) to type a task.
+Today keeps the field at the bottom of the window. Tasks and individual
+lists keep it above the rows. You can scroll without losing the field.
+In a separate list window, **⌘N** keeps you in that list. From a page
+without a task field, Lorvex opens Tasks in the main window.
+
+Click **Add** or press **Return** to save. You can type the next task
+immediately. Dates, lists, and other details appear beside the field
+as Lorvex recognizes them.
 
 If a date or tag belongs in the title, choose **Keep title as typed** in the
 capture preview. For example, this saves “Watch The Day After Tomorrow” as
@@ -3232,7 +3237,7 @@ Tap it to search unscheduled work by title and choose one task for today.
 Each row shows its list and any deadline. Choosing keeps both, and **Undo**
 returns the task to its previous plan. Tap **Cancel** to leave the day free.
 
-On Mac a quick-add field sits under the tasks. On iPhone and iPad the day's
+On Mac the quick-add field stays at the bottom as you scroll. On iPhone and iPad the day's
 unassigned habits appear as rings. A task's hide-until date controls when it appears.
 
 To check off a morning or evening routine, open **Today → Set up routines**.
@@ -3437,9 +3442,9 @@ than normal after the task's title.
 ### Creating Tasks
 
 - **Quick Capture:** ⌘N, type, **Return**.
-- **Inline quick-add:** Type in the quick-add field (under today's tasks on
-  Today, at the top of the Tasks list) and press **Return**. Tasks land in the scoped list (when a list is
-  selected), the inbox (all-tasks Tasks), or today's plan (Today).
+- **Inline quick-add** lets you add tasks in place with **Return** or **Add**.
+  Today plans them for today. An open list files them in that list. All Tasks
+  uses the default list. A day or list in your text overrides the default.
 - **Full details:** ⌘N, **File → New Task**, and the toolbar **+** all focus the
   same inline quick-add — there is no separate new-task sheet. To set notes, due
   date, tags, recurrence, and checklist items, open the task and edit it in Task
@@ -4402,8 +4407,8 @@ between rows, and Return or Space opens the focused one.
 
 ### Quick-Add Field (macOS)
 
-The inline quick-add sits under today's tasks on Today and at the top of the
-Tasks list; ⌘N (or File → New Task) focuses it.
+Press **⌘N** to focus the field at the bottom of Today or the top of Tasks
+and individual lists. The field stays in place while the tasks scroll.
 
 | Shortcut | Action |
 |---|---|

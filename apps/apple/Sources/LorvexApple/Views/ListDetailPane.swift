@@ -25,18 +25,19 @@ struct ListDetailPane: View {
 
           Divider()
 
-          WorkspaceReviewList(taskNavigation: store.arrowKeyTaskNavigation(on: .selectedList)) {
+          WorkspaceReviewLane {
             QuickAddRow(
               draft: store.inlineDraft(for: .list(detail.list.id)),
               placeholder: AppStore.quickAddPlaceholder(listName: detail.list.displayName),
-              focusToken: store.quickAddFocusToken,
               preview: store.quickAddPreview
             ) { text, keep in
               await store.createInlineTask(text, destination: .list(detail.list.id), keepOriginalTitle: keep)
             }
             .padding(.horizontal, LorvexDesign.Spacing.m)
-            .padding(.top, LorvexDesign.Spacing.s)
+            .padding(.vertical, LorvexDesign.Spacing.s)
+          }
 
+          WorkspaceReviewList(taskNavigation: store.arrowKeyTaskNavigation(on: .selectedList)) {
             // Read from the list's own tasks, not the Today page: a detached
             // list window never loads Today, and a task's time today is its
             // planned time on that day either way.

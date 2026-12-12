@@ -3322,6 +3322,16 @@ list.
 
 ### Habits
 
+On iPhone or iPad, open a habit and choose today or one of the previous six
+days. On a narrow screen or with large text, open the date menu. Selecting
+a date leaves your records unchanged. Choose **Complete** or **Reset** for
+a single check-in. For a counted habit, tap **+** or **−** to change one
+entry at a time. Lowering the goal preserves counts you already recorded.
+
+Choose **Skip** on an empty day to set it aside. **Undo Skip** restores
+the empty day. Recording a check-in also clears that day's skip. The
+**Progress** section always shows your progress through today.
+
 Open **Habits** from the sidebar or press ⌘5. The macOS workspace can create,
 edit, delete, complete, and reset habits against the shared Lorvex core.
 

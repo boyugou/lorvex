@@ -1,0 +1,112 @@
+import XCTest
+
+/// Exercise the pushed detail and its persisted history using the DEBUG
+/// sample habit. The fixture starts with no check-ins for Meditate.
+@MainActor
+final class HabitDayTests: XCTestCase {
+  private func launch(largeText: Bool = false) -> XCUIApplication {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://firsthabit",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    if largeText {
+      app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    }
+    app.launch()
+    XCTAssertTrue(app.staticTexts["Meditate"].waitForExistence(timeout: 15))
+    let picker = largeText ? app.buttons["mobileHabits.detail.chooseDate"] : days(app).element(boundBy: 6)
+    XCTAssertTrue(picker.waitForExistence(timeout: 10))
+    return app
+  }
+
+  private func days(_ app: XCUIApplication) -> XCUIElementQuery {
+    app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobileHabits.day.'"))
+  }
+
+  private func attach(_ app: XCUIApplication, _ title: String) {
+    let attachment = XCTAttachment(screenshot: app.screenshot())
+    attachment.name = title
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  private func tap(_ button: XCUIElement) {
+    XCTAssertTrue(button.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    XCTAssertTrue(button.isHittable)
+    button.tap()
+  }
+
+  func testAccessibleDateMenuSelectsWithoutWriting() {
+    let app = launch(largeText: true)
+    let picker = app.buttons["mobileHabits.detail.chooseDate"]
+    let complete = app.buttons["mobileHabits.detail.complete"]
+    XCTAssertTrue(complete.isHittable)
+    let today = picker.label
+    attach(app, "Large type")
+    tap(picker)
+    let previous = days(app).element(boundBy: 1)
+    XCTAssertTrue(previous.waitForExistence(timeout: 8))
+    tap(previous)
+    XCTAssertTrue(picker.waitForExistence(timeout: 8))
+    XCTAssertNotEqual(picker.label, today)
+    XCTAssertEqual(complete.label, "Complete")
+  }
+
+  func testBackfillDoesNotChangeToday() {
+    let app = launch()
+    let yesterday = days(app).element(boundBy: 5)
+    let today = days(app).element(boundBy: 6)
+    let complete = app.buttons["mobileHabits.detail.complete"]
+    let skip = app.buttons["mobileHabits.detail.skip"]
+    XCTAssertEqual(days(app).count, 7)
+    XCTAssertGreaterThanOrEqual(yesterday.frame.width, 44)
+    XCTAssertGreaterThanOrEqual(yesterday.frame.height, 44)
+    XCTAssertLessThanOrEqual(yesterday.frame.maxX, today.frame.minX + 1)
+    attach(app, "Check in today")
+    tap(yesterday)
+    XCTAssertTrue(yesterday.isSelected)
+    XCTAssertEqual(complete.label, "Complete")
+    tap(skip)
+    XCTAssertTrue(skip.wait(for: \.label, toEqual: "Undo Skip", timeout: 8))
+    tap(complete)
+    XCTAssertTrue(complete.wait(for: \.label, toEqual: "Reset", timeout: 8))
+    attach(app, "Yesterday kept")
+    tap(today)
+    XCTAssertEqual(complete.label, "Complete")
+    tap(yesterday)
+    XCTAssertEqual(complete.label, "Reset")
+    tap(complete)
+    XCTAssertTrue(complete.wait(for: \.label, toEqual: "Complete", timeout: 8))
+  }
+
+  func testEditTargetThenRemoveOneFromAFullDay() {
+    let app = launch()
+    tap(app.buttons["mobileHabits.detail.edit"])
+    let stepper = app.steppers["mobileEditHabit.targetCount"]
+    XCTAssertTrue(stepper.waitForExistence(timeout: 8))
+    tap(stepper.buttons["mobileEditHabit.targetCount-Increment"])
+    tap(app.buttons["mobileEditHabit.confirm"])
+    let add = app.buttons["mobileHabits.detail.increment"]
+    let minus = app.buttons["mobileHabits.detail.decrement"]
+    let count = app.staticTexts["mobileHabits.detail.count"]
+    XCTAssertTrue(add.waitForExistence(timeout: 8))
+    XCTAssertEqual(count.label, "0 / 2")
+    tap(add)
+    XCTAssertTrue(count.wait(for: \.label, toEqual: "1 / 2", timeout: 8))
+    tap(add)
+    XCTAssertTrue(count.wait(for: \.label, toEqual: "2 / 2", timeout: 8))
+    XCTAssertFalse(add.isEnabled)
+    tap(minus)
+    XCTAssertTrue(count.wait(for: \.label, toEqual: "1 / 2", timeout: 8))
+    attach(app, "One of two")
+    tap(minus)
+    XCTAssertTrue(count.wait(for: \.label, toEqual: "0 / 2", timeout: 8))
+    tap(app.buttons["mobileHabits.detail.edit"])
+    XCTAssertTrue(stepper.waitForExistence(timeout: 8))
+    tap(stepper.buttons["mobileEditHabit.targetCount-Decrement"])
+    tap(app.buttons["mobileEditHabit.confirm"])
+    XCTAssertTrue(app.buttons["mobileHabits.detail.complete"].waitForExistence(timeout: 8))
+  }
+}

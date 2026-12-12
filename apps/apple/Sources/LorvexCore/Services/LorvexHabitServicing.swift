@@ -72,8 +72,9 @@ public protocol LorvexHabitServicing: Sendable {
   /// that holds no skip is a no-op. Returns a fresh catalog snapshot.
   func unskipHabit(id: LorvexHabit.ID, date: String) async throws -> HabitCatalogSnapshot
 
-  /// Adjust a habit's completion `value` for `date` by `delta`, clamped to
-  /// `[0, target_count]`. `delta == 0` toggles the day (a met day clears to 0, an
+  /// Add up to the target or subtract down to zero. An existing count above
+  /// a lowered goal can still be reduced one at a time. A zero delta toggles
+  /// the day (a met day clears to 0, an
   /// unmet day jumps straight to `target_count`); a non-zero delta is a relative
   /// bump. This gives accumulative habits (target_count > 1) a true per-step
   /// decrement that `completeHabit` (+1 only) and `uncompleteHabit` (clear to 0)

@@ -96,7 +96,7 @@ struct HabitMomentumCard: View {
   let stats: HabitStats?
   let isSelected: Bool
   /// Adjust today's count by a delta (+1 / −1); `0` toggles the day. The core
-  /// clamps to `[0, target_count]`, so `adjust(1)` at the target is a safe no-op.
+  /// stops adding at the target, so `adjust(1)` at or above it is a safe no-op.
   let adjust: (Int) -> Void
   /// Clear today's count to zero (the context-menu "Reset today").
   let reset: () -> Void

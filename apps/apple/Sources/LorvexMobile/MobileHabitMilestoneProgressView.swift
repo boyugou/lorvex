@@ -126,10 +126,10 @@ struct MobileHabitMilestoneProgressView: View {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           detailFlag
           detailLabel
-            .lineLimit(1)
+            .fixedSize()
           Spacer(minLength: LorvexDesign.Spacing.s)
           detailRung
-            .lineLimit(1)
+            .fixedSize()
         }
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           detailFlag
@@ -164,7 +164,7 @@ struct MobileHabitMilestoneProgressView: View {
   private var detailRung: some View {
     Text(nextRungLabel)
       .font(LorvexDesign.Typography.secondaryText.monospacedDigit())
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Color.primary.opacity(0.68))
   }
 }
 

@@ -231,7 +231,7 @@ extension AppStore {
   }
 
   /// Bump today's completion count for a habit by `delta` (e.g. +1/−1 on the
-  /// accumulative stepper), clamped to `[0, target_count]` by the core. `delta
+  /// accumulative stepper). The core stops additions at the target. `delta
   /// == 0` toggles the day. Backs the card's per-step controls so an
   /// accumulative habit can be corrected down without wiping the whole day.
   func adjustHabitCompletion(_ habit: LorvexHabit, delta: Int) async {

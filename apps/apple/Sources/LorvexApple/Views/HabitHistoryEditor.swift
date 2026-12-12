@@ -132,7 +132,7 @@ struct HabitHistoryDayView: View {
   }
 
   private var summary: String {
-    let weekday = LorvexDateFormatters.string(date, template: "EEEE", timeZone: .gmt)
+    let weekday = LorvexDateFormatters.string(date, template: "EEEE", timeZone: .gmt, position: .leading)
     guard let reading else { return weekday }
     return HabitHistoryPanel.daySummary(
       weekday, count: reading.count, target: reading.target, skipped: reading.skipped)

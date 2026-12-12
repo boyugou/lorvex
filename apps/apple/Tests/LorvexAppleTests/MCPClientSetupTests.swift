@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 
+@testable import LorvexMCPHost
 @testable import LorvexApple
 @testable import LorvexCore
 
@@ -39,4 +40,22 @@ func mcpClientSetupCurrentTargetsBundledHelperWithNoEnv() throws {
   let entry = (root?["mcpServers"] as? [String: Any])?[LorvexProductMetadata.mcpServerName]
     as? [String: Any]
   #expect(entry?["env"] == nil)
+}
+
+@Test
+func mcpClientSetupRestrictedModesMatchHost() throws {
+  for access in [AssistantAccess.proposalsOnly, .tasksAndProposals] {
+    let setup = MCPClientSetup.current(access: access)
+    let root = try JSONSerialization.jsonObject(with: Data(setup.jsonSnippet.utf8)) as? [String: Any]
+    let servers = try #require(root?["mcpServers"] as? [String: [String: Any]])
+    let entry = try #require(servers[setup.serverName])
+    let args = try #require(entry["args"] as? [String])
+    let env = try #require(entry["env"] as? [String: String])
+    #expect(try MCPAccess(environment: env, arguments: args) == access)
+    #expect(try MCPAccess(environment: env) == access)
+    #expect(try MCPAccess(environment: [:], arguments: args) == access)
+    #expect(setup.setupPrompt.contains(setup.jsonSnippet))
+    #expect(!setup.setupPrompt.contains("get_preference"))
+    #expect(setup.setupPrompt.contains(access.catalog.map(\.name).sorted().joined(separator: ", ")))
+  }
 }

@@ -574,11 +574,11 @@ extension StubCoreService {
   func getSessionContext() async throws -> SessionContextSnapshot {
     try await preview.getSessionContext()
   }
-  func recordAssistantActivity(clientName: String, clientTitle: String?, clientVersion: String?)
+  func recordAssistantActivity(clientName: String, clientTitle: String?, clientVersion: String?, access: AssistantAccess?)
     async throws
   {
     try await preview.recordAssistantActivity(
-      clientName: clientName, clientTitle: clientTitle, clientVersion: clientVersion)
+      clientName: clientName, clientTitle: clientTitle, clientVersion: clientVersion, access: access)
   }
   func loadAssistantSessions() async throws -> [AssistantSessionRecord] {
     try await preview.loadAssistantSessions()

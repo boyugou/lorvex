@@ -126452,187 +126452,1304 @@
         }
       }
     },
-    "settings.mcp.connect_blurb": {
+    "settings.mcp.drafts": {
+      "comment": "Mac Assistant settings. Access for one local helper connection.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صُمّم Lorvex ليتولى مساعد معظم العمل: يشغّل عميل الذكاء الاصطناعي لديك البرنامج المساعد المدمج في Lorvex لقراءة المهام والقوائم والعادات والذاكرة والمراجعات وإدخالات التقويم وتحديثها. انسخ موجّه الإعداد إلى المساعدين الذين تثق بهم فقط."
+            "value": "اقتراح مهام"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex এমনভাবে তৈরি, যাতে অ্যাসিস্ট্যান্টই বেশিরভাগ কাজ করে: আপনার AI ক্লায়েন্ট Lorvex-এর বিল্ট-ইন হেল্পার চালু করে টাস্ক, তালিকা, অভ্যাস, মেমোরি, পর্যালোচনা ও ক্যালেন্ডার এন্ট্রি পড়ে ও আপডেট করে। সেট আপ প্রম্পট শুধু আপনার বিশ্বাসযোগ্য অ্যাসিস্ট্যান্টেই কপি করুন।"
+            "value": "কাজের প্রস্তাব"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex ist darauf ausgelegt, dass ein Assistent den Großteil der Arbeit übernimmt: Dein KI-Client startet den integrierten Helfer von Lorvex, um Aufgaben, Listen, Gewohnheiten, Gedächtnis, Rückblicke und Kalendereinträge zu lesen und zu aktualisieren. Kopiere den Einrichtungs-Prompt nur in Assistenten, denen du vertraust."
+            "value": "Aufgaben vorschlagen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το Lorvex έχει σχεδιαστεί ώστε ο βοηθός να κάνει το μεγαλύτερο μέρος της δουλειάς: ο πελάτης AI σας εκκινεί το ενσωματωμένο βοηθητικό πρόγραμμα του Lorvex για να διαβάζει και να ενημερώνει εργασίες, λίστες, συνήθειες, μνήμη, ανασκοπήσεις και καταχωρίσεις ημερολογίου. Αντιγράψτε την προτροπή ρύθμισης μόνο σε βοηθούς που εμπιστεύεστε."
+            "value": "Προτάσεις εργασιών"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex is built for an assistant to do most of the work: your AI client launches Lorvex’s built-in helper to read and update tasks, lists, habits, memory, reviews, and calendar entries. Copy the setup prompt only into assistants you trust."
+            "value": "Suggest tasks"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex está pensado para que un asistente haga la mayor parte del trabajo: tu cliente de IA inicia el programa auxiliar integrado de Lorvex para leer y actualizar tareas, listas, hábitos, memoria, revisiones y eventos del calendario. Copia el prompt de configuración solo en asistentes de confianza."
+            "value": "Sugerir tareas"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برنامه Lorvex طوری ساخته شده که دستیار بیشتر کارها را انجام دهد: کلاینت هوش مصنوعی شما برنامه کمکی داخلی Lorvex را اجرا می‌کند تا کارها، فهرست‌ها، عادت‌ها، حافظه، مرورها و موارد تقویم را بخواند و به‌روزرسانی کند. پرامپت راه‌اندازی را فقط در دستیارهایی کپی کنید که به آن‌ها اعتماد دارید."
+            "value": "پیشنهاد کار"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex est conçu pour qu’un assistant fasse l’essentiel du travail : votre client d’IA lance l’utilitaire intégré de Lorvex pour lire et mettre à jour les tâches, listes, habitudes, la mémoire, les bilans et les événements du calendrier. Ne copiez l’invite de configuration que dans des assistants de confiance."
+            "value": "Suggérer des tâches"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפליקציית Lorvex נבנתה כך שהעוזר יבצע את רוב העבודה: לקוח ה-AI שלך מפעיל את כלי העזר המובנה של Lorvex כדי לקרוא ולעדכן משימות, רשימות, הרגלים, זיכרון, סקירות ורשומות לוח שנה. יש להעתיק את הנחיית ההגדרה רק אל עוזרים שסומכים עליהם."
+            "value": "הצעת משימות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex इस तरह बना है कि ज़्यादातर काम असिस्टेंट करे: आपका AI क्लाइंट Lorvex का बिल्ट-इन हेल्पर चलाकर कार्य, सूचियाँ, आदतें, मेमोरी, समीक्षाएँ और कैलेंडर एंट्री पढ़ता और अपडेट करता है। सेटअप प्रॉम्प्ट केवल उन असिस्टेंट में कॉपी करें जिन पर आप भरोसा करते हैं।"
+            "value": "कार्य सुझाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex dirancang agar asisten mengerjakan sebagian besar pekerjaan: klien AI meluncurkan helper bawaan Lorvex untuk membaca dan memperbarui tugas, daftar, kebiasaan, memori, tinjauan, dan entri kalender. Salin prompt penyiapan hanya ke asisten yang dipercaya."
+            "value": "Sarankan tugas"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex è pensato perché sia un assistente a svolgere gran parte del lavoro: il tuo client IA avvia l’helper integrato di Lorvex per leggere e aggiornare attività, liste, abitudini, memoria, revisioni ed eventi del calendario. Copia il prompt di configurazione solo in assistenti di cui ti fidi."
+            "value": "Suggerisci attività"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvexは、作業の大部分をアシスタントが行うことを前提に作られています。AIクライアントがLorvex内蔵のヘルパーを起動して、タスク、リスト、習慣、メモリ、振り返り、カレンダーの項目を読み取ったり更新したりします。セットアップ用のプロンプトは、信頼できるアシスタントにのみコピーしてください。"
+            "value": "タスクを提案"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex는 어시스턴트가 대부분의 작업을 처리하도록 만들어졌습니다. AI 클라이언트가 Lorvex에 내장된 도우미를 실행하여 할 일, 목록, 습관, 메모리, 회고, 캘린더 항목을 읽고 업데이트합니다. 설정 프롬프트는 신뢰하는 어시스턴트에만 복사하세요."
+            "value": "할 일 제안"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex अशा प्रकारे बनवले आहे की बहुतेक काम सहाय्यक करतो: तुमचा AI क्लायंट Lorvex चा बिल्ट-इन हेल्पर सुरू करून कार्ये, याद्या, सवयी, मेमरी, आढावे आणि दिनदर्शिकेतील नोंदी वाचतो व अपडेट करतो. सेटअप प्रॉम्प्ट फक्त तुमचा विश्वास असलेल्या सहाय्यकांमध्येच कॉपी करा."
+            "value": "कामे सुचवा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex dibina supaya pembantu AI melakukan kebanyakan kerja: klien AI anda melancarkan helper terbina dalam Lorvex untuk membaca dan mengemas kini tugas, senarai, tabiat, memori, semakan dan entri kalendar. Salin gesaan persediaan hanya ke dalam pembantu AI yang anda percayai."
+            "value": "Cadangkan tugas"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex is gebouwd om een assistent het meeste werk te laten doen: je AI-client start de ingebouwde helper van Lorvex om taken, lijsten, gewoontes, geheugen, terugblikken en agenda-activiteiten te lezen en bij te werken. Kopieer de configuratieprompt alleen naar assistenten die je vertrouwt."
+            "value": "Taken voorstellen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex został zaprojektowany tak, aby większość pracy wykonywał asystent: twój klient AI uruchamia wbudowaną aplikację pomocniczą Lorvex, aby odczytywać i aktualizować zadania, listy, nawyki, pamięć, podsumowania i wydarzenia kalendarza. Kopiuj prompt konfiguracji tylko do asystentów, którym ufasz."
+            "value": "Sugerowanie zadań"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Lorvex foi feito para que um assistente faça a maior parte do trabalho: seu cliente de IA inicia o utilitário integrado do Lorvex para ler e atualizar tarefas, listas, hábitos, memória, revisões e eventos do calendário. Copie o prompt de configuração apenas em assistentes em que você confia."
+            "value": "Sugerir tarefas"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex este conceput pentru ca un asistent să facă cea mai mare parte a muncii: clientul AI pornește programul auxiliar încorporat al Lorvex pentru a citi și a actualiza sarcini, liste, obiceiuri, memorie, recapitulări și evenimente din calendar. Copiați promptul de configurare doar în asistenți în care aveți încredere."
+            "value": "Sugestii de sarcini"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex создан так, чтобы основную работу выполнял ассистент: ваш ИИ-клиент запускает встроенную вспомогательную программу Lorvex, чтобы читать и обновлять задачи, списки, привычки, память, итоги и события календаря. Копируйте промпт настройки только в тех ассистентов, которым доверяете."
+            "value": "Предлагать задачи"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "பெரும்பாலான வேலையை அசிஸ்டென்ட் செய்யும் வகையில் Lorvex வடிவமைக்கப்பட்டுள்ளது: உங்கள் AI கிளையன்ட், Lorvexஇன் உள்ளமைக்கப்பட்ட ஹெல்ப்பரைத் தொடங்கி, பணிகள், பட்டியல்கள், பழக்கங்கள், நினைவகம், மீள்பார்வைகள், கேலண்டர் பதிவுகளைப் படிக்கும், புதுப்பிக்கும். அமைவு ப்ராம்ட்டை நீங்கள் நம்பும் அசிஸ்டென்ட்களில் மட்டுமே நகலெடுக்கவும்."
+            "value": "பணிகளைப் பரிந்துரை"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "చాలా పనిని అసిస్టెంట్ చేసేలా Lorvex రూపొందించబడింది: మీ AI క్లయింట్ Lorvex బిల్ట్-ఇన్ హెల్పర్‌ను ప్రారంభించి, టాస్క్‌లు, జాబితాలు, అలవాట్లు, మెమరీ, సమీక్షలు, క్యాలెండర్ నమోదులను చదువుతుంది, అప్‌డేట్ చేస్తుంది. సెటప్ ప్రాంప్ట్‌ను మీరు నమ్మే అసిస్టెంట్‌లలో మాత్రమే కాపీ చేయండి."
+            "value": "పనులు సూచించు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex สร้างมาเพื่อให้ผู้ช่วยทำงานส่วนใหญ่แทน ไคลเอนต์ AI ของคุณจะเปิดโปรแกรมช่วยในตัวของ Lorvex เพื่ออ่านและอัปเดตงาน ลิสต์ นิสัย หน่วยความจำ การทบทวน และรายการปฏิทิน คัดลอกพร้อมท์การตั้งค่าไปยังผู้ช่วยที่คุณไว้วางใจเท่านั้น"
+            "value": "แนะนำงาน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex, işin çoğunu bir asistanın yapması için tasarlandı: yapay zekâ istemciniz; görevleri, listeleri, alışkanlıkları, belleği, gözden geçirmeleri ve takvim girdilerini okumak ve güncellemek için Lorvex’in yerleşik yardımcı uygulamasını başlatır. Kurulum bilgi istemini yalnızca güvendiğiniz asistanlara kopyalayın."
+            "value": "Görev öner"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex створено так, щоб основну роботу виконував асистент: ваш ШІ-клієнт запускає вбудовану допоміжну програму Lorvex, щоб читати й оновлювати завдання, списки, звички, пам’ять, підсумки та події календаря. Копіюйте промпт налаштування лише в тих асистентів, яким довіряєте."
+            "value": "Пропонувати завдання"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ ایپ اس طرح بنائی گئی ہے کہ زیادہ تر کام اسسٹنٹ کرے: آپ کا AI کلائنٹ Lorvex کا بلٹ اِن ہیلپر چلاتا ہے تاکہ کام، فہرستیں، عادات، حافظہ، جائزے اور کیلنڈر اندراجات پڑھ اور اپ ڈیٹ کر سکے۔ سیٹ اپ پرامپٹ صرف انہی اسسٹنٹس میں کاپی کریں جن پر آپ بھروسا کرتے ہیں۔"
+            "value": "کام تجویز کریں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex được xây dựng để trợ lý đảm nhận phần lớn công việc: ứng dụng AI của bạn khởi chạy trình hỗ trợ tích hợp sẵn của Lorvex để đọc và cập nhật nhiệm vụ, danh sách, thói quen, bộ nhớ, tổng kết và mục lịch. Chỉ sao chép câu lệnh thiết lập vào những trợ lý mà bạn tin cậy."
+            "value": "Đề xuất công việc"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex 的设计是让助手完成大部分工作：你的 AI 客户端会启动 Lorvex 内置助手，读取和更新任务、列表、习惯、记忆、回顾和日历条目。请仅将设置提示词复制到你信任的助手中。"
+            "value": "仅建议新任务"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex 的設計理念是讓助理處理大部分的工作：你的 AI 用戶端會啟動 Lorvex 內建的輔助程式，來讀取與更新任務、清單、習慣、記憶、回顧和行事曆項目。請只將設定提示拷貝到你信任的助理中。"
+            "value": "僅建議新任務"
+          }
+        }
+      }
+    },
+    "settings.mcp.read": {
+      "comment": "Mac Assistant settings. Access for one local helper connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة المهام والاقتراح"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কাজ পড়ে প্রস্তাব"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgaben lesen und Vorschläge machen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανάγνωση εργασιών και προτάσεις"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read tasks and suggest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer tareas y hacer sugerencias"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خواندن کارها و پیشنهاد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire les tâches et faire des suggestions"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קריאת משימות והצעות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य पढ़ें और सुझाव दें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baca tugas dan beri saran"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi attività e proponi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを読んで提案"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 읽기 및 제안"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कामे वाचा आणि सुचवा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baca tugas dan beri cadangan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taken lezen en voorstellen doen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odczyt zadań i sugestie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler tarefas e fazer sugestões"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citire sarcini și sugestii"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читать задачи и предлагать"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பணிகளைப் படித்துப் பரிந்துரை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పనులు చదివి సూచించు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่านงานและแนะนำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleri oku ve öner"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читати завдання й пропонувати"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کام پڑھیں اور تجویز دیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đọc công việc và đề xuất"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取任务并提出建议"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取任務並提出建議"
+          }
+        }
+      }
+    },
+    "settings.mcp.full": {
+      "comment": "Mac Assistant settings. Access for one local helper connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصول كامل"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পূর্ণ প্রবেশাধিকার"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voller Zugriff"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πλήρης πρόσβαση"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full access"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso total"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دسترسی کامل"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès complet"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גישה מלאה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरा ऐक्सेस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akses penuh"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso completo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フルアクセス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 접근"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूर्ण प्रवेश"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akses penuh"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volledige toegang"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pełny dostęp"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso total"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acces complet"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полный доступ"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "முழு அணுகல்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పూర్తి యాక్సెస్"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เข้าถึงทั้งหมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam erişim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повний доступ"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مکمل رسائی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn quyền"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整访问"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整取用"
+          }
+        }
+      }
+    },
+    "settings.mcp.drafts_detail": {
+      "comment": "Mac Assistant settings. Access for one local helper connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرى الوقت المحلي والمنطقة الزمنية وساعات العمل. يقترح مهام جديدة دون قراءة مهامك."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "স্থানীয় সময়, সময় অঞ্চল ও কাজের সময় দেখে। আপনার কাজ না পড়েই নতুন কাজের প্রস্তাব দিতে পারে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieht Ortszeit, Zeitzone und Arbeitszeiten. Kann neue Aufgaben vorschlagen, ohne deine Aufgaben zu lesen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βλέπει τοπική ώρα, ζώνη ώρας και ωράριο. Προτείνει νέες εργασίες χωρίς να διαβάζει τις δικές σας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sees local time, time zone and working hours. Can suggest new tasks without reading your tasks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve la hora local, la zona horaria y el horario laboral. Puede sugerir tareas sin leer las tuyas."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمان محلی، منطقهٔ زمانی و ساعات کاری را می‌بیند. بدون خواندن کارهایتان کار تازه پیشنهاد می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voit l’heure locale, le fuseau horaire et les heures de travail. Peut suggérer des tâches sans lire les vôtres."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רואה את השעה המקומית, אזור הזמן ושעות העבודה. יכול להציע משימות חדשות בלי לקרוא את המשימות שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानीय समय, समय क्षेत्र और काम के घंटे देखता है। आपके कार्य पढ़े बिना नए कार्य सुझा सकता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melihat waktu lokal, zona waktu, dan jam kerja. Dapat menyarankan tugas baru tanpa membaca tugas Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vede ora locale, fuso orario e orario di lavoro. Può suggerire nuove attività senza leggere le tue."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現地時刻、時間帯、勤務時間を確認できます。既存のタスクを読まずに新しいタスクを提案できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현지 시각, 시간대, 근무 시간을 볼 수 있습니다. 기존 할 일을 읽지 않고 새 할 일을 제안합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानिक वेळ, वेळ क्षेत्र आणि कामाचे तास दिसतात. तुमची कामे न वाचता नवीन कामे सुचवता येतात."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melihat waktu tempatan, zon waktu dan waktu kerja. Boleh mencadangkan tugas baharu tanpa membaca tugas anda."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziet de lokale tijd, tijdzone en werktijden. Kan nieuwe taken voorstellen zonder je taken te lezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widzi czas lokalny, strefę czasową i godziny pracy. Może proponować nowe zadania bez czytania Twoich zadań."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vê a hora local, o fuso horário e o horário de trabalho. Pode sugerir novas tarefas sem ler as suas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vede ora locală, fusul orar și programul de lucru. Poate sugera sarcini noi fără să le citească pe ale tale."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видит местное время, часовой пояс и рабочие часы. Может предлагать новые задачи, не читая ваши."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உள்ளூர் நேரம், நேர மண்டலம், வேலை நேரம் தெரியும். உங்கள் பணிகளைப் படிக்காமல் புதியவற்றைப் பரிந்துரைக்கலாம்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్థానిక సమయం, సమయ మండలం, పని వేళలు కనిపిస్తాయి. మీ పనులు చదవకుండా కొత్తవి సూచించవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เห็นเวลาท้องถิ่น เขตเวลา และเวลาทำงาน แนะนำงานใหม่ได้โดยไม่อ่านงานของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel saati, saat dilimini ve çalışma saatlerini görür. Görevlerinizi okumadan yeni görevler önerebilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бачить місцевий час, часовий пояс і робочі години. Може пропонувати нові завдання, не читаючи ваші."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقامی وقت، ٹائم زون اور کام کے اوقات دیکھتا ہے۔ آپ کے کام پڑھے بغیر نئے کام تجویز کر سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem giờ địa phương, múi giờ và giờ làm việc. Có thể đề xuất công việc mới mà không đọc công việc của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可查看本地时间、时区和工作时段。能建议新任务，无法读取已有任务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可查看本地時間、時區和工作時段。能建議新任務，無法讀取現有任務。"
+          }
+        }
+      }
+    },
+    "settings.mcp.read_detail": {
+      "comment": "Mac Assistant settings. Access for one local helper connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنه أيضًا قراءة كل المهام وملاحظاتها لتجنب التكرار واقتراح تواريخ الاستحقاق. أنت توافق على التغييرات."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পুনরাবৃত্তি এড়াতে ও নির্ধারিত তারিখ প্রস্তাব করতে নোটসহ সব কাজও পড়তে পারে। পরিবর্তন আপনি অনুমোদন করেন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kann auch alle Aufgaben samt Notizen lesen, um Duplikate zu erkennen und Fristen vorzuschlagen. Du bestätigst Änderungen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μπορεί επίσης να διαβάζει όλες τις εργασίες και τις σημειώσεις τους για να εντοπίζει διπλότυπα και να προτείνει προθεσμίες. Εσείς εγκρίνετε τις αλλαγές."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can also read all tasks, including notes, to check for duplicates and suggest due dates. You approve changes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También puede leer todas las tareas con sus notas para detectar duplicados y sugerir fechas de vencimiento. Tú apruebas los cambios."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "می‌تواند همهٔ کارها و یادداشت‌هایشان را هم برای یافتن موارد تکراری و پیشنهاد سررسید بخواند. تأیید تغییرات با شماست."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peut aussi lire toutes les tâches et leurs notes pour repérer les doublons et suggérer des échéances. Vous validez les changements."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יכול גם לקרוא את כל המשימות כולל הערות כדי לזהות כפילויות ולהציע תאריכי יעד. שינויים דורשים את אישורך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दोहराव जाँचने और नियत तारीखें सुझाने के लिए नोट सहित सभी कार्य भी पढ़ सकता है। आप बदलाव मंज़ूर करते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juga dapat membaca semua tugas beserta catatan untuk memeriksa duplikat dan menyarankan tenggat. Anda menyetujui perubahan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Può anche leggere tutte le attività con le note per individuare duplicati e suggerire scadenze. Tu approvi le modifiche."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さらにメモを含むすべてのタスクを読み、重複を確認して期限を提案できます。変更には承認が必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메모를 포함한 모든 할 일을 읽고 중복을 확인하거나 마감일을 제안할 수도 있습니다. 변경은 사용자가 승인합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुनरावृत्ती तपासण्यासाठी आणि मुदत सुचवण्यासाठी नोंदींसह सर्व कामेही वाचता येतात. बदल तुम्ही मंजूर करता."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juga boleh membaca semua tugas termasuk nota untuk menyemak pendua dan mencadangkan tarikh akhir. Anda meluluskan perubahan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan ook alle taken met notities lezen om dubbele taken op te sporen en deadlines voor te stellen. Jij keurt wijzigingen goed."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Może też czytać wszystkie zadania wraz z notatkami, aby wykrywać duplikaty i proponować terminy. Ty zatwierdzasz zmiany."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Também pode ler todas as tarefas com as notas para detectar duplicatas e sugerir prazos. Você aprova as mudanças."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poate citi și toate sarcinile cu notițe pentru a detecta duplicate și a sugera termene. Tu aprobi modificările."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Также может читать все задачи с заметками, чтобы находить повторы и предлагать сроки. Изменения подтверждаете вы."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நகல்களைக் கண்டறிந்து கெடு தேதிகளைப் பரிந்துரைக்கக் குறிப்புகள் உட்பட எல்லாப் பணிகளையும் படிக்கலாம். மாற்றங்களை நீங்கள் அங்கீகரிப்பீர்கள்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నకళ్లను గుర్తించి గడువులు సూచించడానికి గమనికలతో సహా అన్ని పనులూ చదవవచ్చు. మార్పులను మీరు ఆమోదిస్తారు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่านงานทั้งหมดรวมถึงโน้ตเพื่อตรวจหางานซ้ำและเสนอวันครบกำหนดได้ด้วย คุณเป็นผู้อนุมัติการเปลี่ยนแปลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıca aynı görevleri tespit etmek ve son tarihler önermek için notlar dahil tüm görevleri okuyabilir. Değişiklikleri siz onaylarsınız."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Також може читати всі завдання з нотатками, щоб знаходити дублікати та пропонувати терміни. Ви схвалюєте зміни."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تکرار جانچنے اور آخری تاریخیں تجویز کرنے کے لیے نوٹس سمیت تمام کام بھی پڑھ سکتا ہے۔ تبدیلیوں کی منظوری آپ دیتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cũng có thể đọc mọi công việc và ghi chú đi kèm để kiểm tra trùng lặp và đề xuất hạn chót. Bạn duyệt các thay đổi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还可读取所有任务及其备注，检查重复并建议调整截止日期。改动由你确认。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還可讀取所有任務及其備註，檢查重複並建議調整截止日期。變更由你確認。"
+          }
+        }
+      }
+    },
+    "settings.mcp.full_detail": {
+      "comment": "Mac Assistant settings. Access for one local helper connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنه قراءة البيانات وتعديلها وحذفها في Lorvex بما فيها المهام والتقويم والعادات والمراجعات والذاكرة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কাজ, ক্যালেন্ডার, অভ্যাস, পর্যালোচনা ও স্মৃতিসহ Lorvex-এর তথ্য পড়তে, বদলাতে ও মুছতে পারে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kann Daten in Lorvex lesen, ändern und löschen, darunter Aufgaben, Kalender, Gewohnheiten, Rückblicke und Erinnerungen im Gedächtnis."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μπορεί να διαβάζει, να αλλάζει και να διαγράφει δεδομένα στο Lorvex, όπως εργασίες, ημερολόγιο, συνήθειες, ανασκοπήσεις και μνήμη."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can read, change and delete data across Lorvex, including tasks, calendar, habits, reviews and memory."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede leer, cambiar y eliminar datos de Lorvex, incluidas tareas, calendario, hábitos, revisiones y memoria."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "می‌تواند داده‌های Lorvex از جمله کارها، تقویم، عادت‌ها، مرورها و حافظه را بخواند، تغییر دهد و حذف کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peut lire, modifier et supprimer les données de Lorvex, notamment les tâches, le calendrier, les habitudes, les bilans et la mémoire."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יכול לקרוא, לשנות ולמחוק נתונים ב־Lorvex, כולל משימות, לוח שנה, הרגלים, סיכומים וזיכרון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex में कार्य, कैलेंडर, आदतें, समीक्षा और मेमोरी समेत डेटा पढ़, बदल और मिटा सकता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dapat membaca, mengubah, dan menghapus data di Lorvex, termasuk tugas, kalender, kebiasaan, tinjauan, dan memori."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Può leggere, modificare ed eliminare dati in Lorvex, tra cui attività, calendario, abitudini, revisioni e memoria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスク、カレンダー、習慣、振り返り、メモリなど、Lorvex のデータを読み取り、変更、削除できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일, 캘린더, 습관, 회고, 메모리를 포함한 Lorvex 데이터를 읽고 변경하거나 삭제할 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex मधील कामे, कॅलेंडर, सवयी, आढावे आणि स्मृती यांसह डेटा वाचता, बदलता आणि हटवता येतो."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boleh membaca, mengubah dan memadam data Lorvex termasuk tugas, kalendar, tabiat, ulasan dan memori."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan gegevens in Lorvex lezen, wijzigen en verwijderen, zoals taken, agenda, gewoonten, terugblikken en geheugen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Może czytać, zmieniać i usuwać dane w Lorvex, w tym zadania, kalendarz, nawyki, podsumowania i pamięć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pode ler, alterar e excluir dados no Lorvex, incluindo tarefas, calendário, hábitos, revisões e memória."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poate citi, modifica și șterge date din Lorvex, inclusiv sarcini, calendar, obiceiuri, recapitulări și memorie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Может читать, изменять и удалять данные Lorvex, включая задачи, календарь, привычки, обзоры и память."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பணிகள், நாட்காட்டி, பழக்கங்கள், மதிப்பாய்வுகள், நினைவகம் உள்ளிட்ட Lorvex தரவைப் படிக்கலாம், மாற்றலாம், நீக்கலாம்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పనులు, క్యాలెండర్, అలవాట్లు, సమీక్షలు, మెమరీతో సహా Lorvex డేటాను చదవవచ్చు, మార్చవచ్చు, తొలగించవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่าน แก้ไข และลบข้อมูลใน Lorvex ได้ รวมถึงงาน ปฏิทิน นิสัย การทบทวน และความจำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevler, takvim, alışkanlıklar, değerlendirmeler ve bellek dahil Lorvex verilerini okuyabilir, değiştirebilir ve silebilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Може читати, змінювати й видаляти дані Lorvex, зокрема завдання, календар, звички, огляди та пам’ять."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کام، کیلنڈر، عادات، جائزے اور یادداشت سمیت Lorvex کا ڈیٹا پڑھ، بدل اور حذف کر سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể đọc, sửa và xóa dữ liệu trong Lorvex, gồm công việc, lịch, thói quen, đánh giá và bộ nhớ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可直接读取、修改和删除 Lorvex 中的数据，包括任务、日历、习惯、复盘和记忆。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可直接讀取、修改和刪除 Lorvex 中的資料，包括任務、行事曆、習慣、回顧和記憶。"
+          }
+        }
+      }
+    },
+    "settings.mcp.connect_blurb": {
+      "comment": "Mac Assistant settings. Access for one local helper connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق النص في مساعد موثوق فقط. يغيّر هذا نص الإعداد فقط. لتغيير الوصول أو إيقافه، عدّل الاتصال أو احذفه في المساعد ثم أعد تشغيله."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শুধু বিশ্বস্ত সহকারীতে পেস্ট করুন। এতে শুধু সেটআপের লেখা বদলায়। প্রবেশাধিকার বদলাতে বা বন্ধ করতে সহকারীতে সংযোগ বদলান বা সরান এবং সহকারী আবার চালু করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur bei einem vertrauenswürdigen Assistenten einfügen. Dies ändert nur den Einrichtungstext. Um den Zugriff zu ändern oder zu beenden, bearbeite oder entferne die Verbindung im Assistenten und starte ihn neu."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επικολλήστε μόνο σε έμπιστο βοηθό. Αλλάζει μόνο το κείμενο ρύθμισης. Για αλλαγή ή διακοπή πρόσβασης, αλλάξτε ή αφαιρέστε τη σύνδεση στον βοηθό και επανεκκινήστε τον."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste only into a trusted assistant. This changes the setup text only. To change or stop access, edit or remove the connection in your assistant and restart it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega el texto solo en un asistente de confianza. Esto solo cambia el texto de configuración. Para cambiar o detener el acceso, modifica o elimina la conexión en el asistente y reinícialo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فقط در دستیاری مطمئن جای‌گذاری کنید. فقط متن راه‌اندازی تغییر می‌کند. برای تغییر یا قطع دسترسی، اتصال را در دستیار ویرایش یا حذف کنید و دستیار را دوباره راه بیندازید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez le texte uniquement dans un assistant de confiance. Seul le texte de configuration change. Pour modifier ou arrêter l’accès, modifiez ou supprimez la connexion dans l’assistant et redémarrez-le."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להדביק רק בעוזר מהימן. הבחירה משנה רק את טקסט ההגדרה. כדי לשנות או להפסיק גישה, יש לערוך או להסיר את החיבור בעוזר ולהפעיל אותו מחדש."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ भरोसेमंद सहायक में पेस्ट करें। इससे सिर्फ़ सेटअप का टेक्स्ट बदलता है। ऐक्सेस बदलने या रोकने के लिए सहायक में कनेक्शन बदलें या हटाएँ और उसे फिर शुरू करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempel hanya di asisten tepercaya. Hanya teks pengaturan yang berubah. Untuk mengubah atau menghentikan akses, edit atau hapus koneksi di asisten lalu mulai ulang asisten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla solo in un assistente fidato. Cambia solo il testo di configurazione. Per modificare o interrompere l’accesso, modifica o rimuovi la connessione nell’assistente e riavvialo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信頼できるアシスタントにのみ貼り付けてください。ここで変わるのは設定用のテキストだけです。アクセスを変更または停止するには、アシスタント側で接続を編集または削除し、再起動してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신뢰하는 도우미에만 붙여넣으세요. 여기서는 설정 문구만 바뀝니다. 접근을 변경하거나 중지하려면 도우미에서 연결을 편집 또는 삭제하고 도우미를 재시작하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फक्त विश्वासू सहाय्यकात पेस्ट करा. याने फक्त सेटअपचा मजकूर बदलतो. प्रवेश बदलण्यासाठी किंवा थांबवण्यासाठी सहाय्यकातील जोडणी बदला किंवा काढा आणि सहाय्यक पुन्हा सुरू करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampal dalam pembantu yang dipercayai sahaja. Hanya teks persediaan berubah. Untuk mengubah atau menghentikan akses, edit atau buang sambungan dalam pembantu lalu mulakan semula pembantu."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak alleen in een vertrouwde assistent. Alleen de insteltekst verandert. Om toegang te wijzigen of te stoppen, bewerk of verwijder je de verbinding in de assistent en start je die opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklejaj tylko w zaufanym asystencie. Zmienia się tylko tekst konfiguracji. Aby zmienić lub odebrać dostęp, edytuj lub usuń połączenie w asystencie i uruchom go ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cole apenas em um assistente confiável. Só o texto de configuração muda. Para alterar ou encerrar o acesso, edite ou remova a conexão no assistente e reinicie-o."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lipește doar într-un asistent de încredere. Se schimbă numai textul de configurare. Pentru a modifica sau opri accesul, editează sau elimină conexiunea din asistent și repornește-l."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставляйте только в доверенном ассистенте. Меняется лишь текст настройки. Чтобы изменить или прекратить доступ, измените или удалите подключение в ассистенте и перезапустите его."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நம்பகமான உதவியாளரில் மட்டும் ஒட்டவும். அமைப்பு உரை மட்டுமே மாறும். அணுகலை மாற்ற அல்லது நிறுத்த, உதவியாளரில் இணைப்பைத் திருத்தி அல்லது அகற்றி அதை மீண்டும் தொடங்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నమ్మకమైన సహాయకంలోనే పేస్ట్ చేయండి. సెటప్ వచనం మాత్రమే మారుతుంది. యాక్సెస్ మార్చడానికి లేదా ఆపడానికి సహాయకంలో కనెక్షన్ మార్చండి లేదా తీసివేసి మళ్లీ ప్రారంభించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วางในผู้ช่วยที่ไว้ใจเท่านั้น ตัวเลือกนี้เปลี่ยนเฉพาะข้อความตั้งค่า หากต้องการเปลี่ยนหรือหยุดการเข้าถึง ให้แก้ไขหรือลบการเชื่อมต่อในผู้ช่วยแล้วเริ่มผู้ช่วยใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca güvendiğiniz bir asistana yapıştırın. Sadece kurulum metni değişir. Erişimi değiştirmek veya durdurmak için asistandaki bağlantıyı düzenleyin veya kaldırın ve asistanı yeniden başlatın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставляйте лише в надійному асистенті. Змінюється тільки текст налаштування. Щоб змінити або припинити доступ, змініть чи видаліть підключення в асистенті та перезапустіть його."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صرف قابل اعتماد معاون میں پیسٹ کریں۔ صرف سیٹ اپ کا متن بدلتا ہے۔ رسائی بدلنے یا روکنے کے لیے معاون میں کنکشن تبدیل یا حذف کریں اور معاون دوبارہ چلائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ dán vào trợ lý đáng tin cậy. Lựa chọn này chỉ đổi văn bản thiết lập. Để thay đổi hoặc ngừng truy cập, hãy sửa hoặc xóa kết nối trong trợ lý rồi khởi động lại trợ lý."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请只将配置粘贴给信任的助手。这里的选择仅影响配置文本。要更改或停止已有连接，请在助手中修改或移除连接，然后重启助手。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請只將設定貼給信任的助理。這裡的選擇只影響設定文字。若要更改或停止現有連線，請在助理中修改或移除連線，然後重新啟動助理。"
           }
         }
       }

@@ -2,7 +2,19 @@
 
 Lorvex uses [MCP (Model Context Protocol)](https://modelcontextprotocol.io) over **stdio** to connect with AI assistants. Your assistant launches the Lorvex MCP host locally — no daemon, no network port.
 
-This is the best automation experience available. Lorvex remains a strong standalone app even when MCP is unavailable or not practical on a given device.
+Start with the smallest connection that can do the job. On Mac, **Settings → Assistant** prepares a prompt and matching manual configuration. Pick a mode before copying.
+
+| Choice | What the helper allows |
+| --- | --- |
+| Suggest tasks (default in Settings) | Time context and new task proposals. The person reviews them on Mac. |
+| Read tasks and suggest | Also reads all tasks including notes and assistant context. Can check for duplicates and propose a new deadline on a saved task. |
+| Full access | Standard catalog, including direct writes and deletions across the workspace. |
+
+Only use clients you trust. A client may send what it reads to an external service.
+Connecting does not start monitoring. Choosing a different option only
+changes the setup text. To change or stop access, edit or remove the
+entry in your assistant, restart it and check its tools. Check for duplicate
+entries, including plugins. Other clients remain independent.
 
 ## Quickest Setup
 
@@ -13,7 +25,7 @@ This is the best automation experience available. Lorvex remains a strong standa
 /plugin install lorvex@lorvex
 ```
 
-The plugin starts the MCP helper inside the installed app and adds five
+The plugin starts the **full-access** MCP helper inside the installed app and adds five
 skills: `/lorvex:plan-day`, `/lorvex:capture`, `/lorvex:daily-review`,
 `/lorvex:weekly-review`, and `/lorvex:tidy-memory`. Its README is
 [`plugins/lorvex/README.md`](../../../../plugins/lorvex/README.md). If you added
@@ -23,13 +35,13 @@ Lorvex to Claude Code by hand earlier, remove that entry with
 **Any client: from the app**
 
 1. Open **Lorvex** → **Settings** → **Assistant**
-2. Click **Copy** beside **Setup Prompt**
-3. Paste it into your AI assistant (Claude, Codex, etc.)
-4. The AI will configure itself automatically
+2. Choose access, then click **Copy** beside **Setup Prompt**
+3. Paste it into a trusted assistant and review the proposed configuration
+4. Restart if necessary. [Verify restricted access](#limit-a-background-connection-to-suggestions) before sharing content.
 
 **Any client: manual config**
 
-In **Settings → Assistant**, expand the **Advanced** disclosure to reveal the manual MCP client config, then use **Copy Config** (or **Copy Command Path**) and paste the snippet into your specific client.
+In **Settings → Assistant**, expand the **Advanced** disclosure to reveal the manual MCP client config, then use **Copy Config** (**Copy Command Path** is available only with full access) and paste the snippet into your specific client.
 
 ## Manual Setup
 
@@ -43,7 +55,7 @@ In **Settings → Assistant**, expand the **Advanced** disclosure to reveal the 
 
 ### Config Format Examples
 
-The command is the helper's inner executable, and it takes no arguments. For
+The examples below grant **full access** by launching the inner executable without restrictions. For
 an app installed in `/Applications` it is:
 
 ```
@@ -82,7 +94,7 @@ tool_timeout_sec = 120
 
 ### Verification
 
-After reloading the connection, ask the assistant in the chat where you plan
+For full access, after reloading the connection, ask the assistant in the chat where you plan
 to use Lorvex to call `get_preference` with `{"key":"setup_completed"}`.
 The response contains the key and its saved value. A successful read confirms
 the connection even when onboarding is unfinished or the value is unset.
@@ -90,7 +102,10 @@ The check reads only that preference. Settings → Assistant lists
 the client under **Assistants on This Mac** with when it last used Lorvex. The
 helper records the name and version each client sends in the MCP handshake and
 refreshes the time at most every ten minutes while the client calls tools. The
-list stays on this Mac: it is never synced, exported, or shown to assistants.
+list stays on this Mac. It records up to eight recent client and access
+combinations. Each mode comes from the running helper. Older entries have no
+mode. History cannot tell you whether an assistant is still running, if it
+checked a source or which client made a particular edit.
 
 ## Ask for possible follow-ups on Mac
 
@@ -180,14 +195,15 @@ tasks. Keep a limited connection limited.
 
 ### Limit a background connection to suggestions
 
-For a separate client that should only propose work, set this environment
-variable on the helper process in that client's launch configuration.
+For suggestions without task reads, copy both fields from Settings.
+Each field independently restricts the current helper if a client drops
+the other.
 A JSON server entry looks like this
 
 ```json
 {
   "command": "<path from Lorvex Settings>",
-  "args": [],
+  "args": ["--access=proposals-only"],
   "env": {"LORVEX_MCP_ACCESS": "proposals-only"}
 }
 ```
@@ -201,9 +217,14 @@ error, so the client may infer whether a proposed task or identifier
 already exists. It cannot list tasks, open notes, read memory, accept a
 draft or directly change tasks through this connection.
 
-An unrecognized value stops startup. Omitting the variable starts the
+To allow duplicate checks and deadline proposals, use `tasks-and-proposals`
+in both fields. Verify the same three tools plus exactly `list_tasks`,
+`search_tasks`, `get_task` and `propose_task_deadline`. This exposes tasks
+across lists, even when you ask the assistant to follow only one project.
+
+Unknown or conflicting values stop startup. Omitting both fields starts the
 standard helper, including on a second connection. Older helpers may
-ignore the setting. Keep control of the launch configuration. An agent
+ignore restrictions. If the catalog differs, disconnect the client. Keep control of the launch configuration. An agent
 able to run arbitrary commands, read files or use another unrestricted
 connection can go around this boundary. The setting controls only this
 helper process. It grants no access to mail and schedules no background

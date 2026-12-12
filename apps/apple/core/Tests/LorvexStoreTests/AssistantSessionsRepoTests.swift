@@ -35,6 +35,22 @@ final class AssistantSessionsRepoTests: XCTestCase {
       ])
   }
 
+  func testSeparateObservedModesAndLegacyHistory() throws {
+    let store = try TestSupport.freshStore()
+    let rows = try store.writer.write { db -> [AssistantSessionRow] in
+      try db.execute(
+        sql: "INSERT INTO device_state (key, value) VALUES (?, ?)",
+        arguments: [PreferenceKeys.devMcpClientSessions, #"[{"name":"old","last_active_at":"a"}]"#])
+      for mode in ["standard", "proposals-only", "standard"] {
+        try AssistantSessionsRepo.recordActivity(
+          db, name: "same", title: nil, version: nil, at: "b", access: mode)
+      }
+      return try AssistantSessionsRepo.read(db)
+    }
+    XCTAssertEqual(rows.map(\.access), ["standard", "proposals-only", nil])
+    XCTAssertEqual(rows.last?.name, "old")
+  }
+
   func testRecordKeepsOnlyTheMostRecentClients() throws {
     let store = try TestSupport.freshStore()
     let rows = try store.writer.write { db -> [AssistantSessionRow] in

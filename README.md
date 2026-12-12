@@ -132,9 +132,11 @@ and [`apps/apple/docs/release.md`](apps/apple/docs/release.md) for packaging.
 
 ## Connect an AI assistant
 
-With Lorvex installed, open **Settings → Assistant** and copy the setup prompt
-or the config for your client. In Claude Code, the Lorvex plugin sets up the
-connection and adds skills for planning a day, capturing tasks, the weekly
+On Mac, **Settings → Assistant** prepares a connection for suggestions by default.
+Optionally allow task reads for duplicate checks and deadline suggestions,
+or full access for direct changes. Copy the prompt or config and verify the
+[tool list](apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions).
+The Claude Code plugin sets up a full-access connection and adds skills for planning a day, capturing tasks, the weekly
 review, and tidying the assistant's memory
 ([`plugins/lorvex`](plugins/lorvex/README.md)):
 
@@ -143,8 +145,7 @@ review, and tidying the assistant's memory
 /plugin install lorvex@lorvex
 ```
 
-From a source checkout, build the MCP host and point any MCP-capable client at
-it:
+For full access from a source checkout, build the MCP host and point an MCP client at it.
 
 ```bash
 cd apps/apple && swift build -c release --product LorvexMCPHost

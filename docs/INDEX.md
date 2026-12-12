@@ -29,6 +29,7 @@ Behavioral contracts and product philosophy for the Apple app.
 - [`vision/DESIGN_PHILOSOPHY.md`](vision/DESIGN_PHILOSOPHY.md) — AI-native product philosophy, the control-model inversion, and design principles.
 - [`design/AI_OPERATING_MODEL.md`](design/AI_OPERATING_MODEL.md) — Assistant operating model: how guidance reaches an assistant (server instructions, plugin skills, tool descriptions), the chief-of-staff model, operational patterns, and session protocol.
 - [`design/PROACTIVE_WORK.md`](design/PROACTIVE_WORK.md) — Deciding when to suggest a task, what needs review and what a background assistant should leave alone.
+- [`design/PROPOSAL_DELIVERY.md`](design/PROPOSAL_DELIVERY.md) — Current Mac-only proposal storage and proposed cross-device decisions and notifications.
 - [`design/CALENDAR_BEHAVIOR.md`](design/CALENDAR_BEHAVIOR.md) — Three-family calendar ownership model (tasks / canonical events / provider mirrors) and interaction rules.
 - [`design/SORT_KEYS.md`](design/SORT_KEYS.md) — Canonical task sort key (`priority_effective ASC, due_date ASC NULLS LAST, id ASC`) and allowed per-view deviations.
 - [`design/SYNC_APPLY_SEMANTICS.md`](design/SYNC_APPLY_SEMANTICS.md) — Sync apply pipeline, HLC conflict resolution, LWW rules, idempotency, and why ai_changelog stays device-local.

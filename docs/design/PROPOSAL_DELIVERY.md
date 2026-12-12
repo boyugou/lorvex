@@ -1,0 +1,133 @@
+# Reviewing task suggestions across devices
+
+Product direction, December 12, 2026. This is a design for a future release.
+The shipping queue stays on the originating Mac. No new CloudKit record,
+notification permission, assistant permission or sync setting ships with this decision.
+
+## What the person should be able to do
+
+Let someone leave their desk after the Mac publishes a suggestion, then
+read, edit, add or dismiss it from their iPhone or iPad while the Mac sleeps.
+A pending suggestion consumes no time on the calendar and counts as no work.
+Keep the ordinary task path for an explicit instruction to create a task.
+Accepted work keeps its destination, dates, checklist and recurrence.
+
+In Tasks, show one **Suggestions** row only while there is something to decide.
+On Today, link to that same collection with a compact preview when relevant.
+Avoid a new tab or a second badge. On iPad, keep the selected card beside the
+list when space permits. A compact card tells the person what, why and where.
+Show the consequences of adding it. Expand to the full editor, including the
+existing comparison, date validation and revision handling, before any edit.
+Never use the day of review as the first day of a series.
+
+Offer **Review suggestions on my devices** once in context on the source Mac
+when task sync is enabled. Explain that a proposed task and its short reason
+can reveal a private inference before it is accepted. Start with new proposals
+after opt-in. Never sweep old drafts into a backfill. Leave local review
+available without iCloud. This controls where data goes, independently of
+what the connected assistant is allowed to do.
+
+## A notification earns its interruption
+
+Start with the shared collection. Offer alerts separately on the device
+that should interrupt the person, initially off. Suggest one iPhone as
+the alert destination. Existing reminder permission alone does not express
+a preference for suggestions. No interruption on initial catch-up, restore,
+ordinary revision, foreground review, or an already handled suggestion.
+Group a burst, with no bulk acceptance. Avoid sensitive lock-screen content.
+Default to a generic preview. Only offer direct Add when the user has
+chosen informative previews and the entire consequence can be understood.
+Opening the notification navigates to the relevant card or its outcome.
+
+| Situation | Interaction |
+| --- | --- |
+| One simple new task with a visible title, destination and no hidden effects | Offer **Add to Inbox** (or the actual destination) and **Dismiss**. Adding an undated task leaves it undated. |
+| Hidden details, repetition, reminders, dependencies, a similar task, a deadline change or an expired date | Show a review prompt. Opening it reveals the complete change, including the first occurrence or both deadline values. No blind approval. |
+| A swipe clears the notification | Keep the suggestion. Explicit Dismiss retires this proposal only. |
+| The person taps an old alert | Validate the exact revision. Show the replacement for review or the existing outcome. Never transfer a decision to newer content. |
+| The phone is offline | Show a pending choice with Cancel. Recheck before committing. If another device acted, display that outcome and preserve any personal edits for comparison. |
+
+Use a separate notification category. Require unlock to change data.
+Put opaque account scope, proposal identity and revision in the routing
+payload. Keep evidence, source text, editor state and receipts out. Recheck
+the account, current sharing state and record on action, including cold
+launch. Reconcile delivered and pending notifications after every fetch,
+account change and foreground refresh. Never promise an immediate banner.
+A helper write waits for the Mac main app to publish and a background
+fetch on the receiving device can be delayed or skipped.
+
+## Current behavior and reproduced hazard
+
+The helper writes the bounded ledger under `device_state.task_suggestions_v1`
+through `TaskSuggestionRepo`. The Today reader loads suggestions on macOS
+only. The ordinary outbox carries approved task entities. The suggestion
+cache, receipt hashes and suppression history are local. An assistant's
+return of work on an existing task already has a different synced representation.
+
+A two-store experiment used two independent in-memory services, the real
+outbox and inbound apply. Offering a draft produced zero outgoing records.
+Accepting one with one step sent a task and a checklist item. As a negative
+control, copying the local ledger to both stores, accepting the same card
+on each before exchanging changes, then exchanging both outboxes produced
+**two tasks on both peers**. Two windows sharing one SQLite database cannot
+reproduce this race. The experiment did not use a live iCloud account.
+
+The default boundary is covered by `TaskProposalSyncBoundaryTests`, including
+full resync, revision, withdrawal and dismissal. Sharing the ledger as a
+preference would both expose local data and preserve the race.
+
+## Proposed commit protocol to validate in development
+
+1. Keep the main apps as the only sync owners. A helper transaction records
+   its local offer and durable publication intent together. The source Mac
+   retains the tool reference and revision receipt. Give a shared proposal an
+   opaque stable identity and a different decision ID on every revision.
+   Send a versioned, allowlisted draft with normalized dates, destination,
+   dependencies, short reason, creation and expiry. Recompute matches on the
+   receiving device. Exclude raw inputs, private agent context and local edits.
+2. Evaluate a dedicated encrypted CloudKit record type in the same private
+   custom zone as the task. Existing clients classify other record types
+   as foreign. Prove this on supported older builds and perform an initial
+   scan for upgraded clients whose change tokens already advanced. Keep
+   proposal metadata out of ordinary task exports, search and assistant
+   reads. Use an explicit wire contract, version gate and store migration.
+3. For a shared suggestion, every device, including the source Mac, must
+   compete on the same server record for revise, withdraw, dismiss and add.
+   Check its change tag with `ifServerRecordUnchanged`. Do not apply a
+   last-writer-wins merge to decisions. Do not call today's local-only
+   resolver and publish its result later. An unpublished local card must
+   have an atomic handoff to shared ownership, including recovery if the
+   publication acknowledgement is lost.
+4. Prove a same-zone atomic save of the terminal proposal and the ordinary
+   task envelopes, including child entities, before enabling quick Add.
+   Stage the validated result durably outside the visible task store. Use
+   stable operation and child identities across retries. Coordinate with
+   the regular outbox, cached system fields and inbound apply. Reconcile the
+   saved result locally through the ordinary apply path even after a crash.
+   An ambiguous timeout requires reading the decision before retrying.
+   A different winner never creates another task. Reopen unresolved conflicts
+   without throwing away user edits. Revalidate dependencies, matches,
+   reminders and existing task registers. A concurrent independent manual
+   task with a different identity needs comparison, not automatic merging.
+   Keep unsupported or oversized changes in review until safe to commit.
+5. Remove the body and reason on resolution, withdrawal or expiry. Keep a
+   minimal terminal marker to defeat stale delivery. Define marker retention
+   and enforce expiry on stale devices before deleting markers. Include
+   revoke, account switch, reset, remote erasure, old backups and new-device
+   catch-up in the lifecycle. Do not assume an offline peer can erase data
+   immediately. Run cleanup from a main app and document that limitation.
+
+Do not activate shared review in production until the commit path works on
+independent clients. Test double Add, Add versus Dismiss, replacement versus
+an old notification, network loss after server success, process death before
+local apply, a sleeping Mac, a missing list, a changed deadline, and a replay
+after expiry. Include a weekly series with reminders and steps. Verify one
+series, one copy of each step, correct notifications and no leaked evidence.
+Verify the private database and background behavior on physical devices.
+Publish the privacy change and obtain approval before any production schema change.
+
+## Apple references checked December 12, 2026
+
+- [CKSyncEngine scheduling](https://developer.apple.com/documentation/cloudkit/cksyncengine) and [background delivery](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app)
+- [Conditional saves](https://developer.apple.com/documentation/cloudkit/ckmodifyrecordsoperation/recordsavepolicy/ifserverrecordunchanged) and [zone atomicity](https://developer.apple.com/documentation/cloudkit/ckmodifyrecordsoperation/isatomic)
+- [Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications), [actionable categories](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types) and [unlock requirements](https://developer.apple.com/documentation/usernotifications/unnotificationactionoptions/authenticationrequired)

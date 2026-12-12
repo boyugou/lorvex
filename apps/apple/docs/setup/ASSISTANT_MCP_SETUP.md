@@ -140,6 +140,11 @@ undated. For a series, give its actual first day, for example
 }
 ```
 
+Pending suggestions stay on the Mac where the assistant proposed them.
+They do not appear on iPhone or iPad and do not trigger notifications.
+After you add a task, the task and its checklist sync normally when iCloud
+sync is enabled. The assistant's explanation stays out of the task notes.
+
 The Mac keeps up to 12 pending drafts, with a limit of 90 recent entries
 including decisions. A repeated reference or a matching title, list,
 occurrence, repeat and timed block is suppressed for 30 calendar days,

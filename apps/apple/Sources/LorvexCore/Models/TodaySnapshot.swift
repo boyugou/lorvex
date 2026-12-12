@@ -15,6 +15,7 @@ public struct TodaySnapshot: Equatable, Sendable {
   /// that day and why. Every surface shows it read-only; nil when the day has
   /// none.
   public var briefing: String?
+  public var suggestions: [TaskSuggestion] = []
   /// Every started (`in_progress`) task, uncapped and in canonical order. Started
   /// work is also in ``tasks`` via its own arm of the pool; this stays separate
   /// because `in_progress` is an orthogonal marker, not a scheduling decision — a

@@ -182,6 +182,22 @@ extension AppStore {
     return task
   }
 
+  func resolveTaskSuggestion(id: String, addToToday: Bool) async {
+    guard let created = await performCanonicalMutation({
+      try await core.resolveTaskSuggestion(id: id, addToToday: addToToday)
+    }) else { return }
+    today.suggestions.removeAll { $0.id == id }
+    guard created != nil else {
+      await reconcileAfterCommittedMutation(source: "macos.suggestion.resolve") {
+        today = try await core.loadToday()
+      }
+      return
+    }
+    await reloadAfterTaskCreation()
+    feedbackProvider.playFeedback(.captureSubmitted)
+    await publishAfterTaskCreate()
+  }
+
   private func reloadAfterTaskCreation() async {
     await reconcileAfterCommittedMutation(source: "macos.task.create_inline.reconcile") {
       today = try await core.loadToday()

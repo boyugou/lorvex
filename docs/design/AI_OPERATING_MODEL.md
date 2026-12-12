@@ -378,6 +378,11 @@ Writes:
 - A clear commitment extracted from conversation: create it, then confirm in
   conversation.
 - Something vague ("it would be nice to…"): ask before creating.
+- During an authorized proactive review, look for a concrete action the
+  user owns that matters today. Check existing tasks first. Use `propose_task`
+  once per follow-up with an opaque reference stable across runs. Paraphrase
+  the reason without quoting the source. If skipped, leave it alone. The
+  Mac's Today view handles acceptance and dismissal.
 - Someone else's commitment: no task. Offer a follow-up for the user instead.
 
 ### How to estimate duration

@@ -60,6 +60,8 @@ public enum PreferenceKeys {
   /// Which MCP clients have used this device's helper, and when. Device-local:
   /// it describes the assistants installed on this machine.
   public static let devMcpClientSessions = "mcp_client_sessions"
+  /// Unconfirmed assistant suggestions for Today. Never transported as preferences.
+  public static let devTaskSuggestions = "task_suggestions_v1"
 
   // ── classification predicates ──────────────────────────────────────
 

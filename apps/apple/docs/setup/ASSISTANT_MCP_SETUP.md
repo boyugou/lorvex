@@ -92,6 +92,21 @@ helper records the name and version each client sends in the MCP handshake and
 refreshes the time at most every ten minutes while the client calls tools. The
 list stays on this Mac: it is never synced, exported, or shown to assistants.
 
+## Ask for possible follow-ups on Mac
+
+Try asking your assistant to “review the notes I just shared and suggest
+one follow-up for Today without creating a task.” The assistant can use
+`propose_task` with a short title, a reason and a stable opaque reference
+for the action. No source text or personal identifiers belong in that key.
+Lorvex has no mail or chat connection of its own. The assistant needs its
+own access to anything you ask it to review.
+
+Today accepts up to three offers per day on that Mac, including suggestions
+you dismiss. A repeat title or reference is suppressed for 30 days. Treat
+`offered: false` as final. The helper exposes no acceptance tool. This is
+a workflow for optional suggestions. A connected client still has normal
+task creation access, so only connect clients you trust.
+
 ## What the Assistant Learns When It Connects
 
 The MCP host answers the client's `initialize` request with operating

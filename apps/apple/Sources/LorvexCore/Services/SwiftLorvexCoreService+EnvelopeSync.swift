@@ -101,6 +101,14 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
         }
       }
     }
+    #if os(macOS)
+      try withLocalMaintenanceWrite { db in
+        let now = Date()
+        try TaskSuggestionRepo.prune(
+          db, day: WorkflowTimezone.todayYmdForConn(db, now: now),
+          cutoff: WorkflowTimezone.datePlusDaysYmdForConn(db, now: now, days: -29))
+      }
+    #endif
     // After retention has committed, so a failure here leaves the caps
     // enforced.
     try repairTaskLineage()

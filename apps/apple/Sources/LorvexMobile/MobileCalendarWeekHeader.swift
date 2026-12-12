@@ -24,8 +24,15 @@ struct MobileCalendarWeekHeader: View {
         }
       } else {
         VStack(alignment: .leading, spacing: 0) {
-          dateTitle
-          controls
+          // An accessible date may take several lines. Put the controls
+          // above it so paging keeps the next tap in the same place.
+          if typeSize.isAccessibilitySize {
+            controls
+            dateTitle
+          } else {
+            dateTitle
+            controls
+          }
         }
       }
     }
@@ -36,7 +43,8 @@ struct MobileCalendarWeekHeader: View {
   private var dateTitle: some View {
     Text(title)
       .font(LorvexDesign.Typography.primaryEmphasis)
-      .lineLimit(typeSize.isAccessibilitySize ? 2 : 1, reservesSpace: true)
+      .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+      .fixedSize(horizontal: false, vertical: true)
       .minimumScaleFactor(0.8)
       .accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("mobileCalendar.header")

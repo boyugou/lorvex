@@ -75,6 +75,14 @@ struct MobileTodayAppointmentRow: View {
     return MobileTodayAppointment.countdown(minutesAway: minutesAway)
   }
 
+  private var timing: some View {
+    Text(verbatim: timingLabel)
+      .fontWeight(.medium)
+      .accessibilityLabel(
+        minutesAway.map { MobileTodayAppointment.countdown(minutesAway: $0, style: .spoken) }
+          ?? timingLabel)
+  }
+
   var body: some View {
     Button { open(appointment.event) } label: {
       HStack(spacing: LorvexDesign.Spacing.m) {
@@ -83,18 +91,25 @@ struct MobileTodayAppointmentRow: View {
           .frame(width: 3)
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          Text(verbatim: timingLabel)
-            .font(LorvexDesign.Typography.pageLabel).foregroundStyle(.secondary)
-            .accessibilityLabel(
-              minutesAway.map { MobileTodayAppointment.countdown(minutesAway: $0, style: .spoken) }
-                ?? timingLabel)
-          Text(verbatim: appointment.event.title)
-            .font(.headline)
-          if let time = appointment.event.listTimeLabel(on: day, range: MobileTodayCalmCopy.timeRange)
-            ?? appointment.event.timedSpanLabel {
-            Text(verbatim: time)
-              .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+          let time = appointment.event.listTimeLabel(on: day, range: MobileTodayCalmCopy.timeRange)
+            ?? appointment.event.timedSpanLabel
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: LorvexDesign.Spacing.s) {
+              timing
+              if let time {
+                Text(verbatim: "·").accessibilityHidden(true)
+                Text(verbatim: time).monospacedDigit()
+              }
+            }
+            .fixedSize()
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+              timing
+              if let time { Text(verbatim: time).monospacedDigit() }
+            }
           }
+          .font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
+          Text(verbatim: appointment.event.title)
+            .font(LorvexDesign.Typography.primaryEmphasis)
         }
         Spacer(minLength: 0)
         Image(systemName: "chevron.forward")
@@ -103,7 +118,7 @@ struct MobileTodayAppointmentRow: View {
       }
       .fixedSize(horizontal: false, vertical: true)
       .padding(minutesAway == nil ? LorvexDesign.Spacing.m : 0)
-      .background(minutesAway == nil ? LorvexDesign.Palette.insetFill : Color.clear, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
+      .background(minutesAway == nil ? LorvexDesign.Palette.card : Color.clear, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)

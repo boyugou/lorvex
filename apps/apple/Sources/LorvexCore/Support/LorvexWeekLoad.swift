@@ -215,7 +215,7 @@ public struct LorvexWeekLoad: Equatable, Sendable {
     _ events: [CalendarTimelineEvent], key: String, workStart: Int, workEnd: Int
   ) -> [(start: Int, end: Int)] {
     let intervals: [(start: Int, end: Int)] = events.flatMap { event -> [(start: Int, end: Int)] in
-      guard !event.allDay, event.occurs(on: key) else { return [] }
+      guard event.occurrenceState != .cancelled, !event.allDay, event.occurs(on: key) else { return [] }
       if let projection = event.projection, let end = projection.end, end > projection.start {
         return event.clockSegments(on: key).compactMap { segment in
           let clipped = (start: max(segment.startMinutes, workStart), end: min(segment.endMinutes, workEnd))

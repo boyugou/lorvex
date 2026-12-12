@@ -78,6 +78,13 @@ public struct MobileStoreReviewView: View {
         }
       }
     }
+    .background(alignment: .top) {
+      LinearGradient(colors: [LorvexDesign.Palette.Destination.review.opacity(0.10), .clear],
+        startPoint: .top, endPoint: .bottom)
+        .frame(height: 320)
+        .ignoresSafeArea(edges: .top)
+    }
+    .background(LorvexDesign.Palette.groupedBackground)
     .safeAreaInset(edge: .top, alignment: .leading, spacing: 0) {
       if let day = editingMatch {
         Button {

@@ -135,7 +135,7 @@ private func checkSupplementClick() async throws {
     batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {},
     openTask: { store.selectedTaskID = task.id }, style: .featured) {
       Button("Start") { starts += 1 }
-        .buttonStyle(.bordered)
+        .buttonStyle(LorvexWorkButtonStyle())
         .onGeometryChange(for: CGRect.self) { proxy in
           proxy.frame(in: .named("clickFixture"))
         } action: { buttonFrame = $0 }

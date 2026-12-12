@@ -12,11 +12,11 @@ enum WorkspaceTaskRowStyle {
   case row, featured
 
   var cornerRadius: CGFloat {
-    self == .featured ? LorvexDesign.Radius.m : LorvexDesign.Radius.s
+    self == .featured ? LorvexDesign.Radius.card : LorvexDesign.Radius.s
   }
 
   var padding: CGFloat { self == .featured ? LorvexDesign.Spacing.s : 0 }
-  var fill: Color { self == .featured ? LorvexDesign.Palette.insetFill : .clear }
+  var fill: Color { self == .featured ? LorvexDesign.Palette.card : .clear }
 }
 
 struct WorkspaceSelectableTaskRow<Supplement: View>: View {
@@ -112,6 +112,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
         dragCount: isBatchSelected && batchIsActive
           ? store.taskSelectionCount(on: selectionSurface) : 1,
         showsSelectionBackground: false)
+        .environment(\.lorvexFeaturedTask, style == .featured)
         .overlay(alignment: .topTrailing) {
           // Trailing affordances are secondary. Keep them out of the leading scan
           // path so selected rows do not grow a noisy gutter beside the completion
@@ -150,6 +151,13 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
           RoundedRectangle(cornerRadius: style.cornerRadius)
             .fill(.tint.opacity(0.035))
         }
+      }
+    }
+    .overlay {
+      if style == .featured {
+        RoundedRectangle(cornerRadius: style.cornerRadius)
+          .strokeBorder(LorvexDesign.Palette.separator.opacity(0.5), lineWidth: 0.5)
+          .allowsHitTesting(false)
       }
     }
     .contentShape(RoundedRectangle(cornerRadius: style.cornerRadius))

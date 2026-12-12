@@ -100,8 +100,11 @@ struct MobileTodayPage: View {
         if let item = featuredItem, let workCue {
           Section {
             taskRow(item)
+              .environment(\.lorvexFeaturedTask, true)
               .listRowSeparator(.hidden, edges: .bottom)
             MobileTodayWorkAction(store: store, item: item, cue: workCue, showsCountdown: joinedAppointment == nil)
+              .listRowInsets(EdgeInsets(top: 0, leading: LorvexDesign.Spacing.l,
+                bottom: LorvexDesign.Spacing.m, trailing: LorvexDesign.Spacing.l))
             if let joinedAppointment, let next = workCue.upcoming {
               MobileTodayAppointmentRow(appointment: joinedAppointment, day: store.logicalTodayString,
                 minutesAway: next.minutesAway, open: openEvent)
@@ -135,6 +138,21 @@ struct MobileTodayPage: View {
     .environment(\.defaultMinListRowHeight, 0)
     .reduceMotionAnimation(LorvexDesign.Motion.standard, value: page)
     .sensoryFeedback(.success, trigger: store.doneTodayCount)
+    .toolbar {
+      if portion != .tasks, let openSchedule {
+        ToolbarItem(placement: .navigation) {
+          Button(action: openSchedule) {
+            HStack(spacing: LorvexDesign.Spacing.sm) {
+              Image(systemName: "calendar").accessibilityHidden(true)
+              Text(verbatim: MobileTodayCalmCopy.scheduleTitle)
+            }
+            .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+          }
+          .accessibilityLabel(MobileTodayCalmCopy.scheduleTitle)
+          .accessibilityIdentifier("today.schedule.open")
+        }
+      }
+    }
     .sheet(isPresented: Binding(get: { planningDay != nil }, set: { if !$0 { planningDay = nil } })) {
       if let day = planningDay, let tomorrow = LorvexDateFormatters.ymdUTCAddingDays(day, days: 1),
         let load = page.overbooked {
@@ -154,7 +172,7 @@ struct MobileTodayPage: View {
   /// list rounds a section's first and last rows to its corner radius and
   /// clips their content, which would shave ground rows drawn edge to edge:
   /// the title's first letter, the facts line on a day with nothing under it,
-  /// the ends of the day strip, the well's lower corners. These rows take the
+  /// or the well's lower corners. These rows take the
   /// corners instead, at no height: the page's list sets no minimum row
   /// height.
   private var groundEdge: some View {
@@ -168,28 +186,11 @@ struct MobileTodayPage: View {
 
   private var header: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      Text(MobileTodayCalmCopy.dateLine(logicalDay: store.logicalTodayString))
-        .font(LorvexDesign.Typography.pageTitle)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("today.date")
-      if let openSchedule {
-        if dynamicTypeSize.isAccessibilitySize {
-          VStack(alignment: .leading, spacing: 0) {
-            factsLine
-            scheduleButton(openSchedule)
-          }
-        } else {
-          HStack(spacing: LorvexDesign.Spacing.s) {
-            factsLine
-            Spacer(minLength: 0)
-            scheduleButton(openSchedule)
-              .fixedSize(horizontal: true, vertical: false)
-          }
-          .fixedSize(horizontal: false, vertical: true)
-        }
-      } else {
-        factsLine
-      }
+      LorvexDayHeading(
+        date: MobileTodayCalmCopy.dateLine(logicalDay: store.logicalTodayString),
+        facts: MobileTodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil,
+          hasCalendarEntries: !store.todayScheduleEvents.isEmpty),
+        nowMinutes: nowMinutes)
       if let briefing = LorvexCalmToday.briefing(from: store.snapshot.today.briefing) {
         briefingView(briefing)
           .padding(.top, LorvexDesign.Spacing.s)
@@ -221,7 +222,7 @@ struct MobileTodayPage: View {
           } label: {
             // The words are one line tall. The label's padding lifts the tap
             // target to about 44pt, and the negative padding outside the
-            // button gives the card that height back.
+            // button gives the row that height back.
             Text(
               showsFullBriefing
                 ? MobileTodayCalmCopy.briefingLess : MobileTodayCalmCopy.briefingMore
@@ -236,41 +237,13 @@ struct MobileTodayPage: View {
         }
       }
     }
-    .padding(LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.xs)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(
-      LorvexDesign.Palette.card,
-      in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
-    )
     .accessibilityElement(children: .contain)
     .accessibilityLabel(MobileTodayCalmCopy.briefingLabel)
   }
 
   // MARK: The day at a glance
-
-  private var factsLine: some View {
-    LorvexFactsLine(
-      MobileTodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil,
-        hasCalendarEntries: !store.todayScheduleEvents.isEmpty))
-      .font(LorvexDesign.Typography.secondaryText)
-      .foregroundStyle(.secondary)
-      .accessibilityIdentifier("today.headline")
-  }
-
-  private func scheduleButton(_ open: @escaping () -> Void) -> some View {
-    Button(action: open) {
-      HStack(spacing: LorvexDesign.Spacing.xs) {
-        Image(systemName: "calendar").accessibilityHidden(true)
-        Text(verbatim: MobileTodayCalmCopy.scheduleTitle)
-      }
-      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-      .foregroundStyle(.tint)
-      .frame(minHeight: 44)
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-    .accessibilityIdentifier("today.schedule.open")
-  }
 
   /// Today holds more estimated work than free working time: one well says so
   /// and offers to move the named tasks to tomorrow. With nothing that can move

@@ -49,7 +49,7 @@ public struct TodayWorkCue: Equatable, Sendable {
     var occupied = false
     var next: (start: Double, event: CalendarTimelineEvent)?
     var conflict: (start: Double, title: String)?
-    for event in events where !event.allDay && event.occurs(on: day) {
+    for event in events where event.occurrenceState != .cancelled && !event.allDay && event.occurs(on: day) {
       guard let interval = clock.eventInterval(event, on: day) else { continue }
       let (start, end) = interval
       if start > current, next.map({ start < $0.start }) ?? true {

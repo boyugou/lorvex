@@ -298,18 +298,34 @@ public struct LorvexWeekReviewPage: View {
           scopeMenu
         }
         #endif
-      }
-      if let today = currentWeekEnding, !days.contains(where: { $0.date == today }) {
-        Button { openDay(today) } label: {
-          Label(String(localized: "review.week.open_today", defaultValue: "Open today’s journal",
-            bundle: CoreL10n.bundle), systemImage: "square.and.pencil")
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+        if sideBySide && !days.isEmpty {
+          Spacer(minLength: LorvexDesign.Spacing.m)
+          openToday
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(.tint)
-        .accessibilityIdentifier("review.week.openToday")
       }
+      if !days.isEmpty, LorvexWeekReviewSentence.parts(review) != [.quiet] {
+        Text(words.sentence)
+          .font(LorvexDesign.Typography.primaryText)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("review.week.activity")
+      }
+      if !sideBySide || days.isEmpty { openToday }
+    }
+  }
+
+  @ViewBuilder
+  private var openToday: some View {
+    if let today = currentWeekEnding, !days.contains(where: { $0.date == today }) {
+      Button { openDay(today) } label: {
+        Label(String(localized: "review.week.open_today", defaultValue: "Open today’s journal",
+          bundle: CoreL10n.bundle), systemImage: "square.and.pencil")
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .foregroundStyle(.tint)
+      .accessibilityIdentifier("review.week.openToday")
     }
   }
 
@@ -326,14 +342,13 @@ public struct LorvexWeekReviewPage: View {
     if !days.isEmpty {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         ForEach(visibleDays, id: \.date) { entry in
+          #if os(iOS)
+          dayRow(entry).lorvexCard()
+          #else
           if entry.date != visibleDays.first?.date { Divider() }
           dayRow(entry)
+          #endif
         }
-      }
-      if LorvexWeekReviewSentence.parts(review) != [.quiet] {
-        Text(words.sentence)
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .accessibilityIdentifier("review.week.activity")
       }
     }
     if let shape, shape.shape.peak > 0 {
@@ -421,6 +436,10 @@ public struct LorvexWeekReviewPage: View {
         .padding(.vertical, Self.scopeMenuTouchOutset)
         .contentShape(Rectangle())
     }
+    #if os(macOS)
+    .menuStyle(.borderlessButton)
+    .fixedSize()
+    #endif
     .padding(.vertical, -Self.scopeMenuTouchOutset)
     .fixedSize(horizontal: false, vertical: true)
     .accessibilityIdentifier("review.week.filter")

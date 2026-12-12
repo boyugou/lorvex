@@ -122,6 +122,12 @@ extension LorvexDesign {
     /// the morning, warm through the day, peach in the evening. Decorative only;
     /// it never carries status, so it sits outside the semantic hue table.
     public enum Sky {
+      // Decorative tones of the landscape beside a day's title.
+      public static let ridge = Color(red: 0.17, green: 0.31, blue: 0.35)
+      public static let mist = Color(red: 0.65, green: 0.81, blue: 0.84)
+      public static let gold = Color(red: 0.99, green: 0.64, blue: 0.17)
+      public static let dusk = Color(red: 0.98, green: 0.44, blue: 0.26)
+      public static let moon = Color(red: 0.54, green: 0.61, blue: 0.89)
       public static let morning: Color = Color(red: 0.56, green: 0.71, blue: 1.0)
       public static let day: Color = Color(red: 1.0, green: 0.76, blue: 0.48)
       public static let evening: Color = Color(red: 1.0, green: 0.60, blue: 0.42)

@@ -40,13 +40,14 @@ struct MobileTaskRow: View, Equatable {
   /// See ``MobileTaskRowContent/timeZone``.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
+  var isFeatured = false
 
   var body: some View {
     NavigationLink(value: MobileRoute.task(task.id)) {
       MobileTaskRowContent(
         task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
         timeLabel: timeLabel, timeIsRunning: timeIsRunning, chips: chips,
-        searchMatch: searchMatch, timeZone: timeZone, rowDay: rowDay
+        searchMatch: searchMatch, timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured
       )
       .equatable()
     }
@@ -95,6 +96,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// lets the row skip redraws also notices a change of zone.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
+  var isFeatured = false
 
   /// The tags the metadata line shows. A search match in one of these needs no
   /// excerpt, because the row already shows it.
@@ -118,7 +120,7 @@ struct MobileTaskRowContent: View, Equatable {
 
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: task.title)
-          .font(.body)
+          .font(isFeatured ? LorvexDesign.Typography.leadTitle : .body)
           .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
           .strikethrough(isInactive, color: .secondary)
           .lineLimitUnlessAccessibilitySize(2)
@@ -258,6 +260,7 @@ struct MobileActionTaskRow: View {
   /// The search the list is filtered by; empty outside a search. See
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
+  @Environment(\.lorvexFeaturedTask) private var isFeatured
   @Environment(\.lorvexTaskRowDay) private var rowDay
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
@@ -274,7 +277,7 @@ struct MobileActionTaskRow: View {
       MobileTaskRow(
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
         timeIsRunning: timeIsRunning, chips: chips,
-        searchMatch: task.mobileSearchMatch(for: searchQuery), timeZone: productTimeZone, rowDay: rowDay
+        searchMatch: task.mobileSearchMatch(for: searchQuery), timeZone: productTimeZone, rowDay: rowDay, isFeatured: isFeatured
       )
       .equatable()
     }

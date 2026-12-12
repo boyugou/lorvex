@@ -72,6 +72,33 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertEqual(row.value as? String, "Completed", app.debugDescription)
   }
 
+  @MainActor func testFocusCardSeparatesAppointmentFromStart() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let appointment = app.buttons["today.appointment"]
+    XCTAssertTrue(appointment.waitForExistence(timeout: 20), app.debugDescription)
+    let action = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.work.action.'")).firstMatch
+    XCTAssertTrue(action.waitForExistence(timeout: 8))
+    let taskActionID = action.identifier
+    XCTAssertEqual(action.label, "Start")
+    XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+    XCTAssertLessThanOrEqual(action.frame.maxY, appointment.frame.minY)
+    appointment.tap()
+    let close = app.buttons["mobileEditCalendarEvent.cancel"]
+    XCTAssertTrue(close.waitForExistence(timeout: 8), app.debugDescription)
+    close.tap()
+    XCTAssertTrue(action.waitForExistence(timeout: 8))
+    action.tap()
+    XCTAssertTrue(app.buttons["task.detail.row.doOn"].waitForExistence(timeout: 10), app.debugDescription)
+    app.navigationBars["Task"].buttons["BackButton"].tap()
+    let resume = app.buttons[taskActionID]
+    XCTAssertTrue(resume.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertEqual(resume.label, "Continue")
+  }
+
   @MainActor func testOpenScheduleFromSummary() {
     checkSchedule()
   }
@@ -94,9 +121,9 @@ final class TodayScheduleButtonTests: XCTestCase {
     // The English icon and visible title together occupy more than 60 points.
     XCTAssertGreaterThan(schedule.frame.width, 60)
     let date = app.staticTexts["today.date"]
-    if arguments.isEmpty {
-      XCTAssertLessThan(schedule.frame.minY - date.frame.maxY, 32)
-    }
+    XCTAssertTrue(date.waitForExistence(timeout: 6))
+    XCTAssertLessThanOrEqual(schedule.frame.maxY, date.frame.minY)
+    XCTAssertTrue(app.buttons["today.toolbar.settings"].isHittable)
     XCTAssertFalse(app.descendants(matching: .any)["today.strip"].exists)
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = arguments.isEmpty ? "Today" : "Today at accessibility size"

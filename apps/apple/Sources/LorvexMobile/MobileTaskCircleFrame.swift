@@ -18,7 +18,8 @@ struct MobileTaskCircleFrame: ViewModifier {
   /// Whether the frame is square; a glyph column that only lines titles up
   /// frames its width alone.
   var isSquare = true
-  @ScaledMetric(relativeTo: .title3) private var side: CGFloat = 26
+  static let baseSide: CGFloat = 26
+  @ScaledMetric(relativeTo: .title3) private var side: CGFloat = MobileTaskCircleFrame.baseSide
 
   func body(content: Content) -> some View {
     content.frame(width: side, height: isSquare ? side : nil)

@@ -33,10 +33,24 @@ final class SuggestionReviewTests: XCTestCase {
     try exerciseSystemBanner(.decline, cold: true)
   }
 
+  /// The fixture supplies a synthetic hint to the app delegate. The
+  /// displayed local notification and system action use SpringBoard.
+  @MainActor
+  func testSilentWakeDiscoversSuggestionBeforeAdd() throws {
+    try exerciseSystemBanner(.add, wake: .simulate)
+  }
+
+  @MainActor
+  func testMissedWakeDiscoversSuggestionOnActivationWithoutBanner() throws {
+    try exerciseSystemBanner(.review, wake: .drop)
+  }
+
+  private enum Wake { case local, simulate, drop }
+
   private enum BannerAction { case add, decline, review }
 
   @MainActor
-  private func exerciseSystemBanner(_ action: BannerAction, cold: Bool = false) throws {
+  private func exerciseSystemBanner(_ action: BannerAction, cold: Bool = false, wake: Wake = .local) throws {
     #if !targetEnvironment(simulator)
       throw XCTSkip("Simulator only")
     #endif
@@ -49,6 +63,8 @@ final class SuggestionReviewTests: XCTestCase {
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewProposalAlert",
       "-lorvexOpenURL", "lorvex://tab/tasks", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
+    if wake == .simulate { app.launchArguments.append("-lorvexSimulateProposalWake") }
+    if wake == .drop { app.launchArguments.append("-lorvexDropProposalWake") }
     app.launch()
     let allow = home.alerts.buttons["Allow"].firstMatch
     if allow.waitForExistence(timeout: 12) { allow.tap() }
@@ -58,6 +74,16 @@ final class SuggestionReviewTests: XCTestCase {
     let title = "Collect the print samples"
     let banner = home.descendants(matching: .any).matching(NSPredicate(
       format: "label CONTAINS %@", title)).firstMatch
+    if wake == .drop {
+      XCTAssertFalse(banner.waitForExistence(timeout: 3))
+      app.activate()
+      let open = app.buttons["suggestions.open"].firstMatch
+      XCTAssertTrue(open.waitForExistence(timeout: 12))
+      open.tap()
+      XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+      XCTAssertTrue(app.buttons["suggestions.accept"].firstMatch.exists)
+      return
+    }
     XCTAssertTrue(banner.waitForExistence(timeout: 12))
     if cold {
       app.terminate()

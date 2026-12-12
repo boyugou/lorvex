@@ -84,6 +84,7 @@
     private func reload() async throws {
       try checkReceiver()
       let incoming = try await read()
+      try Task.checkCancellation()
       try checkReceiver()
       var seen = Set<UUID>()
       for view in incoming {
@@ -129,6 +130,15 @@
         items.append(Item(card: card, phase: phase))
       }
       return Update(items: items, result: result, addedTask: added)
+    }
+
+    /// A silent push only reads. It cannot replay an interrupted decision.
+    public func discover() async throws -> Update {
+      guard !working else { throw ProposalCheckpointError.changed }
+      working = true
+      defer { working = false }
+      try await reload()
+      return try page(.refreshed)
     }
 
     /// Foreground recovery checks server results before retrying. A network

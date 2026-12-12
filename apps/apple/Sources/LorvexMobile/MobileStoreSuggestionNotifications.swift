@@ -30,13 +30,19 @@
         }
       }
 
-      public func deliverPreviewSuggestion() async {
-        guard let publish = previewArrival else { return }
+      public func deliverPreviewSuggestion() async -> [String: Any]? {
+        guard let publish = previewArrival else { return nil }
         previewArrival = nil
         do {
           try await publish()
-          await refreshSharedSuggestions(background: true)
+          if CommandLine.arguments.contains("-lorvexSimulateProposalWake") {
+            return SharedSuggestionReview.previewWake
+          }
+          if !CommandLine.arguments.contains("-lorvexDropProposalWake") {
+            await refreshSharedSuggestions(background: true)
+          }
         } catch { await presentUserFacingError(error) }
+        return nil
       }
     #endif
 
@@ -86,10 +92,7 @@
       guard let session = sharedReview else { return false }
       // The app may already be fetching this card on activation. Never
       // consume its one-shot ticket only to lose the tap to that fetch.
-      while sharedReviewBusy {
-        await withCheckedContinuation { reviewWaiters.append($0) }
-      }
-      guard !Task.isCancelled, sharedReview === session, !isDataImportRunning, !DatabaseSuspension.isSuspended,
+      guard await waitForReview(session),
         let (ticket, intent) = suggestionAlerts.consume(id: id, category: category, action: action,
           scope: session.alertScope, mode: suggestionAlertMode) else { return false }
       // A cold session needs to discover the card first. A warm session
@@ -103,10 +106,7 @@
         return true
       }
       guard await suggestionAlerts.allowsTitles() else { return false }
-      while sharedReviewBusy {
-        await withCheckedContinuation { reviewWaiters.append($0) }
-      }
-      guard !Task.isCancelled, sharedReview === session, suggestionAlertMode == .titles, ticket.expires > Date(),
+      guard await waitForReview(session), suggestionAlertMode == .titles, ticket.expires > Date(),
         let item = sharedReviewItems.first(where: { $0.card.reviewID == ticket.proposal }),
         item.phase == .ready, item.card.id == ticket.revision
       else { return false }

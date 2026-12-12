@@ -33,7 +33,7 @@
       CloudSyncEnvelopeRecord.recordName(entityType: "proposal-zone", entityId: "\(accountID):\(zoneID.zoneName)")
     }
 
-    private func checkAccount() async throws {
+    func checkAccount() async throws {
       guard await account.currentAccountIdentifier() == accountID else { throw ProposalCommitError.accountChanged }
     }
 

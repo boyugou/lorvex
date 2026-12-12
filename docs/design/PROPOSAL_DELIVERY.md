@@ -92,7 +92,50 @@ The default boundary is covered by `TaskProposalSyncBoundaryTests`, including
 full resync, revision, withdrawal and dismissal. Sharing the ledger as a
 preference would both expose local data and preserve the race.
 
-## Proposed commit protocol to validate in development
+## Development experiment with independent stores
+
+The signed macOS Debug app accepts `--probe-shared-proposals` before its
+normal bootstrap. It requires an explicit **Development** entitlement. It
+uses the app's private database, a fresh `LorvexProposalQA-<UUID>` zone,
+synthetic entries and in-memory stores. It attempts to remove only the zone
+it created on success or failure. If interrupted, check that exact zone
+before another run. Never reset the container to clean up a probe.
+
+In the December 12, 2026 run, two stores read the same offer and prepared
+different task and child identities. The server kept one batch. Reading
+each losing key returned unknown item. Two clients and a fresh third store
+each applied the winning envelopes twice. Each contained one weekly series,
+two steps and one reminder, with no outbound work. For a second offer the
+reader fetched the current change tag, another client committed Dismiss,
+then the reader submitted Add with the old tag. CloudKit returned
+`serverRecordChanged`. Neither the task nor its checklist item existed on
+the server. The probe removed the temporary zone. These were independent
+stores on one Mac. Physical-device background delivery is still untested.
+
+The probe uses the existing encrypted string field in the disposable zone
+to exercise server semantics without changing the container schema. **Never
+send that carrier to the ordinary zone.** It would be a corrupt envelope
+to older engines. The separate `LorvexTaskOffer` type is a candidate tested
+locally for wire isolation and foreign-record handling. It is absent from
+both the checked-in schema and the live probe.
+
+The development preparation path uses the ordinary task creator and child
+writers inside a rolled-back savepoint. The outer transaction reserves the
+clock stamps. The outbox cursor isolates newly created envelopes from other
+pending changes. An incomplete or unsupported batch fails before publication.
+The proposal is the only record updated in place. The other records are new
+identities. A successful save replaces the draft and reason with an outcome
+and the keys necessary to fetch the work. The reader can refetch after losing
+the reply or restarting with the offer ID.
+
+The experiment does not transfer ownership of an active Mac card, persist
+an offline decision, update an existing task, send an alert, or register
+these records with the main sync engine. The user-facing source queue
+remains local. Work that also updates an existing tag or another shared
+entity needs its own change-tag checks. The preparation path accepts only
+small supported batches and never splits one decision across saves.
+
+## Commit protocol and remaining release requirements
 
 1. Keep the main apps as the only sync owners. A helper transaction records
    its local offer and durable publication intent together. The source Mac

@@ -1,3 +1,6 @@
+#if DEBUG
+  import LorvexCloudSync
+#endif
 import LorvexSystemIntents
 import SwiftUI
 
@@ -9,6 +12,9 @@ struct LorvexAppleApp: App {
   @State private var store: AppStore
 
   init() {
+    #if DEBUG
+      SharedProposalProbe.runIfRequested()
+    #endif
     // First, before anything lays out: AppKit reads the text direction once.
     LorvexAppleTextDirection.alignWithRunningLanguage()
     #if DEBUG

@@ -6,8 +6,8 @@ import Foundation
 /// `count` and `until` are mutually exclusive on the canonical normalization
 /// side, but the type itself does not enforce that — the validation
 /// happens server-side.
-public struct TaskRecurrenceRule: Equatable, Sendable {
-  public enum Frequency: String, Sendable, CaseIterable {
+public struct TaskRecurrenceRule: Codable, Equatable, Sendable {
+  public enum Frequency: String, Codable, Sendable, CaseIterable {
     case daily = "DAILY"
     case weekly = "WEEKLY"
     case monthly = "MONTHLY"
@@ -22,7 +22,7 @@ public struct TaskRecurrenceRule: Equatable, Sendable {
   ///   task is *completed*, so a task finished late slips forward rather than
   ///   piling up missed occurrences. Positional modifiers (`byDay`/`byMonth`/…)
   ///   are meaningless in this mode and must be absent.
-  public enum Anchor: String, Sendable, CaseIterable {
+  public enum Anchor: String, Codable, Sendable, CaseIterable {
     case schedule = "schedule"
     case completion = "completion"
   }

@@ -799,21 +799,26 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
-### 2026-12-12 · Assistant suggestions in Today on Mac
+### 2026-12-12 · Reviewing assistant drafts on Mac
 
-1. A proposed action competes with the work someone already picked. Put a
-   single disclosure below that work and above Done. No checkbox, notification,
-   priority color or badge. The title and one sentence of context live together.
-   The explicit Add to Today button creates the task. Return never accepts by
-   default. Keep all of this absent when there are no suggestions.
-2. In the first 580 pt render, three pairs of buttons took three lines away
-   from the text. Align them at the trailing edge when the explanation can keep
-   230 pt. At 326 pt, stack the controls under the explanation. The collapsed
-   preview initially broke its label across lines. Preserve the label and count,
-   and show the first title only when it fits in full.
+One quiet entry below today's commitments or below Quick Add in All Tasks
+opens the same sheet. Keep it absent in scoped lists, search and an empty
+queue. The list is stable while someone compares suggestions. No checkbox
+to complete a draft, no notification and no default Return shortcut to add.
 
-Check with three sample offers, a long reason, both appearances and a narrow
-window. See Apple's [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md),
+1. In the first render, a Wednesday series repeated the date twice, the
+   explanation outweighed the title and a separate edit link took an extra
+   line. Give the action title the strongest weight. Show the first date
+   once when the repeat anchor and planned day coincide. Keep the weekly
+   cadence and any reminders visible. A pencil sits beside simple titles.
+2. In the expanded render the action appeared twice and the date stepper
+   competed with Clear. Turn the title itself into the editor. Reuse the
+   task date chip and keep the first occurrence visible while repeating.
+   Show the actual checklist before Add. Keep Cancel and Add together
+   below the content so the person sees what they are committing to.
+
+Checked in a 540 × 520 pt sheet in both appearances with a future series,
+a deadline and an undated task. See Apple's [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md),
 [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md) and
 [Generative AI](https://developer.apple.com/design/human-interface-guidelines/generative-ai.md)
 guidance, consulted 2026-12-12.

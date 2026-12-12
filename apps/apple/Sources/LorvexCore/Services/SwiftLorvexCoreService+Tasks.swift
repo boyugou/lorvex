@@ -31,33 +31,10 @@ extension SwiftLorvexCoreService {
   /// changelog — inside an open write transaction, shared by the public entry
   /// and the single-transaction batch record create.
   func createTaskInTx(
-    _ db: Database, hlc: HlcSession, deviceId: String, draft: TaskCreateDraft
+    _ db: Database, hlc: HlcSession, deviceId: String, draft: TaskCreateDraft,
+    reminders: [String] = []
   ) throws -> LorvexTask {
-    let plannedTime = Self.plannedTimePatches(draft.plannedTime.map { .set($0) } ?? .unset)
-    let input = CreateTaskInput(
-      task: TaskCreateInput(
-        title: draft.title,
-        listId: draft.listID.map { .set($0) } ?? .unset,
-        priority: .set(
-          UInt8(draft.priority.tier)),
-        dueDate: draft.dueDate.map {
-          .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-        } ?? .unset,
-        estimatedMinutes: draft.estimatedMinutes.map { .set(UInt32(clamping: max(0, $0))) }
-          ?? .unset,
-        tags: draft.tags,
-        body: .set(draft.notes),
-        rawInput: draft.rawInput.map { .set($0) } ?? .unset,
-        dependsOn: draft.dependsOn,
-        recurrenceJson: try Self.recurrencePatch(draft.recurrence),
-        plannedDate: draft.plannedDate.map {
-          .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-        } ?? .unset,
-        plannedStartTime: plannedTime.start,
-        plannedEndTime: plannedTime.end,
-        availableFrom: draft.availableFrom.map {
-          .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-        } ?? .unset))
+    let input = CreateTaskInput(task: try Self.taskCreateInput(draft, reminders: reminders))
     let result = try TaskCreate.createTask(db, hlc: hlc, input: input)
     try self.flushCreateTaskEffects(db, hlc: hlc, deviceId: deviceId, effects: result.syncEffects)
     try self.writeChangelogRow(
@@ -69,6 +46,34 @@ extension SwiftLorvexCoreService {
         after: result.task),
       deviceId: deviceId)
     return try SwiftLorvexTaskDeserializers.task(result.task)
+  }
+
+  static func taskCreateInput(_ draft: TaskCreateDraft, reminders: [String]) throws -> TaskCreateInput {
+    let plannedTime = Self.plannedTimePatches(draft.plannedTime.map { .set($0) } ?? .unset)
+    return TaskCreateInput(
+      title: draft.title,
+      listId: draft.listID.map { .set($0) } ?? .unset,
+      priority: .set(
+        UInt8(draft.priority.tier)),
+      dueDate: draft.dueDate.map {
+        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
+      } ?? .unset,
+      estimatedMinutes: draft.estimatedMinutes.map { .set(UInt32(clamping: max(0, $0))) }
+        ?? .unset,
+      tags: draft.tags,
+      body: .set(draft.notes),
+      rawInput: draft.rawInput.map { .set($0) } ?? .unset,
+      dependsOn: draft.dependsOn,
+      reminders: reminders,
+      recurrenceJson: try Self.recurrencePatch(draft.recurrence),
+      plannedDate: draft.plannedDate.map {
+        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
+      } ?? .unset,
+      plannedStartTime: plannedTime.start,
+      plannedEndTime: plannedTime.end,
+      availableFrom: draft.availableFrom.map {
+        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
+      } ?? .unset)
   }
 
   // MARK: - Update

@@ -96,14 +96,22 @@ Code, or Codex) to your Lorvex data. This connection:
   the assistant can also read an item you deleted while a backup still
   holds it; that is how it can bring the item back when you ask.
 
-If the assistant suggests a possible task, Lorvex keeps the title and short
-reason on that Mac. Choosing Add to Today creates an ordinary task from the
-title. The reason stays out of the task. Accepting or dismissing a suggestion
-removes its text from the suggestion list. Ignored text disappears from Today
-at the next day boundary and is removed from storage during local maintenance
-or when a new offer is stored. Lorvex uses hashes of the title and reference
-to suppress repeats for 30 calendar days. Local maintenance clears older
-hashes. The activity log records the offer without its title or reason.
+A helper explicitly launched in proposals-only mode accepts task suggestions
+and returns date, time, time zone and working hours. A skipped suggestion or
+a validation error may reveal that a matching task or identifier exists.
+This limits that connection only. The default connection retains its normal
+access.
+
+If an assistant proposes a task, Lorvex keeps the draft and short explanation
+on that Mac. Drafts can include notes, list, dates, priority, recurrence,
+time, estimate, checklist, tags, dependencies and reminders. Pending drafts
+do not enter iCloud. Choosing Add creates an ordinary task with the fields
+you approve. The explanation stays out of the task. Accepting or dismissing
+removes the draft from the queue. Unanswered drafts expire after 30 calendar
+days. Local maintenance or a new successful offer removes expired data.
+Hashes of the reference and of the title with its list and occurrence suppress
+repeats for 30 days from the offer or your decision. The activity log records
+the offer without its title or reason.
 
 Any data your connected assistant sends elsewhere is governed by that
 assistant's own privacy practices and your configuration of it — Lorvex has

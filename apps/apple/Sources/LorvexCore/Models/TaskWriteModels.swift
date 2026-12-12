@@ -1,7 +1,7 @@
 import Foundation
 import LorvexDomain
 
-public struct TaskCreateDraft: Equatable, Sendable {
+public struct TaskCreateDraft: Codable, Equatable, Sendable {
   public var title: String
   public var notes: String
   public var listID: LorvexList.ID?

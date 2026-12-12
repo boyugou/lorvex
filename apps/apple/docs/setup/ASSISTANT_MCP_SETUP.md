@@ -94,22 +94,67 @@ list stays on this Mac: it is never synced, exported, or shown to assistants.
 
 ## Ask for possible follow-ups on Mac
 
-Try asking your assistant to “review the notes I just shared and suggest
-one follow-up for Today without creating a task.” The assistant can use
-`propose_task` with a short title, a reason and a stable opaque reference
-for the action. No source text or personal identifiers belong in that key.
-Lorvex has no mail or chat connection of its own. The assistant needs its
-own access to anything you ask it to review.
+Try “Review the notes I shared. Suggest the follow-ups I own, including
+recurring work. Leave the dates open where we didn't agree on one.”
+The assistant needs its own access to the material you authorize. Lorvex
+has no built-in mail reader or always-running agent.
 
-Today accepts up to three offers per day on that Mac, including suggestions
-you dismiss. A repeat title or reference is suppressed for 30 days. Treat
-`offered: false` as final. The helper exposes no acceptance tool. This is
-a workflow for optional suggestions. A connected client still has normal
-task creation access, so only connect clients you trust.
+Use `propose_task` with a title, short paraphrased reason and stable opaque
+reference. Include only task content the user would want saved. Leave
+personal identifiers and source text out of the reference. The task can be
+undated. For a series, give its actual first day, for example
+
+```json
+{
+  "title": "Prepare the weekly demo",
+  "reference": "demo-prep-v1",
+  "reason": "The team reviews changes on Wednesdays.",
+  "planned_date": "2027-01-06",
+  "recurrence": {"freq":"WEEKLY", "byday":["WE"]},
+  "checklist": ["Choose examples", "Rehearse the walkthrough"]
+}
+```
+
+The Mac keeps up to 12 pending drafts, with a limit of 90 recent entries
+including decisions. The same reference or title with the same list and
+occurrence is suppressed for 30 calendar days, renewed on a decision.
+Treat `offered: false` as final. The helper exposes no acceptance tool.
+A standard connection can still create tasks. Only connect clients you trust.
+
+### Limit a background connection to suggestions
+
+For a separate client that should only propose work, set this environment
+variable on the helper process in that client's launch configuration.
+A JSON server entry looks like this
+
+```json
+{
+  "command": "<path from Lorvex Settings>",
+  "args": [],
+  "env": {"LORVEX_MCP_ACCESS": "proposals-only"}
+}
+```
+
+Restart that connection. Before providing any material, check that its
+tool list contains exactly `get_session_context` and `propose_task`.
+Use the former to check the connection in place of the preference read
+above. It returns the current date, weekday, local time, time zone and
+working hours. The latter can report a skipped offer or a validation
+error, so the client may infer whether a proposed task or identifier
+already exists. It cannot list tasks, open notes, read memory, accept a
+draft or directly change tasks through this connection.
+
+An unrecognized value stops startup. Omitting the variable starts the
+standard helper, including on a second connection. Older helpers may
+ignore the setting. Keep control of the launch configuration. An agent
+able to run arbitrary commands, read files or use another unrestricted
+connection can go around this boundary. The setting controls only this
+helper process. It grants no access to mail and schedules no background
+work.
 
 ## What the Assistant Learns When It Connects
 
-The MCP host answers the client's `initialize` request with operating
+The standard MCP host answers the client's `initialize` request with operating
 instructions, which Claude Code and Claude Desktop place in the model's
 context. They ask the assistant to gather the context a request needs, confirm
 vague intent before creating tasks, plan realistic days, work on the tasks the

@@ -86,11 +86,8 @@ struct TodayColumn: View {
         .accessibilityIdentifier("today.sun")
       }
       if !store.today.suggestions.isEmpty {
-        TodayTaskSuggestions(cards: store.today.suggestions) { id, accept in
-          await store.resolveTaskSuggestion(id: id, addToToday: accept)
-        }
-        .id(store.today.logicalDay)
-        .padding(.top, LorvexDesign.Spacing.l)
+        TaskSuggestionsEntry(store: store)
+          .padding(.top, LorvexDesign.Spacing.l)
       }
       if !content.doneListTasks.isEmpty {
         doneSection

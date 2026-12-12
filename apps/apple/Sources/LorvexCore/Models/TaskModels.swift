@@ -3,7 +3,7 @@ import LorvexDomain
 import LorvexWorkflow
 
 public struct LorvexTask: Identifiable, Equatable, Sendable {
-  public enum Priority: String, CaseIterable, Sendable, Comparable {
+  public enum Priority: String, Codable, CaseIterable, Sendable, Comparable {
     case p1 = "P1"
     case p2 = "P2"
     case p3 = "P3"

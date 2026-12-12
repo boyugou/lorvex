@@ -128,7 +128,7 @@ extension SwiftLorvexCoreService {
       timezone: timezone,
       localChangeSequence: Int(try LocalChangeSeq.read(db)))
     #if os(macOS)
-      snapshot.suggestions = try TaskSuggestionRepo.pending(db, day: resolvedLogicalDay)
+      snapshot.suggestions = try Self.pendingTaskSuggestions(db, day: resolvedLogicalDay)
     #endif
     return snapshot
   }

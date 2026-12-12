@@ -2,6 +2,7 @@
   @preconcurrency import CloudKit
   import Foundation
   import LorvexCore
+  import LorvexSync
   import Security
 
   /// Explicit developer smoke test in the signed Mac app only. No production
@@ -101,6 +102,75 @@
       }
       print("Three stores replayed twice with one series, two steps and one reminder each.")
       try await checkDelayedAdd(in: zone)
+      try await checkRestart(in: zone, card: card)
+    }
+
+    /// Perform the real conditional write but deny the caller its reply and
+    /// subsequent readback, like losing connectivity right after upload.
+    private actor DropReply: ProposalZone {
+      let zone: CloudKitProposalZone
+      nonisolated let scope: String
+      private var saved = false
+      enum Offline: Error { case disconnected }
+
+      init(_ zone: CloudKitProposalZone) {
+        self.zone = zone
+        scope = zone.scope
+      }
+
+      func saveAtomically(_ change: ProposalChange) async throws {
+        try await zone.saveAtomically(change)
+        saved = true
+        throw Offline.disconnected
+      }
+
+      func fetch(_ id: UUID) async throws -> ProposalSnapshot? {
+        guard !saved else { throw Offline.disconnected }
+        return try await zone.fetch(id)
+      }
+
+      func fetchEntities(_ keys: [String]) async throws -> [SyncEnvelope] { throw Offline.disconnected }
+    }
+
+    private static func checkRestart(in zone: CloudKitProposalZone, card: TaskSuggestion) async throws {
+      let source = try SwiftLorvexCoreService.inMemory()
+      guard let draft = card.proposal else { throw ProposalCommitError.incomplete }
+      _ = try await source.proposeTaskForMcp(draft: draft.draft, checklist: draft.checklist,
+        reminders: ["2038-01-06T15:50:00Z"], reason: "Synthetic restart", reference: "restart")
+      guard let fresh = try await source.loadToday().suggestions.first else { throw ProposalCommitError.incomplete }
+      let offer = try ProposalRecord(card: fresh, created: Date(), expires: Date().addingTimeInterval(600))
+      let view = try await ProposalCommit(zone: zone).send(.publish(offer))
+      let fm = FileManager.default
+      let directory = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      try fm.createDirectory(at: directory, withIntermediateDirectories: false)
+      defer { try? fm.removeItem(at: directory) }
+      let path = directory.appendingPathComponent("receiver.sqlite").path
+      let sharing = UUID()
+      do {
+        let store = SwiftLorvexCoreService(
+          databasePath: path, writeInitiatorDefault: SwiftLorvexCoreService.ChangelogInitiator.user)
+        defer { store.closeStoreForCutover() }
+        let queue = ProposalDecisionQueue(commit: .init(zone: DropReply(zone)), store: store, sharingID: sharing)
+        try queue.enqueue(.add(), reviewing: view)
+        do {
+          _ = try await queue.resume(offer.id)
+          throw ProposalCommitError.incomplete
+        } catch DropReply.Offline.disconnected {}
+        guard try queue.status(offer.id) == .sending, try await store.loadSearchIndexTasks().isEmpty
+        else { throw ProposalCommitError.incomplete }
+      }
+      let store = SwiftLorvexCoreService(
+        databasePath: path, writeInitiatorDefault: SwiftLorvexCoreService.ChangelogInitiator.user)
+      defer { store.closeStoreForCutover() }
+      let queue = ProposalDecisionQueue(commit: .init(zone: zone), store: store, sharingID: sharing)
+      guard try queue.ids() == [offer.id],
+        case .resolved(.added(let taskID, _)) = try await queue.resume(offer.id),
+        try queue.ids().isEmpty, try store.pendingOutbound().isEmpty,
+        try await store.loadSearchIndexTasks().count == 1 else { throw ProposalCommitError.incomplete }
+      let task = try await store.loadTask(id: taskID)
+      guard task.recurrence?.freq == .weekly, task.checklistItems.count == 2, task.reminders.count == 1
+      else { throw ProposalCommitError.incomplete }
+      print("Dropped reply after real save. Reopened disk store and recovered one complete series.")
     }
 
     private static func verifyAbsent(_ change: ProposalChange, in zone: CloudKitProposalZone) async throws {

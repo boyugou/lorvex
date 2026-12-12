@@ -128,10 +128,42 @@ identities. A successful save replaces the draft and reason with an outcome
 and the keys necessary to fetch the work. The reader can refetch after losing
 the reply or restarting with the offer ID.
 
-The experiment does not transfer ownership of an active Mac card, persist
-an offline decision, update an existing task, send an alert, or register
+### Interrupted decisions on a receiving device
+
+The Debug queue stores the exact prepared batch in local `device_state`,
+scoped by account, private zone and a sharing generation supplied by the
+caller. A queued choice can be cancelled. Once claimed for submission,
+its outcome may already be final on the server. Check the server before
+another attempt. If still pending, verify the original change tag, revision,
+current list, matches and reminder dates before sending the same batch.
+No retry creates a new task identity on the server.
+
+After a decision, check every expected record key. Apply the batch and
+consume the exact local receipt in a single transaction. If a child fails
+validation or revocation removed the receipt mid-fetch, the local apply
+rolls back. If another decision wins or a revision supersedes a choice,
+retain any personal edits for comparison without sending them again.
+Removing local state cannot recall an already submitted server operation.
+
+`ProposalDecisionQueueTests` reopens an on-disk SQLite database after
+simulated failures before save, after commit, with a missing child and
+with a malformed last child. The tests also cover cancellation, a competing
+dismissal, account isolation, opt-in rotation, a new matching task and
+revocation during download.
+
+The signed Development probe also exercised an actual CloudKit save, then
+deliberately hid the response and subsequent reads. It closed the SQLite
+store and opened a fresh service on the same file in the same process.
+The new service recovered one weekly series, two steps and one reminder,
+cleared the receipt and produced no outbound changes. It did not simulate
+the operating system killing a phone app.
+
+The experiment does not transfer ownership of an active Mac card,
+update an existing task, send an alert, or register
 these records with the main sync engine. The user-facing source queue
-remains local. Work that also updates an existing tag or another shared
+remains local. The shipping main apps still need to own the opt-in generation,
+resume pending decisions, surface comparisons and handle account changes,
+restore and erasure. Work that also updates an existing tag or another shared
 entity needs its own change-tag checks. The preparation path accepts only
 small supported batches and never splits one decision across saves.
 

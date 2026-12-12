@@ -410,3 +410,9 @@ public enum TaskSuggestionRepo {
     return card
   }
 }
+
+#if DEBUG
+  // A local confirmation applies only to this exact compared task/version.
+  // Never include this value in a shared offer.
+  extension TaskSuggestionRepo.Match: Codable {}
+#endif

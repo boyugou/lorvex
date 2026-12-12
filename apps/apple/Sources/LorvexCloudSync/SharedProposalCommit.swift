@@ -77,6 +77,7 @@
   struct ProposalSnapshot: Sendable {
     let record: ProposalRecord
     let tag: String
+    let scope: String
   }
 
   struct ProposalChange: Sendable {
@@ -132,7 +133,7 @@
       return Self(expected: snapshot, record: terminal, entities: entities)
     }
 
-    private init(expected: ProposalSnapshot?, record: ProposalRecord, entities: [SyncEnvelope]) {
+    init(expected: ProposalSnapshot?, record: ProposalRecord, entities: [SyncEnvelope]) {
       self.expected = expected
       self.record = record
       self.entities = entities
@@ -143,7 +144,7 @@
       switch (expected, current) {
       case (nil, nil): return
       case (.some(let prior), .some(let latest)):
-        guard !prior.tag.isEmpty, prior.tag == latest.tag, prior.record == latest.record
+        guard !prior.tag.isEmpty, prior.tag == latest.tag, prior.scope == latest.scope, prior.record == latest.record
         else { throw ProposalCommitError.changed }
       default: throw ProposalCommitError.changed
       }
@@ -151,6 +152,8 @@
   }
 
   protocol ProposalZone: Sendable {
+    /// Bound to the account and private zone. No raw account ID in local keys.
+    var scope: String { get }
     func fetch(_ id: UUID) async throws -> ProposalSnapshot?
     func saveAtomically(_ change: ProposalChange) async throws
     func fetchEntities(_ keys: [String]) async throws -> [SyncEnvelope]
@@ -181,6 +184,15 @@
       return saved
     }
 
+    func validatedBatch(for state: ProposalRecord.State) async throws -> [SyncEnvelope] {
+      guard case .added(_, let keys) = state else { return [] }
+      let entities = try await zone.fetchEntities(keys)
+      guard entities.map({
+        CloudSyncEnvelopeRecord.recordName(entityType: $0.entityType.asString, entityId: $0.entityId)
+      }) == keys else { throw ProposalCommitError.incomplete }
+      return entities
+    }
+
     /// Also the restart path. Fetch current server envelopes, even if this
     /// device prepared a losing candidate with different child identities.
     @discardableResult
@@ -188,11 +200,8 @@
       guard let snapshot = try await zone.fetch(id) else { throw ProposalCommitError.incomplete }
       try snapshot.record.validate()
       let state = snapshot.record.state
-      if case .added(_, let keys) = state {
-        let entities = try await zone.fetchEntities(keys)
-        guard entities.map({
-          CloudSyncEnvelopeRecord.recordName(entityType: $0.entityType.asString, entityId: $0.entityId)
-        }) == keys else { throw ProposalCommitError.incomplete }
+      if case .added = state {
+        let entities = try await validatedBatch(for: state)
         let report = try store.applyInbound(entities, undecodable: 0)
         guard report.deferred == 0, report.undecodable == 0, report.deferredUnknownType == 0
         else { throw ProposalCommitError.incomplete }

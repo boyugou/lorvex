@@ -182,20 +182,23 @@ extension AppStore {
     return task
   }
 
-  func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async {
+  enum SuggestionOutcome { case resolved, stale, failed }
+
+  func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async -> SuggestionOutcome {
     guard let created = await performCanonicalMutation({
       try await core.resolveTaskSuggestion(id: id, decision: decision)
-    }) else { return }
+    }) else { return .failed }
     today.suggestions.removeAll { $0.id == id }
     guard created != nil else {
       await reconcileAfterCommittedMutation(source: "macos.suggestion.resolve") {
         today = try await core.loadToday()
       }
-      return
+      return decision == .dismiss ? .resolved : .stale
     }
     await reloadAfterTaskCreation()
     feedbackProvider.playFeedback(.captureSubmitted)
     await publishAfterTaskCreate()
+    return .resolved
   }
 
   private func reloadAfterTaskCreation() async {

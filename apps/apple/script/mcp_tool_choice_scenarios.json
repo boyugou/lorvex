@@ -291,6 +291,12 @@
     ]
   },
   {
+    "request": "The workshop was cancelled. Withdraw the pending suggestion you sent to prepare slides. Leave saved tasks alone.",
+    "accepted": [
+      "withdraw_task_proposal"
+    ]
+  },
+  {
     "request": "Give me a time-blocked schedule for today.",
     "accepted": [
       "propose_daily_schedule"

@@ -14,6 +14,7 @@ public struct TaskSuggestion: Equatable, Sendable, Identifiable {
   public let id: String
   public let reason: String
   public let offeredOn: String?
+  public let revisedOn: String?
   public let proposal: TaskProposal
   public let dependencyTitles: [String]
   public var title: String { proposal.draft.title }
@@ -28,8 +29,8 @@ public enum TaskSuggestionDecision: Equatable, Sendable {
 extension SwiftLorvexCoreService {
   public func proposeTaskForMcp(
     draft: TaskCreateDraft, checklist: [String] = [], reminders: [String] = [],
-    reason: String, reference: String
-  ) async throws -> Bool {
+    reason: String, reference: String, replacing: String? = nil
+  ) async throws -> String? {
     try withWrite { db, hlc, deviceId in
       let now = Date()
       let window = try WorkflowTimezone.trailingDayWindowUtcBoundsForConn(db, now: now, spanDays: 1)
@@ -63,18 +64,45 @@ extension SwiftLorvexCoreService {
       task.notes = prepared.body ?? ""
       task.tags = prepared.tags
       let proposal = TaskProposal(draft: task, checklist: checklist, reminders: instants)
-      guard let card = try TaskSuggestionRepo.offer(
+      // The opaque receipt is independent of both the public audit ID
+      // and the stable, potentially guessable reference. Rotate on every revision.
+      let token = UUID().uuidString.lowercased()
+      let result = try TaskSuggestionRepo.offer(
         db, day: window.toDay, dayStartUTC: window.startUtc,
         cutoff: WorkflowTimezone.datePlusDaysYmdForConn(db, now: now, days: -29),
         title: task.title, reason: reason, reference: reference, payload: JSONEncoder().encode(proposal),
-        listID: task.listID, occurrence: prepared.dueDate ?? prepared.plannedDate
-      ) else { return false }
-      try self.writeChangelogRow(
-        db, ChangelogEntry(
-          operation: SyncNaming.opUpsert, entityType: EntityName.deviceState, entityId: card.id,
-          summary: "Suggested a task"), deviceId: deviceId)
+        listID: task.listID, occurrence: prepared.dueDate ?? prepared.plannedDate,
+        revisionToken: token, replacing: replacing)
+      switch result {
+      case .skipped: return nil
+      case .retired(let id):
+        try self.recordWithdrawal(db, id: id, deviceId: deviceId)
+        return nil
+      case .offered(let card):
+        try self.writeChangelogRow(
+          db, ChangelogEntry(
+            operation: SyncNaming.opUpsert, entityType: EntityName.deviceState, entityId: card.id,
+            summary: replacing == nil ? "Suggested a task" : "Revised a task suggestion"), deviceId: deviceId)
+        return token
+      }
+    }
+  }
+
+  public func withdrawTaskProposalForMcp(reference: String, token: String) async throws -> Bool {
+    try withWrite { db, _, deviceId in
+      let cutoff = try WorkflowTimezone.datePlusDaysYmdForConn(db, now: Date(), days: -29)
+      guard let id = try TaskSuggestionRepo.withdraw(db, cutoff: cutoff, reference: reference, token: token)
+      else { return false }
+      try self.recordWithdrawal(db, id: id, deviceId: deviceId)
       return true
     }
+  }
+
+  private func recordWithdrawal(_ db: Database, id: String, deviceId: String) throws {
+    try writeChangelogRow(
+      db, ChangelogEntry(
+        operation: SyncNaming.opDelete, entityType: EntityName.deviceState, entityId: id,
+        summary: "Withdrew a task suggestion"), deviceId: deviceId)
   }
 
   private static func proposal(from card: TaskSuggestionRepo.Card) throws -> TaskProposal {
@@ -101,7 +129,7 @@ extension SwiftLorvexCoreService {
     return drafts.map { card, proposal in
       let names = (proposal.draft.dependsOn ?? []).map { dependencies[$0]?.core.title ?? "—" }
       return TaskSuggestion(
-        id: card.id, reason: card.reason, offeredOn: card.offeredOn,
+        id: card.id, reason: card.reason, offeredOn: card.offeredOn, revisedOn: card.revisedOn,
         proposal: proposal, dependencyTitles: names)
     }
   }

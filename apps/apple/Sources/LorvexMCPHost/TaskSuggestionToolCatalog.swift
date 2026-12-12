@@ -22,8 +22,30 @@ extension DayPlanningToolCatalog {
       "type": .string("string"),
       "description": .string("Stable opaque key for this follow-up across runs, up to 128 characters. No personal data."),
     ])
+    properties["replaces_token"] = .object([
+      "type": .string("string"),
+      "description": .string("For a changed commitment only, supply the latest private revision_token with the same reference and a complete replacement. Omitted fields clear. Never use the card ID."),
+    ])
     return properties
   }()
+
+  static let withdrawalProperties: [String: Value] = [
+    "reference": .object(["type": .string("string"), "description": .string("The original opaque proposal reference.")]),
+    "revision_token": .object(["type": .string("string"), "description": .string("Private receipt from the latest successful propose_task.")]),
+    IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
+  ]
+
+  static let withdrawProposalTool = Tool(
+    name: "withdraw_task_proposal",
+    title: "Withdraw a Task Suggestion",
+    description: "Retire your pending suggestion when the commitment disappears or is already handled. "
+      + "Never changes a saved task. A false result is final. Do not try another reference.",
+    inputSchema: .object([
+      "type": .string("object"), "properties": .object(withdrawalProperties),
+      "required": .array([.string("reference"), .string("revision_token")]),
+    ]),
+    annotations: .init(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false)
+  )
 
   static let proposeTaskTool = Tool(
     name: "propose_task",
@@ -33,6 +55,7 @@ extension DayPlanningToolCatalog {
       + "Use a short action title (100 characters max). Leave dates absent unless known. Group related steps in checklist. "
       + "For a series, give the first actual occurrence as due_date or planned_date, e.g. Wednesday with {freq:WEEKLY,byday:[WE]}. "
       + "Only the user can accept on this Mac. No task or reminder exists until then. If offered is false, stop. "
+      + "Keep the latest revision_token private for replacement or withdrawal. "
       + "Never retry with a different key or substitute create_task. For an explicit capture request use create_task.",
     inputSchema: .object([
       "type": .string("object"), "properties": .object(proposalProperties),

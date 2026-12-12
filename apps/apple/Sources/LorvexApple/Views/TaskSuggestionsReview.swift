@@ -6,9 +6,19 @@ struct TaskSuggestionsReview: View {
   let lists: [LorvexList]
   let day: String?
   let timezone: String?
-  let resolve: (String, TaskSuggestionDecision) async -> Void
+  let resolve: (String, TaskSuggestionDecision) async -> AppStore.SuggestionOutcome
   @Environment(\.dismiss) private var dismiss
   @State private var busy = false
+  @State private var edits = [String: TaskProposal]()
+  @State private var showStaleNotice = false
+  @State private var resolved = false
+
+  // Keep typed work in this sheet only. A different card ID always
+  // requires its own decision, even if the title didn't change.
+  private var staleIDs: [String] {
+    let pending = Set(cards.map(\.id))
+    return edits.keys.filter { !pending.contains($0) }.sorted()
+  }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -21,22 +31,63 @@ struct TaskSuggestionsReview: View {
           dismiss()
         }
         .keyboardShortcut(.cancelAction)
+        .disabled(busy)
       }
       .padding(LorvexDesign.Spacing.l)
       Divider()
+      if !busy && staleIDs.isEmpty && (showStaleNotice || (cards.isEmpty && !resolved)) {
+        Label(SuggestionRevisionCopy.stale, systemImage: "info.circle")
+          .foregroundStyle(.secondary)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(LorvexDesign.Spacing.m)
+      }
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
+          if !busy {
+            ForEach(staleIDs, id: \.self) { id in
+              if let draft = edits[id] {
+                HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+                  VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+                    Label(SuggestionRevisionCopy.stale, systemImage: "info.circle")
+                      .foregroundStyle(.secondary)
+                      .fixedSize(horizontal: false, vertical: true)
+                    Text(userContent: draft.draft.title).font(LorvexDesign.Typography.primaryEmphasis)
+                    if !draft.draft.notes.isEmpty { Text(userContent: draft.draft.notes) }
+                  }
+                  .textSelection(.enabled)
+                  Spacer()
+                  Button(String(localized: "common.close", defaultValue: "Close", table: "Localizable",
+                                bundle: LorvexL10n.bundle)) {
+                    edits[id] = nil
+                    showStaleNotice = false
+                    if cards.isEmpty && edits.isEmpty { dismiss() }
+                  }
+                }
+                .padding(LorvexDesign.Spacing.m)
+                .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+                .padding(.top, LorvexDesign.Spacing.m)
+              }
+            }
+          }
           ForEach(cards) { card in
             if card.id != cards.first?.id { Divider() }
             TaskSuggestionRow(
               card: card, lists: lists, day: day,
-              zone: timezone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent
+              zone: timezone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent,
+              edit: $edits[card.id]
             ) { decision in
               guard !busy else { return }
               busy = true
+              showStaleNotice = false
               Task { @MainActor in
                 defer { busy = false }
-                await resolve(card.id, decision)
+                switch await resolve(card.id, decision) {
+                case .resolved:
+                  edits[card.id] = nil
+                  resolved = true
+                case .stale: showStaleNotice = true
+                case .failed: break
+                }
               }
             }
             .disabled(busy)
@@ -47,6 +98,9 @@ struct TaskSuggestionsReview: View {
       }
     }
     .interactiveDismissDisabled(busy)
+    .onChange(of: !busy && resolved && cards.isEmpty && edits.isEmpty && !showStaleNotice) { _, finished in
+      if finished { dismiss() }
+    }
   }
 }
 
@@ -57,8 +111,8 @@ struct TaskSuggestionRow: View {
   let lists: [LorvexList]
   let day: String?
   let zone: TimeZone
+  @Binding var edit: TaskProposal?
   let decide: (TaskSuggestionDecision) -> Void
-  @State private var edit: TaskProposal?
   private var value: TaskProposal { edit ?? card.proposal }
   private var editedProposal: Binding<TaskProposal> {
     Binding(get: { value }, set: { edit = $0 })
@@ -118,9 +172,15 @@ struct TaskSuggestionRow: View {
           }
         }
       }
-      Text(userContent: context)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
+      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+        if card.revisedOn != nil {
+          Label(SuggestionRevisionCopy.updated, systemImage: "arrow.triangle.2.circlepath")
+            .foregroundStyle(LorvexDesign.Palette.accent)
+            .fixedSize()
+        }
+        Text(userContent: context).foregroundStyle(.secondary)
+      }
+      .font(LorvexDesign.Typography.secondaryText)
       if edit != nil {
         TaskSuggestionEditor(proposal: editedProposal, card: card, lists: lists, zone: zone)
         HStack {
@@ -159,7 +219,7 @@ struct TaskSuggestionRow: View {
   }
 
   private var context: String {
-    guard let key = card.offeredOn, key != day, let date = LorvexDateFormatters.utcMidnight(ofDayKey: key)
+    guard let key = card.revisedOn ?? card.offeredOn, key != day, let date = LorvexDateFormatters.utcMidnight(ofDayKey: key)
     else { return card.reason }
     return LorvexDateFormatters.string(date, template: "MMMd", timeZone: .gmt) + " · " + card.reason
   }

@@ -9,7 +9,7 @@ final class TaskSuggestionRepoTests: XCTestCase {
     try store.writer.write { db in
       func offer(_ day: String, _ cutoff: String, _ reference: String, _ title: String) throws -> TaskSuggestionRepo.Card? {
         try TaskSuggestionRepo.offer(
-          db, day: day, dayStartUTC: day + "T00:00:00.000Z", cutoff: cutoff, title: title, reason: "Check the forecast", reference: reference)
+          db, day: day, dayStartUTC: day + "T00:00:00.000Z", cutoff: cutoff, title: title, reason: "Check the forecast", reference: reference).card
       }
       let item = try XCTUnwrap(offer("2026-12-31", "2026-12-02", "packing", "Pack boots"))
       XCTAssertEqual(try TaskSuggestionRepo.pending(db, cutoff: "2026-12-03"), [item])
@@ -29,7 +29,7 @@ final class TaskSuggestionRepoTests: XCTestCase {
         try TaskSuggestionRepo.offer(
           db, day: day, dayStartUTC: day + "T00:00:00.000Z", cutoff: "2026-12-15",
           title: "Book a room", reason: "Session scheduled", reference: "event-\(index)",
-          listID: "inbox", occurrence: "2027-02-\(10 + index)")
+          listID: "inbox", occurrence: "2027-02-\(10 + index)").card
       }
       let first = try XCTUnwrap(offer(0))
       for i in 1..<12 { XCTAssertNotNil(try offer(i)) }
@@ -42,12 +42,43 @@ final class TaskSuggestionRepoTests: XCTestCase {
     }
   }
 
+  func testRevisionKeepsSlotAndOriginalExpiryAndDoesNotStoreTheReceipt() throws {
+    let store = try TestSupport.freshStore()
+    try store.writer.write { db in
+      func offer(_ title: String, _ ref: String, _ token: String, replacing: String? = nil) throws -> TaskSuggestionRepo.Offer {
+        try TaskSuggestionRepo.offer(
+          db, day: replacing == nil ? "2026-12-10" : "2027-01-08",
+          dayStartUTC: "2026-12-10T08:00:00Z", cutoff: "2026-12-10",
+          title: title, reason: "Venue change", reference: ref, revisionToken: token, replacing: replacing)
+      }
+      let first = try XCTUnwrap(offer("Book a room", "booking", "original-key").card)
+      for index in 1...11 {
+        XCTAssertNotNil(try offer("Step \(index)", "step-\(index)", "token-\(index)").card)
+      }
+      XCTAssertEqual(try offer("A", "step-1", "next", replacing: "original-key"), .skipped)
+      let revised = try XCTUnwrap(offer("Book a hall", "booking", "revision-key", replacing: "original-key").card)
+      XCTAssertNotEqual(first.id, revised.id)
+      XCTAssertEqual(revised.revisedOn, "2027-01-08")
+      XCTAssertEqual(revised.offeredOn, first.offeredOn)
+      let cards = try TaskSuggestionRepo.pending(db, cutoff: "2026-12-10")
+      XCTAssertEqual(cards.first, revised)
+      XCTAssertEqual(cards.count, 12)
+      XCTAssertNil(try TaskSuggestionRepo.withdraw(db, cutoff: "2026-12-10", reference: "booking", token: "original-key"))
+      XCTAssertTrue(try TaskSuggestionRepo.pending(db, cutoff: "2026-12-11").isEmpty)
+      let raw = try String.fetchAll(db, sql: "SELECT value FROM device_state").joined()
+      XCTAssertFalse(raw.contains("original-key") || raw.contains("revision-key"))
+      XCTAssertEqual(try offer("Step 1", "booking", "conflict", replacing: "revision-key"), .retired(revised.id))
+      XCTAssertEqual(try TaskSuggestionRepo.pending(db, cutoff: "2026-12-10").count, 11)
+      XCTAssertEqual(try offer("Try again", "booking", "new"), .skipped)
+    }
+  }
+
   func testFailureAfterConsumptionRollsBackTheCard() throws {
     let store = try TestSupport.freshStore()
     let day = "2026-12-12"
     let card = try store.writer.write { db in
       try XCTUnwrap(TaskSuggestionRepo.offer(
-        db, day: day, dayStartUTC: day + "T00:00:00.000Z", cutoff: "2026-11-13", title: "Call the shop", reason: "Early closing", reference: "call"))
+        db, day: day, dayStartUTC: day + "T00:00:00.000Z", cutoff: "2026-11-13", title: "Call the shop", reason: "Early closing", reference: "call").card)
     }
     struct Failure: Error {}
     XCTAssertThrowsError(try store.writer.write { db -> Void in

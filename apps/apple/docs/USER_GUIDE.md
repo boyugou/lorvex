@@ -3697,6 +3697,12 @@ Tap it to read the full titles. Tap a circle to finish or reopen a task,
 or tap the title to open its details. **Done** returns to the same week.
 A single task opens directly. Tasks with a time stay on the timeline.
 
+When appointments or timed tasks overlap in a narrow **Week** grid, the
+stack shows how many plans share that stretch of time. Tap anywhere on it
+to see the full titles and times in order. Tap a meeting to open it, or
+tap a task's circle to finish or reopen it. To drag an editable event to a
+different time, open its day. Back-to-back appointments stay separate.
+
 **Copy or share an event** as plain text. On the Mac, right-click the event (on
 the calendar, in search results, or on Today's schedule) or open its inspector's
 **More** menu, and choose **Copy as Text** or **Share**. On iPhone and iPad, tap

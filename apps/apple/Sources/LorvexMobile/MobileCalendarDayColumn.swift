@@ -30,6 +30,7 @@ struct MobileCalendarDayColumn: View {
   /// carries the question (``MobileCalendarEventDeletion``).
   let deletion: MobileCalendarEventDeletion
   var onOpenWeekTasks: ((MobileCalendarWeekTasks) -> Void)? = nil
+  var onOpenOverlap: ((MobileCalendarWeekOverlap) -> Void)? = nil
   let onTapTask: (LorvexTask) -> Void
   let onDropTask: (LorvexTaskRef, Date) -> Void
   let onTapEmpty: (Date, Int) -> Void
@@ -189,6 +190,8 @@ struct MobileCalendarDayColumn: View {
   ) -> some View {
     GeometryReader { geo in
       let width = geo.size.width
+      let layout = MobileCalendarWeekLayout(
+        day: day, dayCount: dayCount, width: width, canOpen: onOpenOverlap != nil)
       ZStack(alignment: .topLeading) {
         hourLines(tapping: day.date)
         if day.dayKey == productClock.logicalDay {
@@ -204,7 +207,13 @@ struct MobileCalendarDayColumn: View {
           }
           .allowsHitTesting(false)
         }
-        ForEach(day.timedBlocks) { block in
+        if let onOpenOverlap {
+          ForEach(layout.overlaps) { group in
+            MobileCalendarWeekOverlapButton(
+              group: group, calendar: calendar, width: width, hourHeight: hourHeight, open: onOpenOverlap)
+          }
+        }
+        ForEach(layout.events) { block in
           eventBlock(
             block,
             day: day,
@@ -212,7 +221,7 @@ struct MobileCalendarDayColumn: View {
             allDays: allDays,
             columnWidth: width)
         }
-        ForEach(day.taskBlocks) { block in
+        ForEach(layout.tasks) { block in
           taskBlock(block, day: day, columnWidth: width)
         }
         if day.dayKey == productClock.logicalDay {

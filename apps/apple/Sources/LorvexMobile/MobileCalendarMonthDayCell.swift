@@ -279,21 +279,6 @@ struct MobileCalendarMonthDayCell: View, Equatable {
   /// How many events and tasks the day has ("2 events and 1 task"), leaving
   /// out a count of none; empty for a free day.
   private var accessibilityCounts: String {
-    let eventCount = day.events.count
-    let taskCount = day.scheduledTasks.count + day.timedTasks.count
-    var counts: [String] = []
-    if eventCount > 0 {
-      counts.append(
-        String(
-          localized: "calendar.month.events.a11y", defaultValue: "\(eventCount) events",
-          table: "Localizable", bundle: MobileL10n.bundle))
-    }
-    if taskCount > 0 {
-      counts.append(
-        String(
-          localized: "calendar.month.tasks.a11y", defaultValue: "\(taskCount) tasks",
-          table: "Localizable", bundle: MobileL10n.bundle))
-    }
-    return counts.formatted(.list(type: .and).locale(LorvexClockFormat.displayLocale))
+    MobileCalendarCounts.label(events: day.events.count, tasks: day.scheduledTasks.count + day.timedTasks.count)
   }
 }

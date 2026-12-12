@@ -26,6 +26,21 @@ func mobileCalendarWindowLoadsTheTimedTasksInsideIt() async throws {
   #expect(loaded.plannedTime == 540..<630)
   // June 20 lies past the loaded window, so it is not read.
   #expect(!store.calendarScheduledTasks.contains { $0.id == outside.id })
+
+  // A lone timed task stays directly accessible in both grids. Follow the
+  // loaded window through lane packing and the mobile layout to its cell.
+  let parser = LorvexDateFormatters.ymdUTC
+  let start = try #require(parser.date(from: "2026-05-25"))
+  let day = try #require(CalendarGridModel.buildDays(
+    rangeStart: start, dayCount: 1, calendar: LorvexDateFormatters.gregorianCalendar(timeZone: .gmt),
+    events: [], tasks: store.calendarScheduledTasks, dayKeyFor: { parser.string(from: $0) }).first)
+  for count in [1, 7] {
+    let layout = MobileCalendarWeekLayout(day: day, dayCount: count, width: count == 1 ? 320 : 45, canOpen: true)
+    #expect(layout.tasks.map(\.task.id) == [inside.id])
+    #expect(layout.tasks.first?.startMin == 540)
+    #expect(layout.tasks.first?.endMin == 630)
+    #expect(layout.overlaps.isEmpty)
+  }
 }
 
 @MainActor
@@ -77,7 +92,6 @@ func mobileDayGridWiresTimedTasksThroughToTheGridModel() throws {
     encoding: .utf8)
 
   #expect(column.contains("tasks: tasks,"))
-  #expect(column.contains("ForEach(day.taskBlocks)"))
   // The pager reads the window's tasks once and hands them to every page's
   // column.
   #expect(dayView.contains("let tasks = store.calendarScheduledTasks"))

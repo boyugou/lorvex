@@ -80,3 +80,22 @@ extension MobileCalendarDayColumn {
     Double(24 * 60 - startMin)
   }
 }
+
+enum MobileCalendarCounts {
+  static func label(events eventCount: Int, tasks taskCount: Int) -> String {
+    var counts: [String] = []
+    if eventCount > 0 {
+      counts.append(
+        String(
+          localized: "calendar.month.events.a11y", defaultValue: "\(eventCount) events",
+          table: "Localizable", bundle: MobileL10n.bundle))
+    }
+    if taskCount > 0 {
+      counts.append(
+        String(
+          localized: "calendar.month.tasks.a11y", defaultValue: "\(taskCount) tasks",
+          table: "Localizable", bundle: MobileL10n.bundle))
+    }
+    return counts.formatted(.list(type: .and).locale(LorvexClockFormat.displayLocale))
+  }
+}

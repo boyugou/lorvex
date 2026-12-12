@@ -77,7 +77,7 @@ struct MobileCalendarWeekTaskSheet: View {
       List {
         Section {
           ForEach(tasks) { task in
-            row(task)
+            MobileCalendarWeekTaskRow(store: store, task: task, dayKey: day.id, open: open)
           }
         } header: {
           Text(MobileCalendarWeekTasks.countLabel(tasks.count))
@@ -101,8 +101,17 @@ struct MobileCalendarWeekTaskSheet: View {
     }
     .mobileCompactEditorSheetPresentation()
   }
+}
 
-  private func row(_ task: LorvexTask) -> some View {
+/// Both lists give a task the same completion target and route to its detail.
+struct MobileCalendarWeekTaskRow: View {
+  let store: MobileStore
+  let task: LorvexTask
+  let dayKey: String
+  var time: String? = nil
+  let open: (LorvexTask) -> Void
+
+  var body: some View {
     let done = task.status == .completed
     let overdue = LorvexTaskSections.isOverdue(task, logicalDay: store.logicalTodayString)
     let action = MobileTaskActionCopy.completionToggle(isDone: done)
@@ -127,13 +136,18 @@ struct MobileCalendarWeekTaskSheet: View {
             .strikethrough(done)
             .foregroundStyle(done ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
             .fixedSize(horizontal: false, vertical: true)
+          if let time {
+            Text(time)
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+          }
           if overdue, let due = task.dueDate {
             let phrase = LorvexDayPhrase.phrase(
               for: due, logicalDay: store.logicalTodayString, position: .inline)
             Label(LorvexTaskRowPlan.dueLabel(phrase), systemImage: "clock.badge.exclamationmark")
               .font(LorvexDesign.Typography.secondaryText)
               .foregroundStyle(LorvexDesign.Palette.overdue.mix(with: .primary, by: 0.32))
-          } else if let subtitle = MobileCalendarAgendaTaskRow.subtitle(for: task, dayKey: day.id) {
+          } else if time == nil, let subtitle = MobileCalendarAgendaTaskRow.subtitle(for: task, dayKey: dayKey) {
             Text(subtitle)
               .font(LorvexDesign.Typography.secondaryText)
               .foregroundStyle(.secondary)

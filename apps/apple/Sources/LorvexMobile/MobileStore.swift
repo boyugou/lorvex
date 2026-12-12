@@ -12,6 +12,14 @@ public final class MobileStore {
   #if DEBUG
     var sharedReview: SharedSuggestionReview?
     var sharedReviewItems: [SharedSuggestionReview.Item] = []
+    @ObservationIgnored lazy var suggestionAlerts = MobileSuggestionAlerts(defaults: defaults)
+    var suggestionAlertMode: MobileSuggestionAlerts.Mode = .off {
+      didSet { if oldValue != .off && suggestionAlertMode != oldValue { suggestionAlerts.revoke() } }
+    }
+    var notificationReviewID: String?
+    #if targetEnvironment(simulator)
+      @ObservationIgnored var previewArrival: (@Sendable () async throws -> Void)?
+    #endif
     var sharedReviewBusy = false
     var recoveredSuggestions: [String: SharedSuggestionReview.Result] = [:]
   #endif

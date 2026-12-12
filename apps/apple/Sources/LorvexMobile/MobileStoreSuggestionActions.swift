@@ -56,12 +56,12 @@ extension MobileStore {
       }
     }
 
-    func refreshSharedSuggestions() async {
+    func refreshSharedSuggestions(background: Bool = false) async {
       guard let sharedReview else { return }
-      _ = await updateReview(sharedReview) { try await sharedReview.refresh() }
+      _ = await updateReview(sharedReview, background: background) { try await sharedReview.refresh() }
     }
 
-    private func updateReview(_ session: SharedSuggestionReview,
+    func updateReview(_ session: SharedSuggestionReview, background: Bool = false,
       operation: () async throws -> SharedSuggestionReview.Update
     ) async -> MobileSuggestionOutcome {
       guard !sharedReviewBusy, !DatabaseSuspension.isSuspended, !isDataImportRunning else { return .failed }
@@ -72,9 +72,22 @@ extension MobileStore {
         guard sharedReview === session else { return .stale }
         sharedReviewItems = update.items
         recoveredSuggestions = update.recovered
+        if suggestionAlertMode != .off {
+          await suggestionAlerts.reconcile(update.items, session: session,
+            mode: suggestionAlertMode, background: background)
+          guard self.sharedReview === session else { return .stale }
+        }
         if update.addedTask {
-          if update.result == .resolved { feedbackProvider.playFeedback(.captureSubmitted) }
-          await refreshAfterTaskCreation()
+          if background {
+            // Stay within the delegate's database lease. Invalidating view
+            // tasks here would start reads after iOS suspends the store.
+            // Activation reloads the workspace from the committed rows.
+            await publishWidgetSnapshotInBackgroundWake()
+            await replenishReminderWindow()
+          } else {
+            if update.result == .resolved { feedbackProvider.playFeedback(.captureSubmitted) }
+            await refreshAfterTaskCreation()
+          }
         }
         switch update.result {
         case .resolved: return .resolved
@@ -89,9 +102,7 @@ extension MobileStore {
       } catch {
         guard sharedReview === session else { return .stale }
         if error as? ProposalCommitError == .accountChanged {
-          sharedReviewItems = []
-          recoveredSuggestions = [:]
-          sharedReview = nil
+          disconnectSharedReview()
         }
         await presentUserFacingError(error)
         return .failed

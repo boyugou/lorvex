@@ -41,19 +41,7 @@ func notificationActionIdentifiersAreDistinct() {
 
 // MARK: - Action Handler Tests
 
-/// Builds a fake UNNotificationResponse-like value by wrapping userInfo
-/// in a real UNNotificationRequest via UNMutableNotificationContent.
-///
-/// UNNotificationResponse cannot be instantiated directly; these tests use
-/// `handleLorvexNotificationAction` via a thin seam that accepts the action
-/// identifier and userInfo dictionary directly.
-private func makeUserInfo(taskID: String) -> [AnyHashable: Any] {
-  [LorvexNotificationRoute.taskIDUserInfoKey: taskID]
-}
-
-/// Minimal dispatch seam that mirrors `handleLorvexNotificationAction` logic
-/// without requiring a live UNNotificationResponse, enabling unit tests
-/// without UserNotifications entitlements.
+/// Exercise the host's actual value-based dispatch without a notification center.
 @MainActor
 private func dispatchAction(
   actionID: String,
@@ -62,23 +50,8 @@ private func dispatchAction(
   deferTask: @MainActor (String) async -> Void = { _ in },
   snoozeTask: @MainActor (String) async -> Void = { _ in }
 ) async {
-  guard
-    actionID == LorvexNotificationActionID.completeTask
-      || actionID == LorvexNotificationActionID.deferTask
-      || actionID == LorvexNotificationActionID.snoozeTask
-  else { return }
-  guard !taskID.isEmpty else { return }
-
-  switch actionID {
-  case LorvexNotificationActionID.completeTask:
-    await completeTask(taskID)
-  case LorvexNotificationActionID.deferTask:
-    await deferTask(taskID)
-  case LorvexNotificationActionID.snoozeTask:
-    await snoozeTask(taskID)
-  default:
-    break
-  }
+  await handleLorvexNotificationAction(actionID: actionID, taskID: taskID,
+    completeTask: completeTask, deferTask: deferTask, snoozeTask: snoozeTask)
 }
 
 @Test

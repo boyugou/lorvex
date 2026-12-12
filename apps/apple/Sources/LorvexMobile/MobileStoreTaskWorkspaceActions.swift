@@ -8,6 +8,7 @@ extension MobileStore {
     limit: Int = 80,
     offset: Int = 0
   ) async -> MobileTaskWorkspacePage {
+    guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return .empty }
     do {
       let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
       let status = scope.baseStatus
@@ -31,6 +32,8 @@ extension MobileStore {
       cacheTasks(page.tasks)
       return page
     } catch {
+      // A view read can be interrupted as its scene becomes inactive.
+      guard !Task.isCancelled, !DatabaseSuspension.isSuspended, !(error is CancellationError) else { return .empty }
       await presentUserFacingError(error)
       return .empty
     }

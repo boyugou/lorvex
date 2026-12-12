@@ -10,6 +10,25 @@ struct MobileSuggestionReview: View {
   let store: MobileStore
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dynamicTypeSize) private var size
+  #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
+
+    /// A single short offer fits above the task list. Start expanded for
+    /// additional fields, long text, a comparison or an interrupted decision.
+    private var reviewDetents: Set<PresentationDetent> {
+      guard width == .compact, height == .regular, size <= .large,
+        cards.count == 1, editable, comparison == nil, failure == nil, notice == nil,
+        let offer = selected.proposal, offer.draft.title.count <= 35, selected.reason.count <= 80,
+        !offer.draft.title.contains("\n"), !selected.reason.contains("\n"),
+        offer.checklist.isEmpty, offer.reminders.isEmpty, offer.draft.notes.isEmpty,
+        offer.draft.recurrence == nil, offer.draft.dueDate == nil, offer.draft.plannedDate == nil,
+        offer.draft.plannedTime == nil, offer.draft.availableFrom == nil, offer.draft.estimatedMinutes == nil,
+        offer.draft.tags?.isEmpty != false, offer.draft.dependsOn?.isEmpty != false
+      else { return [.large] }
+      return [.medium, .large]
+    }
+  #endif
   @State private var selected: TaskSuggestion
   @State private var draft: TaskProposal?
   @State private var comparison: TaskSuggestionMatch?
@@ -111,6 +130,9 @@ struct MobileSuggestionReview: View {
       }
     }
     .mobileSystemContentMargins()
+    #if os(iOS)
+      .presentationDetents(reviewDetents)
+    #endif
     .lineLimit(nil)
     .interactiveDismissDisabled(busy || edits != nil)
     .confirmationDialog(Copy.edits, isPresented: Binding(get: { leave != nil }, set: { if !$0 { leave = nil } }),

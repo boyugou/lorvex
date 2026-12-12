@@ -19,18 +19,20 @@ public func handleLorvexNotificationAction(
   deferTask: (LorvexTask.ID) async -> Void,
   snoozeTask: (LorvexTask.ID) async -> Void
 ) async {
-  let actionID = response.actionIdentifier
-  guard
-    actionID == LorvexNotificationActionID.completeTask
-      || actionID == LorvexNotificationActionID.deferTask
-      || actionID == LorvexNotificationActionID.snoozeTask
-  else { return }
+  let task = response.notification.request.content.userInfo[LorvexNotificationRoute.taskIDUserInfoKey] as? String
+  await handleLorvexNotificationAction(actionID: response.actionIdentifier, taskID: task,
+    completeTask: completeTask, deferTask: deferTask, snoozeTask: snoozeTask)
+}
 
-  guard
-    let taskID = response.notification.request.content.userInfo[
-      LorvexNotificationRoute.taskIDUserInfoKey
-    ] as? String, !taskID.isEmpty
-  else { return }
+/// A callback-based host can extract immutable values before crossing executors.
+public func handleLorvexNotificationAction(
+  actionID: String, taskID: String?,
+  isolation: isolated (any Actor)? = #isolation,
+  completeTask: (LorvexTask.ID) async -> Void,
+  deferTask: (LorvexTask.ID) async -> Void,
+  snoozeTask: (LorvexTask.ID) async -> Void
+) async {
+  guard let taskID, !taskID.isEmpty else { return }
 
   switch actionID {
   case LorvexNotificationActionID.completeTask:

@@ -13,6 +13,9 @@ import LorvexMobile
         guard !DatabaseSuspension.isSuspended else { return }
         await store.flushAutosaveDraftsBeforeSuspension()
         guard !DatabaseSuspension.isSuspended else { return }
+        #if DEBUG && targetEnvironment(simulator)
+          await store.deliverPreviewSuggestion()
+        #endif
         await store.flushCloudSyncBeforeSuspension()
       }
     }

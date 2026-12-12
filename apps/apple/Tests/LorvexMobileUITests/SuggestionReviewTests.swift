@@ -1,6 +1,88 @@
 import XCTest
 
 final class SuggestionReviewTests: XCTestCase {
+  /// Only on the isolated English-language simulator. This test grants
+  /// notification permission to its own sample app and uses SpringBoard.
+  @MainActor
+  func testAddFromSystemSuggestionBanner() throws {
+    try exerciseSystemBanner(.add)
+  }
+
+  @MainActor
+  func testDeclineFromSystemSuggestionBanner() throws {
+    try exerciseSystemBanner(.decline)
+  }
+
+  @MainActor
+  func testReviewFromSystemSuggestionBanner() throws {
+    try exerciseSystemBanner(.review)
+  }
+
+  private enum BannerAction { case add, decline, review }
+
+  @MainActor
+  private func exerciseSystemBanner(_ action: BannerAction) throws {
+    #if !targetEnvironment(simulator)
+      throw XCTSkip("Simulator only")
+    #endif
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_ALERT_FIXTURE"] == "1",
+      "Requires a disposable simulator with notification banners")
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewProposalAlert",
+      "-lorvexOpenURL", "lorvex://tab/tasks", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let allow = home.alerts.buttons["Allow"].firstMatch
+    if allow.waitForExistence(timeout: 12) { allow.tap() }
+    XCTAssertTrue(app.navigationBars["Tasks"].waitForExistence(timeout: 25))
+    XCTAssertFalse(app.buttons["suggestions.open"].firstMatch.exists)
+    XCUIDevice.shared.press(.home)
+    let title = "Collect the print samples"
+    let banner = home.descendants(matching: .any).matching(NSPredicate(
+      format: "label CONTAINS %@", title)).firstMatch
+    XCTAssertTrue(banner.waitForExistence(timeout: 12))
+    if action == .review {
+      banner.tap()
+      XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 12))
+      XCTAssertTrue(app.buttons["suggestions.accept"].firstMatch.waitForExistence(timeout: 8))
+      XCTAssertTrue(app.buttons["suggestions.dismiss"].firstMatch.exists)
+      XCTAssertFalse(app.alerts.firstMatch.exists, app.alerts.debugDescription)
+      let editor = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      editor.name = "Review from a notification"
+      editor.lifetime = .keepAlways
+      self.add(editor)
+      return
+    }
+    banner.press(forDuration: 0.8)
+    let add = home.buttons["Add to Inbox"].firstMatch
+    let decline = home.buttons["Decline"].firstMatch
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    XCTAssertTrue(decline.waitForExistence(timeout: 5))
+    let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    capture.name = "Expanded assistant suggestion"
+    capture.lifetime = .keepAlways
+    self.add(capture)
+    (action == .add ? add : decline).tap()
+    XCTAssertNotEqual(app.state, .notRunning)
+    app.activate()
+    let inbox = app.descendants(matching: .any).matching(identifier: "mobileTasks.list.inbox").firstMatch
+    XCTAssertTrue(inbox.waitForExistence(timeout: 12))
+    XCTAssertFalse(app.alerts.firstMatch.exists, app.alerts.debugDescription)
+    XCTAssertTrue(app.buttons["suggestions.open"].firstMatch.waitForNonExistence(timeout: 8))
+    inbox.tap()
+    XCTAssertFalse(app.alerts.firstMatch.exists, app.alerts.debugDescription)
+    let task = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+    if action == .add {
+      XCTAssertTrue(task.waitForExistence(timeout: 10))
+    } else {
+      XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 8))
+      XCTAssertFalse(task.exists)
+    }
+  }
+
   @MainActor
   func testOfflineApprovalShowsRetryAndRecovers() throws {
     try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SHARED_FIXTURE"] == "1",

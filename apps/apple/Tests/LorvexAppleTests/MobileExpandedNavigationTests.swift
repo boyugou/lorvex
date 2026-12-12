@@ -395,7 +395,8 @@ struct MobileStoreWorkspaceViewsTests {
     let loadingSource = try appleSourceFile("Sources/LorvexMobile/MobileStoreTasksView+Loading.swift")
 
     #expect(source.contains("guard await LorvexSearchDebounce.shouldSearch(query) else { return }"))
-    #expect(loadingSource.contains("guard !Task.isCancelled else {"))
+    #expect(source.contains(".task(id: scenePhase == .active ? loadKey : nil)"))
+    #expect(loadingSource.contains("guard !Task.isCancelled, scenePhase == .active, !DatabaseSuspension.isSuspended else {"))
   }
 
   @Test("Mobile root view init does not reset store-selected tab")

@@ -4,6 +4,24 @@
   import LorvexSync
 
   extension SharedSuggestionReview {
+    /// Hold the first publication until the simulator goes to the background.
+    public static func alertPreview(store: SwiftLorvexCoreService) async throws
+      -> (SharedSuggestionReview, @Sendable () async throws -> Void)
+    {
+      let source = try SwiftLorvexCoreService.inMemory()
+      let zone = PreviewZone()
+      _ = try source.enableProposalSource(scope: zone.scope)
+      _ = try await source.proposeTaskForMcp(draft: .init(title: "Collect the print samples"),
+        reason: "The studio confirmed the proofs are ready.", reference: "sample-prints")
+      let publisher = ProposalPublisher(commit: .init(zone: zone), store: source)
+      let session = SharedSuggestionReview(
+        queue: .init(commit: .init(zone: zone), store: store, sharingID: UUID()),
+        read: { await zone.pending() })
+      return (session, {
+        for item in try publisher.publications() { _ = try await publisher.refresh(item) }
+      })
+    }
+
     /// A disposable single-offer server. Use the real publisher, decision
     /// journal and inbound apply without any simulator iCloud account.
     public static func preview(store: SwiftLorvexCoreService, interrupt: Bool) async throws -> SharedSuggestionReview {

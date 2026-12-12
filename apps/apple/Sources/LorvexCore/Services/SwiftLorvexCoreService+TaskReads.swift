@@ -117,7 +117,7 @@ extension SwiftLorvexCoreService {
     case 1: summary = "1 open task."
     default: summary = "\(openCount) open tasks."
     }
-    return TodaySnapshot(
+    var snapshot = TodaySnapshot(
       summary: summary,
       tasks: tasks,
       briefing: try Self.dayBriefing(db, date: resolvedLogicalDay),
@@ -127,5 +127,9 @@ extension SwiftLorvexCoreService {
       logicalDay: resolvedLogicalDay,
       timezone: timezone,
       localChangeSequence: Int(try LocalChangeSeq.read(db)))
+    #if os(macOS)
+      snapshot.suggestions = try TaskSuggestionRepo.pending(db, day: resolvedLogicalDay)
+    #endif
+    return snapshot
   }
 }

@@ -285,6 +285,12 @@
     ]
   },
   {
+    "request": "From the follow-ups I authorized you to review, suggest one possible task for me to consider today without creating it.",
+    "accepted": [
+      "propose_task"
+    ]
+  },
+  {
     "request": "Give me a time-blocked schedule for today.",
     "accepted": [
       "propose_daily_schedule"

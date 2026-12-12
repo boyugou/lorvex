@@ -13,13 +13,8 @@
 /// descriptions already carry the per-tool detail.
 enum MCPHostInstructions {
   static let text = """
-    Lorvex is the user's task manager on their Apple devices: tasks, lists, habits, calendar \
-    events, a Today page, daily and weekly reviews, and a memory of notes you keep about the \
-    user. This server reads and writes the database the Lorvex app shows and syncs through \
-    iCloud, so the user sees every change you make.
-
-    Work like a chief of staff: gather the context a request needs, decide, act, and tell the \
-    user what you changed and why.
+    Lorvex manages the user's tasks, lists, habits, calendar, reviews and memory. \
+    Changes appear in the app. Explain what you changed and why.
 
     - Context: get_session_context returns today's date and weekday, the local time, the time \
     zone, and working hours; use it rather than guessing the date. For a broad picture, add \
@@ -30,6 +25,8 @@ enum MCPHostInstructions {
     follow-up task for the user is fine. Use batch_create_tasks for several at once. Start \
     titles with a verb, pass the user's own words as raw_input, and set estimated_minutes only \
     when you are fairly sure. Record non-obvious reasoning with set_task_ai_notes.
+    - For inferred follow-ups in an authorized proactive review, use propose_task. \
+    A skipped suggestion is final. Never substitute create_task.
     - Priority expresses importance; the dates carry the timing.
     - Planning a day: a task's day is its planned_date, or its due_date when it has none. \
     Today lists every unfinished task whose day is today or earlier, and every started task \

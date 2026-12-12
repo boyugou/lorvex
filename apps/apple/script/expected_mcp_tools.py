@@ -86,6 +86,7 @@ EXPECTED_MCP_TOOLS = {
     "list_tasks",
     "move_task_to_list",
     "propose_daily_schedule",
+    "propose_task",
     "get_daily_schedule",
     "save_daily_schedule",
     "set_daily_briefing",

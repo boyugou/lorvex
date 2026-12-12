@@ -358,6 +358,18 @@ enum TodayCalmCopy {
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
+  static var suggestions: String {
+    String(
+      localized: "today.task_suggestions.label", defaultValue: "Assistant suggestions",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  static var addToday: String {
+    String(
+      localized: "today.task_suggestions.add", defaultValue: "Add to Today",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
   static var dismissSuggestion: String {
     String(
       localized: "today.schedule.suggestion.dismiss", defaultValue: "Dismiss",

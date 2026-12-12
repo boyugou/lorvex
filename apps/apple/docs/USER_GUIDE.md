@@ -3253,6 +3253,13 @@ excuses that day's step. A habit in both routines carries its count from the
 morning into the evening. Habits and Daily Review read those same check-ins.
 The order and start times follow you when iCloud sync is enabled.
 
+If you ask a connected assistant to look for possible follow-ups, open
+**Assistant suggestions** below your work in **Today** on that Mac. Each
+suggestion explains why it might matter today. **Add to Today** creates a
+task with the suggested title. **Dismiss** drops the idea. You can also leave
+it alone. Suggestions disappear when the day changes, never count toward
+your workload and never send reminders. Only tasks you add sync with iCloud.
+
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started
 task shows its first unfinished checklist item and offers **Continue**, which
@@ -4074,7 +4081,7 @@ The MCP host exposes tools across these domains:
 | **System / Overview** | `get_overview`, `get_setup_status`, `get_session_context`, `get_sync_status` |
 | **Tasks** | `create_task`, `update_task`, `get_task`, `list_tasks`, `search_tasks`, `complete_task`, `cancel_task`, `reopen_task`, `defer_task`, `move_task_to_list`, `append_to_task_body`, `get_deferred_tasks`, `archive_task`, `unarchive_task`, `permanent_delete_task`, `set_task_someday` |
 | **Batch tasks** | `batch_create_tasks`, `batch_update_tasks`, `batch_defer_tasks`, `batch_complete_tasks`, `batch_reopen_tasks`, `batch_move_tasks`, `batch_cancel_tasks`, `batch_cancel_tasks_in_list` |
-| **Day planning** | `start_task`, `pause_task`, `propose_daily_schedule`, `save_daily_schedule`, `get_daily_schedule`, `set_daily_briefing` |
+| **Day planning** | `start_task`, `pause_task`, `propose_task`, `propose_daily_schedule`, `save_daily_schedule`, `get_daily_schedule`, `set_daily_briefing` |
 | **Lists & tags** | `create_list`, `update_list`, `delete_list`, `archive_list`, `unarchive_list`, `get_lists`, `get_list`, `get_list_health_snapshot`, `reorder_lists`, `list_all_tags`, `rename_tag`, `merge_tags`, `delete_tag` |
 | **Calendar** | `create_calendar_event`, `update_calendar_event`, `delete_calendar_event`, `get_calendar_timeline`, `search_calendar_events`, `batch_create_calendar_events`, `edit_scoped_calendar_event`, `delete_scoped_calendar_event`, `export_calendar_ics`, `add_calendar_event_exception`, `remove_calendar_event_exception`, `link_task_to_event`, `unlink_task_from_event`, `link_task_to_provider_event`, `unlink_task_from_provider_event`, `get_linked_events_for_task`, `get_linked_tasks_for_event` |
 | **ICS export** | `export_calendar_ics` |

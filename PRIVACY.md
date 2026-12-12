@@ -96,6 +96,15 @@ Code, or Codex) to your Lorvex data. This connection:
   the assistant can also read an item you deleted while a backup still
   holds it; that is how it can bring the item back when you ask.
 
+If the assistant suggests a possible task, Lorvex keeps the title and short
+reason on that Mac. Choosing Add to Today creates an ordinary task from the
+title. The reason stays out of the task. Accepting or dismissing a suggestion
+removes its text from the suggestion list. Ignored text disappears from Today
+at the next day boundary and is removed from storage during local maintenance
+or when a new offer is stored. Lorvex uses hashes of the title and reference
+to suppress repeats for 30 calendar days. Local maintenance clears older
+hashes. The activity log records the offer without its title or reason.
+
 Any data your connected assistant sends elsewhere is governed by that
 assistant's own privacy practices and your configuration of it — Lorvex has
 no visibility into, and does not control, what a third-party client does with

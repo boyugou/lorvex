@@ -305,7 +305,7 @@ as Lorvex's primary write interface.
   protocol's data types (`Tool`, `Value`, `CallTool`, `Initialize`). Why, and
   the rules for each protocol: `../../../../docs/decisions/mcp-protocol-layer.md`.
 
-- It exposes 122 tools spanning tasks, day planning, lists, habits, calendar,
+- It exposes 123 tools spanning tasks, day planning, lists, habits, calendar,
   reviews, memory, and system diagnostics. `script/expected_mcp_tools.py` is the
   authoritative tool-name set, and `script/verify_mcp_tool_catalog.py` enforces
   that the typed definition registry matches it. The same definitions drive

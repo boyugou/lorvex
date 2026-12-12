@@ -936,6 +936,20 @@
     },
     "required": []
   },
+  "propose_task": {
+    "advertises_idempotency_key": true,
+    "properties": {
+      "idempotency_key": "string",
+      "reason": "string",
+      "reference": "string",
+      "title": "string"
+    },
+    "required": [
+      "reason",
+      "reference",
+      "title"
+    ]
+  },
   "read_memory": {
     "advertises_idempotency_key": false,
     "properties": {

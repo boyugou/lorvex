@@ -319,6 +319,9 @@ struct MCPResponseFencingSweepTests {
         "learnings": Self.text("reviewLearnings"), "linked_task_ids": .array([.string(data.task)]),
       ])
     _ = try await call(
+      "propose_task", ["title": Self.text("suggestionTitle"), "reason": Self.text("suggestionReason"),
+        "reference": Self.text("suggestionReference")])
+    _ = try await call(
       "set_daily_briefing", ["date": .string(data.reviewDate), "briefing": Self.text("briefing")])
     _ = try await call(
       "set_preference", ["key": "setup_summary", "value": Self.text("setupSummary")])

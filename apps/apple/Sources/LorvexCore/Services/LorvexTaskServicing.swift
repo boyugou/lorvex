@@ -146,6 +146,9 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   // Core task lifecycle mutations: create, edit, status transitions, defer, and
   // free-text body / AI-context writes.
 
+  /// Returns the created task, or nil for Dismiss, expired or already handled suggestions.
+  func resolveTaskSuggestion(id: String, addToToday: Bool) async throws -> LorvexTask?
+
   func createTask(title: String, notes: String) async throws -> LorvexTask
 
   func createTask(_ draft: TaskCreateDraft) async throws -> LorvexTask

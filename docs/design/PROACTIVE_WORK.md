@@ -30,7 +30,7 @@ or seven notifications make the assistant a second job.
 | --- | --- | --- |
 | Explicit capture request | Use the ordinary create path within the request | The task is already where requested. Summarize the result once. |
 | A plausible new commitment | Check existing work, group related steps, propose one draft | Review the reason and destination. Keep the idea even if the schedule is wrong. |
-| An existing commitment has changed | Leave the task intact until the change is authorized | A future change proposal should show just the current and proposed fields together. |
+| An existing commitment has changed | Leave the task intact until the change is authorized | Compare the old and new deadlines together, with the person's work block separate. |
 | A day needs rearranging | Use the existing daily schedule preview | Decide on the use of time separately from accepting the work. |
 | Work already delegated to the assistant | Return progress, evidence and the remaining decision on that task | Avoid a second task asking the person to do the delegated work. |
 | Low confidence, no owner, an FYI or a repeat | Do nothing | No unread count to clear. A quiet week is a successful outcome. |
@@ -136,6 +136,29 @@ carry into the new task automatically.
   Older drafts without receipts expire normally. Only the person can
   accept them. The agent never receives a list of pending decisions.
 
+## When a saved task gets a different deadline
+
+Suppose the printer moves its cutoff from Friday to Tuesday. You had
+blocked Wednesday morning to prepare the handouts. A second task would
+duplicate the work. Moving both dates would silently change your plan.
+
+Show Friday → Tuesday beside the reason. Keep the work block visible
+below it, with a warning that Wednesday is too late. **Update due date**
+patches only the due day. The person can replan separately. Treat a
+missing date on either side as an explicit value. Do not infer removal
+from a missing field or a new deadline from a missed plan.
+
+- A standard connection checks the exact task ID and observed due date.
+  The restricted connection cannot inspect existing work and has no
+  deadline tool. A creation receipt cannot become a change receipt.
+- Allow one pending deadline decision per active standalone task. Hide
+  an obsolete comparison on read. Recheck the task's name, list,
+  scheduling, archive and lifecycle in the same transaction as the
+  decision. A note edit can coexist with a deadline change. A new plan,
+  completion or intervening reschedule requires a fresh decision.
+- A series needs scope. Changing its anchor could alter future dates,
+  so do not offer a one-click deadline change for recurring work.
+
 ## When trust breaks
 
 Suppose Wednesday becomes Thursday. Start at the task. A person should
@@ -160,10 +183,10 @@ changes and batch jobs are outside this first Mac review surface.
 
 ## What a longer-running agent still needs
 
-1. **Propose changes to an existing task.** A new deadline after
-   acceptance needs a separate decision. Show the existing deadline and
-   the proposed one together, keep the planned day independent and detect
-   intervening edits. A receipt for a former draft never authorizes this.
+1. **Changes beyond a standalone deadline.** Distinguish a single
+   occurrence from a series before changing recurring work. A cancelled
+   event might remove one step without cancelling the entire task.
+   Consider those consequences before offering a broader change.
 2. **Narrow authority.** Make the limited launcher option discoverable
    in setup. If a client needs to reconcile existing work, design a
    scoped lookup with pause and revocation per source. A repeating approval

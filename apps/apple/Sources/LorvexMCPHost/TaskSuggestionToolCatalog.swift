@@ -35,6 +35,30 @@ extension DayPlanningToolCatalog {
     IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
   ]
 
+  static let deadlineProperties: [String: Value] = {
+    var fields = proposalProperties.filter {
+      ["reason", "reference", "replaces_token", IdempotencyKeySchema.propertyName].contains($0.key)
+    }
+    fields["task_id"] = .object(["type": "string", "description": "Exact existing task ID from get_task."])
+    fields["expected_due_date"] = .object(["type": "string", "description": "Current YYYY-MM-DD or none if undated."])
+    fields["due_date"] = .object(["type": "string", "description": "New YYYY-MM-DD or none to remove the deadline."])
+    return fields
+  }()
+
+  static let deadlineTool = Tool(
+    name: "propose_task_deadline",
+    title: "Suggest a Deadline Change",
+    description: "For an inferred change to a known active, nonrecurring task, check get_task first. "
+      + "Offer just the changed deadline for review on Mac. Leave the plan and reminders alone. "
+      + "Give evidence in reason. Keep revision_token private. Use the latest receipt to revise the same "
+      + "suggestion or withdraw_task_proposal to retire it. If skipped, stop. Never substitute a write or another task.",
+    inputSchema: .object([
+      "type": "object", "properties": .object(deadlineProperties),
+      "required": .array(["task_id", "expected_due_date", "due_date", "reference", "reason"]),
+    ]),
+    annotations: .init(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false)
+  )
+
   static let withdrawProposalTool = Tool(
     name: "withdraw_task_proposal",
     title: "Withdraw a Task Suggestion",

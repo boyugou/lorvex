@@ -799,6 +799,33 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · Reviewing a changed deadline on Mac
+
+Put the existing task's title, list and the reason above the comparison.
+Show the previous date, a directional arrow and the proposed date in
+reading order. The latter gets emphasis. A stable work block stays
+underneath, including its time. The action names the one field it edits.
+
+1. The first light render used orange for the entire warning about a plan
+   scheduled after the new due date. It was harder to read than the
+   secondary text immediately above it.
+2. Reserve orange for the filled warning triangle. Use primary ink for
+   the conflict and keep the action below the comparison. Include the
+   year outside the current year. Leave a neighboring new-task proposal
+   compact, with its distinct Add action.
+
+3. A second connection changed the task while the sheet was open. The
+   first stale notice sat above the next valid suggestion. Keep the
+   expired title with the notice so it cannot be mistaken for a warning
+   about the next item. Exercised both the normal and stale actions by
+   dispatching clicks inside the test window with an isolated database.
+
+Checked the 540 × 520 pt sheet with a Tuesday cutoff, a Wednesday work
+block and a second undated suggestion. Compared English and Simplified
+Chinese in light and dark. See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
+and [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback.md)
+guidance, consulted 2026-12-12.
+
 ### 2026-12-12 · When a pending suggestion changes on Mac
 
 Keep the same place in the review list. Put “Updated” beside the

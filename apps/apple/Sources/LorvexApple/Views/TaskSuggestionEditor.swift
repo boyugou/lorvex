@@ -3,6 +3,7 @@ import SwiftUI
 
 struct TaskSuggestionEditor: View {
   @Binding var proposal: TaskProposal
+  let original: TaskProposal
   let card: TaskSuggestion
   let lists: [LorvexList]
   let zone: TimeZone
@@ -25,12 +26,12 @@ struct TaskSuggestionEditor: View {
         }
         .fixedSize()
       }
-      if let rule = card.proposal.draft.recurrence {
+      if let rule = original.draft.recurrence {
         Toggle(isOn: Binding(
           get: { proposal.draft.recurrence != nil },
           set: { enabled in
             proposal.draft.recurrence = enabled ? rule : nil
-            if enabled { proposal.draft.dueDate = card.proposal.draft.dueDate }
+            if enabled { proposal.draft.dueDate = original.draft.dueDate }
           })
         ) {
           Label(rule.localizedDisplaySummary(anchorDay: proposal.draft.dueDate), systemImage: "repeat")
@@ -62,14 +63,14 @@ struct TaskSuggestionEditor: View {
       if let tags = proposal.draft.tags, !tags.isEmpty {
         removable(tags.map { "#" + $0 }.joined(separator: "  ")) { proposal.draft.tags = [] }
       }
-      if let ids = card.proposal.draft.dependsOn {
+      if let ids = original.draft.dependsOn {
         ForEach(Array(zip(ids, card.dependencyTitles)), id: \.0) { id, title in
           if proposal.draft.dependsOn?.contains(id) == true {
             removable(Copy.addWaitsOn + " · " + title) { proposal.draft.dependsOn?.removeAll { $0 == id } }
           }
         }
       }
-      if !card.proposal.draft.notes.isEmpty {
+      if !original.draft.notes.isEmpty {
         TextField(String(localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
                          bundle: LorvexL10n.bundle), text: $proposal.draft.notes, axis: .vertical)
           .textFieldStyle(.roundedBorder)

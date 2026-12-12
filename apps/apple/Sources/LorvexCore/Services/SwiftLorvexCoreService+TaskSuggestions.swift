@@ -10,20 +10,32 @@ public struct TaskProposal: Codable, Equatable, Sendable {
   public var reminders: [Date]
 }
 
+public typealias TaskDeadlineChange = TaskSuggestionRepo.Deadline
+
 public struct TaskSuggestion: Equatable, Sendable, Identifiable {
   public let id: String
   public let reason: String
   public let offeredOn: String?
   public let revisedOn: String?
-  public let proposal: TaskProposal
-  public let dependencyTitles: [String]
-  public var title: String { proposal.draft.title }
+  public enum Action: Equatable, Sendable {
+    case create(TaskProposal)
+    case deadline(TaskSuggestionRepo.Deadline)
+  }
+  public let action: Action
+  public fileprivate(set) var dependencyTitles: [String]
+  public let title: String
+  public let listID: String?
+  public var proposal: TaskProposal? {
+    if case .create(let draft) = action { return draft }
+    return nil
+  }
 }
 
 public enum TaskSuggestionDecision: Equatable, Sendable {
   case dismiss
   case accept
   case edited(TaskProposal)
+  case applyDeadline
 }
 
 extension SwiftLorvexCoreService {
@@ -88,6 +100,47 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  public func proposeDeadlineForMcp(
+    taskID: String, expected: String?, proposed: String?, reason: String, reference: String,
+    replacing: String? = nil
+  ) async throws -> String? {
+    try TaskUpdatePreparation.validateTaskIdShape(taskID, fieldName: "task_id")
+    func date(_ raw: String) throws -> LorvexDate {
+      guard case .success(let value) = LorvexDate.parse(raw) else {
+        throw StoreError.validation("Expected a valid YYYY-MM-DD date.")
+      }
+      return value
+    }
+    let before = try expected.map(date)
+    let after = try proposed.map(date)
+    guard before != after else { throw StoreError.validation("Supply a different deadline.") }
+    return try withWrite { db, _, deviceID in
+      guard let task = try TaskRepo.Read.getTasksByIds(db, ids: [taskID])[taskID],
+        task.scheduling.dueDate == before,
+        let change = TaskSuggestionRepo.Deadline(task: task, after: after) else { return nil }
+      let now = Date()
+      let window = try WorkflowTimezone.trailingDayWindowUtcBoundsForConn(db, now: now, spanDays: 1)
+      let token = UUID().uuidString.lowercased()
+      let result = try TaskSuggestionRepo.offer(
+        db, day: window.toDay, dayStartUTC: window.startUtc,
+        cutoff: WorkflowTimezone.datePlusDaysYmdForConn(db, now: now, days: -29),
+        title: task.core.title, reason: reason, reference: reference, listID: task.core.listId,
+        revisionToken: token, replacing: replacing, deadline: change)
+      switch result {
+      case .skipped: return nil
+      case .retired(let id):
+        try self.recordWithdrawal(db, id: id, deviceId: deviceID)
+        return nil
+      case .offered(let card):
+        try self.writeChangelogRow(
+          db, ChangelogEntry(
+            operation: SyncNaming.opUpsert, entityType: EntityName.deviceState, entityId: card.id,
+            summary: "Suggested a deadline change"), deviceId: deviceID)
+        return token
+      }
+    }
+  }
+
   public func withdrawTaskProposalForMcp(reference: String, token: String) async throws -> Bool {
     try withWrite { db, _, deviceId in
       let cutoff = try WorkflowTimezone.datePlusDaysYmdForConn(db, now: Date(), days: -29)
@@ -120,17 +173,26 @@ extension SwiftLorvexCoreService {
   static func pendingTaskSuggestions(_ db: Database, day: String) throws -> [TaskSuggestion] {
     let cutoff = LorvexDateFormatters.ymdUTCAddingDays(day, days: -29) ?? day
     let cards = try TaskSuggestionRepo.pending(db, cutoff: cutoff)
-    let drafts = cards.compactMap { card -> (TaskSuggestionRepo.Card, TaskProposal)? in
-      guard let value = try? proposal(from: card) else { return nil }
-      return (card, value)
-    }
-    let dependencies = try TaskRepo.Read.getTasksByIds(
-      db, ids: drafts.flatMap { $0.1.draft.dependsOn ?? [] })
-    return drafts.map { card, proposal in
-      let names = (proposal.draft.dependsOn ?? []).map { dependencies[$0]?.core.title ?? "—" }
+    let drafts = cards.compactMap { card -> TaskSuggestion? in
+      let action: TaskSuggestion.Action
+      if card.targetID != nil {
+        guard let edit = card.deadline else { return nil }
+        action = .deadline(edit)
+      } else {
+        guard let value = try? proposal(from: card) else { return nil }
+        action = .create(value)
+      }
       return TaskSuggestion(
         id: card.id, reason: card.reason, offeredOn: card.offeredOn, revisedOn: card.revisedOn,
-        proposal: proposal, dependencyTitles: names)
+        action: action, dependencyTitles: [], title: card.title, listID: card.listID)
+    }
+    let dependencies = try TaskRepo.Read.getTasksByIds(
+      db, ids: drafts.flatMap { $0.proposal?.draft.dependsOn ?? [] })
+    return drafts.map { card in
+      guard let ids = card.proposal?.draft.dependsOn, !ids.isEmpty else { return card }
+      var result = card
+      result.dependencyTitles = ids.map { dependencies[$0]?.core.title ?? "—" }
+      return result
     }
   }
 
@@ -141,6 +203,15 @@ extension SwiftLorvexCoreService {
       guard let card = try TaskSuggestionRepo.resolve(
         db, id: id, day: day, cutoff: cutoff, accept: decision != .dismiss)
       else { return nil }
+      if card.targetID != nil {
+        guard decision == .applyDeadline, let change = card.deadline else {
+          throw StoreError.validation("Review the deadline before applying it.")
+        }
+        // resolve rechecks the registers inside this same transaction.
+        let patch = TaskUpdateInput(id: change.taskID, dueDate: change.after.map { .set($0.asString) } ?? .clear)
+        return try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId, input: patch)
+      }
+      guard decision != .applyDeadline else { throw StoreError.validation("Expected a deadline change.") }
       let proposal: TaskProposal
       if case .edited(let edit) = decision {
         proposal = edit

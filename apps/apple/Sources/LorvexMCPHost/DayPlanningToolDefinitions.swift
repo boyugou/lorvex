@@ -22,5 +22,8 @@ enum DayPlanningToolDefinitions {
     .write(123, DayPlanningToolCatalog.withdrawProposalTool) {
       try await $0.withdrawProposalResult(arguments: $1)
     },
+    .write(124, DayPlanningToolCatalog.deadlineTool) {
+      try await $0.deadlineProposalResult(arguments: $1)
+    },
   ]
 }

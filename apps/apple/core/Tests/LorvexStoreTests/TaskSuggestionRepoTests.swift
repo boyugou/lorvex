@@ -73,6 +73,38 @@ final class TaskSuggestionRepoTests: XCTestCase {
     }
   }
 
+  func testDeadlineBelongsToOneTaskAndCannotBecomeACreationOrSurviveAnInterveningPlan() throws {
+    let store = try TestSupport.freshStore()
+    try store.writer.write { db in
+      let id = "01960000-0000-7000-8000-000000000001"
+      let day = "2027-01-01"
+      try db.execute(sql: """
+        INSERT INTO tasks (id, title, version, created_at, updated_at, due_date)
+        VALUES (?, 'Slides', '1800000000002_0000_4444444444444444',
+                '2026-06-22T00:00:00.000Z', '2026-06-22T00:00:00.000Z', '2027-01-07')
+        """, arguments: [id])
+      let row = try XCTUnwrap(TaskRepo.Read.getTasksByIds(db, ids: [id])[id])
+      let removal = try XCTUnwrap(TaskSuggestionRepo.Deadline(task: row, after: nil))
+      func offer(_ ref: String, replacing: String? = nil, edit: TaskSuggestionRepo.Deadline? = nil)
+        throws -> TaskSuggestionRepo.Offer
+      {
+        try TaskSuggestionRepo.offer(
+          db, day: day, dayStartUTC: day + "T00:00:00Z", cutoff: day,
+          title: row.core.title, reason: "No fixed date", reference: ref, listID: row.core.listId,
+          revisionToken: replacing == nil ? "first" : "next", replacing: replacing, deadline: edit)
+      }
+      let card = try XCTUnwrap(offer("change", edit: removal).card)
+      XCTAssertEqual(card.deadline, removal)
+      XCTAssertEqual(try offer("change", replacing: "first"), .skipped)
+      XCTAssertEqual(try offer("copy", edit: removal), .skipped)
+      XCTAssertEqual(try TaskSuggestionRepo.pending(db, cutoff: day), [card])
+      let next = "1800000000003_0000_4444444444444444"
+      try db.execute(sql: "UPDATE tasks SET schedule_version = ?, version = ? WHERE id = ?", arguments: [next, next, id])
+      XCTAssertEqual(try TaskSuggestionRepo.pending(db, cutoff: day), [])
+      XCTAssertNil(try TaskSuggestionRepo.resolve(db, id: card.id, day: day, cutoff: day, accept: true))
+    }
+  }
+
   func testFailureAfterConsumptionRollsBackTheCard() throws {
     let store = try TestSupport.freshStore()
     let day = "2026-12-12"

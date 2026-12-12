@@ -291,6 +291,12 @@
     ]
   },
   {
+    "request": "The workshop's submission deadline appears to have moved. Suggest the new due date on the existing standalone task for me to review. Keep my schedule unchanged.",
+    "accepted": [
+      "propose_task_deadline"
+    ]
+  },
+  {
     "request": "The workshop was cancelled. Withdraw the pending suggestion you sent to prepare slides. Leave saved tasks alone.",
     "accepted": [
       "withdraw_task_proposal"

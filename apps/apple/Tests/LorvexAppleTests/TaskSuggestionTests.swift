@@ -109,8 +109,8 @@ struct TaskSuggestionTests {
     #expect(result.structuredContent?.objectValue?["offered"]?.boolValue == true)
     let snapshot = try await app.loadToday()
     let card = try #require(snapshot.suggestions.first)
-    #expect(card.proposal.draft.listID == list.id)
-    #expect(card.proposal.draft.recurrence?.byDay == ["WE"])
+    #expect(card.proposal?.draft.listID == list.id)
+    #expect(card.proposal?.draft.recurrence?.byDay == ["WE"])
     let before = try await app.loadOverviewTaskList()
     #expect(before.tasks.isEmpty && before.todayTasks.isEmpty)
     let created = try await app.resolveTaskSuggestion(id: card.id, decision: .accept)
@@ -155,7 +155,7 @@ struct TaskSuggestionTests {
     }
     let remaining = try await app.loadToday()
     #expect(remaining.suggestions.first?.id == card.id)
-    var edit = card.proposal
+    var edit = try #require(card.proposal)
     edit.draft.dependsOn = []
     edit.draft.recurrence = nil
     edit.draft.title = "Check the loan"

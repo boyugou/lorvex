@@ -965,6 +965,25 @@
       "title"
     ]
   },
+  "propose_task_deadline": {
+    "advertises_idempotency_key": true,
+    "properties": {
+      "due_date": "string",
+      "expected_due_date": "string",
+      "idempotency_key": "string",
+      "reason": "string",
+      "reference": "string",
+      "replaces_token": "string",
+      "task_id": "string"
+    },
+    "required": [
+      "due_date",
+      "expected_due_date",
+      "reason",
+      "reference",
+      "task_id"
+    ]
+  },
   "read_memory": {
     "advertises_idempotency_key": false,
     "properties": {

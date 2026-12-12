@@ -73,9 +73,45 @@
       MobileCalendarAllDayStrip(
         columns: columns, logicalDay: "2026-10-04", gutterWidth: 52, isCompact: columns.count > 1,
         eventColor: { _ in .blue }, onTapEvent: { _ in }, deletion: .inert,
-        onTapTask: { _ in }, onToggleTask: { _ in }, onDropTask: { _, _ in }
+        onOpenWeekTasks: { _ in }, onTapTask: { _ in }, onToggleTask: { _ in }, onDropTask: { _, _ in }
       )
       .environment(\.horizontalSizeClass, sizeClass)
+    }
+
+    @Test("a busy phone week keeps the same height for two or twenty tasks, without hiding an event")
+    func busyWeek() {
+      let two = height(of: strip(columns(7, tasks: 2), sizeClass: .compact))
+      let many = height(of: strip(columns(7, tasks: 20), sizeClass: .compact))
+      let event = height(of: strip(columns(7, events: 1, tasks: 20), sizeClass: .compact))
+      #expect((44...60).contains(two))
+      #expect(many == two)
+      #expect(event > many && event < 100)
+      #expect(height(of: strip(columns(1, tasks: 20), sizeClass: .compact)) > many)
+      #expect(height(of: strip(columns(3, tasks: 20), sizeClass: .regular)) > many)
+    }
+
+    @Test("a busy day's sheet follows the grid across a timezone boundary and later changes")
+    func dayMembership() throws {
+      var calendar = Calendar(identifier: .gregorian)
+      calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+      let date = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 1)))
+      let day = MobileCalendarWeekTasks(id: "2027-01-01", date: date)
+      let keyDate = try #require(LorvexDateFormatters.ymdUTC.date(from: day.id))
+      let anotherDay = keyDate.addingTimeInterval(86_400)
+      func item(
+        _ id: String, planned: Date? = nil, time: Range<Int>? = nil, status: LorvexTask.Status = .open
+      ) -> LorvexTask {
+        LorvexTask(
+          id: id, title: id, notes: "", priority: .p2, status: status, dueDate: keyDate,
+          plannedDate: planned, plannedTime: time, estimatedMinutes: nil, tags: [])
+      }
+      let tasks = [
+        item("due"), item("due"), item("moved", planned: anotherDay),
+        item("cancelled", status: .cancelled), item("timed", planned: keyDate, time: 540..<570),
+        item("finished", planned: keyDate, status: .completed),
+      ]
+      #expect(day.tasks(in: tasks, calendar: calendar).map(\.id) == ["due", "finished"])
+      #expect(day.tasks(in: [item("due", planned: keyDate, time: 480..<510)], calendar: calendar).isEmpty)
     }
 
     @Test("a strip with nothing in it takes its least height, not the limit")

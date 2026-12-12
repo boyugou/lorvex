@@ -1,6 +1,79 @@
 import XCTest
 
 final class CalendarWeekTests: XCTestCase {
+  @MainActor func testDenseWeekOpensUntimedTasksWithoutChangingTheWeek() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-calendar.week.prefersAgenda", "NO", "-lorvexOpenURL", "lorvex://tab/calendar/week",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let header = app.staticTexts["mobileCalendar.header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 30))
+    let original = header.label
+    let key = DateFormatter()
+    key.locale = Locale(identifier: "en_US_POSIX")
+    key.dateFormat = "yyyy-MM-dd"
+    let group = app.buttons["mobileCalendar.week.tasks." + key.string(from: Date())]
+    // Earlier UI tests can have seeded a sparse store. Create real untimed
+    // tasks rather than assuming that a second launch reseeds that store.
+    if !group.exists {
+      for title in ["Pick up the prints", "Return the library books"] {
+        let capture = app.buttons["Capture"].firstMatch
+        XCTAssertTrue(capture.waitForExistence(timeout: 8))
+        capture.tap()
+        let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        app.typeText("\(title) today")
+        app.buttons["mobileCapture.confirm"].tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 8))
+      }
+    }
+    let loaded = group.waitForExistence(timeout: 15)
+    keepWeek(app, "Busy week")
+    XCTAssertTrue(loaded)
+    XCTAssertTrue(group.isHittable)
+    // Subtracting fractional screen coordinates can return 43.99999999999997.
+    XCTAssertGreaterThanOrEqual(group.frame.height, 44 - 0.001)
+    group.tap()
+    let done = app.buttons["mobileCalendar.week.tasks.done"]
+    XCTAssertTrue(done.waitForExistence(timeout: 8))
+    let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "mobileCalendar.week.open."))
+    let first = rows.firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    XCTAssertGreaterThan(rows.count, 1)
+    XCTAssertFalse(rows.matching(NSPredicate(format: "label CONTAINS %@", "Refactor the sync layer")).firstMatch.exists)
+    keepWeek(app, "Tasks for one day")
+    let id = String(first.identifier.dropFirst("mobileCalendar.week.open.".count))
+    let toggle = app.buttons["mobileCalendar.week.toggle." + id]
+    XCTAssertTrue(toggle.isHittable)
+    let label = toggle.label
+    toggle.tap()
+    let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", label), object: toggle)
+    XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
+    XCTAssertTrue(toggle.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    toggle.tap()
+    XCTAssertTrue(toggle.wait(for: \.label, toEqual: label, timeout: 10))
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(header.label, original)
+    XCTAssertTrue(group.isHittable)
+    group.tap()
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    first.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["task.detail.more"].waitForExistence(timeout: 10))
+  }
+
+  @MainActor private func keepWeek(_ app: XCUIApplication, _ title: String) {
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = title
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
   @MainActor func testWeekNavigationControlsStayInPlace() {
     continueAfterFailure = false
     let app = launchWeek()

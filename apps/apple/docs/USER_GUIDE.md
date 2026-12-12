@@ -3691,6 +3691,12 @@ Tap a row to open it. Use the arrows to change weeks or the calendar button to
 return to the time grid for the same week. Lorvex remembers your choice
 separately for standard and accessibility text sizes.
 
+In a narrow **Week** grid, two or more tasks without a time share a
+checklist button at the top of their day. The number includes finished tasks.
+Tap it to read the full titles. Tap a circle to finish or reopen a task,
+or tap the title to open its details. **Done** returns to the same week.
+A single task opens directly. Tasks with a time stay on the timeline.
+
 **Copy or share an event** as plain text. On the Mac, right-click the event (on
 the calendar, in search results, or on Today's schedule) or open its inspector's
 **More** menu, and choose **Copy as Text** or **Share**. On iPhone and iPad, tap

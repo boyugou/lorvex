@@ -3459,9 +3459,12 @@ than normal after the task's title.
   Tasks home lists them as rows below the smart collections; tap one to open its
   task list, which shows the list's description under its name. Edit or delete
   a list from the **⋯** menu on its screen, or swipe its row on the Tasks home.
-  Only an empty list can be deleted, and the Inbox never can. Tap **New List**
-  (the row after your lists) to create one; its screen opens right away. On
-  the Mac, choose **New List** at the bottom of the sidebar’s Lists section.
+  You can only delete an empty list, and the Inbox is permanent.
+  To add a task without opening the list, swipe right on its row or touch and
+  hold it, then choose **Capture task**. The list is already selected. If you
+  have an unfinished draft, use **Capture** to finish or discard it first.
+  Tap **New List** beside **Lists** to create a list. It opens immediately.
+  On the Mac, choose **New List** at the bottom of the sidebar’s Lists section.
   After you choose **Create**, the new list opens. Enter its first task in the field at the top and press Return.
   Links, Handoff, and system `openList` activities open the same screen.
 - **Mobile Habit Creation:** Open **Habits** from its row on the **Tasks** tab,

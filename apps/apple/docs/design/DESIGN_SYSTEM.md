@@ -12,6 +12,15 @@ component, not a default control). Native first: system materials, SF
 typography, system controls and gestures, then a considered layer of color,
 tiles, cards, and motion on top.
 
+### Checking a design
+
+For changed components, check the current Apple Human Interface Guidelines
+and the SDK available on our oldest supported OS. Apple's pages offer a
+Markdown link, for example [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md)
+and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
+Prefer semantic colors over copied RGB values. Verify the actual interaction
+and compare rendered extremes such as longer translations and large text.
+
 ### App icon
 
 Use the original serif L on the light tile across the app and website.
@@ -621,6 +630,13 @@ Local comparison captures under `.build/day-design/` in the checkout root use
 sample data. Compare `before`, `first`, and `mac-final` on Mac and `phone-before`,
 `phone-first`, `phone-final`, `review-first`, and `review-final` on iPhone.
 The second pass increased the action's contrast and tightened the note spacing.
+
+### 2026-12-11 · Tasks on iPhone
+
+Keep New List beside the section heading, within reach even for long lists.
+Show each collection in one line when the widest label and count fit. Otherwise
+move all four names below their icons. Compare the local sample captures in
+`.build/tasks/{before,first,final}`. Russian exposed mixed rows on the first pass.
 
 ## 8. The calm page grammar
 

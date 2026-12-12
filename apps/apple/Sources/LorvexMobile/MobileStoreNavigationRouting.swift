@@ -41,6 +41,20 @@ extension MobileStore {
     isPresentingCapture = true
   }
 
+  /// A shortcut on a list row must never move an unfinished draft to
+  /// another list or fall back to Inbox if the list disappeared.
+  var canStartListCapture: Bool {
+    !isPresentingCapture && !isCapturing && !captureDraft.hasContent
+  }
+
+  func openCapture(in list: LorvexList) {
+    guard canStartListCapture,
+      let destination = lists?.lists.first(where: { $0.id == list.id && !$0.isArchived })
+    else { return }
+    captureDraft.defaultListID = destination.isInbox ? nil : destination.id
+    isPresentingCapture = true
+  }
+
   /// Applies a Home Screen / Dock quick action to the running mobile UI.
   ///
   /// `.quickCapture` presents the capture sheet immediately — matching the

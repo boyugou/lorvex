@@ -504,3 +504,48 @@ func captureReceiptOpensCommittedTasksOnTheCurrentTab() async throws {
   #expect(store.routePath == [.task(single.id)])
   #expect(store.selectedTaskID == single.id)
 }
+
+@MainActor
+@Test("A list shortcut starts capture without navigating or moving an unfinished draft")
+func listShortcutCapturesInPlace() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let store = MobileStore(core: core)
+  await store.refresh()
+  let list = try #require(store.lists?.lists.first { !$0.isInbox })
+  let inbox = try #require(store.lists?.lists.first { $0.isInbox })
+  store.openWorkspaceDestination(.tasks)
+  store.openCapture(in: list)
+  #expect(store.isPresentingCapture)
+  #expect(store.captureDraft.defaultListID == list.id)
+  #expect(store.tasksRoutePath.isEmpty)
+  store.captureDraft.title = "Sketch the cover"
+  await store.submitCaptureDraft()
+  let open = try await core.listTasks(
+    status: "open", listID: list.id, priority: nil, text: nil, limit: 50, offset: 0)
+  #expect(open.tasks.contains { $0.title == "Sketch the cover" })
+  #expect(store.tasksRoutePath.isEmpty)
+
+  store.captureDraft.notes = "Keep this note"
+  store.openCapture(in: list)
+  #expect(!store.isPresentingCapture)
+  #expect(store.captureDraft.defaultListID == nil)
+  #expect(store.captureDraft.notes == "Keep this note")
+  store.captureDraft = MobileCaptureDraft()
+  store.openCapture(in: list)
+  store.isPresentingCapture = false
+  store.openCapture(in: inbox)
+  #expect(store.isPresentingCapture)
+  #expect(store.captureDraft.defaultListID == nil)
+}
+
+@MainActor
+@Test("An obsolete list action cannot send the new task to Inbox")
+func archivedListShortcutRefusesCapture() async throws {
+  let store = MobileStore(core: try await makeSeededInMemoryCore())
+  await store.refresh()
+  let list = try #require(store.lists?.lists.first { !$0.isInbox })
+  #expect(await store.setListArchived(list, archived: true))
+  store.openCapture(in: list)
+  #expect(!store.isPresentingCapture)
+  #expect(store.captureDraft == MobileCaptureDraft())
+}

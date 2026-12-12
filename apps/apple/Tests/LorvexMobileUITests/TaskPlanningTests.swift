@@ -100,6 +100,73 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  private func startHomeSearch(_ app: XCUIApplication) -> XCUIElement {
+    let search = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "search")).firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 8))
+    search.tap()
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    return field
+  }
+
+  @MainActor
+  func testHomeSearchOpensAnEmptyListAndShowsBothKindsOfResult() {
+    let app = launchTasksHome()
+    let field = startHomeSearch(app)
+    field.typeText("read")
+    let reading = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'mobileTasks.search.list.' AND label CONTAINS 'Reading'")).firstMatch
+    let task = app.descendants(matching: .any).matching(NSPredicate(
+      format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH 'Read the GRPO'")).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 8))
+    attach(app, "Tasks and lists")
+    XCTAssertTrue(reading.isHittable)
+    XCTAssertLessThan(reading.frame.maxY, task.frame.minY)
+    field.typeText("ing")
+    XCTAssertTrue(task.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(reading.isHittable)
+    reading.tap()
+    XCTAssertTrue(app.navigationBars["Reading"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["mobileTasks.list.actions"].exists)
+    app.navigationBars["Reading"].buttons["BackButton"].tap()
+    XCTAssertTrue(reading.waitForExistence(timeout: 5))
+    attach(app, "Returned to search")
+    XCTAssertEqual(field.value as? String, "reading")
+    XCTAssertTrue(reading.isHittable)
+  }
+
+  @MainActor
+  func testHomeSearchCanExpandAndCollapseListMatches() {
+    let app = launchTasksHome()
+    let field = startHomeSearch(app)
+    // Personal and Reading match by name, Work by its "Day job" description.
+    field.typeText("a")
+    let more = app.buttons["mobileTasks.search.moreLists"]
+    XCTAssertTrue(more.waitForExistence(timeout: 10))
+    let lists = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobileTasks.search.list.'"))
+    XCTAssertEqual(lists.count, 2)
+    more.tap()
+    XCTAssertGreaterThan(lists.count, 2)
+    attach(app, "Expanded lists")
+    more.tap()
+    XCTAssertEqual(lists.count, 2)
+  }
+
+  @MainActor
+  func testHomeSearchIncludesDoneTasks() {
+    let app = launchTasksHome()
+    let field = startHomeSearch(app)
+    field.typeText("dentist")
+    let done = app.descendants(matching: .any).matching(NSPredicate(
+      format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'dentist'")).firstMatch
+    XCTAssertTrue(done.waitForExistence(timeout: 8))
+    attach(app, "Completed result")
+    done.tap()
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 6))
+    XCTAssertTrue(app.staticTexts["Book the dentist appointment"].waitForExistence(timeout: 6))
+  }
+
+  @MainActor
   func testAllTasksHasAVisibleSearchControl() {
     continueAfterFailure = false
     let app = XCUIApplication()

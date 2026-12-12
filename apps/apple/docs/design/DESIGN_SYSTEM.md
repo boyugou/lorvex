@@ -712,6 +712,25 @@ to distinguish actions from fields. Compare the same seeded task via
 blocked task. The dependency mutation test uses a separate in-memory store
 so other UI tests can still open the original Someday task.
 
+### 2026-12-12 · Finding a list from Tasks on iPhone and iPad
+
+1. Searching for the empty Reading list returned no results. Put matching
+   destinations above individual tasks. An exact name wins over partial
+   names and descriptions. Keep the list tile, chevron and capture action.
+   A task retains its completion control. Group results by status so a
+   completed task can be found without remembering its previous list.
+2. In the first pass, a work tag looked like the name of the Work list.
+   Prefix tags with # during search and emphasize matching words in titles
+   and descriptions. Exclude raw icon and color values. Let the list header
+   expand and collapse a long set so tasks stay within reach.
+
+Follow Apple's [Searching](https://developer.apple.com/design/human-interface-guidelines/searching)
+and [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)
+guidance. Compare local captures under `.build/find/before`, `.build/find/snap1`
+and `.build/find/final`. Reproduce with the sample data by typing “read”,
+“reading” and “dentist” in the Tasks search field. Test returning from a
+result with the native keyboard as well as launching into a seeded query.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

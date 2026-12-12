@@ -307,9 +307,12 @@ extension View {
   /// Give task search a visible entry point in both the collection overview
   /// and its scoped lists. The navigation drawer stays visible on older iOS.
   @ViewBuilder
-  func mobileTaskSearch(text: Binding<String>) -> some View {
-    let prompt = String(localized: "tasks.search.prompt", defaultValue: "Search tasks",
-      table: "Localizable", bundle: MobileL10n.bundle)
+  func mobileTaskSearch(text: Binding<String>, includesLists: Bool = false) -> some View {
+    let prompt = includesLists
+      ? String(localized: "tasks.home.search.prompt", defaultValue: "Search tasks and lists",
+        table: "Localizable", bundle: MobileL10n.bundle)
+      : String(localized: "tasks.search.prompt", defaultValue: "Search tasks",
+        table: "Localizable", bundle: MobileL10n.bundle)
     #if os(iOS)
       if #available(iOS 26, *) {
         searchable(text: text, prompt: prompt).searchToolbarBehavior(.minimize)

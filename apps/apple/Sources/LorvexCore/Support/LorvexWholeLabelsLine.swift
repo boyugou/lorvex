@@ -8,8 +8,7 @@ import SwiftUI
 /// away first; labels past the fourth are not shown, and with too little room
 /// for the first the line is empty. Only the labels shown are drawn, so
 /// nothing hidden sits in the row to throw off a list's separator alignment.
-/// The font comes from the environment; labels read `.secondary` and dots
-/// `.tertiary`.
+/// The font comes from the environment; use the task metadata tint for small labels.
 ///
 /// Every candidate line is built up front from plain text, with no `ForEach`:
 /// SwiftUI builds a `ViewThatFits` candidate it has not needed before during
@@ -51,8 +50,12 @@ public struct LorvexWholeLabelsLine: View {
   @ViewBuilder
   private func label(_ index: Int) -> some View {
     if index > 0 || leadingSeparator {
-      Text(verbatim: "·").foregroundStyle(.tertiary)
+      #if os(iOS)
+        Text(verbatim: "·").foregroundStyle(LorvexDesign.Palette.taskMetadata)
+      #else
+        Text(verbatim: "·").foregroundStyle(.tertiary)
+      #endif
     }
-    Text(verbatim: labels[index]).foregroundStyle(.secondary)
+    Text(verbatim: labels[index]).foregroundStyle(LorvexDesign.Palette.taskMetadata)
   }
 }

@@ -20,6 +20,19 @@ extension String {
     return !needle.isEmpty && SearchFold.fold(self).contains(needle)
   }
 
+  /// Highlight the first hit of each word in a visible title or description.
+  /// Preserve the original spelling and treat user input as literal text.
+  public func highlightingSearchTerms(_ query: String) -> AttributedString {
+    var text = AttributedString(self)
+    for term in Set(query.split(whereSeparator: \.isWhitespace).map(String.init)) {
+      guard let match = localizedStandardRange(of: term) ?? rangeOfFoldedSearchTerm(term),
+        let range = Range<AttributedString.Index>(match, in: text)
+      else { continue }
+      text[range].inlinePresentationIntent = .stronglyEmphasized
+    }
+    return text
+  }
+
   /// Maps a match in the folded spelling back to complete characters in the original.
   /// For example, a match can start at the second "s" of a folded "ß".
   func rangeOfFoldedSearchTerm(_ term: String) -> Range<String.Index>? {

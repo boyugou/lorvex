@@ -36,7 +36,7 @@ struct MobileNavigationRow: View {
         Spacer(minLength: LorvexDesign.Spacing.s)
         Text("\(count)")
           .font(.subheadline.monospacedDigit())
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
           .lineLimit(1)
       }
     }

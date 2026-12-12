@@ -54,7 +54,7 @@ struct MobileTaskMetadataLine: View {
           Image(systemName: LorvexTaskDelegationMarker.systemImage).accessibilityHidden(true)
           Text(MobileTaskDisplayText.delegation(delegation))
         }
-        .foregroundStyle(delegation.tint)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadataTint(delegation.tint))
         .fixedSize()
         .layoutPriority(2)
         .accessibilityIdentifier("mobile.task.row.delegation")
@@ -82,7 +82,7 @@ struct MobileTaskMetadataLine: View {
       }
       if repeats {
         if delegation != nil || timeLabel != nil || dueLabel != nil { separator }
-        Image(systemName: "repeat").foregroundStyle(.secondary).accessibilityHidden(true)
+        Image(systemName: "repeat").foregroundStyle(LorvexDesign.Palette.taskMetadata).accessibilityHidden(true)
       }
       if !calmLabels.isEmpty {
         // Short of room, the last tags drop whole rather than truncating.
@@ -104,7 +104,7 @@ struct MobileTaskMetadataLine: View {
     if let delegation {
       items.append(
         glyphed(LorvexTaskDelegationMarker.systemImage, MobileTaskDisplayText.delegation(delegation))
-          .foregroundStyle(delegation.tint))
+          .foregroundStyle(LorvexDesign.Palette.taskMetadataTint(delegation.tint)))
     }
     if let timeLabel {
       items.append(glyphed("clock", timeLabel).foregroundStyle(timeStyle))
@@ -113,11 +113,11 @@ struct MobileTaskMetadataLine: View {
       items.append(glyphed(dueSymbol, dueLabel).foregroundStyle(dueStyle))
     }
     if repeats {
-      items.append(Text(Image(systemName: "repeat")).foregroundStyle(.secondary))
+      items.append(Text(Image(systemName: "repeat")).foregroundStyle(LorvexDesign.Palette.taskMetadata))
     }
-    items += calmLabels.map { Text(verbatim: lorvexUnbreakable($0)).foregroundStyle(.secondary) }
+    items += calmLabels.map { Text(verbatim: lorvexUnbreakable($0)).foregroundStyle(LorvexDesign.Palette.taskMetadata) }
     guard let first = items.first else { return Text(verbatim: "") }
-    let dot = Text(verbatim: "\u{00A0}·").foregroundStyle(.tertiary)
+    let dot = Text(verbatim: "\u{00A0}·").foregroundStyle(LorvexDesign.Palette.taskMetadata)
     return items.dropFirst().reduce(first) { line, item in Text("\(line)\(dot) \(item)") }
   }
 
@@ -127,7 +127,9 @@ struct MobileTaskMetadataLine: View {
   }
 
   private var timeStyle: AnyShapeStyle {
-    timeIsRunning ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.secondary)
+    timeIsRunning
+      ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.accent))
+      : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
   }
 
   private var dueSymbol: String {
@@ -135,11 +137,13 @@ struct MobileTaskMetadataLine: View {
   }
 
   private var dueStyle: AnyShapeStyle {
-    if isOverdue { return AnyShapeStyle(LorvexDesign.Palette.overdue) }
-    return isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon) : AnyShapeStyle(.secondary)
+    if isOverdue { return AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue)) }
+    return isDueSoon
+      ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
+      : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
   }
 
   private var separator: some View {
-    Text(verbatim: "·").foregroundStyle(.tertiary)
+    Text(verbatim: "·").foregroundStyle(LorvexDesign.Palette.taskMetadata)
   }
 }

@@ -3564,6 +3564,17 @@ triage.
 
 ### Searching Tasks
 
+On iPhone and iPad, open **Tasks** and tap Search to find a list or a
+task. Matching lists appear first, even when empty. Search by name or
+description. Tap a list to open it, or touch and hold it to add a task
+directly. **Show more** reveals the remaining lists when more than two
+match.
+
+Below the lists, tasks are grouped by status, including Someday, Completed
+and Cancelled. Tags start with **#** in search results. **Load More** fetches
+the next page of tasks. Archived items stay out of these results. To narrow
+the search, first open a list or collection and use its own search field.
+
 The search field in All Tasks (⌘F on the Mac), the command palette, and the
 assistant's `search_tasks` tool share one search. It ignores capitals and
 accents, lets the last word be a start of a word, and needs every word to

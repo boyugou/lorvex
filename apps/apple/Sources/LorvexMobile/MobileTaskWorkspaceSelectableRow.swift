@@ -71,7 +71,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
           batchSelectionCheckbox
           MobileTaskRowContent(
             task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
-            searchMatch: searchMatch, timeZone: productTimeZone, rowDay: rowDay)
+            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay)
             .equatable()
         }
         .contentShape(Rectangle())
@@ -85,7 +85,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
         Button(action: select) {
           MobileTaskRowContent(
             task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
-            searchMatch: searchMatch, timeZone: productTimeZone, rowDay: rowDay)
+            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay)
             .equatable()
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())

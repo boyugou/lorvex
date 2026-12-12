@@ -25,6 +25,7 @@ final class AccessibilityAuditTests: XCTestCase {
   private static let screens: [Screen] = [
     Screen(name: "today", url: "lorvex://tab/today"),
     Screen(name: "tasks", url: "lorvex://tab/tasks"),
+    Screen(name: "tasks-search", url: "lorvex://tab/tasks/search/work"),
     Screen(name: "calendar", url: "lorvex://tab/calendar"),
     Screen(name: "calendar-week", url: "lorvex://tab/calendar/week"),
     Screen(name: "calendar-month", url: "lorvex://tab/calendar/month"),

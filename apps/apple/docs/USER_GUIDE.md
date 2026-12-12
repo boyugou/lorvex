@@ -3267,6 +3267,24 @@ edits. **Dismiss** removes a suggestion. Leaving one alone keeps it for up
 to 30 days. It adds no work or reminders while you decide. Only tasks you
 add can sync with iCloud.
 
+If a task changed unexpectedly on Mac, open its **More** menu and choose
+**Assistant Task Edits**. The latest recorded edit opens first. For changes
+across tasks, open **Settings → Assistant → Assistant Task Edits**. Expand
+a row to compare **Before** with **Assistant**.
+
+For example, an assistant moved Wednesday’s work to Thursday and changed
+its priority. You then set a different priority. **Undo** can put the work
+back on Wednesday. The lock marks your current priority, which stays put.
+If the task changes while you read, refresh and review the edit again.
+A moved reminder or paused task may also stay as it is if it can no longer
+be restored safely. Check the locked values after undo.
+
+This view shows up to 30 recent single-task updates and deferrals with
+recorded snapshots on this Mac. List moves stay in place. Other actions,
+including creating a task, are outside this view. Incomplete records can
+appear as unavailable. **Settings → Diagnostics** controls how long the
+local log is kept. Restored task data follows your normal sync settings.
+
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started
 task shows its first unfinished checklist item and offers **Continue**, which

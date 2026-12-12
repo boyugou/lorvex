@@ -151,6 +151,10 @@ extension TaskDetailView {
     Menu {
       completionMenuItem
       delegationMenuItems(task: task)
+      Button { editHistoryTask = task } label: {
+        Label(AssistantEditCopy.title, systemImage: "clock.arrow.circlepath")
+      }
+      .accessibilityIdentifier("task.detail.assistantEdits")
       Divider()
 
       TaskDeferMenu(store: store, onDefer: { date in

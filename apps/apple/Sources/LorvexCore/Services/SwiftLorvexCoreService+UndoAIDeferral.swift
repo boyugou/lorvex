@@ -119,7 +119,7 @@ extension SwiftLorvexCoreService {
   }
 }
 
-private extension TaskDeferral.DeferralSnapshot {
+extension TaskDeferral.DeferralSnapshot {
   init(_ task: LorvexTask) {
     self.init(
       plannedDate: task.plannedDate.map { LorvexDateFormatters.ymdUTC.string(from: $0) },
@@ -129,7 +129,7 @@ private extension TaskDeferral.DeferralSnapshot {
   }
 }
 
-private struct DeferralReminderMove {
+struct DeferralReminderMove {
   let id: String
   let before: String
   let after: String

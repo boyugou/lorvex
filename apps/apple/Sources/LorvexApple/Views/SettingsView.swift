@@ -20,6 +20,7 @@ struct SettingsView: View {
   @Bindable var store: AppStore
   // The app's language (General tab), as the app's own preference stores it.
   @State var selectedLanguage: AppLanguage = .current
+  @State var showingAssistantEdits = false
   @State var showingAcknowledgments = false
   @State var showingPrivacyPolicy = false
   @State var diagnosticsCopied = false
@@ -223,6 +224,9 @@ struct SettingsView: View {
     // inside the grouped Form (the Diagnostics tab's Acknowledgments button)
     // does not reliably present, the same failure mode as the destructive
     // confirmations above.
+    .sheet(isPresented: $showingAssistantEdits) {
+      AssistantTaskEdits(store: store, taskID: nil)
+    }
     .sheet(isPresented: $showingAcknowledgments) {
       AcknowledgmentsView()
     }

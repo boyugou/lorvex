@@ -127,6 +127,7 @@ private struct TaskDetailAINotesPanel: View {
 
 private struct TaskDetailNotesPanel: View {
   @Binding var notes: String
+  @State private var writing = false
   let taskID: LorvexTask.ID
   let characterCount: Int
 
@@ -192,15 +193,12 @@ private struct TaskDetailNotesPanel: View {
       placeholder: String(localized: "task_detail.notes.empty_placeholder", defaultValue: "Add notes", table: "Localizable", bundle: LorvexL10n.bundle),
       minHeight: editorMinHeight,
       fontSize: 14,
-      growsWithContent: true
+      growsWithContent: true,
+      onFocusChange: { writing = $0 }
     )
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-    .background(.quaternary.opacity(0.10), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
-    .overlay {
-      RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
-        .stroke(.separator.opacity(0.16), lineWidth: 0.5)
-    }
+    .workspaceWritingSurface(focused: writing)
     .accessibilityLabel(String(localized: "task_detail.notes.a11y", defaultValue: "Task notes", table: "Localizable", bundle: LorvexL10n.bundle))
     .accessibilityIdentifier("task.detail.notes.editor")
   }

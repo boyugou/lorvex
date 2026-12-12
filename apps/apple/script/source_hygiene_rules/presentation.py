@@ -95,8 +95,8 @@ RULES = [
     # Every `.onTapGesture` in the Mac app is paired with a keyboard activation in
     # its file. The listed files hold one tap each that needs none: the month cell's
     # task chips sit inside a cell that is itself the focus stop, the week grid's
-    # empty-area tap creates an event (New Event is the keyboard path), the quick-add
-    # row's tap only focuses a field that Tab reaches, and the toast and the
+    # empty-area tap creates an event (New Event is the keyboard path), quick-add
+    # and checklist taps only focus fields that Tab reaches, and the toast and the
     # milestone card dismiss themselves.
     ('paired', ('dir', 'Sources/LorvexApple', True), '.onTapGesture', '.lorvexKeyboardActivation', {
         'Sources/LorvexApple/Views/CalendarMonthGridDayCell.swift': 1,
@@ -104,6 +104,7 @@ RULES = [
         'Sources/LorvexApple/Views/HabitMilestoneCelebrationView.swift': 1,
         'Sources/LorvexApple/Views/LorvexToast.swift': 1,
         'Sources/LorvexApple/Views/QuickAddRow.swift': 1,
+        'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift': 1,
     }),
     # Delete and Forward Delete on a focused row or card go through
     # lorvexDeleteKey; each user of it asks before it removes anything.

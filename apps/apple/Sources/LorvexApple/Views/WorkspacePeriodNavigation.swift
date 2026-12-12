@@ -68,7 +68,7 @@ struct WorkspacePeriodNavigation<DatePicker: View>: View {
         ? .toolbarRange : .toolbarCompact)
         .accessibilityIdentifier("\(identifierPrefix).datepicker")
     }
-    .buttonStyle(CalendarToolbarButtonStyle())
+    .buttonStyle(WorkspaceToolbarButtonStyle())
     .frame(width: width, alignment: .leading)
   }
 

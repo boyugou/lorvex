@@ -90,14 +90,8 @@ struct QuickAddRow: View {
     // The panel's horizontal inset equals a task row's inner padding, so in a
     // lane of task rows the plus sits in their marker column and the typed
     // text starts on their title column.
-    .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
-    .overlay {
-      if isFocused {
-        RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
-          .strokeBorder(.tint, lineWidth: 1.5)
-          .allowsHitTesting(false)
-      }
-    }
+    .padding(LorvexDesign.Spacing.s)
+    .workspaceWritingSurface(focused: isFocused)
     .contentShape(Rectangle())
     .onTapGesture { isFocused = true }
     .focusedSceneValue(\.focusWindowQuickAdd, focusAtEnd)
@@ -121,13 +115,14 @@ struct QuickAddRow: View {
 
   private var field: some View {
     HStack(spacing: WorkspaceTaskColumns.markerSpacing) {
-      Image(systemName: "plus.circle.fill")
-        .symbolRenderingMode(.hierarchical)
+      Image(systemName: "plus")
+        .font(LorvexDesign.Typography.primaryText.weight(.semibold))
         .foregroundStyle(LorvexDesign.Palette.accent)
         .frame(width: WorkspaceTaskColumns.markerWidth)
         .accessibilityHidden(true)
 
-      TextField(placeholder, text: $draft.title, selection: $selection)
+      TextField(placeholder, text: $draft.title, selection: $selection,
+        prompt: Text(verbatim: placeholder).foregroundColor(.secondary))
         .textFieldStyle(.plain)
         .font(LorvexDesign.Typography.primaryText)
         .focused($isFocused)
@@ -141,13 +136,16 @@ struct QuickAddRow: View {
             bundle: LorvexL10n.bundle), systemImage: "return")
         }
         .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
         .fixedSize()
         .accessibilityIdentifier("workspace.quickAdd.submit")
       } else {
         Text(verbatim: "⌘N")
           .font(LorvexDesign.Typography.secondaryText)
           .foregroundStyle(.secondary)
-          .padding(.horizontal, LorvexDesign.Spacing.s)
+          .padding(.horizontal, LorvexDesign.Spacing.sm)
+          .padding(.vertical, LorvexDesign.Spacing.xxs)
+          .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
           .accessibilityHidden(true)
       }
     }

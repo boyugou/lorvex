@@ -21,6 +21,34 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Mac workspace controls
+
+- A time scale is one choice. Calendar and Review share a single focus
+  stop, directional arrow keys and a segmented accessibility representation.
+  Reserve the emphasized text width for each option even when it is idle.
+  A menu such as View Options keeps its title and disclosure indicator.
+- Start is the primary verb on an available task. Defer and More stay
+  quieter. Keep unavailable actions out of the primary style. Let long
+  translations use another line before they crowd out the menu.
+- An empty writing area has a quiet edge. A focused field takes the accent
+  edge without changing its inset. A plus marks new entries, a checkbox
+  marks saved steps, and Return appears for a usable draft. Preserve native
+  editing, command focus, and the insertion point across these states.
+
+December 12, 2026. The first comparison put Calendar, Review and View
+Options side by side. The same choice looked different across workspaces,
+and saved steps looked like additional inputs. The second pass compared
+the idle and typing states in both appearances, measured mode widths
+and exercised the 300 pt inspector with longer labels. Keep the whole
+window in the check as well as the isolated controls. The surrounding
+material changes the perceived contrast.
+
+Checked Apple's [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls.md),
+[Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars.md),
+[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
+and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields.md)
+on December 12, 2026.
+
 ### Comparing a suggested task with saved work
 
 - December 12, 2026, first pass. A one-off task and a weekly suggestion

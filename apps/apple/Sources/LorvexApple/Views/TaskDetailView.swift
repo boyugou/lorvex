@@ -7,6 +7,7 @@ struct TaskDetailView: View {
   @Environment(\.openWindow) var openWindow
 
   @FocusState var titleFieldFocused: Bool
+  @FocusState var newStepFocused: Bool
   @State var editHistoryTask: LorvexTask?
 
   var body: some View {

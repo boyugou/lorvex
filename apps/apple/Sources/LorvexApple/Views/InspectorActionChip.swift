@@ -1,26 +1,10 @@
 import LorvexCore
 import SwiftUI
 
-/// The face of an action in an inspector's header row: a symbol and an optional
-/// short title in the primary color on a quiet fill. The task inspector's Start,
-/// Defer, and overflow controls and the habit inspector's overflow control all
-/// wear it, so both inspectors' action rows read as one set of controls.
-///
-/// Without a title the chip is its symbol alone, such as the overflow's three
-/// dots. The symbol is then the control's only content, so the control carries
-/// its own accessibility label. Beside a title the symbol is decoration and is
-/// hidden from VoiceOver, so a menu does not expose it as a stop of its own.
-///
-/// `isActive` draws the state a toggle shows while it is on: accent content on
-/// an accent tint with a hairline edge.
-///
-/// The chip fills the height its row offers, so every control in a row is as
-/// tall as the row's tallest one. The row sizes itself to its content with
-/// `.fixedSize(horizontal: false, vertical: true)`; without that, the chip would
-/// take all the height its container proposes. A menu wears the chip through
-/// `.menuStyle(.button)`, `.buttonStyle(.plain)`, and `.menuIndicator(.hidden)`:
-/// a bordered or borderless menu would redraw the label in its own colors and
-/// drop the fill.
+/// A task or habit action. The leading verb starts the task. Secondary
+/// actions sit on a quiet fill, with the same 28 pt minimum hit area.
+/// Menu labels use the same face as buttons. The caller supplies a spoken
+/// label for an icon-only action.
 struct InspectorActionChip: View {
   /// The SF Symbol name.
   let systemImage: String
@@ -28,35 +12,39 @@ struct InspectorActionChip: View {
   let title: String?
   /// Whether the chip draws the on state of a toggle.
   var isActive = false
+  var isPrimary = false
+  @State private var hovering = false
+  @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
+    HStack(spacing: LorvexDesign.Spacing.sm) {
       Image(systemName: systemImage)
-        .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+        .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
         .accessibilityHidden(title != nil)
       if let title {
         Text(title)
-          .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+          .font(LorvexDesign.Typography.secondaryText.weight(.medium))
           .fixedSize()
       }
     }
-    .foregroundStyle(isActive ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.primary))
-    .padding(.horizontal, LorvexDesign.Spacing.s)
+    .foregroundStyle(isPrimary ? LorvexDesign.Palette.card : Color.primary)
+    .padding(.horizontal, title == nil ? LorvexDesign.Spacing.sm : LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-    .frame(maxHeight: .infinity)
+    .frame(minWidth: 28, minHeight: 28, maxHeight: .infinity)
     .background {
-      RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
-        .fill(
-          isActive
-            ? AnyShapeStyle(LorvexDesign.Palette.accent.opacity(0.14))
-            : AnyShapeStyle(.quaternary.opacity(0.5)))
-    }
-    .overlay {
-      if isActive {
-        RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
-          .stroke(LorvexDesign.Palette.accent.opacity(0.35), lineWidth: 0.5)
+      Capsule().fill(isPrimary ? Color.primary : isActive
+        ? LorvexDesign.Palette.selectionFill : LorvexDesign.Palette.insetFill)
+      if hovering && isEnabled {
+        Capsule().fill(LorvexDesign.Palette.hoverFill)
       }
     }
-    .contentShape(Rectangle())
+    .overlay {
+      if isActive || contrast == .increased {
+        Capsule().strokeBorder(isActive ? LorvexDesign.Palette.accent : Color.secondary)
+      }
+    }
+    .contentShape(Capsule())
+    .onHover { hovering = $0 }
   }
 }

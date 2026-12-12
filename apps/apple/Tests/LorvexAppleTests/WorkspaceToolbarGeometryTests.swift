@@ -8,6 +8,22 @@ import Testing
 /// Production split view and inspector in an isolated, offscreen window.
 @MainActor
 struct WorkspaceToolbarGeometryTests {
+  @Test func changingTimeScalePreservesTheControlFootprint() throws {
+    func checkSize<M: Hashable>(_ options: [M], _ title: @escaping (M) -> String) throws {
+      let sizes = options.map { mode in
+        NSHostingController(rootView: WorkspaceModeControl(selection: .constant(mode),
+          options: options, label: "Period", title: title))
+          .sizeThatFits(in: CGSize(width: 1000, height: 80))
+      }
+      let first = try #require(sizes.first)
+      #expect(first.height >= 28)
+      #expect(first.width > 0)
+      #expect(sizes.allSatisfy { $0 == first }, "Mode sizes \(sizes)")
+    }
+    try checkSize(CalendarPresentationMode.allCases) { $0.rawValue }
+    try checkSize(ReviewMode.allCases) { $0 == .daily ? "Täglich" : "Wöchentlich" }
+  }
+
   @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_WORKSPACE_TOOLBAR"] == "1"))
   func workspaceItemsStayBeforeTheLiveInspectorDivider() async throws {
     let core = try await LorvexPreviewCoreFactory.makeUIPreviewSeeded(todaySchedule: true, plannedDay: true)
@@ -70,15 +86,20 @@ struct WorkspaceToolbarGeometryTests {
         try await settle(window, store: store)
       }
       if page == .reviews {
+        var weeklyImage: Data?
         for mode in [ReviewMode.weekly, .daily] {
           store.mainReviewMode = mode
           try await settle(window, store: store)
           let item = try #require(window.toolbar?.items.first {
             $0.itemIdentifier.rawValue == "reviews.mode"
           }?.view)
-          let control = try #require(segmentedControl(in: item))
-          #expect(control.selectedSegment == (mode == .daily ? 0 : 1),
-            "The native review mode must follow programmatic navigation")
+          let visual = try #require(marker(in: item))
+          let bounds = visual.convert(visual.bounds, to: item)
+          let bitmap = try #require(item.bitmapImageRepForCachingDisplay(in: bounds))
+          item.cacheDisplay(in: bounds, to: bitmap)
+          let image = try #require(bitmap.representation(using: .png, properties: [:]))
+          if mode == .weekly { weeklyImage = image }
+          else { #expect(image != weeklyImage, "Programmatic navigation must update the selected segment") }
           if mode == .weekly {
             let original = try navigationFrame(window, id: "reviews.periodNavigation")
             await store.selectReviewWeek(of: "2025-01-02")
@@ -87,6 +108,12 @@ struct WorkspaceToolbarGeometryTests {
             #expect(frame == original)
           }
         }
+        try clickMode("reviews.mode", fraction: 0.75, in: window)
+        try await settle(window, store: store)
+        #expect(store.mainReviewMode == .weekly)
+        try clickMode("reviews.mode", fraction: 0.25, in: window)
+        try await settle(window, store: store)
+        #expect(store.mainReviewMode == .daily)
       }
       if [.tasks, .calendar, .today, .habits, .reviews].contains(page) {
         if page == .habits {
@@ -143,7 +170,7 @@ struct WorkspaceToolbarGeometryTests {
         try await settle(window, store: store)
         try check(window, page: page, inspector: false)
         if page == .calendar {
-          try clickLastCalendarMode(in: window)
+          try clickMode("calendar.viewmode", fraction: 0.85, in: window)
           try await settle(window, store: store)
           #expect(defaults.string(forKey: "calendar.workspace.mode") == CalendarPresentationMode.month.rawValue)
           try check(window, page: page, inspector: false)
@@ -159,19 +186,15 @@ struct WorkspaceToolbarGeometryTests {
     return view.convert(view.bounds, to: nil)
   }
 
-  private func segmentedControl(in view: NSView) -> NSSegmentedControl? {
-    if let control = view as? NSSegmentedControl { return control }
-    return view.subviews.lazy.compactMap { segmentedControl(in: $0) }.first
+  private func marker(in view: NSView) -> NSView? {
+    if view is WorkspaceToolbarControlMarker.MarkerView { return view }
+    return view.subviews.lazy.compactMap { marker(in: $0) }.first
   }
 
-  private func clickLastCalendarMode(in window: NSWindow) throws {
-    let view = try #require(window.toolbar?.items.first { $0.itemIdentifier.rawValue == "calendar.viewmode" }?.view)
-    func marker(in view: NSView) -> NSView? {
-      if view is WorkspaceToolbarControlMarker.MarkerView { return view }
-      return view.subviews.lazy.compactMap { marker(in: $0) }.first
-    }
+  private func clickMode(_ id: String, fraction: CGFloat, in window: NSWindow) throws {
+    let view = try #require(window.toolbar?.items.first { $0.itemIdentifier.rawValue == id }?.view)
     let visual = try #require(marker(in: view))
-    let point = visual.convert(NSPoint(x: visual.bounds.width * 0.85, y: visual.bounds.midY), to: nil)
+    let point = visual.convert(NSPoint(x: visual.bounds.width * fraction, y: visual.bounds.midY), to: nil)
     for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
       let event = try #require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
@@ -241,10 +264,6 @@ struct WorkspaceToolbarGeometryTests {
       print("toolbar geometry \(page.rawValue) inspector=\(inspector) \(item.itemIdentifier.rawValue) \(rect) workspace=\(left)...\(right)")
       #expect(rect.maxX <= right, "\(page.rawValue): toolbar item crosses inspector")
       if toolbar.centeredItemIdentifiers.contains(item.itemIdentifier) {
-        func marker(in view: NSView) -> NSView? {
-          if view is WorkspaceToolbarControlMarker.MarkerView { return view }
-          return view.subviews.lazy.compactMap { marker(in: $0) }.first
-        }
         let visual = try #require(marker(in: view))
         let visualRect = visual.convert(visual.bounds, to: nil)
         print("visual mode \(visualRect), native \(rect), correction \((visual as? WorkspaceToolbarControlMarker.MarkerView)?.layoutState?.centerOffset ?? 0)")

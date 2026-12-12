@@ -102,3 +102,36 @@ enum MobileSuggestionCopy {
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 }
+
+#if DEBUG
+  extension MobileSuggestionCopy {
+    static var queued: String {
+      String(localized: "suggestion.delivery.queued", defaultValue: "Waiting for iCloud",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    static var confirming: String {
+      String(localized: "suggestion.delivery.confirming", defaultValue: "Checking your decision",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    static var savedEdits: String {
+      String(localized: "suggestion.delivery.savedEdits", defaultValue: "Your edits are saved on this device",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    static var addedElsewhere: String {
+      String(localized: "suggestion.delivery.addedElsewhere", defaultValue: "Added on another device",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    static var dismissedElsewhere: String {
+      String(localized: "suggestion.delivery.dismissedElsewhere", defaultValue: "Dismissed on another device",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    static var withdrawn: String {
+      String(localized: "suggestion.delivery.withdrawn", defaultValue: "Suggestion withdrawn",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    static var retry: String {
+      String(localized: "common.try_again", defaultValue: "Try Again",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+  }
+#endif

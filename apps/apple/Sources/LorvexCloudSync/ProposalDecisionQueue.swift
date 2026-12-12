@@ -96,6 +96,16 @@
 
     func ids() throws -> [UUID] { try store.checkpointIDs(scope: scope) }
 
+    /// The UI may retry the stored operation, never rebuild it from an
+    /// updated remote card. Include enough local state to show edited work.
+    func staged(_ id: UUID) throws -> (target: ProposalRecord, draft: SharedTaskDraft?)? {
+      guard let row = try store.checkpoint(scope: scope, id: id) else { return nil }
+      switch try decode(row) {
+      case .queued(let item), .sending(let item): return (item.terminal, item.draft)
+      case .comparison: return nil
+      }
+    }
+
     func status(_ id: UUID) throws -> Status? {
       guard let row = try store.checkpoint(scope: scope, id: id) else { return nil }
       switch try decode(row) {

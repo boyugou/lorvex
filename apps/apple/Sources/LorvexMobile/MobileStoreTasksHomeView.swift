@@ -116,14 +116,14 @@ public struct MobileStoreTasksHomeView: View {
     }
     .suggestionReview(store: store, selection: $suggestion)
     #if DEBUG
-      .task(id: store.snapshot.today.suggestions.first?.id) {
+      .task(id: store.reviewCards.first?.id) {
         if !previewOpened, CommandLine.arguments.contains("-lorvexPreviewSuggestionReview"),
-          let first = store.snapshot.today.suggestions.first {
+          let first = store.reviewCards.first {
           previewOpened = true
           if CommandLine.arguments.contains("-lorvexPreviewDeadline") {
-            suggestion = store.snapshot.today.suggestions.first { $0.proposal == nil } ?? first
+            suggestion = store.reviewCards.first { $0.proposal == nil } ?? first
           } else {
-            suggestion = store.snapshot.today.suggestions.first { $0.proposal?.draft.recurrence != nil } ?? first
+            suggestion = store.reviewCards.first { $0.proposal?.draft.recurrence != nil } ?? first
           }
         }
       }
@@ -211,7 +211,7 @@ public struct MobileStoreTasksHomeView: View {
       }
       .mobileListSectionSpacing(LorvexDesign.Spacing.xs)
 
-      MobileSuggestionEntry(cards: store.snapshot.today.suggestions, selection: $suggestion)
+      MobileSuggestionEntry(store: store, selection: $suggestion)
 
       Section {
         if store.lists == nil {

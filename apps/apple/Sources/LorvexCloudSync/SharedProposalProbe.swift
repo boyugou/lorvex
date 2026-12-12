@@ -112,7 +112,7 @@
       let source = try SwiftLorvexCoreService.inMemory()
       let mac = ProposalPublisher(commit: .init(zone: zone), store: source)
       let grant = try source.enableProposalSource(scope: zone.scope)
-      let phone = ProposalDecisionQueue(commit: .init(zone: zone), store: try .inMemory(), sharingID: UUID())
+      let phone = SharedSuggestionReview(zone: zone, store: try .inMemory(), sharingID: UUID())
       guard let token = try await source.proposeTaskForMcp(draft: .init(title: "Prepare a print"),
         reason: "Synthetic entry", reference: "source-proof"),
         let first = try mac.publications().first, try await source.loadToday().suggestions.isEmpty else {
@@ -129,10 +129,13 @@
       guard original.record.id == sent.record.id, original.record.revision != sent.record.revision,
         revisedInbox.pending.count == 1, let incoming = revisedInbox.pending.first,
         incoming.record == sent.record else { throw ProposalCommitError.incomplete }
-      try phone.enqueue(.add(), reviewing: incoming)
-      guard case .resolved(.added(let id, _)) = try await phone.resume(sent.record.id),
-        let waiting = try mac.publications().first else { throw ProposalCommitError.incomplete }
-      _ = try await mac.refresh(waiting)
+      let page = try await phone.refresh()
+      guard let card = page.items.first?.card, card.title == "Prepare a framed print",
+        card.id == sent.record.revision.uuidString.lowercased() else { throw ProposalCommitError.incomplete }
+      let decision = try await phone.perform(.decide(.accept), on: card)
+      guard decision.result == .resolved, decision.items.isEmpty, decision.addedTask,
+        let waiting = try mac.publications().first,
+        case .added(let id, _) = try await mac.refresh(waiting).record.state else { throw ProposalCommitError.incomplete }
       let task = try await source.loadTask(id: id)
       guard task.title == "Prepare a framed print", task.checklistItems.count == 1,
         try mac.publications().isEmpty, try source.pendingOutbound().isEmpty,

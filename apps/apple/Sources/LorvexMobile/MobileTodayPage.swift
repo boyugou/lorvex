@@ -98,7 +98,7 @@ struct MobileTodayPage: View {
       }
 
       if portion != .tasks {
-        MobileSuggestionEntry(cards: store.snapshot.today.suggestions, selection: $suggestion)
+        MobileSuggestionEntry(store: store, selection: $suggestion)
       }
 
       if portion != .brief {

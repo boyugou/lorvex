@@ -18,6 +18,7 @@
     enum Fault: Error { case beforeCommit, lostReply, missingChild, disconnectAfterSave, invalidChild }
     private var disconnected = false
     private(set) var attempts: [[SyncEnvelope]] = []
+    func disconnect() { disconnected = true }
     func reconnect() { disconnected = false }
     private var beforeDelivery: (@Sendable () throws -> Void)?
     func interceptDelivery(_ action: @escaping @Sendable () throws -> Void) { beforeDelivery = action }

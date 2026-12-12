@@ -189,6 +189,25 @@ extension SwiftLorvexCoreService {
     return proposal
   }
 
+  #if DEBUG
+    /// Resolve dependency names from the receiving workspace. The source
+    /// ledger, assistant reference and revision receipt never travel here.
+    public func sharedReviewCard(
+      id: UUID, revision: UUID, reason: String, draft: SharedTaskDraft, savedCopy: Bool = false
+    ) throws -> TaskSuggestion {
+      let proposal = try draft.proposal()
+      let ids = proposal.draft.dependsOn ?? []
+      let titles: [String] = try ids.isEmpty ? [] : read { db in
+        let rows = try TaskRepo.Read.getTasksByIds(db, ids: ids)
+        return ids.map { rows[$0]?.core.title ?? "—" }
+      }
+      let token = savedCopy ? "copy-" + id.uuidString.lowercased() : revision.uuidString.lowercased()
+      return TaskSuggestion(id: token, reviewID: id.uuidString.lowercased(),
+        reason: reason, offeredOn: nil, revisedOn: nil, action: .create(proposal), dependencyTitles: titles,
+        title: proposal.draft.title, listID: proposal.draft.listID, match: nil)
+    }
+  #endif
+
   static func pendingTaskSuggestions(_ db: Database, day: String) throws -> [TaskSuggestion] {
     let cutoff = LorvexDateFormatters.ymdUTCAddingDays(day, days: -29) ?? day
     let cards = try TaskSuggestionRepo.review(db, cutoff: cutoff)

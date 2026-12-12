@@ -9,6 +9,12 @@ import UserNotifications
 @Observable
 public final class MobileStore {
   public internal(set) var snapshot: MobileHomeSnapshot
+  #if DEBUG
+    var sharedReview: SharedSuggestionReview?
+    var sharedReviewItems: [SharedSuggestionReview.Item] = []
+    var sharedReviewBusy = false
+    var recoveredSuggestions: [String: SharedSuggestionReview.Result] = [:]
+  #endif
   public var captureDraft: MobileCaptureDraft
   /// Drives the global quick-capture sheet. Quick capture is a sheet raised by
   /// the tab bar's round ＋ (and ⌘N), not a tab — capture is an action, not a

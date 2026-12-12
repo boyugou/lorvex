@@ -1,10 +1,104 @@
 import LorvexCore
+#if DEBUG
+  import LorvexCloudSync
+#endif
+
+enum MobileSuggestionAction {
+  case decide(TaskSuggestionDecision)
+  #if DEBUG
+    case retry, cancel, discardEdits
+  #endif
+}
 
 enum MobileSuggestionOutcome: Equatable {
+  #if DEBUG
+    case updated, waiting, addedElsewhere, dismissedElsewhere, withdrawn
+  #endif
   case resolved, stale, compare(TaskSuggestionMatch), failed
 }
 
 extension MobileStore {
+  var reviewCards: [TaskSuggestion] {
+    #if DEBUG
+      if sharedReview != nil { return sharedReviewItems.map(\.card) }
+    #endif
+    return snapshot.today.suggestions
+  }
+
+  func reviewSuggestion(_ card: TaskSuggestion, action: MobileSuggestionAction) async -> MobileSuggestionOutcome {
+    #if DEBUG
+      if let sharedReview {
+        let command: SharedSuggestionReview.Action
+        switch action {
+        case .decide(let decision): command = .decide(decision)
+        case .retry: command = .retry
+        case .cancel: command = .cancel
+        case .discardEdits: command = .discardEdits
+        }
+        return await updateReview(sharedReview) { try await sharedReview.perform(command, on: card) }
+      }
+    #endif
+    switch action {
+    case .decide(let decision): return await resolveLocalSuggestion(card.id, decision: decision)
+    #if DEBUG
+      default: return .stale
+    #endif
+    }
+  }
+
+  #if DEBUG
+    func deliveryLabel(_ card: TaskSuggestion) -> String? {
+      switch sharedReviewItems.first(where: { $0.card.id == card.id })?.phase {
+      case .queued: return MobileSuggestionCopy.queued
+      case .confirming: return MobileSuggestionCopy.confirming
+      case .savedEdits: return MobileSuggestionCopy.savedEdits
+      case .ready, nil: return nil
+      }
+    }
+
+    func refreshSharedSuggestions() async {
+      guard let sharedReview else { return }
+      _ = await updateReview(sharedReview) { try await sharedReview.refresh() }
+    }
+
+    private func updateReview(_ session: SharedSuggestionReview,
+      operation: () async throws -> SharedSuggestionReview.Update
+    ) async -> MobileSuggestionOutcome {
+      guard !sharedReviewBusy, !DatabaseSuspension.isSuspended, !isDataImportRunning else { return .failed }
+      sharedReviewBusy = true
+      defer { sharedReviewBusy = false }
+      do {
+        let update = try await operation()
+        guard sharedReview === session else { return .stale }
+        sharedReviewItems = update.items
+        recoveredSuggestions = update.recovered
+        if update.addedTask {
+          if update.result == .resolved { feedbackProvider.playFeedback(.captureSubmitted) }
+          await refreshAfterTaskCreation()
+        }
+        switch update.result {
+        case .resolved: return .resolved
+        case .refreshed: return .updated
+        case .waiting: return .waiting
+        case .changed: return .stale
+        case .compare(let match): return .compare(match)
+        case .addedElsewhere: return .addedElsewhere
+        case .dismissedElsewhere: return .dismissedElsewhere
+        case .withdrawn: return .withdrawn
+        }
+      } catch {
+        guard sharedReview === session else { return .stale }
+        if error as? ProposalCommitError == .accountChanged {
+          sharedReviewItems = []
+          recoveredSuggestions = [:]
+          sharedReview = nil
+        }
+        await presentUserFacingError(error)
+        return .failed
+      }
+    }
+  #endif
+
   /// Local ledger only. A shared offer must go through the cloud decision
   /// transaction, never a copy of this device's pending queue.
   func resolveLocalSuggestion(_ id: String, decision: TaskSuggestionDecision) async -> MobileSuggestionOutcome {

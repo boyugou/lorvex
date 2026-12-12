@@ -22,16 +22,23 @@ struct MobileSuggestionFields: View {
   let card: TaskSuggestion
   let lists: [LorvexList]
   let timeZone: TimeZone
+  var readOnly = false
 
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        TextField(Copy.task, text: $proposal.draft.title, axis: .vertical)
-          .textFieldStyle(.plain).font(.title2.bold()).lineLimit(1...)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityIdentifier("suggestions.title")
-        Text(verbatim: card.reason).font(.body).foregroundStyle(.secondary)
-          .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        if readOnly {
+          Text(verbatim: proposal.draft.title).font(.title2.bold()).textSelection(.enabled)
+        } else {
+          TextField(Copy.task, text: $proposal.draft.title, axis: .vertical)
+            .textFieldStyle(.plain).font(.title2.bold()).lineLimit(1...)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("suggestions.title")
+        }
+        if !card.reason.isEmpty {
+          Text(verbatim: card.reason).font(.body).foregroundStyle(.secondary)
+            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        }
       }
       .padding(.vertical, LorvexDesign.Spacing.s)
       .listRowBackground(Color.clear)
@@ -39,20 +46,27 @@ struct MobileSuggestionFields: View {
     }
 
     Section {
-      Picker(selection: $proposal.draft.listID) {
-        if !lists.contains(where: { $0.id == proposal.draft.listID && !$0.isArchived }) {
-          Text(Copy.unavailable).tag(proposal.draft.listID)
+      if readOnly {
+        LabeledContent { Text(verbatim: listName(proposal.draft.listID, in: lists)) } label: { field(.list) }
+        if let rule = proposal.draft.recurrence {
+          Label(rule.localizedDisplaySummary(anchorDay: proposal.draft.dueDate), systemImage: "repeat")
         }
-        ForEach(lists.filter { !$0.isArchived }) { list in
-          Text(verbatim: list.displayName).tag(Optional(list.id))
-        }
-      } label: { field(.list) }
-      if let rule = card.proposal?.draft.recurrence {
-        Toggle(isOn: Binding(get: { proposal.draft.recurrence != nil }, set: { enabled in
-          proposal.draft.recurrence = enabled ? rule : nil
-          if enabled { proposal.draft.dueDate = card.proposal?.draft.dueDate }
-        })) {
-          Label(rule.localizedDisplaySummary(anchorDay: card.proposal?.draft.dueDate), systemImage: "repeat")
+      } else {
+        Picker(selection: $proposal.draft.listID) {
+          if !lists.contains(where: { $0.id == proposal.draft.listID && !$0.isArchived }) {
+            Text(Copy.unavailable).tag(proposal.draft.listID)
+          }
+          ForEach(lists.filter { !$0.isArchived }) { list in
+            Text(verbatim: list.displayName).tag(Optional(list.id))
+          }
+        } label: { field(.list) }
+        if let rule = card.proposal?.draft.recurrence {
+          Toggle(isOn: Binding(get: { proposal.draft.recurrence != nil }, set: { enabled in
+            proposal.draft.recurrence = enabled ? rule : nil
+            if enabled { proposal.draft.dueDate = card.proposal?.draft.dueDate }
+          })) {
+            Label(rule.localizedDisplaySummary(anchorDay: card.proposal?.draft.dueDate), systemImage: "repeat")
+          }
         }
       }
       if let due = proposal.draft.dueDate, proposal.draft.recurrence != nil {
@@ -71,9 +85,13 @@ struct MobileSuggestionFields: View {
       if let minutes = proposal.draft.estimatedMinutes {
         LabeledContent { Text(LorvexDurationFormat.minutes(minutes)) } label: { field(.estimate) }
       }
-      Picker(selection: $proposal.draft.priority) {
-        ForEach(LorvexTask.Priority.allCases, id: \.self) { item in Text(item.localizedName).tag(item) }
-      } label: { field(.priority) }
+      if readOnly {
+        LabeledContent { Text(proposal.draft.priority.localizedName) } label: { field(.priority) }
+      } else {
+        Picker(selection: $proposal.draft.priority) {
+          ForEach(LorvexTask.Priority.allCases, id: \.self) { item in Text(item.localizedName).tag(item) }
+        } label: { field(.priority) }
+      }
     }
     if !proposal.checklist.isEmpty {
       Section(Property.checklist) {
@@ -111,7 +129,8 @@ struct MobileSuggestionFields: View {
     }
     if card.proposal?.draft.notes.isEmpty == false {
       Section(Copy.notes) {
-        TextField(Copy.notes, text: $proposal.draft.notes, axis: .vertical)
+        if readOnly { Text(verbatim: proposal.draft.notes).textSelection(.enabled) }
+        else { TextField(Copy.notes, text: $proposal.draft.notes, axis: .vertical) }
       }
     }
   }
@@ -122,7 +141,10 @@ struct MobileSuggestionFields: View {
 
   @ViewBuilder
   private func date(_ kind: MobileTaskField, _ value: Binding<Date?>) -> some View {
-    if let displayed = value.wrappedValue {
+    if readOnly, let displayed = value.wrappedValue {
+      LabeledContent { Text(LorvexDateFormatters.string(displayed, template: "yMMMEd", timeZone: .gmt)) }
+        label: { field(kind) }
+    } else if let displayed = value.wrappedValue {
       let day = Binding(get: { value.wrappedValue ?? displayed },
         set: { if value.wrappedValue != nil { value.wrappedValue = $0 } })
       HStack {
@@ -138,9 +160,9 @@ struct MobileSuggestionFields: View {
 
   private func removable(_ text: String, action: @escaping () -> Void) -> some View {
     HStack {
-      Text(verbatim: text)
+      Text(verbatim: text).textSelection(.enabled)
       Spacer()
-      remove(text, action: action)
+      if !readOnly { remove(text, action: action) }
     }
   }
 

@@ -49,6 +49,7 @@ struct MobileTodayPage: View {
   let appointment: MobileTodayAppointment?
   let openEvent: (CalendarTimelineEvent) -> Void
 
+  @State private var suggestion: TaskSuggestion?
   @State private var planningDay: String?
   @State private var showsFullBriefing = false
   /// Whether the line limit cuts the briefing at the page's current width
@@ -94,6 +95,10 @@ struct MobileTodayPage: View {
         // The header, strip, and well introduce the list under them, so the
         // list follows closer than the gap between two cards.
         .mobileListSectionSpacing(LorvexDesign.Spacing.m)
+      }
+
+      if portion != .tasks {
+        MobileSuggestionEntry(cards: store.snapshot.today.suggestions, selection: $suggestion)
       }
 
       if portion != .brief {
@@ -153,6 +158,7 @@ struct MobileTodayPage: View {
         }
       }
     }
+    .suggestionReview(store: store, selection: $suggestion)
     .sheet(isPresented: Binding(get: { planningDay != nil }, set: { if !$0 { planningDay = nil } })) {
       if let day = planningDay, let tomorrow = LorvexDateFormatters.ymdUTCAddingDays(day, days: 1),
         let load = page.overbooked {

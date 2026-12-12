@@ -127,7 +127,8 @@ extension SwiftLorvexCoreService {
       logicalDay: resolvedLogicalDay,
       timezone: timezone,
       localChangeSequence: Int(try LocalChangeSeq.read(db)))
-    #if os(macOS)
+    // The mobile local inbox is only exercised with development fixtures.
+    #if os(macOS) || (os(iOS) && DEBUG)
       snapshot.suggestions = try Self.pendingTaskSuggestions(db, day: resolvedLogicalDay)
     #endif
     return snapshot

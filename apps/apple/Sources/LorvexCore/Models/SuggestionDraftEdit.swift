@@ -1,18 +1,23 @@
 import Foundation
-import LorvexCore
 
 /// Held only for the life of the review sheet. A new version gets its own
 /// decision ID, even when its contents happen to match the old one.
-struct SuggestionDraftEdit: Equatable {
-  let version: String
-  let original: TaskProposal
-  var value: TaskProposal
+public struct SuggestionDraftEdit: Equatable, Sendable {
+  public let version: String
+  public let original: TaskProposal
+  public var value: TaskProposal
 
-  var changed: Bool { value != original }
+  public init(version: String, original: TaskProposal, value: TaskProposal) {
+    self.version = version
+    self.original = original
+    self.value = value
+  }
+
+  public var changed: Bool { value != original }
 
   /// Compare with the version on screen. Changes the update already
   /// incorporates need no decision and must not prompt on close.
-  func recovery(for card: TaskSuggestion) -> Self? {
+  public func recovery(for card: TaskSuggestion) -> Self? {
     guard changed, version != card.id, let update = card.proposal else { return nil }
     let merged = applyingChanges(to: update)
     guard merged != update else { return nil }

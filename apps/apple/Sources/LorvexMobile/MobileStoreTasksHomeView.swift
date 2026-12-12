@@ -12,6 +12,10 @@ import SwiftUI
 @MainActor
 public struct MobileStoreTasksHomeView: View {
   @Bindable var store: MobileStore
+  @State private var suggestion: TaskSuggestion?
+  #if DEBUG
+    @State private var previewOpened = false
+  #endif
   @State private var searchQuery = ""
   @State private var search = MobileHomeTaskSearch()
   @State private var expandedListQuery: String?
@@ -110,6 +114,20 @@ public struct MobileStoreTasksHomeView: View {
       guard !Task.isCancelled else { return }
       search.receive(result, for: request, current: searchKey)
     }
+    .suggestionReview(store: store, selection: $suggestion)
+    #if DEBUG
+      .task(id: store.snapshot.today.suggestions.first?.id) {
+        if !previewOpened, CommandLine.arguments.contains("-lorvexPreviewSuggestionReview"),
+          let first = store.snapshot.today.suggestions.first {
+          previewOpened = true
+          if CommandLine.arguments.contains("-lorvexPreviewDeadline") {
+            suggestion = store.snapshot.today.suggestions.first { $0.proposal == nil } ?? first
+          } else {
+            suggestion = store.snapshot.today.suggestions.first { $0.proposal?.draft.recurrence != nil } ?? first
+          }
+        }
+      }
+    #endif
     .sheet(isPresented: $isShowingCreateList) {
       MobileStoreCreateListSheet(store: store, isPresented: $isShowingCreateList)
     }
@@ -192,6 +210,8 @@ public struct MobileStoreTasksHomeView: View {
         }
       }
       .mobileListSectionSpacing(LorvexDesign.Spacing.xs)
+
+      MobileSuggestionEntry(cards: store.snapshot.today.suggestions, selection: $suggestion)
 
       Section {
         if store.lists == nil {

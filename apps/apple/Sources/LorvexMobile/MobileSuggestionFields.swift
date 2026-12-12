@@ -1,0 +1,218 @@
+import LorvexCore
+import SwiftUI
+
+private typealias Copy = MobileSuggestionCopy
+private typealias Property = MobileTaskPropertyCopy
+
+private func dateLabel(_ day: String?) -> String {
+  guard let date = day.flatMap(LorvexDateFormatters.utcMidnight) else { return Copy.noDate }
+  return LorvexDateFormatters.string(date, template: "yMMMEd", timeZone: .gmt)
+}
+
+private func listName(_ id: String?, in lists: [LorvexList]) -> String {
+  lists.first { $0.id == id }?.displayName ?? Copy.unavailable
+}
+
+private func timeLabel(_ time: Range<Int64>) -> String {
+  MobileTodayCalmCopy.timeRange(start: Int(time.lowerBound), end: Int(time.upperBound))
+}
+
+struct MobileSuggestionFields: View {
+  @Binding var proposal: TaskProposal
+  let card: TaskSuggestion
+  let lists: [LorvexList]
+  let timeZone: TimeZone
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        TextField(Copy.task, text: $proposal.draft.title, axis: .vertical)
+          .textFieldStyle(.plain).font(.title2.bold()).lineLimit(1...)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("suggestions.title")
+        Text(verbatim: card.reason).font(.body).foregroundStyle(.secondary)
+          .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+      }
+      .padding(.vertical, LorvexDesign.Spacing.s)
+      .listRowBackground(Color.clear)
+      .listRowInsets(EdgeInsets())
+    }
+
+    Section {
+      Picker(selection: $proposal.draft.listID) {
+        if !lists.contains(where: { $0.id == proposal.draft.listID && !$0.isArchived }) {
+          Text(Copy.unavailable).tag(proposal.draft.listID)
+        }
+        ForEach(lists.filter { !$0.isArchived }) { list in
+          Text(verbatim: list.displayName).tag(Optional(list.id))
+        }
+      } label: { field(.list) }
+      if let rule = card.proposal?.draft.recurrence {
+        Toggle(isOn: Binding(get: { proposal.draft.recurrence != nil }, set: { enabled in
+          proposal.draft.recurrence = enabled ? rule : nil
+          if enabled { proposal.draft.dueDate = card.proposal?.draft.dueDate }
+        })) {
+          Label(rule.localizedDisplaySummary(anchorDay: card.proposal?.draft.dueDate), systemImage: "repeat")
+        }
+      }
+      if let due = proposal.draft.dueDate, proposal.draft.recurrence != nil {
+        LabeledContent { Text(LorvexDateFormatters.string(due, template: "yMMMEd", timeZone: .gmt)) }
+          label: { field(.due) }
+      } else {
+        date(.due, $proposal.draft.dueDate)
+      }
+      date(.doOn, $proposal.draft.plannedDate)
+      if let time = proposal.draft.plannedTime {
+        removable(MobileTodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound)) {
+          proposal.draft.plannedTime = nil
+        }
+      }
+      date(.hideUntil, $proposal.draft.availableFrom)
+      if let minutes = proposal.draft.estimatedMinutes {
+        LabeledContent { Text(LorvexDurationFormat.minutes(minutes)) } label: { field(.estimate) }
+      }
+      Picker(selection: $proposal.draft.priority) {
+        ForEach(LorvexTask.Priority.allCases, id: \.self) { item in Text(item.localizedName).tag(item) }
+      } label: { field(.priority) }
+    }
+    if !proposal.checklist.isEmpty {
+      Section(Property.checklist) {
+        ForEach(Array(proposal.checklist.enumerated()), id: \.offset) { index, text in
+          removable(text) { proposal.checklist.remove(at: index) }
+        }
+      }
+    }
+    if !proposal.reminders.isEmpty {
+      Section(Copy.reminders) {
+        ForEach(proposal.reminders, id: \.self) { instant in
+          removable(LorvexDateFormatters.dayAndClockTime(instant, timeZone: timeZone)) {
+            proposal.reminders.removeAll { $0 == instant }
+          }
+          .foregroundStyle(instant <= Date() ? LorvexDesign.Palette.overdue : Color.primary)
+        }
+      }
+    }
+    if let tags = proposal.draft.tags, !tags.isEmpty {
+      Section(Property.label(.tags)) {
+        ForEach(tags, id: \.self) { tag in
+          removable(tag) { proposal.draft.tags?.removeAll { $0 == tag } }
+        }
+      }
+    }
+    if let ids = proposal.draft.dependsOn, !ids.isEmpty {
+      Section(Property.label(.waitsOn)) {
+        ForEach(ids, id: \.self) { id in
+          let pairs = zip(card.proposal?.draft.dependsOn ?? [], card.dependencyTitles)
+          removable(pairs.first { $0.0 == id }?.1 ?? Copy.unavailable) {
+            proposal.draft.dependsOn?.removeAll { $0 == id }
+          }
+        }
+      }
+    }
+    if card.proposal?.draft.notes.isEmpty == false {
+      Section(Copy.notes) {
+        TextField(Copy.notes, text: $proposal.draft.notes, axis: .vertical)
+      }
+    }
+  }
+
+  private func field(_ kind: MobileTaskField) -> some View {
+    Label(Property.label(kind), systemImage: Property.systemImage(kind))
+  }
+
+  @ViewBuilder
+  private func date(_ kind: MobileTaskField, _ value: Binding<Date?>) -> some View {
+    if let displayed = value.wrappedValue {
+      let day = Binding(get: { value.wrappedValue ?? displayed },
+        set: { if value.wrappedValue != nil { value.wrappedValue = $0 } })
+      HStack {
+        MobileDateTimeField(Property.label(kind), selection: day, displayedComponents: .date)
+          .environment(\.timeZone, .gmt)
+        remove(Property.label(kind)) {
+          value.wrappedValue = nil
+          if kind == .doOn { proposal.draft.plannedTime = nil }
+        }
+      }
+    }
+  }
+
+  private func removable(_ text: String, action: @escaping () -> Void) -> some View {
+    HStack {
+      Text(verbatim: text)
+      Spacer()
+      remove(text, action: action)
+    }
+  }
+
+  private func remove(_ text: String, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Image(systemName: "minus.circle").frame(width: 44, height: 44).contentShape(Rectangle())
+    }
+    .buttonStyle(.borderless)
+    .foregroundStyle(.secondary)
+    .accessibilityLabel(Copy.remove + " " + text)
+  }
+}
+
+struct MobileSuggestionDeadline: View {
+  let card: TaskSuggestion
+  let change: TaskDeadlineChange
+  let lists: [LorvexList]
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        Text(verbatim: card.title).font(.title2.bold())
+        Text(verbatim: card.reason).foregroundStyle(.secondary)
+          .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.vertical, LorvexDesign.Spacing.m)
+      .listRowBackground(Color.clear)
+      .listRowInsets(EdgeInsets())
+    }
+    Section {
+      LabeledContent(Property.label(.list), value: listName(card.listID, in: lists))
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        Text(Property.label(.due)).font(.subheadline).foregroundStyle(.secondary)
+        Text(dateLabel(change.before?.asString))
+          .strikethrough(change.before != nil).foregroundStyle(.secondary)
+        Label(dateLabel(change.after?.asString), systemImage: "arrow.forward").font(.headline)
+      }
+      if let day = change.planned {
+        LabeledContent(Copy.plan, value: [dateLabel(day.asString), change.time.map(timeLabel)]
+          .compactMap { $0 }.joined(separator: " · "))
+      }
+      if let day = change.available { LabeledContent(Property.label(.hideUntil), value: dateLabel(day.asString)) }
+      if let due = change.after, [change.planned, change.available].compactMap({ $0 }).contains(where: { $0 > due }) {
+        Label(Copy.conflict, systemImage: "exclamationmark.triangle").foregroundStyle(LorvexDesign.Palette.overdue)
+      }
+    }
+  }
+}
+
+struct MobileSuggestionComparison: View {
+  let match: TaskSuggestionMatch
+  let lists: [LorvexList]
+
+  var body: some View {
+    Section {
+      Label(Copy.match, systemImage: "square.on.square").font(.headline)
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        Text(verbatim: match.title).font(.headline)
+        Text(verbatim: listName(match.listID, in: lists))
+        if match.completed { Label(Copy.completed, systemImage: "checkmark.circle") }
+        if let day = match.planned { LabeledContent(Property.label(.doOn), value: dateLabel(day)) }
+        if let time = match.time { Text(timeLabel(time)) }
+        if let day = match.due { LabeledContent(Property.label(.due), value: dateLabel(day)) }
+        if let rule = TaskRecurrenceRule.bridgeRule(from: match.recurrence) {
+          Label(rule.localizedDisplaySummary(anchorDay: match.due.flatMap(LorvexDateFormatters.utcMidnight)),
+            systemImage: "repeat")
+        } else if match.recurrence == nil {
+          Text(Copy.once)
+        }
+      }
+      .font(.subheadline)
+    }
+  }
+}

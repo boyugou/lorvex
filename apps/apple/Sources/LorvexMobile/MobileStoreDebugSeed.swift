@@ -394,6 +394,9 @@
       if let state = LorvexPreviewDayState.requested, let service = core as? SwiftLorvexCoreService {
         try? await state.apply(to: service, text: text)
       }
+      if CommandLine.arguments.contains("-lorvexPreviewSuggestions"), let service = core as? SwiftLorvexCoreService {
+        await Self.seedSuggestions(in: service)
+      }
 
       await refresh()
     }

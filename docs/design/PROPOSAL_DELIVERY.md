@@ -4,6 +4,22 @@ Product direction, December 12, 2026. This is a design for a future release.
 The shipping queue stays on the originating Mac. No new CloudKit record,
 notification permission, assistant permission or sync setting ships with this decision.
 
+## Native development fixture
+
+The iPhone and iPad views can review a **local development fixture** from
+Today or Tasks. On an empty simulator, launch a Debug build with
+`-setupCompleted YES -lorvexSeedSampleData -lorvexPreviewSuggestions`.
+For a screenshot, add `-lorvexOpenURL lorvex://tab/tasks` and
+`-lorvexPreviewSuggestionReview`. Add `-lorvexPreviewDeadline` for a
+change to an existing task. The fixture goes through the proposal API and
+uses a real local transaction. The iOS release read path does not load
+the local ledger. Do not connect a remote transport to that resolver.
+
+Run `SuggestionReviewTests` on an empty simulator with
+`TEST_RUNNER_LORVEX_SUGGESTION_FIXTURE=1`. The store tests use separate
+in-memory databases. Neither test exercises background delivery, APNs
+or the private database. Those remain separate release criteria below.
+
 ## What the person should be able to do
 
 Let someone leave their desk after the Mac publishes a suggestion, then

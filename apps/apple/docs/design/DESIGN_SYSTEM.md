@@ -21,6 +21,24 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reviewing suggestions on iPhone and iPad
+
+- Keep the proposed title and the assistant's reason together. Let the
+  reason wrap fully. Use ordinary task labels, date editors and list
+  destinations. Keep the decision below its consequences. Show a series
+  with its first date and a changed deadline with the old date.
+- One sheet owns the current revision and any unsaved edits. In a narrow
+  window, the title menu changes suggestions. In a wide window, keep
+  the collection beside the editor. Return both panes to system margins
+  before allocating their widths. Inheriting the presenting screen's
+  reading margins can leave a narrow pane only one character wide.
+- At accessibility sizes, use one column and stack the actions. Keep a
+  comparison or a new revision available until the person decides.
+
+Checked December 12, 2026 against Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets),
+[Split views](https://developer.apple.com/design/human-interface-guidelines/split-views)
+and [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables).
+
 ### Mac workspace controls
 
 - A time scale is one choice. Calendar and Review share a single focus

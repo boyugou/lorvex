@@ -229,6 +229,74 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testPickClearAndSaveACaptureDay() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 15))
+    capture.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    app.typeText("Find the paperback")
+    let day = app.buttons["mobileCapture.day"]
+    XCTAssertTrue(day.isHittable)
+    for choice in ["1", "clear", "1"] {
+      day.tap()
+      let action = app.buttons["mobileCapture.day." + choice]
+      XCTAssertTrue(action.waitForExistence(timeout: 8), app.debugDescription)
+      if choice == "clear" { attach(app, "Selected day") }
+      action.tap()
+      XCTAssertTrue(action.waitForNonExistence(timeout: 8))
+      XCTAssertEqual(day.value as? String, choice == "clear" ? "No Date" : "Tomorrow")
+    }
+    XCTAssertEqual(field.value as? String, "Find the paperback")
+    attach(app, "Planned capture")
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    open.tap()
+    let when = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(when.waitForExistence(timeout: 10))
+    XCTAssertTrue(when.label.localizedCaseInsensitiveContains("tomorrow"), when.label)
+  }
+
+  @MainActor
+  func testRecognizingAListDoesNotMoveTheCaptureTitle() {
+    let app = launchTasksHome()
+    app.buttons["Capture"].firstMatch.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    app.typeText("Read")
+    let list = app.buttons["mobileCapture.list"]
+    XCTAssertTrue(list.waitForExistence(timeout: 6))
+    let top = field.frame.minY
+    // The sample data loader skips nonempty stores. Inbox still exists
+    // when a previous test has already saved a task without sample data.
+    app.typeText(" #Inbox")
+    XCTAssertTrue(list.waitForNonExistence(timeout: 6))
+    XCTAssertEqual(top, field.frame.minY, accuracy: 2)
+    app.typeText(" tomorrow")
+    XCTAssertTrue(app.buttons["mobileCapture.day"].waitForNonExistence(timeout: 6))
+    XCTAssertEqual(top, field.frame.minY, accuracy: 2)
+    XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
+    attach(app, "Typed details")
+    let literal = app.switches["capture.keepOriginalTitle"]
+    XCTAssertTrue(literal.waitForExistence(timeout: 5))
+    literal.tap()
+    XCTAssertTrue(list.waitForExistence(timeout: 6))
+    XCTAssertTrue(app.buttons["mobileCapture.day"].exists)
+    XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
+    XCTAssertEqual(top, field.frame.minY, accuracy: 2)
+    // Tap the native control itself after using the middle of its row.
+    literal.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap()
+    XCTAssertTrue(list.waitForNonExistence(timeout: 6))
+    XCTAssertTrue(app.buttons["mobileCapture.day"].waitForNonExistence(timeout: 6))
+    XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
+  }
+
+  @MainActor
   func testCaptureCancelProtectsTheDraftAndCanDiscardIt() {
     continueAfterFailure = false
     let app = XCUIApplication()

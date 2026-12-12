@@ -19,14 +19,22 @@ extension MobileStore {
     return date
   }
 
+  /// The sheet and the write use the same rule for each pasted line. An
+  /// explicit day or repeat schedule owns its day. A bare time can move
+  /// from its implicit today to the selected day without losing its time.
+  func plannedCapture(_ parsed: LorvexCaptureParse) -> LorvexCaptureParse {
+    guard parsed.acceptsCaptureDay, let day = captureDraft.defaultPlannedDate else { return parsed }
+    var result = parsed
+    result.plannedDayOffset = lorvexDayOffset(from: logicalTodayString, to: day)
+    return result
+  }
+
   /// The task a capture line creates. Recognized details become fields and
   /// leave the title; the typed line is kept as the raw input when it carried
-  /// any. A line with no day stays undated, so capture keeps landing in the
-  /// selected list or Inbox without joining Today; a clock-only line is planned for
-  /// today at that time.
+  /// any. With no selected day or time, a plain line stays undated.
   func captureTaskDraft(line: String, notes: String, keepOriginalTitle: Bool = false) throws -> TaskCreateDraft {
     let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-    let parse = keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed)
+    let parse = plannedCapture(keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed))
     var draft = TaskCreateDraft(title: parse.title, notes: notes)
     draft.listID = parse.listID ?? captureDraft.defaultListID
     draft.priority = parse.priority ?? draft.priority
@@ -47,14 +55,24 @@ extension MobileStore {
   /// The preview the capture sheet shows under the title while the user types.
   /// Empty when the line carries no details, so a plain title shows nothing.
   func capturePreview(_ text: String) -> LorvexCapturePreview {
-    LorvexCapturePreview(parse: captureParse(text), logicalDay: logicalTodayString)
+    capturePreview(captureParse(text))
   }
+
+  func capturePreview(_ line: LorvexCaptureParse) -> LorvexCapturePreview {
+    LorvexCapturePreview(parse: plannedCapture(line), logicalDay: logicalTodayString)
+  }
+}
+
+extension LorvexCaptureParse {
+  var acceptsCaptureDay: Bool { plannedDayOffset == nil && recurrence == nil }
 }
 
 /// The line under the capture title: "Adds “Call the caterer”" and the
 /// recognized details as tinted words, so the user sees what Add will create.
 struct MobileCapturePreviewLine: View {
   let preview: LorvexCapturePreview
+  /// The day button already names the selected day for a bare time.
+  let showsDay: Bool
 
   var body: some View {
     LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
@@ -62,7 +80,7 @@ struct MobileCapturePreviewLine: View {
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(.secondary)
         .lineLimitUnlessAccessibilitySize(1)
-      ForEach(preview.words) { word in
+      ForEach(preview.words.filter { showsDay || $0.id != "when" }) { word in
         LorvexCapturePreviewWordView(
           word: word, horizontalPadding: LorvexDesign.Spacing.sm,
           verticalPadding: LorvexDesign.Spacing.xxs, washOpacity: 0.12)

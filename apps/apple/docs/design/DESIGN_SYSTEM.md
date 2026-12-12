@@ -650,6 +650,21 @@ guidance. Local sample captures in `.build/review/` compare `before` with `v2`
 first pass wrapped just the energy scale. Compare `edge` and `edge2` to see
 how measuring the wider scale keeps the two rows aligned.
 
+### 2026-12-11 · Capture on iPhone and iPad
+
+Keep the title first. A recognized list used to remove a row above the
+insertion point. Put list and day controls together above Notes, letting
+them wrap independently. Show a recognized detail once. The switch for a
+literal title restores the manual controls without editing the source text.
+The calendar shares the task editor's optional date grid and marks no day
+until one is chosen. See Apple's [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
+and [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers).
+Compare the seeded captures in `.build/capture/{before,first,second,ready}`.
+The second pass restores the regular title weight to fit more text and
+separates the control labels from their icon tints. On an iPhone SE, a
+recognized time put the list below the keyboard. Moving the destination
+row above Notes keeps it within reach.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

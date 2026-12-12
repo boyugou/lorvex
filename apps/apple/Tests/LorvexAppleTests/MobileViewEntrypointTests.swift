@@ -139,7 +139,11 @@ func mobileDayEditorMarksNoDayWhileTheFieldIsEmpty() throws {
   // hide-until field would look set and ignore a tap on today. The iOS editor
   // draws its month in a multiple-selection calendar that can show no day, and
   // reads every change through the shared single-day rules.
-  let source = try mobileSourceFile("Sources/LorvexMobile/MobileTaskFieldEditor.swift")
+  let editor = try mobileSourceFile("Sources/LorvexMobile/MobileTaskFieldEditor.swift")
+  let capture = try mobileSourceFile("Sources/LorvexMobile/MobileCaptureDayButton.swift")
+  #expect(editor.contains("MobileOptionalDayGrid("))
+  #expect(capture.contains("MobileOptionalDayGrid("))
+  let source = try mobileSourceFile("Sources/LorvexMobile/MobileOptionalDayGrid.swift")
   #expect(source.contains("MultiDatePicker("))
   #expect(source.contains("LorvexTaskFieldChoices.calendarSelection("))
   #expect(source.contains("LorvexTaskFieldChoices.day("))

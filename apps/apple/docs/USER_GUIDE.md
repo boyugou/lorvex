@@ -189,6 +189,22 @@ still lands in that list. The next entry reads dates and tags again.
 On iPhone or iPad the choice also applies to each line of a pasted batch.
 In the Mac command palette, choose the **Keep title as typed** result.
 
+### Choose a list and a day on iPhone or iPad
+
+Open **Capture** and type a title. Above Notes, choose a list and tap
+**When** to plan the task for **Today**, **Tomorrow**, or a day on the
+calendar. To remove a chosen day, tap its name and choose **No Date**.
+A time needs a day, so “Call at 3pm” uses today unless you pick another day.
+The planned day leaves the deadline alone.
+
+Paste one task per line to use the same choices for several tasks. A day,
+repeat schedule, or list written into a line takes precedence for that line.
+For example, with **Tomorrow** selected, “Buy paper” goes on tomorrow's plan
+and “Print tickets today” stays on today's. For one task the preview shows
+the details read from the title in place of the corresponding controls.
+Turn on **Keep title as typed** to keep those words and use just your
+manual choices.
+
 On iPhone and iPad, a confirmation shows the saved task and its list. Tap
 **Open** to see its details on the current tab. After adding several lines,
 **Open** shows only the tasks from that capture, with each task's list. Tap a

@@ -10,6 +10,9 @@ public struct MobileCaptureDraft: Equatable, Sendable {
   /// The list selected in the sheet, or nil for Inbox. A list named in a
   /// parsed title applies to that line.
   var defaultListID: LorvexList.ID?
+  /// UTC midnight for the chosen calendar day. A retained draft keeps the
+  /// same day even if the planner crosses midnight while it is open.
+  var defaultPlannedDate: Date?
 
   public init(title: String = "", notes: String = "") {
     self.title = title
@@ -25,7 +28,7 @@ public struct MobileCaptureDraft: Equatable, Sendable {
   }
 
   var hasContent: Bool {
-    canSubmit || notes.trimmedNilIfEmpty != nil
+    canSubmit || notes.trimmedNilIfEmpty != nil || defaultPlannedDate != nil
   }
 
   public var parsedTitles: [String] {

@@ -1,12 +1,15 @@
 import LorvexCore
 import SwiftUI
 
-struct MobileCaptureSections: View {
+struct MobileCaptureSections<Destinations: View>: View {
   @Binding var draft: MobileCaptureDraft
   let isCapturing: Bool
   /// Reads the details out of a single typed line for the preview under the
   /// title; several lines are previewed only by the footer hint.
-  let preview: (String) -> LorvexCapturePreview
+  let preview: LorvexCapturePreview
+  let isBatch: Bool
+  let showsDayPicker: Bool
+  @ViewBuilder let destinations: () -> Destinations
   let onSubmit: (() async -> Void)?
   @FocusState private var focusedField: Field?
 
@@ -18,18 +21,14 @@ struct MobileCaptureSections: View {
   var body: some View {
     Section {
       titleField
-      if draft.parsedTitles.count > 1 {
-        LorvexCaptureTitleToggle(keepsOriginalTitle: $draft.keepsOriginalTitle)
-      } else if !draft.title.isEmpty {
-        let current = preview(draft.title)
-        if !current.words.isEmpty || draft.keepsOriginalTitle {
-          if !draft.keepsOriginalTitle {
-            MobileCapturePreviewLine(preview: current)
-              .transition(.opacity)
-          }
-          LorvexCaptureTitleToggle(keepsOriginalTitle: $draft.keepsOriginalTitle)
-        }
+      if !preview.words.isEmpty {
+        MobileCapturePreviewLine(preview: preview, showsDay: !showsDayPicker)
+          .transition(.opacity)
       }
+      if !preview.words.isEmpty || draft.keepsOriginalTitle || isBatch {
+        LorvexCaptureTitleToggle(keepsOriginalTitle: $draft.keepsOriginalTitle)
+      }
+      destinations()
       MobilePlainTextEditor(
         text: $draft.notes,
         placeholder: String(
@@ -38,14 +37,14 @@ struct MobileCaptureSections: View {
         accessibilityLabel: String(
           localized: "capture.notes.a11y", defaultValue: "Task notes", table: "Localizable",
           bundle: MobileL10n.bundle),
-        minHeight: 72
+        minHeight: 44
       )
       .focused($focusedField, equals: .notes)
       .submitLabel(.done)
       .onSubmit { submit() }
       .accessibilityIdentifier("mobileCapture.notes")
     } footer: {
-      if !draft.keepsOriginalTitle {
+      if !draft.keepsOriginalTitle && preview.words.isEmpty {
         // Surface the capture vocabulary: one task per line, details in words.
         Text(
           String(
@@ -53,6 +52,8 @@ struct MobileCaptureSections: View {
             defaultValue:
               "One task per line. Words like “tomorrow”, “3pm”, “every Monday”, “20 min”, or “#list” fill in its details.",
             table: "Localizable", bundle: MobileL10n.bundle))
+          .foregroundStyle(Color.primary.opacity(0.72))
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .disabled(isCapturing)

@@ -799,6 +799,26 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · When a pending suggestion changes on Mac
+
+Keep the same place in the review list. Put “Updated” beside the
+explanation so a change is clear without creating another unread item.
+A replacement gets its own decision. Never copy a person's unsaved
+changes to a different proposal on their behalf.
+
+1. In the first render, a notice above the list could refer to the new
+   suggestion or to the person's unfinished edit. A heading alone did
+   not explain which one had expired.
+2. Group the notice with the old title, notes and Close in a single
+   inset. Those words can be selected and copied until the sheet closes.
+   Keep the revised suggestion on the regular list background with its
+   own controls. Disable Done while a decision is being saved.
+
+Checked the 540 × 520 pt sheet in English and Simplified Chinese, light
+and dark, with synthetic proposals and an injected unsaved edit. See
+Apple's [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback.md)
+guidance, consulted 2026-12-12.
+
 ### 2026-12-12 · Inspecting an assistant edit on Mac
 
 From a task, open the most recent edit for that task. From Settings,

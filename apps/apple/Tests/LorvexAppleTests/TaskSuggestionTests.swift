@@ -61,7 +61,7 @@ struct TaskSuggestionTests {
       ("Call the shop", "call"), ("Buy batteries", "buy"), ("Extra", "overflow"),
     ].enumerated() {
       let offered = try await reopened.proposeTaskForMcp(draft: TaskCreateDraft(title: pair.0), reason: "Due soon", reference: pair.1)
-      #expect(offered == (index >= 2))
+      #expect((offered != nil) == (index >= 2))
     }
   }
 
@@ -88,7 +88,7 @@ struct TaskSuggestionTests {
     let final = try await app.loadToday()
     #expect(final.suggestions.isEmpty && final.tasks.isEmpty)
     let repeatOffer = try await app.proposeTaskForMcp(draft: TaskCreateDraft(title: "Buy film"), reason: "For the shoot", reference: "film")
-    #expect(repeatOffer)
+    #expect(repeatOffer != nil)
   }
 
   @Test func wednesdaySeriesIsRealOnlyAfterReview() async throws {

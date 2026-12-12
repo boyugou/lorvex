@@ -384,7 +384,11 @@ Writes:
   runs and paraphrase why it matters. Group related steps into a checklist.
   Leave unsupported fields empty. A regular meeting alone doesn't imply a
   recurring commitment. Supply a first occurrence when a series is warranted.
-  Respect a skipped offer. See [Reviewing proactive work](PROACTIVE_WORK.md).
+  Retain the latest private receipt. If a pending commitment changes,
+  send a full replacement with the same reference and `replaces_token`.
+  Use `withdraw_task_proposal` for cancelled or completed work. Never treat
+  the receipt as permission to edit saved tasks. Respect a skipped offer.
+  See [Reviewing proactive work](PROACTIVE_WORK.md).
 - Someone else's commitment: no task. Offer a follow-up for the user instead.
 
 ### How to estimate duration

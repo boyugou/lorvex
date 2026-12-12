@@ -5,7 +5,7 @@ import SwiftUI
 /// empty state for someone who never connects an assistant.
 struct TaskSuggestionsEntry: View {
   let store: AppStore
-  @State private var reviewing = false
+  @Binding var reviewing: Bool
 
   var body: some View {
     let cards = store.today.suggestions

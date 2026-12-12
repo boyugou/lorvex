@@ -42,13 +42,53 @@ assistant part of the day's work. A notification might be justified only
 by a specific, opted-in, time-sensitive instruction. Background suggestions
 never trigger one.
 
+## The relationship over time
+
+The unit of permission should be a concrete request such as “watch this
+workshop thread until Friday and flag promises I made.” The source, owner,
+end date and allowed actions should fit in one sentence the person can
+correct. A person can delegate noticing something without delegating the
+decision to do it. A preference for seeing one suggestion every Wednesday
+is also different from agreeing to perform a task every Wednesday.
+
+For a future integrated experience, design these moments together:
+
+- **Starting.** Show one realistic example of what would appear and one
+  example of what would stay quiet. Start with suggestions only. Show
+  precisely where monitoring runs. Today the external client owns the
+  watch, its permissions and its schedule.
+- **Catching up.** On return after a week, show the remaining decisions
+  once. A person can ignore the whole queue and start their day. Keep a
+  question about an existing task with that task. Multiple messages about
+  the same promise should give one current explanation.
+- **Taking over.** Let the person keep the idea, choose their own timing
+  and change the wording. Accepting a task should never also send the
+  email, invite attendees or enable monitoring. A separate request to
+  delegate execution needs its own scope and a result the person can check.
+- **Losing coverage.** Silence is useful only when people know what it
+  means. In a future source view distinguish a successful check with no
+  follow-ups from a disconnected or expired watch. Never infer successful
+  coverage from a helper connection or a timestamp on a suggestion.
+  Surface an interruption once when it could break a specific promise.
+- **Stopping.** Put pause, end date and stop beside the original request.
+  Explain what remains in drafts and in the external client. Preserve
+  saved tasks. Never imply that removing a Lorvex connection revokes an
+  assistant's access to other services.
+
+The first usability test should include doing nothing. Ask someone to
+plan their morning without clearing suggestions, then find a revised
+commitment and keep it without accepting the proposed time. A week later,
+can they explain what is being watched, undo a mistake and stop a watch?
+If they feel obliged to audit everything, adding more sources will make
+the product worse.
+
 ## Current contract
 
 The external client needs its own authorization and scheduler. Lorvex does
 not monitor sources. The helper offers a typed draft. It has no accept
 operation. [Proposals-only mode](../../apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
 gates the catalog and direct dispatch for a separately configured helper.
-It permits only proposal submission and clock context. A standard client
+It permits clock context, proposals, revisions and withdrawal of pending drafts with a receipt. A standard client
 can still use ordinary write tools. The launcher, other clients and any
 shell access remain outside this boundary.
 
@@ -70,6 +110,31 @@ shell access remain outside this boundary.
   retained for thirty calendar days. Ninety recent records bound the
   suppression ledger. These are initial noise and retention limits, not
   collection targets. A full queue refuses more offers without eviction.
+
+## What happens when the source changes
+
+A draft is a claim about what still needs doing. If the meeting goes
+online, a room booking is now noise. The assistant can withdraw it. If the
+person now owes the group a link, replace the pending draft in the same
+slot. The revised reason should explain the change. A user who edited the
+old title or notes can copy them out before closing the sheet. They never
+carry into the new task automatically.
+
+- A successful offer gives the caller a private, single-version receipt.
+  The stable reference identifies the work. It grants no editing power on
+  its own. The local ledger stores a hash of the receipt. A matching
+  request in the local retry cache can replay the original response.
+  Possession of both values authorizes the operation. Clients are not
+  authenticated identities. Do not rely on client names to protect drafts.
+- Replace the whole draft, including the reason. Preserve the original
+  expiry and position, rotate the receipt and the user-facing decision ID.
+  A late acceptance, dismissal or second revision only targets the old ID.
+  Validation errors leave the previous draft intact. When the work is
+  already covered, retire the redundant draft instead.
+- Withdrawal drops draft content and keeps the existing suppression
+  window. Neither withdrawal nor replacement can edit a saved task.
+  Older drafts without receipts expire normally. Only the person can
+  accept them. The agent never receives a list of pending decisions.
 
 ## When trust breaks
 
@@ -95,12 +160,10 @@ changes and batch jobs are outside this first Mac review surface.
 
 ## What a longer-running agent still needs
 
-1. **Withdraw stale evidence.** A stable reference currently suppresses
-   another offer. It cannot retract or revise one. Give the originating
-   client a way to retire its own unresolved offer when the source changes.
-   A replacement must invalidate any open confirmation of the previous
-   version. Never resurrect a dismissal. A new deadline on an existing
-   task needs a field comparison and a check for intervening user edits.
+1. **Propose changes to an existing task.** A new deadline after
+   acceptance needs a separate decision. Show the existing deadline and
+   the proposed one together, keep the planned day independent and detect
+   intervening edits. A receipt for a former draft never authorizes this.
 2. **Narrow authority.** Make the limited launcher option discoverable
    in setup. If a client needs to reconcile existing work, design a
    scoped lookup with pause and revocation per source. A repeating approval

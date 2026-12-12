@@ -49,7 +49,7 @@ struct MCPServerHostTests {
     let info = try result(sent.response(id: 0))
     #expect(info["instructions"] as? String == access.instructions)
     let tools = try #require(try result(sent.response(id: 2))["tools"] as? [[String: Any]])
-    #expect(tools.compactMap { $0["name"] as? String }.sorted() == ["get_session_context", "propose_task"])
+    #expect(tools.compactMap { $0["name"] as? String }.sorted() == ["get_session_context", "propose_task", "withdraw_task_proposal"])
     for id in [1, 3] {
       let denied = try result(sent.response(id: id))
       #expect(denied["isError"] as? Bool == true)

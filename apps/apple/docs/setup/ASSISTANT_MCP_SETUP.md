@@ -121,6 +121,37 @@ occurrence is suppressed for 30 calendar days, renewed on a decision.
 Treat `offered: false` as final. The helper exposes no acceptance tool.
 A standard connection can still create tasks. Only connect clients you trust.
 
+### Keep the pending suggestion current
+
+A successful `propose_task` returns `offered: true` and a private
+`revision_token` in structured content. Store the latest receipt and the
+reference together in the authorized client's private state. Use a fresh
+random idempotency key for each intended change. The local retry cache
+can replay the original response, including the receipt. Keep both keys
+out of task fields, shared files and conversation summaries.
+
+If the first demo moves to Friday and becomes a one-off, send a complete
+replacement to `propose_task`. Substitute the actual receipt for the
+placeholder.
+
+```json
+{
+  "reference": "demo-prep-v1",
+  "replaces_token": "<latest private receipt>",
+  "title": "Prepare the Friday demo",
+  "reason": "The team changed the demo to a single Friday session.",
+  "planned_date": "2027-01-08"
+}
+```
+
+Omitted fields clear, including the old repeat and checklist. Keep the new
+receipt. If the session is cancelled, use `withdraw_task_proposal` with
+`reference` and `revision_token`. The previous receipt no longer works.
+A skipped replacement or withdrawal is final. Do not infer the user's
+decision or try to recover a receipt by submitting a new suggestion.
+If the latest receipt is lost or the helper predates this feature, leave
+the decision to the user. There is no tool to enumerate private drafts.
+
 ### Limit a background connection to suggestions
 
 For a separate client that should only propose work, set this environment
@@ -136,10 +167,10 @@ A JSON server entry looks like this
 ```
 
 Restart that connection. Before providing any material, check that its
-tool list contains exactly `get_session_context` and `propose_task`.
-Use the former to check the connection in place of the preference read
+tool list contains exactly `get_session_context`, `propose_task` and
+`withdraw_task_proposal`. Use `get_session_context` to check the connection in place of the preference read
 above. It returns the current date, weekday, local time, time zone and
-working hours. The latter can report a skipped offer or a validation
+working hours. The proposal tools can report a skipped offer or a validation
 error, so the client may infer whether a proposed task or identifier
 already exists. It cannot list tasks, open notes, read memory, accept a
 draft or directly change tasks through this connection.

@@ -955,6 +955,7 @@
       "recurrence": "object{anchor:enum[completion,schedule],byday:array<string>,bymonth:array<integer>,bymonthday:array<integer>,bysetpos:array<integer>,count:integer,freq:enum[DAILY,MONTHLY,WEEKLY,YEARLY],interval:integer,until:string,wkst:enum[FR,MO,SA,SU,TH,TU,WE]}required[freq]",
       "reference": "string",
       "reminders": "array<string>",
+      "replaces_token": "string",
       "tags": "array<string>",
       "title": "string"
     },
@@ -1450,6 +1451,18 @@
     "required": [
       "habit_id",
       "reminder_time"
+    ]
+  },
+  "withdraw_task_proposal": {
+    "advertises_idempotency_key": true,
+    "properties": {
+      "idempotency_key": "string",
+      "reference": "string",
+      "revision_token": "string"
+    },
+    "required": [
+      "reference",
+      "revision_token"
     ]
   },
   "write_memory": {

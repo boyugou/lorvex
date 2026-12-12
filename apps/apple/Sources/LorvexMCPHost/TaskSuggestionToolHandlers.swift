@@ -35,10 +35,34 @@ extension ToolRegistry {
       }
     }
     let reminders = try StrictArgumentArray.optionalStrings(arguments["reminders"], field: "reminders")
-    let offered = try await coreBridge.mcpMutations.proposeTaskForMcp(
-      draft: draft, checklist: spec.checklistTexts, reminders: reminders ?? [], reason: reason, reference: reference)
+    let replacing = try StrictScalarArguments.optionalString(arguments["replaces_token"], field: "replaces_token")
+    if arguments["replaces_token"] != nil && (replacing?.isEmpty ?? true) {
+      return Self.errorResult(code: "validation", message: "Expected a replacement receipt.", toolName: "propose_task")
+    }
+    let token = try await coreBridge.mcpMutations.proposeTaskForMcp(
+      draft: draft, checklist: spec.checklistTexts, reminders: reminders ?? [], reason: reason, reference: reference,
+      replacing: replacing)
+    guard let token else {
+      return successResult(text: "Skipped. Do not retry.", value: .object(["offered": .bool(false)]))
+    }
     return successResult(
-      text: offered ? "Suggested on this Mac. No task created." : "Skipped. Do not retry.",
-      value: .object(["offered": .bool(offered)]))
+      text: "Suggested on this Mac. No task created. Keep revision_token private.",
+      value: .object(["offered": .bool(true), "revision_token": .string(token)]))
+  }
+
+  func withdrawProposalResult(arguments: [String: Value]) async throws -> CallTool.Result {
+    guard arguments.keys.allSatisfy({ DayPlanningToolCatalog.withdrawalProperties[$0] != nil }),
+      let reference = try StrictScalarArguments.optionalString(arguments["reference"], field: "reference"),
+      let token = try StrictScalarArguments.optionalString(arguments["revision_token"], field: "revision_token"),
+      !token.isEmpty
+    else {
+      return Self.errorResult(
+        code: "validation", message: "Supply only reference, revision_token and optionally idempotency_key.",
+        toolName: "withdraw_task_proposal")
+    }
+    let withdrawn = try await coreBridge.mcpMutations.withdrawTaskProposalForMcp(reference: reference, token: token)
+    return successResult(
+      text: withdrawn ? "Suggestion withdrawn. No task changed." : "Skipped. Do not retry.",
+      value: .object(["withdrawn": .bool(withdrawn)]))
   }
 }

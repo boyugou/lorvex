@@ -318,9 +318,12 @@ struct MCPResponseFencingSweepTests {
         "wins": Self.text("reviewWins"), "blockers": Self.text("reviewBlockers"),
         "learnings": Self.text("reviewLearnings"), "linked_task_ids": .array([.string(data.task)]),
       ])
-    _ = try await call(
+    let proposal = try await call(
       "propose_task", ["title": Self.text("suggestionTitle"), "reason": Self.text("suggestionReason"),
         "reference": Self.text("suggestionReference")])
+    let receipt = try #require(proposal?.objectValue?["revision_token"])
+    _ = try await call(
+      "withdraw_task_proposal", ["reference": Self.text("suggestionReference"), "revision_token": receipt])
     _ = try await call(
       "set_daily_briefing", ["date": .string(data.reviewDate), "briefing": Self.text("briefing")])
     _ = try await call(

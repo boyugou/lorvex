@@ -13,14 +13,16 @@ public enum TaskSuggestionRepo {
     public let payload: Data?
     let listID: String?
     let occurrence: String?
+    public let revisedOn: String?
   }
 
   private struct Seen: Codable {
     var day: String
     let dayStartUTC: String
-    let titleHash: String
+    var titleHash: String
     let referenceHash: String
     var pending: Card?
+    var revisionHash: String?
   }
 
   private static func load(_ db: Database) throws -> [Seen] {
@@ -77,11 +79,23 @@ public enum TaskSuggestionRepo {
     })
   }
 
+  public enum Offer: Equatable, Sendable {
+    case offered(Card)
+    case retired(String)
+    case skipped
+
+    public var card: Card? {
+      if case .offered(let card) = self { return card }
+      return nil
+    }
+  }
+
   public static func offer(
     _ db: Database, day: String, dayStartUTC: String, cutoff: String,
     title: String, reason: String, reference: String, payload: Data? = nil,
-    listID: String? = nil, occurrence: String? = nil
-  ) throws -> Card? {
+    listID: String? = nil, occurrence: String? = nil,
+    revisionToken: String? = nil, replacing: String? = nil
+  ) throws -> Offer {
     let title = try clean(title, field: "title", limit: 100)
     let reason = try clean(reason, field: "reason", limit: 160)
     let reference = try clean(reference, field: "reference", limit: 128)
@@ -93,21 +107,74 @@ public enum TaskSuggestionRepo {
     let titleHash = Sha256Checksum.hexDigest(Data(identity.utf8))
     let referenceHash = Sha256Checksum.hexDigest(Data(reference.utf8))
     var rows = try load(db).filter { $0.day >= cutoff }
+    let nextHash = revisionToken.map { Sha256Checksum.hexDigest(Data($0.utf8)) }
+    if let replacing {
+      guard let nextHash, let index = revisionIndex(rows, referenceHash: referenceHash, token: replacing),
+        let old = rows[index].pending, nextHash != rows[index].revisionHash
+      else { return .skipped }
+      let revised = Card(
+        id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: old.offeredOn,
+        payload: payload, listID: listID, occurrence: occurrence, revisedOn: day)
+      // Reuse the existing slot and expiry. Rotating the card ID also
+      // invalidates any open acceptance, edited acceptance or dismissal.
+      var candidate = rows[index]
+      candidate.pending = revised
+      candidate.titleHash = titleHash
+      candidate.revisionHash = nextHash
+      let collision = rows.indices.contains { $0 != index && rows[$0].titleHash == titleHash }
+      let covered = try duplicates(db, rows: [rows[index], candidate])
+      if collision || !covered.isEmpty {
+        // Either version is already covered. Never leave the old, now
+        // incorrect suggestion visible or revive a manual capture.
+        rows[index].pending = nil
+        rows[index].revisionHash = nil
+        try save(db, rows)
+        return .retired(old.id)
+      }
+      rows[index] = candidate
+      try save(db, rows)
+      return .offered(revised)
+    }
     guard rows.count < 90,
       !rows.contains(where: { $0.titleHash == titleHash || $0.referenceHash == referenceHash })
-    else { return nil }
+    else { return .skipped }
     let card = Card(
       id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: day,
-      payload: payload, listID: listID, occurrence: occurrence)
+      payload: payload, listID: listID, occurrence: occurrence, revisedOn: nil)
     rows.append(Seen(
-      day: day, dayStartUTC: dayStartUTC, titleHash: titleHash, referenceHash: referenceHash, pending: card))
+      day: day, dayStartUTC: dayStartUTC, titleHash: titleHash, referenceHash: referenceHash,
+      pending: card, revisionHash: nextHash))
     let taken = try duplicates(db, rows: rows)
     for i in rows.indices where rows[i].pending.map({ taken.contains($0.id) }) == true {
       rows[i].pending = nil
+      rows[i].revisionHash = nil
     }
-    guard !taken.contains(card.id), rows.compactMap(\.pending).count <= 12 else { return nil }
+    guard !taken.contains(card.id), rows.compactMap(\.pending).count <= 12 else { return .skipped }
     try save(db, rows)
-    return card
+    return .offered(card)
+  }
+
+  /// Only a holder of the most recent receipt can change a pending card.
+  /// Older cards without a receipt stay user-controlled.
+  private static func revisionIndex(_ rows: [Seen], referenceHash: String, token: String) -> Int? {
+    guard !token.isEmpty, token.utf8.count <= 128 else { return nil }
+    let hash = Sha256Checksum.hexDigest(Data(token.utf8))
+    return rows.firstIndex { $0.pending != nil && $0.referenceHash == referenceHash && $0.revisionHash == hash }
+  }
+
+  public static func withdraw(
+    _ db: Database, cutoff: String, reference: String, token: String
+  ) throws -> String? {
+    let reference = try clean(reference, field: "reference", limit: 128)
+    var rows = try load(db).filter { $0.day >= cutoff }
+    guard let index = revisionIndex(
+      rows, referenceHash: Sha256Checksum.hexDigest(Data(reference.utf8)), token: token)
+    else { return nil }
+    let id = rows[index].pending?.id
+    rows[index].pending = nil
+    rows[index].revisionHash = nil
+    try save(db, rows)
+    return id
   }
 
   public static func prune(_ db: Database, cutoff: String) throws {
@@ -137,6 +204,7 @@ public enum TaskSuggestionRepo {
     let original = rows[index]
     rows[index].pending = nil
     rows[index].day = day
+    rows[index].revisionHash = nil
     try save(db, rows)
     guard accept, try duplicates(db, rows: [original]).isEmpty else { return nil }
     return card

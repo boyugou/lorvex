@@ -2,7 +2,7 @@
 
 Status tags: `[SHIPPED]` = present and functional, `[PARTIAL]` = code present but incomplete or has known gaps, `[PLANNED]` = not yet built.
 
-MCP tool count: 123. Scoped calendar edit/delete tools are Apple-specific. Apple Swift is the only Apple ecosystem shipping line for macOS App Store, iOS, iPadOS, watchOS, CloudKit/iCloud, WidgetKit, and App Intents.
+MCP tool count: 124. Scoped calendar edit/delete tools are Apple-specific. Apple Swift is the only Apple ecosystem shipping line for macOS App Store, iOS, iPadOS, watchOS, CloudKit/iCloud, WidgetKit, and App Intents.
 
 ---
 
@@ -95,7 +95,7 @@ All tools are implemented in `LorvexMCPHost`. The host runs `SwiftLorvexCoreServ
 `get_list`, `get_lists`, `create_list`, `update_list`, `delete_list`, `archive_list`, `unarchive_list`, `reorder_lists`, `get_list_health_snapshot`, `list_all_tags`, `rename_tag`, `merge_tags`, `delete_tag`
 
 ### Day Planning Tools
-`propose_task`, `propose_daily_schedule`, `get_daily_schedule`, `save_daily_schedule`, `set_daily_briefing`
+`propose_task`, `withdraw_task_proposal`, `propose_daily_schedule`, `get_daily_schedule`, `save_daily_schedule`, `set_daily_briefing`
 
 ### Calendar Tools
 `create_calendar_event`, `batch_create_calendar_events`, `update_calendar_event`, `delete_calendar_event`, `edit_scoped_calendar_event`, `delete_scoped_calendar_event`, `search_calendar_events`, `get_calendar_timeline`, `export_calendar_ics`, `add_calendar_event_exception`, `remove_calendar_event_exception`, `link_task_to_event`, `unlink_task_from_event`, `link_task_to_provider_event`, `unlink_task_from_provider_event`, `get_linked_events_for_task`, `get_linked_tasks_for_event`

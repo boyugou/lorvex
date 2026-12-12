@@ -46,7 +46,8 @@ public struct MobileCalendarDayView: View {
   @State var isShowingCreateEvent = false
   @State var editingEvent: CalendarTimelineEvent?
   @State private var weekTasks: MobileCalendarWeekTasks?
-  @State private var pendingTask: LorvexTask?
+  @State private var overlap: MobileCalendarWeekOverlap?
+  @State private var pendingSelection: MobileCalendarWeekSelection?
   /// The deletion the grid is asking about, shared by every block and pill so
   /// one question shows at a time. Its ``MobileCalendarEventDeletion/Request/scope``
   /// is the page that raised it (``pageScope(startingOn:)``).
@@ -211,15 +212,16 @@ public struct MobileCalendarDayView: View {
     .sheet(isPresented: $isShowingCreateEvent) {
       MobileStoreCreateCalendarEventSheet(store: store, isPresented: $isShowingCreateEvent)
     }
-    .sheet(item: $weekTasks, onDismiss: {
-      // Push after the sheet leaves so dismissal cannot cover the detail.
-      guard let task = pendingTask else { return }
-      pendingTask = nil
-      openTask(task)
-    }) { day in
+    .sheet(item: $weekTasks, onDismiss: openSelection) { day in
       MobileCalendarWeekTaskSheet(store: store, day: day, calendar: calendar) { task in
-        pendingTask = task
+        pendingSelection = .task(task)
         weekTasks = nil
+      }
+    }
+    .sheet(item: $overlap, onDismiss: openSelection) { group in
+      MobileCalendarWeekOverlapSheet(store: store, group: group, calendar: calendar) { selection in
+        pendingSelection = selection
+        overlap = nil
       }
     }
     .sheet(item: $editingEvent) { event in
@@ -322,6 +324,20 @@ public struct MobileCalendarDayView: View {
 
   // MARK: Pager
 
+  private func openSelection() {
+    guard let pendingSelection else { return }
+    self.pendingSelection = nil
+    switch pendingSelection {
+    case .event(let event): openEvent(event)
+    case .task(let task): openTask(task)
+    }
+  }
+
+  private func openEvent(_ event: CalendarTimelineEvent) {
+    store.prepareCalendarDraft(for: event)
+    editingEvent = event
+  }
+
   private func openTask(_ task: LorvexTask) {
     store.cacheTasks([task])
     store.openTaskRouteOnCurrentStack(task.id)
@@ -343,16 +359,14 @@ public struct MobileCalendarDayView: View {
       calendar: calendar,
       productClock: productClock,
       onOpenDay: weekMode ? { day in openInDayMode(day) } : nil,
-      onTapEvent: { event in
-        store.prepareCalendarDraft(for: event)
-        editingEvent = event
-      },
+      onTapEvent: openEvent,
       deletion: MobileCalendarEventDeletion(
         pending: $eventPendingDeletion,
         deleteEvent: { await store.deleteCalendarEvent($0) },
         deleteScoped: { await store.deleteScopedCalendarEvent($0, scope: $1) },
         scope: pageScope(startingOn: startDate)),
       onOpenWeekTasks: { weekTasks = $0 },
+      onOpenOverlap: { overlap = $0 },
       onTapTask: openTask,
       onDropTask: { ref, day in
         Task { @MainActor in

@@ -548,6 +548,17 @@ that hides two items behind an extra hover.
   guidance, consulted 2026-12-12. Verify with the dense-week test in
   `CalendarWeekTests` and the strip sizing tests in
   `MobileCalendarAllDayStripLayoutTests`.
+- **Overlapping times.** In seven-day columns narrower than
+  `CalendarMetrics.compactLaneWidth`, give a connected group of overlapping
+  entries the width of its day. The count covers the group, including tasks,
+  even if only a few entries run at once. Keep the real start and end for
+  grouping and the grid's usual drawing height. Separate touching groups.
+  Use the stack symbol for overlapping plans and reserve overlapping squares
+  for copies of one meeting. Open one resizable list, dismiss it before
+  opening a detail, and keep the grid at its scroll position. Check
+  `MobileCalendarWeekOverlapTests` and run `WeekOverlapTests` with fresh
+  simulator sample data. See Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+  guidance, consulted 2026-12-12.
 - **Month and its agenda.** In a compact, upright layout the month heading
   folds the grid to one week. Keep the selected date, its marks and actions,
   and the agenda's reading position. Start folded at accessibility text sizes.

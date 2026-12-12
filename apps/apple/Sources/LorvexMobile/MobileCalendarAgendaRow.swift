@@ -20,7 +20,7 @@ struct MobileCalendarAgendaRow: View {
       // share one leading edge.
       Image(systemName: event.allDay || event.dayPart(on: dayKey) == .middleDay ? "sun.max" : "calendar")
         .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.primary.opacity(0.68))
         .opacity(isPast ? LorvexDesign.Palette.pastMarkOpacity : 1)
         .mobileTaskCircleFrame(isSquare: false)
         .accessibilityHidden(true)
@@ -28,11 +28,11 @@ struct MobileCalendarAgendaRow: View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(userContent: event.title)
           .font(LorvexDesign.Typography.primaryEmphasis)
-          .foregroundStyle(isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+          .foregroundStyle(isPast ? AnyShapeStyle(Color.primary.opacity(0.7)) : AnyShapeStyle(.primary))
           .lineLimitUnlessAccessibilitySize(2)
         Text(subtitle)
           .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Color.primary.opacity(0.72))
           .lineLimitUnlessAccessibilitySize(2)
       }
 
@@ -115,13 +115,13 @@ struct MobileCalendarAgendaTaskRow: View {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
             Text(userContent: task.title)
               .font(LorvexDesign.Typography.primaryEmphasis)
-              .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+              .foregroundStyle(isDormant ? AnyShapeStyle(Color.primary.opacity(0.7)) : AnyShapeStyle(.primary))
               .strikethrough(task.status.isResolved, color: .secondary)
               .lineLimitUnlessAccessibilitySize(2)
             if let subtitle = Self.subtitle(for: task, dayKey: dayKey, isBlocked: isBlocked) {
               Text(subtitle)
                 .font(LorvexDesign.Typography.secondaryText)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.primary.opacity(0.72))
                 .monospacedDigit()
                 .lineLimitUnlessAccessibilitySize(2)
             }

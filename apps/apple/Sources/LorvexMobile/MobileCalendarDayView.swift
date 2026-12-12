@@ -244,9 +244,12 @@ public struct MobileCalendarDayView: View {
       if showsWeekStrip {
         MobileCalendarWeekStripPager(
           visibleDate: visibleDate, today: today, calendar: calendar,
-          weekRange: (pageRange.lowerBound / 7)...(pageRange.upperBound / 7)
+          weekRange: (pageRange.lowerBound / 7)...(pageRange.upperBound / 7),
+          selectDay: { jump(to: $0) }
         ) { day in
-          jump(to: day)
+          MobileCalendarWeekStrip(visibleDate: day, today: today, calendar: calendar) {
+            jump(to: $0)
+          }
         }
         Divider()
       }

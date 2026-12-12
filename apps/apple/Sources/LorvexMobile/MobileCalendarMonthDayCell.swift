@@ -113,6 +113,8 @@ struct MobileCalendarMonthDayCell: View, Equatable {
       .background {
         if isSelected {
           Circle().fill(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            // The default blue is too light for a small white numeral.
+            .overlay { if isToday { Circle().fill(.black.opacity(0.22)) } }
         }
       }
       .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
@@ -121,7 +123,7 @@ struct MobileCalendarMonthDayCell: View, Equatable {
   private var numberStyle: AnyShapeStyle {
     if isSelected { return isToday ? AnyShapeStyle(.white) : AnyShapeStyle(.background) }
     if isToday { return AnyShapeStyle(.tint) }
-    return day.isCurrentMonth ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary)
+    return day.isCurrentMonth ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.primary.opacity(0.57))
   }
 
   // MARK: Marks

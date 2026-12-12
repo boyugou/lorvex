@@ -538,6 +538,14 @@ that hides two items behind an extra hover.
   hiding the rest of the title. In the mobile all-day strip, one continuous
   occurrence spans its visible day columns. Separate occurrences and scheduled
   tasks keep their own entries.
+- **Month and its agenda.** In a compact, upright layout the month heading
+  folds the grid to one week. Keep the selected date, its marks and actions,
+  and the agenda's reading position. Start folded at accessibility text sizes.
+  Page horizontally on the dates, scroll vertically in the agenda, and reset
+  the list to its first entry on a new date. Keep the full grid beside the
+  agenda when space allows. Check that the final row scrolls clear of the
+  tab bar and opens. See Apple's [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views)
+  and [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables).
 - **Right-to-left languages and numbers.** Every surface lays out mirrored
   under Arabic, so anything that points uses the semantic `forward` /
   `backward` SF Symbols (`chevron.forward`, `arrow.forward.to.line`,

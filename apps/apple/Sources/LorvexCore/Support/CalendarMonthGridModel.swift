@@ -166,6 +166,27 @@ public enum CalendarMonthGridModel {
     let monthStart = startOfMonth(containing: monthAnchor, calendar: calendar)
     let (gridStart, dayCount) = gridRange(
       forMonthContaining: monthAnchor, calendar: calendar, minimumWeeks: minimumWeeks)
+    return buildGrid(
+      from: gridStart, dayCount: dayCount, monthStart: monthStart, calendar: calendar,
+      events: events, tasks: tasks, dayKeyFor: dayKeyFor)
+  }
+
+  /// A folded month shows a single week. All seven days are peers, even
+  /// across a month boundary. Share the grid's event and task attribution.
+  public static func buildWeek(
+    containing day: Date, calendar: Calendar, events: [CalendarTimelineEvent],
+    tasks: [LorvexTask], dayKeyFor: (Date) -> String
+  ) -> [CalendarMonthGridDay] {
+    buildGrid(
+      from: CalendarGridModel.startOfWeek(containing: day, calendar: calendar),
+      dayCount: 7, monthStart: nil, calendar: calendar,
+      events: events, tasks: tasks, dayKeyFor: dayKeyFor)
+  }
+
+  private static func buildGrid(
+    from gridStart: Date, dayCount: Int, monthStart: Date?, calendar: Calendar,
+    events: [CalendarTimelineEvent], tasks: [LorvexTask], dayKeyFor: (Date) -> String
+  ) -> [CalendarMonthGridDay] {
     let dayDates: [Date] = (0..<dayCount).compactMap {
       calendar.date(byAdding: .day, value: $0, to: gridStart)
     }
@@ -200,7 +221,7 @@ public enum CalendarMonthGridModel {
       return CalendarMonthGridDay(
         date: date,
         dayKey: key,
-        isCurrentMonth: calendar.isDate(date, equalTo: monthStart, toGranularity: .month),
+        isCurrentMonth: monthStart.map { calendar.isDate(date, equalTo: $0, toGranularity: .month) } ?? true,
         events: dayEvents,
         scheduledTasks: tasksByKey[key] ?? [],
         timedTasks: dayTimed

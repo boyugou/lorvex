@@ -68,7 +68,7 @@ struct MobileCalendarWeekStrip: View {
 /// flight every week shows that weekday selected, so the strip previews where
 /// the day lands. Weeks count from the one containing `today`.
 @MainActor
-struct MobileCalendarWeekStripPager: View {
+struct MobileCalendarWeekStripPager<Strip: View>: View {
   let visibleDate: Date
   let today: Date
   let calendar: Calendar
@@ -76,20 +76,19 @@ struct MobileCalendarWeekStripPager: View {
   let weekRange: ClosedRange<Int>
   let selectDay: (Date) -> Void
 
+  @ViewBuilder let strip: (Date) -> Strip
   @State private var scrolledWeek: Int?
 
   var body: some View {
     ScrollView(.horizontal) {
       LazyHStack(spacing: 0) {
         ForEach(weekRange, id: \.self) { week in
-          MobileCalendarWeekStrip(
-            visibleDate: sameWeekday(inWeek: week), today: today, calendar: calendar, selectDay: selectDay
-          )
-          .containerRelativeFrame(.horizontal)
-          // The weeks beside the visible one are only there to be swiped to,
-          // each with its own copy of the selected weekday. VoiceOver reaches
-          // the visible week alone, and moves weeks with its scroll gesture.
-          .accessibilityHidden(week != visibleWeek)
+          strip(sameWeekday(inWeek: week))
+            .containerRelativeFrame(.horizontal)
+            // The weeks beside the visible one are only there to be swiped to,
+            // each with its own copy of the selected weekday. VoiceOver reaches
+            // the visible week alone, and moves weeks with its scroll gesture.
+            .accessibilityHidden(week != visibleWeek)
         }
       }
       .scrollTargetLayout()

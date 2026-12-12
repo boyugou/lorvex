@@ -68,6 +68,35 @@ func mobileStoreReviewDayStaysOnAPastDayTheUserChose() async throws {
   #expect(store.selectedReviewDate == pastDay)
 }
 
+/// The clock changed while the user was editing a win. A checkpointed
+/// draft is just as important as a dirty one: focus belongs to its date.
+@MainActor
+@Test(arguments: [false, true])
+func mobileReviewKeepsWritingOnTheFocusedDayAcrossMidnight(alreadySaved: Bool) async throws {
+  let (store, core) = try await makeRolloverStore()
+  await store.loadDailyReviewDraft()
+  let day = store.selectedReviewDate
+  store.focusedJournalDate = day
+  store.dailyReviewDraft.wins = "A first step"
+  if alreadySaved { #expect(await store.flushDailyReviewDraftIfNeeded()) }
+
+  try await rollToTheNextDay(store, core)
+
+  let today = store.logicalTodayString
+  #expect(today > day)
+  #expect(store.selectedReviewDate == day)
+  #expect(store.selectedReviewDayIsEditable)
+  #expect(store.reviewDraftDate == day)
+  #expect(store.dailyReviewDraft.wins == "A first step")
+  #expect(try await core.loadDailyReview(date: day)?.wins == "A first step")
+  store.dailyReviewDraft.wins += " and a second"
+  await store.returnReviewToToday()
+  #expect(store.selectedReviewDate == today)
+  #expect(store.dailyReviewDraft.wins.isEmpty)
+  #expect(try await core.loadDailyReview(date: today) == nil)
+  #expect(try await core.loadDailyReview(date: day)?.wins == "A first step and a second")
+}
+
 /// Text typed on the last day and not yet saved is written to that day before
 /// the page moves on, so it is neither lost nor attached to the new day.
 @MainActor

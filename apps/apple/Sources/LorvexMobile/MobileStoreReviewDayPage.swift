@@ -6,7 +6,6 @@ struct MobileStoreReviewDayPage: View {
   @Bindable var store: MobileStore
   let openEvent: (CalendarTimelineEvent) -> Void
   @FocusState private var focusedField: Field?
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var requestedField: Field?
   @State private var nextAutosave: ContinuousClock.Instant?
   /// The active habits as they stood on the reviewed day.
@@ -85,12 +84,14 @@ struct MobileStoreReviewDayPage: View {
     }
     .onChange(of: store.dailyReviewDraft.mood) { flush() }
     .onChange(of: store.dailyReviewDraft.energy) { flush() }
-    .onChange(of: focusedField) { old, _ in
+    .onChange(of: focusedField) { old, current in
+      store.focusedJournalDate = current == nil ? nil : store.reviewDraftDate
       if let old {
         if requestedField == old { requestedField = nil }
         flush()
       }
     }
+    .onDisappear { store.focusedJournalDate = nil }
     .onDisappear { flush() }
     .onChange(of: store.selectedReviewDate) {
       nextAutosave = nil
@@ -248,7 +249,7 @@ struct MobileStoreReviewDayPage: View {
     if editable {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         journalEditor
-        ratingEditor
+        MobileReviewRatings(mood: $store.dailyReviewDraft.mood, energy: $store.dailyReviewDraft.energy)
       }
     } else if let review = store.dailyReview, review.date == store.selectedReviewDate, review.hasJournalContent {
       LorvexJournalEntryBody(review: review, feeling: Copy.feelWord, energy: Copy.energyWord)
@@ -348,12 +349,15 @@ struct MobileStoreReviewDayPage: View {
             Image(systemName: "checkmark")
           }
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Color.primary.opacity(0.72))
+          .frame(minWidth: 28, minHeight: 28)
           .accessibilityElement(children: .ignore)
+          .accessibilityAddTraits(.isStaticText)
           .accessibilityLabel(saved)
           .accessibilityIdentifier("review.daily.saved")
         }
       }
+      .frame(minHeight: 28)
       note(
         Copy.notePrompt, label: Copy.noteLabel, text: $store.dailyReviewDraft.summary, field: .summary,
         id: "review.daily.summary")
@@ -410,88 +414,12 @@ struct MobileStoreReviewDayPage: View {
     }
   }
 
-  private var ratingEditor: some View {
-    let layout = dynamicTypeSize >= .xxLarge
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
-      : AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.s))
-    return layout {
-      ratingMenu(Copy.feelLabel, symbol: "face.smiling", tint: LorvexDesign.Palette.mood, value: $store.dailyReviewDraft.mood,
-        dotLabel: Copy.feelDot, word: Copy.feelWord, identifier: "review.daily.mood")
-      ratingMenu(Copy.energyLabel, symbol: "bolt", tint: LorvexDesign.Palette.energy, value: $store.dailyReviewDraft.energy,
-        dotLabel: Copy.energyDot, word: Copy.energyWord, identifier: "review.daily.energy")
-    }
-    .fixedSize(horizontal: false, vertical: true)
-  }
-
-  private func ratingMenu(
-    _ label: String, symbol: String, tint: Color, value: Binding<Int?>,
-    dotLabel: @escaping (Int) -> String, word: @escaping (Int) -> String, identifier: String
-  ) -> some View {
-    let add = String(localized: "common.add", defaultValue: "Add", table: "Localizable", bundle: MobileL10n.bundle)
-    let selected = value.wrappedValue
-    return Menu {
-      ForEach(1...5, id: \.self) { level in
-        Button {
-          value.wrappedValue = level
-        } label: {
-          if selected == level {
-            Label(word(level), systemImage: "checkmark")
-          } else {
-            Text(word(level))
-          }
-        }
-        .accessibilityValue(dotLabel(level))
-        .accessibilityAddTraits(selected == level ? .isSelected : [])
-        .accessibilityIdentifier("\(identifier).\(level)")
-      }
-      if selected != nil {
-        Divider()
-        Button {
-          value.wrappedValue = nil
-        } label: {
-          Label(String(localized: "common.clear", defaultValue: "Clear", table: "Localizable", bundle: MobileL10n.bundle),
-            systemImage: "xmark")
-        }
-        .accessibilityIdentifier("\(identifier).clear")
-      }
-    } label: {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        Image(systemName: symbol)
-          .symbolVariant(selected == nil ? .none : .fill)
-          .foregroundStyle(selected == nil ? LorvexDesign.Palette.neutral : tint)
-          .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Text(label).font(LorvexDesign.Typography.tertiaryText).foregroundStyle(.secondary)
-          HStack(spacing: LorvexDesign.Spacing.xs) {
-            Text(selected.map(word) ?? add)
-              .font(LorvexDesign.Typography.primaryEmphasis)
-              .foregroundStyle(selected == nil ? Color.accentColor : .primary)
-            Image(systemName: "chevron.down").font(.caption2).foregroundStyle(.secondary)
-          }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-      .padding(.horizontal, LorvexDesign.Spacing.m)
-      .padding(.vertical, LorvexDesign.Spacing.s)
-      .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity, alignment: .leading)
-      .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
-      .contentShape(Rectangle())
-    }
-    .menuOrder(.fixed)
-    .buttonStyle(.plain)
-    .accessibilityLabel(label)
-    .accessibilityValue(selected.map { [word($0), dotLabel($0)].joined(separator: ", ") } ?? add)
-    .accessibilityIdentifier(identifier)
-    .sensoryFeedback(.selection, trigger: selected)
-  }
-
   /// A written field keeps its name above it, since its placeholder is gone.
   private func labeled(_ label: String, @ViewBuilder field: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       Text(label)
         .font(LorvexDesign.Typography.pageLabel)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.primary.opacity(0.72))
         .accessibilityHidden(true)
       field()
     }
@@ -503,7 +431,7 @@ struct MobileStoreReviewDayPage: View {
   private func note(
     _ prompt: String, label: String, text: Binding<String>, field: Field, id: String
   ) -> some View {
-    TextField(prompt, text: text, axis: .vertical)
+    TextField(prompt, text: text, prompt: Text(prompt).foregroundColor(.primary.opacity(0.60)), axis: .vertical)
       .font(LorvexDesign.Typography.primaryText)
       .lineLimit(field == .summary ? 2...12 : 1...8)
       .frame(minHeight: 44, alignment: .topLeading)

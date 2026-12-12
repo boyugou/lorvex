@@ -32,38 +32,62 @@ final class ReviewRatingTests: XCTestCase {
     XCTAssertTrue(mood.waitForExistence(timeout: 12))
     XCTAssertGreaterThanOrEqual(mood.frame.height, 44)
     XCTAssertGreaterThanOrEqual(energy.frame.height, 44)
-    XCTAssertEqual(mood.frame.minY, energy.frame.minY, accuracy: 1)
-    XCTAssertEqual(mood.frame.height, energy.frame.height, accuracy: 1)
+    XCTAssertGreaterThanOrEqual(energy.frame.minY, mood.frame.maxY)
+    for level in 1...5 {
+      let face = app.buttons["review.daily.mood.quick.\(level)"]
+      let charge = app.buttons["review.daily.energy.quick.\(level)"]
+      XCTAssertTrue(face.exists && charge.exists)
+      XCTAssertEqual(face.frame.midX, charge.frame.midX, accuracy: 1)
+      for shortcut in [face, charge] {
+        XCTAssertGreaterThanOrEqual(shortcut.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(shortcut.frame.height, 44)
+      }
+    }
 
     // The note should reach storage while the keyboard is still up.
     let note = app.textFields["review.daily.summary"]
     note.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+    let beforeSave = note.frame.minY
     note.typeText("Leave room for a walk. ")
     let editedNote = try XCTUnwrap(note.value as? String)
     XCTAssertTrue(editedNote.contains("Leave room for a walk."))
     let saved = app.descendants(matching: .any).matching(identifier: "review.daily.saved").firstMatch
     XCTAssertTrue(saved.waitForExistence(timeout: 8))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
+    XCTAssertEqual(note.frame.minY, beforeSave, accuracy: 1)
     launchReview(app)
     XCTAssertTrue(note.waitForExistence(timeout: 8))
     XCTAssertEqual(note.value as? String, editedNote.trimmingCharacters(in: .whitespacesAndNewlines))
 
-    choose("Good", in: mood, app: app)
-    choose("Low", in: energy, app: app)
+    // The shortcuts must act without opening a menu. Starting from a known
+    // state also exercises changing and removing a previous choice.
+    let good = app.buttons["review.daily.mood.quick.4"]
+    let low = app.buttons["review.daily.energy.quick.2"]
+    choose("Okay", in: mood, app: app)
+    choose("Steady", in: energy, app: app)
+    let origin = good.frame.origin
+    good.tap()
+    low.tap()
+    expectRating("Good", in: mood)
+    expectRating("Low", in: energy)
+    XCTAssertTrue(good.isSelected && low.isSelected)
+    XCTAssertEqual(good.frame.origin, origin)
     capture(app, "Feeling and energy below the journal")
     launchReview(app)
     expectRating("Good", in: mood)
     expectRating("Low", in: energy)
 
-    choose("Clear", in: energy, app: app)
+    low.tap()
+    XCTAssertFalse(low.isSelected)
     choose("Great", in: mood, app: app)
-    expectRating("Add", in: energy)
+    expectRating("Select", in: energy)
     capture(app, "One rating cleared")
 
     app.launchArguments = base + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
     launchReview(app)
     expectRating("Great", in: mood)
-    expectRating("Add", in: energy)
+    expectRating("Select", in: energy)
     XCTAssertGreaterThanOrEqual(energy.frame.minY, mood.frame.maxY)
     for _ in 0..<4 where !energy.isHittable { app.swipeUp() }
     capture(app, "Two controls at accessibility text size")
@@ -78,8 +102,8 @@ final class ReviewRatingTests: XCTestCase {
     choose("Clear", in: energy, app: app)
     choose("Clear", in: mood, app: app)
     launchReview(app)
-    expectRating("Add", in: mood)
-    expectRating("Add", in: energy)
+    expectRating("Select", in: mood)
+    expectRating("Select", in: energy)
     capture(app, "Unrated journal")
   }
 
@@ -99,8 +123,8 @@ final class ReviewRatingTests: XCTestCase {
     let week = app.buttons["Week"].firstMatch
     let hasOtherContent = (note.value as? String).map { !$0.isEmpty && $0 != note.placeholderValue } == true
       || app.textFields["review.daily.blockers"].exists || app.textFields["review.daily.learnings"].exists
-      || (app.buttons["review.daily.mood"].value as? String) != "Add"
-      || (app.buttons["review.daily.energy"].value as? String) != "Add"
+      || (app.buttons["review.daily.mood"].value as? String) != "Select"
+      || (app.buttons["review.daily.energy"].value as? String) != "Select"
     if field.exists {
       clearJournalText(field, in: app)
       note.tap()

@@ -2,13 +2,19 @@ import SwiftUI
 
 /// Pictorial cues accompany the words on a journal scale. Neither meaning nor
 /// selection depends on a color. The parent button supplies the spoken value.
-struct LorvexRatingMark: View {
+public struct LorvexRatingMark: View {
   let kind: LorvexRatingScale.Illustration
   let level: Int
   let selected: Bool
   @Environment(\.colorSchemeContrast) private var contrast
 
-  var body: some View {
+  public init(kind: LorvexRatingScale.Illustration, level: Int, selected: Bool) {
+    self.kind = kind
+    self.level = level
+    self.selected = selected
+  }
+
+  public var body: some View {
     Canvas { context, size in
       // The entire drawing uses a 28-point square, including the inset around it.
       context.scaleBy(x: size.width / 28, y: size.height / 28)

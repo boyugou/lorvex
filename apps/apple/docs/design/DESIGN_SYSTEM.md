@@ -161,11 +161,13 @@ Rules that follow from the table:
   `.secondary` or `.tertiary` inside it compounds: a count beside the title
   would measure about 2.3:1 and a fold chevron about 1.3:1.
 
-- Review ratings offer five named choices. The Mac journal pairs each word
-  with an expression for mood or a battery level for energy. Touch surfaces
-  show the number. A checkmark and tint indicate the selection. Choosing it
-  again clears the rating. Both questions move above their choices together
-  when either scale needs the space or the reader uses large text.
+- Review ratings offer five named choices. An expression represents mood
+  and a battery represents energy. On Mac, each picture has a caption.
+  On iPhone and iPad, the chosen word sits by the question and a border
+  marks the selected picture. The word opens a menu with the five names
+  and a checkmark beside the answer. Choosing a picture again clears the
+  rating. Both questions move above their choices together when either
+  scale needs the space or the reader uses large text.
 
 - A button that is a plain row in a `List` or `Form` states its color for the
   whole row, because SwiftUI colors the title from state it never applies to
@@ -664,6 +666,23 @@ The second pass restores the regular title weight to fit more text and
 separates the control labels from their icon tints. On an iPhone SE, a
 recognized time put the list below the keyboard. Moving the destination
 row above Notes keeps it within reach.
+
+### 2026-12-11 · Daily check-in on iPhone and iPad
+
+Two menus made recording both answers take four taps. A single card with
+two rows of pictures takes two taps and keeps the menu for anyone who
+prefers words. It costs about one task row at normal phone width. Keep
+the reading order of the two answers consecutive for VoiceOver. Follow
+Apple’s [button guidance](https://developer.apple.com/design/human-interface-guidelines/buttons)
+and [accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+with at least 44 points per touch target. Compare the sample journal in
+`.build/daybook/before` and `.build/daybook/v1`. The first pass gave both
+empty answers a prominent Add action. The second gives them quieter text,
+measures the full set of words before arranging the rows and separates
+the saved indicator from the editable fields. At midnight a simulator run
+lost the insertion point in Wins when the journal switched dates. Keep
+the active entry editable on its original day while Today moves on. An
+idle journal still follows the day change.
 
 ## 8. The calm page grammar
 

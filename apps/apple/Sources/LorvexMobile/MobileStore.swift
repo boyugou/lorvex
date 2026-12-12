@@ -25,6 +25,9 @@ public final class MobileStore {
   public internal(set) var dailyReview: DailyReviewEntry?
   public internal(set) var selectedReviewDate: String
   var editingPastReviewDate: String?
+  /// Only the day with an active insertion point can hold an automatic
+  /// day change. A user choosing another date always wins.
+  @ObservationIgnored var focusedJournalDate: String?
   @ObservationIgnored var reviewDaySelectionID = 0
   /// A dated link must reveal its entry even when it points to the already-selected day.
   var reviewLinkPresentationID = 0

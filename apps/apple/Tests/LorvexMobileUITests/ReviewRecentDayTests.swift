@@ -63,8 +63,17 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(back.waitForExistence(timeout: 8))
     note.tap()
     note.typeText(yesterdaysNote)
-    app.buttons["review.daily.energy"].tap()
-    app.buttons["Steady"].firstMatch.tap()
+    // The keyboard can cover the second row after a longer entry. Finish
+    // typing, then choose a different value even on a prefilled day.
+    app.buttons["review.daily.keyboardDone"].tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+    let full = app.buttons["review.daily.energy.quick.5"]
+    for _ in 0..<3 where !full.isHittable { app.swipeUp() }
+    XCTAssertTrue(full.isHittable)
+    let (level, word) = full.isSelected ? (2, "Low") : (5, "Full")
+    let choice = app.buttons["review.daily.energy.quick.\(level)"]
+    choice.tap()
+    XCTAssertTrue(choice.isSelected)
     capture("Yesterday in the journal")
     back.tap()
     expectText(note, contains: todaysNote)
@@ -74,8 +83,8 @@ final class ReviewRecentDayTests: XCTestCase {
     let savedRow = app.buttons.matching(NSPredicate(format:
       "identifier BEGINSWITH %@ AND value CONTAINS %@", "review.week.day.", yesterdaysNote)).firstMatch
     XCTAssertTrue(savedRow.waitForExistence(timeout: 10), app.debugDescription)
-    XCTAssertTrue((savedRow.value as? String)?.contains("Steady") == true)
-    XCTAssertTrue((savedRow.value as? String)?.contains("Energy 3 of 5") == true)
+    XCTAssertTrue((savedRow.value as? String)?.contains(word) == true)
+    XCTAssertTrue((savedRow.value as? String)?.contains("Energy \(level) of 5") == true)
     XCTAssertGreaterThanOrEqual(savedRow.frame.height, 44)
     XCTAssertFalse(app.staticTexts["A quiet week."].exists)
     capture("Both entries in the weekly journal")
@@ -84,7 +93,7 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(edit.waitForExistence(timeout: 8))
     edit.tap()
     expectText(note, contains: yesterdaysNote)
-    XCTAssertTrue(app.buttons["review.daily.energy"].value.debugDescription.contains("Steady"))
+    XCTAssertTrue(app.buttons["review.daily.energy"].value.debugDescription.contains(word))
     openReview(app)
     expectText(note, contains: todaysNote)
     header.tap()

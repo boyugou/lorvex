@@ -3857,8 +3857,11 @@ The **Review** workspace opens on today's review, one page per day:
   you skipped that day is left out of the list and of the count of habits you
   kept.
 - On iPhone and iPad, **How did it feel?** and **Energy** sit below the note.
-  Tap either one to choose a rating. Its menu also offers **Clear** once rated.
-  On Mac, select a word on either scale, or select it again to clear it.
+  Tap a face for your mood or a battery for your energy. Tap a different
+  picture to change your answer, or the same one to clear it. For the names
+  of all five choices, tap **Select** or your answer. The menu also offers
+  **Clear** once rated. On Mac, select a word on either scale, or select it
+  again to clear it.
 - **Tomorrow** shows the next day while you review today. All-day events
   come first. Timed work and meetings follow in clock order, with untimed
   tasks at the end. On Mac, this preview appears when tomorrow has plans. Expand it to see more than three rows.
@@ -3869,7 +3872,8 @@ The **Review** workspace opens on today's review, one page per day:
 On iPhone and iPad, tap the date at the top of **Review → Day** to choose
 **Yesterday** or another of the previous seven dates. You can start an entry
 there even if that day was blank. Pause while writing to see **Saved** beside
-**Note**. **Return to Today** brings back today’s entry. Tasks and habits in an
+**Note**. If midnight passes while you’re typing, the entry keeps its date
+and you can finish writing. **Return to Today** brings back today’s entry. Tasks and habits in an
 earlier mobile review show the day’s context while you write.
 
 Select a date in the weekly journal to read its writing and ratings. On mobile,

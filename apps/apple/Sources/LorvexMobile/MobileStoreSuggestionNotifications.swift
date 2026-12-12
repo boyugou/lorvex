@@ -50,14 +50,16 @@
     /// ever constructing a scene. Reopen before consulting the ticket.
     func restoreSuggestionReceiver() {
       guard sharedReview == nil, !isDataImportRunning, !DatabaseSuspension.isSuspended else { return }
+      var candidate = try? reopenReview?()
       #if targetEnvironment(simulator)
-        guard let service = core as? SwiftLorvexCoreService,
-          let session = try? SharedSuggestionReview.reopenPreview(store: service),
-          let receiver = session.receiver,
-          defaults.string(forKey: Self.revokedReceiverKey) != session.alertScope else { return }
-        sharedReview = session
-        suggestionAlertMode = receiver.alerts
+        if reopenReview == nil, let service = core as? SwiftLorvexCoreService {
+          candidate = try? SharedSuggestionReview.reopenPreview(store: service)
+        }
       #endif
+      guard let session = candidate, let receiver = session.receiver,
+        defaults.string(forKey: Self.revokedReceiverKey) != session.alertScope else { return }
+      sharedReview = session
+      suggestionAlertMode = receiver.alerts
     }
 
     private static let revokedReceiverKey = "proposal-revoked-receiver-v1"

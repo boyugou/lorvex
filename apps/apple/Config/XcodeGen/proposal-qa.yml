@@ -1,0 +1,58 @@
+# Generate separately from project.yml. The receiver has a distinct
+# identity, no App Group, no extensions and no ordinary app entry point.
+include:
+  - path: Config/XcodeGen/project.yml
+    relativePaths: false
+targets:
+  LorvexCloudSync:
+    settings:
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DEBUG LORVEX_PROPOSAL_QA
+  LorvexMobile:
+    settings:
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DEBUG LORVEX_PROPOSAL_QA
+  LorvexProposalReceiver:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/LorvexMobileApp/ProposalReceiverApp.swift
+      - path: Sources/LorvexMobileApp/LorvexMobileAppDelegate.swift
+      - path: Sources/LorvexMobileApp/BackgroundDatabaseWork.swift
+    dependencies:
+      - target: LorvexCore
+      - target: LorvexCloudSync
+      - target: LorvexMobile
+      - target: LorvexSystemIntents
+      - target: LorvexMarkdownUI
+      - target: LorvexWidgetKitSupport
+      - package: LorvexAppleCore
+        product: LorvexDomain
+      - package: LorvexAppleCore
+        product: LorvexStore
+      - package: LorvexAppleCore
+        product: LorvexWorkflow
+      - package: LorvexAppleCore
+        product: LorvexSync
+      - package: GRDB
+        product: GRDB
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lorvex.apple.proposalqa
+        CODE_SIGN_ENTITLEMENTS: $(SRCROOT)/../../Config/QA/ProposalReceiver.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: $(SRCROOT)/../../Config/QA/Info.plist
+        ENABLE_DEBUG_DYLIB: NO
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DEBUG LORVEX_PROPOSAL_QA
+schemes:
+  LorvexProposalReceiver:
+    build:
+      targets:
+        LorvexProposalReceiver: all
+    run:
+      config: Debug

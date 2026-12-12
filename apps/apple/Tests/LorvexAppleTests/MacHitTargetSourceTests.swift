@@ -19,16 +19,18 @@ private func matchCount(_ pattern: String, in text: String) throws -> Int {
 @Test(
   "A small icon button on a Mac row is clickable over its whole frame, not only over its glyph",
   arguments: [
-    ("MemoryEntryRow.swift", 2),
-    ("HabitMomentumCard.swift", 2),
+    ("MemoryEntryRow.swift", 16),
+    ("HabitMomentumCard.swift", 24),
   ])
-func smallIconButtonFramesCarryAContentShape(file: String, buttons: Int) throws {
+func smallIconButtonFramesCarryAContentShape(file: String, side: Int) throws {
   let text = try macViewSource(file)
-  let framed = #"\.frame\(width: 1[68], height: 1[68]\)"#
-  let shaped = framed + #"\s*\.contentShape\(Rectangle\(\)\)"#
+  let framed = #"\.frame\(width: \#(side), height: \#(side)\)"#
+  // A decorative background inside the button label must not shrink the
+  // rectangular hit target to the glyph or to the background circle.
+  let shaped = framed + #"\s*(?:\.background\([^\n]+\)\s*)?\.contentShape\(Rectangle\(\)\)"#
 
-  #expect(try matchCount(framed, in: text) == buttons)
-  #expect(try matchCount(shaped, in: text) == buttons)
+  #expect(try matchCount(framed, in: text) == 2)
+  #expect(try matchCount(shaped, in: text) == 2)
 }
 
 @Test("The Lists catalog card opens its list from its padding, not only from its text")

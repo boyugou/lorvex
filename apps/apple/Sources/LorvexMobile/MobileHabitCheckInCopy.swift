@@ -6,6 +6,17 @@ import LorvexCore
 /// standing once its plan is met, the count behind a ring, and what a tap on the
 /// ring does, for VoiceOver.
 enum MobileHabitCheckInCopy {
+  static func periodTitle(_ period: HabitRhythmStrip.Granularity) -> String {
+    switch period {
+    case .day:
+      String(localized: "habits.detail.today", defaultValue: "Today", table: "Localizable", bundle: MobileL10n.bundle)
+    case .week:
+      String(localized: "habits.detail.this_week", defaultValue: "This Week", table: "Localizable", bundle: MobileL10n.bundle)
+    case .month:
+      String(localized: "habits.detail.this_month", defaultValue: "This Month", table: "Localizable", bundle: MobileL10n.bundle)
+    }
+  }
+
   /// A period whose plan is met: "Done today", "Done this week", or "Done this
   /// month".
   static func periodDone(_ period: HabitRhythmStrip.Granularity) -> String {
@@ -50,6 +61,10 @@ enum MobileHabitCheckInCopy {
   static func ringValue(for habit: LorvexHabit, basis: LorvexHabitCheckIn.Basis) -> String {
     if habit.isSkipped { return MobileHabitSkipCopy.skippedToday }
     guard basis == .period else { return habit.todayProgressText }
+    return periodValue(for: habit)
+  }
+
+  static func periodValue(for habit: LorvexHabit) -> String {
     let period = HabitPeriodProgress.period(for: habit)
     let progress = habit.periodProgress
     if progress.isComplete { return periodDone(period) }

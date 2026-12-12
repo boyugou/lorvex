@@ -799,6 +799,30 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · Reading the habit list on iPhone and iPad
+
+1. Keep the user's order and put totals above the rows. Each habit counts
+   once, under the period its ring measures. Hide totals during search and
+   selection. For a weekly quota, one segment represents a credited day.
+   A check inside a partly filled ring means the person logged today and
+   can undo it. A full green ring means the period is complete.
+2. The first header inherited a muted section color twice. Give counts
+   primary contrast and use the same ink for cues and period labels as for
+   small task metadata. Align counts in a second column when the periods
+   need separate lines. At accessibility sizes give the icon's space to
+   the name and let it wrap without a line limit.
+3. Test all three periods together at the largest accessibility size.
+   The first grid overlapped the navigation title and first habit in a
+   section header. Let the summary take its intrinsic height and stack
+   separate rows with trailing counts when the single line does not fit.
+
+Checked Apple's [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
+and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+guidance. Open `lorvex://tab/habits` with sample data, then add the stress
+fixture for all three periods. Compare `.build/habitlist/buildbefore`,
+`.build/habitlist/build1` and `.build/habitlist/final`. Run `HabitCatalogTests`
+to check both directions of a tap and entry into selection mode.
+
 ### 2026-12-12 · Correcting a habit on iPhone and iPad
 
 1. Opening a habit should answer “Did I log yesterday?” before asking for

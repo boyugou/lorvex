@@ -130,14 +130,7 @@ private struct MobileHabitMomentumPanel: View {
   /// The period the ring counts over, named plainly: "Today" for a daily habit
   /// or any per-day target, "This Week" or "This Month" for the longer cadences.
   private var periodTitle: String {
-    switch HabitPeriodProgress.period(for: habit) {
-    case .day:
-      String(localized: "habits.detail.today", defaultValue: "Today", table: "Localizable", bundle: MobileL10n.bundle)
-    case .week:
-      String(localized: "habits.detail.this_week", defaultValue: "This Week", table: "Localizable", bundle: MobileL10n.bundle)
-    case .month:
-      String(localized: "habits.detail.this_month", defaultValue: "This Month", table: "Localizable", bundle: MobileL10n.bundle)
-    }
+    MobileHabitCheckInCopy.periodTitle(HabitPeriodProgress.period(for: habit))
   }
 
   /// The three stats as columns at their own widths, with the width left over

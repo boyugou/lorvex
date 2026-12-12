@@ -3,11 +3,8 @@ import SwiftUI
 
 /// The Habits screen's compact catalog: a row per active habit that matches
 /// the search, an empty state while no habit is active, and the search's
-/// no-results row while none match. The screen's navigation title names the
-/// list, so the section draws no header of its own. Each row can move one
-/// place in the manual order, except while a search narrows the list: the
-/// habits between the ones shown are hidden, so a move there would be
-/// ambiguous.
+/// no-results row while none match. The header totals each period outside search.
+/// Search hides intervening rows, so only the full list offers moves.
 struct MobileStoreHabitsSection: View {
   let habits: [LorvexHabit]
   let isMutating: Bool
@@ -56,7 +53,10 @@ struct MobileStoreHabitsSection: View {
           )
         }
       }
-      // No inline "New Habit" row — the toolbar ＋ is the single add affordance.
+    } header: {
+      if !LorvexCatalogSearch.isFiltering(searchQuery) {
+        MobileHabitCatalogHeader(habits: habits)
+      }
     }
   }
 }
@@ -70,7 +70,7 @@ struct MobileHabitRowMoves {
   let moveDown: () -> Void
 }
 
-/// One habit in the Habits list: icon tile, name, today's progress, the
+/// One habit in the Habits list: icon tile, name, period progress, the
 /// milestone line, and the trailing completion ring. Tapping the row opens
 /// the habit's detail. Skip Today (Undo Skip once skipped) and Edit ride the
 /// leading swipe and Delete (confirmed) and Archive the trailing one; the

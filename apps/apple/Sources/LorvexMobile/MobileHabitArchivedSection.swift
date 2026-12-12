@@ -39,6 +39,7 @@ struct MobileHabitArchivedSection: View {
             Spacer(minLength: 0)
             MobileFoldChevron(isExpanded: !isCollapsed)
           }
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
           .textCase(nil)
           .contentShape(Rectangle())
         }
@@ -55,7 +56,7 @@ struct MobileHabitArchivedSection: View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       MobileIconTile(symbol: habit.tileSymbol, tint: LorvexDesign.Palette.neutral, size: 30)
       Text(userContent: habit.name)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
         .lineLimit(2)
         .frame(maxWidth: .infinity, alignment: .leading)
       Button(MobileHabitArchiveCopy.restore) { restore(habit) }

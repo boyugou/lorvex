@@ -50,4 +50,24 @@ struct MobileHabitSummaryLayoutTests {
     #expect(narrow.width <= 100)
     #expect(narrow.height > roomy.height)
   }
+
+  @Test("Mixed period labels stack at sidebar width and with larger text")
+  func catalogHeaderWraps() {
+    var weekly = habit
+    weekly.id = "h2"
+    weekly.frequencyType = "times_per_week"
+    weekly.perPeriodTarget = 3
+    var monthly = habit
+    monthly.id = "h3"
+    monthly.frequencyType = "monthly"
+    let header = MobileHabitCatalogHeader(habits: [habit, weekly, monthly])
+    let roomy = renderedSize(header, width: 600)
+    let narrow = renderedSize(header, width: 210)
+    #expect(roomy.width > 210)
+    #expect(narrow.width <= 210)
+    #expect(narrow.height > roomy.height)
+    let accessible = renderedSize(header.dynamicTypeSize(.accessibility5), width: 270)
+    #expect(accessible.width <= 270)
+    #expect(accessible.height > roomy.height)
+  }
 }

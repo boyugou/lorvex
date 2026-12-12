@@ -29,13 +29,10 @@ struct HabitsWorkspaceView: View {
   }
 
   var body: some View {
-    // Group once per render: the header and the grid both read the grouping,
-    // so deriving it twice would repeat that work for nothing.
     let habits = store.orderedHabits
     let groups = habitGroups(habits)
     return VStack(spacing: 0) {
-      HabitsWorkspaceHeader(
-        stats: HabitsWorkspaceStats(habits: habits, onTrack: onTrackByHabitID(habits)))
+      HabitsWorkspaceHeader(stats: HabitCatalogProgress(habits: habits))
       Divider()
 
       ScrollView {
@@ -97,16 +94,6 @@ struct HabitsWorkspaceView: View {
     .sheet(isPresented: $isShowingCreateHabit) {
       CreateHabitSheet(store: store, isPresented: $isShowingCreateHabit)
     }
-  }
-
-  /// Whether each visible habit meets its current period's plan, keyed by id,
-  /// so the header summary and per-cadence stats share this one pass.
-  ///
-  /// "On track" means meeting the current period's plan (today for daily, this
-  /// week / month for weekly / monthly), so the figure is honest across cadences
-  /// rather than treating every habit as a daily task.
-  private func onTrackByHabitID(_ habits: [LorvexHabit]) -> [LorvexHabit.ID: Bool] {
-    Dictionary(uniqueKeysWithValues: habits.map { ($0.id, HabitPeriodProgress.current(habit: $0).isComplete) })
   }
 
   @ViewBuilder

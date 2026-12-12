@@ -96,17 +96,16 @@ struct HabitSkipPresentationTests {
     done.id = "done"
     var weeklySkipped = habit(frequencyType: "weekly", isSkipped: true)
     weeklySkipped.id = "weekly-skipped"
-    let stats = HabitsWorkspaceStats(
-      habits: [open, skipped, done, weeklySkipped],
-      onTrack: [open.id: false, done.id: true, skipped.id: false, weeklySkipped.id: false])
+    let stats = HabitCatalogProgress(
+      habits: [open, skipped, done, weeklySkipped])
     #expect(
       stats.buckets == [
-        .init(cadence: .daily, completed: 1, total: 2),
-        .init(cadence: .weekly, completed: 0, total: 1),
+        .init(period: .day, completed: 1, total: 2),
+        .init(period: .week, completed: 0, total: 1),
       ])
 
     var onlySkipped = habit(isSkipped: true)
     onlySkipped.id = "only"
-    #expect(HabitsWorkspaceStats(habits: [onlySkipped], onTrack: [:]).buckets.isEmpty)
+    #expect(HabitCatalogProgress(habits: [onlySkipped]).buckets.isEmpty)
   }
 }

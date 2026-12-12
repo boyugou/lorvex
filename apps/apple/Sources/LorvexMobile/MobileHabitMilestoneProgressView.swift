@@ -104,7 +104,7 @@ struct MobileHabitMilestoneProgressView: View {
   private func compactValue(wraps: Bool) -> some View {
     Text(valueLabel)
       .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
-      .foregroundStyle(.secondary)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
       .lineLimit(wraps ? nil : 1)
       .fixedSize(horizontal: !wraps, vertical: true)
   }
@@ -115,7 +115,7 @@ struct MobileHabitMilestoneProgressView: View {
         metric: milestone.metric, next: milestone.nextMilestone, frequencyType: frequencyType)
     )
     .font(LorvexDesign.Typography.tertiaryText.monospacedDigit())
-    .foregroundStyle(.secondary)
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
     .lineLimit(1)
     .fixedSize()
   }

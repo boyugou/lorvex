@@ -47,8 +47,9 @@ struct MobileHabitCatalogRow: View {
           tint: habit.isCompleteForPeriod ? LorvexDesign.Palette.done : habit.tileTint,
           size: 32,
           isComplete: habit.isCompleteForPeriod,
+          symbol: habit.isCompleteToday ? "checkmark" : nil,
           isSkipped: habit.isSkipped,
-          segments: habit.ringSegments
+          segments: habit.periodProgress.required
         )
         .accessibilityHidden(true)
       }

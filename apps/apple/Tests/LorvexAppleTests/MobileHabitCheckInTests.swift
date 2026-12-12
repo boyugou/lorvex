@@ -95,4 +95,32 @@ struct MobileHabitCheckInTests {
     #expect(MobileHabitCheckInCopy.periodDone(.week) == "Done this week")
     #expect(MobileHabitCheckInCopy.periodDone(.month) == "Done this month")
   }
+
+  @Test("The catalog shows the period behind a ring alongside any cue or skip")
+  func captionFollowsPeriod() {
+    var swim = Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 1)
+    swim.cue = "Before work"
+    #expect(MobileHabitSummary.caption(for: swim) == "1 of 3 this week · Before work")
+    let skipped = Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 1, isSkipped: true)
+    #expect(MobileHabitSummary.caption(for: skipped) == "Skipped today · 1 of 3 this week")
+    #expect(MobileHabitSummary.caption(for: Self.habit(freq: "monthly", met: 1)) == "Done this month")
+  }
+
+  @Test("The header counts habits, not check-ins, and follows the period shown on each row")
+  func progressSeparatesPlans() {
+    let met = Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 3)
+    let partial = Self.habit(freq: "times_per_week", perPeriodTarget: 3, today: 1, met: 1)
+    let dailyCount = Self.habit(freq: "weekly", target: 3, today: 2)
+    let monthly = Self.habit(freq: "monthly", met: 1)
+    var archived = Self.habit(today: 1)
+    archived.archived = true
+    let habits = [monthly, partial, met, dailyCount, archived, Self.habit(isSkipped: true)]
+    #expect(HabitCatalogProgress(habits: habits).buckets == [
+      .init(period: .day, completed: 0, total: 1),
+      .init(period: .week, completed: 1, total: 2),
+      .init(period: .month, completed: 1, total: 1),
+    ])
+    #expect([monthly, partial, met, dailyCount].filter(\.offersCompleteToday) == [dailyCount])
+    #expect([monthly, partial, met, dailyCount].filter(\.offersResetToday) == [partial, dailyCount])
+  }
 }

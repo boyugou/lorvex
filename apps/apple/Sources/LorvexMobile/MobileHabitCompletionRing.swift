@@ -59,9 +59,9 @@ struct MobileHabitCompletionRing: View {
         tint: isComplete ? LorvexDesign.Palette.done : habit.tileTint,
         size: size,
         isComplete: isComplete,
-        symbol: showsSymbol ? habit.tileSymbol : nil,
+        symbol: showsSymbol ? habit.tileSymbol : (habit.isCompleteToday ? "checkmark" : nil),
         isSkipped: habit.isSkipped,
-        segments: habit.ringSegments
+        segments: basis == .period ? habit.periodProgress.required : habit.ringSegments
       )
       .reduceMotionPop(isActive: pulse)
       .padding(tapOutset)
@@ -71,7 +71,7 @@ struct MobileHabitCompletionRing: View {
     // The layout keeps the ring's own size; the tap target reaches `tapOutset`
     // past it on every side.
     .padding(-tapOutset)
-    .disabled(isMutating)
+    .disabled(isMutating || checkIn == .none)
     .lorvexSensoryFeedback(.success, trigger: pulse) { _, now in now }
     .accessibilityLabel(MobileHabitCheckInCopy.ringLabel(for: habit, action: checkIn))
     .accessibilityValue(MobileHabitCheckInCopy.ringValue(for: habit, basis: basis))

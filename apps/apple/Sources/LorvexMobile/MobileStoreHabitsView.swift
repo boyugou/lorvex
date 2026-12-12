@@ -42,6 +42,7 @@ public struct MobileStoreHabitsView: View {
             ? String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
             : String(localized: "habits.batch.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle))
       }
+      .tint(.primary)
       // "Done" (batch mode) must never disable — it is the only way out; only
       // "Select" is gated on there being habits to select (unfiltered, so a
       // no-match search doesn't hide the entry point).
@@ -233,6 +234,10 @@ public struct MobileStoreHabitsView: View {
           }
         }
         // No inline "New Habit" row — the toolbar ＋ is the single add affordance.
+      } header: {
+        if !isBatchSelecting && !isFilteringHabits {
+          MobileHabitCatalogHeader(habits: allActiveHabits)
+        }
       }
       if !isBatchSelecting {
         archivedSection
@@ -365,14 +370,14 @@ public struct MobileStoreHabitsView: View {
   private var incompleteBatchHabitIDs: [LorvexHabit.ID] {
     allActiveHabits
       .filter { batchSelectedHabitIDs.contains($0.id) }
-      .filter { $0.completionsToday < $0.targetCount }
+      .filter(\.offersCompleteToday)
       .map(\.id)
   }
 
   private var completedBatchHabitIDs: [LorvexHabit.ID] {
     allActiveHabits
       .filter { batchSelectedHabitIDs.contains($0.id) }
-      .filter { $0.completionsToday > 0 }
+      .filter(\.offersResetToday)
       .map(\.id)
   }
 

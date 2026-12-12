@@ -15,7 +15,7 @@ final class AppStore {
   // load token, or workday preference must not invalidate every task row.
   let todayStorage = AppStoreTodayStorage()
   var dailyReviewStorage = AppStoreDailyReviewStorage()
-  var listsStorage = AppStoreListsStorage()
+  let listsStorage = AppStoreListsStorage()
   let calendarStorage = AppStoreCalendarStorage()
   var calendarDuplicateGrouping: CalendarDuplicateGrouping {
     didSet {
@@ -27,7 +27,7 @@ final class AppStore {
   var calendarDraftStorage = AppStoreCalendarDraftStorage()
   var taskDetailStorage = AppStoreTaskDetailStorage()
   let taskWorkspaceStorage = AppStoreTaskWorkspaceStorage()
-  var habitsStorage = AppStoreHabitsStorage()
+  let habitsStorage = AppStoreHabitsStorage()
   var memoryStorage = AppStoreMemoryStorage()
   var syncReportsStorage = AppStoreSyncReportsStorage()
 

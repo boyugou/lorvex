@@ -1,10 +1,13 @@
 import Foundation
 import LorvexCore
+import Observation
 
 /// Holds runtime state for the habits domain: the loaded habit catalog, draft
 /// fields for creating a new habit, and a per-habit detail cache (completion
 /// history + stats) keyed by habit ID for expanded rows.
-struct AppStoreHabitsStorage {
+@MainActor
+@Observable
+final class AppStoreHabitsStorage {
   var habits: HabitCatalogSnapshot?
   /// Archived habits, loaded on demand for the restore surface. Empty until the
   /// habits workspace appears (kept separate from the active `habits` catalog).
@@ -53,7 +56,7 @@ struct AppStoreHabitsStorage {
   /// by a habit card's Edit command, cleared by the inspector once focused.
   var habitNameFocusRequest: LorvexHabit.ID?
 
-  mutating func reset() {
+  func reset() {
     habits = nil
     archivedHabits = []
     archivedHabitsLoaded = false

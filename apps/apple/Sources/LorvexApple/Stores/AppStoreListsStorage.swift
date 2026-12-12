@@ -1,9 +1,12 @@
 import Foundation
 import LorvexCore
+import Observation
 
 /// Holds runtime state for the lists domain: the loaded catalog, the selected
 /// list and its detail snapshot, and the new-list name/description drafts.
-struct AppStoreListsStorage {
+@MainActor
+@Observable
+final class AppStoreListsStorage {
   var lists: ListCatalogSnapshot?
   /// Lists retired via archive: hidden from the main Lists section but kept,
   /// with all their tasks, so completed history stays under the list's name.
@@ -36,7 +39,7 @@ struct AppStoreListsStorage {
     var color: String?
   }
 
-  mutating func reset() {
+  func reset() {
     lists = nil
     archivedLists = nil
     selectedListID = nil

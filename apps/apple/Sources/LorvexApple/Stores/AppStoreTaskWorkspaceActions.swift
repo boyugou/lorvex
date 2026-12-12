@@ -95,7 +95,7 @@ extension AppStore {
 
   func setTaskWorkspaceVisibleOrderedTaskIDs(_ ids: [LorvexTask.ID]) {
     taskWorkspaceStorage.visibleOrderedTaskIDs = ids
-    taskWorkspaceStorage.selectedTaskIDs.formIntersection(Set(ids))
+    keepTaskWorkspaceSelection(within: ids)
   }
 
   func taskWorkspaceHasMore(status: TaskWorkspaceSection) -> Bool {
@@ -387,11 +387,21 @@ extension AppStore {
   }
 
   private func pruneTaskWorkspaceSelection() {
-    let validIDs = Set(
-      taskWorkspaceAllTasks.filter { task in
+    guard !taskWorkspaceStorage.selectedTaskIDs.isEmpty else { return }
+    keepTaskWorkspaceSelection(
+      within: taskWorkspaceAllTasks.filter { task in
         taskWorkspaceStorage.listScopeID == nil || task.listID == taskWorkspaceStorage.listScopeID
       }.map(\.id))
-    taskWorkspaceStorage.selectedTaskIDs.formIntersection(validIDs)
+  }
+
+  /// Drops selected ids outside `ids`. Runs after every reload, so it writes
+  /// only when an id goes: an in-place change to the set would redraw every
+  /// row each time.
+  private func keepTaskWorkspaceSelection(within ids: [LorvexTask.ID]) {
+    let selected = taskWorkspaceStorage.selectedTaskIDs
+    guard !selected.isEmpty else { return }
+    let kept = selected.intersection(ids)
+    if kept.count != selected.count { taskWorkspaceStorage.selectedTaskIDs = kept }
   }
 
   private func appendTaskWorkspacePage(_ page: TaskWorkspacePage, status: TaskWorkspaceSection) {

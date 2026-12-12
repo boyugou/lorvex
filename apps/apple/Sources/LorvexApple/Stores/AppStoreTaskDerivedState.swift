@@ -53,10 +53,13 @@ extension AppStore {
   }
 
   /// Drop selected ids that Today no longer shows, after a change took tasks
-  /// off the list.
+  /// off the list. Runs after every reload, so it writes only when an id
+  /// goes: an in-place change to the set would redraw every row each time.
   func pruneTodaySelection() {
-    let visibleIDs = Set(todayOrderedTasks.map(\.id))
-    todayStorage.selectedTaskIDs.formIntersection(visibleIDs)
+    let selected = todayStorage.selectedTaskIDs
+    guard !selected.isEmpty else { return }
+    let kept = selected.intersection(todayOrderedTasks.map(\.id))
+    if kept.count != selected.count { todayStorage.selectedTaskIDs = kept }
   }
 
   func toggleTodayTaskBatchSelection(_ id: LorvexTask.ID) {

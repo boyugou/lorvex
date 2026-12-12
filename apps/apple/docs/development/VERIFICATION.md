@@ -130,6 +130,7 @@ them on an otherwise idle Mac; the numbers are from a debug build.
 | `PerformanceBenchmarks.swift` | guardrails with a threshold each: `AppStore.refresh` over a seeded in-memory store, the widget projector, export, MCP dispatch, Spotlight documents | `LORVEX_BENCH=1 script/verify_swift.sh --filter benchmark` |
 | core `LorvexBenchmarks` | the core's reads, writes, search, and sync apply at 1,000 and 10,000 tasks | `cd core && LORVEX_BENCH=1 swift test -j 4 --filter LorvexBenchmarks` |
 | `ResponsivenessTests` (iOS UI tests) | in the simulator, over the sample day with the stress content: launch time to a responsive first frame (XCTest's launch metric), and the late frames and long stretches of main-thread work while flinging each main screen, switching tabs, opening a task, and opening capture | `script/ios_sim_responsiveness.sh --optimized <outdir> [test …]` |
+| Mac frame probe (`--ui-preview`) | on the Mac, in a visible window over the sample day: the late frames and the stretches of main-thread work while switching workspaces, hiding and showing the sidebar, opening and closing the task inspector, completing and reopening a task, and adding one, on Today or another workspace | `script/macos_responsiveness.sh <outdir> [scenario …]` |
 
 The app drives each interaction itself and measures it: with the DEBUG
 launch argument `-lorvexFrameProbe <scenario>:<label>`,
@@ -154,6 +155,38 @@ derived data folder; without it the app is a debug build, whose views run
 several times slower than a tester's. The simulator runs at 60 Hz on the
 Mac's processor, so its numbers rank screens against each other rather than
 predict a phone's.
+
+The Mac probe measures the main window the same way. With the DEBUG launch
+argument `-uiPreviewFrameProbe <scenario>[:<workspace>]` beside `--ui-preview`,
+the app opens the preview window, brings it in front without activating the
+app, closes the window its own scene opened at launch, drives one scenario
+(`workspaces`, `sidebar`, `inspector`, `complete`, `capture`) through the
+store and the split view, and prints one `FRAMEPROBE` line per step;
+`script/macos_responsiveness.sh` builds with the optimizer on, runs each
+scenario in a process of its own, and prints the median and the worst of every
+measure. A step is the 0.7 s after its action. `response_ms` is the first
+unbroken stretch of main-thread work from the action on, during which nothing
+new is drawn; `busy_ms` and `worst_busy_ms` are the total and the longest
+stretch of main-thread work, counted from the run loop waking to its next wait
+so that layout and the Core Animation commit are inside it; `late_frames` and
+`worst_frame_ms` are the display-link gaps beyond one and a half refresh
+intervals and the longest gap. The window has to be on screen: a covered
+window draws no frames, and the script fails a run that reports `visible=0`.
+The numbers are the Mac's own, at its display's refresh rate (`hz`), and they
+rise when anything else is building or testing on the Mac, so compare two
+builds by running them in turn. A step that awaits the store first
+(`complete`, `capture`) reports a `response_ms` near zero, because the main
+thread is free while the write runs; read its `worst_busy_ms` and
+`worst_frame_ms` instead. The `tasks` scenarios run with the History section
+open, as the preview window shows that workspace.
+
+A `--ui-preview` run has two main windows unless one is closed: the window the
+app's scene opens at launch and the preview window, both drawing the same
+store, so each change to the store is laid out twice. The frame probe closes
+the first. `-uiPreviewResponse` on the tour keeps both and needs neither on
+screen; it reports main-thread CPU and the largest gap between timer ticks,
+which rank changes against each other but are neither frame times nor one
+window's cost.
 
 To see what that main-thread work is, launch the installed app with a test's
 arguments through `xcrun simctl launch`, then record it with

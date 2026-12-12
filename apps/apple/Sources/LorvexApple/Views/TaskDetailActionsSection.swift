@@ -14,28 +14,39 @@ extension TaskDetailView {
   /// All three wear one face (``InspectorActionChip``), as tall as each other,
   /// so the row reads as one set of controls.
   func headerActions(task: LorvexTask) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      if store.selectedTaskCanStart || store.selectedTaskCanPause {
-        startToggle(task: task)
+    let showsStart = store.selectedTaskCanStart || store.selectedTaskCanPause
+    return ViewThatFits(in: .horizontal) {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        if showsStart { startToggle(task: task) }
+        remainingActions(task: task)
       }
-      if !task.status.isResolved {
-        deferButton
+      // At the narrowest inspector width, a long translation can push
+      // the overflow menu out of reach. Keep both verbs readable.
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        if showsStart { startToggle(task: task) }
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          remainingActions(task: task)
+        }
       }
-      Spacer(minLength: 0)
-      moreActionsMenu(task: task)
     }
     // Each chip fills the row's height, which is the tallest chip's.
     .fixedSize(horizontal: false, vertical: true)
     .accessibilityIdentifier("task.detail.header.actions")
   }
 
+  @ViewBuilder
+  private func remainingActions(task: LorvexTask) -> some View {
+    if !task.status.isResolved { deferButton }
+    Spacer(minLength: 0)
+    moreActionsMenu(task: task)
+  }
+
   /// Whether the task is started, as a toggle that states where it stands:
   /// "Start" on an open task, and the accent "Started" on a started one,
   /// which pauses it when clicked.
   ///
-  /// Tinted rather than filled: a solid accent button is the panel's strongest
-  /// signal, and being started is a state, not the thing to do here. The
-  /// off-state label is a verb so the control explains itself before it is used.
+  /// Start matches the primary action on Today. Once running, the
+  /// capsule shows the active state and offers Pause on click.
   ///
   /// While a task the task waits on is unfinished
   /// (``AppStore/startIsHeldUp(for:)``), Start stays in place but is
@@ -54,11 +65,11 @@ extension TaskDetailView {
       }
     } label: {
       InspectorActionChip(
-        systemImage: isStarted ? "play.fill" : "play",
+        systemImage: isStarted ? "pause.fill" : "play.fill",
         title: isStarted
           ? String(localized: "task.row.started", defaultValue: "Started", table: "Localizable", bundle: LorvexL10n.bundle)
           : String(localized: "task.action.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle),
-        isActive: isStarted)
+        isActive: isStarted, isPrimary: !isStarted && !isUnavailable)
     }
     .buttonStyle(.plain)
     .disabled(isUnavailable)

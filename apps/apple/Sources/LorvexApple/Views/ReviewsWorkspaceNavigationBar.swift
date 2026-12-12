@@ -185,16 +185,16 @@ struct ReviewModePicker: View {
   @Binding var mode: ReviewMode
 
   var body: some View {
-    Picker(selection: $mode) {
-      Text(String(localized: "reviews.mode.daily", defaultValue: "Daily", table: "Localizable", bundle: LorvexL10n.bundle))
-        .tag(ReviewMode.daily)
-      Text(String(localized: "reviews.mode.weekly", defaultValue: "Weekly", table: "Localizable", bundle: LorvexL10n.bundle))
-        .tag(ReviewMode.weekly)
-    } label: {
-      Text(String(localized: "reviews.mode.picker", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle))
+    WorkspaceModeControl(selection: $mode, options: ReviewMode.allCases,
+      label: String(localized: "reviews.mode.picker", defaultValue: "Review",
+                    table: "Localizable", bundle: LorvexL10n.bundle)) { option in
+      switch option {
+      case .daily:
+        String(localized: "reviews.mode.daily", defaultValue: "Daily", table: "Localizable", bundle: LorvexL10n.bundle)
+      case .weekly:
+        String(localized: "reviews.mode.weekly", defaultValue: "Weekly", table: "Localizable", bundle: LorvexL10n.bundle)
+      }
     }
-    .pickerStyle(.segmented)
-    .labelsHidden()
     .accessibilityIdentifier("reviews.mode.picker")
   }
 }

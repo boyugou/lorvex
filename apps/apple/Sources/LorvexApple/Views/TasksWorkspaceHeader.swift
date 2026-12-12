@@ -90,9 +90,19 @@ struct TasksReviewOptionsMenu: View {
         queuePriority
       }
     } label: {
-      Label(label, systemImage: systemImage)
-        .labelStyle(.titleAndIcon)
+      HStack(spacing: LorvexDesign.Spacing.sm) {
+        Image(systemName: systemImage)
+          .foregroundStyle(priorityFilter == nil || isTableMode ? Color.secondary : LorvexDesign.Palette.accent)
+        Text(label)
+        Image(systemName: "chevron.down")
+          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+          .foregroundStyle(.secondary)
+      }
+      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
     }
+    .menuStyle(.button)
+    .menuIndicator(.hidden)
+    .buttonStyle(WorkspaceToolbarButtonStyle())
     .help(label)
     .accessibilityLabel(label)
     .accessibilityIdentifier("tasks.header.viewOptions")

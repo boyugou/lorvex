@@ -241,7 +241,7 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), 'LorvexProgressBar(value: completionFraction)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), 'ProgressView(value: completionFraction)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), 'completionFraction'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), '.lorvexInsetPanel(padding: LorvexDesign.Spacing.s)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), '.workspaceWritingSurface(focused: newStepFocused)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), 'LorvexDesign.Typography.tertiaryText'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), '.layoutPriority(1)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailChecklistSection.swift'), '.frame(minWidth: 0, maxWidth: .infinity)'),
@@ -273,8 +273,8 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), '104'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), 'hasNotes ? 104 : 38'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), 'minHeight: editorMinHeight'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), '.background(.quaternary.opacity(0.10)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), '.stroke(.separator.opacity(0.16), lineWidth: 0.5)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), '.workspaceWritingSurface(focused: writing)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/QuickAddRow.swift'), '.workspaceWritingSurface(focused: isFocused)'),
     # --- macOSTaskDetailListAndTagsAreSeparateEditors ---
     # The List row opens a native menu of the lists; the Tags row opens its own
     # picker. The two never share one editor again.

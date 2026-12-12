@@ -52,7 +52,7 @@ struct LorvexDateChip: View {
         Button { isPresented = true } label: {
           Image(systemName: "calendar")
         }
-        .buttonStyle(CalendarToolbarButtonStyle())
+        .buttonStyle(WorkspaceToolbarButtonStyle())
         .help(chipTitle)
       case .toolbarRange:
         Button {
@@ -71,7 +71,7 @@ struct LorvexDateChip: View {
               .accessibilityHidden(true)
           }
         }
-        .buttonStyle(CalendarToolbarButtonStyle())
+        .buttonStyle(WorkspaceToolbarButtonStyle())
         .help(chipTitle)
       }
     }

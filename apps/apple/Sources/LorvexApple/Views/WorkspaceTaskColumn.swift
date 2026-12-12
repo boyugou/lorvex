@@ -176,6 +176,7 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
 
         Text(title)
           .font(LorvexDesign.Typography.screenTitle)
+          .foregroundStyle(Color.primary)
           .lineLimit(1)
           .layoutPriority(1)
 
@@ -187,7 +188,8 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
       // line rather than a blank gap.
       if !subtitle.isEmpty {
         Text(subtitle)
-          .font(LorvexDesign.Typography.tertiaryText)
+          .font(LorvexDesign.Typography.secondaryText)
+          .padding(.leading, icon == nil ? 0 : WorkspaceHeaderTitleMetrics.glyphColumnWidth + LorvexDesign.Spacing.s)
           .foregroundStyle(.secondary)
           .lineLimit(1)
           .accessibilityIdentifier(subtitleAccessibilityIdentifier ?? "\(accessibilityIdentifier).subtitle")

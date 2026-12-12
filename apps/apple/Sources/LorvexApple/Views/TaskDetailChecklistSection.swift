@@ -40,43 +40,45 @@ extension TaskDetailView {
         }
 
         HStack(spacing: LorvexDesign.Spacing.s) {
-          // A ghosted, non-interactive circle aligns the new-item field with the
-          // rows below and reads as a not-yet-created item (you can't toggle a
-          // step that doesn't exist yet).
-          Image(systemName: "circle")
-            .foregroundStyle(.tertiary)
+          Image(systemName: "plus")
+            .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
+            .foregroundStyle(LorvexDesign.Palette.accent)
+            .frame(width: 14)
             .accessibilityHidden(true)
-          TextField(
-            String(localized: "task_detail.checklist.new_placeholder", defaultValue: "New checklist item", table: "Localizable", bundle: LorvexL10n.bundle),
-            text: $store.taskDetailNewChecklistText
-          )
+          let placeholder = String(localized: "task_detail.checklist.new_placeholder",
+            defaultValue: "New checklist item", table: "Localizable", bundle: LorvexL10n.bundle)
+          TextField(placeholder, text: $store.taskDetailNewChecklistText,
+            prompt: Text(verbatim: placeholder).foregroundColor(.secondary))
             .font(LorvexDesign.Typography.primaryText)
             .textFieldStyle(.plain)
             .frame(minWidth: 0, maxWidth: .infinity)
             .layoutPriority(1)
+            .focused($newStepFocused)
             .accessibilityLabel(String(localized: "task_detail.checklist.new_a11y", defaultValue: "New checklist item", table: "Localizable", bundle: LorvexL10n.bundle))
             .onSubmit {
               Task { await store.addChecklistItemToSelectedTask() }
             }
-          Button {
-            Task { await store.addChecklistItemToSelectedTask() }
-          } label: {
-            Label(
-              String(localized: "task_detail.checklist.add", defaultValue: "Add", table: "Localizable", bundle: LorvexL10n.bundle),
-              systemImage: "plus"
-            )
+          if !store.taskDetailNewChecklistText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Button {
+              Task { await store.addChecklistItemToSelectedTask() }
+            } label: {
+              Label(String(localized: "task_detail.checklist.add", defaultValue: "Add",
+                           table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "return")
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .fixedSize()
+            .help(String(localized: "task_detail.checklist.add_help", defaultValue: "Add checklist item",
+                         table: "Localizable", bundle: LorvexL10n.bundle))
           }
-          .labelStyle(.iconOnly)
-          .controlSize(.small)
-          .buttonStyle(.bordered)
-          .fixedSize()
-          .help(String(localized: "task_detail.checklist.add_help", defaultValue: "Add checklist item", table: "Localizable", bundle: LorvexL10n.bundle))
-          .disabled(
-            store.taskDetailNewChecklistText.trimmingCharacters(in: .whitespacesAndNewlines)
-              .isEmpty
-          )
         }
-        .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
+        .frame(minHeight: 24)
+        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .padding(.vertical, LorvexDesign.Spacing.sm)
+        .workspaceWritingSurface(focused: newStepFocused)
+        .contentShape(Rectangle())
+        .onTapGesture { newStepFocused = true }
         .accessibilityIdentifier(totalCount == 0 ? "task.detail.checklist.emptyInput" : "task.detail.checklist.newRow")
 
         if task.checklistItems.isEmpty {
@@ -135,11 +137,9 @@ private struct ChecklistItemRow: View {
   @State private var isHovering = false
   @State private var isDropTargeted = false
 
-  /// Every item row carries the same nested-group fill, so the checklist reads
-  /// as a list of rows rather than loose text under the new-item field.
-  /// Completion is stated by the check and the text colour, not by the fill.
   private var rowFill: Color {
-    isHovering ? LorvexDesign.Palette.hoverFill : LorvexDesign.Palette.insetFill
+    if isFieldFocused { return LorvexDesign.Palette.card }
+    return isHovering ? LorvexDesign.Palette.hoverFill : .clear
   }
 
   var body: some View {

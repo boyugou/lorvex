@@ -38,9 +38,9 @@ or seven notifications make the assistant a second job.
 Today is for execution. All Tasks is for organization. Both can open one
 private queue on Mac. Adding a global assistant tab, a second inbox badge,
 a feed of observations or a prompt for every signal would make reading the
-assistant part of the day's work. A notification might be justified only
-by a specific, opted-in, time-sensitive instruction. Background suggestions
-never trigger one.
+assistant part of the day's work. Current Mac suggestions never trigger a notification. The proposed
+[cross-device experience](PROPOSAL_DELIVERY.md) separates sharing from alerts
+and reserves interruptions for explicitly enabled suggestions.
 
 ## The relationship over time
 
@@ -249,8 +249,8 @@ to test, including behaviors the external runner and Lorvex do not yet share.
    “stop suggesting this kind of work”
    before learning a lasting preference. A dismissal is ambiguous.
 4. **Cross-device review.** Syncing private inferences by default would
-   change the privacy promise. A future opt-in design needs duplicate-safe
-   acceptance from two offline devices and deletion of rejected evidence.
+   change the privacy promise. The [delivery design](PROPOSAL_DELIVERY.md) covers opt-in,
+   concurrent decisions, stale notifications and deletion of rejected evidence.
 
 Test with a delayed week, a changed venue, an independently finished task,
 two clients, a mistaken recurring rule, and an entirely quiet week. In

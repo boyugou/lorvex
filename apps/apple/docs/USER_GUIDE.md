@@ -3528,6 +3528,13 @@ than normal after the task's title.
 - **Mobile Habit Creation:** Open **Habits** from its row on the **Tasks** tab,
   below the lists, then tap the **+** in its toolbar to create a core-backed
   daily habit with a cue and target count.
+- **Mobile Habit Progress** — Open **Tasks → Habits** to see how many habits
+  you've completed today, this week and this month. Each habit counts once
+  under its own period. Skipping a daily habit takes it out of today's total.
+  Search and selection hide the totals. For a weekly goal, a check inside a
+  partly filled ring means you logged today and still have days to go.
+  Selecting several habits and tapping **Complete** skips any whose goal
+  was already met earlier this week or month.
 - **Mobile Habit Check-In:** On the **Habits** screen a habit's ring shows where
   it stands for its period, as on the Mac: today for a daily habit or one
   counted several times a day, this week for a habit kept a number of times a

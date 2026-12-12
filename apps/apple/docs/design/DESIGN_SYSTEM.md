@@ -28,7 +28,7 @@ and compare rendered extremes such as longer translations and large text.
   destinations. Keep the decision below its consequences. Show a series
   with its first date and a changed deadline with the old date.
 - One sheet owns the current revision and any unsaved edits. In a narrow
-  window, the title menu changes suggestions. In a wide window, keep
+  window, the toolbar menu changes suggestions. In a wide window, keep
   the collection beside the editor. Return both panes to system margins
   before allocating their widths. Inheriting the presenting screen's
   reading margins can leave a narrow pane only one character wide.

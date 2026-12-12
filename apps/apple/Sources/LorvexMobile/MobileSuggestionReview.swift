@@ -57,7 +57,7 @@ struct MobileSuggestionReview: View {
           editor
             .toolbar {
               if !wide && cards.count > 1 {
-                ToolbarItem(placement: .principal) {
+                ToolbarItem(placement: .primaryAction) {
                   Menu {
                     ForEach(cards) { card in
                       Button { request(.switchTo(card)) } label: {
@@ -70,10 +70,11 @@ struct MobileSuggestionReview: View {
                     }
                   } label: {
                     HStack(spacing: LorvexDesign.Spacing.xs) {
-                      Text(Copy.label).font(.headline)
-                      Image(systemName: "chevron.down").font(.caption.bold())
+                      Image(systemName: "list.bullet")
+                      Text(cards.count, format: .number).monospacedDigit()
                     }
-                    .foregroundStyle(.primary)
+                    .accessibilityLabel(Copy.label)
+                    .accessibilityValue(Text(cards.count, format: .number))
                   }
                 }
               }
@@ -81,10 +82,7 @@ struct MobileSuggestionReview: View {
         }
         .disabled(busy)
       }
-      .navigationTitle(Copy.label)
-      #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-      #endif
+      .mobileSheetTitle(Copy.label)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(Copy.done) { request(.close) }.disabled(busy)

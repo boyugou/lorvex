@@ -185,18 +185,25 @@ extension AppStore {
   enum SuggestionOutcome { case resolved, stale, failed }
 
   func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async -> SuggestionOutcome {
+    let detail = taskDetailReloadSnapshot()
     guard let created = await performCanonicalMutation({
       try await core.resolveTaskSuggestion(id: id, decision: decision)
     }) else { return .failed }
     today.suggestions.removeAll { $0.id == id }
-    guard created != nil else {
+    guard let created else {
       await reconcileAfterCommittedMutation(source: "macos.suggestion.resolve") {
         today = try await core.loadToday()
       }
       return decision == .dismiss ? .resolved : .stale
     }
+    if decision == .applyDeadline {
+      let preserve = dirtyTaskIDToPreserve(after: detail)
+      replaceTask(created)
+      if selectedTaskID == created.id && preserve == nil { syncSelectedTaskDraft(force: true) }
+    } else {
+      feedbackProvider.playFeedback(.captureSubmitted)
+    }
     await reloadAfterTaskCreation()
-    feedbackProvider.playFeedback(.captureSubmitted)
     await publishAfterTaskCreate()
     return .resolved
   }

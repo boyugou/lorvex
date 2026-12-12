@@ -10,7 +10,7 @@ struct TaskSuggestionsReview: View {
   @Environment(\.dismiss) private var dismiss
   @State private var busy = false
   @State private var edits = [String: TaskProposal]()
-  @State private var showStaleNotice = false
+  @State private var staleTitle: String?
   @State private var resolved = false
 
   // Keep typed work in this sheet only. A different card ID always
@@ -35,11 +35,20 @@ struct TaskSuggestionsReview: View {
       }
       .padding(LorvexDesign.Spacing.l)
       Divider()
-      if !busy && staleIDs.isEmpty && (showStaleNotice || (cards.isEmpty && !resolved)) {
-        Label(SuggestionRevisionCopy.stale, systemImage: "info.circle")
-          .foregroundStyle(.secondary)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(LorvexDesign.Spacing.m)
+      if !busy && staleIDs.isEmpty && (staleTitle != nil || (cards.isEmpty && !resolved)) {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+          Image(systemName: "info.circle").foregroundStyle(.secondary).accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+            if let staleTitle { Text(userContent: staleTitle).fontWeight(.medium).lineLimit(2) }
+            Text(DeadlineCopy.stale).foregroundStyle(.secondary)
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .padding(.vertical, LorvexDesign.Spacing.m)
+        .background(LorvexDesign.Palette.insetFill)
+        .accessibilityElement(children: .combine)
+        Divider()
       }
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
@@ -59,7 +68,7 @@ struct TaskSuggestionsReview: View {
                   Button(String(localized: "common.close", defaultValue: "Close", table: "Localizable",
                                 bundle: LorvexL10n.bundle)) {
                     edits[id] = nil
-                    showStaleNotice = false
+                    staleTitle = nil
                     if cards.isEmpty && edits.isEmpty { dismiss() }
                   }
                 }
@@ -71,21 +80,17 @@ struct TaskSuggestionsReview: View {
           }
           ForEach(cards) { card in
             if card.id != cards.first?.id { Divider() }
-            TaskSuggestionRow(
-              card: card, lists: lists, day: day,
-              zone: timezone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent,
-              edit: $edits[card.id]
-            ) { decision in
+            suggestion(card) { decision in
               guard !busy else { return }
               busy = true
-              showStaleNotice = false
+              staleTitle = nil
               Task { @MainActor in
                 defer { busy = false }
                 switch await resolve(card.id, decision) {
                 case .resolved:
                   edits[card.id] = nil
                   resolved = true
-                case .stale: showStaleNotice = true
+                case .stale: staleTitle = card.title
                 case .failed: break
                 }
               }
@@ -98,8 +103,25 @@ struct TaskSuggestionsReview: View {
       }
     }
     .interactiveDismissDisabled(busy)
-    .onChange(of: !busy && resolved && cards.isEmpty && edits.isEmpty && !showStaleNotice) { _, finished in
+    .onChange(of: !busy && resolved && cards.isEmpty && edits.isEmpty && staleTitle == nil) { _, finished in
       if finished { dismiss() }
+    }
+  }
+
+  @ViewBuilder
+  private func suggestion(
+    _ card: TaskSuggestion, decide: @escaping (TaskSuggestionDecision) -> Void
+  ) -> some View {
+    switch card.action {
+    case .create(let original):
+      TaskSuggestionRow(
+        card: card, original: original, lists: lists, day: day,
+        zone: timezone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent,
+        edit: $edits[card.id], decide: decide)
+    case .deadline(let change):
+      DeadlineSuggestionRow(
+        card: card, change: change, list: lists.first { $0.id == card.listID }?.displayName,
+        day: day, decide: decide)
     }
   }
 }
@@ -108,12 +130,13 @@ struct TaskSuggestionsReview: View {
 /// Edits stay local to this row until Add. A sibling decision leaves them intact.
 struct TaskSuggestionRow: View {
   let card: TaskSuggestion
+  let original: TaskProposal
   let lists: [LorvexList]
   let day: String?
   let zone: TimeZone
   @Binding var edit: TaskProposal?
   let decide: (TaskSuggestionDecision) -> Void
-  private var value: TaskProposal { edit ?? card.proposal }
+  private var value: TaskProposal { edit ?? original }
   private var editedProposal: Binding<TaskProposal> {
     Binding(get: { value }, set: { edit = $0 })
   }
@@ -150,7 +173,7 @@ struct TaskSuggestionRow: View {
           if edit == nil && !needsReview {
             let label = String(localized: "common.edit", defaultValue: "Edit", table: "Localizable",
                                bundle: LorvexL10n.bundle)
-            Button { edit = card.proposal } label: {
+            Button { edit = original } label: {
               Image(systemName: "pencil").foregroundStyle(.secondary)
                 .padding(LorvexDesign.Spacing.xs).contentShape(Rectangle())
             }
@@ -164,7 +187,7 @@ struct TaskSuggestionRow: View {
             .accessibilityIdentifier("today.suggestions.dismiss")
           if needsReview {
             Button(String(localized: "today.task_suggestions.review", defaultValue: "Review", table: "Localizable",
-                          bundle: LorvexL10n.bundle)) { edit = card.proposal }
+                          bundle: LorvexL10n.bundle)) { edit = original }
               .frame(minWidth: 68, alignment: .trailing)
               .accessibilityIdentifier("today.suggestions.review")
           } else {
@@ -178,11 +201,11 @@ struct TaskSuggestionRow: View {
             .foregroundStyle(LorvexDesign.Palette.accent)
             .fixedSize()
         }
-        Text(userContent: context).foregroundStyle(.secondary)
+        Text(userContent: card.context(day: day)).foregroundStyle(.secondary)
       }
       .font(LorvexDesign.Typography.secondaryText)
       if edit != nil {
-        TaskSuggestionEditor(proposal: editedProposal, card: card, lists: lists, zone: zone)
+        TaskSuggestionEditor(proposal: editedProposal, original: original, card: card, lists: lists, zone: zone)
         HStack {
           Spacer()
           Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
@@ -218,12 +241,6 @@ struct TaskSuggestionRow: View {
       .accessibilityIdentifier("today.suggestions.add")
   }
 
-  private var context: String {
-    guard let key = card.revisedOn ?? card.offeredOn, key != day, let date = LorvexDateFormatters.utcMidnight(ofDayKey: key)
-    else { return card.reason }
-    return LorvexDateFormatters.string(date, template: "MMMd", timeZone: .gmt) + " · " + card.reason
-  }
-
   private var metadata: String {
     var parts = [listName ?? String(localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
                                     table: "Localizable", bundle: LorvexL10n.bundle)]
@@ -242,5 +259,13 @@ struct TaskSuggestionRow: View {
     if let minutes = task.estimatedMinutes { parts.append(LorvexDurationFormat.minutes(minutes)) }
     if task.priority != .p2 { parts.append(task.priority.rawValue) }
     return parts.joined(separator: "  ·  ")
+  }
+}
+
+extension TaskSuggestion {
+  func context(day: String?) -> String {
+    guard let key = revisedOn ?? offeredOn, key != day, let date = LorvexDateFormatters.utcMidnight(ofDayKey: key)
+    else { return reason }
+    return LorvexDateFormatters.string(date, template: "MMMd", timeZone: .gmt) + " · " + reason
   }
 }

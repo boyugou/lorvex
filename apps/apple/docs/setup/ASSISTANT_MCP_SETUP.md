@@ -152,6 +152,32 @@ decision or try to recover a receipt by submitting a new suggestion.
 If the latest receipt is lost or the helper predates this feature, leave
 the decision to the user. There is no tool to enumerate private drafts.
 
+### Suggest a change to an existing deadline
+
+A standard connection can use `get_task` to check the task ID and current
+due date before proposing a deadline inferred from a new commitment. Use
+`propose_task_deadline` with the exact task ID. The reason should explain
+what changed without quoting private correspondence.
+
+```json
+{
+  "task_id": "<task ID from get_task>",
+  "expected_due_date": "2027-01-08",
+  "due_date": "2027-01-05",
+  "reference": "handouts-deadline",
+  "reason": "The printer needs the files by Tuesday."
+}
+```
+
+Both date fields are required. Use the string `"none"` for a missing date.
+Only an active, nonrecurring task can receive a suggestion. Use a new
+reference for this decision, separate from any original creation proposal.
+At most one deadline suggestion can be pending for a task. The same receipt
+and replacement rules apply within that decision. Never change targets,
+create a duplicate task or fall back to a direct edit on a skipped offer.
+The proposals-only connection cannot look up or propose changes to saved
+tasks. Keep a limited connection limited.
+
 ### Limit a background connection to suggestions
 
 For a separate client that should only propose work, set this environment

@@ -132,6 +132,9 @@ public protocol LorvexMcpMutationServicing: Sendable {
     replacing: String?
   ) async throws -> String?
 
+  func proposeDeadlineForMcp(
+    taskID: String, expected: String?, proposed: String?, reason: String, reference: String, replacing: String?
+  ) async throws -> String?
   func withdrawTaskProposalForMcp(reference: String, token: String) async throws -> Bool
 
   /// Set or clear the briefing for `date`: the assistant's short note on what

@@ -40,7 +40,8 @@ struct TaskProposalRevisionTests {
     let skipped = try await propose(late)
     #expect(skipped.objectValue?["offered"] == .bool(false))
     #expect(skipped.objectValue?["revision_token"] == nil)
-    for decision in [TaskSuggestionDecision.accept, .edited(old.proposal), .dismiss] {
+    let originalDraft = try #require(old.proposal)
+    for decision in [TaskSuggestionDecision.accept, .edited(originalDraft), .dismiss] {
       let outcome = try await app.resolveTaskSuggestion(id: old.id, decision: decision)
       #expect(outcome == nil)
     }
@@ -49,8 +50,9 @@ struct TaskProposalRevisionTests {
     let card = try #require(refreshed.suggestions.first)
     #expect(card.id != old.id && card.revisedOn != nil)
     #expect(card.title == "Send slides" && card.reason == "Online meeting")
-    #expect(card.proposal.draft.recurrence == nil && card.proposal.draft.dueDate == nil)
-    #expect(card.proposal.checklist.isEmpty && card.proposal.reminders.isEmpty)
+    let revised = try #require(card.proposal)
+    #expect(revised.draft.recurrence == nil && revised.draft.dueDate == nil)
+    #expect(revised.checklist.isEmpty && revised.reminders.isEmpty)
     #expect(refreshed.localChangeSequence > original.localChangeSequence)
     let saved = try await app.resolveTaskSuggestion(id: card.id, decision: .accept)
     #expect(saved?.title == "Send slides")
@@ -85,7 +87,8 @@ struct TaskProposalRevisionTests {
     let reopened = SwiftLorvexCoreService(databasePath: fixture.dbPath, writeInitiatorDefault: "user")
     let pending = try await reopened.loadToday()
     #expect(pending.suggestions.isEmpty && pending.localChangeSequence > first.localChangeSequence)
-    let stale = try await reopened.resolveTaskSuggestion(id: card.id, decision: .edited(card.proposal))
+    let draft = try #require(card.proposal)
+    let stale = try await reopened.resolveTaskSuggestion(id: card.id, decision: .edited(draft))
     #expect(stale == nil)
     for key in [nil, receipt.stringValue] {
       let retry = try await reopened.proposeTaskForMcp(

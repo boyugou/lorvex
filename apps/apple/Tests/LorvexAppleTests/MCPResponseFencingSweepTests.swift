@@ -263,6 +263,11 @@ struct MCPResponseFencingSweepTests {
           "due_date": "2026-05-30", "planned_date": "2026-05-30", "priority": 1,
         ]))
     _ = try await call(
+      "propose_task_deadline", [
+        "task_id": .string(data.task), "expected_due_date": "2026-05-30", "due_date": "2026-06-05",
+        "reference": Self.text("deadlineReference"), "reason": Self.text("deadlineReason"),
+      ])
+    _ = try await call(
       "set_task_ai_notes", ["task_id": .string(data.task), "notes": Self.text("taskAiNotes")])
     // The hand-off stays on the task, so every read of it carries the request.
     _ = try await call(

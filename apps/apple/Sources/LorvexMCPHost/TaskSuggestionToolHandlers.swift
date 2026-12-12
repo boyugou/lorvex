@@ -50,6 +50,31 @@ extension ToolRegistry {
       value: .object(["offered": .bool(true), "revision_token": .string(token)]))
   }
 
+  func deadlineProposalResult(arguments: [String: Value]) async throws -> CallTool.Result {
+    let replaces = try StrictScalarArguments.optionalString(arguments["replaces_token"], field: "replaces_token")
+    guard arguments.keys.allSatisfy({ DayPlanningToolCatalog.deadlineProperties[$0] != nil }),
+      arguments["replaces_token"] == nil || replaces?.isEmpty == false,
+      let taskID = try StrictScalarArguments.optionalString(arguments["task_id"], field: "task_id"),
+      let before = try StrictScalarArguments.optionalString(arguments["expected_due_date"], field: "expected_due_date"),
+      let after = try StrictScalarArguments.optionalString(arguments["due_date"], field: "due_date"),
+      let reason = try StrictScalarArguments.optionalString(arguments["reason"], field: "reason"),
+      let reference = try StrictScalarArguments.optionalString(arguments["reference"], field: "reference")
+    else {
+      return Self.errorResult(
+        code: "validation", message: "Supply task_id, expected_due_date, due_date, reason and reference.",
+        toolName: "propose_task_deadline")
+    }
+    let token = try await coreBridge.mcpMutations.proposeDeadlineForMcp(
+      taskID: taskID, expected: before == "none" ? nil : before, proposed: after == "none" ? nil : after,
+      reason: reason, reference: reference, replacing: replaces)
+    guard let token else {
+      return successResult(text: "Skipped. Do not retry.", value: .object(["offered": .bool(false)]))
+    }
+    return successResult(
+      text: "Suggested on this Mac. No task changed. Keep revision_token private.",
+      value: .object(["offered": .bool(true), "revision_token": .string(token)]))
+  }
+
   func withdrawProposalResult(arguments: [String: Value]) async throws -> CallTool.Result {
     guard arguments.keys.allSatisfy({ DayPlanningToolCatalog.withdrawalProperties[$0] != nil }),
       let reference = try StrictScalarArguments.optionalString(arguments["reference"], field: "reference"),

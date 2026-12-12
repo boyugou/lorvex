@@ -11,9 +11,48 @@ public enum TaskSuggestionRepo {
     public let reason: String
     public var offeredOn: String?
     public let payload: Data?
-    let listID: String?
+    public let listID: String?
     let occurrence: String?
     public let revisedOn: String?
+    // The payload of an edit cannot decode as a TaskProposal on older helpers.
+    public let targetID: String?
+
+    public var deadline: Deadline? {
+      guard let targetID, let payload,
+        let edit = try? JSONDecoder().decode(Deadline.self, from: payload),
+        edit.taskID == targetID else { return nil }
+      return edit
+    }
+  }
+
+  /// Capture the scheduling and lifecycle registers, not a copy of the
+  /// entire task. A change to notes or tags should not invalidate review.
+  public struct Deadline: Codable, Sendable, Equatable {
+    public let taskID: String
+    public let before: LorvexDate?
+    public let after: LorvexDate?
+    public let planned: LorvexDate?
+    public let time: Range<Int64>?
+    public let available: LorvexDate?
+    let scheduleVersion: String
+    let lifecycleVersion: String
+    let archiveVersion: String
+
+    public init?(task: TaskRow, after: LorvexDate?) {
+      guard task.lifecycle.archivedAt == nil, ["open", "in_progress"].contains(task.core.status),
+        task.recurrence.recurrence == nil, task.recurrence.recurrenceGroupId == nil,
+        task.recurrence.spawnedFrom == nil, task.recurrence.recurrenceInstanceKey == nil,
+        after != task.scheduling.dueDate else { return nil }
+      taskID = task.core.id
+      before = task.scheduling.dueDate
+      self.after = after
+      planned = task.scheduling.plannedDate
+      time = task.scheduling.plannedTime
+      available = task.scheduling.availableFrom
+      scheduleVersion = task.scheduling.scheduleVersion
+      lifecycleVersion = task.lifecycle.lifecycleVersion
+      archiveVersion = task.lifecycle.archiveVersion
+    }
   }
 
   private struct Seen: Codable {
@@ -55,16 +94,25 @@ public enum TaskSuggestionRepo {
   /// Match a manual capture even if the user has already completed it since
   /// the offer. One query for the whole queue, irrespective of card count.
   private static func duplicates(_ db: Database, rows: [Seen]) throws -> Set<String> {
-    let cards = rows.compactMap(\.pending)
-    guard !cards.isEmpty else { return [] }
+    let pending = rows.compactMap(\.pending)
+    let edits = pending.filter { $0.targetID != nil }
+    let tasks = try TaskRepo.Read.getTasksByIds(db, ids: edits.compactMap(\.targetID))
+    let stale = Set(edits.compactMap { card -> String? in
+      guard let edit = card.deadline, let row = tasks[edit.taskID],
+        row.core.title == card.title, row.core.listId == card.listID,
+        Deadline(task: row, after: edit.after) == edit else { return card.id }
+      return nil
+    })
+    let cards = pending.filter { $0.targetID == nil }
+    guard !cards.isEmpty else { return stale }
     let slots = Array(repeating: "?", count: cards.count).joined(separator: ",")
     let matches = try Row.fetchAll(
       db, sql: """
         SELECT title, list_id, COALESCE(due_date, planned_date) AS occurrence, status, completed_at
         FROM tasks WHERE archived_at IS NULL AND title COLLATE NOCASE IN (\(slots))
         """, arguments: StatementArguments(cards.map(\.title)))
-    return Set(rows.compactMap { row -> String? in
-      guard let card = row.pending else { return nil }
+    return stale.union(rows.compactMap { row -> String? in
+      guard let card = row.pending, card.targetID == nil else { return nil }
       return matches.contains { task in
         let title: String = task["title"]
         let status: String = task["status"]
@@ -94,15 +142,17 @@ public enum TaskSuggestionRepo {
     _ db: Database, day: String, dayStartUTC: String, cutoff: String,
     title: String, reason: String, reference: String, payload: Data? = nil,
     listID: String? = nil, occurrence: String? = nil,
-    revisionToken: String? = nil, replacing: String? = nil
+    revisionToken: String? = nil, replacing: String? = nil, deadline: Deadline? = nil
   ) throws -> Offer {
-    let title = try clean(title, field: "title", limit: 100)
+    let title = try deadline == nil ? clean(title, field: "title", limit: 100) : title
+    let payload = try deadline.map { try JSONEncoder().encode($0) } ?? payload
     let reason = try clean(reason, field: "reason", limit: 160)
     let reference = try clean(reference, field: "reference", limit: 128)
     guard (payload?.count ?? 0) <= 32_768 else {
       throw StoreError.validation("Keep the proposed task under 32 KiB.")
     }
-    let identity = [title.lowercased().precomposedStringWithCanonicalMapping, listID, occurrence]
+    let identity = deadline.map { "deadline\u{0}" + $0.taskID + "\u{0}" + ($0.after?.asString ?? "none") }
+      ?? [title.lowercased().precomposedStringWithCanonicalMapping, listID, occurrence]
       .compactMap { $0 }.joined(separator: "\u{0}")
     let titleHash = Sha256Checksum.hexDigest(Data(identity.utf8))
     let referenceHash = Sha256Checksum.hexDigest(Data(reference.utf8))
@@ -110,11 +160,11 @@ public enum TaskSuggestionRepo {
     let nextHash = revisionToken.map { Sha256Checksum.hexDigest(Data($0.utf8)) }
     if let replacing {
       guard let nextHash, let index = revisionIndex(rows, referenceHash: referenceHash, token: replacing),
-        let old = rows[index].pending, nextHash != rows[index].revisionHash
+        let old = rows[index].pending, old.targetID == deadline?.taskID, nextHash != rows[index].revisionHash
       else { return .skipped }
       let revised = Card(
         id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: old.offeredOn,
-        payload: payload, listID: listID, occurrence: occurrence, revisedOn: day)
+        payload: payload, listID: listID, occurrence: occurrence, revisedOn: day, targetID: deadline?.taskID)
       // Reuse the existing slot and expiry. Rotating the card ID also
       // invalidates any open acceptance, edited acceptance or dismissal.
       var candidate = rows[index]
@@ -140,7 +190,7 @@ public enum TaskSuggestionRepo {
     else { return .skipped }
     let card = Card(
       id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: day,
-      payload: payload, listID: listID, occurrence: occurrence, revisedOn: nil)
+      payload: payload, listID: listID, occurrence: occurrence, revisedOn: nil, targetID: deadline?.taskID)
     rows.append(Seen(
       day: day, dayStartUTC: dayStartUTC, titleHash: titleHash, referenceHash: referenceHash,
       pending: card, revisionHash: nextHash))
@@ -149,7 +199,11 @@ public enum TaskSuggestionRepo {
       rows[i].pending = nil
       rows[i].revisionHash = nil
     }
-    guard !taken.contains(card.id), rows.compactMap(\.pending).count <= 12 else { return .skipped }
+    let pending = rows.compactMap(\.pending)
+    guard !taken.contains(card.id), pending.count <= 12 else { return .skipped }
+    if let deadline, pending.contains(where: { $0.id != card.id && $0.targetID == deadline.taskID }) {
+      return .skipped
+    }
     try save(db, rows)
     return .offered(card)
   }

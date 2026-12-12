@@ -389,6 +389,11 @@ Writes:
   Use `withdraw_task_proposal` for cancelled or completed work. Never treat
   the receipt as permission to edit saved tasks. Respect a skipped offer.
   See [Reviewing proactive work](PROACTIVE_WORK.md).
+- Existing work with a changed deadline: read the task and compare the
+  actual due date. Use `propose_task_deadline` for an inferred change to an
+  active standalone task. Keep the person's chosen work block independent.
+  A slipped plan alone is no evidence of an extension. If the task repeats,
+  clarify scope before touching the series.
 - Someone else's commitment: no task. Offer a follow-up for the user instead.
 
 ### How to estimate duration

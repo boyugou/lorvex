@@ -30,7 +30,7 @@ enum MCPHostInstructions {
     - Authorized proactive review: propose_task for inferred commitments. Group steps, omit \
     uncertain dates. Never retry or create skipped offers. Keep revision_token private. For \
     changes use the same reference and latest token with replaces_token (full draft) or \
-    withdraw_task_proposal.
+    withdraw_task_proposal. For a changed deadline on existing work use propose_task_deadline.
     - Priority expresses importance; the dates carry the timing.
     - Planning a day: a task's day is its planned_date, or its due_date when it has none. \
     Today lists every unfinished task whose day is today or earlier, and every started task \

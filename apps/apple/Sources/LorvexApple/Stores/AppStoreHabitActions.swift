@@ -317,7 +317,7 @@ extension AppStore {
 
   private func readHabitDetail(id: LorvexHabit.ID) async throws -> HabitDetail {
     let to = logicalTodayDateString
-    let from = LorvexDateFormatters.ymdUTCAddingDays(to, days: -370) ?? to
+    let from = HabitHistoryWindow(today: to)?.first ?? to
     // A year-plus window has at most ~371 daily rows; the bound guards against
     // pathological data while covering the full heatmap window.
     async let completions = core.getHabitCompletions(

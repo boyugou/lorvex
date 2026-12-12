@@ -104,6 +104,10 @@ struct HabitMomentumCard: View {
   let canMoveDown: Bool
   let moveUp: () -> Void
   let moveDown: () -> Void
+  var historyStore: AppStore? = nil
+
+  @State private var editing: HabitHistorySelection?
+  @State private var hoveredDay: String?
 
   @State private var hovering = false
   @State private var isShowingDeleteConfirmation = false
@@ -128,13 +132,13 @@ struct HabitMomentumCard: View {
   /// Real recent-activity cells at the habit's cadence granularity: days for a
   /// daily habit, rolling weeks for weekly/custom, months for monthly — so a
   /// weekly or monthly habit isn't shown a near-empty last-7-days strip.
-  private func rhythmCells(at now: Date) -> [HabitRhythmStrip.Cell] {
+  private func rhythmCells(at now: Date, timeZone: TimeZone) -> [HabitRhythmStrip.Cell] {
     HabitRhythmStrip.cells(
       completions: Set(stats?.recentCompletions ?? []),
       skips: Set(stats?.recentSkips ?? []),
       habit: habit,
       today: now,
-      timeZone: productTimeZone)
+      timeZone: timeZone)
   }
 
   var body: some View {
@@ -256,19 +260,48 @@ struct HabitMomentumCard: View {
   /// Each mark has a shape as well as a color. The day letters and the
   /// readings below them never depend on a user-picked hue for contrast.
   private var rhythmRow: some View {
-    let now = Date()
-    let cells = rhythmCells(at: now)
-    let labels = HabitRhythmStrip.dayLabels(habit: habit, today: now, timeZone: productTimeZone)
-    let spokenLabels = HabitRhythmStrip.periodLabels(habit: habit, today: now, timeZone: productTimeZone)
+    let today = historyStore?.logicalTodayDateString
+    let anchor = today.flatMap { LorvexDateFormatters.utcMidnight(ofDayKey: $0) }
+    let now = anchor ?? Date()
+    let timeZone = anchor == nil ? productTimeZone : .gmt
+    let cells = rhythmCells(at: now, timeZone: timeZone)
+    let labels = HabitRhythmStrip.dayLabels(habit: habit, today: now, timeZone: timeZone)
+    let spokenLabels = HabitRhythmStrip.periodLabels(habit: habit, today: now, timeZone: timeZone)
     let identity = LorvexHabitPalette.baseColor(for: habit)
     return HStack(alignment: .top, spacing: LorvexDesign.Spacing.xs) {
       ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
         let reading = index < spokenLabels.count ? historyLabel(spokenLabels[index], cell: cell) : ""
-        HabitRhythmMark(cell: cell, label: index < labels.count ? labels[index] : nil, identity: identity)
-          .accessibilityElement(children: .ignore)
-          .help(stats == nil ? "" : reading)
+        let mark = HabitRhythmMark(cell: cell, label: index < labels.count ? labels[index] : nil, identity: identity)
+        if let today, stats != nil, index < labels.count,
+          let key = LorvexDateFormatters.ymdUTCAddingDays(today, days: index + 1 - cells.count)
+        {
+          Button {
+            editing = HabitHistorySelection(id: key)
+          } label: {
+            mark.contentShape(Rectangle())
+              .overlay {
+                if hoveredDay == key || editing?.id == key {
+                  RoundedRectangle(cornerRadius: LorvexDesign.Radius.s).strokeBorder(Color.accentColor)
+                }
+              }
+          }
+          .buttonStyle(.plain)
+          .onHover { hoveredDay = $0 ? key : nil }
+          .help(reading)
           .accessibilityLabel(reading)
-          .accessibilityHidden(stats == nil || index >= spokenLabels.count)
+          .accessibilityIdentifier("habit.history.day.\(key)")
+        } else {
+          mark
+            .accessibilityElement(children: .ignore)
+            .help(stats == nil ? "" : reading)
+            .accessibilityLabel(reading)
+            .accessibilityHidden(stats == nil || index >= spokenLabels.count)
+        }
+      }
+    }
+    .popover(item: $editing) { selection in
+      if let historyStore {
+        HabitHistoryEditor(store: historyStore, habit: habit, selection: selection)
       }
     }
   }

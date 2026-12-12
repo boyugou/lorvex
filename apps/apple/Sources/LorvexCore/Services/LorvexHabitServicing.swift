@@ -4,6 +4,9 @@ import LorvexDomain
 public protocol LorvexHabitServicing: Sendable {
   func loadHabits(date: String) async throws -> HabitCatalogSnapshot
 
+  /// Read just the active habit being inspected on a given date.
+  func loadActiveHabit(id: LorvexHabit.ID, date: String) async throws -> LorvexHabit?
+
   /// The archived habits (hidden from `loadHabits`), for the restore surface.
   /// Defaults to empty so non-storage backends need not implement it.
   func loadArchivedHabits(date: String) async throws -> HabitCatalogSnapshot
@@ -198,6 +201,10 @@ public protocol LorvexHabitServicing: Sendable {
 }
 
 extension LorvexHabitServicing {
+  public func loadActiveHabit(id: LorvexHabit.ID, date: String) async throws -> LorvexHabit? {
+    try await loadHabits(date: date).habits.first { $0.id == id && !$0.archived }
+  }
+
   /// Compatibility default for simple/test backends. Non-empty reminders require
   /// an implementation that can honor the protocol's atomicity contract.
   public func createHabit(

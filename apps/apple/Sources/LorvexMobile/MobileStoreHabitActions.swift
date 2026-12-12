@@ -103,23 +103,9 @@ extension MobileStore {
       MobileHabitDay.recent(habit: habit, today: logicalTodayString, detail: habitDetail(for: habit.id))
         .contains(day)
     else { return false }
-    switch change {
-    case .add: guard day.canAdd else { return false }
-    case .remove: guard day.count > 0 else { return false }
-    case .skip: guard day.allowsSkip && !day.skipped else { return false }
-    case .unskip: guard day.skipped else { return false }
-    }
+    guard day.permits(change) else { return false }
     return await mutateHabit {
-      let updated: HabitCatalogSnapshot
-      switch change {
-      case .add, .remove:
-        updated = try await core.adjustHabitCompletion(
-          id: habit.id, date: day.id, delta: change == .add ? 1 : -1)
-      case .skip:
-        updated = try await core.skipHabit(id: habit.id, date: day.id)
-      case .unskip:
-        updated = try await core.unskipHabit(id: habit.id, date: day.id)
-      }
+      guard let updated = try await day.apply(change, using: core) else { return }
       // A write returns the catalog as of the edited day. Never publish that
       // snapshot as Today after a correction to an earlier date.
       if day.id == logicalTodayString {

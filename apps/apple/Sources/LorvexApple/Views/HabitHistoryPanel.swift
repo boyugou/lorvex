@@ -32,7 +32,9 @@ struct HabitHistoryPanel: View {
   let detail: AppStore.HabitDetail?
   /// The product time zone, which the completion keys are written in and
   /// which places today's cell.
-  let timeZone: TimeZone
+  let store: AppStore
+  private var timeZone: TimeZone { store.logicalTimeZone }
+  @State private var editing: HabitHistorySelection?
 
   @State private var cache: HistoryCache
   @ScaledMetric(relativeTo: .caption) private var weekdayLabelWidth: CGFloat = HabitHistoryLabelMetrics.minimumWidth
@@ -51,12 +53,12 @@ struct HabitHistoryPanel: View {
     return calendar
   }
 
-  init(habit: LorvexHabit, detail: AppStore.HabitDetail?, timeZone: TimeZone) {
+  init(habit: LorvexHabit, detail: AppStore.HabitDetail?, store: AppStore) {
     self.habit = habit
     self.detail = detail
-    self.timeZone = timeZone
+    self.store = store
     _cache = State(
-      initialValue: Self.makeCache(habit: habit, detail: detail, calendar: Self.calendar(timeZone)))
+      initialValue: Self.makeCache(habit: habit, detail: detail, todayKey: store.logicalTodayDateString, calendar: Self.calendar(store.logicalTimeZone)))
   }
 
   private var identity: Color { LorvexHabitPalette.baseColor(for: habit) }
@@ -74,13 +76,19 @@ struct HabitHistoryPanel: View {
           .lineLimit(1)
           .accessibilityAddTraits(.isHeader)
           Spacer(minLength: LorvexDesign.Spacing.s)
-          if habit.targetCount > 1 || hasSkippedDays {
-            legend
+          if detail != nil {
+            Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle),
+              systemImage: "calendar.badge.clock") {
+              editing = HabitHistorySelection(id: store.logicalTodayDateString)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("habit.detail.history.edit")
           }
         }
 
         if detail != nil {
           grid
+          if habit.targetCount > 1 || hasSkippedDays { legend }
           if detail?.completions.completions.isEmpty == true {
             Text(LocalizedStringResource("habit_detail.history.empty", defaultValue: "No check-ins yet", table: "Localizable", bundle: LorvexL10n.bundle))
               .font(LorvexDesign.Typography.tertiaryText)
@@ -91,6 +99,10 @@ struct HabitHistoryPanel: View {
         }
       }
     }
+    .popover(item: $editing) { selection in
+      HabitHistoryEditor(store: store, habit: habit, selection: selection)
+    }
+    .onChange(of: store.logicalTodayDateString) { _, _ in refreshCache() }
     .onChange(of: detail) { _, _ in refreshCache() }
     .onChange(of: habit.targetCount) { _, _ in refreshCache() }
     .onChange(of: habit.weekdays) { _, _ in refreshCache() }
@@ -117,9 +129,17 @@ struct HabitHistoryPanel: View {
     .accessibilityHidden(true)
     .overlay {
       Color.clear
+        .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilitySummary)
         .accessibilityIdentifier("habit.detail.history.grid")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { editing = HabitHistorySelection(id: cache.todayKey) }
+    }
+    // One keyboard entry point for all 371 days. The date field and
+    // previous/next controls reach any cell, including off-screen weeks.
+    .lorvexKeyboardActivation(focusRingCornerRadius: LorvexDesign.Radius.s) {
+      editing = HabitHistorySelection(id: cache.todayKey)
     }
   }
 
@@ -213,6 +233,8 @@ struct HabitHistoryPanel: View {
           }
         }
         .aspectRatio(1, contentMode: .fit)
+        .contentShape(Rectangle())
+        .onTapGesture { editing = HabitHistorySelection(id: cell.date) }
         .help(cache.help[cell.slot] ?? "")
     }
   }
@@ -320,15 +342,13 @@ struct HabitHistoryPanel: View {
   }
 
   private func refreshCache() {
-    cache = Self.makeCache(habit: habit, detail: detail, calendar: Self.calendar(timeZone))
+    cache = Self.makeCache(habit: habit, detail: detail, todayKey: store.logicalTodayDateString, calendar: Self.calendar(store.logicalTimeZone))
   }
 
   private static func makeCache(
-    habit: LorvexHabit, detail: AppStore.HabitDetail?, calendar: Calendar
+    habit: LorvexHabit, detail: AppStore.HabitDetail?, todayKey: String, calendar: Calendar
   ) -> HistoryCache {
-    let now = Date()
-    let todayKey = dayKey(now, calendar)
-    guard let detail else {
+    guard let detail, let now = date(fromKey: todayKey, calendar) else {
       return HistoryCache(grid: .empty, help: [:], scheduledRows: nil, todayKey: todayKey)
     }
     let grid = HabitHeatmapModel.makeGrid(
@@ -358,30 +378,29 @@ struct HabitHistoryPanel: View {
     var style = Date.FormatStyle().weekday(.abbreviated).month(.abbreviated).day()
     style.timeZone = calendar.timeZone
     let day = date(fromKey: cell.date, calendar).map { $0.formatted(style) } ?? cell.date
-    if cell.intensity == .skipped {
+    return daySummary(day, count: cell.value, target: target, skipped: cell.intensity == .skipped)
+  }
+
+  static func daySummary(_ day: String, count: Int, target: Int, skipped: Bool) -> String {
+    if skipped {
       return String(
         format: String(localized: "habit_detail.history.cell.skipped", defaultValue: "%@ · Skipped", table: "Localizable", bundle: LorvexL10n.bundle),
         day)
     }
-    if cell.value <= 0 {
+    if count <= 0 {
       return String(
         format: String(localized: "habit_detail.history.cell.none", defaultValue: "%@ · No check-in", table: "Localizable", bundle: LorvexL10n.bundle),
         day)
     }
-    if target > 1 {
+    if target > 1 || count > 1 {
       return String(
         localized: "habit_detail.history.cell.count",
-        defaultValue: "\(day) · \(cell.value) of \(target)",
+        defaultValue: "\(day) · \(count) of \(target)",
         table: "Localizable", bundle: LorvexL10n.bundle)
     }
     return String(
       format: String(localized: "habit_detail.history.cell.done", defaultValue: "%@ · Done", table: "Localizable", bundle: LorvexL10n.bundle),
       day)
-  }
-
-  private static func dayKey(_ date: Date, _ calendar: Calendar) -> String {
-    let parts = calendar.dateComponents([.year, .month, .day], from: date)
-    return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
   }
 
   private static func date(fromKey key: String, _ calendar: Calendar) -> Date? {

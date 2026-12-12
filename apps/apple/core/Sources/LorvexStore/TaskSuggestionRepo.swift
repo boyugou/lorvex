@@ -228,6 +228,16 @@ public enum TaskSuggestionRepo {
     return result
   }
 
+  #if DEBUG
+    /// A remote offer has no local queue row. Recheck the same title and
+    /// occurrence rules in the transaction that prepares the task.
+    public static func matchForSharedOffer(
+      _ db: Database, candidate: Candidate, since: String
+    ) throws -> Match? {
+      try comparisons(db, candidates: [("candidate", candidate, since)])["candidate"]?.match
+    }
+  #endif
+
   private static func classify(_ db: Database, rows: [Seen]) throws -> (Set<String>, [String: Match]) {
     let edits = rows.compactMap(\.pending).filter { $0.targetID != nil }
     let tasks = try TaskRepo.Read.getTasksByIds(db, ids: edits.compactMap(\.targetID))

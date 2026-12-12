@@ -33,6 +33,25 @@ submit the same draft, and ⌘N focuses the active window's field.
 Checked December 12, 2026 against Apple's [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
 and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) guidance.
 
+### Mac task table
+
+- December 12, 2026, first pass. A 440 pt Tasks pane showed 396 pt of a
+  716 pt table. Status and priority pushed the title and due day offscreen.
+  Lead with the title and deadline and fold the remaining columns into the
+  row. Local sample captures in `.build/table/sm-before-440.png` and
+  `.build/table/sm-round1-440.png`.
+- December 12, 2026, second pass. On widening, short fields took space
+  from the title and a hidden sort column could clear the order. Cap the
+  shorter columns, combine list and plan when space allows, and keep the
+  sort order separate from the visible arrow. Local samples in
+  `.build/table/sm-round1-940.png` and `.build/table/sm-check-940.png`.
+  A table first opened narrow can retain about 20 pt of extra row height
+  after widening. Swapping the title column's identity to clear that space
+  triggered AppKit delegate reentry warnings, so the table keeps its column
+  identity and selection.
+  Checked against Apple's [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
+  guidance and exercised the native table at multiple widths.
+
 ### App icon
 
 Use the original serif L on the light tile across the app and website.
@@ -366,9 +385,10 @@ inside a word. A row of a state and chips in a narrow inspector does the same
 for a long translation: the habit inspector's standing ("Not done yet today")
 sits beside its Skip chip and its menu while they fit one line, and otherwise on
 a line of its own above them (`ViewThatFits`), so a row never asks for more
-width than the panel has. A table sizes its columns to fit its narrowest
-window, counting each column's cell padding, and the column that truncates (the
-title) gives up the room.
+width than the panel has. In the Mac task table the title comes first and
+can use two lines. Count the space for cell padding and scroll bars before
+adding each sortable column. Move details below the title as the window
+narrows. A hidden column can still determine the sort order.
 
 Text the user or the assistant wrote (a task's title and notes, a checklist
 item, a list, habit, or memory, an event, a briefing, a review summary) enters

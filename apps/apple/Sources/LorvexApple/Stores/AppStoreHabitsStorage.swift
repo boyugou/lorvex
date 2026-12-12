@@ -8,6 +8,7 @@ import Observation
 @MainActor
 @Observable
 final class AppStoreHabitsStorage {
+  var pendingDayEdits: Set<LorvexHabit.ID> = []
   var habits: HabitCatalogSnapshot?
   /// Archived habits, loaded on demand for the restore surface. Empty until the
   /// habits workspace appears (kept separate from the active `habits` catalog).

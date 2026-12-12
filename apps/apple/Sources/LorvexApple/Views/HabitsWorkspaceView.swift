@@ -138,7 +138,8 @@ struct HabitsWorkspaceView: View {
           canMoveUp: position > 0,
           canMoveDown: position < habits.count - 1,
           moveUp: { moveHabitWithinGroup(habit.id, by: -1) },
-          moveDown: { moveHabitWithinGroup(habit.id, by: 1) }
+          moveDown: { moveHabitWithinGroup(habit.id, by: 1) },
+          historyStore: store
         )
       }
     }

@@ -3347,12 +3347,17 @@ the window. Weekly quotas and monthly goals still use their own schedules.
 Open **Habits** from the sidebar or press ⌘5. The macOS workspace can create,
 edit, delete, complete, and reset habits against the shared Lorvex core.
 
-Each habit is a card. A daily habit's card shows the last seven days as
-marks over their weekdays, today's in the habit's color, then the current
-streak ("12-day streak") and, when
-the habit has milestones, how close it is to the next one ("Next at 14 days").
-Click the ring to check it in; click the card to open the habit in the
-inspector. A card's **Edit** opens the inspector with the name ready to type.
+Each habit has a card. Click the ring to check in today. Click the name
+to open the inspector, or choose **Edit** from the card menu to rename it.
+The marks along the bottom show recent days, weeks, or months, depending
+on how often the habit repeats.
+
+To correct a check-in, click a weekday on a daily card. For any habit,
+click a square in **History** in the inspector or choose **Edit** beside
+**History**. Use the date field or arrows to move between days. Selecting
+a date leaves the record untouched. Choose **Complete**, **Undo**, **Skip**,
+or **Undo Skip** to change it. For a habit you count several times a day,
+**+** and **−** adjust the count one step at a time. Changes save immediately.
 
 On a day you cannot do a habit, choose **Skip Today** from its card's context
 menu or from the inspector. A skipped day is neither done nor missed: it keeps

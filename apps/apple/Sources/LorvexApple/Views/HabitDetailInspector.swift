@@ -67,7 +67,7 @@ struct HabitDetailInspector: View {
         HabitDetailProperties(
           store: store, habit: habit, reminderPolicies: detail?.reminderPolicies)
         HabitProgressPanel(habit: habit, stats: stats)
-        HabitHistoryPanel(habit: habit, detail: detail, timeZone: store.logicalTimeZone)
+        HabitHistoryPanel(habit: habit, detail: detail, store: store)
         if let rhythm {
           HabitWeekdayPanel(habit: habit, rhythm: rhythm)
         }

@@ -40,6 +40,21 @@ struct MobileCalendarMonthTests {
         showing: try Self.date(2027, 1, 1), currentMonthStart: october, calendar: calendar) == 3)
   }
 
+  @Test("Week paging includes partial weeks across leap day and daylight saving time")
+  func foldedMonthRange() throws {
+    var calendar = try Self.calendar()
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    func local(_ month: Int, _ day: Int) throws -> Date {
+      try #require(calendar.date(from: DateComponents(year: 2024, month: month, day: day)))
+    }
+    let today = try local(3, 10)
+    let days = MobileCalendarFoldedMonth.days(around: today, months: -1...1, calendar: calendar)
+    #expect(days.lowerBound == (try local(2, 1)))
+    #expect(days.upperBound == (try local(4, 30)))
+    #expect(days.contains(try local(2, 29)))
+    #expect(MobileCalendarFoldedMonth.weeks(around: today, days: days, calendar: calendar) == -6...7)
+  }
+
   @Test("A swipe chooses today in today's month and the first day elsewhere")
   func swipeChoosesTodayOrTheFirstDay() throws {
     let calendar = try Self.calendar()

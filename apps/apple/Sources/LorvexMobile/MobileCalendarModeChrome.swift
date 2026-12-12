@@ -70,26 +70,58 @@ struct MobileCalendarHeaderRow: View {
   /// also chosen.
   let isOnToday: Bool
   let goToToday: () -> Void
+  var showsFullMonth: Binding<Bool>? = nil
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
+    let largeMonth = showsFullMonth != nil && typeSize.isAccessibilitySize
+    let today = String(
+      localized: "calendar.today", defaultValue: "Today", table: "Localizable",
+      bundle: MobileL10n.bundle)
+    let heading = Text(title)
+      .font(LorvexDesign.Typography.primaryEmphasis)
+      .monospacedDigit()
+      .lineLimit(1)
+      .minimumScaleFactor(largeMonth ? 0.5 : 0.8)
+      .contentTransition(.numericText())
     HStack(spacing: LorvexDesign.Spacing.m) {
-      Text(title)
-        .font(LorvexDesign.Typography.primaryEmphasis)
-        .monospacedDigit()
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("mobileCalendar.header")
-        .contentTransition(.numericText())
+      Group {
+        if let showsFullMonth {
+          let expanded = showsFullMonth.wrappedValue
+          Button {
+            lorvexAnimated(LorvexDesign.Motion.quick) { showsFullMonth.wrappedValue.toggle() }
+          } label: {
+            HStack(spacing: LorvexDesign.Spacing.sm) {
+              heading
+              LorvexDisclosureChevron(isExpanded: expanded)
+                .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .accessibilityValue(
+            (expanded ? MobileCalendarPresentationMode.month : .week).title(gridDayCount: 1))
+        } else {
+          heading
+        }
+      }
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityIdentifier("mobileCalendar.header")
       Spacer(minLength: 0)
-      Button(
-        String(
-          localized: "calendar.today", defaultValue: "Today", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        action: goToToday
-      )
-      .buttonStyle(.bordered)
-      .controlSize(.small)
+      Group {
+        if largeMonth {
+          Button(action: goToToday) {
+            Image(systemName: "calendar.badge.clock")
+              .frame(minWidth: 44, minHeight: 44)
+          }
+          .accessibilityLabel(today)
+        } else {
+          Button(today, action: goToToday)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+        }
+      }
       .opacity(isOnToday ? 0 : 1)
       .disabled(isOnToday)
       .accessibilityHidden(isOnToday)

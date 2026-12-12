@@ -65,6 +65,26 @@ func calendarMonthGridRangeSpansSixWeeksWhenLeadingDaysPushPastFiveRows() throws
 
 // MARK: - buildDays: leading/trailing fill, isCurrentMonth, event/task placement
 
+@Test("Folding keeps the same events and tasks across New Year", arguments: [1, 2])
+func foldedMonthAtNewYear(firstWeekday: Int) throws {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = .gmt
+  calendar.firstWeekday = firstWeekday
+  let anchor = try #require(calendarMonthGridYMD.date(from: "2026-12-31"))
+  let event = calendarMonthGridEvent(
+    id: "trip", title: "Trip", startDate: "2026-12-31", endDate: "2027-01-01", allDay: true)
+  let task = calendarMonthGridTask(id: "pack", title: "Pack", dueDate: anchor)
+  let days = CalendarMonthGridModel.buildWeek(
+    containing: anchor, calendar: calendar, events: [event], tasks: [task],
+    dayKeyFor: { calendarMonthGridYMD.string(from: $0) })
+  #expect(days.count == 7)
+  #expect(days.first?.dayKey == (firstWeekday == 1 ? "2026-12-27" : "2026-12-28"))
+  #expect(days.last?.dayKey == (firstWeekday == 1 ? "2027-01-02" : "2027-01-03"))
+  #expect(days.allSatisfy { $0.isCurrentMonth })
+  #expect(days.filter { !$0.events.isEmpty }.map(\.dayKey) == ["2026-12-31", "2027-01-01"])
+  #expect(days.filter { !$0.scheduledTasks.isEmpty }.map(\.dayKey) == ["2026-12-31"])
+}
+
 @Test
 func calendarMonthGridBuildDaysFillsLeadingAndTrailingDaysAcrossMonthBoundaries() throws {
   // February 2024 (leap year, 29 days) starts on a Thursday. A Sunday-first

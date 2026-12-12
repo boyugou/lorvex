@@ -130,6 +130,102 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertLessThan(end.frame.midY - start.frame.midY, 80)
   }
 
+  @MainActor func testMonthAgendaFoldsAndKeepsItsDay() {
+    continueAfterFailure = false
+    let app = launchMonth()
+    let header = app.buttons["mobileCalendar.header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 15))
+    let first = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Team standup")).firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    let original = first.frame
+    header.tap()
+    XCTAssertLessThan(first.frame.minY, original.minY - 100)
+    let last = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch
+    XCTAssertTrue(last.isHittable)
+    XCTAssertLessThan(last.frame.maxY, app.tabBars.firstMatch.frame.minY)
+    last.tap()
+    let cancel = app.buttons["mobileEditCalendarEvent.cancel"]
+    XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+    cancel.tap()
+    XCTAssertTrue(cancel.waitForNonExistence(timeout: 6))
+    XCTAssertTrue(last.isHittable)
+    let folded = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    folded.name = "Folded month"
+    folded.lifetime = .keepAlways
+    add(folded)
+    header.tap()
+    // Animation may still be running when the tap returns.
+    XCTAssertTrue(first.wait(for: \.frame, toEqual: original, timeout: 6))
+  }
+
+  @MainActor func testFoldedMonthPagesThroughNewYear() {
+    continueAfterFailure = false
+    let app = launchMonth(dayKey: "2026-12-31")
+    let header = app.buttons["mobileCalendar.header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 15))
+    header.tap()
+    let january = app.buttons["mobileCalendar.month.day.2027-01-01"]
+    XCTAssertTrue(january.waitForExistence(timeout: 6))
+    january.tap()
+    XCTAssertTrue(january.isSelected)
+    XCTAssertTrue(header.label.contains("2027"))
+    january.swipeLeft()
+    let friday = app.buttons["mobileCalendar.month.day.2027-01-08"]
+    XCTAssertTrue(friday.waitForExistence(timeout: 6))
+    XCTAssertTrue(friday.isSelected)
+    header.tap()
+    XCTAssertTrue(friday.isSelected)
+  }
+
+  @MainActor func testAccessibleMonthScrollsToLastEntryAndResetsOnDayChange() throws {
+    continueAfterFailure = false
+    let app = launchMonth(largeText: true)
+    let header = app.buttons["mobileCalendar.header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 15))
+    XCTAssertEqual(header.value as? String, "Week")
+    let first = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Team standup")).firstMatch
+    let last = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    let bottom = app.tabBars.firstMatch.frame.minY
+    XCTAssertLessThan(first.frame.maxY, bottom)
+    let agenda = app.collectionViews["mobileCalendar.agendaPanel"]
+    for _ in 0..<6 {
+      if last.exists && last.frame.maxY < bottom { break }
+      agenda.swipeUp()
+    }
+    XCTAssertTrue(last.isHittable)
+    XCTAssertLessThan(last.frame.maxY, bottom)
+    last.tap()
+    let cancel = app.buttons["mobileEditCalendarEvent.cancel"]
+    XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+    cancel.tap()
+    XCTAssertTrue(last.isHittable)
+    let dates = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "mobileCalendar.month.day."))
+    // The lazy pager may cache buttons for an adjacent week offscreen.
+    let today = dates.matching(NSPredicate(format: "label BEGINSWITH %@", "Today")).firstMatch
+    XCTAssertTrue(today.isSelected)
+    let key = today.identifier
+    let other = try XCTUnwrap(dates.allElementsBoundByIndex.first { $0.isHittable && !$0.isSelected })
+    other.tap()
+    XCTAssertFalse(today.isSelected)
+    app.buttons[key].tap()
+    XCTAssertTrue(first.waitForExistence(timeout: 6))
+    XCTAssertLessThan(first.frame.maxY, bottom)
+    XCTAssertTrue(first.isHittable)
+  }
+
+  @MainActor private func launchMonth(dayKey: String? = nil, largeText: Bool = false) -> XCUIApplication {
+    let route = "lorvex://tab/calendar/month" + (dayKey.map { "/" + $0 } ?? "")
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", route,
+      "-lorvexPreviewNow", "11:20", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
+    app.launch()
+    return app
+  }
+
   @MainActor private func launchWeek(dayKey: String? = nil, largeText: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     let route = "lorvex://tab/calendar/week" + (dayKey.map { "/" + $0 } ?? "")

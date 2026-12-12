@@ -105,3 +105,59 @@ struct MobileCalendarMonthPage: View, Equatable {
       dayKeyFor: { MobileCalendarMonthView.keyFormatter.string(from: $0) })
   }
 }
+
+/// One row of the month grid, paged by week. Reuse the date cells and all
+/// their actions so folding never removes long press, marks or drop targets.
+struct MobileCalendarFoldedMonth: View {
+  let source: MobileCalendarMonthPageSource
+  let actions: MobileCalendarMonthGridActions
+  let selectedDay: Date
+  let today: Date
+  let monthRange: ClosedRange<Int>
+  let choose: (Date) -> Void
+  @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 46
+
+  var body: some View {
+    let calendar = source.calendar
+    let bounds = Self.days(around: today, months: monthRange, calendar: calendar)
+    MobileCalendarWeekStripPager(
+      visibleDate: selectedDay, today: today, calendar: calendar,
+      weekRange: Self.weeks(around: today, days: bounds, calendar: calendar),
+      selectDay: choose
+    ) { day in
+      let formatter = MobileCalendarMonthView.keyFormatter
+      MobileCalendarMonthGrid(
+        days: CalendarMonthGridModel.buildWeek(
+          containing: day, calendar: calendar, events: source.events, tasks: source.tasks,
+          dayKeyFor: { formatter.string(from: $0) }),
+        todayKey: source.todayKey, selectedKey: formatter.string(from: day), calendar: calendar,
+        choose: actions.choose, openEvent: actions.openEvent, openTask: actions.openTask,
+        createEvent: actions.createEvent, dropTasks: actions.dropTasks
+      )
+      .frame(height: rowHeight)
+    }
+  }
+
+  /// Match the first and last months of the month pager, including partial
+  /// weeks. Calendar arithmetic accounts for daylight saving and leap days.
+  nonisolated static func days(
+    around today: Date, months: ClosedRange<Int>, calendar: Calendar
+  ) -> ClosedRange<Date> {
+    let base = CalendarMonthGridModel.startOfMonth(containing: today, calendar: calendar)
+    let first = calendar.date(byAdding: .month, value: months.lowerBound, to: base) ?? base
+    let end = calendar.date(byAdding: .month, value: months.upperBound + 1, to: base) ?? base
+    let last = calendar.date(byAdding: .day, value: -1, to: end) ?? end
+    return first...max(first, last)
+  }
+
+  nonisolated static func weeks(
+    around today: Date, days: ClosedRange<Date>, calendar: Calendar
+  ) -> ClosedRange<Int> {
+    let start = CalendarGridModel.startOfWeek(containing: today, calendar: calendar)
+    func offset(_ day: Date) -> Int {
+      let week = CalendarGridModel.startOfWeek(containing: day, calendar: calendar)
+      return (calendar.dateComponents([.day], from: start, to: week).day ?? 0) / 7
+    }
+    return offset(days.lowerBound)...offset(days.upperBound)
+  }
+}

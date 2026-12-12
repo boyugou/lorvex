@@ -3672,11 +3672,15 @@ All-day dates and floating times have no added time zone.
 
 On iPhone and iPad, the control at the top of the **Calendar** tab switches
 between **Day**, **Week**, and **Month**, and keeps the day you were looking
-at. The calendar opens in the view you used last. Month view shows six weeks of days: on iPhone each day carries a dot for
-each event and a ring for each task, and on iPad the days name them. Tap a
-day to list its events and tasks under or beside the month, swipe to change
-months, and tap **Today** to come back. To move a task to another day, drag it
-from that list onto the day.
+at. The calendar opens in the view you used last. In **Month**, a dot marks an
+event and a ring marks a task. Larger cells show titles. Tap a day to see its
+agenda, swipe across the dates to change months, or tap **Today** to return.
+Drag a task from the agenda onto another date to move it.
+
+On an upright iPhone, tap the month name to make more room for the agenda.
+The selected week stays visible. Swipe across the dates to change weeks or
+tap the month name again to see the full month. With accessibility text
+sizes, the calendar starts with a single week visible.
 
 On the Mac, the week and day grids show a task planned for a day as a pill in
 the all-day row, or as a block at its time. Drag a pill onto a time in any

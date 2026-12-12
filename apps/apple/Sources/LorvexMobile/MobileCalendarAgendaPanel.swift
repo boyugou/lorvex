@@ -57,6 +57,9 @@ struct MobileCalendarAgendaPanel: View {
 
   var body: some View {
     styledList
+      // Reset only the list when Month selects a new date. Keep the store's
+      // blocked-task cache and preserve the offset when folding the same day.
+      .id(pinnedDayKey)
       .navigationTitle(
         String(
           localized: "calendar.agenda", defaultValue: "Agenda", table: "Localizable",
@@ -79,6 +82,9 @@ struct MobileCalendarAgendaPanel: View {
         // The plain list's opening gap would float the day's header well
         // below the grid it continues.
         .contentMargins(.top, LorvexDesign.Spacing.xs, for: .scrollContent)
+        // Leave a visible gap between the last tappable row and the tab bar,
+        // including when a large title and time wrap onto several lines.
+        .contentMargins(.bottom, LorvexDesign.Spacing.m, for: .scrollContent)
     }
   }
 
@@ -105,6 +111,11 @@ struct MobileCalendarAgendaPanel: View {
                 })
             }
           }
+          // The rows already pad their own touch areas. Adding the default
+          // list padding twice crowds the last entry under the tab bar.
+          .listRowInsets(placement == .under ? EdgeInsets(
+            top: LorvexDesign.Spacing.xs, leading: LorvexDesign.Spacing.l,
+            bottom: LorvexDesign.Spacing.xs, trailing: LorvexDesign.Spacing.l) : nil)
         } header: {
           header(for: day)
         }
@@ -187,16 +198,26 @@ struct MobileCalendarAgendaPanel: View {
     .accessibilityIdentifier("mobileCalendar.agenda.empty")
   }
 
-  /// A day's name over its date. Both take the section header's own color:
-  /// a List header already draws in the secondary style, and a hierarchical
-  /// `.secondary` inside it would compound to about 2.3:1. VoiceOver reads the
-  /// two lines as one heading.
+  /// Preserve both parts of the heading at large text sizes. Keep short
+  /// dates on the same baseline to leave more room for the day's entries.
   private func header(for day: MobileCalendarAgendaDay) -> some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-      Text(dayTitle(day))
-        .font(LorvexDesign.Typography.primaryEmphasis)
-      Text(dateLine(day.date))
-        .font(LorvexDesign.Typography.tertiaryText)
+    let title = Text(dayTitle(day))
+      .font(LorvexDesign.Typography.primaryEmphasis)
+      .foregroundStyle(Color.primary)
+    let date = Text(dateLine(day.date))
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(Color.primary.opacity(0.72))
+    return ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+        title
+        date
+      }
+      .fixedSize(horizontal: true, vertical: false)
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        title
+        date
+      }
+      .fixedSize(horizontal: false, vertical: true)
     }
     .textCase(nil)
     .accessibilityElement(children: .combine)

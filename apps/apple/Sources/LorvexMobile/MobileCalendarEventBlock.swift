@@ -26,10 +26,9 @@ extension MobileCalendarDayColumn {
     let dragOffsetY: CGFloat = activeDrag?.translationY ?? 0
     let isReschedulable =
       onReschedule != nil && block.canEditOnGrid
-    // The text clears the 3pt color rail on the leading edge. A compact
-    // block takes the trailing side down to 1pt instead, so its title keeps
-    // every point of the narrow lane.
-    let leadingPadding: CGFloat = 5
+    // Clear the color rail and keep narrow lanes for the title.
+    let railWidth: CGFloat = isCompact ? 2 : 3
+    let leadingPadding = railWidth + LorvexDesign.Spacing.xxs
     let trailingPadding: CGFloat = isCompact ? 1 : 5
     let blockWidth = max(laneWidth - 2, 10)
     return blockContent(
@@ -43,7 +42,7 @@ extension MobileCalendarDayColumn {
     .lorvexOpaqueTintBackground(
       color.opacity(0.22), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
     .overlay(alignment: .leading) {
-      Rectangle().fill(color).frame(width: 3).clipShape(
+      Rectangle().fill(color).frame(width: railWidth).clipShape(
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
     }
     .overlay(RoundedRectangle(cornerRadius: LorvexDesign.Radius.s).stroke(color.opacity(0.35), lineWidth: 0.5))
@@ -103,8 +102,8 @@ extension MobileCalendarDayColumn {
     .lorvexSensoryFeedback(.impact(weight: .medium), trigger: active) { _, isActive in isActive }
   }
 
-  /// A compact block's title alone, wrapping as far as the block is tall; any
-  /// other block's title with its time, arranged to fit the block
+  /// A compact block's title takes up to three lines. A wider block shows
+  /// its title and time when they fit
   /// (``LorvexCalendarBlockText``).
   @ViewBuilder
   private func blockContent(

@@ -8,25 +8,11 @@ import Synchronization
   import UIKit
 #endif
 
-/// The title of a compact calendar block, one in a lane narrower than
-/// ``LorvexDesign/CalendarMetrics/compactLaneWidth``: small, wrapping onto as
-/// many lines as the block is tall, then truncated, with no time beside it.
-/// A finished task's title is struck through and secondary. A block that an
-/// overlap has narrowed below ``LorvexCalendarCompactTitleFit/minimumLegibleEms``
-/// uses a more indicator where there is room. The block still opens and
-/// speaks its full label.
-///
-/// Lines break between words: when the title's longest word is wider than the
-/// block ("Roadmap" in a phone week's 40pt lane), the face shrinks just
-/// enough for that word to fit one line, down to
-/// ``LorvexCalendarCompactTitleFit/minimumScale``, rather than splitting the
-/// word across lines. A word still wider than the block at that size is not
-/// split either: the title then takes a single line that ends in an ellipsis
-/// ("Quarte…"). Thai, Lao, Myanmar, and Khmer mark no word boundary, so the
-/// words are the dictionary words the system's own line breaking keeps whole
-/// ("การประชุม", not a spaced run). A title in Chinese, Japanese, or Korean,
-/// which wraps between its own characters, keeps wrapping over as many lines
-/// as the block is tall.
+/// Renders up to three lines of a compact calendar title. It keeps a short
+/// title when its actual glyphs fit, and shortens an overwide word without
+/// spending the next line on the rest of that word. A lane too narrow for any
+/// meaningful text shows a more indicator. Its owning block still opens and
+/// exposes the complete title to VoiceOver.
 public struct LorvexCalendarCompactBlockTitle: View {
   private let title: String
   private let isDone: Bool
@@ -42,16 +28,14 @@ public struct LorvexCalendarCompactBlockTitle: View {
   }
 
   public var body: some View {
-    let size = baseSize * LorvexCalendarCompactTitleFit.scale(title: title, size: baseSize, width: width)
+    let fit = LorvexCalendarCompactTitleFit.presentation(title: title, size: baseSize, width: width)
     Group {
-      if LorvexCalendarCompactTitleFit.isLegible(width: width, size: size) {
-        Text(userContent: title)
-          .font(.system(size: size, weight: LorvexDesign.CalendarMetrics.blockTitleWeight).width(.condensed))  // lorvex-design-token: allow
+      if let text = fit.text {
+        Text(userContent: text)
+          .font(.system(size: fit.size, weight: LorvexDesign.CalendarMetrics.blockTitleWeight).width(.condensed))  // lorvex-design-token: allow
           .strikethrough(isDone)
           .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-          .lineLimit(
-            LorvexCalendarCompactTitleFit.splitsAWord(title: title, size: baseSize, width: width) ? 1 : nil
-          )
+          .lineLimit(fit.lineLimit)
       } else {
         Image(systemName: "ellipsis")
           .font(LorvexDesign.Typography.tertiaryText)
@@ -64,56 +48,84 @@ public struct LorvexCalendarCompactBlockTitle: View {
   }
 }
 
-/// How far a compact block's title face shrinks so its longest word fits the
-/// block's width on one line, and how narrow a block may get before it draws
-/// no title.
+/// Fits the text to the same face and width that the compact block draws.
 enum LorvexCalendarCompactTitleFit {
-  /// The smallest scale a title takes; a word still too wide at this size
-  /// breaks as it would have.
   static let minimumScale: CGFloat = 0.8
 
-  /// Points of the block's width the measurement leaves to the text
-  /// layout's own line padding and rounding, so a word measured to fit does
-  /// fit.
-  static let layoutAllowance: CGFloat = 2
+  /// Leave room for layout's glyph rounding before choosing a wrap.
+  private static let layoutAllowance: CGFloat = 0.5
 
-  /// The narrowest text area, in multiples of the face's size, in which a
-  /// title is drawn: about four letters. A phone week's day holds one lane of
-  /// about 40pt of text, two overlapping blocks leave each about 16pt, and
-  /// three about 8pt, where a title can only break letter by letter. A Mac
-  /// week in a 1440pt window holds about 43pt of text in each of three lanes,
-  /// and about 31pt in a window of 1100pt.
-  static let minimumLegibleEms: CGFloat = 2.2
-
-  /// Whether a text area `width` wide shows its title in a face of `size`. An
-  /// unmeasured (zero) width does not, so the title appears with its first
-  /// measurement rather than flashing in a lane too narrow for it.
-  static func isLegible(width: CGFloat, size: CGFloat) -> Bool {
-    width >= minimumLegibleEms * size
+  struct Presentation {
+    let text: String?
+    let size: CGFloat
+    let lineLimit: Int
   }
 
-  /// 1 while the longest word of `title` fits `width` at `size`, otherwise
-  /// the scale that makes it fit, no smaller than ``minimumScale``. An
-  /// unmeasured (zero) width keeps the full size.
+  static func presentation(title: String, size: CGFloat, width: CGFloat) -> Presentation {
+    let fittedSize = size * scale(title: title, size: size, width: width)
+    let room = width - layoutAllowance
+    var text = ""
+    var cursor = title.startIndex
+    var hasReadableText = false
+    var lineLimit = 3
+    for run in title.split(whereSeparator: \.isWhitespace) {
+      text.append(contentsOf: title[cursor..<run.startIndex])
+      cursor = run.endIndex
+      if LorvexUserContentTypesetting.containsCJK(run) {
+        // The system wraps these scripts at permitted character boundaries.
+        text.append(contentsOf: run)
+        hasReadableText = hasReadableText || run.first.map { wordWidth(String($0), size: fittedSize) <= room } == true
+      } else if marksNoWordBoundary(run) {
+        // Let the system use its dictionary for this run. If even a
+        // dictionary word cannot fit, use the system's single-line truncation
+        // to avoid inserting a break inside that word.
+        let words = dictionaryWords(in: String(run))
+        let tooWide = words.contains { wordWidth($0, size: fittedSize) > room }
+        if tooWide { lineLimit = 1 }
+        text.append(contentsOf: run)
+        hasReadableText = hasReadableText || words.first.map {
+          wordWidth($0, size: fittedSize) <= room || shortenedWord($0, size: fittedSize, room: room) != nil
+        } == true
+      } else if wordWidth(String(run), size: fittedSize) <= room {
+        text.append(contentsOf: run)
+        hasReadableText = true
+      } else if let shortened = shortenedWord(run, size: fittedSize, room: room) {
+        text += shortened
+        hasReadableText = true
+      } else {
+        text += "…"
+      }
+    }
+    text.append(contentsOf: title[cursor...])
+    return Presentation(text: hasReadableText ? text : nil, size: fittedSize, lineLimit: lineLimit)
+  }
+
+  /// 1 while the longest indivisible word fits, otherwise the scale that
+  /// makes it fit, no smaller than the floor. CJK runs already wrap naturally.
   static func scale(title: String, size: CGFloat, width: CGFloat) -> CGFloat {
     guard width > 0 else { return 1 }
     let room = width - layoutAllowance
-    let widest = words(in: title).map { wordWidth($0.text, size: size) }.max() ?? 0
-    guard widest > room else { return 1 }
-    return max(minimumScale, room / widest)
+    let widest = words(in: title).lazy.filter { !$0.wrapsBetweenCharacters }
+      .map { wordWidth($0.text, size: size) }.max() ?? 0
+    guard widest > room, widest > 0 else { return 1 }
+    // At larger type sizes, a seven-day column can spend more of its
+    // vertical room on whole words by fitting them at a still-large size.
+    let floor = width < 48 ? min(minimumScale, 12 / size) : minimumScale
+    // System fonts change their optical proportions as the point size changes.
+    // Leave extra room when estimating a new size from the original glyphs.
+    return max(floor, (room - 1.5) / widest)
   }
 
-  /// Whether a word of `title` is still wider than `width` once the face has
-  /// shrunk to ``minimumScale``, so that setting the title over several lines
-  /// would split that word between letters. An unmeasured (zero) width is
-  /// never too narrow. Chinese, Japanese, and Korean text never counts: it is
-  /// meant to break wherever the line ends.
-  static func splitsAWord(title: String, size: CGFloat, width: CGFloat) -> Bool {
-    guard width > 0 else { return false }
-    let room = width - layoutAllowance
-    return words(in: title).contains { word in
-      !word.wrapsBetweenCharacters && wordWidth(word.text, size: size) * minimumScale > room
+  /// Fitting an overwide word takes only a few measurements in a narrow
+  /// lane. Do not draw a lone Latin letter with an ellipsis.
+  private static func shortenedWord(_ word: some StringProtocol, size: CGFloat, room: CGFloat) -> String? {
+    var prefix = ""
+    for character in word {
+      let next = prefix + String(character)
+      if wordWidth(next + "…", size: size) > room { break }
+      prefix = next
     }
+    return prefix.count >= 2 ? prefix + "…" : nil
   }
 
   /// A run of a title that a line should not break inside, unless it is text
@@ -178,10 +190,10 @@ enum LorvexCalendarCompactTitleFit {
   private static func wordWidth(_ word: String, size: CGFloat) -> CGFloat {
     #if os(macOS)
       let font = NSFont.systemFont(ofSize: size, weight: .semibold, width: .condensed)
-      return ceil((word as NSString).size(withAttributes: [.font: font]).width)
+      return (word as NSString).size(withAttributes: [.font: font]).width
     #elseif os(iOS)
       let font = UIFont.systemFont(ofSize: size, weight: .medium, width: .condensed)
-      return ceil((word as NSString).size(withAttributes: [.font: font]).width)
+      return (word as NSString).size(withAttributes: [.font: font]).width
     #else
       return ceil(CGFloat(word.count) * size * 0.5)
     #endif

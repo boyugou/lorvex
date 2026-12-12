@@ -2,9 +2,6 @@ import Testing
 
 @testable import LorvexCore
 
-/// A compact calendar block's title shrinks only as far as its longest word
-/// needs to fit the block on one line, a word that still does not fit keeps the
-/// title on one line, and a lane too narrow for a few letters draws no title.
 @Suite("Compact block title fit")
 struct LorvexCalendarCompactTitleFitTests {
   @Test("Short words keep the full size")
@@ -27,25 +24,30 @@ struct LorvexCalendarCompactTitleFitTests {
     #expect(LorvexCalendarCompactTitleFit.scale(title: "Roadmap", size: 11, width: 0) == 1)
   }
 
-  @Test("A word too wide even at the floor puts the title on one line instead of splitting it")
-  func overlongWordTakesOneLine() {
-    // "Quarterly" is about 44pt in the 11pt face and 35pt at the floor.
-    #expect(
-      LorvexCalendarCompactTitleFit.splitsAWord(
-        title: "Quarterly planning workshop", size: 11, width: 30))
-    #expect(
-      !LorvexCalendarCompactTitleFit.splitsAWord(
-        title: "Quarterly planning workshop", size: 11, width: 60))
+  @Test("Short titles remain visible at large text sizes in a phone week")
+  func shortTitleUsesItsGlyphWidth() {
+    let fit = LorvexCalendarCompactTitleFit.presentation(title: "Sleep", size: 17, width: 34)
+    #expect(fit.text == "Sleep")
+    let lunch = LorvexCalendarCompactTitleFit.presentation(title: "Lunch with Sam", size: 17, width: 36)
+    #expect(lunch.text == "Lunch with Sam")
   }
 
-  @Test("Short words, an unmeasured block, and Chinese text keep wrapping")
-  func otherTitlesKeepWrapping() {
-    #expect(!LorvexCalendarCompactTitleFit.splitsAWord(title: "1:1 with Sam", size: 11, width: 40))
-    #expect(!LorvexCalendarCompactTitleFit.splitsAWord(title: "Quarterly", size: 11, width: 0))
-    #expect(!LorvexCalendarCompactTitleFit.splitsAWord(title: "季度规划研讨会议安排", size: 11, width: 30))
-    // A Latin word beside Chinese still counts.
-    #expect(
-      LorvexCalendarCompactTitleFit.splitsAWord(title: "Quarterly 规划", size: 11, width: 30))
+  @Test("A word too wide at the floor leaves room for subsequent words")
+  func overlongWordDoesNotTruncateTheWholeTitle() throws {
+    let fit = LorvexCalendarCompactTitleFit.presentation(
+      title: "Internationalization sync", size: 11, width: 33)
+    let title = try #require(fit.text)
+    #expect(title.contains("… sync"))
+    #expect(fit.lineLimit > 1)
+  }
+
+  @Test("Chinese text keeps its natural wrapping and original size")
+  func chineseKeepsItsSize() {
+    let title = "季度规划研讨会议安排"
+    let fit = LorvexCalendarCompactTitleFit.presentation(title: title, size: 11, width: 30)
+    #expect(fit.text == title)
+    #expect(fit.size == 11)
+    #expect(fit.lineLimit > 1)
   }
 
   @Test("A Thai title is cut into dictionary words, not at its characters")
@@ -61,9 +63,8 @@ struct LorvexCalendarCompactTitleFitTests {
   @Test("A Thai word wider than the block keeps the title on one line instead of splitting it")
   func thaiWordTooWideTakesOneLine() {
     let title = "การประชุมวางแผนรายไตรมาส"
-    #expect(LorvexCalendarCompactTitleFit.splitsAWord(title: title, size: 11, width: 30))
-    #expect(!LorvexCalendarCompactTitleFit.splitsAWord(title: title, size: 11, width: 120))
-    #expect(!LorvexCalendarCompactTitleFit.splitsAWord(title: title, size: 11, width: 0))
+    #expect(LorvexCalendarCompactTitleFit.presentation(title: title, size: 11, width: 30).lineLimit == 1)
+    #expect(LorvexCalendarCompactTitleFit.presentation(title: title, size: 11, width: 120).lineLimit > 1)
     // The face shrinks for the longest word, within the floor.
     let scale = LorvexCalendarCompactTitleFit.scale(title: title, size: 11, width: 40)
     #expect(scale < 1)
@@ -78,28 +79,10 @@ struct LorvexCalendarCompactTitleFitTests {
     #expect(words.count >= 4)
   }
 
-  @Test("A lane that an overlap has split too narrow for a few letters draws no title")
+  @Test("Extremely narrow overlaps show the marker when no useful text fits")
   func narrowLaneDrawsNoTitle() {
-    // A phone week's day holds about 40pt of text in one lane, 16pt when two
-    // blocks overlap, and 8pt when three do.
-    #expect(LorvexCalendarCompactTitleFit.isLegible(width: 40, size: 11))
-    #expect(!LorvexCalendarCompactTitleFit.isLegible(width: 16, size: 11))
-    #expect(!LorvexCalendarCompactTitleFit.isLegible(width: 8, size: 11))
-  }
-
-  @Test("A Mac week's three overlapping blocks keep their titles until the window is very narrow")
-  func macWeekLanesStayLegible() {
-    // About 43pt of text per lane in a 1440pt window, about 31pt in 1100pt,
-    // and about 22pt when the window is squeezed toward its minimum.
-    #expect(LorvexCalendarCompactTitleFit.isLegible(width: 43, size: 11))
-    #expect(LorvexCalendarCompactTitleFit.isLegible(width: 31, size: 11))
-    #expect(!LorvexCalendarCompactTitleFit.isLegible(width: 22, size: 11))
-  }
-
-  @Test("The legible width grows with the face and waits for the first measurement")
-  func legibleWidthScalesWithTheFace() {
-    #expect(LorvexCalendarCompactTitleFit.isLegible(width: 30, size: 11))
-    #expect(!LorvexCalendarCompactTitleFit.isLegible(width: 30, size: 16))
-    #expect(!LorvexCalendarCompactTitleFit.isLegible(width: 0, size: 11))
+    #expect(LorvexCalendarCompactTitleFit.presentation(title: "Workshop", size: 11, width: 8).text == nil)
+    #expect(LorvexCalendarCompactTitleFit.presentation(title: "Workshop", size: 11, width: 0).text == nil)
+    #expect(LorvexCalendarCompactTitleFit.presentation(title: "Workshop", size: 11, width: 40).text != nil)
   }
 }

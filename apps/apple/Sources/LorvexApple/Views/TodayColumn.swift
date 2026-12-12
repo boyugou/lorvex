@@ -291,7 +291,10 @@ struct TodayColumn: View {
       .accessibilityIdentifier("today.done.toggle")
       if !store.isTodayDoneCollapsed {
         ForEach(content.doneListTasks) { task in
-          TodayTaskRow(task: task, store: store)
+          // A finished task is not held up. A task just reopened stays in
+          // this list until the list is read again, and is open by then.
+          TodayTaskRow(
+            task: task, store: store, isBlocked: task.status == .open && store.isBlocked(task))
         }
       }
     }

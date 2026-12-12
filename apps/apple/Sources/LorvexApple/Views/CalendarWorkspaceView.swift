@@ -229,12 +229,14 @@ struct CalendarWorkspaceView: View {
     .onChange(of: mode) { _, _ in
       store.searchText = ""
     }
-    .onChange(of: store.today) { _, _ in
-      // A task mutation (defer / complete / move / batch) updates `today`.
-      // Refetch the visible timeline so scheduled-task pills reflect mutations
-      // across the day/week/month window instead of the Today snapshot
-      // truncating them. This view is mounted only while the calendar is on
-      // screen.
+    .onChange(of: store.taskDataGeneration) { _, _ in
+      // The store has read task data again after a change. Fetch the period
+      // this view shows, so its task pills follow a change to a task on any
+      // day in it, and so the grid gets its own period back when another
+      // surface loading today's schedule replaced the window the store holds.
+      // The Today snapshot is no trigger for this: a task planned for another
+      // day leaves it as it was. This view is mounted only while the calendar
+      // is on screen.
       fetchVisiblePeriod()
     }
     // A day asked for while the calendar is on screen moves it there. One

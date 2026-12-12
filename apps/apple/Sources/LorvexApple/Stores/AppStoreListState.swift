@@ -3,12 +3,41 @@ import LorvexCore
 extension AppStore {
   var lists: ListCatalogSnapshot? {
     get { listsStorage.lists }
-    set { listsStorage.lists = newValue }
+    set {
+      listsStorage.lists = newValue
+      rebuildTaskRowLists()
+    }
   }
 
   var archivedLists: ListCatalogSnapshot? {
     get { listsStorage.archivedLists }
-    set { listsStorage.archivedLists = newValue }
+    set {
+      listsStorage.archivedLists = newValue
+      rebuildTaskRowLists()
+    }
+  }
+
+  /// What a task row shows of the list `id`, or nil when no loaded catalog
+  /// holds it. A reader is notified when that changes for any list, and not
+  /// when a list's counts do.
+  func taskRowList(_ id: LorvexList.ID) -> TaskRowOwningList? {
+    listsStorage.taskRowLists[id]
+  }
+
+  /// Writes ``AppStoreListsStorage/taskRowLists`` only when a row would draw
+  /// some list differently, so the catalog write that follows a change of
+  /// counts notifies no row.
+  private func rebuildTaskRowLists() {
+    var rows: [LorvexList.ID: TaskRowOwningList] = [:]
+    // The active catalog is written last so that it wins when both hold a
+    // list, as it does in ``taskOwningList(_:)``.
+    for list in orderedArchivedLists + orderedLists {
+      let isArchived = list.archivedAt != nil
+      rows[list.id] = TaskRowOwningList(
+        name: taskListDisplayName(list), icon: isArchived ? "archivebox" : list.icon,
+        color: list.color, isArchived: isArchived)
+    }
+    if listsStorage.taskRowLists != rows { listsStorage.taskRowLists = rows }
   }
 
   /// Archived lists in name order, for the sidebar's Archived section. Empty

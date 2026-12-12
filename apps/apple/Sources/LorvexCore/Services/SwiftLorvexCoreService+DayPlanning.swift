@@ -111,7 +111,7 @@ extension SwiftLorvexCoreService {
       let before = try Self.plannedStates(db, ids: listedIDs + displaced)
       var updates: [TaskUpdateInput] = []
       for entry in times
-      where before[entry.taskID] != PlannedState(date: day, time: entry.time) {
+      where before[entry.taskID] != DayTimesPlan(date: day, time: entry.time) {
         updates.append(
           TaskUpdateInput(
             id: entry.taskID, plannedDate: .set(day),
@@ -122,39 +122,8 @@ extension SwiftLorvexCoreService {
         updates.append(TaskUpdateInput(id: id, plannedStartTime: .clear, plannedEndTime: .clear))
       }
 
-      if !updates.isEmpty {
-        let changedIDs = updates.map(\.id)
-        var beforeSyncPayloads: [String: JSONValue] = [:]
-        for id in changedIDs {
-          beforeSyncPayloads[id] = try OutboxEnqueue.readEntityPayloadSnapshot(
-            db, entityType: EntityName.task, entityId: id)
-        }
-        let result = try TaskBatchUpdate.batchUpdateTasksInTransaction(
-          db, hlc: hlc, input: BatchUpdateTasksInput(updates: updates))
-        var registerIntents: [String: TaskRegisterIntent] = [:]
-        for (id, beforePayload) in beforeSyncPayloads {
-          let afterPayload = try OutboxEnqueue.readEntityPayloadSnapshot(
-            db, entityType: EntityName.task, entityId: id)
-          registerIntents[id] = try TaskRegisterIntent.authoredRegisters(
-            between: beforePayload, and: afterPayload)
-        }
-        try self.flushTaskUpdateEffects(
-          db, hlc: hlc, deviceId: deviceId, effects: result.syncEffects,
-          primaryRegisterIntents: registerIntents)
-        let after = try Self.plannedStates(db, ids: changedIDs)
-        try self.writeChangelogRow(
-          db,
-          ChangelogEntry(
-            // Clearing every time reads as removing the day's schedule; either
-            // row records both states, so either can be undone.
-            operation: times.isEmpty ? SyncNaming.opDelete : SyncNaming.opUpsert,
-            entityType: EntityName.dailySchedule,
-            entityId: day, entityIds: changedIDs,
-            summary: times.isEmpty ? "Cleared the times for \(day)" : "Saved times for \(day)",
-            before: Self.dayTimesState(before, ids: changedIDs, date: day),
-            after: Self.dayTimesState(after, ids: changedIDs, date: day)),
-          deviceId: deviceId)
-      }
+      _ = try writeDayUpdates(
+        db, hlc: hlc, deviceId: deviceId, day: day, updates: updates, before: before, clearing: times.isEmpty)
 
       let cleared = try TaskResponse.loadEnrichedTasksJSON(db, taskIds: displaced)
         .map(SwiftLorvexTaskDeserializers.task)
@@ -162,6 +131,110 @@ extension SwiftLorvexCoreService {
         date: day, timedTasks: try Self.timedTasks(db, from: day, through: day),
         clearedTasks: cleared)
     }
+  }
+
+  // MARK: - Native schedule edits
+
+  public func commitDayTimes(_ edit: DayTimesEdit) async throws -> DayTimesCommit {
+    let date: String
+    switch edit {
+    case .accept(let proposal): date = proposal.date
+    case .clear(let day): date = day
+    case .restore(let undo): date = undo.date
+    }
+    let day = try Self.canonicalDay(date)
+    return try withWrite { db, hlc, deviceId in
+      let context = try Self.planningContext(db, for: day, now: self.wallClock())
+      guard context.today == day else {
+        throw LorvexCoreError.validation(field: "date", message: "The schedule is no longer for today.")
+      }
+      let targets = try Self.scheduleTargets(db, edit: edit)
+      let ids = targets.keys.sorted()
+      let before = try Self.plannedStates(db, ids: ids)
+      let changed = ids.filter { before[$0] != targets[$0] }
+      let updates = changed.compactMap { id in targets[id]?.update(id: id) }
+      let cleared = changed.filter { targets[$0]?.time == nil }
+      let undo = try writeDayUpdates(
+        db, hlc: hlc, deviceId: deviceId, day: day, updates: updates, before: before,
+        clearing: cleared.count == changed.count)
+      return DayTimesCommit(
+        timedTasks: try Self.timedTasks(db, from: day, through: day),
+        clearedTasks: try TaskResponse.loadEnrichedTasksJSON(db, taskIds: cleared)
+          .map(SwiftLorvexTaskDeserializers.task),
+        undo: undo)
+    }
+  }
+
+  private static func scheduleTargets(_ db: Database, edit: DayTimesEdit) throws -> [String: DayTimesPlan] {
+    var targets: [String: DayTimesPlan] = [:]
+    switch edit {
+    case .accept(let proposal):
+      let eligible = proposal.unchangedTasks(in: try loadTodaySnapshot(db))
+      for placement in proposal.placements where eligible.contains(placement.id) {
+        guard targets[placement.id] == nil, placement.time.lowerBound >= 0,
+          placement.time.upperBound <= 1440, !placement.time.isEmpty else {
+          throw LorvexCoreError.validation(field: "times", message: "Invalid or repeated suggested time.")
+        }
+        targets[placement.id] = DayTimesPlan(date: proposal.date, time: placement.time)
+      }
+      // A task outside the reviewed set may have been added by another
+      // writer. Never use its absence from the preview as a clear command.
+      for task in proposal.unscheduled where eligible.contains(task.id) && task.time(on: proposal.date) != nil {
+        targets[task.id] = DayTimesPlan(date: proposal.date, time: nil)
+      }
+    case .clear(let date):
+      for task in try timedTasks(db, from: date, through: date) where task.status.isActionable {
+        targets[task.id] = DayTimesPlan(date: date, time: nil)
+      }
+    case .restore(let undo):
+      let ids = Array(undo.after.keys)
+      let live = try plannedStates(db, ids: ids)
+      for id in try unfinishedTaskIDs(db, among: ids) where live[id] == undo.after[id] {
+        targets[id] = undo.before[id]
+      }
+    }
+    return targets
+  }
+
+  /// Preserve the same sync effects and single changelog record for native
+  /// edits and the explicit whole-day replacement API.
+  private func writeDayUpdates(
+    _ db: Database, hlc: HlcSession, deviceId: String, day: String,
+    updates: [TaskUpdateInput], before: [String: DayTimesPlan], clearing: Bool
+  ) throws -> DayTimesUndo? {
+    guard !updates.isEmpty else { return nil }
+    let changedIDs = updates.map(\.id)
+    var beforeSyncPayloads: [String: JSONValue] = [:]
+    for id in changedIDs {
+      beforeSyncPayloads[id] = try OutboxEnqueue.readEntityPayloadSnapshot(
+        db, entityType: EntityName.task, entityId: id)
+    }
+    let result = try TaskBatchUpdate.batchUpdateTasksInTransaction(
+      db, hlc: hlc, input: BatchUpdateTasksInput(updates: updates))
+    var registerIntents: [String: TaskRegisterIntent] = [:]
+    for (id, beforePayload) in beforeSyncPayloads {
+      let afterPayload = try OutboxEnqueue.readEntityPayloadSnapshot(
+        db, entityType: EntityName.task, entityId: id)
+      registerIntents[id] = try TaskRegisterIntent.authoredRegisters(
+        between: beforePayload, and: afterPayload)
+    }
+    try self.flushTaskUpdateEffects(
+      db, hlc: hlc, deviceId: deviceId, effects: result.syncEffects,
+      primaryRegisterIntents: registerIntents)
+    let after = try Self.plannedStates(db, ids: changedIDs)
+    try self.writeChangelogRow(
+      db,
+      ChangelogEntry(
+        // Clearing every time reads as removing the day's schedule; either
+        // row records both states, so either can be undone.
+        operation: clearing ? SyncNaming.opDelete : SyncNaming.opUpsert,
+        entityType: EntityName.dailySchedule,
+        entityId: day, entityIds: changedIDs,
+        summary: clearing ? "Cleared the times for \(day)" : "Saved times for \(day)",
+        before: Self.dayTimesState(before, ids: changedIDs, date: day),
+        after: Self.dayTimesState(after, ids: changedIDs, date: day)),
+      deviceId: deviceId)
+    return DayTimesUndo(date: day, before: before.filter { after[$0.key] != nil }, after: after)
   }
 
   // MARK: - Reads
@@ -206,14 +279,8 @@ extension SwiftLorvexCoreService {
 
   // MARK: - Changelog state
 
-  /// A task's planned date and time, as a save compares and records them.
-  struct PlannedState: Equatable {
-    var date: String?
-    var time: Range<Int>?
-  }
-
   private static func plannedStates(_ db: Database, ids: [String]) throws
-    -> [String: PlannedState]
+    -> [String: DayTimesPlan]
   {
     guard !ids.isEmpty else { return [:] }
     let placeholders = ids.map { _ in "?" }.joined(separator: ", ")
@@ -224,13 +291,13 @@ extension SwiftLorvexCoreService {
         FROM tasks WHERE id IN (\(placeholders))
         """,
       arguments: StatementArguments(ids))
-    var states: [String: PlannedState] = [:]
+    var states: [String: DayTimesPlan] = [:]
     for row in rows {
       let start: Int? = row["planned_start_minutes"]
       let end: Int? = row["planned_end_minutes"]
       var time: Range<Int>?
       if let start, let end, start < end { time = start..<end }
-      states[row["id"]] = PlannedState(date: row["planned_date"], time: time)
+      states[row["id"]] = DayTimesPlan(date: row["planned_date"], time: time)
     }
     return states
   }
@@ -239,7 +306,7 @@ extension SwiftLorvexCoreService {
   /// `{"date": …, "tasks": [{"id", "planned_date", "planned_start_minutes",
   /// "planned_end_minutes"}]}` for each of `ids`, in order, with JSON null for
   /// an absent date or time.
-  static func dayTimesState(_ states: [String: PlannedState], ids: [String], date: String)
+  static func dayTimesState(_ states: [String: DayTimesPlan], ids: [String], date: String)
     -> JSONValue
   {
     .object([
@@ -327,5 +394,14 @@ extension SwiftLorvexCoreService {
     else { return nil }
     let minutes = localTimeOfDay(now: now, timezoneName: timezoneName).minutesOfDay
     return TimeOfDay.fromMinutesSaturating((minutes + 4) / 5 * 5)
+  }
+}
+
+private extension DayTimesPlan {
+  func update(id: String) -> TaskUpdateInput {
+    TaskUpdateInput(
+      id: id, plannedDate: date.map { .set($0) } ?? .clear,
+      plannedStartTime: time.map { .set(TimeOfDay.rangeBoundString($0.lowerBound)) } ?? .clear,
+      plannedEndTime: time.map { .set(TimeOfDay.rangeBoundString($0.upperBound)) } ?? .clear)
   }
 }

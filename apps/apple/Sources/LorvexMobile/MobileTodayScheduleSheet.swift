@@ -89,6 +89,14 @@ struct MobileTodayScheduleList: View {
           .padding(.horizontal, LorvexDesign.Spacing.m)
           .padding(.vertical, LorvexDesign.Spacing.s)
           .background(.regularMaterial)
+        } else if !showsHeader, let offer = store.undoOffer, offer.isSchedule {
+          // The phone's schedule covers the root banner. Mirror its action
+          // above the sheet edge, sharing the root's single expiry timer.
+          MobileActionBanner(
+            message: offer.message, buttonTitle: MobileUndoCopy.undo,
+            identifier: "today.schedule.undo", action: { Task { await store.performUndoOffer() } })
+            .padding(.horizontal, LorvexDesign.Spacing.m)
+            .padding(.vertical, LorvexDesign.Spacing.s)
         }
       }
       .reduceMotionAnimation(LorvexDesign.Motion.quick, value: store.proposedDayTimes)
@@ -104,12 +112,19 @@ struct MobileTodayScheduleList: View {
       Button {
         Task { await store.suggestDayTimes() }
       } label: {
-        Label(
-          store.isSuggestingDayTimes ? MobileTodayCalmCopy.suggestingTimes : MobileTodayCalmCopy.suggestTimes,
-          systemImage: "calendar.badge.clock")
-          .frame(minHeight: 44)
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+          Image(systemName: "calendar.badge.clock")
+            .accessibilityHidden(true)
+          Text(store.isSuggestingDayTimes
+            ? MobileTodayCalmCopy.suggestingTimes : MobileTodayCalmCopy.suggestTimes)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(.tint)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
       }
-      .buttonStyle(.borderless)
+      .buttonStyle(.plain)
       .disabled(store.isSuggestingDayTimes || store.isSavingDayTimes)
       .accessibilityIdentifier("today.schedule.suggest")
       if !unfinished.contains(where: { $0.time(on: store.logicalTodayString) != nil }) {

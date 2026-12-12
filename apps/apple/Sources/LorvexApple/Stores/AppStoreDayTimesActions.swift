@@ -1,11 +1,8 @@
 import Foundation
 import LorvexCore
 
-/// Today's schedule actions on today's times: suggesting times, accepting
-/// or dismissing a suggestion, and clearing the day's times. Accepting and
-/// clearing replace the times of the day's unfinished tasks in one core write
-/// (``LorvexDayPlanningServicing/saveDayTimes(date:times:)``), and ⌘Z puts the
-/// times back as they were.
+/// The schedule's preview, acceptance and clearing actions. The core
+/// reconciles reviewed tasks and records the inverse in the same write.
 extension AppStore {
   /// Suggested times for today's tasks, held in Today's schedule until the
   /// user accepts or dismisses them. Nothing is stored.
@@ -16,10 +13,8 @@ extension AppStore {
       // product day changed.
       today = try await core.loadToday()
       let date = logicalTodayDateString
-      let timed = try await core.unfinishedTaskTimes(on: date)
       let proposal = try await core.proposeDayTimes(date: date)
       guard date == logicalTodayDateString else { return }
-      todayStorage.timesWhenDayTimesWereSuggested = timed
       lorvexAnimated(LorvexDesign.Motion.quick) { proposedDayTimes = proposal }
     }
   }
@@ -58,28 +53,15 @@ extension AppStore {
     }
   }
 
-  /// Save the suggestion under review as the day's times, for the day as it
-  /// stands now: a time set since the suggestion was drawn is kept, and a task
-  /// that has left the day's unfinished work is left out
-  /// (``DayTimesProposal/timesToStore(timedWhenSuggested:timedNow:unfinishedToday:)``).
-  /// A suggestion drawn for a day that has since ended is dropped.
   func acceptSuggestedDayTimes(undoManager: UndoManager?) async {
     guard let proposal = proposedDayTimes else { return }
-    let times: [LorvexTaskTime]
     do {
-      guard let current = try await currentDay(for: proposal) else { return }
-      times = proposal.timesToStore(
-        timedWhenSuggested: todayStorage.timesWhenDayTimesWereSuggested,
-        timedNow: try await core.unfinishedTaskTimes(on: proposal.date),
-        unfinishedToday: Set((current.tasks + current.inProgressTasks).map(\.id)))
+      guard try await currentDay(for: proposal) != nil else { return }
     } catch {
       await presentUserFacingError(error)
       return
     }
-    guard proposedDayTimes == proposal else { return }
-    await replaceDayTimes(
-      date: proposal.date, with: times, undoManager: undoManager,
-      actionName: TodayCalmCopy.undoSuggestedTimes)
+    await changeSchedule(.accept(proposal), undoManager: undoManager, actionName: TodayCalmCopy.undoSuggestedTimes)
   }
 
   /// Check the day under review against a fresh workspace snapshot. A
@@ -95,41 +77,55 @@ extension AppStore {
     return updated
   }
 
-  /// Take the times off today's unfinished tasks. The tasks stay on today.
   func clearDayTimes(undoManager: UndoManager?) async {
-    await replaceDayTimes(
-      date: logicalTodayDateString, with: [], undoManager: undoManager,
-      actionName: TodayCalmCopy.clearTimes)
+    await changeSchedule(
+      .clear(date: logicalTodayDateString), undoManager: undoManager, actionName: TodayCalmCopy.clearTimes)
   }
 
-  /// Replace the times of `date`'s unfinished tasks with `times`, and register
-  /// the times they had as the undo. The undo re-enters here with the two
-  /// swapped, so redo works too. A suggestion under review is dismissed: the
-  /// day it was drawn against has changed.
-  func replaceDayTimes(
-    date: String, with times: [LorvexTaskTime], undoManager: UndoManager?, actionName: String
-  ) async {
-    await perform {
-      let previous = try await core.loadTimedTasks(from: date, through: date)
-        .filter(\.status.isActionable)
-        .compactMap { task in task.time(on: date).map { LorvexTaskTime(taskID: task.id, time: $0) } }
-      _ = try await core.saveDayTimes(date: date, times: times)
-      let updatedToday = try await core.loadToday()
-      lorvexAnimated(LorvexDesign.Motion.quick) {
-        proposedDayTimes = nil
-        today = updatedToday
-      }
-      if let undoManager {
-        undoManager.registerUndo(withTarget: self) { store in
-          Task { @MainActor in
-            await store.replaceDayTimes(
-              date: date, with: previous, undoManager: undoManager, actionName: actionName)
-          }
-        }
-        undoManager.setActionName(actionName)
-      }
-      try await refreshCurrentCalendarTimeline()
-      await republishSurfacesAfterLocalMutation()
+  private func changeSchedule(_ edit: DayTimesEdit, undoManager: UndoManager?, actionName: String) async {
+    let preview = proposedDayTimes
+    guard let result = await performCanonicalMutation({ try await core.commitDayTimes(edit) }) else { return }
+    if preview == proposedDayTimes { dismissSuggestedDayTimes() }
+    if let manager = undoManager, let undo = result.undo {
+      registerScheduleUndo(manager, name: actionName, inverse: { undo })
     }
+    await refreshSchedule(result)
+  }
+
+  /// Register the opposite operation synchronously while UndoManager is
+  /// undoing. A rapid redo awaits the actual inverse of the write, so it
+  /// can't restore tasks skipped because of newer edits.
+  private func registerScheduleUndo(
+    _ manager: UndoManager, name: String, inverse: @escaping @MainActor () async -> DayTimesUndo?
+  ) {
+    manager.registerUndo(withTarget: self) { [weak manager] store in
+      MainActor.assumeIsolated {
+        let pending = Task { @MainActor () -> DayTimesUndo? in
+          guard let undo = await inverse(),
+            let result = await store.performCanonicalMutation({
+              try await store.core.commitDayTimes(.restore(undo))
+            })
+          else { return nil }
+          await store.refreshSchedule(result)
+          return result.undo
+        }
+        if let manager {
+          store.registerScheduleUndo(manager, name: name, inverse: { await pending.value })
+        }
+      }
+    }
+    manager.setActionName(name)
+  }
+
+  private func refreshSchedule(_ result: DayTimesCommit) async {
+    for task in result.timedTasks + result.clearedTasks { replaceTask(task) }
+    await reconcileAfterCommittedMutation(source: "today.schedule") {
+      let updated = try await core.loadToday()
+      lorvexAnimated(LorvexDesign.Motion.quick) { today = updated }
+    }
+    await reconcileAfterCommittedMutation(source: "today.schedule") {
+      try await refreshCurrentCalendarTimeline()
+    }
+    await republishSurfacesAfterLocalMutation()
   }
 }

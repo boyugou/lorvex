@@ -278,3 +278,153 @@ struct DayTimesRemainderTests {
     #expect(moved.plannedDate == PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: 1))
   }
 }
+
+@MainActor
+@Suite("Committing changes to the schedule")
+struct DayScheduleCommitTests {
+  @Test(arguments: [false, true])
+  func aWriteThatLandsWhileAcceptingWins(mobile: Bool) async throws {
+    let preview = try await makeSeededInMemoryCore()
+    let core = StubCoreService(preview: preview)
+    let date = try #require(try await preview.loadToday().logicalDay)
+    _ = try await preview.saveDayTimes(date: date, times: [])
+    let store = AppStore(core: core)
+    let phone = MobileStore(core: core, todayString: { date })
+    if mobile { await phone.suggestDayTimes() } else { await store.suggestDayTimes() }
+    let proposal = try #require(mobile ? phone.proposedDayTimes : store.proposedDayTimes)
+    try #require(proposal.placements.count >= 2)
+    let first = proposal.placements[0]
+    let second = proposal.placements[1]
+    let newTask = try await preview.createTask(title: "Confirm venue", notes: "")
+    let edited = first.time == 1140..<1170 ? 1170..<1200 : 1140..<1170
+    core.beforeDayTimesWrite = {
+      _ = try await preview.saveDayTimes(date: date, times: [
+        .init(taskID: first.id, time: edited), .init(taskID: newTask.id, time: 1200..<1210)
+      ])
+    }
+
+    if mobile { await phone.useSuggestedDayTimes() } else { await store.acceptSuggestedDayTimes(undoManager: nil) }
+
+    #expect(try await preview.loadTask(id: first.id).plannedTime == edited)
+    #expect(try await preview.loadTask(id: newTask.id).plannedTime == 1200..<1210)
+    #expect(try await preview.loadTask(id: second.id).plannedTime == second.time)
+  }
+
+  @Test
+  func undoRestoresOnlyTheTimesItClearedAndOffersRedo() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let date = try #require(try await core.loadToday().logicalDay)
+    let tasks = try await core.loadToday().tasks.filter(\.status.isActionable)
+    try #require(tasks.count >= 2)
+    let a = tasks[0].id
+    let b = tasks[1].id
+    let c = try await core.createTask(title: "Check delivery", notes: "").id
+    _ = try await core.saveDayTimes(date: date, times: [
+      .init(taskID: a, time: 600..<630), .init(taskID: b, time: 650..<680)
+    ])
+    let store = AppStore(core: core)
+    store.today = try await core.loadToday()
+    let manager = UndoManager()
+    manager.groupsByEvent = false
+    manager.beginUndoGrouping()
+    await store.clearDayTimes(undoManager: manager)
+    manager.endUndoGrouping()
+    #expect(try await core.loadTask(id: a).plannedTime == nil)
+    _ = try await core.saveDayTimes(date: date, times: [
+      .init(taskID: b, time: 830..<850), .init(taskID: c, time: 900..<940)
+    ])
+    manager.undo()
+    #expect(manager.canRedo)
+    try await waitForTime(core, id: a, time: 600..<630)
+    #expect(try await core.loadTask(id: b).plannedTime == 830..<850)
+    #expect(try await core.loadTask(id: c).plannedTime == 900..<940)
+    if manager.canRedo {
+      manager.redo()
+      try await waitForTime(core, id: a, time: nil)
+      #expect(try await core.loadTask(id: b).plannedTime == 830..<850)
+      #expect(try await core.loadTask(id: c).plannedTime == 900..<940)
+    }
+  }
+
+  private func waitForTime(_ core: SwiftLorvexCoreService, id: String, time: Range<Int>?) async throws {
+    for _ in 0..<80 {
+      if try await core.loadTask(id: id).plannedTime == time { return }
+      try await Task.sleep(for: .milliseconds(50))
+    }
+    Issue.record("Schedule did not reach the requested state")
+  }
+}
+
+@MainActor
+@Suite("Undoing schedule edits from a mobile device")
+struct MobileDayScheduleUndoTests {
+  @Test
+  func undoRestoresADueOnlyTaskWithoutAssigningAPlan() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let date = try #require(try await core.loadToday().logicalDay)
+    let day = try #require(PlannedDayBridge.storageDate(forLogicalDay: date, addingDays: 0))
+    let task = try await core.createTask(TaskCreateDraft(
+      title: "Collect poster", estimatedMinutes: 20, dueDate: day))
+    #expect(task.plannedDate == nil)
+    let store = MobileStore(core: core, todayString: { date })
+    await store.refresh()
+    store.proposedDayTimes = DayTimesProposal(
+      date: date, workingHours: 540..<1020, availableMinutes: 60,
+      placements: [.init(task: task, time: 810..<830)])
+
+    await store.useSuggestedDayTimes()
+    #expect(try await core.loadTask(id: task.id).plannedTime == 810..<830)
+    #expect(store.undoOffer?.message == MobileUndoCopy.timesSaved)
+    await store.performUndoOffer()
+    let restored = try await core.loadTask(id: task.id)
+    #expect(restored.plannedDate == nil)
+    #expect(restored.plannedTime == nil)
+    #expect(restored.dueDate == task.dueDate)
+    #expect(store.undoOffer == nil)
+    #expect(store.errorMessage == nil)
+  }
+
+  @Test
+  func undoOfClearRespectsLaterChangesAndRepeatedTaps() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let today = try await core.loadToday()
+    let date = try #require(today.logicalDay)
+    let tasks = today.tasks.filter(\.status.isActionable)
+    try #require(tasks.count >= 2)
+    let a = tasks[0].id
+    let b = tasks[1].id
+    _ = try await core.saveDayTimes(date: date, times: [
+      .init(taskID: a, time: 660..<680), .init(taskID: b, time: 700..<720)
+    ])
+    let store = MobileStore(core: core, todayString: { date })
+    await store.refresh()
+    await store.clearDayTimes()
+    #expect(store.undoOffer?.message == MobileUndoCopy.timesCleared)
+    _ = try await core.saveDayTimes(date: date, times: [.init(taskID: b, time: 780..<800)])
+    await store.performUndoOffer()
+    await store.performUndoOffer()
+    #expect(try await core.loadTask(id: a).plannedTime == 660..<680)
+    #expect(try await core.loadTask(id: b).plannedTime == 780..<800)
+    #expect(store.undoOffer == nil)
+    #expect(store.errorMessage == nil)
+  }
+
+  @Test
+  func unchangedAndFailedWritesDontOfferUndo() async throws {
+    let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+    let date = try #require(try await core.loadToday().logicalDay)
+    _ = try await core.saveDayTimes(date: date, times: [])
+    let store = MobileStore(core: core, todayString: { date })
+    await store.refresh()
+    await store.clearDayTimes()
+    #expect(store.undoOffer == nil)
+    await store.suggestDayTimes()
+    let suggestion = try #require(store.proposedDayTimes)
+    core.beforeDayTimesWrite = { throw LorvexCoreError.unsupportedOperation("Write unavailable") }
+    await store.useSuggestedDayTimes()
+    #expect(store.proposedDayTimes == suggestion)
+    #expect(!store.isSavingDayTimes)
+    #expect(store.errorMessage != nil)
+    #expect(store.undoOffer == nil)
+  }
+}

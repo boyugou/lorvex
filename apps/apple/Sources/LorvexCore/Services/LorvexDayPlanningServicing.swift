@@ -32,6 +32,9 @@ public protocol LorvexDayPlanningServicing: Sendable {
   /// Recheck Today inside the write so intervening edits win.
   func deferUnscheduledTasks(in proposal: DayTimesProposal) async throws -> TaskBatchLifecycleResult
 
+  /// Apply a reviewed change, rechecking it against the live tasks inside the write.
+  func commitDayTimes(_ edit: DayTimesEdit) async throws -> DayTimesCommit
+
   /// Replace the times of `date`'s unfinished tasks with `times`: each listed
   /// task is planned for `date` and takes its time, and every other unfinished
   /// task timed on `date` loses its time and keeps its planned date. Finished

@@ -2,7 +2,7 @@ import LorvexCore
 import SwiftUI
 
 /// Shared layout for confirmations above the tab bar.
-private struct MobileActionBanner: View {
+struct MobileActionBanner: View {
   let message: String
   var detail: String? = nil
   let buttonTitle: String
@@ -124,7 +124,8 @@ private struct MobileActionBannerOverlay: ViewModifier {
               .transition(bannerTransition)
               .task(id: offer.id) {
                 AccessibilityNotification.Announcement(offer.message).post()
-                guard (try? await Task.sleep(for: .seconds(voiceOverEnabled ? 12 : 6))) != nil else { return }
+                let timeout = voiceOverEnabled ? 12 : (offer.isSchedule ? 10 : 6)
+                guard (try? await Task.sleep(for: .seconds(timeout))) != nil else { return }
                 dismiss()
               }
           }

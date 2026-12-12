@@ -10,9 +10,6 @@ final class AppStoreTodayStorage {
   var today: TodaySnapshot = .empty
   /// Suggested times the user is reviewing, until they accept or dismiss them.
   var proposedDayTimes: DayTimesProposal?
-  /// The times the day's unfinished tasks had when ``proposedDayTimes`` was
-  /// drawn, so accepting it can tell a time set since from one it replaces.
-  var timesWhenDayTimesWereSuggested: [LorvexTask.ID: Range<Int>] = [:]
   var selectedTaskIDs = Set<LorvexTask.ID>()
   /// Tasks completed on the product day, for Today's facts line.
   var doneTodayCount = 0
@@ -31,7 +28,6 @@ final class AppStoreTodayStorage {
   func reset() {
     today = .empty
     proposedDayTimes = nil
-    timesWhenDayTimesWereSuggested.removeAll()
     selectedTaskIDs.removeAll()
     doneTodayCount = 0
     doneTodayTasks = []

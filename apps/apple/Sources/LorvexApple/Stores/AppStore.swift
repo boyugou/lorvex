@@ -9,12 +9,14 @@ import LorvexCloudSync
 @MainActor
 @Observable
 final class AppStore {
-  // MARK: - Per-domain storage structs
+  // MARK: - Per-domain storage
 
-  var todayStorage = AppStoreTodayStorage()
+  // Frequently refreshed domains track individual fields. A selection,
+  // load token, or workday preference must not invalidate every task row.
+  let todayStorage = AppStoreTodayStorage()
   var dailyReviewStorage = AppStoreDailyReviewStorage()
   var listsStorage = AppStoreListsStorage()
-  var calendarStorage = AppStoreCalendarStorage()
+  let calendarStorage = AppStoreCalendarStorage()
   var calendarDuplicateGrouping: CalendarDuplicateGrouping {
     didSet {
       defaults.set(calendarDuplicateGrouping.rawValue, forKey: CalendarDuplicateGrouping.preferenceKey)
@@ -24,7 +26,7 @@ final class AppStore {
   }
   var calendarDraftStorage = AppStoreCalendarDraftStorage()
   var taskDetailStorage = AppStoreTaskDetailStorage()
-  var taskWorkspaceStorage = AppStoreTaskWorkspaceStorage()
+  let taskWorkspaceStorage = AppStoreTaskWorkspaceStorage()
   var habitsStorage = AppStoreHabitsStorage()
   var memoryStorage = AppStoreMemoryStorage()
   var syncReportsStorage = AppStoreSyncReportsStorage()

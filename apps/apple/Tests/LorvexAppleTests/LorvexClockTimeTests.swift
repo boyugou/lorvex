@@ -9,6 +9,17 @@ struct LorvexClockTimeTests {
     #expect(lorvexClockTimeLabel(minutes: 0) == lorvexClockTimeLabel("00:00"))
   }
 
+  @Test(arguments: ["en_US", "fr_FR", "zh_CN", "ar_SA"])
+  func numericSpansMatchLocalWallClockFormatting(identifier: String) throws {
+    let locale = Locale(identifier: identifier)
+    for (a, b) in [(0, 90), (565, 610), (700, 740), (720, 1439)] {
+      let start = try #require(LorvexDateFormatters.hourMinute.date(from: lorvexStoredClockTime(minutes: a)))
+      let end = try #require(LorvexDateFormatters.hourMinute.date(from: lorvexStoredClockTime(minutes: b)))
+      let reference = (start..<end).formatted(Date.IntervalFormatStyle(time: .shortened, locale: locale))
+      #expect(lorvexClockRangeLabel(startMinutes: a, endMinutes: b, locale: locale) == reference)
+    }
+  }
+
   @Test func minutesLabelWrapsOntoTheClock() {
     #expect(lorvexClockTimeLabel(minutes: 1440) == lorvexClockTimeLabel("00:00"))
     #expect(lorvexClockTimeLabel(minutes: -30) == lorvexClockTimeLabel("23:30"))

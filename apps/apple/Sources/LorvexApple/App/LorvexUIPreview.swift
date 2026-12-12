@@ -108,6 +108,11 @@
       Task { @MainActor in
         try? await Task.sleep(for: .seconds(2))
         let window = makeTourWindow(store: store, settings: settings)
+        if CommandLine.arguments.contains("-uiPreviewResponse") {
+          window.order(.below, relativeTo: 0)
+          await previewResponse(window: window, store: store)
+          exit(0)
+        }
         window.orderFrontRegardless()
         try? await Task.sleep(for: .seconds(3))
         emit("LORVEX_UI_PREVIEW_WINDOW=\(window.windowNumber)")
@@ -741,15 +746,16 @@
     @MainActor
     static func makeUIPreviewStore() -> AppStore {
       if LorvexUIPreview.usesEmptyStore {
-        return AppStore(core: LorvexPreviewCoreFactory.makeUIPreviewEmptyBlocking())
+        return AppStore(core: LorvexPreviewCoreFactory.makeUIPreviewEmptyBlocking(), defaults: LorvexUIPreview.previewDefaults)
       }
-      return AppStore(core: LorvexPreviewCoreFactory.makeUIPreviewSeededBlocking(
+      let core = LorvexPreviewCoreFactory.makeUIPreviewSeededBlocking(
         todaySchedule: true,
         plannedDay: CommandLine.arguments.contains("-uiPreviewPlannedDay"),
         untimed: CommandLine.arguments.contains("-uiPreviewUntimed"),
         dayState: LorvexPreviewDayState.requested,
         stress: LorvexStressSeed.isRequested,
-        text: LorvexSampleText(language: .running)))
+        text: LorvexSampleText(language: .running))
+      return AppStore(core: core, defaults: LorvexUIPreview.previewDefaults)
     }
 
     /// Ephemeral settings for `--ui-preview`: ``LorvexUIPreview/previewDefaults``

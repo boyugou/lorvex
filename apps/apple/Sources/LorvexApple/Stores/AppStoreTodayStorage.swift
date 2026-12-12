@@ -1,9 +1,12 @@
 import Foundation
 import LorvexCore
+import Observation
 
 /// Holds runtime state for Today: the day's list, suggested times under review,
 /// the row selection, what is done today, and the working hours.
-struct AppStoreTodayStorage {
+@MainActor
+@Observable
+final class AppStoreTodayStorage {
   var today: TodaySnapshot = .empty
   /// Suggested times the user is reviewing, until they accept or dismiss them.
   var proposedDayTimes: DayTimesProposal?
@@ -25,9 +28,10 @@ struct AppStoreTodayStorage {
   /// the window's width rather than the day's data, so ``reset()`` keeps it.
   var schedulePlacement: TodaySchedulePlacement = .inColumn
 
-  mutating func reset() {
+  func reset() {
     today = .empty
     proposedDayTimes = nil
+    timesWhenDayTimesWereSuggested.removeAll()
     selectedTaskIDs.removeAll()
     doneTodayCount = 0
     doneTodayTasks = []

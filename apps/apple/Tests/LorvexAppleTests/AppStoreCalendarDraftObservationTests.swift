@@ -122,3 +122,78 @@ func resettingTheRuntimeClearsTheEventFormDraft() async throws {
   #expect(store.draftCalendarTargetCalendarID == nil)
   #expect(store.draftCalendarRecurrence == nil)
 }
+
+@MainActor
+@Test("Selecting a row and loading work hours leave Today snapshot readers alone")
+func todayObservesTheDataEachReaderUses() async throws {
+  let (store, cleanup) = try await makeStore()
+  defer { cleanup() }
+  let snapshot = track { _ = store.today }
+  let workday = track { _ = store.workdayWindow }
+  let selection = track { _ = store.todaySelectedTaskIDs }
+  let completions = track { _ = store.doneTodayCount }
+
+  store.workdayStartMinutes = 480
+  store.workdayEndMinutes = 960
+  store.todayStorage.selectedTaskIDs.insert("one")
+  store.doneTodayCount = 1
+  #expect(workday.fired)
+  #expect(selection.fired)
+  #expect(completions.fired)
+  #expect(!snapshot.fired)
+
+  var updated = store.today
+  updated.summary = "Changed"
+  store.today = updated
+  #expect(snapshot.fired)
+}
+
+@MainActor
+@Test("An in-flight load and a selection leave Calendar's event grid alone")
+func calendarOnlyRedrawsForItsInputs() async throws {
+  let (store, cleanup) = try await makeStore()
+  defer { cleanup() }
+  let grid = track { _ = store.calendarTimeline }
+  let inspector = track { _ = store.selectedCalendarEventID }
+  let token = track { _ = store.calendarTimelineLoadToken }
+
+  store.calendarStorage.timelineLoadToken &+= 1
+  store.selectedCalendarEventID = "event-1"
+  #expect(token.fired)
+  #expect(inspector.fired)
+  #expect(!grid.fired)
+
+  store.calendarTimeline = CalendarTimelineSnapshot(
+    from: "2026-05-22", to: "2026-05-23", events: [], truncated: false, nextOffset: nil)
+  #expect(grid.fired)
+  let reloadedGrid = track { _ = store.calendarTimeline }
+  store.resetRuntimeState()
+  #expect(reloadedGrid.fired)
+  #expect(store.calendarTimeline == nil)
+}
+
+@MainActor
+@Test("Loading flags and selection do not invalidate a loaded task bucket")
+func taskBucketReadersOnlySeeChangesToTheirOwnRows() async throws {
+  let (store, cleanup) = try await makeStore()
+  defer { cleanup() }
+  let rows = track { _ = store.taskWorkspaceOpenTasks }
+  let selection = track { _ = store.taskWorkspaceStorage.selectedTaskIDs }
+  let loading = track { _ = store.taskWorkspaceStorage.isLoading }
+
+  store.taskWorkspaceStorage.isLoading = true
+  store.taskWorkspaceStorage.loadGeneration &+= 1
+  store.taskWorkspaceStorage.selectedTaskIDs.insert("one")
+  store.taskWorkspaceStorage.completedNextOffset = 40
+  #expect(loading.fired)
+  #expect(selection.fired)
+  #expect(!rows.fired)
+  let task = LorvexTask(
+    id: "one", title: "Walk", notes: "", priority: .p2, status: .open,
+    dueDate: nil, estimatedMinutes: nil, tags: [])
+  store.taskWorkspaceStorage.openTasks.append(task)
+  #expect(rows.fired)
+  let existingRows = track { _ = store.taskWorkspaceOpenTasks }
+  store.taskWorkspaceStorage.openTasks[0].title = "Walk the dog"
+  #expect(existingRows.fired)
+}

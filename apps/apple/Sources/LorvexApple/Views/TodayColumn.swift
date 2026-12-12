@@ -205,8 +205,10 @@ struct TodayColumn: View {
   /// The task list, started tasks first. Under an in-column schedule its
   /// tasks have no time; beside the rail a timed task reads its time on its
   /// row, "Until 12:30 PM" while that time runs.
+  /// Defer offscreen rows on long days. Quick Add below the stack stays
+  /// mounted so a keyboard shortcut can focus it even at the top of the day.
   private var taskList: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    LazyVStack(alignment: .leading, spacing: 0) {
       ForEach(listItems) { item in
         TodayTaskRow(
           task: item.task, store: store, isBlocked: store.isBlocked(item.task),

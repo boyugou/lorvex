@@ -1,6 +1,9 @@
 import LorvexCore
 
 extension AppStore {
+  /// The day's snapshot. Assigning one that differs from it only in
+  /// `localChangeSequence` changes nothing and notifies no reader
+  /// (``AppStoreTodayStorage/adopt(_:)``).
   var today: TodaySnapshot {
     get { todayStorage.today }
     set { adoptToday(newValue, reloadingJournal: false) }
@@ -10,8 +13,8 @@ extension AppStore {
   /// the first snapshot of a new day and must also move a clean editor.
   func adoptToday(_ updated: TodaySnapshot, reloadingJournal: Bool) {
     let previous = logicalTodayDateString
-    let timezoneChanged = todayStorage.today.timezone != updated.timezone
-    todayStorage.today = updated
+    let timezoneChanged = todayStorage.timezone != updated.timezone
+    todayStorage.adopt(updated)
     if let proposal = proposedDayTimes, proposal.date != updated.logicalDay {
       dismissSuggestedDayTimes()
     }

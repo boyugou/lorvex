@@ -227,12 +227,33 @@ person living with the app, and then a decision.
     although the rail is hidden, and AppKit rebuilds the window's drag region
     through every hosted AppKit view (27 ms of a sidebar slide). Opening the
     inspector on Today costs most because the page also changes shape.
-  - Completing a task on Today runs about 880 view bodies and costs a
-    quarter to two thirds more than it does on All Tasks.
-  - Every write of the store's own is followed about 50 ms later by a full
-    local refresh, from the process-wide change signal that keeps other
-    windows current. Since the lists are observed by field an unchanged
-    reload redraws nothing, but its reads and their adoption still run.
+  - A task change on Today no longer notifies Today's readers twice. A
+    write returns a Today snapshot read before the write advances the change
+    sequence, and the full local refresh that follows every commit (the
+    process-wide change signal that keeps other windows current) reads the
+    same day with the next sequence, so every reader of Today was redrawn
+    again in the middle of the row's animation. The store now replaces its
+    snapshot only when a new one shows something different, observes the
+    product day and time zone apart from the day's tasks, and gives a task
+    row what it shows of its list apart from the list catalogs. For one
+    completion with seven rows on screen that took the evaluations of
+    Today's page, column and row views from about 85 to about 10, the scene
+    roots' time zone modifier from 4 to 0, and the menu bar item from two or
+    three drawings to one (the item's label hangs under that modifier, and AppKit draws
+    the item once for each display's menu bar, about 11 ms a time).
+    Main-thread CPU in the 0.7 s after the step, medians of six pairs of
+    Time Profiler recordings run in turn: completing 342 to 300 ms,
+    reopening 376 to 331 ms. Other builds were running on the Mac
+    throughout, so the gaps between frames could not be compared.
+  - What a completion on Today still costs, of about 300 ms: 105 ms in the
+    window's layout pass, where SwiftUI updates its graph and lays out on
+    each frame of the animation; 55 ms committing and drawing layers; 35 to
+    45 ms rebuilding the window's drag region on each of those frames, which
+    SwiftUI answers by walking the window's view responders and hosted
+    AppKit views; 12 ms drawing the menu bar item when its count changes;
+    and 11 ms laying out the toolbar.
+  - The refresh after each write still runs its reads and adopts them. It
+    takes about 1.5 ms of the main thread; its reads run off it.
   - The review, task detail, calendar draft, memory and sync report storage
     are still observed as whole values, so a write to one field redraws every
     reader of the others.

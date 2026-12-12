@@ -625,6 +625,26 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   is part of the convergence design in
   `docs/architecture/MULTI_STORE_COHERENCE.md`; do not remove it. Unit tests
   run with the flag off.
+- **A Today snapshot returned by a write carries the sequence from before the
+  write.** The write funnel runs the operation, which reads the snapshot it
+  returns, and then advances `local_change_seq` in the same transaction
+  (`runWriteAttempt`). The refresh that follows reads the same day with the
+  next sequence. On the Mac, `AppStoreTodayStorage.adopt(_:)` does not adopt a
+  snapshot that differs from the one it holds only in `localChangeSequence`:
+  adopting it redraws every view that reads Today after each write anywhere in
+  the database, and a second time after a change to the day itself. So
+  `AppStore.today.localChangeSequence` is the sequence of the snapshot that
+  last changed what Today shows; read the database's current sequence from
+  the core.
+- **A view that reads one field of a stored snapshot is redrawn for every
+  change to the snapshot.** Observation is per stored property, not per field
+  of the value in it. What many views read, and what changes more rarely than
+  the rest of its snapshot, is stored apart: the product day and time zone
+  (`AppStoreTodayStorage.logicalDay` and `timezone`, read at every scene root
+  and by every Today row), and what a task row shows of its list
+  (`AppStoreListsStorage.taskRowLists`, while the catalogs' counts change with
+  every task). Put `let _ = Self._printChanges()` in a view's body to see what
+  redraws it, and count the lines for one change before and after.
 - **A process can outlive the schema it opened.** The ladder is checked at
   open, and the MCP helper stays open across an app update, so every write
   transaction re-reads the ladder (`assertSchemaIsNotNewerThanThisBuild` in the

@@ -5,22 +5,26 @@ extension AppStore {
   /// Product calendar day materialized by the core. Every synced day-scoped
   /// write uses this value; the device-local formatter is only a cold-preview
   /// fallback before the first database snapshot lands.
+  ///
+  /// This and the two zone values below read the day and the zone where the
+  /// store observes each on its own, so their readers are notified when the
+  /// day or the zone changes and not when the day's tasks do.
   var logicalTodayDateString: String {
-    today.logicalDay ?? Self.todayDateString()
+    todayStorage.logicalDay ?? Self.todayDateString()
   }
 
   /// IANA zone that owns ``logicalTodayDateString``. Calendar imports and the
   /// Today timeline use this product zone rather than whichever zone this Mac
   /// happens to be in.
   var logicalTimezoneName: String {
-    today.timezone ?? LorvexTimeZoneChoice.deviceIdentifier
+    todayStorage.timezone ?? LorvexTimeZoneChoice.deviceIdentifier
   }
 
   /// Resolved timezone for wall-clock UI such as task-reminder composition.
   /// A loaded Today snapshot has already validated its IANA identifier; the
   /// fallback exists only during the cold state before that snapshot lands.
   var logicalTimeZone: TimeZone {
-    guard let name = today.timezone, let timeZone = TimeZone(identifier: name) else {
+    guard let name = todayStorage.timezone, let timeZone = TimeZone(identifier: name) else {
       return .autoupdatingCurrent
     }
     return timeZone

@@ -122,8 +122,12 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
           HStack(spacing: WorkspaceSelectableTaskRowMetrics.trailingControlSpacing) {
             if showsTodayActions, task.status.isActionable {
               // A task held up by an unfinished one shows no Start: its
-              // blocked badge already says why.
-              if showsRowStart, !store.startIsHeldUp(for: task) {
+              // blocked badge already says why. Every caller that shows these
+              // controls passes the store's answer for an open task in
+              // `isBlocked`, so the row reads none of the store's task
+              // collections to decide it and is not redrawn when another
+              // task changes.
+              if showsRowStart, !(task.status == .open && isBlocked) {
                 WorkspaceRowStartButton(store: store, task: task, isVisible: isHovering)
               }
               WorkspaceRowDeferButton(store: store, task: task, isVisible: isHovering)

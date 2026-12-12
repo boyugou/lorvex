@@ -16,9 +16,10 @@ struct MCPClientSetup: Equatable, Sendable {
   /// Absolute path to the bundled `LorvexMCPHost` the client launches over stdio.
   let commandPath: String
 
-  var access: AssistantAccess = .standard
+  static let defaultAccess: AssistantAccess = .standard
+  var access: AssistantAccess = Self.defaultAccess
 
-  static func current(access: AssistantAccess = .standard) -> MCPClientSetup {
+  static func current(access: AssistantAccess = Self.defaultAccess) -> MCPClientSetup {
     MCPClientSetup(
       serverName: LorvexProductMetadata.mcpServerName,
       commandPath: MCPHelperProbe.helperURL().path, access: access
@@ -52,7 +53,8 @@ struct MCPClientSetup: Equatable, Sendable {
   var setupPrompt: String {
     if let tools = access.allowedTools {
       return """
-        Connect Lorvex to this client for suggestions only. Use this exact local stdio configuration, \
+        Connect Lorvex with \(access == .tasksAndProposals ? "task reads and suggestions" : "suggestions only"). \
+        Preserve client tool approvals and restrictions. Use this exact local stdio configuration, \
         adapting the file format if necessary. Keep both args and env. Replace the named entry in this \
         client. If other Lorvex connections exist, stop and tell me before continuing. Never fall back \
         to broader access, another helper or a direct database read.
@@ -68,11 +70,14 @@ struct MCPClientSetup: Equatable, Sendable {
     return [
       "Please connect my Lorvex task manager to you as a local MCP server with full access, including reading, changing and deleting workspace data.",
       "",
-      "Use the following stdio configuration for the Lorvex server. Reuse its existing entry if present.",
+      "Keep this client's tool approvals and restrictions unchanged. This setup does not authorize background monitoring.",
+      "If there is an existing restricted Lorvex connection, ask before replacing it. Do not add a second connection.",
+      "",
+      "Use this local stdio configuration for Lorvex.",
       "- name: \(serverName)",
       "- command: \(commandPath)",
       "- args: none",
-      "- clear any LORVEX_MCP_ACCESS setting on this entry",
+      "- no LORVEX_MCP_ACCESS override",
       "",
       "Reload the connection and call this server’s get_preference tool from our chat with " +
         #"{"key":"setup_completed"}."#,

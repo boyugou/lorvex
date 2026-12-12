@@ -132,10 +132,10 @@ and [`apps/apple/docs/release.md`](apps/apple/docs/release.md) for packaging.
 
 ## Connect an AI assistant
 
-On Mac, **Settings → Assistant** prepares a connection for suggestions by default.
-Optionally allow task reads for duplicate checks and deadline suggestions,
-or full access for direct changes. Copy the prompt or config and verify the
-[tool list](apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions).
+On Mac, **Settings → Assistant** prepares a full-access connection.
+Copy the setup prompt to your assistant. Manage individual tool approvals
+in that client. For a helper limited to suggestions or task reads and
+suggestions, open **Advanced** and [check the tools](apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions).
 The Claude Code plugin sets up a full-access connection and adds skills for planning a day, capturing tasks, the weekly
 review, and tidying the assistant's memory
 ([`plugins/lorvex`](plugins/lorvex/README.md)):

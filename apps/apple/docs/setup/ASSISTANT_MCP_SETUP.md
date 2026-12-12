@@ -2,13 +2,20 @@
 
 Lorvex uses [MCP (Model Context Protocol)](https://modelcontextprotocol.io) over **stdio** to connect with AI assistants. Your assistant launches the Lorvex MCP host locally — no daemon, no network port.
 
-Start with the smallest connection that can do the job. On Mac, **Settings → Assistant** prepares a prompt and matching manual configuration. Pick a mode before copying.
+On Mac, **Settings → Assistant** prepares a full-access prompt for a
+personal assistant. Keep trust decisions and per-tool confirmations in
+the client. For example, a client can allow reading the day while asking
+before deleting a task. [Codex supports approval settings per MCP tool](https://developers.openai.com/codex/config-reference/).
+Check your client's capabilities before relying on a confirmation.
+
+**Advanced** lets you copy a manual configuration or restrict the tools
+one helper offers. Its selection changes both the prompt and configuration.
 
 | Choice | What the helper allows |
 | --- | --- |
-| Suggest tasks (default in Settings) | Time context and new task proposals. The person reviews them on Mac. |
+| Full access (default in Settings) | All tools, including direct writes and deletions across the workspace. |
+| Suggest tasks | Time context and new task proposals. The person reviews them on Mac. |
 | Read tasks and suggest | Also reads all tasks including notes and assistant context. Can check for duplicates and propose a new deadline on a saved task. |
-| Full access | Standard catalog, including direct writes and deletions across the workspace. |
 
 Only use clients you trust. A client may send what it reads to an external service.
 Connecting does not start monitoring. Choosing a different option only
@@ -35,7 +42,7 @@ Lorvex to Claude Code by hand earlier, remove that entry with
 **Any client: from the app**
 
 1. Open **Lorvex** → **Settings** → **Assistant**
-2. Choose access, then click **Copy** beside **Setup Prompt**
+2. Click **Copy** beside **Setup Prompt**. For a restricted connection, choose its scope in **Advanced** before copying.
 3. Paste it into a trusted assistant and review the proposed configuration
 4. Restart if necessary. [Verify restricted access](#limit-a-background-connection-to-suggestions) before sharing content.
 

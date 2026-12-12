@@ -50,12 +50,12 @@ private extension AssistantAccess {
 
 /// A draft configuration, never a switch for a running client.
 struct AssistantConnectionSettings: View {
-  @State var access: AssistantAccess = .proposalsOnly
+  @State var access: AssistantAccess = MCPClientSetup.defaultAccess
 
   var body: some View {
     let setup = MCPClientSetup.current(access: access)
     SettingsAssistantConnectSection(access: $access, setup: setup)
-    SettingsMCPConnectionPanel(setup: setup)
+    SettingsMCPConnectionPanel(access: $access, setup: setup)
   }
 }
 
@@ -82,12 +82,7 @@ private struct SettingsAssistantConnectSection: View {
         problem
       }
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        ViewThatFits(in: .horizontal) {
-          accessPicker.pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
-          // A radio group emits one view per option. Keep the fallback
-          // together so ViewThatFits cannot choose only its last row.
-          VStack { accessPicker.pickerStyle(.radioGroup) }
-        }
+        Text(verbatim: access.title).fontWeight(.medium)
         Text(verbatim: access.explanation)
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
@@ -126,17 +121,6 @@ private struct SettingsAssistantConnectSection: View {
       let status = await Self.currentStatus()
       lorvexAnimated(LorvexDesign.Motion.quick) { helperStatus = status }
     }
-  }
-
-  private var accessPicker: some View {
-    Picker(String(localized: "settings.mcp.setup_prompt", defaultValue: "Setup Prompt",
-      table: "Localizable", bundle: LorvexL10n.bundle), selection: $access) {
-      Text(verbatim: AssistantAccess.proposalsOnly.title).tag(AssistantAccess.proposalsOnly)
-      Text(verbatim: AssistantAccess.tasksAndProposals.title).tag(AssistantAccess.tasksAndProposals)
-      Text(verbatim: AssistantAccess.standard.title).tag(AssistantAccess.standard)
-    }
-    .labelsHidden()
-    .accessibilityIdentifier("settings.mcp.access")
   }
 
   /// The bundled helper's status. A DEBUG `--ui-preview` run is a bare binary
@@ -250,6 +234,7 @@ struct SettingsAssistantSessionsSection: View {
 /// selectable, with its two copy buttons at the trailing edge of the line
 /// above it.
 private struct SettingsMCPConnectionPanel: View {
+  @Binding var access: AssistantAccess
   let setup: MCPClientSetup
   @State private var advancedExpanded = false
   @State private var copiedKind: String?
@@ -261,6 +246,13 @@ private struct SettingsMCPConnectionPanel: View {
         accessibilityIdentifier: "settings.mcp.advancedToggle")
 
       if advancedExpanded {
+        ViewThatFits(in: .horizontal) {
+          accessPicker.pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
+          // A radio group emits one view per option. Keep the fallback
+          // together so ViewThatFits cannot choose only its last row.
+          VStack { accessPicker.pickerStyle(.radioGroup) }
+        }
+
         LabeledContent {
           HStack(spacing: LorvexDesign.Spacing.s) {
             if setup.access == .standard {
@@ -299,6 +291,17 @@ private struct SettingsMCPConnectionPanel: View {
       }
     }
     .onChange(of: setup.access) { copiedKind = nil }
+  }
+
+  private var accessPicker: some View {
+    Picker(String(localized: "settings.mcp.setup_prompt", defaultValue: "Setup Prompt",
+      table: "Localizable", bundle: LorvexL10n.bundle), selection: $access) {
+      Text(verbatim: AssistantAccess.standard.title).tag(AssistantAccess.standard)
+      Text(verbatim: AssistantAccess.proposalsOnly.title).tag(AssistantAccess.proposalsOnly)
+      Text(verbatim: AssistantAccess.tasksAndProposals.title).tag(AssistantAccess.tasksAndProposals)
+    }
+    .labelsHidden()
+    .accessibilityIdentifier("settings.mcp.access")
   }
 
   private func copy(_ value: String, kind: String) {

@@ -59,3 +59,17 @@ func mcpClientSetupRestrictedModesMatchHost() throws {
     #expect(setup.setupPrompt.contains(access.catalog.map(\.name).sorted().joined(separator: ", ")))
   }
 }
+
+@Test @MainActor
+func freshAssistantSetupOffersAllToolsWithoutChangingClientApprovalRules() throws {
+  let selection = AssistantConnectionSettings().access
+  let setup = MCPClientSetup.current(access: selection)
+  #expect(selection == .standard)
+  #expect(setup == MCPClientSetup.current())
+  #expect(setup.access.allowedTools == nil)
+  #expect(setup.setupPrompt.contains("tool approvals and restrictions unchanged"))
+  #expect(setup.setupPrompt.contains("ask before replacing"))
+  #expect(!setup.jsonSnippet.contains("approval_mode"))
+  #expect(!setup.jsonSnippet.contains("LORVEX_MCP_ACCESS"))
+  #expect(MCPClientSetup.current(access: .tasksAndProposals).setupPrompt.contains("task reads and suggestions"))
+}

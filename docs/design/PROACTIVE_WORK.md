@@ -54,7 +54,7 @@ is also different from agreeing to perform a task every Wednesday.
 For a future integrated experience, design these moments together:
 
 - **Starting.** Show one realistic example of what would appear and one
-  example of what would stay quiet. Start with suggestions only. Show
+  example of what would stay quiet. Confirm the specific assignment. Show
   precisely where monitoring runs. Today the external client owns the
   watch, its permissions and its schedule.
 - **Catching up.** On return after a week, show the remaining decisions
@@ -84,17 +84,24 @@ the product worse.
 
 ## Current contract
 
+A trusted personal agent needs to do the things a person explicitly
+requests, including creating a task, replanning a day or saving a review.
+Mac Settings offers the full catalog by default. The client controls
+trust and per-tool approvals. Preserve those decisions when configuring
+the connection. Offering a tool does not authorize an assistant to run
+a recurring job. A request to watch a source still needs an owner, scope
+and stopping condition.
+
 The external client needs its own authorization and scheduler. Lorvex does
 not monitor sources. The helper offers a typed draft. It has no accept
-operation. [Proposals-only mode](../../apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
-gates the catalog and direct dispatch for a separately configured helper.
-Mac Settings defaults to that mode when preparing a new connection. It permits
+operation. Under Advanced, [proposals-only mode](../../apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
+gates catalog and dispatch for a separately configured helper. It permits
 clock context, proposals, revisions and withdrawal of pending drafts with
 a receipt. For example, an assistant following one workshop thread can
 retire its own draft when the room is booked. It cannot independently
 discover that the person already made a task for that booking.
 
-The second mode allows reading **all** tasks for reconciliation and
+The other limited mode allows reading **all** tasks for reconciliation and
 proposing deadline changes. This is a significant privacy tradeoff.
 If someone grants access to one thread, do not infer consent to read all
 tasks. A genuinely project-scoped watch would need a narrower capability.

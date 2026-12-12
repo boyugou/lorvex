@@ -50,6 +50,10 @@ guidance on December 12, 2026.
   Simplified Chinese and French, including the narrow layout and both
   appearances. Last use belongs with the connection's observed scope, apart
   from the selection for setup.
+- Personal assistant setup. Lead with the current scope and Copy. Default
+  to full access so ordinary requests work immediately. Keep the scope
+  explanation visible when Advanced is closed. Group optional helper limits
+  with manual setup. Individual tool approvals belong in the client.
 
 Checked Apple's [Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy.md)
 and [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls.md)

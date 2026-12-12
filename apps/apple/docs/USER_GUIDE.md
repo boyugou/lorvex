@@ -45,14 +45,18 @@ SQLite files must not be shared through a sync folder.
 
 ### MCP Client Configuration
 
-Open **Settings → Assistant** on Mac. Start with **Suggest tasks** to review
-new drafts without giving the helper connection access to your tasks.
-**Read tasks and suggest** also exposes all tasks and notes for duplicate
-checks and deadline suggestions. **Full access** allows direct changes and
-deletions. Copy the setup prompt or expand **Advanced** to copy the config.
-[Check the connection](setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
-before sharing anything. Change or remove existing connections in the
-assistant itself and restart it.
+Open **Settings → Assistant** on Mac. Copy the setup prompt for **Full access**
+to connect your personal assistant. It can read, change and delete workspace
+data. Choose which actions require confirmation in the assistant itself.
+The connection does not start background monitoring.
+
+Open **Advanced** for manual setup or to limit the tools this connection
+offers. **Suggest tasks** can propose new tasks without reading yours.
+**Read tasks and suggest** can read all tasks and notes for duplicate
+checks and deadline suggestions. [Check the connection](setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
+before sharing sensitive information. Changing this selection updates the
+prompt and configuration only. Edit or remove an installed connection in
+your assistant and restart it.
 
 For full access in Claude Code, the Lorvex plugin connects the helper and adds skills
 for planning a day, capturing tasks, weekly reviews, and tidying the

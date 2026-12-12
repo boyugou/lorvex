@@ -27,8 +27,43 @@ final class TodayScheduleButtonTests: XCTestCase {
     suggest.tap()
     let dismiss = app.buttons["today.suggestion.dismiss"]
     XCTAssertTrue(dismiss.waitForExistence(timeout: 8))
+    XCTAssertFalse(app.buttons["today.schedule.done"].exists)
+    XCTAssertFalse(app.buttons["today.schedule.menu"].exists)
     dismiss.tap()
     XCTAssertTrue(suggest.waitForExistence(timeout: 8))
+  }
+
+  @MainActor func testSuggestedTimesKeepConfirmationReachableWhileInspectingOverflow() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    // A late clock leaves room for one task even when a previous test
+    // already populated the sample workspace and seeding is a no-op.
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      "-lorvexPreviewNow", "21:50", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let remainder = app.buttons["today.suggestion.remainder"]
+    XCTAssertTrue(remainder.waitForExistence(timeout: 15), app.debugDescription)
+    let use = app.buttons["today.suggestion.use"]
+    XCTAssertTrue(use.isHittable)
+    XCTAssertGreaterThanOrEqual(use.frame.height, 44)
+    let dismiss = app.buttons["today.suggestion.dismiss"]
+    XCTAssertTrue(dismiss.isHittable)
+    XCTAssertLessThan(dismiss.frame.maxY, use.frame.minY)
+    XCTAssertGreaterThan(use.frame.width, app.frame.width * 0.8)
+    let row = app.descendants(matching: .any).matching(identifier: "today.suggestion.wontFit").firstMatch
+    XCTAssertFalse(row.exists)
+    remainder.tap()
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["today.schedule.clear"].exists)
+    let y = use.frame.midY
+    app.swipeUp()
+    XCTAssertTrue(use.isHittable)
+    XCTAssertEqual(use.frame.midY, y, accuracy: 2)
+    use.tap()
+    XCTAssertTrue(use.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["today.schedule.done"].waitForExistence(timeout: 5))
   }
 
   @MainActor private func openScheduleFromSeed() -> XCUIApplication {

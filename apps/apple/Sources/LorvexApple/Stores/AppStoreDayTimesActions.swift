@@ -39,13 +39,22 @@ extension AppStore {
       await presentUserFacingError(error)
       return
     }
-    await moveTodayTasksToTomorrow(proposal.unscheduled.map(\.id))
-    lorvexAnimated(LorvexDesign.Motion.quick) {
-      if proposal.placements.isEmpty {
-        proposedDayTimes = nil
-      } else {
-        proposedDayTimes?.unscheduled = []
+    guard let result = await performCanonicalMutation({
+      try await core.deferUnscheduledTasks(in: proposal)
+    }) else { return }
+    if !result.changedIDs.isEmpty { feedbackProvider.playFeedback(.taskDeferred) }
+    publishBatchToday(result.snapshot, taskCount: result.changedIDs.count)
+    if proposedDayTimes == proposal {
+      lorvexAnimated(LorvexDesign.Motion.quick) {
+        if proposal.placements.isEmpty || result.snapshot.logicalDay != proposal.date {
+          proposedDayTimes = nil
+        } else {
+          proposedDayTimes?.unscheduled = []
+        }
       }
+    }
+    await reconcileAfterCommittedMutation(source: "today.schedule") {
+      try await finishBatchMutation(on: .today)
     }
   }
 

@@ -54,16 +54,23 @@ extension MobileStore {
   /// day never ends in a dead-end "Won't fit" row. The rest of the
   /// suggestion stays under review; with nothing placed, it closes.
   public func moveUnscheduledSuggestionToTomorrow() async {
-    guard let proposal = proposedDayTimes, !proposal.unscheduled.isEmpty else { return }
+    guard !isSavingDayTimes, let proposal = proposedDayTimes, !proposal.unscheduled.isEmpty else { return }
+    isSavingDayTimes = true
+    defer { isSavingDayTimes = false }
     do {
       guard try await currentDay(for: proposal) != nil else { return }
     } catch {
       await presentUserFacingError(error)
       return
     }
-    guard await deferTasksToTomorrow(proposal.unscheduled.map(\.id)) else { return }
-    if proposal.placements.isEmpty {
-      proposedDayTimes = nil
+    let committed = await mutateTaskReturningToday(affectedIDs: proposal.unscheduled.map(\.id)) {
+      let result = try await core.deferUnscheduledTasks(in: proposal)
+      if !result.changedIDs.isEmpty { feedbackProvider.playFeedback(.taskDeferred) }
+      return result.snapshot
+    }
+    guard committed, proposedDayTimes == proposal else { return }
+    if proposal.placements.isEmpty || logicalTodayString != proposal.date {
+      clearDayTimesProposal()
     } else {
       proposedDayTimes?.unscheduled = []
     }
@@ -75,7 +82,7 @@ extension MobileStore {
   /// (``DayTimesProposal/timesToStore(timedWhenSuggested:timedNow:unfinishedToday:)``).
   /// A suggestion drawn for a day that has since ended is dropped.
   public func useSuggestedDayTimes() async {
-    guard let proposal = proposedDayTimes else { return }
+    guard !isSavingDayTimes, let proposal = proposedDayTimes else { return }
     let times: [LorvexTaskTime]
     do {
       guard let current = try await currentDay(for: proposal) else { return }

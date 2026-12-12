@@ -3297,19 +3297,25 @@ and **⌘,** Settings, the same numbers the Mac uses.
 Lorvex can lay today's tasks into a time-blocked schedule, interleaved with
 your real calendar events. Ask your AI client to "suggest times for today" (or
 use **Suggest Times** on Today or in Shortcuts), review the suggestion, and
-accept or dismiss it. A suggestion for today starts from the current time:
-meetings that already ended are left out, a task you are in the middle of
-keeps its place, and tasks that no longer fit before your day hours end
-are listed as not scheduled, with **Move to Tomorrow** beside them. Day hours
-(Settings; 09:00–18:00 after Mac setup, 08:00–23:00 when none is set) are the part of the day Lorvex
-plans into. Tasks are placed in Today's order, each at the
+accept or dismiss it. A suggestion for today starts from the current time.
+Meetings that already ended are left out. A task you are in the middle of
+keeps its place. Lorvex uses your day hours in Settings (09:00–18:00 after
+Mac setup, 08:00–23:00 when none are set).
+Tasks are placed in Today's order, each at the
 earliest free time long enough for it, so a short task can fill the gap before
 a meeting that a longer one did not fit, and a ten-minute break follows each
-task when there is room. The suggestion stands above Today's task list on
-Mac and beside Today on iPad, headed "Suggested Times", until you
-accept it with **Use These Times** or dismiss it. On iPhone the schedule opens
-as a sheet from the day strip. **Clear Times** removes the day's times without
-taking any task off Today; on iPhone it asks you to confirm first.
+task when there is room. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
+open the full preview. On iPad and Mac, look for **Suggested Times** in
+Today's schedule.
+
+**Use These Times** applies the preview. **Dismiss** discards the suggested
+times. If some tasks don't fit, expand **Won’t fit** on iPhone or iPad to see
+them. Moving those tasks to tomorrow is a separate action. It takes effect
+immediately, even if you dismiss the remaining suggestions. Tasks you have
+already rescheduled keep their new dates and times.
+
+**Clear Times** removes the day's times and leaves the tasks on Today.
+On iPhone, close the preview to find this command in the Schedule menu.
 
 ### Focus Filter for iOS Focus Modes
 

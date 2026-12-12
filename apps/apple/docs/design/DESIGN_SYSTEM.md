@@ -799,6 +799,32 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · Deciding on suggested times
+
+1. The half sheet offered Done, Dismiss, Use These Times and a menu for
+   clearing saved times. At the largest text size its introduction filled
+   the screen. Expand the iPhone sheet when the preview starts. Keep Dismiss
+   in the header and acceptance at the bottom of the mobile schedule. Show
+   the saved schedule below for comparison. Clearing belongs outside preview.
+2. A day with 14 unplaced tasks hid the move action under repeated labels.
+   Show the count above the timeline and disclose the names as one group.
+   With no placements show that group immediately and omit acceptance.
+   Use the row separator because a standalone divider became a vertical
+   line in a list cell.
+3. Wrapping the full title between two columns still left long titles
+   touching the next row. Stack the clock and duration on the leading edge.
+   Align the marker with the first line. At large sizes put both time fields
+   above the title. Keep the saved timeline's compact layout.
+
+Checked Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets.md),
+[Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+and [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls).
+Reproduce with the sample and stress fixtures, the suggested-times preview
+and the 11:20 preview clock. Compare local captures in `.build/plan/before`,
+`.build/plan/build1`, `.build/plan/build2` and `.build/plan/final`.
+Run `TodayScheduleButtonTests` for the scroll and confirmation path and
+`DayTimesRemainderTests` for write failures and edits after preview.
+
 ### 2026-12-12 · Reading the habit list on iPhone and iPad
 
 1. Keep the user's order and put totals above the rows. Each habit counts

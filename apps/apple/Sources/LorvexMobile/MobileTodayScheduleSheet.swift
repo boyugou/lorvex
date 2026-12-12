@@ -27,9 +27,6 @@ struct MobileTodayScheduleList: View {
       let drawsRows = rows.contains { $0.kind != .now }
       List {
         Group {
-          if showsHeader {
-            header
-          }
           if let proposal = store.proposedDayTimes {
             MobileTodaySuggestedTimesRows(store: store, proposal: proposal, dayRows: rows)
           } else if !unfinished.isEmpty {
@@ -62,9 +59,40 @@ struct MobileTodayScheduleList: View {
       }
       .listStyle(.plain)
       .scrollContentBackground(.hidden)
+      .accessibilityIdentifier("today.schedule")
+      .safeAreaInset(edge: .top, spacing: 0) {
+        if showsHeader {
+          header
+            .padding(.horizontal, LorvexDesign.Spacing.s)
+            .background(.regularMaterial)
+        }
+      }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        if let proposal = store.proposedDayTimes, !proposal.placements.isEmpty {
+          Button {
+            Task { await store.useSuggestedDayTimes() }
+          } label: {
+            Text(MobileTodayCalmCopy.useSuggestion)
+              .multilineTextAlignment(.center)
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(maxWidth: .infinity, minHeight: 44)
+              .opacity(store.isSavingDayTimes ? 0 : 1)
+              .overlay {
+                if store.isSavingDayTimes { ProgressView().controlSize(.small) }
+              }
+          }
+          .buttonStyle(.borderedProminent)
+          .buttonBorderShape(.capsule)
+          .disabled(store.isSavingDayTimes)
+          .accessibilityLabel(MobileTodayCalmCopy.useSuggestion)
+          .accessibilityIdentifier("today.suggestion.use")
+          .padding(.horizontal, LorvexDesign.Spacing.m)
+          .padding(.vertical, LorvexDesign.Spacing.s)
+          .background(.regularMaterial)
+        }
+      }
       .reduceMotionAnimation(LorvexDesign.Motion.quick, value: store.proposedDayTimes)
     }
-    .accessibilityIdentifier("today.schedule")
   }
 
   private var unfinished: [LorvexTask] {
@@ -98,13 +126,20 @@ struct MobileTodayScheduleList: View {
 
   private var header: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
-      LorvexPageLabel(MobileTodayCalmCopy.scheduleTitle)
-      // The glyph is 20pt across: 12pt each way makes the target 44pt wide and
-      // as tall as the header row's margins allow.
-      MobileTodayScheduleMenu(store: store, tapOutset: 12)
+      if store.proposedDayTimes != nil {
+        LorvexPageLabel(MobileTodayCalmCopy.suggestionTitle)
+        Spacer(minLength: 0)
+        MobileDismissSuggestion(store: store)
+          .buttonStyle(.borderless)
+          .frame(minHeight: 44)
+      } else {
+        LorvexPageLabel(MobileTodayCalmCopy.scheduleTitle)
+        MobileTodayScheduleMenu(store: store, tapOutset: 12)
+      }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
-    .padding(.top, LorvexDesign.Spacing.m)
+    .padding(.top, LorvexDesign.Spacing.s)
     .padding(.bottom, LorvexDesign.Spacing.xs)
   }
 }
@@ -184,21 +219,25 @@ struct MobileTodayScheduleSheet: View {
           inspectedEvent = event
         }
       )
-      .navigationTitle(MobileTodayCalmCopy.scheduleTitle)
-      #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-      #endif
+      .mobileSheetTitle(store.proposedDayTimes == nil
+        ? MobileTodayCalmCopy.scheduleTitle : MobileTodayCalmCopy.suggestionTitle)
       .toolbar {
-        ToolbarItem(placement: .navigation) {
-          MobileTodayScheduleMenu(store: store)
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button(MobileTodayCalmCopy.done) { dismiss() }
-            .accessibilityIdentifier("today.schedule.done")
+        if store.proposedDayTimes != nil {
+          ToolbarItem(placement: .cancellationAction) {
+            MobileDismissSuggestion(store: store)
+          }
+        } else {
+          ToolbarItem(placement: .navigation) {
+            MobileTodayScheduleMenu(store: store)
+          }
+          ToolbarItem(placement: .confirmationAction) {
+            Button(MobileTodayCalmCopy.done) { dismiss() }
+              .accessibilityIdentifier("today.schedule.done")
+          }
         }
       }
     }
-    .mobileCompactEditorSheetPresentation()
+    .mobileEditorSheetPresentation(opensFullHeight: store.proposedDayTimes != nil)
     .sheet(item: $inspectedEvent) { event in
       MobileStoreCalendarEventSheet(event: event, store: store, isPresented: Binding(
         get: { true }, set: { if !$0 { inspectedEvent = nil } }))
@@ -206,129 +245,116 @@ struct MobileTodayScheduleSheet: View {
   }
 }
 
-/// Suggested times the user is deciding on: a caption when no working time is
-/// left, the two answers, Use These Times and Dismiss, then the suggestion
-/// drawn in the timeline's columns (``LorvexProposedScheduleRows``) so it
-/// reads against the day below, and Move to Tomorrow for the tasks that did
-/// not fit. The answers stand above the rows so a long suggestion never
-/// pushes them off screen; Move to Tomorrow follows the rows, beside the
-/// tasks it moves. These are list rows: the schedule list owns the insets and
-/// separators.
-struct MobileTodaySuggestedTimesRows: View {
-  @Bindable var store: MobileStore
-  let proposal: DayTimesProposal
-  /// The day's timeline, where an event finds its calendar's color.
-  let dayRows: [LorvexTodayTimelineItem]
+private struct MobileDismissSuggestion: View {
+  let store: MobileStore
 
   var body: some View {
-    LorvexPageLabel(MobileTodayCalmCopy.suggestionTitle)
-      .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
-      .padding(.top, LorvexDesign.Spacing.s)
-      .accessibilityIdentifier("today.suggestion")
-
-    if !proposal.unscheduled.isEmpty {
-      Text(proposal.placesNothing
-        ? MobileTodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours)
-        : MobileTodayCalmCopy.suggestTimesHelp(workingHours: proposal.workingHours))
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
-        .padding(.vertical, LorvexDesign.Spacing.xs)
-        .accessibilityIdentifier(proposal.placesNothing ? "today.suggestion.noTimeLeft" : "today.suggestion.dayHours")
-    }
-
-    answers
-      .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
-      .padding(.vertical, LorvexDesign.Spacing.xs)
-
-    LorvexProposedScheduleRows(
-      proposal: proposal, dayRows: dayRows, wontFitLabel: MobileTodayCalmCopy.wontFit,
-      busyLabel: MobileTodayCalmCopy.busy, durationLabel: { LorvexDurationFormat.minutes($0) })
-
-    // What did not fit has somewhere to go: tomorrow, one tap away, under the
-    // rows that say what did not fit.
-    if !proposal.unscheduled.isEmpty {
-      moveUnscheduled
-        .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
-        .padding(.vertical, LorvexDesign.Spacing.xs)
-    }
-  }
-
-  private var moveUnscheduled: some View {
-    HStack(spacing: 0) {
-      Button {
-        Task { await store.moveUnscheduledSuggestionToTomorrow() }
-      } label: {
-        Text(MobileTodayCalmCopy.moveUnscheduledLabel(proposal.unscheduled.count))
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      .buttonStyle(.bordered)
-      .buttonBorderShape(.capsule)
-      .disabled(store.isSavingDayTimes)
-      .accessibilityIdentifier("today.suggestion.moveToTomorrow")
-      Spacer(minLength: 0)
-    }
-  }
-
-  /// Use These Times is the answer the suggestion asks for, so it is the
-  /// prominent button; Dismiss stands beside it, bordered, or under it when the
-  /// two do not fit on one line at the text size or in the language, each as
-  /// wide as the row. Beside each other in a narrow row the capsules would wrap
-  /// their words into a blob. Styled buttons each own their tap target inside
-  /// the List row, where default-styled ones would make the whole row one
-  /// ambiguous button.
-  private var answers: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        useButton(fillsWidth: false)
-        dismissButton(fillsWidth: false)
-        Spacer(minLength: 0)
-      }
-      VStack(spacing: LorvexDesign.Spacing.s) {
-        useButton(fillsWidth: true)
-        dismissButton(fillsWidth: true)
-      }
-    }
-    .buttonBorderShape(.capsule)
-  }
-
-  @ViewBuilder
-  private func useButton(fillsWidth: Bool) -> some View {
-    if !proposal.placements.isEmpty {
-      Button {
-        Task { await store.useSuggestedDayTimes() }
-      } label: {
-        // Text alone: a list tints a `Label`'s icon with the accent, which
-        // would vanish into the prominent button's accent fill.
-        Group {
-          if store.isSavingDayTimes {
-            HStack(spacing: LorvexDesign.Spacing.xs) {
-              ProgressView()
-                .controlSize(.small)
-              Text(MobileTodayCalmCopy.useSuggestion)
-            }
-          } else {
-            Text(MobileTodayCalmCopy.useSuggestion)
-          }
-        }
-        .frame(maxWidth: fillsWidth ? .infinity : nil)
-      }
-      .buttonStyle(.borderedProminent)
-      .disabled(store.isSavingDayTimes)
-      .accessibilityIdentifier("today.suggestion.use")
-    }
-  }
-
-  private func dismissButton(fillsWidth: Bool) -> some View {
-    Button(role: .cancel) {
+    Button(MobileTodayCalmCopy.dismissSuggestion, role: .cancel) {
       store.dismissSuggestedDayTimes()
-    } label: {
-      Text(MobileTodayCalmCopy.dismissSuggestion)
-        .frame(maxWidth: fillsWidth ? .infinity : nil)
     }
-    .buttonStyle(.bordered)
     .disabled(store.isSavingDayTimes)
     .accessibilityIdentifier("today.suggestion.dismiss")
+  }
+}
+
+/// The unplaced count stays above the timeline. Expanding it reveals the
+/// tasks and their independent move action. With no placements the remainder
+/// is already visible, and there is no empty schedule to confirm.
+struct MobileTodaySuggestedTimesRows: View {
+  let store: MobileStore
+  let proposal: DayTimesProposal
+  let dayRows: [LorvexTodayTimelineItem]
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @State private var showsRemainder = false
+
+  var body: some View {
+    if !proposal.unscheduled.isEmpty {
+      Group {
+        if proposal.placesNothing {
+          Text(MobileTodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours))
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("today.suggestion.noTimeLeft")
+        } else {
+          remainderToggle
+        }
+        if proposal.placesNothing || showsRemainder {
+          ForEach(proposal.unscheduled) { task in
+            remainderRow(task)
+          }
+          Button {
+            Task { await store.moveUnscheduledSuggestionToTomorrow() }
+          } label: {
+            Text(MobileTodayCalmCopy.moveUnscheduledLabel(proposal.unscheduled.count))
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(minHeight: 44)
+          }
+          .buttonStyle(.borderless)
+          .disabled(store.isSavingDayTimes)
+          .accessibilityIdentifier("today.suggestion.moveToTomorrow")
+          .listRowSeparator(.visible, edges: .bottom)
+        }
+      }
+      .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
+    }
+    if !proposal.placements.isEmpty {
+      LorvexProposedScheduleRows(
+        proposal: remainingSchedule, dayRows: dayRows, wontFitLabel: nil,
+        busyLabel: MobileTodayCalmCopy.busy, expandedPreview: true,
+        durationLabel: { LorvexDurationFormat.minutes($0) })
+    }
+  }
+
+  // Earlier events are still available in Current Schedule. A finished
+  // meeting no longer competes for space with the work under review.
+  private var remainingSchedule: DayTimesProposal {
+    guard let now = dayRows.first(where: { $0.kind == .now })?.startMinutes else { return proposal }
+    var visible = proposal
+    visible.events.removeAll { $0.time.upperBound <= now }
+    return visible
+  }
+
+  private var remainderToggle: some View {
+    Button {
+      showsRemainder.toggle()
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Text(MobileTodayCalmCopy.wontFit)
+          .font(LorvexDesign.Typography.primaryText.weight(.semibold))
+        Text(proposal.unscheduled.count, format: .number)
+          .foregroundStyle(.secondary)
+        Spacer(minLength: 0)
+        MobileFoldChevron(isExpanded: showsRemainder)
+      }
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .lorvexFoldState(isExpanded: showsRemainder)
+    .accessibilityHint(Text(MobileTodayCalmCopy.suggestTimesHelp(workingHours: proposal.workingHours)))
+    .accessibilityIdentifier("today.suggestion.remainder")
+    .listRowSeparator(.visible, edges: .bottom)
+  }
+
+  private func remainderRow(_ task: LorvexTask) -> some View {
+    let layout = dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xxs))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s))
+    return layout {
+      Text(userContent: task.title)
+        .font(LorvexDesign.Typography.primaryText)
+        .fixedSize(horizontal: false, vertical: true)
+      if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+      if let minutes = task.estimatedMinutes, minutes > 0 {
+        Text(LorvexDurationFormat.minutes(minutes))
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+      }
+    }
+    .padding(.vertical, LorvexDesign.Spacing.xs)
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("today.suggestion.wontFit")
   }
 }

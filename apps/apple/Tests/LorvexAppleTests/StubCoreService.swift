@@ -63,6 +63,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
     envelopeLock.withLock { appliedInboundBatches.append(envelopes) }
   }
 
+  var deferUnscheduledError: LorvexCoreError?
   var todayOverride: TodaySnapshot?
   var loadTodayError: LorvexCoreError?
   var dayTimesProposalResultGate: (@Sendable () async -> Void)?

@@ -105,6 +105,11 @@ extension StubCoreService {
   func markTaskSomeday(id: LorvexTask.ID) async throws -> LorvexTask {
     try await preview.markTaskSomeday(id: id)
   }
+  func deferUnscheduledTasks(in proposal: DayTimesProposal) async throws -> TaskBatchLifecycleResult {
+    if let deferUnscheduledError { throw deferUnscheduledError }
+    return try await preview.deferUnscheduledTasks(in: proposal)
+  }
+
   func proposeDayTimes(date: String) async throws -> DayTimesProposal {
     let proposal = try await preview.proposeDayTimes(date: date)
     await dayTimesProposalResultGate?()

@@ -28,6 +28,10 @@ public protocol LorvexDayPlanningServicing: Sendable {
     includeCalendarEvents: Bool?
   ) async throws -> DayTimesProposal
 
+  /// Move only the remainder whose scheduling inputs still match the preview.
+  /// Recheck Today inside the write so intervening edits win.
+  func deferUnscheduledTasks(in proposal: DayTimesProposal) async throws -> TaskBatchLifecycleResult
+
   /// Replace the times of `date`'s unfinished tasks with `times`: each listed
   /// task is planned for `date` and takes its time, and every other unfinished
   /// task timed on `date` loses its time and keeps its planned date. Finished

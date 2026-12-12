@@ -16,7 +16,7 @@ struct MobileSuggestionReview: View {
 
     /// A single short offer fits above the task list. Start expanded for
     /// additional fields, long text, a comparison or an interrupted decision.
-    private var reviewDetents: Set<PresentationDetent> {
+    private var isShortOffer: Bool {
       guard width == .compact, height == .regular, size <= .large,
         cards.count == 1, editable, comparison == nil, failure == nil, notice == nil,
         let offer = selected.proposal, offer.draft.title.count <= 35, selected.reason.count <= 80,
@@ -25,8 +25,8 @@ struct MobileSuggestionReview: View {
         offer.draft.recurrence == nil, offer.draft.dueDate == nil, offer.draft.plannedDate == nil,
         offer.draft.plannedTime == nil, offer.draft.availableFrom == nil, offer.draft.estimatedMinutes == nil,
         offer.draft.tags?.isEmpty != false, offer.draft.dependsOn?.isEmpty != false
-      else { return [.large] }
-      return [.medium, .large]
+      else { return false }
+      return true
     }
   #endif
   @State private var selected: TaskSuggestion
@@ -129,9 +129,10 @@ struct MobileSuggestionReview: View {
         }
       }
     }
-    .mobileSystemContentMargins()
     #if os(iOS)
-      .presentationDetents(reviewDetents)
+      .mobileEditorSheetPresentation(opensFullHeight: !isShortOffer)
+    #else
+      .mobileSystemContentMargins()
     #endif
     .lineLimit(nil)
     .interactiveDismissDisabled(busy || edits != nil)

@@ -799,6 +799,24 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · Opening a date in the weekly journal
+
+1. The weekly chart followed every journal entry. A quiet week hid all
+   seven links. Put the dates before the entries and derive their range
+   from the visible week even while the count query runs. Use a separate
+   labelled dot for a journal entry. A person can write without checking
+   off tasks, and can check off tasks without writing.
+2. First renders showed the chart key squeezing the title into fragments at
+   the largest Dynamic Type size. At accessibility sizes put the seven
+   rows and their key behind a disclosure so a reader can go straight to
+   the journal. In the horizontal strip keep the highlight around today
+   the same size across month boundaries. Format the number of the day in
+   the user's calendar, keeping the full spoken date for VoiceOver.
+
+Check the quiet week, dated links and large text with
+`ReviewRecentDayTests`. See Apple's [Charts](https://developer.apple.com/design/human-interface-guidelines/charts.md)
+and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md).
+
 ### 2026-12-12 · Undoing schedule changes
 
 1. Applying a suggestion or clearing times changes several tasks at once.

@@ -337,6 +337,62 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertFalse(task.exists)
   }
 
+  @MainActor func testQuietWeekStillOpensEveryDay() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    app.buttons["Week"].firstMatch.tap()
+    let previous = app.buttons["review.week.previous"]
+    XCTAssertTrue(previous.waitForExistence(timeout: 8))
+    // Go back far enough to avoid any entries created by the other tests.
+    for _ in 0..<2 {
+      let heading = app.staticTexts["review.week.date"]
+      let before = heading.label
+      previous.tap()
+      let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", before), object: heading)
+      XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 8), .completed)
+    }
+    let prefix = "review.week.shape."
+    let days = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+    capture("A week without completions")
+    XCTAssertTrue(days.firstMatch.waitForExistence(timeout: 5))
+    let buttons = days.allElementsBoundByIndex
+    XCTAssertEqual(Set(buttons.map(\.identifier)).count, 7)
+    XCTAssertTrue(buttons.allSatisfy { $0.isHittable && $0.frame.height >= 44 })
+    let selected = buttons[3]
+    let date = selected.label
+    selected.tap()
+    let header = app.buttons["review.day.date"]
+    XCTAssertTrue(header.waitForExistence(timeout: 8))
+    XCTAssertEqual(date, header.label)
+  }
+
+  @MainActor func testWeeklyJournalAtAccessibilitySize() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    app.buttons["Week"].firstMatch.tap()
+    let toggle = app.buttons["review.week.disclose"]
+    XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+    let dates = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.week.shape."))
+    XCTAssertFalse(dates.firstMatch.exists)
+    for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+    toggle.tap()
+    XCTAssertTrue(dates.firstMatch.waitForExistence(timeout: 5))
+    let rows = dates.allElementsBoundByIndex
+    XCTAssertEqual(rows.count, 7)
+    XCTAssertTrue(rows.allSatisfy { $0.frame.minX >= 0 && $0.frame.maxX <= app.frame.width })
+    let marked = try XCTUnwrap(rows.first { ($0.value as? String) == "Journal entry" })
+    for _ in 0..<6 where !marked.isHittable { app.swipeUp() }
+    capture("Weekly dates and journal markers in large text")
+    marked.tap()
+    XCTAssertTrue(app.buttons["review.day.date"].waitForExistence(timeout: 8))
+  }
+
   @MainActor func testWeekChartOpensTheSelectedDayIncludingZeroCompletions() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

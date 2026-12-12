@@ -4008,10 +4008,11 @@ The rest of the page covers the week's activity.
 
 - One sentence summarizes how many tasks you finished, how many new ones came in, and
   how many are overdue.
-- Under it, a bar for each of the week's seven days, as tall as the number
-  of tasks you finished that day. It appears once you finished anything that
-  week. Select any day in the chart to open its daily review, including days
-  with zero completions or no journal entry.
+- Select any of the seven dates to open that day's review, even in a week
+  with no completed tasks. A dot marks each day with a journal entry.
+  When you finish tasks, the green bars above the dates show how many you
+  finished each day. At accessibility text sizes, expand **Finished each day**
+  or **The days** to browse the dates as a list.
 - **What moved forward** shows five finished tasks from the week. Select the
   remaining count to expand the list or **Show less** to fold it again.
 - A question about the task pushed off most often, once it has been pushed

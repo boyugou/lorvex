@@ -43,7 +43,17 @@
       do {
         let saved = try await database.save(zone)
         let transport = try CloudKitProposalZone(database: database, zone: saved, account: identity, accountID: account)
-        try await exercise(transport)
+        do {
+          try await transport.ensureWakeSubscription()
+          try await transport.ensureWakeSubscription()
+          print("Verified silent private-zone subscription and reuse.")
+          try await exercise(transport)
+        } catch {
+          try await transport.removeWakeSubscription()
+          throw error
+        }
+        try await transport.removeWakeSubscription()
+        print("Verified subscription removal.")
       } catch {
         try await remove(zone.zoneID, from: database, identity: identity, account: account)
         throw error

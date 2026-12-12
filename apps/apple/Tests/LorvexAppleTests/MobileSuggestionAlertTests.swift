@@ -83,6 +83,107 @@
         publisher: publisher, snapshot: snapshot, token: try #require(token), defaults: defaults)
     }
 
+    // A synthetic payload is parsed by the real CloudKit SDK. The hint
+    // contains no proposal content or ID and cannot grant permission.
+    private func wake(_ scope: String, kind: String = "fet", database: Int = 1,
+      container: String = LorvexProductMetadata.cloudKitContainerIdentifier
+    ) -> ProposalZoneWake? {
+      let info: [String: Any] = [
+        "aps": ["content-available": 1],
+        "ck": [
+          "ce": 2, "cid": container, "nid": UUID().uuidString,
+          "ckuserid": "_0123456789abcdef0123456789abcdef",
+          kind: ["dbs": database, "sid": ProposalZoneWake.identifier(scope: scope),
+            "zid": "LorvexProposalQA-Sample", "zoid": "_defaultOwner"],
+        ] as [String: Any],
+      ]
+      return ProposalZoneWake(info)
+    }
+
+    @Test func onlyPrivateZoneHintsForThisReceiverCanDiscoverSuggestions() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      let scope = f.zone.scope
+      #expect(wake(scope, kind: "met") == nil)
+      #expect(wake(scope, kind: "qry") == nil)
+      #expect(wake(scope, database: 3) == nil)
+      #expect(wake(scope, container: "iCloud.com.example.other") == nil)
+      #expect(wake("bad") == nil)
+      let hint = try #require(wake(scope))
+      let foreign = try #require(wake(String(repeating: "b", count: 64)))
+      #expect(await f.mobile.handleSuggestionWake(foreign) { true } == .noData)
+      #expect(f.mobile.reviewCards.isEmpty)
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .newData)
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .noData)
+      #expect(f.mobile.reviewCards.count == 1)
+      #expect(f.recorder.sent.count == 1)
+      #expect(try await f.receiver.loadSearchIndexTasks().isEmpty)
+      await f.remote.replace([])
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .newData)
+      #expect(f.mobile.reviewCards.isEmpty)
+      #expect(f.recorder.withdrawn == f.recorder.sent.map(\.identifier))
+      f.mobile.disconnectSharedReview()
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .noData)
+    }
+
+    @Test func wakeAfterEnteringForegroundIsQuietAndDoesNotSendStagedChoices() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      let hint = try #require(wake(f.zone.scope))
+      let receiver = try #require(f.session.receiver)
+      let queue = ProposalDecisionQueue(commit: .init(zone: f.zone), store: f.receiver,
+        sharingID: receiver.generation, receiver: receiver)
+      try queue.enqueue(.dismiss, reviewing: f.snapshot)
+      #expect(await f.mobile.handleSuggestionWake(hint) { false } == .newData)
+      #expect(f.mobile.sharedReviewItems.first?.phase == .queued)
+      #expect(try queue.ids().count == 1)
+      #expect(f.recorder.sent.isEmpty)
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .noData)
+      #expect(try queue.ids().count == 1)
+    }
+
+    @Test func overlappingWakesCoalesceAndOptOutWinsOverBothReads() async throws {
+      let f = try await fixture()
+      let hint = try #require(wake(f.zone.scope))
+      await f.remote.hold()
+      let first = Task { await f.mobile.handleSuggestionWake(hint) { true } }
+      await f.remote.waitForRead()
+      let second = Task { await f.mobile.handleSuggestionWake(hint) { true } }
+      for _ in 0..<1000 where f.mobile.reviewWaiters.isEmpty { await Task.yield() }
+      #expect(f.mobile.reviewWaiters.count == 1)
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .noData)
+      f.mobile.disconnectSharedReview()
+      await f.remote.release()
+      #expect(await first.value == .noData)
+      #expect(await second.value == .noData)
+      #expect(f.mobile.reviewWaiters.isEmpty)
+      #expect(f.mobile.waitingSuggestionWake == nil)
+      #expect(f.mobile.reviewCards.isEmpty)
+      #expect(f.recorder.sent.isEmpty)
+    }
+
+    @Test func expiredWakeCannotPresentLateDataOrConsumeTheNextActivation() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      let hint = try #require(wake(f.zone.scope))
+      #expect(await f.mobile.handleSuggestionWake(hint, deadline: .zero) { true } == .noData)
+      #expect(f.mobile.reviewCards.isEmpty)
+      await f.remote.hold()
+      let fetch = Task { await f.mobile.handleSuggestionWake(hint) { true } }
+      await f.remote.waitForRead()
+      fetch.cancel()
+      let result = await fetch.value
+      #expect(result == .noData)
+      #expect(f.mobile.reviewCards.isEmpty)
+      let activation = Task { await f.mobile.refreshSharedSuggestions() }
+      for _ in 0..<1000 where f.mobile.reviewWaiters.isEmpty { await Task.yield() }
+      #expect(f.mobile.reviewWaiters.count == 1)
+      await f.remote.release()
+      await activation.value
+      #expect(f.mobile.reviewCards.count == 1)
+      #expect(f.recorder.sent.isEmpty)
+    }
+
     @Test(arguments: [true, false])
     func actionDuringActivationWaitsAndRechecksTheSession(revoking: Bool) async throws {
       let f = try await fixture()

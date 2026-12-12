@@ -76,6 +76,39 @@ Only the simulator launch fixture enables this experiment. Shipping still
 requires a live mobile account and zone resolver, notification preferences,
 real background discovery and verification with physical devices.
 
+## Silent change discovery in development
+
+The Mac probe installs a silent subscription on its disposable private
+zone. It verifies the server copy, reuses it on a second registration
+and removes it before deleting the zone. The subscription ID identifies
+the opaque account and zone scope. Never remove an account-wide subscription
+just because one phone opts out of alerts.
+
+On mobile the CloudKit SDK parses the hint. Only a matching private-zone
+subscription can wake an existing receiver. The payload cannot supply a
+draft, create a receiver, select a database or approve anything. The wake
+only fetches. Even an interrupted, previously queued choice stays queued
+until foreground recovery. A duplicate read reconciles the pending cards
+without another alert. A wake during a read can request one trailing fetch.
+The app checks foreground state again after fetching. An expired background
+lease drops the late result. Opening the app still checks for changes even
+when no push arrives.
+
+Run the following separately with the same empty simulator and alert
+fixture as above.
+
+- `testSilentWakeDiscoversSuggestionBeforeAdd` suppresses the sample's normal
+  local refresh, feeds a synthetic private-zone hint to the app delegate
+  in the background, then uses the actual SpringBoard action.
+- `testMissedWakeDiscoversSuggestionOnActivationWithoutBanner` deliberately
+  supplies no hint and opens the app to find the offer.
+
+The simulator rejected an actual content-available-only `simctl push`
+with UNError 1401. The delegate fixture tests processing after delivery,
+not APNs transport or a suspended physical device. A live subscription on
+the signed Mac and an injected hint on iOS are separate checks. The mobile
+CloudKit session is still not enabled.
+
 ## Reopening a receiver
 
 An explicit opt-in stores an opaque account and zone scope, a new random
@@ -335,6 +368,7 @@ Publish the privacy change and obtain approval before any production schema chan
 
 ## Apple references checked December 12, 2026
 
+- [Private record zone subscriptions](https://developer.apple.com/documentation/cloudkit/ckrecordzonesubscription)
 - [CKSyncEngine scheduling](https://developer.apple.com/documentation/cloudkit/cksyncengine) and [background delivery](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app)
 - [Conditional saves](https://developer.apple.com/documentation/cloudkit/ckmodifyrecordsoperation/recordsavepolicy/ifserverrecordunchanged) and [zone atomicity](https://developer.apple.com/documentation/cloudkit/ckmodifyrecordsoperation/isatomic)
 - [Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications), [actionable categories](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types) and [unlock requirements](https://developer.apple.com/documentation/usernotifications/unnotificationactionoptions/authenticationrequired)

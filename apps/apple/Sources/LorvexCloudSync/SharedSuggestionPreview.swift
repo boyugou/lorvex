@@ -4,6 +4,20 @@
   import LorvexSync
 
   extension SharedSuggestionReview {
+    /// Simulator-only fixture parsed by CKNotification. Real pushes
+    /// never supply a task, decision, zone or account to the receiver.
+    public static var previewWake: [String: Any] {
+      [
+        "aps": ["content-available": 1],
+        "ck": [
+          "ce": 2, "cid": LorvexProductMetadata.cloudKitContainerIdentifier,
+          "nid": UUID().uuidString, "ckuserid": "_0123456789abcdef0123456789abcdef",
+          "fet": ["dbs": 1, "sid": ProposalZoneWake.identifier(scope: PreviewZone.alertScope),
+            "zid": "LorvexProposalQA-Sample", "zoid": "_defaultOwner"],
+        ] as [String: Any],
+      ]
+    }
+
     /// Hold the first publication until the simulator goes to the background.
     public static func alertPreview(store: SwiftLorvexCoreService) async throws
       -> (SharedSuggestionReview, @Sendable () async throws -> Void)

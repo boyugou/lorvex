@@ -151,6 +151,9 @@ import LorvexSystemIntents
         completionHandler(.noData)
         return
       }
+      #if DEBUG
+        let suggestionWake = ProposalZoneWake(info)
+      #endif
       Task { @MainActor [weak self] in
         guard let store = self?.store ?? Self.launchStore else {
           completionHandler(.noData)
@@ -159,7 +162,12 @@ import LorvexSystemIntents
         // A silent push is delivered to a suspended app as readily as to an
         // active one, and the drain below writes to the App Group database.
         let result = await BackgroundDatabaseWork.run {
-          await store.handleCloudKitPush(
+          #if DEBUG
+            if let suggestionWake {
+              return await store.handleSuggestionWake(suggestionWake) { application.applicationState == .background }
+            }
+          #endif
+          return await store.handleCloudKitPush(
             applicationIsActive: application.applicationState == .active)
         }
         completionHandler(Self.backgroundFetchResult(for: result))

@@ -56,12 +56,20 @@ extension MobileStore {
       }
     }
 
+    func waitForReview(_ session: SharedSuggestionReview) async -> Bool {
+      while sharedReviewBusy && !Task.isCancelled && sharedReview === session {
+        await withCheckedContinuation { reviewWaiters.append($0) }
+      }
+      return !Task.isCancelled && sharedReview === session && !isDataImportRunning && !DatabaseSuspension.isSuspended
+    }
+
     func refreshSharedSuggestions(background: Bool = false) async {
-      guard let sharedReview else { return }
+      guard let sharedReview, await waitForReview(sharedReview) else { return }
       _ = await updateReview(sharedReview, background: background) { try await sharedReview.refresh() }
     }
 
     func updateReview(_ session: SharedSuggestionReview, background: Bool = false,
+      wake: (@MainActor () -> Bool)? = nil,
       operation: () async throws -> SharedSuggestionReview.Update
     ) async -> MobileSuggestionOutcome {
       guard !sharedReviewBusy, !DatabaseSuspension.isSuspended, !isDataImportRunning else { return .failed }
@@ -75,11 +83,12 @@ extension MobileStore {
       do {
         let update = try await operation()
         guard sharedReview === session else { return .stale }
+        if wake != nil && (Task.isCancelled || DatabaseSuspension.isSuspended || isDataImportRunning) { return .stale }
         sharedReviewItems = update.items
-        recoveredSuggestions = update.recovered
+        if wake == nil { recoveredSuggestions = update.recovered }
         if suggestionAlertMode != .off {
           await suggestionAlerts.reconcile(update.items, session: session,
-            mode: suggestionAlertMode, background: background)
+            mode: suggestionAlertMode, background: wake?() ?? background)
           guard self.sharedReview === session else { return .stale }
         }
         if update.addedTask {
@@ -109,7 +118,7 @@ extension MobileStore {
         if error as? ProposalCommitError == .accountChanged {
           detachSharedReview()
         }
-        await presentUserFacingError(error)
+        if wake == nil { await presentUserFacingError(error) }
         return .failed
       }
     }

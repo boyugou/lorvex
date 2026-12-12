@@ -30,3 +30,22 @@ func appendedTaskPagesKeepEveryPagesMarks() {
     tasks: [], totalMatching: 2, nextOffset: nil, blockedTaskIDs: ["b"])
   #expect(first.appending(second).blockedTaskIDs == ["a", "b"])
 }
+
+/// Resolving the prerequisite here keeps the shared UI sample's Someday
+/// task intact for other tests. The detail reloads from this revision.
+@MainActor
+@Test
+func mobileTaskDetailUnlocksAfterItsPrerequisiteIsCompleted() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let store = MobileStore(core: core)
+  let venue = try await core.loadTask(id: LorvexPreviewSeedID.venueTask)
+  let revision = store.taskWorkspaceRevision
+  let before = await store.dependencyTasks(for: venue.dependsOn)
+  #expect(venue.isHeldUp(by: before))
+  #expect(await store.completeTask(LorvexPreviewSeedID.agendaTask))
+  #expect(store.taskWorkspaceRevision != revision)
+  let after = await store.dependencyTasks(for: venue.dependsOn)
+  #expect(after.first?.status == .completed)
+  #expect(!venue.isHeldUp(by: after))
+  #expect(await store.startTask(venue.id))
+}

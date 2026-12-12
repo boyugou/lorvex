@@ -2,16 +2,15 @@ import LorvexCore
 import LorvexMarkdownUI
 import SwiftUI
 
-/// A task's detail: the title and notes, the task's fields as rows with an
+/// A task's detail: the title, actions, notes and the task's fields with an
 /// Add Detail menu for the rest, the tasks it depends on, assistant context,
-/// the checklist and reminders when it has any, and the secondary actions. As
+/// the checklist and reminders when it has any, and assistant handoff. As
 /// a screen of its own it carries the "Task" title and a More toolbar menu.
 /// A split detail pane places More beside the status transition and Edit.
 ///
 /// `actions` receives whether a task the detail's task waits on is still
 /// unfinished (``LorvexTask/isHeldUp(by:)``), judged from the same resolved
-/// tasks the Waits On rows show, so Start is unavailable exactly while a row
-/// above it shows an unfinished task.
+/// tasks the Waits On rows show. A nil answer means the read is still pending.
 struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   let task: LorvexTask
   let timeZone: TimeZone
@@ -32,6 +31,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   /// The task's fields, whose rows and Add menu open one field each through
   /// `editField`.
   let properties: MobileTaskProperties
+  let delegate: (LorvexTaskDelegationAction) async -> Void
   /// What the Share button sends (``MobileShareText/task(_:listName:logicalDay:)``).
   let shareText: String
   let editField: (MobileTaskField) -> Void
@@ -39,7 +39,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   let cancel: () async -> Void
   let cancelRecurring: (RecurringTaskCancelScope) async -> Void
   let deleteTask: () async -> Void
-  @ViewBuilder let actions: (_ isHeldUp: Bool) -> Actions
+  @ViewBuilder let actions: (_ isHeldUp: Bool?) -> Actions
   @ViewBuilder let headerActions: () -> HeaderActions
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.mobileDetailPresentation) private var presentation
@@ -52,7 +52,16 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   @State private var isConfirmingDelete = false
   @State private var isChoosingCancelScope = false
   /// The tasks this task waits on, as the Waits On section last resolved them.
-  @State private var resolvedDependencies: [LorvexTask]?
+  @State private var resolution: TaskDependencyResolution?
+
+  private var dependencyKey: TaskDependencyResolution.Key {
+    .init(taskID: task.id, dependsOn: task.dependsOn, revision: dependencyRefreshKey)
+  }
+
+  private var dependencies: [LorvexTask]? {
+    guard resolveDependencyTasks != nil, !task.dependsOn.isEmpty else { return [] }
+    return resolution?.tasks(for: dependencyKey)
+  }
 
   init(
     task: LorvexTask,
@@ -68,13 +77,14 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     completeDependency: ((LorvexTask) async -> Void)? = nil,
     isDependencyMutating: @escaping (LorvexTask.ID) -> Bool = { _ in false },
     properties: MobileTaskProperties,
+    delegate: @escaping (LorvexTaskDelegationAction) async -> Void,
     shareText: String,
     editField: @escaping (MobileTaskField) -> Void,
     isMutating: Bool,
     cancel: @escaping () async -> Void,
     cancelRecurring: @escaping (RecurringTaskCancelScope) async -> Void,
     deleteTask: @escaping () async -> Void,
-    @ViewBuilder actions: @escaping (_ isHeldUp: Bool) -> Actions,
+    @ViewBuilder actions: @escaping (_ isHeldUp: Bool?) -> Actions,
     @ViewBuilder headerActions: @escaping () -> HeaderActions
   ) {
     self.task = task
@@ -90,6 +100,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     self.completeDependency = completeDependency
     self.isDependencyMutating = isDependencyMutating
     self.properties = properties
+    self.delegate = delegate
     self.shareText = shareText
     self.editField = editField
     self.isMutating = isMutating
@@ -101,6 +112,34 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   }
 
   var body: some View {
+    ScrollViewReader { scroll in
+      detailList
+        .onChange(of: isComposingChecklistItem) { _, open in
+          if open { reveal(.checklist, in: scroll) }
+        }
+        .onChange(of: isComposingReminder) { _, open in
+          if open { reveal(.reminder, in: scroll) }
+        }
+    }
+    // Start is visible even when the dependency rows are far below the fold.
+    // Read from the detail itself, and discard late results after a change.
+    .task(id: dependencyKey) {
+      let key = dependencyKey
+      guard let resolveDependencyTasks, !key.dependsOn.isEmpty else {
+        resolution = nil
+        return
+      }
+      let tasks = await resolveDependencyTasks(key.dependsOn)
+      guard !Task.isCancelled else { return }
+      resolution = TaskDependencyResolution(key: key, tasks: tasks)
+    }
+  }
+
+  private func reveal(_ row: MobileTaskComposerAnchor, in scroll: ScrollViewProxy) {
+    lorvexAnimated(LorvexDesign.Motion.standard) { scroll.scrollTo(row, anchor: .center) }
+  }
+
+  private var detailList: some View {
     List {
       Section {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
@@ -110,22 +149,30 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
             .accessibilityAddTraits(.isHeader)
           statusChips
           if presentation == .screen { headerActions() }
-          if !task.notes.isEmpty, !checklistLeads {
-            taskNotes
-          }
           if presentation == .pane {
             paneControls.padding(.top, LorvexDesign.Spacing.s)
           }
         }
-        .padding(.vertical, LorvexDesign.Spacing.xs)
+        // Inset grouped lists clip even transparent rows to their rounded ends.
+        .padding(LorvexDesign.Spacing.s)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
       }
-      if checklistLeads {
-        checklistSection
-        if !task.notes.isEmpty {
-          Section(String(localized: "task_detail.notes.title", defaultValue: "Notes",
-            table: "Localizable", bundle: MobileL10n.bundle)) {
-            taskNotes
-          }
+      .mobileListSectionSpacing(LorvexDesign.Spacing.m)
+      actions(dependencies.map { task.isHeldUp(by: $0) })
+      MobileTaskDependenciesSection(
+        task: task,
+        resolvedDependencies: dependencies,
+        completeDependency: completeDependency,
+        isDependencyMutating: isDependencyMutating)
+      if checklistLeads { checklistSection }
+      if !task.notes.isEmpty {
+        Section {
+          taskNotes
+        } header: {
+          Text(String(localized: "task_detail.notes.title", defaultValue: "Notes",
+            table: "Localizable", bundle: MobileL10n.bundle))
+            .foregroundStyle(Color.primary.opacity(0.72))
         }
       }
       MobileTaskPropertiesSection(
@@ -135,15 +182,8 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
           ? nil : { setComposingChecklistItem(true) },
         addReminder: showsReminders || addReminder == nil
           ? nil : { setComposingReminder(true) })
-      MobileTaskDependenciesSection(
-        task: task,
-        resolvedDependencies: $resolvedDependencies,
-        refreshKey: dependencyRefreshKey,
-        resolveDependencyTasks: resolveDependencyTasks,
-        completeDependency: completeDependency,
-        isDependencyMutating: isDependencyMutating)
       if let aiNotes = task.aiNotes, !aiNotes.isEmpty {
-        Section(MobileTaskPropertyCopy.assistantContext) {
+        Section {
           MarkdownSourceView(aiNotes,
             taskItemAccessibility: .init(
               completedFormat: String(
@@ -154,6 +194,9 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
                 table: "Localizable", bundle: MobileL10n.bundle))
           )
           .frame(maxWidth: .infinity, alignment: .leading)
+        } header: {
+          Text(MobileTaskPropertyCopy.assistantContext)
+            .foregroundStyle(Color.primary.opacity(0.72))
         }
       }
       if showsChecklist, !checklistLeads {
@@ -193,6 +236,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
               String(
                 localized: "task_detail.section.reminders", defaultValue: "Reminders",
                 table: "Localizable", bundle: MobileL10n.bundle))
+            .foregroundStyle(Color.primary.opacity(0.72))
             Spacer()
             if isComposingReminder {
               Button(
@@ -208,8 +252,9 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
           }
         }
       }
-      actions(task.isHeldUp(by: resolvedDependencies ?? []))
+      MobileTaskDelegationSection(task: task, isMutating: isMutating, delegate: delegate)
     }
+    .mobileListSectionSpacing(LorvexDesign.Spacing.l)
     #if DEBUG
       .onAppear {
         // Dev/QA only: the `lorvex://firsttask/compose/…` screenshot hook unfolds
@@ -243,12 +288,12 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     Text(userContent: task.notes)
       .font(LorvexDesign.Typography.primaryText)
       .textSelection(.enabled)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Color.primary.opacity(0.8))
       .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private var checklistSection: some View {
-    Section(MobileTaskPropertyCopy.checklist) {
+    Section {
       MobileTaskChecklistRows(task: task, isMutating: isMutating, toggle: toggleChecklistItem, remove: removeChecklistItem)
         .id(task.id)
       if let addChecklistItem {
@@ -256,6 +301,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
           MobileChecklistComposerRow(
             addChecklistItem: addChecklistItem,
             dismiss: { setComposingChecklistItem(false) })
+          .id(MobileTaskComposerAnchor.checklist)
         } else {
           addRow(
             String(localized: "checklist.add", defaultValue: "Add Checklist Item",
@@ -264,6 +310,9 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
           ) { setComposingChecklistItem(true) }
         }
       }
+    } header: {
+      Text(MobileTaskPropertyCopy.checklist)
+        .foregroundStyle(Color.primary.opacity(0.72))
     }
   }
 
@@ -384,13 +433,14 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         .imageScale(.small)
         .accessibilityHidden(true)
       Text(text)
-        .lineLimit(1)
+        .foregroundStyle(Color.primary.opacity(0.82))
+        .fixedSize(horizontal: false, vertical: true)
     }
     .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
     .foregroundStyle(tint)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-    .background(tint.opacity(0.14), in: Capsule())
+    .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous))
   }
 
   private var statusChip: (text: String, icon: String, tint: Color)? {

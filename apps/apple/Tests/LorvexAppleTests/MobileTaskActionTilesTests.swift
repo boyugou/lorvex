@@ -7,6 +7,17 @@ import Testing
 @Suite("Task detail action tiles")
 @MainActor
 struct MobileTaskActionTilesTests {
+  @Test("An earlier dependency read cannot unlock another task, changed dependencies or a later revision")
+  func resolutionIdentity() {
+    typealias Key = TaskDependencyResolution.Key
+    let key = Key(taskID: "trip", dependsOn: ["tickets"], revision: 15)
+    let read = TaskDependencyResolution(key: key, tasks: [])
+    #expect(read.tasks(for: key)?.isEmpty == true)
+    #expect(read.tasks(for: Key(taskID: "other", dependsOn: ["tickets"], revision: 15)) == nil)
+    #expect(read.tasks(for: Key(taskID: "trip", dependsOn: ["room"], revision: 15)) == nil)
+    #expect(read.tasks(for: Key(taskID: "trip", dependsOn: ["tickets"], revision: 16)) == nil)
+  }
+
   @Test("each status shows only the actions it allows, and a resolved task shows none")
   func tilesPerStatus() {
     #expect(MobileTaskActionSection.tiles(for: .open) == [.start, .deferTask, .someday])

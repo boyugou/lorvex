@@ -684,6 +684,26 @@ lost the insertion point in Wins when the journal switched dates. Keep
 the active entry editable on its original day while Today moves on. An
 idle journal still follows the day change.
 
+### 2026-12-12 · Acting on a task from its detail
+
+On the 420-point phone the tab bar covered the action labels on a sample
+task with five fields and an assistant reply. Opening the reminder composer
+also left its choices below the bar. In the first pass, moving the actions
+under the title made them visible but the rounded list mask cut off the
+first letter and part of the status. Inset the title, let the status wrap
+and keep the overdue date distinct from a neutral planned day. The final
+layout also places a prerequisite before the fields so the reason Start
+is disabled and the next step are together. A separate notes section keeps
+a long note from pushing the actions out of reach.
+
+Keep one prominent status action as in Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons).
+Use [list grouping](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
+to distinguish actions from fields. Compare the same seeded task via
+`lorvex://firsttask` and `lorvex://firsttask/compose/reminder` in a simulator.
+`StartedTaskChecklistTests` checks hit targets and ordering, including a
+blocked task. The dependency mutation test uses a separate in-memory store
+so other UI tests can still open the original Someday task.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of
@@ -787,19 +807,31 @@ popover opened from a popover; an opaque window background; and icon-only
 controls are `LorvexIconButton`. Day fields share one picker: presets chosen
 per field (Planned and Due offer Today, Tomorrow, This Weekend, and Next
 Monday; Hide until offers Tomorrow, Next Monday, and Next Month), then a month
-calendar of round day cells. On iPhone the fields still read as one sentence
-of words ("Today for 90 min, due Thursday. In Offsite 2026, high priority."),
-each word opening its own picker.
+calendar of round day cells.
+
+On iPhone and iPad, put the actions for the current task directly under
+the title. Start, Defer and Someday share a single row at normal sizes and
+each gets its own line at accessibility sizes. Complete remains the prominent
+action. At regular widths, put it in the task header so it stays visible
+when the iPad tab bar crowds the toolbar. A task that waits on another
+puts its prerequisites beside the
+disabled action, before planning fields. Resolve those tasks when the detail
+opens, even if the rows are off screen. A pending read keeps Start disabled
+without announcing a blocker. Read again after a change.
+
+Display the set fields as rows. A long answer sits below its name and
+Add Detail offers unset fields. Bring the checklist input or reminder
+choices into view on expansion. For a running task, keep its checklist
+above notes and planning fields.
 
 Quick-add reads the same words out of the typed line (`LorvexCaptureParser`)
 and previews them under the field before Return creates the task. Every
 surface names a day through `LorvexDayPhrase`: "today", "tomorrow", or
 "yesterday" within a day of the logical today, capitalized only where the word
 opens a sentence or stands alone; the weekday within the coming week; a date
-beyond, with the year only when it is not this year. Inside the iPhone
-sentence, a deadline on the planned day reads "due the same day" rather than
-naming the day twice; a standalone Due row always names its day. A deadline
-that passed before yesterday says how late it is ("Sep 20 · 9 days late").
+beyond, with the year only when it is not this year. A standalone Due row
+always names its day, even when it matches the planned day. A deadline that
+passed before yesterday says how late it is ("Sep 20 · 9 days late").
 
 
 ## 9. Motion

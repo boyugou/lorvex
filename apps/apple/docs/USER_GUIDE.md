@@ -3423,11 +3423,16 @@ than normal after the task's title.
   sidebar returns when you close it. Showing the sidebar (**⌃⌘S**) while Task
   Detail is open closes Task Detail instead. Habit and event details work the
   same way.
-- **Mobile Task Detail:** On iPhone and iPad, a task's set fields are rows —
+- **Mobile Task Detail.** On iPhone and iPad, open a task and look under its
+  title to start or pause it, defer it, or move it to Someday. The actions
+  depend on the task's status. If **Start** is unavailable, check **Waits On**
+  below the actions. You can finish a prerequisite right there.
+  A task's set fields are rows —
   When, How long, Due, List, Priority, Repeat, Tags, Hide until — each with its
   value; tap a row to change only that field. For an open task, choose **When → Set Date** to pick a work day. The deadline stays on its own **Due** row. **Add Detail** lists the other fields
   the task does not have yet, plus a checklist and a reminder when it has
-  none. Tap **Edit** to change the title and notes. Swipe a checklist item or
+  none. Choosing either brings the input or reminder times into view.
+  Tap **Edit** to change the title and notes. Swipe a checklist item or
   a reminder to delete it, or tap a checklist item's circle to mark it
   complete. **More → Share** sends the task as plain text in your language: its
   title, its status unless it is open, the notes, one line per field with

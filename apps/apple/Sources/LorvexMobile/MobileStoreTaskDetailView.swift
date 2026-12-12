@@ -11,6 +11,7 @@ struct MobileStoreTaskDetailView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   @Bindable var store: MobileStore
   let task: LorvexTask
@@ -31,7 +32,9 @@ struct MobileStoreTaskDetailView: View {
   let resolveDependencyTasks: ([LorvexTask.ID]) async -> [LorvexTask]
 
   private var showsStatusInContent: Bool {
-    task.status == .someday || dynamicTypeSize.isAccessibilitySize
+    // At regular widths the iPad tab bar competes for toolbar space.
+    // Keep Complete visible even when the system overflows toolbar items.
+    horizontalSizeClass == .regular || task.status == .someday || dynamicTypeSize.isAccessibilitySize
   }
 
   var body: some View {
@@ -49,6 +52,7 @@ struct MobileStoreTaskDetailView: View {
       completeDependency: { dependency in _ = await store.completeTask(dependency.id) },
       isDependencyMutating: { store.taskIsMutating($0) },
       properties: MobileTaskProperties(task: task, listName: listName, logicalDay: store.logicalTodayString),
+      delegate: actions.delegate,
       shareText: MobileShareText.task(task, listName: listName, logicalDay: store.logicalTodayString),
       editField: edit,
       // The page pops before the task leaves the lists, so it slides away
@@ -68,7 +72,6 @@ struct MobileStoreTaskDetailView: View {
         actions: actions,
         markSomeday: markSomeday
       )
-      MobileTaskDelegationSection(task: task, isMutating: isMutating, delegate: actions.delegate)
     } headerActions: {
       if presentation == .pane || showsStatusInContent { headerStatusButton }
       if presentation == .pane {

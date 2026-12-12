@@ -234,8 +234,16 @@ struct MobileTaskEditSheet: View {
     date: Binding<Date>,
     idElement: String
   ) -> some View {
-    Toggle(isOn: isOn.reduceMotionAnimation(LorvexDesign.Motion.standard)) {
+    let enabled = isOn.reduceMotionAnimation(LorvexDesign.Motion.standard)
+    Toggle(isOn: enabled) {
       Label(title, systemImage: systemImage)
+        #if os(iOS)
+          // The native switch handles its own taps and drags. Give the
+          // label the rest of the row, as in the capture title toggle.
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .contentShape(Rectangle())
+          .onTapGesture { enabled.wrappedValue.toggle() }
+        #endif
     }
     .accessibilityIdentifier("task.edit.\(idElement).toggle")
     if isOn.wrappedValue {

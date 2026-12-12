@@ -130,13 +130,11 @@ struct MobileRegularLayoutParityTests {
       #expect(try mobileSource(file).contains(".mobileAccentRowStyle()"), "\(file)")
     }
 
-    // The task action tiles colour icon and name with one style, the tint or,
-    // on an unavailable tile, the tertiary gray, so a tile never renders in
-    // two colours; the tile button style leaves an unavailable tile's card
-    // as it is rather than fading the whole tile.
+    // Action strip captions need primary contrast at footnote size. Use
+    // accent for the symbol and keep both parts secondary when unavailable.
     let actions = try mobileSource("MobileTaskActionViews.swift")
-    #expect(
-      actions.contains(".foregroundStyle(isEnabled ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.tertiary))"))
+    #expect(actions.contains(".foregroundStyle(isEnabled ? LorvexDesign.Palette.accent : Color.secondary)"))
+    #expect(actions.contains(".foregroundStyle(isEnabled ? Color.primary : Color.secondary)"))
     #expect(actions.contains(".buttonStyle(LorvexTileButtonStyle())"))
 
     // The busy spinner is an overlay on the row, never a replacement label:

@@ -353,6 +353,8 @@ struct MobileHabitDetailPanel: View {
       Label(MobileHabitArchiveCopy.archiveHabit, systemImage: "archivebox")
     }
     .buttonStyle(.bordered)
+    .controlSize(.large)
+    .tint(.primary)
     .disabled(isMutating)
     .accessibilityIdentifier("mobileHabits.detail.archive")
   }
@@ -364,6 +366,7 @@ struct MobileHabitDetailPanel: View {
       Label(String(localized: "habits.detail.delete_habit", defaultValue: "Delete Habit", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "trash")
     }
     .buttonStyle(.bordered)
+    .controlSize(.large)
     .mobileDestructiveBorderedStyle()
     .disabled(isMutating)
     .accessibilityIdentifier("mobileHabits.detail.delete")

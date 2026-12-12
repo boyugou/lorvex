@@ -151,8 +151,8 @@ extension SwiftLorvexCoreService {
       hlc: hlc, existingVersion: existingVersion,
       entityType: EntityName.habit, entityId: id)
     let now = SyncTimestampFormat.syncTimestampNow()
-    // A habit's creation day is the left edge of its adherence window, so the
-    // archive's value is restored rather than replaced by the import instant.
+    // Preserve the start of tracking, including days before the first
+    // check-in. Earlier backfilled activity can extend the window.
     let created = try Self.canonicalImportTimestamp(
       createdAt, field: "habit createdAt", fallback: now)
     // `created_at` is preserved on conflict (the original creation instant

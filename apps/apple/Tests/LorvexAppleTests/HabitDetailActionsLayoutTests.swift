@@ -31,6 +31,24 @@ struct HabitDetailActionsLayoutTests {
       archived: false, isSkipped: isSkipped)
   }
 
+  @Test("The rate and its counted units fit the narrow Mac inspector")
+  func inspectorRate() async throws {
+    let core = try makeInMemoryCore()
+    let item = try await core.createHabit(
+      name: "Read", cue: nil, icon: nil, color: nil, targetCount: 100, cadence: .daily)
+    let today = try #require(try await core.loadToday().logicalDay)
+    _ = try await core.adjustHabitCompletion(id: item.id, date: today, delta: 99)
+    let stats = try await core.getHabitStats(id: item.id)
+    #expect(stats.adherence30d?.credited == 99)
+    #expect(stats.adherence30d?.due == 100)
+    let panel = HabitProgressPanel(habit: item, stats: stats)
+    for width: CGFloat in [230, 300, 400] {
+      let size = renderedSize(panel, width: width)
+      #expect(size.height > 0)
+      #expect(size.width <= width, "the rate widened a \(width) pt inspector")
+    }
+  }
+
   @Test("A row too narrow for its one line stacks the standing over the chips instead of widening")
   func narrowRowStacks() throws {
     let store = AppStore(core: try makeInMemoryCore())

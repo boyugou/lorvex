@@ -24,8 +24,8 @@ public struct ExportHabit: Codable, Sendable {
   public var position: Int64
   /// The habit's creation instant, absent in archives written before the field
   /// existed. Import stamps the row with the import instant when it is absent,
-  /// so a restored habit's 30-day adherence window starts on the restore day
-  /// instead of its real creation day.
+  /// so the adherence window may omit unlogged days before the first
+  /// restored check-in.
   public var createdAt: String?
   public var completions: [ExportHabitCompletion]
   /// The days the user set the habit aside (skipped days). Empty when there are

@@ -64,21 +64,46 @@ final class HabitDayTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(yesterday.frame.width, 44)
     XCTAssertGreaterThanOrEqual(yesterday.frame.height, 44)
     XCTAssertLessThanOrEqual(yesterday.frame.maxX, today.frame.minX + 1)
+    let chart = app.descendants(matching: .any)["mobileHabits.detail.heatmap"]
+    XCTAssertFalse(chart.exists)
     attach(app, "Check in today")
     tap(yesterday)
     XCTAssertTrue(yesterday.isSelected)
     XCTAssertEqual(complete.label, "Complete")
     tap(skip)
     XCTAssertTrue(skip.wait(for: \.label, toEqual: "Undo Skip", timeout: 8))
+    XCTAssertTrue(chart.waitForExistence(timeout: 8))
     tap(complete)
     XCTAssertTrue(complete.wait(for: \.label, toEqual: "Reset", timeout: 8))
     attach(app, "Yesterday kept")
+    let progress = app.descendants(matching: .any)["mobileHabits.detail.momentum"]
+    XCTAssertTrue(progress.waitForExistence(timeout: 8))
+    XCTAssertTrue((progress.value as? String)?.contains("50%, 1/2") == true)
     tap(today)
     XCTAssertEqual(complete.label, "Complete")
     tap(yesterday)
     XCTAssertEqual(complete.label, "Reset")
     tap(complete)
     XCTAssertTrue(complete.wait(for: \.label, toEqual: "Complete", timeout: 8))
+  }
+
+  func testEmptyReminderRowOpensTheTimeEditor() {
+    let app = launch()
+    let reminder = app.buttons["mobileHabits.detail.reminders.add"]
+    XCTAssertTrue(reminder.exists)
+    XCTAssertGreaterThanOrEqual(reminder.frame.height, 44)
+    XCTAssertGreaterThanOrEqual(reminder.frame.width, 250)
+    if !reminder.isHittable || reminder.frame.maxY > app.tabBars.firstMatch.frame.minY {
+      app.swipeUp()
+    }
+    for action in ["archive", "delete"] {
+      XCTAssertGreaterThanOrEqual(app.buttons["mobileHabits.detail.\(action)"].frame.height, 44)
+    }
+    attach(app, "Reminder row")
+    tap(reminder)
+    XCTAssertTrue(app.buttons["mobileHabits.reminderTime.confirm"].waitForExistence(timeout: 8))
+    tap(app.buttons["Cancel"])
+    XCTAssertTrue(reminder.waitForExistence(timeout: 8))
   }
 
   func testEditTargetThenRemoveOneFromAFullDay() {

@@ -38,8 +38,8 @@ public protocol LorvexHabitServicing: Sendable {
   /// existing value in place, so a milestone that arrived via sync is never
   /// clobbered by a milestone-less re-import. `createdAt` restores the habit's
   /// original creation instant; a nil (an archive written before the field
-  /// existed) falls back to the import instant, which shortens the habit's
-  /// adherence window to the restore day.
+  /// existed) falls back to the import instant. Earlier check-ins can still
+  /// extend the adherence window.
   func importHabit(
     id: LorvexHabit.ID,
     name: String,

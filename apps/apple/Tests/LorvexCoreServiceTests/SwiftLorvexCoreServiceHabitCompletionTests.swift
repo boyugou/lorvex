@@ -393,6 +393,76 @@ final class SwiftLorvexCoreServiceHabitCompletionTests: XCTestCase {
     XCTAssertEqual(metStats.bestStreak, 1)
   }
 
+  func testBackfilledHistoryCountsWithoutRewritingCreationOrLosingPartialCredit() async throws {
+    let service = try makeService()
+    let habit = try await service.createHabit(
+      name: "Draw", cue: nil, icon: nil, color: nil, targetCount: 2, cadence: .daily)
+    let today = todayYmd()
+    let yesterday = ymdOffsetFromToday(byDays: -1)
+    func createdAt() throws -> String? {
+      try service.read { db in
+        try String.fetchOne(db, sql: "SELECT created_at FROM habits WHERE id = ?", arguments: [habit.id])
+      }
+    }
+    let original = try XCTUnwrap(createdAt())
+    _ = try await service.completeHabit(id: habit.id, date: yesterday)
+    let partial = try await service.getHabitStats(id: habit.id)
+    XCTAssertEqual(partial.completionRate30d, 0.25, accuracy: 0.0001)
+    let snapshot = try await service.completeHabit(id: habit.id, date: yesterday)
+    XCTAssertEqual(snapshot.habits.first?.completionRate30d, 1)
+    let stats = try await service.getHabitStats(id: habit.id)
+    XCTAssertEqual(stats.currentStreak, 1)
+    XCTAssertEqual(stats.completionRate30d, 0.5, accuracy: 0.0001)
+    let current = try await service.loadHabits(date: today)
+    XCTAssertEqual(current.habits.first?.completionRate30d, stats.completionRate30d)
+    _ = try await service.skipHabit(id: habit.id, date: today)
+    let skipped = try await service.getHabitStats(id: habit.id)
+    XCTAssertEqual(skipped.completionRate30d, 1)
+    _ = try await service.completeHabit(id: habit.id, date: today)
+    _ = try await service.uncompleteHabit(id: habit.id, date: yesterday)
+    let reset = try await service.getHabitStats(id: habit.id)
+    XCTAssertEqual(reset.completionRate30d, 0.5, accuracy: 0.0001)
+    XCTAssertEqual(try createdAt(), original)
+  }
+
+  func testHistoricalRateUsesThirtyDaysEndingAtTheRequestedDate() async throws {
+    let service = try makeService()
+    let habit = try await service.createHabit(
+      name: "Walk", cue: nil, icon: nil, color: nil, targetCount: 1, cadence: .daily)
+    try service.write { db in
+      try db.execute(sql: "UPDATE habits SET created_at = ? WHERE id = ?",
+        arguments: ["2020-01-01T00:00:00Z", habit.id])
+    }
+    for key in ["2024-02-28", "2024-02-29", "2024-03-29", "2024-03-30"] {
+      _ = try await service.completeHabit(id: habit.id, date: key)
+    }
+    let march = try await service.loadHabits(date: "2024-03-29")
+    XCTAssertEqual(try XCTUnwrap(march.habits.first).completionRate30d, 2.0 / 30, accuracy: 0.0001)
+  }
+
+  func testUnscheduledAndSurplusCheckInsCannotCoverOtherDays() async throws {
+    let service = try makeService()
+    let habit = try await service.createHabit(
+      name: "Swim", cue: nil, icon: nil, color: nil, targetCount: 5,
+      cadence: HabitCadenceInput(frequencyType: "weekly", weekdays: [
+        mondayFirstWeekday(daysFromToday: -2), mondayFirstWeekday(daysFromToday: 0),
+      ]))
+    let started = utcTimestamp(daysAgo: 2)
+    try service.write { db in
+      try db.execute(sql: "UPDATE habits SET created_at = ? WHERE id = ?",
+        arguments: [started, habit.id])
+    }
+    _ = try await service.completeHabit(id: habit.id, date: ymdOffsetFromToday(byDays: -1))
+    let offSchedule = try await service.getHabitStats(id: habit.id)
+    XCTAssertEqual(offSchedule.completionRate30d, 0)
+    _ = try await service.adjustHabitCompletion(id: habit.id, date: todayYmd(), delta: 5)
+    _ = try await service.updateHabit(
+      id: habit.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: 1, archived: nil)
+    let lowered = try await service.getHabitStats(id: habit.id)
+    XCTAssertEqual(lowered.totalCompletions, 6)
+    XCTAssertEqual(lowered.completionRate30d, 0.5, accuracy: 0.0001)
+  }
+
   /// A brand-new habit that is completed on its only active day reads 100%
   /// adherent. The adherence denominator is the days the habit has actually
   /// existed, not a fixed 30 — a one-day-old perfect daily habit scored against
@@ -503,6 +573,9 @@ final class SwiftLorvexCoreServiceHabitCompletionTests: XCTestCase {
       cadence: HabitCadenceInput(frequencyType: "weekly", weekdays: pins))
 
     let stats = try await service.getHabitStats(id: habit.id)
+    XCTAssertEqual(stats.adherence30d?.due, 0)
+    XCTAssertEqual(stats.rateText, "—")
+    XCTAssertNil(stats.rateUnits)
     XCTAssertEqual(
       stats.completionRate30d, 1.0, accuracy: 0.0001,
       "no scheduled weekday has come due yet, so nothing has been missed (not a spurious fraction)")

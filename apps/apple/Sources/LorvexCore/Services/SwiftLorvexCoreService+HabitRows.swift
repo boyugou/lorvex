@@ -11,7 +11,7 @@ extension SwiftLorvexCoreService {
   /// lives in `habit_weekdays` (joined per row), not a column here.
   static let habitRowColumns =
     "id, name, icon, color, cue, frequency_type, per_period_target, day_of_month, "
-    + "target_count, milestone_target, archived, position"
+    + "target_count, milestone_target, archived, position, created_at"
 
   static func loadHabitsSnapshot(
     _ db: Database, date: String, archived: Bool = false
@@ -93,8 +93,9 @@ extension SwiftLorvexCoreService {
     let totalCompletions = try Int.fetchOne(
       db, sql: "SELECT COALESCE(SUM(value), 0) FROM habit_completions WHERE habit_id = ?",
       arguments: [id]) ?? 0
-    let rate = try completionRate30d(
-      db, habitId: id, cadence: cadence, targetCount: targetCount, today: date)
+    let rate = try habitAdherence(
+      db, habitId: id, createdAt: row["created_at"], cadence: cadence,
+      targetCount: targetCount, through: date).rate
     let milestoneTarget = (row["milestone_target"] as Int64?).map { Int($0) }
     let metric = habitMilestoneMetric(for: cadence)
     let metricValue = try habitMilestoneMetricValue(

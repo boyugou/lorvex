@@ -30,7 +30,11 @@ struct MobileHabitVisualizationSection: View {
         if HabitRhythmStrip.granularity(forFrequencyType: habit.frequencyType) != .day {
           MobileHabitRhythmPanel(habit: habit, stats: detail.stats, timeZone: productTimeZone)
         }
-        MobileHabitHeatmapPanel(habit: habit, detail: detail, timeZone: productTimeZone)
+        // The heading already tells a new user that nothing has been
+        // recorded. Show the chart once it has at least one mark to explain.
+        if !detail.completions.completions.isEmpty || !detail.stats.recentSkips.isEmpty {
+          MobileHabitHeatmapPanel(habit: habit, detail: detail, timeZone: productTimeZone)
+        }
       } else {
         MobileSkeletonRows(count: 3, showsTrailingDetail: true)
         .padding(LorvexDesign.Spacing.l)
@@ -39,6 +43,8 @@ struct MobileHabitVisualizationSection: View {
         .accessibilityIdentifier("mobileHabits.detail.visualization.loading")
       }
     }
+    // Preserve the individual progress, milestone and history readings.
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("mobileHabits.detail.visualization")
   }
 }
@@ -82,6 +88,7 @@ private struct MobileHabitMomentumPanel: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(momentumAccessibilityLabel)
+    .accessibilityValue(rateAccessibilityValue)
     .accessibilityIdentifier("mobileHabits.detail.momentum")
   }
 
@@ -173,24 +180,32 @@ private struct MobileHabitMomentumPanel: View {
         defaultValue: "Last 30 Days",
         table: "Localizable",
         bundle: MobileL10n.bundle),
-      value: stats.completionRate30d.formatted(.percent.precision(.fractionLength(0))),
-      tint: rateTint)
+      value: stats.rateText, tint: rateTint, units: stats.rateUnits)
   }
 
   /// A stat as a column (its label over its value, as wide as the wider of
   /// the two, so neither breaks) or as a row (its label, then its value at the
   /// trailing edge).
   @ViewBuilder
-  private func stat(_ layout: StatLayout, title: LocalizedStringResource, value: String, tint: Color)
-    -> some View
+  private func stat(
+    _ layout: StatLayout, title: LocalizedStringResource, value: String, tint: Color,
+    units: String? = nil
+  ) -> some View
   {
     let label = Text(title)
       .font(LorvexDesign.Typography.tertiaryText)
       .foregroundStyle(Color.primary.opacity(0.68))
-    let reading = Text(value)
-      .font(LorvexDesign.Typography.primaryEmphasis)
-      .foregroundStyle(tint.mix(with: .primary, by: 0.38))
-      .monospacedDigit()
+    let reading = HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+      Text(value)
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .foregroundStyle(tint.mix(with: .primary, by: 0.38))
+      if let units {
+        Text(verbatim: units)
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(Color.primary.opacity(0.68))
+      }
+    }
+    .monospacedDigit()
     switch layout {
     case .column:
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
@@ -199,11 +214,17 @@ private struct MobileHabitMomentumPanel: View {
       }
       .fixedSize()
     case .row:
-      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-        label
-        Spacer(minLength: LorvexDesign.Spacing.s)
-        reading
-          .fixedSize()
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+          label.fixedSize()
+          Spacer(minLength: LorvexDesign.Spacing.s)
+          reading.fixedSize()
+        }
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          label
+          reading
+        }
+        .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
@@ -227,7 +248,8 @@ private struct MobileHabitMomentumPanel: View {
   /// The 30-day rate tint: the habit's own identity color once the window
   /// holds a check-in, `neutral` at 0%, like the streaks beside it.
   private var rateTint: Color {
-    stats.completionRate30d > 0 ? habit.tileTint : LorvexDesign.Palette.neutral
+    stats.completionRate30d > 0 && stats.adherence30d?.due != 0
+      ? habit.tileTint : LorvexDesign.Palette.neutral
   }
 
   private var fraction: Double {
@@ -247,6 +269,12 @@ private struct MobileHabitMomentumPanel: View {
     return String(
       localized: "habits.detail.period_remaining", defaultValue: "\(remaining) to go",
       table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  private var rateAccessibilityValue: String {
+    let title = String(localized: "habits.detail.rate_30d", defaultValue: "Last 30 Days",
+      table: "Localizable", bundle: MobileL10n.bundle)
+    return [title, stats.rateText, stats.rateUnits].compactMap { $0 }.joined(separator: ", ")
   }
 
   private var momentumAccessibilityLabel: String {
@@ -494,8 +522,7 @@ private struct MobileHabitHeatmapPanel: View {
       // the title rather than squeezing it into a broken word.
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-          title
-            .lineLimit(1)
+          title.fixedSize()
           Spacer(minLength: LorvexDesign.Spacing.s)
           legend
         }
@@ -508,7 +535,7 @@ private struct MobileHabitHeatmapPanel: View {
       if detail.completions.completions.isEmpty {
         Text(String(localized: "habits.detail.heatmap.empty", defaultValue: "No completion history yet", table: "Localizable", bundle: MobileL10n.bundle))
           .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Color.primary.opacity(0.72))
       }
       MobileHabitHeatmapGrid(grid: cachedGrid, calendar: calendar, tint: tint)
         // The cells keep one size at every text size, so the month and
@@ -566,7 +593,7 @@ private struct MobileHabitHeatmapPanel: View {
       }
     }
     .font(LorvexDesign.Typography.tertiaryText)
-    .foregroundStyle(.secondary)
+    .foregroundStyle(Color.primary.opacity(0.72))
     .lineLimit(1)
     .fixedSize()
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -655,7 +682,7 @@ private struct MobileHabitHeatmapGrid: View {
       ForEach(Array(HabitHeatmapModel.weekdayInitials(calendar: calendar).enumerated()), id: \.offset) { index, symbol in
         Text(index.isMultiple(of: 2) ? symbol : " ")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Color.primary.opacity(0.72))
           .lineLimit(1)
           .minimumScaleFactor(0.7)
           .frame(minWidth: weekdayLabelWidth, minHeight: cellSize, maxHeight: cellSize, alignment: .leading)
@@ -678,7 +705,7 @@ private struct MobileHabitHeatmapGrid: View {
   private func monthLabel(_ label: String?) -> some View {
     Text(verbatim: label ?? "")
       .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(Color.primary.opacity(0.72))
       .lineLimit(1)
       .fixedSize()
   }

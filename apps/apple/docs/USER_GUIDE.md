@@ -3332,12 +3332,24 @@ Choose **Skip** on an empty day to set it aside. **Undo Skip** restores
 the empty day. Recording a check-in also clears that day's skip. The
 **Progress** section always shows your progress through today.
 
+On Mac, iPhone and iPad, **Last 30 Days** shows how many scheduled
+check-ins you made out of those due. For example, if you create a daily
+habit today and log yesterday, the reading is **50%** (1 of 2). Checking
+in today brings it to **100%** (2 of 2). A new habit normally starts on
+its creation day. A check-in on an earlier scheduled day extends the
+calculation back to that day, up to 30 days including today.
+
+Each day earns up to its target. Extra units and check-ins on unplanned
+weekdays stay in the lifetime total. Skipping a scheduled daily or pinned
+weekday removes it from the number due. A dash means nothing is due in
+the window. Weekly quotas and monthly goals still use their own schedules.
+
 Open **Habits** from the sidebar or press ⌘5. The macOS workspace can create,
 edit, delete, complete, and reset habits against the shared Lorvex core.
 
 Each habit is a card. A daily habit's card shows the last seven days as
 marks over their weekdays, today's in the habit's color, then the current
-streak ("12-day streak"), the share of the last 30 days you kept it, and, when
+streak ("12-day streak") and, when
 the habit has milestones, how close it is to the next one ("Next at 14 days").
 Click the ring to check it in; click the card to open the habit in the
 inspector. A card's **Edit** opens the inspector with the name ready to type.
@@ -3365,7 +3377,7 @@ The inspector edits a habit in place, the way the task inspector edits a task:
   (days or weeks) or a number of completions, depending on how the habit
   repeats.
 - **Progress:** the current and best streaks, the check-ins logged in all,
-  the share of the last 30 days kept, and the next milestone.
+  the share of scheduled check-ins completed and the next milestone.
 - **History:** recent weeks as a grid of days, Monday to Sunday, shaded by how
   much of the day's count you did. Hover a day for its date and count. A day
   you skipped has a dashed outline and no shade.

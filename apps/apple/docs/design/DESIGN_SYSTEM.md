@@ -750,6 +750,27 @@ guidance. Compare the sample habit at `lorvex://firsthabit` in the local
 captures under `.build/habits/before`, `.build/habits/build1` and
 `.build/habits/final`. Reproduce both corrections with `HabitDayTests`.
 
+### 2026-12-12 · Reading habit progress on Mac and mobile
+
+A percentage needs a denominator. Pair it with a quieter count of credited
+and scheduled check-ins. One day checked off yesterday and an open day
+today should read “50% 1/2” even when the habit was created today. With
+nothing due, use a dash. At narrow widths, let the count move under the
+percentage on Mac and let the stat move below its label on mobile.
+
+The first mobile pass exposed the same accessibility identifier for
+progress, milestones and history. Keep separate readings inside the group.
+A new habit already says it has no completions. Reveal the heatmap when
+a check-in or skip first gives it something to show. Reproduce with
+`HabitDayTests` and `HabitDetailActionsLayoutTests` at 230, 300 and 400
+points on Mac.
+
+The Add Reminder row is the whole target even before the first reminder.
+Keep Archive and Delete below the content, visually secondary with neutral
+and destructive tints. Give both at least 44 points of tappable height and
+stack them when their labels need the width. Check the bottom of the page
+with the `habit-detail-end` accessibility audit and the reminder editor test.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

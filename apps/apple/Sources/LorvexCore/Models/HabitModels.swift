@@ -231,7 +231,34 @@ public struct HabitCompletionsSnapshot: Equatable, Sendable {
   }
 }
 
+/// A read-only projection of check-ins toward scheduled units. A zero
+/// denominator means that nothing was due. Preserve the established numeric
+/// rate for service clients while leaving an unearned percentage out of the UI.
+public struct HabitAdherence: Equatable, Sendable {
+  public let credited: Double
+  public let due: Double
+
+  public var rate: Double { due > 0 ? credited / due : 1 }
+
+  init(completed: Double, expected: Double) {
+    due = expected
+    credited = min(completed, expected)
+  }
+}
+
 public struct HabitStats: Equatable, Sendable {
+  public let adherence30d: HabitAdherence?
+
+  public var rateText: String {
+    guard adherence30d?.due != 0 else { return "—" }
+    return completionRate30d.formatted(.percent.precision(.fractionLength(0)))
+  }
+
+  public var rateUnits: String? {
+    guard let value = adherence30d, value.due > 0 else { return nil }
+    return "\(value.credited.formatted())/\(value.due.formatted())"
+  }
+
   public var habitID: String
   /// The habit's display name, carried so `get_habit_stats` need not be paired
   /// with `get_habits` to label the habit (parity with the catalog read).
@@ -276,15 +303,17 @@ public struct HabitStats: Equatable, Sendable {
     milestoneTarget: Int? = nil,
     metric: String = "streak",
     nextMilestone: Int = 0,
-    progressToNext: Double = 0
+    progressToNext: Double = 0,
+    adherence30d: HabitAdherence? = nil
   ) {
+    self.adherence30d = adherence30d
     self.habitID = habitID
     self.name = name
     self.currentStreak = currentStreak
     self.bestStreak = bestStreak
     self.totalCompletions = totalCompletions
     self.completionsToday = completionsToday
-    self.completionRate30d = completionRate30d
+    self.completionRate30d = adherence30d?.rate ?? completionRate30d
     self.progressKind = progressKind
     self.recentCompletions = recentCompletions
     self.recentSkips = recentSkips

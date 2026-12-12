@@ -32,21 +32,16 @@ struct MobileHabitReminderList: View {
   var body: some View {
     if !policies.isEmpty || isInteractive {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-        Label(String(localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "bell")
-          .font(LorvexDesign.Typography.sectionHeader)
-          .accessibilityAddTraits(.isHeader)
+        if !policies.isEmpty {
+          Label(String(localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "bell")
+            .font(LorvexDesign.Typography.sectionHeader)
+            .accessibilityAddTraits(.isHeader)
+        }
 
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-          if sortedPolicies.isEmpty {
-            Text(String(localized: "habits.reminders.empty", defaultValue: "No reminders yet.", table: "Localizable", bundle: MobileL10n.bundle))
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(.secondary)
-          } else {
-            ForEach(sortedPolicies) { policy in
-              reminderRow(policy)
-            }
+          ForEach(sortedPolicies) { policy in
+            reminderRow(policy)
           }
-
           if isInteractive {
             Button {
               timeSheet = MobileHabitReminderTimeContext(
@@ -57,13 +52,18 @@ struct MobileHabitReminderList: View {
               // gives the card that height back.
               Label(
                 String(localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable", bundle: MobileL10n.bundle),
-                systemImage: "plus.circle.fill")
+                systemImage: policies.isEmpty ? "bell.badge" : "plus.circle.fill")
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, Self.addTapPadding)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .padding(.vertical, -Self.addTapPadding)
+            .tint(LorvexDesign.Palette.accent.mix(with: .primary, by: 0.32))
             .disabled(isMutating)
+            .accessibilityValue(policies.isEmpty
+              ? String(localized: "habits.reminders.empty", defaultValue: "No reminders yet.", table: "Localizable", bundle: MobileL10n.bundle)
+              : "")
             .accessibilityIdentifier("mobileHabits.detail.reminders.add")
           }
         }

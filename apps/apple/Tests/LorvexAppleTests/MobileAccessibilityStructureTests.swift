@@ -462,14 +462,17 @@ struct MobileAccessibilityStructureTests {
     #expect(!briefing[toggle.upperBound...].contains(".accessibilityIdentifier("))
   }
 
-  @Test("the habit detail's Complete and Edit buttons are the large control size")
-  func habitDetailPrimaryButtonsAreLarge() throws {
+  @Test("habit detail keeps large touch targets for primary and lifecycle actions")
+  func habitDetailButtonsAreLarge() throws {
     let panel = try Self.source("Sources/LorvexMobile/MobileHabitDetailPanel.swift")
     // A bordered button at the regular size is 34 pt tall; the large size is a thumb-sized target.
     #expect(Self.follows(".controlSize(.large)", "private func completeAction", in: panel, within: 1100))
     #expect(Self.follows(".controlSize(.large)", "private var editAction", in: panel, within: 500))
-    // Archive and Delete are the page's rare actions and keep the regular size.
-    #expect(!Self.follows(".controlSize(.large)", "private var archiveAction", in: panel, within: 400))
-    #expect(!Self.follows(".controlSize(.large)", "private var deleteAction", in: panel, within: 400))
+    // Keep infrequent actions visually secondary without shrinking their targets.
+    // HabitDayTests also checks the rendered height of both controls.
+    #expect(Self.follows(".tint(.primary)", "private var archiveAction", in: panel, within: 400))
+    #expect(Self.follows(".mobileDeleteConfirmation(", "private var deleteAction", in: panel, within: 650))
+    #expect(Self.follows(".controlSize(.large)", "private var archiveAction", in: panel, within: 400))
+    #expect(Self.follows(".controlSize(.large)", "private var deleteAction", in: panel, within: 400))
   }
 }

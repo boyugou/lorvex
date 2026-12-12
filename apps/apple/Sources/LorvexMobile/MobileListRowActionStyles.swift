@@ -50,7 +50,8 @@ extension View {
   /// style an explicit tint outranks the `destructive` role, so without this
   /// the button draws as an ordinary blue action next to its neighbors.
   func mobileDestructiveBorderedStyle() -> some View {
-    tint(LorvexDesign.Palette.destructive)
+    // Keep the label legible against its own tinted background in either appearance.
+    tint(LorvexDesign.Palette.destructive.mix(with: .primary, by: 0.38))
   }
 
   /// Paints an ordinary action `Button` that sits as a plain row in a `List` or

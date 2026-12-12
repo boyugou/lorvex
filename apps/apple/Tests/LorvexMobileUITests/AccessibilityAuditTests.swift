@@ -36,6 +36,7 @@ final class AccessibilityAuditTests: XCTestCase {
     Screen(name: "task-detail-end", url: "lorvex://firsttask"),
     Screen(name: "task-edit", url: "lorvex://firsttask/edit"),
     Screen(name: "habit-detail", url: "lorvex://firsthabit"),
+    Screen(name: "habit-detail-end", url: "lorvex://firsthabit", arguments: ["-lorvexScrollHabitDetailToEnd"]),
     Screen(name: "capture", url: "lorvex://sheet/capture"),
     Screen(name: "event-detail", url: "lorvex://sheet/eventdetail"),
     Screen(name: "lists", url: "lorvex://dest/lists"),

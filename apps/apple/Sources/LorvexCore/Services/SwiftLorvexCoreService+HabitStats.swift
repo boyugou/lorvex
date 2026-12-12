@@ -14,9 +14,7 @@ import LorvexWorkflow
 /// trailing-30-day completion rate. A day counts as "completed" when its
 /// `habit_completions.value >= target_count`.
 /// `completionRate30d` is completed units over the cadence's scheduled
-/// occurrences due across the habit's active window — the trailing 30 days, or
-/// fewer for a habit younger than 30 days (see
-/// ``completionRate30d(_:habitId:cadence:targetCount:today:)``).
+/// occurrences due in the trailing window, including backdated check-ins.
 ///
 /// Days the user skipped a daily or weekly habit are excused: they neither add to
 /// nor end a streak and are not counted as due in the rate (see
@@ -28,7 +26,7 @@ extension SwiftLorvexCoreService {
       guard let habitRow = try Row.fetchOne(
         db,
         sql: "SELECT name, frequency_type, per_period_target, day_of_month, target_count, "
-          + "milestone_target FROM habits WHERE id = ?",
+          + "milestone_target, created_at FROM habits WHERE id = ?",
         arguments: [id])
       else { throw LorvexCoreError.notFound(entity: .habit, id: id) }
 
@@ -63,8 +61,9 @@ extension SwiftLorvexCoreService {
         db, sql: "SELECT COALESCE(SUM(value), 0) FROM habit_completions WHERE habit_id = ?",
         arguments: [id]) ?? 0
       let completionsToday = try Self.habitValueOnDate(db, habitId: id, date: todayStr)
-      let rate = try Self.completionRate30d(
-        db, habitId: id, cadence: cadence, targetCount: targetCount, today: todayStr)
+      let adherence = try Self.habitAdherence(
+        db, habitId: id, createdAt: habitRow["created_at"], cadence: cadence,
+        targetCount: targetCount, through: todayStr)
       // Completed days covering the current and previous five whole calendar
       // months, ascending, for the card's activity strip. A fixed day count is
       // insufficient: on a long-month boundary it can drop March 1 while the
@@ -92,14 +91,15 @@ extension SwiftLorvexCoreService {
         bestStreak: Int(best),
         totalCompletions: totalCompletions,
         completionsToday: completionsToday,
-        completionRate30d: rate,
+        completionRate30d: adherence.rate,
         progressKind: habitProgressKind(targetCount: targetCount).rawValue,
         recentCompletions: recentCompletions,
         recentSkips: recentSkips,
         milestoneTarget: milestoneTarget,
         metric: HabitMilestoneProjection.metricString(for: metric),
         nextMilestone: standing.nextMilestone,
-        progressToNext: standing.progressToNext)
+        progressToNext: standing.progressToNext,
+        adherence30d: adherence)
     }
   }
 
@@ -186,80 +186,47 @@ extension SwiftLorvexCoreService {
     return IsoDate.YMD(year: year, month: month, day: 1).canonicalString
   }
 
-  /// Fraction of the cadence's scheduled occurrences met over the habit's active
-  /// window ending on `today`, clamped to `[0, 1]`. The numerator is the SUM of
-  /// completion `value`s in the window; the denominator is
-  /// ``LorvexDomain/habitScheduledOccurrencesDue(_:targetCount:from:to:)`` — the
-  /// occurrences the cadence's schedule actually made due in the window,
-  /// respecting which weekdays / which day-of-month are pinned, rather than a
-  /// linear pro-rate of a per-period quota.
-  ///
-  /// The active window is the later of `today-29` and the habit's creation day,
-  /// so a habit younger than 30 days is scored only over the days it has been
-  /// active; a habit older than 30 days keeps the full 30-day window. Scoring a
-  /// 2-day-old perfect daily habit over its 2 active days reports ~100% rather
-  /// than ~7% against a full 30-day expectation.
-  ///
-  /// When no scheduled occurrence has come due in the window — a pinned-weekday
-  /// or monthly habit created before its first scheduled day — nothing was due,
-  /// so nothing has been missed and the rate is a full `1.0` rather than a
-  /// spurious `0`. Daily, weekly-every-day, and `times_per_week` habits always
-  /// have at least one due occurrence in a non-empty window, so this only applies
-  /// to schedule-pinned cadences whose first occurrence has not yet come round.
-  /// A day the user skipped a daily or weekly habit is not due, so a skip is not
-  /// counted as a miss; a window whose every due day was skipped reads `1.0` the
-  /// same way.
-  static func completionRate30d(
-    _ db: Database, habitId: String, cadence: HabitCadence, targetCount: Int64, today: String
-  ) throws -> Double {
-    // Both window bounds must use the configured timezone. Deriving the lower
-    // bound from a device-local Calendar made the window 29 or 31 days when the
-    // configured timezone differed from the device's across a day boundary,
-    // while the upper bound (`today`) already comes from the configured tz.
-    // `>= today-29` is the inclusive 30-day window.
-    let windowStart = try WorkflowTimezone.datePlusDaysYmdForConn(db, days: -29)
-    let fromStr = try Self.adherenceWindowStart(
-      db, habitId: habitId, windowStart: windowStart, today: today)
-    let completedValue = try Int.fetchOne(
+  /// End the inclusive window at the snapshot's own civil date. A history
+  /// lookup must give the same answer regardless of the date it runs on.
+  /// A backfilled check-in can precede creation. Count that earlier activity
+  /// without changing the creation timestamp or charging for untracked days
+  /// before it. Only scheduled, positive check-ins can extend the window.
+  static func habitAdherence(
+    _ db: Database, habitId: String, createdAt: String?, cadence: HabitCadence,
+    targetCount: Int64, through end: String
+  ) throws -> HabitAdherence {
+    guard let last = lorvexDate(end) else { return HabitAdherence(completed: 0, expected: 0) }
+    let cutoff = IsoDate.ymdFromDayNumber(IsoDate.dayNumber(last.ymd) - 29).canonicalString
+    var start = cutoff
+    if let createdAt, let timestamp = SyncTimestamp.parse(createdAt) {
+      let created = try WorkflowTimezone.ymdForConn(db, instant: timestamp.date)
+      start = max(cutoff, min(created, end))
+    }
+
+    // One row per civil date, at most 30 rows. Give partial credit up to
+    // the daily goal. A higher historical count stays in the lifetime total
+    // after the goal changes but cannot pay for a different missed day.
+    let rows = try Row.fetchCursor(
       db,
       sql: """
-        SELECT COALESCE(SUM(value), 0) FROM habit_completions
-        WHERE habit_id = ? AND completed_date >= ? AND completed_date <= ?
+        SELECT completed_date, value FROM habit_completions
+        WHERE habit_id = ? AND completed_date BETWEEN ? AND ? AND value > 0
         """,
-      arguments: [habitId, fromStr, today]) ?? 0
-    guard
-      let fromDate = Self.lorvexDate(fromStr),
-      let toDate = Self.lorvexDate(today)
-    else { return 0 }
-    let excused = try Self.habitExcusedDates(
-      db, habitId: habitId, cadence: cadence, from: fromStr, through: today
-    ).compactMap { Self.lorvexDate($0) }
+      arguments: [habitId, cutoff, end])
+    var completed = 0.0
+    while let row = try rows.next() {
+      let key: String = row["completed_date"]
+      guard let day = lorvexDate(key), isHabitScheduledOnDay(cadence, day) else { continue }
+      start = min(start, key)
+      let value: Int64 = row["value"]
+      completed += Double(min(value, max(1, targetCount)))
+    }
+    let excused = try habitExcusedDates(
+      db, habitId: habitId, cadence: cadence, from: start, through: end
+    ).compactMap { lorvexDate($0) }
     let expected = habitScheduledOccurrencesDue(
-      cadence, targetCount: targetCount, from: fromDate, to: toDate, excused: excused)
-    guard expected > 0 else { return 1.0 }
-    return min(1.0, Double(completedValue) / expected)
-  }
-
-  /// Inclusive lower bound (`YYYY-MM-DD`) of the adherence window: the later of
-  /// the trailing-30-day `windowStart` and the habit's creation day, projected
-  /// into the configured timezone and clamped to `today`. A future-dated
-  /// `created_at` (peer clock skew) collapses to `today` — a one-day window —
-  /// rather than opening a window before it. Falls back to `windowStart` when
-  /// the habit row or its `created_at` is unreadable, preserving the full
-  /// 30-day window.
-  static func adherenceWindowStart(
-    _ db: Database, habitId: String, windowStart: String, today: String
-  ) throws -> String {
-    guard
-      let createdRaw = try String.fetchOne(
-        db, sql: "SELECT created_at FROM habits WHERE id = ?", arguments: [habitId]),
-      let created = SyncTimestamp.parse(createdRaw)
-    else { return windowStart }
-    let createdYmd = try WorkflowTimezone.ymdForConn(db, instant: created.date)
-    // Canonical zero-padded `YYYY-MM-DD` strings order chronologically under
-    // lexicographic compare, so min/max on the strings is calendar min/max.
-    let effectiveCreated = min(createdYmd, today)
-    return max(windowStart, effectiveCreated)
+      cadence, targetCount: targetCount, from: lorvexDate(start) ?? last, to: last, excused: excused)
+    return HabitAdherence(completed: completed, expected: expected)
   }
 
   static func lorvexDate(_ ymd: String) -> LorvexDate? {

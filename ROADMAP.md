@@ -138,6 +138,58 @@ person living with the app, and then a decision.
   measure navigation, panel motion and task changes in the foreground with
   system integrations enabled before closing the issue.
 
+  Mac frames ([#84](https://github.com/boyugou/lorvex/issues/84), 2026-12-12).
+  `script/macos_responsiveness.sh <outdir>` drives the same interactions in a
+  visible window on an optimized build and reports the gaps between frames and
+  the stretches of main-thread work
+  (`apps/apple/docs/development/VERIFICATION.md`). A `--ui-preview` run has two
+  main windows drawing the same store, the scene's own and the preview's, so
+  the CPU figures in the table above include the second window's layout; the
+  frame probe closes it and measures one.
+
+  On M4 Pro at 120 Hz (8.3 ms a frame), the sample day, one window: medians of
+  six to eight repeats, the two builds run in turn. Other builds were using
+  the Mac throughout, so read the figures as upper bounds and as a comparison.
+  Before and after the lists and the habits are observed by field and a
+  selection is written only when a task leaves it:
+
+  | Step | Longest main-thread stretch (ms) | Longest gap between frames (ms) |
+  | --- | ---: | ---: |
+  | Complete, All Tasks | 143 → 103 | 96 → 56 |
+  | Reopen, All Tasks | 128 → 68 | 82 → 67 |
+  | Complete, Today | 173 → 116 | 108 → 91 |
+  | Reopen, Today | 253 → 230 | 115 → 95 |
+  | Add, All Tasks | 74 → 67 | 58 → 56 |
+  | Add, Today | 166 → 145 | 83 → 80 |
+
+  The other steps, which that change leaves as they were (the same run):
+
+  | Step | Main thread busy from the action (ms) | Longest gap between frames (ms) |
+  | --- | ---: | ---: |
+  | Open Calendar | 325 | 235 |
+  | Open Today | 283 | 235 |
+  | Open Review | 251 | 213 |
+  | Open All Tasks | 169 | 167 |
+  | Open Habits | 144 | 141 |
+  | Open Memory | 96 | 97 |
+  | Open the task inspector, Today | 229 | 141 |
+  | Close it, Today | 125 | 275 |
+  | Open the task inspector, All Tasks | 225 | 152 |
+  | Close it, All Tasks | 106 | 107 |
+  | Hide or show the sidebar, Today | 5–32 | 51–54 |
+  | Hide or show the sidebar, All Tasks | 3–32 | 36–39 |
+
+  What is left, by cause. Opening a workspace builds its whole view tree
+  again on every visit, the first or the tenth. While the sidebar or the
+  inspector slides, each frame lays the workspace out again at the new width,
+  and one pass takes 30 to 50 ms, so the slide draws 20 to 30 frames a second;
+  Time Profiler shows that time spread over SwiftUI's layout of the whole
+  tree, with no one function to fix. Opening or closing the inspector on
+  Today also moves the schedule between the rail and the column, which builds
+  both again. The review, task detail, calendar draft, memory and sync report
+  storage are still observed as whole values, so a write to one field redraws
+  every reader of the others.
+
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;
   `script/ios_sim_responsiveness.sh --optimized`). Launch takes a median

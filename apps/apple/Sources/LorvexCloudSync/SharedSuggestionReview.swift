@@ -13,6 +13,8 @@
       public let card: TaskSuggestion
       public let phase: Phase
       public fileprivate(set) var dismissing = false
+      public fileprivate(set) var created: Date?
+      public fileprivate(set) var expires: Date?
     }
 
     public enum Result: Sendable, Equatable {
@@ -29,8 +31,11 @@
 
     public enum Action: Sendable {
       case decide(TaskSuggestionDecision), retry, cancel, discardEdits
+      case quickAdd, quickDismiss
     }
 
+    /// Account, zone and local sharing generation, never a raw iCloud identifier.
+    public nonisolated var alertScope: String { queue.scope }
     private let queue: ProposalDecisionQueue
     private let read: @Sendable () async throws -> [ProposalSnapshot]
     private var cards: [ProposalSnapshot] = []
@@ -73,7 +78,8 @@
         if let local, local.target.revision != record.revision { continue }
         let card = try queue.store.sharedReviewCard(id: record.id, revision: record.revision, reason: reason,
           draft: local?.draft ?? original)
-        items.append(Item(card: card, phase: phase, dismissing: local?.target.state == .dismissed))
+        items.append(Item(card: card, phase: phase, dismissing: local?.target.state == .dismissed,
+          created: record.created, expires: record.expires))
         handled.insert(record.id)
       }
       // A successful server write can remove the card before the reply
@@ -124,6 +130,12 @@
       return update
     }
 
+    public func allowsQuickAction(_ item: Item) -> Bool {
+      guard item.phase == .ready, let offered = item.created, let expiry = item.expires, expiry > Date(),
+        let proposal = item.card.proposal else { return false }
+      return (try? queue.store.canQuickAdd(proposal, offeredAt: offered)) == true
+    }
+
     public func perform(_ action: Action, on card: TaskSuggestion) async throws -> Update {
       guard !working, let id = UUID(uuidString: card.reviewID) else { throw ProposalCheckpointError.changed }
       working = true
@@ -141,7 +153,14 @@
         return try page(.refreshed)
       case .retry:
         guard item.phase == .queued || item.phase == .confirming else { throw ProposalCheckpointError.changed }
-      case .decide(let decision):
+      case .quickAdd, .quickDismiss, .decide:
+        let decision: TaskSuggestionDecision
+        if case .decide(let choice) = action { decision = choice }
+        else {
+          // Recheck the current item, never a title supplied in a notification.
+          guard allowsQuickAction(item) else { return try page(.changed) }
+          if case .quickAdd = action { decision = .accept } else { decision = .dismiss }
+        }
         guard item.phase == .ready, let view = cards.first(where: { $0.record.id == id }),
           view.record.revision.uuidString.lowercased() == card.id else { return try page(.changed) }
         let choice: ProposalChange.Choice

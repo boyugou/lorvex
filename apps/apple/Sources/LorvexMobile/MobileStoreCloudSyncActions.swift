@@ -64,6 +64,9 @@ extension MobileStore {
       cloudSyncMode != request.mode
     else { return }
     MobileSetupPreferences(defaults: defaults).setCloudSyncMode(request.mode)
+    #if DEBUG
+      if request.mode != .live && sharedReview != nil { disconnectSharedReview() }
+    #endif
     cloudSyncMode = request.mode
     if let cloudSyncController {
       if request.mode == .live {
@@ -347,6 +350,9 @@ extension MobileStore {
   /// same or a first account resumes with a refresh. Best-effort — failures
   /// are recorded, never thrown.
   public func handleCloudKitAccountChange() async {
+    #if DEBUG
+      if sharedReview != nil { disconnectSharedReview() }
+    #endif
     guard cloudSyncMode == .live, let cloudSyncController else { return }
     let state = await cloudSyncController.handleAccountChange()
     await applyCloudSyncControllerState(state)

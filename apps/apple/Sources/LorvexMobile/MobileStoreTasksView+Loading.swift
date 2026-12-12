@@ -8,6 +8,7 @@ extension MobileStoreTasksView {
   }
 
   func load() async {
+    guard scenePhase == .active, !DatabaseSuspension.isSuspended else { return }
     // A concurrent `load`/`loadMore` would race on `page`; defer this reload
     // rather than dropping it, and drain it when the in-flight one settles.
     if isLoadingMore || isLoading {
@@ -18,7 +19,7 @@ extension MobileStoreTasksView {
     let loaded = await store.taskWorkspacePage(scope: scope, query: query)
     // `.task(id: loadKey)` cancels this load when the status filter or query
     // changes; a superseded load must not overwrite the newer page.
-    guard !Task.isCancelled else {
+    guard !Task.isCancelled, scenePhase == .active, !DatabaseSuspension.isSuspended else {
       isLoading = false
       // A reload deferred behind this one (the superseding `.task` parked it
       // because we held `isLoading`) must still run. It can't run on THIS
@@ -68,7 +69,7 @@ extension MobileStoreTasksView {
   }
 
   func loadMore(offset: Int) async {
-    guard !isLoading, !isLoadingMore else { return }
+    guard scenePhase == .active, !DatabaseSuspension.isSuspended, !isLoading, !isLoadingMore else { return }
     isLoadingMore = true
     // Identity guard, NOT `Task.isCancelled`: the footer/keyboard launch this
     // from a bare `Task {}`, which is not a child of `.task(id: loadKey)` and so
@@ -77,7 +78,7 @@ extension MobileStoreTasksView {
     // result sets (e.g. old-query rows under a cleared search field).
     let key = loadKey
     let nextPage = await store.taskWorkspacePage(scope: scope, query: query, offset: offset)
-    if key == loadKey {
+    if key == loadKey, scenePhase == .active, !DatabaseSuspension.isSuspended {
       page = page.appending(nextPage)
       pruneBatchSelection()
     }

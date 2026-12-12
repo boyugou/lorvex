@@ -12,6 +12,7 @@ import SwiftUI
 @MainActor
 public struct MobileStoreTasksHomeView: View {
   @Bindable var store: MobileStore
+  @Environment(\.scenePhase) private var scenePhase
   @State private var suggestion: TaskSuggestion?
   #if DEBUG
     @State private var previewOpened = false
@@ -94,11 +95,15 @@ public struct MobileStoreTasksHomeView: View {
       await store.refresh()
       await reloadSmartCounts()
     }
-    .task(id: store.taskWorkspaceRevision) {
+    // Background decisions can change the revision after the database
+    // lease closes. Cancel those reads and restart on activation.
+    .task(id: scenePhase == .active ? store.taskWorkspaceRevision : nil) {
+      guard scenePhase == .active, !DatabaseSuspension.isSuspended else { return }
       if store.lists == nil {
         await store.refresh()
       }
       await reloadSmartCounts()
+      guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return }
       await store.loadArchivedLists()
     }
     .onChange(of: trimmedQuery) { _, query in
@@ -116,6 +121,11 @@ public struct MobileStoreTasksHomeView: View {
     }
     .suggestionReview(store: store, selection: $suggestion)
     #if DEBUG
+      .onChange(of: store.notificationReviewID, initial: true) { _, id in
+        guard let id, suggestion == nil else { return }
+        store.notificationReviewID = nil
+        suggestion = store.reviewCards.first { $0.reviewID == id }
+      }
       .task(id: store.reviewCards.first?.id) {
         if !previewOpened, CommandLine.arguments.contains("-lorvexPreviewSuggestionReview"),
           let first = store.reviewCards.first {
@@ -535,12 +545,13 @@ public struct MobileStoreTasksHomeView: View {
     let revision = store.taskWorkspaceRevision
     var counts: [String: Int] = [:]
     for scope in MobileTaskSmartCollection.grid.map(\.scope) + [.completed, .cancelled] {
+      guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return }
       let page = await store.taskWorkspacePage(scope: scope, query: "", limit: 1)
-      guard !Task.isCancelled, revision == store.taskWorkspaceRevision else { return }
+      guard !Task.isCancelled, !DatabaseSuspension.isSuspended, revision == store.taskWorkspaceRevision else { return }
       counts[String(describing: scope)] = page.totalMatching
     }
     let holds = counts.values.contains { $0 > 0 } ? true : await store.holdsAnyTask()
-    guard !Task.isCancelled, revision == store.taskWorkspaceRevision else { return }
+    guard !Task.isCancelled, !DatabaseSuspension.isSuspended, revision == store.taskWorkspaceRevision else { return }
     smartCounts = counts
     if holds != holdsTasks {
       lorvexAnimated(LorvexDesign.Motion.standard) { holdsTasks = holds }

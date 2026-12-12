@@ -78,7 +78,7 @@ enum MobileSuggestionCopy {
       table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var dismiss: String {
-    String(localized: "today.schedule.suggestion.dismiss", defaultValue: "Dismiss",
+    String(localized: "suggestion.alert.decline", defaultValue: "Decline",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var notes: String {
@@ -131,6 +131,20 @@ enum MobileSuggestionCopy {
     }
     static var retry: String {
       String(localized: "common.try_again", defaultValue: "Try Again",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+  }
+#endif
+
+#if DEBUG
+  extension MobileSuggestionCopy {
+    static var addInbox: String {
+      String(localized: "suggestion.alert.add", defaultValue: "Add to Inbox",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+
+    static var openSuggestions: String {
+      String(localized: "suggestion.alert.review", defaultValue: "Open Lorvex to review new suggestions.",
         table: "Localizable", bundle: MobileL10n.bundle)
     }
   }

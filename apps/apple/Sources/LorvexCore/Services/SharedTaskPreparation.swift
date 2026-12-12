@@ -79,6 +79,27 @@
   }
 
   extension SwiftLorvexCoreService {
+    /// A notification can describe only one simple, undated Inbox task.
+    /// Any hidden consequence or ambiguous title requires the full editor.
+    public func canQuickAdd(_ proposal: TaskProposal, offeredAt: Date) throws -> Bool {
+      let draft = proposal.draft
+      guard draft.listID == LorvexListNaming.inboxID, !draft.title.isEmpty, draft.title.count <= 35,
+        draft.title.utf8.count <= 140, draft.title.rangeOfCharacter(from: .controlCharacters) == nil,
+        draft.title.rangeOfCharacter(from: .newlines) == nil,
+        draft.title.trimmingCharacters(in: .whitespacesAndNewlines) == draft.title,
+        draft.notes.isEmpty, draft.priority == .p2, draft.estimatedMinutes == nil, draft.recurrence == nil,
+        draft.dueDate == nil, draft.plannedDate == nil, draft.plannedTime == nil, draft.availableFrom == nil,
+        draft.tags?.isEmpty != false, draft.dependsOn?.isEmpty != false, proposal.checklist.isEmpty,
+        proposal.reminders.isEmpty, draft.rawInput == nil else { return false }
+      return try read { db in
+        guard let list = try ListRepo.getList(db, id: ListId(trusted: LorvexListNaming.inboxID)),
+          list.archivedAt == nil, LorvexListNaming.isSeededInbox(id: list.id, name: list.name) else { return false }
+        return try TaskSuggestionRepo.matchForSharedOffer(db,
+          candidate: .init(title: draft.title, listID: list.id, occurrence: nil, timing: nil),
+          since: SyncTimestampFormat.formatSyncTimestamp(offeredAt)) == nil
+      }
+    }
+
     /// Reserve HLC stamps in the normal write lane, but roll back every
     /// tentative entity, audit row and outbox effect. No network call holds
     /// the writer. Only the envelopes from the winning server commit will

@@ -12,7 +12,7 @@
     /// The caller retains this across launches, rotating on each new opt-in.
     let sharingID: UUID
 
-    private var scope: String {
+    var scope: String {
       CloudSyncEnvelopeRecord.recordName(entityType: "proposal-queue",
         entityId: commit.zone.scope + ":" + sharingID.uuidString)
     }

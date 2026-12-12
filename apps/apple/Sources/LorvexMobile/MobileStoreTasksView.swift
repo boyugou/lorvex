@@ -13,6 +13,7 @@ public struct MobileStoreTasksView: View {
   let scope: MobileTasksScope
   let scopeTitle: String
   @Environment(\.horizontalSizeClass) var horizontalSizeClass
+  @Environment(\.scenePhase) var scenePhase
   @State var query = ""
   @State var page = MobileTaskWorkspacePage.empty
   @State var isLoading = false
@@ -95,7 +96,8 @@ public struct MobileStoreTasksView: View {
       await load()
     }
     .mobileTaskSearch(text: $query)
-    .task(id: loadKey) {
+    .task(id: scenePhase == .active ? loadKey : nil) {
+      guard scenePhase == .active else { return }
       guard await LorvexSearchDebounce.shouldSearch(query) else { return }
       await load()
       #if DEBUG

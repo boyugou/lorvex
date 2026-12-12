@@ -26,6 +26,22 @@ func aRefreshWhileTheStoreIsClosedChangesNothing() async throws {
 }
 
 @MainActor
+@Test("Background collection reads stay quiet and read the real counts once active")
+func workspaceCountsResumeWithTheStore() async throws {
+  let core = try makeInMemoryCore()
+  _ = try await core.createTask(title: "Check the print proof", notes: "")
+  let store = MobileStore(core: core)
+  await DatabaseSuspension.$suspendedOverride.withValue(true) {
+    let closed = await store.taskWorkspacePage(scope: .all, query: "", limit: 1)
+    #expect(closed.tasks.isEmpty)
+    #expect(store.errorMessage == nil)
+  }
+  let reopened = await store.taskWorkspacePage(scope: .all, query: "", limit: 1)
+  #expect(reopened.totalMatching == 1)
+  #expect(store.errorMessage == nil)
+}
+
+@MainActor
 @Test("A task link delivered before foregrounding can load once the store reopens")
 func taskLinkBeforeForegroundDoesNotRaiseAFailure() async throws {
   let core = try makeInMemoryCore()

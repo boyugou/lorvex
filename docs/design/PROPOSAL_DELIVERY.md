@@ -24,7 +24,7 @@ Add `-lorvexPreviewQueued` as well to open directly on a waiting approval.
 The simulator sample server lasts only until exit. It cannot receive
 proposals from a Mac.
 
-Run the two `SuggestionReviewTests` individually on empty simulators.
+Run the following `SuggestionReviewTests` individually on empty simulators.
 Use `TEST_RUNNER_LORVEX_SUGGESTION_FIXTURE=1` for local review and
 `TEST_RUNNER_LORVEX_SHARED_FIXTURE=1` for the interrupted approval.
 The mobile store tests exercise stale revisions, competing responses,
@@ -36,8 +36,38 @@ The signed Mac development probe below uses the same
 `SharedSuggestionReview` session as the mobile editor. It confirms that
 a fresh receiver sees the latest revision and the source imports one
 task after acceptance. This checks the receiver against CloudKit on Mac.
-The iOS build has no live shared session, background delivery or APNs
-for proposals. Those remain separate release criteria below.
+The iOS build has no live shared CloudKit session or remote delivery for
+proposals. Those remain separate release criteria below.
+
+## Local notification experiment
+
+Use a disposable English-language iPhone simulator and Debug build only.
+Run `SuggestionReviewTests/testAddFromSystemSuggestionBanner`,
+`testDeclineFromSystemSuggestionBanner` and `testReviewFromSystemSuggestionBanner`
+separately on empty stores with
+`TEST_RUNNER_LORVEX_ALERT_FIXTURE=1`. This explicitly allows local
+notification access in that simulator. To exercise it manually, start with
+an empty sample store and launch using `-setupCompleted YES`,
+`-lorvexSeedSampleData` and `-lorvexPreviewProposalAlert`. Once setup
+finishes, send the app to the background. The sample publisher releases
+one new offer. SpringBoard presents a real local notification. Long press
+to choose Add to Inbox or Decline, or tap the banner to open the editor.
+The simulator's in-memory publisher and receiver cannot survive app exit.
+
+The device maintains one outstanding alert and a baseline of pending IDs,
+scoped to the private zone and sharing generation. The OS request gets a
+random identifier. Only the app retains the mapping to an exact revision.
+A first read, foreground discovery, old offer, restore or revision should
+be quiet. In the experiment, an offer over one hour old cannot trigger a
+new alert and a quick decision expires after at most one hour. A burst
+uses a single private review prompt. Quick actions require authentication,
+visible system previews, an explicit choice to show titles and a short undated task in the original
+Inbox with no hidden fields. Both the receiver and the commit path recheck
+the decision. Revoking alerts removes pending and delivered requests.
+
+Only the simulator launch fixture enables this experiment. Shipping still
+requires a persistent session on cold launch, notification preferences,
+real background discovery, and verification with physical devices.
 
 ## What the person should be able to do
 
@@ -76,15 +106,15 @@ Opening the notification navigates to the relevant card or its outcome.
 
 | Situation | Interaction |
 | --- | --- |
-| One simple new task with a visible title, destination and no hidden effects | Offer **Add to Inbox** (or the actual destination) and **Dismiss**. Adding an undated task leaves it undated. |
+| One simple new task with a visible title, destination and no hidden effects | Offer **Add to Inbox** (or the actual destination) and **Decline**. Adding an undated task leaves it undated. |
 | Hidden details, repetition, reminders, dependencies, a similar task, a deadline change or an expired date | Show a review prompt. Opening it reveals the complete change, including the first occurrence or both deadline values. No blind approval. |
-| A swipe clears the notification | Keep the suggestion. Explicit Dismiss retires this proposal only. |
+| A swipe clears the notification | Keep the suggestion. Explicit Decline retires this proposal only. |
 | The person taps an old alert | Validate the exact revision. Show the replacement for review or the existing outcome. Never transfer a decision to newer content. |
 | The phone is offline | Show a pending choice with Cancel. Recheck before committing. If another device acted, display that outcome and preserve any personal edits for comparison. |
 
 Use a separate notification category. Require unlock to change data.
-Put opaque account scope, proposal identity and revision in the routing
-payload. Keep evidence, source text, editor state and receipts out. Recheck
+Map a random request identifier to the account scope, proposal identity
+and revision on the device. Keep evidence, source text, editor state and receipts out. Recheck
 the account, current sharing state and record on action, including cold
 launch. Reconcile delivered and pending notifications after every fetch,
 account change and foreground refresh. Never promise an immediate banner.

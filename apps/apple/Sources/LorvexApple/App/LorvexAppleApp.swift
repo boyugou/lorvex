@@ -31,6 +31,7 @@ struct LorvexAppleApp: App {
         _store = State(initialValue: previewStore)
         LorvexWorkspaceSearchCheck.runIfRequested(store: previewStore)
         LorvexUIPreview.runTourIfRequested(store: previewStore, settings: settings)
+        LorvexUIPreview.runFrameProbeIfRequested(store: previewStore, settings: settings)
       } else {
         let settings = LorvexAppleBootstrap.makeSettings()
         _settings = State(initialValue: settings)

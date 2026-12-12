@@ -360,7 +360,7 @@
     }
 
     @MainActor
-    private static func makeTourWindow(store: AppStore, settings: AppSettingsStore) -> NSWindow {
+    static func makeTourWindow(store: AppStore, settings: AppSettingsStore) -> NSWindow {
       // Place the tour on the roomiest display, not `NSScreen.main`: the app
       // never activates, so "main" is whichever screen happens to hold the key
       // window. On a display narrower than the three columns (sidebar,

@@ -95,6 +95,7 @@ struct MobileCalendarAllDayStrip: View {
   let onTapEvent: (CalendarTimelineEvent) -> Void
   /// Deletes an all-day event from its pill's context menu, asking first.
   let deletion: MobileCalendarEventDeletion
+  var onOpenWeekTasks: ((MobileCalendarWeekTasks) -> Void)? = nil
   let onTapTask: (LorvexTask) -> Void
   let onToggleTask: (LorvexTask) -> Void
   let onDropTask: (LorvexTaskRef, Date) -> Void
@@ -216,8 +217,13 @@ struct MobileCalendarAllDayStrip: View {
       ForEach(dayEvents) { event in
         eventPill(event, on: day)
       }
-      ForEach(day.scheduledTasks) { task in
-        allDayTaskPill(task, namingDayOf: namingDay)
+      if isCompact, columns.count == 7, day.scheduledTasks.count > 1, let onOpenWeekTasks {
+        MobileCalendarWeekTaskButton(
+          day: day, calendar: calendar, open: onOpenWeekTasks)
+      } else {
+        ForEach(day.scheduledTasks) { task in
+          allDayTaskPill(task, namingDayOf: namingDay)
+        }
       }
     }
     .frame(maxWidth: .infinity, minHeight: cellMinHeight, alignment: .topLeading)
@@ -293,9 +299,9 @@ struct MobileCalendarAllDayStrip: View {
           onToggleTask(task)
         }
       }
-      Text(task.title)
+      Text(userContent: task.title)
         .font(isCompact ? LorvexDesign.CalendarMetrics.compactBlockText : LorvexDesign.Typography.tertiaryText)
-        .lineLimit(1)
+        .lineLimit(isCompact && columns.count == 7 ? 2 : 1)
         .strikethrough(isDone)
         .foregroundStyle(
           isOverdue && isCompact
@@ -353,8 +359,19 @@ struct MobileCalendarAllDayStrip: View {
   /// An event's pill in the all-day strip: the title, followed by `time`
   /// where the width allows (``LorvexCalendarStripLabel``).
   private func allDayPill(title: String, time: String?, color: Color, compact: Bool) -> some View {
-    LorvexCalendarStripLabel(title: title, time: time)
-      .font(compact ? LorvexDesign.CalendarMetrics.compactBlockText : LorvexDesign.Typography.tertiaryText)
+    Group {
+      if compact && columns.count == 7 {
+        // The all-day strip can grow vertically. Use the next line before
+        // losing the end of an event name, including a multi-day span.
+        Text(userContent: title)
+          .font(LorvexDesign.CalendarMetrics.compactBlockText)
+          .lineLimit(2)
+          .fixedSize(horizontal: false, vertical: true)
+      } else {
+        LorvexCalendarStripLabel(title: title, time: time)
+          .font(compact ? LorvexDesign.CalendarMetrics.compactBlockText : LorvexDesign.Typography.tertiaryText)
+      }
+    }
       .padding(.horizontal, compact ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.sm)
       .padding(.vertical, LorvexDesign.Spacing.xxs)
       .frame(maxWidth: .infinity, alignment: .leading)

@@ -45,6 +45,8 @@ public struct MobileCalendarDayView: View {
   @State var loadedAnchor: Date?
   @State var isShowingCreateEvent = false
   @State var editingEvent: CalendarTimelineEvent?
+  @State private var weekTasks: MobileCalendarWeekTasks?
+  @State private var pendingTask: LorvexTask?
   /// The deletion the grid is asking about, shared by every block and pill so
   /// one question shows at a time. Its ``MobileCalendarEventDeletion/Request/scope``
   /// is the page that raised it (``pageScope(startingOn:)``).
@@ -209,6 +211,17 @@ public struct MobileCalendarDayView: View {
     .sheet(isPresented: $isShowingCreateEvent) {
       MobileStoreCreateCalendarEventSheet(store: store, isPresented: $isShowingCreateEvent)
     }
+    .sheet(item: $weekTasks, onDismiss: {
+      // Push after the sheet leaves so dismissal cannot cover the detail.
+      guard let task = pendingTask else { return }
+      pendingTask = nil
+      openTask(task)
+    }) { day in
+      MobileCalendarWeekTaskSheet(store: store, day: day, calendar: calendar) { task in
+        pendingTask = task
+        weekTasks = nil
+      }
+    }
     .sheet(item: $editingEvent) { event in
       MobileStoreCalendarEventSheet(
         event: event,
@@ -309,6 +322,11 @@ public struct MobileCalendarDayView: View {
 
   // MARK: Pager
 
+  private func openTask(_ task: LorvexTask) {
+    store.cacheTasks([task])
+    store.openTaskRouteOnCurrentStack(task.id)
+  }
+
   /// One full-width calendar column (1, 2, 3, or 7 days) starting on
   /// `startDate`, wired to the store's mutation callbacks.
   private func column(
@@ -334,10 +352,8 @@ public struct MobileCalendarDayView: View {
         deleteEvent: { await store.deleteCalendarEvent($0) },
         deleteScoped: { await store.deleteScopedCalendarEvent($0, scope: $1) },
         scope: pageScope(startingOn: startDate)),
-      onTapTask: { task in
-        store.cacheTasks([task])
-        store.openTaskRouteOnCurrentStack(task.id)
-      },
+      onOpenWeekTasks: { weekTasks = $0 },
+      onTapTask: openTask,
       onDropTask: { ref, day in
         Task { @MainActor in
           await store.planTask(ref.id, on: day)

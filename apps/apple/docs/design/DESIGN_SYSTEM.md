@@ -536,8 +536,18 @@ that hides two items behind an extra hover.
   calendar block measures its title before falling back to a more indicator.
   It can wrap up to three lines, shortening a single overwide word without
   hiding the rest of the title. In the mobile all-day strip, one continuous
-  occurrence spans its visible day columns. Separate occurrences and scheduled
-  tasks keep their own entries.
+  occurrence spans its visible day columns. Separate occurrences keep their
+  own entries. Narrow week columns allow two lines for an all-day title.
+  When two or more untimed tasks share a day, use a single 44-point-high
+  button with a checklist and the total. Drop the glyph before truncating
+  the count. Open the tasks in a resizable sheet with full titles and
+  reversible completion. Reserve the overdue treatment for the specific
+  task. Day, wide grids and the week agenda retain individual entries.
+  See Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+  and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+  guidance, consulted 2026-12-12. Verify with the dense-week test in
+  `CalendarWeekTests` and the strip sizing tests in
+  `MobileCalendarAllDayStripLayoutTests`.
 - **Month and its agenda.** In a compact, upright layout the month heading
   folds the grid to one week. Keep the selected date, its marks and actions,
   and the agenda's reading position. Start folded at accessibility text sizes.

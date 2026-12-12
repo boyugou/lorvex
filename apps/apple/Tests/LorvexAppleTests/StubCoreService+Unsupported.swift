@@ -123,8 +123,13 @@ extension StubCoreService {
       date: date, workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd,
       includeCalendarEvents: includeCalendarEvents)
   }
+  func commitDayTimes(_ edit: DayTimesEdit) async throws -> DayTimesCommit {
+    try await beforeDayTimesWrite?()
+    return try await preview.commitDayTimes(edit)
+  }
   func saveDayTimes(date: String, times: [LorvexTaskTime]) async throws -> [LorvexTask] {
-    try await preview.saveDayTimes(date: date, times: times)
+    try await beforeDayTimesWrite?()
+    return try await preview.saveDayTimes(date: date, times: times)
   }
   func createList(
     name: String, description: String?, color: String?, icon: String?, aiNotes: String?

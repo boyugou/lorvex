@@ -98,6 +98,22 @@ public struct DayTimesProposal: Equatable, Sendable {
   /// True when the working time left had room for none of the tasks.
   public var placesNothing: Bool { placements.isEmpty && !unscheduled.isEmpty }
 
+  /// Proposals carry the tasks read in the same transaction as the
+  /// suggested slots. Compare scheduling inputs, so a later change to
+  /// notes or tags doesn't invalidate a slot.
+  func unchangedTasks(in today: TodaySnapshot) -> Set<LorvexTask.ID> {
+    guard today.logicalDay == date else { return [] }
+    let live = Dictionary(today.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    return Set((placements.map(\.task) + unscheduled).compactMap { task in
+      guard let current = live[task.id], current.status.isActionable,
+        current.status == task.status, current.plannedDate == task.plannedDate,
+        current.plannedTime == task.plannedTime, current.availableFrom == task.availableFrom,
+        current.dueDate == task.dueDate, current.estimatedMinutes == task.estimatedMinutes
+      else { return nil }
+      return task.id
+    })
+  }
+
   /// The times to store when the suggestion is accepted, for the day as it
   /// stands at that moment.
   ///
@@ -152,4 +168,31 @@ extension LorvexDayPlanningServicing {
     }
     return times
   }
+}
+
+/// Native edits have a narrower scope than a whole-day replacement by an
+/// external client. An undo carries exactly the rows changed by one write.
+public enum DayTimesEdit: Sendable {
+  case accept(DayTimesProposal)
+  case clear(date: String)
+  case restore(DayTimesUndo)
+}
+
+public struct DayTimesCommit: Sendable {
+  public let timedTasks: [LorvexTask]
+  public let clearedTasks: [LorvexTask]
+  public let undo: DayTimesUndo?
+}
+
+/// Opaque to the UI. The next inverse comes from the rows actually restored,
+/// so a task skipped during undo cannot be picked up by redo.
+public struct DayTimesUndo: Sendable {
+  let date: String
+  let before: [String: DayTimesPlan]
+  let after: [String: DayTimesPlan]
+}
+
+struct DayTimesPlan: Equatable, Sendable {
+  var date: String?
+  var time: Range<Int>?
 }

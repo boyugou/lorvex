@@ -63,7 +63,42 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertEqual(use.frame.midY, y, accuracy: 2)
     use.tap()
     XCTAssertTrue(use.waitForNonExistence(timeout: 10))
+    let undo = app.buttons["today.schedule.undo.button"]
+    XCTAssertTrue(undo.waitForExistence(timeout: 6), app.debugDescription)
+    XCTAssertTrue(undo.isHittable)
+    XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Schedule undo at accessibility size"
+    shot.lifetime = .keepAlways
+    add(shot)
+    undo.tap()
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
     XCTAssertTrue(app.buttons["today.schedule.done"].waitForExistence(timeout: 5))
+  }
+
+  @MainActor func testUndoClearedTimesFromTheScheduleSheet() {
+    continueAfterFailure = false
+    let app = openScheduleFromSeed()
+    let menu = app.buttons["today.schedule.menu"]
+    XCTAssertTrue(menu.waitForExistence(timeout: 6))
+    menu.tap()
+    let clear = app.buttons["today.schedule.clear"]
+    XCTAssertTrue(clear.waitForExistence(timeout: 5), app.debugDescription)
+    clear.tap()
+    let confirm = app.buttons["Clear Times"].firstMatch
+    XCTAssertTrue(confirm.waitForExistence(timeout: 5), app.debugDescription)
+    confirm.tap()
+    let undo = app.buttons["today.schedule.undo.button"]
+    XCTAssertTrue(undo.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertFalse(menu.exists)
+    XCTAssertTrue(undo.isHittable)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Undo cleared times"
+    shot.lifetime = .keepAlways
+    add(shot)
+    undo.tap()
+    XCTAssertTrue(menu.waitForExistence(timeout: 8))
+    XCTAssertFalse(undo.exists)
   }
 
   @MainActor private func openScheduleFromSeed() -> XCUIApplication {

@@ -66,6 +66,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   var deferUnscheduledError: LorvexCoreError?
   var todayOverride: TodaySnapshot?
   var loadTodayError: LorvexCoreError?
+  var beforeDayTimesWrite: (@Sendable () async throws -> Void)?
   var dayTimesProposalResultGate: (@Sendable () async -> Void)?
   var loadTodayCallCount = 0
   /// Optional async barrier invoked inside `loadToday` AFTER the return value

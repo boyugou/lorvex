@@ -2,13 +2,14 @@ import Foundation
 import LorvexCore
 
 /// A change just made that the Undo banner offers to take back: completing,
-/// cancelling, or filing tasks into another list. One change is on offer at a
+/// cancelling, filing tasks or editing their times. One change is on offer at a
 /// time; a newer change replaces it.
 struct MobileUndoOffer: Equatable, Identifiable {
   /// A fresh id per offer, so the banner restarts its timeout for a change that
   /// reads the same as the last.
   let id = UUID()
   let message: String
+  let isSchedule: Bool
 }
 
 /// The words the Undo banner shows for each kind of change.
@@ -23,6 +24,16 @@ enum MobileUndoCopy {
     String(
       localized: "undo.banner.cancelled", defaultValue: "Cancelled", table: "Localizable",
       bundle: MobileL10n.bundle)
+  }
+
+  static var timesSaved: String {
+    String(localized: "undo.banner.times_saved", defaultValue: "Times saved",
+      table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  static var timesCleared: String {
+    String(localized: "undo.banner.times_cleared", defaultValue: "Times cleared",
+      table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   static var undo: String {
@@ -42,10 +53,10 @@ enum MobileUndoCopy {
 extension MobileStore {
   /// Puts `message` on the Undo banner with `undo` as what its button runs,
   /// replacing any change already on offer.
-  func offerUndo(_ message: String, undo: @escaping @MainActor () async -> Void) {
+  func offerUndo(_ message: String, isSchedule: Bool = false, undo: @escaping @MainActor () async -> Void) {
     undoOfferAction = undo
     lorvexAnimated(LorvexDesign.Motion.standard) {
-      undoOffer = MobileUndoOffer(message: message)
+      undoOffer = MobileUndoOffer(message: message, isSchedule: isSchedule)
     }
   }
 

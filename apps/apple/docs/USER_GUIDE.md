@@ -3317,6 +3317,13 @@ already rescheduled keep their new dates and times.
 **Clear Times** removes the day's times and leaves the tasks on Today.
 On iPhone, close the preview to find this command in the Schedule menu.
 
+After applying or clearing times, tap **Undo** in the confirmation on
+iPhone or iPad. On Mac, use **Edit > Undo** (⌘Z) and **Edit > Redo** (⇧⌘Z).
+Undo restores the previous planned dates and times of the tasks that changed.
+Tasks you scheduled separately afterwards keep their new times. For example,
+if a task only had a deadline before accepting the suggestion, undo removes
+the new time and planned date and keeps the deadline.
+
 ### Focus Filter for iOS Focus Modes
 
 Lorvex provides an iOS Focus Filter. In **Settings → Focus**, add the Lorvex

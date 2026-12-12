@@ -799,6 +799,23 @@ and `.build/find/final`. Reproduce with the sample data by typing “read”,
 “reading” and “dentist” in the Tasks search field. Test returning from a
 result with the native keyboard as well as launching into a seeded query.
 
+### 2026-12-12 · Undoing schedule changes
+
+1. Applying a suggestion or clearing times changes several tasks at once.
+   Offer one undo for the batch. On the phone the sheet covers the tab bar,
+   so show the same action inside the sheet. Closing it keeps the remaining
+   time to undo on Today. On Mac, register the inverse during the system
+   undo callback so Redo is immediately available.
+2. The largest Dynamic Type preview showed an intact Undo button but cut
+   off the first line of Suggest Times above the schedule. Let the title
+   wrap beside its symbol, align on the first baseline, and make the
+   entire row tappable. Check both the standard clear confirmation and
+   the largest text after saving in `TodayScheduleButtonTests`.
+
+Only restore planned dates and times this operation changed and that
+still match its result. Later rescheduling wins. See Apple's
+[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo.md).
+
 ### 2026-12-12 · Deciding on suggested times
 
 1. The half sheet offered Done, Dismiss, Use These Times and a menu for

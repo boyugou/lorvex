@@ -25,6 +25,13 @@ private func mainWindowScene(
     )
     .lorvexClockLocale()
     .lorvexProductTimeZone(from: store)
+    #if DEBUG
+      // A `--ui-preview` run keeps its view options where it keeps its other
+      // settings, in the store every such run starts empty, so the window
+      // shows each workspace as a new install does whatever an earlier run
+      // of this build left in the build's own defaults.
+      .defaultAppStorage(LorvexUIPreview.isActive ? LorvexUIPreview.previewDefaults : .standard)
+    #endif
   }
   .commands {
     LorvexAppCommands(store: store)

@@ -359,14 +359,15 @@
       }
     }
 
+    /// Where a preview window's content goes: the tour's size, or as much of
+    /// it as fits, centered on the roomiest display. The roomiest display,
+    /// not `NSScreen.main`: the app never activates, so "main" is whichever
+    /// screen happens to hold the key window. On a display narrower than the
+    /// three columns (sidebar, workspace, and inspector) the inspector takes
+    /// the sidebar's place, as it does for anyone on that display
+    /// (`MainWindowLayout`); the roomiest display shows all three when it can.
     @MainActor
-    static func makeTourWindow(store: AppStore, settings: AppSettingsStore) -> NSWindow {
-      // Place the tour on the roomiest display, not `NSScreen.main`: the app
-      // never activates, so "main" is whichever screen happens to hold the key
-      // window. On a display narrower than the three columns (sidebar,
-      // workspace, and inspector), the inspector captures show the inspector
-      // in the sidebar's place, as the app does for anyone on that display
-      // (`MainWindowLayout`); the roomiest display shows all three when it can.
+    static var tourWindowContentRect: NSRect {
       let preferred = tourWindowSize ?? NSSize(width: 1440, height: 900)
       let screen =
         NSScreen.screens
@@ -376,14 +377,19 @@
       let size = NSSize(
         width: min(preferred.width, screen.width),
         height: min(preferred.height, screen.height))
-      let origin = NSPoint(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2)
+      return NSRect(
+        origin: NSPoint(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2), size: size)
+    }
+
+    @MainActor
+    static func makeTourWindow(store: AppStore, settings: AppSettingsStore) -> NSWindow {
       // The Tasks workspace keeps completed and cancelled tasks under a
       // History disclosure that is collapsed by default. The tour never points
       // at anything, so opening it here is the only way a capture shows the
       // completed row treatment at all.
       previewDefaults.set(true, forKey: "tasks.workspace.showHistory")
       let window = NSWindow(
-        contentRect: NSRect(origin: origin, size: size),
+        contentRect: tourWindowContentRect,
         styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
         backing: .buffered,
         defer: false)

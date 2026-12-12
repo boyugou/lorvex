@@ -12,8 +12,10 @@
     /// The app drives the interaction so that nothing else runs on its main
     /// thread while it is measured, and it never activates, so a run does not
     /// take the keyboard from whoever is at the Mac. The state each step sets
-    /// is the state a click sets. The probe's window is the only main window
-    /// while it measures.
+    /// is the state a click sets. The window is the one the app's own scene
+    /// opened, at the tour's size, so the store has one window drawing it, as
+    /// it has outside a preview. Its view options are a new install's: All
+    /// Tasks is a list with History collapsed, and Calendar shows a week.
     ///
     /// Scenarios, each on `<workspace>` (`today` when none is named):
     /// - `workspaces`: opens Calendar, All Tasks, Review, Habits, Memory, and
@@ -38,13 +40,17 @@
     }
 
     @MainActor
-    static func runFrameProbeIfRequested(store: AppStore, settings: AppSettingsStore) {
+    static func runFrameProbeIfRequested(store: AppStore) {
       guard let request = frameProbeRequest else { return }
       Task { @MainActor in
         try? await Task.sleep(for: .seconds(2))
-        let window = makeTourWindow(store: store, settings: settings)
+        guard let window = NSApp.windows.first(where: { $0.isVisible && $0.styleMask.contains(.titled) })
+        else {
+          emitProbeLine("LORVEX_FRAME_PROBE_ERROR=no main window")
+          exit(EXIT_FAILURE)
+        }
+        window.setFrame(window.frameRect(forContentRect: tourWindowContentRect), display: true)
         window.orderFrontRegardless()
-        closeOtherMainWindows(keeping: window)
         try? await Task.sleep(for: .seconds(3))
         if request.workspace != .today {
           store.navigateToWorkspace(request.workspace)
@@ -66,17 +72,6 @@
         for line in probe.end(scenario: label) { emitProbeLine(line) }
         emitProbeLine("LORVEX_FRAME_PROBE_DONE")
         exit(EXIT_SUCCESS)
-      }
-    }
-
-    /// Closes the window the app's own scene opened at launch. It draws the
-    /// same store as the probe's window, so while it is open every change is
-    /// laid out and drawn twice, which nobody with one main window pays for.
-    @MainActor
-    static func closeOtherMainWindows(keeping window: NSWindow) {
-      for other in NSApp.windows
-      where other !== window && other.isVisible && other.styleMask.contains(.titled) {
-        other.close()
       }
     }
 

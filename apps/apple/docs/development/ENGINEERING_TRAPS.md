@@ -251,6 +251,23 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   items once at the window root, while `WorkspaceToolbarOwner` publishes live
   workspace bindings and retires old geometry models. Toolbar bookkeeping is
   coalesced on the main queue; never force a nested window layout from it.
+- **Do not put the main window's workspaces in one container.**
+  `WorkspaceView` is the content of the inspector's split view, and the split
+  view replaces its content pane (the split view item, its view controller and
+  its hosting view) whenever that content's identity changes. The bare
+  `switch` gives every workspace an identity, so every change of workspace is
+  a new pane. A container around the `switch` (a `ZStack`, with or without an
+  identity transition) keeps one pane and saves 15 to 35 ms of main-thread
+  work a change, but SwiftUI then drops a change of workspace that lands in
+  the same update as a change of column visibility and of window width: the
+  pane and the toolbar go on showing the workspace before, with no error,
+  while the store and the sidebar name the new one. A change of workspace
+  with only one of the other two is fine, and so are all three when the
+  change of workspace comes a millisecond later. `WorkspaceToolbarGeometryTests`
+  makes all three at once between two of its pages and failed in about half
+  its runs with a container, never without, so run it several times
+  (`LORVEX_TEST_WORKSPACE_TOOLBAR=1`) before trusting a change to what the
+  pane holds; one pass shows nothing.
 - **An `NSViewRepresentable` that needs its window must wait for
   `viewDidMoveToWindow`.** SwiftUI can build the view before the window holds
   it, so `view.window` read once after `makeNSView` is sometimes nil, and

@@ -5,6 +5,14 @@ struct WorkspaceView: View {
   @Bindable var store: AppStore
 
   var body: some View {
+    // No container around the workspaces. Each one is the content of the
+    // inspector's split view under an identity of its own, so the split view
+    // replaces its content pane on every change of workspace. One container
+    // here would keep the pane and save a tenth to a quarter of a change's
+    // main-thread time, but SwiftUI then drops a change of workspace that
+    // lands in the same update as a change of sidebar visibility and of
+    // window width: the pane and the toolbar go on showing the workspace
+    // before.
     workspace
       // The detail column needs one size anchor that does not depend on which
       // workspace is showing. The workspaces disagree about whether they claim

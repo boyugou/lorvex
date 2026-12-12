@@ -142,16 +142,16 @@ person living with the app, and then a decision.
   `script/macos_responsiveness.sh <outdir>` drives the same interactions in a
   visible window on an optimized build and reports the gaps between frames and
   the stretches of main-thread work
-  (`apps/apple/docs/development/VERIFICATION.md`). A `--ui-preview` run has two
-  main windows drawing the same store, the scene's own and the preview's, so
-  the CPU figures in the table above include the second window's layout; the
-  frame probe closes it and measures one.
+  (`apps/apple/docs/development/VERIFICATION.md`). The CPU figures in the table
+  above include a second window's layout: the tour opens a preview window
+  beside the scene's own, and both draw the same store.
 
-  On M4 Pro at 120 Hz (8.3 ms a frame), the sample day, one window: medians of
-  six to eight repeats, the two builds run in turn. Other builds were using
-  the Mac throughout, so read the figures as upper bounds and as a comparison.
-  Before and after the lists and the habits are observed by field and a
-  selection is written only when a task leaves it:
+  Observing the lists and the habits by field, and writing a selection only
+  when a task leaves it, shortened the task changes. On M4 Pro at 120 Hz,
+  medians of six to eight repeats, the two builds run in turn. A second
+  window was still laying out every change during this run and other builds
+  were using the Mac, so the figures are high as absolute numbers and hold as
+  a comparison:
 
   | Step | Longest main-thread stretch (ms) | Longest gap between frames (ms) |
   | --- | ---: | ---: |
@@ -162,33 +162,80 @@ person living with the app, and then a decision.
   | Add, All Tasks | 74 → 67 | 58 → 56 |
   | Add, Today | 166 → 145 | 83 → 80 |
 
-  The other steps, which that change leaves as they were (the same run):
+  The figures from here on are for one window, the scene's own, with little
+  else running on the Mac: M4 Pro, a 1440 by 900 point window on a display
+  that gave it 60 frames a second (16.7 ms a frame), the sample day, every
+  view option at its default.
 
-  | Step | Main thread busy from the action (ms) | Longest gap between frames (ms) |
+  A change of workspace, medians of eight visits after the first:
+
+  | Open | Main thread busy (ms) | Longest gap between frames (ms) |
   | --- | ---: | ---: |
-  | Open Calendar | 325 | 235 |
-  | Open Today | 283 | 235 |
-  | Open Review | 251 | 213 |
-  | Open All Tasks | 169 | 167 |
-  | Open Habits | 144 | 141 |
-  | Open Memory | 96 | 97 |
-  | Open the task inspector, Today | 229 | 141 |
-  | Close it, Today | 125 | 275 |
-  | Open the task inspector, All Tasks | 225 | 152 |
-  | Close it, All Tasks | 106 | 107 |
-  | Hide or show the sidebar, Today | 5–32 | 51–54 |
-  | Hide or show the sidebar, All Tasks | 3–32 | 36–39 |
+  | Calendar | 198 | 155 |
+  | Today | 163 | 149 |
+  | Review | 153 | 124 |
+  | All Tasks | 124 | 123 |
+  | Habits | 108 | 108 |
+  | Memory | 86 | 79 |
 
-  What is left, by cause. Opening a workspace builds its whole view tree
-  again on every visit, the first or the tenth. While the sidebar or the
-  inspector slides, each frame lays the workspace out again at the new width,
-  and one pass takes 30 to 50 ms, so the slide draws 20 to 30 frames a second;
-  Time Profiler shows that time spread over SwiftUI's layout of the whole
-  tree, with no one function to fix. Opening or closing the inspector on
-  Today also moves the schedule between the rail and the column, which builds
-  both again. The review, task detail, calendar draft, memory and sync report
-  storage are still observed as whole values, so a write to one field redraws
-  every reader of the others.
+  The other steps, medians of three or four repeats:
+
+  | Step | Main thread busy in the step (ms) | Longest stretch (ms) | Longest gap between frames (ms) |
+  | --- | ---: | ---: | ---: |
+  | Open the task inspector, Today | 698 | 346 | 176 |
+  | Close it, Today | 454 | 250 | 132 |
+  | Open the task inspector, All Tasks | 445 | 156 | 102 |
+  | Close it, All Tasks | 246 | 71 | 78 |
+  | Reopen, Today | 379 | 131 | 54 |
+  | Complete, Today | 310 | 116 | 63 |
+  | Complete, All Tasks | 252 | 62 | 51 |
+  | Add, Today | 248 | 94 | 61 |
+  | Reopen, All Tasks | 232 | 60 | 50 |
+  | Add, All Tasks | 149 | 62 | 34 |
+  | Show the sidebar, Today | 213 | 36 | 44 |
+  | Hide the sidebar, Today | 184 | 41 | 42 |
+  | Show the sidebar, All Tasks | 176 | 29 | 44 |
+  | Hide the sidebar, All Tasks | 172 | 30 | 25 |
+
+  What is left, by cause. Time Profiler recordings cut at the probe's steps
+  put about a tenth of the main-thread time, or less, in the app's own
+  functions; the rest is SwiftUI and AppKit building, measuring and laying
+  out views, so each cause below is an amount of view work, not a slow
+  function.
+
+  - A change of workspace builds the workspace's whole view tree again on
+    every visit, the first or the tenth, and SwiftUI makes each of its toolbar
+    items again, 10 to 19 ms an item even with a stable identifier (49 ms of
+    the 200 ms that opening Calendar takes). SwiftUI has no way to keep a
+    hidden workspace without updating it: `TabView`, a `ZStack` with opacity,
+    `.hidden()` and a layout that skips the hidden pages were each measured
+    to re-evaluate the hidden pages on every change to the store. A hosting
+    view per workspace, out of the window while another shows, was measured
+    to stay idle and to catch up once when it returns.
+  - A change of workspace also replaces the content pane of the inspector's
+    split view, because each workspace is that pane's content under an
+    identity of its own. One container around the workspaces keeps the pane
+    and was measured to take 15 to 35 ms off each change (10 to 23 percent).
+    It is not adopted: SwiftUI then drops a change of workspace that lands in
+    the same update as a change of sidebar visibility and of window width,
+    and the pane and the toolbar go on showing the workspace before
+    (`apps/apple/docs/development/ENGINEERING_TRAPS.md`, Layout). Any way of
+    keeping a workspace alive has to pass that sequence first.
+  - While the inspector or the sidebar slides, each frame lays the workspace
+    out again at the new width: text is measured again (102 ms of an
+    inspector opening on Today), the day rail's blocks are placed again
+    although the rail is hidden, and AppKit rebuilds the window's drag region
+    through every hosted AppKit view (27 ms of a sidebar slide). Opening the
+    inspector on Today costs most because the page also changes shape.
+  - Completing a task on Today runs about 880 view bodies and costs a
+    quarter to two thirds more than it does on All Tasks.
+  - Every write of the store's own is followed about 50 ms later by a full
+    local refresh, from the process-wide change signal that keeps other
+    windows current. Since the lists are observed by field an unchanged
+    reload redraws nothing, but its reads and their adoption still run.
+  - The review, task detail, calendar draft, memory and sync report storage
+    are still observed as whole values, so a write to one field redraws every
+    reader of the others.
 
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;

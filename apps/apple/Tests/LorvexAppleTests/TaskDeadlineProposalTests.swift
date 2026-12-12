@@ -153,7 +153,6 @@ struct TaskDeadlineProposalTests {
         fixture.registry, tool: "propose_task_deadline", arguments: args.merging(patch) { _, new in new })
       #expect(broken.isError == true)
     }
-    #expect(!MCPAccess.proposalsOnly.allows("propose_task_deadline"))
     let snapshot = try await app.loadToday()
     #expect(snapshot.suggestions.isEmpty)
   }

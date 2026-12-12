@@ -156,6 +156,18 @@ def live_manifest() -> dict[str, Any]:
 
     db_tempdir = tempfile.TemporaryDirectory(prefix="lorvex-mcp-manifest-")
     db_path = Path(db_tempdir.name) / "lorvex.db"
+    # A stale client launch must not accidentally get a full tool catalog.
+    for args, overrides in [
+        (["--access=proposals-only"], {}),
+        ([], {"LORVEX_MCP_ACCESS": "tasks-and-proposals"}),
+    ]:
+        rejected = subprocess.run(
+            [str(bin_path), *args], cwd=ROOT, input="", capture_output=True, text=True, timeout=10,
+            env={**os.environ, "LORVEX_APPLE_DB_PATH": str(db_path),
+                 "LORVEX_APPLE_SCHEMA_PATH": str(SCHEMA_PATH), **overrides},
+        )
+        if rejected.returncode != 1 or "reconnect" not in rejected.stderr or rejected.stdout or db_path.exists():
+            raise ManifestFailure("unsupported MCP launch must stop before opening the store")
     process = subprocess.Popen(
         [str(bin_path)], cwd=ROOT,
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,

@@ -9,17 +9,24 @@ struct TaskSuggestionsReview: View {
   let resolve: (String, TaskSuggestionDecision) async -> AppStore.SuggestionOutcome
   @Environment(\.dismiss) private var dismiss
   @State private var busy = false
-  @State private var edits = [String: TaskProposal]()
+  @State var edits = [String: SuggestionDraftEdit]()
+  @State private var confirmsDiscard = false
   @State private var comparisons = [String: TaskSuggestionMatch]()
-  @State private var staleTitle: String?
+  @State private var stale: TaskSuggestion?
+  private var staleTitle: String? {
+    guard let stale, !cards.contains(where: { $0.reviewID == stale.reviewID && $0.id != stale.id }) else { return nil }
+    return stale.title
+  }
   @State private var resolved = false
 
   // Keep typed work in this sheet only. A different card ID always
   // requires its own decision, even if the title didn't change.
   private var staleIDs: [String] {
-    let pending = Set(cards.map(\.id))
-    return edits.keys.filter { !pending.contains($0) }.sorted()
+    let pending = Set(cards.map(\.reviewID))
+    return edits.compactMap { id, edit in edit.changed && !pending.contains(id) ? id : nil }.sorted()
   }
+
+  private var hasChanges: Bool { edits.values.contains(where: \.changed) }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -29,7 +36,7 @@ struct TaskSuggestionsReview: View {
         Text(cards.count, format: .number).monospacedDigit().foregroundStyle(.secondary)
         Spacer()
         Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle)) {
-          dismiss()
+          if hasChanges { confirmsDiscard = true } else { dismiss() }
         }
         .keyboardShortcut(.cancelAction)
         .disabled(busy)
@@ -55,7 +62,7 @@ struct TaskSuggestionsReview: View {
         VStack(alignment: .leading, spacing: 0) {
           if !busy {
             ForEach(staleIDs, id: \.self) { id in
-              if let draft = edits[id] {
+              if let draft = edits[id]?.value {
                 HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
                   VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
                     Label(SuggestionRevisionCopy.stale, systemImage: "info.circle")
@@ -69,8 +76,8 @@ struct TaskSuggestionsReview: View {
                   Button(String(localized: "common.close", defaultValue: "Close", table: "Localizable",
                                 bundle: LorvexL10n.bundle)) {
                     edits[id] = nil
-                    staleTitle = nil
-                    if cards.isEmpty && edits.isEmpty { dismiss() }
+                    stale = nil
+                    if cards.isEmpty && !hasChanges { dismiss() }
                   }
                 }
                 .padding(LorvexDesign.Spacing.m)
@@ -84,15 +91,15 @@ struct TaskSuggestionsReview: View {
             suggestion(card) { decision in
               guard !busy else { return }
               busy = true
-              staleTitle = nil
+              stale = nil
               Task { @MainActor in
                 defer { busy = false }
                 switch await resolve(card.id, decision) {
                 case .resolved:
-                  edits[card.id] = nil
+                  edits[card.reviewID] = nil
                   resolved = true
                 case .compare(let match): comparisons[card.id] = match
-                case .stale: staleTitle = card.title
+                case .stale: stale = card
                 case .failed: break
                 }
               }
@@ -104,8 +111,23 @@ struct TaskSuggestionsReview: View {
         .padding(.horizontal, LorvexDesign.Spacing.l)
       }
     }
-    .interactiveDismissDisabled(busy)
-    .onChange(of: !busy && resolved && cards.isEmpty && edits.isEmpty && staleTitle == nil) { _, finished in
+    .onChange(of: cards) { _, latest in
+      for card in latest {
+        guard let edit = edits[card.reviewID], edit.version != card.id else { continue }
+        if edit.recovery(for: card) == nil { edits[card.reviewID] = nil }
+      }
+    }
+    .interactiveDismissDisabled(busy || hasChanges)
+    .alert(
+      String(localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?",
+             table: "Localizable", bundle: LorvexL10n.bundle), isPresented: $confirmsDiscard
+    ) {
+      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
+                    bundle: LorvexL10n.bundle), role: .cancel) {}
+      Button(String(localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable",
+                    bundle: LorvexL10n.bundle), role: .destructive) { dismiss() }
+    }
+    .onChange(of: !busy && resolved && cards.isEmpty && !hasChanges && staleTitle == nil) { _, finished in
       if finished { dismiss() }
     }
   }
@@ -116,10 +138,23 @@ struct TaskSuggestionsReview: View {
   ) -> some View {
     switch card.action {
     case .create(let original):
+      let previous = edits[card.reviewID]
       TaskSuggestionRow(
         card: card, original: original, lists: lists, day: day,
         zone: timezone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent,
-        edit: $edits[card.id], comparison: $comparisons[card.id], decide: decide)
+        prior: previous?.recovery(for: card),
+        edit: Binding(
+          get: {
+            guard let active = edits[card.reviewID], active.version == card.id else { return nil }
+            return active.value
+          },
+          set: { value in
+            edits[card.reviewID] = value.map {
+              SuggestionDraftEdit(version: card.id, original: original, value: $0)
+            }
+            stale = nil
+          }),
+        comparison: $comparisons[card.id], decide: decide)
     case .deadline(let change):
       DeadlineSuggestionRow(
         card: card, change: change, list: lists.first { $0.id == card.listID }?.displayName,
@@ -136,6 +171,7 @@ struct TaskSuggestionRow: View {
   let lists: [LorvexList]
   let day: String?
   let zone: TimeZone
+  let prior: SuggestionDraftEdit?
   @Binding var edit: TaskProposal?
   @Binding var comparison: TaskSuggestionMatch?
   let decide: (TaskSuggestionDecision) -> Void
@@ -183,7 +219,7 @@ struct TaskSuggestionRow: View {
           } else {
             Text(userContent: card.title).font(LorvexDesign.Typography.primaryEmphasis)
           }
-          if edit == nil && !needsReview {
+          if edit == nil && !needsReview && prior == nil {
             let label = String(localized: "common.edit", defaultValue: "Edit", table: "Localizable",
                                bundle: LorvexL10n.bundle)
             Button { edit = original } label: {
@@ -194,7 +230,7 @@ struct TaskSuggestionRow: View {
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        if edit == nil && existing == nil {
+        if edit == nil && existing == nil && prior == nil {
           Button(TodayCalmCopy.dismissSuggestion) { decide(.dismiss) }
             .buttonStyle(.plain).foregroundStyle(.secondary)
             .accessibilityIdentifier("today.suggestions.dismiss")
@@ -244,7 +280,9 @@ struct TaskSuggestionRow: View {
           Label(LorvexDateFormatters.dayAndClockTime(date, timeZone: zone), systemImage: "bell")
             .foregroundStyle(date <= Date() ? LorvexDesign.Palette.warning : .secondary)
         }
-        if let existing {
+        if let prior {
+          SuggestionRevisionDecision(changes: prior, lists: lists) { edit = $0 }
+        } else if let existing {
           comparisonRow(existing)
           HStack {
             Spacer()

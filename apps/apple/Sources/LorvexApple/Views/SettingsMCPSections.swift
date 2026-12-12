@@ -3,10 +3,11 @@ import LorvexCore
 import SwiftUI
 
 extension SettingsView {
-  /// Build a connection, review changes and check recent client activity.
+  /// Connecting an assistant, the assistants that have used Lorvex here, and,
+  /// last, the manual setup most people never need.
   var mcpSection: some View {
     Group {
-      AssistantConnectionSettings()
+      SettingsAssistantConnectSection()
       Section {
         Button { showingAssistantEdits = true } label: {
           Label(AssistantEditCopy.title, systemImage: "clock.arrow.circlepath")
@@ -14,48 +15,8 @@ extension SettingsView {
         .accessibilityIdentifier("settings.assistantEdits")
       }
       SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
+      SettingsMCPConnectionPanel(setup: MCPClientSetup.current())
     }
-  }
-}
-
-private extension AssistantAccess {
-  var title: String {
-    switch self {
-    case .proposalsOnly:
-      String(localized: "settings.mcp.drafts", defaultValue: "Suggest tasks",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    case .tasksAndProposals:
-      String(localized: "settings.mcp.read", defaultValue: "Read tasks and suggest",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    case .standard:
-      String(localized: "settings.mcp.full", defaultValue: "Full access",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    }
-  }
-
-  var explanation: String {
-    switch self {
-    case .proposalsOnly:
-      String(localized: "settings.mcp.drafts_detail", defaultValue: "Sees local time, time zone and working hours. Can suggest new tasks without reading your tasks.",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    case .tasksAndProposals:
-      String(localized: "settings.mcp.read_detail", defaultValue: "Can also read all tasks, including notes, to check for duplicates and suggest due dates. You approve changes.",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    case .standard:
-      String(localized: "settings.mcp.full_detail", defaultValue: "Can read, change and delete data across Lorvex, including tasks, calendar, habits, reviews and memory.",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    }
-  }
-}
-
-/// A draft configuration, never a switch for a running client.
-struct AssistantConnectionSettings: View {
-  @State var access: AssistantAccess = MCPClientSetup.defaultAccess
-
-  var body: some View {
-    let setup = MCPClientSetup.current(access: access)
-    SettingsAssistantConnectSection(access: $access, setup: setup)
-    SettingsMCPConnectionPanel(access: $access, setup: setup)
   }
 }
 
@@ -63,16 +24,14 @@ struct AssistantConnectionSettings: View {
 /// the assistant applies to its own config, copied from the row's trailing
 /// button, with what the helper does and whom to trust as the footer under it.
 /// The JSON snippet and raw command path for manual setup are a group of their
-/// own below the setup prompt (``SettingsMCPConnectionPanel``).
+/// own at the end of the pane (``SettingsMCPConnectionPanel``).
 ///
 /// The group leads with the bundled helper's problem when its self-check finds
 /// one, and says nothing about a working helper: the assistants listed below
 /// it, with when each last used Lorvex, show that a connection works end to
 /// end. The self-check hangs off the section, which always draws its controls,
 /// so it runs even while no problem shows.
-private struct SettingsAssistantConnectSection: View {
-  @Binding var access: AssistantAccess
-  let setup: MCPClientSetup
+struct SettingsAssistantConnectSection: View {
   @State private var helperStatus: MCPHelperProbeStatus = .ready
   @State private var copied = false
 
@@ -81,16 +40,9 @@ private struct SettingsAssistantConnectSection: View {
       if let problem = SettingsMCPHelperProblemRow(status: helperStatus) {
         problem
       }
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        Text(verbatim: access.title).fontWeight(.medium)
-        Text(verbatim: access.explanation)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
       LabeledContent {
         Button {
-          copy(setup.setupPrompt)
+          copy(MCPClientSetup.current().setupPrompt)
         } label: {
           SettingsCopyButtonTitle(copied: copied)
         }
@@ -111,12 +63,11 @@ private struct SettingsAssistantConnectSection: View {
       Text(LocalizedStringResource(
         "settings.mcp.connect_blurb",
         defaultValue:
-          "Paste only into a trusted assistant. This changes the setup text only. To change or stop access, edit or remove the connection in your assistant and restart it.",
+          "Paste the prompt into your assistant. It can read, change and delete Lorvex data. Manage tool approvals in your assistant.",
         table: "Localizable",
         bundle: LorvexL10n.bundle
       ))
     }
-    .onChange(of: access) { copied = false }
     .task {
       let status = await Self.currentStatus()
       lorvexAnimated(LorvexDesign.Motion.quick) { helperStatus = status }
@@ -145,7 +96,7 @@ private struct SettingsAssistantConnectSection: View {
 
 /// Which assistants have actually used Lorvex here, so the user can confirm a
 /// connection works end to end rather than only that the helper can run. One
-/// row per MCP client and observed access mode, most recently active first, with when it last used
+/// row per MCP client, most recently active first, with when it last used
 /// Lorvex. The helper records a client when it connects and again while it
 /// keeps calling tools; the list is device-local and never synced. The tooltip
 /// carries the raw client name and version for troubleshooting.
@@ -181,19 +132,14 @@ struct SettingsAssistantSessionsSection: View {
       } else if let sessions {
         ForEach(sessions) { session in
           LabeledContent(session.displayName) {
-            VStack(alignment: .trailing) {
-              if let access = session.access {
-                Text(verbatim: access.title)
-              }
-              Text(lastUsed(session))
-                .foregroundStyle(.secondary)
-            }
+            Text(lastUsed(session))
+              .foregroundStyle(.secondary)
           }
           .help(Text(verbatim: [session.clientName, session.clientVersion].compactMap { $0 }
             .joined(separator: " ")))
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Text(verbatim: session.displayName))
-          .accessibilityValue(Text(verbatim: [session.access?.title, lastUsed(session)].compactMap { $0 }.joined(separator: ", ")))
+          .accessibilityValue(Text(verbatim: lastUsed(session)))
           .accessibilityIdentifier("settings.mcp.session")
         }
       }
@@ -234,7 +180,6 @@ struct SettingsAssistantSessionsSection: View {
 /// selectable, with its two copy buttons at the trailing edge of the line
 /// above it.
 private struct SettingsMCPConnectionPanel: View {
-  @Binding var access: AssistantAccess
   let setup: MCPClientSetup
   @State private var advancedExpanded = false
   @State private var copiedKind: String?
@@ -246,25 +191,16 @@ private struct SettingsMCPConnectionPanel: View {
         accessibilityIdentifier: "settings.mcp.advancedToggle")
 
       if advancedExpanded {
-        ViewThatFits(in: .horizontal) {
-          accessPicker.pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
-          // A radio group emits one view per option. Keep the fallback
-          // together so ViewThatFits cannot choose only its last row.
-          VStack { accessPicker.pickerStyle(.radioGroup) }
-        }
-
         LabeledContent {
           HStack(spacing: LorvexDesign.Spacing.s) {
-            if setup.access == .standard {
-              Button {
-                copy(setup.commandPath, kind: "command")
-              } label: {
-                SettingsCopyButtonTitle(
-                  title: String(localized: "settings.mcp.copy_command", defaultValue: "Copy Command Path", table: "Localizable", bundle: LorvexL10n.bundle),
-                  copied: copiedKind == "command")
-              }
-              .accessibilityIdentifier("settings.mcp.copyCommand")
+            Button {
+              copy(setup.commandPath, kind: "command")
+            } label: {
+              SettingsCopyButtonTitle(
+                title: String(localized: "settings.mcp.copy_command", defaultValue: "Copy Command Path", table: "Localizable", bundle: LorvexL10n.bundle),
+                copied: copiedKind == "command")
             }
+            .accessibilityIdentifier("settings.mcp.copyCommand")
 
             Button {
               copy(setup.jsonSnippet, kind: "config")
@@ -290,18 +226,6 @@ private struct SettingsMCPConnectionPanel: View {
           .accessibilityIdentifier("settings.mcp.configSnippet")
       }
     }
-    .onChange(of: setup.access) { copiedKind = nil }
-  }
-
-  private var accessPicker: some View {
-    Picker(String(localized: "settings.mcp.setup_prompt", defaultValue: "Setup Prompt",
-      table: "Localizable", bundle: LorvexL10n.bundle), selection: $access) {
-      Text(verbatim: AssistantAccess.standard.title).tag(AssistantAccess.standard)
-      Text(verbatim: AssistantAccess.proposalsOnly.title).tag(AssistantAccess.proposalsOnly)
-      Text(verbatim: AssistantAccess.tasksAndProposals.title).tag(AssistantAccess.tasksAndProposals)
-    }
-    .labelsHidden()
-    .accessibilityIdentifier("settings.mcp.access")
   }
 
   private func copy(_ value: String, kind: String) {

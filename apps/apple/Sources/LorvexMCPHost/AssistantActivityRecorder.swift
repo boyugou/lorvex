@@ -18,7 +18,7 @@ actor AssistantActivityRecorder {
 
   private let service: any LorvexCoreServicing
   private let now: @Sendable () -> Date
-  private var client: (name: String, title: String?, version: String?, access: AssistantAccess?)?
+  private var client: (name: String, title: String?, version: String?)?
   private var lastRecordedAt: Date?
 
   init(service: any LorvexCoreServicing, now: @escaping @Sendable () -> Date = { Date() }) {
@@ -27,8 +27,8 @@ actor AssistantActivityRecorder {
   }
 
   /// Remembers the client from the `initialize` handshake and records it.
-  func clientDidInitialize(name: String, title: String?, version: String?, access: AssistantAccess? = nil) async {
-    client = (name, title, version, access)
+  func clientDidInitialize(name: String, title: String?, version: String?) async {
+    client = (name, title, version)
     await record(force: true)
   }
 
@@ -52,7 +52,7 @@ actor AssistantActivityRecorder {
     lastRecordedAt = current
     do {
       try await service.recordAssistantActivity(
-        clientName: client.name, clientTitle: client.title, clientVersion: client.version, access: client.access)
+        clientName: client.name, clientTitle: client.title, clientVersion: client.version)
       #if os(macOS)
         AssistantSessionChanges.post()
       #endif

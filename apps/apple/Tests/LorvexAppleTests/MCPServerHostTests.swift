@@ -17,83 +17,17 @@ struct MCPServerHostTests {
     {"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{"elicitation":{},"roots":{"listChanged":true},"experimental":{"codex/auth-change":{},"example.org/nested":{"version":2,"options":{"mode":"full","flags":["a","b"]}}}},"clientInfo":{"name":"codex-mcp-client","title":"Codex","version":"0.64.0"}}}
     """#
 
-  private func makeServer(access: MCPAccess = .standard) async throws -> MCPServer {
+  private func makeServer() async throws -> MCPServer {
     let core = try await makeSeededInMemoryCore()
     let registry = ToolRegistry(
       coreBridge: CoreBridgeClient(databasePath: "/tmp/lorvex-test.sqlite", service: core))
     return LorvexMCPHost.makeServer(
-      registry: registry, activity: AssistantActivityRecorder(service: core), access: access)
+      registry: registry, activity: AssistantActivityRecorder(service: core))
   }
 
   private func result(_ frame: [String: Any]?) throws -> [String: Any] {
     let frame = try #require(frame)
     return try #require(frame["result"] as? [String: Any], "\(frame)")
-  }
-
-  @Test("a proposal connection filters discovery and denies direct calls before dispatch")
-  func proposalsOnly() async throws {
-    #expect(try MCPAccess(environment: [:]) == .standard)
-    #expect(throws: MCPAccess.InvalidAccess.self) {
-      try MCPAccess(environment: ["LORVEX_MCP_ACCESS": "typo"])
-    }
-    let access = try MCPAccess(environment: ["LORVEX_MCP_ACCESS": "proposals-only"])
-    let sent = await MCPServerHarness.run(
-      try await makeServer(access: access), [
-        Self.codexInitialize,
-        #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"Skip me"}}}"#,
-        #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
-        #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_overview","arguments":{}}}"#,
-        #"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_session_context","arguments":{}}}"#,
-        #"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"propose_task","arguments":{"title":"Choose a date","reference":"dates","reason":"Invitations are waiting."}}}"#,
-      ])
-    let info = try result(sent.response(id: 0))
-    #expect(info["instructions"] as? String == access.instructions)
-    let tools = try #require(try result(sent.response(id: 2))["tools"] as? [[String: Any]])
-    #expect(tools.compactMap { $0["name"] as? String }.sorted() == ["get_session_context", "propose_task", "withdraw_task_proposal"])
-    for id in [1, 3] {
-      let denied = try result(sent.response(id: id))
-      #expect(denied["isError"] as? Bool == true)
-    }
-    let context = try result(sent.response(id: 4))
-    #expect(context["isError"] as? Bool != true)
-    let proposal = try result(sent.response(id: 5))
-    #expect((proposal["structuredContent"] as? [String: Any])?["offered"] as? Bool == true)
-  }
-
-  @Test("task reads support proposals but do not grant direct writes or other workspace reads")
-  func readAndSuggest() async throws {
-    let access = try MCPAccess(environment: [:], arguments: ["--access=tasks-and-proposals"])
-    let sent = await MCPServerHarness.run(
-      try await makeServer(access: access), [
-        Self.codexInitialize,
-        #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"Unauthorized"}}}"#,
-        #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
-        #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_overview","arguments":{}}}"#,
-        #"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_tasks","arguments":{}}}"#,
-        #"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"read_memory","arguments":{}}}"#,
-      ])
-    let tools = try #require(try result(sent.response(id: 2))["tools"] as? [[String: Any]])
-    #expect(tools.compactMap { $0["name"] as? String }.sorted() == [
-      "get_session_context", "get_task", "list_tasks", "propose_task", "propose_task_deadline",
-      "search_tasks", "withdraw_task_proposal",
-    ])
-    for id in [1, 3, 5] {
-      let denied = try result(sent.response(id: id))
-      #expect(denied["isError"] as? Bool == true)
-    }
-    let tasks = try result(sent.response(id: 4))
-    #expect(tasks["isError"] as? Bool != true)
-  }
-
-  @Test("bad or inconsistent launch options fail closed")
-  func invalidOptions() {
-    for args in [["--access="], ["--acess=proposals-only"], ["--access=other"],
-      ["--access=standard"], ["--access=proposals-only", "--access=standard"]]
-    {
-      #expect(throws: MCPAccess.InvalidAccess.self) {
-        try MCPAccess(environment: ["LORVEX_MCP_ACCESS": "proposals-only"], arguments: args)
-      }
-    }
   }
 
   @Test("a Codex-shaped handshake lists and calls tools")
@@ -110,7 +44,10 @@ struct MCPServerHostTests {
     #expect((initialized["serverInfo"] as? [String: Any])?["name"] as? String
       == LorvexProductMetadata.mcpServerName)
     let tools = try #require(try result(sent.response(id: 1))["tools"] as? [[String: Any]])
+    #expect(initialized["instructions"] as? String == MCPHostInstructions.text)
     #expect(tools.count == ToolRegistry.listTools().count)
+    let names = Set(tools.compactMap { $0["name"] as? String })
+    #expect(names.isSuperset(of: ["propose_task", "propose_task_deadline", "create_task", "permanent_delete_task"]))
     #expect(tools.contains { $0["name"] as? String == "get_overview" })
     let overview = try result(sent.response(id: 2))
     #expect(overview["isError"] as? Bool != true)

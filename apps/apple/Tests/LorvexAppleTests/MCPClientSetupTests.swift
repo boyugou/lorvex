@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 
-@testable import LorvexMCPHost
 @testable import LorvexApple
 @testable import LorvexCore
 
@@ -43,33 +42,12 @@ func mcpClientSetupCurrentTargetsBundledHelperWithNoEnv() throws {
 }
 
 @Test
-func mcpClientSetupRestrictedModesMatchHost() throws {
-  for access in [AssistantAccess.proposalsOnly, .tasksAndProposals] {
-    let setup = MCPClientSetup.current(access: access)
-    let root = try JSONSerialization.jsonObject(with: Data(setup.jsonSnippet.utf8)) as? [String: Any]
-    let servers = try #require(root?["mcpServers"] as? [String: [String: Any]])
-    let entry = try #require(servers[setup.serverName])
-    let args = try #require(entry["args"] as? [String])
-    let env = try #require(entry["env"] as? [String: String])
-    #expect(try MCPAccess(environment: env, arguments: args) == access)
-    #expect(try MCPAccess(environment: env) == access)
-    #expect(try MCPAccess(environment: [:], arguments: args) == access)
-    #expect(setup.setupPrompt.contains(setup.jsonSnippet))
-    #expect(!setup.setupPrompt.contains("get_preference"))
-    #expect(setup.setupPrompt.contains(access.catalog.map(\.name).sorted().joined(separator: ", ")))
-  }
-}
-
-@Test @MainActor
-func freshAssistantSetupOffersAllToolsWithoutChangingClientApprovalRules() throws {
-  let selection = AssistantConnectionSettings().access
-  let setup = MCPClientSetup.current(access: selection)
-  #expect(selection == .standard)
-  #expect(setup == MCPClientSetup.current())
-  #expect(setup.access.allowedTools == nil)
+func assistantSetupLeavesToolPolicyToTheClient() {
+  let setup = MCPClientSetup.current()
+  #expect(setup.setupPrompt.contains("full access"))
   #expect(setup.setupPrompt.contains("tool approvals and restrictions unchanged"))
-  #expect(setup.setupPrompt.contains("ask before replacing"))
-  #expect(!setup.jsonSnippet.contains("approval_mode"))
-  #expect(!setup.jsonSnippet.contains("LORVEX_MCP_ACCESS"))
-  #expect(MCPClientSetup.current(access: .tasksAndProposals).setupPrompt.contains("task reads and suggestions"))
+  for option in ["approval_mode", "--access", "LORVEX_MCP_ACCESS"] {
+    #expect(!setup.jsonSnippet.contains(option))
+    #expect(!setup.setupPrompt.contains(option))
+  }
 }

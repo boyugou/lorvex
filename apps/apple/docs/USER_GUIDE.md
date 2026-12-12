@@ -45,17 +45,13 @@ SQLite files must not be shared through a sync folder.
 
 ### MCP Client Configuration
 
-Open **Settings → Assistant** on Mac. Copy the setup prompt for **Full access**
-to connect your personal assistant. It can read, change and delete workspace
+Open **Settings → Assistant** on Mac. Copy the setup prompt and paste
+it into your personal assistant. It can read, change and delete workspace
 data. Choose which actions require confirmation in the assistant itself.
 The connection does not start background monitoring.
 
-Open **Advanced** for manual setup or to limit the tools this connection
-offers. **Suggest tasks** can propose new tasks without reading yours.
-**Read tasks and suggest** can read all tasks and notes for duplicate
-checks and deadline suggestions. [Check the connection](setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
-before sharing sensitive information. Changing this selection updates the
-prompt and configuration only. Edit or remove an installed connection in
+Open **Advanced** for manual setup. [Verify the connection](setup/ASSISTANT_MCP_SETUP.md#verification)
+before sharing sensitive information. To disconnect, remove the entry in
 your assistant and restart it.
 
 For full access in Claude Code, the Lorvex plugin connects the helper and adds skills
@@ -68,7 +64,7 @@ assistant's memory:
 ```
 
 Once an assistant has connected, Settings → Assistant lists it under
-**Assistants on This Mac** with recent use by access mode. This history
+**Assistants on This Mac** with the time it last used Lorvex. This history
 cannot confirm that monitoring is running. You can leave this pane open during setup. The list updates
 as the helper records activity, including when a new client first connects.
 
@@ -3273,8 +3269,8 @@ the reason, destination list and timing. **No Date** keeps it off Today.
 **Review** opens a more detailed proposal, including any notes or checklist.
 For example, uncheck a weekly repeat to take the first occurrence just once.
 You can change the list, edit the title, remove reminders or clear an
-unwanted date. **Add** saves your changes. Closing the window drops unsaved
-edits. **Dismiss** removes a suggestion. Leaving one alone keeps it for up
+unwanted date. **Add** saves your changes. If you close with unsaved
+edits, Lorvex asks before discarding them. **Dismiss** removes a suggestion. Leaving one alone keeps it for up
 to 30 days. It adds no work or reminders while you decide. Only tasks you
 add can sync with iCloud.
 
@@ -3292,7 +3288,13 @@ link”. Look for **Updated** beside the reason. A cancelled workshop can
 make the suggestion disappear altogether. Neither action changes a task
 you already saved. If the suggestion expires while you edit it, you can
 select and copy your title and notes in the sheet before closing.
-Review the new suggestion separately. Lorvex never adds an expired draft.
+Lorvex never adds an expired draft.
+
+If the assistant updates a suggestion while you edit it, **Your edits**
+shows what you can keep. **Keep my edits** applies your changes to the
+new version. **Use update only** opens the new version on its own.
+Review the result and choose **Add** to create the task. If the update
+already includes all your edits, you can review it without choosing.
 
 If a task changed unexpectedly on Mac, open its **More** menu and choose
 **Assistant Task Edits**. The latest recorded edit opens first. For changes

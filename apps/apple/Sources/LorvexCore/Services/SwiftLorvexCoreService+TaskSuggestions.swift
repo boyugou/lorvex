@@ -15,6 +15,8 @@ public typealias TaskDeadlineChange = TaskSuggestionRepo.Deadline
 
 public struct TaskSuggestion: Equatable, Sendable, Identifiable {
   public let id: String
+  /// Stable over replacements. Never use this as a decision or a revision token.
+  public let reviewID: String
   public let reason: String
   public let offeredOn: String?
   public let revisedOn: String?
@@ -191,7 +193,7 @@ extension SwiftLorvexCoreService {
         action = .create(value)
       }
       return TaskSuggestion(
-        id: card.id, reason: card.reason, offeredOn: card.offeredOn, revisedOn: card.revisedOn,
+        id: card.id, reviewID: card.reviewID, reason: card.reason, offeredOn: card.offeredOn, revisedOn: card.revisedOn,
         action: action, dependencyTitles: [], title: card.title, listID: card.listID, match: match)
     }
     let dependencies = try TaskRepo.Read.getTasksByIds(

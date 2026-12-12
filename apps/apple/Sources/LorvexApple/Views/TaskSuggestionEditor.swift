@@ -70,11 +70,9 @@ struct TaskSuggestionEditor: View {
           }
         }
       }
-      if !original.draft.notes.isEmpty {
-        TextField(String(localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
-                         bundle: LorvexL10n.bundle), text: $proposal.draft.notes, axis: .vertical)
-          .textFieldStyle(.roundedBorder)
-      }
+      TextField(String(localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
+                       bundle: LorvexL10n.bundle), text: $proposal.draft.notes, axis: .vertical)
+        .textFieldStyle(.roundedBorder)
       if !proposal.checklist.isEmpty {
         Text(String(localized: "task_detail.checklist.title", defaultValue: "Checklist", table: "Localizable",
                     bundle: LorvexL10n.bundle)).fontWeight(.medium)

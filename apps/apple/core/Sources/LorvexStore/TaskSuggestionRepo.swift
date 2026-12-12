@@ -43,6 +43,10 @@ public enum TaskSuggestionRepo {
         let draft = object["draft"] as? [String: Any], draft["recurrence"] != nil else { return nil }
       return Timing(due: nil, planned: nil, time: nil, recurrence: "legacy-series")
     }
+    // Only the local editor uses this identity. It cannot resolve a draft.
+    // A legacy card starts a chain from its current decision ID.
+    var firstID: String?
+    public var reviewID: String { firstID ?? id }
     public let revisedOn: String?
     // The payload of an edit cannot decode as a TaskProposal on older helpers.
     public let targetID: String?
@@ -281,7 +285,8 @@ public enum TaskSuggestionRepo {
       else { return .skipped }
       let revised = Card(
         id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: old.offeredOn,
-        payload: payload, listID: listID, occurrence: occurrence, timing: timing, revisedOn: day, targetID: deadline?.taskID)
+        payload: payload, listID: listID, occurrence: occurrence, timing: timing,
+        firstID: old.reviewID, revisedOn: day, targetID: deadline?.taskID)
       // Reuse the existing slot and expiry. Rotating the card ID also
       // invalidates any open acceptance, edited acceptance or dismissal.
       var candidate = rows[index]

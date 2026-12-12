@@ -58,7 +58,7 @@ public struct LorvexDayHeading: View {
         .frame(maxWidth: .infinity)
         .overlay {
           if let nowMinutes {
-            DayLandscape(minutes: nowMinutes)
+            LorvexDayLandscape(minutes: nowMinutes)
               .padding(.leading, LorvexDesign.Spacing.s)
           }
         }
@@ -70,11 +70,17 @@ public struct LorvexDayHeading: View {
 
 /// A small ink landscape in the margin. Its light follows the product clock.
 /// All coordinates are in the illustration's 180 × 68 design space.
-private struct DayLandscape: View {
-  let minutes: Int
+public struct LorvexDayLandscape: View {
+  private let minutes: Int
+
+  fileprivate init(minutes: Int) { self.minutes = minutes }
+
+  /// The evening journal shares Today's landscape at rest, including when
+  /// the entry is read on a different morning.
+  public static var night: Self { Self(minutes: 0) }
   @Environment(\.colorScheme) private var scheme
 
-  var body: some View {
+  public var body: some View {
     Canvas { context, size in
       let scale = min(1, size.width / 180, size.height / 68)
       guard scale >= 0.4 else { return }

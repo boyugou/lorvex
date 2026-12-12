@@ -29,8 +29,10 @@ struct DailyReviewForm: View {
     GeometryReader { geometry in
       let dayEvents = events
       let tomorrowWithPlans = tomorrowPreview
-      let hasContext = !habits.isEmpty || !dayEvents.isEmpty || tomorrowWithPlans != nil
-      let wide = hasContext && geometry.size.width >= 860 && dynamicTypeSize < .xxLarge
+      // The writing column must have its final position before any of the
+      // independent agenda or habit reads return.
+      let wide = geometry.size.width >= 860 && dynamicTypeSize < .xxLarge
+      let hasContext = wide || !habits.isEmpty || !dayEvents.isEmpty || tomorrowWithPlans != nil
       let layout = wide
         ? AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.xl))
         : AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xl))
@@ -125,8 +127,7 @@ struct DailyReviewForm: View {
   }
 
   private var tomorrowPreview: LorvexAgendaDay? {
-    guard isReviewingToday, let day = groupedTomorrow, !day.events.isEmpty || !day.tasks.isEmpty else { return nil }
-    return day
+    isReviewingToday ? groupedTomorrow : nil
   }
 
   private var isReviewingToday: Bool { date == store.logicalTodayDateString }
@@ -152,6 +153,17 @@ struct DailyReviewForm: View {
   }
 
   private var header: some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      dateHeading
+        .fixedSize(horizontal: false, vertical: true)
+        .layoutPriority(1)
+      Color.clear.frame(maxWidth: .infinity)
+        .overlay { LorvexDayLandscape.night }
+    }
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private var dateHeading: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       if let returnToWeek, let review = store.weeklyReview {
         Button(action: returnToWeek) {
@@ -363,7 +375,7 @@ struct DailyReviewForm: View {
   // The store holds one draft, for the selected day. A form for another day
   // can still hold input for a moment after the selection moved, and its
   // writes are refused.
-  private func journalBinding<Value>(_ value: Binding<Value>) -> Binding<Value> {
+  private func editableDraft<Value>(_ value: Binding<Value>) -> Binding<Value> {
     Binding(get: { value.wrappedValue }, set: {
       guard store.selectedReviewDate == date else { return }
       readingSavedEntry = false
@@ -372,11 +384,16 @@ struct DailyReviewForm: View {
   }
 
   private var ratings: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-      scale(Copy.feelLabel, symbol: "face.smiling", value: $store.dailyReviewMood,
-        dotLabel: Copy.feelDot, word: Copy.feelWord, identifier: "review.mood")
-      scale(Copy.energyLabel, symbol: "bolt", value: $store.dailyReviewEnergy,
-        dotLabel: Copy.energyDot, word: Copy.energyWord, identifier: "review.energy")
+    JournalRatingLayout(largeText: dynamicTypeSize >= .xxLarge) {
+      question(Copy.feelLabel)
+      LorvexRatingScale(value: editableDraft($store.dailyReviewMood),
+        levelLabel: Copy.feelWord, accessibilityLabel: Copy.feelDot,
+        identifierPrefix: "review.mood", illustration: .mood)
+      Divider()
+      question(Copy.energyLabel)
+      LorvexRatingScale(value: editableDraft($store.dailyReviewEnergy),
+        levelLabel: Copy.energyWord, accessibilityLabel: Copy.energyDot,
+        identifierPrefix: "review.energy", illustration: .energy)
     }
   }
 
@@ -385,17 +402,11 @@ struct DailyReviewForm: View {
       .contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
   }
 
-  private func scale(
-    _ label: String, symbol: String, value: Binding<Int?>,
-    dotLabel: @escaping (Int) -> String, word: @escaping (Int) -> String, identifier: String
-  ) -> some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Label(label, systemImage: symbol)
-        .font(LorvexDesign.Typography.primaryEmphasis)
-        .accessibilityAddTraits(.isHeader)
-      LorvexRatingScale(value: journalBinding(value), levelLabel: word, accessibilityLabel: dotLabel,
-        identifierPrefix: identifier, compact: true)
-    }
+  private func question(_ label: String) -> some View {
+    Text(label)
+      .font(LorvexDesign.Typography.primaryEmphasis)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityAddTraits(.isHeader)
   }
 
   private func labeled(_ label: String, @ViewBuilder field: () -> some View) -> some View {
@@ -409,7 +420,7 @@ struct DailyReviewForm: View {
     _ prompt: String, label: String, text: Binding<String>, minHeight: CGFloat, id: String
   ) -> some View {
     LorvexPlainTextEditor(
-      text: journalBinding(text), documentID: "\(date)/\(id)",
+      text: editableDraft(text), documentID: "\(date)/\(id)",
       placeholder: prompt, minHeight: minHeight,
       fontSize: 15, growsWithContent: true, focusAtEndOnMount: fieldToResume == id, onFocusChange: { focused in
         if focused {

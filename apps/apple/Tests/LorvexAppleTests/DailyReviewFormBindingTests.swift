@@ -21,6 +21,37 @@ struct DailyReviewFormBindingTests {
     return nil
   }
 
+  @Test("A wide journal reserves its writing column before the day's context arrives")
+  func reservedWritingColumn() async throws {
+    _ = NSApplication.shared
+    let suiteName = "DailyReviewFormBindingTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let store = AppStore(core: try await makeSeededInMemoryCore(), defaults: defaults)
+    await store.refresh()
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: store.selectedReviewDate))
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 1000, height: 780),
+      styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let editor = try #require(note(in: host))
+    let initial = editor.convert(editor.bounds, to: host)
+    // The old centered 660-point column started more than 170 points in.
+    #expect(initial.minX < 100)
+    #expect(initial.width > 400 && initial.width < 610)
+    editor.insertText("Evening", replacementRange: NSRange(location: 0, length: 0))
+    editor.setSelectedRange(NSRange(location: 2, length: 3))
+    await store.loadDayReviewEvidence(date: store.selectedReviewDate)
+    host.layoutSubtreeIfNeeded()
+    #expect(note(in: host) === editor)
+    #expect(editor.selectedRange() == NSRange(location: 2, length: 3))
+    let updated = editor.convert(editor.bounds, to: host)
+    #expect(abs(updated.minX - initial.minX) < 1)
+    #expect(abs(updated.width - initial.width) < 1)
+  }
+
   @Test("A form for a day that is no longer selected writes nothing into the draft")
   func formForAnotherDay() async throws {
     _ = NSApplication.shared

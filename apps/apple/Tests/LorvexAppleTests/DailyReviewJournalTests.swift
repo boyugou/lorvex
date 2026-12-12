@@ -260,14 +260,15 @@ struct DailyReviewJournalTests {
     #expect(store.dailyReviewSummaryDraft == "Edited while loading")
   }
 
-  @Test("A quiet day centers the writer and shows a saved rating when it arrives")
-  func emptyDayAndLateRating() async throws {
+  @Test("A quiet day keeps the writer in its column and shows a saved rating when it arrives",
+    arguments: [820, 1100])
+  func emptyDayAndLateRating(width: Int) async throws {
     let core = try makeInMemoryCore()
     let store = AppStore(core: core)
     await store.refresh()
     let day = store.selectedReviewDate
     let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1100, height: 700),
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: CGFloat(width), height: 700),
       styleMask: [.borderless], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -276,7 +277,15 @@ struct DailyReviewJournalTests {
     let scroll = try #require(editor.enclosingScrollView)
     let frame = host.convert(scroll.bounds, from: scroll)
     #expect(frame.width < 660)
-    #expect(abs(frame.midX - host.bounds.midX) < 12)
+    if width == 820 {
+      #expect(abs(frame.midX - host.bounds.midX) < 12)
+    } else {
+      // Even on a quiet day, tomorrow's agenda occupies the right column.
+      // The first frame must already leave space for it.
+      #expect(frame.width > 540)
+      #expect(frame.minX > 30 && frame.minX < 90)
+      #expect(host.bounds.maxX - frame.maxX > 338)
+    }
 
     let rating = try await core.importDailyReview(date: day, summary: "", mood: 4,
       energyLevel: nil, wins: nil, blockers: nil, learnings: nil)

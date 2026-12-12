@@ -161,11 +161,11 @@ Rules that follow from the table:
   `.secondary` or `.tertiary` inside it compounds: a count beside the title
   would measure about 2.3:1 and a fold chevron about 1.3:1.
 
-- Review ratings offer five named choices. The Mac journal presents each scale
-  as a compact strip of words. On touch surfaces each choice also shows its
-  number. A checkmark and tint indicate the selection. Choosing it again
-  clears the rating. The layout adapts to translated labels and stacks at
-  large text sizes.
+- Review ratings offer five named choices. The Mac journal pairs each word
+  with an expression for mood or a battery level for energy. Touch surfaces
+  show the number. A checkmark and tint indicate the selection. Choosing it
+  again clears the rating. Both questions move above their choices together
+  when either scale needs the space or the reader uses large text.
 
 - A button that is a plain row in a `List` or `Form` states its color for the
   whole row, because SwiftUI colors the title from state it never applies to
@@ -637,6 +637,18 @@ Keep New List beside the section heading, within reach even for long lists.
 Show each collection in one line when the widest label and count fit. Otherwise
 move all four names below their icons. Compare the local sample captures in
 `.build/tasks/{before,first,final}`. Russian exposed mixed rows on the first pass.
+
+### 2026-12-11 · Daily journal on Mac
+
+Reserve the writing column before activity loads so the editor stays put.
+Use the evening landscape in the space beside the date. Keep the choice
+labels visible and show selection with a checkmark as well as color.
+See Apple's [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+guidance. Local sample captures in `.build/review/` compare `before` with `v2`
+(English) and `v2dark` (Simplified Chinese). At 1112 × 810 in German, the
+first pass wrapped just the energy scale. Compare `edge` and `edge2` to see
+how measuring the wider scale keeps the two rows aligned.
 
 ## 8. The calm page grammar
 

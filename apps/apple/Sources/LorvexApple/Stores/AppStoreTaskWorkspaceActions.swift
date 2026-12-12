@@ -112,6 +112,7 @@ extension AppStore {
       // Picking another list shows that list, not the previous scope's search.
       searchText = ""
       clearTaskWorkspaceBuckets()
+      if selection == .tasks { pendingQuickAddFocus = nil }
     }
     defaults.set(scopeID, forKey: Key.taskWorkspaceListScopeID)
     taskWorkspaceStorage.listScopeID = scopeID

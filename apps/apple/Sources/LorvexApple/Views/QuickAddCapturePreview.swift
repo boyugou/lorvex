@@ -2,14 +2,14 @@ import LorvexCore
 import SwiftUI
 
 extension AppStore {
-  /// The preview `QuickAddRow` shows under its field while the user types.
+  /// The preview `QuickAddRow` shows next to its field while the user types.
   /// Empty when the line carries no details, so a plain title shows nothing.
   func quickAddPreview(_ text: String) -> LorvexCapturePreview {
     LorvexCapturePreview(parse: captureParse(text), logicalDay: logicalTodayDateString)
   }
 }
 
-/// The line under the quick-add field: "Adds “Call the caterer”" followed by the
+/// The preview beside the quick-add field: "Adds “Call the caterer”" followed by the
 /// recognized details as tinted words, so the user sees what Return will create
 /// before pressing it. `showsTitle` is false where the title is already on
 /// screen, as in a command-palette row, leaving the words alone.
@@ -40,11 +40,24 @@ struct QuickAddPreviewLine: View {
 struct QuickAddCaptureOptions: View {
   let preview: LorvexCapturePreview
   @Binding var keepsOriginalTitle: Bool
+  var previewLimit: CGFloat? = nil
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       if !keepsOriginalTitle {
-        QuickAddPreviewLine(preview: preview)
+        let line = QuickAddPreviewLine(preview: preview)
+        if let previewLimit {
+          // Only the recognized words scroll. The field and the option
+          // to keep the literal title stay visible even for a long paste.
+          ViewThatFits(in: .vertical) {
+            line.fixedSize(horizontal: false, vertical: true)
+            ScrollView { line }
+          }
+          .frame(maxHeight: previewLimit)
+          .fixedSize(horizontal: false, vertical: true)
+        } else {
+          line
+        }
       }
       LorvexCaptureTitleToggle(keepsOriginalTitle: $keepsOriginalTitle)
     }

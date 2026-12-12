@@ -154,7 +154,7 @@ struct ContentView: View {
         Text(message)
       }
     }
-    .lorvexToast(message: store.toastMessage) {
+    .lorvexToast(message: store.toastMessage, edge: store.selection == .today ? .top : .bottom) {
       store.toastMessage = nil
     }
     .lorvexMilestoneCelebration(store.milestoneCelebration) {

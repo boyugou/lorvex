@@ -173,7 +173,10 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/App/LorvexPrimaryScenes.swift'), 'LorvexWindowID.quickCapture'),
     ('absent', ('file', 'Sources/LorvexApple/App/LorvexPrimaryScenes.swift'), 'LorvexQuickCaptureWindowView'),
     ('contains', ('file', 'Sources/LorvexApple/Views/QuickAddRow.swift'), 'var focusToken: Int? = nil'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/QuickAddRow.swift'), '.onChange(of: focusToken) { _, _ in isFocused = true }'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/QuickAddRow.swift'), '.onChange(of: focusToken, initial: true)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/QuickAddRow.swift'), 'claimFocus?(token, draft) == true'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/QuickAddRow.swift'), r'.focusedSceneValue(\.focusWindowQuickAdd, focusAtEnd)'),
+    ('contains', ('file', 'Sources/LorvexApple/App/LorvexAppCommands.swift'), 'if let focusWindowQuickAdd {'),
     # --- polishDocsDoNotCarryKnownStaleShellNotes ---
     ('absent', ('file', 'Sources/LorvexMobile/LorvexMobileStoreRootView.swift'), 'explicit refresh'),
     ('absent', ('file', 'Sources/LorvexMobile/LorvexMobileStoreRootView.swift'), 'third affordance was redundant'),

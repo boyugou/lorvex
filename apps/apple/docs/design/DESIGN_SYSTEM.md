@@ -21,6 +21,18 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Mac task entry
+
+The task field lives outside the scrolling rows. Today keeps the date
+and current work first, with the field at the bottom of the task column.
+Lists and Tasks keep the field below the title in both list and table views.
+Recognized details expand toward the rows, keeping the insertion point
+and Add button steady. Long previews scroll independently. Return and Add
+submit the same draft, and ⌘N focuses the active window's field.
+
+Checked December 12, 2026 against Apple's [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) guidance.
+
 ### App icon
 
 Use the original serif L on the light tile across the app and website.

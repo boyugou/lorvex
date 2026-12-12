@@ -2,12 +2,20 @@ import Foundation
 import LorvexCore
 
 extension AppStore {
-  /// Signal the inline quick-add row of the current task surface to claim
-  /// keyboard focus. ⌘N (the New Task command) calls this instead of opening
-  /// a popup window — every `QuickAddRow` observes `quickAddFocusToken` and
-  /// focuses its field when the value bumps.
+  /// Keep a single request for the surface the dispatcher navigated to.
+  /// A delayed mount or a later return to this page must not replay it.
   func requestQuickAddFocus() {
+    pendingQuickAddFocus = selection == .today
+      ? .today : taskWorkspaceListScopeID.map(InlineCaptureDestination.list) ?? .inbox
     quickAddFocusToken &+= 1
+  }
+
+  func claimQuickAddFocus(_ token: Int, draft: InlineCaptureDraft) -> Bool {
+    guard token == quickAddFocusToken, let destination = pendingQuickAddFocus,
+      inlineDraft(for: destination) === draft
+    else { return false }
+    pendingQuickAddFocus = nil
+    return true
   }
 
   /// Global quick capture from the command palette and the menu bar: get the

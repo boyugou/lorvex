@@ -44,6 +44,7 @@ struct TasksView: View {
       draft: store.inlineDraft(for: destination),
       placeholder: AppStore.quickAddPlaceholder(listName: selectedListScope?.displayName),
       focusToken: store.quickAddFocusToken,
+      claimFocus: store.claimQuickAddFocus,
       preview: store.quickAddPreview
     ) { text, keep in
       await store.createInlineTask(text, destination: destination, keepOriginalTitle: keep)
@@ -66,6 +67,10 @@ struct TasksView: View {
       )
 
       Divider()
+      WorkspaceReviewLane {
+        quickAdd
+          .padding(.bottom, LorvexDesign.Spacing.s)
+      }
 
       Group {
         if isInitialTaskWorkspaceLoad {
@@ -77,19 +82,14 @@ struct TasksView: View {
             }
           }
         } else if isTableMode {
-          VStack(spacing: 0) {
-            quickAdd
-              .padding(.bottom, LorvexDesign.Spacing.s)
-            TasksTableWorkspaceView(
-              store: store,
-              tasks: tableVisibleTaskPool,
-              sortOrder: $tableSortOrder,
-              selection: taskSelection
-            )
-          }
+          TasksTableWorkspaceView(
+            store: store,
+            tasks: tableVisibleTaskPool,
+            sortOrder: $tableSortOrder,
+            selection: taskSelection
+          )
         } else {
           WorkspaceReviewList(taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace)) {
-            quickAdd
             TaskOpenRows(
               tasks: visibleReviewQueueTasks,
               store: store,

@@ -88,6 +88,7 @@ struct MobileCalendarAllDayStrip: View {
   let columns: [CalendarGridDay]
   let logicalDay: String
   let gutterWidth: CGFloat
+  var pageWidth: CGFloat = 0
   /// Narrow columns: pills carry their title alone, in the compact block face.
   var isCompact = false
   let eventColor: (CalendarTimelineEvent) -> Color
@@ -98,6 +99,7 @@ struct MobileCalendarAllDayStrip: View {
   let onToggleTask: (LorvexTask) -> Void
   let onDropTask: (LorvexTaskRef, Date) -> Void
   @Environment(\.calendar) private var calendar
+  @Environment(\.locale) private var locale
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   /// ``LorvexDesign/CalendarMetrics/allDayStripMaxHeight``, scaled with the
   /// pills' text.
@@ -159,83 +161,118 @@ struct MobileCalendarAllDayStrip: View {
   }
 
   private func rows(hasContent: Bool) -> some View {
-    HStack(alignment: .top, spacing: 0) {
+    let spanRows = pageWidth > gutterWidth && columns.count > 1 ? MobileCalendarAllDaySpans.rows(in: columns) : []
+    let spansByColumn = spanRows.joined().reduce(into: [Int: Set<String>]()) { result, span in
+      for column in span.columns {
+        result[column, default: []].insert(span.event.id)
+      }
+    }
+    return HStack(alignment: .top, spacing: 0) {
       Text(Self.label)
         .font(LorvexDesign.Typography.tertiaryText).foregroundStyle(.secondary)
-        // Framed as the hour labels are, so the label ends where they end and
-        // a label that wraps ("весь / день") keeps each line against that
-        // edge. The strip's width stays the gutter's, so its day columns start
-        // where the grid's do.
         .multilineTextAlignment(.trailing)
         .frame(width: gutterWidth - MobileCalendarHourGutter.labelInset, alignment: .trailing)
         .frame(width: gutterWidth)
         .mobileCalendarPageReachability()
-      ForEach(columns) { day in
-        let isFree = day.allDayEvents.isEmpty && day.scheduledTasks.isEmpty
-        VStack(spacing: LorvexDesign.Spacing.xxs) {
-          ForEach(day.allDayEvents) { event in
-            allDayPill(
-              title: event.title, time: isCompact ? nil : event.pillTimeLabel(on: day.dayKey),
-              color: eventColor(event))
-              .onTapGesture { onTapEvent(event) }
-              .contextMenu {
-                if event.editable {
-                  Button {
-                    onTapEvent(event)
-                  } label: {
-                    Label(
-                      String(
-                        localized: "common.edit", defaultValue: "Edit", table: "Localizable",
-                        bundle: MobileL10n.bundle), systemImage: "pencil")
-                  }
-
-                  Button(role: .destructive) {
-                    deletion.request(event, on: day.dayKey)
-                  } label: {
-                    Label(
-                      String(
-                        localized: "common.delete", defaultValue: "Delete", table: "Localizable",
-                        bundle: MobileL10n.bundle), systemImage: "trash")
-                  }
-                }
-              }
-              .mobileCalendarEventDeletion(of: event, on: day.dayKey, deletion)
-              .accessibilityElement(children: .ignore)
-              .accessibilityAddTraits(.isButton)
-              .accessibilityLabel(
-                allDayEventAccessibilityLabel(event, namingDayOf: columns.count > 1 ? day : nil)
-              )
-              .accessibilityAction { onTapEvent(event) }
-          }
-          ForEach(day.scheduledTasks) { task in
-            allDayTaskPill(task, namingDayOf: columns.count > 1 ? day : nil)
+      VStack(spacing: LorvexDesign.Spacing.xxs) {
+        ForEach(spanRows.indices, id: \.self) { index in
+          spanRow(spanRows[index])
+        }
+        HStack(alignment: .top, spacing: 0) {
+          ForEach(Array(columns.enumerated()), id: \.element.id) { index, day in
+            dayCell(day, spannedIDs: spansByColumn[index, default: []])
           }
         }
-        .frame(maxWidth: .infinity, minHeight: cellMinHeight, alignment: .topLeading)
-        .padding(.horizontal, LorvexDesign.Spacing.xxs)
-        .contentShape(Rectangle())
-        .background {
-          if dropTargetedDay == day.date {
-            RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
-              .fill(LorvexDesign.Palette.accent.opacity(0.14))
-          }
-        }
-        .dropDestination(for: LorvexTaskRef.self) { refs, _ in
-          guard !refs.isEmpty else { return false }
-          for ref in refs {
-            onDropTask(ref, day.date)
-          }
-          return true
-        } isTargeted: { targeted in
-          dropTargetedDay = targeted ? day.date : (dropTargetedDay == day.date ? nil : dropTargetedDay)
-        }
-        // A day with nothing in it is only a drop target, which would stand
-        // as a nameless stop for VoiceOver.
-        .mobileCalendarPageReachability(hidden: isFree)
       }
     }
     .padding(.vertical, hasContent ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.xxs)
     .frame(minHeight: 24)
+  }
+
+  private func spanRow(_ spans: [MobileCalendarAllDaySpans.Span]) -> some View {
+    let dayWidth = (pageWidth - gutterWidth) / CGFloat(columns.count)
+    return HStack(spacing: 0) {
+      ForEach(Array(spans.enumerated()), id: \.element.id) { index, span in
+        let previousEnd = index == 0 ? 0 : spans[index - 1].columns.upperBound
+        Color.clear
+          .frame(width: CGFloat(span.columns.lowerBound - previousEnd) * dayWidth, height: 1)
+          .accessibilityHidden(true)
+        let first = columns[span.columns.lowerBound]
+        let last = columns[span.columns.upperBound - 1]
+        eventPill(span.event, on: first, through: last)
+          .mobileCalendarPageReachability()
+          .padding(.horizontal, LorvexDesign.Spacing.xxs)
+          .frame(width: CGFloat(span.columns.count) * dayWidth)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func dayCell(_ day: CalendarGridDay, spannedIDs: Set<String>) -> some View {
+    let dayEvents = day.allDayEvents.filter { !spannedIDs.contains($0.id) }
+    let isFree = dayEvents.isEmpty && day.scheduledTasks.isEmpty
+    let namingDay = columns.count > 1 ? day : nil
+    return VStack(spacing: LorvexDesign.Spacing.xxs) {
+      ForEach(dayEvents) { event in
+        eventPill(event, on: day)
+      }
+      ForEach(day.scheduledTasks) { task in
+        allDayTaskPill(task, namingDayOf: namingDay)
+      }
+    }
+    .frame(maxWidth: .infinity, minHeight: cellMinHeight, alignment: .topLeading)
+    .padding(.horizontal, LorvexDesign.Spacing.xxs)
+    .contentShape(Rectangle())
+    .background {
+      if dropTargetedDay == day.date {
+        RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+          .fill(LorvexDesign.Palette.accent.opacity(0.14))
+      }
+    }
+    .dropDestination(for: LorvexTaskRef.self) { refs, _ in
+      guard !refs.isEmpty else { return false }
+      for ref in refs {
+        onDropTask(ref, day.date)
+      }
+      return true
+    } isTargeted: { targeted in
+      dropTargetedDay = targeted ? day.date : (dropTargetedDay == day.date ? nil : dropTargetedDay)
+    }
+    // An empty column remains a drop target without a nameless VoiceOver stop.
+    .mobileCalendarPageReachability(hidden: isFree)
+  }
+
+  private func eventPill(_ event: CalendarTimelineEvent, on day: CalendarGridDay, through last: CalendarGridDay? = nil)
+    -> some View
+  {
+    allDayPill(
+      title: event.title, time: isCompact ? nil : event.pillTimeLabel(on: day.dayKey),
+      color: eventColor(event), compact: isCompact
+    )
+    .onTapGesture { onTapEvent(event) }
+    .contextMenu {
+      if event.editable {
+        Button {
+          onTapEvent(event)
+        } label: {
+          Label(
+            String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
+            systemImage: "pencil")
+        }
+        Button(role: .destructive) {
+          deletion.request(event, on: day.dayKey)
+        } label: {
+          Label(
+            String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle),
+            systemImage: "trash")
+        }
+      }
+    }
+    .mobileCalendarEventDeletion(of: event, on: day.dayKey, deletion)
+    .accessibilityElement(children: .ignore)
+    .accessibilityAddTraits(.isButton)
+    .accessibilityLabel(allDayEventAccessibilityLabel(event, on: day, through: last))
+    .accessibilityAction { onTapEvent(event) }
   }
 
   /// A task in the all-day strip speaks the timed blocks' task vocabulary,
@@ -315,10 +352,10 @@ struct MobileCalendarAllDayStrip: View {
 
   /// An event's pill in the all-day strip: the title, followed by `time`
   /// where the width allows (``LorvexCalendarStripLabel``).
-  private func allDayPill(title: String, time: String?, color: Color) -> some View {
+  private func allDayPill(title: String, time: String?, color: Color, compact: Bool) -> some View {
     LorvexCalendarStripLabel(title: title, time: time)
-      .font(isCompact ? LorvexDesign.CalendarMetrics.compactBlockText : LorvexDesign.Typography.tertiaryText)
-      .padding(.horizontal, isCompact ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.sm)
+      .font(compact ? LorvexDesign.CalendarMetrics.compactBlockText : LorvexDesign.Typography.tertiaryText)
+      .padding(.horizontal, compact ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.sm)
       .padding(.vertical, LorvexDesign.Spacing.xxs)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(color.opacity(0.18), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
@@ -331,7 +368,7 @@ struct MobileCalendarAllDayStrip: View {
   /// An all-day event reads as one ("All day event Offsite"); a timed event of
   /// a day or more, which the strip also holds, reads with its span.
   private func allDayEventAccessibilityLabel(
-    _ event: CalendarTimelineEvent, namingDayOf day: CalendarGridDay?
+    _ event: CalendarTimelineEvent, on day: CalendarGridDay, through last: CalendarGridDay?
   ) -> String {
     let label =
       event.allDay
@@ -341,7 +378,18 @@ struct MobileCalendarAllDayStrip: View {
           table: "Localizable", bundle: MobileL10n.bundle),
         event.title)
       : calendarEventAccessibilityLabel(event)
-    return MobileCalendarBlockLabel.appendingDay(label, of: day?.date, calendar: calendar)
+    if let last {
+      let formatter = DateIntervalFormatter()
+      formatter.calendar = calendar
+      formatter.locale = locale
+      formatter.timeZone = calendar.timeZone
+      formatter.dateStyle = .medium
+      formatter.timeStyle = .none
+      let start = PlannedDayBridge.displayDate(forLogicalDay: event.startDate, timeZone: calendar.timeZone) ?? day.date
+      let end = PlannedDayBridge.displayDate(forLogicalDay: event.lastOccupiedDay, timeZone: calendar.timeZone) ?? last.date
+      return [label, formatter.string(from: start, to: end)].joined(separator: ", ")
+    }
+    return MobileCalendarBlockLabel.appendingDay(label, of: columns.count > 1 ? day.date : nil, calendar: calendar)
   }
 }
 

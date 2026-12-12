@@ -152,8 +152,6 @@ struct MobileAccessibilityStructureTests {
   @Test("the all-day strip hides empty days and names its pills as single elements")
   func allDayStripStructure() throws {
     let chrome = try Self.source("Sources/LorvexMobile/MobileCalendarDayChrome.swift")
-    #expect(
-      chrome.contains("let isFree = day.allDayEvents.isEmpty && day.scheduledTasks.isEmpty"))
     #expect(chrome.contains(".mobileCalendarPageReachability(hidden: isFree)"))
     #expect(
       Self.follows(

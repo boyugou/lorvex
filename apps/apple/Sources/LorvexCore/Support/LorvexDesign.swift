@@ -205,8 +205,8 @@ public enum LorvexDesign {
     public static let tightBlockHeight: CGFloat = 16
 
     /// Lane width below which a timed block goes compact: its title alone
-    /// (`LorvexCalendarCompactBlockTitle`), wrapping as far as the block is
-    /// tall, with no time line and no completion ring. A seven-day week on a
+    /// (`LorvexCalendarCompactBlockTitle`), with up to three lines that fit
+    /// the block, with no time line and no completion ring. A seven-day week on a
     /// phone gives each day about 44pt, and a Mac week of three overlapping
     /// blocks in a 1440pt window about 54pt a lane, where a title beside a
     /// ring or over a time keeps only a letter or two.

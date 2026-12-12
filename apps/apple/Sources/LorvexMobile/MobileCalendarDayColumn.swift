@@ -130,6 +130,7 @@ struct MobileCalendarDayColumn: View {
           columns: columns,
           logicalDay: productClock.logicalDay,
           gutterWidth: gutter,
+          pageWidth: pageWidth,
           isCompact: hasNarrowColumns(gutter: gutter),
           eventColor: eventColor,
           onTapEvent: onTapEvent,

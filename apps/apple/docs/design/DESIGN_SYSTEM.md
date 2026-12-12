@@ -520,7 +520,12 @@ that hides two items behind an extra hover.
   on the Tasks home. Today is the calm page; on iPhone its day strip opens the
   schedule as a sheet, and at regular width (iPad) the page keeps a readable
   column with the schedule standing beside it as a pane. Other screens lay
-  the same components out for the width, never a stretched phone.
+  the same components out for the width, never a stretched phone. A compact
+  calendar block measures its title before falling back to a more indicator.
+  It can wrap up to three lines, shortening a single overwide word without
+  hiding the rest of the title. In the mobile all-day strip, one continuous
+  occurrence spans its visible day columns. Separate occurrences and scheduled
+  tasks keep their own entries.
 - **Right-to-left languages and numbers.** Every surface lays out mirrored
   under Arabic, so anything that points uses the semantic `forward` /
   `backward` SF Symbols (`chevron.forward`, `arrow.forward.to.line`,

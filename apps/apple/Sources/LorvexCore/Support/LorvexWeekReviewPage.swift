@@ -146,8 +146,8 @@ public struct LorvexWeekReviewPage: View {
   public var weekAhead: (days: [LorvexAgendaDay], words: LorvexReviewWeekAhead.Words)?
   private let openEvent: ((CalendarTimelineEvent) -> Void)?
   private let eventPreview: LorvexReviewWeekAhead.EventPreview?
-  /// The finished count of each of the week's days, drawn under the sentence
-  /// once anything was finished; nil while it loads.
+  /// Counts load independently. The date buttons also work while waiting for
+  /// the read and during weeks with no activity.
   public var shape: (shape: LorvexWeekShape, words: LorvexWeekShapeStrip.Words)?
 
   public struct FollowUp {
@@ -222,7 +222,8 @@ public struct LorvexWeekReviewPage: View {
   }
 
   public var body: some View {
-    let hasJournalOrCompletions = !days.isEmpty || !review.topCompleted.isEmpty || (shape?.shape.peak ?? 0) > 0
+    let week = review.navigationWeek(counts: shape?.shape)
+    let hasJournalOrCompletions = week != nil || !days.isEmpty || !review.topCompleted.isEmpty
     let hasPlans = words.decision != nil || !pastDue.isEmpty || !otherPushed.isEmpty
       || weekAhead?.days.contains { !$0.tasks.isEmpty || !$0.events.isEmpty } == true
     let sideBySide = availableWidth >= 920 && typeSize < .xxLarge && hasJournalOrCompletions && hasPlans
@@ -234,8 +235,16 @@ public struct LorvexWeekReviewPage: View {
       if sideBySide { Divider() }
       layout {
         if hasJournalOrCompletions {
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xl) { retrospective }
-            .frame(maxWidth: .infinity, alignment: .leading)
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
+            if let week {
+              LorvexWeekShapeStrip(
+                shape: week, words: shape?.words ?? .init(label: words.daysLabel, dayCount: { day, _ in day }),
+                today: currentWeekEnding, journalDates: Set(days.map(\.date)),
+                daysLabel: words.daysLabel, reserveBars: review.completedThisWeek > 0, openDay: openDay)
+            }
+            retrospective
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
         if hasPlans || weekAhead != nil || words.somedayLine != nil {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xl) { planning }
@@ -350,9 +359,6 @@ public struct LorvexWeekReviewPage: View {
           #endif
         }
       }
-    }
-    if let shape, shape.shape.peak > 0 {
-      LorvexWeekShapeStrip(shape: shape.shape, words: shape.words, openDay: openDay)
     }
     if !review.topCompleted.isEmpty {
       LorvexReviewMovedList(

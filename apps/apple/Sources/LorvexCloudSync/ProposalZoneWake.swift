@@ -33,9 +33,7 @@
       let id = ProposalZoneWake.identifier(scope: scope)
       try await checkAccount()
       do {
-        let existing = try await database.subscription(for: id)
-        try await checkAccount()
-        try validateWake(existing)
+        try await verifyWakeSubscription()
         return
       } catch let error as CKError where error.code == .unknownItem {}
       let subscription = CKRecordZoneSubscription(zoneID: zoneID, subscriptionID: id)
@@ -44,10 +42,15 @@
       subscription.notificationInfo = info
       try await checkAccount()
       _ = try await database.save(subscription)
+      try await verifyWakeSubscription()
+    }
+
+    /// A receiver must never create a missing zone or subscription.
+    func verifyWakeSubscription() async throws {
       try await checkAccount()
-      let saved = try await database.subscription(for: id)
+      let existing = try await database.subscription(for: ProposalZoneWake.identifier(scope: scope))
       try await checkAccount()
-      try validateWake(saved)
+      try validateWake(existing)
     }
 
     private func validateWake(_ subscription: CKSubscription) throws {

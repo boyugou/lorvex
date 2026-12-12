@@ -98,7 +98,7 @@ import LorvexSystemIntents
         registerLorvexNotificationCategories(center, titles: MobileTaskReminderStrings.actionTitles)
       #endif
 
-      #if canImport(MetricKit)
+      #if canImport(MetricKit) && !LORVEX_PROPOSAL_QA
         // Persist MetricKit crash/hang/CPU/disk diagnostics to the `error_logs`
         // ring so the Settings diagnostics feed can surface them read-only.
         MetricKitDiagnosticsSubscriber.register()
@@ -239,11 +239,15 @@ import LorvexSystemIntents
             return
           }
         #endif
+        #if LORVEX_PROPOSAL_QA && DEBUG
+          return
+        #else
         if action == UNNotificationDefaultActionIdentifier {
           if let url { UIApplication.shared.open(url, options: [:], completionHandler: nil) }
           return
         }
         await Self.respond(action: action, task: task, title: title)
+        #endif
       }
     }
 

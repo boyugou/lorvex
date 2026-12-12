@@ -36,8 +36,8 @@ The signed Mac development probe below uses the same
 `SharedSuggestionReview` session as the mobile editor. It confirms that
 a fresh receiver sees the latest revision and the source imports one
 task after acceptance. This checks the receiver against CloudKit on Mac.
-The iOS build has no live shared CloudKit session or remote delivery for
-proposals. Those remain separate release criteria below.
+The ordinary iOS app has no live shared CloudKit session for proposals.
+Only the separate development receiver below can connect to a QA zone.
 
 ## Local notification experiment
 
@@ -72,9 +72,9 @@ visible system previews, an explicit choice to show titles and a short undated t
 Inbox with no hidden fields. Both the receiver and the commit path recheck
 the decision. Revoking alerts removes pending and delivered requests.
 
-Only the simulator launch fixture enables this experiment. Shipping still
-requires a live mobile account and zone resolver, notification preferences,
-real background discovery and verification with physical devices.
+The ordinary app enables this experiment only in the simulator fixture.
+Shipping still requires a production record contract, notification
+preferences and verification of remote delivery on physical devices.
 
 ## Silent change discovery in development
 
@@ -106,8 +106,7 @@ fixture as above.
 The simulator rejected an actual content-available-only `simctl push`
 with UNError 1401. The delegate fixture tests processing after delivery,
 not APNs transport or a suspended physical device. A live subscription on
-the signed Mac and an injected hint on iOS are separate checks. The mobile
-CloudKit session is still not enabled.
+the signed Mac and an injected hint on iOS are separate checks.
 
 ## Reopening a receiver
 
@@ -129,8 +128,8 @@ The signed Mac Development probe now closes a disk receiver after reading
 a revised proposal. It reopens the database, reconstructs the same receiver
 against the authenticated zone, accepts once, verifies one task, and
 verifies revocation prevents reconnecting. The December 12 run passed
-and removed the temporary zone. The mobile experiment can reopen only a
-synthetic simulator receiver. It has no background CloudKit connection.
+and removed the temporary zone. A later test used two separately signed
+processes with independent connections, described below.
 A background action arriving during an activation refresh waits for that
 refresh and rechecks the active session and ticket before acting.
 A cold launch has to fetch the authorized offer again. It cannot queue
@@ -208,6 +207,65 @@ reproduce this race. The experiment did not use a live iCloud account.
 The default boundary is covered by `TaskProposalSyncBoundaryTests`, including
 full resync, revision, withdrawal and dismissal. Sharing the ledger as a
 preference would both expose local data and preserve the race.
+
+## Pairing an independent receiver
+
+Use a private CloudKit **Development** container and original sample data
+only. The publisher owns its random temporary zone and subscription.
+The second installation needs only the run UUID. An explicit pair checks
+the signed-in account, the existing atomic private zone and the server's
+silent subscription before writing any local grant. A relaunch opens a
+device-only database in the test app's Caches directory. It checks the
+account and zone scope before looking up the zone, then verifies the
+subscription again on first use. Caches can be purged. A missing grant
+requires another explicit pairing. The ordinary app has no pairing UI.
+
+1. Launch the signed Debug Mac app with `--pair-shared-proposals` from a
+   terminal with stdin attached. Wait for the pairing UUID.
+2. On a second installation use the receiver below. Pair before publishing
+   and verify the initial empty inbox. For the desktop process test,
+   launch the separately signed macOS build of **LorvexMobileApp** with
+   `--proposal-peer UUID pair`. It exits after the baseline. Both binaries
+   must carry the Development iCloud entitlement.
+3. Enter `publish` on the Mac. For a device test, first background the
+   receiver and observe whether a notification arrives. Open the app to
+   check catch-up if needed. For the separate-process test, start a fresh
+   LorvexMobileApp process with `--proposal-peer UUID accept` or
+   `--proposal-peer UUID decline`. It reopens the original store and drives
+   the same mobile review action. Use `--proposal-peer UUID revoke` or
+   Disconnect when finished.
+4. After the receiver confirms its choice, enter `finish` on the Mac.
+   The sender checks the outcome, its own task count, and the absence of
+   pending offers. Each prompt has a five-minute timeout. Check that the
+   subscription and temporary zone were removed, including on failure.
+
+On December 12 the two-process test passed in separate runs for accepting
+and declining. Each used a fresh zone. Both peers ran on one Mac. This
+exercises actual server writes and independent cold reads. It does not
+exercise physical-device APNs delivery.
+
+### Separate iOS development app
+
+Generate from `apps/apple` using a different project directory from the
+normal build. Build only the receiver scheme in Debug.
+
+```sh
+dir="$PWD/dist/xcode-QAReceiver"
+mkdir -p "$dir"
+xcodegen --spec "$PWD/Config/XcodeGen/proposal-qa.yml" --project "$dir" --project-root "$PWD"
+source script/lib_xcode_package_lock.sh
+seed_xcode_package_lock "$PWD" "$dir/LorvexAppleNative.xcodeproj"
+```
+
+The `LorvexProposalReceiver` scheme uses `com.lorvex.apple.proposalqa`.
+It has no App Group entitlement, normal app bootstrap, Watch app or widget.
+The scheme requires a development provisioning profile for this separate
+identifier with push and access to the same iCloud container for a physical
+device. Check the signed entitlements before use. Never reuse the installed
+app's bundle identifier. Launch with `-lorvexProposalRun UUID`. Choose
+whether to allow sample alerts. System relaunch uses the saved run UUID
+and requires the original receiver grant. Pairing a different run uses
+a separate store. The actual user-facing review sheet is shared with Tasks.
 
 ## Development experiment with independent stores
 

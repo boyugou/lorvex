@@ -11,6 +11,7 @@ public final class MobileStore {
   public internal(set) var snapshot: MobileHomeSnapshot
   #if DEBUG
     var sharedReview: SharedSuggestionReview?
+    @ObservationIgnored var reopenReview: (() throws -> SharedSuggestionReview?)?
     var sharedReviewItems: [SharedSuggestionReview.Item] = []
     @ObservationIgnored lazy var suggestionAlerts = MobileSuggestionAlerts(defaults: defaults)
     var suggestionAlertMode: MobileSuggestionAlerts.Mode = .off {

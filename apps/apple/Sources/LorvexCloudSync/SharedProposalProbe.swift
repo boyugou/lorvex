@@ -10,7 +10,8 @@
   public enum SharedProposalProbe {
     @MainActor
     public static func runIfRequested() {
-      guard CommandLine.arguments.contains("--probe-shared-proposals") else { return }
+      let paired = CommandLine.arguments.contains("--pair-shared-proposals")
+      guard paired || CommandLine.arguments.contains("--probe-shared-proposals") else { return }
       guard let task = SecTaskCreateFromSelf(nil),
         SecTaskCopyValueForEntitlement(
           task, "com.apple.developer.icloud-container-environment" as CFString, nil) as? String == "Development"
@@ -20,7 +21,7 @@
       }
       Task {
         do {
-          try await run()
+          try await run(paired: paired)
           print("Proposal probe passed. Temporary zone removed.")
           exit(0)
         } catch {
@@ -34,11 +35,12 @@
       exit(1)
     }
 
-    private static func run() async throws {
+    private static func run(paired: Bool) async throws {
       let identity = CloudKitUserRecordAccountIdentifier()
       guard let account = await identity.currentAccountIdentifier() else { throw ProposalCommitError.accountChanged }
       let database = CKContainer(identifier: LorvexProductMetadata.cloudKitContainerIdentifier).privateCloudDatabase
-      let zone = CKRecordZone(zoneName: "LorvexProposalQA-" + UUID().uuidString)
+      let run = UUID()
+      let zone = CKRecordZone(zoneName: "LorvexProposalQA-" + run.uuidString)
       print("Testing in disposable zone \(zone.zoneID.zoneName)")
       do {
         let saved = try await database.save(zone)
@@ -47,7 +49,11 @@
           try await transport.ensureWakeSubscription()
           try await transport.ensureWakeSubscription()
           print("Verified silent private-zone subscription and reuse.")
-          try await exercise(transport)
+          if paired {
+            try await exercisePeer(run, in: transport)
+          } else {
+            try await exercise(transport)
+          }
         } catch {
           try await transport.removeWakeSubscription()
           throw error

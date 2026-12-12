@@ -29,9 +29,11 @@
       self.accountID = accountID
     }
 
-    var scope: String {
+    static func scope(accountID: String, zoneID: CKRecordZone.ID) -> String {
       CloudSyncEnvelopeRecord.recordName(entityType: "proposal-zone", entityId: "\(accountID):\(zoneID.zoneName)")
     }
+
+    var scope: String { Self.scope(accountID: accountID, zoneID: zoneID) }
 
     func checkAccount() async throws {
       guard await account.currentAccountIdentifier() == accountID else { throw ProposalCommitError.accountChanged }

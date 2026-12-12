@@ -75,8 +75,18 @@ struct CalendarWorkspaceView: View {
     .onAppear {
       if toolbarLayout.isRetired { toolbarLayout = WorkspaceToolbarLayout(workspace: .calendar) }
       toolbarLayout.calendarMode = $mode
+      #if DEBUG
+        if LorvexUIPreview.isActive && CommandLine.arguments.contains("-uiPreviewResponse") {
+          LorvexUIPreview.responseRail = planRailVisibility
+        }
+      #endif
     }
-    .onDisappear { toolbarLayout.retire() }
+    .onDisappear {
+      toolbarLayout.retire()
+      #if DEBUG
+        if LorvexUIPreview.isActive { LorvexUIPreview.responseRail = nil }
+      #endif
+    }
     .focusedSceneValue(
       \.lorvexCalendarCommandContext,
       LorvexCalendarCommandContext(

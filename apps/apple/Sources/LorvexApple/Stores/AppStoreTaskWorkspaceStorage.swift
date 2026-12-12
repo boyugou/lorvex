@@ -1,4 +1,5 @@
 import LorvexCore
+import Observation
 
 /// Section discriminator for the macOS Tasks workspace. Sections mostly map to
 /// a task status, but two lanes are not statuses: `deferred` (deferral pushes
@@ -44,7 +45,9 @@ enum TaskWorkspaceSection: Sendable, Equatable, CaseIterable {
   }
 }
 
-struct AppStoreTaskWorkspaceStorage {
+@MainActor
+@Observable
+final class AppStoreTaskWorkspaceStorage {
   var openTasks: [LorvexTask] = []
   var deferredTasks: [LorvexTask] = []
   var scheduledTasks: [LorvexTask] = []

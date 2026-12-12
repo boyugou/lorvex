@@ -187,7 +187,7 @@ public enum LorvexDayPhrase {
 /// in the past. `nil` when `logicalDay` is not a parseable `yyyy-MM-dd`.
 public func lorvexDayOffset(from logicalDay: String, to date: Date) -> Int? {
   guard let start = LorvexDateFormatters.ymdUTC.date(from: logicalDay) else { return nil }
-  let day = LorvexDateFormatters.ymdUTC.string(from: date)
-  guard let end = LorvexDateFormatters.ymdUTC.date(from: day) else { return nil }
-  return Int((end.timeIntervalSince(start) / 86_400).rounded())
+  // The day key starts at UTC midnight. Floor so even one second before
+  // midnight counts as the previous day, without a formatter round trip.
+  return Int(exactly: (date.timeIntervalSince(start) / 86_400).rounded(.down))
 }

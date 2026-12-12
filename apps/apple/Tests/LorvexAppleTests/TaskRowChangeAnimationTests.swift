@@ -50,8 +50,9 @@ struct TaskRowChangeAnimationTests {
   }
 
   @Test("Only a refresh of the loaded search animates the workspace's sections")
+  @MainActor
   func onlyARefreshOfTheLoadedSearchAnimates() {
-    var storage = AppStoreTaskWorkspaceStorage()
+    let storage = AppStoreTaskWorkspaceStorage()
     storage.openTasks = Self.tasks(0..<5)
     let refreshed = [Self.tasks(1..<5), [], [], Self.tasks(0..<1), [], []]
 

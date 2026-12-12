@@ -107,6 +107,37 @@ person living with the app, and then a decision.
   use inert system destinations. The widget still reads the same workspace
   revision, and Today reads full completed tasks for its Done list.
 
+  Mac workspaces ([#84](https://github.com/boyugou/lorvex/issues/84),
+  2026-12-11). From `apps/apple`, run `swift run LorvexApple --ui-preview
+  -uiPreviewTour -uiPreviewResponse -lorvexSeedStressData -uiPreviewAppearance
+  light -AppleLanguages "(en)" -AppleLocale en_US`. The debug tour uses a
+  background window and an in-memory workspace. Each sample includes the
+  action, any awaited refresh and 650 ms to settle. It reports main-thread CPU
+  and the largest gap between main-queue timer ticks (4 ms nominal), both
+  in ms. The gap includes scheduling delays. Measure visible frames and input
+  latency separately on an optimized build.
+
+  On M4 Pro, macOS 27.2.1, 23 tasks on Today, medians of rounds 2–6
+  against a4dc9bf9 with the same probes, before and after field-level
+  observation, numeric clock formatting and lazy Today rows:
+
+  | Action | CPU (ms) | Largest gap (ms) |
+  | --- | ---: | ---: |
+  | Calendar | 670 → 486 | 521 → 369 |
+  | Show unplanned tasks | 145 → 92 | 92 → 47 |
+  | Hide unplanned tasks | 48 → 43 | 46 → 40 |
+  | All Tasks | 525 → 305 | 315 → 282 |
+  | Review | 332 → 291 | 131 → 186 |
+  | Habits | 366 → 352 | 261 → 239 |
+  | Today | 696 → 453 | 447 → 310 |
+  | Complete | 1,335 → 690 | 166 → 92 |
+  | Reopen | 1,188 → 637 | 144 → 92 |
+
+  Quick Add grows the list after all other trials (602 ms CPU, 86 ms gap,
+  no baseline). Follow up on the longer median gap entering Review and
+  measure navigation, panel motion and task changes in the foreground with
+  system integrations enabled before closing the issue.
+
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;
   `script/ios_sim_responsiveness.sh --optimized`). Launch takes a median

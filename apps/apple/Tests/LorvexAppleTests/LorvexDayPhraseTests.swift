@@ -18,6 +18,16 @@ struct LorvexDayPhraseTests {
     LorvexDayPhrase.phrase(for: try day(ymd), logicalDay: logicalDay, position: position, locale: locale)
   }
 
+  @Test func dayOffsetsUseUTCMidnightInBothDirections() throws {
+    let leapDay = "2024-02-29"
+    let midnight = try day(leapDay)
+    for (seconds, expected) in [(-86_401, -2), (-1, -1), (0, 0), (86_399, 0), (86_400, 1)] {
+      let instant = midnight.addingTimeInterval(Double(seconds))
+      #expect(lorvexDayOffset(from: leapDay, to: instant) == expected)
+    }
+    #expect(lorvexDayOffset(from: leapDay, to: Date(timeIntervalSinceReferenceDate: .infinity)) == nil)
+  }
+
   @Test func aRelativeDayIsCapitalizedOnlyWhereItOpensTheSentence() throws {
     #expect(try phrase("2026-09-21", .leading) == "Yesterday")
     #expect(try phrase("2026-09-21", .inline) == "yesterday")

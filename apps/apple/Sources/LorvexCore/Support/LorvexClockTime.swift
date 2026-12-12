@@ -16,12 +16,18 @@ public func lorvexClockTimeLabel(_ hourMinute: String) -> String {
   return LorvexDateFormatters.clockTime(date)
 }
 
-/// Locale-aware clock label for a minutes-since-midnight value, through
-/// ``lorvexClockTimeLabel(_:)``. Values outside one day wrap onto the clock, so
-/// 1440 (a block ending at midnight) reads as "12:00 AM".
-public func lorvexClockTimeLabel(minutes: Int) -> String {
+/// Minutes on a clock have no date or zone. Keep both ends on the same
+/// UTC day so a range never encounters a daylight-saving transition and
+/// drawing a grid needs no string parsing for numeric times.
+private func clockReferenceDate(_ minutes: Int) -> Date {
   let wrapped = ((minutes % 1440) + 1440) % 1440
-  return lorvexClockTimeLabel(String(format: "%02d:%02d", wrapped / 60, wrapped % 60))
+  return Date(timeIntervalSinceReferenceDate: Double(wrapped * 60))
+}
+
+/// Locale-aware clock label for a minutes-since-midnight value. Values outside
+/// one day wrap onto the clock, so 1440 reads as midnight.
+public func lorvexClockTimeLabel(minutes: Int) -> String {
+  LorvexDateFormatters.clockTime(clockReferenceDate(minutes), timeZone: .gmt)
 }
 
 /// Locale-aware label for a span between two minutes-since-midnight values
@@ -38,29 +44,27 @@ public func lorvexClockTimeLabel(minutes: Int) -> String {
 public func lorvexClockRangeLabel(
   startMinutes: Int, endMinutes: Int, locale: Locale = LorvexClockFormat.displayLocale
 ) -> String {
-  func date(_ minutes: Int) -> Date? {
-    let wrapped = ((minutes % 1440) + 1440) % 1440
-    return LorvexDateFormatters.hourMinute.date(from: String(format: "%02d:%02d", wrapped / 60, wrapped % 60))
-  }
-  func label(_ minutes: Int) -> String {
-    date(minutes).map { LorvexDateFormatters.clockTime($0, locale: locale) } ?? lorvexClockTimeLabel(minutes: minutes)
+  let start = clockReferenceDate(startMinutes)
+  let end = clockReferenceDate(endMinutes)
+  func label(_ instant: Date) -> String {
+    LorvexDateFormatters.clockTime(instant, timeZone: .gmt, locale: locale)
   }
   let isJapanese = locale.language.languageCode == .japanese
-  guard (0..<1440).contains(startMinutes), endMinutes > startMinutes, endMinutes < 1440,
-    let start = date(startMinutes), let end = date(endMinutes), start < end
-  else {
-    return "\(label(startMinutes))\(isJapanese ? "～" : " – ")\(label(endMinutes))"
+  guard (0..<1440).contains(startMinutes), endMinutes > startMinutes, endMinutes < 1440 else {
+    return "\(label(start))\(isJapanese ? "～" : " – ")\(label(end))"
   }
   guard isJapanese else {
-    return (start..<end).formatted(Date.IntervalFormatStyle(time: .shortened, locale: locale))
+    var style = Date.IntervalFormatStyle(time: .shortened, locale: locale)
+    style.timeZone = .gmt
+    return (start..<end).formatted(style)
   }
   let isTwelveHour = [.oneToTwelve, .zeroToEleven].contains(locale.hourCycle)
   guard isTwelveHour, (startMinutes < 720) == (endMinutes < 720) else {
-    return "\(label(startMinutes))～\(label(endMinutes))"
+    return "\(label(start))～\(label(end))"
   }
   var withoutPeriod = Date.FormatStyle(locale: locale).hour(.defaultDigits(amPM: .omitted)).minute()
-  withoutPeriod.timeZone = LorvexDateFormatters.hourMinute.timeZone
-  return "\(label(startMinutes))～\(end.formatted(withoutPeriod))"
+  withoutPeriod.timeZone = .gmt
+  return "\(label(start))～\(end.formatted(withoutPeriod))"
 }
 
 /// Locale-aware label for an event's stored `HH:MM` start and end: the span

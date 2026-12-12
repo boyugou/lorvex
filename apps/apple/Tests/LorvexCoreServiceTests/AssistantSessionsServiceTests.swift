@@ -38,6 +38,20 @@ struct AssistantSessionsServiceTests {
     #expect(try await service.loadAssistantSessions().map(\.clientName) == ["claude-ai"])
   }
 
+  @Test("one client can use several modes without masking its earlier full access")
+  func recordedAccess() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let before = try Self.syncFootprint(service)
+    for access in [AssistantAccess.standard, .proposalsOnly, .tasksAndProposals] {
+      try await service.recordAssistantActivity(
+        clientName: "qa", clientTitle: nil, clientVersion: nil, access: access)
+    }
+    let sessions = try await service.loadAssistantSessions()
+    #expect(sessions.map(\.access) == [.tasksAndProposals, .proposalsOnly, .standard])
+    #expect(Set(sessions.map(\.id)).count == 3)
+    #expect(try Self.syncFootprint(service) == before)
+  }
+
   @Test("known clients show their product name, others their title or identifier")
   func displayNames() {
     func record(_ name: String, title: String?) -> AssistantSessionRecord {

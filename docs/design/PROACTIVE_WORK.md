@@ -88,8 +88,21 @@ The external client needs its own authorization and scheduler. Lorvex does
 not monitor sources. The helper offers a typed draft. It has no accept
 operation. [Proposals-only mode](../../apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
 gates the catalog and direct dispatch for a separately configured helper.
-It permits clock context, proposals, revisions and withdrawal of pending drafts with a receipt. A standard client
-can still use ordinary write tools. The launcher, other clients and any
+Mac Settings defaults to that mode when preparing a new connection. It permits
+clock context, proposals, revisions and withdrawal of pending drafts with
+a receipt. For example, an assistant following one workshop thread can
+retire its own draft when the room is booked. It cannot independently
+discover that the person already made a task for that booking.
+
+The second mode allows reading **all** tasks for reconciliation and
+proposing deadline changes. This is a significant privacy tradeoff.
+If someone grants access to one thread, do not infer consent to read all
+tasks. A genuinely project-scoped watch would need a narrower capability.
+The connection history shows the observed mode for each recent client on
+this Mac. It can reveal unexpected broad access. It cannot certify coverage,
+stop a schedule or prove which client made a change.
+
+A standard client can still use ordinary write tools. The launcher, other clients and any
 shell access remain outside this boundary.
 
 - The main decision is whether the idea is useful. Show the title, a brief
@@ -181,15 +194,36 @@ the title, show a technical tool call as a reason, or suggest an undo
 for an external effect such as a sent invitation. Task creation, event
 changes and batch jobs are outside this first Mac review surface.
 
+## Design test for a future watch
+
+Try one request, “Follow the workshop thread until Friday. Catch anything
+I promise to send.” The person should be able to leave for the week.
+Use this sequence to test what actually earns a place on their return.
+
+| What happens | What the person should see |
+| --- | --- |
+| The assistant connects but has never checked the thread | Setup pending. Never claim the thread is covered. |
+| Ten people discuss possible dates | No task. A successful check belongs in the watch details. |
+| I agree to send slides every Wednesday from January | One editable series. Show the first day, cadence, reason and destination before commitment. |
+| I change my mind about the first date while the assistant also revises it | Keep my draft. Show the newer evidence separately and let me decide. |
+| I send this week's slides myself | Suppress the redundant follow-up. Preserve future Wednesdays. Never infer that the whole series is over. |
+| Source access fails before Friday | Show when coverage stopped and how to resume. One interruption matters more than a stream of stale drafts. |
+| Friday arrives | Stop checking. Preserve accepted work. Future Wednesdays on the calendar do not extend access to the thread. |
+
+A connection setting can enforce which tools one helper offers. An actual
+watch needs a source, an accountable runner and evidence of a successful
+check. Keep these controls separate. This table describes the experience
+to test, including behaviors the external runner and Lorvex do not yet share.
+
 ## What a longer-running agent still needs
 
 1. **Changes beyond a standalone deadline.** Distinguish a single
    occurrence from a series before changing recurring work. A cancelled
    event might remove one step without cancelling the entire task.
    Consider those consequences before offering a broader change.
-2. **Narrow authority.** Make the limited launcher option discoverable
-   in setup. If a client needs to reconcile existing work, design a
-   scoped lookup with pause and revocation per source. A repeating approval
+2. **Narrow authority.** The setup choices cover one helper process.
+   Design a lookup scoped to one project with pause and revocation
+   per source, so reconciliation need not expose unrelated tasks. A repeating approval
    applies to that series only. Repeated acceptance must never silently
    grant write authority.
 3. **Make corrections meaningful.** Distinguish “already done” from

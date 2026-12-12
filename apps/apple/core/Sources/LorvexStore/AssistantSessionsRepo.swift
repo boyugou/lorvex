@@ -15,12 +15,16 @@ public struct AssistantSessionRow: Codable, Equatable, Sendable {
   /// sync timestamp (`YYYY-MM-DDTHH:MM:SS.mmmZ`).
   public var lastActiveAt: String
 
+  /// Absent on records from older helpers.
+  public var access: String?
+
   enum CodingKeys: String, CodingKey {
-    case name, title, version
+    case name, title, version, access
     case lastActiveAt = "last_active_at"
   }
 
-  public init(name: String, title: String?, version: String?, lastActiveAt: String) {
+  public init(name: String, title: String?, version: String?, lastActiveAt: String, access: String? = nil) {
+    self.access = access
     self.name = name
     self.title = title
     self.version = version
@@ -53,18 +57,19 @@ public enum AssistantSessionsRepo {
     return rows
   }
 
-  /// Records that the client identified by `name` was active at `at`: its entry
+  /// Records that the client identified by `name` and helper access was active at `at`: its entry
   /// takes the given title and version and moves to the front. Every field is
   /// trimmed and bounded, and a blank name records nothing, so a client cannot
   /// grow the record without limit.
   public static func recordActivity(
-    _ db: Database, name: String, title: String?, version: String?, at: String
+    _ db: Database, name: String, title: String?, version: String?, at: String, access: String? = nil
   ) throws {
     guard let name = bounded(name) else { return }
-    var rows = try read(db).filter { $0.name != name }
+    let mode = bounded(access)
+    var rows = try read(db).filter { $0.name != name || $0.access != mode }
     rows.insert(
       AssistantSessionRow(
-        name: name, title: bounded(title), version: bounded(version), lastActiveAt: at),
+        name: name, title: bounded(title), version: bounded(version), lastActiveAt: at, access: mode),
       at: 0)
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys]

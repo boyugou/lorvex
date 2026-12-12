@@ -45,9 +45,16 @@ SQLite files must not be shared through a sync folder.
 
 ### MCP Client Configuration
 
-With Lorvex installed, open **Settings → Assistant** and use **Copy Setup
-Prompt**, or expand **Advanced** to copy a config for your client. In Claude
-Code, install the Lorvex plugin instead; it connects the helper and adds skills
+Open **Settings → Assistant** on Mac. Start with **Suggest tasks** to review
+new drafts without giving the helper connection access to your tasks.
+**Read tasks and suggest** also exposes all tasks and notes for duplicate
+checks and deadline suggestions. **Full access** allows direct changes and
+deletions. Copy the setup prompt or expand **Advanced** to copy the config.
+[Check the connection](setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
+before sharing anything. Change or remove existing connections in the
+assistant itself and restart it.
+
+For full access in Claude Code, the Lorvex plugin connects the helper and adds skills
 for planning a day, capturing tasks, weekly reviews, and tidying the
 assistant's memory:
 
@@ -57,12 +64,12 @@ assistant's memory:
 ```
 
 Once an assistant has connected, Settings → Assistant lists it under
-**Assistants on This Mac** with when it last used Lorvex, so you can tell the
-connection works. You can leave this pane open during setup. The list updates
+**Assistants on This Mac** with recent use by access mode. This history
+cannot confirm that monitoring is running. You can leave this pane open during setup. The list updates
 as the helper records activity, including when a new client first connects.
 
 After building or packaging the app from source, run the following script to
-generate an MCP client config for Claude or any other MCP-capable client:
+generate a full-access MCP client config for Claude or any other MCP-capable client:
 
 ```bash
 python3 script/generate_mcp_client_config.py \

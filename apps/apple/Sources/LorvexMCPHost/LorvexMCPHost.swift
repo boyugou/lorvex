@@ -15,7 +15,13 @@ struct LorvexMCPHost {
       try await runProbe(environment: environment)
       return
     }
-    let access = try MCPAccess(environment: environment)
+    let access: MCPAccess
+    do {
+      access = try MCPAccess(environment: environment, arguments: Array(CommandLine.arguments.dropFirst()))
+    } catch {
+      FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+      exit(EXIT_FAILURE)
+    }
     let registry = try ToolRegistry.production(environment: environment)
     let activity = AssistantActivityRecorder(service: registry.coreBridge.service)
     let server = makeServer(registry: registry, activity: activity, access: access)
@@ -58,7 +64,7 @@ struct LorvexMCPHost {
       clientIdentified: { client in
         Task {
           await activity.clientDidInitialize(
-            name: client.name, title: client.title, version: client.version)
+            name: client.name, title: client.title, version: client.version, access: access)
         }
       },
       toolCalled: { Task { await activity.toolWasCalled() } })

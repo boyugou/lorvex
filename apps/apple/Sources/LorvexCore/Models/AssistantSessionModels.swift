@@ -1,5 +1,23 @@
 import Foundation
 
+/// Launch policy of a single local MCP helper. The setup prompt and the
+/// host share this list so verification and dispatch cannot drift apart.
+public enum AssistantAccess: String, Sendable, CaseIterable {
+  case proposalsOnly = "proposals-only"
+  case tasksAndProposals = "tasks-and-proposals"
+  case standard
+
+  public var allowedTools: [String]? {
+    let offers = ["get_session_context", "propose_task", "withdraw_task_proposal"]
+    switch self {
+    case .proposalsOnly: return offers
+    case .tasksAndProposals:
+      return offers + ["get_task", "list_tasks", "search_tasks", "propose_task_deadline"]
+    case .standard: return nil
+    }
+  }
+}
+
 /// An MCP client that has used this Mac's Lorvex helper, as Settings shows it.
 ///
 /// The helper records the identity each client sends in its `initialize`
@@ -15,9 +33,13 @@ public struct AssistantSessionRecord: Equatable, Sendable, Identifiable {
   /// When the client last started a session or called a tool.
   public var lastActiveAt: Date
 
-  public var id: String { clientName }
+  public let access: AssistantAccess?
+  public var id: String { (access?.rawValue ?? "") + ":" + clientName }
 
-  public init(clientName: String, clientTitle: String?, clientVersion: String?, lastActiveAt: Date) {
+  public init(clientName: String, clientTitle: String?, clientVersion: String?, lastActiveAt: Date,
+    access: AssistantAccess? = nil
+  ) {
+    self.access = access
     self.clientName = clientName
     self.clientTitle = clientTitle
     self.clientVersion = clientVersion

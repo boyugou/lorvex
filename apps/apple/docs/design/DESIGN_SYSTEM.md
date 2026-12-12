@@ -21,6 +21,25 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Mac assistant connections
+
+- December 12, 2026, first pass. A wide grouped form left a large gap
+  between the permission name and its radio button. Keep all three choices
+  together and the selected scope's consequences above Copy. Build both
+  setup paths from one selection. Hide the unrestricted command shortcut
+  for limited connections.
+- Second pass. Use a segmented picker when all three translations fit.
+  Keep the entire native radio group in one fallback container. At 420 pt,
+  treating its rows as separate fitting candidates could leave only the
+  last option visible even with another option selected. Checked English,
+  Simplified Chinese and French, including the narrow layout and both
+  appearances. Last use belongs with the connection's observed scope, apart
+  from the selection for setup.
+
+Checked Apple's [Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy.md)
+and [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls.md)
+guidance on December 12, 2026.
+
 ### Mac task entry
 
 The task field lives outside the scrolling rows. Today keeps the date

@@ -60,6 +60,42 @@ struct MCPServerHostTests {
     #expect((proposal["structuredContent"] as? [String: Any])?["offered"] as? Bool == true)
   }
 
+  @Test("task reads support proposals but do not grant direct writes or other workspace reads")
+  func readAndSuggest() async throws {
+    let access = try MCPAccess(environment: [:], arguments: ["--access=tasks-and-proposals"])
+    let sent = await MCPServerHarness.run(
+      try await makeServer(access: access), [
+        Self.codexInitialize,
+        #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"Unauthorized"}}}"#,
+        #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
+        #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_overview","arguments":{}}}"#,
+        #"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_tasks","arguments":{}}}"#,
+        #"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"read_memory","arguments":{}}}"#,
+      ])
+    let tools = try #require(try result(sent.response(id: 2))["tools"] as? [[String: Any]])
+    #expect(tools.compactMap { $0["name"] as? String }.sorted() == [
+      "get_session_context", "get_task", "list_tasks", "propose_task", "propose_task_deadline",
+      "search_tasks", "withdraw_task_proposal",
+    ])
+    for id in [1, 3, 5] {
+      let denied = try result(sent.response(id: id))
+      #expect(denied["isError"] as? Bool == true)
+    }
+    let tasks = try result(sent.response(id: 4))
+    #expect(tasks["isError"] as? Bool != true)
+  }
+
+  @Test("bad or inconsistent launch options fail closed")
+  func invalidOptions() {
+    for args in [["--access="], ["--acess=proposals-only"], ["--access=other"],
+      ["--access=standard"], ["--access=proposals-only", "--access=standard"]]
+    {
+      #expect(throws: MCPAccess.InvalidAccess.self) {
+        try MCPAccess(environment: ["LORVEX_MCP_ACCESS": "proposals-only"], arguments: args)
+      }
+    }
+  }
+
   @Test("a Codex-shaped handshake lists and calls tools")
   func codexHandshake() async throws {
     let sent = await MCPServerHarness.run(

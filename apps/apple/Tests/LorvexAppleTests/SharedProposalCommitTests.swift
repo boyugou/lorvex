@@ -33,10 +33,14 @@
     }
 
     func saveAtomically(_ change: ProposalChange) throws {
+      try saveAtomically(change, at: Date())
+    }
+
+    func saveAtomically(_ change: ProposalChange, at now: Date) throws {
       let fault = self.fault
       if fault != .invalidChild && fault != .missingChild { self.fault = nil }
       attempts.append(change.entities)
-      try change.check(current: fetch(change.record.id), now: Date())
+      try change.check(current: fetch(change.record.id), now: now)
       let batch = try CloudKitProposalZone.records(for: change, updating: nil, in: zone)
       var next = records
       for item in batch {

@@ -41,14 +41,17 @@
     /// Read the server before deciding whether any send is necessary.
     /// A terminal result wins over *any* unsent revision of the same offer.
     /// Never repopulate a missing previously acknowledged server record.
-    func refresh(_ item: SourcePublication) async throws -> ProposalSnapshot {
+    func refresh(_ original: SourcePublication) async throws -> ProposalSnapshot {
+      guard original.sharing.scope == commit.zone.scope else { throw ProposalCommitError.accountChanged }
+      let item = original.card != nil && original.expires <= Date()
+        ? try store.retireExpiredPublication(original) : original
       try checkCurrent(item)
       let desired = try ProposalRecord(publication: item)
       let remote = try await commit.zone.fetch(desired.id)
       try checkCurrent(item)
       let result: ProposalSnapshot
       if let remote {
-        try validate(remote, for: desired)
+        try validate(remote, for: desired, allowExpiredPending: desired.state == .withdrawn)
         if case .pending = remote.record.state, remote.record != desired {
           let change: ProposalChange
           if case .withdrawn = desired.state {
@@ -74,17 +77,20 @@
         if !item.published { try store.markPublished(item) }
       } else {
         let batch = try await commit.validatedBatch(for: result.record.state)
-        try store.finishPublication(item, applying: batch)
+        try store.finishPublication(item, applying: batch,
+          expired: item.card == nil && result.record.state == .withdrawn && item.expires <= Date())
       }
       return result
     }
 
-    private func validate(_ snapshot: ProposalSnapshot, for desired: ProposalRecord) throws {
+    private func validate(
+      _ snapshot: ProposalSnapshot, for desired: ProposalRecord, allowExpiredPending: Bool = false
+    ) throws {
       try snapshot.record.validate()
       guard snapshot.scope == commit.zone.scope, snapshot.record.id == desired.id,
         snapshot.record.created == desired.created, snapshot.record.expires == desired.expires,
         !snapshot.tag.isEmpty else { throw ProposalCommitError.invalidRecord }
-      if case .pending = snapshot.record.state, snapshot.record.expires <= Date() {
+      if !allowExpiredPending, case .pending = snapshot.record.state, snapshot.record.expires <= Date() {
         throw ProposalCommitError.expired
       }
     }

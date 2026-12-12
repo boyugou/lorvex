@@ -120,6 +120,29 @@
       try await checkDelayedAdd(in: zone)
       try await checkRestart(in: zone, card: card)
       try await checkSource(in: zone)
+      try await checkExpiredOffer(in: zone)
+    }
+
+    private static func checkExpiredOffer(in zone: CloudKitProposalZone) async throws {
+      let source = try SwiftLorvexCoreService.inMemory()
+      _ = try await source.proposeTaskForMcp(draft: .init(title: "Return the samples"),
+        reason: "Synthetic expiry check", reference: "expiry-proof")
+      guard let card = try await source.loadToday().suggestions.first else { throw ProposalCommitError.invalidRecord }
+      let created = Date()
+      let offer = try ProposalRecord(card: card, created: created, expires: created.addingTimeInterval(12))
+      let commit = ProposalCommit(zone: zone)
+      let view = try await commit.send(.publish(offer))
+      let delayed = try ProposalChange.decide(.add(), reviewing: view, in: source)
+      try await Task.sleep(for: .seconds(max(0, offer.expires.timeIntervalSinceNow) + 0.1))
+      do {
+        try await zone.saveAtomically(delayed)
+        throw ProposalCommitError.invalidRecord
+      } catch ProposalCommitError.expired {}
+      let result = try await commit.send(.decide(.withdraw, reviewing: view, in: source))
+      guard result.record.state == .withdrawn, result.record.revision == offer.revision,
+        try await zone.inbox().pending.isEmpty else { throw ProposalCommitError.incomplete }
+      try await verifyAbsent(delayed, in: zone)
+      print("Expired offer reduced to a withdrawal marker. No delayed task was created.")
     }
 
     /// Exercise the real helper transaction and local source handoff.

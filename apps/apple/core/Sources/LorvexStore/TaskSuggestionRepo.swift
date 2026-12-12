@@ -312,7 +312,7 @@ public enum TaskSuggestionRepo {
       .compactMap { $0 }.joined(separator: "\u{0}")
     let titleHash = Sha256Checksum.hexDigest(Data(identity.utf8))
     let referenceHash = Sha256Checksum.hexDigest(Data(reference.utf8))
-    var rows = try load(db).filter { $0.day >= cutoff }
+    var rows = try retained(load(db), cutoff: cutoff).rows
     let nextHash = revisionToken.map { Sha256Checksum.hexDigest(Data($0.utf8)) }
     if let replacing {
       guard let nextHash, let index = revisionIndex(rows, referenceHash: referenceHash, token: replacing),
@@ -377,7 +377,7 @@ public enum TaskSuggestionRepo {
     _ db: Database, cutoff: String, reference: String, token: String
   ) throws -> String? {
     let reference = try clean(reference, field: "reference", limit: 128)
-    var rows = try load(db).filter { $0.day >= cutoff }
+    var rows = try retained(load(db), cutoff: cutoff).rows
     guard let index = revisionIndex(
       rows, referenceHash: Sha256Checksum.hexDigest(Data(reference.utf8)), token: token)
     else { return nil }
@@ -388,12 +388,35 @@ public enum TaskSuggestionRepo {
     return id
   }
 
-  public static func prune(_ db: Database, cutoff: String) throws {
+  /// An outstanding publication also owns the server cleanup receipt. Keep
+  /// its identity through every ledger rewrite, even if the local cutoff
+  /// moved across a timezone boundary. Expiry uses the original instant.
+  private static func retained(_ rows: [Seen], cutoff: String, now: Date = Date()) -> (rows: [Seen], changed: Bool) {
+    var changed = false
+    let kept = rows.compactMap { entry -> Seen? in
+      #if DEBUG
+        if let intent = entry.publication {
+          guard intent.expires <= now, intent.card != nil else { return entry }
+          var marker = entry
+          marker.offered = nil
+          marker.revisionHash = nil
+          changed = true
+          return marker
+        }
+      #endif
+      if entry.day >= cutoff { return entry }
+      changed = true
+      return nil
+    }
+    return (kept, changed)
+  }
+
+  public static func prune(_ db: Database, cutoff: String, now: Date = Date()) throws {
     let old: [Seen]
     do { old = try load(db) }
     catch is DecodingError { return }
-    let rows = old.filter { $0.day >= cutoff }
-    if rows.count != old.count { try save(db, rows) }
+    let result = retained(old, cutoff: cutoff, now: now)
+    if result.changed { try save(db, result.rows) }
   }
 
   public static func pending(_ db: Database, cutoff: String) throws -> [Card] {
@@ -414,7 +437,7 @@ public enum TaskSuggestionRepo {
     _ db: Database, id: String, day: String, cutoff: String, accept: Bool,
     confirmed: Match? = nil, edited: () throws -> Candidate? = { nil }
   ) throws -> Card? {
-    var rows = try load(db).filter { $0.day >= cutoff }
+    var rows = try retained(load(db), cutoff: cutoff).rows
     guard let index = rows.firstIndex(where: { $0.pending?.id == id }),
       let card = rows[index].pending else { return nil }
     let original = rows[index]
@@ -508,13 +531,19 @@ public enum TaskSuggestionRepo {
     /// the answer travelled back. A pending acknowledgement must instead
     /// refer to the precise revision and cannot undo a withdrawal.
     public static func acknowledge(
-      _ db: Database, publication: Publication, terminalDay: String?
+      _ db: Database, publication: Publication, terminalDay: String?, expired: Bool = false
     ) throws {
       var rows = try load(db)
       guard let index = rows.firstIndex(where: {
         $0.publication?.id == publication.id && $0.publication?.sharing == publication.sharing
       }) else { throw StoreError.validation("The publication is no longer active.") }
-      if let terminalDay {
+      if expired {
+        // Expiry is not a user decision. Do not suppress a new suggestion
+        // with the same reference for another month after cleanup.
+        guard terminalDay != nil, publication.card == nil, publication.expires <= Date(),
+          rows[index].publication == publication else { throw StoreError.validation("Invalid expiry receipt.") }
+        rows.remove(at: index)
+      } else if let terminalDay {
         rows[index].publication = nil
         rows[index].revisionHash = nil
         rows[index].day = terminalDay

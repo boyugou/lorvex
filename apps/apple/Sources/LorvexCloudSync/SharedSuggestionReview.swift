@@ -101,6 +101,8 @@
       try checkReceiver()
       var items: [Item] = []
       var handled = Set<UUID>()
+      let now = Date()
+      cards.removeAll { $0.record.expires <= now }
       for snapshot in cards {
         let record = snapshot.record
         guard case .pending(let reason, let original) = record.state else { continue }

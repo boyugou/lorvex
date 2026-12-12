@@ -110,7 +110,9 @@
       let prior = snapshot.record
       try prior.validate()
       guard case .pending(_, let draft) = prior.state else { throw ProposalCommitError.changed }
-      guard prior.expires > Date() else { throw ProposalCommitError.expired }
+      if prior.expires <= Date() {
+        guard case .withdraw = choice else { throw ProposalCommitError.expired }
+      }
       let state: ProposalRecord.State
       var entities: [SyncEnvelope] = []
       switch choice {
@@ -139,8 +141,23 @@
       self.entities = entities
     }
 
+    /// Only a bodyless fence can be sent after expiry. It must not carry
+    /// any task writes or replace a terminal decision, even with a fresh tag.
+    func checkLifetime(now: Date) throws {
+      if case .withdrawn = record.state {
+        guard entities.isEmpty else { throw ProposalCommitError.invalidRecord }
+        if let prior = expected {
+          guard case .pending = prior.record.state,
+            record == ProposalRecord(finishing: prior.record, with: .withdrawn)
+          else { throw ProposalCommitError.changed }
+        }
+      } else if record.expires <= now {
+        throw ProposalCommitError.expired
+      }
+    }
+
     func check(current: ProposalSnapshot?, now: Date) throws {
-      guard record.expires > now else { throw ProposalCommitError.expired }
+      try checkLifetime(now: now)
       switch (expected, current) {
       case (nil, nil): return
       case (.some(let prior), .some(let latest)):

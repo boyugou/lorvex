@@ -4,6 +4,41 @@ import XCTest
 @testable import LorvexStore
 
 final class TaskSuggestionRepoTests: XCTestCase {
+  #if DEBUG
+    func testMaintenanceKeepsSharedReceiptsThroughRolloverAndStripsThePayloadAtExpiry() throws {
+      let store = try TestSupport.freshStore()
+      try store.writer.write { db in
+        let binding = try TaskSuggestionRepo.startSharing(db, scope: "test")
+        let start = Date()
+        let expiry = start.addingTimeInterval(3600)
+        let card = try XCTUnwrap(TaskSuggestionRepo.offer(
+          db, day: "2026-12-01", dayStartUTC: "2026-12-01T00:00:00Z", cutoff: "2026-11-02",
+          title: "Send the proof", reason: "Ready for print", reference: "proof",
+          payload: Data("private draft".utf8), revisionToken: "receipt").card)
+        try TaskSuggestionRepo.routeNewOffer(db, card: card, sharing: binding, created: start, expires: expiry)
+        func current() throws -> TaskSuggestionRepo.Publication {
+          try XCTUnwrap(TaskSuggestionRepo.publications(db, scope: binding.scope).first)
+        }
+        // Advancing the calendar cutoff alone must not discard the publication.
+        try TaskSuggestionRepo.prune(db, cutoff: "2026-12-02", now: start)
+        XCTAssertEqual(try current().card, card)
+        try TaskSuggestionRepo.prune(db, cutoff: "2026-12-02", now: expiry)
+        let marker = try current()
+        XCTAssertNil(marker.card)
+        XCTAssertEqual(marker.id, card.reviewID)
+        XCTAssertEqual(marker.revision, card.id)
+        XCTAssertNil(try TaskSuggestionRepo.withdraw(db, cutoff: "2026-12-02", reference: "proof", token: "receipt"))
+        let other = try XCTUnwrap(TaskSuggestionRepo.offer(
+          db, day: "2026-12-31", dayStartUTC: "2026-12-31T00:00:00Z", cutoff: "2026-12-02",
+          title: "Return samples", reason: "All done", reference: "return").card)
+        _ = try TaskSuggestionRepo.resolve(db, id: other.id, day: "2026-12-31", cutoff: "2026-12-02", accept: false)
+        XCTAssertEqual(try current(), marker)
+        try TaskSuggestionRepo.acknowledge(db, publication: marker, terminalDay: "2026-12-31")
+        XCTAssertTrue(try TaskSuggestionRepo.publications(db, scope: binding.scope).isEmpty)
+      }
+    }
+  #endif
+
   func testRolloverAndSuppression() throws {
     let store = try TestSupport.freshStore()
     try store.writer.write { db in

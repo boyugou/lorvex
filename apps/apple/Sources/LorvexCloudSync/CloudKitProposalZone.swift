@@ -92,7 +92,10 @@
         for removal in page.deletions where removal.recordID.zoneID == zoneID {
           entries[removal.recordID.recordName] = nil
         }
-        guard page.moreComing else { return Inbox(scope: scope, token: page.changeToken, entries: entries) }
+        guard page.moreComing else {
+          let now = Date()
+          return Inbox(scope: scope, token: page.changeToken, entries: entries.filter { $0.value.record.expires > now })
+        }
         token = page.changeToken
       }
     }
@@ -158,7 +161,7 @@
       let records = try Self.records(for: change, updating: existing, in: zoneID, using: Self.probeType)
       try await afterRead()
       try await checkAccount()
-      guard Date() < change.record.expires else { throw ProposalCommitError.expired }
+      try change.checkLifetime(now: Date())
       let result = try await database.modifyRecords(
         saving: records, deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: true)
       try await checkAccount()

@@ -1,7 +1,8 @@
 # Reviewing task suggestions across devices
 
 Product direction, December 12, 2026. This is a design for a future release.
-The shipping queue stays on the originating Mac. No new CloudKit record,
+On main, the release configuration keeps the queue on the originating
+Mac. The public v1.0.4+221 tag predates this feature. No new CloudKit record,
 notification permission, assistant permission or sync setting ships with this decision.
 
 ## Native development fixture
@@ -363,9 +364,56 @@ revised title and its checklist. The old local action and helper receipt
 could no longer affect it.
 See [CloudKit zone changes](https://developer.apple.com/documentation/cloudkit/ckdatabase/recordzonechanges%28inzonewith%3Asince%3Adesiredkeys%3Aresultslimit%3A%29).
 
-The shipping source queue remains local. Shared review still needs the
+### Compatibility evidence
+
+On December 12 we compared all 36 repository tags in the build range
+181–221 to main. The full `CloudSyncEnvelopeRecord.swift` and the prefix of
+`handleFetchedRecords` through its empty-batch guard were byte-identical
+across those tags. The existing wire test classifies a separate
+`LorvexTaskOffer` as foreign. These versions count that fetch but ignore
+the foreign record when decoding tasks. This is a source comparison.
+It does not exercise old binaries, reset, migration or a mixed-device sync.
+
+None of those tags contains the `task_suggestions_v1` key in the app or
+core sources. The first implementation of that ledger (ccfed80a) follows
+v1.0.4+221. A different risk applies to builds that do understand the
+ledger but omit the development-only publication field. Re-encoding an
+older row model can discard an outstanding cleanup receipt. Keep the QA
+grants isolated and move durable publication ownership out of that shared
+JSON before rollout.
+
+### Expiration and offline cleanup
+
+Expiry is an absolute instant set by the original offer. A revision or a
+timezone change cannot extend it. Each source ledger rewrite and the
+maintenance pass keep outstanding publication receipts past the ordinary
+local history cutoff. Once expired, the retained receipt drops the card
+and helper revision hash. On refresh the publisher does this locally
+before reading the server, even if the Mac is offline.
+
+On reconnect the source reads the server first. An approval that already
+won is imported with its children. Only a pending offer can be replaced
+by a withdrawal marker with the same identity, revision and lifetime.
+An unacknowledged initial publication can instead be fenced by inserting
+that marker if still absent. The change tag and empty entity batch are
+checked at submission. Adds, dismissals and revisions are refused after
+expiry. Once the server confirms expiry the source drops the receipt
+without restarting the local 30-day suppression window. A lost reply
+leaves a retryable receipt. A missing *acknowledged* record requires
+recovery and is never recreated.
+
+The December 12 signed Development probe let a real offer expire, tried
+the previously prepared Add, checked that no task appeared on the server,
+then verified the bodyless marker and an empty inbox. Tests with isolated
+stores cover offline cleanup, lost replies, an already accepted task,
+rollover and a delayed initial write. The time check is client-side.
+A request already in flight can win. The source has to run and reach
+iCloud to erase a remote draft. This does not provide server-side TTL,
+garbage collection of terminal markers, or cleanup after losing the Mac.
+
+In release builds of main the queue remains local. Shared review still needs the
 main apps to drive the opt-in, show synchronized cards, publish and resume
-on lifecycle events, surface comparisons, clean up expired records and
+on lifecycle events, surface comparisons, reclaim orphaned records and
 handle account changes, restore and erasure. The development grant is
 only for disposable stores. Older versions can drop unknown local fields
 on rewrite. Do not enable it in a shared installation before migration,

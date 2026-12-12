@@ -1,5 +1,8 @@
 import LorvexCore
 import SwiftUI
+#if DEBUG
+  import LorvexCloudSync
+#endif
 
 struct MobileSuggestionReview: View {
   private typealias Copy = MobileSuggestionCopy
@@ -21,9 +24,22 @@ struct MobileSuggestionReview: View {
     _comparison = State(initialValue: card.match)
   }
 
-  private var cards: [TaskSuggestion] { store.snapshot.today.suggestions }
+  private var cards: [TaskSuggestion] { store.reviewCards }
   private var latest: TaskSuggestion? { cards.first { $0.reviewID == selected.reviewID } }
   private var current: Bool { latest?.id == selected.id }
+  @State private var notice: String?
+  #if DEBUG
+    private var phase: SharedSuggestionReview.Phase {
+      store.sharedReviewItems.first { $0.card.id == selected.id }?.phase ?? .ready
+    }
+  #endif
+  private var editable: Bool {
+    #if DEBUG
+      if phase != .ready { return false }
+    #endif
+    return current
+  }
+
   private var edits: SuggestionDraftEdit? {
     guard let original = selected.proposal, let draft, original != draft else { return nil }
     return SuggestionDraftEdit(version: selected.id, original: original, value: draft)
@@ -39,7 +55,12 @@ struct MobileSuggestionReview: View {
               Button { request(.switchTo(card)) } label: {
                 VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
                   Text(verbatim: card.title).font(.headline)
-                  Text(verbatim: card.reason).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                  #if DEBUG
+                    Text(verbatim: store.deliveryLabel(card) ?? card.reason)
+                      .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                  #else
+                    Text(verbatim: card.reason).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                  #endif
                 }
                 .padding(.vertical, LorvexDesign.Spacing.s)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,7 +125,17 @@ struct MobileSuggestionReview: View {
   private var editor: some View {
     ScrollViewReader { scroll in
       List {
-        if !current && !busy {
+        #if DEBUG
+          if current && phase != .ready {
+            MobileDecisionStatus(phase: phase,
+              dismissing: store.sharedReviewItems.first { $0.card.id == selected.id }?.dismissing == true, submit: submit)
+              .id("status")
+          }
+        #endif
+        if let notice {
+          Label(notice, systemImage: "info.circle").id("notice")
+        }
+        if !current && !busy && notice == nil {
           Section {
             if let latest {
               Label(Copy.updated, systemImage: "arrow.triangle.2.circlepath").foregroundStyle(.tint)
@@ -123,20 +154,19 @@ struct MobileSuggestionReview: View {
         if let displayed = draft {
           let revision = selected.id
           let binding = Binding(get: { selected.id == revision ? draft ?? displayed : displayed },
-            set: { if selected.id == revision && current && !busy { draft = $0 } })
+            set: { if selected.id == revision && editable && !busy { draft = $0 } })
           MobileSuggestionFields(proposal: binding, card: selected, lists: store.lists?.lists ?? [],
-            timeZone: store.logicalTimeZone)
-            .disabled(!current)
+            timeZone: store.logicalTimeZone, readOnly: !editable)
         } else if case .deadline(let change) = selected.action {
           MobileSuggestionDeadline(card: selected, change: change, lists: store.lists?.lists ?? [])
         }
-        if let comparison, current {
+        if let comparison, editable {
           MobileSuggestionComparison(match: comparison, lists: store.lists?.lists ?? [])
         }
         if let failure {
           Text(verbatim: failure).foregroundStyle(LorvexDesign.Palette.overdue).id("error")
         }
-        if current {
+        if editable {
           Section {
             let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
             layout {
@@ -147,7 +177,7 @@ struct MobileSuggestionReview: View {
               .buttonStyle(.borderless)
               .foregroundStyle(.secondary)
               .accessibilityIdentifier("suggestions.dismiss")
-              Button { submit(decision) } label: {
+              Button { submit(.decide(decision)) } label: {
                 HStack {
                   if busy { ProgressView() }
                   Text(actionTitle).frame(maxWidth: .infinity)
@@ -170,6 +200,22 @@ struct MobileSuggestionReview: View {
       .scrollDismissesKeyboard(.interactively)
       .id(selected.id)
       .onChange(of: latest?.id) { if !busy { scroll.scrollTo("revision", anchor: .top) } }
+      #if DEBUG
+        .onChange(of: store.recoveredSuggestions[selected.id]) { _, result in
+          guard !busy, let result else { return }
+          switch result {
+          case .resolved:
+            if let next = cards.first { select(next) } else { dismiss() }
+          case .addedElsewhere, .dismissedElsewhere, .withdrawn:
+            if let latest { select(latest) }
+            notice = result == .addedElsewhere ? Copy.addedElsewhere :
+              result == .dismissedElsewhere ? Copy.dismissedElsewhere : Copy.withdrawn
+          default: break
+          }
+        }
+        .onChange(of: phase) { scroll.scrollTo("status", anchor: .top) }
+      #endif
+      .onChange(of: notice) { if notice != nil { scroll.scrollTo("notice", anchor: .top) } }
       .onChange(of: failure) { if failure != nil { scroll.scrollTo("error") } }
       .onChange(of: draft) { old, new in
         guard old != nil, new != nil else { return }
@@ -200,31 +246,96 @@ struct MobileSuggestionReview: View {
     switch action {
     case .close: dismiss()
     case .switchTo(let card): select(card)
-    case .decline: submit(.dismiss)
+    case .decline: submit(.decide(.dismiss))
     }
   }
 
   private func select(_ card: TaskSuggestion, recovered: TaskProposal? = nil) {
+    notice = nil
     selected = card
     draft = recovered ?? card.proposal
     comparison = recovered == nil ? card.match : nil
     failure = nil
   }
 
-  private func submit(_ decision: TaskSuggestionDecision) {
+  private func submit(_ action: MobileSuggestionAction) {
     guard current, !busy else { return }
     busy = true
     failure = nil
     Task {
-      let outcome = await store.resolveLocalSuggestion(selected.id, decision: decision)
+      let outcome = await store.reviewSuggestion(selected, action: action)
       busy = false
       switch outcome {
       case .resolved:
         if let next = cards.first { select(next) } else { dismiss() }
-      case .stale: failure = Copy.stale
-      case .compare(let match): comparison = match
+      #if DEBUG
+        case .updated:
+          if case .cancel = action, let latest { select(latest, recovered: draft) }
+          else if let next = latest ?? cards.first { select(next) } else { dismiss() }
+        case .waiting:
+          if let latest { select(latest) }
+        case .addedElsewhere, .dismissedElsewhere, .withdrawn:
+          if let latest { select(latest) }
+          notice = outcome == .addedElsewhere ? Copy.addedElsewhere :
+            outcome == .dismissedElsewhere ? Copy.dismissedElsewhere : Copy.withdrawn
+      #endif
+      case .stale:
+        if current { failure = Copy.stale }
+        #if DEBUG
+          if let latest, store.sharedReviewItems.contains(where: { $0.card.id == latest.id && $0.phase == .savedEdits }) {
+            select(latest)
+          }
+        #endif
+      case .compare(let match):
+        // A retry can return from the queued copy to the original. Keep
+        // the edited draft visible and send it with explicit confirmation.
+        if let latest { selected = latest }
+        comparison = match
       case .failed: failure = store.errorMessage
       }
     }
   }
 }
+
+#if DEBUG
+  private struct MobileDecisionStatus: View {
+    private typealias Copy = MobileSuggestionCopy
+    let phase: SharedSuggestionReview.Phase
+    let dismissing: Bool
+    let submit: (MobileSuggestionAction) -> Void
+    @State private var discard = false
+
+    var body: some View {
+      Section {
+        if phase == .savedEdits {
+          Label(Copy.savedEdits, systemImage: "doc.on.doc")
+          Button(Copy.discard, role: .destructive) { discard = true }
+            .confirmationDialog(Copy.edits, isPresented: $discard, titleVisibility: .visible) {
+              Button(Copy.discard, role: .destructive) { submit(.discardEdits) }
+              Button(Copy.cancel, role: .cancel) {}
+            }
+        } else {
+          LabeledContent {
+            Text(dismissing ? Copy.dismiss : Copy.add)
+          } label: {
+            Label(phase == .queued ? Copy.queued : Copy.confirming, systemImage: "icloud").font(.headline)
+          }
+          .accessibilityIdentifier("suggestions.status")
+          HStack {
+            if phase == .queued {
+              Button(Copy.cancel) { submit(.cancel) }
+                .buttonStyle(.borderless)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("suggestions.cancel")
+            }
+            Spacer()
+            Button(Copy.retry) { submit(.retry) }
+              .buttonStyle(.borderedProminent)
+              .controlSize(.large)
+              .accessibilityIdentifier("suggestions.retry")
+          }
+        }
+      }
+    }
+  }
+#endif

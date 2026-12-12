@@ -15,10 +15,29 @@ change to an existing task. The fixture goes through the proposal API and
 uses a real local transaction. The iOS release read path does not load
 the local ledger. Do not connect a remote transport to that resolver.
 
-Run `SuggestionReviewTests` on an empty simulator with
-`TEST_RUNNER_LORVEX_SUGGESTION_FIXTURE=1`. The store tests use separate
-in-memory databases. Neither test exercises background delivery, APNs
-or the private database. Those remain separate release criteria below.
+For shared review on an empty Debug simulator replace
+`-lorvexPreviewSuggestions` with `-lorvexPreviewSharedSuggestions`.
+The source and receiver have separate databases. A disposable server in
+memory connects the real publisher and decision queue. Add
+`-lorvexPreviewOffline` to interrupt the first decision before sending.
+Add `-lorvexPreviewQueued` as well to open directly on a waiting approval.
+The simulator sample server lasts only until exit. It cannot receive
+proposals from a Mac.
+
+Run the two `SuggestionReviewTests` individually on empty simulators.
+Use `TEST_RUNNER_LORVEX_SUGGESTION_FIXTURE=1` for local review and
+`TEST_RUNNER_LORVEX_SHARED_FIXTURE=1` for the interrupted approval.
+The mobile store tests exercise stale revisions, competing responses,
+preserved edits, duplicate checks and foreground recovery. A queued
+decision can be canceled. Once sending starts, only retry is available.
+The editor shows a read-only copy while a decision is pending.
+
+The signed Mac development probe below uses the same
+`SharedSuggestionReview` session as the mobile editor. It confirms that
+a fresh receiver sees the latest revision and the source imports one
+task after acceptance. This checks the receiver against CloudKit on Mac.
+The iOS build has no live shared session, background delivery or APNs
+for proposals. Those remain separate release criteria below.
 
 ## What the person should be able to do
 

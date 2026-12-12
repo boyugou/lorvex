@@ -7,6 +7,9 @@ extension MobileStore {
   public func refreshOnActivation() async {
     applyPendingIntentHandoff()
     await refresh()
+    #if DEBUG
+      await refreshSharedSuggestions()
+    #endif
   }
 
   @discardableResult

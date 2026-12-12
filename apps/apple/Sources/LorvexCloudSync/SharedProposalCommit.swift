@@ -3,7 +3,7 @@
   import LorvexCore
   import LorvexSync
 
-  enum ProposalCommitError: Error, Equatable {
+  public enum ProposalCommitError: Error, Equatable {
     case invalidRecord, unsupportedVersion, expired, changed, unsupported, incomplete, accountChanged
   }
 

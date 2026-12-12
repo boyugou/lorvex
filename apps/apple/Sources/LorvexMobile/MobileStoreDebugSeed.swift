@@ -1,5 +1,6 @@
 #if DEBUG
   import Foundation
+  import LorvexCloudSync
   import LorvexCore
   import Observation
   import SwiftUI
@@ -394,6 +395,16 @@
       if let state = LorvexPreviewDayState.requested, let service = core as? SwiftLorvexCoreService {
         try? await state.apply(to: service, text: text)
       }
+      #if targetEnvironment(simulator)
+        if CommandLine.arguments.contains("-lorvexPreviewSharedSuggestions"), let service = core as? SwiftLorvexCoreService {
+          sharedReview = try? await SharedSuggestionReview.preview(store: service,
+            interrupt: CommandLine.arguments.contains("-lorvexPreviewOffline"))
+          await refreshSharedSuggestions()
+          if CommandLine.arguments.contains("-lorvexPreviewQueued"), let first = reviewCards.first {
+            _ = await reviewSuggestion(first, action: .decide(.accept))
+          }
+        }
+      #endif
       if CommandLine.arguments.contains("-lorvexPreviewSuggestions"), let service = core as? SwiftLorvexCoreService {
         await Self.seedSuggestions(in: service)
       }

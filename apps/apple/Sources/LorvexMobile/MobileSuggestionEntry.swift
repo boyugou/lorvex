@@ -2,7 +2,8 @@ import LorvexCore
 import SwiftUI
 
 struct MobileSuggestionEntry: View {
-  let cards: [TaskSuggestion]
+  let store: MobileStore
+  private var cards: [TaskSuggestion] { store.reviewCards }
   @Binding var selection: TaskSuggestion?
 
   var body: some View {
@@ -18,6 +19,11 @@ struct MobileSuggestionEntry: View {
               }
               .font(.subheadline).foregroundStyle(.secondary)
               Text(verbatim: first.title).font(.headline).lineLimit(2)
+              #if DEBUG
+                if let status = store.deliveryLabel(first) {
+                  Text(status).font(.subheadline).foregroundStyle(.secondary)
+                }
+              #endif
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))

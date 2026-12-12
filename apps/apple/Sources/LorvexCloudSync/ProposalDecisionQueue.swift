@@ -29,6 +29,7 @@
 
     private struct Attempt: Codable {
       let operation: UUID
+      let sourceGeneration: UUID?
       let tag: String
       let terminal: ProposalRecord
       let batch: [SyncEnvelope]
@@ -105,7 +106,9 @@
     }
 
     /// No network needed. The UI may acknowledge "queued" only on return.
-    func enqueue(_ choice: ProposalChange.Choice, reviewing view: ProposalSnapshot) throws {
+    func enqueue(
+      _ choice: ProposalChange.Choice, reviewing view: ProposalSnapshot, sourceGeneration: UUID? = nil
+    ) throws {
       guard view.scope == commit.zone.scope else { throw ProposalCommitError.accountChanged }
       let change = try ProposalChange.decide(choice, reviewing: view, in: store)
       guard case .pending(_, let original) = view.record.state else { throw ProposalCommitError.changed }
@@ -115,8 +118,9 @@
         draft = try edits.map(SharedTaskDraft.init) ?? original
         confirmed = match
       }
-      let attempt = Attempt(operation: UUID(), tag: view.tag, terminal: change.record, batch: change.entities, draft: draft,
-        confirmed: confirmed, edited: draft != nil && draft != original)
+      let attempt = Attempt(operation: UUID(), sourceGeneration: sourceGeneration,
+        tag: view.tag, terminal: change.record, batch: change.entities, draft: draft, confirmed: confirmed,
+        edited: draft != nil && draft != original)
       let id = view.record.id
       try attempt.validate(id)
       try store.stageDecision(receipt(.queued(attempt), id: id))
@@ -175,6 +179,18 @@
         } else {
           guard try store.checkpoint(scope: scope, id: id)?.value == row.value else {
             throw ProposalCheckpointError.changed
+          }
+        }
+        // The helper may have revised or withdrawn the source card while
+        // this Mac was offline. Never act on an older pending cloud copy.
+        if let generation = attempt.sourceGeneration {
+          guard generation == sharingID, let sharing = try store.proposalSource(),
+            sharing.generation == generation, sharing.scope == commit.zone.scope,
+            let local = try store.publications(scope: sharing.scope).first(where: {
+              $0.sharing == sharing && $0.id == id.uuidString.lowercased()
+            }), try ProposalRecord(publication: local) == current.record else {
+            try store.advanceDecision(row, to: comparison)
+            return .replaced
           }
         }
         let change = ProposalChange(expected: current, record: target, entities: attempt.batch)

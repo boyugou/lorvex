@@ -101,6 +101,15 @@ extension SwiftLorvexCoreService {
         try self.recordWithdrawal(db, id: id, deviceId: deviceId)
         return nil
       case .offered(let card):
+        #if DEBUG
+          if replacing == nil, let binding = try TaskSuggestionRepo.sharing(db) {
+            let last = try WorkflowTimezone.datePlusDaysYmdForConn(db, now: now, days: 29)
+            let limit = try WorkflowTimezone.dayWindowUtcBoundsForConn(db, endingOn: last, spanDays: 1)
+            guard let expires = SyncTimestamp.parse(limit.endUtc)?.date else { throw SharedTaskError.invalidDraft }
+            try TaskSuggestionRepo.routeNewOffer(db, card: card, sharing: binding, created: now,
+              expires: min(expires, now.addingTimeInterval(30 * 86400)))
+          }
+        #endif
         try self.writeChangelogRow(
           db, ChangelogEntry(
             operation: SyncNaming.opUpsert, entityType: EntityName.deviceState, entityId: card.id,
@@ -168,7 +177,7 @@ extension SwiftLorvexCoreService {
         summary: "Withdrew a task suggestion"), deviceId: deviceId)
   }
 
-  private static func proposal(from card: TaskSuggestionRepo.Card) throws -> TaskProposal {
+  static func proposal(from card: TaskSuggestionRepo.Card) throws -> TaskProposal {
     guard let payload = card.payload else {
       // Legacy cards promised Add to Today. Keep their original day.
       return TaskProposal(

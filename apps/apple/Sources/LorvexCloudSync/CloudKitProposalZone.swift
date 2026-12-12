@@ -41,6 +41,60 @@
       CloudSyncEnvelopeRecord.recordName(entityType: "proposal", entityId: id.uuidString.lowercased())
     }
 
+    /// A fresh receiver knows the private zone but no proposal IDs. In this
+    /// short-lived QA zone the cursor lives exactly as long as its cache.
+    /// Never apply these test carriers to the normal synchronization engine.
+    struct Inbox {
+      fileprivate let scope: String
+      fileprivate let token: CKServerChangeToken
+      fileprivate let entries: [String: ProposalSnapshot]
+
+      var pending: [ProposalSnapshot] {
+        let now = Date()
+        return entries.values.filter { $0.record.expires > now }.sorted {
+          if $0.record.created != $1.record.created { return $0.record.created < $1.record.created }
+          return $0.record.key < $1.record.key
+        }
+      }
+    }
+
+    func inbox(after previous: Inbox? = nil) async throws -> Inbox {
+      guard previous == nil || previous?.scope == scope else { throw ProposalCommitError.accountChanged }
+      do {
+        return try await readPages(after: previous)
+      } catch let error as CKError where error.code == .changeTokenExpired && previous != nil {
+        return try await readPages(after: nil)
+      }
+    }
+
+    private func readPages(after previous: Inbox?) async throws -> Inbox {
+      var token = previous?.token
+      var entries = previous?.entries ?? [:]
+      while true {
+        try Task.checkCancellation()
+        try await checkAccount()
+        let page = try await database.recordZoneChanges(inZoneWith: zoneID, since: token, resultsLimit: 3)
+        try await checkAccount()
+        for (id, change) in page.modificationResultsByID {
+          let record = try change.get().record
+          guard id.zoneID == zoneID, record.recordID == id else { throw ProposalCommitError.invalidRecord }
+          guard record.recordType == Self.probeType,
+            record.encryptedValues[CloudSyncEnvelopeRecord.Field.entityType] == nil else { continue }
+          let value = try snapshot(record)
+          if case .pending = value.record.state {
+            entries[id.recordName] = value
+          } else {
+            entries[id.recordName] = nil
+          }
+        }
+        for removal in page.deletions where removal.recordID.zoneID == zoneID {
+          entries[removal.recordID.recordName] = nil
+        }
+        guard page.moreComing else { return Inbox(scope: scope, token: page.changeToken, entries: entries) }
+        token = page.changeToken
+      }
+    }
+
     private func lookup(_ id: UUID) async throws -> CKRecord? {
       try await checkAccount()
       let key = CKRecord.ID(recordName: Self.key(id), zoneID: zoneID)

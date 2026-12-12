@@ -103,6 +103,47 @@
       print("Three stores replayed twice with one series, two steps and one reminder each.")
       try await checkDelayedAdd(in: zone)
       try await checkRestart(in: zone, card: card)
+      try await checkSource(in: zone)
+    }
+
+    /// Exercise the real helper transaction and local source handoff.
+    /// The receiving service has no reference to the publisher's ledger.
+    private static func checkSource(in zone: CloudKitProposalZone) async throws {
+      let source = try SwiftLorvexCoreService.inMemory()
+      let mac = ProposalPublisher(commit: .init(zone: zone), store: source)
+      let grant = try source.enableProposalSource(scope: zone.scope)
+      let phone = ProposalDecisionQueue(commit: .init(zone: zone), store: try .inMemory(), sharingID: UUID())
+      guard let token = try await source.proposeTaskForMcp(draft: .init(title: "Prepare a print"),
+        reason: "Synthetic entry", reference: "source-proof"),
+        let first = try mac.publications().first, try await source.loadToday().suggestions.isEmpty else {
+        throw ProposalCommitError.incomplete
+      }
+      let original = try await mac.refresh(first)
+      let initialInbox = try await zone.inbox()
+      guard initialInbox.pending.map(\.record) == [original.record] else { throw ProposalCommitError.incomplete }
+      guard let revised = try await source.proposeTaskForMcp(draft: .init(title: "Prepare a framed print"),
+        checklist: ["Measure the frame"], reason: "Synthetic revision", reference: "source-proof", replacing: token),
+        let latest = try mac.publications().first else { throw ProposalCommitError.incomplete }
+      let sent = try await mac.refresh(latest)
+      let revisedInbox = try await zone.inbox(after: initialInbox)
+      guard original.record.id == sent.record.id, original.record.revision != sent.record.revision,
+        revisedInbox.pending.count == 1, let incoming = revisedInbox.pending.first,
+        incoming.record == sent.record else { throw ProposalCommitError.incomplete }
+      try phone.enqueue(.add(), reviewing: incoming)
+      guard case .resolved(.added(let id, _)) = try await phone.resume(sent.record.id),
+        let waiting = try mac.publications().first else { throw ProposalCommitError.incomplete }
+      _ = try await mac.refresh(waiting)
+      let task = try await source.loadTask(id: id)
+      guard task.title == "Prepare a framed print", task.checklistItems.count == 1,
+        try mac.publications().isEmpty, try source.pendingOutbound().isEmpty,
+        try await source.resolveTaskSuggestion(id: latest.revision, decision: .accept) == nil,
+        try await source.withdrawTaskProposalForMcp(reference: "source-proof", token: revised) == false,
+        try await source.loadSearchIndexTasks().count == 1 else { throw ProposalCommitError.incomplete }
+      guard try await zone.inbox(after: revisedInbox).pending.isEmpty,
+        try await zone.inbox().pending.isEmpty else { throw ProposalCommitError.incomplete }
+      print("Fresh inbox discovered the offer without its ID. Updated, incremental and cold inboxes agree.")
+      try source.disableProposalSource(grant)
+      print("Published and revised a helper offer. Peer accepted. Source retired the receipt with exactly one task.")
     }
 
     /// Perform the real conditional write but deny the caller its reply and

@@ -185,3 +185,96 @@ struct DayTimesSuggestionAcceptTests {
     #expect(try await core.loadTask(id: placed.task.id).plannedTime == placed.task.plannedTime)
   }
 }
+
+@MainActor
+@Suite("Moving the tasks that did not fit")
+struct DayTimesRemainderTests {
+  @Test
+  func failedMoveLeavesBothPreviewsAvailableForRetry() async throws {
+    let preview = try await makeSeededInMemoryCore()
+    let core = StubCoreService(preview: preview)
+    let original = try await preview.loadToday()
+    let day = try #require(original.logicalDay)
+    let task = try #require(original.tasks.first)
+    let proposal = DayTimesProposal(
+      date: day, workingHours: 540..<1020, availableMinutes: 0,
+      placements: [], unscheduled: [task])
+    core.deferUnscheduledError = .validation(field: "date", message: "Could not defer the task.")
+    let mac = AppStore(core: core)
+    mac.today = original
+    mac.proposedDayTimes = proposal
+    let phone = MobileStore(core: core, todayString: { day })
+    await phone.adoptToday(original)
+    phone.proposedDayTimes = proposal
+    await mac.moveUnscheduledSuggestionToTomorrow()
+    await phone.moveUnscheduledSuggestionToTomorrow()
+    #expect(mac.proposedDayTimes == proposal)
+    #expect(phone.proposedDayTimes == proposal)
+    #expect(mac.errorMessage != nil)
+    #expect(phone.errorMessage != nil)
+    #expect(!phone.isSavingDayTimes)
+    #expect(try await preview.loadTask(id: task.id).plannedTime == task.plannedTime)
+  }
+
+  @Test
+  func aReplayedMoveCannotDeferTheSameTaskTwice() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let original = try await core.loadToday()
+    let day = try #require(original.logicalDay)
+    let task = try #require(original.tasks.filter(\.status.isActionable).first)
+    var proposal = DayTimesProposal(
+      date: day, workingHours: 540..<1020, availableMinutes: 0,
+      placements: [], unscheduled: [task])
+    let moved = try await core.deferUnscheduledTasks(in: proposal)
+    #expect(moved.changedIDs == [task.id])
+    let retry = try await core.deferUnscheduledTasks(in: proposal)
+    #expect(retry.changedIDs.isEmpty)
+    #expect(retry.skipped == [task.id])
+    proposal.date = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: 1))
+    proposal.unscheduled = moved.changedTasks
+    let future = try await core.deferUnscheduledTasks(in: proposal)
+    #expect(future.changedIDs.isEmpty)
+    #expect(future.skipped == [task.id])
+  }
+
+  @Test(arguments: [false, true])
+  func onlyUnchangedTasksMove(mobile: Bool) async throws {
+    let core = try await makeSeededInMemoryCore()
+    let original = try await core.loadToday()
+    let day = try #require(original.logicalDay)
+    let tasks = original.tasks.filter(\.status.isActionable)
+    try #require(tasks.count >= 2)
+    let retimed = tasks[0]
+    let untouched = tasks[1]
+    let proposal = DayTimesProposal(
+      date: day, workingHours: 540..<1020, availableMinutes: 0,
+      placements: [], unscheduled: [retimed, untouched])
+    let time = retimed.plannedTime == 900..<930 ? 950..<980 : 900..<930
+    _ = try await core.saveDayTimes(date: day, times: [
+      .init(taskID: retimed.id, time: time)
+    ] + tasks.dropFirst().compactMap { task in
+      task.time(on: day).map { LorvexTaskTime(taskID: task.id, time: $0) }
+    })
+    let revised = try await core.loadTask(id: retimed.id)
+    if mobile {
+      let phone = MobileStore(core: core, todayString: { day })
+      await phone.adoptToday(original)
+      phone.proposedDayTimes = proposal
+      await phone.moveUnscheduledSuggestionToTomorrow()
+      #expect(phone.proposedDayTimes == nil)
+      #expect(phone.errorMessage == nil)
+    } else {
+      let mac = AppStore(core: core)
+      mac.today = original
+      mac.proposedDayTimes = proposal
+      await mac.moveUnscheduledSuggestionToTomorrow()
+      #expect(mac.proposedDayTimes == nil)
+      #expect(mac.errorMessage == nil)
+    }
+    let kept = try await core.loadTask(id: retimed.id)
+    #expect(kept.plannedTime == time)
+    #expect(kept.plannedDate == revised.plannedDate)
+    let moved = try await core.loadTask(id: untouched.id)
+    #expect(moved.plannedDate == PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: 1))
+  }
+}

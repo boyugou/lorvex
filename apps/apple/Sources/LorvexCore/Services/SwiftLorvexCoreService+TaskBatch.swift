@@ -91,6 +91,35 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  public func deferUnscheduledTasks(in proposal: DayTimesProposal) async throws -> TaskBatchLifecycleResult {
+    guard let tomorrow = LorvexDateFormatters.ymdUTCAddingDays(proposal.date, days: 1) else {
+      throw LorvexCoreError.validation(field: "date", message: "Invalid schedule date.")
+    }
+    var seen = Set<LorvexTask.ID>()
+    let ids = proposal.unscheduled.map(\.id).filter { seen.insert($0).inserted }
+    return try batchLifecycle(
+      ids: ids, operation: "batch_defer",
+      eligibleIDs: { db in
+        let today = try Self.loadTodaySnapshot(db)
+        guard today.logicalDay == proposal.date else { return [] }
+        let live = Dictionary(
+          (today.tasks + today.inProgressTasks).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return Set(proposal.unscheduled.compactMap { task in
+          guard let current = live[task.id], current.status.isActionable,
+            current.status == task.status, current.plannedDate == task.plannedDate,
+            current.plannedTime == task.plannedTime, current.availableFrom == task.availableFrom,
+            current.dueDate == task.dueDate, current.estimatedMinutes == task.estimatedMinutes
+          else { return nil }
+          return task.id
+        })
+      }
+    ) { db, hlc, deviceId, id in
+      let result = try self.deferTaskInTransaction(db, hlc: hlc, deviceId: deviceId, id: id,
+        plannedDay: tomorrow, reason: nil)
+      return result.updated ? .changed : .skipped
+    }
+  }
+
   private enum BatchLifecycleMutationOutcome {
     case changed
     case skipped
@@ -100,13 +129,19 @@ extension SwiftLorvexCoreService {
     ids: [LorvexTask.ID],
     operation: String,
     deferDetail: DeferChangelogDetail? = nil,
+    eligibleIDs: ((Database) throws -> Set<LorvexTask.ID>)? = nil,
     _ mutate: (Database, HlcSession, String, LorvexTask.ID) throws -> BatchLifecycleMutationOutcome
   ) throws -> TaskBatchLifecycleResult {
     try withWrite { db, hlc, deviceId in
       var changedIds: [LorvexTask.ID] = []
       var changedTasks: [LorvexTask] = []
       var skipped: [LorvexTask.ID] = []
+      let eligible = try eligibleIDs?(db)
       for id in ids {
+        if let eligible, !eligible.contains(id) {
+          skipped.append(id)
+          continue
+        }
         switch try mutate(db, hlc, deviceId, id) {
         case .changed:
           changedIds.append(id)

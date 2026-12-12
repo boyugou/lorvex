@@ -7,7 +7,7 @@ import SwiftUI
 /// dashed circle in the accent color: its time is suggested, not saved, so
 /// there is nothing to complete yet. An event leads with a thin bar in its
 /// calendar's color, found among `dayRows`, the day's timeline. The tasks the
-/// suggestion could not place follow, with `wontFitLabel` in the time column.
+/// suggestion could not place follow, unless the caller omits `wontFitLabel` to group them separately.
 ///
 /// The caller supplies every word, so each app keeps its own string table:
 /// `busyLabel` names an event the suggestion may only describe as busy time,
@@ -16,21 +16,24 @@ import SwiftUI
 public struct LorvexProposedScheduleRows: View {
   public var proposal: DayTimesProposal
   public var dayRows: [LorvexTodayTimelineItem]
-  public var wontFitLabel: String
+  public var wontFitLabel: String?
   public var busyLabel: String
+  private let expandedPreview: Bool
   public var durationLabel: (Int) -> String
 
   public init(
     proposal: DayTimesProposal,
     dayRows: [LorvexTodayTimelineItem],
-    wontFitLabel: String,
+    wontFitLabel: String?,
     busyLabel: String,
+    expandedPreview: Bool = false,
     durationLabel: @escaping (Int) -> String
   ) {
     self.proposal = proposal
     self.dayRows = dayRows
     self.wontFitLabel = wontFitLabel
     self.busyLabel = busyLabel
+    self.expandedPreview = expandedPreview
     self.durationLabel = durationLabel
   }
 
@@ -62,7 +65,7 @@ public struct LorvexProposedScheduleRows: View {
           time: lorvexClockTimeLabel(minutes: placement.time.lowerBound),
           title: placement.task.title,
           duration: durationLabel(placement.time.count),
-          isCurrent: false, isQuiet: false
+          isCurrent: false, isQuiet: false, expandedPreview: expandedPreview
         ) {
           Image(systemName: "circle.dashed")
             .foregroundStyle(.tint)
@@ -73,7 +76,7 @@ public struct LorvexProposedScheduleRows: View {
           time: lorvexClockTimeLabel(minutes: event.time.lowerBound),
           title: event.title.flatMap { $0.isEmpty ? nil : $0 } ?? busyLabel,
           duration: durationLabel(event.time.count),
-          isCurrent: false, isQuiet: true
+          isCurrent: false, isQuiet: true, expandedPreview: expandedPreview
         ) {
           Capsule()
             .fill(
@@ -83,16 +86,18 @@ public struct LorvexProposedScheduleRows: View {
         }
       }
     }
-    ForEach(proposal.unscheduled) { task in
-      LorvexTimelineRow(
-        time: wontFitLabel, title: task.title,
-        duration: task.estimatedMinutes.flatMap { $0 > 0 ? durationLabel($0) : nil },
-        isCurrent: false, isQuiet: false
-      ) {
-        Image(systemName: "circle.dashed")
-          .foregroundStyle(.tertiary)
+    if let wontFitLabel {
+      ForEach(proposal.unscheduled) { task in
+        LorvexTimelineRow(
+          time: wontFitLabel, title: task.title,
+          duration: task.estimatedMinutes.flatMap { $0 > 0 ? durationLabel($0) : nil },
+          isCurrent: false, isQuiet: false
+        ) {
+          Image(systemName: "circle.dashed")
+            .foregroundStyle(.tertiary)
+        }
+        .accessibilityIdentifier("today.suggestion.wontFit")
       }
-      .accessibilityIdentifier("today.suggestion.wontFit")
     }
   }
 

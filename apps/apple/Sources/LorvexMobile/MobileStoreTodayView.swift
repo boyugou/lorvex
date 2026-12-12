@@ -39,7 +39,7 @@ struct MobileStoreTodayView: View {
         compactHeight: verticalSizeClass == .compact, typeSize: typeSize)
       content(layout, width: geometry.size.width)
         #if DEBUG
-          .task { await suggestTimesForPreviewIfRequested(layout: layout) }
+          .task(id: layout) { await suggestTimesForPreviewIfRequested(layout: layout) }
         #endif
     }
     .modifier(chrome)
@@ -160,8 +160,12 @@ struct MobileStoreTodayView: View {
       guard CommandLine.arguments.contains("-lorvexUIPreviewSuggestedTimes") else { return }
       await MobileSeedDebugState.waitUntilFinished()
       try? await Task.sleep(for: .seconds(0.5))
+      // GeometryReader may first propose zero width on an iPad. Only the
+      // settled layout should decide whether the preview needs a sheet.
+      guard !Task.isCancelled else { return }
       await store.suggestDayTimes()
-      if layout != .scheduleBesideTasks { isShowingSchedule = true }
+      guard !Task.isCancelled else { return }
+      isShowingSchedule = layout != .scheduleBesideTasks
     }
   #endif
 }

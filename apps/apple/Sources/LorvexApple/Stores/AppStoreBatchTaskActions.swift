@@ -41,7 +41,7 @@ extension AppStore {
   /// the Tasks workspace (if loaded), and the calendar window (if the Calendar
   /// is on screen), re-read the selected task for the inspector, prune the
   /// selection where applicable, then publish the Apple sync surfaces.
-  private func finishBatchMutation(on surface: AppStoreBatchCancelSurface) async throws {
+  func finishBatchMutation(on surface: AppStoreBatchCancelSurface) async throws {
     try await surface.refreshOwningSurface(self)
     await reloadTaskWorkspaceIfLoaded()
     await reloadCalendarTimelineIfShown()

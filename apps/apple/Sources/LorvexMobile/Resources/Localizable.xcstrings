@@ -106615,7 +106615,7 @@
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কাজ ও তালিকা খুঁজুন"
+            "value": "টাস্ক ও তালিকা খুঁজুন"
           }
         },
         "de": {
@@ -106675,7 +106675,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca attività ed elenchi"
+            "value": "Cerca attività e liste"
           }
         },
         "ja": {
@@ -106687,7 +106687,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "작업 및 목록 검색"
+            "value": "할 일 및 목록 검색"
           }
         },
         "mr": {
@@ -106723,7 +106723,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caută sarcini și liste"
+            "value": "Căutați sarcini și liste"
           }
         },
         "ru": {
@@ -106741,13 +106741,13 @@
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "పనులు మరియు జాబితాలను శోధించండి"
+            "value": "టాస్క్‌లను మరియు జాబితాలను శోధించండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ค้นหางานและรายการ"
+            "value": "ค้นหางานและลิสต์"
           }
         },
         "tr": {
@@ -106771,13 +106771,13 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tìm công việc và danh sách"
+            "value": "Tìm kiếm nhiệm vụ và danh sách"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "搜索任务和清单"
+            "value": "搜索任务和列表"
           }
         },
         "zh-Hant": {

@@ -118,6 +118,16 @@ shell access remain outside this boundary.
   one draft. A missing dependency cannot leave a partial task behind.
   The default list is resolved at offer time. A simple manual capture
   with the same title in that list suppresses the undated suggestion.
+- A shared title is a reason to compare. A single Wednesday does not
+  account for every Wednesday. Show a nearby saved task if its list,
+  schedule or repeat differs and the dates overlap or either is unknown.
+  Treat two known, distinct days as independent. Keep the comparison on
+  the Mac. An assistant without task reads receives no candidate data.
+- Keep existing removes only the suggestion. Add separately creates an
+  independent task after checking the current version of the comparison.
+  Never merge fields by title. Check the final edited title, destination
+  and timing again on the write path. If the saved task changed or was
+  just synced, leave the edited proposal in place while the person chooses.
 - Use the same opaque reference across runs. A changed title does not
   bypass suppression. The local queue holds up to twelve pending offers,
   retained for thirty calendar days. Ninety recent records bound the

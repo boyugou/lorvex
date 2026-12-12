@@ -5,6 +5,27 @@ import LorvexDomain
 /// A bounded suggestion cache shared by this Mac's helper and review surfaces. Only the
 /// resulting task can enter sync. The short-lived evidence is never a note.
 public enum TaskSuggestionRepo {
+  /// Persist normalized scheduling fields independently of the application
+  /// draft format. Distinguish a deadline from a personal work block.
+  public struct Timing: Codable, Equatable, Sendable {
+    let due: String?
+    let planned: String?
+    let time: Range<Int64>?
+    let recurrence: String?
+
+    public init(due: String?, planned: String?, time: Range<Int64>?, recurrence: String?) {
+      self.due = due
+      self.planned = planned
+      self.time = time
+      self.recurrence = recurrence
+    }
+
+    func covered(by match: Match) -> Bool {
+      (due == nil || due == match.due) && (planned == nil || planned == match.planned)
+        && (time == nil || time == match.time) && recurrence == match.recurrence
+    }
+  }
+
   public struct Card: Codable, Equatable, Sendable, Identifiable {
     public let id: String
     public let title: String
@@ -13,6 +34,15 @@ public enum TaskSuggestionRepo {
     public let payload: Data?
     public let listID: String?
     let occurrence: String?
+    let timing: Timing?
+    // Pre-upgrade drafts stored the repeat only inside their payload. If
+    // found, ask for comparison rather than treating it as a one-off.
+    var comparisonTiming: Timing? {
+      if let timing { return timing }
+      guard let payload, let object = try? JSONSerialization.jsonObject(with: payload) as? [String: Any],
+        let draft = object["draft"] as? [String: Any], draft["recurrence"] != nil else { return nil }
+      return Timing(due: nil, planned: nil, time: nil, recurrence: "legacy-series")
+    }
     public let revisedOn: String?
     // The payload of an edit cannot decode as a TaskProposal on older helpers.
     public let targetID: String?
@@ -91,40 +121,126 @@ public enum TaskSuggestionRepo {
     return value
   }
 
-  /// Match a manual capture even if the user has already completed it since
-  /// the offer. One query for the whole queue, irrespective of card count.
-  private static func duplicates(_ db: Database, rows: [Seen]) throws -> Set<String> {
-    let pending = rows.compactMap(\.pending)
-    let edits = pending.filter { $0.targetID != nil }
+  /// Only this small comparison reaches the person. Never export it to the
+  /// assistant that offered the draft, or put another task's notes on a card.
+  public struct Match: Error, Equatable, Sendable {
+    let id: String
+    let version: String
+    public let title: String
+    public let listID: String
+    public let due: String?
+    public let planned: String?
+    public let time: Range<Int64>?
+    public let recurrence: String?
+    public let completed: Bool
+  }
+
+  public struct Candidate: Sendable {
+    let title: String
+    let listID: String?
+    let occurrence: String?
+    let timing: Timing?
+
+    public init(title: String, listID: String?, occurrence: String?, timing: Timing?) {
+      self.title = title
+      self.listID = listID
+      self.occurrence = occurrence
+      self.timing = timing
+    }
+  }
+
+  private struct Comparison {
+    let covered: Bool
+    let match: Match
+    let updated: String
+  }
+
+  private static func key(_ title: String) -> String {
+    let lower = title.lowercased()
+    if !lower.contains("  "), !lower.contains("\t"),
+      lower.first?.isWhitespace != true, lower.last?.isWhitespace != true,
+      !lower.unicodeScalars.contains(where: { !$0.isASCII && $0.properties.isWhitespace }) {
+      return lower
+    }
+    return lower.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+  }
+
+  /// One read for every draft together. Avoid materializing notes or loading
+  /// the full task graph on Today. ASCII casing is handled in SQLite. Only
+  /// unusual spacing or non-ASCII pairs need the Swift normalization pass.
+  private static func comparisons(
+    _ db: Database, candidates: [(id: String, task: Candidate, since: String)]
+  ) throws -> [String: Comparison] {
+    guard let earliest = candidates.map(\.since).min() else { return [:] }
+    let grouped = Dictionary(grouping: candidates) { key($0.task.title) }
+    let titles = Array(grouped.keys)
+    let slots = Array(repeating: "?", count: titles.count).joined(separator: ",")
+    // NOCASE already handles the ASCII parts of mixed-script titles.
+    // Only expand for non-ASCII casing or canonical composition (e.g. É).
+    let unicode = titles.contains { title in
+      title.unicodeScalars.contains { !$0.isASCII && $0.properties.isCased }
+        || !title.utf8.elementsEqual(title.decomposedStringWithCanonicalMapping.utf8)
+        || !title.utf8.elementsEqual(title.precomposedStringWithCanonicalMapping.utf8)
+    } ? " OR length(CAST(title AS BLOB)) <> length(title)" : ""
+    let cursor = try Row.fetchCursor(
+      db, sql: """
+        SELECT id, version, title, list_id, due_date, planned_date, recurrence, completed_at, updated_at,
+               planned_start_minutes, planned_end_minutes
+        FROM tasks WHERE archived_at IS NULL
+          AND (status IN ('open','in_progress','someday') OR completed_at >= ?)
+          AND (trim(title) COLLATE NOCASE IN (\(slots)) OR instr(title,'  ') > 0
+               OR instr(title,char(9)) > 0 \(unicode))
+        """, arguments: StatementArguments([earliest] + titles))
+    var result: [String: Comparison] = [:]
+    while let row = try cursor.next() {
+      let title: String = row["title"]
+      guard let group = grouped[key(title)] else { continue }
+      let completed: String? = row["completed_at"]
+      let start: Int64? = row["planned_start_minutes"]
+      let end: Int64? = row["planned_end_minutes"]
+      let time: Range<Int64>?
+      if let start, let end, start < end { time = start..<end } else { time = nil }
+      let match = Match(
+        id: row["id"], version: row["version"], title: title, listID: row["list_id"],
+        due: row["due_date"], planned: row["planned_date"], time: time, recurrence: row["recurrence"],
+        completed: completed != nil)
+      for (id, draft, since) in group {
+        if let completed, completed < since { continue }
+        // Different dated occurrences are routine. A one-off on Wednesday
+        // does not settle a proposal for every Wednesday.
+        let existingDay = match.due ?? match.planned
+        if let day = draft.occurrence, let existingDay, day != existingDay { continue }
+        let covered = (draft.listID == nil || draft.listID == match.listID)
+          && (draft.occurrence == nil || draft.occurrence == existingDay)
+          && (draft.timing?.covered(by: match) ?? (match.recurrence == nil))
+        let updated: String = row["updated_at"]
+        if let best = result[id] {
+          if best.covered && !covered { continue }
+          if best.covered == covered && (best.updated, best.match.id) >= (updated, match.id) { continue }
+        }
+        result[id] = Comparison(covered: covered, match: match, updated: updated)
+      }
+    }
+    return result
+  }
+
+  private static func classify(_ db: Database, rows: [Seen]) throws -> (Set<String>, [String: Match]) {
+    let edits = rows.compactMap(\.pending).filter { $0.targetID != nil }
     let tasks = try TaskRepo.Read.getTasksByIds(db, ids: edits.compactMap(\.targetID))
-    let stale = Set(edits.compactMap { card -> String? in
+    var stale = Set(edits.compactMap { card -> String? in
       guard let edit = card.deadline, let row = tasks[edit.taskID],
         row.core.title == card.title, row.core.listId == card.listID,
         Deadline(task: row, after: edit.after) == edit else { return card.id }
       return nil
     })
-    let cards = pending.filter { $0.targetID == nil }
-    guard !cards.isEmpty else { return stale }
-    let slots = Array(repeating: "?", count: cards.count).joined(separator: ",")
-    let matches = try Row.fetchAll(
-      db, sql: """
-        SELECT title, list_id, COALESCE(due_date, planned_date) AS occurrence, status, completed_at
-        FROM tasks WHERE archived_at IS NULL AND title COLLATE NOCASE IN (\(slots))
-        """, arguments: StatementArguments(cards.map(\.title)))
-    return stale.union(rows.compactMap { row -> String? in
+    let candidates = rows.compactMap { row -> (String, Candidate, String)? in
       guard let card = row.pending, card.targetID == nil else { return nil }
-      return matches.contains { task in
-        let title: String = task["title"]
-        let status: String = task["status"]
-        let list: String? = task["list_id"]
-        let occurrence: String? = task["occurrence"]
-        let completed: String? = task["completed_at"]
-        return title.lowercased() == card.title.lowercased()
-          && (card.listID == nil || card.listID == list)
-          && (card.occurrence == nil || card.occurrence == occurrence)
-          && (["open", "in_progress", "someday"].contains(status) || (completed ?? "") >= row.dayStartUTC)
-      } ? card.id : nil
-    })
+      return (card.id, Candidate(title: card.title, listID: card.listID, occurrence: card.occurrence,
+        timing: card.comparisonTiming), row.dayStartUTC)
+    }
+    let matches = try comparisons(db, candidates: candidates)
+    stale.formUnion(matches.compactMap { $0.value.covered ? $0.key : nil })
+    return (stale, matches.mapValues(\.match))
   }
 
   public enum Offer: Equatable, Sendable {
@@ -141,7 +257,7 @@ public enum TaskSuggestionRepo {
   public static func offer(
     _ db: Database, day: String, dayStartUTC: String, cutoff: String,
     title: String, reason: String, reference: String, payload: Data? = nil,
-    listID: String? = nil, occurrence: String? = nil,
+    listID: String? = nil, occurrence: String? = nil, timing: Timing? = nil,
     revisionToken: String? = nil, replacing: String? = nil, deadline: Deadline? = nil
   ) throws -> Offer {
     let title = try deadline == nil ? clean(title, field: "title", limit: 100) : title
@@ -151,8 +267,9 @@ public enum TaskSuggestionRepo {
     guard (payload?.count ?? 0) <= 32_768 else {
       throw StoreError.validation("Keep the proposed task under 32 KiB.")
     }
+    let block = timing?.time.map { "\(timing?.planned ?? "")/\($0.lowerBound)-\($0.upperBound)" }
     let identity = deadline.map { "deadline\u{0}" + $0.taskID + "\u{0}" + ($0.after?.asString ?? "none") }
-      ?? [title.lowercased().precomposedStringWithCanonicalMapping, listID, occurrence]
+      ?? [title.lowercased().precomposedStringWithCanonicalMapping, listID, occurrence, timing?.recurrence, block]
       .compactMap { $0 }.joined(separator: "\u{0}")
     let titleHash = Sha256Checksum.hexDigest(Data(identity.utf8))
     let referenceHash = Sha256Checksum.hexDigest(Data(reference.utf8))
@@ -164,7 +281,7 @@ public enum TaskSuggestionRepo {
       else { return .skipped }
       let revised = Card(
         id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: old.offeredOn,
-        payload: payload, listID: listID, occurrence: occurrence, revisedOn: day, targetID: deadline?.taskID)
+        payload: payload, listID: listID, occurrence: occurrence, timing: timing, revisedOn: day, targetID: deadline?.taskID)
       // Reuse the existing slot and expiry. Rotating the card ID also
       // invalidates any open acceptance, edited acceptance or dismissal.
       var candidate = rows[index]
@@ -172,7 +289,7 @@ public enum TaskSuggestionRepo {
       candidate.titleHash = titleHash
       candidate.revisionHash = nextHash
       let collision = rows.indices.contains { $0 != index && rows[$0].titleHash == titleHash }
-      let covered = try duplicates(db, rows: [rows[index], candidate])
+      let covered = try classify(db, rows: [rows[index], candidate]).0
       if collision || !covered.isEmpty {
         // Either version is already covered. Never leave the old, now
         // incorrect suggestion visible or revive a manual capture.
@@ -190,11 +307,11 @@ public enum TaskSuggestionRepo {
     else { return .skipped }
     let card = Card(
       id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: day,
-      payload: payload, listID: listID, occurrence: occurrence, revisedOn: nil, targetID: deadline?.taskID)
+      payload: payload, listID: listID, occurrence: occurrence, timing: timing, revisedOn: nil, targetID: deadline?.taskID)
     rows.append(Seen(
       day: day, dayStartUTC: dayStartUTC, titleHash: titleHash, referenceHash: referenceHash,
       pending: card, revisionHash: nextHash))
-    let taken = try duplicates(db, rows: rows)
+    let (taken, _) = try classify(db, rows: rows)
     for i in rows.indices where rows[i].pending.map({ taken.contains($0.id) }) == true {
       rows[i].pending = nil
       rows[i].revisionHash = nil
@@ -240,17 +357,22 @@ public enum TaskSuggestionRepo {
   }
 
   public static func pending(_ db: Database, cutoff: String) throws -> [Card] {
+    try review(db, cutoff: cutoff).map { $0.card }
+  }
+
+  public static func review(_ db: Database, cutoff: String) throws -> [(card: Card, match: Match?)] {
     let rows: [Seen]
     do { rows = try load(db).filter { $0.day >= cutoff } }
     catch is DecodingError { return [] }
-    let taken = try duplicates(db, rows: rows)
-    return rows.compactMap(\.pending).filter { !taken.contains($0.id) }
+    let (taken, matches) = try classify(db, rows: rows)
+    return rows.compactMap(\.pending).filter { !taken.contains($0.id) }.map { ($0, matches[$0.id]) }
   }
 
   /// A user's answer and any resulting task commit in the same transaction.
   /// Start the suppression window again at the decision, even for an old card.
   public static func resolve(
-    _ db: Database, id: String, day: String, cutoff: String, accept: Bool
+    _ db: Database, id: String, day: String, cutoff: String, accept: Bool,
+    confirmed: Match? = nil, edited: () throws -> Candidate? = { nil }
   ) throws -> Card? {
     var rows = try load(db).filter { $0.day >= cutoff }
     guard let index = rows.firstIndex(where: { $0.pending?.id == id }),
@@ -260,7 +382,16 @@ public enum TaskSuggestionRepo {
     rows[index].day = day
     rows[index].revisionHash = nil
     try save(db, rows)
-    guard accept, try duplicates(db, rows: [original]).isEmpty else { return nil }
+    guard accept else { return nil }
+    let (taken, matches) = try classify(db, rows: [original])
+    guard taken.isEmpty else { return nil }
+    // Check the final user-edited fields in this same transaction. Throwing
+    // rolls back the decision as well, keeping the draft and receipt intact.
+    var match = matches[id]
+    if card.targetID == nil, let candidate = try edited() {
+      match = try comparisons(db, candidates: [(id, candidate, original.dayStartUTC)])[id]?.match
+    }
+    if let match, match != confirmed { throw match }
     return card
   }
 }

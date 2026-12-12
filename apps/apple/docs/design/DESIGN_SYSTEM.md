@@ -21,6 +21,21 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Comparing a suggested task with saved work
+
+- December 12, 2026, first pass. A one-off task and a weekly suggestion
+  could look identical on their first day. The first render put actions
+  above the comparison on complex drafts and below on simple drafts.
+- Second pass. Group the decision below the saved task in both cases.
+  State when the existing task does not repeat, and show its time block
+  when available. Keep ordinary suggestions compact. The inline comparison
+  has no modal alert or overwrite action. Preserve review for reminders,
+  repetitions and other details.
+
+Checked Apple's [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
+guidance on December 12, 2026.
+
 ### Mac assistant connections
 
 - December 12, 2026, first pass. A wide grouped form left a large gap

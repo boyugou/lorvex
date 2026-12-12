@@ -131,8 +131,17 @@ undated. For a series, give its actual first day, for example
 ```
 
 The Mac keeps up to 12 pending drafts, with a limit of 90 recent entries
-including decisions. The same reference or title with the same list and
-occurrence is suppressed for 30 calendar days, renewed on a decision.
+including decisions. A repeated reference or a matching title, list,
+occurrence, repeat and timed block is suppressed for 30 calendar days,
+renewed on a decision.
+
+A task the person has already captured can cover a suggestion. If a
+same-title task might be different, the Mac shows the existing list and
+timing alongside the proposal. A one-off task on Wednesday, for example,
+does not cover a new weekly series. **Keep existing** dismisses the
+proposal. **Add separately** saves a new task and leaves the existing one
+untouched. A new match during editing or sync can prompt another comparison.
+These choices are local to the person reviewing the draft.
 Treat `offered: false` as final. The helper exposes no acceptance tool.
 A standard connection can still create tasks. Only connect clients you trust.
 

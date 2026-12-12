@@ -10,6 +10,7 @@ struct TaskSuggestionsReview: View {
   @Environment(\.dismiss) private var dismiss
   @State private var busy = false
   @State private var edits = [String: TaskProposal]()
+  @State private var comparisons = [String: TaskSuggestionMatch]()
   @State private var staleTitle: String?
   @State private var resolved = false
 
@@ -90,6 +91,7 @@ struct TaskSuggestionsReview: View {
                 case .resolved:
                   edits[card.id] = nil
                   resolved = true
+                case .compare(let match): comparisons[card.id] = match
                 case .stale: staleTitle = card.title
                 case .failed: break
                 }
@@ -117,7 +119,7 @@ struct TaskSuggestionsReview: View {
       TaskSuggestionRow(
         card: card, original: original, lists: lists, day: day,
         zone: timezone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent,
-        edit: $edits[card.id], decide: decide)
+        edit: $edits[card.id], comparison: $comparisons[card.id], decide: decide)
     case .deadline(let change):
       DeadlineSuggestionRow(
         card: card, change: change, list: lists.first { $0.id == card.listID }?.displayName,
@@ -135,12 +137,23 @@ struct TaskSuggestionRow: View {
   let day: String?
   let zone: TimeZone
   @Binding var edit: TaskProposal?
+  @Binding var comparison: TaskSuggestionMatch?
   let decide: (TaskSuggestionDecision) -> Void
   private var value: TaskProposal { edit ?? original }
   private var editedProposal: Binding<TaskProposal> {
     Binding(get: { value }, set: { edit = $0 })
   }
   private var task: TaskCreateDraft { value.draft }
+
+  private var existing: TaskSuggestionMatch? {
+    if let comparison { return comparison }
+    let initial = original.draft
+    guard task.title == initial.title, task.listID == initial.listID,
+      task.plannedDate == initial.plannedDate, task.plannedTime == initial.plannedTime,
+      task.dueDate == initial.dueDate,
+      task.recurrence == initial.recurrence else { return nil }
+    return card.match
+  }
 
   private var listName: String? {
     lists.first { $0.id == task.listID }?.displayName
@@ -181,15 +194,12 @@ struct TaskSuggestionRow: View {
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        if edit == nil {
+        if edit == nil && existing == nil {
           Button(TodayCalmCopy.dismissSuggestion) { decide(.dismiss) }
             .buttonStyle(.plain).foregroundStyle(.secondary)
             .accessibilityIdentifier("today.suggestions.dismiss")
           if needsReview {
-            Button(String(localized: "today.task_suggestions.review", defaultValue: "Review", table: "Localizable",
-                          bundle: LorvexL10n.bundle)) { edit = original }
-              .frame(minWidth: 68, alignment: .trailing)
-              .accessibilityIdentifier("today.suggestions.review")
+            reviewButton.frame(minWidth: 68, alignment: .trailing)
           } else {
             addButton.frame(minWidth: 68, alignment: .trailing)
           }
@@ -206,7 +216,12 @@ struct TaskSuggestionRow: View {
       .font(LorvexDesign.Typography.secondaryText)
       if edit != nil {
         TaskSuggestionEditor(proposal: editedProposal, original: original, card: card, lists: lists, zone: zone)
+        if let existing { comparisonRow(existing) }
         HStack {
+          if existing != nil {
+            Button(SuggestionMatchCopy.keep) { decide(.dismiss) }
+              .buttonStyle(.plain).foregroundStyle(.secondary)
+          }
           Spacer()
           Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
                         bundle: LorvexL10n.bundle)) { edit = nil }
@@ -229,16 +244,44 @@ struct TaskSuggestionRow: View {
           Label(LorvexDateFormatters.dayAndClockTime(date, timeZone: zone), systemImage: "bell")
             .foregroundStyle(date <= Date() ? LorvexDesign.Palette.warning : .secondary)
         }
+        if let existing {
+          comparisonRow(existing)
+          HStack {
+            Spacer()
+            Button(SuggestionMatchCopy.keep) { decide(.dismiss) }
+              .accessibilityIdentifier("today.suggestions.dismiss")
+            if needsReview { reviewButton } else { addButton }
+          }
+        }
       }
     }
+    .onChange(of: edit) { comparison = nil }
     .font(LorvexDesign.Typography.secondaryText)
     .fixedSize(horizontal: false, vertical: true)
     .accessibilityElement(children: .contain)
   }
 
+  private func comparisonRow(_ match: TaskSuggestionMatch) -> some View {
+    TaskSuggestionMatchRow(
+      match: match, list: lists.first { $0.id == match.listID }?.displayName,
+      showFrequency: task.recurrence != nil)
+  }
+
+  private var reviewButton: some View {
+    Button(String(localized: "today.task_suggestions.review", defaultValue: "Review", table: "Localizable",
+                  bundle: LorvexL10n.bundle)) { edit = original }
+      .accessibilityIdentifier("today.suggestions.review")
+  }
+
   private var addButton: some View {
-    Button(TodayCalmCopy.addTask) { decide(edit.map(TaskSuggestionDecision.edited) ?? .accept) }
-      .accessibilityIdentifier("today.suggestions.add")
+    Button(existing == nil ? TodayCalmCopy.addTask : SuggestionMatchCopy.separate) {
+      if let existing {
+        decide(.addSeparately(edit, confirming: existing))
+      } else {
+        decide(edit.map(TaskSuggestionDecision.edited) ?? .accept)
+      }
+    }
+    .accessibilityIdentifier("today.suggestions.add")
   }
 
   private var metadata: String {

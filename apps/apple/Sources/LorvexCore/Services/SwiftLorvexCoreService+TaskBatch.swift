@@ -307,7 +307,7 @@ extension SwiftLorvexCoreService {
         try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: originalID)))
     }
 
-    var task = try createTaskInTx(
+    let task = try createTaskInTx(
       db, hlc: hlc, deviceId: deviceId,
       draft: TaskCreateDraft(
         title: spec.title,
@@ -347,7 +347,14 @@ extension SwiftLorvexCoreService {
       _ = try markTaskSomedayInTx(db, hlc: hlc, deviceId: deviceId, id: task.id)
     }
     try restoreSpecTimestampsInTx(db, hlc: hlc, deviceId: deviceId, id: task.id, spec: spec)
-    for text in spec.checklistTexts {
+    return try finishTaskChecklist(
+      db, hlc: hlc, deviceId: deviceId, task: task, texts: spec.checklistTexts)
+  }
+
+  func finishTaskChecklist(
+    _ db: Database, hlc: HlcSession, deviceId: String, task: LorvexTask, texts: [String]
+  ) throws -> LorvexTask {
+    for text in texts {
       _ = try checklistMutationInTx(
         db, hlc: hlc, deviceId: deviceId, operation: "checklist_add"
       ) { db, hlc in
@@ -356,9 +363,8 @@ extension SwiftLorvexCoreService {
           input: TaskChecklist.AddInput(taskId: TaskId(trusted: task.id), text: text))
       }
     }
-    task = try SwiftLorvexTaskDeserializers.task(
+    return try SwiftLorvexTaskDeserializers.task(
       try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: task.id)))
-    return task
   }
 
   /// Errors that are `withWrite`-funnel control flow (storage-cutover retry and

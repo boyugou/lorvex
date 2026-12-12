@@ -17,17 +17,47 @@ struct MCPServerHostTests {
     {"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{"elicitation":{},"roots":{"listChanged":true},"experimental":{"codex/auth-change":{},"example.org/nested":{"version":2,"options":{"mode":"full","flags":["a","b"]}}}},"clientInfo":{"name":"codex-mcp-client","title":"Codex","version":"0.64.0"}}}
     """#
 
-  private func makeServer() async throws -> MCPServer {
+  private func makeServer(access: MCPAccess = .standard) async throws -> MCPServer {
     let core = try await makeSeededInMemoryCore()
     let registry = ToolRegistry(
       coreBridge: CoreBridgeClient(databasePath: "/tmp/lorvex-test.sqlite", service: core))
     return LorvexMCPHost.makeServer(
-      registry: registry, activity: AssistantActivityRecorder(service: core))
+      registry: registry, activity: AssistantActivityRecorder(service: core), access: access)
   }
 
   private func result(_ frame: [String: Any]?) throws -> [String: Any] {
     let frame = try #require(frame)
     return try #require(frame["result"] as? [String: Any], "\(frame)")
+  }
+
+  @Test("a proposal connection filters discovery and denies direct calls before dispatch")
+  func proposalsOnly() async throws {
+    #expect(try MCPAccess(environment: [:]) == .standard)
+    #expect(throws: MCPAccess.InvalidAccess.self) {
+      try MCPAccess(environment: ["LORVEX_MCP_ACCESS": "typo"])
+    }
+    let access = try MCPAccess(environment: ["LORVEX_MCP_ACCESS": "proposals-only"])
+    let sent = await MCPServerHarness.run(
+      try await makeServer(access: access), [
+        Self.codexInitialize,
+        #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"Skip me"}}}"#,
+        #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
+        #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_overview","arguments":{}}}"#,
+        #"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_session_context","arguments":{}}}"#,
+        #"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"propose_task","arguments":{"title":"Choose a date","reference":"dates","reason":"Invitations are waiting."}}}"#,
+      ])
+    let info = try result(sent.response(id: 0))
+    #expect(info["instructions"] as? String == access.instructions)
+    let tools = try #require(try result(sent.response(id: 2))["tools"] as? [[String: Any]])
+    #expect(tools.compactMap { $0["name"] as? String }.sorted() == ["get_session_context", "propose_task"])
+    for id in [1, 3] {
+      let denied = try result(sent.response(id: id))
+      #expect(denied["isError"] as? Bool == true)
+    }
+    let context = try result(sent.response(id: 4))
+    #expect(context["isError"] as? Bool != true)
+    let proposal = try result(sent.response(id: 5))
+    #expect((proposal["structuredContent"] as? [String: Any])?["offered"] as? Bool == true)
   }
 
   @Test("a Codex-shaped handshake lists and calls tools")

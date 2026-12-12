@@ -105,7 +105,7 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
       try withLocalMaintenanceWrite { db in
         let now = Date()
         try TaskSuggestionRepo.prune(
-          db, day: WorkflowTimezone.todayYmdForConn(db, now: now),
+          db,
           cutoff: WorkflowTimezone.datePlusDaysYmdForConn(db, now: now, days: -29))
       }
     #endif

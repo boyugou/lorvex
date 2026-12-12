@@ -182,9 +182,9 @@ extension AppStore {
     return task
   }
 
-  func resolveTaskSuggestion(id: String, addToToday: Bool) async {
+  func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async {
     guard let created = await performCanonicalMutation({
-      try await core.resolveTaskSuggestion(id: id, addToToday: addToToday)
+      try await core.resolveTaskSuggestion(id: id, decision: decision)
     }) else { return }
     today.suggestions.removeAll { $0.id == id }
     guard created != nil else {

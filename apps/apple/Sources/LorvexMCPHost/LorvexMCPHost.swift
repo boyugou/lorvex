@@ -15,9 +15,10 @@ struct LorvexMCPHost {
       try await runProbe(environment: environment)
       return
     }
+    let access = try MCPAccess(environment: environment)
     let registry = try ToolRegistry.production(environment: environment)
     let activity = AssistantActivityRecorder(service: registry.coreBridge.service)
-    let server = makeServer(registry: registry, activity: activity)
+    let server = makeServer(registry: registry, activity: activity, access: access)
 
     // Sweep expired idempotency rows on boot. Runs once per MCP child process.
     if let idempotency = registry.coreBridge.mcpIdempotency {
@@ -38,15 +39,22 @@ struct LorvexMCPHost {
   /// The MCP server the host runs: Lorvex's name, version and instructions,
   /// the tool list, and each tool call dispatched to `registry` and noted by
   /// `activity`. The caller supplies the channel.
-  static func makeServer(registry: ToolRegistry, activity: AssistantActivityRecorder) -> MCPServer {
+  static func makeServer(
+    registry: ToolRegistry, activity: AssistantActivityRecorder, access: MCPAccess = .standard
+  ) -> MCPServer {
     MCPServer(
       info: .init(
         name: LorvexProductMetadata.mcpServerName,
         title: LorvexProductMetadata.appDisplayName,
         version: LorvexProductMetadata.marketingVersion,
-        instructions: MCPHostInstructions.text),
-      listTools: { ToolRegistry.listTools() },
-      callTool: { params in try await registry.call(params) },
+        instructions: access.instructions),
+      listTools: { access.catalog },
+      callTool: { params in
+        guard access.allows(params.name) else {
+          return await registry.unknownToolResult(named: params.name)
+        }
+        return try await registry.call(params)
+      },
       clientIdentified: { client in
         Task {
           await activity.clientDidInitialize(

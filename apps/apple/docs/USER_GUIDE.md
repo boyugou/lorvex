@@ -3253,12 +3253,19 @@ excuses that day's step. A habit in both routines carries its count from the
 morning into the evening. Habits and Daily Review read those same check-ins.
 The order and start times follow you when iCloud sync is enabled.
 
-If you ask a connected assistant to look for possible follow-ups, open
-**Assistant suggestions** below your work in **Today** on that Mac. Each
-suggestion explains why it might matter today. **Add to Today** creates a
-task with the suggested title. **Dismiss** drops the idea. You can also leave
-it alone. Suggestions disappear when the day changes, never count toward
-your workload and never send reminders. Only tasks you add sync with iCloud.
+On Mac, open **Assistant suggestions** in **All Tasks** or below your work
+in **Today**. Both open the same drafts from your connected assistant. The
+entry appears only when there is something to consider. A suggestion shows
+the reason, destination list and timing. **No Date** keeps it off Today.
+
+**Add** saves a simple task as shown. Use the pencil to change it first.
+**Review** opens a more detailed proposal, including any notes or checklist.
+For example, uncheck a weekly repeat to take the first occurrence just once.
+You can change the list, edit the title, remove reminders or clear an
+unwanted date. **Add** saves your changes. Closing the window drops unsaved
+edits. **Dismiss** removes a suggestion. Leaving one alone keeps it for up
+to 30 days. It adds no work or reminders while you decide. Only tasks you
+add can sync with iCloud.
 
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started

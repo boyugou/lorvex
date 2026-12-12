@@ -1,32 +1,41 @@
 import MCP
 
 extension DayPlanningToolCatalog {
+  static let proposalProperties: [String: Value] = {
+    let fields: Set<String> = [
+      "title", "notes", "list_id", "priority", "estimated_minutes", "due_date", "planned_date",
+      "planned_start_time", "planned_end_time", "available_from", "tags", "depends_on", "checklist",
+      IdempotencyKeySchema.propertyName,
+    ]
+    let create = TaskMutationToolCatalog.createTaskTool.inputSchema.objectValue?["properties"]?.objectValue
+    var properties = (create ?? [:]).filter { fields.contains($0.key) }
+    properties["recurrence"] = RecurrenceRuleSchema.taskRuleProperty
+    properties["reminders"] = .object([
+      "type": .string("array"), "items": .object(["type": .string("string")]),
+      "description": .string("Future local YYYY-MM-DDTHH:MM times or RFC 3339 instants. Only when explicitly supported by the cue."),
+    ])
+    properties["reason"] = .object([
+      "type": .string("string"),
+      "description": .string("Why this is worth doing. Paraphrase the cue in up to 160 characters. No quotations, links or private details."),
+    ])
+    properties["reference"] = .object([
+      "type": .string("string"),
+      "description": .string("Stable opaque key for this follow-up across runs, up to 128 characters. No personal data."),
+    ])
+    return properties
+  }()
+
   static let proposeTaskTool = Tool(
     name: "propose_task",
     title: "Suggest a Task",
     description:
-      "For an authorized proactive review, suggest a high-confidence follow-up for the user to consider today. "
-      + "Check existing tasks first. This only offers a card in Today on this Mac. "
-      + "Only the user can accept it. No task or reminder is created. "
-      + "At most three offers per day. If offered is false, stop. Never retry with a different key or create a task instead. "
-      + "For an explicit instruction to create a task use create_task.",
+      "For authorized proactive review, offer a high-confidence commitment the user owns. Check existing tasks first. "
+      + "Use a short action title (100 characters max). Leave dates absent unless known. Group related steps in checklist. "
+      + "For a series, give the first actual occurrence as due_date or planned_date, e.g. Wednesday with {freq:WEEKLY,byday:[WE]}. "
+      + "Only the user can accept on this Mac. No task or reminder exists until then. If offered is false, stop. "
+      + "Never retry with a different key or substitute create_task. For an explicit capture request use create_task.",
     inputSchema: .object([
-      "type": .string("object"),
-      "properties": .object([
-        IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
-        "title": .object([
-          "type": .string("string"),
-          "description": .string("A concrete action, up to 100 characters. Plain title only."),
-        ]),
-        "reason": .object([
-          "type": .string("string"),
-          "description": .string("Why today? Paraphrase the cue in up to 160 characters. Omit quotations, links and private details."),
-        ]),
-        "reference": .object([
-          "type": .string("string"),
-          "description": .string("Stable opaque key for this follow-up across runs, up to 128 characters. No personal data."),
-        ]),
-      ]),
+      "type": .string("object"), "properties": .object(proposalProperties),
       "required": .array([.string("title"), .string("reason"), .string("reference")]),
     ]),
     annotations: .init(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false)

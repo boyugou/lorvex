@@ -147,7 +147,7 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   // free-text body / AI-context writes.
 
   /// Returns the created task, or nil for Dismiss, expired or already handled suggestions.
-  func resolveTaskSuggestion(id: String, addToToday: Bool) async throws -> LorvexTask?
+  func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async throws -> LorvexTask?
 
   func createTask(title: String, notes: String) async throws -> LorvexTask
 

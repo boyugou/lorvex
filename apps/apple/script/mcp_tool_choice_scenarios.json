@@ -285,7 +285,7 @@
     ]
   },
   {
-    "request": "From the follow-ups I authorized you to review, suggest one possible task for me to consider today without creating it.",
+    "request": "From the notes I authorized you to review, suggest a task that repeats every Wednesday without creating it.",
     "accepted": [
       "propose_task"
     ]

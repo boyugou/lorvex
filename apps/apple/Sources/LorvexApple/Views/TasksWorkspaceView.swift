@@ -72,6 +72,14 @@ struct TasksView: View {
           .padding(.bottom, LorvexDesign.Spacing.s)
       }
 
+      if !store.today.suggestions.isEmpty, store.taskWorkspaceListScopeID == nil, !store.hasActiveSearch {
+        WorkspaceReviewLane {
+          TaskSuggestionsEntry(store: store)
+            .padding(.horizontal, LorvexDesign.Spacing.m)
+            .padding(.bottom, LorvexDesign.Spacing.s)
+        }
+      }
+
       Group {
         if isInitialTaskWorkspaceLoad {
           if let taskWorkspaceLoadFailureState {

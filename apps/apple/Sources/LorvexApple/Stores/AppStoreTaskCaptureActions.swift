@@ -182,13 +182,19 @@ extension AppStore {
     return task
   }
 
-  enum SuggestionOutcome { case resolved, stale, failed }
+  enum SuggestionOutcome { case resolved, stale, failed, compare(TaskSuggestionMatch) }
 
   func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async -> SuggestionOutcome {
     let detail = taskDetailReloadSnapshot()
-    guard let created = await performCanonicalMutation({
-      try await core.resolveTaskSuggestion(id: id, decision: decision)
-    }) else { return .failed }
+    let created: LorvexTask?
+    do {
+      created = try await core.resolveTaskSuggestion(id: id, decision: decision)
+    } catch let match as TaskSuggestionMatch {
+      return .compare(match)
+    } catch {
+      await presentUserFacingError(error)
+      return .failed
+    }
     today.suggestions.removeAll { $0.id == id }
     guard let created else {
       await reconcileAfterCommittedMutation(source: "macos.suggestion.resolve") {

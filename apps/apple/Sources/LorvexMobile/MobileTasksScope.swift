@@ -120,31 +120,33 @@ struct MobileTaskSmartCollection: Identifiable {
   let tint: Color
   var id: String { title }
 
-  /// The 2×2 grid shown above "My Lists".
-  static let grid: [MobileTaskSmartCollection] = [
-    .init(
-      scope: .all,
-      title: String(
-        localized: "tasks.scope.all", defaultValue: "All", table: "Localizable",
-        bundle: MobileL10n.bundle),
-      systemImage: "rectangle.stack.fill", tint: LorvexDesign.Palette.Destination.all),
-    .init(
-      scope: .scheduled,
-      title: String(
-        localized: "tasks.scope.scheduled", defaultValue: "Scheduled", table: "Localizable",
-        bundle: MobileL10n.bundle),
-      systemImage: "calendar", tint: LorvexDesign.Palette.Destination.scheduled),
-    .init(
-      scope: .priority,
-      title: String(
-        localized: "tasks.scope.priority", defaultValue: "Priority", table: "Localizable",
-        bundle: MobileL10n.bundle),
-      systemImage: "exclamationmark.circle.fill", tint: LorvexDesign.Palette.Destination.priority),
-    .init(
-      scope: .someday,
-      title: String(
-        localized: "tasks.scope.someday", defaultValue: "Someday", table: "Localizable",
-        bundle: MobileL10n.bundle),
-      systemImage: "moon.stars.fill", tint: LorvexDesign.Palette.Destination.someday),
-  ]
+  static let grid: [MobileTaskSmartCollection] = [.all, .scheduled, .priority, .someday]
+
+  static let all = MobileTaskSmartCollection(
+    scope: .all,
+    title: String(
+      localized: "tasks.scope.all", defaultValue: "All", table: "Localizable",
+      bundle: MobileL10n.bundle),
+    systemImage: "rectangle.stack.fill", tint: LorvexDesign.Palette.Destination.all)
+
+  static let scheduled = MobileTaskSmartCollection(
+    scope: .scheduled,
+    title: String(
+      localized: "tasks.scope.scheduled", defaultValue: "Scheduled", table: "Localizable",
+      bundle: MobileL10n.bundle),
+    systemImage: "calendar", tint: LorvexDesign.Palette.Destination.scheduled)
+
+  static let priority = MobileTaskSmartCollection(
+    scope: .priority,
+    title: String(
+      localized: "tasks.scope.priority", defaultValue: "Priority", table: "Localizable",
+      bundle: MobileL10n.bundle),
+    systemImage: "exclamationmark.circle.fill", tint: LorvexDesign.Palette.Destination.priority)
+
+  static let someday = MobileTaskSmartCollection(
+    scope: .someday,
+    title: String(
+      localized: "tasks.scope.someday", defaultValue: "Someday", table: "Localizable",
+      bundle: MobileL10n.bundle),
+    systemImage: "moon.stars.fill", tint: LorvexDesign.Palette.Destination.someday)
 }

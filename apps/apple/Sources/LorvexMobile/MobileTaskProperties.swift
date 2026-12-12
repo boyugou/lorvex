@@ -161,24 +161,24 @@ struct MobileTaskPropertiesSection: View {
       .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
       .frame(width: iconWidth)
       .accessibilityHidden(true)
-    let name = Text(MobileTaskPropertyCopy.label(row.field)).foregroundStyle(.secondary)
+    let name = Text(MobileTaskPropertyCopy.label(row.field)).foregroundStyle(Color.primary.opacity(0.72))
+    // Keep the alert color on the glyph. Blend toward the system text
+    // color for small text on both light and dark list backgrounds.
     let value = Text(row.displayValue)
-      .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary))
-    return Group {
-      if dynamicTypeSize.isAccessibilitySize {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          HStack(spacing: LorvexDesign.Spacing.s) { icon; name }
-          value.fixedSize(horizontal: false, vertical: true)
-        }
-      } else {
+      .foregroundStyle(tint?.mix(with: .primary, by: 0.32) ?? Color.primary)
+      .fontWeight(tint == nil ? .regular : .medium)
+    return ViewThatFits(in: .horizontal) {
+      if !dynamicTypeSize.isAccessibilitySize {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           icon
-          name.lineLimit(1).layoutPriority(1)
+          name
           Spacer(minLength: LorvexDesign.Spacing.m)
           value
-            .multilineTextAlignment(.trailing)
-            .fixedSize(horizontal: false, vertical: true)
         }
+      }
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        HStack(spacing: LorvexDesign.Spacing.s) { icon; name }
+        value.fixedSize(horizontal: false, vertical: true)
       }
     }
     .font(LorvexDesign.Typography.primaryText)
@@ -205,9 +205,16 @@ struct MobileTaskPropertiesSection: View {
         Button(MobileTaskPropertyCopy.reminder, systemImage: "bell", action: addReminder)
       }
     } label: {
-      Label(MobileTaskPropertyCopy.addDetail, systemImage: "plus.circle.fill")
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Image(systemName: "plus.circle.fill")
+          .frame(width: iconWidth)
+          .accessibilityHidden(true)
+        Text(MobileTaskPropertyCopy.addDetail)
+          .foregroundStyle(Color.primary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .contentShape(Rectangle())
     }
     .accessibilityIdentifier("task.detail.add")
   }

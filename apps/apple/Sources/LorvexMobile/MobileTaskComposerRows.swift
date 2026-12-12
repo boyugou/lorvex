@@ -1,6 +1,8 @@
 import LorvexCore
 import SwiftUI
 
+enum MobileTaskComposerAnchor: Hashable { case checklist, reminder }
+
 /// How far the icon-only Add buttons of the composer rows reach past their
 /// glyph on every side, so the tap target is thumb-sized while the row keeps
 /// its height.
@@ -166,7 +168,7 @@ struct MobileReminderComposerRow: View {
           Spacer(minLength: LorvexDesign.Spacing.s)
           Text(entry.date.formatted(presetTimeStyle))
             .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.primary.opacity(0.72))
             .monospacedDigit()
         }
         .contentShape(Rectangle())
@@ -183,6 +185,7 @@ struct MobileReminderComposerRow: View {
         selection: $date,
         displayedComponents: [.date, .hourAndMinute]
       )
+      .labelStyle(.titleOnly)
       .environment(\.timeZone, timeZone)
       Button {
         add(date)
@@ -204,6 +207,8 @@ struct MobileReminderComposerRow: View {
       .disabled(date <= Date())
       .accessibilityIdentifier("task.detail.reminders.confirm")
     }
+    .padding(.bottom, LorvexDesign.Spacing.s)
+    .id(MobileTaskComposerAnchor.reminder)
     .onChange(of: timeZone.identifier) { _, _ in
       date = TaskReminderDateTime.defaultDate(timeZone: timeZone)
     }

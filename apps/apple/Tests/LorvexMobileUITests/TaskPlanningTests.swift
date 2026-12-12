@@ -419,19 +419,26 @@ final class TaskPlanningTests: XCTestCase {
   func testDueDateFieldSavesTheSelectedDay() {
     continueAfterFailure = false
     let app = XCUIApplication()
+    // The first Today task can change after another test adds a task.
+    // Open a known deadline directly. Tapping an already-on toggle hides it.
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-      "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://firsttask/edit",
+      "-lorvexSeedSampleData", "-lorvexOpenURL",
+      "lorvex://findtask/Reply%20to%20the%20investor%20update%20email/edit",
     ]
     app.launch()
-    let toggle = app.switches["task.edit.dueDate.toggle"]
-    XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15))
-    for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
-    XCTAssertTrue(toggle.isHittable)
-    if toggle.value as? String != "1" { toggle.tap() }
     let field = app.buttons["task.edit.dueDate.picker"]
+    XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15))
+    for _ in 0..<4 where !field.isHittable { app.swipeUp() }
+    XCTAssertTrue(field.isHittable)
+    let originalDay = field.value as? String
+    XCTAssertFalse(originalDay?.isEmpty ?? true)
+    let toggle = app.switches["task.edit.dueDate.toggle"]
+    // Tap the middle of the row, then the switch itself.
+    toggle.tap()
+    XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     XCTAssertTrue(field.waitForExistence(timeout: 5))
-    if !field.isHittable { app.swipeUp() }
     field.tap()
     let tomorrow = app.buttons["Tomorrow"]
     XCTAssertTrue(tomorrow.waitForExistence(timeout: 5))

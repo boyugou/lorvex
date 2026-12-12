@@ -6,15 +6,15 @@ import SwiftUI
   import AppKit
 #endif
 
-/// The secondary actions under a task's detail, as one row of equal tiles in
+/// The secondary actions under a task's title, as one row of equal tiles in
 /// the style of a contact card's actions: an icon over a short name. The
 /// status transition itself (Complete / Reopen / Move to Open) is the
 /// detail's prominent action (in the toolbar of a screen, in the header row of
 /// a split's pane), so the tiles offer Start or Pause, Defer and Someday. A parked (someday) task's toolbar action is
 /// Move to Open, so it gets a Complete tile to finish in one tap. Only actions
 /// the task's status allows are shown, and a task that allows none (completed
-/// or cancelled) shows no tiles. At the accessibility text sizes the tiles wrap
-/// two to a row. The tiles' names share one size, fitted to the row by
+/// or cancelled) shows no tiles. At accessibility text sizes each action gets
+/// its own row. The tiles' names share one size, fitted to the row by
 /// ``MobileTaskActionLabelFit``, and when any name wraps onto a second line
 /// every tile keeps room for one, so the symbols stay on one line across the
 /// row.
@@ -25,7 +25,8 @@ import SwiftUI
 struct MobileTaskActionSection: View {
   let task: LorvexTask
   let isMutating: Bool
-  var isHeldUp = false
+  /// While the read is pending, disable Start without announcing a blocker.
+  let isHeldUp: Bool?
   let actions: MobileTaskRowActions
   let markSomeday: () async -> Void
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -52,7 +53,7 @@ struct MobileTaskActionSection: View {
   var body: some View {
     let tiles = Self.tiles(for: task.status)
     if !tiles.isEmpty {
-      let columns = dynamicTypeSize.isAccessibilitySize ? 2 : tiles.count
+      let columns = dynamicTypeSize.isAccessibilitySize ? 1 : tiles.count
       let titles = tiles.map(title(for:))
       let textWidth = MobileTaskActionLabelFit.textWidth(rowWidth: rowWidth, columns: columns)
       let size =
@@ -75,10 +76,11 @@ struct MobileTaskActionSection: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
         .disabled(isMutating)
         .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
       } footer: {
         if isStartHeldUp(tiles) {
           Text(Self.heldUpReason)
+            .foregroundStyle(Color.primary.opacity(0.72))
             .accessibilityIdentifier("task.detail.start.heldUpReason")
         }
       }
@@ -92,7 +94,7 @@ struct MobileTaskActionSection: View {
   }
 
   private func isStartHeldUp(_ tiles: [Tile]) -> Bool {
-    isHeldUp && tiles.contains(.start)
+    isHeldUp == true && tiles.contains(.start)
   }
 
   /// The name `tile` shows.
@@ -117,8 +119,8 @@ struct MobileTaskActionSection: View {
       button(tile, "play.fill", id: "task.detail.start", label: label) {
         await actions.start()
       }
-      .disabled(isHeldUp)
-      .accessibilityHint(isHeldUp ? Self.heldUpReason : "")
+      .disabled(isHeldUp != false)
+      .accessibilityHint(isHeldUp == true ? Self.heldUpReason : "")
     case .pause:
       button(tile, "pause.fill", id: "task.detail.pause", label: label) {
         await actions.pause()
@@ -158,7 +160,7 @@ struct MobileTaskActionSection: View {
 }
 
 /// Hand to Assistant and Take Back under a task's detail, as plain rows of
-/// their own section below the action tiles: each only while the task offers
+/// their own section after the detail: each only while the task offers
 /// it (``LorvexTaskDelegationAction/available(for:)``), and no section at all
 /// for a task that is not open work.
 struct MobileTaskDelegationSection: View {
@@ -174,7 +176,12 @@ struct MobileTaskDelegationSection: View {
           Button {
             Task { await delegate(action) }
           } label: {
-            Label(MobileTaskActionCopy.delegationAction(action), systemImage: action.systemImage)
+            Label {
+              Text(MobileTaskActionCopy.delegationAction(action))
+                .foregroundStyle(Color.primary)
+            } icon: {
+              Image(systemName: action.systemImage)
+            }
           }
           .mobileAccentRowStyle()
           .disabled(isMutating)
@@ -266,17 +273,15 @@ struct MobileTaskActionLabelStyle: Equatable {
   var reservesSecondLine = false
 }
 
-/// One action tile: the symbol over its name in the tile's tint, on the card
-/// surface, the full width of its grid cell. The name is drawn at
+/// One action in a shared strip. Only its glyph takes the accent color.
+/// At a large accessibility size the name sits beside the glyph. The name is drawn at
 /// `label.size`, the size its row fits every tile's name to. A name of several
 /// words wraps between them onto a second line, and the row then gives every
 /// name two lines of room, top aligned, so the symbols stay level
 /// (`label.reservesSecondLine`); a name of one word, hyphenated or not
 /// ("Когда-нибудь"), stays on one line, shrinking further only if it still
 /// does not fit at that size, rather than breaking inside the word. An
-/// unavailable tile keeps its card and draws its symbol and name in the
-/// tertiary gray, the way a contact card shows an action it can't take, so
-/// the row keeps its shape.
+/// unavailable action keeps its position and uses the secondary color.
 struct MobileTaskActionTile: View {
   let title: String
   let systemImage: String
@@ -287,29 +292,35 @@ struct MobileTaskActionTile: View {
   /// height lets it spill over its name at the accessibility sizes.
   @ScaledMetric(relativeTo: .body) private var symbolHeight: CGFloat = 22
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   private var isOneWord: Bool { !title.contains(where: \.isWhitespace) }
 
   var body: some View {
-    VStack(spacing: LorvexDesign.Spacing.xs) {
+    let stacked = !dynamicTypeSize.isAccessibilitySize
+    let layout = stacked
+      ? AnyLayout(VStackLayout(spacing: LorvexDesign.Spacing.xs))
+      : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.m))
+    layout {
       Image(systemName: systemImage)
+        .foregroundStyle(isEnabled ? LorvexDesign.Palette.accent : Color.secondary)
         .font(LorvexDesign.Typography.primaryText.weight(.semibold))
+        .frame(minWidth: stacked ? nil : symbolHeight, alignment: .center)
         .frame(height: symbolHeight)
       Text(title)
         // The footnote style scaled with the text, then fitted to the row.
         .font(.system(size: label.size, weight: .medium))  // lorvex-design-token: allow
-        .lineLimit(isOneWord ? 1 : 2)
+        .lineLimit(stacked ? (isOneWord ? 1 : 2) : nil)
         .minimumScaleFactor(isOneWord ? 0.7 : 1)
-        .multilineTextAlignment(.center)
+        .multilineTextAlignment(stacked ? .center : .leading)
         .frame(
           minHeight: label.reservesSecondLine
             ? MobileTaskActionLabelFit.height(lines: 2, size: label.size) : nil,
           alignment: .top)
     }
-    .foregroundStyle(isEnabled ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.tertiary))
-    .frame(maxWidth: .infinity, minHeight: 64)
-    .padding(.horizontal, LorvexDesign.Spacing.xs)
+    .foregroundStyle(isEnabled ? Color.primary : Color.secondary)
+    .frame(maxWidth: .infinity, minHeight: 44, alignment: stacked ? .center : .leading)
+    .padding(.horizontal, stacked ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.s)
-    .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous))
-    .contentShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous))
+    .contentShape(Rectangle())
   }
 }

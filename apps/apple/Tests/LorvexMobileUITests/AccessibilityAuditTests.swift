@@ -32,6 +32,7 @@ final class AccessibilityAuditTests: XCTestCase {
     Screen(name: "review", url: "lorvex://tab/review"),
     Screen(name: "review-week", url: "lorvex://tab/review/week"),
     Screen(name: "task-detail", url: "lorvex://firsttask"),
+    Screen(name: "task-detail-end", url: "lorvex://firsttask"),
     Screen(name: "task-edit", url: "lorvex://firsttask/edit"),
     Screen(name: "habit-detail", url: "lorvex://firsthabit"),
     Screen(name: "capture", url: "lorvex://sheet/capture"),
@@ -89,6 +90,19 @@ final class AccessibilityAuditTests: XCTestCase {
     // The route opens after the first data load, and its scroll hooks settle
     // a few runloop turns later.
     Thread.sleep(forTimeInterval: screen.arguments.isEmpty ? 5 : 8)
+    if screen.name == "task-detail-end" {
+      // Check delegation rows clear of the floating tab bar. They can
+      // partially overlap the bar when the task first opens.
+      let lastAction = app.buttons["task.detail.takeBack"]
+      for _ in 0..<4 {
+        app.swipeUp()
+        if lastAction.isHittable { break }
+      }
+      guard lastAction.isHittable else {
+        print("AXAUDIT|task-detail-end|error|could not reveal the delegation actions")
+        return
+      }
+    }
     if let screenshots {
       let file = URL(fileURLWithPath: screenshots).appendingPathComponent("\(screen.name).png")
       try? XCUIScreen.main.screenshot().pngRepresentation.write(to: file)

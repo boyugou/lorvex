@@ -65,12 +65,18 @@ final class CalendarWeekTests: XCTestCase {
     app.launch()
     let start = app.buttons["mobileCreateCalendarEvent.start"]
     XCTAssertTrue(start.waitForExistence(timeout: 12))
+    // A closed field can still be tappable even when its editor has
+    // stretched the row and pushed the date out of view.
+    let end = app.buttons["mobileCreateCalendarEvent.end"]
+    XCTAssertTrue(end.waitForExistence(timeout: 6))
+    XCTAssertLessThan(start.frame.height, 100)
+    XCTAssertLessThan(end.frame.height, 100)
+    XCTAssertLessThan(end.frame.midY - start.frame.midY, 100)
     start.tap()
     let tomorrow = app.buttons["Tomorrow"].firstMatch
     XCTAssertTrue(tomorrow.waitForExistence(timeout: 6))
     tomorrow.tap()
 
-    let end = app.buttons["mobileCreateCalendarEvent.end"]
     end.tap()
     let today = app.buttons["Today"].firstMatch
     XCTAssertTrue(today.waitForExistence(timeout: 6))

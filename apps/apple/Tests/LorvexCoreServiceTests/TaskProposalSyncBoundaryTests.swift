@@ -53,6 +53,36 @@ final class TaskProposalSyncBoundaryTests: XCTestCase {
     XCTAssertEqual(received.checklistItems.count, 1)
   }
 
+  #if DEBUG
+    func testSharedPublicationAndGrantStayOutOfOrdinaryTaskBackfill() async throws {
+      let source = try SwiftLorvexCoreService.inMemory()
+      let grant = try source.enableProposalSource(scope: "synthetic-proposal-zone")
+      let receipt = try await source.proposeTaskForMcp(draft: .init(title: "Visit rehearsal space"),
+        reason: "Studio made an offer", reference: "private-venue")
+      let token = try XCTUnwrap(receipt)
+      let publication = try XCTUnwrap(source.publications(scope: grant.scope).first)
+      try source.markPublished(publication)
+      let local = try await source.loadToday()
+      XCTAssertTrue(local.suggestions.isEmpty)
+      XCTAssertTrue(try source.pendingOutbound().isEmpty)
+      _ = try source.enqueueFullResyncBackfill()
+      let outgoing = try source.pendingOutbound()
+      XCTAssertFalse(outgoing.isEmpty)
+      let hidden = [grant.scope, grant.generation.uuidString, publication.id, token, "Visit rehearsal space",
+        "Studio made an offer", "private-venue", "task_suggestions_v1", "proposal_source_v1", "proposal_source_v2"]
+      for item in outgoing {
+        for value in hidden {
+          XCTAssertNotEqual(item.envelope.entityId, value)
+          XCTAssertFalse(item.envelope.payload.contains(value))
+        }
+      }
+      let peer = try SwiftLorvexCoreService.inMemory()
+      _ = try peer.applyInbound(outgoing.map(\.envelope), undecodable: 0)
+      XCTAssertNil(try peer.proposalSource())
+      XCTAssertTrue(try peer.publications(scope: grant.scope).isEmpty)
+    }
+  #endif
+
   func testRevisionWithdrawalAndDismissalStayLocalWithoutSharing() async throws {
     let source = try SwiftLorvexCoreService.inMemory()
     let original = try await source.proposeTaskForMcp(

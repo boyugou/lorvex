@@ -172,6 +172,10 @@ extension MobileStore {
     // Publish Today before that await so an older snapshot cannot replace it.
     guard await finishDailyReviewEdits(), dailyReviewDraftMatchesLoaded,
       selectedReviewDate == source, logicalTodayString == next else { return }
+    // Midnight must not take the keyboard away or send the rest of a
+    // sentence to tomorrow. Keep this entry open like a manually selected
+    // past day, after saving it. The rest of the app already has the new day.
+    if focusedJournalDate == source, selectedReviewDayIsEditable { return }
     selectedReviewDate = next
     editingPastReviewDate = nil
     dailyReview = nil

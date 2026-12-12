@@ -84,7 +84,7 @@ public protocol LorvexSystemServicing: Sendable {
   /// Records that the MCP client identified by `clientName` is active on this
   /// device. Device-local bookkeeping for Settings: never synced, exported, or
   /// logged as an assistant change.
-  func recordAssistantActivity(clientName: String, clientTitle: String?, clientVersion: String?, access: AssistantAccess?)
+  func recordAssistantActivity(clientName: String, clientTitle: String?, clientVersion: String?)
     async throws
 
   /// The MCP clients that have used this device's helper, most recently active

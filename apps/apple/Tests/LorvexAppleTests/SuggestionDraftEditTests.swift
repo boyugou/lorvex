@@ -1,0 +1,105 @@
+import Foundation
+import Testing
+
+@testable import LorvexApple
+@testable import LorvexCore
+
+struct SuggestionDraftEditTests {
+  private let wed = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
+  private let fri = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-08")
+
+  @Test func revisionsKeepTheReviewButInvalidateEveryOldButton() async throws {
+    let app = try SwiftLorvexCoreService.inMemory()
+    let token = try await app.proposeTaskForMcp(
+      draft: .init(title: "Prepare handouts", notes: "Old location", plannedDate: wed, plannedTime: 500..<520),
+      checklist: ["Print"], reason: "Workshop", reference: "room")
+    let snapshot = try await app.loadToday()
+    let first = try #require(snapshot.suggestions.first)
+    let before = try #require(first.proposal)
+    var edit = SuggestionDraftEdit(version: first.id, original: before, value: before)
+    #expect(!edit.changed)
+    edit.value.draft.title = "Prepare exercises"
+    edit.value.draft.notes = "Use the short example"
+    #expect(edit.changed)
+    let receipt: String = try #require(token)
+    let next = try await app.proposeTaskForMcp(
+      draft: .init(title: "Slides", plannedDate: wed), reason: "Online", reference: "room",
+      replacing: receipt)
+    let revision: String = try #require(next)
+    let last = try await app.proposeTaskForMcp(
+      draft: .init(title: "Slides", plannedDate: fri, plannedTime: 600..<660),
+      checklist: ["Share"], reason: "Moved to Friday", reference: "room", replacing: revision)
+    #expect(last != nil)
+    let latest = try await app.loadToday()
+    let revised = try #require(latest.suggestions.first)
+    #expect(first.reviewID == revised.reviewID)
+    #expect(first.id != revised.id)
+    let stale = try await app.resolveTaskSuggestion(id: first.id, decision: .edited(edit.value))
+    #expect(stale == nil)
+    let updated = try #require(revised.proposal)
+    #expect(edit.recovery(for: first) == nil)
+    let recovered = try #require(edit.recovery(for: revised))
+    #expect(recovered.original == updated)
+    let result = recovered.value
+    #expect(result.draft.title == edit.value.draft.title)
+    #expect(result.draft.notes == edit.value.draft.notes)
+    #expect(result.checklist == ["Share"])
+    #expect(result.draft.plannedDate == fri && result.draft.plannedTime == 600..<660)
+    let noSave = try await app.loadTasksForDataExport()
+    #expect(noSave.isEmpty)
+    let saved = try await app.resolveTaskSuggestion(id: revised.id, decision: .edited(result))
+    #expect(saved?.title == "Prepare exercises" && saved?.plannedDate == fri)
+    #expect(saved?.notes == "Use the short example")
+  }
+
+  @Test func alreadyIncorporatedEditsNeedNoDecision() async throws {
+    let app = try SwiftLorvexCoreService.inMemory()
+    let token = try await app.proposeTaskForMcp(
+      draft: .init(title: "Draft"), checklist: ["Print"], reason: "Workshop", reference: "slides")
+    let first = try await app.loadToday()
+    let card = try #require(first.suggestions.first)
+    let before = try #require(card.proposal)
+    var edit = SuggestionDraftEdit(version: card.id, original: before, value: before)
+    let receipt: String = try #require(token)
+    _ = try await app.proposeTaskForMcp(
+      draft: .init(title: "Slides"), checklist: ["Share"], reason: "Online", reference: "slides", replacing: receipt)
+    let latest = try await app.loadToday()
+    let revised = try #require(latest.suggestions.first)
+    #expect(edit.recovery(for: revised) == nil)
+    edit.value.checklist = []
+    edit.value.draft.title = "Slides"
+    #expect(edit.changed)
+    #expect(edit.recovery(for: revised) == nil)
+  }
+
+  @Test func removedItemsStayRemovedWithoutRecoveringSupersededDetails() throws {
+    let a = try #require(wed)
+    let b = try #require(fri)
+    let original = TaskProposal(
+      draft: .init(title: "Talk", tags: ["old", "delete"], dependsOn: ["a", "b"]),
+      checklist: ["Rehearse", "Print", "Print", "Call"], reminders: [a])
+    var edit = SuggestionDraftEdit(version: "1", original: original, value: original)
+    edit.value.draft.tags = []
+    edit.value.draft.dependsOn = ["a"]
+    edit.value.reminders = []
+    edit.value.checklist = ["Rehearse", "Print"]
+    let latest = TaskProposal(draft: .init(title: "Talk", tags: ["delete", "new"], dependsOn: ["b", "c"]),
+                              checklist: ["Print", "Print", "Call", "Share"], reminders: [a, b])
+    let result = edit.applyingChanges(to: latest)
+    #expect(result.draft.tags == ["new"] && result.draft.dependsOn == ["c"])
+    #expect(result.checklist == ["Print", "Share"] && result.reminders == [b])
+  }
+
+  @Test func clearedPlanCannotLeaveOrphanTimeAndPersonalDeadlineCannotStartAnUnintendedSeries() {
+    let original = TaskProposal(draft: .init(title: "Talk", plannedDate: wed), checklist: [], reminders: [])
+    var edit = SuggestionDraftEdit(version: "1", original: original, value: original)
+    edit.value.draft.plannedDate = nil
+    edit.value.draft.dueDate = wed
+    let revised = TaskProposal(
+      draft: .init(title: "Talk", dueDate: fri, plannedDate: fri, plannedTime: 600..<615,
+                   recurrence: .init(freq: .weekly, byDay: ["FR"])), checklist: [], reminders: [])
+    let result = edit.applyingChanges(to: revised)
+    #expect(result.draft.plannedDate == nil && result.draft.plannedTime == nil)
+    #expect(result.draft.dueDate == wed && result.draft.recurrence == nil)
+  }
+}

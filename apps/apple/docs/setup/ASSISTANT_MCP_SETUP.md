@@ -8,20 +8,15 @@ the client. For example, a client can allow reading the day while asking
 before deleting a task. [Codex supports approval settings per MCP tool](https://developers.openai.com/codex/config-reference/).
 Check your client's capabilities before relying on a confirmation.
 
-**Advanced** lets you copy a manual configuration or restrict the tools
-one helper offers. Its selection changes both the prompt and configuration.
+Every connection offers the same tools, including direct writes and
+deletions. **Advanced** contains the command path and manual setup.
+To disconnect, remove the entry in your assistant, check for duplicates
+such as plugins and restart the client. Each client is independent.
 
-| Choice | What the helper allows |
-| --- | --- |
-| Full access (default in Settings) | All tools, including direct writes and deletions across the workspace. |
-| Suggest tasks | Time context and new task proposals. The person reviews them on Mac. |
-| Read tasks and suggest | Also reads all tasks including notes and assistant context. Can check for duplicates and propose a new deadline on a saved task. |
-
+If a previous test build configured a limited helper, it will fail to
+start after updating. Set your tool policy in the client first. Then
+replace the old launch settings with the current setup prompt.
 Only use clients you trust. A client may send what it reads to an external service.
-Connecting does not start monitoring. Choosing a different option only
-changes the setup text. To change or stop access, edit or remove the
-entry in your assistant, restart it and check its tools. Check for duplicate
-entries, including plugins. Other clients remain independent.
 
 ## Quickest Setup
 
@@ -42,13 +37,13 @@ Lorvex to Claude Code by hand earlier, remove that entry with
 **Any client: from the app**
 
 1. Open **Lorvex** → **Settings** → **Assistant**
-2. Click **Copy** beside **Setup Prompt**. For a restricted connection, choose its scope in **Advanced** before copying.
+2. Click **Copy** beside **Setup Prompt**.
 3. Paste it into a trusted assistant and review the proposed configuration
-4. Restart if necessary. [Verify restricted access](#limit-a-background-connection-to-suggestions) before sharing content.
+4. Restart if necessary. [Verify the connection](#verification) before sharing content.
 
 **Any client: manual config**
 
-In **Settings → Assistant**, expand the **Advanced** disclosure to reveal the manual MCP client config, then use **Copy Config** (**Copy Command Path** is available only with full access) and paste the snippet into your specific client.
+In **Settings → Assistant**, expand the **Advanced** disclosure to reveal the manual MCP client config, then use **Copy Config** or **Copy Command Path** and paste the snippet into your specific client.
 
 ## Manual Setup
 
@@ -99,9 +94,19 @@ startup_timeout_sec = 20
 tool_timeout_sec = 120
 ```
 
+Optional example for the Codex client above. To ask for confirmation
+before permanently deleting a task, add this to the client's own config.
+Use the server name from your connection. Other tools keep their current
+policy. Lorvex has no corresponding permission switch.
+
+```toml
+[mcp_servers.lorvex.tools.permanent_delete_task]
+approval_mode = "prompt"
+```
+
 ### Verification
 
-For full access, after reloading the connection, ask the assistant in the chat where you plan
+After reloading the connection, ask the assistant in the chat where you plan
 to use Lorvex to call `get_preference` with `{"key":"setup_completed"}`.
 The response contains the key and its saved value. A successful read confirms
 the connection even when onboarding is unfinished or the value is unset.
@@ -109,9 +114,7 @@ The check reads only that preference. Settings → Assistant lists
 the client under **Assistants on This Mac** with when it last used Lorvex. The
 helper records the name and version each client sends in the MCP handshake and
 refreshes the time at most every ten minutes while the client calls tools. The
-list stays on this Mac. It records up to eight recent client and access
-combinations. Each mode comes from the running helper. Older entries have no
-mode. History cannot tell you whether an assistant is still running, if it
+list stays on this Mac. It records up to eight recent clients. History cannot tell you whether an assistant is still running, if it
 checked a source or which client made a particular edit.
 
 ## Ask for possible follow-ups on Mac
@@ -178,6 +181,9 @@ placeholder.
 Omitted fields clear, including the old repeat and checklist. Keep the new
 receipt. If the session is cancelled, use `withdraw_task_proposal` with
 `reference` and `revision_token`. The previous receipt no longer works.
+The Mac can show personal edits alongside the revised draft. Either
+choice opens the editor. Only Add creates a task. Personal edits stay
+in the open sheet until the person adds the task or discards the changes.
 A skipped replacement or withdrawal is final. Do not infer the user's
 decision or try to recover a receipt by submitting a new suggestion.
 If the latest receipt is lost or the helper predates this feature, leave
@@ -185,7 +191,7 @@ the decision to the user. There is no tool to enumerate private drafts.
 
 ### Suggest a change to an existing deadline
 
-A standard connection can use `get_task` to check the task ID and current
+Use `get_task` to check the task ID and current
 due date before proposing a deadline inferred from a new commitment. Use
 `propose_task_deadline` with the exact task ID. The reason should explain
 what changed without quoting private correspondence.
@@ -206,49 +212,10 @@ reference for this decision, separate from any original creation proposal.
 At most one deadline suggestion can be pending for a task. The same receipt
 and replacement rules apply within that decision. Never change targets,
 create a duplicate task or fall back to a direct edit on a skipped offer.
-The proposals-only connection cannot look up or propose changes to saved
-tasks. Keep a limited connection limited.
-
-### Limit a background connection to suggestions
-
-For suggestions without task reads, copy both fields from Settings.
-Each field independently restricts the current helper if a client drops
-the other.
-A JSON server entry looks like this
-
-```json
-{
-  "command": "<path from Lorvex Settings>",
-  "args": ["--access=proposals-only"],
-  "env": {"LORVEX_MCP_ACCESS": "proposals-only"}
-}
-```
-
-Restart that connection. Before providing any material, check that its
-tool list contains exactly `get_session_context`, `propose_task` and
-`withdraw_task_proposal`. Use `get_session_context` to check the connection in place of the preference read
-above. It returns the current date, weekday, local time, time zone and
-working hours. The proposal tools can report a skipped offer or a validation
-error, so the client may infer whether a proposed task or identifier
-already exists. It cannot list tasks, open notes, read memory, accept a
-draft or directly change tasks through this connection.
-
-To allow duplicate checks and deadline proposals, use `tasks-and-proposals`
-in both fields. Verify the same three tools plus exactly `list_tasks`,
-`search_tasks`, `get_task` and `propose_task_deadline`. This exposes tasks
-across lists, even when you ask the assistant to follow only one project.
-
-Unknown or conflicting values stop startup. Omitting both fields starts the
-standard helper, including on a second connection. Older helpers may
-ignore restrictions. If the catalog differs, disconnect the client. Keep control of the launch configuration. An agent
-able to run arbitrary commands, read files or use another unrestricted
-connection can go around this boundary. The setting controls only this
-helper process. It grants no access to mail and schedules no background
-work.
 
 ## What the Assistant Learns When It Connects
 
-The standard MCP host answers the client's `initialize` request with operating
+The MCP host answers the client's `initialize` request with operating
 instructions, which Claude Code and Claude Desktop place in the model's
 context. They ask the assistant to gather the context a request needs, confirm
 vague intent before creating tasks, plan realistic days, work on the tasks the

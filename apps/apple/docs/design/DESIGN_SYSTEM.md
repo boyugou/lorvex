@@ -38,25 +38,26 @@ guidance on December 12, 2026.
 
 ### Mac assistant connections
 
-- December 12, 2026, first pass. A wide grouped form left a large gap
-  between the permission name and its radio button. Keep all three choices
-  together and the selected scope's consequences above Copy. Build both
-  setup paths from one selection. Hide the unrestricted command shortcut
-  for limited connections.
-- Second pass. Use a segmented picker when all three translations fit.
-  Keep the entire native radio group in one fallback container. At 420 pt,
-  treating its rows as separate fitting candidates could leave only the
-  last option visible even with another option selected. Checked English,
-  Simplified Chinese and French, including the narrow layout and both
-  appearances. Last use belongs with the connection's observed scope, apart
-  from the selection for setup.
-- Personal assistant setup. Lead with the current scope and Copy. Default
-  to full access so ordinary requests work immediately. Keep the scope
-  explanation visible when Advanced is closed. Group optional helper limits
-  with manual setup. Individual tool approvals belong in the client.
+- December 12, 2026, first pass. The picker in Advanced changed the
+  setup prompt without affecting any running connection. It could look
+  like an active permission switch.
+- Second pass. Offer a single prompt. Explain the ability to read,
+  change and delete data next to Copy. Leave tool approvals in the
+  client. Keep recent activity per assistant above manual setup.
 
-Checked Apple's [Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy.md)
-and [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls.md)
+### Editing a suggestion as it changes
+
+- December 12, 2026, first pass. A removed checklist entry showed up
+  as a removed checklist, even when the new suggestion had already
+  replaced the item. A person could think a new step would disappear.
+- Second pass. Show only changes that still apply to the current draft.
+  Name the individual steps that would disappear. Keep the revised
+  context above the choice and lead both paths back to the editor.
+  Ask before discarding pending edits on close.
+
+Checked Apple's [Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy.md),
+[Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
 guidance on December 12, 2026.
 
 ### Mac task entry

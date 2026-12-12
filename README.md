@@ -134,8 +134,9 @@ and [`apps/apple/docs/release.md`](apps/apple/docs/release.md) for packaging.
 
 On Mac, **Settings → Assistant** prepares a full-access connection.
 Copy the setup prompt to your assistant. Manage individual tool approvals
-in that client. For a helper limited to suggestions or task reads and
-suggestions, open **Advanced** and [check the tools](apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions).
+in that client. [Verify the connection](apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#verification)
+with a single preference read.
+
 The Claude Code plugin sets up a full-access connection and adds skills for planning a day, capturing tasks, the weekly
 review, and tidying the assistant's memory
 ([`plugins/lorvex`](plugins/lorvex/README.md)):

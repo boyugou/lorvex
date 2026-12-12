@@ -86,31 +86,17 @@ the product worse.
 
 A trusted personal agent needs to do the things a person explicitly
 requests, including creating a task, replanning a day or saving a review.
-Mac Settings offers the full catalog by default. The client controls
-trust and per-tool approvals. Preserve those decisions when configuring
-the connection. Offering a tool does not authorize an assistant to run
-a recurring job. A request to watch a source still needs an owner, scope
-and stopping condition.
+Every connection offers one tool catalog. The assistant client controls
+trust and per-tool approvals. The choice to **propose** describes the
+person's intent. It is independent of tool permissions. If a person asks
+to save a task, create it. If an assistant infers an obligation from a
+conversation, offer a draft. A skipped suggestion ends that offer.
 
-The external client needs its own authorization and scheduler. Lorvex does
-not monitor sources. The helper offers a typed draft. It has no accept
-operation. Under Advanced, [proposals-only mode](../../apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#limit-a-background-connection-to-suggestions)
-gates catalog and dispatch for a separately configured helper. It permits
-clock context, proposals, revisions and withdrawal of pending drafts with
-a receipt. For example, an assistant following one workshop thread can
-retire its own draft when the room is booked. It cannot independently
-discover that the person already made a task for that booking.
-
-The other limited mode allows reading **all** tasks for reconciliation and
-proposing deadline changes. This is a significant privacy tradeoff.
-If someone grants access to one thread, do not infer consent to read all
-tasks. A genuinely project-scoped watch would need a narrower capability.
-The connection history shows the observed mode for each recent client on
-this Mac. It can reveal unexpected broad access. It cannot certify coverage,
-stop a schedule or prove which client made a change.
-
-A standard client can still use ordinary write tools. The launcher, other clients and any
-shell access remain outside this boundary.
+A request to watch a source needs an owner, scope and stopping condition.
+The client supplies the authorization and scheduler. Lorvex does not
+monitor sources. Recent activity shows when each assistant last used
+Lorvex on this Mac. It cannot certify coverage, stop a schedule or prove
+which client made a change.
 
 - The main decision is whether the idea is useful. Show the title, a brief
   reason, destination and schedule together. Show recurrence and reminders
@@ -146,9 +132,26 @@ shell access remain outside this boundary.
 A draft is a claim about what still needs doing. If the meeting goes
 online, a room booking is now noise. The assistant can withdraw it. If the
 person now owes the group a link, replace the pending draft in the same
-slot. The revised reason should explain the change. A user who edited the
-old title or notes can copy them out before closing the sheet. They never
-carry into the new task automatically.
+slot. The revised reason should explain the change.
+
+When someone is typing at the same time, treat the change as two
+independent contributions. Suppose the user renamed a demo, added a note
+and removed the printing step. The assistant then moves it online to Friday
+and adds a link-sharing step.
+
+- Show Friday and the new explanation first, followed by the person's
+  edits. **Keep my edits** brings the title and note into the Friday
+  draft. It removes the printing step if still present and keeps the
+  new link-sharing step. **Use update only** opens the Friday draft as
+  proposed. Both paths lead to review. Neither adds a task.
+- Apply removals only to matching items. Never attach a new series to
+  a personal one-off deadline. Clearing a work day clears its time too.
+  Skip the choice when there are no edits left to apply.
+- Keep edits in the current sheet only. A local review identity joins
+  versions, even after several revisions. It stores no previous text and
+  cannot accept a later version. Never guess by title. On withdrawal or
+  expiry, preserve typed text for copying without offering a stale Add.
+  Confirm before closing the sheet with unsaved changes.
 
 - A successful offer gives the caller a private, single-version receipt.
   The stable reference identifies the work. It grants no editing power on
@@ -178,9 +181,8 @@ patches only the due day. The person can replan separately. Treat a
 missing date on either side as an explicit value. Do not infer removal
 from a missing field or a new deadline from a missed plan.
 
-- A standard connection checks the exact task ID and observed due date.
-  The restricted connection cannot inspect existing work and has no
-  deadline tool. A creation receipt cannot become a change receipt.
+- Check the exact task ID and observed due date. A creation receipt
+  cannot become a change receipt.
 - Allow one pending deadline decision per active standalone task. Hide
   an obsolete comparison on read. Recheck the task's name, list,
   scheduling, archive and lifecycle in the same transaction as the
@@ -227,7 +229,7 @@ Use this sequence to test what actually earns a place on their return.
 | Source access fails before Friday | Show when coverage stopped and how to resume. One interruption matters more than a stream of stale drafts. |
 | Friday arrives | Stop checking. Preserve accepted work. Future Wednesdays on the calendar do not extend access to the thread. |
 
-A connection setting can enforce which tools one helper offers. An actual
+The client can control which tools to use. An actual
 watch needs a source, an accountable runner and evidence of a successful
 check. Keep these controls separate. This table describes the experience
 to test, including behaviors the external runner and Lorvex do not yet share.
@@ -238,7 +240,7 @@ to test, including behaviors the external runner and Lorvex do not yet share.
    occurrence from a series before changing recurring work. A cancelled
    event might remove one step without cancelling the entire task.
    Consider those consequences before offering a broader change.
-2. **Narrow authority.** The setup choices cover one helper process.
+2. **Narrow authority.** Keep per-tool approvals in the client.
    Design a lookup scoped to one project with pause and revocation
    per source, so reconciliation need not expose unrelated tasks. A repeating approval
    applies to that series only. Repeated acceptance must never silently

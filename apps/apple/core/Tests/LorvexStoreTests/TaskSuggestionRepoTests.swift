@@ -58,6 +58,10 @@ final class TaskSuggestionRepoTests: XCTestCase {
       XCTAssertEqual(try offer("A", "step-1", "next", replacing: "original-key"), .skipped)
       let revised = try XCTUnwrap(offer("Book a hall", "booking", "revision-key", replacing: "original-key").card)
       XCTAssertNotEqual(first.id, revised.id)
+      XCTAssertEqual(first.reviewID, first.id)
+      XCTAssertEqual(revised.reviewID, first.reviewID)
+      XCTAssertNil(try TaskSuggestionRepo.resolve(
+        db, id: revised.reviewID, day: "2027-01-08", cutoff: "2026-12-10", accept: true))
       XCTAssertEqual(revised.revisedOn, "2027-01-08")
       XCTAssertEqual(revised.offeredOn, first.offeredOn)
       let cards = try TaskSuggestionRepo.pending(db, cutoff: "2026-12-10")
@@ -67,6 +71,7 @@ final class TaskSuggestionRepoTests: XCTestCase {
       XCTAssertTrue(try TaskSuggestionRepo.pending(db, cutoff: "2026-12-11").isEmpty)
       let raw = try String.fetchAll(db, sql: "SELECT value FROM device_state").joined()
       XCTAssertFalse(raw.contains("original-key") || raw.contains("revision-key"))
+      XCTAssertFalse(raw.contains("Book a room"))
       XCTAssertEqual(try offer("Step 1", "booking", "conflict", replacing: "revision-key"), .retired(revised.id))
       XCTAssertEqual(try TaskSuggestionRepo.pending(db, cutoff: "2026-12-10").count, 11)
       XCTAssertEqual(try offer("Try again", "booking", "new"), .skipped)

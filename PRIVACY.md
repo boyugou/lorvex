@@ -96,11 +96,10 @@ Code, or Codex) to your Lorvex data. This connection:
   the assistant can also read an item you deleted while a backup still
   holds it; that is how it can bring the item back when you ask.
 
-A helper explicitly launched in proposals-only mode accepts task suggestions
-and returns date, time, time zone and working hours. A skipped suggestion or
-a validation error may reveal that a matching task or identifier exists.
-This limits that connection only. The default connection retains its normal
-access.
+Every connection offers the full set of Lorvex tools, including tools to
+delete data. Choose a client you trust. Configure tool permissions and
+confirmations in that client. Connecting alone does not start a recurring
+job or authorize access to email or other sources.
 
 If an assistant proposes a task, Lorvex keeps the draft and short explanation
 on that Mac. Drafts can include notes, list, dates, priority, recurrence,

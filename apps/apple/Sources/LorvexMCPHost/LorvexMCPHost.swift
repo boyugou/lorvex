@@ -15,16 +15,15 @@ struct LorvexMCPHost {
       try await runProbe(environment: environment)
       return
     }
-    let access: MCPAccess
-    do {
-      access = try MCPAccess(environment: environment, arguments: Array(CommandLine.arguments.dropFirst()))
-    } catch {
-      FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+    // Unsupported launch settings must never silently grant more access.
+    guard CommandLine.arguments.count == 1, environment["LORVEX_MCP_ACCESS"] == nil else {
+      let message = "Lorvex exposes all tools. Set tool permissions in your assistant, then reconnect without arguments or LORVEX_MCP_ACCESS.\n"
+      FileHandle.standardError.write(Data(message.utf8))
       exit(EXIT_FAILURE)
     }
     let registry = try ToolRegistry.production(environment: environment)
     let activity = AssistantActivityRecorder(service: registry.coreBridge.service)
-    let server = makeServer(registry: registry, activity: activity, access: access)
+    let server = makeServer(registry: registry, activity: activity)
 
     // Sweep expired idempotency rows on boot. Runs once per MCP child process.
     if let idempotency = registry.coreBridge.mcpIdempotency {
@@ -46,25 +45,20 @@ struct LorvexMCPHost {
   /// the tool list, and each tool call dispatched to `registry` and noted by
   /// `activity`. The caller supplies the channel.
   static func makeServer(
-    registry: ToolRegistry, activity: AssistantActivityRecorder, access: MCPAccess = .standard
+    registry: ToolRegistry, activity: AssistantActivityRecorder
   ) -> MCPServer {
     MCPServer(
       info: .init(
         name: LorvexProductMetadata.mcpServerName,
         title: LorvexProductMetadata.appDisplayName,
         version: LorvexProductMetadata.marketingVersion,
-        instructions: access.instructions),
-      listTools: { access.catalog },
-      callTool: { params in
-        guard access.allows(params.name) else {
-          return await registry.unknownToolResult(named: params.name)
-        }
-        return try await registry.call(params)
-      },
+        instructions: MCPHostInstructions.text),
+      listTools: { ToolRegistry.listTools() },
+      callTool: { try await registry.call($0) },
       clientIdentified: { client in
         Task {
           await activity.clientDidInitialize(
-            name: client.name, title: client.title, version: client.version, access: access)
+            name: client.name, title: client.title, version: client.version)
         }
       },
       toolCalled: { Task { await activity.toolWasCalled() } })

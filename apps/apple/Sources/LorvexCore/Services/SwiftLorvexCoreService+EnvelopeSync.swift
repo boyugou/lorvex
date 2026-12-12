@@ -300,7 +300,8 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
   func applyInboundAttempt(
     _ envelopes: [SyncEnvelope], undecodable: Int,
     outboundReconciliation: OutboundReconciliationRequest? = nil,
-    deferredUnknownTypeRecords: [RawEnvelopeFields] = []
+    deferredUnknownTypeRecords: [RawEnvelopeFields] = [],
+    commitCheckpoint: (@Sendable (Database, _ complete: Bool) throws -> Void)? = nil
   ) throws
     -> InboundApplyReport
   {
@@ -592,6 +593,9 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
         let parkedFutureCount =
           deferredUnknownTypeRecords.count
           + (outboundReconciliation?.deferredUnknownTypeRecords.count ?? 0)
+        // A local decision must not be retired separately from its task
+        // and children. A lost checkpoint race rolls back this entire apply.
+        try commitCheckpoint?(db, invalid == 0 && undecodable == 0 && deferred == 0 && parkedFutureCount == 0)
         return (
           applied, skipped, deferred, remapped, invalid, Int(summary.replayed), changedKinds,
           parkedFutureCount, reconciledCollisionOutboxIds, canonicalStateChanged

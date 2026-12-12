@@ -8,24 +8,33 @@
 
   /// Real record codecs and independent SQLite stores. Only the server's
   /// conditional save, atomicity and network failures are simulated.
-  private actor MemoryProposalZone: ProposalZone {
+  actor MemoryProposalZone: ProposalZone {
+    let scope: String
+    init(scope: String = "account-a") { self.scope = scope }
     private let zone = CKRecordZone.ID(zoneName: "LorvexProposalQA-test", ownerName: CKCurrentUserDefaultName)
     private var records: [String: CKRecord] = [:]
     private var generation = 0
     private var fault: Fault?
-    enum Fault: Error { case beforeCommit, lostReply, missingChild }
+    enum Fault: Error { case beforeCommit, lostReply, missingChild, disconnectAfterSave, invalidChild }
+    private var disconnected = false
+    private(set) var attempts: [[SyncEnvelope]] = []
+    func reconnect() { disconnected = false }
+    private var beforeDelivery: (@Sendable () throws -> Void)?
+    func interceptDelivery(_ action: @escaping @Sendable () throws -> Void) { beforeDelivery = action }
 
     func failNext(_ fault: Fault) { self.fault = fault }
     var count: Int { records.count }
 
     func fetch(_ id: UUID) throws -> ProposalSnapshot? {
+      if disconnected { throw Fault.disconnectAfterSave }
       guard let record = records[CloudKitProposalZone.key(id)] else { return nil }
-      return try ProposalSnapshot(record: CloudKitProposalZone.decode(record, in: zone), tag: String(generation))
+      return try ProposalSnapshot(record: CloudKitProposalZone.decode(record, in: zone), tag: String(generation), scope: scope)
     }
 
     func saveAtomically(_ change: ProposalChange) throws {
       let fault = self.fault
-      self.fault = nil
+      if fault != .invalidChild && fault != .missingChild { self.fault = nil }
+      attempts.append(change.entities)
       try change.check(current: fetch(change.record.id), now: Date())
       let batch = try CloudKitProposalZone.records(for: change, updating: nil, in: zone)
       var next = records
@@ -39,6 +48,7 @@
       generation += 1
       records = next
       if fault == .lostReply { throw Fault.lostReply }
+      if fault == .disconnectAfterSave { disconnected = true; throw Fault.disconnectAfterSave }
     }
 
     func fetchEntities(_ keys: [String]) throws -> [SyncEnvelope] {
@@ -47,10 +57,16 @@
         else { throw ProposalCommitError.incomplete }
         return entity
       }
+      if fault == .invalidChild, !result.isEmpty {
+        fault = nil
+        result[result.count - 1].payload = ""
+      }
       if fault == .missingChild {
         fault = nil
         _ = result.popLast()
       }
+      try beforeDelivery?()
+      beforeDelivery = nil
       return result
     }
   }
@@ -196,7 +212,7 @@
       let card = try #require(today.suggestions.first)
       var proposal = try #require(card.proposal)
       let record = try ProposalRecord(card: card, created: Date(), expires: Date().addingTimeInterval(300))
-      let view = ProposalSnapshot(record: record, tag: "v1")
+      let view = ProposalSnapshot(record: record, tag: "v1", scope: "test")
       _ = try await peer.createTask(title: "Prepare a program", notes: "Keep my notes")
       proposal.draft.title = "Prepare a program"
       #expect(throws: TaskSuggestionMatch.self) {
@@ -233,7 +249,7 @@
       let encoded = String(decoding: data, as: UTF8.self)
       #expect(!encoded.contains("secret capture") && !encoded.contains("rawInput"))
       let phone = try SwiftLorvexCoreService.inMemory()
-      let change = try ProposalChange.decide(.add(), reviewing: .init(record: record, tag: "1"), in: phone)
+      let change = try ProposalChange.decide(.add(), reviewing: .init(record: record, tag: "1", scope: "test"), in: phone)
       let updated = try CloudKitProposalZone.records(for: change, updating: wire, in: zone)
       let terminal = try #require(updated.first)
       let saved = try CloudKitProposalZone.decode(terminal, in: zone)

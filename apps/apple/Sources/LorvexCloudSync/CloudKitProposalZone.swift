@@ -29,6 +29,10 @@
       self.accountID = accountID
     }
 
+    var scope: String {
+      CloudSyncEnvelopeRecord.recordName(entityType: "proposal-zone", entityId: "\(accountID):\(zoneID.zoneName)")
+    }
+
     private func checkAccount() async throws {
       guard await account.currentAccountIdentifier() == accountID else { throw ProposalCommitError.accountChanged }
     }
@@ -63,7 +67,7 @@
 
     private func snapshot(_ record: CKRecord) throws -> ProposalSnapshot {
       guard let tag = record.recordChangeTag, !tag.isEmpty else { throw ProposalCommitError.invalidRecord }
-      return try ProposalSnapshot(record: Self.decode(record, in: zoneID, using: Self.probeType), tag: tag)
+      return try ProposalSnapshot(record: Self.decode(record, in: zoneID, using: Self.probeType), tag: tag, scope: scope)
     }
 
     func fetch(_ id: UUID) async throws -> ProposalSnapshot? {

@@ -28,6 +28,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     private var observers: [Task<Void, Never>] = []
     var selection: SidebarSelection = .today
     private var updateScheduled = false
+    private var settledUpdateScheduled = false
     private var toolbarViewIDs: Set<ObjectIdentifier> = []
     private weak var searchItem: NSSearchToolbarItem?
     private var searchWidthLimit: NSLayoutConstraint?
@@ -77,10 +78,24 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       DispatchQueue.main.async { [weak self] in
         guard let self else { return }
         self.updateScheduled = false
-        self.installSeparator()
-        self.centerModeControl()
-        self.fitSearchBesideModeControl()
+        self.updateToolbar()
       }
+      guard !settledUpdateScheduled else { return }
+      settledUpdateScheduled = true
+      // AppKit can allocate a temporary slot before laying out the newly
+      // sized navigation and search items. Re-read the settled native frame
+      // even when it moved inside a toolbar container that did not notify us.
+      DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(120)) { [weak self] in
+        guard let self else { return }
+        self.settledUpdateScheduled = false
+        self.updateToolbar()
+      }
+    }
+
+    private func updateToolbar() {
+      installSeparator()
+      centerModeControl()
+      fitSearchBesideModeControl()
     }
 
     private func installSeparator() {
@@ -126,7 +141,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       return rect
     }
 
-    private func activeMode(in toolbar: NSToolbar) -> (NSView, WorkspaceToolbarLayout)? {
+    private func activeMode(in toolbar: NSToolbar)
+      -> (item: NSView, content: WorkspaceToolbarControlMarker.MarkerView, model: WorkspaceToolbarLayout)? {
       guard let window,
         let item = toolbar.visibleItems?.first(where: { toolbar.centeredItemIdentifiers.contains($0.itemIdentifier) }),
         let view = item.view, view.window === window else { return nil }
@@ -134,14 +150,14 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         if let marker = view as? WorkspaceToolbarControlMarker.MarkerView { return marker }
         return view.subviews.lazy.compactMap { marker(in: $0) }.first
       }
-      guard let model = marker(in: view)?.layoutState, model.workspace == selection, !model.isRetired,
-        model.ownerWindow === window else { return nil }
-      return (view, model)
+      guard let content = marker(in: view), let model = content.layoutState,
+        model.workspace == selection, !model.isRetired, model.ownerWindow === window else { return nil }
+      return (view, content, model)
     }
 
     private func centerModeControl() {
       guard let window, let toolbar = window.toolbar, let windowLayout = layoutState,
-        let (view, model) = activeMode(in: toolbar) else { return }
+        let (view, content, model) = activeMode(in: toolbar) else { return }
       model.contentDidLayout = { [weak self] in self?.scheduleUpdate() }
       // Item viewers can move a hosted control without laying out its own
       // content. Observe only the toolbar item's local ancestors, never the
@@ -167,12 +183,24 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       if model.interactionPadding != interactionPadding {
         model.interactionPadding = interactionPadding
       }
-      let navigationWidth = max(0, workspace.width / 2 - native.width / 2 - LorvexDesign.Spacing.m)
+      // Budget against the mode control's visual width and the intended
+      // insets, before AppKit reallocates the native item. When the sidebar
+      // disappears, the titlebar controls still consume leading space while
+      // AppKit recenters the item. Give that transition the same reserve as
+      // the mode control's hit-testing padding so neither item enters overflow.
+      let leadingChromeReserve = windowLayout.isSidebarVisible
+        ? 0 : interactionPadding - LorvexDesign.Spacing.s
+      let navigationWidth = max(0, workspace.width / 2 - content.bounds.width / 2
+        - interactionPadding - leadingChromeReserve - LorvexDesign.Spacing.m).rounded(.down)
       if model.navigationWidth != navigationWidth {
         model.navigationWidth = navigationWidth
       }
       let scale = window.backingScaleFactor
-      let correction = ((workspace.midX - native.midX) * scale).rounded() / scale
+      let roundedOffset = ((workspace.midX - native.midX) * scale).rounded() / scale
+      // Provisional slots can be far from center. Keep the visual control
+      // inside its native hit area while AppKit is moving the item.
+      let hitRoom = max(0, (native.width - content.bounds.width) / 2)
+      let correction = min(hitRoom, max(-hitRoom, roundedOffset))
       if model.centerOffset != correction {
         model.centerOffset = correction
       }
@@ -206,7 +234,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       let workspace = toolbarWorkspaceRect(toolbar)
       let spacing = LorvexDesign.Spacing.s
       let reserved = actions.reduce(CGFloat.zero) { $0 + ($1.view?.fittingSize.width ?? 0) } + spacing * CGFloat(actions.count + 2)
-      let modeWidth = activeMode(in: toolbar)?.0.bounds.width ?? modeView.fittingSize.width
+      let modeWidth = activeMode(in: toolbar)?.item.bounds.width ?? modeView.fittingSize.width
       let available = workspace.width / 2 - modeWidth / 2 - reserved
       let width = min(preferredSearchWidth, max(search.searchField.bounds.height, available.rounded(.down)))
       if searchWidthLimit?.constant != width { searchWidthLimit?.constant = width }

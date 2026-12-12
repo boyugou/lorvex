@@ -42,6 +42,13 @@ struct WorkspaceToolbarGeometryTests {
       try await settle(window, store: store)
       try check(window, page: page, inspector: false)
       if page == .calendar {
+        let original = try navigationFrame(window, id: "calendar.periodNavigation")
+        for day in [store.logicalTodayDateString, "2026-12-30", "2027-01-13", "2020-01-01"] {
+          store.calendarPendingDayKey = day
+          try await settle(window, store: store)
+          let frame = try navigationFrame(window, id: "calendar.periodNavigation")
+          #expect(frame == original)
+        }
         let week = try #require(LorvexDateFormatters.ymdUTC.date(from: "2019-12-29"))
         try await store.refreshCalendarTimeline(anchorDate: week, dayCount: 7, ingestingEventKit: false)
         let event = try #require(store.calendarTimeline?.events.first { $0.eventID == calendarEvent.id })
@@ -72,6 +79,13 @@ struct WorkspaceToolbarGeometryTests {
           let control = try #require(segmentedControl(in: item))
           #expect(control.selectedSegment == (mode == .daily ? 0 : 1),
             "The native review mode must follow programmatic navigation")
+          if mode == .weekly {
+            let original = try navigationFrame(window, id: "reviews.periodNavigation")
+            await store.selectReviewWeek(of: "2025-01-02")
+            try await settle(window, store: store)
+            let frame = try navigationFrame(window, id: "reviews.periodNavigation")
+            #expect(frame == original)
+          }
         }
       }
       if [.tasks, .calendar, .today, .habits, .reviews].contains(page) {
@@ -138,6 +152,11 @@ struct WorkspaceToolbarGeometryTests {
         window.setContentSize(NSSize(width: 1440, height: 800))
       }
     }
+  }
+
+  private func navigationFrame(_ window: NSWindow, id: String) throws -> CGRect {
+    let view = try #require(window.toolbar?.visibleItems?.first { $0.itemIdentifier.rawValue == id }?.view)
+    return view.convert(view.bounds, to: nil)
   }
 
   private func segmentedControl(in view: NSView) -> NSSegmentedControl? {

@@ -1,17 +1,15 @@
 import LorvexCore
 import SwiftUI
 
-/// The Calendar surface's in-content header: the workspace identity alone. It
-/// counts nothing, since the grid shows every event and planned task itself.
-/// Date navigation, the Day/Week/Month toggle, and the create action ride in
-/// the window toolbar (`CalendarWorkspaceToolbar`), so the header carries no
-/// subtitle and stays one line tall — the grid gets the vertical band.
+/// Names the workspace and carries the period when the toolbar is icon-only.
 struct CalendarWorkspaceHeader: View {
+  var periodTitle = ""
+
   var body: some View {
     WorkspacePlanHeaderChrome {
       WorkspaceHeaderIdentity(
         title: String(localized: SidebarSelection.calendar.macOSLocalizedTitle),
-        subtitle: "",
+        subtitle: periodTitle,
         icon: "calendar",
         accessibilityIdentifier: "calendar.nav.identity"
       )
@@ -19,22 +17,13 @@ struct CalendarWorkspaceHeader: View {
   }
 }
 
-/// The Calendar toolbar: prev chevron · range chip · next chevron · a
-/// "Today / This Week / This Month" jump (only while not viewing the current
-/// period) in the navigation slot, the Day/Week/Month toggle in the principal
-/// slot, and Create Event as the primary action. The chip opens the month
-/// popover and picks a single day in every mode; in Week and Month mode it
-/// shows the visible range and the owning view re-anchors to the period
-/// containing the picked day. ⌘ with the arrow key that matches each chevron
-/// steps the visible period, mirrored in a right-to-left layout
-/// (``View/lorvexStepShortcut(_:isEnabled:)``). A toggle beside Create Event
-/// shows and hides the unplanned-tasks rail (``CalendarPlanRail``).
+/// Period navigation leads the toolbar, followed by the centered
+/// Day/Week/Month picker and the trailing planning and event actions.
 struct CalendarWorkspaceToolbar: ToolbarContent {
   @Binding var anchorDate: Date
   @Binding var mode: CalendarPresentationMode
   @Binding var showsPlanRail: Bool
-  let weekRangeTitle: String
-  let monthRangeTitle: String
+  let rangeTitle: String
   let isViewingCurrent: Bool
   let step: (Int) -> Void
   let jumpToCurrent: () -> Void
@@ -43,43 +32,25 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
   var showsModePicker = true
 
   var body: some ToolbarContent {
-    ToolbarItemGroup(placement: .navigation) {
-      Button {
-        step(-1)
-      } label: {
-        Label(previousLabel, systemImage: "chevron.backward")
-      }
-      .help(previousLabel)
-      .accessibilityIdentifier("calendar.nav.prev")
-      .lorvexStepShortcut(.backward)
-
-      LorvexDateChip(
-        date: anchorDate,
-        placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
-        displayTextOverride: rangeOverride,
-        style: .toolbarRange,
-        onSet: { anchorDate = $0 }
-      )
-      .accessibilityIdentifier("calendar.nav.datepicker")
-      .frame(maxWidth: toolbarLayout?.dateChipWidth(showsCurrentJump: !isViewingCurrent))
-
-      Button {
-        step(1)
-      } label: {
-        Label(nextLabel, systemImage: "chevron.forward")
-      }
-      .help(nextLabel)
-      .accessibilityIdentifier("calendar.nav.next")
-      .lorvexStepShortcut(.forward)
-
-      if !isViewingCurrent {
-        Button(action: jumpToCurrent) {
-          WorkspaceToolbarCurrentJumpLabel(title: mode.currentPeriodTitle)
-        }
-        .frame(maxWidth: toolbarLayout?.currentJumpWidth)
-        .help(mode.currentPeriodTitle)
-        .accessibilityLabel(mode.currentPeriodTitle)
-        .accessibilityIdentifier("calendar.nav.today")
+    ToolbarItem(id: "calendar.periodNavigation", placement: .navigation) {
+      WorkspacePeriodNavigation(
+        availableWidth: toolbarLayout?.navigationWidth,
+        previousTitle: previousLabel,
+        nextTitle: nextLabel,
+        currentTitle: mode.currentPeriodTitle,
+        identifierPrefix: "calendar.nav",
+        currentIdentifier: "calendar.nav.today",
+        isViewingCurrent: isViewingCurrent,
+        step: step,
+        jumpToCurrent: jumpToCurrent
+      ) { style in
+        LorvexDateChip(
+          date: anchorDate,
+          placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
+          displayTextOverride: rangeTitle,
+          style: style,
+          onSet: { anchorDate = $0 }
+        )
       }
     }
 
@@ -106,16 +77,6 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
       }
       .help(String(localized: "calendar.create_event", defaultValue: "Create Event", table: "Localizable", bundle: LorvexL10n.bundle))
       .accessibilityIdentifier("calendar.create")
-    }
-  }
-
-  /// Week and Month mode show the visible range on the chip; Day mode lets the
-  /// chip format the anchor date itself.
-  private var rangeOverride: String? {
-    switch mode {
-    case .day: nil
-    case .week: weekRangeTitle
-    case .month: monthRangeTitle
     }
   }
 
@@ -204,11 +165,13 @@ struct CalendarToolbarButtonStyle: ButtonStyle {
     let selected: Bool
     @State private var hovering = false
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
       configuration.label
         .fontWeight(selected ? .semibold : .medium)
         .foregroundStyle(selected || hovering ? Color.primary : Color.secondary)
+        .opacity(isEnabled ? 1 : 0.5)
         .padding(.horizontal, LorvexDesign.Spacing.s)
         .frame(minHeight: 26)
         .background {

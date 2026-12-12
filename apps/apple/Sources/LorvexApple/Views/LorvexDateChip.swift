@@ -19,9 +19,8 @@ struct LorvexDateChip: View {
   /// week navigator to display a range (e.g. "Jun 14 – Jun 20") on the same chip
   /// that picks a single day — picking any day jumps to the week containing it.
   var displayTextOverride: String? = nil
-  /// How the control draws itself: `.chip` is the quiet capsule used inside
-  /// content (detail fields, sheets); `.toolbar` drops the capsule so a window
-  /// toolbar styles it like its neighbouring items.
+  /// Detail fields use a capsule. The period navigator chooses between the
+  /// range button and the icon for the available toolbar width.
   var style: Style = .chip
   /// Include the time-of-day field in the popover's picker (reminders).
   var includesTime = false
@@ -40,7 +39,6 @@ struct LorvexDateChip: View {
 
   enum Style {
     case chip
-    case toolbar
     case toolbarRange
     case toolbarCompact
   }
@@ -65,15 +63,16 @@ struct LorvexDateChip: View {
               .font(LorvexDesign.Typography.primaryEmphasis)
               .foregroundStyle(.primary)
               .lineLimit(1)
+              .truncationMode(.middle)
             Image(systemName: "chevron.down")
               .font(LorvexDesign.Typography.tertiaryText)
               .imageScale(.small)
+              .fixedSize()
               .accessibilityHidden(true)
           }
         }
         .buttonStyle(CalendarToolbarButtonStyle())
-      case .toolbar:
-        chipButton
+        .help(chipTitle)
       }
     }
     .accessibilityLabel(accessibilityName ?? chipTitle)
@@ -117,17 +116,10 @@ struct LorvexDateChip: View {
           .lineLimit(1)
           .foregroundStyle(date == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
       }
-      .padding(.horizontal, style == .chip ? LorvexDesign.Spacing.s : 0)
-      .padding(.vertical, style == .chip ? LorvexDesign.Spacing.xs : 0)
-      .background(chipFill, in: Capsule())
+      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .padding(.vertical, LorvexDesign.Spacing.xs)
+      .background(.quaternary.opacity(date == nil ? 0.35 : 0.55), in: Capsule())
       .contentShape(Capsule())
-    }
-  }
-
-  private var chipFill: AnyShapeStyle {
-    switch style {
-    case .chip: AnyShapeStyle(.quaternary.opacity(date == nil ? 0.35 : 0.55))
-    case .toolbar, .toolbarRange, .toolbarCompact: AnyShapeStyle(.clear)
     }
   }
 

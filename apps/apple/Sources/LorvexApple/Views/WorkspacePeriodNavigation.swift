@@ -1,0 +1,81 @@
+import LorvexCore
+import SwiftUI
+
+enum WorkspacePeriodNavigationMetrics {
+  static func width(available: CGFloat?) -> CGFloat {
+    min(420, max(128, available ?? 200))
+  }
+
+  static func showsDateText(available: CGFloat?) -> Bool {
+    width(available: available) >= 192
+  }
+}
+
+/// The Calendar and Review period controls occupy one native toolbar item.
+/// Window geometry determines the item's width. The repeated actions lead
+/// the date, so the formatted range cannot move their hit targets.
+struct WorkspacePeriodNavigation<DatePicker: View>: View {
+  let availableWidth: CGFloat?
+  let previousTitle: String
+  let nextTitle: String
+  let currentTitle: String
+  let identifierPrefix: String
+  let currentIdentifier: String
+  let isViewingCurrent: Bool
+  var canStepForward = true
+  var shortcutsEnabled = true
+  let step: (Int) -> Void
+  let jumpToCurrent: () -> Void
+  @ViewBuilder let datePicker: (LorvexDateChip.Style) -> DatePicker
+
+  private var width: CGFloat { WorkspacePeriodNavigationMetrics.width(available: availableWidth) }
+
+  var body: some View {
+    HStack(spacing: LorvexDesign.Spacing.xs) {
+      HStack(spacing: LorvexDesign.Spacing.xxs) {
+        Button { step(-1) } label: {
+          arrow("chevron.backward", title: previousTitle)
+        }
+        .help(previousTitle)
+        .accessibilityIdentifier("\(identifierPrefix).prev")
+        .lorvexStepShortcut(.backward, isEnabled: shortcutsEnabled)
+
+        Button { step(1) } label: {
+          arrow("chevron.forward", title: nextTitle)
+        }
+        .help(nextTitle)
+        .accessibilityIdentifier("\(identifierPrefix).next")
+        .lorvexStepShortcut(.forward, isEnabled: shortcutsEnabled && canStepForward)
+        .disabled(!canStepForward)
+      }
+
+      Button(action: jumpToCurrent) {
+        ViewThatFits(in: .horizontal) {
+          Text(currentTitle).fixedSize()
+          Image(systemName: "arrow.uturn.backward")
+        }
+        .font(LorvexDesign.Typography.secondaryText)
+        // Give the date the space first. On smaller windows the
+        // return action keeps the icon and its full spoken label.
+        .frame(width: width >= 348 ? 72 : 14)
+      }
+      .help(currentTitle)
+      .accessibilityLabel(currentTitle)
+      .accessibilityIdentifier(currentIdentifier)
+      .disabled(isViewingCurrent)
+
+      datePicker(WorkspacePeriodNavigationMetrics.showsDateText(available: availableWidth)
+        ? .toolbarRange : .toolbarCompact)
+        .accessibilityIdentifier("\(identifierPrefix).datepicker")
+    }
+    .buttonStyle(CalendarToolbarButtonStyle())
+    .frame(width: width, alignment: .leading)
+  }
+
+  private func arrow(_ symbol: String, title: String) -> some View {
+    Image(systemName: symbol)
+      .font(LorvexDesign.Typography.secondaryText)
+      .frame(width: 12)
+      .accessibilityLabel(title)
+  }
+}

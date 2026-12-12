@@ -1,21 +1,39 @@
 import LorvexCore
 import SwiftUI
 
-/// Column widths in points. The table gets about 716 pt at the smallest
-/// three-pane window (inspector open), and each column takes about 17 pt of cell
-/// padding beyond its width. A `Table` squeezes its columns toward their
-/// minimums when it is narrower than their ideals but never below them, and then
-/// scrolls sideways, which cuts the last column at the table's edge. The five
-/// minimums plus that padding therefore stay under 716 pt, with the title, the
-/// column that truncates, giving the most; a wider window spreads the spare
-/// width across the columns up to their maximums.
+/// Measure the table itself, after the sidebar, inspector, and lane insets.
+/// AppKit uses 17 pt per column plus outer margins and a possible scroller.
+/// Reserve that space and a readable title before giving a field its own column.
+struct TaskTableLayout: Equatable {
+  let showsDue: Bool
+  let showsPriority: Bool
+  let showsStatus: Bool
+  let showsList: Bool
+
+  init(width: CGFloat) {
+    let columnInset: CGFloat = 17
+    let sideMarginsAndScroller: CGFloat = 36
+    var remaining = width - sideMarginsAndScroller - columnInset - TasksTableMetrics.titleColumn.min
+    func fits(_ minimum: CGFloat) -> Bool {
+      remaining -= minimum + columnInset
+      return remaining >= 0
+    }
+    showsDue = fits(TasksTableMetrics.dueColumn.min)
+    showsPriority = fits(TasksTableMetrics.priorityColumn.min)
+    showsStatus = fits(TasksTableMetrics.statusColumn.min)
+    showsList = fits(TasksTableMetrics.listColumn.min)
+  }
+}
+
+// AppKit can start at the ideal widths when the table remounts on a
+// list change, only shrinking them on the next resize. Start at the fitted
+// minimum and let the native header distribute the remaining width.
 private enum TasksTableMetrics {
-  static let minSurfaceHeight: CGFloat = 360
-  static let statusColumn: (min: CGFloat, ideal: CGFloat, max: CGFloat) = (108, 108, 140)
-  static let priorityColumn: (min: CGFloat, ideal: CGFloat, max: CGFloat) = (80, 80, 104)
-  static let titleColumn: (min: CGFloat, ideal: CGFloat, max: CGFloat) = (200, 280, 820)
-  static let dueColumn: (min: CGFloat, ideal: CGFloat, max: CGFloat) = (108, 108, 144)
-  static let listColumn: (min: CGFloat, ideal: CGFloat, max: CGFloat) = (120, 120, 220)
+  static let statusColumn: (min: CGFloat, max: CGFloat) = (108, 120)
+  static let priorityColumn: (min: CGFloat, max: CGFloat) = (80, 92)
+  static let titleColumn: (min: CGFloat, max: CGFloat) = (216, WorkspaceAuditLaneMetrics.maxWidth)
+  static let dueColumn: (min: CGFloat, max: CGFloat) = (92, 124)
+  static let listColumn: (min: CGFloat, max: CGFloat) = (120, 170)
 }
 
 /// Flat, sortable `Table` view for the macOS Tasks workspace.
@@ -36,6 +54,8 @@ struct TasksTableWorkspaceView: View {
   let sortOrder: Binding<[KeyPathComparator<LorvexTask>]>
   let selection: Binding<Set<LorvexTask.ID>>
 
+  @State private var layout = TaskTableLayout(width: 0)
+
   var body: some View {
     // Compute the list-name lookup once per render and thread it into the table,
     // rather than rebuilding the dictionary on every `body`/cell access.
@@ -43,87 +63,122 @@ struct TasksTableWorkspaceView: View {
     return WorkspaceAuditLane {
       table(sortedTasks: tasks, listNames: listNames)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .frame(minHeight: TasksTableMetrics.minSurfaceHeight)
+        .onGeometryChange(for: TaskTableLayout.self) { proxy in
+          TaskTableLayout(width: proxy.size.width)
+        } action: { layout = $0 }
         .lorvexInsetPanel(padding: 0)
         .clipShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
         .accessibilityIdentifier("tasks.table.auditSurface")
     }
-    .padding(.horizontal, LorvexDesign.Spacing.l)
-    .padding(.vertical, LorvexDesign.Spacing.m)
+    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.bottom, LorvexDesign.Spacing.m)
+  }
+
+  /// Removing a sorted column makes AppKit write back an empty descriptor
+  /// list. Keep sorting the model by the full order, including hidden keys
+  /// and the ID tie breaker. Give AppKit only the visible primary arrow.
+  private func headerOrder(isListScoped: Bool) -> Binding<[KeyPathComparator<LorvexTask>]> {
+    Binding(
+      get: {
+        guard let first = sortOrder.wrappedValue.first,
+          let column = TasksAuditSortColumn.allCases.first(where: { $0.keyPath == first.keyPath })
+        else { return [] }
+        let visible = switch column {
+        case .title: true
+        case .due: layout.showsDue
+        case .priority: layout.showsPriority
+        case .status: layout.showsStatus
+        case .list: layout.showsList && !isListScoped
+        }
+        return visible ? [first] : []
+      },
+      set: { descriptors in
+        guard let first = descriptors.first else { return }
+        sortOrder.wrappedValue = [first] + sortOrder.wrappedValue.filter { $0.keyPath != first.keyPath }
+      })
   }
 
   private func table(sortedTasks: [LorvexTask], listNames: [String: String]) -> some View {
     let searchQuery = store.trimmedSearchText
     let isListScoped = store.taskWorkspaceListScopeID != nil
-    return Table(of: LorvexTask.self, selection: selection, sortOrder: sortOrder) {
-      TableColumn(
-        String(localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle),
-        value: \.status
-      ) { task in
-        TaskTableStatusCell(status: task.status, isBlocked: store.isBlocked(task))
-      }
-      .width(
-        min: TasksTableMetrics.statusColumn.min,
-        ideal: TasksTableMetrics.statusColumn.ideal,
-        max: TasksTableMetrics.statusColumn.max
-      )
-
-      TableColumn(
-        String(localized: "tasks.column.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle),
-        value: \.priority
-      ) { task in
-        TaskTablePriorityCell(priority: task.priority)
-      }
-      .width(
-        min: TasksTableMetrics.priorityColumn.min,
-        ideal: TasksTableMetrics.priorityColumn.ideal,
-        max: TasksTableMetrics.priorityColumn.max
-      )
-
+    return Table(of: LorvexTask.self, selection: selection, sortOrder: headerOrder(isListScoped: isListScoped)) {
       TableColumn(
         String(localized: "tasks.column.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle),
         value: \.title
       ) { task in
         TaskTableTitleCell(
-          task: task,
+          task: task, layout: layout,
+          isBlocked: !layout.showsStatus && store.isBlocked(task),
+          listName: isListScoped || layout.showsList ? nil : task.listID.flatMap { listNames[$0] },
           searchMatch: searchQuery.isEmpty
             ? nil : task.searchMatch(for: searchQuery, visibleTagCount: LorvexTaskRow.visibleTagCount))
       }
       .width(
-        min: TasksTableMetrics.titleColumn.min,
-        ideal: TasksTableMetrics.titleColumn.ideal,
+        min: layout.showsDue ? TasksTableMetrics.titleColumn.min : 80,
+        ideal: TasksTableMetrics.titleColumn.min,
         max: TasksTableMetrics.titleColumn.max
       )
 
-      TableColumn(
-        String(localized: "tasks.column.due", defaultValue: "Due", table: "Localizable", bundle: LorvexL10n.bundle),
-        value: \.dueDate,
-        comparator: OptionalDateComparator()
-      ) { task in
-        TaskTableDueCell(task: task)
+      if layout.showsDue {
+        TableColumn(
+          String(localized: "tasks.column.due", defaultValue: "Due", table: "Localizable", bundle: LorvexL10n.bundle),
+          value: \.dueDate,
+          comparator: OptionalDateComparator()
+        ) { task in
+          TaskTableDueCell(task: task)
+        }
+        .width(
+          min: TasksTableMetrics.dueColumn.min,
+          ideal: TasksTableMetrics.dueColumn.min,
+          max: TasksTableMetrics.dueColumn.max
+        )
       }
-      .width(
-        min: TasksTableMetrics.dueColumn.min,
-        ideal: TasksTableMetrics.dueColumn.ideal,
-        max: TasksTableMetrics.dueColumn.max
-      )
 
-      if !isListScoped {
+      if layout.showsPriority {
+        TableColumn(
+          String(localized: "tasks.column.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle),
+          value: \.priority
+        ) { task in
+          TaskTablePriorityCell(priority: task.priority)
+        }
+        .width(
+          min: TasksTableMetrics.priorityColumn.min,
+          ideal: TasksTableMetrics.priorityColumn.min,
+          max: TasksTableMetrics.priorityColumn.max
+        )
+      }
+
+      if layout.showsStatus {
+        TableColumn(
+          String(localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle),
+          value: \.status
+        ) { task in
+          TaskTableStatusCell(status: task.status, isBlocked: store.isBlocked(task))
+        }
+        .width(
+          min: TasksTableMetrics.statusColumn.min,
+          ideal: TasksTableMetrics.statusColumn.min,
+          max: TasksTableMetrics.statusColumn.max
+        )
+      }
+
+      if !isListScoped && layout.showsList {
         TableColumn(
           String(localized: "tasks.column.list", defaultValue: "List", table: "Localizable", bundle: LorvexL10n.bundle),
           value: \.listID,
           comparator: ListNameComparator(namesByID: listNames)
         ) { task in
           if let listID = task.listID, let name = listNames[listID] {
-            Text(name)
+            Text(userContent: name)
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
               .lineLimit(1)
+              .help(name)
           }
         }
         .width(
           min: TasksTableMetrics.listColumn.min,
-          ideal: TasksTableMetrics.listColumn.ideal,
+          ideal: TasksTableMetrics.listColumn.min,
           max: TasksTableMetrics.listColumn.max
         )
       }
@@ -190,6 +245,7 @@ private struct TaskTablePriorityCell: View {
     Text(priority.localizedName)
       .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
       .foregroundStyle(priority.priorityTint)
+      .lineLimit(1)
       .padding(.horizontal, LorvexDesign.Spacing.sm)
       .padding(.vertical, LorvexDesign.Spacing.xxs)
       .background(priority.priorityTint.opacity(0.10), in: Capsule())
@@ -200,6 +256,9 @@ private struct TaskTablePriorityCell: View {
 private struct TaskTableTitleCell: View {
   @Environment(\.lorvexProductTimeZone) private var zone
   let task: LorvexTask
+  let layout: TaskTableLayout
+  let isBlocked: Bool
+  let listName: String?
   /// Why the task is in the search results when its title does not show the
   /// searched word, quoted under the title as in list mode
   /// (``LorvexTask/searchMatch(for:visibleTagCount:)``).
@@ -215,6 +274,7 @@ private struct TaskTableTitleCell: View {
 
   private var secondaryText: String? {
     var parts: [String] = []
+    if layout.showsStatus, let listName { parts.append(listName) }
     if let plan = LorvexTaskRowPlan(task, timeZone: zone) { parts.append(plan.workOnly) }
     if let minutes = task.estimatedMinutes { parts.append(LorvexDurationFormat.minutes(minutes)) }
     parts.append(contentsOf: task.tags.prefix(3))
@@ -226,6 +286,7 @@ private struct TaskTableTitleCell: View {
   /// abbreviation and the middle dots the line draws.
   private var secondarySpokenText: String? {
     var parts: [String] = []
+    if layout.showsStatus, let listName { parts.append(listName) }
     if let plan = LorvexTaskRowPlan(task, timeZone: zone) { parts.append(plan.workOnly) }
     if let minutes = task.estimatedMinutes {
       parts.append(LorvexDurationFormat.minutes(minutes, style: .spoken))
@@ -236,18 +297,44 @@ private struct TaskTableTitleCell: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-      Text(task.title)
+      Text(userContent: task.title)
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
         .strikethrough(isInactive, color: .secondary)
-        .lineLimit(1)
+        .lineLimit(2)
+        .help(task.title)
       if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
+      if !layout.showsStatus {
+        compactDetails
+      }
       if let secondaryText {
-        Text(secondaryText)
+        Text(userContent: secondaryText)
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(.secondary)
           .lineLimit(1)
+          .help(secondaryText)
           .accessibilityLabel(secondarySpokenText ?? secondaryText)
+      }
+    }
+  }
+
+  private var compactDetails: some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      TaskTableStatusCell(status: task.status, isBlocked: isBlocked)
+      if !layout.showsPriority {
+        TaskTablePriorityCell(priority: task.priority)
+      }
+      if !layout.showsDue {
+        TaskTableDueCell(task: task, inline: true)
+          .layoutPriority(1)
+      }
+      if let listName {
+        Text(userContent: listName)
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .help(listName)
+          .layoutPriority(-1)
       }
     }
   }
@@ -255,6 +342,7 @@ private struct TaskTableTitleCell: View {
 
 private struct TaskTableDueCell: View {
   let task: LorvexTask
+  var inline = false
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
   var body: some View {
@@ -269,7 +357,8 @@ private struct TaskTableDueCell: View {
           Image(systemName: "clock.badge.exclamationmark")
             .accessibilityHidden(true)
         }
-        Text(label)
+        Text(inline && !isOverdue ? LorvexTaskRowPlan.dueLabel(label) : label)
+          .lineLimit(1)
           .monospacedDigit()
       }
       .font(LorvexDesign.Typography.tertiaryText)

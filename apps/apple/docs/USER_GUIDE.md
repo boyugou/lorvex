@@ -3479,8 +3479,13 @@ than normal after the task's title.
   gives the deadline. A shared day reads **Planned and due**. A deadline
   can turn orange or red as it approaches or passes. An earlier work day
   alone carries no overdue warning. On Today, the heading and timeline
-  already give today's date and time. The Mac tasks table keeps the work
-  day under the title and the deadline in the Due column.
+  already give today's date and time.
+- **Comparing tasks on Mac.** In All Tasks or a list, choose **View Options → Audit**.
+  Click a heading to sort, then click it again to reverse the order. The
+  work day sits under the title. As the window narrows, the list name,
+  status, priority and finally the deadline move under the title too.
+  **View Options** still lets you sort by any of those fields. Hover over
+  a shortened task title to see it in full.
 - **Scheduled on iPhone and iPad.** In Tasks, open **Scheduled** to find
   open and in-progress tasks with either date, including a next step
   created from Weekly Review. The count covers the whole collection, and

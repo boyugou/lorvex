@@ -8,7 +8,7 @@ import SwiftUI
 /// logged the track outlines the whole control, and a hue at low alpha all but
 /// vanishes on the card for deep hues in dark mode and for every hue in light
 /// mode. The stroke and the center glyphs scale with `diameter`, so the ring
-/// reads the same at the card's 46 pt and the header's smaller size.
+/// reads the same at the different sizes used on the board and in the inspector.
 ///
 /// A habit set aside for today (`isSkipped`) draws its track as dots and shows
 /// the skip glyph (``LorvexHabitSkip/glyph``) in place of its icon, until the
@@ -31,7 +31,7 @@ struct HabitProgressRing: View {
 
   private var isComplete: Bool { completed >= max(target, 1) }
   private var showsSkipped: Bool { isSkipped && !isComplete }
-  /// 4 pt on the card's 46 pt ring.
+  /// 4 pt on a 46 pt ring.
   private var lineWidth: CGFloat { (diameter * 0.087).rounded(.toNearestOrEven) }
   private var fraction: Double {
     guard target > 0 else { return isComplete ? 1 : 0 }
@@ -78,16 +78,9 @@ struct HabitProgressRing: View {
   }
 }
 
-/// One habit tile in the momentum board: the name, the completion ring as the
-/// focal action, and a 7-day rhythm strip, on a neutral surface. The habit's
-/// own color marks what it has done: the ring's arc, the filled days, and,
-/// once it has a streak, the streak and the way to its next milestone. A
-/// habit with nothing to show yet stays quiet instead of listing zeros; its
-/// numbers are in the inspector. Clicking the body opens the habit inspector;
-/// the ring checks it in.
-/// A habit set aside for today says so under its name, draws its ring as
-/// skipped (``HabitProgressRing``), and offers Undo Skip in its context menu
-/// where it otherwise offers Skip Today.
+/// The ring checks in the current period. The body opens the inspector.
+/// The strip keeps the habit's own identity color, even as the ring turns
+/// green. The meaning of earlier check-ins doesn't change with today's tap.
 struct HabitMomentumCard: View {
   let habit: LorvexHabit
   /// Real per-habit stats (streak + recent completions). Nil only briefly before
@@ -145,31 +138,31 @@ struct HabitMomentumCard: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       header
-      if let cue = habit.cue, !cue.isEmpty {
-        Text(userContent: cue)
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
-          .lineLimit(3)
-          .fixedSize(horizontal: false, vertical: true)
-      }
+      if isMultiTarget { accumulativeStepper }
+      Spacer(minLength: 0)
       rhythmRow
-      if showsFooter { footer }
-      if let milestone = habit.milestone, milestone.value > 0 {
-        HabitMilestoneProgressView(
-          milestone: milestone,
-          frequencyType: habit.frequencyType,
-          tint: tint,
-          style: .compact)
+      if streak > 0 || nextMilestone != nil {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 0) {
+            streakLabel.fixedSize()
+            Spacer(minLength: LorvexDesign.Spacing.s)
+            milestoneLabel.fixedSize()
+          }
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+            streakLabel
+            milestoneLabel
+          }
+          .fixedSize(horizontal: false, vertical: true)
+        }
       }
     }
     .padding(LorvexDesign.Spacing.m)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(cardBackground)
+    .background(LorvexDesign.Palette.card)
     .overlay(cardBorder)
     .clipShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous))
-    .shadow(color: .black.opacity(hovering ? 0.10 : 0), radius: 8, y: 3)
     .contentShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous))
     .onTapGesture { select() }
     .onHover { h in lorvexAnimated(LorvexDesign.Motion.fade) { hovering = h } }
@@ -210,25 +203,33 @@ struct HabitMomentumCard: View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: habit.name)
-          .font(LorvexDesign.Typography.primaryEmphasis)
+          .font(LorvexDesign.Typography.sectionHeader)
           .foregroundStyle(.primary)
           .lineLimit(2)
+          .help(habit.name)
+        if let cue = habit.cue, !cue.isEmpty {
+          Text(userContent: cue)
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .help(cue)
+        }
         if habit.isSkipped {
-          Label(HabitSkipText.skippedToday, systemImage: LorvexHabitSkip.glyph)
+          Text(HabitSkipText.skippedToday)
             .font(LorvexDesign.Typography.tertiaryText)
             .foregroundStyle(.secondary)
             .lineLimit(1)
         }
       }
-      // The title takes the height its lines need, whatever height the card's
-      // stack offers the header, so a title that wraps never truncates mid-word.
+      // Keep both lines available even when the count controls are present.
       .fixedSize(horizontal: false, vertical: true)
-      Spacer(minLength: LorvexDesign.Spacing.s)
+      Spacer(minLength: 0)
       HabitProgressRing(
         completed: progress.completed,
         target: progress.required,
         tint: tint,
         icon: LorvexSymbol.name(for: habit.icon, fallback: "repeat.circle"),
+        diameter: 38,
         isSkipped: habit.isSkipped,
         segments: habit.ringSegments,
         action: ringTapped
@@ -252,43 +253,22 @@ struct HabitMomentumCard: View {
     }
   }
 
-  /// The recent periods as capsules, the current one ringed. A daily habit's
-  /// seven days carry their narrow weekday underneath, today's in the
-  /// habit's color and the others in the secondary style (they name the
-  /// days, so they stay legible), so the strip reads as "this week" rather
-  /// than seven anonymous marks; a weekly or monthly strip stays unlabeled.
+  /// Each mark has a shape as well as a color. The day letters and the
+  /// readings below them never depend on a user-picked hue for contrast.
   private var rhythmRow: some View {
     let now = Date()
     let cells = rhythmCells(at: now)
     let labels = HabitRhythmStrip.dayLabels(habit: habit, today: now, timeZone: productTimeZone)
-    let spokenLabels = HabitRhythmStrip.dayLabels(habit: habit, today: now, timeZone: productTimeZone, spoken: true)
+    let spokenLabels = HabitRhythmStrip.periodLabels(habit: habit, today: now, timeZone: productTimeZone)
+    let identity = LorvexHabitPalette.baseColor(for: habit)
     return HStack(alignment: .top, spacing: LorvexDesign.Spacing.xs) {
       ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
-        VStack(spacing: LorvexDesign.Spacing.xs) {
-          Capsule()
-            // A skipped day's track is not filled: its dashed outline stands in.
-            .fill(cell.filled ? AnyShapeStyle(tint) : AnyShapeStyle(Color.secondary.opacity(cell.isSkipped ? 0 : 0.18)))
-            .frame(height: 6)
-            .overlay {
-              if cell.isSkipped {
-                // The day was set aside, neither done nor missed.
-                Capsule().strokeBorder(
-                  cell.isCurrent ? tint.opacity(0.6) : Color.secondary.opacity(0.55),
-                  style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-              } else if cell.isCurrent {  // the current period gets a ring
-                Capsule().strokeBorder(tint.opacity(cell.filled ? 0 : 0.6), lineWidth: 1)
-              }
-            }
-          if index < labels.count {
-            Text(labels[index])
-              .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(cell.isCurrent ? AnyShapeStyle(tint) : AnyShapeStyle(.secondary))
-              .fixedSize()
-          }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(index < spokenLabels.count ? historyLabel(spokenLabels[index], cell: cell) : "")
-        .accessibilityHidden(stats == nil || index >= spokenLabels.count)
+        let reading = index < spokenLabels.count ? historyLabel(spokenLabels[index], cell: cell) : ""
+        HabitRhythmMark(cell: cell, label: index < labels.count ? labels[index] : nil, identity: identity)
+          .accessibilityElement(children: .ignore)
+          .help(stats == nil ? "" : reading)
+          .accessibilityLabel(reading)
+          .accessibilityHidden(stats == nil || index >= spokenLabels.count)
       }
     }
   }
@@ -307,32 +287,29 @@ struct HabitMomentumCard: View {
     return "\(day), \(status)"
   }
 
-  /// Whether the card has a footer: a streak to state, or the stepper of a
-  /// multi-check-in habit.
-  private var showsFooter: Bool { streak > 0 || isMultiTarget }
+  private var nextMilestone: HabitMilestoneInfo? {
+    guard let milestone = habit.milestone, milestone.value > 0 else { return nil }
+    return milestone
+  }
 
-  /// The streak as a reading ("12-day streak"), once there is one, and the
-  /// stepper for a multi-check-in habit.
-  private var footer: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      if streak > 0 {
-        Label {
-          Text(HabitDisplayText.milestoneValueLabel(metric: "streak", value: streak, frequencyType: habit.frequencyType))
-            .monospacedDigit()
-        } icon: {
-          Image(systemName: "flame.fill")
-        }
-        .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
-        .foregroundStyle(tint)
-        .fixedSize()
+  @ViewBuilder private var streakLabel: some View {
+    if streak > 0 {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        Image(systemName: "flame.fill")
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+        Text(HabitDisplayText.milestoneValueLabel(metric: "streak", value: streak, frequencyType: habit.frequencyType))
+          .monospacedDigit()
       }
+      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+      .foregroundStyle(.primary)
+    }
+  }
 
-      if isMultiTarget {
-        accumulativeStepper
-          .fixedSize()
-      }
-
-      Spacer(minLength: 0)
+  @ViewBuilder private var milestoneLabel: some View {
+    if let milestone = nextMilestone {
+      HabitMilestoneProgressView(
+        milestone: milestone, frequencyType: habit.frequencyType, tint: tint, style: .compact)
     }
   }
 
@@ -344,7 +321,8 @@ struct HabitMomentumCard: View {
       Button { adjust(-1) } label: {
         Image(systemName: "minus")
           .font(.system(size: 10, weight: .bold))  // lorvex-design-token: allow
-          .frame(width: 18, height: 18)
+          .frame(width: 24, height: 24)
+          .background(LorvexDesign.Palette.insetFill, in: Circle())
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
@@ -354,7 +332,7 @@ struct HabitMomentumCard: View {
 
       Text("\(habit.completionsToday)/\(habit.targetCount)")
         .font(LorvexDesign.Typography.tertiaryText.monospacedDigit())
-        .foregroundStyle(isComplete ? AnyShapeStyle(tint) : AnyShapeStyle(.secondary))
+        .foregroundStyle(.primary)
         .accessibilityLabel(String(
           localized: "habits.row.today_progress_a11y",
           defaultValue: "\(habit.completionsToday) of \(habit.targetCount) done today",
@@ -363,7 +341,8 @@ struct HabitMomentumCard: View {
       Button { adjust(1) } label: {
         Image(systemName: "plus")
           .font(.system(size: 10, weight: .bold))  // lorvex-design-token: allow
-          .frame(width: 18, height: 18)
+          .frame(width: 24, height: 24)
+          .background(LorvexDesign.Palette.insetFill, in: Circle())
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
@@ -409,17 +388,50 @@ struct HabitMomentumCard: View {
     }
   }
 
-  /// A neutral surface: a wash of the habit's own color turns muddy for warm
-  /// hues in dark mode, and nine washes side by side compete with each other.
-  private var cardBackground: some ShapeStyle {
-    hovering ? LorvexDesign.Palette.hoverFill : LorvexDesign.Palette.insetFill
-  }
-
-  @ViewBuilder
   private var cardBorder: some View {
-    RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
+    let outline = hovering ? Color.secondary : LorvexDesign.Palette.separator
+    return RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
       .strokeBorder(
-        isSelected ? AnyShapeStyle(tint) : AnyShapeStyle(LorvexDesign.Palette.separator),
+        isSelected ? LorvexDesign.Palette.accent : outline,
         lineWidth: isSelected ? 1.5 : 0.5)
+  }
+}
+
+/// Historical data, not a row of miniature check-in controls. The line
+/// signifies completion even with a white habit on a white card.
+struct HabitRhythmMark: View {
+  let cell: HabitRhythmStrip.Cell
+  let label: String?
+  let identity: Color
+
+  var body: some View {
+    let tile = RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
+    return tile
+      .fill(cell.filled ? identity.opacity(0.16) : LorvexDesign.Palette.insetFill)
+      .frame(height: label == nil ? 16 : 28)
+      .overlay {
+        if let label {
+          Text(label)
+            .font(LorvexDesign.Typography.tertiaryText)
+            .fontWeight(cell.isCurrent ? .bold : .regular)
+            .foregroundStyle(cell.isCurrent || cell.filled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .lineLimit(1)
+            .padding(.bottom, LorvexDesign.Spacing.xxs)
+        }
+        if cell.isSkipped {
+          tile.strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+        } else if cell.isCurrent {
+          tile.strokeBorder(.secondary, lineWidth: 1)
+        }
+      }
+      .overlay(alignment: .bottom) {
+        if cell.filled {
+          Capsule()
+            .fill(identity.mix(with: .primary, by: 0.32))
+            .frame(height: 3)
+            .padding(.horizontal, LorvexDesign.Spacing.xs)
+            .padding(.bottom, LorvexDesign.Spacing.xxs)
+        }
+      }
   }
 }

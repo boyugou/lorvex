@@ -129,6 +129,14 @@ Rules that follow from the table:
   continuous arc, and so is a ring that stands for a week or a month, which
   counts days.
 
+- On the Mac habit board, the ring shows the current goal. The history
+  strip keeps the habit's identity color when the ring turns green. A bar
+  marks a met period, a dashed edge marks a skipped day, and the weekday
+  letters use system label styles. The streak and next milestone share a
+  line when they fit. The inspector holds the full progress bar.
+  Checked December 12, 2026 against Apple's [Color](https://developer.apple.com/design/human-interface-guidelines/color)
+  and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) guidance.
+
 - A streak reads "12-day streak" where nothing else names it (a card, a row's
   milestone line) and "12 days" under a "Current Streak" or "Best Streak"
   label, which already carries the noun. Both come from the habit's own

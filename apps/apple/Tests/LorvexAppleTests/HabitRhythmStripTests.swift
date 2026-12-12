@@ -127,6 +127,54 @@ struct HabitRhythmStripTests {
     #expect(cells[cells.count - 2].filled == true)
   }
 
+  @Test("A single Monday check-in fills exactly one week across year and daylight saving boundaries")
+  func mondayDoesNotLeakIntoPreviousWeek() throws {
+    for identifier in ["America/Los_Angeles", "Asia/Shanghai", "UTC"] {
+      let zone = try #require(TimeZone(identifier: identifier))
+      var local = calendar()
+      local.timeZone = zone
+      for monday in ["2026-03-09", "2026-11-02", "2027-01-04"] {
+        let now = try #require(local.date(byAdding: .hour, value: 12, to: date(monday)))
+        let cells = HabitRhythmStrip.cells(
+          completions: [monday], habit: habit(frequencyType: "times_per_week", perPeriodTarget: 1),
+          today: now, timeZone: zone)
+        #expect(cells.filter(\.filled) == [.init(filled: true, isCurrent: true)])
+      }
+    }
+  }
+
+  @Test("Only scheduled skips excuse a day, only once, and an entirely skipped week stays unfilled")
+  func scheduledSkips() {
+    let weekly = habit(frequencyType: "weekly", weekdays: [0, 2])
+    func filled(_ done: Set<String>, _ skips: Set<String>, for plan: LorvexHabit) -> Bool {
+      HabitRhythmStrip.cells(
+        completions: done, skips: skips, habit: plan,
+        today: date("2026-06-24"), timeZone: calendar().timeZone).last?.filled == true
+    }
+    let monday = "2026-06-22", tuesday = "2026-06-23", wednesday = "2026-06-24"
+    #expect(filled([monday], [wednesday], for: weekly))
+    #expect(!filled([monday], [monday, tuesday], for: weekly))
+    #expect(!filled([monday, tuesday], [], for: weekly))
+    #expect(!filled([], [monday, wednesday], for: weekly))
+    let quota = habit(frequencyType: "times_per_week", perPeriodTarget: 2)
+    #expect(!filled([monday], [wednesday], for: quota))
+    #expect(filled([monday, tuesday], [], for: quota))
+  }
+
+  @Test("The spoken history has a unique period name for every mark, even across New Year")
+  func periodLabels() {
+    for type in ["daily", "weekly", "times_per_week", "monthly"] {
+      let plan = habit(frequencyType: type)
+      let now = date("2027-01-03")
+      let zone = calendar().timeZone
+      let labels = HabitRhythmStrip.periodLabels(habit: plan, today: now, timeZone: zone)
+      let cells = HabitRhythmStrip.cells(completions: [], habit: plan, today: now, timeZone: zone)
+      #expect(labels.count == cells.count)
+      #expect(!labels.contains(""))
+      #expect(Set(labels).count == cells.count)
+    }
+  }
+
   @Test("Monthly buckets into 6 calendar months")
   func monthly() {
     let cells = HabitRhythmStrip.cells(

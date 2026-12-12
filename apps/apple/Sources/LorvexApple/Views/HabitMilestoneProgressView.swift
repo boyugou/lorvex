@@ -1,23 +1,8 @@
 import LorvexCore
 import SwiftUI
 
-/// A habit's standing against its next milestone waypoint, rendered as the app's
-/// native progress bar. Milestones are celebration waypoints, never gates — an
-/// ongoing habit keeps climbing the ladder past every one — so the framing is
-/// "how close to the next rung," not "how much is left to finish."
-///
-/// Two styles share one vocabulary:
-/// - `.compact` — a single slim line (flag · bar · "Next at 14 days") for the
-///   momentum card, where the streak line
-///   already carries the current reading, so this adds only the missing
-///   "progress toward the next waypoint."
-/// - `.detail` — a labeled block (the next milestone named in its unit,
-///   "14-day streak", over a bar) for the habit inspector. The inspector's
-///   stats line already states the current streak and its chips the lifetime
-///   count, so the block names only the rung the habit is climbing toward.
-///
-/// Both bars fill from zero toward the next value (`fractionOfNext`), because
-/// the next value is the only number drawn beside them.
+/// On the board, the next milestone is a short reading next to the streak.
+/// The inspector adds the full bar from zero toward the next milestone.
 struct HabitMilestoneProgressView: View {
   enum Style { case compact, detail }
 
@@ -58,19 +43,10 @@ struct HabitMilestoneProgressView: View {
   }
 
   private var compact: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      Image(systemName: "flag.checkered")
-        .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-        .foregroundStyle(tint)
-      LorvexProgressBar(value: milestone.fractionOfNext, tint: tint, height: 5)
-      Text(
-        HabitDisplayText.milestoneNextLabel(
-          metric: milestone.metric, next: milestone.nextMilestone, frequencyType: frequencyType)
-      )
-      .font(LorvexDesign.Typography.tertiaryText.monospacedDigit())
-      .foregroundStyle(.secondary)
-      .fixedSize()
-    }
+    Text(HabitDisplayText.milestoneNextLabel(
+      metric: milestone.metric, next: milestone.nextMilestone, frequencyType: frequencyType))
+    .font(LorvexDesign.Typography.tertiaryText.monospacedDigit())
+    .foregroundStyle(.secondary)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(accessibilityText)
     .accessibilityIdentifier("habit.milestone.progress")

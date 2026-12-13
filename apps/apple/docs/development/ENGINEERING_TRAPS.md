@@ -266,8 +266,11 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   stood, two of them after the divider had been moved and the inspector
   closed. Changing the column's ideal width while it
   stands open does not move it; changing its range brings it inside the new
-  range. Closing, the column drops to 270 points on the first frame and
-  slides out from there, and the pane fills the split view on the last.
+  range. Closing, the column slides out and the pane fills the split view
+  on the last frame. An opening that gives a workspace no widths reads the
+  view's width in the same way, for its own end alone: the width the
+  column was expected to open at does not hold where the window grows for
+  the inspector.
   Other versions of macOS are not measured. `MainWindowLayout` therefore
   takes the view's width only once a frame has shown the view wider than its
   column. Where a frame shows the view as wide as a column that has only
@@ -279,8 +282,82 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 - **Only the inspector moves the pane during a slide with widths.** A
   sidebar that shows or hides while the inspector slides resizes the pane as
   well, and the split view is laid out wider than its area until the sidebar
-  is in. `MainWindowLayout` takes the slide as over when the sidebar's
-  visibility changes, and a workspace follows its pane from there.
+  is in. `MainWindowLayout` drops the slide's widths when the sidebar's
+  visibility changes, and a workspace follows its pane through the rest of
+  the slide.
+- **The inspector is told to show or hide only while it is at rest.** On
+  macOS 27.2, `.inspector(isPresented:)` told to close while its column
+  still slides in leaves that column on screen, part of the way in and
+  empty, with the binding reading false; told to open while the column
+  slides out, it finishes closing and sets the binding to false. So the
+  binding does not read the selection. It reads
+  `MainWindowLayout.presentsInspector(wanted:)`, which follows the selection
+  while the inspector is at rest and holds where the slide is heading
+  until the slide is over: the column is at its whole width, or closed, in
+  a frame the split view reports or in a reading the layout takes of it, or
+  `MainWindowLayout.inspectorSlideAllowance` has passed. A view that needs
+  to know whether the inspector is on screen reads the same, not
+  `AppStore.isMainInspectorOpen`, which says what the selection asks for.
+- **A slide's end is told on any frame the split view has room for.** Where
+  the inspector takes the sidebar's place the split view is as wide as the
+  window, which is wider than the area right of the sidebar that a
+  workspace's widths are worked out in. Passing those frames over left
+  every opening on such a screen to end by the allowance, and a closing
+  asked for in that second waited for it. `MainWindowLayout` ends a slide
+  on a frame no wider than the room the split view has: the window's
+  width, less the sidebar's while the sidebar shows. With the layout told
+  that its screen is 1147 points wide, an opening ended about 0.3 s after
+  its first frame, and a closing asked for 0.5 s after the opening began
+  started about 0.05 s later.
+- **A frame that changes the inspector's view and leaves the pane alone is
+  not reported.** An event selected while a task inspector slides in brings
+  the column inside the event's range, and the view in it narrows to the
+  column after the pane has stopped. No layout pass of
+  `InspectorSplitObserver` follows and no resize notification, and that
+  opening ended only by the allowance, 1.04 s after it began. While the
+  inspector slides, `MainWindowLayout` reads the split view itself every
+  `MainWindowLayout.inspectorCheckInterval` (`readWorkspaceSplit`) and
+  takes what it reads as a frame; the same opening then ended within
+  0.31 s of its first frame in two runs.
+- **SwiftUI sets the inspector's binding to false when a closing it was
+  told to make comes to its end.** By then the selection may ask for the
+  inspector again, and clearing it there loses that. The binding
+  (`MainWindowLayout.inspectorPresentation(wanted:dismiss:)`) takes a
+  dismissal only while `MainWindowLayout.inspectorStandsOpen`.
+- **The split view drops a request to hide the inspector that comes just as
+  the column reaches its width.** On macOS 27.2 a request made in the update
+  after the frame that shows the column all the way in was dropped in all
+  twelve tries, and one made 40 ms or more later was taken. Nothing the
+  split view publishes changes in between: not its collapse flags, its
+  frames, its constraints, or its resize notifications. SwiftUI passes the
+  binding's value on again whenever the view that presents the inspector is
+  updated. So `MainWindowLayout` does not wait for a moment it cannot see:
+  at each `inspectorCheckInterval` of a slide it reads the split view, and
+  while the split view has not begun to follow it counts
+  `inspectorAskCount` up. Making the binding reads the count, which updates
+  `ContentView`. A closing has begun once the split view counts the
+  inspector as hidden or shows its column narrower than it was. One more
+  request was enough each time.
+- **An inspector with no view in it loses its column widths.**
+  `.inspectorColumnWidth` reaches the split view through a view. With the
+  selection cleared the inspector's content was empty, the column took the
+  split view's own minimum of 270 points, and every closing began with the
+  column snapping to that width. `ContentView` keeps a clear view in the
+  inspector while it has nothing to show, and
+  `MainWindowLayout.inspectorShowsTask(selected:)` keeps the widths of what
+  the inspector last showed until it has closed.
+- **A closing begins with the column at the ideal width it is given.** On
+  macOS 27.2 the split view brings the inspector's column to its ideal
+  width in the first frame of a closing, whatever width it stood at: a
+  task shown in a column 320 points wide, because an event was selected
+  first, widened to its ideal 441 points and slid out from there, and a
+  column that an event had narrowed to 380 points dropped to 320. While the
+  split view does not show the inspector,
+  `MainWindowLayout.inspectorColumnIdealWidth(presented:showsTask:)` is
+  the width the column last stood open at, so a closing begins where the
+  column stands: at 320 and 380 points in those two cases, and at 380 and
+  500 points after the divider was moved there. The next opening has its
+  subject's ideal width again.
 - **Today's schedule moves between the column and the rail only while the
   inspector is at rest.** A window that grew for the inspector fits the rail
   once the inspector closes. The page keeps its placement through the

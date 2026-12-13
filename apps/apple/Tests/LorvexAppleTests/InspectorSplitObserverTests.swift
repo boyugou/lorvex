@@ -97,6 +97,32 @@ struct InspectorSplitObserverTests {
     #expect(InspectorSplitObserver.ObserverView().splitLayout() == nil)
   }
 
+  @Test("The layout reads the split view and the inspector's subject through the observer, and does not keep the observer alive")
+  func readsForTheLayout() throws {
+    let layout = MainWindowLayout()
+    #expect(layout.readWorkspaceSplit == nil)
+    weak var released: InspectorSplitObserver.ObserverView?
+    try autoreleasepool {
+      let (split, inspector, observer, window) = makeSplit()
+      defer { window.close() }
+      released = observer
+      observer.showsTask = { true }
+      observer.layoutState = layout
+      let read = try #require(layout.readWorkspaceSplit)
+      #expect(read()?.layout.inspectorWidth == nil)
+      #expect(read()?.showsTask == true)
+      inspector.isCollapsed = false
+      split.layoutSubtreeIfNeeded()
+      #expect(read()?.layout.inspectorWidth == observer.splitLayout()?.inspectorWidth)
+      #expect(read()?.layout.inspectorWidth != nil)
+      // Outside a split view there is nothing to read.
+      observer.removeFromSuperview()
+      #expect(read() == nil)
+    }
+    #expect(released == nil)
+    #expect(layout.readWorkspaceSplit?() == nil)
+  }
+
   @Test("The layout is told after a frame that lays the pane out, and after one in which the split view resizes its panes")
   func reportsToTheLayout() async throws {
     let (split, _, observer, window) = makeSplit()

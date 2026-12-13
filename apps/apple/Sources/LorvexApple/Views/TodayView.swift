@@ -25,7 +25,7 @@ struct TodayView: View {
       // slide the page is laid out once, without animation.
       let resolved = pageLayout(
         viewWidth: geometry.size.width,
-        keepsPlacement: store.isMainInspectorOpen || slideWidths != nil)
+        keepsPlacement: inspectorIsPresented || slideWidths != nil)
       let layout = resolved ?? .columnOnly
       TodayPage(store: store, layout: layout, frame: pageFrame(for: layout, widths: slideWidths))
         // The store orders the arrow keys and range selection by the rows the
@@ -80,7 +80,7 @@ struct TodayView: View {
   ///   stood, in the column or in the rail.
   private func pageLayout(viewWidth: CGFloat, keepsPlacement: Bool) -> TodayPageLayout? {
     guard let windowLayout else { return .columnOnly }
-    let inspectorOpen = store.isMainInspectorOpen
+    let inspectorOpen = inspectorIsPresented
     let areaWidth: CGFloat
     if let measured = windowLayout.detailAreaWidth {
       areaWidth = measured
@@ -100,8 +100,17 @@ struct TodayView: View {
   /// inspector sliding in or out, or nil while the inspector is at rest and
   /// through a slide whose ends are not known ahead.
   private var inspectorSlideWidths: MainWindowLayout.WorkspaceWidths? {
-    windowLayout?.inspectorSlideWidths(
-      inspectorOpen: store.isMainInspectorOpen, showsTask: store.selectedTaskID != nil)
+    guard let windowLayout else { return nil }
+    return windowLayout.inspectorSlideWidths(
+      inspectorOpen: inspectorIsPresented,
+      showsTask: windowLayout.inspectorShowsTask(selected: store.mainInspectorShowsTask))
+  }
+
+  /// Whether the main window shows its inspector, which follows the
+  /// selection only while the inspector is at rest
+  /// (``MainWindowLayout/presentsInspector(wanted:)``).
+  private var inspectorIsPresented: Bool {
+    windowLayout?.presentsInspector(wanted: store.isMainInspectorOpen) ?? false
   }
 
   /// Where the page's column and rail stand while the inspector slides

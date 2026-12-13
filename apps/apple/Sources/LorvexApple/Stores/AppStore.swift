@@ -113,6 +113,13 @@ final class AppStore {
     selectedTaskID != nil || selectedHabitID != nil || inspectorCalendarEvent != nil
   }
 
+  /// What the selection asks the main window's inspector for: a task (true),
+  /// a habit or an event (false), or nothing (nil).
+  var mainInspectorShowsTask: Bool? {
+    if selectedTaskID != nil { return true }
+    return isMainInspectorOpen ? false : nil
+  }
+
   /// Collapse whichever right-hand inspector is open, the same effect as its
   /// ✕ or re-clicking the open row. Returns
   /// whether anything was dismissed so an Escape handler can let the key fall

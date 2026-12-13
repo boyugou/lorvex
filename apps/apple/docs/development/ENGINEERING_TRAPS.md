@@ -370,7 +370,11 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   inspector is at rest.** A window that grew for the inspector fits the rail
   once the inspector closes. The page keeps its placement through the
   closing slide, where it is laid out once without animation, and takes the
-  new one when the slide is over, as an animated change of its own.
+  new one when the slide is over, as an animated change of its own. The
+  placement it keeps is recorded, as the page is laid out, in a reference
+  the view holds in `@State`. A `@State` value written from `onChange` takes
+  effect in a later update: a layout in the same main-actor turn, such as an
+  opening right after the window narrowed, still reads the value before it.
 - **The split view's width is one point less than the width right of the
   sidebar, and between its pane and an open inspector stands a one point
   divider.** Take both from the split view. Its width is valid on any frame

@@ -23,9 +23,13 @@ struct TodayInspectorSlideTests {
   private static let beside: CGFloat = split - 1 - 440
 
   /// Today in a pane of its own, off screen, with the window layout a main
-  /// window 1440 points wide would give it. The test reports the split view's
-  /// frames to the layout, as the window's split view does.
-  private func makePage() async throws -> (
+  /// window `windowWidth` points wide (1440 by default) would give it, its
+  /// split view `split` points wide (1207 by default). The page has its first
+  /// layout here. The test reports the split view's frames to the layout, as
+  /// the window's split view does.
+  private func makePage(
+    windowWidth: CGFloat = 1_440, split: CGFloat = TodayInspectorSlideTests.split
+  ) async throws -> (
     store: AppStore, layout: MainWindowLayout, host: NSHostingView<AnyView>, panel: NSPanel,
     cleanUp: () -> Void
   ) {
@@ -36,12 +40,16 @@ struct TodayInspectorSlideTests {
     // A slide ends when the test reports the frame that ends it.
     let layout = MainWindowLayout(wait: { _ in try? await Task.sleep(for: .seconds(3_600)) })
     layout.screenDidChange(width: 1_728, inspectorOpen: false)
-    layout.windowWidth = 1_440
+    layout.windowWidth = windowWidth
     layout.sidebarWidth = 232
-    layout.workspaceSplitDidLayOut(Self.frame(workspace: Self.split), showsTask: false)
+    layout.workspaceSplitDidLayOut(
+      MainWindowLayout.WorkspaceSplitLayout(
+        width: split, dividerThickness: 1, workspaceWidth: split, inspectorWidth: nil,
+        inspectorEndWidth: nil),
+      showsTask: false)
     let host = NSHostingView(rootView: AnyView(TodayView(store: store).environment(layout)))
     let panel = NSPanel(
-      contentRect: NSRect(x: 0, y: 0, width: Self.split, height: 800),
+      contentRect: NSRect(x: 0, y: 0, width: split, height: 800),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     panel.contentView = host
     return (store, layout, host, panel, { defaults.removePersistentDomain(forName: suite) })
@@ -429,7 +437,9 @@ struct TodayInspectorSlideTests {
 
   @Test("A schedule that fits the rail only since the window grew moves there once the inspector has slid out")
   func scheduleMovesToTheRailAfterTheInspectorHasClosed() async throws {
-    let (store, layout, host, panel, cleanUp) = try await makePage()
+    // A window 1040 points wide leaves no room for the rail: the schedule
+    // stands in the column from the page's first layout.
+    let (store, layout, host, panel, cleanUp) = try await makePage(windowWidth: 1_040, split: 807)
     defer {
       panel.contentView = nil
       cleanUp()
@@ -441,10 +451,6 @@ struct TodayInspectorSlideTests {
         width: split, dividerThickness: 1, workspaceWidth: workspace, inspectorWidth: inspector,
         inspectorEndWidth: end)
     }
-    // A window 1040 points wide leaves no room for the rail: the schedule
-    // stands in the column.
-    layout.windowWidth = 1_040
-    layout.workspaceSplitDidLayOut(frame(split: 807, workspace: 807), showsTask: false)
     Self.setPaneWidth(807, panel, host)
     #expect(try await Self.settles(host) {
       Self.columnWidth(in: host) == 807 && Self.railLeading(in: host) == nil
@@ -483,6 +489,50 @@ struct TodayInspectorSlideTests {
     #expect(handOver.last == beside)
     if Self.animates { #expect(handOver.first != beside) }
     #expect(try await Self.settles(host) { Self.railLeading(in: host) == beside })
+  }
+
+  @Test("A schedule the window moved into the column stays there when the inspector opens right after")
+  func scheduleStaysInTheColumnWhenTheInspectorOpensRightAfter() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    func frame(split: CGFloat, workspace: CGFloat, inspector: CGFloat? = nil, end: CGFloat? = nil)
+      -> MainWindowLayout.WorkspaceSplitLayout
+    {
+      MainWindowLayout.WorkspaceSplitLayout(
+        width: split, dividerThickness: 1, workspaceWidth: workspace, inspectorWidth: inspector,
+        inspectorEndWidth: end)
+    }
+    #expect(try await Self.settles(host) { Self.railLeading(in: host) != nil })
+
+    // The window narrows to 1040 points, which leaves no room for the rail.
+    // The page is laid out until it puts the schedule in the column, and the
+    // inspector opens in the same main-actor turn, while the schedule's move
+    // is still animating.
+    layout.windowWidth = 1_040
+    layout.workspaceSplitDidLayOut(frame(split: 807, workspace: 807), showsTask: false)
+    Self.setPaneWidth(807, panel, host)
+    var passes = 0
+    while passes < 50, store.todaySchedulePlacement != .inColumn {
+      host.layoutSubtreeIfNeeded()
+      passes += 1
+    }
+    try #require(store.todaySchedulePlacement == .inColumn)
+    let task = try #require(store.today.tasks.first { $0.status.isActionable })
+    store.selectOnlyTodayTask(task.id)
+    layout.inspectorDidChange(isOpen: true)
+    layout.windowWidth = 1_320
+    layout.workspaceSplitDidLayOut(
+      frame(split: 1_087, workspace: 766, inspector: 320, end: 320), showsTask: true)
+    Self.setPaneWidth(766, panel, host)
+
+    // The rail leaves with the animation the narrowing started; a rail the
+    // page kept would stay.
+    #expect(try await Self.settles(host) {
+      Self.columnWidth(in: host) == 766 && Self.railLeading(in: host) == nil
+    })
   }
 
   @Test("The column has its full width from the closing's first frame to its last")

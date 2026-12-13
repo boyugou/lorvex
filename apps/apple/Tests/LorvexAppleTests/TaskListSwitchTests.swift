@@ -86,7 +86,7 @@ struct TaskListSwitchTests {
     #expect(store.taskWorkspaceListScopeID == first)
   }
 
-  @Test("Of two lists opened while both are read, only the later one opens")
+  @Test("Of two lists opened while both are read, only the later one opens, even when the earlier read ends first")
   func theLaterSwitchWins() async throws {
     var third = ""
     let (store, core, cleanUp) = try await makeStore { seeded in
@@ -95,17 +95,28 @@ struct TaskListSwitchTests {
       _ = try await seeded.moveTask(id: errand.id, toListID: third)
     }
     defer { cleanUp() }
-    let gate = ReviewGate()
-    core.listTasksGate = { await gate.hold() }
+    // A section read makes four list reads; the first switch's four wait at
+    // one gate, the second switch's at another.
+    let calls = CallCounter()
+    let earlier = ReviewGate()
+    let later = ReviewGate()
+    core.listTasksGate = {
+      if await calls.next() <= 4 { await earlier.hold() } else { await later.hold() }
+    }
 
     let toSecond = Task { await store.openTaskListScopeAfterReading(second) }
-    try await waitUntilHeld(gate)
+    for _ in 0..<1_500 where await calls.count < 4 {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    try #require(await calls.count == 4)
     let toThird = Task { await store.openTaskListScopeAfterReading(third) }
-    await Task.yield()
-    await gate.release()
+    try await waitUntilHeld(later)
+    await earlier.release()
     await toSecond.value
-    await toThird.value
+    #expect(store.taskWorkspaceListScopeID == first, "The earlier list never opens once a later one is asked for")
 
+    await later.release()
+    await toThird.value
     #expect(store.taskWorkspaceListScopeID == third)
     #expect(showsOnly(third, in: store))
   }
@@ -160,5 +171,15 @@ struct TaskListSwitchTests {
     #expect(pick.pending == nil)
     #expect(store.selection == .tasks)
     #expect(store.taskWorkspaceListScopeID == second)
+  }
+}
+
+/// Numbers the calls that reach it, from 1.
+private actor CallCounter {
+  private(set) var count = 0
+
+  func next() -> Int {
+    count += 1
+    return count
   }
 }

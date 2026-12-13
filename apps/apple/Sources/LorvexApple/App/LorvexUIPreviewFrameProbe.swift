@@ -271,7 +271,7 @@
       }
       let afterPlan = table.selectedRow - current + destinations.count
       var firstListRow: Int?
-      for candidate in afterPlan..<min(afterPlan + 3, table.numberOfRows) {
+      for candidate in afterPlan..<max(afterPlan, min(afterPlan + 3, table.numberOfRows)) {
         table.selectRowIndexes([candidate], byExtendingSelection: false)
         await pause(0.8)
         if store.taskWorkspaceListScopeID == lists[0].id {
@@ -283,8 +283,10 @@
         emitProbeLine("LORVEX_FRAME_PROBE_ERROR=no sidebar row after the destinations opened the first list")
         return
       }
+      // Each round starts from the second list, since the first is open.
       for round in 1...3 {
-        for (index, list) in lists.enumerated() {
+        for index in Array(lists.indices.dropFirst()) + [0] {
+          let list = lists[index]
           let row = firstListRow + index
           let step = "list\(index + 1).\(round)"
           // The last round leaves each list scrolled to its bottom, so the

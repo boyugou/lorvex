@@ -40,6 +40,9 @@ extension AppStore {
     else { return }
     openTaskListScope(scope)
     if let pages, filter == taskWorkspaceLoadSignature {
+      // A load of this list that began before this read cannot then replace
+      // these rows with its older ones.
+      taskWorkspaceStorage.loadRequestGeneration &+= 1
       installTaskWorkspacePages(pages, filter: filter, animated: false)
     }
   }

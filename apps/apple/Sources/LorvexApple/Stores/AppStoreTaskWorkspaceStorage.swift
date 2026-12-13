@@ -86,7 +86,8 @@ final class AppStoreTaskWorkspaceStorage {
   var loadGeneration = 0
   /// Monotonic stamp bumped at the START of every full load. Each load captures
   /// it and, before replacing the buckets, discards itself if a newer load has
-  /// since begun — so a slower earlier read (e.g. a background republish /
+  /// since begun, or a list switch has since installed rows it read itself
+  /// (`openTaskListScopeAfterReading`) — so a slower earlier read (e.g. a background republish /
   /// CloudSync-triggered reload landing late under heavy load) cannot overwrite
   /// a newer load's snapshot with pre-mutation rows. The later-started load
   /// always observes equal-or-fresher committed state, so last-started-wins can

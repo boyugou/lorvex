@@ -86,7 +86,8 @@ final class AppStoreTaskWorkspaceStorage {
   var loadGeneration = 0
   /// Monotonic stamp bumped at the START of every full load. Each load captures
   /// it and, before replacing the buckets, discards itself if a newer load has
-  /// since begun — so a slower earlier read (e.g. a background republish /
+  /// since begun, or a list switch has since installed rows it read itself
+  /// (`openTaskListScopeAfterReading`) — so a slower earlier read (e.g. a background republish /
   /// CloudSync-triggered reload landing late under heavy load) cannot overwrite
   /// a newer load's snapshot with pre-mutation rows. The later-started load
   /// always observes equal-or-fresher committed state, so last-started-wins can
@@ -103,6 +104,17 @@ final class AppStoreTaskWorkspaceStorage {
   /// task drains it with one more read+apply, so the latest requester observes the
   /// freshest committed state instead of an already-superseded snapshot.
   var reloadPending = false
+  /// Counts every change of workspace and every change of the workspace's list
+  /// scope. A list switch that reads before it switches
+  /// (`openTaskListScopeAfterReading`) captures it and switches only if
+  /// nothing navigated while it read.
+  @ObservationIgnored var navigationCount = 0
+  /// Counts the list switches that read before they switch, so that of
+  /// several reads in flight only the latest request switches.
+  @ObservationIgnored var listSwitchRequest = 0
+  /// Returns after the given time, or as soon as its task is cancelled. A list
+  /// switch waits this long for its read before switching without it.
+  @ObservationIgnored var listSwitchWait: @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }
 }
 
 extension AppStoreTaskWorkspaceStorage {

@@ -132,6 +132,9 @@ struct TasksView: View {
           .selectAllTasksOnCommand(store, on: .taskWorkspace)
         }
       }
+      // Each list scope gets a scroll view of its own, so another list's rows
+      // start at the top and never animate into this one's.
+      .id(store.taskWorkspaceListScopeID)
       .overlay {
         if allSectionsEmpty, let tasksEmptyState {
           LorvexEmptyStatePanel(model: tasksEmptyState)

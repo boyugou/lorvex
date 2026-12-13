@@ -397,6 +397,14 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   size reported while the window opens may not be the one that holds, so ask
   again when the size changes under a view the person has not scrolled
   (`CalendarTimeAxisTracker`).
+- **A scroll asked for from `onChange` can land after the frame it is for.**
+  `ScrollViewReader.scrollTo` called from the `onChange` of the value whose
+  update replaced a list's rows sometimes takes effect a frame after those
+  rows are drawn, so the new rows appear at the old offset and then jump. A
+  list whose rows must start at the top when they are replaced gets a new
+  identity with them, which gives it a new scroll view at the top in the same
+  frame (`TasksView` per list scope); the probe's `lists` scenario checks the
+  offset after each switch.
 - **A workspace can be open in two windows that share one store.** The main
   window and a workspace's own window (⌥⌘1–⌥⌘5) draw from the same
   `AppStore`. A value a window derives from its own size and writes to the
@@ -455,8 +463,11 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   nothing for that long. The sidebar's rows go through `SidebarPick`: it
   shows the row as selected at once and calls the store's navigation in the
   run loop turn after that frame is committed
-  (`MainRunLoop.afterNextCommit`). The repeats of a held key wait instead
-  until they stop, so the rows an arrow key passes are not built. Do not
+  (`MainRunLoop.afterNextCommit`). A list opens once its first rows are
+  read (`openTaskListScopeAfterReading`, at most 150 ms), so its header and
+  rows appear in one frame instead of the header over a loading row; the
+  row stays shown as selected meanwhile. The repeats of a held key wait
+  instead until they stop, so the rows an arrow key passes are not built. Do not
   move the delay to the other side, with the store navigating at once and
   the content following a frame later: navigating also clears the search
   text and the inspector's selection, and for some destinations the list

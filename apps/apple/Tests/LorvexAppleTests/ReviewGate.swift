@@ -19,6 +19,9 @@ actor ReviewGate {
     }
   }
 
+  /// Whether an operation has reached the gate.
+  var hasHeld: Bool { held }
+
   func waitUntilHeld() async {
     if held { return }
     await withCheckedContinuation { heldContinuation = $0 }

@@ -374,7 +374,6 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/ListsWorkspaceView.swift'), 'LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.s)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListsWorkspaceView.swift'), '.frame(maxWidth: OverviewMetrics.rowMaxWidth, alignment: .leading)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListsWorkspaceView.swift'), 'openListScope(list.id)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ListsWorkspaceView.swift'), 'store.openTaskListScope(id)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListsWorkspaceView.swift'), '.taskDropTarget(list.id'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListsWorkspaceView.swift'), 'store.moveTasks(ids: ids, toListID: list.id'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDropTarget.swift'), '.dropDestination(for: LorvexTaskRef.self)'),

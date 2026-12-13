@@ -38,6 +38,7 @@ final class AppStore {
 
   var selection: SidebarSelection = .today {
     didSet {
+      taskWorkspaceStorage.navigationCount &+= 1
       defaults.set(selection.rawValue, forKey: Key.selection)
       // Clear `selectedTaskID` when leaving Tasks-style workspaces — the
       // detail pane is meaningless on Habits / Memory, and a stale ID survives

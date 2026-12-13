@@ -283,6 +283,7 @@
         "tab_app": "Application",
         "tab_site": "Site",
         "jump": "Aller à",
+        "v1_0_5_summary": "Sur Mac, vérifiez et modifiez les tâches proposées par votre assistant avant de les ajouter, même si elles se répètent chaque semaine.",
         "v1_0_4_summary": "Les titres d’événements sont plus lisibles dans la vue hebdomadaire sur iPhone, et les boutons de navigation du calendrier restent en place sur Mac.",
         "v1_0_3_summary": "Retrouvez plus facilement vos événements, ajoutez des tâches directement à une liste sur iPhone et conservez vos modifications en changeant de note sur Mac.",
         "v1_0_2_summary": "L’ajout rapide conserve dans le titre les phrases comme « Call in 15 min » dans leur intégralité.",

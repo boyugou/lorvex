@@ -1,18 +1,24 @@
 {
-  "version": "1.0.4",
-  "build": "221",
-  "commit": "c990810f5ee521b2385ee956ebd182c043bc371b",
-  "date": "2026-12-12",
-  "url": "https://github.com/boyugou/lorvex/releases/tag/v1.0.4%2B221",
-  "toolCount": 122,
+  "version": "1.0.5",
+  "build": "224",
+  "commit": "5749aac423e34c6762941a895cd97078a5281011",
+  "date": "2026-12-13",
+  "url": "https://github.com/boyugou/lorvex/releases/tag/v1.0.5%2B224",
+  "toolCount": 125,
   "languageCount": 30,
   "macOS": "15",
   "iOS": "18.0",
   "watchOS": "26.0",
-  "usStoreVersion": "1.0.3",
+  "usStoreVersion": "1.0.4",
   "usStoreMinimumOS": "18.0",
-  "usStoreDate": "2026-12-11",
+  "usStoreDate": "2026-12-12",
   "previousReleases": [
+    {
+      "version": "1.0.4",
+      "build": "221",
+      "date": "2026-12-12",
+      "url": "https://github.com/boyugou/lorvex/releases/tag/v1.0.4%2B221"
+    },
     {
       "version": "1.0.3",
       "build": "220",

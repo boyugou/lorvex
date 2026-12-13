@@ -87,6 +87,54 @@ struct TaskNotesCompositionTests {
     }
   }
 
+  @MainActor
+  private final class LinkSpy: NSObject, NSTextViewDelegate {
+    var opened: [URL] = []
+    func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
+      if let url = link as? URL { opened.append(url) }
+      return true
+    }
+  }
+
+  @Test("Task notes expose web links to AppKit without changing the editable document")
+  func editableLinks() async throws {
+    let source = "📚 Read https://example.org/guide"
+    let fixture = try await Fixture(firstNotes: source, secondNotes: "file:///tmp/manual")
+    defer { fixture.close() }
+    let editor = try fixture.notesEditor()
+    let index = ("📚 Read " as NSString).length
+    func address() -> String? {
+      (editor.textStorage?.attribute(.link, at: index, effectiveRange: nil) as? URL)?.absoluteString
+    }
+    #expect(address() == "https://example.org/guide")
+    #expect(editor.string == source)
+    #expect(!fixture.store.taskDetailDraftHasChanges(for: fixture.first.id))
+    let original = try #require(URL(string: "https://example.org/guide"))
+    let spy = LinkSpy()
+    func activate(_ url: URL) {
+      let delegate = editor.delegate
+      editor.delegate = spy
+      editor.clicked(onLink: url, at: index)
+      editor.delegate = delegate
+    }
+    activate(original)
+    #expect(spy.opened == [original])
+    fixture.type("/intro", in: editor)
+    activate(original)
+    #expect(spy.opened == [original])
+    try await Task.sleep(for: .milliseconds(300))
+    #expect(address() == "https://example.org/guide/intro")
+    #expect(editor.selectedRange().location == editor.string.utf16.count)
+    editor.undoManager?.undo()
+    try await Task.sleep(for: .milliseconds(300))
+    #expect(editor.string == source)
+    #expect(address() == "https://example.org/guide")
+    fixture.store.selectTaskFromList(fixture.second.id)
+    try await fixture.settle()
+    let second = try fixture.notesEditor()
+    #expect(second.textStorage?.attribute(.link, at: 0, effectiveRange: nil) == nil)
+  }
+
   @Test("Selecting another task during composition shows its notes in a new editor")
   func selectingAnotherTaskDuringComposition() async throws {
     let fixture = try await Fixture(firstNotes: "第一条备注", secondNotes: "第二条备注")

@@ -53,13 +53,14 @@ struct LorvexPlainTextEditor: View {
   var maxHeight: CGFloat?
   var fontSize: CGFloat = 13
   var growsWithContent = false
+  var linksWebAddresses = false
   var focusAtEndOnMount = false
   var onFocusChange: @MainActor @Sendable (Bool) -> Void = { _ in }
 
   var body: some View {
     PlainTextEditorBody(
       text: $text, placeholder: placeholder, minHeight: minHeight, maxHeight: maxHeight,
-      fontSize: fontSize, growsWithContent: growsWithContent,
+      fontSize: fontSize, growsWithContent: growsWithContent, linksWebAddresses: linksWebAddresses,
       focusAtEndOnMount: focusAtEndOnMount, onFocusChange: onFocusChange
     )
     .id(documentID)
@@ -86,6 +87,7 @@ private struct PlainTextEditorBody: View {
   var maxHeight: CGFloat?
   var fontSize: CGFloat
   var growsWithContent: Bool
+  var linksWebAddresses: Bool
   var focusAtEndOnMount: Bool
   var onFocusChange: @MainActor @Sendable (Bool) -> Void
 
@@ -118,7 +120,8 @@ private struct PlainTextEditorBody: View {
     if growsWithContent {
       PlainTextNSEditor(
         text: $text, placeholder: placeholder, fontSize: fontSize,
-        focusAtEndOnMount: focusAtEndOnMount, onFocusChange: onFocusChange,
+        linksWebAddresses: linksWebAddresses, focusAtEndOnMount: focusAtEndOnMount,
+        onFocusChange: onFocusChange,
         onMarkedTextChange: { hasMarkedText = $0 },
         onContentHeightChange: { contentHeight = $0 }
       )
@@ -128,7 +131,8 @@ private struct PlainTextEditorBody: View {
     } else {
       PlainTextNSEditor(
         text: $text, placeholder: placeholder, fontSize: fontSize,
-        focusAtEndOnMount: focusAtEndOnMount, onFocusChange: onFocusChange,
+        linksWebAddresses: linksWebAddresses, focusAtEndOnMount: focusAtEndOnMount,
+        onFocusChange: onFocusChange,
         onMarkedTextChange: { hasMarkedText = $0 },
         onContentHeightChange: nil
       )
@@ -182,6 +186,45 @@ private final class PlainTextView: NSTextView {
 
   var focusAtEndOnMount = false
 
+  var linksWebAddresses = false
+  private var linkRefresh: Task<Void, Never>?
+  private var linkedSource: String?
+
+  /// Leave editing, selection, link activation and the context menu to AppKit.
+  /// Attribute changes never enter the plain-text model or its undo history.
+  func refreshWebLinks(afterTyping: Bool = false) {
+    guard linksWebAddresses, !hasMarkedText() else { return }
+    linkRefresh?.cancel()
+    guard linkedSource != string else { return }
+    if afterTyping {
+      linkRefresh = Task { [weak self] in
+        do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+        self?.refreshWebLinks()
+      }
+      return
+    }
+    guard let storage = textStorage else { return }
+    linkedSource = string
+    let links = LorvexLinkedText.webLinks(in: string)
+    storage.beginEditing()
+    storage.removeAttribute(.link, range: NSRange(location: 0, length: storage.length))
+    for (range, url) in links {
+      storage.addAttribute(.link, value: url, range: range)
+    }
+    storage.endEditing()
+  }
+
+  override func clicked(onLink link: Any, at charIndex: Int) {
+    if linksWebAddresses {
+      // A link can still have its pre-edit destination during the typing delay.
+      guard !hasMarkedText(), let url = link as? URL,
+        LorvexLinkedText.webLinks(in: string).contains(where: {
+          NSLocationInRange(charIndex, $0.range) && $0.url == url
+        }) else { return }
+    }
+    super.clicked(onLink: link, at: charIndex)
+  }
+
   override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
     super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
     onInputEnd?(self)
@@ -230,6 +273,7 @@ private struct PlainTextNSEditor: NSViewRepresentable {
   @Binding var text: String
   var placeholder: String
   var fontSize: CGFloat
+  var linksWebAddresses: Bool
   var focusAtEndOnMount: Bool
   var onFocusChange: @MainActor @Sendable (Bool) -> Void
   /// Receives whether the text view shows marked text, whenever that changes.
@@ -265,6 +309,8 @@ private struct PlainTextNSEditor: NSViewRepresentable {
     textView.isAutomaticQuoteSubstitutionEnabled = false
     textView.isAutomaticDashSubstitutionEnabled = false
     textView.string = text
+    textView.linksWebAddresses = linksWebAddresses
+    textView.refreshWebLinks()
     textView.setAccessibilityPlaceholderValue(placeholder)
     context.coordinator.observeUndo(of: textView)
 
@@ -402,6 +448,7 @@ private struct PlainTextNSEditor: NSViewRepresentable {
         textView.unmarkText()
       }
       if textView.string != model { textView.string = model }
+      textView.refreshWebLinks()
       undoHistory.removeAllActions()
     }
 
@@ -415,6 +462,7 @@ private struct PlainTextNSEditor: NSViewRepresentable {
       reportMarkedText(of: textView)
       reportContentHeight(of: textView)
       guard !isAdopting, !textView.hasMarkedText() else { return }
+      textView.refreshWebLinks(afterTyping: true)
       let current = textView.string
       let previous = syncedText
       guard current != previous, text.wrappedValue == previous else { return }

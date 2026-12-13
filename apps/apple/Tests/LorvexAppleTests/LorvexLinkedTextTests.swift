@@ -57,3 +57,16 @@ struct LorvexLinkedTextTests {
   event.url = "https://zoom.us/support"
   #expect(event.conferenceURL == nil)
 }
+
+@Test func taskLinksPreservePlainNotesAndOnlyOpenExplicitWebAddresses() {
+  let source = """
+    📚 参考（https://example.org/paper?id=3#results） and http://example.org/next.
+    file:///tmp/file.txt shortcuts://run-shortcut?name=A ftp://example.net a@example.org
+    https://name:secret@example.com/private
+    """
+  let marked = LorvexLinkedText.webAttributed(source)
+  #expect(String(marked.characters) == source)
+  #expect(marked.runs.compactMap { $0.link?.absoluteString } == [
+    "https://example.org/paper?id=3#results", "http://example.org/next",
+  ])
+}

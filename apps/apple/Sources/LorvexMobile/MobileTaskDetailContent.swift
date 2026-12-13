@@ -285,7 +285,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   }
 
   private var taskNotes: some View {
-    Text(userContent: task.notes)
+    Text(userContent: LorvexLinkedText.webAttributed(task.notes))
       .font(LorvexDesign.Typography.primaryText)
       .textSelection(.enabled)
       .foregroundStyle(Color.primary.opacity(0.8))

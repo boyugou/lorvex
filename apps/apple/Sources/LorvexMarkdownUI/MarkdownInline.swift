@@ -1,4 +1,5 @@
 import Foundation
+import LorvexCore
 import Markdown
 
 /// Inline markdown → `AttributedString` rendering for Lorvex note surfaces.
@@ -30,7 +31,13 @@ enum MarkdownInline {
     ) {
         switch markup {
         case let text as Markdown.Text:
-            out.append(run(text.string, intent: intent, link: link))
+            if link == nil, text.string.contains("://"), !text.isInsideLink {
+                var prose = LorvexLinkedText.webAttributed(text.string)
+                if !intent.isEmpty { prose.inlinePresentationIntent = intent }
+                out.append(prose)
+            } else {
+                out.append(run(text.string, intent: intent, link: link))
+            }
         case let code as InlineCode:
             out.append(run(code.code, intent: intent.union(.code), link: link))
         case is SoftBreak:
@@ -88,5 +95,17 @@ enum MarkdownInline {
         if !intent.isEmpty { run.inlinePresentationIntent = intent }
         if let link { run.link = link }
         return run
+    }
+}
+
+private extension Markdown.Text {
+    // A rejected Markdown destination stays inert, even with a URL as its label.
+    var isInsideLink: Bool {
+        var ancestor = parent
+        while let node = ancestor {
+            if node is Markdown.Link || node is Markdown.Image { return true }
+            ancestor = node.parent
+        }
+        return false
     }
 }

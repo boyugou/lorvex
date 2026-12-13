@@ -325,7 +325,7 @@ RULES = [
     # --- mobileTaskNotesUsePlainTextAndAINotesRenderMarkdownReadOnly ---
     ('contains', ('file', 'Sources/LorvexMobile/MobileTaskEditSheet.swift'), 'MobilePlainTextEditor('),
     ('contains', ('file', 'Sources/LorvexMobile/MobileCaptureView.swift'), 'MobilePlainTextEditor('),
-    ('contains', ('file', 'Sources/LorvexMobile/MobileTaskDetailContent.swift'), 'Text(userContent: task.notes)'),
+    ('contains', ('file', 'Sources/LorvexMobile/MobileTaskDetailContent.swift'), 'Text(userContent: LorvexLinkedText.webAttributed(task.notes))'),
     ('contains', ('file', 'Sources/LorvexMobile/MobileTaskDetailContent.swift'), 'MarkdownSourceView(aiNotes'),
     ('absent', ('file', 'Sources/LorvexMobile/MobileTaskDetailContent.swift'), 'MarkdownNoteView(aiNotes'),
     ('absent', ('file', 'Sources/LorvexMobile/MobileTaskEditSheet.swift'), 'MobileMarkdownEditor('),

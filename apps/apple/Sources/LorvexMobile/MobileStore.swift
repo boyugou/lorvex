@@ -307,6 +307,7 @@ public final class MobileStore {
   let notificationAuthorizationStatusProvider: @Sendable () async -> UNAuthorizationStatus
   let todayString: @Sendable () -> String
   let now: @Sendable () -> Date
+  let listOrdering: TaskListOrdering
   let defaults: UserDefaults
 
   // MARK: - CloudKit sync lifecycle
@@ -435,6 +436,7 @@ public final class MobileStore {
     self.routePath = []
     self.todayString = todayString
     self.now = now
+    self.listOrdering = TaskListOrdering(defaults: defaults)
     self.defaults = defaults
     self.calendarDuplicateGrouping = CalendarDuplicateGrouping.remembered(in: defaults)
     self.calendarPresentationMode = MobileCalendarPresentationMode.remembered(in: defaults)

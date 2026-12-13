@@ -90,7 +90,9 @@ public struct MobileStoreTasksView: View {
       // No ＋ either: the tab bar's round ＋ raises capture on every tab.
     }
     .modifier(
-      MobileListScopeChrome(store: store, listID: scope.listID, isBatchSelecting: isBatchSelecting))
+      MobileListScopeChrome(
+        store: store, listID: scope.listID, isBatchSelecting: isBatchSelecting,
+        isSearching: !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
     .refreshable {
       await store.refresh()
       await load()

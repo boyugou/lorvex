@@ -36,6 +36,7 @@ struct TasksWorkspaceHeader: View {
 /// title: the glyph alone does not say "view options".
 struct TasksReviewOptionsMenu: View {
   @Binding var isTableMode: Bool
+  var listOrder: Binding<TaskListOrdering.Order>?
   @Binding var priorityFilter: LorvexTask.Priority?
   @Binding var sortOrder: [KeyPathComparator<LorvexTask>]
   let listNames: [String: String]
@@ -87,6 +88,19 @@ struct TasksReviewOptionsMenu: View {
       if isTableMode {
         auditSorting
       } else {
+        if let listOrder {
+          Picker(
+            String(localized: "tasks.audit.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: LorvexL10n.bundle),
+            selection: listOrder
+          ) {
+            Text(String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle))
+              .tag(TaskListOrdering.Order.date)
+            Text(TasksAuditSortColumn.priority.title).tag(TaskListOrdering.Order.priority)
+          }
+          .pickerStyle(.inline)
+          .accessibilityIdentifier("tasks.header.listOrder")
+          Divider()
+        }
         queuePriority
       }
     } label: {

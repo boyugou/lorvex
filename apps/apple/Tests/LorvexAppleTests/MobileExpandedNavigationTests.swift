@@ -253,9 +253,9 @@ struct MobileStoreWorkspaceViewsTests {
 
     // No second list route: every entry point pushes `.tasksScope(.list(id))`.
     #expect(!navigationSource.contains("case list("))
-    #expect(
-      tasksSource.contains(
-        "MobileListScopeChrome(store: store, listID: scope.listID, isBatchSelecting: isBatchSelecting)"))
+    #expect(tasksSource.contains("MobileListScopeChrome("))
+    #expect(tasksSource.contains("listID: scope.listID, isBatchSelecting: isBatchSelecting"))
+    #expect(chromeSource.contains("store.listOrdering[list.id]"))
     #expect(chromeSource.contains(".navigationSubtitle(list?.description ?? \"\")"))
     // The core never deletes the Inbox, so its menu has no Delete List.
     #expect(chromeSource.contains("if !list.isInbox {"))

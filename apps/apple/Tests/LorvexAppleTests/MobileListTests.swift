@@ -7,13 +7,22 @@ import Testing
 @MainActor
 @Test
 func mobileListScopePageLoadsTheListsOpenTasksThroughCore() async throws {
-  let store = MobileStore(core: try await makeSeededInMemoryCore(), todayString: { "2026-05-23" })
+  let key = "order.\(UUID().uuidString)"
+  let defaults = try #require(UserDefaults(suiteName: key))
+  defer { defaults.removePersistentDomain(forName: key) }
+  let store = MobileStore(
+    core: try await makeSeededInMemoryCore(), todayString: { "2026-05-23" }, defaults: defaults)
   await store.refresh()
 
   let page = await store.taskWorkspacePage(
     scope: .list(LorvexPreviewSeedID.appleNativeList), query: "")
 
-  #expect(page.tasks.map(\.id) == [LorvexPreviewSeedID.agendaTask, LorvexPreviewSeedID.statusUpdateTask])
+  // The overdue P2 comes before today's P1 until the list switches to priority.
+  #expect(page.tasks.map(\.id) == [LorvexPreviewSeedID.statusUpdateTask, LorvexPreviewSeedID.agendaTask])
+  store.listOrdering[LorvexPreviewSeedID.appleNativeList] = .priority
+  let byPriority = await store.taskWorkspacePage(
+    scope: .list(LorvexPreviewSeedID.appleNativeList), query: "")
+  #expect(byPriority.tasks.map(\.id) == [LorvexPreviewSeedID.agendaTask, LorvexPreviewSeedID.statusUpdateTask])
   #expect(page.totalMatching == 2)
   // The page fills the task cache, so a task opened from the list resolves.
   #expect(store.resolveTask(LorvexPreviewSeedID.statusUpdateTask) != nil)

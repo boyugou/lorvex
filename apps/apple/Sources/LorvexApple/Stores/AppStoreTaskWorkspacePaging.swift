@@ -5,6 +5,7 @@ struct TaskWorkspaceFilter: Equatable, Sendable {
   let text: String
   let listID: LorvexList.ID?
   let priority: LorvexTask.Priority?
+  var order: TaskListOrdering.Order = .priority
 
   // The Mac model also displays a legacy NULL priority as P2. An SQL
   // equality on tier 2 would omit those rows, so match P2 after decoding.
@@ -66,6 +67,7 @@ extension AppStore {
       var query = TaskListQueryRequest(
         status: status.coreStatusRawValue, listID: filter.listID, priority: filter.corePriority,
         text: filter.text, availability: "visible", limit: limit, offset: offset)
+      query.sortBy = filter.order.rawValue
       query.excludesDeferred = true
       result = try await core.listTasks(query: query)
     } else if !filter.text.isEmpty, filter.listID == nil {

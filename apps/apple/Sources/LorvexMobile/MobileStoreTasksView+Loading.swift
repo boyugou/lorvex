@@ -4,7 +4,7 @@ import SwiftUI
 extension MobileStoreTasksView {
   var loadKey: String {
     "\(String(describing: scope))|\(query.trimmingCharacters(in: .whitespacesAndNewlines))"
-      + "|\(store.taskWorkspaceRevision)"
+      + "|\(store.taskWorkspaceRevision)|\(store.listOrdering[scope.listID].rawValue)"
   }
 
   func load() async {

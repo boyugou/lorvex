@@ -66,6 +66,11 @@ extension AppStore {
   /// The main and detached Tasks windows share both the query and the mode.
   /// Each can observe the same mode change, so parking and restoring are idempotent.
   func setTaskWorkspaceTableMode(_ tableMode: Bool) {
+    if taskWorkspaceStorage.isAuditing != tableMode {
+      let previous = taskWorkspaceLoadSignature
+      taskWorkspaceStorage.isAuditing = tableMode
+      if previous != taskWorkspaceLoadSignature { clearTaskWorkspaceBuckets() }
+    }
     if tableMode, let active = taskWorkspacePriorityFilter {
       taskWorkspaceStorage.parkedPriorityFilter = active
       taskWorkspacePriorityFilter = nil
@@ -76,7 +81,18 @@ extension AppStore {
   }
 
   var taskWorkspaceLoadSignature: TaskWorkspaceFilter {
-    TaskWorkspaceFilter(text: trimmedSearchText, listID: taskWorkspaceListScopeID, priority: taskWorkspacePriorityFilter)
+    TaskWorkspaceFilter(
+      text: trimmedSearchText, listID: taskWorkspaceListScopeID, priority: taskWorkspacePriorityFilter,
+      order: taskWorkspaceStorage.isAuditing || !trimmedSearchText.isEmpty ? .priority : taskWorkspaceListOrder)
+  }
+
+  var taskWorkspaceListOrder: TaskListOrdering.Order {
+    get { listOrdering[taskWorkspaceListScopeID] }
+    set {
+      guard let id = taskWorkspaceListScopeID, newValue != listOrdering[id] else { return }
+      clearTaskWorkspaceBuckets()
+      listOrdering[id] = newValue
+    }
   }
 
   var taskWorkspaceSelectedTasks: [LorvexTask] {

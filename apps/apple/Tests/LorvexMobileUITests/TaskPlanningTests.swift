@@ -15,6 +15,46 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testListOrderChangesRowsAndSurvivesRelaunch() {
+    let app = launchTasksHome()
+    let work = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'mobileTasks.list.' AND label BEGINSWITH 'Work'")).firstMatch
+    let menu = app.buttons["mobileTasks.list.actions"]
+    func task(_ title: String) -> XCUIElement {
+      app.descendants(matching: .any).matching(NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title)).firstMatch
+    }
+    let dated = task("Submit the weekly timesheet")
+    let undated = task("Book the offsite venue")
+    func expectOrder(_ earlier: XCUIElement, _ later: XCUIElement) {
+      let ordered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        MainActor.assumeIsolated {
+          earlier.exists && later.exists && earlier.frame.midY < later.frame.midY
+        }
+      }, object: nil)
+      wait(for: [ordered], timeout: 8)
+    }
+    XCTAssertTrue(work.waitForExistence(timeout: 10))
+    work.tap()
+    expectOrder(dated, undated)
+    attach(app, "List by date")
+    menu.tap()
+    let priority = app.buttons["Sort by Priority"]
+    XCTAssertTrue(priority.waitForExistence(timeout: 5), app.debugDescription)
+    attach(app, "List options")
+    priority.tap()
+    expectOrder(undated, dated)
+    app.terminate()
+    app.launch()
+    XCTAssertTrue(work.waitForExistence(timeout: 12))
+    work.tap()
+    expectOrder(undated, dated)
+    menu.tap()
+    app.buttons["Sort by Date"].tap()
+    expectOrder(dated, undated)
+  }
+
+  @MainActor
   func testListHeaderAndVerticalScroll() {
     let app = launchTasksHome()
     let add = app.buttons["mobileTasks.newList"]

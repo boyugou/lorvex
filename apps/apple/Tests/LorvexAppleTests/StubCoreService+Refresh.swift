@@ -58,6 +58,7 @@ extension StubCoreService {
       try await Task.sleep(nanoseconds: completeTaskDelayNanoseconds)
     }
     if let completeTaskGate { await completeTaskGate() }
+    if let completeTaskError { throw completeTaskError }
     return try await preview.completeTask(id: id)
   }
   func cancelTask(id: LorvexTask.ID) async throws -> TodaySnapshot {

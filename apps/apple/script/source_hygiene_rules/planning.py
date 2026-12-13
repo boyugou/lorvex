@@ -412,7 +412,6 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/CalendarEventSheet.swift'), 'store.deleteScopedCalendarEvent(event, scope: scope)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/CalendarEventSheet.swift'), '"calendar.badge.plus"'),
     # --- macOSTaskStatusMutationsAdoptTheReturnedToday ---
-    ('contains', ('file', 'Sources/LorvexApple/Stores/AppStoreSelectedTaskActions.swift'), 'let updatedToday = try await core.completeTask'),
     ('contains', ('file', 'Sources/LorvexApple/Stores/AppStoreSelectedTaskActions.swift'), 'let updatedToday = try await core.deferTask'),
     ('contains', ('file', 'Sources/LorvexApple/Stores/AppStoreSelectedTaskActions.swift'), 'let updatedToday = try await core.startTask(id: id)'),
     ('contains', ('file', 'Sources/LorvexApple/Stores/AppStoreSelectedTaskActions.swift'), 'let updatedToday = try await core.pauseTask(id: id)'),

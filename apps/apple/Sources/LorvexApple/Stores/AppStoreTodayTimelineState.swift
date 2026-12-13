@@ -13,12 +13,18 @@ enum TodaySchedulePlacement: Sendable {
 /// the day: the page, the schedule, and what the column lists as tasks, so
 /// the column shows every task once. A Today render builds it once and reads
 /// every part from it, rather than rebuilding the day for each part it draws.
+///
+/// While a completion hold lasts (``TodayCompletionHold``), the column is the
+/// one the day had when its held tasks were completed: their rows stand where
+/// they stood, drawn done, Done leaves them out, and no work cue is offered
+/// for a held task.
 struct TodayColumnContent {
   let schedulePlacement: TodaySchedulePlacement
   /// Minutes since midnight in the product day, or nil on a day that is not
   /// today (``AppStore/nowMinutesInProductDay``).
   let nowMinutes: Int?
   let workCue: TodayWorkCue?
+  /// The task at the top of the column, the one the work cue brings there.
   let featured: LorvexCalmToday.Item?
   /// The day's list with its lead, facts line, and overbooked decision.
   let page: LorvexCalmToday
@@ -40,20 +46,32 @@ struct TodayColumnContent {
   /// the column it holds everything finished today.
   let doneListTasks: [LorvexTask]
 
+  /// - Parameters:
+  ///   - page: the day worked out with each held task as it was when it was
+  ///     completed.
+  ///   - schedule: the day on the clock, worked out the same way, so a held
+  ///     task keeps its place and is not folded away as past.
+  ///   - workCue: the cue for `page`'s lead.
+  ///   - hold: the completion hold, whose rows are drawn done.
   init(
     nowMinutes: Int?, page: LorvexCalmToday, schedule: [LorvexTodayTimelineItem],
     doneToday: [LorvexTask], workCue: TodayWorkCue?,
-    schedulePlacement: TodaySchedulePlacement = .inColumn
+    schedulePlacement: TodaySchedulePlacement = .inColumn,
+    hold: TodayCompletionHold = TodayCompletionHold()
   ) {
     self.schedulePlacement = schedulePlacement
     self.nowMinutes = nowMinutes
     self.page = page
-    self.workCue = workCue
+    let held = hold.ids
     let featuredID = workCue.flatMap { $0.bringsTaskToTop ? $0.taskID : nil }
-    featured = featuredID == nil ? nil : page.lead
-    self.schedule = schedule.filter { row in
-      if case .task(let task) = row.kind { return task.id != featuredID }
-      return true
+    self.workCue = workCue.flatMap { held.contains($0.taskID) ? nil : $0 }
+    featured = featuredID == nil ? nil : page.lead.map(hold.shown)
+    self.schedule = schedule.compactMap { row in
+      guard case .task(let task) = row.kind else { return row }
+      guard task.id != featuredID else { return nil }
+      var shown = row
+      shown.kind = .task(hold.shown(task))
+      return shown
     }
     // The tasks the in-column schedule already shows. Beside the column no
     // task is drawn there, so the list and Done hold them all.
@@ -65,8 +83,8 @@ struct TodayColumnContent {
           if case .task(let task) = row.kind { return task.id }
           return nil
         })
-    listItems = page.items.filter { $0.id != featuredID && !scheduled.contains($0.id) }
-    doneListTasks = doneToday.filter { !scheduled.contains($0.id) }
+    listItems = page.items.filter { $0.id != featuredID && !scheduled.contains($0.id) }.map(hold.shown)
+    doneListTasks = doneToday.filter { !scheduled.contains($0.id) && !held.contains($0.id) }
   }
 
   /// The unfinished timed tasks the in-column schedule draws as rows, in its
@@ -104,12 +122,13 @@ extension AppStore {
     let now = LorvexPreviewClock.now(in: LorvexDateFormatters.gregorianCalendar(timeZone: logicalTimeZone), tick: tick)
     let nowMinutes = LorvexProductDayClock.nowMinutes(on: day, in: logicalTimeZone, at: now)
     let events = todayScheduleEvents
-    let page = calmToday(nowMinutes: nowMinutes, events: events, now: now)
+    let hold = todayStorage.completionHold
+    let page = calmToday(nowMinutes: nowMinutes, events: events, now: now, hold: hold)
     let hasCalendar = calendarTimeline.map { !$0.truncated && $0.from <= day && day <= $0.to } ?? false
     let cue = hasCalendar ? TodayWorkCue.resolve(
       lead: page.lead, blocked: today.blockedTaskIDs,
       events: events, day: day, nowMinutes: nowMinutes, now: now) : nil
-    let tasks = today.tasks.filter(\.status.isActionable) + doneTodayTasks
+    let tasks = todayTasksOnTheClock(hold: hold)
     return TodayColumnContent(
       nowMinutes: nowMinutes,
       page: page,
@@ -120,14 +139,25 @@ extension AppStore {
         times: tasks.times(on: logicalTodayDateString),
         nowMinutes: nowMinutes, now: now),
       doneToday: doneTodayTasks, workCue: cue,
-      schedulePlacement: placement ?? todaySchedulePlacement)
+      schedulePlacement: placement ?? todaySchedulePlacement, hold: hold)
   }
 
   /// Today's tasks that have a time today, finished ones included: what a
-  /// time grid of today draws as task blocks.
+  /// time grid of today draws as task blocks. A task a completion holds
+  /// keeps the place it had and is drawn done.
   var todayTimedTasks: [LorvexTask] {
     let day = logicalTodayDateString
-    return (today.tasks.filter(\.status.isActionable) + doneTodayTasks).filter { $0.time(on: day) != nil }
+    let hold = todayStorage.completionHold
+    return todayTasksOnTheClock(hold: hold).filter { $0.time(on: day) != nil }.map(hold.shown)
+  }
+
+  /// The day's open tasks and those finished today, each once, with each
+  /// held task as it was when it was completed, in its place among the open
+  /// ones.
+  private func todayTasksOnTheClock(hold: TodayCompletionHold) -> [LorvexTask] {
+    let held = hold.ids
+    return hold.tasksAsCompleted(today.tasks).filter(\.status.isActionable)
+      + doneTodayTasks.filter { !held.contains($0.id) }
   }
 
   /// Minutes since midnight in the product day's own timezone, or `nil` when the

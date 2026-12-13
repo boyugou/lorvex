@@ -42,11 +42,13 @@ struct TodayColumn: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
-      if let item = content.featured, let cue = content.workCue {
+      if let item = content.featured {
+        // A held row in the featured place has no cue: its task is done.
         TodayTaskRow(
-          task: item.task, store: store, isBlocked: store.isBlocked(item.task),
+          task: item.task, store: store, isBlocked: item.task.status.isActive && store.isBlocked(item.task),
           timeLabel: item.time.map { TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) },
-          timeIsRunning: item.isRunning, chips: Self.chips(for: item), workCue: cue, isFeatured: true)
+          timeIsRunning: item.isRunning, chips: Self.chips(for: item), workCue: content.workCue,
+          isFeatured: true)
         .padding(.top, LorvexDesign.Spacing.m)
         .id(item.id)
       }
@@ -204,7 +206,8 @@ struct TodayColumn: View {
     LazyVStack(alignment: .leading, spacing: 0) {
       ForEach(listItems) { item in
         TodayTaskRow(
-          task: item.task, store: store, isBlocked: store.isBlocked(item.task),
+          task: item.task, store: store,
+          isBlocked: item.task.status.isActive && store.isBlocked(item.task),
           timeLabel: item.time.map { time in
             item.isRunning
               ? TodayCalmCopy.untilLabel(end: time.upperBound)

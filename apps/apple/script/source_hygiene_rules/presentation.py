@@ -271,7 +271,6 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/SettingsActivitySections.swift'), 'style: .inline'),
     ('count_eq', ('file', 'Sources/LorvexApple/Views/SettingsActivitySections.swift'), 'LorvexEmptyStatePanel(', 2),
     # --- macOSReopenPlaysItsFeedback ---
-    ('contains', ('file', 'Sources/LorvexApple/Stores/AppStoreSelectedTaskActions.swift'), 'updatedToday = try await core.reopenTask(id: task.id)\n        feedbackProvider.playFeedback(.taskReopened)'),
     ('contains', ('file', 'Sources/LorvexApple/Stores/AppStoreSelectedTaskActions.swift'), 'func reopenSelectedTask() async'),
     ('contains', ('file', 'Sources/LorvexApple/Stores/AppStoreSelectedTaskActions.swift'), 'let updatedToday = try await core.reopenTask(id: id)\n      feedbackProvider.playFeedback(.taskReopened)'),
     # --- pastItemsFadeTheirMarksNotTheirWords ---

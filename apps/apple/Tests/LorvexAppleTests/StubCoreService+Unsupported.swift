@@ -439,6 +439,7 @@ extension StubCoreService {
     if batchTaskDelayNanoseconds > 0 {
       try await Task.sleep(nanoseconds: batchTaskDelayNanoseconds)
     }
+    if let batchCompleteTasksError { throw batchCompleteTasksError }
     return try await preview.batchCompleteTasks(ids: ids)
   }
   func batchReopenTasks(ids: [LorvexTask.ID]) async throws -> TaskBatchLifecycleResult {

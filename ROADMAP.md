@@ -296,6 +296,25 @@ person living with the app, and then a decision.
   - A closing removes the inspector's content in its first frame, because
     the selection it draws is already gone, and an empty panel slides out.
 
+  A task completed on Today shows done in its row at once, before the
+  write returns, and Today's column stays as it stood at the click until
+  1.5 s after the latest completion; the finished rows then move to Done
+  together (`TodayCompletionHold`). Before, the row left the list in the
+  frame its status changed, so its check and bounce were never seen, Done
+  grew in a second change a moment later, and the next task could jump to
+  the top. Three completions 0.8 s apart and then the held rows leaving,
+  run three times on each build in turn, medians of the nine completions
+  (2026-12-13, M4 Pro at 120 Hz, a 1440 point window): a completion 324 →
+  510 ms of main thread, 79 → 51 ms longest stretch and 11 → 7 late frames;
+  the three rows leaving together 332 ms, a 92 ms longest stretch and 6
+  late frames. Over the three completions and the leave, the main thread
+  works about 1.9 s against 1.0 s, with 27 late frames against 33. The
+  check is committed after 18 to 37 ms of main-thread work from the click,
+  where before the first change waited for the write. In an earlier version
+  of the change, one run without the check and bounce measured about 400
+  ms a completion, so about 125 ms of the added work is that feedback,
+  which now plays; the rest is a second update of the page at the click.
+
   What is left, by cause. Time Profiler recordings cut at the probe's steps
   put about a tenth of the main-thread time, or less, in the app's own
   functions; the rest is SwiftUI and AppKit building, measuring and laying

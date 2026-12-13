@@ -62,18 +62,42 @@ extension AppStore {
   }
 
   /// Completes the surface's active selection. With an `undoManager`, one ⌘Z
-  /// ("Complete Task") reopens every task the batch finished.
+  /// ("Complete Task") reopens every task the batch finished. On Today, while
+  /// it is on screen, the rows show their tasks done at once and stay where
+  /// they stand (``holdTodayCompletions(_:)``), leaving the batch selection,
+  /// with the feedback and the undo; a failed write gives the selection back.
   func completeBatch(on surface: AppStoreBatchCancelSurface, undoManager: UndoManager? = nil) async {
     let ids = surface.selectedTasks(self)
       .filter { $0.status.isActive }
       .map(\.id)
     guard !ids.isEmpty else { return }
-    await perform {
-      let updatedToday = try await core.batchCompleteTasks(ids: ids).snapshot
+    let held = surface == .today && holdTodayCompletions(ids)
+    let selection = todayStorage.selectedTaskIDs
+    if held {
+      // The held rows stay on the page done; the batch they made is over.
+      todayStorage.selectedTaskIDs.subtract(ids)
       feedbackProvider.playFeedback(.taskCompleted)
-      publishBatchToday(updatedToday, taskCount: ids.count)
-      try await finishBatchMutation(on: surface)
       registerReopenUndo(ids: ids, undoManager: undoManager, actionName: TaskCommand.complete.title)
+    }
+    var wrote = false
+    await perform {
+      let updatedToday = try await writeCompletion(of: ids) { [self] in
+        try await core.batchCompleteTasks(ids: ids).snapshot
+      }
+      wrote = true
+      if !held { feedbackProvider.playFeedback(.taskCompleted) }
+      publishBatchToday(updatedToday, taskCount: ids.count)
+      if held { finishTodayCompletionWrites(ids, succeeded: true) }
+      try await finishBatchMutation(on: surface)
+      if !held {
+        registerReopenUndo(ids: ids, undoManager: undoManager, actionName: TaskCommand.complete.title)
+      }
+    }
+    if held, !wrote {
+      finishTodayCompletionWrites(ids, succeeded: false)
+      if todayStorage.selectedTaskIDs == selection.subtracting(ids) {
+        todayStorage.selectedTaskIDs = selection
+      }
     }
   }
 
@@ -129,9 +153,20 @@ extension AppStore {
       .filter { $0.status.isResolved }
       .map(\.id)
     guard !ids.isEmpty else { return }
+    await waitForCompletionWrites(of: ids)
     await perform {
-      let updatedToday = try await core.batchReopenTasks(ids: ids).snapshot
-      publishBatchToday(updatedToday, taskCount: ids.count)
+      // A row drawn done whose completion failed meanwhile holds a task that
+      // is open or started again.
+      let finished = try await finishedTaskIDs(ids)
+      guard !finished.isEmpty else { return }
+      let updatedToday = try await core.batchReopenTasks(ids: finished).snapshot
+      if TaskRowChangeAnimation.animates(batchOf: finished.count) {
+        lorvexAnimated(TaskRowChangeAnimation.animation) {
+          adoptReopenedDay(updatedToday, reopened: finished)
+        }
+      } else {
+        adoptReopenedDay(updatedToday, reopened: finished)
+      }
       try await finishBatchMutation(on: surface)
       syncSelectedTaskDraft()
     }

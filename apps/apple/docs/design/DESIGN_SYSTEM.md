@@ -1255,6 +1255,15 @@ the same speed on every surface, so the app has one feel instead of a dozen.
 A tap's own feedback is `quick` or `pop`; what the tap changes elsewhere on the
 screen is `standard`. Apart from the settle of `celebrate`, nothing a person
 waits on runs longer than `page`.
+
+One change waits on purpose. A task completed on the Mac's Today shows done in
+its row at once, and Today's column stays as it stood at the click until 1.5 s
+after the latest completion (`TodayCompletionHold.standardDuration`); the
+finished rows then move to Done together with `standard`. A run of
+completions therefore moves no row under the pointer, and the move is one
+change. With Reduce Motion on, the rows wait the same time and move without
+animating.
+
 `script/verify_design_tokens.py` rejects a literal curve (`.snappy`,
 `.spring(`, `.easeOut(`, …) passed to an animation helper or built with
 `Animation.`, so a new animation picks one of these tokens or adds a token

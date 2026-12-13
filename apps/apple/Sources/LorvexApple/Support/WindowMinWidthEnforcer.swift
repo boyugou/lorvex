@@ -71,7 +71,13 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
 
     /// The content-width floor for the columns on screen.
     var desiredMinWidth: CGFloat {
-      layout.minimumContentWidth(inspectorOpen: store.isMainInspectorOpen)
+      layout.minimumContentWidth(inspectorOpen: presentsInspector)
+    }
+
+    /// Whether the split view shows the inspector
+    /// (``MainWindowLayout/presentsInspector(wanted:)``).
+    private var presentsInspector: Bool {
+      layout.presentsInspector(wanted: store.isMainInspectorOpen)
     }
 
     func attach(to window: NSWindow?) {
@@ -113,7 +119,7 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
     private func reportScreen() {
       var width: CGFloat?
       if let window { width = screenWidth(window) }
-      layout.screenDidChange(width: width, inspectorOpen: store.isMainInspectorOpen)
+      layout.screenDidChange(width: width, inspectorOpen: presentsInspector)
     }
 
     /// Tells the layout how wide the window's content is.

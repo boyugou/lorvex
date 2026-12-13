@@ -39,7 +39,9 @@ struct ContentView: View {
         .background(
           WorkspaceToolbarBoundary(layout: layout, selection: store.selection)
             .background(
-              InspectorSplitObserver(layout: layout, showsTask: { store.selectedTaskID != nil }))
+              InspectorSplitObserver(
+                layout: layout,
+                showsTask: { layout.inspectorShowsTask(selected: store.mainInspectorShowsTask) }))
         )
         .environment(settings)
         // Today reads the width right of the sidebar from the layout.
@@ -49,8 +51,15 @@ struct ContentView: View {
         .calendarEventActions(eventActions, store: store)
         .environment(\.mainCalendarEventActions, eventActions)
         .inspector(isPresented: inspectorPresented) {
+          // A clear view stands in while the inspector has nothing to show:
+          // as it slides out, whatever is selected by then, and as it
+          // finishes sliding in after its selection was cleared. The
+          // column's widths below reach the split view only through a view,
+          // and without them the column takes the split view's own width.
           Group {
-            if store.selectedTaskID != nil {
+            if !presentsInspector {
+              Color.clear
+            } else if store.selectedTaskID != nil {
               TaskDetailView(store: store)
             } else if let habitID = store.selectedHabitID {
               HabitDetailInspector(store: store, habitID: habitID)
@@ -65,14 +74,16 @@ struct ContentView: View {
                 fixedWidth: nil,
                 selectCopy: { store.selectCalendarEvent($0) }
               )
+            } else {
+              Color.clear
             }
           }
           .inspectorColumnWidth(
             min: MainWindowLayoutMetrics.inspectorMinWidth,
-            ideal: store.selectedTaskID == nil
-              ? MainWindowLayoutMetrics.inspectorIdealWidth : layout.taskInspectorIdealWidth,
-            max: store.selectedTaskID == nil
-              ? MainWindowLayoutMetrics.inspectorMaxWidth : MainWindowLayoutMetrics.taskInspectorMaxWidth
+            ideal: layout.inspectorColumnIdealWidth(
+              presented: presentsInspector, showsTask: inspectorShowsTask),
+            max: inspectorShowsTask
+              ? MainWindowLayoutMetrics.taskInspectorMaxWidth : MainWindowLayoutMetrics.inspectorMaxWidth
           )
         }
     }
@@ -94,8 +105,11 @@ struct ContentView: View {
     // creation; this enforcer re-clamps the live window whenever the minimum
     // changes and reports the window's width and its screen's to the layout.
     .background(WindowMinWidthEnforcer(store: store, layout: layout))
-    .onChange(of: store.isMainInspectorOpen) { _, isOpen in
+    .onChange(of: presentsInspector) { _, isOpen in
       lorvexAnimated(LorvexDesign.Motion.standard) { layout.inspectorDidChange(isOpen: isOpen) }
+    }
+    .onChange(of: presentedInspectorShowsTask, initial: true) { _, isTask in
+      if let isTask { layout.inspectorSubjectDidChange(isTask: isTask) }
     }
     .onChange(of: layout.columnVisibility) {
       if layout.sidebarVisibilityDidChange(inspectorOpen: store.isMainInspectorOpen) {
@@ -175,7 +189,26 @@ struct ContentView: View {
   /// The window's minimum content width: the sum of the visible columns,
   /// capped at the screen's width, as ``MainWindowLayout`` defines it.
   private var minimumWindowWidth: CGFloat {
-    layout.minimumContentWidth(inspectorOpen: store.isMainInspectorOpen)
+    layout.minimumContentWidth(inspectorOpen: presentsInspector)
+  }
+
+  /// Whether the split view shows the inspector: what the selection asks
+  /// for, taken up only while the inspector is at rest
+  /// (``MainWindowLayout/presentsInspector(wanted:)``).
+  private var presentsInspector: Bool {
+    layout.presentsInspector(wanted: store.isMainInspectorOpen)
+  }
+
+  /// Whether the inspector's column is sized for a task
+  /// (``MainWindowLayout/inspectorShowsTask(selected:)``).
+  private var inspectorShowsTask: Bool {
+    layout.inspectorShowsTask(selected: store.mainInspectorShowsTask)
+  }
+
+  /// What the inspector on screen shows, a task (true) or a habit or an
+  /// event (false); nil while the split view does not show the inspector.
+  private var presentedInspectorShowsTask: Bool? {
+    presentsInspector ? store.mainInspectorShowsTask : nil
   }
 
   private var taskCommandContext: LorvexTaskCommandContext? {
@@ -206,20 +239,17 @@ struct ContentView: View {
   }
 
   /// The inspector is shown whenever a task, habit, or event in Today or
-  /// Calendar is selected (``AppStore/isMainInspectorOpen``). The
+  /// Calendar is selected (``AppStore/isMainInspectorOpen``), from the
+  /// moment the inspector is at rest (``presentsInspector``). The
   /// selection is cleared on navigation into workspaces that don't surface
   /// it (see `AppStore.selection`'s didSet), so this stays empty by default;
   /// tapping a scheduled task in the Calendar, which sets the selection
   /// itself, opens the inspector too. Dismissing it clears the selection so
-  /// it doesn't silently reopen.
+  /// it doesn't silently reopen. The layout makes the binding
+  /// (``MainWindowLayout/inspectorPresentation(wanted:dismiss:)``), which
+  /// counts a dismissal only while the inspector stands open.
   private var inspectorPresented: Binding<Bool> {
-    Binding(
-      get: { store.isMainInspectorOpen },
-      set: { presented in
-        if !presented {
-          store.dismissOpenInspector()
-        }
-      }
-    )
+    layout.inspectorPresentation(
+      wanted: { store.isMainInspectorOpen }, dismiss: { store.dismissOpenInspector() })
   }
 }

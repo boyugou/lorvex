@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 
 /// Tells the main window's layout how the workspace's pane and the inspector
-/// column beside it were laid out, after each frame that laid them out.
+/// column beside it were laid out, after each frame that laid them out, and
+/// reads the same for the layout whenever it asks.
 ///
 /// It stands in the workspace's background and reads the widths from the
 /// AppKit split view that holds the pane and the inspector, which gives what
@@ -30,7 +31,15 @@ struct InspectorSplitObserver: NSViewRepresentable {
   }
 
   final class ObserverView: NSView {
-    weak var layoutState: MainWindowLayout?
+    weak var layoutState: MainWindowLayout? {
+      didSet {
+        guard layoutState !== oldValue else { return }
+        layoutState?.readWorkspaceSplit = { [weak self] in
+          guard let self, let layout = self.splitLayout() else { return nil }
+          return (layout, self.showsTask())
+        }
+      }
+    }
     var showsTask: @MainActor () -> Bool = { false }
     private var isReportScheduled = false
     private weak var observedSplit: NSSplitView?

@@ -98,12 +98,13 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'ideal: SidebarMetrics.columnIdealWidth'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'max: SidebarMetrics.columnMaxWidth'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'min: MainWindowLayoutMetrics.inspectorMinWidth'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '? MainWindowLayoutMetrics.inspectorIdealWidth : layout.taskInspectorIdealWidth'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '? MainWindowLayoutMetrics.inspectorMaxWidth : MainWindowLayoutMetrics.taskInspectorMaxWidth'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.navigationSplitViewStyle(.balanced)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.navigationSplitViewColumnWidth(MainWindowLayoutMetrics.sidebarIdealWidth)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.navigationSplitViewColumnWidth(min: 240, ideal: 268, max: 340)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'get: { store.isMainInspectorOpen }'),
+    # The layout makes the inspector's binding: it follows the selection only
+    # while the inspector is at rest, because the split view does not take a
+    # change of the binding while its column slides.
+    ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'layout.inspectorPresentation('),
     ('contains', ('file', 'Sources/LorvexApple/Stores/AppStore.swift'), 'selectedTaskID != nil || selectedHabitID != nil || inspectorCalendarEvent != nil'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.onExitCommand { store.dismissOpenInspector() }'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.lorvexMainWindowToolbar(store: store)'),

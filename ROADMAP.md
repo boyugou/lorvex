@@ -245,6 +245,20 @@ person living with the app, and then a decision.
   each slide and the rail fades in place. The window stood behind another
   app's window during the timed runs, which the probe counts as visible.
 
+  The inspector is told to show or hide only while it is at rest, and its
+  column slides out from the width it stands at
+  (`apps/apple/docs/development/ENGINEERING_TRAPS.md`, Layout). Before
+  that, every closing began with the column snapping to 270 points. Run in
+  turn with the build before it, medians of 12 repeats each (2026-12-13): a
+  closing on Today 373 → 322 ms of main thread and 4 → 2 late frames, a
+  closing on All Tasks 284 → 293 ms with the longest gap between frames
+  70 → 56 ms, and openings unchanged (403 → 401 ms on Today, 429 → 435 ms
+  on All Tasks). A screen too narrow for all three columns was stood in
+  for by telling the layout that its screen is 1147 points wide; a real
+  screen that narrow, and macOS 15 and 26, are not measured. There the
+  layout takes a slide's end from the same readings of the split view, and
+  a slide whose end it cannot tell is over after one second.
+
   Not measured for this change: macOS 15 and 26, whose split view the
   inspector's final width is read from (measured on macOS 27.2 only, with a
   check at run time that turns the single layout off where the reading
@@ -257,13 +271,11 @@ person living with the app, and then a decision.
 
   Found while measuring, in the build before the change as well, and open:
 
-  - Opening the inspector and closing it again while it still slides in
-    (a double-click on a task row, 120 ms apart in the probe) leaves an
-    empty inspector column 270 points wide on screen while the app counts
-    the inspector as closed, until the inspector is next opened and closed.
-    Closing and opening it again within the slide loses the second step:
-    the inspector ends closed. The inspector's presentation has to change
-    only while it is at rest.
+  - A double-click on a row opens the inspector and closes it again, each
+    a whole slide, about 0.6 s together, because each click toggles it.
+    Counting the second click of a double-click as part of the first is
+    one rule in seven places: task rows, Today's rail and schedule, the
+    calendar's plan rail, and habit rows.
   - A closing removes the inspector's content in its first frame, because
     the selection it draws is already gone, and an empty panel slides out.
   - Today keeps its rail beside an open task inspector by the width of a

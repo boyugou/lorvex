@@ -35,6 +35,10 @@ enum MainWindowLayoutMetrics {
 /// the pane has once the slide is over, and lays itself out for that width
 /// from the slide's first frame.
 ///
+/// The inspector is told to show or hide only while it is at rest
+/// (``presentsInspector(wanted:)``), so the window's views read from the
+/// layout, not from the app's selection, whether the inspector is on screen.
+///
 /// `ContentView` owns one layout for the main window, binds the split view's
 /// column visibility to ``columnVisibility``, and reports whether the
 /// inspector is open as the window appears, the inspector opening and
@@ -49,6 +53,10 @@ final class MainWindowLayout {
   /// The longest the layout waits for a frame that shows the inspector all the
   /// way in or out, before it takes the slide as over.
   static let inspectorSlideAllowance: Duration = .seconds(1)
+
+  /// How often, while the inspector slides, the layout reads the split view
+  /// for itself (``readWorkspaceSplit``).
+  static let inspectorCheckInterval: Duration = .milliseconds(50)
 
   /// The most a laid-out width may differ from the one expected and still
   /// count as it.
@@ -92,6 +100,13 @@ final class MainWindowLayout {
     guard let windowWidth else { return nil }
     guard isSidebarVisible || sidebarHiddenForInspector else { return windowWidth }
     return windowWidth - sidebarColumnWidth
+  }
+
+  /// The width the split view has to itself now: the window's, less the
+  /// sidebar's while the sidebar shows. Nil before the window is known.
+  private var splitViewRoom: CGFloat? {
+    guard let windowWidth else { return nil }
+    return isSidebarVisible ? windowWidth - sidebarColumnWidth : windowWidth
   }
 
   /// Give notes and checklists more room when the workspace can keep its
@@ -151,6 +166,130 @@ final class MainWindowLayout {
     if inspectorIsOpen != inspectorOpen { inspectorIsOpen = inspectorOpen }
   }
 
+  /// Whether the split view is to show the inspector, given whether the app
+  /// wants it open.
+  ///
+  /// The inspector is told to show or hide only while it is at rest. Told to
+  /// close while it still slides in, the split view on macOS 27.2 leaves an
+  /// empty inspector column part of the way in while SwiftUI counts the
+  /// inspector as closed; told to open while it slides out, it finishes
+  /// closing and SwiftUI reports it dismissed. So while the inspector slides
+  /// this is where the slide is heading, whatever the app wants by then, and
+  /// what the app wants is taken up when the slide is over.
+  ///
+  /// The window's views read this wherever they need to know whether the
+  /// inspector is on screen, and report each change of it with
+  /// ``inspectorDidChange(isOpen:)``.
+  func presentsInspector(wanted: Bool) -> Bool {
+    inspectorSlide == nil ? wanted : inspectorIsOpen
+  }
+
+  /// Counts the times the split view was asked again to show or hide the
+  /// inspector.
+  ///
+  /// The split view on macOS 27.2 drops a request to hide the inspector that
+  /// reaches it in the moment the inspector has come to the whole of its
+  /// width, and nothing it publishes tells when that moment is over. SwiftUI
+  /// passes the request on again whenever the view that presents the
+  /// inspector is updated. So while the inspector slides the layout reads
+  /// the split view at each ``inspectorCheckInterval``, and counts up here
+  /// for as long as the split view has not begun to follow. Making the
+  /// inspector's binding reads the count
+  /// (``inspectorPresentation(wanted:dismiss:)``), which is what updates the
+  /// view that presents the inspector.
+  private(set) var inspectorAskCount = 0
+
+  /// The binding the split view's inspector is presented with.
+  ///
+  /// Its value is ``presentsInspector(wanted:)``. A false set through it is
+  /// the person dismissing the inspector, and calls `dismiss`, only while
+  /// the inspector stands open (``inspectorStandsOpen``).
+  ///
+  /// Making the binding reads ``inspectorAskCount``, so a view that makes it
+  /// in its body is updated each time the split view is asked again, and
+  /// SwiftUI passes the binding's value to the split view at each update.
+  ///
+  /// - Parameters:
+  ///   - wanted: whether the app wants the inspector open, asked each time
+  ///     the binding is read.
+  ///   - dismiss: closes the inspector for the app, after which `wanted`
+  ///     is false.
+  func inspectorPresentation(
+    wanted: @escaping @MainActor () -> Bool, dismiss: @escaping @MainActor () -> Void
+  ) -> Binding<Bool> {
+    _ = inspectorAskCount
+    return Binding(
+      get: { self.presentsInspector(wanted: wanted()) },
+      set: { presented in
+        if !presented, self.inspectorStandsOpen { dismiss() }
+      })
+  }
+
+  /// Reads how the split view is laid out at the moment it is called, and
+  /// whether the inspector shows a task; nil where there is no split view to
+  /// read.
+  ///
+  /// While the inspector slides the layout calls it at each
+  /// ``inspectorCheckInterval`` and takes what it reads as a frame
+  /// (``workspaceSplitDidLayOut(_:showsTask:)``): the split view reports no
+  /// frame that changes the inspector's view and leaves the pane alone, and
+  /// such a frame can be the one the slide ends on. Without it the layout
+  /// has the reported frames alone and asks the split view nothing again.
+  @ObservationIgnored var readWorkspaceSplit:
+    (@MainActor () -> (layout: WorkspaceSplitLayout, showsTask: Bool)?)?
+
+  /// Whether the inspector stands open and at rest, the only time a
+  /// dismissal the split view reports is the user's.
+  ///
+  /// The split view also reports the inspector dismissed as a closing it was
+  /// told to make comes to its end. By then the selection may ask for the
+  /// inspector again, and taking that report as a dismissal would clear it.
+  var inspectorStandsOpen: Bool {
+    inspectorIsOpen && inspectorSlide == nil
+  }
+
+  /// Whether the inspector's column is sized for a task, whose inspector is
+  /// wider than a habit's or an event's.
+  ///
+  /// While the split view shows the inspector this is what the selection
+  /// asks for. With nothing selected, and while the inspector slides out,
+  /// it is what the inspector last showed: an inspector that finishes
+  /// sliding in after its selection was cleared, or slides out, keeps the
+  /// widths it has.
+  ///
+  /// - Parameter selected: whether the selection asks the inspector for a
+  ///   task (true), for a habit or an event (false), or for nothing (nil).
+  func inspectorShowsTask(selected: Bool?) -> Bool {
+    if let selected, presentsInspector(wanted: true) { return selected }
+    return inspectorLastShowedTask
+  }
+
+  /// The ideal width of the inspector's column.
+  ///
+  /// While the split view shows the inspector it is the ideal width of what
+  /// the inspector shows. While the inspector slides out, and while it is
+  /// closed, it is the width the column last stood open at. An inspector the
+  /// person resized, or one whose subject changed while it stood open, does
+  /// not stand at that ideal width, and a closing begins with the split
+  /// view bringing the column to the ideal width it is given.
+  ///
+  /// - Parameters:
+  ///   - presented: whether the split view shows the inspector
+  ///     (``presentsInspector(wanted:)``).
+  ///   - showsTask: whether the column is sized for a task
+  ///     (``inspectorShowsTask(selected:)``).
+  func inspectorColumnIdealWidth(presented: Bool, showsTask: Bool) -> CGFloat {
+    let subject = inspectorOpeningWidth(showsTask: showsTask)
+    return presented ? subject : inspectorStandingWidth ?? subject
+  }
+
+  /// Takes note of what the inspector shows: a task, or a habit or an event.
+  /// A view reports each change of it while the split view shows the
+  /// inspector.
+  func inspectorSubjectDidChange(isTask: Bool) {
+    if inspectorLastShowedTask != isTask { inspectorLastShowedTask = isTask }
+  }
+
   /// Fits the columns to the inspector opening or closing.
   func inspectorDidChange(isOpen: Bool) {
     let wasOpen = inspectorIsOpen
@@ -161,7 +300,7 @@ final class MainWindowLayout {
     } else {
       showSidebarHiddenForInspector()
       guard wasOpen else { return }
-      beginSlide(.leaving)
+      beginSlide(.leaving(widthsKnown: true))
     }
   }
 
@@ -200,8 +339,17 @@ final class MainWindowLayout {
     /// cannot be told ahead. `endWidth` is the width the split view gives
     /// the inspector, once a frame of the slide has shown it.
     case arriving(widthsKnown: Bool, endWidth: CGFloat?)
-    /// Sliding out.
-    case leaving
+    /// Sliding out. `widthsKnown` is false once something else has resized
+    /// the pane during the slide.
+    case leaving(widthsKnown: Bool)
+
+    /// The same slide with the pane's widths at its ends no longer known.
+    var withoutWidths: InspectorSlide {
+      switch self {
+      case .arriving(_, let endWidth): .arriving(widthsKnown: false, endWidth: endWidth)
+      case .leaving: .leaving(widthsKnown: false)
+      }
+    }
   }
 
   private struct WorkspaceSplit: Equatable {
@@ -211,6 +359,8 @@ final class MainWindowLayout {
 
   /// Whether the inspector is open, as the layout was last told.
   private var inspectorIsOpen = false
+  /// Whether the inspector last showed a task.
+  private var inspectorLastShowedTask = false
   /// The slide in progress, or nil while the inspector is at rest.
   private var inspectorSlide: InspectorSlide?
   /// The split view's width and its divider's, as last laid out no wider
@@ -224,6 +374,13 @@ final class MainWindowLayout {
   /// Counts the inspector's slides, so a wait started by one does nothing
   /// once the next has begun.
   @ObservationIgnored private var slideCount = 0
+  /// The inspector column's width as last laid out while the inspector stood
+  /// open; nil before that, and from the start of an opening until a frame
+  /// shows the inspector standing open again.
+  @ObservationIgnored private var inspectorStandingWidth: CGFloat?
+  /// The inspector column's width as the slide in progress began, where the
+  /// split view could be read then.
+  @ObservationIgnored private var inspectorWidthAsTheSlideBegan: CGFloat?
 
   /// The widths of the workspace's pane at the two ends of the inspector's
   /// slide, or nil where a workspace takes its pane's width on each frame.
@@ -238,9 +395,9 @@ final class MainWindowLayout {
   /// for a slide whose ends cannot be told ahead: before the split view has
   /// been laid out, on a screen where the inspector takes the sidebar's
   /// place, whose slide changes the pane's width as well, while the window
-  /// grows to fit the inspector, once the sidebar shows or hides during the
-  /// slide, and for an opening in a window whose split view has shown that
-  /// the width the inspector ends at cannot be read from it.
+  /// grows to fit the inspector, from the moment the sidebar shows or hides
+  /// during the slide, and for an opening in a window whose split view has
+  /// shown that the width the inspector ends at cannot be read from it.
   ///
   /// An opening's `settled` width takes the inspector to open at its ideal
   /// width, until a frame of the slide shows the width the split view gives
@@ -253,7 +410,8 @@ final class MainWindowLayout {
   /// after it.
   ///
   /// - Parameters:
-  ///   - inspectorOpen: whether the inspector is open now.
+  ///   - inspectorOpen: whether the split view shows the inspector now
+  ///     (``presentsInspector(wanted:)``).
   ///   - showsTask: whether it shows a task, whose inspector is wider than a
   ///     habit's or an event's.
   func inspectorSlideWidths(inspectorOpen: Bool, showsTask: Bool) -> WorkspaceWidths? {
@@ -263,11 +421,12 @@ final class MainWindowLayout {
     } else if inspectorOpen {
       slide = .arriving(widthsKnown: opensAtAKnownWidth, endWidth: nil)
     } else {
-      slide = .leaving
+      slide = .leaving(widthsKnown: true)
     }
     guard let slide, fitsAllColumns, let split = workspaceSplit else { return nil }
     switch slide {
-    case .leaving:
+    case .leaving(let widthsKnown):
+      guard widthsKnown else { return nil }
       return WorkspaceWidths(withoutInspector: split.width, settled: split.width)
     case .arriving(let widthsKnown, let endWidth):
       guard widthsKnown else { return nil }
@@ -302,7 +461,10 @@ final class MainWindowLayout {
   /// Takes note of how the split view was laid out in the frame just drawn.
   ///
   /// An opening is over in the frame that shows the inspector at the whole of
-  /// its width, and a closing in the frame whose pane fills the split view.
+  /// its width, and a closing in the frame that shows the inspector's column
+  /// closed and the pane filling the split view. A frame whose pane all but
+  /// fills the split view beside a column still closing does not end the
+  /// slide: the inspector is not yet at rest.
   ///
   /// A split view laid out wider than the area right of the sidebar says
   /// nothing about where the pane comes to rest, and only the width it gives
@@ -312,12 +474,18 @@ final class MainWindowLayout {
   /// as the inspector stands in the sidebar's place, where a workspace is
   /// given no widths.
   ///
+  /// A slide ends on a frame no wider than the split view has room for
+  /// (``splitViewRoom``), which where the inspector stands in the sidebar's
+  /// place is the window's whole width.
+  ///
   /// - Parameter showsTask: whether the inspector shows a task.
   func workspaceSplitDidLayOut(_ layout: WorkspaceSplitLayout, showsTask: Bool) {
     takeInspectorEndWidth(from: layout)
-    if let detailAreaWidth, layout.width > detailAreaWidth + Self.widthTolerance { return }
-    let split = WorkspaceSplit(width: layout.width, dividerThickness: layout.dividerThickness)
-    if workspaceSplit != split { workspaceSplit = split }
+    if detailAreaWidth.map({ layout.width <= $0 + Self.widthTolerance }) ?? true {
+      let split = WorkspaceSplit(width: layout.width, dividerThickness: layout.dividerThickness)
+      if workspaceSplit != split { workspaceSplit = split }
+    }
+    if let splitViewRoom, layout.width > splitViewRoom + Self.widthTolerance { return }
     switch inspectorSlide {
     case .arriving(_, let endWidth):
       let whole = endWidth ?? inspectorOpeningWidth(showsTask: showsTask)
@@ -325,9 +493,14 @@ final class MainWindowLayout {
         inspectorSlide = nil
       }
     case .leaving:
-      if layout.workspaceWidth >= layout.width - Self.widthTolerance { inspectorSlide = nil }
+      if layout.inspectorWidth == nil, layout.workspaceWidth >= layout.width - Self.widthTolerance {
+        inspectorSlide = nil
+      }
     case nil:
       break
+    }
+    if inspectorStandsOpen, let width = layout.inspectorWidth, inspectorStandingWidth != width {
+      inspectorStandingWidth = width
     }
   }
 
@@ -341,12 +514,23 @@ final class MainWindowLayout {
   /// with the column and tells nothing. The opening that finds this out
   /// keeps the widths it has, and every later opening in the window has
   /// none, so a workspace follows its pane through it.
+  ///
+  /// An opening that gives a workspace no widths reads the view's width for
+  /// its own end alone, once a frame has shown the view wider than its
+  /// column: the width the inspector was expected to open at does not hold
+  /// where the window grows for it.
   private func takeInspectorEndWidth(from layout: WorkspaceSplitLayout) {
-    guard inspectorViewKeepsItsWidth != false,
-      case .arriving(true, let taken) = inspectorSlide,
+    guard case .arriving(let widthsKnown, let taken) = inspectorSlide,
       let view = layout.inspectorEndWidth, let column = layout.inspectorWidth
     else { return }
     let narrowest = MainWindowLayoutMetrics.inspectorMinWidth - Self.widthTolerance
+    guard widthsKnown else {
+      guard view >= narrowest, taken != view, taken != nil || view > column + Self.widthTolerance
+      else { return }
+      inspectorSlide = .arriving(widthsKnown: false, endWidth: view)
+      return
+    }
+    guard inspectorViewKeepsItsWidth != false else { return }
     if column > Self.widthTolerance, column < narrowest, abs(view - column) <= Self.widthTolerance {
       inspectorViewKeepsItsWidth = false
       return
@@ -360,15 +544,49 @@ final class MainWindowLayout {
   }
 
   /// Starts a slide, which ends in the frame that shows the inspector all the
-  /// way in or out or, where no frame reports that, after the allowance.
+  /// way in or out or, where no frame shows that, after the allowance.
+  ///
+  /// While it goes on the layout reads the split view at each interval,
+  /// takes what it reads as a frame, and asks the split view again if it
+  /// has not begun to follow.
   private func beginSlide(_ slide: InspectorSlide) {
+    if case .arriving = slide { inspectorStandingWidth = nil }
     inspectorSlide = slide
+    inspectorWidthAsTheSlideBegan = readWorkspaceSplit?()?.layout.inspectorWidth
     slideCount += 1
     let count = slideCount
     Task {
       await wait(Self.inspectorSlideAllowance)
       guard count == slideCount, inspectorSlide != nil else { return }
       inspectorSlide = nil
+    }
+    Task {
+      while true {
+        await wait(Self.inspectorCheckInterval)
+        guard count == slideCount, inspectorSlide != nil, let read = readWorkspaceSplit?()
+        else { return }
+        workspaceSplitDidLayOut(read.layout, showsTask: read.showsTask)
+        guard let slide = inspectorSlide else { return }
+        if !splitViewFollows(slide, in: read.layout) { inspectorAskCount += 1 }
+      }
+    }
+  }
+
+  /// Whether the split view laid out as `split` has begun `slide`.
+  ///
+  /// For a slide in, it shows the inspector's column, however narrow. For a
+  /// slide out, it counts the inspector as hidden, or shows its column
+  /// narrower than it was as the slide began, or closed. A split view that
+  /// does not tell whether it counts the inspector as hidden is taken to
+  /// follow.
+  private func splitViewFollows(_ slide: InspectorSlide, in split: WorkspaceSplitLayout) -> Bool {
+    switch slide {
+    case .arriving:
+      return split.inspectorWidth != nil
+    case .leaving:
+      guard let column = split.inspectorWidth, split.inspectorEndWidth != nil else { return true }
+      guard let before = inspectorWidthAsTheSlideBegan else { return false }
+      return column < before - Self.widthTolerance
     }
   }
 
@@ -391,10 +609,12 @@ final class MainWindowLayout {
   /// is open on a screen without room for both.
   ///
   /// A sidebar that shows or hides while the inspector slides changes the
-  /// pane's width as well, so the slide's ends no longer hold: the slide is
-  /// taken as over, and a workspace follows its pane from then on.
+  /// pane's width as well, so the widths at the slide's ends no longer hold,
+  /// and a workspace follows its pane through the rest of the slide.
   func sidebarVisibilityDidChange(inspectorOpen: Bool) -> Bool {
-    if inspectorSlide != nil { inspectorSlide = nil }
+    if let slide = inspectorSlide, slide != slide.withoutWidths {
+      inspectorSlide = slide.withoutWidths
+    }
     guard isSidebarVisible else { return false }
     sidebarHiddenForInspector = false
     return inspectorOpen && !fitsAllColumns

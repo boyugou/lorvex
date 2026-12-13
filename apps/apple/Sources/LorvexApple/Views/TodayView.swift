@@ -36,7 +36,7 @@ struct TodayView: View {
           if state == .key { store.todaySchedulePlacement = layout.schedulePlacement }
         }
     }
-    .navigationTitle(String(localized: store.selection.macOSLocalizedTitle))
+    .navigationTitle(String(localized: SidebarSelection.today.macOSLocalizedTitle))
     .toolbar {
       if hasOpenTasks {
         TodayScheduleToolbar(

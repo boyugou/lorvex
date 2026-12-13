@@ -16,6 +16,7 @@ struct SidebarView: View {
     @State var editingList: LorvexList?
     @State var dropTargetedRow: SidebarRowSelection?
     @State var listPendingDeletion: LorvexList?
+    @State private var pick = SidebarPick()
     @Environment(\.openWindow) var openWindow
     @Environment(\.undoManager) var undoManager
 
@@ -58,21 +59,24 @@ struct SidebarView: View {
 
     // MARK: - Selection → navigation
 
-    /// The row the native selection highlight lands on, derived from the store's
-    /// current workspace / list scope. `nil` when the active workspace has no
-    /// source-list row (the Lists catalog, Matrix, or Dependencies), so the list
-    /// simply shows nothing selected.
+    /// The row shown as selected: the one just picked, until its workspace
+    /// opens, and otherwise the store's workspace and list scope.
+    private var currentRow: SidebarRowSelection { pick.row(in: store) }
+
+    /// The row the native selection highlight lands on. `nil` when the current
+    /// workspace has no source-list row (Memory, the Lists catalog), so the
+    /// list simply shows nothing selected.
     var selectedRow: SidebarRowSelection? {
-        if store.selection == .tasks, let scope = store.taskWorkspaceListScopeID {
-            return .listScope(scope)
+        if case .destination(let destination) = currentRow,
+            !SidebarSelection.sidebarGroups.contains(where: { $0.items.contains(destination) })
+        {
+            return nil
         }
-        guard SidebarSelection.sidebarGroups.contains(where: { $0.items.contains(store.selection) })
-        else { return nil }
-        return .destination(store.selection)
+        return currentRow
     }
 
-    /// Two-way binding for `List(selection:)`. Reads the derived `selectedRow`;
-    /// on user selection (click, arrow-key move, type-select) it navigates so
+    /// Two-way binding for `List(selection:)`. Reads `selectedRow`; a user
+    /// selection (click, arrow-key move, type-select) picks the row, so
     /// selecting a row *is* navigating, the Mail/Notes source-list convention. A
     /// nil write (a rare deselect) is ignored — the sidebar always reflects a
     /// live workspace.
@@ -80,18 +84,9 @@ struct SidebarView: View {
         Binding(
             get: { selectedRow },
             set: { newValue in
-                if let newValue { navigate(to: newValue) }
+                if let newValue { pick.pick(newValue, in: store) }
             }
         )
-    }
-
-    private func navigate(to row: SidebarRowSelection) {
-        switch row {
-        case .destination(let destination):
-            store.navigateToWorkspace(destination)
-        case .listScope(let id):
-            store.openTaskListScope(id)
-        }
     }
 
     // MARK: - Destination sections
@@ -147,9 +142,9 @@ struct SidebarView: View {
     private var utilitiesFooter: some View {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
             Button {
-                store.navigateToWorkspace(.memory)
+                pick.pick(.destination(.memory), in: store)
             } label: {
-                SidebarFooterRow(isSelected: store.selection == .memory) {
+                SidebarFooterRow(isSelected: currentRow == .destination(.memory)) {
                     Image(systemName: SidebarSelection.memory.systemImage)
                 } title: {
                     Text(SidebarSelection.memory.macOSLocalizedTitle)
@@ -157,7 +152,7 @@ struct SidebarView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: SidebarSelection.memory.macOSLocalizedTitle))
-            .accessibilityAddTraits(store.selection == .memory ? .isSelected : [])
+            .accessibilityAddTraits(currentRow == .destination(.memory) ? .isSelected : [])
             .accessibilityIdentifier("sidebar.memory")
 
             SettingsLink {

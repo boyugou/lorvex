@@ -83,14 +83,6 @@ func sidebarRowsUseDistinctListSelectionTags() throws {
   // selection binding disambiguates destinations and list scopes.
   #expect(source.contains(".tag(SidebarRowSelection.destination(item))"))
   #expect(source.contains(".tag(SidebarRowSelection.listScope(list.id))"))
-  #expect(source.contains("var selectedRow: SidebarRowSelection?"))
-  #expect(source.contains("private func navigate(to row: SidebarRowSelection)"))
-  // A list row opens its scope through the store route the Lists catalog and
-  // the command palette share.
-  #expect(source.contains("store.openTaskListScope(id)"))
-  // Plain destination navigation goes through navigateToWorkspace, which resets
-  // the list scope (to nil) and clears the task selection.
-  #expect(source.contains("store.navigateToWorkspace(destination)"))
   // Every row is one line: a list row carries its open count in the badge
   // and nothing beneath its name.
   #expect(source.contains("count: list.openCount > 0 ? list.openCount : nil,"))
@@ -126,13 +118,12 @@ func sidebarListIconTurnsWhiteOnlyOnAProminentSelectionFill() throws {
 @Test
 func sidebarPinsMemoryAboveSettingsInTheFooter() throws {
   let source = try sidebarViewSource()
-  // Memory is a footer row that shows its own selection while open, pinned
-  // above Settings so a long run of lists never scrolls it away.
-  let memory = try #require(source.range(of: "store.navigateToWorkspace(.memory)")?.lowerBound)
+  // Memory is a footer row pinned above Settings, so a long run of lists
+  // never scrolls it away.
+  let memory = try #require(
+    source.range(of: #".accessibilityIdentifier("sidebar.memory")"#)?.lowerBound)
   let settings = try #require(source.range(of: "SettingsLink {")?.lowerBound)
   #expect(memory < settings)
-  #expect(source.contains("SidebarFooterRow(isSelected: store.selection == .memory)"))
-  #expect(source.contains(#".accessibilityIdentifier("sidebar.memory")"#))
 }
 
 @Test

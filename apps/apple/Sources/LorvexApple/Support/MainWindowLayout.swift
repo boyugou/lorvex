@@ -332,6 +332,9 @@ final class MainWindowLayout {
     let withoutInspector: CGFloat
     /// The pane's width once the inspector has finished sliding in or out.
     let settled: CGFloat
+    /// The pane's width with the inspector open beside it: the width an
+    /// opening ends at, and the width the pane stood at before a closing.
+    let besideInspector: CGFloat
   }
 
   private enum InspectorSlide: Equatable {
@@ -402,7 +405,9 @@ final class MainWindowLayout {
   /// An opening's `settled` width takes the inspector to open at its ideal
   /// width, until a frame of the slide shows the width the split view gives
   /// it. Where no frame shows one, the ideal width stands for the whole
-  /// slide.
+  /// slide. A closing's `besideInspector` width takes the inspector at the
+  /// width it stood open at, or at its ideal width where no frame showed it
+  /// standing open.
   ///
   /// A view reads this in the update that opens or closes the inspector,
   /// before ``inspectorDidChange(isOpen:)`` is called. The widths follow
@@ -427,14 +432,51 @@ final class MainWindowLayout {
     switch slide {
     case .leaving(let widthsKnown):
       guard widthsKnown else { return nil }
-      return WorkspaceWidths(withoutInspector: split.width, settled: split.width)
+      let inspector = inspectorStandingWidth ?? inspectorOpeningWidth(showsTask: showsTask)
+      return WorkspaceWidths(
+        withoutInspector: split.width, settled: split.width,
+        besideInspector: split.width - split.dividerThickness - inspector)
     case .arriving(let widthsKnown, let endWidth):
       guard widthsKnown else { return nil }
       let inspector = endWidth ?? inspectorOpeningWidth(showsTask: showsTask)
+      let beside = split.width - split.dividerThickness - inspector
       return WorkspaceWidths(
-        withoutInspector: split.width,
-        settled: split.width - split.dividerThickness - inspector)
+        withoutInspector: split.width, settled: beside, besideInspector: beside)
     }
+  }
+
+  /// The width a workspace's pane has beside the inspector the split view
+  /// shows or is about to show, which a workspace divides among columns of
+  /// its own.
+  ///
+  /// While the inspector stands open it is the pane's own width. While the
+  /// inspector slides in it is the width the pane ends at, from the update
+  /// that opens the inspector on, where that width can be told ahead
+  /// (``inspectorSlideWidths(inspectorOpen:showsTask:)``). Otherwise it is
+  /// an estimate, a divider or two wider than the pane: what the inspector
+  /// leaves of the area right of the sidebar, at the width the slide has
+  /// shown it ends at, the width it stands at, or its ideal width.
+  ///
+  /// - Parameters:
+  ///   - paneWidth: the pane's width as laid out now, or zero before it is
+  ///     laid out.
+  ///   - showsTask: whether the inspector shows a task, whose inspector is
+  ///     wider than a habit's or an event's.
+  func workspaceWidthBesideInspector(paneWidth: CGFloat, showsTask: Bool) -> CGFloat {
+    if inspectorStandsOpen, paneWidth > 0 { return paneWidth }
+    if let widths = inspectorSlideWidths(inspectorOpen: true, showsTask: showsTask) {
+      return widths.settled
+    }
+    guard let detailAreaWidth else { return paneWidth }
+    let inspector: CGFloat
+    if case .arriving(_, let endWidth?) = inspectorSlide {
+      inspector = endWidth
+    } else if inspectorStandsOpen, let inspectorStandingWidth {
+      inspector = inspectorStandingWidth
+    } else {
+      inspector = inspectorOpeningWidth(showsTask: showsTask)
+    }
+    return detailAreaWidth - inspector
   }
 
   /// The width an inspector opens at: its ideal width.

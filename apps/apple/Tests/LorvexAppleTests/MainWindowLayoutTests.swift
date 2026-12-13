@@ -169,8 +169,10 @@ struct MainWindowLayoutTests {
   private static let besideTask: CGFloat = 766
   private static let besideOther: CGFloat = 938
 
-  private static let opening = Widths(withoutInspector: splitWidth, settled: besideTask)
-  private static let closing = Widths(withoutInspector: splitWidth, settled: splitWidth)
+  private static let opening = Widths(
+    withoutInspector: splitWidth, settled: besideTask, besideInspector: besideTask)
+  private static let closing = Widths(
+    withoutInspector: splitWidth, settled: splitWidth, besideInspector: besideTask)
 
   /// One frame of the split view: the pane, a one point divider, the
   /// inspector column as far as it has slid in, and the width of the view
@@ -244,7 +246,9 @@ struct MainWindowLayoutTests {
     #expect(widths(layout, open: true) == Self.opening)
     #expect(
       widths(layout, open: true, task: false)
-        == Widths(withoutInspector: Self.splitWidth, settled: Self.besideOther))
+        == Widths(
+          withoutInspector: Self.splitWidth, settled: Self.besideOther,
+          besideInspector: Self.besideOther))
     layout.inspectorDidChange(isOpen: true)
     #expect(widths(layout, open: true) == Self.opening)
   }
@@ -273,7 +277,9 @@ struct MainWindowLayoutTests {
     let beside: CGFloat = Self.splitWidth - 1 - 430
     layout.workspaceSplitDidLayOut(
       Self.frame(workspace: 1_258, inspector: 0, end: 430), showsTask: true)
-    #expect(widths(layout, open: true) == Widths(withoutInspector: Self.splitWidth, settled: beside))
+    #expect(
+      widths(layout, open: true)
+        == Widths(withoutInspector: Self.splitWidth, settled: beside, besideInspector: beside))
     // The pane stops short of the width the ideal would have left it, and
     // the opening is over there.
     layout.workspaceSplitDidLayOut(
@@ -368,7 +374,9 @@ struct MainWindowLayoutTests {
     layout.inspectorDidChange(isOpen: true)
     // The pane at its full width with the inspector beside it, in a split
     // view wider than the 1260 points right of the sidebar.
-    let beside = Widths(withoutInspector: Self.splitWidth, settled: Self.splitWidth - 1 - 483)
+    let beside = Widths(
+      withoutInspector: Self.splitWidth, settled: Self.splitWidth - 1 - 483,
+      besideInspector: Self.splitWidth - 1 - 483)
     layout.workspaceSplitDidLayOut(
       Self.frame(split: 1_500, workspace: Self.splitWidth, inspector: 240, end: 483),
       showsTask: true)
@@ -401,7 +409,9 @@ struct MainWindowLayoutTests {
       Self.frame(split: 1_087, workspace: 766, inspector: 320, end: 320), showsTask: true)
     #expect(widths(layout, open: true) == nil)
 
-    #expect(widths(layout, open: false) == Widths(withoutInspector: 1_087, settled: 1_087))
+    #expect(
+      widths(layout, open: false)
+        == Widths(withoutInspector: 1_087, settled: 1_087, besideInspector: 766))
   }
 
   @Test("The sidebar showing or hiding during a slide takes the slide's widths away, and the next slide has widths again")
@@ -427,7 +437,9 @@ struct MainWindowLayoutTests {
     #expect(!layout.presentsInspector(wanted: false))
 
     layout.inspectorDidChange(isOpen: false)
-    #expect(widths(layout, open: false) == Widths(withoutInspector: 1_440, settled: 1_440))
+    #expect(
+      widths(layout, open: false)
+        == Widths(withoutInspector: 1_440, settled: 1_440, besideInspector: 947))
     layout.columnVisibility = .all
     #expect(!layout.sidebarVisibilityDidChange(inspectorOpen: false))
     #expect(widths(layout, open: false) == nil)
@@ -647,6 +659,64 @@ struct MainWindowLayoutTests {
     #expect(layout.inspectorColumnIdealWidth(presented: false, showsTask: false) == 492)
   }
 
+  @Test("A workspace has its width beside the inspector from the update that opens it: the width the opening ends at, then its pane's own width")
+  func theWorkspacesWidthBesideTheInspector() {
+    let layout = Self.slidingLayout()
+    func beside(pane: CGFloat, task: Bool = true) -> CGFloat {
+      layout.workspaceWidthBesideInspector(paneWidth: pane, showsTask: task)
+    }
+    // About to open and sliding in: the width the pane ends at.
+    #expect(beside(pane: Self.splitWidth) == Self.besideTask)
+    #expect(beside(pane: Self.splitWidth, task: false) == Self.besideOther)
+    layout.inspectorDidChange(isOpen: true)
+    #expect(beside(pane: Self.splitWidth) == Self.besideTask)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: 1_100, inspector: 158, end: 483), showsTask: true)
+    #expect(beside(pane: 1_100) == Self.splitWidth - 1 - 483)
+
+    // Standing open: the pane's own width, as the person drags the
+    // inspector's edge.
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: Self.splitWidth - 1 - 483, inspector: 483, end: 483), showsTask: true)
+    #expect(beside(pane: 775) == 775)
+    #expect(beside(pane: 900) == 900)
+    // Before the pane is laid out: what the inspector leaves of the 1260
+    // points right of the sidebar, at the width it stands at.
+    #expect(beside(pane: 0) == 777)
+  }
+
+  @Test("Where an opening's end cannot be told ahead, a workspace's width beside the inspector is what the inspector's ideal width leaves")
+  func theWorkspacesWidthBesideAnInspectorWhoseEndIsNotKnown() {
+    // 1200 points hold the sidebar and the workspace and not the inspector
+    // as well: the window grows for it, and a task's inspector opens at 320.
+    let layout = Self.slidingLayout(windowWidth: 1_200, sidebarWidth: 232)
+    #expect(widths(layout, open: true) == nil)
+    // 968 points right of the sidebar, and 1088 once the window has grown.
+    #expect(layout.workspaceWidthBesideInspector(paneWidth: 967, showsTask: true) == 648)
+    layout.inspectorDidChange(isOpen: true)
+    layout.windowWidth = 1_320
+    #expect(layout.workspaceWidthBesideInspector(paneWidth: 900, showsTask: true) == 768)
+    // A frame of the slide shows the view the inspector's column holds at
+    // 340 points, the width it ends at.
+    layout.workspaceSplitDidLayOut(
+      Self.frame(split: 1_087, workspace: 900, inspector: 186, end: 340), showsTask: true)
+    #expect(layout.workspaceWidthBesideInspector(paneWidth: 900, showsTask: true) == 748)
+  }
+
+  @Test("A closing's widths tell the width the pane stood at beside the inspector")
+  func aClosingTellsTheWidthThePaneStoodAt() {
+    let layout = Self.layoutWithOpenTaskInspector()
+    // The person narrows the inspector from 492 points to 380.
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: 878, inspector: 380, end: 380), showsTask: true)
+    let closing = Widths(
+      withoutInspector: Self.splitWidth, settled: Self.splitWidth, besideInspector: 878)
+    #expect(widths(layout, open: false) == closing)
+    layout.inspectorDidChange(isOpen: false)
+    layout.workspaceSplitDidLayOut(Self.frame(workspace: 1_000, inspector: 258), showsTask: true)
+    #expect(widths(layout, open: false) == closing)
+  }
+
   @Test("Where the inspector takes the sidebar's place, an opening ends on the frame that shows it at its whole width, and a closing once the sidebar is back")
   func slidesEndWhereTheInspectorTakesTheSidebarsPlace() {
     let layout = Self.slidingLayout(screenWidth: Self.narrow, windowWidth: 1_147)
@@ -690,7 +760,9 @@ struct MainWindowLayoutTests {
     layout.workspaceSplitDidLayOut(
       Self.frame(split: 1_139, workspace: 818, inspector: 320, end: 320), showsTask: true)
     #expect(!layout.presentsInspector(wanted: false))
-    #expect(widths(layout, open: false) == Widths(withoutInspector: 1_139, settled: 1_139))
+    #expect(
+      widths(layout, open: false)
+        == Widths(withoutInspector: 1_139, settled: 1_139, besideInspector: 818))
   }
 
   @Test("In an opening that gives a workspace no widths, a view as wide as its column does not end the opening before the column is as wide as it was expected to open")

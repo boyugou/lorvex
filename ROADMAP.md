@@ -259,6 +259,23 @@ person living with the app, and then a decision.
   layout takes a slide's end from the same readings of the split view, and
   a slide whose end it cannot tell is over after one second.
 
+  Today decides whether its rail stays beside the open inspector by the
+  pane's width beside the inspector at the inspector's own width, which for
+  a task is up to 500 points, and where the rail stays it narrows as the
+  inspector slides in and widens as it slides out, so the column keeps its
+  full width (`TodayPageLayout`). Before, the rule took every inspector to
+  be 320 points wide: in a window about 1680 to 1860 points wide (with a
+  232 point sidebar) a task's inspector kept the rail on screen and
+  squeezed the column below its full width, and where the rail stayed, the
+  column was squeezed in the first frames of each closing. Run in turn with
+  the build before it on the same Mac, with a 180 point sidebar, medians of
+  12 repeats each (2026-12-13): in a 1760 point window, where a task's
+  inspector now takes the rail's place, an opening on Today 336 → 304 ms
+  of main thread and 9 → 2 late frames, a closing 321 → 276 ms and 8 → 1;
+  in a 1843 point window, the widest this display allows, where the rail
+  stays and narrows, an opening 344 → 334 ms and 7 → 8 late frames, a
+  closing 299 → 281 ms and 6 → 6.
+
   Not measured for this change: macOS 15 and 26, whose split view the
   inspector's final width is read from (measured on macOS 27.2 only, with a
   check at run time that turns the single layout off where the reading
@@ -278,10 +295,6 @@ person living with the app, and then a decision.
     calendar's plan rail, and habit rows.
   - A closing removes the inspector's content in its first frame, because
     the selection it draws is already gone, and an empty panel slides out.
-  - Today keeps its rail beside an open task inspector by the width of a
-    320 point inspector, and a task inspector opens up to 500 points wide:
-    in a window about 1800 points wide the column is squeezed and the
-    briefing wraps one line more.
 
   What is left, by cause. Time Profiler recordings cut at the probe's steps
   put about a tenth of the main-thread time, or less, in the app's own

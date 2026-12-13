@@ -25,10 +25,11 @@
             if !paired {
               Button { Task { await load(.off) } } label: { Text(verbatim: "Pair without alerts") }
               Button { Task { await load(.titles) } } label: { Text(verbatim: "Pair with sample alerts") }
+              Button { Task { await load(.titles, local: true) } } label: { Text(verbatim: "Test a local alert") }
             } else {
               Button { Task { await load() } } label: { Text(verbatim: "Check for suggestions") }
               Button(role: .destructive) {
-                mobile.disconnectSharedReview()
+                inbox.disconnect()
                 selection = nil
                 paired = false
                 status = "Disconnected"
@@ -55,7 +56,7 @@
       }
     }
 
-    private func load(_ mode: ProposalReceiver.Alerts? = nil) async {
+    private func load(_ mode: ProposalReceiver.Alerts? = nil, local: Bool = false) async {
       guard !progress, !DatabaseSuspension.isSuspended else { return }
       progress = true
       defer { progress = false }
@@ -67,6 +68,12 @@
               return
             }
           }
+          if local {
+            try await inbox.prepareLocalAlert()
+            paired = true
+            status = "Local sample ready. Return to the Home Screen to receive it."
+            return
+          }
           try await inbox.pair(alerts: mode)
         } else {
           paired = try inbox.receiver.store.proposalReceiver() != nil
@@ -74,7 +81,8 @@
           try await inbox.refresh()
         }
         paired = true
-        status = "Connected to the development Mac"
+        status = SharedSuggestionReview.isLocalSample(mobile.sharedReview?.receiver)
+          ? "Local sample · no iCloud" : "Connected to the development Mac"
       } catch {
         paired = (try? inbox.receiver.store.proposalReceiver()) != nil
         status = "Could not load this test inbox. Check the pairing, iCloud account and connection."

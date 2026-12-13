@@ -22,6 +22,24 @@
       }
     }
 
+    @Test func offlineProbeRequiresAnExistingResultAfterRestart() async throws {
+      let run = UUID()
+      let directory = URL.cachesDirectory.appendingPathComponent("ProposalQA").appendingPathComponent(run.uuidString)
+      defer { try? FileManager.default.removeItem(at: directory) }
+      do {
+        let first = try DevelopmentMobileInbox(run: run)
+        defer { first.receiver.store.closeStoreForCutover() }
+        await #expect(throws: ProposalCommitError.incomplete) { try await first.exercise("reopen-local") }
+        try await first.exercise("local")
+      }
+      let second = try DevelopmentMobileInbox(run: run)
+      defer { second.receiver.store.closeStoreForCutover() }
+      try await second.exercise("reopen-local")
+      #expect(try second.receiver.store.proposalReceiver() == nil)
+      await #expect(throws: ProposalCommitError.changed) { try await second.exercise("local") }
+      await #expect(throws: ProposalCommitError.unsupported) { try await second.exercise("unexpected") }
+    }
+
     @Test func onlyThePairedMobileStoreCanResumeAndRevocationSurvivesRestart() throws {
       let run = UUID()
       let other = UUID()

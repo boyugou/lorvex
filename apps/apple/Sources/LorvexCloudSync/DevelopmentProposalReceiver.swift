@@ -60,10 +60,21 @@
       guard let account = await identity.currentAccountIdentifier() else { throw ProposalCommitError.accountChanged }
       let id = try destination(run: run, account: account, expected: expected)
       let database = CKContainer(identifier: LorvexProductMetadata.cloudKitContainerIdentifier).privateCloudDatabase
-      let existing = try await database.recordZone(for: id)
+      let existing: CKRecordZone
+      do {
+        existing = try await database.recordZone(for: id)
+      } catch let error as CKError {
+        guard expected == nil else { throw error }
+        throw NSError(domain: "ProposalZoneLookup", code: error.code.rawValue)
+      }
       guard existing.zoneID == id else { throw ProposalCommitError.invalidRecord }
       let zone = try CloudKitProposalZone(database: database, zone: existing, account: identity, accountID: account)
-      try await zone.verifyWakeSubscription()
+      do {
+        try await zone.verifyWakeSubscription()
+      } catch let error as CKError {
+        guard expected == nil else { throw error }
+        throw NSError(domain: "ProposalSubscription", code: error.code.rawValue)
+      }
       return zone
     }
 

@@ -16,8 +16,41 @@
       else { throw ProposalCommitError.unsupported }
       receiver = endpoint
       mobile = MobileStore(core: endpoint.store, badgeEnabled: false, defaults: defaults)
-      mobile.reopenReview = { try endpoint.reopen() }
+      mobile.reopenReview = {
+        #if os(iOS) && LORVEX_PROPOSAL_QA
+          if let preview = try SharedSuggestionReview.reopenPreview(store: endpoint.store) { return preview }
+        #endif
+        return try endpoint.reopen()
+      }
     }
+
+    #if os(iOS) && LORVEX_PROPOSAL_QA
+      private var sample: (@Sendable () async throws -> Void)?
+
+      func prepareLocalAlert() async throws {
+        guard try receiver.store.proposalReceiver() == nil else { throw ProposalCommitError.changed }
+        let (session, publish) = try await SharedSuggestionReview.alertPreview(store: receiver.store)
+        mobile.sharedReview = session
+        mobile.suggestionAlertMode = .titles
+        try await refresh()
+        sample = publish
+      }
+
+      public func deliverLocalAlertIfArmed() async {
+        guard let publish = sample else { return }
+        sample = nil
+        do {
+          try await publish()
+          guard let hint = ProposalZoneWake(SharedSuggestionReview.previewWake) else { return }
+          _ = await mobile.handleSuggestionWake(hint) { true }
+        } catch { return }
+      }
+
+      func disconnect() {
+        sample = nil
+        mobile.disconnectSharedReview()
+      }
+    #endif
 
     public func pair(alerts: ProposalReceiver.Alerts) async throws {
       try await receiver.pair(alerts: alerts)
@@ -53,33 +86,63 @@
         RunLoop.main.run()
         exit(1)
       }
-
-      private func exercise(_ command: String) async throws {
-        switch command {
-        case "pair":
-          guard try receiver.reopen() == nil else { throw ProposalCommitError.changed }
-          try await pair(alerts: .off)
-          guard mobile.reviewCards.isEmpty else { throw ProposalCommitError.changed }
-          print("Mobile receiver verified an empty baseline.")
-        case "accept", "decline":
-          try await refresh()
-          guard mobile.reviewCards.count == 1, let card = mobile.reviewCards.first,
-            card.title == "Collect the print samples" else { throw ProposalCommitError.incomplete }
-          let accepting = command == "accept"
-          guard case .resolved = await mobile.reviewSuggestion(card, action: .decide(accepting ? .accept : .dismiss))
-          else { throw ProposalCommitError.incomplete }
-          try await refresh()
-          guard mobile.reviewCards.isEmpty,
-            try await receiver.store.loadSearchIndexTasks().count == (accepting ? 1 : 0)
-          else { throw ProposalCommitError.changed }
-          print("Mobile receiver confirmed " + command + ".")
-        case "revoke":
-          mobile.disconnectSharedReview()
-          guard try receiver.reopen() == nil else { throw ProposalCommitError.changed }
-          print("Mobile receiver revoked.")
-        default: throw ProposalCommitError.unsupported
-        }
-      }
     #endif
+
+    public func exercise(_ command: String) async throws {
+      switch command {
+      case "local", "reopen-local":
+        try await exerciseLocal(seed: command == "local")
+      case "pair":
+        guard try receiver.reopen() == nil else { throw ProposalCommitError.changed }
+        try await pair(alerts: .off)
+        guard mobile.reviewCards.isEmpty else { throw ProposalCommitError.changed }
+        print("Mobile receiver verified an empty baseline.")
+      case "accept", "decline":
+        try await refresh()
+        guard mobile.reviewCards.count == 1, let card = mobile.reviewCards.first,
+          card.title == "Collect the print samples" else { throw ProposalCommitError.incomplete }
+        let accepting = command == "accept"
+        guard case .resolved = await mobile.reviewSuggestion(card, action: .decide(accepting ? .accept : .dismiss))
+        else { throw ProposalCommitError.incomplete }
+        try await refresh()
+        guard mobile.reviewCards.isEmpty,
+          try await receiver.store.loadSearchIndexTasks().count == (accepting ? 1 : 0)
+        else { throw ProposalCommitError.changed }
+        print("Mobile receiver confirmed " + command + ".")
+      case "revoke":
+        mobile.disconnectSharedReview()
+        guard try receiver.reopen() == nil else { throw ProposalCommitError.changed }
+        print("Mobile receiver revoked.")
+      default: throw ProposalCommitError.unsupported
+      }
+    }
+
+    /// Offline device smoke test. No CloudKit lookup, notification or app refresh.
+    private func exerciseLocal(seed: Bool) async throws {
+      let core = receiver.store
+      guard try receiver.reopen() == nil else { throw ProposalCommitError.changed }
+      let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
+      if seed {
+        guard try await core.loadSearchIndexTasks().isEmpty else { throw ProposalCommitError.changed }
+        _ = try await core.proposeTaskForMcp(draft: .init(title: "Weekly brief", dueDate: day,
+          recurrence: .init(freq: .weekly, byDay: ["WE"])), checklist: ["Proofread"],
+          reason: "Studio meeting", reference: "weekly")
+        _ = try await core.proposeTaskForMcp(draft: .init(title: "Order prints"),
+          reason: "Gallery", reference: "prints")
+        let cards = try await core.loadToday().suggestions
+        guard cards.count == 2, let add = cards.first(where: { $0.title == "Weekly brief" }),
+          let skip = cards.first(where: { $0.title == "Order prints" }),
+          try await core.resolveTaskSuggestion(id: skip.id, decision: .dismiss) == nil,
+          try await core.resolveTaskSuggestion(id: add.id, decision: .accept) != nil
+        else { throw ProposalCommitError.incomplete }
+      }
+      let tasks = try await core.loadSearchIndexTasks()
+      guard tasks.count == 1, let task = tasks.first, task.title == "Weekly brief",
+        task.dueDate == day else { throw ProposalCommitError.incomplete }
+      let saved = try await core.loadTask(id: task.id)
+      guard saved.recurrence != nil, saved.checklistItems.map(\.text) == ["Proofread"],
+        try await core.loadToday().suggestions.isEmpty
+      else { throw ProposalCommitError.incomplete }
+    }
   }
 #endif

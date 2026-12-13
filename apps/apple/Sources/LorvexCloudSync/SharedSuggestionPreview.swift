@@ -1,10 +1,10 @@
-#if DEBUG && targetEnvironment(simulator)
+#if DEBUG && (targetEnvironment(simulator) || (os(iOS) && LORVEX_PROPOSAL_QA))
   import Foundation
   import LorvexCore
   import LorvexSync
 
   extension SharedSuggestionReview {
-    /// Simulator-only fixture parsed by CKNotification. Real pushes
+    /// Synthetic fixture parsed by CKNotification. Real pushes
     /// never supply a task, decision, zone or account to the receiver.
     public static var previewWake: [String: Any] {
       [
@@ -18,7 +18,11 @@
       ]
     }
 
-    /// Hold the first publication until the simulator goes to the background.
+    public static func isLocalSample(_ receiver: ProposalReceiver?) -> Bool {
+      receiver?.scope == PreviewZone.alertScope
+    }
+
+    /// Hold the first publication until the receiver goes to the background.
     public static func alertPreview(store: SwiftLorvexCoreService) async throws
       -> (SharedSuggestionReview, @Sendable () async throws -> Void)
     {
@@ -85,7 +89,7 @@
       server = Server()
     }
 
-    /// Only synthetic sample data lives in this simulator-only file.
+    /// Only synthetic sample data lives in this test-only file.
     /// Keep it separate from the receiver and atomically replace the whole
     /// server image so an app kill cannot split a task from its decision.
     init(generation: UUID, create: Bool) throws {

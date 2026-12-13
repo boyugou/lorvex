@@ -268,6 +268,52 @@ whether to allow sample alerts. System relaunch uses the saved run UUID
 and requires the original receiver grant. Pairing a different run uses
 a separate store. The actual user-facing review sheet is shared with Tasks.
 
+To isolate the notification interaction, launch with a **fresh** UUID
+that is not being used by a Mac run. Select **Test a local alert** and
+allow alerts. Wait for the ready status and go to the Home Screen.
+The QA app publishes to a local test store and supplies a synthetic
+wake hint. Long-press the system notification to test Add to Inbox or
+Decline. The local check does not depend on the CloudKit service or
+exercise APNs. Disconnect and start with another UUID for a cloud test.
+
+### Repeatable physical-device checks
+
+The receiver can run a single operation on an unlocked USB device. This
+mode uses a fresh receipt UUID at each launch, leaves the interactive
+pairing alone, and never requests notification permission. Each step
+terminates only the test app and starts a fresh process. Use a fresh
+run UUID for the offline check, then use the **Mac's** pairing UUID for
+the CloudKit check. Never use a real workspace.
+
+```sh
+# From apps/apple after installing the signed QA app
+probe() { python3 script/proposal_device_step.py --device "$DEVICE" "$@"; }
+sample=$(uuidgen)
+probe "$sample" local && probe "$sample" reopen-local
+
+# Start the Mac as above. Set RUN to the pairing UUID it prints.
+probe "$RUN" pair
+# Only after pair passes, enter publish in the Mac terminal.
+probe "$RUN" accept && probe "$RUN" revoke
+# Enter finish on the Mac. Repeat with a new run and decline.
+```
+
+The local check accepts one Wednesday series with a checklist and
+declines an unrelated offer. The second launch must find only that
+series and no pending offers. The online check exercises the mobile
+review action and verifies the result on both devices. Neither test
+measures APNs delivery or a tap on the notification. Use the interactive
+procedure for those.
+
+A successful installation alone does not establish CloudKit access.
+For `ProposalZoneLookup 10` check the exact test App ID and container
+assignment and the newly generated provisioning profile following
+[Apple TN3164](https://developer.apple.com/documentation/technotes/tn3164-debugging-the-synchronization-of-nspersistentcloudkitcontainer).
+`ProposalSubscription` identifies a failure after zone lookup.
+Abort a failed run by entering a different word at the Mac prompt and
+verify cleanup. Never work around a failed pairing by changing the
+installed app's identifier or enabling production access.
+
 ## Development experiment with independent stores
 
 The signed macOS Debug app accepts `--probe-shared-proposals` before its

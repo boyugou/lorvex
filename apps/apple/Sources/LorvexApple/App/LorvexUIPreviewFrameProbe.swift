@@ -31,6 +31,11 @@
     ///   which on Today stay where they stand, shown done; then ends that hold
     ///   the way its timer does (`leave`), and reopens the three.
     /// - `capture`: adds four tasks through the workspace's quick-add path.
+    /// - `lists`: opens up to four of the store's lists in turn, three rounds,
+    ///   0.8 s apart, each the way a click on its sidebar row does. Each step
+    ///   also prints `LISTPROBE|<step>|shown_ms=…`: the time from the pick
+    ///   until the list's rows are in the store and the frame after that is
+    ///   committed, or `none` when that took longer than the step.
     static var frameProbeRequest: (scenario: String, workspace: SidebarSelection)? {
       let arguments = CommandLine.arguments
       guard let index = arguments.firstIndex(of: "-uiPreviewFrameProbe"), index + 1 < arguments.count
@@ -67,6 +72,7 @@
         case "inspector": await openInspector(store, probe: probe)
         case "complete": await completeTasks(store, probe: probe)
         case "capture": await captureTasks(store, probe: probe)
+        case "lists": await switchLists(store, in: window, probe: probe)
         default: emitProbeLine("LORVEX_FRAME_PROBE_ERROR=unknown scenario \(request.scenario)")
         }
         // The last change finishes drawing.
@@ -237,6 +243,117 @@
         await store.toggleTaskCompletion(done)
         await pause(1)
       }
+    }
+
+    @MainActor
+    private static func switchLists(_ store: AppStore, in window: NSWindow, probe: DebugFrameProbe) async {
+      let lists = Array(store.orderedLists.prefix(4))
+      guard lists.count >= 2 else {
+        emitProbeLine("LORVEX_FRAME_PROBE_ERROR=the store has fewer than two lists")
+        return
+      }
+      guard
+        let sidebar = sidebarController(in: window.contentView)?.splitViewItems
+          .first(where: { $0.behavior == .sidebar })?.viewController.view,
+        let table = firstDescendant(of: sidebar, as: NSTableView.self)
+      else {
+        emitProbeLine("LORVEX_FRAME_PROBE_ERROR=the window has no sidebar list")
+        return
+      }
+      // The lists follow the plan section's destinations, after however many
+      // rows the list puts between them, which selecting each candidate row
+      // until the first list opens finds. This also opens the first list once
+      // before the measured steps.
+      let destinations = SidebarSelection.sidebarGroups.first?.items ?? []
+      guard let current = destinations.firstIndex(of: store.selection), table.selectedRow >= current else {
+        emitProbeLine("LORVEX_FRAME_PROBE_ERROR=the scenario has to start on a workspace with a sidebar row")
+        return
+      }
+      let afterPlan = table.selectedRow - current + destinations.count
+      var firstListRow: Int?
+      for candidate in afterPlan..<min(afterPlan + 3, table.numberOfRows) {
+        table.selectRowIndexes([candidate], byExtendingSelection: false)
+        await pause(0.8)
+        if store.taskWorkspaceListScopeID == lists[0].id {
+          firstListRow = candidate
+          break
+        }
+      }
+      guard let firstListRow else {
+        emitProbeLine("LORVEX_FRAME_PROBE_ERROR=no sidebar row after the destinations opened the first list")
+        return
+      }
+      for round in 1...3 {
+        for (index, list) in lists.enumerated() {
+          let row = firstListRow + index
+          let step = "list\(index + 1).\(round)"
+          // The last round leaves each list scrolled to its bottom, so the
+          // line after it shows whether the next list starts at its top.
+          var scrolledFrom: Double?
+          if round == 3, let scrollView = taskScrollView(in: window, besides: table) {
+            scrolledFrom = scrollToBottom(scrollView)
+            await pause(0.2)
+          }
+          probe.mark(step)
+          let start = CACurrentMediaTime()
+          table.selectRowIndexes([row], byExtendingSelection: false)
+          var shown: Double?
+          while CACurrentMediaTime() - start < 0.75 {
+            if store.selection == .tasks, store.taskWorkspaceListScopeID == list.id, store.taskWorkspaceHasLoaded {
+              await withCheckedContinuation { done in MainRunLoop.afterNextCommit { done.resume() } }
+              shown = (CACurrentMediaTime() - start) * 1000
+              break
+            }
+            try? await Task.sleep(for: .milliseconds(2))
+          }
+          let offset = taskScrollView(in: window, besides: table).map(offsetFromTop)
+          emitProbeLine(
+            "LISTPROBE|\(step)|shown_ms=\(shown.map { String(format: "%.1f", $0) } ?? "none")"
+              + "|scrolled_from=\(scrolledFrom.map { String(format: "%.0f", $0) } ?? "-")"
+              + "|offset=\(offset.map { String(format: "%.0f", $0) } ?? "-")")
+          await pause(max(0, 0.8 - (CACurrentMediaTime() - start)))
+          if store.taskWorkspaceListScopeID != list.id {
+            emitProbeLine("LORVEX_FRAME_PROBE_ERROR=the sidebar did not open list \(index + 1)")
+            return
+          }
+        }
+      }
+    }
+
+    /// The window's task list: its largest scroll view other than the
+    /// sidebar's.
+    @MainActor
+    private static func taskScrollView(in window: NSWindow, besides sidebar: NSTableView) -> NSScrollView? {
+      var found: [NSScrollView] = []
+      func collect(_ view: NSView) {
+        if let scrollView = view as? NSScrollView, scrollView !== sidebar.enclosingScrollView,
+          !(scrollView.documentView is NSTableView)
+        {
+          found.append(scrollView)
+        }
+        view.subviews.forEach(collect)
+      }
+      window.contentView.map(collect)
+      return found.max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
+    }
+
+    /// How far, in points, `scrollView` shows below the top of its content.
+    @MainActor
+    private static func offsetFromTop(_ scrollView: NSScrollView) -> Double {
+      guard let document = scrollView.documentView else { return 0 }
+      let visible = scrollView.contentView.bounds
+      return document.isFlipped ? visible.minY : document.frame.height - visible.maxY
+    }
+
+    /// Scrolls `scrollView` to the bottom of its content and returns how far
+    /// that is below its top.
+    @MainActor
+    private static func scrollToBottom(_ scrollView: NSScrollView) -> Double {
+      guard let document = scrollView.documentView else { return 0 }
+      let travel = max(0, document.frame.height - scrollView.contentView.bounds.height)
+      scrollView.contentView.scroll(to: NSPoint(x: 0, y: document.isFlipped ? travel : 0))
+      scrollView.reflectScrolledClipView(scrollView.contentView)
+      return offsetFromTop(scrollView)
     }
 
     @MainActor

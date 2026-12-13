@@ -50,6 +50,19 @@ extension AppStore {
     return TaskWorkspacePage(tasks: matches, nextOffset: cursor, blockedTaskIDs: await blockedTaskIDs(in: matches))
   }
 
+  /// The first page of each section for `filter`, read concurrently.
+  func taskWorkspacePages(filter: TaskWorkspaceFilter) async throws -> TaskWorkspacePages {
+    async let open = taskWorkspacePage(status: .open, filter: filter)
+    async let deferred = taskWorkspacePage(status: .deferred, filter: filter)
+    async let scheduled = taskWorkspacePage(status: .scheduled, filter: filter)
+    async let completed = taskWorkspacePage(status: .completed, filter: filter)
+    async let cancelled = taskWorkspacePage(status: .cancelled, filter: filter)
+    async let someday = taskWorkspacePage(status: .someday, filter: filter)
+    return try await TaskWorkspacePages(
+      open: open, deferred: deferred, scheduled: scheduled,
+      completed: completed, cancelled: cancelled, someday: someday)
+  }
+
   private func readWorkspacePage(
     status: TaskWorkspaceSection, filter: TaskWorkspaceFilter, offset: Int, limit: Int
   ) async throws -> TaskWorkspacePage {
@@ -84,8 +97,29 @@ extension AppStore {
   }
 }
 
-struct TaskWorkspacePage {
+struct TaskWorkspacePage: Sendable {
   let tasks: [LorvexTask]
   let nextOffset: Int?
   var blockedTaskIDs: Set<LorvexTask.ID> = []
+}
+
+/// The first page of each of the Tasks workspace's six sections, read for one
+/// filter.
+struct TaskWorkspacePages: Sendable {
+  let open: TaskWorkspacePage
+  let deferred: TaskWorkspacePage
+  let scheduled: TaskWorkspacePage
+  let completed: TaskWorkspacePage
+  let cancelled: TaskWorkspacePage
+  let someday: TaskWorkspacePage
+
+  /// The sections' tasks in ``TaskWorkspaceSection`` order.
+  var sections: [[LorvexTask]] {
+    [open.tasks, deferred.tasks, scheduled.tasks, completed.tasks, cancelled.tasks, someday.tasks]
+  }
+
+  var blockedTaskIDs: Set<LorvexTask.ID> {
+    open.blockedTaskIDs.union(deferred.blockedTaskIDs).union(scheduled.blockedTaskIDs)
+      .union(completed.blockedTaskIDs).union(cancelled.blockedTaskIDs).union(someday.blockedTaskIDs)
+  }
 }

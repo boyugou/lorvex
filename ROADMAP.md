@@ -205,6 +205,29 @@ person living with the app, and then a decision.
   tests with an injected key state and has not been driven with a real
   keyboard.
 
+  A list picked in the sidebar, the Lists catalog or the command palette
+  opens once its first rows are read, at most 150 ms, so its header and
+  rows are drawn in one frame; before, the header was drawn over a loading
+  row that the rows replaced in a later frame. Each switch still builds the
+  list's views anew, about 70 to 90 ms of main-thread work, nearly all of it
+  SwiftUI's update and layout of the list. Holding the list's content
+  constant in a probe build halves that; keeping the list's view across
+  lists saves only about 10 ms, and its scroll position could not be reset
+  in the same frame, so each list still gets a view of its own. Picked in
+  turn in the sidebar, medians of 15 switches on the sample day and 11 with
+  the stress data:
+
+  | Data | Build | Until the list's rows are drawn (ms) | Main thread busy (ms) | Longest stretch (ms) |
+  | --- | --- | ---: | ---: | ---: |
+  | Sample day, 2 lists | Before | 79 | 84 | 29 |
+  | Sample day, 2 lists | After | 78 | 81 | 50 |
+  | Stress data, 4 lists | Before | 89 | 92 | 34 |
+  | Stress data, 4 lists | After | 92 | 93 | 57 |
+
+  The work that was split across the loading frame and the rows' frame now
+  falls in one stretch, during which the sidebar's highlight is already
+  drawn and nothing moves.
+
   The other steps, medians of three or four repeats:
 
   | Step | Main thread busy in the step (ms) | Longest stretch (ms) | Longest gap between frames (ms) |

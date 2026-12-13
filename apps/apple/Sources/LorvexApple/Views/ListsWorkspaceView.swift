@@ -172,7 +172,7 @@ struct ListsWorkspaceView: View {
   }
 
   private func openListScope(_ id: LorvexList.ID) {
-    store.openTaskListScope(id)
+    Task { await store.openTaskListScopeAfterReading(id) }
   }
 
   /// The line under the Lists title: the scope filter, or no line when the

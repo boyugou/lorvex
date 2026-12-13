@@ -130,7 +130,7 @@ them on an otherwise idle Mac; the numbers are from a debug build.
 | `PerformanceBenchmarks.swift` | guardrails with a threshold each: `AppStore.refresh` over a seeded in-memory store, the widget projector, export, MCP dispatch, Spotlight documents | `LORVEX_BENCH=1 script/verify_swift.sh --filter benchmark` |
 | core `LorvexBenchmarks` | the core's reads, writes, search, and sync apply at 1,000 and 10,000 tasks | `cd core && LORVEX_BENCH=1 swift test -j 4 --filter LorvexBenchmarks` |
 | `ResponsivenessTests` (iOS UI tests) | in the simulator, over the sample day with the stress content: launch time to a responsive first frame (XCTest's launch metric), and the late frames and long stretches of main-thread work while flinging each main screen, switching tabs, opening a task, and opening capture | `script/ios_sim_responsiveness.sh --optimized <outdir> [test …]` |
-| Mac frame probe (`--ui-preview`) | on the Mac, in a visible window over the sample day: the late frames and the stretches of main-thread work while switching workspaces, hiding and showing the sidebar, opening and closing the task inspector, completing and reopening a task, and adding one, on Today or another workspace | `script/macos_responsiveness.sh <outdir> [scenario …]` |
+| Mac frame probe (`--ui-preview`) | on the Mac, in a visible window over the sample day: the late frames and the stretches of main-thread work while switching workspaces, hiding and showing the sidebar, opening and closing the task inspector, completing and reopening a task, adding one, and switching between lists, on Today or another workspace | `script/macos_responsiveness.sh <outdir> [scenario …]` |
 
 The app drives each interaction itself and measures it: with the DEBUG
 launch argument `-lorvexFrameProbe <scenario>:<label>`,
@@ -180,6 +180,14 @@ first stretch and builds the workspace in a later one, so there `response_ms`
 is the time to the highlight and `worst_busy_ms` the workspace's own stretch.
 Memory has no row in the list and opens through the store, so its
 `response_ms` is the workspace's stretch.
+The `lists` scenario picks up to four lists in the sidebar's list in turn,
+three rounds, and writes one `LISTPROBE|<step>|shown_ms=…|scrolled_from=…|offset=…`
+line per pick to `shown.txt`: `shown_ms` is the time from the pick until a
+frame with the list's own rows is committed, and in the last round the list on
+screen is first scrolled to its bottom (`scrolled_from`, points below its top),
+so `offset` shows where the next list starts. The sample day has two lists;
+`LORVEX_RESPONSIVENESS_ARGS=-lorvexSeedStressData` gives four, one of them
+long.
 The interval is the one the display link kept
 during the run (`hz`, from the median gap), because the system can offer a
 window fewer frames than its display's fastest rate: a 120 Hz display has

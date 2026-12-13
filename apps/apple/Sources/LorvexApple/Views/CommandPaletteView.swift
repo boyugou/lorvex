@@ -216,7 +216,7 @@ struct CommandPaletteView: View {
         Task { await load() }
       }
     case .openList(let id, _, _, _):
-      store.openTaskListScope(id)
+      Task { await store.openTaskListScopeAfterReading(id) }
     case .openHabit(let id, _, _, _, _):
       store.applyRouteNavigation(.habit(id))
     case .openEvent(let event, _):

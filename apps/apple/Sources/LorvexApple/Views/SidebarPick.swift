@@ -17,6 +17,10 @@ import Observation
 /// moves the highlight, and the row the key stops on opens once the repeats
 /// have stopped, so the rows passed on the way are not built.
 ///
+/// A list opens once its first rows are read, so that its header and rows
+/// appear together (`AppStore.openTaskListScopeAfterReading`); its row stays
+/// shown as selected meanwhile.
+///
 /// A later pick replaces one that has not opened. A pick opens whatever the
 /// store did in between, except that a list deleted since is not opened.
 @MainActor
@@ -73,14 +77,22 @@ final class SidebarPick {
 
   private func open(_ pick: Int, in store: AppStore) {
     guard pick == serial, let row = pending else { return }
-    pending = nil
     switch row {
     case .destination(let destination):
+      pending = nil
       store.navigateToWorkspace(destination)
     case .listScope(let id):
       let lists = store.orderedLists + store.orderedArchivedLists
-      guard lists.contains(where: { $0.id == id }) else { return }
-      store.openTaskListScope(id)
+      guard lists.contains(where: { $0.id == id }) else {
+        pending = nil
+        return
+      }
+      // The list opens once its rows are read; the pick stays shown as
+      // selected until then, unless a later pick has replaced it.
+      Task {
+        await store.openTaskListScopeAfterReading(id)
+        if pick == serial { pending = nil }
+      }
     }
   }
 

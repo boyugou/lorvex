@@ -7,7 +7,7 @@
 #
 # Usage: script/macos_responsiveness.sh [--no-build] <outdir> [scenario ...]
 #        A scenario is `<name>[:<workspace>]`: workspaces, sidebar, inspector,
-#        complete, or capture, on today (the default) or tasks, as
+#        complete, capture, or lists, on today (the default) or tasks, as
 #        LorvexUIPreviewFrameProbe.swift describes them. Without any, it runs
 #        workspaces, then sidebar, inspector, complete and capture on today
 #        and on tasks.
@@ -16,7 +16,9 @@
 #        release build's speed. --no-build reuses that folder's last build.
 # Writes <outdir>/frames.txt: one line per step and one `total` per scenario,
 #        `FRAMEPROBE|<scenario>:<workspace>|<step>|response_ms=…|busy_ms=…|worst_busy_ms=…|long_busy=…|frames=…|late_frames=…|worst_frame_ms=…|hz=…|visible=<0|1>`
-#        (DebugFrameProbe documents each figure), and <outdir>/run.log.
+#        (DebugFrameProbe documents each figure), <outdir>/run.log, and for
+#        `lists` <outdir>/shown.txt, one `LISTPROBE|<step>|shown_ms=…` line per
+#        list opened.
 # Prints one summary line per scenario and kind of step: the median and the
 #        worst of each figure over the step's repeats.
 # Keep the window uncovered while it runs: a covered window gets no frames,
@@ -57,6 +59,7 @@ fi
 FRAMES="$OUT/frames.txt"
 LOG="$OUT/run.log"
 : >"$FRAMES"
+: >"$OUT/shown.txt"
 : >"$LOG"
 
 # The preview process is our own child; kill it by PID, never by name, so the
@@ -92,6 +95,7 @@ for scenario in "${SCENARIOS[@]}"; do
   WATCHDOG_PID=""
   cat "$RUN_OUT" >>"$LOG"
   grep '^FRAMEPROBE|' "$RUN_OUT" >>"$FRAMES" || true
+  grep '^LISTPROBE|' "$RUN_OUT" >>"$OUT/shown.txt" || true
   if ! grep -q '^LORVEX_FRAME_PROBE_DONE$' "$RUN_OUT" || grep -q '^LORVEX_FRAME_PROBE_ERROR' "$RUN_OUT"; then
     echo "$scenario did not finish; see $LOG" >&2
     status=1

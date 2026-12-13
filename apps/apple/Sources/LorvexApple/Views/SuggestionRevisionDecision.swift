@@ -37,11 +37,15 @@ struct SuggestionRevisionDecision: View {
   @ViewBuilder private var actions: some View {
     Button(String(localized: "suggestion.revision.latest", defaultValue: "Use update only",
                   table: "Localizable", bundle: LorvexL10n.bundle)) { choose(changes.original) }
+      .buttonStyle(WorkspaceToolbarButtonStyle())
       .accessibilityIdentifier("today.suggestions.latest")
-    Button(String(localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
-                  table: "Localizable", bundle: LorvexL10n.bundle)) {
-      choose(changes.value)
+    Button { choose(changes.value) } label: {
+      InspectorActionChip(
+        systemImage: "pencil",
+        title: String(localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+                      table: "Localizable", bundle: LorvexL10n.bundle)).fixedSize()
     }
+    .buttonStyle(.plain)
     .accessibilityIdentifier("today.suggestions.carry")
   }
 
@@ -62,7 +66,7 @@ struct SuggestionRevisionDecision: View {
     if mine.listID != old.listID {
       summary.append(Copy.addList + " · " + (lists.first { $0.id == mine.listID }?.displayName ?? "—"))
     }
-    if mine.priority != old.priority { summary.append(Copy.addPriority + " · " + mine.priority.rawValue) }
+    if mine.priority != old.priority { summary.append(Copy.addPriority + " · " + mine.priority.localizedName) }
     if mine.plannedDate != old.plannedDate || mine.plannedTime != old.plannedTime {
       let time = mine.plannedTime.map { " " + TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) }
       summary.append(Copy.addWhen + " · " + day(mine.plannedDate) + (time ?? ""))

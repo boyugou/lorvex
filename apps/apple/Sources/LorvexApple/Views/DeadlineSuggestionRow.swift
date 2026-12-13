@@ -98,10 +98,13 @@ struct DeadlineSuggestionRow: View {
       HStack(spacing: LorvexDesign.Spacing.l) {
         Spacer()
         Button(TodayCalmCopy.dismissSuggestion) { decide(.dismiss) }
-          .buttonStyle(.plain).foregroundStyle(.secondary)
+          .buttonStyle(WorkspaceToolbarButtonStyle())
           .accessibilityIdentifier("today.suggestions.dismiss")
-        Button(DeadlineCopy.apply) { decide(.applyDeadline) }
-          .accessibilityIdentifier("today.suggestions.deadline")
+        Button { decide(.applyDeadline) } label: {
+          InspectorActionChip(systemImage: "calendar", title: DeadlineCopy.apply).fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("today.suggestions.deadline")
       }
     }
     .font(LorvexDesign.Typography.secondaryText)

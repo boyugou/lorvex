@@ -93,11 +93,17 @@ struct MobileSuggestionFields: View {
         } label: { field(.priority) }
       }
     }
-    if !proposal.checklist.isEmpty {
+    if readOnly, !proposal.checklist.isEmpty {
       Section(Property.checklist) {
-        ForEach(Array(proposal.checklist.enumerated()), id: \.offset) { index, text in
-          removable(text) { proposal.checklist.remove(at: index) }
+        ForEach(Array(proposal.checklist.enumerated()), id: \.offset) { _, text in
+          Text(verbatim: text).textSelection(.enabled)
         }
+      }
+    } else if !readOnly, let steps = card.proposal?.checklist, !steps.isEmpty {
+      Section(Property.checklist) {
+        SuggestionChecklistRows(original: steps, retained: $proposal.checklist,
+          remove: Copy.remove, restore: MobileUndoCopy.undo)
+          .id(card.id)
       }
     }
     if !proposal.reminders.isEmpty {

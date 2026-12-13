@@ -38,6 +38,7 @@ struct TaskSuggestionsReview: View {
         Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle)) {
           if hasChanges { confirmsDiscard = true } else { dismiss() }
         }
+        .buttonStyle(WorkspaceToolbarButtonStyle())
         .keyboardShortcut(.cancelAction)
         .disabled(busy)
       }
@@ -58,57 +59,65 @@ struct TaskSuggestionsReview: View {
         .accessibilityElement(children: .combine)
         Divider()
       }
-      ScrollView {
-        VStack(alignment: .leading, spacing: 0) {
-          if !busy {
-            ForEach(staleIDs, id: \.self) { id in
-              if let draft = edits[id]?.value {
-                HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-                  VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-                    Label(SuggestionRevisionCopy.stale, systemImage: "info.circle")
-                      .foregroundStyle(.secondary)
-                      .fixedSize(horizontal: false, vertical: true)
-                    Text(userContent: draft.draft.title).font(LorvexDesign.Typography.primaryEmphasis)
-                    if !draft.draft.notes.isEmpty { Text(userContent: draft.draft.notes) }
+      ScrollViewReader { proxy in
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            if !busy {
+              ForEach(staleIDs, id: \.self) { id in
+                if let draft = edits[id]?.value {
+                  HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+                    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+                      Label(SuggestionRevisionCopy.stale, systemImage: "info.circle")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                      Text(userContent: draft.draft.title).font(LorvexDesign.Typography.primaryEmphasis)
+                      if !draft.draft.notes.isEmpty { Text(userContent: draft.draft.notes) }
+                    }
+                    .textSelection(.enabled)
+                    Spacer()
+                    Button(String(localized: "common.close", defaultValue: "Close", table: "Localizable",
+                                  bundle: LorvexL10n.bundle)) {
+                      edits[id] = nil
+                      stale = nil
+                      if cards.isEmpty && !hasChanges { dismiss() }
+                    }
                   }
-                  .textSelection(.enabled)
-                  Spacer()
-                  Button(String(localized: "common.close", defaultValue: "Close", table: "Localizable",
-                                bundle: LorvexL10n.bundle)) {
-                    edits[id] = nil
-                    stale = nil
-                    if cards.isEmpty && !hasChanges { dismiss() }
+                  .padding(LorvexDesign.Spacing.m)
+                  .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+                  .padding(.top, LorvexDesign.Spacing.m)
+                }
+              }
+            }
+            ForEach(cards) { card in
+              if card.id != cards.first?.id { Divider() }
+              suggestion(card) { decision in
+                guard !busy else { return }
+                busy = true
+                stale = nil
+                Task { @MainActor in
+                  defer { busy = false }
+                  switch await resolve(card.id, decision) {
+                  case .resolved:
+                    edits[card.reviewID] = nil
+                    resolved = true
+                  case .compare(let match): comparisons[card.id] = match
+                  case .stale: stale = card
+                  case .failed: break
                   }
                 }
-                .padding(LorvexDesign.Spacing.m)
-                .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
-                .padding(.top, LorvexDesign.Spacing.m)
               }
+              .disabled(busy)
+              .padding(.vertical, LorvexDesign.Spacing.l)
+              .id(card.reviewID)
             }
           }
-          ForEach(cards) { card in
-            if card.id != cards.first?.id { Divider() }
-            suggestion(card) { decision in
-              guard !busy else { return }
-              busy = true
-              stale = nil
-              Task { @MainActor in
-                defer { busy = false }
-                switch await resolve(card.id, decision) {
-                case .resolved:
-                  edits[card.reviewID] = nil
-                  resolved = true
-                case .compare(let match): comparisons[card.id] = match
-                case .stale: stale = card
-                case .failed: break
-                }
-              }
-            }
-            .disabled(busy)
-            .padding(.vertical, LorvexDesign.Spacing.l)
+          .padding(.horizontal, LorvexDesign.Spacing.l)
+        }
+        .onChange(of: Set(edits.keys)) { previous, current in
+          if let opened = current.subtracting(previous).first {
+            proxy.scrollTo(opened, anchor: .top)
           }
         }
-        .padding(.horizontal, LorvexDesign.Spacing.l)
       }
     }
     .onChange(of: cards) { _, latest in
@@ -175,6 +184,7 @@ struct TaskSuggestionRow: View {
   @Binding var edit: TaskProposal?
   @Binding var comparison: TaskSuggestionMatch?
   let decide: (TaskSuggestionDecision) -> Void
+  @FocusState private var writingTitle: Bool
   private var value: TaskProposal { edit ?? original }
   private var editedProposal: Binding<TaskProposal> {
     Binding(get: { value }, set: { edit = $0 })
@@ -214,8 +224,11 @@ struct TaskSuggestionRow: View {
           if edit != nil {
             TextField(String(localized: "tasks.column.title", defaultValue: "Title", table: "Localizable",
                              bundle: LorvexL10n.bundle), text: editedProposal.draft.title, axis: .vertical)
-              .textFieldStyle(.roundedBorder)
-              .font(LorvexDesign.Typography.primaryEmphasis)
+              .textFieldStyle(.plain)
+              .font(LorvexDesign.Typography.detailTitle)
+              .focused($writingTitle)
+              .padding(LorvexDesign.Spacing.s)
+              .workspaceWritingSurface(focused: writingTitle)
           } else {
             Text(userContent: card.title).font(LorvexDesign.Typography.primaryEmphasis)
           }
@@ -223,8 +236,7 @@ struct TaskSuggestionRow: View {
             let label = String(localized: "common.edit", defaultValue: "Edit", table: "Localizable",
                                bundle: LorvexL10n.bundle)
             Button { edit = original } label: {
-              Image(systemName: "pencil").foregroundStyle(.secondary)
-                .padding(LorvexDesign.Spacing.xs).contentShape(Rectangle())
+              InspectorActionChip(systemImage: "pencil", title: nil).fixedSize()
             }
             .buttonStyle(.plain).accessibilityLabel(label).help(label)
           }
@@ -232,7 +244,7 @@ struct TaskSuggestionRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         if edit == nil && existing == nil && prior == nil {
           Button(TodayCalmCopy.dismissSuggestion) { decide(.dismiss) }
-            .buttonStyle(.plain).foregroundStyle(.secondary)
+            .buttonStyle(WorkspaceToolbarButtonStyle())
             .accessibilityIdentifier("today.suggestions.dismiss")
           if needsReview {
             reviewButton.frame(minWidth: 68, alignment: .trailing)
@@ -261,6 +273,7 @@ struct TaskSuggestionRow: View {
           Spacer()
           Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
                         bundle: LorvexL10n.bundle)) { edit = nil }
+            .buttonStyle(WorkspaceToolbarButtonStyle())
           addButton
             .disabled(task.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || listName == nil
               || value.reminders.contains { $0 <= Date() })
@@ -287,6 +300,7 @@ struct TaskSuggestionRow: View {
           HStack {
             Spacer()
             Button(SuggestionMatchCopy.keep) { decide(.dismiss) }
+              .buttonStyle(WorkspaceToolbarButtonStyle())
               .accessibilityIdentifier("today.suggestions.dismiss")
             if needsReview { reviewButton } else { addButton }
           }
@@ -306,19 +320,28 @@ struct TaskSuggestionRow: View {
   }
 
   private var reviewButton: some View {
-    Button(String(localized: "today.task_suggestions.review", defaultValue: "Review", table: "Localizable",
-                  bundle: LorvexL10n.bundle)) { edit = original }
-      .accessibilityIdentifier("today.suggestions.review")
+    Button { edit = original } label: {
+      InspectorActionChip(
+        systemImage: "pencil",
+        title: String(localized: "today.task_suggestions.review", defaultValue: "Review", table: "Localizable",
+                      bundle: LorvexL10n.bundle)).fixedSize()
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("today.suggestions.review")
   }
 
   private var addButton: some View {
-    Button(existing == nil ? TodayCalmCopy.addTask : SuggestionMatchCopy.separate) {
+    Button {
       if let existing {
         decide(.addSeparately(edit, confirming: existing))
       } else {
         decide(edit.map(TaskSuggestionDecision.edited) ?? .accept)
       }
+    } label: {
+      InspectorActionChip(systemImage: "plus", title: existing == nil ? TodayCalmCopy.addTask : SuggestionMatchCopy.separate,
+                          isPrimary: edit != nil).fixedSize()
     }
+    .buttonStyle(.plain)
     .accessibilityIdentifier("today.suggestions.add")
   }
 
@@ -338,7 +361,7 @@ struct TaskSuggestionRow: View {
                           bundle: LorvexL10n.bundle))
     }
     if let minutes = task.estimatedMinutes { parts.append(LorvexDurationFormat.minutes(minutes)) }
-    if task.priority != .p2 { parts.append(task.priority.rawValue) }
+    if task.priority != .p2 { parts.append(task.priority.localizedPhrase) }
     return parts.joined(separator: "  ·  ")
   }
 }

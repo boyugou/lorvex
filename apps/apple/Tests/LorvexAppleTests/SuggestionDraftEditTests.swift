@@ -8,6 +8,45 @@ struct SuggestionDraftEditTests {
   private let wed = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
   private let fri = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-08")
 
+  @Test func restoringStepsKeepsTheChosenOccurrenceAndOrder() {
+    let original = ["Check", "Check", "Print"]
+    var rows = SuggestionSteps(original: original, retained: original)
+    rows.toggle(0)
+    #expect(rows.included == IndexSet([1, 2]))
+    rows.toggle(2)
+    rows.toggle(1)
+    #expect(rows.values.isEmpty)
+    rows.toggle(2)
+    rows.toggle(0)
+    #expect(rows.values == ["Check", "Print"])
+    rows.toggle(1)
+    #expect(rows.values == original)
+    let reopened = SuggestionSteps(original: original, retained: ["Print"])
+    #expect(reopened.included == IndexSet([2]))
+  }
+
+  @Test func acceptingEditedStepsPreservesSeriesAndOtherEdits() async throws {
+    let app = try SwiftLorvexCoreService.inMemory()
+    _ = try await app.proposeTaskForMcp(
+      draft: .init(title: "Workshop", dueDate: wed, recurrence: .init(freq: .weekly, byDay: ["WE"])),
+      checklist: ["Print", "Set up", "Share"], reason: "Weekly session", reference: "workshop")
+    let snapshot = try await app.loadToday()
+    let card = try #require(snapshot.suggestions.first)
+    var proposal = try #require(card.proposal)
+    var rows = SuggestionSteps(original: proposal.checklist, retained: proposal.checklist)
+    rows.toggle(0)
+    rows.toggle(1)
+    proposal.draft.notes = "Use the new handout"
+    rows.toggle(0)
+    proposal.checklist = rows.values
+    let result = try await app.resolveTaskSuggestion(id: card.id, decision: .edited(proposal))
+    let saved = try #require(result)
+    #expect(saved.notes == proposal.draft.notes)
+    // The store materializes the default weekly interval when saving.
+    #expect(saved.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["WE"]))
+    #expect(try await app.loadTask(id: saved.id).checklistItems.map(\.text) == ["Print", "Share"])
+  }
+
   @Test func revisionsKeepTheReviewButInvalidateEveryOldButton() async throws {
     let app = try SwiftLorvexCoreService.inMemory()
     let token = try await app.proposeTaskForMcp(

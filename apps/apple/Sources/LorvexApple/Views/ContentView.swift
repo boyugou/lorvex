@@ -36,7 +36,11 @@ struct ContentView: View {
       // shows by default.
       WorkspaceView(store: store)
         .environment(toolbarContext)
-        .background(WorkspaceToolbarBoundary(layout: layout, selection: store.selection))
+        .background(
+          WorkspaceToolbarBoundary(layout: layout, selection: store.selection)
+            .background(
+              InspectorSplitObserver(layout: layout, showsTask: { store.selectedTaskID != nil }))
+        )
         .environment(settings)
         // Today reads the width right of the sidebar from the layout.
         .environment(layout)
@@ -74,7 +78,6 @@ struct ContentView: View {
     }
     .toolbar { WorkspaceModeToolbar(store: store, context: toolbarContext) }
     .navigationSplitViewStyle(.balanced)
-    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { layout.windowWidth = $0 }
     .lorvexWorkspaceSearchField(store: store, selection: store.selection)
     // Escape collapses the open task/habit inspector, matching its ✕ and the
     // re-click-to-close gesture. A focused text field consumes Escape first
@@ -89,7 +92,7 @@ struct ContentView: View {
     .frame(minWidth: minimumWindowWidth)
     // `.contentMinSize` resizability only reads the content minimum at window
     // creation; this enforcer re-clamps the live window whenever the minimum
-    // changes and reports the screen's width to the layout.
+    // changes and reports the window's width and its screen's to the layout.
     .background(WindowMinWidthEnforcer(store: store, layout: layout))
     .onChange(of: store.isMainInspectorOpen) { _, isOpen in
       lorvexAnimated(LorvexDesign.Motion.standard) { layout.inspectorDidChange(isOpen: isOpen) }
@@ -125,6 +128,7 @@ struct ContentView: View {
       CommandPaletteView(store: store)
     }
     .onAppear {
+      layout.windowDidAppear(inspectorOpen: store.isMainInspectorOpen)
       if !settings.setupCompleted {
         showSetupWizard = true
       }

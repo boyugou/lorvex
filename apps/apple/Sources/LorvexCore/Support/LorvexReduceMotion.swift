@@ -53,6 +53,18 @@ extension View {
     modifier(ReduceMotionAnimationModifier(animation: animation, value: value))
   }
 
+  /// `.opacity(_:)` whose changes fade with `animation`, and apply at once when
+  /// Reduce Motion is on. The animation is for the opacity alone: where the
+  /// view stands and how large it is, when its container changes them in the
+  /// same update, move as the rest of that update does, at once where nothing
+  /// else animates it. `reduceMotionAnimation(_:value:)` would animate them
+  /// with the opacity.
+  public func reduceMotionFade(
+    opacity: Double, _ animation: Animation = LorvexDesign.Motion.standard
+  ) -> some View {
+    modifier(ReduceMotionFadeModifier(opacity: opacity, animation: animation))
+  }
+
   /// `.symbolEffect(.bounce, value:)` that never bounces when Reduce Motion is on.
   public func reduceMotionBounce(value: some Equatable) -> some View {
     modifier(ReduceMotionBounceModifier(value: value))
@@ -84,6 +96,16 @@ private struct ReduceMotionAnimationModifier<V: Equatable>: ViewModifier {
 
   func body(content: Content) -> some View {
     content.animation(reduceMotion ? nil : animation, value: value)
+  }
+}
+
+private struct ReduceMotionFadeModifier: ViewModifier {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  let opacity: Double
+  let animation: Animation
+
+  func body(content: Content) -> some View {
+    content.animation(reduceMotion ? nil : animation) { $0.opacity(opacity) }
   }
 }
 

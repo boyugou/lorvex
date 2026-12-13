@@ -164,9 +164,10 @@ device.
       should pop in/out abruptly. Loading, empty, and error states get the same
       polish as the happy path. Every animation goes through the helpers in
       `LorvexCore/Support/LorvexReduceMotion.swift` (`lorvexAnimated`,
-      `reduceMotionAnimation`, `reduceMotionBounce`, `reduceMotionPop`) so it
-      honors Reduce Motion on every platform; `verify_source_hygiene.py`
-      rejects a raw `withAnimation(`, `.animation(`, or `.symbolEffect(.bounce`.
+      `reduceMotionAnimation`, `reduceMotionFade`, `reduceMotionBounce`,
+      `reduceMotionPop`) so it honors Reduce Motion on every platform;
+      `verify_source_hygiene.py` rejects a raw `withAnimation(`,
+      `.animation(`, or `.symbolEffect(.bounce`.
       Its timing is a `LorvexDesign.Motion` token, picked by the table in
       `docs/design/DESIGN_SYSTEM.md` section 9; `verify_design_tokens.py`
       rejects a literal curve.

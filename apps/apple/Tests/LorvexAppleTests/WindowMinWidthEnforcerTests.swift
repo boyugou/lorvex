@@ -172,3 +172,19 @@ func enforcerGivesTheSidebarsPlaceToTheInspectorOnANarrowScreen() async throws {
   }
   #expect(restored)
 }
+
+@MainActor
+@Test
+func enforcerReportsTheWindowsWidthWhenItAttachesAndWhenTheWindowIsResized() async throws {
+  let store = try await makeStore("WindowMinWidthEnforcer.width.\(UUID().uuidString)")
+  let layout = MainWindowLayout()
+  let window = makeWindow(width: 1_440)
+  let coordinator = makeCoordinator(store: store, layout: layout, screenWidth: wideScreenWidth)
+  #expect(layout.windowWidth == nil)
+
+  coordinator.attach(to: window)
+  #expect(layout.windowWidth == 1_440)
+
+  window.setContentSize(NSSize(width: 1_600, height: 600))
+  #expect(await eventually { layout.windowWidth == 1_600 })
+}

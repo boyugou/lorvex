@@ -471,6 +471,7 @@ final class AppStore {
   var eventKitIntegrationEnabled: Bool
   let setBadge: @Sendable (Int) async -> Void
   let now: @Sendable () -> Date
+  let listOrdering: TaskListOrdering
   let defaults: UserDefaults
 
   /// True from the user's final restore confirmation through the post-import
@@ -536,6 +537,7 @@ final class AppStore {
       clearDeliveredNotificationsForFactoryReset
     self.setBadge = setBadge
     self.now = now
+    self.listOrdering = TaskListOrdering(defaults: defaults)
     self.defaults = defaults
     self.calendarDuplicateGrouping = CalendarDuplicateGrouping.remembered(in: defaults)
     self.isTodayDoneCollapsed = defaults.bool(forKey: Key.todayDoneCollapsed)

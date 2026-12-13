@@ -169,7 +169,9 @@ struct TasksView: View {
           TasksSelectionActionMenu(store: store)
         }
         TasksReviewOptionsMenu(
-          isTableMode: $isTableMode, priorityFilter: $store.taskWorkspacePriorityFilter,
+          isTableMode: $isTableMode,
+          listOrder: store.taskWorkspaceListScopeID != nil && !store.hasActiveSearch ? $store.taskWorkspaceListOrder : nil,
+          priorityFilter: $store.taskWorkspacePriorityFilter,
           sortOrder: $tableSortOrder, listNames: store.taskListNamesByID,
           isListScoped: store.taskWorkspaceListScopeID != nil)
       }

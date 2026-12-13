@@ -60,6 +60,7 @@ final class AppStoreTaskWorkspaceStorage {
   var visibleOrderedTaskIDs: [LorvexTask.ID]?
   var selectedTaskIDs = Set<LorvexTask.ID>()
   var parkedPriorityFilter: LorvexTask.Priority?
+  var isAuditing = false
   var priorityFilter: LorvexTask.Priority?
   var listScopeID: LorvexList.ID?
   var hasLoaded = false

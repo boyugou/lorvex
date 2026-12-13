@@ -19,6 +19,7 @@ struct MobileListScopeChrome: ViewModifier {
   @Bindable var store: MobileStore
   let listID: LorvexList.ID?
   let isBatchSelecting: Bool
+  let isSearching: Bool
   @State private var editingList: LorvexList?
   @State private var listAwaitingDelete: LorvexList?
 
@@ -56,6 +57,22 @@ struct MobileListScopeChrome: ViewModifier {
 
   private func actionsMenu(_ list: LorvexList) -> some View {
     Menu {
+      if !isSearching {
+        Picker(
+          String(localized: "tasks.list.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: MobileL10n.bundle),
+          selection: Binding(
+            get: { store.listOrdering[list.id] },
+            set: { store.listOrdering[list.id] = $0 })
+        ) {
+          Text(String(localized: "task_edit.date", defaultValue: "Date", table: "Localizable", bundle: MobileL10n.bundle))
+            .tag(TaskListOrdering.Order.date)
+          Text(String(localized: "tasks.scope.priority", defaultValue: "Priority", table: "Localizable", bundle: MobileL10n.bundle))
+            .tag(TaskListOrdering.Order.priority)
+        }
+        .pickerStyle(.inline)
+        .accessibilityIdentifier("mobileTasks.list.order")
+        Divider()
+      }
       Button {
         store.prepareListDraft(for: list)
         editingList = list

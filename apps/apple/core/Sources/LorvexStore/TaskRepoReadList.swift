@@ -53,6 +53,7 @@ extension TaskRepo {
     case dueDate
     case plannedDate
     case scheduledDate
+    case listSchedule
     case updatedAt
     case createdAt
     case title
@@ -512,6 +513,12 @@ extension TaskRepo.Read {
         + "NULLIF(priority_effective, 4) ASC NULLS LAST, id ASC"
     case .plannedDate:
       return "planned_date \(dir) NULLS LAST, "
+        + "NULLIF(priority_effective, 4) ASC NULLS LAST, id ASC"
+    case .listSchedule:
+      // Time blocks first on each day, then flexible work. Priority breaks
+      // ties at a given time, among flexible tasks, and among undated tasks.
+      return "COALESCE(planned_date, due_date) \(dir) NULLS LAST, "
+        + "planned_start_minutes \(dir) NULLS LAST, "
         + "NULLIF(priority_effective, 4) ASC NULLS LAST, id ASC"
     case .scheduledDate:
       return "COALESCE(planned_date, due_date) \(dir) NULLS LAST, "

@@ -122,6 +122,7 @@ extension SwiftLorvexCoreService {
     switch value {
     case "due_date": return .dueDate
     case "planned_date": return .plannedDate
+    case TaskListOrdering.Order.date.rawValue: return .listSchedule
     case "scheduled_date": return .scheduledDate
     case "updated_at": return .updatedAt
     case "created_at": return .createdAt

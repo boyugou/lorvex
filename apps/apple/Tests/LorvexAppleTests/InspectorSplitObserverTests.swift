@@ -1,0 +1,123 @@
+import AppKit
+import Testing
+
+@testable import LorvexApple
+
+/// The observer in the workspace's pane reads the split view around it and
+/// tells the window's layout what it reads.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct InspectorSplitObserverTests {
+  private static let width: CGFloat = 1_200
+
+  /// A split view like the main window's inner one, off screen: a pane that
+  /// holds the observer and, beside it, an inspector that starts closed.
+  private func makeSplit() -> (
+    split: NSSplitView, inspector: NSSplitViewItem,
+    observer: InspectorSplitObserver.ObserverView, window: NSWindow
+  ) {
+    let content = NSViewController()
+    content.view = NSView(frame: NSRect(x: 0, y: 0, width: Self.width, height: 600))
+    let observer = InspectorSplitObserver.ObserverView(frame: content.view.bounds)
+    observer.autoresizingMask = [.width, .height]
+    content.view.addSubview(observer)
+    let side = NSViewController()
+    side.view = NSView(frame: NSRect(x: 0, y: 0, width: 320, height: 600))
+
+    let controller = NSSplitViewController()
+    controller.addSplitViewItem(NSSplitViewItem(viewController: content))
+    let inspector = NSSplitViewItem(inspectorWithViewController: side)
+    inspector.minimumThickness = 300
+    inspector.maximumThickness = 380
+    inspector.isCollapsed = true
+    controller.addSplitViewItem(inspector)
+
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: Self.width, height: 600), styleMask: [.borderless],
+      backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentViewController = controller
+    window.setContentSize(NSSize(width: Self.width, height: 600))
+    controller.view.layoutSubtreeIfNeeded()
+    return (controller.splitView, inspector, observer, window)
+  }
+
+  /// Polls for up to three seconds.
+  private func waitUntil(_ condition: () -> Bool) async throws -> Bool {
+    for _ in 0..<150 {
+      if condition() { return true }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    return false
+  }
+
+  /// The width a layout has for the pane without the inspector, which it has
+  /// once a frame has been reported to it.
+  private func paneWidth(_ layout: MainWindowLayout) -> CGFloat? {
+    layout.inspectorSlideWidths(inspectorOpen: true, showsTask: false)?.withoutInspector
+  }
+
+  /// Resumes in the run loop turn after the next commit, by which a report
+  /// scheduled before the call has been made.
+  private func turnAfterCommit() async {
+    await withCheckedContinuation { continuation in
+      MainRunLoop.afterNextCommit { continuation.resume() }
+    }
+  }
+
+  @Test("Beside a closed inspector the pane is the split view's width, and no inspector is read")
+  func readsAClosedInspector() throws {
+    let (split, _, observer, window) = makeSplit()
+    defer { window.close() }
+    let read = try #require(observer.splitLayout())
+    #expect(read.width == split.bounds.width)
+    #expect(read.workspaceWidth == split.bounds.width)
+    #expect(read.inspectorWidth == nil)
+    #expect(read.inspectorEndWidth == nil)
+  }
+
+  @Test("An open inspector is read with its column's width and its view's, which are one width at rest")
+  func readsAnOpenInspector() throws {
+    let (split, inspector, observer, window) = makeSplit()
+    defer { window.close() }
+    inspector.isCollapsed = false
+    split.layoutSubtreeIfNeeded()
+    let read = try #require(observer.splitLayout())
+    let inspectorWidth = try #require(read.inspectorWidth)
+    #expect(inspectorWidth >= 300)
+    #expect(inspectorWidth <= 380)
+    #expect(read.inspectorEndWidth == inspectorWidth)
+    #expect(read.width == split.bounds.width)
+    #expect(read.workspaceWidth == split.arrangedSubviews[0].frame.width)
+    #expect(read.workspaceWidth < read.width)
+  }
+
+  @Test("A view outside a split view reads nothing")
+  func readsNothingOutsideASplitView() {
+    #expect(InspectorSplitObserver.ObserverView().splitLayout() == nil)
+  }
+
+  @Test("The layout is told after a frame that lays the pane out, and after one in which the split view resizes its panes")
+  func reportsToTheLayout() async throws {
+    let (split, _, observer, window) = makeSplit()
+    defer { window.close() }
+    // What attaching to the window scheduled has run before a layout listens.
+    await turnAfterCommit()
+
+    let first = MainWindowLayout()
+    observer.layoutState = first
+    window.setContentSize(NSSize(width: 1_100, height: 600))
+    window.contentView?.layoutSubtreeIfNeeded()
+    #expect(split.bounds.width == 1_100)
+    #expect(try await waitUntil { paneWidth(first) == 1_100 })
+    await turnAfterCommit()
+
+    // The split view resizing its panes is reported though this view's own
+    // frame is as it was.
+    let second = MainWindowLayout()
+    observer.layoutState = second
+    #expect(paneWidth(second) == nil)
+    NotificationCenter.default.post(name: NSSplitView.didResizeSubviewsNotification, object: split)
+    #expect(try await waitUntil { paneWidth(second) == 1_100 })
+  }
+}

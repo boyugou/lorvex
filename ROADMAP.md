@@ -209,8 +209,6 @@ person living with the app, and then a decision.
 
   | Step | Main thread busy in the step (ms) | Longest stretch (ms) | Longest gap between frames (ms) |
   | --- | ---: | ---: | ---: |
-  | Open the task inspector, Today | 698 | 346 | 176 |
-  | Close it, Today | 454 | 250 | 132 |
   | Open the task inspector, All Tasks | 445 | 156 | 102 |
   | Close it, All Tasks | 246 | 71 | 78 |
   | Reopen, Today | 379 | 131 | 54 |
@@ -223,6 +221,55 @@ person living with the app, and then a decision.
   | Hide the sidebar, Today | 184 | 41 | 42 |
   | Show the sidebar, All Tasks | 176 | 29 | 44 |
   | Hide the sidebar, All Tasks | 172 | 30 | 25 |
+
+  Today is laid out once for the inspector's slide, for the width its
+  column has when the slide is over, instead of once for each frame
+  (`apps/apple/docs/development/ENGINEERING_TRAPS.md`, Layout). On the same
+  Mac at 120 Hz, a 1440 point window, the build before the change and the
+  build with it run in turn, medians of 16 repeats each (2026-12-12):
+
+  | Step | Main thread busy in the step (ms) | Longest stretch (ms) | Late frames | Longest gap between frames (ms) |
+  | --- | ---: | ---: | ---: | ---: |
+  | Open the task inspector, Today | 469 → 393 | 134 → 132 | 8 → 4 | 96 → 86 |
+  | Close it, Today | 473 → 364 | 158 → 70 | 7 → 4 | 124 → 73 |
+
+  The first stretch of an opening, about 130 ms, builds the inspector's
+  content and is the same in both builds. On All Tasks, one run of four
+  repeats of each build gave 422 and 436 ms for an opening and 263 and
+  264 ms for a closing. A recording of the window, read frame by frame,
+  shows the difference in motion: before, the column kept its width for
+  about 220 ms after an opening began and then narrowed in steps, and in a
+  closing it was squeezed to 725 points for about 100 ms beside the
+  returning rail and then widened in steps, wrapping the briefing again
+  each time; after, the column has its final width in the first frame of
+  each slide and the rail fades in place. The window stood behind another
+  app's window during the timed runs, which the probe counts as visible.
+
+  Not measured for this change: macOS 15 and 26, whose split view the
+  inspector's final width is read from (measured on macOS 27.2 only, with a
+  check at run time that turns the single layout off where the reading
+  does not hold); a screen too narrow for all three columns and a window
+  that grows for the inspector, where Today follows its pane as before; an
+  inspector edge dragged with the mouse (after the probe moved the divider,
+  the inspector reopened at its ideal width both times); and an update that changes
+  Today's rows as it closes the inspector, such as deleting the open task,
+  where the column's own animation still animates its width.
+
+  Found while measuring, in the build before the change as well, and open:
+
+  - Opening the inspector and closing it again while it still slides in
+    (a double-click on a task row, 120 ms apart in the probe) leaves an
+    empty inspector column 270 points wide on screen while the app counts
+    the inspector as closed, until the inspector is next opened and closed.
+    Closing and opening it again within the slide loses the second step:
+    the inspector ends closed. The inspector's presentation has to change
+    only while it is at rest.
+  - A closing removes the inspector's content in its first frame, because
+    the selection it draws is already gone, and an empty panel slides out.
+  - Today keeps its rail beside an open task inspector by the width of a
+    320 point inspector, and a task inspector opens up to 500 points wide:
+    in a window about 1800 points wide the column is squeezed and the
+    briefing wraps one line more.
 
   What is left, by cause. Time Profiler recordings cut at the probe's steps
   put about a tenth of the main-thread time, or less, in the app's own
@@ -260,12 +307,13 @@ person living with the app, and then a decision.
     and the pane and the toolbar go on showing the workspace before
     (`apps/apple/docs/development/ENGINEERING_TRAPS.md`, Layout). Any way of
     keeping a workspace alive has to pass that sequence first.
-  - While the inspector or the sidebar slides, each frame lays the workspace
-    out again at the new width: text is measured again (102 ms of an
-    inspector opening on Today), the day rail's blocks are placed again
-    although the rail is hidden, and AppKit rebuilds the window's drag region
-    through every hosted AppKit view (27 ms of a sidebar slide). Opening the
-    inspector on Today costs most because the page also changes shape.
+  - While the sidebar slides, and while the inspector slides beside a
+    workspace other than Today, each frame lays the workspace out again at
+    the new width: text is measured again, and AppKit rebuilds the window's
+    drag region through every hosted AppKit view (27 ms of a sidebar
+    slide). Today is laid out once for the inspector's slide. What an
+    opening still costs there, about 390 ms, is close to what it costs on
+    All Tasks: the inspector's own content and the split view's frames.
   - A task change on Today no longer notifies Today's readers twice. A
     write returns a Today snapshot read before the write advances the change
     sequence, and the full local refresh that follows every commit (the

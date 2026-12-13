@@ -229,6 +229,76 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   modifier.** Wrap it in another modifier, such as `.onGeometryChange`, and
   the split view ignores it and gives the column its default width. Measure
   inside it.
+- **The main window's width is read from the window, not from the split view
+  in it.** As the inspector starts to open and as it finishes closing, the
+  split view asks for more width than the window has (the workspace's pane at
+  its full width with the inspector beside it), and for a frame or two SwiftUI
+  lays the `NavigationSplitView` out that wide: 1461 to 1924 points were
+  measured in a 1440 point window whose own frame never changed. A geometry
+  reading of the split view carried those widths into everything computed
+  from the window's width, among them the task inspector's ideal width, which
+  moved between 492 and 500 points during one opening.
+  `WindowMinWidthEnforcer` reports the `NSWindow`'s content width to
+  `MainWindowLayout` instead.
+- **A workspace that is costly to lay out is laid out once for the
+  inspector's slide, not once for each of its frames.** AppKit resizes the
+  workspace's pane on every frame of the slide, and a page whose text wraps
+  or whose rows choose among layouts by width does that work again each time.
+  `MainWindowLayout.inspectorSlideWidths(inspectorOpen:showsTask:)` gives
+  the width the pane has once the slide is over, from the update that opens
+  or closes the inspector; Today lays its column out for that width
+  (`TodayPageFrame`) and has its pane's width again when the layout reports
+  the slide over. The move to that width must not be animated, or the column
+  is laid out on every frame of the animation instead: an animation keyed to
+  a value that changes in the same update reaches the column through its
+  container, and a `.transaction` on the container that clears the animation
+  while the page has a frame keeps it out.
+- **The inspector's width at the end of its slide is read from the split
+  view, not worked out.** The widths come from the AppKit split view that
+  holds the workspace's pane and the inspector (`InspectorSplitObserver`).
+  On macOS 27.2, while the inspector slides in, its column's frame grows
+  frame by frame (0, 83, 228, 284, 320 points in one opening), and the view
+  the column holds, the split view item's view, has its final width from the
+  first of those frames. That is the width to lay a workspace out for, and
+  the frame in which the column has reached it is the end of the slide.
+  Until a frame shows that width, an opening uses an expected one: the ideal
+  width the column is given then, at which six of six measured openings
+  stood, two of them after the divider had been moved and the inspector
+  closed. Changing the column's ideal width while it
+  stands open does not move it; changing its range brings it inside the new
+  range. Closing, the column drops to 270 points on the first frame and
+  slides out from there, and the pane fills the split view on the last.
+  Other versions of macOS are not measured. `MainWindowLayout` therefore
+  takes the view's width only once a frame has shown the view wider than its
+  column. Where a frame shows the view as wide as a column that has only
+  started to slide in, that opening keeps the expected width, and no later
+  opening in the window has widths: a workspace follows its pane through
+  them. Where the split view shows no such view at all, every opening keeps
+  the expected width, and a slide no frame ends is over after
+  `MainWindowLayout.inspectorSlideAllowance`.
+- **Only the inspector moves the pane during a slide with widths.** A
+  sidebar that shows or hides while the inspector slides resizes the pane as
+  well, and the split view is laid out wider than its area until the sidebar
+  is in. `MainWindowLayout` takes the slide as over when the sidebar's
+  visibility changes, and a workspace follows its pane from there.
+- **Today's schedule moves between the column and the rail only while the
+  inspector is at rest.** A window that grew for the inspector fits the rail
+  once the inspector closes. The page keeps its placement through the
+  closing slide, where it is laid out once without animation, and takes the
+  new one when the slide is over, as an animated change of its own.
+- **The split view's width is one point less than the width right of the
+  sidebar, and between its pane and an open inspector stands a one point
+  divider.** Take both from the split view. Its width is valid on any frame
+  that fits the area right of the sidebar, at rest or not, so a width kept
+  from before a slide goes stale when the window is resized during it.
+- **A window too narrow for the inspector grows a frame or two after the
+  inspector starts to open.** `WindowMinWidthEnforcer` widens it one turn of
+  the run loop later, and until then the sidebar is squeezed to its narrowest
+  and the split view is laid out wider than the area it has (1275 points in
+  an area of 1140 in one opening). The pane's widths during such an opening
+  follow no single slide, so `MainWindowLayout` gives none for it, as it
+  gives none on a screen where the inspector takes the sidebar's place, and
+  a workspace follows its pane. A window grows once and stays that wide.
 - **A scroll asked for while a window opens is dropped.** macOS sizes a scroll
   view more than once as its window opens (a first pass can report a container
   a few dozen points tall), and `ScrollPosition.scrollTo` or
@@ -390,12 +460,18 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   `.focusEffectDisabled(false)` cannot override an outer `true`; restore
   `.environment(\.isFocusEffectEnabled, true)` on independent child controls.
 - Every animation goes through `Sources/LorvexCore/Support/LorvexReduceMotion.swift`
-  (`lorvexAnimated`, `.reduceMotionAnimation`, `.reduceMotionBounce`,
-  `.reduceMotionPop`); SwiftUI does not gate `withAnimation` or `.animation` on
-  Reduce Motion. Its timing is a `LorvexDesign.Motion` token, chosen by the
-  table in `docs/design/DESIGN_SYSTEM.md` section 9 (`verify_design_tokens.py`
+  (`lorvexAnimated`, `.reduceMotionAnimation`, `.reduceMotionFade`,
+  `.reduceMotionBounce`, `.reduceMotionPop`); SwiftUI does not gate
+  `withAnimation` or `.animation` on Reduce Motion. Its timing is a
+  `LorvexDesign.Motion` token, chosen by the table in
+  `docs/design/DESIGN_SYSTEM.md` section 9 (`verify_design_tokens.py`
   rejects a literal curve). A pop-and-return scale must be skipped under
-  Reduce Motion, not only un-animated. Any new fold header applies
+  Reduce Motion, not only un-animated. `.reduceMotionAnimation(_:value:)`
+  on a view also animates where its container puts it and how large, when
+  those change in the same update as the value; a view that is to fade
+  where it is put uses `.reduceMotionFade(opacity:)`, whose animation is for
+  the opacity alone and leaves the view's place to whatever else animates
+  that update. Any new fold header applies
   `.lorvexFoldState(isExpanded:)` so VoiceOver reads whether it is open.
 - Mac window shortcuts are Option-Command 1 to 5; Shift-Command 3, 4, and 5
   belong to the system screenshot tools. Check the menus for a conflict before

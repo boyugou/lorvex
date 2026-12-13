@@ -22,7 +22,8 @@ import SwiftUI
 /// screen's right edge has no room. It also reports the width of the window's
 /// screen to the layout, when the window first attaches, moves to another
 /// screen, or the screens change, since that width decides whether the
-/// inspector has to take the sidebar's place.
+/// inspector has to take the sidebar's place, and the window's own width,
+/// when the window first attaches and whenever it is resized.
 ///
 /// The coordinator attaches when its view enters a window. SwiftUI may build
 /// the view before the window holds it, so looking the window up once after
@@ -78,6 +79,7 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
         armFloorObservation()
         reportScreen()
         enforce()
+        reportWidth()
       }
       guard let window, window !== self.window else { return }
       self.window = window
@@ -87,7 +89,10 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
         center.addObserver(
           forName: NSWindow.didResizeNotification, object: window, queue: .main
         ) { [weak self] _ in
-          MainActor.assumeIsolated { self?.enforce() }
+          MainActor.assumeIsolated {
+            self?.enforce()
+            self?.reportWidth()
+          }
         },
         center.addObserver(
           forName: NSWindow.didChangeScreenNotification, object: window, queue: .main
@@ -109,6 +114,13 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
       var width: CGFloat?
       if let window { width = screenWidth(window) }
       layout.screenDidChange(width: width, inspectorOpen: store.isMainInspectorOpen)
+    }
+
+    /// Tells the layout how wide the window's content is.
+    private func reportWidth() {
+      guard let window else { return }
+      let width = window.contentRect(forFrameRect: window.frame).width
+      if layout.windowWidth != width { layout.windowWidth = width }
     }
 
     /// One continuous, self-re-arming Observation loop on the floor's inputs

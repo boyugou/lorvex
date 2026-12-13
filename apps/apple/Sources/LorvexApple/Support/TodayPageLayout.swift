@@ -38,7 +38,7 @@ enum TodayPageMetrics {
 /// schedule between the column and the rail, which would reorder the rows
 /// under the pointer: the page keeps the placement it had before the
 /// inspector opened, whatever the window does to make room for it, and
-/// decides again when the inspector closes.
+/// decides again once the inspector has closed.
 ///
 /// While the inspector is open beside a column that lists every task, the
 /// rail is on screen only if all three panes fit with the column at its full
@@ -60,16 +60,15 @@ struct TodayPageLayout: Equatable {
   /// - Parameters:
   ///   - areaWidth: the width right of the sidebar, the inspector included.
   ///   - inspectorOpen: whether the window's inspector takes part of it.
-  ///   - placementBeforeInspector: the placement the page last had, which it
-  ///     keeps while the inspector is open; nil when the page first appears,
-  ///     where it takes the placement its width fits.
+  ///   - keptPlacement: the placement the page had and keeps, while the
+  ///     inspector is open and while it slides out; nil where the page takes
+  ///     the placement its width fits.
   static func resolve(
-    areaWidth: CGFloat, inspectorOpen: Bool,
-    placementBeforeInspector: TodaySchedulePlacement? = nil
+    areaWidth: CGFloat, inspectorOpen: Bool, keptPlacement: TodaySchedulePlacement? = nil
   ) -> TodayPageLayout {
     let fitted: TodaySchedulePlacement =
       areaWidth >= TodayPageMetrics.railThreshold ? .besideColumn : .inColumn
-    let placement = inspectorOpen ? placementBeforeInspector ?? fitted : fitted
+    let placement = keptPlacement ?? fitted
     guard placement == .besideColumn else { return .columnOnly }
     // The width the rail has without the inspector, which it keeps off screen.
     let restingWidth = railWidth(besideFullColumnIn: areaWidth)
@@ -90,5 +89,50 @@ struct TodayPageLayout: Equatable {
     min(
       max(room - TodayPageMetrics.columnFullWidth, TodayPageMetrics.railMinWidth),
       TodayPageMetrics.railMaxWidth)
+  }
+}
+
+/// Where Today's column and rail stand while the main window's inspector
+/// slides in or out, so the page is laid out once for the whole slide instead
+/// of once for each of its frames.
+///
+/// The page's pane shrinks as the inspector slides in and grows as it slides
+/// out. A column as wide as the pane would wrap its text again on every one
+/// of those frames. With a frame the column has from the slide's first frame
+/// the width it has at its end, and the rail stands where it stands without
+/// the inspector: opening, the inspector slides over the rail as the rail
+/// fades; closing, the inspector slides off it as it returns.
+///
+/// The page has a frame only for a slide whose ends are known. Otherwise it
+/// has its pane's width, and a rail the inspector has taken the place of
+/// stands off the page.
+struct TodayPageFrame: Equatable {
+  /// The column's width.
+  let columnWidth: CGFloat
+  /// The rail's leading edge, measured from the page's, or nil without a
+  /// rail.
+  let railLeading: CGFloat?
+
+  /// The frame for a page laid out as `layout` while the inspector slides,
+  /// or nil where the page follows its pane: in a window wide enough that
+  /// the rail stays on screen beside the open inspector, where the inspector
+  /// moves the rail instead of covering it.
+  ///
+  /// - Parameters:
+  ///   - areaWidth: the width right of the sidebar, the inspector included,
+  ///     which decides whether the rail stays beside the inspector.
+  ///   - widths: the pane's widths at the two ends of the slide.
+  static func resolve(
+    _ layout: TodayPageLayout, areaWidth: CGFloat, widths: MainWindowLayout.WorkspaceWidths
+  ) -> TodayPageFrame? {
+    guard let railWidth = layout.railWidth else {
+      return TodayPageFrame(columnWidth: widths.settled, railLeading: nil)
+    }
+    let besideOpenInspector = TodayPageLayout.resolve(
+      areaWidth: areaWidth, inspectorOpen: true, keptPlacement: .besideColumn)
+    guard !besideOpenInspector.showsRail else { return nil }
+    let railLeading = widths.withoutInspector - railWidth
+    return TodayPageFrame(
+      columnWidth: layout.showsRail ? railLeading : widths.settled, railLeading: railLeading)
   }
 }

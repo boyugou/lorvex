@@ -1,0 +1,380 @@
+import AppKit
+import Foundation
+import LorvexCore
+import SwiftUI
+import Testing
+
+@testable import LorvexApple
+
+/// Today's page is laid out once for the inspector's whole slide: while the
+/// inspector slides, the page's column keeps one width as the pane it stands
+/// in narrows and widens, and at rest the page has its pane's width.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TodayInspectorSlideTests {
+  /// The width right of the sidebar in a main window 1440 points wide, the
+  /// width of the split view in it (the page's pane without the inspector),
+  /// the day rail's width (what the column at its full width leaves of the
+  /// area), and the pane's width beside a task inspector at the 440 points
+  /// that is its ideal width there, a one point divider between them.
+  private static let area: CGFloat = 1_208
+  private static let split: CGFloat = area - 1
+  private static let rail: CGFloat = area - TodayPageMetrics.columnFullWidth
+  private static let beside: CGFloat = split - 1 - 440
+
+  /// Today in a pane of its own, off screen, with the window layout a main
+  /// window 1440 points wide would give it. The test reports the split view's
+  /// frames to the layout, as the window's split view does.
+  private func makePage() async throws -> (
+    store: AppStore, layout: MainWindowLayout, host: NSHostingView<AnyView>, panel: NSPanel,
+    cleanUp: () -> Void
+  ) {
+    let suite = "LorvexAppleTests-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    let store = AppStore(core: try await makeSeededInMemoryCore(), defaults: defaults)
+    await store.refresh()
+    // A slide ends when the test reports the frame that ends it.
+    let layout = MainWindowLayout(wait: { _ in try? await Task.sleep(for: .seconds(3_600)) })
+    layout.screenDidChange(width: 1_728, inspectorOpen: false)
+    layout.windowWidth = 1_440
+    layout.sidebarWidth = 232
+    layout.workspaceSplitDidLayOut(Self.frame(workspace: Self.split), showsTask: false)
+    let host = NSHostingView(rootView: AnyView(TodayView(store: store).environment(layout)))
+    let panel = NSPanel(
+      contentRect: NSRect(x: 0, y: 0, width: Self.split, height: 800),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    panel.contentView = host
+    return (store, layout, host, panel, { defaults.removePersistentDomain(forName: suite) })
+  }
+
+  /// One frame of the window's split view: the pane, a one point divider, the
+  /// inspector as far as it has slid in, and the width it slides in to.
+  private static func frame(workspace: CGFloat, inspector: CGFloat? = nil, end: CGFloat? = nil)
+    -> MainWindowLayout.WorkspaceSplitLayout
+  {
+    MainWindowLayout.WorkspaceSplitLayout(
+      width: split, dividerThickness: 1, workspaceWidth: workspace, inspectorWidth: inspector,
+      inspectorEndWidth: end)
+  }
+
+  /// The width of the page's column: of the scroll view that starts at the
+  /// page's leading edge. The rail's scroll view starts further in.
+  private static func columnWidth(in host: NSView) -> CGFloat? {
+    scrollViewFrames(in: host).filter { $0.minX < 1 && $0.width > 100 }.map(\.width).max()
+  }
+
+  /// The leading edge of the rail's scroll view, or nil without a rail.
+  private static func railLeading(in host: NSView) -> CGFloat? {
+    scrollViewFrames(in: host).filter { $0.minX >= 1 }.map(\.minX).min()
+  }
+
+  /// The frame of the quick-add field at the foot of the column: the text
+  /// field that stands lowest on the page.
+  private static func quickAddFrame(in host: NSView) -> CGRect? {
+    var found: [NSTextField] = []
+    func collect(_ view: NSView) {
+      if let field = view as? NSTextField { found.append(field) }
+      view.subviews.forEach(collect)
+    }
+    collect(host)
+    return found.map { $0.convert($0.bounds, to: host) }.max { $0.minY < $1.minY }
+  }
+
+  /// The frames of the page's scroll views, in the page's coordinates.
+  private static func scrollViewFrames(in host: NSView) -> [CGRect] {
+    var found: [NSScrollView] = []
+    func collect(_ view: NSView) {
+      if let scroll = view as? NSScrollView { found.append(scroll) }
+      view.subviews.forEach(collect)
+    }
+    collect(host)
+    return found.map { $0.convert($0.bounds, to: host) }
+  }
+
+  /// Gives the pane a width and lays the page out in it.
+  private static func setPaneWidth(_ width: CGFloat, _ panel: NSPanel, _ host: NSView) {
+    panel.setContentSize(NSSize(width: width, height: 800))
+    host.layoutSubtreeIfNeeded()
+  }
+
+  /// The widths the column has, one after another, as the page is laid out
+  /// again and again until the column is `width` wide, for up to three
+  /// seconds. A column that moves to a width at once has it the first time
+  /// the page is laid out; one that is animated there shows widths between.
+  private static func columnWidths(in host: NSView, until width: CGFloat) async throws -> [CGFloat] {
+    var seen: [CGFloat] = []
+    for _ in 0..<300 {
+      host.layoutSubtreeIfNeeded()
+      if let now = columnWidth(in: host), seen.last != now { seen.append(now) }
+      if seen.last == width { break }
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    return seen
+  }
+
+  /// Whether this Mac animates: with Reduce Motion on, every change is at
+  /// its end the first time the page is laid out.
+  private static var animates: Bool { !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+  /// Polls for up to three seconds, laying the page out before each look.
+  private static func settles(_ host: NSView, _ condition: () -> Bool) async throws -> Bool {
+    for _ in 0..<150 {
+      host.layoutSubtreeIfNeeded()
+      if condition() { return true }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    return false
+  }
+
+  @Test("With no inspector on screen the column has what the rail leaves of its pane")
+  func columnFollowsItsPaneWithoutAnInspector() async throws {
+    let (_, _, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == Self.split - Self.rail })
+    Self.setPaneWidth(1_300, panel, host)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == 1_300 - Self.rail })
+  }
+
+  @Test("The column has its width beside the inspector from the opening's first frame to its last")
+  func columnKeepsOneWidthWhileTheInspectorOpens() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == Self.split - Self.rail })
+    let task = try #require(store.today.tasks.first { $0.status.isActionable })
+
+    store.selectOnlyTodayTask(task.id)
+    layout.inspectorDidChange(isOpen: true)
+    // The pane is still its full width when the page is next laid out, and
+    // the column has its width beside the inspector at once.
+    let opening = try await Self.columnWidths(in: host, until: Self.beside)
+    #expect(opening == [Self.beside])
+    for (pane, inspector) in [(1_150, 56), (1_000, 206), (900, 306), (800, 406)]
+      as [(CGFloat, CGFloat)]
+    {
+      layout.workspaceSplitDidLayOut(
+        Self.frame(workspace: pane, inspector: inspector, end: 440), showsTask: true)
+      Self.setPaneWidth(pane, panel, host)
+      #expect(host.frame.width == pane)
+      #expect(Self.columnWidth(in: host) == Self.beside, "pane at \(pane)")
+      // The rail fades where it stood beside the column.
+      #expect(Self.railLeading(in: host) == Self.split - Self.rail, "pane at \(pane)")
+    }
+    // Once the inspector stands open, the column follows its pane again, as
+    // the person drags the inspector's edge.
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: Self.beside, inspector: 440, end: 440), showsTask: true)
+    Self.setPaneWidth(Self.beside, panel, host)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == Self.beside })
+    Self.setPaneWidth(700, panel, host)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == 700 })
+  }
+
+  @Test("The column takes the width the split view gives the inspector, where that is not its ideal width")
+  func columnTakesTheInspectorsWidthFromTheSplitView() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    let task = try #require(store.today.tasks.first { $0.status.isActionable })
+    store.selectOnlyTodayTask(task.id)
+    layout.inspectorDidChange(isOpen: true)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == Self.beside })
+    // The slide's first frame: the inspector has not moved yet, and the split
+    // view says it opens 380 points wide.
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: Self.split - 1, inspector: 0, end: 380), showsTask: true)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == Self.split - 1 - 380 })
+  }
+
+  @Test("A rail the inspector has taken the place of stands off the page, and the column has the clicks")
+  func hiddenRailStandsOffThePage() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    let task = try #require(store.today.tasks.first { $0.status.isActionable })
+    store.selectOnlyTodayTask(task.id)
+    layout.inspectorDidChange(isOpen: true)
+    // An inspector narrower than the rail: the pane reaches past the place
+    // the rail has without the inspector.
+    let pane: CGFloat = Self.split - 1 - 320
+    let railPlace = Self.split - Self.rail
+    #expect(railPlace < pane - 40)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: Self.split - 1, inspector: 0, end: 320), showsTask: true)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: pane, inspector: 320, end: 320), showsTask: true)
+    Self.setPaneWidth(pane, panel, host)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == pane })
+    #expect(try await Self.settles(host) { (Self.railLeading(in: host) ?? 0) >= pane })
+
+    let point = NSPoint(x: railPlace + 40, y: 300)
+    let hit = try #require(host.hitTest(host.convert(point, to: host.superview)))
+    var scroll: NSView? = hit
+    while let view = scroll, !(view is NSScrollView) { scroll = view.superview }
+    let frame = try #require(scroll.map { $0.convert($0.bounds, to: host) })
+    #expect(frame.minX < 1, "The click lands in the column's scroll view")
+  }
+
+  @Test("Under a rail that fades beside a narrower inspector, the column's quick add stays where it stood")
+  func quickAddStaysUnderAFadingRail() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    let railPlace = Self.split - Self.rail
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == railPlace })
+    let atRest = try #require(Self.quickAddFrame(in: host))
+    #expect(atRest.maxX < railPlace)
+
+    // A habit's inspector is 320 points wide, narrower than the rail, so the
+    // column widens under the rail's leading strip while the rail fades.
+    store.selectedHabitID = "a-habit"
+    layout.inspectorDidChange(isOpen: true)
+    let beside: CGFloat = Self.split - 1 - 320
+    #expect(railPlace < beside - 40)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == beside })
+    #expect(Self.railLeading(in: host) == railPlace)
+    // The column at rest is a divider's point short of its full width, so
+    // the field may gain that point and no more.
+    let widened = try #require(Self.quickAddFrame(in: host))
+    #expect(widened.minX == atRest.minX)
+    #expect(widened.maxX <= atRest.maxX + 1)
+    #expect(widened.maxX < railPlace)
+  }
+
+  @Test("Where the widths of a slide are not known, the column follows its pane and the rail leaves the page")
+  func columnFollowsItsPaneWhereTheWidthsAreNotKnown() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    // A window that has to grow for the inspector: 1200 points hold the
+    // sidebar and the workspace and not the inspector as well.
+    layout.windowWidth = 1_200
+    let narrowRail = TodayPageMetrics.railMinWidth
+    Self.setPaneWidth(967, panel, host)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == 967 - narrowRail })
+
+    let task = try #require(store.today.tasks.first { $0.status.isActionable })
+    store.selectOnlyTodayTask(task.id)
+    layout.inspectorDidChange(isOpen: true)
+    // The rail gives its width to the column over the animation, and ends
+    // past the page's trailing edge.
+    let handOver = try await Self.columnWidths(in: host, until: 967)
+    #expect(handOver.last == 967)
+    if Self.animates { #expect(handOver.first != 967) }
+    #expect(try await Self.settles(host) { (Self.railLeading(in: host) ?? 0) >= 967 })
+    // The window has grown, and the pane narrows to stand beside the inspector.
+    layout.windowWidth = 1_320
+    for pane in [900, 800, 766] as [CGFloat] {
+      Self.setPaneWidth(pane, panel, host)
+      #expect(try await Self.settles(host) { Self.columnWidth(in: host) == pane })
+    }
+  }
+
+  @Test("A schedule that fits the rail only since the window grew moves there once the inspector has slid out")
+  func scheduleMovesToTheRailAfterTheInspectorHasClosed() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    func frame(split: CGFloat, workspace: CGFloat, inspector: CGFloat? = nil, end: CGFloat? = nil)
+      -> MainWindowLayout.WorkspaceSplitLayout
+    {
+      MainWindowLayout.WorkspaceSplitLayout(
+        width: split, dividerThickness: 1, workspaceWidth: workspace, inspectorWidth: inspector,
+        inspectorEndWidth: end)
+    }
+    // A window 1040 points wide leaves no room for the rail: the schedule
+    // stands in the column.
+    layout.windowWidth = 1_040
+    layout.workspaceSplitDidLayOut(frame(split: 807, workspace: 807), showsTask: false)
+    Self.setPaneWidth(807, panel, host)
+    #expect(try await Self.settles(host) {
+      Self.columnWidth(in: host) == 807 && Self.railLeading(in: host) == nil
+    })
+
+    // The window grows to 1320 points for the inspector, and stays that wide.
+    let task = try #require(store.today.tasks.first { $0.status.isActionable })
+    store.selectOnlyTodayTask(task.id)
+    layout.inspectorDidChange(isOpen: true)
+    layout.windowWidth = 1_320
+    layout.workspaceSplitDidLayOut(
+      frame(split: 1_087, workspace: 766, inspector: 320, end: 320), showsTask: true)
+    Self.setPaneWidth(766, panel, host)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == 766 })
+    #expect(Self.railLeading(in: host) == nil)
+
+    // While the inspector slides out the schedule stays in the column, which
+    // has the pane's full width from the first frame.
+    store.dismissOpenInspector()
+    layout.inspectorDidChange(isOpen: false)
+    #expect(try await Self.columnWidths(in: host, until: 1_087) == [1_087])
+    for (pane, inspector) in [(817, 270), (1_000, 87)] as [(CGFloat, CGFloat)] {
+      layout.workspaceSplitDidLayOut(
+        frame(split: 1_087, workspace: pane, inspector: inspector), showsTask: false)
+      Self.setPaneWidth(pane, panel, host)
+      #expect(Self.columnWidth(in: host) == 1_087, "pane at \(pane)")
+      #expect(Self.railLeading(in: host) == nil, "pane at \(pane)")
+    }
+
+    // With the inspector out of the way the page decides again: the window
+    // now fits the rail, which takes its width from the column.
+    layout.workspaceSplitDidLayOut(frame(split: 1_087, workspace: 1_087), showsTask: false)
+    Self.setPaneWidth(1_087, panel, host)
+    let beside = 1_087 - TodayPageMetrics.railMinWidth
+    let handOver = try await Self.columnWidths(in: host, until: beside)
+    #expect(handOver.last == beside)
+    if Self.animates { #expect(handOver.first != beside) }
+    #expect(try await Self.settles(host) { Self.railLeading(in: host) == beside })
+  }
+
+  @Test("The column has its full width from the closing's first frame to its last")
+  func columnKeepsOneWidthWhileTheInspectorCloses() async throws {
+    let (store, layout, host, panel, cleanUp) = try await makePage()
+    defer {
+      panel.contentView = nil
+      cleanUp()
+    }
+    let task = try #require(store.today.tasks.first { $0.status.isActionable })
+    store.selectOnlyTodayTask(task.id)
+    layout.inspectorDidChange(isOpen: true)
+    Self.setPaneWidth(Self.beside, panel, host)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: Self.beside, inspector: 440, end: 440), showsTask: true)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == Self.beside })
+
+    store.dismissOpenInspector()
+    layout.inspectorDidChange(isOpen: false)
+    let full = Self.split - Self.rail
+    let closing = try await Self.columnWidths(in: host, until: full)
+    #expect(closing == [full])
+    for (pane, inspector) in [(936, 270), (1_000, 206), (1_150, 56)] as [(CGFloat, CGFloat)] {
+      layout.workspaceSplitDidLayOut(
+        Self.frame(workspace: pane, inspector: inspector), showsTask: false)
+      Self.setPaneWidth(pane, panel, host)
+      #expect(host.frame.width == pane)
+      #expect(Self.columnWidth(in: host) == full, "pane at \(pane)")
+      // The rail returns where it stands beside the column.
+      #expect(Self.railLeading(in: host) == full, "pane at \(pane)")
+    }
+    // The pane filling the split view ends the slide, and the page follows
+    // its pane again.
+    Self.setPaneWidth(Self.split, panel, host)
+    layout.workspaceSplitDidLayOut(Self.frame(workspace: Self.split), showsTask: false)
+    Self.setPaneWidth(1_300, panel, host)
+    #expect(try await Self.settles(host) { Self.columnWidth(in: host) == 1_300 - Self.rail })
+  }
+}

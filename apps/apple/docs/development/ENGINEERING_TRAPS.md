@@ -252,7 +252,15 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   is laid out on every frame of the animation instead: an animation keyed to
   a value that changes in the same update reaches the column through its
   container, and a `.transaction` on the container that clears the animation
-  while the page has a frame keeps it out.
+  while the page has a frame keeps it out. Where Today's rail stays beside
+  the inspector, the rail's width follows the pane's on each frame instead,
+  and the `Layout` that places the column and the rail works it out from its
+  own bounds (`TodayPageLayout.railWidth(inRow:share:)`): a width that
+  changes on each frame, passed in as a view's input, builds that view's
+  body again on each frame. The page's body is then built once for the
+  slide; the rail's own content, whose grid reads its width, is laid out
+  again on the frames where its width changes, which are those where the
+  pane is narrower than the full column and the widest rail.
 - **The inspector's width at the end of its slide is read from the split
   view, not worked out.** The widths come from the AppKit split view that
   holds the workspace's pane and the inspector (`InspectorSplitObserver`).

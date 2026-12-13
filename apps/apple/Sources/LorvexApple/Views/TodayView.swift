@@ -20,12 +20,7 @@ struct TodayView: View {
   var body: some View {
     GeometryReader { geometry in
       let slideWidths = inspectorSlideWidths
-      // The schedule moves between the column and the rail once the
-      // inspector is out of the way, as a change of its own: during the
-      // slide the page is laid out once, without animation.
-      let resolved = pageLayout(
-        viewWidth: geometry.size.width,
-        keepsPlacement: inspectorIsPresented || slideWidths != nil)
+      let resolved = pageLayout(viewWidth: geometry.size.width, slideWidths: slideWidths)
       let layout = resolved ?? .columnOnly
       TodayPage(store: store, layout: layout, frame: pageFrame(for: layout, widths: slideWidths))
         // The store orders the arrow keys and range selection by the rows the
@@ -76,9 +71,18 @@ struct TodayView: View {
   /// A Today window of its own keeps the schedule in the column at any width:
   /// it has no inspector and no event sheet for a rail's blocks to open in.
   ///
-  /// - Parameter keepsPlacement: whether the schedule stays where it last
-  ///   stood, in the column or in the rail.
-  private func pageLayout(viewWidth: CGFloat, keepsPlacement: Bool) -> TodayPageLayout? {
+  /// The schedule stays where it last stood, in the column or in the rail,
+  /// while the inspector is on screen. It moves between the two once the
+  /// inspector is out of the way, as a change of its own: during the slide
+  /// the page is laid out once, without animation.
+  ///
+  /// - Parameters:
+  ///   - viewWidth: the width of the page's pane as laid out now.
+  ///   - slideWidths: the pane's widths at the two ends of the inspector's
+  ///     slide (``inspectorSlideWidths``).
+  private func pageLayout(
+    viewWidth: CGFloat, slideWidths: MainWindowLayout.WorkspaceWidths?
+  ) -> TodayPageLayout? {
     guard let windowLayout else { return .columnOnly }
     let inspectorOpen = inspectorIsPresented
     let areaWidth: CGFloat
@@ -91,9 +95,16 @@ struct TodayView: View {
     } else {
       return nil
     }
+    let widthBesideInspector =
+      inspectorOpen
+      ? windowLayout.workspaceWidthBesideInspector(
+        paneWidth: viewWidth,
+        showsTask: windowLayout.inspectorShowsTask(selected: store.mainInspectorShowsTask))
+      : slideWidths?.besideInspector
     return TodayPageLayout.resolve(
-      areaWidth: areaWidth, inspectorOpen: inspectorOpen,
-      keptPlacement: keepsPlacement ? placementBeforeInspector : nil)
+      areaWidth: areaWidth, widthBesideInspector: widthBesideInspector,
+      inspectorOpen: inspectorOpen,
+      keptPlacement: inspectorOpen || slideWidths != nil ? placementBeforeInspector : nil)
   }
 
   /// The widths of the page's pane at the two ends of the main window's
@@ -118,8 +129,8 @@ struct TodayView: View {
   private func pageFrame(
     for layout: TodayPageLayout, widths: MainWindowLayout.WorkspaceWidths?
   ) -> TodayPageFrame? {
-    guard let widths, let areaWidth = windowLayout?.detailAreaWidth else { return nil }
-    return TodayPageFrame.resolve(layout, areaWidth: areaWidth, widths: widths)
+    guard let widths else { return nil }
+    return TodayPageFrame.resolve(layout, widths: widths)
   }
 
   /// Today holds unfinished tasks, so there is something to suggest times for.
@@ -156,9 +167,7 @@ private struct TodayPage: View {
       }
       TimelineView(.everyMinute) { tick in
         let content = store.todayColumnContent(at: tick.date, placement: layout.schedulePlacement)
-        TodayPageRow(
-          frame: frame, railWidth: layout.railWidth, railShare: layout.showsRail ? 1 : 0
-        ) {
+        TodayPageRow(frame: frame, layout: layout, railShare: layout.showsRail ? 1 : 0) {
           VStack(spacing: 0) {
             ScrollViewReader { scroll in
               ScrollView {
@@ -232,17 +241,19 @@ private struct TodayPage: View {
 
   /// The day rail, with a divider on its leading edge.
   ///
-  /// While the inspector stands in the rail's place, the rail stays in the
-  /// view tree at its own width and the page's row places it off the page:
-  /// it is not drawn and takes no clicks, drops or keyboard focus, and its
-  /// time axis is where the person left it when the inspector closes.
+  /// It is `width` wide, or narrower, down to the rail's narrowest, where the
+  /// page's row gives it less beside an open inspector. While the inspector
+  /// stands in the rail's place, the rail stays in the view tree at its own
+  /// width and the page's row places it off the page: it is not drawn and
+  /// takes no clicks, drops or keyboard focus, and its time axis is where
+  /// the person left it when the inspector closes.
   ///
   /// The opacity has an animation of its own, so the rail fades under an
   /// inspector that slides over it while the row keeps it in place.
   private func rail(width: CGFloat) -> some View {
     let isShown = layout.showsRail
     return TodayDayRail(store: store)
-      .frame(width: width)
+      .frame(minWidth: TodayPageMetrics.railMinWidth, idealWidth: width, maxWidth: width)
       .overlay(alignment: .leading) {
         HStack(spacing: 0) {
           Divider()
@@ -297,6 +308,9 @@ private struct TodayPage: View {
 /// has the whole row and the rail stands past the row's trailing edge. The
 /// share of its width the rail takes animates between the two, so where the
 /// page follows its pane the column and the rail trade the width smoothly.
+/// Beside an open inspector the rail's width follows the row's, so the
+/// column keeps its full width as the inspector slides and as a rail the
+/// inspector takes the place of leaves (``TodayPageLayout/railWidth(inRow:share:)``).
 ///
 /// While the inspector slides between ends that are known, a frame
 /// (``TodayPageFrame``) gives the rail its place and the column its width,
@@ -306,8 +320,8 @@ private struct TodayPageRow: Layout {
   /// Where the column and the rail stand while the inspector slides; nil
   /// where the row divides its own width.
   let frame: TodayPageFrame?
-  /// The rail's width, or nil without a rail.
-  let railWidth: CGFloat?
+  /// The page's layout, which gives the rail its width.
+  let layout: TodayPageLayout
   /// How much of its width the rail takes from the row: all of it on screen
   /// (1), none where the inspector has taken its place (0).
   var railShare: CGFloat
@@ -326,7 +340,10 @@ private struct TodayPageRow: Layout {
   ) {
     guard let column = subviews.first else { return }
     let rail = subviews.dropFirst().first
-    let railLeading = rail.map { railLeading(of: $0, in: bounds) }
+    // A frame places the rail by the width it has without the inspector.
+    let railWidth =
+      frame == nil ? layout.railWidth(inRow: bounds.width, share: railShare) : layout.railWidth
+    let railLeading = rail.map { railLeading(of: $0, width: railWidth, in: bounds) }
     // A rail on its way out of the page fades over the column.
     let columnWidth = frame?.columnWidth ?? (railWidth == nil ? nil : railLeading) ?? bounds.width
     column.place(
@@ -339,7 +356,9 @@ private struct TodayPageRow: Layout {
     }
   }
 
-  private func railLeading(of rail: LayoutSubview, in bounds: CGRect) -> CGFloat {
+  private func railLeading(of rail: LayoutSubview, width railWidth: CGFloat?, in bounds: CGRect)
+    -> CGFloat
+  {
     // A rail on its way out of the page is still a subview after the layout
     // has lost its width, and fades where it stood.
     guard let railWidth else {

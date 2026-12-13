@@ -110,9 +110,12 @@ day, works through Today's list, and drives keyboard-first workflows.
   once the column has its 720 pt of text and its insets, between 320 and
   460 pt (`TodayPageLayout`). An all-day strip stands above the grid on a day
   with an all-day event. While the inspector is open it takes the rail's place
-  unless the window fits all three panes, so the column keeps its rows; the
-  rail returns scrolled to where the person left it when the inspector
-  closes. ✅
+  unless the pane beside it, at the inspector's own width (up to 500 pt for a
+  task), holds the column's full width and the narrowest rail, so the column
+  keeps its rows; the rail returns scrolled to where the person left it when
+  the inspector closes. Where the rail stays, it narrows as the inspector
+  slides in and widens as it slides out, and the column keeps its full width.
+  ✅
 - In a window too narrow for a 480 pt column beside the rail, the schedule
   stands in the column instead, under a "Schedule" label above the tasks
   without a time: events and timed tasks as rows in time order, a red line

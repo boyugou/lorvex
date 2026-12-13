@@ -49,6 +49,9 @@ struct TodayView: View {
       }
     }
     .lorvexOpenDestinationActivity(selection: .today, isActive: store.selection == .today)
+    // A completion keeps its row in place only while a Today page is on screen.
+    .onAppear { store.todayPageAppeared() }
+    .onDisappear { store.todayPageDisappeared() }
     .task {
       async let todaySchedule: Void = store.loadTodaySchedule()
       async let doneCount: Void = store.loadDoneTodayCount()

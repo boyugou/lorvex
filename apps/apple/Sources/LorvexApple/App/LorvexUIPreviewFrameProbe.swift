@@ -27,8 +27,9 @@
     ///   view's own toggle, the action the toolbar button sends.
     /// - `inspector`: opens the first task's inspector and closes it, four
     ///   times.
-    /// - `complete`: completes three tasks one after another, then reopens
-    ///   them.
+    /// - `complete`: completes three tasks one after another, 0.8 s apart,
+    ///   which on Today stay where they stand, shown done; then ends that hold
+    ///   the way its timer does (`leave`), and reopens the three.
     /// - `capture`: adds four tasks through the workspace's quick-add path.
     static var frameProbeRequest: (scenario: String, workspace: SidebarSelection)? {
       let arguments = CommandLine.arguments
@@ -222,6 +223,12 @@
       for (index, task) in tasks.enumerated() {
         probe.mark("complete.\(index + 1)")
         await store.toggleTaskCompletion(task)
+        // Past the step's window, within the hold, which each completion restarts.
+        await pause(0.8)
+      }
+      if !store.todayStorage.completionHold.isEmpty {
+        probe.mark("leave")
+        store.releaseTodayCompletionHold()
         await pause(1)
       }
       for (index, task) in tasks.enumerated() {

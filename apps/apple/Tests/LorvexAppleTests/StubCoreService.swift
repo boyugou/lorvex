@@ -162,6 +162,10 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   /// Optional async barrier invoked inside `completeTask` before the
   /// delegated write.
   var completeTaskGate: (@Sendable () async -> Void)?
+  /// Thrown by `completeTask` after the gate, in place of the write.
+  var completeTaskError: (any Error)?
+  /// Thrown by `batchCompleteTasks` before it writes anything.
+  var batchCompleteTasksError: (any Error)?
   var batchCompleteTaskCallCount = 0
   var batchTaskDelayNanoseconds: UInt64 = 0
   var setTaskRecurrenceCallCount = 0

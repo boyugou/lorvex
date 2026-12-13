@@ -67,7 +67,7 @@ struct TodayScheduleSection: View {
     case .task(let task):
       let isRunning = task.status.isActionable && Self.contains(row, nowMinutes)
       TodayTaskRow(
-        task: task, store: store, isBlocked: store.isBlocked(task),
+        task: task, store: store, isBlocked: task.status.isActive && store.isBlocked(task),
         timeLabel: timeLabel(row, isRunning: isRunning),
         timeIsRunning: isRunning,
         chips: items[task.id].map(TodayColumn.chips(for:)) ?? [],

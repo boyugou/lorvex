@@ -117,43 +117,63 @@ extension AppStore {
     await completeTask(id: id, undoManager: undoManager)
   }
 
-  /// Complete the task `id` from a control that names it (the selected task's
-  /// action, a review page's row), without changing `selectedTaskID`. Plays
-  /// completion feedback and registers a ⌘Z reopen.
+  /// Complete the task `id` from a control that names it (a row's circle, the
+  /// selected task's action, a review page's row), without changing
+  /// `selectedTaskID`. Plays completion feedback and registers a ⌘Z reopen.
+  ///
+  /// While Today is on screen the task's row shows it done at once and
+  /// stays where it stands (``holdTodayCompletions(_:)``): the feedback and
+  /// the undo come with that change, and the undo waits for the write.
+  /// Otherwise both follow the write.
   func completeTask(id: LorvexTask.ID, undoManager: UndoManager? = nil) async {
-    do {
-      let updatedToday = try await core.completeTask(id: id)
+    let held = holdTodayCompletions([id])
+    if held {
       feedbackProvider.playFeedback(.taskCompleted)
+      registerReopenUndo(id: id, undoManager: undoManager, actionName: TaskCommand.complete.title)
+    }
+    var wrote = false
+    await perform {
+      let updatedToday = try await writeCompletion(of: [id]) { [self] in
+        try await core.completeTask(id: id)
+      }
+      wrote = true
+      if !held {
+        feedbackProvider.playFeedback(.taskCompleted)
+        registerReopenUndo(id: id, undoManager: undoManager, actionName: TaskCommand.complete.title)
+      }
       lorvexAnimated(LorvexDesign.Motion.standard) {
         today = updatedToday
       }
+      if held { finishTodayCompletionWrites([id], succeeded: true) }
       try await afterSelectedTaskMutation()
-      registerReopenUndo(id: id, undoManager: undoManager, actionName: TaskCommand.complete.title)
-    } catch {
-      await presentUserFacingError(error)
+      syncSelectedTaskDraft()
     }
+    if held, !wrote { finishTodayCompletionWrites([id], succeeded: false) }
   }
 
   /// Toggle a specific task's completion from a list row's leading circle.
   /// Does not change `selectedTaskID`, so checking a task off never opens its
-  /// detail inspector. Completing plays feedback and registers a ⌘Z reopen;
-  /// cancelled tasks are inert.
+  /// detail inspector. Completing is ``completeTask(id:undoManager:)``.
+  /// Reopening waits for a completion of the task still being written, and a
+  /// row Today holds shows the task open where it stands; cancelled tasks
+  /// are inert.
   func toggleTaskCompletion(_ task: LorvexTask, undoManager: UndoManager? = nil) async {
     // A cancelled task is inert here, and a parked Someday task is activated via
     // its own action — neither participates in the complete/reopen toggle.
     guard task.status != .cancelled, task.status != .someday else { return }
+    guard task.status == .completed else {
+      await completeTask(id: task.id, undoManager: undoManager)
+      return
+    }
+    await waitForCompletionWrites(of: [task.id])
     await perform {
-      let updatedToday: TodaySnapshot
-      if task.status == .completed {
-        updatedToday = try await core.reopenTask(id: task.id)
-        feedbackProvider.playFeedback(.taskReopened)
-      } else {
-        updatedToday = try await core.completeTask(id: task.id)
-        feedbackProvider.playFeedback(.taskCompleted)
-        registerReopenUndo(id: task.id, undoManager: undoManager, actionName: TaskCommand.complete.title)
-      }
+      // A completion that failed since the row drew the task done left it
+      // open or started, and a reopen would turn a started task back to open.
+      guard try await !core.loadTask(id: task.id).status.isActionable else { return }
+      let updatedToday = try await core.reopenTask(id: task.id)
+      feedbackProvider.playFeedback(.taskReopened)
       lorvexAnimated(LorvexDesign.Motion.standard) {
-        today = updatedToday
+        adoptReopenedDay(updatedToday, reopened: [task.id])
       }
       try await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
@@ -191,20 +211,32 @@ extension AppStore {
   }
 
   /// Reopens `id` (the inverse of complete/cancel) without disturbing the
-  /// current selection — used by the registered undo action.
+  /// current selection — used by the registered undo action. It waits for a
+  /// completion of the task still being written, and leaves a task that is
+  /// not finished as it is: an undo registered as a completion was asked for
+  /// outlives a write that failed.
   func reopenTaskForUndo(_ id: LorvexTask.ID) async {
+    await waitForCompletionWrites(of: [id])
     await perform {
-      today = try await core.reopenTask(id: id)
+      guard try await core.loadTask(id: id).status.isResolved else { return }
+      let updatedToday = try await core.reopenTask(id: id)
+      adoptReopenedDay(updatedToday, reopened: [id])
       try await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }
 
-  /// Reopens every task in `ids` in one core call, the inverse of a batch
-  /// completion. A task that is no longer finished is skipped by the core.
+  /// Reopens those of `ids` that are still finished in one core call, the
+  /// inverse of a batch completion. It waits for a completion of them still
+  /// being written, and leaves a task that is not finished as it is: an undo
+  /// registered as a batch completion was asked for outlives a write that
+  /// failed.
   func reopenTasksForUndo(_ ids: [LorvexTask.ID]) async {
+    await waitForCompletionWrites(of: ids)
     await perform {
-      today = try await core.batchReopenTasks(ids: ids).snapshot
+      let finished = try await finishedTaskIDs(ids)
+      guard !finished.isEmpty else { return }
+      adoptReopenedDay(try await core.batchReopenTasks(ids: finished).snapshot, reopened: finished)
       try await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
@@ -333,11 +365,15 @@ extension AppStore {
     // all `reopenTask` needs.
     guard let id = selectedTaskID else { return }
     let detail = taskDetailReloadSnapshot()
+    await waitForCompletionWrites(of: [id])
     await perform {
+      // A completion that failed since the row drew the task done left it
+      // open or started, and a reopen would turn a started task back to open.
+      guard try await !core.loadTask(id: id).status.isActionable else { return }
       let updatedToday = try await core.reopenTask(id: id)
       feedbackProvider.playFeedback(.taskReopened)
       lorvexAnimated(LorvexDesign.Motion.standard) {
-        today = updatedToday
+        adoptReopenedDay(updatedToday, reopened: [id])
       }
       try await refreshListSurfaces()
       await reloadTaskWorkspaceIfLoaded()

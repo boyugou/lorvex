@@ -2,7 +2,10 @@
   import LorvexCore
 
   extension LorvexUIPreview {
-    /// The complete featured card and the ordinary task row in their selected states.
+    /// The complete featured card and the ordinary task row in their selected
+    /// states, then the first task row just completed: held in place, done,
+    /// before it moves to Done. The completed task is reopened afterwards, so
+    /// later stops see the same day.
     @MainActor
     static func emitTodaySelectionStops(store: AppStore) async {
       if let featured = store.todayColumnContent.featured {
@@ -16,6 +19,18 @@
         try? await Task.sleep(for: .seconds(1))
         await emitStop("today-row-selected")
         store.setTodaySelection([])
+      }
+      if let task = store.todayColumnContent.listItems.first(where: { $0.task.status.isActive })?.task {
+        // A long hold, so the capture is taken while the row stands done.
+        let duration = store.todayStorage.completionHoldDuration
+        store.todayStorage.completionHoldDuration = .seconds(60)
+        await store.toggleTaskCompletion(task)
+        try? await Task.sleep(for: .seconds(1))
+        await emitStop("today-row-completed")
+        if let held = store.todayOrderedTasks.first(where: { $0.id == task.id }) {
+          await store.toggleTaskCompletion(held)
+        }
+        store.todayStorage.completionHoldDuration = duration
       }
     }
 

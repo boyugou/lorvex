@@ -337,7 +337,9 @@ AppKit-backed views. `script/widget_gallery_macos.sh <outdir>` renders the Mac
 widgets offscreen in light and dark.
 
 The Today tour also captures `today-featured-selected` (when a featured task
-exists) and `today-row-selected` after the event stop. Use a
+exists), `today-row-selected`, and `today-row-completed` (the first task row
+just completed, held in place before it moves to Done) after the event stop.
+Use a
 `1000x600` window to include the in-column schedule and its event selection.
 
 For actual keyboard focus, run the isolated offscreen-window test with

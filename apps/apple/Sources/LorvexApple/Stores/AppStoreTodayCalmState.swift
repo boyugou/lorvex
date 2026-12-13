@@ -68,11 +68,19 @@ extension AppStore {
 
   /// ``calmToday`` with the clock at `nowMinutes`, so a caller that reads the
   /// clock once builds the page and the rest of the day at the same minute.
-  func calmToday(nowMinutes: Int?, events: [CalendarTimelineEvent]? = nil, now: Date = Date()) -> LorvexCalmToday {
-    LorvexCalmToday.build(
-      tasks: today.tasks,
+  /// With a `hold`, the day is worked out with each held task as it was when
+  /// it was completed, unfinished and in its place, as Today's column shows
+  /// it while the hold lasts (``TodayCompletionHold``).
+  func calmToday(
+    nowMinutes: Int?, events: [CalendarTimelineEvent]? = nil, now: Date = Date(),
+    hold: TodayCompletionHold = TodayCompletionHold()
+  ) -> LorvexCalmToday {
+    let held = hold.ids
+    let doneHeld = held.isEmpty ? 0 : doneTodayTasks.count { held.contains($0.id) }
+    return LorvexCalmToday.build(
+      tasks: hold.tasksAsCompleted(today.tasks),
       events: events ?? todayScheduleEvents,
-      doneToday: doneTodayCount,
+      doneToday: doneTodayCount - doneHeld,
       nowMinutes: nowMinutes,
       logicalDay: logicalTodayDateString,
       workingHours: workdayWindow, now: now)

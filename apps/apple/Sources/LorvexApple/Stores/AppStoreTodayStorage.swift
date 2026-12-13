@@ -32,6 +32,24 @@ final class AppStoreTodayStorage {
   /// Where the window showing Today draws the day's schedule. A fact about
   /// the window's width rather than the day's data, so ``reset()`` keeps it.
   var schedulePlacement: TodaySchedulePlacement = .inColumn
+  /// The rows a completion made on Today keeps in place until they move to
+  /// Done together (``TodayCompletionHold``). A new product day ends it.
+  var completionHold = TodayCompletionHold()
+  /// How long held rows stay after the latest completion, and after every
+  /// held write has returned; nil holds no row, so a completion moves its row
+  /// to Done as soon as its write returns.
+  @ObservationIgnored var completionHoldDuration: Duration? = TodayCompletionHold.standardDuration
+  /// When the latest row was held.
+  @ObservationIgnored var completionHoldStarted: ContinuousClock.Instant?
+  /// The wait that ends the hold once its time is up.
+  @ObservationIgnored var completionHoldRelease: Task<Void, Never>?
+  /// A wait that ends when each task's completion write returns, held while
+  /// the write runs, so a reopen or an undo of that task waits for the write
+  /// it follows.
+  @ObservationIgnored var completionWrites: [LorvexTask.ID: Task<Void, Never>] = [:]
+  /// How many Today pages show this store's day on screen. A completion
+  /// holds its row only while one does.
+  @ObservationIgnored var todayPagesOnScreen = 0
 
   /// Replaces ``today`` when `snapshot` shows something different. A snapshot
   /// that differs from the one held only in `localChangeSequence` is not
@@ -44,12 +62,23 @@ final class AppStoreTodayStorage {
     held.localChangeSequence = snapshot.localChangeSequence
     guard held != snapshot else { return }
     today = snapshot
-    if logicalDay != snapshot.logicalDay { logicalDay = snapshot.logicalDay }
+    if logicalDay != snapshot.logicalDay {
+      logicalDay = snapshot.logicalDay
+      endCompletionHold()
+    }
     if timezone != snapshot.timezone { timezone = snapshot.timezone }
+  }
+
+  /// Ends the completion hold at once, without the move to Done animating.
+  func endCompletionHold() {
+    completionHoldRelease?.cancel()
+    completionHoldRelease = nil
+    if !completionHold.isEmpty { completionHold = TodayCompletionHold() }
   }
 
   func reset() {
     adopt(.empty)
+    endCompletionHold()
     proposedDayTimes = nil
     selectedTaskIDs.removeAll()
     doneTodayCount = 0

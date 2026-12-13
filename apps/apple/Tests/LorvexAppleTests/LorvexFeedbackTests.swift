@@ -150,6 +150,37 @@ func reopenSelectedTaskEmitsTaskReopenedFeedback() async throws {
 
 @MainActor
 @Test
+func reopeningFromARowsCircleEmitsTaskReopenedFeedback() async throws {
+  // A finished row's circle reopens the task with the same feedback as the
+  // detail's Reopen, both while Today holds the row in place and once the
+  // row is in Done.
+  let feedback = RecordingFeedbackProvider()
+  let (defaults, suiteName) = makeIsolatedDefaults("circleReopenFeedback")
+  defer { defaults.removePersistentDomain(forName: suiteName) }
+  let store = try await makeStore(feedback: feedback, defaults: defaults)
+  store.selection = .today
+  store.todayPageAppeared()
+  await store.refresh()
+  let tasks = Array(store.todayColumnContent.listItems.map(\.task).filter(\.status.isActive).prefix(2))
+  try #require(tasks.count == 2)
+
+  await store.toggleTaskCompletion(tasks[0])
+  #expect(feedback.recorded.contains(.taskCompleted))
+  let held = try #require(store.todayColumnContent.listItems.first { $0.id == tasks[0].id }?.task)
+  #expect(held.status == .completed)
+  await store.toggleTaskCompletion(held)
+  #expect(feedback.recorded.filter { $0 == .taskReopened }.count == 1)
+
+  await store.toggleTaskCompletion(tasks[1])
+  store.releaseTodayCompletionHold(animated: false)
+  await store.loadDoneTodayCount()
+  let done = try #require(store.todayColumnContent.doneListTasks.first { $0.id == tasks[1].id })
+  await store.toggleTaskCompletion(done)
+  #expect(feedback.recorded.filter { $0 == .taskReopened }.count == 2)
+}
+
+@MainActor
+@Test
 func createTaskEmitsCaptureSubmittedFeedback() async throws {
   let feedback = RecordingFeedbackProvider()
   let (defaults, suiteName) = makeIsolatedDefaults("createFeedback")

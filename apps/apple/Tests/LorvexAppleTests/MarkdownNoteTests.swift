@@ -245,3 +245,16 @@ func markdownExcerptUsesReadableTextAndStopsAtItsLimit() {
     let longNote = MarkdownNote(String(repeating: "字", count: 500))
     #expect(longNote.excerpt == String(repeating: "字", count: 220) + "…")
 }
+
+@Test func pastedWebLinksInAssistantProseRespectMarkdownBoundaries() {
+    let source = """
+    **See https://example.com/a?b=2&c=3** and `https://code.example.com`.
+    [https://label.example.com](https://destination.example.com)
+    [https://blocked.example.com](file:///tmp/example)
+    """
+    let text = MarkdownInline.attributedString(source)
+    #expect(text.runs.compactMap { $0.link?.absoluteString } == [
+        "https://example.com/a?b=2&c=3", "https://destination.example.com",
+    ])
+    #expect(text.runs.first { $0.link != nil }?.inlinePresentationIntent == .stronglyEmphasized)
+}

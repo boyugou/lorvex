@@ -194,6 +194,7 @@ private struct TaskDetailNotesPanel: View {
       minHeight: editorMinHeight,
       fontSize: 14,
       growsWithContent: true,
+      linksWebAddresses: true,
       onFocusChange: { writing = $0 }
     )
     .padding(.horizontal, LorvexDesign.Spacing.s)

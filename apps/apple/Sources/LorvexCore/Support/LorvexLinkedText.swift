@@ -27,10 +27,33 @@ public enum LorvexLinkedText {
 }
 
 extension LorvexLinkedText {
+  /// In task prose only a written web address should start a browser.
+  /// Never infer a link from a filename, an email or a custom URL scheme.
+  public static func webLinks(in text: String) -> [(range: NSRange, url: URL)] {
+    guard text.contains("://") else { return [] }
+    return matches(in: text).compactMap { match in
+      guard let url = match.url, let scheme = url.scheme?.lowercased(),
+        scheme == "https" || scheme == "http", url.host?.isEmpty == false,
+        url.user == nil, url.password == nil,
+        let range = Range(match.range, in: text),
+        text[range].prefix(scheme.count + 3).lowercased() == scheme + "://"
+      else { return nil }
+      return (match.range, url)
+    }
+  }
+
+  public static func webAttributed(_ text: String) -> AttributedString {
+    var result = AttributedString(text)
+    for (range, url) in webLinks(in: text) {
+      if let target = Range(range, in: result) { result[target].link = url }
+    }
+    return result
+  }
+
+  private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
   fileprivate static func matches(in text: String) -> [NSTextCheckingResult] {
-    guard !text.isEmpty,
-      let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
-    else { return [] }
+    guard !text.isEmpty, let detector else { return [] }
     return detector.matches(in: text, range: NSRange(text.startIndex..., in: text))
   }
 }

@@ -1,20 +1,21 @@
-/// Holds a daily-review read or write until released, so a test can act while
-/// a save or a load is in flight. Install it through
-/// `StubCoreService.upsertDailyReviewGate` or `loadDailyReviewGate`:
-/// `waitUntilHeld()` returns once the operation reached the gate, and
-/// `release()` lets it finish.
+/// Holds core reads or writes until released, so a test can act while they
+/// are in flight. Install it through a `StubCoreService` gate, such as
+/// `upsertDailyReviewGate`, `loadDailyReviewGate` or `completeTaskGate`:
+/// `waitUntilHeld()` returns once an operation reached the gate, and
+/// `release()` lets every operation held there finish, and any that reach it
+/// later pass straight through.
 actor ReviewGate {
   private var held = false
   private var released = false
   private var heldContinuation: CheckedContinuation<Void, Never>?
-  private var releaseContinuation: CheckedContinuation<Void, Never>?
+  private var releaseContinuations: [CheckedContinuation<Void, Never>] = []
 
   func hold() async {
     held = true
     heldContinuation?.resume()
     heldContinuation = nil
     if !released {
-      await withCheckedContinuation { releaseContinuation = $0 }
+      await withCheckedContinuation { releaseContinuations.append($0) }
     }
   }
 
@@ -25,7 +26,7 @@ actor ReviewGate {
 
   func release() {
     released = true
-    releaseContinuation?.resume()
-    releaseContinuation = nil
+    for continuation in releaseContinuations { continuation.resume() }
+    releaseContinuations = []
   }
 }

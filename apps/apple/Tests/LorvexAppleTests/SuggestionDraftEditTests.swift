@@ -42,7 +42,8 @@ struct SuggestionDraftEditTests {
     let result = try await app.resolveTaskSuggestion(id: card.id, decision: .edited(proposal))
     let saved = try #require(result)
     #expect(saved.notes == proposal.draft.notes)
-    #expect(saved.recurrence == proposal.draft.recurrence)
+    // The store materializes the default weekly interval when saving.
+    #expect(saved.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["WE"]))
     #expect(try await app.loadTask(id: saved.id).checklistItems.map(\.text) == ["Print", "Share"])
   }
 

@@ -58,15 +58,21 @@ struct MobileListScopeChrome: ViewModifier {
   private func actionsMenu(_ list: LorvexList) -> some View {
     Menu {
       if !isSearching {
+        // Some menu presentations omit inline picker headings. Each choice
+        // should still be clear next to the actions that edit this list.
         Picker(
           String(localized: "tasks.list.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: MobileL10n.bundle),
           selection: Binding(
             get: { store.listOrdering[list.id] },
             set: { store.listOrdering[list.id] = $0 })
         ) {
-          Text(String(localized: "task_edit.date", defaultValue: "Date", table: "Localizable", bundle: MobileL10n.bundle))
+          Text(String(
+            localized: "tasks.list.sort_by_date", defaultValue: "Sort by Date",
+            table: "Localizable", bundle: MobileL10n.bundle))
             .tag(TaskListOrdering.Order.date)
-          Text(String(localized: "tasks.scope.priority", defaultValue: "Priority", table: "Localizable", bundle: MobileL10n.bundle))
+          Text(String(
+            localized: "tasks.list.sort_by_priority", defaultValue: "Sort by Priority",
+            table: "Localizable", bundle: MobileL10n.bundle))
             .tag(TaskListOrdering.Order.priority)
         }
         .pickerStyle(.inline)

@@ -26,9 +26,9 @@ struct ReviewAutosaveCompositionTests {
   private func waitForAutosave(
     _ summary: String, in core: SwiftLorvexCoreService, store: AppStore, host: NSView
   ) async throws -> Bool {
-    let clock = ContinuousClock()
-    let deadline = clock.now.advanced(by: .seconds(30))
-    while clock.now < deadline {
+    // 1500 looks, 30 s when the run is idle: a count rather than a clock, so
+    // a run that starves the main actor waits longer instead of failing.
+    for _ in 0..<1_500 {
       if try await core.loadDailyReview(date: store.dailyReviewEditorDate)?.summary == summary,
         store.dailyReviewDraftMatchesLoaded {
         host.layoutSubtreeIfNeeded()

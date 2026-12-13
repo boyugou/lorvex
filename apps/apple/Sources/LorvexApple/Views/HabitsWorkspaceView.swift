@@ -35,7 +35,7 @@ struct HabitsWorkspaceView: View {
       HabitsWorkspaceHeader(stats: HabitCatalogProgress(habits: habits))
       Divider()
 
-      ScrollView {
+      LorvexScrollView {
         WorkspaceDashboardLane {
           // Group the board by cadence (Daily / Weekly / Monthly) once more than
           // one cadence is present, so it scans by rhythm; a single-cadence board

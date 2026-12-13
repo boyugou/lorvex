@@ -114,7 +114,7 @@ struct CommandPaletteView: View {
       flat.enumerated().map { (offset, result) in (result.id, offset) },
       uniquingKeysWith: { first, _ in first })
     return ScrollViewReader { proxy in
-      ScrollView {
+      LorvexScrollView {
         LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           if let searchError {
             errorBanner(searchError)

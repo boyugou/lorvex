@@ -61,7 +61,7 @@ struct ReviewJournalBrowser: View {
   }
 
   private var results: some View {
-    ScrollView {
+    LorvexScrollView {
       VStack(alignment: .leading, spacing: 0) {
         Label(Self.resultsTitle, systemImage: "text.magnifyingglass")
           .font(LorvexDesign.Typography.primaryEmphasis)

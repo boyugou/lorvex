@@ -11,7 +11,7 @@ struct PrivacyPolicyView: View {
 
   var body: some View {
     NavigationStack {
-      ScrollView {
+      LorvexScrollView {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
           fullPolicyLink
           Text(PrivacyPolicySummary.text)

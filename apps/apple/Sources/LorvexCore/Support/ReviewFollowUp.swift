@@ -138,7 +138,7 @@ struct ReviewFollowUpSheet: View {
     #if os(macOS)
       editor.frame(width: 390)
     #else
-      ScrollView { editor }
+      LorvexScrollView { editor }
         .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
     #endif
@@ -150,7 +150,7 @@ struct ReviewFollowUpSheet: View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(dayLabel).font(.subheadline).foregroundStyle(.secondary)
         #if os(macOS)
-          ScrollView {
+          LorvexScrollView {
             Text(userContent: blocker.text)
               .frame(maxWidth: .infinity, alignment: .leading)
           }

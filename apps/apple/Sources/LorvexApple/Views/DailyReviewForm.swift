@@ -36,7 +36,7 @@ struct DailyReviewForm: View {
       let layout = wide
         ? AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.xl))
         : AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xl))
-      ScrollView {
+      LorvexScrollView {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
           header
           Divider()

@@ -121,7 +121,7 @@ struct CalendarPlanRail: View {
   }
 
   private func list(_ tasks: [LorvexTask]) -> some View {
-    ScrollView {
+    LorvexScrollView {
       LazyVStack(alignment: .leading, spacing: 0) {
         Text(CalendarPlanRailCopy.hint)
           .font(LorvexDesign.Typography.tertiaryText)

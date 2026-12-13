@@ -21,6 +21,12 @@ RULES = [
     # the sheet traps. Sheets unwrap through Binding(unwrapping:) (MobileOptionalBinding.swift),
     # which answers late reads and ignores late writes.
     ('absent', ('dir', 'Sources', True), 'Binding($'),
+    # A scroll view of the Mac app or the shared views is a LorvexScrollView,
+    # whose always-shown scroll bar draws no opaque track over the page.
+    ('absent_except', ('dir', 'Sources/LorvexApple', True), ' ScrollView {', []),
+    ('absent_except', ('dir', 'Sources/LorvexApple', True), ' ScrollView(', []),
+    ('absent_except', ('dir', 'Sources/LorvexCore', True), ' ScrollView {', ['Sources/LorvexCore/Support/LorvexScrollView.swift']),
+    ('absent_except', ('dir', 'Sources/LorvexCore', True), ' ScrollView(', ['Sources/LorvexCore/Support/LorvexScrollView.swift']),
     # --- mobileWorkspaceLoadingStatesDoNotReuseEmptyStates ---
     ('contains', ('file', 'Sources/LorvexMobile/MobileStoreTasksHomeView.swift'), 'MobileSkeletonRows'),
     ('contains', ('file', 'Sources/LorvexMobile/MobileStoreHabitsView.swift'), 'MobileSkeletonRows'),

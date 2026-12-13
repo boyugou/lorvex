@@ -11,7 +11,7 @@ struct AcknowledgmentsView: View {
 
   var body: some View {
     NavigationStack {
-      ScrollView {
+      LorvexScrollView {
         Text(ThirdPartyAcknowledgments.text)
           .font(.system(.footnote, design: .monospaced))
           .textSelection(.enabled)

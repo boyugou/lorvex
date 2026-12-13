@@ -46,7 +46,7 @@ struct CalendarEventSheet: View {
       header
         .padding(LorvexDesign.Spacing.l)
       Divider()
-      ScrollView {
+      LorvexScrollView {
         CalendarEventFormFields(store: store, idPrefix: idPrefix)
           .padding(LorvexDesign.Spacing.l)
       }

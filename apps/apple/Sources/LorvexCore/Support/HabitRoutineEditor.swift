@@ -48,7 +48,7 @@
           Text(RoutineCopy.sameTime).foregroundStyle(.secondary)
         }
         Divider()
-        ScrollView {
+        LorvexScrollView {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
             let chosen = selected
             ForEach(chosen) { habit in

@@ -260,7 +260,7 @@ struct WorkspaceReviewList<Content: View>: View {
 
   var body: some View {
     ScrollViewReader { proxy in
-      ScrollView {
+      LorvexScrollView {
         WorkspaceTaskColumn {
           LazyVStack(alignment: .leading, spacing: 0) {
             content()

@@ -195,7 +195,7 @@ private struct TodayPage: View {
         TodayPageRow(frame: frame, layout: layout, railShare: layout.showsRail ? 1 : 0) {
           VStack(spacing: 0) {
             ScrollViewReader { scroll in
-              ScrollView {
+              LorvexScrollView {
                 mainColumn(content)
               }
               .workspaceTaskArrowKeyNavigation(

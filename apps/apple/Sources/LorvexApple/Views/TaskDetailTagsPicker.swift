@@ -46,7 +46,7 @@ struct TaskDetailTagsPicker: View {
           .accessibilityIdentifier("task.detail.tags.empty")
       } else {
         ScrollViewReader { proxy in
-          ScrollView {
+          LorvexScrollView {
             VStack(spacing: 0) {
               ForEach(Array(rows.enumerated()), id: \.element) { index, row in
                 rowView(row, index: index)

@@ -60,7 +60,7 @@ struct TaskSuggestionsReview: View {
         Divider()
       }
       ScrollViewReader { proxy in
-        ScrollView {
+        LorvexScrollView {
           VStack(alignment: .leading, spacing: 0) {
             if !busy {
               ForEach(staleIDs, id: \.self) { id in

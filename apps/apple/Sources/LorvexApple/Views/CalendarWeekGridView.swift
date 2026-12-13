@@ -194,7 +194,7 @@ struct CalendarWeekGridView: View {
         allDayStrip(columns)
         Divider()
       }
-      ScrollView {
+      LorvexScrollView {
         HStack(alignment: .top, spacing: 0) {
           hourGutter()
           ForEach(Array(columns.enumerated()), id: \.element.id) { index, day in

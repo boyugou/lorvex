@@ -33,7 +33,7 @@ struct AssistantTaskEdits: View {
       Divider()
       Group {
         if let entries, !entries.isEmpty {
-          ScrollView {
+          LorvexScrollView {
             VStack(alignment: .leading, spacing: 0) {
               ForEach(entries) { entry in
                 if entry.id != entries.first?.id { Divider() }

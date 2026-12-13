@@ -80,7 +80,7 @@ struct LorvexAppearancePicker: View {
           .fill(Color.secondary.opacity(0.10))
       )
 
-      ScrollView {
+      LorvexScrollView {
         LazyVGrid(columns: columns, spacing: LorvexDesign.Spacing.s) {
           iconButton(name: nil)
           ForEach(displayedIcons, id: \.self) { name in

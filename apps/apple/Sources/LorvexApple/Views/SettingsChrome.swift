@@ -77,6 +77,7 @@ struct SettingsSidebar: View {
         Section {
           ForEach(group.categories) { category in
             SettingsSidebarRow(category: category)
+              .background { LorvexScrollerAnchor.view }
               .tag(category)
               .accessibilityIdentifier("settings.sidebar.\(category.rawValue)")
           }

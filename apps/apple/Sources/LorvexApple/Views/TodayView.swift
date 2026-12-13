@@ -13,9 +13,10 @@ struct TodayView: View {
   /// with the inspector's share included; nil in a Today window of its own.
   @Environment(MainWindowLayout.self) private var windowLayout: MainWindowLayout?
   @Environment(\.controlActiveState) private var controlActiveState
-  /// The placement the page last had, which it keeps while the inspector is
-  /// open and while it slides out (``TodayPageLayout``).
-  @State private var placementBeforeInspector: TodaySchedulePlacement?
+  /// Where the schedule stood in the page's last layout at rest, which the
+  /// page keeps while the inspector is open and while it slides out
+  /// (``TodayPlacementAtRest``).
+  @State private var placementAtRest = TodayPlacementAtRest()
 
   var body: some View {
     GeometryReader { geometry in
@@ -27,7 +28,6 @@ struct TodayView: View {
         // column draws, which depend on where the schedule stands.
         .onChange(of: resolved?.schedulePlacement, initial: true) { _, placement in
           guard let placement else { return }
-          placementBeforeInspector = placement
           store.todaySchedulePlacement = placement
         }
         // Today can be open in the main window and in a window of its own,
@@ -101,10 +101,15 @@ struct TodayView: View {
         paneWidth: viewWidth,
         showsTask: windowLayout.inspectorShowsTask(selected: store.mainInspectorShowsTask))
       : slideWidths?.besideInspector
-    return TodayPageLayout.resolve(
+    let atRest = !inspectorOpen && slideWidths == nil
+    let layout = TodayPageLayout.resolve(
       areaWidth: areaWidth, widthBesideInspector: widthBesideInspector,
       inspectorOpen: inspectorOpen,
-      keptPlacement: inspectorOpen || slideWidths != nil ? placementBeforeInspector : nil)
+      keptPlacement: atRest ? nil : placementAtRest.placement)
+    if atRest || placementAtRest.placement == nil {
+      placementAtRest.placement = layout.schedulePlacement
+    }
+    return layout
   }
 
   /// The widths of the page's pane at the two ends of the main window's
@@ -144,6 +149,23 @@ struct TodayView: View {
       $0.status.isActionable && $0.time(on: store.logicalTodayDateString) != nil
     }
   }
+}
+
+/// Where Today's schedule stood in the page's last layout at rest, which the
+/// page keeps while the main window's inspector is open and while it slides
+/// out.
+///
+/// A layout is at rest when the inspector is closed and not sliding between
+/// two known widths; a slide whose end widths are unknown is laid out as at
+/// rest. A page first laid out with the inspector open has no layout at rest
+/// to keep, and records where that first layout put the schedule.
+///
+/// It is a reference held in the view's state, so what a layout records holds
+/// for the very next layout, even one in the same main-actor turn, and
+/// recording it lays nothing out again.
+@MainActor
+private final class TodayPlacementAtRest {
+  var placement: TodaySchedulePlacement?
 }
 
 /// Today's page drawn for one layout: the selection bar, the column, and the

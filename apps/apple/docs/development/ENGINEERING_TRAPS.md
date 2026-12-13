@@ -268,6 +268,43 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   its runs with a container, never without, so run it several times
   (`LORVEX_TEST_WORKSPACE_TOOLBAR=1`) before trusting a change to what the
   pane holds; one pass shows nothing.
+- **Do not give each workspace a hosting view of its own.** Keeping a
+  visited workspace alive in its own `NSHostingView`, out of the window while
+  another shows, does not make returning to it cheap: the page is laid out
+  again and most of it is evaluated again. The first stretch of main-thread
+  work on a return was 43 percent shorter than building the page for Today,
+  12 to 22 percent shorter for four other workspaces and no shorter for
+  Memory (`ROADMAP.md` has the figures). The
+  nested view is also outside the scene. It has no undo manager and no
+  working `openWindow` action, it learns its safe area a layout pass late,
+  its `@AppStorage` reads the standard defaults, and copying the whole
+  environment into it dims views that should not be dimmed. And several
+  hosting views that read one `@Observable`
+  store can leave a root view on old state: a write then sometimes runs a
+  root's `body` from inside the property's `willSet`
+  (`ObservationCenter.invalidate`, `GraphHost.asyncTransaction`,
+  `GraphHost.flushTransactions`), before the value is stored. That body reads
+  the old value, the observation it registers no longer sees the write, and
+  the view shows the old state until something else it reads changes. It
+  was seen on `ContentView` and on the window's toolbar when the window was
+  resized and the workspace changed in one main-queue turn, in every round
+  of some process runs and in none of others, and never with all workspaces
+  in the window's own view graph.
+- **A sidebar pick is drawn before the workspace it opens.** Building a
+  workspace's views takes 100 to 170 ms, and a selection that navigated the
+  store directly would be committed with them, so a click would show
+  nothing for that long. The sidebar's rows go through `SidebarPick`: it
+  shows the row as selected at once and calls the store's navigation in the
+  run loop turn after that frame is committed
+  (`MainRunLoop.afterNextCommit`). The repeats of a held key wait instead
+  until they stop, so the rows an arrow key passes are not built. Do not
+  move the delay to the other side, with the store navigating at once and
+  the content following a frame later: navigating also clears the search
+  text and the inspector's selection, and for some destinations the list
+  scope and the Review mode, and the workspace still on screen would draw
+  all of that for a frame. `SidebarPickTests` selects a row in the real
+  list, and `verify_source_hygiene.py` keeps the sidebar's views from
+  calling the store's navigation themselves.
 - **An `NSViewRepresentable` that needs its window must wait for
   `viewDidMoveToWindow`.** SwiftUI can build the view before the window holds
   it, so `view.window` read once after `makeNSView` is sometimes nil, and

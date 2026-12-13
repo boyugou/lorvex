@@ -161,7 +161,8 @@ argument `-uiPreviewFrameProbe <scenario>[:<workspace>]` beside `--ui-preview`,
 the app takes the window that its own scene opened, gives it the tour's size,
 brings it in front without activating the app, drives one scenario
 (`workspaces`, `sidebar`, `inspector`, `complete`, `capture`) through the
-store and the split view, and prints one `FRAMEPROBE` line per step. The
+store, the sidebar's list and the split view, and prints one `FRAMEPROBE`
+line per step. The
 window's view options are a new install's (All Tasks as a list with History
 collapsed, Calendar by week), because a `--ui-preview` run reads them from the
 settings it empties at launch;
@@ -173,7 +174,13 @@ new is drawn; `busy_ms` and `worst_busy_ms` are the total and the longest
 stretch of main-thread work, counted from the run loop waking to its next wait
 so that layout and the Core Animation commit are inside it; `late_frames` and
 `worst_frame_ms` are the display-link gaps beyond one and a half frame
-intervals and the longest gap. The interval is the one the display link kept
+intervals and the longest gap. In the `workspaces` scenario a workspace is
+picked through the sidebar's list, which draws the row's highlight in that
+first stretch and builds the workspace in a later one, so there `response_ms`
+is the time to the highlight and `worst_busy_ms` the workspace's own stretch.
+Memory has no row in the list and opens through the store, so its
+`response_ms` is the workspace's stretch.
+The interval is the one the display link kept
 during the run (`hz`, from the median gap), because the system can offer a
 window fewer frames than its display's fastest rate: a 120 Hz display has
 been seen to give this window 60. The window has to be on screen: a covered

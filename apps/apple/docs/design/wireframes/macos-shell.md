@@ -75,7 +75,7 @@ pane's own header.
 | Region | What it renders | Data source | View file |
 |---|---|---|---|
 | Split container | Two-column `NavigationSplitView`; detail = inspector, not a third column | `store.selectedTaskID` / `store.selectedHabitID` / `store.todayInspectorEvent` (inspector presentation) | `Views/ContentView.swift` |
-| Sidebar list | `List(selection:)` styled `.sidebar`; scrolling content only — the footer below is pinned outside it | `$store.selection` (via `SidebarRowSelection`) | `Views/SidebarView.swift` |
+| Sidebar list | `List(selection:)` styled `.sidebar`; scrolling content only — the footer below is pinned outside it | `store.selection` and the task list scope (as a `SidebarRowSelection`), behind a row just picked: `SidebarPick` shows the pick at once and navigates the store after that frame is drawn | `Views/SidebarView.swift`, `Views/SidebarPick.swift` |
 | Sidebar destinations | One section without a header — Today, Calendar, All Tasks, Review, Habits, in that order | `SidebarSelection.sidebarGroups` (`Support/SidebarNavigation.swift`) | `Views/SidebarView.swift` |
 | Lists section | Every user list, each badged with its open-task count while that count is above zero, then a closing "New List" row (a plus and a secondary-style label, no selection tag) that opens the create sheet; per-row context menu (Edit, Open in New Window, Move Up/Down, Archive, Delete) | `store.orderedLists` | `Views/SidebarListSection.swift` |
 | Archived section | Archived lists, muted tint; shown only once `store.orderedArchivedLists` is non-empty; per-row context menu (Unarchive, Open in New Window, Delete) | `store.orderedArchivedLists` | `Views/SidebarListSection.swift` |

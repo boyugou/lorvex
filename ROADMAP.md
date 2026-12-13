@@ -178,6 +178,33 @@ person living with the app, and then a decision.
   | Habits | 108 | 108 |
   | Memory | 86 | 79 |
 
+  A pick in the sidebar is drawn before the workspace it opens
+  (`SidebarPick`): the row is highlighted at once and the store navigates
+  after that frame is committed. Picked through the sidebar's list, the
+  build before and the build after run in turn three times with a load
+  average near 6 from other work, medians of six visits after the first
+  (three first visits in parentheses):
+
+  | Open | Before: until anything is drawn (ms) | After: until the highlight is drawn (ms) | After: the workspace's own stretch (ms) |
+  | --- | ---: | ---: | ---: |
+  | Calendar | 167 (222) | 18 (29) | 161 (202) |
+  | Today | 151 (165) | 21 (20) | 150 (149) |
+  | Review | 144 (180) | 14 (12) | 123 (152) |
+  | All Tasks | 113 (95) | 20 (15) | 97 (82) |
+  | Habits | 100 (106) | 13 (16) | 90 (98) |
+
+  The highlight was drawn within 30 ms in all 45 picks. The workspace is
+  drawn up to about a frame later than before (the two stretches together
+  run from 7 ms less to 20 ms more than the one before), and the total
+  main-thread work is 2 to 15 ms more. Memory's footer row takes the same
+  path but the probe cannot press it, so it is not in the table. While an
+  arrow key is held in the sidebar, its first press opens its row, the
+  repeats after it only move the highlight, and the row the key stops on
+  opens two repeat intervals after the last repeat; a key set to repeat
+  more slowly than every 150 ms opens each row. That path is covered by
+  tests with an injected key state and has not been driven with a real
+  keyboard.
+
   The other steps, medians of three or four repeats:
 
   | Step | Main thread busy in the step (ms) | Longest stretch (ms) | Longest gap between frames (ms) |
@@ -210,8 +237,20 @@ person living with the app, and then a decision.
     hidden workspace without updating it: `TabView`, a `ZStack` with opacity,
     `.hidden()` and a layout that skips the hidden pages were each measured
     to re-evaluate the hidden pages on every change to the store. A hosting
-    view per workspace, out of the window while another shows, was measured
-    to stay idle and to catch up once when it returns.
+    view per workspace, out of the window while another shows, stays idle
+    while away, but returning to it is not cheap: built in full and compared
+    with the bare `switch`, the two builds run in turn twice under a heavy
+    load from other builds (so the figures are high as absolute numbers and
+    hold as a comparison), the first stretch of main-thread work on
+    re-entering a workspace went from 194 to 171 ms for Calendar, 183 to 104
+    for Today, 143 to 114 for Review, 118 to 98 for All Tasks, 106 to 83 for
+    Habits and 81 to 82 for Memory (medians of four visits). A sample of the
+    main thread put 65 percent of what remained in SwiftUI's graph update:
+    the returning page is laid out again and most of it evaluated again. It
+    is not adopted: the gain is small, a nested hosting view is outside the
+    scene, and several hosting views over one store can leave the window's
+    root view on old state
+    (`apps/apple/docs/development/ENGINEERING_TRAPS.md`, Layout).
   - A change of workspace also replaces the content pane of the inspector's
     split view, because each workspace is that pane's content under an
     identity of its own. One container around the workspaces keeps the pane

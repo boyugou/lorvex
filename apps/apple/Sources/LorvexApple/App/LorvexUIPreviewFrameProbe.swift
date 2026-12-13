@@ -19,9 +19,10 @@
     ///
     /// Scenarios, each on `<workspace>` (`today` when none is named):
     /// - `workspaces`: opens Calendar, All Tasks, Review, Habits, Memory, and
-    ///   Today in turn, three rounds, 0.8 s apart. The first round is each
-    ///   workspace's first visit in the process, except Today's, which the
-    ///   window opened on.
+    ///   Today in turn, three rounds, 0.8 s apart, each the way a click on its
+    ///   sidebar row does; Memory, which has no row, opens through the store.
+    ///   The first round is each workspace's first visit in the process,
+    ///   except Today's, which the window opened on.
     /// - `sidebar`: hides and shows the sidebar four times through the split
     ///   view's own toggle, the action the toolbar button sends.
     /// - `inspector`: opens the first task's inspector and closes it, four
@@ -60,7 +61,7 @@
         probe.begin(in: window)
         let label = "\(request.scenario):\(request.workspace.rawValue)"
         switch request.scenario {
-        case "workspaces": await switchWorkspaces(store, probe: probe)
+        case "workspaces": await switchWorkspaces(store, in: window, probe: probe)
         case "sidebar": await toggleSidebar(in: window, probe: probe)
         case "inspector": await openInspector(store, probe: probe)
         case "complete": await completeTasks(store, probe: probe)
@@ -85,14 +86,70 @@
     }
 
     @MainActor
-    private static func switchWorkspaces(_ store: AppStore, probe: DebugFrameProbe) async {
+    private static func switchWorkspaces(
+      _ store: AppStore, in window: NSWindow, probe: DebugFrameProbe
+    ) async {
       for round in 1...3 {
         for destination in [SidebarSelection.calendar, .tasks, .reviews, .habits, .memory, .today] {
           probe.mark("\(destination.rawValue).\(round)")
-          store.navigateToWorkspace(destination)
+          if let problem = pick(destination, inSidebarOf: window, store: store) {
+            emitProbeLine("LORVEX_FRAME_PROBE_ERROR=\(problem)")
+            return
+          }
           await pause(0.8)
+          if store.selection != destination {
+            emitProbeLine("LORVEX_FRAME_PROBE_ERROR=the sidebar did not open \(destination.rawValue)")
+            return
+          }
         }
       }
+    }
+
+    /// Picks `destination` in the window's sidebar without an event, by
+    /// selecting its row in the source list, which the list reports as it
+    /// reports a click. A destination that has no row opens through the store.
+    /// Returns what stopped the pick, or nil when it was made.
+    ///
+    /// The list's rows are the first group's destinations in order, after
+    /// however many rows the list puts ahead of them. The selected row gives
+    /// that number while the store is on one of those destinations, unscoped,
+    /// and it is kept for a pick made from anywhere else.
+    @MainActor
+    private static func pick(
+      _ destination: SidebarSelection, inSidebarOf window: NSWindow, store: AppStore
+    ) -> String? {
+      let rows = SidebarSelection.sidebarGroups.first?.items ?? []
+      guard let index = rows.firstIndex(of: destination) else {
+        store.navigateToWorkspace(destination)
+        return nil
+      }
+      guard
+        let sidebar = sidebarController(in: window.contentView)?.splitViewItems
+          .first(where: { $0.behavior == .sidebar })?.viewController.view,
+        let list = firstDescendant(of: sidebar, as: NSTableView.self)
+      else { return "the window has no sidebar list" }
+      if let current = rows.firstIndex(of: store.selection), store.taskWorkspaceListScopeID == nil,
+        list.selectedRow >= current
+      {
+        rowsAheadOfDestinations = list.selectedRow - current
+      }
+      guard let ahead = rowsAheadOfDestinations else {
+        return "the scenario has to start on a workspace with a sidebar row, not \(store.selection.rawValue)"
+      }
+      guard ahead + index < list.numberOfRows else { return "the sidebar list has no row for \(destination.rawValue)" }
+      list.selectRowIndexes([ahead + index], byExtendingSelection: false)
+      return nil
+    }
+
+    @MainActor private static var rowsAheadOfDestinations: Int?
+
+    @MainActor
+    private static func firstDescendant<V: NSView>(of view: NSView, as type: V.Type) -> V? {
+      if let match = view as? V { return match }
+      for subview in view.subviews {
+        if let match = firstDescendant(of: subview, as: type) { return match }
+      }
+      return nil
     }
 
     @MainActor

@@ -80,7 +80,9 @@ extension MobileStore {
       case .addOne: _ = try await core.adjustHabitCompletion(id: habit.id, date: date, delta: 1)
       case .none: break
       }
-      habits = try await core.loadHabits(date: logicalTodayString)
+      await reconcileAfterCommittedMutation(source: "ios.habit.checkIn.reconcile") {
+        habits = try await core.loadHabits(date: logicalTodayString)
+      }
     } afterWrite: {
       if action == .uncomplete {
         feedbackProvider.playFeedback(.habitReset)
@@ -268,35 +270,36 @@ extension MobileStore {
       } else {
         draft.milestoneTarget.map { .set($0) } ?? .clear
       }
-    do {
-      // Only the fields the user changed from the draft's baseline are sent; nil
-      // and `.unset` leave the others as stored, including a change another
-      // writer made while the sheet was open. A cue or goal the user emptied
-      // clears it, and a written cadence replaces the whole rhythm.
-      _ = try await core.updateHabit(
-        id: habit.id,
-        name: draft.trimmedName == baseline?.name ? nil : draft.trimmedName,
-        cue: cue == baseline?.cue ? .unset : cue.isEmpty ? .clear : .set(cue),
-        color: draft.color == baseline?.color ? nil : draft.color,
-        icon: draft.icon == baseline?.icon ? nil : draft.icon,
-        targetCount: rhythmChanged ? targetCount : nil,
-        archived: nil,
-        cadence: rhythmChanged ? cadence : nil,
-        milestoneTarget: milestone
-      )
+    // Only the fields the user changed from the draft's baseline are sent; nil
+    // and `.unset` leave the others as stored, including a change another
+    // writer made while the sheet was open. A cue or goal the user emptied
+    // clears it, and a written cadence replaces the whole rhythm.
+    guard
+      await performCanonicalMutation({
+        try await core.updateHabit(
+          id: habit.id,
+          name: draft.trimmedName == baseline?.name ? nil : draft.trimmedName,
+          cue: cue == baseline?.cue ? .unset : cue.isEmpty ? .clear : .set(cue),
+          color: draft.color == baseline?.color ? nil : draft.color,
+          icon: draft.icon == baseline?.icon ? nil : draft.icon,
+          targetCount: rhythmChanged ? targetCount : nil,
+          archived: nil,
+          cadence: rhythmChanged ? cadence : nil,
+          milestoneTarget: milestone
+        )
+      }) != nil
+    else { return false }
+    await reconcileAfterCommittedMutation(source: "ios.habit.update.reconcile") {
       habits = try await core.loadHabits(date: logicalTodayString)
-      await refreshHabitDetailIfLoaded(id: habit.id)
-      // A cadence change re-arms a different set of days and a name/icon/color
-      // change alters the widget; mirror `mutateHabit`'s tail so the reminder
-      // plan and the App-Group snapshot reflect the edit immediately instead of
-      // waiting for an unrelated reschedule/refresh.
-      await publishMobileSyncSurfaces()
-      await rescheduleReminders()
-      return true
-    } catch {
-      await presentUserFacingError(error)
-      return false
     }
+    await refreshHabitDetailIfLoaded(id: habit.id)
+    // A cadence change re-arms a different set of days and a name/icon/color
+    // change alters the widget; mirror `mutateHabit`'s tail so the reminder
+    // plan and the App-Group snapshot reflect the edit immediately instead of
+    // waiting for an unrelated reschedule/refresh.
+    await publishMobileSyncSurfaces()
+    await rescheduleReminders()
+    return true
   }
 
   @discardableResult
@@ -395,7 +398,9 @@ extension MobileStore {
       _ = try await core.updateHabit(
         id: habit.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: nil,
         archived: archived)
-      habits = try await core.loadHabits(date: logicalTodayString)
+      await reconcileAfterCommittedMutation(source: "ios.habit.archive.reconcile") {
+        habits = try await core.loadHabits(date: logicalTodayString)
+      }
     } afterWrite: {
       if archived {
         habitDetailsByID[habit.id] = nil

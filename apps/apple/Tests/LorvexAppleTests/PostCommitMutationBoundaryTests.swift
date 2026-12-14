@@ -66,3 +66,79 @@ func mobilePostCommitReconciliationIsDiagnosticOnly() async throws {
     sources: ["error_log"], redact: false)
   #expect(logs.entries.contains { $0.origin == "test.ios.post_commit" })
 }
+
+// A save that tells its caller whether it saved reports its own write: once
+// the write commits it is saved, whatever the reload after it does, so a sheet
+// closes instead of offering Save again for a change already stored.
+
+@MainActor
+@Test("macOS reports a committed list edit as saved when the lists cannot reload")
+func macOSListEditIsSavedWhenTheListsCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = AppStore(core: core)
+  await store.refresh()
+  let list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
+  let draft = ListDraft(editing: list)
+  draft.name = "Apple Platform"
+  core.loadListsError = .unsupportedOperation("Injected list read failure.")
+
+  #expect(await store.updateList(from: draft))
+  #expect(draft.saveState == .saved)
+  #expect(store.errorMessage == nil)
+  #expect(try await preview.getList(id: list.id).name == "Apple Platform")
+}
+
+@MainActor
+@Test("macOS reports a committed event edit as saved when the timeline cannot reload")
+func macOSEventEditIsSavedWhenTheTimelineCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let saved = try await preview.createCalendarEvent(
+    title: "Standup", startDate: "2026-12-15", endDate: nil, startTime: "09:00",
+    endTime: "09:30", allDay: false, location: nil, notes: nil, recurrence: nil,
+    timezone: nil, url: nil, color: nil, eventType: nil, personName: nil, attendees: nil)
+  let timeline = try await preview.loadCalendarTimeline(from: "2026-12-15", to: "2026-12-15")
+  let event = try #require(timeline.events.first { $0.eventID == saved.id })
+  let core = StubCoreService(preview: preview)
+  core.forwardsCalendarUpdates = true
+  let store = AppStore(core: core)
+  await store.refresh()
+  let draft = store.calendarEventDraft(editing: event)
+  draft.title = "Planning"
+  core.loadCalendarTimelineError = .unsupportedOperation("Injected timeline read failure.")
+
+  #expect(await store.updateCalendarEvent(from: draft))
+  #expect(draft.saveState == .saved)
+  #expect(store.errorMessage == nil)
+  #expect(try #require(await preview.getCalendarEvent(id: saved.id)).title == "Planning")
+}
+
+@MainActor
+@Test("iPhone reports a committed list edit as saved when the lists cannot reload")
+func mobileListEditIsSavedWhenTheListsCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = MobileStore(core: core)
+  await store.refresh()
+  let list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
+  store.prepareListDraft(for: list)
+  store.listDraft.name = "Apple Platform"
+  core.loadListsError = .unsupportedOperation("Injected list read failure.")
+
+  #expect(await store.updateList(list))
+  #expect(store.errorMessage == nil)
+  #expect(try await preview.getList(id: list.id).name == "Apple Platform")
+}
+
+@MainActor
+@Test("iPhone reports a committed permanent delete as done when Today cannot reload")
+func mobilePermanentDeleteIsDoneWhenTodayCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = MobileStore(core: core)
+  await store.refresh()
+  core.loadTodayError = .unsupportedOperation("Injected Today read failure.")
+
+  #expect(await store.permanentlyDeleteTask(LorvexPreviewSeedID.venueTask))
+  #expect((try? await preview.loadTask(id: LorvexPreviewSeedID.venueTask)) == nil)
+}

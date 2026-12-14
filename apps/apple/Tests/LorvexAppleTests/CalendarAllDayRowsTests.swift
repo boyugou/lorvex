@@ -59,9 +59,21 @@ func allDayFittingRowsLeaveTheTimeGridItsMinimum() throws {
   #expect(CalendarAllDayRows.fittingRows(sharedHeight: 100, rowPitch: pitch, hourHeight: hour) == 0)
 }
 
-@Test("The row pitch is read from two rows or more")
+@Test("The row pitch is read from two rows or more, to the half point")
 func allDayRowPitchNeedsTwoRows() {
   let spacing = CalendarAllDayRows.spacing
   #expect(CalendarAllDayRows.pitch(columnsHeight: 3 * 18 + 2 * spacing, rows: 3) == 18 + spacing)
+  #expect(CalendarAllDayRows.pitch(columnsHeight: 2 * 18 + spacing, rows: 2) == 18 + spacing)
+  #expect(CalendarAllDayRows.pitch(columnsHeight: 2 * 18.2 + spacing, rows: 2) == 18 + spacing)
+  #expect(CalendarAllDayRows.pitch(columnsHeight: 2 * 18.4 + spacing, rows: 2) == 18.5 + spacing)
   #expect(CalendarAllDayRows.pitch(columnsHeight: 20, rows: 1) == 0)
+}
+
+@Test("A drag stores the rows it points at, and the old cap when it comes back")
+func allDayDragStoresWhatItPointsAt() {
+  // The strip showed 6 rows of a stored 9, the busiest day having 6 items.
+  let drag = CalendarAllDayDrag(startLocation: .zero, startRows: 6, storedRows: 9)
+  #expect(drag.storedCap(forRows: 6) == 9)
+  #expect(drag.storedCap(forRows: 5) == 5)
+  #expect(drag.storedCap(forRows: 4) == 4)
 }

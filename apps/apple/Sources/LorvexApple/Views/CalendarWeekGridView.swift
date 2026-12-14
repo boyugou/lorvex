@@ -102,6 +102,7 @@ struct CalendarWeekGridView: View {
   /// (``CalendarAllDayRows/fittingRows(sharedHeight:rowPitch:hourHeight:)``);
   /// nil until measured.
   @State var allDayFittingRows: Int? = nil
+  @State var allDayGeometry = CalendarAllDayGeometry()
   /// The drag of the all-day strip's bottom edge under way, if any.
   @State var allDayDrag: CalendarAllDayDrag? = nil
 
@@ -289,11 +290,8 @@ struct CalendarWeekGridView: View {
           }
         }
       }
-      .onGeometryChange(for: Int?.self) { proxy in
-        CalendarAllDayRows.fittingRows(
-          sharedHeight: proxy.size.height, rowPitch: allDayRowPitch, hourHeight: hourHeight)
-      } action: { rows in
-        if allDayRows != nil { allDayFittingRows = rows }
+      .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+        allDayMeasured(sharedHeight: height)
       }
     }
   }

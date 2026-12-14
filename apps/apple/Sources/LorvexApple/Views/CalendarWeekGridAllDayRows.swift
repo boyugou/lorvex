@@ -84,6 +84,20 @@ struct CalendarAllDayDrag: Equatable {
   let startLocation: CGPoint
   let startRows: Int
   let storedRows: Int
+
+  /// The cap to store while the drag points at `rows`: those rows, or the cap
+  /// stored before the drag when it points back at the rows it started from.
+  func storedCap(forRows rows: Int) -> Int {
+    rows == startRows ? storedRows : rows
+  }
+}
+
+/// The height the all-day strip and the time grid share, kept outside view
+/// state because it changes on every frame of a window resize and the grid
+/// draws only from the rows it allows (``CalendarWeekGridView/allDayFittingRows``).
+@MainActor
+final class CalendarAllDayGeometry {
+  var sharedHeight: CGFloat = 0
 }
 
 extension CalendarGridDay {
@@ -103,20 +117,36 @@ extension CalendarWeekGridView {
     return CalendarAllDayRows.cap(stored: allDayRows.wrappedValue, fitting: allDayFittingRows)
   }
 
-  /// The rule under the all-day strip. When the host stores a cap and a day
-  /// holds more items than ``CalendarAllDayRows/minimumRows``, the rule is
-  /// also the strip's bottom edge: dragging it shows a row more or fewer for
-  /// each row's height moved, up to the busiest day's items, and a
-  /// double-click puts back the default.
+  /// Takes a measured row pitch or shared height, whichever changed, and
+  /// recomputes the rows that fit from both, so the limit follows either
+  /// measurement whichever arrives first. The grid is laid out again only
+  /// when that number of rows changes.
+  func allDayMeasured(rowPitch: CGFloat? = nil, sharedHeight: CGFloat? = nil) {
+    guard allDayRows != nil else { return }
+    // A strip under two rows measures no pitch; the last one measured stands.
+    let pitch = rowPitch.flatMap { $0 > 0 ? $0 : nil } ?? allDayRowPitch
+    if pitch != allDayRowPitch { allDayRowPitch = pitch }
+    if let sharedHeight { allDayGeometry.sharedHeight = sharedHeight }
+    let fitting = CalendarAllDayRows.fittingRows(
+      sharedHeight: allDayGeometry.sharedHeight, rowPitch: pitch, hourHeight: hourHeight)
+    if fitting != allDayFittingRows { allDayFittingRows = fitting }
+  }
+
+  /// The rule under the all-day strip. When the host stores a cap and the
+  /// strip can show more rows than ``CalendarAllDayRows/minimumRows`` (a day
+  /// holds more items, and the window has room for them), the rule is also
+  /// the strip's bottom edge: dragging it shows a row more or fewer for each
+  /// row's height moved, and a double-click puts back the default.
   func allDayDivider(_ columns: [CalendarGridDay], cap: Int) -> some View {
     let counts = columns.map(\.allDayItemCount)
     let busiest = counts.max() ?? 0
+    let upperBound = min(busiest, allDayFittingRows ?? busiest)
     return Divider()
       .overlay {
-        if let allDayRows, busiest > CalendarAllDayRows.minimumRows {
+        if let allDayRows, upperBound > CalendarAllDayRows.minimumRows {
           allDayResizeHandle(
             allDayRows, rows: CalendarAllDayRows.rows(itemCounts: counts, cap: cap),
-            upperBound: min(busiest, allDayFittingRows ?? busiest))
+            upperBound: upperBound)
         }
       }
       // Above the time grid, so the half of the edge that overlaps the grid's
@@ -131,17 +161,19 @@ extension CalendarWeekGridView {
       .calendarResizeCursor()
       .gesture(
         // Global, because the edge moves with the strip as rows come and go.
-        DragGesture(minimumDistance: 1, coordinateSpace: .global)
+        // The grid's own minimum distance, so a double-click that moves a point
+        // or two still resets; rows count from where the press began.
+        DragGesture(minimumDistance: Self.dragMinimumDistance, coordinateSpace: .global)
           .onChanged { value in
             let drag =
               allDayDrag.flatMap { $0.startLocation == value.startLocation ? $0 : nil }
               ?? CalendarAllDayDrag(
                 startLocation: value.startLocation, startRows: rows, storedRows: stored.wrappedValue)
             if allDayDrag != drag { allDayDrag = drag }
-            let target = CalendarAllDayRows.dragged(
-              from: drag.startRows, translation: value.translation.height,
-              rowPitch: allDayRowPitch, upperBound: upperBound)
-            let next = target == drag.startRows ? drag.storedRows : target
+            let next = drag.storedCap(
+              forRows: CalendarAllDayRows.dragged(
+                from: drag.startRows, translation: value.translation.height,
+                rowPitch: allDayRowPitch, upperBound: upperBound))
             if stored.wrappedValue != next { stored.wrappedValue = next }
           }
           .onEnded { _ in allDayDrag = nil }
@@ -158,8 +190,7 @@ extension CalendarWeekGridView {
               let next = CalendarAllDayRows.clamped(Int(value.rounded()), upperBound: upperBound)
               if next != rows { stored.wrappedValue = next }
             }),
-          in: Double(CalendarAllDayRows.minimumRows)...Double(
-            max(CalendarAllDayRows.minimumRows + 1, upperBound)),
+          in: Double(CalendarAllDayRows.minimumRows)...Double(upperBound),
           step: 1
         ) {
           Text(

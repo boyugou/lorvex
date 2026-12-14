@@ -123,7 +123,7 @@ extension CalendarWeekGridView {
       .onGeometryChange(for: CGFloat.self) { proxy in
         CalendarAllDayRows.pitch(columnsHeight: proxy.size.height, rows: rows)
       } action: { pitch in
-        if allDayRows != nil, pitch > 0 { allDayRowPitch = pitch }
+        allDayMeasured(rowPitch: pitch)
       }
     }
     .padding(.vertical, hasContent ? CalendarWeekGridMetrics.allDayStripContentPadding : CalendarWeekGridMetrics.allDayStripEmptyPadding)

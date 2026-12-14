@@ -320,7 +320,7 @@
         if let list = Self.tourList(in: store) {
           sheetStops.append(("sheet-editList", AnyView(EditListSheet(store: store, draft: ListDraft(editing: list), isPresented: closed))))
         }
-        sheetStops.append(("sheet-createHabit", AnyView(CreateHabitSheet(store: store, isPresented: closed))))
+        sheetStops.append(("sheet-createHabit", AnyView(CreateHabitSheet(store: store, draft: HabitDraft(), isPresented: closed))))
         sheetStops.append(("sheet-createEvent", AnyView(
           CalendarEventSheet(store: store, mode: .create, dismiss: {})
             .onAppear { store.beginCreateCalendarDraft() })))

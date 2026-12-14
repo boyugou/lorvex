@@ -519,13 +519,14 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   they were. The sheet's own views still redraw from any store state they
   read, on iOS and macOS alike. A close leaves everything the sheet shows
   as it was:
-  - The Mac list sheets own their form: the presenter makes a `ListDraft`
-    object when the sheet is requested and presents the sheet with it
-    (`sheet(item:)`), and the store's save takes the draft. Nothing else
-    writes to it, so it stays as it was while the sheet closes, and two
-    windows with a sheet open never edit one form. The draft also carries
-    its save state, which disables the sheet from the first press on. A new
-    sheet follows this pattern.
+  - The Mac list and habit sheets own their form: the presenter makes a
+    `ListDraft` or `HabitDraft` object when the sheet is requested and
+    presents the sheet with it (`sheet(item:)`), and the store's save takes
+    the draft. Nothing else writes to it, so it stays as it was while the
+    sheet closes, and two windows with a sheet open never edit one form. The
+    draft also carries its save state, which disables the sheet from the
+    first press on. The habit inspector's Repeat editor makes its own
+    `HabitDraft` the same way. A new sheet follows this pattern.
   - A sheet whose draft lives in the store (the others) is set up by every
     way that opens it (`beginCreate…Draft`, `prepare…Draft`), and a store
     action does not empty that draft after a save. A draft that must be

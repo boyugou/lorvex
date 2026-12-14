@@ -197,7 +197,6 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitsWorkspaceView.swift'), 'LorvexEmptyStateAction('),
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitsWorkspaceView.swift'), 'style: .primary'),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitsWorkspaceView.swift'), 'store.habits?.habits.isEmpty == true'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/HabitsWorkspaceView.swift'), 'isShowingCreateHabit = true'),
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitsWorkspaceView.swift'), 'store.habits?.habits.isEmpty != false'),
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitsWorkspaceView.swift'), 'if store.hasActiveSearch && store.filteredHabits.isEmpty {\n          LorvexEmptyStatePanel('),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitsWorkspaceView.swift'), 'ScrollView {'),

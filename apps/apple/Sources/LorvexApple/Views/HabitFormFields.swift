@@ -5,14 +5,14 @@ import SwiftUI
 /// (``CreationSheetHeader``), with the encouragement typed on the line under
 /// the name.
 struct HabitSheetHeader: View {
-  @Bindable var store: AppStore
+  @Bindable var draft: HabitDraft
   let idPrefix: String
 
   var body: some View {
     CreationSheetHeader(
-      icon: $store.draftHabitIcon,
-      color: $store.draftHabitColor,
-      name: $store.draftHabitName,
+      icon: $draft.icon,
+      color: $draft.color,
+      name: $draft.name,
       defaultIcon: "repeat.circle",
       namePrompt: String(
         localized: "habits.sheet.field.name_prompt", defaultValue: "Habit name", table: "Localizable",
@@ -28,7 +28,7 @@ struct HabitSheetHeader: View {
         String(
           localized: "habits.sheet.field.encouragement_prompt", defaultValue: "Add an encouraging line",
           table: "Localizable", bundle: LorvexL10n.bundle),
-        text: $store.draftHabitCue
+        text: $draft.cue
       )
       .font(LorvexDesign.Typography.secondaryText)
       .foregroundStyle(.secondary)
@@ -45,15 +45,15 @@ struct HabitSheetHeader: View {
 /// the frequency, the check-ins that complete a day (for the cadences that
 /// count per day), and the optional milestone to celebrate.
 struct HabitFormSections: View {
-  @Bindable var store: AppStore
+  @Bindable var draft: HabitDraft
   let idPrefix: String
 
   var body: some View {
     Section {
-      HabitCadenceEditor(store: store, idPrefix: idPrefix)
+      HabitCadenceEditor(draft: draft, idPrefix: idPrefix)
       // "Times a week" owns its count in its own stepper, and monthly is one
       // check-in on a chosen day, so neither shows a per-day count.
-      if store.draftHabitCadenceMode != .timesPerWeek && store.draftHabitCadenceMode != .monthly {
+      if draft.cadenceMode != .timesPerWeek && draft.cadenceMode != .monthly {
         LabeledContent(
           String(
             localized: "habits.sheet.field.target_times_per_day", defaultValue: "Times per day",
@@ -89,7 +89,7 @@ struct HabitFormSections: View {
           String(
             localized: "habits.sheet.field.milestone_goal_none", defaultValue: "None",
             table: "Localizable", bundle: LorvexL10n.bundle),
-          text: $store.draftHabitMilestoneTargetText
+          text: $draft.milestoneTargetText
         )
         .multilineTextAlignment(.trailing)
         .textFieldStyle(.plain)
@@ -108,12 +108,12 @@ struct HabitFormSections: View {
     }
   }
 
-  /// The per-day check-in goal, stored as the draft's text so the store's
+  /// The per-day check-in goal, stored as the draft's text so the draft's
   /// validation keeps owning it; the stepper reads an unparsable draft as 1.
   private var targetCount: Binding<Int> {
     Binding(
-      get: { store.parsedDraftHabitTargetCount ?? 1 },
-      set: { store.draftHabitTargetCountText = "\($0)" })
+      get: { draft.parsedTargetCount ?? 1 },
+      set: { draft.targetCountText = "\($0)" })
   }
 
   /// A streak length for the streak cadences, in days for a daily habit and
@@ -121,7 +121,7 @@ struct HabitFormSections: View {
   /// completion count for the cumulative ones (times a week, monthly). Each
   /// notes the habit keeps going: a milestone is a celebration, not an end.
   private var milestoneGoalHint: String {
-    switch store.draftHabitCadenceMode {
+    switch draft.cadenceMode {
     case .timesPerWeek, .monthly:
       return String(
         localized: "habits.sheet.field.milestone_goal_hint_count",

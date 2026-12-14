@@ -286,24 +286,24 @@ private final class AppEntityWalk {
     steps.append(
       Step(weight: 6, name: "create-habit") { [self] in
         counter += 1
-        store.beginCreateHabitDraft()
-        store.draftHabitName = "Habit \(counter)"
-        store.draftHabitTargetCountText = ["1", "1", "2", "3"][Int(rng.next() % 4)]
+        let draft = HabitDraft()
+        draft.name = "Habit \(counter)"
+        draft.targetCountText = ["1", "1", "2", "3"][Int(rng.next() % 4)]
         switch rng.next() % 4 {
-        case 0: store.draftHabitCadenceMode = .daily
+        case 0: draft.cadenceMode = .daily
         case 1:
-          store.draftHabitCadenceMode = .weekly
-          store.draftHabitWeekdays = [0, 2, 4]
+          draft.cadenceMode = .weekly
+          draft.weekdays = [0, 2, 4]
         case 2:
-          store.draftHabitCadenceMode = .timesPerWeek
-          store.draftHabitTimesPerWeek = 3
+          draft.cadenceMode = .timesPerWeek
+          draft.timesPerWeek = 3
         default:
-          store.draftHabitCadenceMode = .monthly
-          store.draftHabitDayOfMonth = 15
+          draft.cadenceMode = .monthly
+          draft.dayOfMonth = 15
         }
-        if chance(3) { store.draftHabitMilestoneTargetText = "5" }
-        trace[trace.count - 1] += " \(store.draftHabitCadenceMode)"
-        await store.createDraftHabit()
+        if chance(3) { draft.milestoneTargetText = "5" }
+        trace[trace.count - 1] += " \(draft.cadenceMode)"
+        await store.createHabit(from: draft)
       })
     if let h = pick(active) {
       steps.append(

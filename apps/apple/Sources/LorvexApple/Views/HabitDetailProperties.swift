@@ -136,16 +136,23 @@ enum HabitDetailFieldCopy {
 /// editor (``HabitCadenceEditor``) and, for the cadences counted per day, the
 /// check-ins that complete a day.
 ///
-/// It edits the store's habit draft, which it loads from `habit` as it opens
-/// (``AppStore/prepareHabitRhythmDraft(for:)``). While it is open, `preview`
-/// holds the habit as the draft would leave it, for the Repeat row. When it
-/// closes with the rhythm changed, it saves the draft
-/// (``AppStore/saveHabitRhythmDraft(_:)``) and ends the preview once the save
-/// lands; otherwise it ends the preview at once.
+/// It edits a ``HabitDraft`` of its own, made from `habit` as it opens. While
+/// it is open, `preview` holds the habit as the draft would leave it, for the
+/// Repeat row. When it closes with the rhythm changed, it saves the draft to
+/// the habit it was made from (``AppStore/saveHabitRhythm(from:)``) and ends
+/// the preview once the save lands; otherwise it ends the preview at once.
 private struct HabitRhythmEditor: View {
-  @Bindable var store: AppStore
+  let store: AppStore
   let habit: LorvexHabit
   @Binding var preview: LorvexHabit?
+  @State private var draft: HabitDraft
+
+  init(store: AppStore, habit: LorvexHabit, preview: Binding<LorvexHabit?>) {
+    self.store = store
+    self.habit = habit
+    _preview = preview
+    _draft = State(initialValue: HabitDraft(rhythmOf: habit))
+  }
 
   private struct Rhythm: Equatable {
     let cadence: HabitCadenceInput
@@ -155,18 +162,18 @@ private struct HabitRhythmEditor: View {
   @State private var initial: Rhythm?
 
   private var current: Rhythm {
-    let draft = store.draftHabitCadenceInput()
-    return Rhythm(cadence: draft.cadence, targetCount: draft.targetCount)
+    let rhythm = draft.cadenceInput()
+    return Rhythm(cadence: rhythm.cadence, targetCount: rhythm.targetCount)
   }
 
   private var countsPerDay: Bool {
-    store.draftHabitCadenceMode != .timesPerWeek && store.draftHabitCadenceMode != .monthly
+    draft.cadenceMode != .timesPerWeek && draft.cadenceMode != .monthly
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       InspectorEditorHeader(title: HabitDetailFieldCopy.repeatLabel, hint: nil)
-      HabitCadenceEditor(store: store, idPrefix: "habit.detail.repeat")
+      HabitCadenceEditor(draft: draft, idPrefix: "habit.detail.repeat")
       if countsPerDay {
         Divider()
         timesPerDay
@@ -174,7 +181,6 @@ private struct HabitRhythmEditor: View {
     }
     .frame(width: 300, alignment: .leading)
     .onAppear {
-      store.prepareHabitRhythmDraft(for: habit)
       initial = current
       preview = previewHabit(current)
     }
@@ -187,7 +193,7 @@ private struct HabitRhythmEditor: View {
         return
       }
       Task {
-        await store.saveHabitRhythmDraft(habit)
+        await store.saveHabitRhythm(from: draft)
         preview = nil
       }
     }
@@ -212,12 +218,12 @@ private struct HabitRhythmEditor: View {
     .accessibilityIdentifier("habit.detail.repeat.targetCount")
   }
 
-  /// The per-day count, kept as the draft's text so the store's validation
+  /// The per-day count, kept as the draft's text so the draft's validation
   /// owns it; an unparsable draft reads as 1.
   private var targetCount: Binding<Int> {
     Binding(
-      get: { store.parsedDraftHabitTargetCount ?? 1 },
-      set: { store.draftHabitTargetCountText = "\($0)" })
+      get: { draft.parsedTargetCount ?? 1 },
+      set: { draft.targetCountText = "\($0)" })
   }
 
   private func previewHabit(_ rhythm: Rhythm) -> LorvexHabit {

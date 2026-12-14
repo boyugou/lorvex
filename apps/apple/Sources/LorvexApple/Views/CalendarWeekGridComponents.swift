@@ -45,11 +45,6 @@ enum CalendarWeekGridMetrics {
   static let allDayStripMinHeight: CGFloat = 20
   static let allDayStripContentPadding: CGFloat = 4
   static let allDayStripEmptyPadding: CGFloat = 1
-  /// Maximum all-day pills (events + scheduled tasks) shown per day column
-  /// before the rest collapse into a "+N more" overflow pill, so a day with many
-  /// all-day items can't grow the strip without bound and shove the timed grid
-  /// off-screen. When capped, the last slot is the overflow pill.
-  static let allDayMaxItems = 3
   static let hourLineOpacity: CGFloat = 0.5
   static let halfHourLineOpacity: CGFloat = 0.18
   /// Corner radius for a timed event block and its drag-to-create preview ghost.

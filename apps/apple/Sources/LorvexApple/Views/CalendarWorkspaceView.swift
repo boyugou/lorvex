@@ -18,6 +18,9 @@ struct CalendarWorkspaceView: View {
   @AppStorage("calendar.workspace.mode") private var mode: CalendarPresentationMode = .week
   /// Whether to show unplanned tasks beside the grid when no event is open.
   @AppStorage("calendar.workspace.planRail") private var showsPlanRail = false
+  /// The most rows each day shows in the day and week grids' all-day strip,
+  /// which the person sets by dragging the strip's bottom edge.
+  @AppStorage("calendar.workspace.allDayRows") private var allDayRows = CalendarAllDayRows.defaultRows
   /// The day a search result moved the grid to. A step, a mode switch, or the
   /// Today button changes the period without it, which ends the search; moving
   /// to this day does not.
@@ -150,7 +153,8 @@ struct CalendarWorkspaceView: View {
             createAt: { date, minutes, duration in
               prepareCreateDraft(date: date, minutes: minutes, durationMinutes: duration)
               eventActions.activeSheet = .create
-            }
+            },
+            allDayRows: $allDayRows
           )
         case .week:
           CalendarWeekGridView(
@@ -165,7 +169,8 @@ struct CalendarWorkspaceView: View {
             createAt: { date, minutes, duration in
               prepareCreateDraft(date: date, minutes: minutes, durationMinutes: duration)
               eventActions.activeSheet = .create
-            }
+            },
+            allDayRows: $allDayRows
           )
         case .month:
           CalendarMonthGridView(

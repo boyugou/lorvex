@@ -101,8 +101,7 @@ extension AppStore {
   ///
   /// Lines typed back to back all land, in order: each commit (the write plus
   /// the reads that show the row) waits for the one before it instead of being
-  /// dropped by a busy flag, and `isCreating` is never raised, so the row stays
-  /// enabled and focused throughout. The fan-out (Spotlight, reminders, badge,
+  /// dropped by a busy flag, so the row stays enabled and focused throughout. The fan-out (Spotlight, reminders, badge,
   /// widget, one sync cycle) runs after the commit and never gates the next
   /// line.
   ///

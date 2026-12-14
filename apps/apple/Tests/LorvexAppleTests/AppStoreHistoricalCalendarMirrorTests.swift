@@ -33,13 +33,13 @@ struct AppStoreHistoricalCalendarMirrorTests {
   func editingAnOldEventSelectsAndKeepsItsExistingCalendar() async throws {
     let (store, calendarStore, event, mirror) = try await fixture()
     store.selectedCalendarEventID = event.id
-    store.prepareCalendarDraft(for: event)
+    let draft = store.calendarEventDraft(editing: event)
 
-    await store.resolveDraftTargetCalendar(for: event).value
-    #expect(store.draftCalendarTargetCalendarID == mirror.calendar?.calendarIdentifier)
+    await store.resolveTargetCalendar(of: event, into: draft).value
+    #expect(draft.targetCalendarID == mirror.calendar?.calendarIdentifier)
 
-    store.draftCalendarTitle = "Updated project plan"
-    await store.updateCalendarEvent(event)
+    draft.title = "Updated project plan"
+    await store.updateCalendarEvent(from: draft)
 
     #expect(calendarStore.savedEvents.count == 1)
     #expect(calendarStore.savedEvents.first?.0 === mirror)
@@ -50,13 +50,13 @@ struct AppStoreHistoricalCalendarMirrorTests {
   @Test(arguments: [false, true])
   func savingBeforePickerLookupRespectsAnExplicitCalendarChoice(selectDefault: Bool) async throws {
     let (store, calendarStore, event, mirror) = try await fixture()
-    store.prepareCalendarDraft(for: event)
+    let draft = store.calendarEventDraft(editing: event)
     if selectDefault {
-      store.draftCalendarTargetCalendarID = nil
+      draft.targetCalendarID = nil
     }
-    store.draftCalendarTitle = "Quick edit"
+    draft.title = "Quick edit"
 
-    await store.updateCalendarEvent(event)
+    await store.updateCalendarEvent(from: draft)
 
     #expect(calendarStore.savedEvents.first?.0 === mirror)
     #expect(mirror.calendar?.title == (selectDefault ? "Lorvex" : "Project Calendar"))
@@ -101,12 +101,12 @@ struct AppStoreHistoricalCalendarMirrorTests {
   func editingTheWholeSeriesFromAMovedOccurrenceKeepsTheSeriesCalendar() async throws {
     let (store, calendarStore, replacement, master, detached) = try await movedOccurrenceFixture()
     store.selectedCalendarEventID = replacement.id
-    store.prepareCalendarDraft(for: replacement)
-    await store.resolveDraftTargetCalendar(for: replacement).value
-    #expect(store.draftCalendarTargetCalendarID == detached.calendar?.calendarIdentifier)
-    store.draftCalendarTitle = "Renamed series"
+    let draft = store.calendarEventDraft(editing: replacement)
+    await store.resolveTargetCalendar(of: replacement, into: draft).value
+    #expect(draft.targetCalendarID == detached.calendar?.calendarIdentifier)
+    draft.title = "Renamed series"
 
-    await store.saveScopedCalendarEvent(replacement, scope: .allEvents)
+    await store.saveScopedCalendarEvent(from: draft, scope: .allEvents)
 
     #expect(calendarStore.savedEvents.first?.0 === master)
     #expect(calendarStore.savedEvents.first?.1 == .futureEvents)

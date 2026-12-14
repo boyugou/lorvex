@@ -64,9 +64,9 @@ struct CalendarSourceTimingPreservationTests {
       #expect(store.errorMessage == nil)
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
-      store.prepareCalendarDraft(for: occurrence)
-      store.draftCalendarTiming.setEnd(store.draftCalendarTiming.end.addingTimeInterval(1_800))
-      await store.saveScopedCalendarEvent(occurrence, scope: scope)
+      let draft = store.calendarEventDraft(editing: occurrence)
+      draft.timing.setEnd(draft.timing.end.addingTimeInterval(1_800))
+      await store.saveScopedCalendarEvent(from: draft, scope: scope)
       #expect(store.errorMessage == nil)
     }
     let after = try await core.loadCalendarTimeline(from: "2026-03-07", to: "2026-03-10").events
@@ -169,10 +169,10 @@ struct CalendarSourceTimingPreservationTests {
       #expect(store.errorMessage == nil)
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
-      store.prepareCalendarDraft(for: occurrence)
-      store.draftCalendarTitle = "Renamed"
+      let draft = store.calendarEventDraft(editing: occurrence)
+      draft.title = "Renamed"
       try await changeExternally()
-      await store.saveScopedCalendarEvent(occurrence, scope: scope)
+      await store.saveScopedCalendarEvent(from: draft, scope: scope)
       #expect(store.errorMessage == nil)
     }
     let events = try await core.loadCalendarTimeline(from: "2026-03-07", to: "2026-03-10").events
@@ -216,11 +216,11 @@ struct CalendarSourceTimingPreservationTests {
       #expect(store.errorMessage == nil)
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
-      store.prepareCalendarDraft(for: occurrence)
-      store.draftCalendarTitle = "Renamed"
-      store.draftCalendarNotes = "Changed notes"
-      #expect(store.draftCalendarTiming.isValid)
-      await store.saveScopedCalendarEvent(occurrence, scope: scope)
+      let draft = store.calendarEventDraft(editing: occurrence)
+      draft.title = "Renamed"
+      draft.notes = "Changed notes"
+      #expect(draft.timing.isValid)
+      await store.saveScopedCalendarEvent(from: draft, scope: scope)
       #expect(store.errorMessage == nil)
     }
   }

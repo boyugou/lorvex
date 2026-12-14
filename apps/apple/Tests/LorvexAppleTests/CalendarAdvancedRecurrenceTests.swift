@@ -119,18 +119,18 @@ struct CalendarAdvancedRecurrenceTests {
       return try #require(timeline.events.first { $0.eventID == saved.id })
     }
     let first = try await firstOccurrence()
-    store.prepareCalendarDraft(for: first)
-    #expect(store.draftCalendarRecurrencePatch == .unset)
-    #expect(CalendarEventRepeatField.hasCustomPattern(try #require(store.draftCalendarRecurrence)))
-    store.draftCalendarTitle = "Retitled"
-    await store.saveScopedCalendarEvent(first, scope: .allEvents)
+    let retitling = store.calendarEventDraft(editing: first)
+    #expect(retitling.recurrencePatch == .unset)
+    #expect(CalendarEventRepeatField.hasCustomPattern(try #require(retitling.recurrence)))
+    retitling.title = "Retitled"
+    await store.saveScopedCalendarEvent(from: retitling, scope: .allEvents)
     #expect(store.errorMessage == nil)
     #expect(try #require(await core.getCalendarEvent(id: saved.id)).recurrenceRule == saved.recurrenceRule)
 
     let renamed = try await firstOccurrence()
-    store.prepareCalendarDraft(for: renamed)
-    store.draftCalendarRecurrence?.interval = 2
-    await store.saveScopedCalendarEvent(renamed, scope: .allEvents)
+    let reinterval = store.calendarEventDraft(editing: renamed)
+    reinterval.recurrence?.interval = 2
+    await store.saveScopedCalendarEvent(from: reinterval, scope: .allEvents)
     #expect(store.errorMessage == nil)
     let updated = try #require(await core.getCalendarEvent(id: saved.id))
     var expected = original

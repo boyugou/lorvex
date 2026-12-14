@@ -292,15 +292,16 @@ func appStoreCreatesPreviewCalendarEvent() async throws {
   await store.refresh()
   try await store.refreshCalendarTimeline(
     anchorDate: try gridDate(on: "2026-05-22", hour: 10), dayCount: 1)
-  store.draftCalendarTitle = "Native planning block"
+  let draft = store.newCalendarEventDraft()
+  draft.title = "Native planning block"
   // The form's controls hand back instants read in the draft's zone.
-  store.draftCalendarTiming = CalendarEventTiming(
+  draft.timing = CalendarEventTiming(
     start: try seedInstant(on: "2026-05-22", hour: 10),
     end: try seedInstant(on: "2026-05-22", hour: 10, minute: 30),
-    allDay: false, calendar: store.draftCalendarTiming.calendar)
-  store.draftCalendarLocation = "Studio"
-  store.draftCalendarNotes = "Created from the Apple app."
-  await store.createDraftCalendarEvent()
+    allDay: false, calendar: draft.timing.calendar)
+  draft.location = "Studio"
+  draft.notes = "Created from the Apple app."
+  #expect(await store.createCalendarEvent(from: draft))
 
   // The event landed in the canonical timeline + was written back into the
   // dedicated Lorvex calendar via the coordinator.
@@ -309,8 +310,8 @@ func appStoreCreatesPreviewCalendarEvent() async throws {
   #expect(writes.contains { $0.title == "Native planning block" })
   #expect(store.lastCalendarExportReport.status == .succeeded)
   #expect(store.lastCalendarExportReport.eventCount == 1)
-  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
-  #expect(store.draftCalendarTitle == "Native planning block")
+  // The draft keeps what the closing sheet shows; the next sheet gets a draft of its own.
+  #expect(draft.title == "Native planning block")
   #expect(store.selection == .calendar)
   #expect(store.errorMessage == nil)
 }
@@ -323,19 +324,19 @@ func appStoreUpdatesEditableCalendarEventThroughCore() async throws {
   let store = AppStore(core: core, eventKitCoordinator: makeCoordinator())
   await store.refresh()
   let event = try #require(store.calendarTimeline?.events.first { $0.id == seeded.id })
-  store.prepareCalendarDraft(for: event)
-  store.draftCalendarTitle = "  Native calendar review  "
+  let draft = store.calendarEventDraft(editing: event)
+  draft.title = "  Native calendar review  "
   // The form's controls are bound to the draft's zone and hand back instants
   // read in it.
-  let calendar = store.draftCalendarTiming.calendar
-  let day = calendar.startOfDay(for: store.draftCalendarTiming.start)
-  store.draftCalendarTiming = CalendarEventTiming(
+  let calendar = draft.timing.calendar
+  let day = calendar.startOfDay(for: draft.timing.start)
+  draft.timing = CalendarEventTiming(
     start: try #require(calendar.date(bySettingHour: 9, minute: 15, second: 0, of: day)),
     end: try #require(calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day)),
     allDay: false, calendar: calendar)
-  store.draftCalendarLocation = "  Design Studio  "
+  draft.location = "  Design Studio  "
 
-  await store.updateCalendarEvent(event)
+  await store.updateCalendarEvent(from: draft)
 
   let updated = try #require(store.calendarTimeline?.events.first { $0.id == event.id })
   #expect(updated.title == "Native calendar review")
@@ -343,8 +344,8 @@ func appStoreUpdatesEditableCalendarEventThroughCore() async throws {
   #expect(updated.startTime == "09:15")
   #expect(updated.endTime == "10:00")
   #expect(updated.location == "Design Studio")
-  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
-  #expect(store.draftCalendarTitle == "  Native calendar review  ")
+  // The draft keeps what the closing sheet shows; the next sheet gets a draft of its own.
+  #expect(draft.title == "  Native calendar review  ")
   #expect(store.selection == .calendar)
   #expect(store.errorMessage == nil)
 }
@@ -360,16 +361,16 @@ func appStoreSavesAnEditThatRunsAnEventOvernight() async throws {
   let store = AppStore(core: core, eventKitCoordinator: makeCoordinator())
   await store.refresh()
   let event = try #require(store.calendarTimeline?.events.first { $0.id == seeded.id })
-  store.prepareCalendarDraft(for: event)
-  let calendar = store.draftCalendarTiming.calendar
+  let draft = store.calendarEventDraft(editing: event)
+  let calendar = draft.timing.calendar
   let today = calendar.startOfDay(for: Date())
-  store.draftCalendarTiming.setStartTime(
+  draft.timing.setStartTime(
     try #require(calendar.date(bySettingHour: 22, minute: 0, second: 0, of: today)))
-  store.draftCalendarTiming.setEndTime(
+  draft.timing.setEndTime(
     try #require(calendar.date(bySettingHour: 1, minute: 0, second: 0, of: today)))
-  #expect(store.draftCalendarTiming.isValid)
+  #expect(draft.timing.isValid)
 
-  await store.updateCalendarEvent(event)
+  await store.updateCalendarEvent(from: draft)
 
   #expect(store.errorMessage == nil)
   let updated = try #require(store.calendarTimeline?.events.first { $0.id == event.id })
@@ -392,12 +393,12 @@ func appStoreFullCalendarEditorCanClearOptionalFields() async throws {
   let store = AppStore(core: core, eventKitCoordinator: makeCoordinator())
   await store.refresh()
   let event = try #require(store.calendarTimeline?.events.first { $0.id == seeded.id })
-  store.prepareCalendarDraft(for: event)
-  store.draftCalendarLocation = "   "
-  store.draftCalendarNotes = "\n  "
-  store.draftCalendarColor = nil
+  let draft = store.calendarEventDraft(editing: event)
+  draft.location = "   "
+  draft.notes = "\n  "
+  draft.color = nil
 
-  await store.updateCalendarEvent(event)
+  await store.updateCalendarEvent(from: draft)
 
   let updated = try #require(await core.getCalendarEvent(id: event.id))
   #expect(updated.location?.isEmpty == true)
@@ -407,14 +408,14 @@ func appStoreFullCalendarEditorCanClearOptionalFields() async throws {
 
 @MainActor
 @Test
-func prepareCalendarDraftKeepsExistingDraftWhenEventDatesAreInvalid() async throws {
-  let store = AppStore(core: try await makeSeededInMemoryCore())
-  let startTime = Date(timeIntervalSince1970: 1_779_530_400)
-  let endTime = Date(timeIntervalSince1970: 1_779_534_000)
-  store.draftCalendarTiming = CalendarEventTiming(start: startTime, end: endTime, allDay: false)
+func calendarEventDraftFallsBackToTheStoresDayWhenEventDatesAreInvalid() async throws {
+  // A clock far from the real date shows the fallback day is the store's own
+  // day, not the system clock's.
+  let storeNow = Date(timeIntervalSince1970: 1_779_530_400)
+  let store = AppStore(core: try await makeSeededInMemoryCore(), now: { storeNow })
 
-  store.prepareCalendarDraft(
-    for: CalendarTimelineEvent(
+  let draft = store.calendarEventDraft(
+    editing: CalendarTimelineEvent(
       id: "bad-calendar-date",
       title: "Imported malformed event",
       source: "eventkit",
@@ -431,30 +432,15 @@ func prepareCalendarDraftKeepsExistingDraftWhenEventDatesAreInvalid() async thro
       isRecurring: false
     ))
 
-  #expect(store.draftCalendarTitle == "Imported malformed event")
-  // An unreadable start date falls back to the day the draft already showed,
-  // and unreadable clock times to the hour from 09:00.
-  let timing = store.draftCalendarTiming
-  #expect(timing.calendar.isDate(timing.start, inSameDayAs: startTime))
+  #expect(draft.title == "Imported malformed event")
+  // An unreadable start date falls back to the store's day, and unreadable
+  // clock times to the hour from 09:00.
+  let timing = draft.timing
+  #expect(timing.calendar.isDate(timing.start, inSameDayAs: storeNow))
   #expect(timing.calendar.dateComponents([.hour, .minute], from: timing.start)
     == DateComponents(hour: 9, minute: 0))
   #expect(timing.end.timeIntervalSince(timing.start) == 60 * 60)
   #expect(timing.allDay == false)
-}
-
-@Test
-func prepareCalendarDraftDoesNotFallbackToDateNow() throws {
-  let root = URL(fileURLWithPath: #filePath)
-    .deletingLastPathComponent()
-    .deletingLastPathComponent()
-    .deletingLastPathComponent()
-  let source = try String(
-    contentsOf: root.appending(path: "Sources/LorvexApple/Stores/AppStoreCalendarActions.swift"),
-    encoding: .utf8)
-
-  #expect(source.contains("func prepareCalendarDraft(for event: CalendarTimelineEvent)"))
-  #expect(source.contains("event: event, fallbackDay: draftCalendarTiming.start, fallbackTimeZone: logicalTimeZone"))
-  #expect(!source.contains("fallbackDay: Date()"))
 }
 
 @MainActor
@@ -741,11 +727,12 @@ func appStoreCreateCalendarEventTargetsChosenCalendar() async throws {
     core: try await makeSeededInMemoryCore(),
     eventKitCoordinator: makeCoordinator(access: access))
   await store.refresh()
-  store.draftCalendarTitle = "Filed elsewhere"
-  store.draftCalendarTiming.allDay = true
-  store.draftCalendarTargetCalendarID = "work"
+  let draft = store.newCalendarEventDraft()
+  draft.title = "Filed elsewhere"
+  draft.timing.allDay = true
+  draft.targetCalendarID = "work"
 
-  await store.createDraftCalendarEvent()
+  await store.createCalendarEvent(from: draft)
 
   // The user's calendar choice reaches the EventKit write-back as an explicit
   // target rather than the Lorvex default.
@@ -768,24 +755,27 @@ func appStoreResolvesEditDraftTargetCalendarFromMirror() async throws {
     allDay: false, location: nil, color: nil, eventType: "event", timezone: nil,
     isRecurring: false)
   store.selectCalendarEvent(event)
+  let resolved = store.calendarEventDraft(editing: event)
 
-  await store.resolveDraftTargetCalendar(for: event).value
+  await store.resolveTargetCalendar(of: event, into: resolved).value
 
-  #expect(store.draftCalendarTargetCalendarID == "work")
+  #expect(resolved.targetCalendarID == "work")
 
   // A late mirror lookup cannot overwrite a menu choice, even a tap on the
   // already-selected Lorvex default, or a freshly opened draft for this event.
   for choice: String? in ["home", nil] {
-    store.prepareCalendarDraft(for: event)
-    let pending = store.resolveDraftTargetCalendar(for: event)
-    store.draftCalendarTargetCalendarID = choice
+    let draft = store.calendarEventDraft(editing: event)
+    let pending = store.resolveTargetCalendar(of: event, into: draft)
+    draft.targetCalendarID = choice
     await pending.value
-    #expect(store.draftCalendarTargetCalendarID == choice)
+    #expect(draft.targetCalendarID == choice)
   }
-  let previousDraft = store.resolveDraftTargetCalendar(for: event)
-  store.prepareCalendarDraft(for: event)
-  await previousDraft.value
-  #expect(store.draftCalendarTargetCalendarID == nil)
+  let previousDraft = store.calendarEventDraft(editing: event)
+  let previousLookup = store.resolveTargetCalendar(of: event, into: previousDraft)
+  let reopened = store.calendarEventDraft(editing: event)
+  await previousLookup.value
+  #expect(previousDraft.targetCalendarID == "work")
+  #expect(reopened.targetCalendarID == nil)
 }
 
 // MARK: - CalendarEventExport mapping (pure)

@@ -683,15 +683,15 @@ private final class AppEntityWalk {
         counter += 1
         let start = Date().addingTimeInterval(
           Double(Int(rng.next() % 4)) * 86_400 + Double(1 + Int(rng.next() % 8)) * 3_600)
-        store.beginCreateCalendarDraft()
-        store.draftCalendarTitle = "Event \(counter)"
-        store.draftCalendarTiming =
+        let draft = store.newCalendarEventDraft()
+        draft.title = "Event \(counter)"
+        draft.timing =
           chance(4)
           ? CalendarEventTiming(start: start, end: start, allDay: true)
           : CalendarEventTiming.timed(startingAt: start)
-        if chance(3) { store.draftCalendarLocation = "Room \(counter)" }
-        trace[trace.count - 1] += " allDay=\(store.draftCalendarTiming.allDay)"
-        await store.createDraftCalendarEvent()
+        if chance(3) { draft.location = "Room \(counter)" }
+        trace[trace.count - 1] += " allDay=\(draft.timing.allDay)"
+        await store.createCalendarEvent(from: draft)
       })
     steps.append(
       Step(weight: 3, name: "assistant-create-event") { [self] in
@@ -719,14 +719,14 @@ private final class AppEntityWalk {
       steps.append(
         Step(weight: 4, name: "update-event \(eventBrief(ev))") { [self] in
           counter += 1
-          store.prepareCalendarDraft(for: ev)
-          store.draftCalendarTitle = "Edited event \(counter)"
+          let draft = store.calendarEventDraft(editing: ev)
+          draft.title = "Edited event \(counter)"
           if chance(2) {
-            let shifted = store.draftCalendarTiming.start.addingTimeInterval(
+            let shifted = draft.timing.start.addingTimeInterval(
               Double(1 + Int(rng.next() % 3)) * 86_400)
-            store.draftCalendarTiming = .timed(startingAt: shifted)
+            draft.timing = .timed(startingAt: shifted)
           }
-          await store.updateCalendarEvent(ev)
+          await store.updateCalendarEvent(from: draft)
         })
       steps.append(
         Step(weight: 3, name: "reschedule-event \(eventBrief(ev))") { [self] in

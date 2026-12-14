@@ -151,18 +151,16 @@ func inlineAddWithoutDetailsKeepsTheDestinationDefaults() async throws {
   #expect(created.priority == .p2)
 }
 
-/// Store state observed from inside the stub core's gates: the badge's read
-/// in the post-create fan-out (`widgetStatsGate`) and, when the task
-/// workspace is loaded, its reload through `listTasks` (`listTasksGate`).
+/// Store state observed from inside the stub core's gate on the badge's read
+/// in the post-create fan-out (`widgetStatsGate`).
 @MainActor
 private final class CaptureFanOutProbe {
-  var busyFlags: [Bool] = []
   var feedbackSeen: [Bool] = []
   var toastSeen: [Bool] = []
 }
 
 @MainActor
-@Test("global capture confirms before the fan-out and never raises the create flag")
+@Test("global capture confirms before the fan-out")
 func globalCaptureConfirmsBeforeFanOut() async throws {
   let feedback = RecordingFeedbackProvider()
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
@@ -171,7 +169,6 @@ func globalCaptureConfirmsBeforeFanOut() async throws {
   let probe = CaptureFanOutProbe()
   core.widgetStatsGate = {
     await MainActor.run {
-      probe.busyFlags.append(store.isCreating)
       probe.feedbackSeen.append(feedback.recorded.contains(.captureSubmitted))
       probe.toastSeen.append(store.toastMessage != nil)
     }
@@ -182,35 +179,26 @@ func globalCaptureConfirmsBeforeFanOut() async throws {
   // The fan-out ends with a sync cycle that can run for as long as CloudKit
   // takes, so the capture must already be confirmed by the time the fan-out's
   // badge read runs.
-  #expect(!probe.busyFlags.isEmpty)
-  #expect(probe.busyFlags.allSatisfy { !$0 })
+  #expect(!probe.feedbackSeen.isEmpty)
   #expect(probe.feedbackSeen.allSatisfy { $0 })
   #expect(probe.toastSeen.allSatisfy { $0 })
-  #expect(store.isCreating == false)
   #expect(store.errorMessage == nil)
 }
 
 @MainActor
-@Test("inline adds typed back to back all land, in order, and never raise the create flag")
+@Test("inline adds typed back to back all land, in order")
 func inlineAddsTypedBackToBackAllLand() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let store = AppStore(core: core)
   await store.refresh()
-  // A loaded workspace makes each commit's reconcile read through `listTasks`,
-  // so the gates observe the flag during the commit as well as the fan-out.
+  // A loaded workspace makes each commit's reconcile read through `listTasks`.
   await store.loadTaskWorkspace()
   #expect(store.taskWorkspaceHasLoaded)
-  let probe = CaptureFanOutProbe()
-  let recordFlag: @Sendable () async -> Void = {
-    await MainActor.run { probe.busyFlags.append(store.isCreating) }
-  }
-  core.listTasksGate = recordFlag
-  core.widgetStatsGate = recordFlag
 
-  // Two Returns before the first line has finished committing: the row stays
-  // enabled (the flag never rises) and neither line is dropped. Main-actor
-  // tasks start in the order they are created, as two keystrokes arrive;
-  // `async let` children hop to the main actor in no guaranteed order.
+  // Two Returns before the first line has finished committing: neither line is
+  // dropped. Main-actor tasks start in the order they are created, as two
+  // keystrokes arrive; `async let` children hop to the main actor in no
+  // guaranteed order.
   let first = Task { await store.createInlineTask("Back-to-back one", destination: .inbox) }
   let second = Task { await store.createInlineTask("Back-to-back two", destination: .inbox) }
   _ = await (first.value, second.value)
@@ -221,9 +209,6 @@ func inlineAddsTypedBackToBackAllLand() async throws {
   #expect(open.tasks.contains { $0.title == "Back-to-back two" })
   #expect(core.createdTaskTitles == ["Back-to-back one", "Back-to-back two"])
   #expect(store.taskWorkspaceAllTasks.contains { $0.title == "Back-to-back two" })
-  #expect(!probe.busyFlags.isEmpty)
-  #expect(probe.busyFlags.allSatisfy { !$0 })
-  #expect(store.isCreating == false)
   #expect(store.errorMessage == nil)
 }
 
@@ -324,23 +309,6 @@ func globalCaptureFilesTheTaskInTheListTheLineNames() async throws {
   let created = try #require(open.tasks.first { $0.title == "Pick up samples" })
   #expect(created.listID == named.id)
   #expect(store.toastMessage == AppStore.captureToastMessage(count: 1, listName: named.displayName))
-}
-
-@MainActor
-@Test
-func globalCaptureIsNotLostWhileAnotherCreateIsInFlight() async throws {
-  let store = AppStore(core: try await makeSeededInMemoryCore())
-  await store.refresh()
-
-  // A list or habit sheet is mid-save and holds the shared create flag; a
-  // capture typed in that window still lands instead of being dropped.
-  store.isCreating = true
-  await store.captureLine("Typed while a sheet saves")
-
-  let open = try await store.core.listTasks(
-    status: "open", listID: nil, priority: nil, text: nil, limit: 50, offset: 0)
-  #expect(open.tasks.contains { $0.title == "Typed while a sheet saves" })
-  #expect(store.isCreating, "the capture must leave the other create's flag alone")
 }
 
 @MainActor

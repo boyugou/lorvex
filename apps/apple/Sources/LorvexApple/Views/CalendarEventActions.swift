@@ -13,28 +13,29 @@ import SwiftUI
 @MainActor
 @Observable
 final class CalendarEventActions {
-  /// The create/edit sheet being presented, or nil.
-  var activeSheet: CalendarEventSheet.Mode?
+  /// The form of the create/edit sheet being presented, or nil. Setting a
+  /// draft presents the sheet on it; a draft with an `editedEvent` is an
+  /// edit.
+  var activeSheet: CalendarEventDraft?
   /// The event awaiting a delete confirmation, or nil.
   var deletingEvent: CalendarTimelineEvent?
   /// True while ``deletingEvent`` repeats and its occurrence scope is asked.
   var isShowingDeleteScope = false
 
-  /// Opens the create sheet on the store's staged draft.
+  /// Opens the create sheet on a new one-hour event from the next full hour.
   func beginCreating(store: AppStore) {
-    store.beginCreateCalendarDraft()
-    activeSheet = .create
+    activeSheet = store.newCalendarEventDraft()
   }
 
   /// Opens `event`'s edit form: selects it so its detail panel stays behind
-  /// the sheet, stages its draft, then presents the sheet in edit mode. The
-  /// event's calendar lives only in the EventKit mirror, so it is resolved
-  /// live to preselect the form's calendar picker.
+  /// the sheet, then presents the sheet on a draft of the event. The event's
+  /// calendar lives only in the EventKit mirror, so it is looked up live to
+  /// preselect the form's calendar picker.
   func beginEditing(_ event: CalendarTimelineEvent, store: AppStore) {
     store.selectCalendarEvent(event)
-    store.prepareCalendarDraft(for: event)
-    activeSheet = .edit(event)
-    store.resolveDraftTargetCalendar(for: event)
+    let draft = store.calendarEventDraft(editing: event)
+    activeSheet = draft
+    store.resolveTargetCalendar(of: event, into: draft)
   }
 
   /// Stages `event` for deletion. Only Lorvex-owned (editable) events delete.
@@ -70,8 +71,8 @@ private struct CalendarEventActionsHost: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .sheet(item: $actions.activeSheet, onDismiss: { store.restoreStashedCalendarDraft() }) { mode in
-        CalendarEventSheet(store: store, mode: mode, dismiss: { actions.activeSheet = nil })
+      .sheet(item: $actions.activeSheet) { draft in
+        CalendarEventSheet(store: store, draft: draft, dismiss: { actions.activeSheet = nil })
       }
       .confirmationDialog(
         actions.deletingEvent.map {

@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct CalendarRepeatTimeZoneTests {
   private func fixture(recurring: Bool = false) async throws -> (
-    SwiftLorvexCoreService, AppStore, CalendarTimelineEvent
+    SwiftLorvexCoreService, AppStore, CalendarTimelineEvent, CalendarEventDraft
   ) {
     let core = try SwiftLorvexCoreService.inMemory()
     _ = try await core.setPreference(key: "timezone", value: "Asia/Tokyo")
@@ -22,31 +22,31 @@ struct CalendarRepeatTimeZoneTests {
     let now = try #require(ISO8601DateFormatter().date(from: "2026-10-31T14:10:00Z"))
     let store = AppStore(core: core, cloudSyncMode: .off, now: { now })
     await store.refresh()
-    store.prepareCalendarDraft(for: event)
-    #expect(store.draftCalendarTiming.startDate == "2026-11-01")
-    return (core, store, event)
+    let draft = store.calendarEventDraft(editing: event)
+    #expect(draft.timing.startDate == "2026-11-01")
+    return (core, store, event, draft)
   }
 
   @Test(arguments: [.weekly, .monthly] as [TaskRecurrenceRule.Frequency])
   func newEventRepeatsOnItsDraftDayAcrossTheMonthBoundary(
     frequency: TaskRecurrenceRule.Frequency
   ) async throws {
-    let (core, store, _) = try await fixture()
-    store.beginCreateCalendarDraft()
-    store.draftCalendarTitle = "Tokyo midnight"
-    #expect(store.draftCalendarTiming.startDate == "2026-11-01")
-    #expect(store.draftCalendarTiming.startTime == "00:00")
+    let (core, store, _, _) = try await fixture()
+    let draft = store.newCalendarEventDraft()
+    draft.title = "Tokyo midnight"
+    #expect(draft.timing.startDate == "2026-11-01")
+    #expect(draft.timing.startTime == "00:00")
     let rule = CalendarEventRepeatField.ruleFor(
-      frequency: frequency, from: nil, referenceTiming: store.draftCalendarRecurrenceTiming)
+      frequency: frequency, from: nil, referenceTiming: draft.recurrenceTiming)
     #expect(rule.byDay == (frequency == .weekly ? ["SU"] : nil))
     #expect(rule.byMonthDay == (frequency == .monthly ? [1] : nil))
-    store.draftCalendarRecurrence = rule
+    draft.recurrence = rule
 
     // A settings change while the form is open cannot change its recurrence
     // defaults or the zone ultimately written with the event.
     #expect(await store.setLogicalTimeZone("America/Los_Angeles"))
-    #expect(store.draftCalendarRecurrenceTiming.calendar.timeZone.identifier == "Asia/Tokyo")
-    await store.createDraftCalendarEvent()
+    #expect(draft.recurrenceTiming.calendar.timeZone.identifier == "Asia/Tokyo")
+    await store.createCalendarEvent(from: draft)
     #expect(store.errorMessage == nil)
     let matches = try await core.searchCalendarEvents(
       query: "Tokyo midnight", from: nil, to: nil, limit: 10)
@@ -61,8 +61,8 @@ struct CalendarRepeatTimeZoneTests {
   func addingRepeatToAProjectedEventKeepsItsSourceCalendar(
     frequency: TaskRecurrenceRule.Frequency
   ) async throws {
-    let (core, store, event) = try await fixture()
-    let reference = store.draftCalendarRecurrenceTiming
+    let (core, store, event, draft) = try await fixture()
+    let reference = draft.recurrenceTiming
     #expect(reference.startDate == "2026-10-31")
     #expect(reference.startTime == "23:30")
     #expect(reference.calendar.timeZone.identifier == "America/Los_Angeles")
@@ -70,8 +70,8 @@ struct CalendarRepeatTimeZoneTests {
       frequency: frequency, from: nil, referenceTiming: reference)
     #expect(rule.byDay == (frequency == .weekly ? ["SA"] : nil))
     #expect(rule.byMonthDay == (frequency == .monthly ? [31] : nil))
-    store.draftCalendarRecurrence = rule
-    await store.updateCalendarEvent(event)
+    draft.recurrence = rule
+    await store.updateCalendarEvent(from: draft)
     #expect(store.errorMessage == nil)
     let saved = try #require(await core.getCalendarEvent(id: event.eventID))
     #expect(saved.startDate == "2026-10-31")
@@ -90,16 +90,16 @@ struct CalendarRepeatTimeZoneTests {
 
   @Test(arguments: [.allEvents, .thisAndFollowing] as [CalendarEventEditScope])
   func aLaterOccurrenceChangesFrequencyInTheSourceZone(scope: CalendarEventEditScope) async throws {
-    let (core, store, first) = try await fixture(recurring: true)
+    let (core, store, first, _) = try await fixture(recurring: true)
     let timeline = try await core.loadCalendarTimeline(from: "2026-11-08", to: "2026-11-08")
     let later = try #require(timeline.events.first { $0.eventID == first.eventID })
     #expect(later.occurrenceDate == "2026-11-07")
-    store.prepareCalendarDraft(for: later)
-    store.draftCalendarRecurrence = CalendarEventRepeatField.ruleFor(
-      frequency: .weekly, from: store.draftCalendarRecurrence,
-      referenceTiming: store.draftCalendarRecurrenceTiming)
-    #expect(store.draftCalendarRecurrence?.byDay == ["SA"])
-    await store.saveScopedCalendarEvent(later, scope: scope)
+    let draft = store.calendarEventDraft(editing: later)
+    draft.recurrence = CalendarEventRepeatField.ruleFor(
+      frequency: .weekly, from: draft.recurrence,
+      referenceTiming: draft.recurrenceTiming)
+    #expect(draft.recurrence?.byDay == ["SA"])
+    await store.saveScopedCalendarEvent(from: draft, scope: scope)
     #expect(store.errorMessage == nil)
     let updated = try await core.loadCalendarTimeline(from: "2026-11-08", to: "2026-11-15")
     #expect(updated.events.map(\.startDate) == ["2026-11-08", "2026-11-15"])
@@ -107,40 +107,57 @@ struct CalendarRepeatTimeZoneTests {
   }
 
   @Test(arguments: [false, true])
-  func openingCreateAndReturningToEditRestoresEachRepeatZone(fromGrid: Bool) async throws {
-    let (_, store, _) = try await fixture()
+  func aCreateDraftAndAnEditDraftKeepTheirOwnRepeatZonesAndSaves(fromGrid: Bool) async throws {
+    let (core, store, event, edit) = try await fixture()
+    let create: CalendarEventDraft
     if fromGrid {
       let day = try #require(PlannedDayBridge.displayDate(
         forLogicalDay: "2026-11-01", timeZone: .current))
-      CalendarWorkspaceView(store: store).prepareCreateDraft(date: day, minutes: 9 * 60)
+      create = store.newCalendarEventDraft(date: day, minutes: 9 * 60, dayCalendar: .current)
     } else {
-      store.beginCreateCalendarDraft()
+      create = store.newCalendarEventDraft()
     }
-    #expect(store.draftCalendarRecurrenceTiming.calendar.timeZone.identifier == "Asia/Tokyo")
-    #expect(store.draftCalendarRecurrenceTiming.startDate == "2026-11-01")
-    store.restoreStashedCalendarDraft()
-    #expect(store.draftCalendarTiming.calendar.timeZone.identifier == "Asia/Tokyo")
-    #expect(store.draftCalendarRecurrenceTiming.calendar.timeZone.identifier == "America/Los_Angeles")
-    #expect(store.draftCalendarRecurrenceTiming.startDate == "2026-10-31")
+    #expect(create !== edit)
+    #expect(create.recurrenceTiming.calendar.timeZone.identifier == "Asia/Tokyo")
+    #expect(create.recurrenceTiming.startDate == "2026-11-01")
+    #expect(edit.timing.calendar.timeZone.identifier == "Asia/Tokyo")
+    #expect(edit.recurrenceTiming.calendar.timeZone.identifier == "America/Los_Angeles")
+    #expect(edit.recurrenceTiming.startDate == "2026-10-31")
+
+    // Each draft writes its own values: neither save touches the other's event.
+    create.title = "Created beside an edit"
+    edit.title = "Edited beside a create"
+    #expect(await store.updateCalendarEvent(from: edit))
+    #expect(await store.createCalendarEvent(from: create))
+    #expect(store.errorMessage == nil)
+    let edited = try #require(await core.getCalendarEvent(id: event.eventID))
+    #expect(edited.title == "Edited beside a create")
+    #expect(edited.timezone == "America/Los_Angeles")
+    #expect(edited.startDate == "2026-10-31")
+    let matches = try await core.searchCalendarEvents(
+      query: "Created beside an edit", from: nil, to: nil, limit: 10)
+    let created = try #require(matches.first)
+    #expect(created.id != event.eventID)
+    #expect(created.timezone == "Asia/Tokyo")
   }
 
   @Test
   func allDayAndFloatingRepeatsUseTheirCivilDay() async throws {
-    let (_, store, event) = try await fixture()
-    store.draftCalendarTiming.allDay = true
-    let allDay = store.draftCalendarRecurrenceTiming
+    let (_, store, event, draft) = try await fixture()
+    draft.timing.allDay = true
+    let allDay = draft.recurrenceTiming
     #expect(allDay.startDate == "2026-11-01")
     #expect(CalendarEventRepeatField.ruleFor(
       frequency: .weekly, from: nil, referenceTiming: allDay).byDay == ["SU"])
-    store.draftCalendarTiming.allDay = false
-    #expect(store.draftCalendarRecurrenceTiming.startDate == "2026-10-31")
+    draft.timing.allDay = false
+    #expect(draft.recurrenceTiming.startDate == "2026-10-31")
 
     var floating = event
     floating.timezone = nil
     floating.projection = nil
-    store.prepareCalendarDraft(for: floating)
-    #expect(store.draftCalendarRecurrenceTiming == store.draftCalendarTiming)
-    #expect(store.draftCalendarRecurrenceTiming.startDate == "2026-11-01")
+    let floatingDraft = store.calendarEventDraft(editing: floating)
+    #expect(floatingDraft.recurrenceTiming == floatingDraft.timing)
+    #expect(floatingDraft.recurrenceTiming.startDate == "2026-11-01")
   }
 
   @Test

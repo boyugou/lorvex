@@ -24,7 +24,6 @@ final class AppStore {
       calendarStorage.timelinePresentation?.regroup(calendarDuplicateGrouping)
     }
   }
-  var calendarDraftStorage = AppStoreCalendarDraftStorage()
   var taskDetailStorage = AppStoreTaskDetailStorage()
   let taskWorkspaceStorage = AppStoreTaskWorkspaceStorage()
   let habitsStorage = AppStoreHabitsStorage()
@@ -205,16 +204,6 @@ final class AppStore {
   /// Drives the ⌘K command-palette sheet presented from `ContentView`. Toggled
   /// by the menu command so a `Commands` button can drive a view-owned sheet.
   var showCommandPalette = false
-
-  /// True while a create action is writing through the core and reading the
-  /// surfaces that show the new row. The calendar event sheet guards its
-  /// actions on it and disables its confirm button on it, so a double Return
-  /// cannot start a duplicate create. It is released before any
-  /// post-commit fan-out (Spotlight, reminders, badge, widget, sync), which can
-  /// take as long as a CloudKit cycle. Task capture never raises it: the inline
-  /// quick-add rows and the global capture serialize through
-  /// `inlineCaptureCommitTail` instead.
-  var isCreating = false
 
   /// The most recent task-capture commit (`createInlineTask(_:destination:)` or
   /// `captureLine(_:)`). Each commit is a write plus the reads that show the new

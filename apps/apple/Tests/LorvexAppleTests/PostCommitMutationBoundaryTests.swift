@@ -274,7 +274,13 @@ func macOSArchiveListIsDoneWhenTheListsCannotReload() async throws {
   let core = StubCoreService(preview: preview)
   let store = AppStore(core: core)
   await store.refresh()
-  let list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
+  var list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
+  // First in the catalog, so a stale catalog would offer it as the next selection.
+  let order = [list.id] + (store.lists?.lists.map(\.id).filter { $0 != list.id } ?? [])
+  _ = try await preview.reorderLists(orderedIDs: order)
+  await store.refresh()
+  list = try #require(store.lists?.lists.first)
+  #expect(list.id == LorvexPreviewSeedID.appleNativeList)
   store.selectedListID = list.id
   core.loadListsError = .unsupportedOperation("Injected list read failure.")
 
@@ -306,4 +312,53 @@ func macOSStartShowsNoAlertWhenTheTasksWorkspaceCannotReload() async throws {
   #expect(store.errorMessage == nil)
   #expect(store.selectedTaskID == id)
   #expect(try await reconcileFailureWasLogged(by: "macos.tasks.workspace.reconcile", in: preview))
+}
+
+@MainActor
+@Test("macOS keeps a committed batch completion and its Undo when the lists cannot reload")
+func macOSBatchCompletionKeepsItsUndoWhenTheListsCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = AppStore(core: core)
+  await store.refresh()
+  await store.loadTaskWorkspace()
+  let id = try #require(store.today.tasks.first { $0.status == .open }?.id)
+  store.taskWorkspaceStorage.selectedTaskIDs = [id]
+  #expect(store.taskWorkspaceSelectedTasks.map(\.id) == [id])
+  let undoManager = UndoManager()
+  core.loadListsError = .unsupportedOperation("Injected list read failure.")
+
+  await store.completeBatch(on: .taskWorkspace, undoManager: undoManager)
+
+  #expect(try await preview.loadTask(id: id).status == .completed)
+  #expect(store.errorMessage == nil)
+  #expect(undoManager.canUndo)
+  #expect(try await reconcileFailureWasLogged(by: "macos.task.batch.reconcile", in: preview))
+}
+
+@MainActor
+@Test("macOS keeps a committed event move and its Undo when the timeline cannot reload")
+func macOSEventMoveKeepsItsUndoWhenTheTimelineCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let saved = try await preview.createCalendarEvent(
+    title: "Standup", startDate: "2026-12-15", endDate: nil, startTime: "09:00",
+    endTime: "09:30", allDay: false, location: nil, notes: nil, recurrence: nil,
+    timezone: nil, url: nil, color: nil, eventType: nil, personName: nil, attendees: nil)
+  let timeline = try await preview.loadCalendarTimeline(from: "2026-12-15", to: "2026-12-15")
+  let event = try #require(timeline.events.first { $0.eventID == saved.id })
+  let core = StubCoreService(preview: preview)
+  core.forwardsCalendarUpdates = true
+  let store = AppStore(core: core)
+  await store.refresh()
+  let undoManager = UndoManager()
+  core.loadCalendarTimelineError = .unsupportedOperation("Injected timeline read failure.")
+  let start = try #require(event.projection?.start).addingTimeInterval(2 * 3600)
+
+  await store.rescheduleCalendarEvent(
+    event, newStart: start, newEnd: start.addingTimeInterval(1800), undoManager: undoManager)
+
+  #expect(try #require(await preview.getCalendarEvent(id: saved.id)).startTime != "09:00")
+  #expect(store.errorMessage == nil)
+  #expect(undoManager.canUndo)
+  #expect(try await reconcileFailureWasLogged(by: "macos.calendar.reschedule.reconcile", in: preview))
 }

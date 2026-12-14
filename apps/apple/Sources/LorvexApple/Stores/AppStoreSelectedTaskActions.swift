@@ -260,7 +260,14 @@ extension AppStore {
         Task { @MainActor in
           guard let owner else { return }
           await owner.reopenTaskForUndo(id)
-          if owner.selection != .reviews { await owner.loadDayReviewEvidence(date: owner.selectedReviewDate) }
+          if owner.selection != .reviews {
+            // The reopen is stored; a failed read of the day leaves its
+            // evidence as shown and is logged.
+            let date = owner.selectedReviewDate
+            await owner.reconcileAfterCommittedMutation(source: "macos.review.undo.reconcile") {
+              owner.adoptDayReviewEvidence(try await owner.core.loadDaySummary(date: date), readFor: date)
+            }
+          }
           await self?.reloadDetachedWindowEntity()
         }
       }

@@ -87,7 +87,13 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   it saved (a sheet closes, Undo is offered) returns whether its write
   committed. The write runs in `performCanonicalMutation`; the reloads after
   it run in `reconcileAfterCommittedMutation`, which logs a failure instead of
-  presenting it, and the database-change signal reloads again. A committed
+  presenting it, and the database-change signal reloads again. The same holds
+  for an action that returns nothing: a read that fails after its write is
+  logged, and what follows the read (Undo registration, a toast, the
+  selection, the editor's sync) still runs, so a stored change neither raises
+  an alert nor loses its Undo (`afterSelectedTaskMutation`,
+  `reloadTaskWorkspaceAfterCommittedMutation`). A refresh that is not part of
+  the person's action, such as the reload after a sync, keeps presenting. A committed
   write reported as failed because a reload threw brings Save back for a
   change already stored, and a second press writes it again: a second
   check-in, or a "This and Following Events" edit of a series the first press

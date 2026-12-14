@@ -216,6 +216,41 @@ struct InspectorCloseAfterSlideTests {
     #expect(layout.inspectorSubjectClosing == .task("t"))
   }
 
+  @Test("On a screen too narrow for three columns, showing the sidebar slides the inspector out still showing its subject")
+  func showingTheSidebarOnANarrowScreenSlidesTheInspectorOut() async throws {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    let layout = MainWindowLayout(wait: { _ in try? await Task.sleep(for: .seconds(3_600)) })
+    layout.screenDidChange(width: 1_147, inspectorOpen: false)
+    layout.windowWidth = 1_147
+    layout.sidebarWidth = 180
+    layout.windowDidAppear(inspectorOpen: false)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(split: 966, workspace: 966), showsTask: false)
+    store.mainWindowLayout = layout
+    store.selectedTaskID = "t"
+    layout.inspectorDidChange(isOpen: true)
+    #expect(layout.columnVisibility == .detailOnly)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(split: 1_147, workspace: 654, inspector: 492, end: 492), showsTask: true)
+    #expect(layout.inspectorStandsOpen)
+
+    layout.columnVisibility = .all
+    store.mainSidebarVisibilityDidChange(in: layout)
+
+    #expect(store.selectedTaskID == "t")
+    #expect(layout.inspectorSubjectClosing == .task("t"))
+    #expect(layout.inspectorSubjectLeaving == .task("t"))
+    #expect(!presents(store, layout))
+    layout.inspectorDidChange(isOpen: false)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(split: 966, workspace: 600, inspector: 200), showsTask: false)
+    #expect(store.selectedTaskID == "t")
+    layout.workspaceSplitDidLayOut(Self.frame(split: 966, workspace: 966), showsTask: false)
+    #expect(store.selectedTaskID == nil)
+    #expect(layout.inspectorSubjectClosing == nil)
+    #expect(layout.columnVisibility == .all)
+  }
+
   @Test("A subject selected again after another during the slide stays selected")
   func aSubjectSelectedAgainStays() async throws {
     let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }

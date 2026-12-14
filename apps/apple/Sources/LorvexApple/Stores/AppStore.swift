@@ -123,9 +123,9 @@ final class AppStore {
   }
 
   /// Closes whichever right-hand inspector is open at once, clearing its
-  /// selection: for the split view dismissing the inspector itself, and for
-  /// a sidebar that takes the inspector's place. The person's own close
-  /// gestures go through ``closeInspector(on:)`` instead. Returns whether
+  /// selection, for the split view dismissing the inspector itself. The
+  /// person's own close gestures, and a sidebar that takes the inspector's
+  /// place, go through ``closeInspector(on:)`` instead. Returns whether
   /// anything was dismissed.
   @discardableResult
   func dismissOpenInspector() -> Bool {

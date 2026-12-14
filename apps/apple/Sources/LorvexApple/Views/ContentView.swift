@@ -118,11 +118,7 @@ struct ContentView: View {
     .onChange(of: presentedInspectorShowsTask, initial: true) { _, isTask in
       if let isTask { layout.inspectorSubjectDidChange(isTask: isTask) }
     }
-    .onChange(of: layout.columnVisibility) {
-      if layout.sidebarVisibilityDidChange(inspectorOpen: store.isMainInspectorOpen) {
-        store.dismissOpenInspector()
-      }
-    }
+    .onChange(of: layout.columnVisibility) { store.mainSidebarVisibilityDidChange(in: layout) }
     // Publish the live column visibility so the View-menu "Show/Hide Sidebar"
     // command (⌃⌘S) drives the same state as the toolbar's sidebar toggle.
     .focusedSceneValue(\.sidebarVisibility, $layout.columnVisibility)

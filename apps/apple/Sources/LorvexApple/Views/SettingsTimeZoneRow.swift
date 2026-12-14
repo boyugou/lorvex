@@ -147,6 +147,7 @@ struct SettingsTimeZonePicker: View {
         ScrollViewReader { proxy in
           List(shown) { choice in
             row(choice)
+              .background { LorvexScrollerAnchor.view }
               .id(choice.identifier)
           }
           .listStyle(.plain)

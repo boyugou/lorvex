@@ -194,7 +194,7 @@ struct MemoryWorkspaceView: View {
   @FocusState private var focusedEntryID: String?
 
   private var entriesList: some View {
-    ScrollView {
+    LorvexScrollView {
       WorkspaceDashboardLane {
         LazyVStack(alignment: .leading, spacing: 0) {
           ForEach(Array(store.filteredMemoryEntries.enumerated()), id: \.element.id) { index, entry in

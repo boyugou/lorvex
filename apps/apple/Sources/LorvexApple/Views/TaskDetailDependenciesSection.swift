@@ -307,7 +307,7 @@ private struct TaskDetailDependencyPicker: View {
 
   private var resultsList: some View {
     ScrollViewReader { proxy in
-      ScrollView {
+      LorvexScrollView {
         LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           if isSearching, candidates.isEmpty {
             ProgressView()

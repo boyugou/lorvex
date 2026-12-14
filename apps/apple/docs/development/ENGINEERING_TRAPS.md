@@ -480,6 +480,18 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   it, so `view.window` read once after `makeNSView` is sometimes nil, and
   `updateNSView` does not run again while the inputs stay the same
   (`WindowMinWidthEnforcer`).
+- **A scroll bar the system shows at all times paints an opaque track.** With
+  "Show scroll bars: Always", or a mouse without a scroll ball, AppKit draws
+  the legacy scroller: a near-white track the full height of the scroll view,
+  over whatever tint the page has. SwiftUI's `ScrollView` offers no style for
+  it. Skipping the track alone is not enough: AppKit's knob is blended for the
+  track and turns dark gray on the page. `LorvexScroller` draws no track and its
+  own knob in `tertiaryLabelColor`; use `LorvexScrollView` for every scroll
+  view the Mac shows, and `LorvexScrollerAnchor` behind a `List` row. Check with
+  `LORVEX_TOUR_EXTRA_ARGS="-AppleShowScrollBars Always -lorvexSeedStressData"`,
+  since a scroll bar shows only when the content overflows. In a test,
+  `cacheDisplay` records nothing of a stock `NSScroller`, which AppKit draws in
+  layers; only a subclass that overrides a drawing method draws into it.
 
 ## Lists, sheets, and dialogs
 

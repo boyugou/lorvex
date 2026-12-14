@@ -55,7 +55,7 @@ struct ReviewTomorrowPlanSheet: View {
         Text(Self.title, serifVoice: .pageSentence).accessibilityAddTraits(.isHeader)
       }
       .padding([.horizontal, .top], LorvexDesign.Spacing.l)
-      ScrollView {
+      LorvexScrollView {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
           if let agenda, let workday {
             forecast(agenda, window: workday)

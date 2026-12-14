@@ -51,7 +51,7 @@ struct QuickAddCaptureOptions: View {
           // to keep the literal title stay visible even for a long paste.
           ViewThatFits(in: .vertical) {
             line.fixedSize(horizontal: false, vertical: true)
-            ScrollView { line }
+            LorvexScrollView { line }
           }
           .frame(maxHeight: previewLimit)
           .fixedSize(horizontal: false, vertical: true)

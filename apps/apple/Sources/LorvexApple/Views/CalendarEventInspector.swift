@@ -46,13 +46,13 @@ struct CalendarEventInspector: View {
       Divider()
       switch actions {
       case .manage(let edit, let requestDelete):
-        ScrollView { facts }
+        LorvexScrollView { facts }
         if displayedEvent.editable {
           Divider()
           actionBar(edit: edit, requestDelete: requestDelete)
         }
       case .preview(let openCalendar):
-        ScrollView {
+        LorvexScrollView {
           facts.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
             previewFactsHeight = height
           }

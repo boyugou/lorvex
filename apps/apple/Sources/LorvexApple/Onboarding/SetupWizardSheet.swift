@@ -47,7 +47,7 @@ struct SetupWizardSheet: View {
   private var currentStepView: some View {
     switch wizardState.currentStep {
     case .welcome:
-      ScrollView {
+      LorvexScrollView {
         LorvexTodayTaskForm(welcome: .init(
           context: TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString),
           assistant: (Self.connectAssistantTitle, connectAssistant), sync: advance, skip: finish)

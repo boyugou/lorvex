@@ -1,3 +1,4 @@
+import LorvexCore
 import SwiftUI
 
 /// The scrolling column of the task and habit inspectors: an
@@ -20,7 +21,7 @@ struct InspectorScrollView<Content: View>: View {
 
   var body: some View {
     GeometryReader { proxy in
-      ScrollView {
+      LorvexScrollView {
         InspectorColumn(content: content)
           .padding(.top, proxy.safeAreaInsets.top)
       }

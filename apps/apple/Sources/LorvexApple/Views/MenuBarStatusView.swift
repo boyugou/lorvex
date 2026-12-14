@@ -84,7 +84,7 @@ struct MenuBarStatusView: View {
       if showsBody {
         Divider()
 
-        ScrollView {
+        LorvexScrollView {
           Group {
             switch scope {
             case .today:

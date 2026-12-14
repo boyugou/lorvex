@@ -21,7 +21,7 @@ struct WeeklyReviewPage: View {
 
   var body: some View {
     GeometryReader { geometry in
-      ScrollView {
+      LorvexScrollView {
         Group {
           if let review = store.weeklyReview {
             LorvexWeekReviewPage(

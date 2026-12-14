@@ -65,7 +65,7 @@ struct CalendarSearchResultsView: View {
   }
 
   private var results: some View {
-    ScrollView {
+    LorvexScrollView {
       LazyVStack(alignment: .leading, spacing: 0) {
         ForEach(days) { day in
           dayLabel(day)

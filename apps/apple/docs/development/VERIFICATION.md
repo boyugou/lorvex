@@ -321,13 +321,20 @@ live divider dragging still need hands-on verification.
 `script/ui_tour_macos.sh <light|dark> <outdir>` photographs the DEBUG
 `--ui-preview` window, which never becomes key, at about 57 stops over a seeded
 in-memory core with EventKit and CloudKit off. Toolbar and prominent buttons
-therefore draw in their inactive gray. Image size depends on the display, so
-compare pixels only between tours from the same machine. Launch arguments go in
+therefore draw in their inactive gray. The tour hosts the main window's view
+in a window of its own, not the `Window` scene, and there the trailing
+inspector gets no top safe area: its title sits beside the toolbar items, where
+the app puts it below the toolbar. Judge an inspector's top spacing in the app.
+Image size depends on the display, so compare pixels only between tours from
+the same machine. Launch arguments go in
 `LORVEX_TOUR_EXTRA_ARGS`:
 
 - language: `"-AppleLanguages (de) -AppleLocale de_DE"`; Arabic needs no extra
   right-to-left flag;
 - data: `-lorvexSeedStressData`, `-uiPreviewEmptyStore`;
+- scroll bars: `-AppleShowScrollBars Always` draws the scroll bars a mouse
+  without a scroll ball shows, with `-lorvexSeedStressData` so the pages
+  overflow;
 - clock: `-lorvexPreviewNow HH:mm` (DEBUG only, default 11:20); a tour started
   just before midnight shows two different days;
 - accessibility: `-lorvexDifferentiateWithoutColor`, `-uiPreviewDumpAX`

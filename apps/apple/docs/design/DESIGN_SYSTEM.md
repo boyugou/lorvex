@@ -658,6 +658,15 @@ that hides two items behind an extra hover.
   Sidebar is a `List` with `.sidebar` style.
   Content lists draw rows on the window background with `selectionFill` for
   the selected row and `hoverFill` on hover.
+  A scroll bar that the system shows at all times (the General setting, or a
+  mouse without a scroll ball) draws no track and a quiet knob, so a tinted
+  page reads as one surface to the window's edge. Every `ScrollView` of the
+  Mac app and of the shared views is a `LorvexScrollView`, and the lists of
+  the main and Settings sidebars and of the time zone picker carry the same
+  scroll bar (`LorvexScrollerAnchor`); `verify_source_hygiene.py` rejects a
+  bare `ScrollView` in `Sources/LorvexApple` and `Sources/LorvexCore`.
+  Settings' grouped forms, the Tasks table and the plain-text editors keep
+  AppKit's scroll bar.
 - **iPhone and iPad.** Tab bar: Today, Calendar, Tasks, Review, and a round +
   that opens capture from every tab (iPadOS draws the bar floating at the top
   of the window). Settings is a toolbar gear on Today; Memory and Habits live

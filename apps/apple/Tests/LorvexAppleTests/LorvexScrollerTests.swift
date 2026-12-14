@@ -38,8 +38,8 @@ import Testing
 }
 
 @MainActor
-@Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
-func anAlwaysShownScrollBarDrawsAQuietKnobOverNoTrack(_ appearance: NSAppearance.Name) throws {
+@Test(arguments: [NSAppearance.Name.aqua, .darkAqua], [1, 2])
+func anAlwaysShownScrollBarDrawsAQuietKnobOverNoTrack(_ appearance: NSAppearance.Name, pixelsPerPoint scale: Int) throws {
     let look = try #require(NSAppearance(named: appearance))
     let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 240, height: 300))
     scroll.appearance = look
@@ -57,10 +57,15 @@ func anAlwaysShownScrollBarDrawsAQuietKnobOverNoTrack(_ appearance: NSAppearance
     try #require(knob.height > 0 && knob.height < scroller.bounds.height / 2)
 
     // A scroller that overrides its drawing draws through `draw(_:)`, which
-    // `cacheDisplay` records; AppKit's stock scroller draws in layers it does not.
-    let bitmap = try #require(scroller.bitmapImageRepForCachingDisplay(in: scroller.bounds))
+    // `cacheDisplay` records; AppKit's stock scroller draws in layers it does
+    // not. The bitmap has its own pixel density, whatever the display's.
+    let bitmap = try #require(NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: Int(scroller.bounds.width) * scale,
+        pixelsHigh: Int(scroller.bounds.height) * scale, bitsPerSample: 8, samplesPerPixel: 4,
+        hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+    bitmap.size = scroller.bounds.size
     scroller.cacheDisplay(in: scroller.bounds, to: bitmap)
-    let scale = CGFloat(bitmap.pixelsWide) / scroller.bounds.width
+    let scale = CGFloat(scale)
     func alpha(atPixel x: Int, y: CGFloat) -> CGFloat {
         let row = scroller.isFlipped ? y : scroller.bounds.height - y
         return bitmap.colorAt(x: x, y: Int(row * scale))?.alphaComponent ?? 0

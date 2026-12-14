@@ -35,8 +35,9 @@ public struct LorvexScrollView<Content: View>: View {
   /// track, so the surface behind the scroll view shows through, and draws its
   /// knob itself, because AppKit's own knob is blended for the track under it
   /// and turns dark gray without one. The knob has AppKit's width (8 points,
-  /// 6 at the small and mini sizes), centered in AppKit's knob area, in
-  /// `tertiaryLabelColor`, which follows light and dark mode.
+  /// 6 at the small and mini sizes) and, like AppKit's, starts on a whole
+  /// point, so its sides are sharp at one pixel per point as well; it is
+  /// drawn in `tertiaryLabelColor`, which follows light and dark mode.
   final class LorvexScroller: NSScroller {
     override class var isCompatibleWithOverlayScrollers: Bool { true }
 
@@ -61,7 +62,8 @@ public struct LorvexScrollView<Content: View>: View {
       }
       let area = rect(for: .knob)
       let width = min(Self.knobWidth(for: controlSize), area.width)
-      let knob = NSRect(x: area.midX - width / 2, y: area.minY + 2, width: width, height: area.height - 4)
+      let knob = NSRect(
+        x: (area.midX - width / 2).rounded(.up), y: area.minY + 2, width: width, height: area.height - 4)
       guard knob.width > 0, knob.height > 0 else { return }
       NSColor.tertiaryLabelColor.setFill()
       NSBezierPath(roundedRect: knob, xRadius: width / 2, yRadius: width / 2).fill()

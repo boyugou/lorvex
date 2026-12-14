@@ -6,25 +6,10 @@ import Testing
 @testable import LorvexMobile
 
 // `beginCreate*Draft()` exists because a create sheet's draft outlives the
-// sheet: an edit that shares the draft (a list edit, an iOS habit edit, the
-// Mac habit inspector's Repeat editor), a cancelled create, or a save (which
+// sheet: an edit that shares the draft (an iOS list or habit edit, the Mac
+// habit inspector's Repeat editor), a cancelled create, or a save (which
 // keeps the fields for the closing sheet) leaves fields behind, and the next
 // create sheet must start clean rather than inherit them.
-
-@MainActor
-@Test
-func appStoreBeginCreateListDraftClearsEditedFields() async throws {
-  let store = AppStore(core: try await makeSeededInMemoryCore())
-  await store.refresh()
-  let list = try #require(store.lists?.lists.first)
-
-  store.prepareListDraft(for: list)
-  #expect(!store.draftListName.isEmpty)
-
-  store.beginCreateListDraft()
-  #expect(store.draftListName.isEmpty)
-  #expect(store.draftListDescription.isEmpty)
-}
 
 @MainActor
 @Test

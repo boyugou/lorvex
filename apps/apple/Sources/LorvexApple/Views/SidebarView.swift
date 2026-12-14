@@ -12,8 +12,8 @@ struct SidebarView: View {
     @Bindable var store: AppStore
     // Shared with the list section in SidebarListSection.swift, so these are
     // module-internal rather than private (the AppStore multi-file split pattern).
-    @State var isShowingCreateList = false
-    @State var editingList: LorvexList?
+    /// The form of the list sheet this window shows, if any.
+    @State var listSheet: ListDraft?
     @State var dropTargetedRow: SidebarRowSelection?
     @State var listPendingDeletion: LorvexList?
     @State private var pick = SidebarPick()
@@ -30,19 +30,7 @@ struct SidebarView: View {
             idealWidth: SidebarMetrics.columnIdealWidth,
             maxWidth: SidebarMetrics.columnMaxWidth
         )
-        .sheet(isPresented: $isShowingCreateList) {
-            CreateListSheet(store: store, isPresented: $isShowingCreateList)
-        }
-        .sheet(item: $editingList) { list in
-            EditListSheet(
-                list: list,
-                store: store,
-                isPresented: Binding(
-                    get: { editingList != nil },
-                    set: { if !$0 { editingList = nil } }
-                )
-            )
-        }
+        .listSheet($listSheet, store: store)
     }
 
     private var sidebarList: some View {

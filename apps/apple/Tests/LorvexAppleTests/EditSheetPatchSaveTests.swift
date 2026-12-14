@@ -34,13 +34,13 @@ func editSheetMacListSaveKeepsAnotherWritersDescription() async throws {
   let store = AppStore(core: core, defaults: defaults)
   await store.refresh()
   let list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
-  store.prepareListDraft(for: list)
+  let draft = ListDraft(editing: list)
 
   _ = try await core.updateList(
     id: list.id, name: nil, description: .set(assistantSummary), color: nil, icon: nil)
   await store.refresh()
-  store.draftListName = "Apple Platform"
-  await store.updateList(list)
+  draft.name = "Apple Platform"
+  await store.updateList(from: draft)
 
   #expect(store.errorMessage == nil)
   let saved = try await core.getList(id: list.id)
@@ -48,9 +48,9 @@ func editSheetMacListSaveKeepsAnotherWritersDescription() async throws {
   #expect(saved.description == assistantSummary)
 
   // Emptying the description in the editor still clears it.
-  store.prepareListDraft(for: saved)
-  store.draftListDescription = "  "
-  await store.updateList(saved)
+  let clearing = ListDraft(editing: saved)
+  clearing.description = "  "
+  await store.updateList(from: clearing)
 
   #expect(store.errorMessage == nil)
   let cleared = try await core.getList(id: list.id)

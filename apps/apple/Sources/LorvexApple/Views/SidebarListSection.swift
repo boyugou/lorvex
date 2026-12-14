@@ -29,8 +29,7 @@ extension SidebarView {
                 .accessibilityIdentifier("sidebar.list.\(list.id)")
                 .contextMenu {
                     Button {
-                        store.prepareListDraft(for: list)
-                        editingList = list
+                        listSheet = ListDraft(editing: list)
                     } label: {
                         Label(String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "pencil")
                     }
@@ -91,7 +90,7 @@ extension SidebarView {
     /// clicking it opens the create sheet without moving the selection.
     private var newListRow: some View {
         Button {
-            isShowingCreateList = true
+            listSheet = ListDraft()
         } label: {
             SidebarListRow {
                 Image(systemName: "plus")

@@ -207,7 +207,7 @@ final class AppStore {
   var showCommandPalette = false
 
   /// True while a create action is writing through the core and reading the
-  /// surfaces that show the new row. The list, habit, and calendar sheets guard
+  /// surfaces that show the new row. The habit and calendar sheets guard
   /// their actions on it and disable their confirm button on it, so a double
   /// Return cannot start a duplicate create. It is released before any
   /// post-commit fan-out (Spotlight, reminders, badge, widget, sync), which can

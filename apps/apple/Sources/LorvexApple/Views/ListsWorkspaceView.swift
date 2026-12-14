@@ -3,8 +3,8 @@ import SwiftUI
 
 struct ListsWorkspaceView: View {
   @Bindable var store: AppStore
-  @State private var isShowingCreateList = false
-  @State private var editingList: LorvexList?
+  /// The form of the list sheet this workspace shows, if any.
+  @State private var listSheet: ListDraft?
   @State private var listScope: ListsWorkspaceScope = .all
   /// The catalog row currently under a task drag, highlighted so the drop
   /// target reads clearly — mirrors the sidebar list rows' drop affordance.
@@ -73,7 +73,7 @@ struct ListsWorkspaceView: View {
 
       ToolbarItemGroup(placement: .primaryAction) {
         Button {
-          isShowingCreateList = true
+          listSheet = ListDraft()
         } label: {
           Label(
             String(localized: "lists.create.a11y", defaultValue: "Create List", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -85,22 +85,7 @@ struct ListsWorkspaceView: View {
         ListsViewOptionsMenu(scope: $listScope)
       }
     }
-    .sheet(isPresented: $isShowingCreateList) {
-      CreateListSheet(
-        store: store,
-        isPresented: $isShowingCreateList
-      )
-    }
-    .sheet(item: $editingList) { list in
-      EditListSheet(
-        list: list,
-        store: store,
-        isPresented: Binding(
-          get: { editingList != nil },
-          set: { if !$0 { editingList = nil } }
-        )
-      )
-    }
+    .listSheet($listSheet, store: store)
   }
 
   private var listOverview: some View {
@@ -116,8 +101,7 @@ struct ListsWorkspaceView: View {
                 openListScope(list.id)
               },
               edit: {
-                store.prepareListDraft(for: list)
-                editingList = list
+                listSheet = ListDraft(editing: list)
               },
               delete: {
                 Task { await store.deleteList(list) }

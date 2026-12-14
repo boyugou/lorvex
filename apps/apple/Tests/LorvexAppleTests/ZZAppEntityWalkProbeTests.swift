@@ -500,17 +500,15 @@ private final class AppEntityWalk {
     steps.append(
       Step(weight: 3, name: "create-list") { [self] in
         counter += 1
-        store.beginCreateListDraft()
-        store.draftListName = "List \(counter)"
-        await store.createDraftList()
+        await store.createList(from: .new(named: "List \(counter)"))
       })
     if let l = pick(lists) {
       steps.append(
         Step(weight: 3, name: "update-list \(listBrief(l))") { [self] in
           counter += 1
-          store.prepareListDraft(for: l)
-          store.draftListName = "Renamed list \(counter)"
-          await store.updateList(l)
+          let draft = ListDraft(editing: l)
+          draft.name = "Renamed list \(counter)"
+          await store.updateList(from: draft)
         })
       steps.append(
         Step(weight: 4, name: "select-list \(listBrief(l))") { [self] in

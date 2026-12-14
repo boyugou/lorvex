@@ -342,8 +342,7 @@ func taskWorkspaceSelectionSupportsBatchDefer() async throws {
 func taskWorkspaceSelectionSupportsBatchMove() async throws {
   let store = AppStore(core: try await makeSeededInMemoryCore())
   await store.refresh()
-  store.draftListName = "Batch Target"
-  await store.createDraftList()
+  await store.createList(from: .new(named: "Batch Target"))
   let targetListID = try #require(store.selectedListID)
   await store.loadTaskWorkspace()
 

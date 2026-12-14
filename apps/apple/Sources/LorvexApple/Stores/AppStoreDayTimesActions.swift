@@ -48,9 +48,7 @@ extension AppStore {
         }
       }
     }
-    await reconcileAfterCommittedMutation(source: "today.schedule") {
-      try await finishBatchMutation(on: .today)
-    }
+    await finishBatchMutation(on: .today)
   }
 
   func acceptSuggestedDayTimes(undoManager: UndoManager?) async {

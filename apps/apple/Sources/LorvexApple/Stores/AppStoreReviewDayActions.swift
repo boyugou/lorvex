@@ -77,7 +77,7 @@ extension AppStore {
 
   private func refreshAfterTaskArrangement() async {
     await reconcileAfterCommittedMutation(source: "review.plan.today") { today = try await core.loadToday() }
-    await reconcileAfterCommittedMutation(source: "review.plan.surfaces") { try await afterSelectedTaskMutation() }
+    await afterSelectedTaskMutation()
   }
 
   private func registerReviewUndo(_ changes: [ReviewTaskChange], undo: Bool, manager: UndoManager?) {

@@ -81,18 +81,24 @@ extension AppStore {
   func deleteList(_ list: LorvexList) async {
     await perform {
       try await core.deleteList(id: list.id)
-      lists = try await core.loadLists()
-      archivedLists = try await core.loadArchivedLists()
+      await reconcileAfterCommittedMutation(source: "macos.list.delete.reconcile") {
+        lists = try await core.loadLists()
+        archivedLists = try await core.loadArchivedLists()
+      }
       if selectedListID == list.id {
-        selectedListID = lists?.lists.first?.id
-        try await loadSelectedListDetail()
+        // A catalog reload that failed leaves the removed list in `lists`, so
+        // the next selection is chosen from the lists that remain.
+        selectedListID = lists?.lists.first { $0.id != list.id }?.id
+        await reconcileAfterCommittedMutation(source: "macos.list.delete.detail.reconcile") {
+          try await loadSelectedListDetail()
+        }
       }
       // The Tasks workspace scope drives the sidebar selection and quick-add
       // routing; left pointing at a deleted list it shows a stale empty scope
       // and silently creates tasks into a list the core no longer has.
       if taskWorkspaceListScopeID == list.id {
         setTaskWorkspaceListScope(nil)
-        await loadTaskWorkspace()
+        await loadTaskWorkspaceAfterCommittedMutation()
       }
     }
   }
@@ -104,15 +110,21 @@ extension AppStore {
   func archiveList(_ list: LorvexList) async {
     await perform {
       _ = try await core.archiveList(id: list.id)
-      lists = try await core.loadLists()
-      archivedLists = try await core.loadArchivedLists()
+      await reconcileAfterCommittedMutation(source: "macos.list.archive.reconcile") {
+        lists = try await core.loadLists()
+        archivedLists = try await core.loadArchivedLists()
+      }
       if selectedListID == list.id {
-        selectedListID = lists?.lists.first?.id
-        try await loadSelectedListDetail()
+        // A catalog reload that failed leaves the archived list in `lists`, so
+        // the next selection is chosen from the lists that remain.
+        selectedListID = lists?.lists.first { $0.id != list.id }?.id
+        await reconcileAfterCommittedMutation(source: "macos.list.archive.detail.reconcile") {
+          try await loadSelectedListDetail()
+        }
       }
       if taskWorkspaceListScopeID == list.id {
         setTaskWorkspaceListScope(nil)
-        await loadTaskWorkspace()
+        await loadTaskWorkspaceAfterCommittedMutation()
       }
     }
   }
@@ -123,10 +135,14 @@ extension AppStore {
   func unarchiveList(_ list: LorvexList) async {
     await perform {
       _ = try await core.unarchiveList(id: list.id)
-      lists = try await core.loadLists()
-      archivedLists = try await core.loadArchivedLists()
+      await reconcileAfterCommittedMutation(source: "macos.list.unarchive.reconcile") {
+        lists = try await core.loadLists()
+        archivedLists = try await core.loadArchivedLists()
+      }
       if selectedListID == list.id {
-        try await loadSelectedListDetail()
+        await reconcileAfterCommittedMutation(source: "macos.list.unarchive.detail.reconcile") {
+          try await loadSelectedListDetail()
+        }
       }
     }
   }
@@ -141,7 +157,7 @@ extension AppStore {
     guard let taskID = selectedTask?.id, selectedTask?.listID != listID else { return }
     await perform {
       _ = try await core.moveTask(id: taskID, toListID: listID)
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
     }
   }
 }

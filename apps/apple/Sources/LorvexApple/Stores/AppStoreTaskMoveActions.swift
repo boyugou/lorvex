@@ -58,7 +58,7 @@ extension AppStore {
       }
       let movedIDs = try await core.batchMoveTasks(ids: ids, toListID: listID).moved.map(\.id)
       guard !movedIDs.isEmpty else { return }
-      try await refreshAfterListMove(taskCount: movedIDs.count)
+      await refreshAfterListMove(taskCount: movedIDs.count)
       toastMessage = Self.moveToastMessage(count: movedIDs.count, listName: listDisplayName(listID))
       let back = Dictionary(grouping: movedIDs) { origin[$0] ?? LorvexListNaming.inboxID }
         .map { TaskListMoveStep(ids: $0.value, listID: $0.key) }
@@ -113,14 +113,15 @@ extension AppStore {
         moved += try await core.batchMoveTasks(ids: step.ids, toListID: step.listID).moved.count
       }
       guard moved > 0 else { return }
-      try await refreshAfterListMove(taskCount: moved)
+      await refreshAfterListMove(taskCount: moved)
     }
   }
 
-  private func refreshAfterListMove(taskCount: Int) async throws {
-    let updatedToday = try await core.loadToday()
-    publishBatchToday(updatedToday, taskCount: taskCount)
+  private func refreshAfterListMove(taskCount: Int) async {
+    await reconcileAfterCommittedMutation(source: "macos.task.move.reconcile") {
+      publishBatchToday(try await core.loadToday(), taskCount: taskCount)
+    }
     pruneTodaySelection()
-    try await afterSelectedTaskMutation()
+    await afterSelectedTaskMutation()
   }
 }

@@ -451,7 +451,8 @@ extension StubCoreService {
   func batchMoveTasks(ids: [LorvexTask.ID], toListID listID: LorvexList.ID) async throws
     -> TaskBatchMoveResult
   {
-    throw unsupportedStubCoreOperation()
+    guard forwardsBatchMoves else { throw unsupportedStubCoreOperation() }
+    return try await preview.batchMoveTasks(ids: ids, toListID: listID)
   }
   func batchDeferTasks(ids: [LorvexTask.ID], until date: Date, reason: String?, note: String?)
     async throws -> TaskBatchLifecycleResult

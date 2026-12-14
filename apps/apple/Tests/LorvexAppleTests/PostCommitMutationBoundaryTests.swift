@@ -1,3 +1,4 @@
+import Foundation
 import LorvexCore
 import Testing
 
@@ -188,4 +189,121 @@ func mobileMemorySaveShowsTheEntryWhenTheMemoryCannotReload() async throws {
   #expect(store.errorMessage == nil)
   #expect(store.selectedMemoryKey == "travel_preferences")
   #expect(store.memory?.entries.contains { $0.key == "travel_preferences" } == true)
+}
+
+// An action that writes and then reloads reports the write, not the reload: a
+// reload that throws after the write committed is logged, the actions that
+// follow it (Undo, a toast, the selection) still run, and no alert is shown for
+// a change that is stored.
+
+private func reconcileFailureWasLogged(
+  by source: String, in core: any LorvexCoreServicing
+) async throws -> Bool {
+  let logs = try await core.loadRecentLogs(
+    limit: 50, offset: 0, since: nil, levels: nil, sources: ["error_log"], redact: false)
+  return logs.entries.contains { $0.origin == source }
+}
+
+@MainActor
+@Test("macOS keeps a committed task cancel and its Undo when the lists cannot reload")
+func macOSCancelKeepsItsUndoWhenTheListsCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = AppStore(core: core)
+  await store.refresh()
+  let id = try #require(store.today.tasks.first?.id)
+  store.selectedTaskID = id
+  let undoManager = UndoManager()
+  core.loadListsError = .unsupportedOperation("Injected list read failure.")
+
+  await store.cancelSelectedTask(undoManager: undoManager)
+
+  #expect(try await preview.loadTask(id: id).status == .cancelled)
+  #expect(store.errorMessage == nil)
+  #expect(undoManager.canUndo)
+  #expect(try await reconcileFailureWasLogged(by: "macos.task.surfaces.reconcile", in: preview))
+}
+
+@MainActor
+@Test("macOS keeps a committed list move, its toast and its Undo when Today cannot reload")
+func macOSListMoveKeepsItsUndoWhenTodayCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  core.forwardsBatchMoves = true
+  let store = AppStore(core: core)
+  let personal = try await preview.createList(name: "Personal", description: nil)
+  await store.refresh()
+  let undoManager = UndoManager()
+  core.loadTodayError = .unsupportedOperation("Injected Today read failure.")
+
+  await store.moveTasks(
+    ids: [LorvexPreviewSeedID.agendaTask], toListID: personal.id, undoManager: undoManager)
+
+  #expect(try await preview.loadTask(id: LorvexPreviewSeedID.agendaTask).listID == personal.id)
+  #expect(store.errorMessage == nil)
+  #expect(store.toastMessage == AppStore.moveToastMessage(count: 1, listName: "Personal"))
+  #expect(undoManager.canUndo)
+  #expect(try await reconcileFailureWasLogged(by: "macos.task.move.reconcile", in: preview))
+}
+
+@MainActor
+@Test("macOS keeps a committed plan change and its Undo when Today cannot reload")
+func macOSPlanChangeKeepsItsUndoWhenTodayCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = AppStore(core: core)
+  let task = try await preview.createTask(title: "Write the launch note", notes: "")
+  await store.refresh()
+  let undoManager = UndoManager()
+  core.loadTodayError = .unsupportedOperation("Injected Today read failure.")
+
+  await store.planTasks(
+    ids: [task.id], on: try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date())),
+    time: .dayOnly, undoManager: undoManager)
+
+  #expect(try await preview.loadTask(id: task.id).plannedDate != nil)
+  #expect(store.errorMessage == nil)
+  #expect(undoManager.canUndo)
+  #expect(try await reconcileFailureWasLogged(by: "macos.task.plan.today.reconcile", in: preview))
+}
+
+@MainActor
+@Test("macOS keeps a committed list archive, and leaves it, when the lists cannot reload")
+func macOSArchiveListIsDoneWhenTheListsCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = AppStore(core: core)
+  await store.refresh()
+  let list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
+  store.selectedListID = list.id
+  core.loadListsError = .unsupportedOperation("Injected list read failure.")
+
+  await store.archiveList(list)
+
+  #expect(try await preview.getList(id: list.id).isArchived)
+  #expect(store.errorMessage == nil)
+  // The catalog still shows the archived list, so the selection moves on from it.
+  #expect(store.selectedListID != list.id)
+  #expect(try await reconcileFailureWasLogged(by: "macos.list.archive.reconcile", in: preview))
+}
+
+@MainActor
+@Test("macOS keeps a started task with no alert when the loaded Tasks workspace cannot reload")
+func macOSStartShowsNoAlertWhenTheTasksWorkspaceCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = AppStore(core: core)
+  await store.refresh()
+  await store.loadTaskWorkspace()
+  #expect(store.taskWorkspaceHasLoaded)
+  let id = try #require(store.today.tasks.first { $0.status == .open }?.id)
+  store.selectedTaskID = id
+  core.listTasksError = .unsupportedOperation("Injected workspace read failure.")
+
+  await store.startSelectedTask()
+
+  #expect(try await preview.loadTask(id: id).status == .inProgress)
+  #expect(store.errorMessage == nil)
+  #expect(store.selectedTaskID == id)
+  #expect(try await reconcileFailureWasLogged(by: "macos.tasks.workspace.reconcile", in: preview))
 }

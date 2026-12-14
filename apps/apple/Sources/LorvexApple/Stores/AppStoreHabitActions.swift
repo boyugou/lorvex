@@ -56,6 +56,16 @@ extension AppStore {
     }
   }
 
+  /// ``loadArchivedHabits()`` after a habit write that committed: a failed
+  /// read is logged rather than presented, and the list keeps what it shows.
+  func loadArchivedHabitsAfterCommittedMutation() async {
+    await reconcileAfterCommittedMutation(source: "macos.habit.archived.reconcile") {
+      habitsStorage.archivedHabits =
+        try await core.loadArchivedHabits(date: logicalTodayDateString).habits
+      habitsStorage.archivedHabitsLoaded = true
+    }
+  }
+
   /// Re-reads the archived habits once the Habits workspace has loaded them, so an
   /// archive, restore, rename, or deletion made elsewhere (the assistant, another
   /// device) shows in the restore section while the workspace is open. The
@@ -93,7 +103,7 @@ extension AppStore {
       await loadAllHabitStats()
       // A delete can target an archived habit (from the restore section), so keep
       // that list in sync too.
-      await loadArchivedHabits()
+      await loadArchivedHabitsAfterCommittedMutation()
       // Close the inspector if it was showing the deleted habit, so it doesn't
       // linger on a "Habit Not Found" placeholder.
       if selectedHabitID == habit.id {
@@ -109,11 +119,13 @@ extension AppStore {
       _ = try await core.updateHabit(
         id: habit.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: nil,
         archived: archived)
-      habits = try await core.loadHabits(date: logicalTodayDateString)
+      await reconcileAfterCommittedMutation(source: "macos.habit.archive.reconcile") {
+        habits = try await core.loadHabits(date: logicalTodayDateString)
+      }
       await loadAllHabitStats()
       // The habit moved between the active and archived lists; refresh the latter
       // so the restore section reflects it.
-      await loadArchivedHabits()
+      await loadArchivedHabitsAfterCommittedMutation()
       if archived, selectedHabitID == habit.id {
         selectedHabitID = nil
       }
@@ -239,7 +251,9 @@ extension AppStore {
         case .none: break
         }
         feedbackProvider.playFeedback(action == .uncomplete ? .habitReset : .habitCompleted)
-        habits = try await core.loadHabits(date: logicalTodayDateString)
+        await reconcileAfterCommittedMutation(source: "macos.habit.checkIn.reconcile") {
+          habits = try await core.loadHabits(date: logicalTodayDateString)
+        }
         await refreshHabitDetailIfLoaded(id: habit.id)
         await loadAllHabitStats()
         await republishSurfacesAfterLocalMutation()
@@ -318,10 +332,16 @@ extension AppStore {
   }
 
   /// Rereads habit `id`'s detail after a write to it committed, when the
-  /// detail is loaded. A failed read is logged, not presented: the write is
-  /// stored, and the detail is read again when it is next opened.
+  /// detail is loaded (``reloadHabitDetailAfterCommittedMutation(id:)``).
   func refreshHabitDetailIfLoaded(id: LorvexHabit.ID) async {
     guard habitsStorage.detailsByHabitID[id] != nil else { return }
+    await reloadHabitDetailAfterCommittedMutation(id: id)
+  }
+
+  /// Reads habit `id`'s detail after a write to it committed. A failed read
+  /// is logged, not presented: the write is stored, and the detail is read
+  /// again when it is next opened.
+  func reloadHabitDetailAfterCommittedMutation(id: LorvexHabit.ID) async {
     await reconcileAfterCommittedMutation(source: "macos.habit.detail.reconcile") {
       let readNumber = startHabitDetailRead(id: id)
       let detail = try await readHabitDetail(id: id)
@@ -339,7 +359,7 @@ extension AppStore {
     await perform {
       _ = try await core.upsertHabitReminderPolicy(
         id: habitID, policy: Self.newReminderPolicy(habitID: habitID, time: time))
-      await loadHabitDetail(id: habitID)
+      await reloadHabitDetailAfterCommittedMutation(id: habitID)
       await rescheduleHabitReminders()
     }
   }
@@ -349,7 +369,7 @@ extension AppStore {
   func removeHabitReminder(habitID: LorvexHabit.ID, policyID: String) async {
     await perform {
       _ = try await core.deleteHabitReminderPolicy(policyID: policyID)
-      await loadHabitDetail(id: habitID)
+      await reloadHabitDetailAfterCommittedMutation(id: habitID)
       await rescheduleHabitReminders()
     }
   }
@@ -369,7 +389,7 @@ extension AppStore {
       var retimed = policy
       retimed.reminderTime = time
       _ = try await core.upsertHabitReminderPolicy(id: policy.habitID, policy: retimed)
-      await loadHabitDetail(id: policy.habitID)
+      await reloadHabitDetailAfterCommittedMutation(id: policy.habitID)
       await rescheduleHabitReminders()
     }
   }
@@ -381,7 +401,7 @@ extension AppStore {
       var flipped = policy
       flipped.enabled.toggle()
       _ = try await core.upsertHabitReminderPolicy(id: policy.habitID, policy: flipped)
-      await loadHabitDetail(id: policy.habitID)
+      await reloadHabitDetailAfterCommittedMutation(id: policy.habitID)
       await rescheduleHabitReminders()
     }
   }
@@ -402,7 +422,7 @@ extension AppStore {
         _ = try await core.upsertHabitReminderPolicy(
           id: habitID, policy: Self.newReminderPolicy(habitID: habitID, time: time))
       }
-      await loadHabitDetail(id: habitID)
+      await reloadHabitDetailAfterCommittedMutation(id: habitID)
       await rescheduleHabitReminders()
     }
   }

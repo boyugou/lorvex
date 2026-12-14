@@ -17,8 +17,6 @@ extension AppStore {
       })
     else { return }
     replaceTask(updated)
-    await reconcileAfterCommittedMutation(source: "macos.task.delegation.reconcile") {
-      try await afterSelectedTaskMutation()
-    }
+    await afterSelectedTaskMutation()
   }
 }

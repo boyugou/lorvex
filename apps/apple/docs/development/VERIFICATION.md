@@ -330,7 +330,11 @@ in a window of its own, not the `Window` scene, and there the trailing
 inspector gets no top safe area: its title sits beside the toolbar items, where
 the app puts it below the toolbar. Judge an inspector's top spacing in the app.
 Image size depends on the display, so compare pixels only between tours from
-the same machine. Launch arguments go in
+the same machine. Every `--ui-preview` process holds a user-initiated activity,
+so App Nap cannot stretch the timers that pace it while it has no visible
+window. A tour that hears nothing for 120 seconds while the app still runs
+saves the app's stack to `tour-<appearance>-stuck.txt` before killing it.
+Launch arguments go in
 `LORVEX_TOUR_EXTRA_ARGS`:
 
 - language: `"-AppleLanguages (de) -AppleLocale de_DE"`; Arabic needs no extra

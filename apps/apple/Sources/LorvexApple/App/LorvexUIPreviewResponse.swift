@@ -10,8 +10,6 @@
     /// samples. The latter includes scheduling delay and is not a frame time.
     @MainActor
     static func previewResponse(window: NSWindow, store: AppStore) async {
-      let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Measuring workspace interactions")
-      defer { ProcessInfo.processInfo.endActivity(activity) }
       try? await Task.sleep(for: .seconds(2))
       print("PREVIEW_WINDOW \(window.windowNumber) tasks=\(store.today.tasks.count)")
       fflush(stdout)

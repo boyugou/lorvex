@@ -39,7 +39,9 @@ extension AppStore {
     await perform {
       let updated = try await core.markTaskSomeday(id: id)
       replaceTask(updated)
-      today = try await core.loadToday()
+      await reconcileAfterCommittedMutation(source: "macos.review.parkSomeday.reconcile") {
+        today = try await core.loadToday()
+      }
       await reloadViewedWeekActivity()
     }
   }

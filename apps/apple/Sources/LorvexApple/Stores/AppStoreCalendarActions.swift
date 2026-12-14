@@ -208,7 +208,9 @@ extension AppStore {
       await writeBackToEventKit(
         updated, notesPatch: notesPatch, taskID: nil, operation: "eventkit-reschedule",
         target: .keepExisting, previousDays: [event.startDate])
-      try await refreshCurrentCalendarTimeline()
+      await reconcileAfterCommittedMutation(source: "macos.calendar.reschedule.reconcile") {
+        try await refreshCurrentCalendarTimeline()
+      }
       registerEventTimingUndo(
         eventID: event.eventID, undo: previous, redo: timing, undoManager: undoManager)
     }
@@ -267,7 +269,9 @@ extension AppStore {
     await writeBackToEventKit(
       updated, notesPatch: .preserve, taskID: nil, operation: "eventkit-reschedule",
       target: .keepExisting, previousDays: [stored.startDate])
-    try await refreshCurrentCalendarTimeline()
+    await reconcileAfterCommittedMutation(source: "macos.calendar.applyTiming.reconcile") {
+      try await refreshCurrentCalendarTimeline()
+    }
   }
 
   /// Deletes `event`, a one-off event, and Calendar's copy of it, and returns

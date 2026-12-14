@@ -292,6 +292,29 @@ extension AppStore {
     await loadTaskWorkspace()
   }
 
+  /// ``reloadTaskWorkspaceIfLoaded()`` after a write that committed: the
+  /// write is stored, so a failed read of a loaded workspace is logged rather
+  /// than presented, and the workspace keeps its last rows.
+  func reloadTaskWorkspaceAfterCommittedMutation() async {
+    await reloadCalendarUnplannedTasksIfShown()
+    guard taskWorkspaceStorage.hasLoaded || taskWorkspaceStorage.loadFailureMessage != nil
+    else { return }
+    await loadTaskWorkspaceAfterCommittedMutation()
+  }
+
+  /// ``loadTaskWorkspace()`` after a write that committed: a failed read of a
+  /// loaded workspace is logged rather than presented, and one of a workspace
+  /// not yet loaded shows in the workspace, as it does for any load.
+  func loadTaskWorkspaceAfterCommittedMutation() async {
+    await reconcileAfterCommittedMutation(source: "macos.tasks.workspace.reconcile") {
+      do {
+        try await loadTaskWorkspaceReportingFailure()
+      } catch where !taskWorkspaceStorage.hasLoaded {
+        await recordTaskWorkspaceLoadFailure(error)
+      }
+    }
+  }
+
   func reloadTaskWorkspaceIfLoadedReportingFailure() async throws {
     guard taskWorkspaceStorage.hasLoaded || taskWorkspaceStorage.loadFailureMessage != nil
     else { return }

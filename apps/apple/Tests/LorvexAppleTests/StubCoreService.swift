@@ -153,6 +153,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   var loadCalendarTimelineGate: (@Sendable (String, String) async -> Void)?
   var forwardsCalendarCreates = false
   var forwardsCalendarUpdates = false
+  var forwardsBatchMoves = false
   var loadRuntimeDiagnosticsCallCount = 0
   var loadSyncStatusCallCount = 0
   var listTasksCallCount = 0

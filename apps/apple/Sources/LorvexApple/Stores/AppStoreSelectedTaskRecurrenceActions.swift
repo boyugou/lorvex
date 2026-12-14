@@ -28,9 +28,13 @@ extension AppStore {
         updated = try await core.setTaskRecurrence(taskID: selectedTask.id, rule: rule)
       }
       replaceTask(updated)
-      today = try await core.loadToday()
-      try await refreshListSurfaces()
-      await reloadTaskWorkspaceIfLoaded()
+      await reconcileAfterCommittedMutation(source: "macos.task.recurrence.today.reconcile") {
+        today = try await core.loadToday()
+      }
+      await reconcileAfterCommittedMutation(source: "macos.task.recurrence.surfaces.reconcile") {
+        try await refreshListSurfaces()
+      }
+      await reloadTaskWorkspaceAfterCommittedMutation()
       await republishSurfacesAfterLocalMutation()
       guard selectedTaskID == taskID, taskDetailDraftTaskID == taskID else { return }
       let currentDraft = taskDetailRecurrenceDraft

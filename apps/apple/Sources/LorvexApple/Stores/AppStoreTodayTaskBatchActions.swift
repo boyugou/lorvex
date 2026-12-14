@@ -42,9 +42,11 @@ extension AppStore {
     await perform {
       let day = try storageDate(daysFromLogicalToday: 0)
       _ = try await core.batchUpdateTasks(ids.map { TaskUpdateDraft(id: $0, plannedDate: .set(day)) })
-      let updatedToday = try await core.loadToday()
-      lorvexAnimated(LorvexDesign.Motion.quick) { today = updatedToday }
-      try await afterSelectedTaskMutation()
+      await reconcileAfterCommittedMutation(source: "macos.task.planToday.today.reconcile") {
+        let updatedToday = try await core.loadToday()
+        lorvexAnimated(LorvexDesign.Motion.quick) { today = updatedToday }
+      }
+      await afterSelectedTaskMutation()
     }
   }
 }

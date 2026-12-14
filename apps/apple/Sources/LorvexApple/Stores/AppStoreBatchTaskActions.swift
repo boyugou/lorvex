@@ -41,9 +41,11 @@ extension AppStore {
   /// the Tasks workspace (if loaded), and the calendar window (if the Calendar
   /// is on screen), re-read the selected task for the inspector, prune the
   /// selection where applicable, then publish the Apple sync surfaces.
-  func finishBatchMutation(on surface: AppStoreBatchCancelSurface) async throws {
-    try await surface.refreshOwningSurface(self)
-    await reloadTaskWorkspaceIfLoaded()
+  func finishBatchMutation(on surface: AppStoreBatchCancelSurface) async {
+    await reconcileAfterCommittedMutation(source: "macos.task.batch.reconcile") {
+      try await surface.refreshOwningSurface(self)
+    }
+    await reloadTaskWorkspaceAfterCommittedMutation()
     await reloadCalendarTimelineIfShown()
     await reloadSelectedTaskAfterMutation()
     surface.pruneSelection(self)
@@ -88,7 +90,7 @@ extension AppStore {
       if !held { feedbackProvider.playFeedback(.taskCompleted) }
       publishBatchToday(updatedToday, taskCount: ids.count)
       if held { finishTodayCompletionWrites(ids, succeeded: true) }
-      try await finishBatchMutation(on: surface)
+      await finishBatchMutation(on: surface)
       if !held {
         registerReopenUndo(ids: ids, undoManager: undoManager, actionName: TaskCommand.complete.title)
       }
@@ -115,7 +117,7 @@ extension AppStore {
       let updatedToday = try await core.batchDeferTasks(ids: ids, until: tomorrowDate())
       feedbackProvider.playFeedback(.taskDeferred)
       publishBatchToday(updatedToday, taskCount: ids.count)
-      try await finishBatchMutation(on: surface)
+      await finishBatchMutation(on: surface)
     }
   }
 
@@ -132,8 +134,10 @@ extension AppStore {
       for id in ids {
         _ = try await core.markTaskSomeday(id: id)
       }
-      today = try await core.loadToday()
-      try await finishBatchMutation(on: surface)
+      await reconcileAfterCommittedMutation(source: "macos.task.batchSomeday.today.reconcile") {
+        today = try await core.loadToday()
+      }
+      await finishBatchMutation(on: surface)
     }
   }
 
@@ -167,7 +171,7 @@ extension AppStore {
       } else {
         adoptReopenedDay(updatedToday, reopened: finished)
       }
-      try await finishBatchMutation(on: surface)
+      await finishBatchMutation(on: surface)
       syncSelectedTaskDraft()
     }
   }
@@ -201,7 +205,7 @@ extension AppStore {
       if let updatedToday {
         publishBatchToday(updatedToday, taskCount: ids.count)
       }
-      try await finishBatchMutation(on: surface)
+      await finishBatchMutation(on: surface)
       syncSelectedTaskDraft()
     }
   }

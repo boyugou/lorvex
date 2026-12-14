@@ -107,7 +107,7 @@ extension AppStore {
       if let loaded = try? await core.loadLists() { lists = loaded }
       // The reload must not move the selection the user has since made.
       try? await loadSelectedListDetail(preservingTaskSelection: selectedTaskID)
-      await reloadTaskWorkspaceIfLoaded()
+      await reloadTaskWorkspaceAfterCommittedMutation()
       await republishSurfacesAfterLocalMutation()
       if selectedTaskID == taskID, dirtyTaskIDToPreserve(after: detail) != taskID {
         syncSelectedTaskDraft(force: true)

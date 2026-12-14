@@ -152,8 +152,12 @@ extension AppStore {
     if let selectedID = selectedTaskID, !detailHasEdits, plans.contains(where: { $0.id == selectedID }) {
       syncSelectedTaskDraft(force: true)
     }
-    today = try await core.loadToday()
-    try await refreshCurrentCalendarTimeline()
-    try await afterSelectedTaskMutation()
+    await reconcileAfterCommittedMutation(source: "macos.task.plan.today.reconcile") {
+      today = try await core.loadToday()
+    }
+    await reconcileAfterCommittedMutation(source: "macos.task.plan.calendar.reconcile") {
+      try await refreshCurrentCalendarTimeline()
+    }
+    await afterSelectedTaskMutation()
   }
 }

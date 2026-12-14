@@ -116,7 +116,9 @@ extension AppStore {
         notes: nil)
       await writeBackToEventKit(
         event, notesPatch: .replace(nil), taskID: task.id, operation: "eventkit-export")
-      try await refreshCurrentCalendarTimeline()
+      await reconcileAfterCommittedMutation(source: "macos.calendar.addTask.reconcile") {
+        try await refreshCurrentCalendarTimeline()
+      }
     }
   }
 }

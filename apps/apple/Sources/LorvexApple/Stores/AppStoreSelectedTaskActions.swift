@@ -4,15 +4,19 @@ import LorvexDomain
 import SwiftUI
 
 extension AppStore {
-  /// The refresh tail shared by the single-task mutations: refresh the list
-  /// surfaces, reload the Tasks workspace if it is loaded, the review's task
-  /// lists if Review is on screen, and the calendar window if the Calendar is,
-  /// re-read the selected task for the inspector, then publish the Apple sync
-  /// surfaces. Defined once so callers can't drift on which surfaces they
-  /// reload; animation stays with the caller.
-  func afterSelectedTaskMutation() async throws {
-    try await refreshListSurfaces()
-    await reloadTaskWorkspaceIfLoaded()
+  /// The refresh tail shared by the single-task mutations, run once the write
+  /// has committed: refresh the list surfaces, reload the Tasks workspace if
+  /// it is loaded, the review's task lists if Review is on screen, and the
+  /// calendar window if the Calendar is, re-read the selected task for the
+  /// inspector, then publish the Apple sync surfaces. A read that fails is
+  /// logged rather than presented, and the steps after it still run, since
+  /// the write is stored. Defined once so callers can't drift on which
+  /// surfaces they reload; animation stays with the caller.
+  func afterSelectedTaskMutation() async {
+    await reconcileAfterCommittedMutation(source: "macos.task.surfaces.reconcile") {
+      try await refreshListSurfaces()
+    }
+    await reloadTaskWorkspaceAfterCommittedMutation()
     await reloadReviewEvidenceIfShown()
     await reloadCalendarTimelineIfShown()
     await reloadSelectedTaskAfterMutation()
@@ -65,10 +69,14 @@ extension AppStore {
     await perform {
       let updated = try await core.updateTask(draft)
       lastSavedTaskDraft = (id, draftFingerprint)
-      today = try await core.loadToday()
+      await reconcileAfterCommittedMutation(source: "macos.task.save.today.reconcile") {
+        today = try await core.loadToday()
+      }
       replaceTask(updated)
-      try await refreshListSurfaces()
-      await reloadTaskWorkspaceIfLoaded()
+      await reconcileAfterCommittedMutation(source: "macos.task.save.surfaces.reconcile") {
+        try await refreshListSurfaces()
+      }
+      await reloadTaskWorkspaceAfterCommittedMutation()
       // Re-assert the navigation target this save was told to keep — unless the
       // user navigated on to a *third* task while the save was in flight, in
       // which case the live selection (no longer the saved task or its preserve
@@ -107,7 +115,7 @@ extension AppStore {
     await perform {
       let updated = try await core.setTaskAINotes(taskID: id, notes: "")
       replaceTask(updated)
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }
@@ -145,7 +153,7 @@ extension AppStore {
         today = updatedToday
       }
       if held { finishTodayCompletionWrites([id], succeeded: true) }
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
     if held, !wrote { finishTodayCompletionWrites([id], succeeded: false) }
@@ -175,7 +183,7 @@ extension AppStore {
       lorvexAnimated(LorvexDesign.Motion.standard) {
         adoptReopenedDay(updatedToday, reopened: [task.id])
       }
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }
@@ -206,7 +214,7 @@ extension AppStore {
       lorvexAnimated(LorvexDesign.Motion.standard) {
         today = updatedToday
       }
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
     }
   }
 
@@ -221,7 +229,7 @@ extension AppStore {
       guard try await core.loadTask(id: id).status.isResolved else { return }
       let updatedToday = try await core.reopenTask(id: id)
       adoptReopenedDay(updatedToday, reopened: [id])
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }
@@ -237,7 +245,7 @@ extension AppStore {
       let finished = try await finishedTaskIDs(ids)
       guard !finished.isEmpty else { return }
       adoptReopenedDay(try await core.batchReopenTasks(ids: finished).snapshot, reopened: finished)
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }
@@ -252,7 +260,14 @@ extension AppStore {
         Task { @MainActor in
           guard let owner else { return }
           await owner.reopenTaskForUndo(id)
-          if owner.selection != .reviews { await owner.loadDayReviewEvidence(date: owner.selectedReviewDate) }
+          if owner.selection != .reviews {
+            // The reopen is stored; a failed read of the day leaves its
+            // evidence as shown and is logged.
+            let date = owner.selectedReviewDate
+            await owner.reconcileAfterCommittedMutation(source: "macos.review.undo.reconcile") {
+              owner.adoptDayReviewEvidence(try await owner.core.loadDaySummary(date: date), readFor: date)
+            }
+          }
           await self?.reloadDetachedWindowEntity()
         }
       }
@@ -292,7 +307,7 @@ extension AppStore {
     guard let id = selectedTask?.id else { return }
     do {
       today = try await core.cancelTask(id: id)
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
       registerReopenUndo(id: id, undoManager: undoManager, actionName: TaskCommand.cancel.title)
     } catch {
@@ -316,8 +331,10 @@ extension AppStore {
     await perform {
       try await core.permanentlyDeleteTask(id: task.id)
       if selectedTaskID == task.id { selectedTaskID = nil }
-      today = try await core.loadToday()
-      try await afterSelectedTaskMutation()
+      await reconcileAfterCommittedMutation(source: "macos.task.permanentDelete.today.reconcile") {
+        today = try await core.loadToday()
+      }
+      await afterSelectedTaskMutation()
     }
   }
 
@@ -333,7 +350,7 @@ extension AppStore {
       if let snapshot = try await applyRecurringCancelScope(scope, taskID: id) {
         today = snapshot
       }
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }
@@ -347,8 +364,10 @@ extension AppStore {
     await perform {
       let updated = try await core.markTaskSomeday(id: id)
       replaceTask(updated)
-      today = try await core.loadToday()
-      try await afterSelectedTaskMutation()
+      await reconcileAfterCommittedMutation(source: "macos.task.someday.today.reconcile") {
+        today = try await core.loadToday()
+      }
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }
@@ -375,8 +394,10 @@ extension AppStore {
       lorvexAnimated(LorvexDesign.Motion.standard) {
         adoptReopenedDay(updatedToday, reopened: [id])
       }
-      try await refreshListSurfaces()
-      await reloadTaskWorkspaceIfLoaded()
+      await reconcileAfterCommittedMutation(source: "macos.task.reopen.reconcile") {
+        try await refreshListSurfaces()
+      }
+      await reloadTaskWorkspaceAfterCommittedMutation()
       await reloadCalendarTimelineIfShown()
       selectedTaskID = id
       await refreshSelectedTaskRecord()
@@ -402,8 +423,10 @@ extension AppStore {
       lorvexAnimated(LorvexDesign.Motion.standard) {
         today = updatedToday
       }
-      try await refreshListSurfaces()
-      await reloadTaskWorkspaceIfLoaded()
+      await reconcileAfterCommittedMutation(source: "macos.task.start.reconcile") {
+        try await refreshListSurfaces()
+      }
+      await reloadTaskWorkspaceAfterCommittedMutation()
       await reloadCalendarTimelineIfShown()
       selectedTaskID = id
       await refreshSelectedTaskRecord()
@@ -428,8 +451,10 @@ extension AppStore {
       lorvexAnimated(LorvexDesign.Motion.standard) {
         today = updatedToday
       }
-      try await refreshListSurfaces()
-      await reloadTaskWorkspaceIfLoaded()
+      await reconcileAfterCommittedMutation(source: "macos.task.pause.reconcile") {
+        try await refreshListSurfaces()
+      }
+      await reloadTaskWorkspaceAfterCommittedMutation()
       await reloadCalendarTimelineIfShown()
       selectedTaskID = id
       await refreshSelectedTaskRecord()
@@ -460,7 +485,7 @@ extension AppStore {
       let updatedToday = try await core.startTask(id: task.id)
       feedbackProvider.playFeedback(.taskReopened)
       lorvexAnimated(LorvexDesign.Motion.standard) { today = updatedToday }
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
     }
   }
 
@@ -472,7 +497,7 @@ extension AppStore {
       let updatedToday = try await core.pauseTask(id: task.id)
       feedbackProvider.playFeedback(.taskReopened)
       lorvexAnimated(LorvexDesign.Motion.standard) { today = updatedToday }
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
     }
   }
 
@@ -492,7 +517,7 @@ extension AppStore {
       lorvexAnimated(LorvexDesign.Motion.standard) {
         today = updatedToday
       }
-      try await afterSelectedTaskMutation()
+      await afterSelectedTaskMutation()
     }
   }
 }

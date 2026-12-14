@@ -22,12 +22,17 @@ extension AppStore {
       guard task.status.canSnooze else { return }
       let updated = try await core.updateTask(TaskUpdateDraft(id: id, availableFrom: .set(date)))
       replaceTask(updated)
-      let refreshed = try await core.loadToday()
+      var refreshed: TodaySnapshot?
+      await reconcileAfterCommittedMutation(source: "macos.task.snooze.today.reconcile") {
+        refreshed = try await core.loadToday()
+      }
       feedbackProvider.playFeedback(.taskDeferred)
       // The task slides out of the day surfaces into the Scheduled lane, so
       // animate the today snapshot the same way a defer does.
-      lorvexAnimated(LorvexDesign.Motion.quick) { today = refreshed }
-      try await afterSelectedTaskMutation()
+      if let refreshed {
+        lorvexAnimated(LorvexDesign.Motion.quick) { today = refreshed }
+      }
+      await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
   }

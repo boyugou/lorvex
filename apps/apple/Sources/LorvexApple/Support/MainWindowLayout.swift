@@ -188,8 +188,14 @@ final class MainWindowLayout {
   }
 
   /// The subject the person closed the inspector on, from the request until
-  /// the inspector has slid out showing it; nil otherwise.
+  /// the inspector has slid out showing it; nil otherwise, and once the close
+  /// is given up (``cancelInspectorClose()``).
   private(set) var inspectorSubjectClosing: InspectorSubject?
+  /// The subject the person closed the inspector on, until the slide out is
+  /// over even where the close was given up in the meantime, so the
+  /// inspector shows it all the way out and opens on it again in the same
+  /// view; nil otherwise.
+  private(set) var inspectorSubjectLeaving: InspectorSubject?
   /// Clears the selection of ``inspectorSubjectClosing``, run once the
   /// inspector is out.
   @ObservationIgnored private var closeAfterSlide: (@MainActor () -> Void)?
@@ -236,6 +242,7 @@ final class MainWindowLayout {
       inspectorSubjectClosing != nil || inspectorStandsOpen
     else { return false }
     if inspectorSubjectClosing != subject { inspectorSubjectClosing = subject }
+    if inspectorSubjectLeaving != subject { inspectorSubjectLeaving = subject }
     closeAfterSlide = close
     endEditingInInspector?()
     closeRequestCount += 1
@@ -254,6 +261,7 @@ final class MainWindowLayout {
     guard inspectorSubjectClosing != nil else { return }
     closeAfterSlide = nil
     inspectorSubjectClosing = nil
+    if inspectorSlide == nil { inspectorSubjectLeaving = nil }
   }
 
   /// Runs the pending close. The selection is cleared before the close stops
@@ -264,6 +272,7 @@ final class MainWindowLayout {
     closeAfterSlide?()
     closeAfterSlide = nil
     inspectorSubjectClosing = nil
+    if inspectorSlide == nil { inspectorSubjectLeaving = nil }
   }
 
   /// Counts the times the split view was asked again to show or hide the
@@ -702,6 +711,7 @@ final class MainWindowLayout {
   private func endSlide() {
     inspectorSlide = nil
     finishClose()
+    inspectorSubjectLeaving = nil
   }
 
   /// Whether the split view laid out as `split` has begun `slide`.
@@ -749,7 +759,9 @@ final class MainWindowLayout {
     }
     guard isSidebarVisible else { return false }
     sidebarHiddenForInspector = false
-    return inspectorOpen && !fitsAllColumns
+    // A close the person asked for is already taking the inspector out, and
+    // the sidebar it brings back closes nothing more.
+    return inspectorOpen && inspectorSubjectClosing == nil && !fitsAllColumns
   }
 
   private func makeRoomForInspector() {

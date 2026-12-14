@@ -39,10 +39,14 @@ struct InspectorSplitObserver: NSViewRepresentable {
           return (layout, self.showsTask())
         }
         layoutState?.endEditingInInspector = { [weak self] in self?.endEditingInInspector() }
+        // An event more than a second old is not the one being handled: an
+        // activation that brings no event of its own, such as VoiceOver's,
+        // finds the last one still current (`InspectorClickGate.now`).
         layoutState?.eventIsInAnotherWindow = { [weak self] in
-          guard let window = self?.window, let eventWindow = NSApp.currentEvent?.window else {
-            return false
-          }
+          guard let window = self?.window, let event = NSApp.currentEvent,
+            ProcessInfo.processInfo.systemUptime - event.timestamp < 1,
+            let eventWindow = event.window
+          else { return false }
           return eventWindow !== window
         }
       }

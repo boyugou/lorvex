@@ -9,9 +9,11 @@ import LorvexCore
 /// A close the person makes slides the inspector out still showing its
 /// subject, and the selection clears once it is out
 /// (``MainWindowLayout/closeInspectorAfterSlide(on:close:)``). Until then the
-/// subject counts as closed here: a click on it keeps it open. A selection
-/// that moves to another subject in the meantime gives up the close
-/// (``inspectorSelectionDidMove()``), so what the person selected stays.
+/// subject counts as closed here: a click on it keeps it open. Opening the
+/// subject again in another way (``inspectorDidOpen(_:)``), or a selection
+/// that gives the inspector another subject in the meantime
+/// (``inspectorSelectionDidMove()``), gives up the close, so what the person
+/// opened stays.
 extension AppStore {
   /// What the main window's inspector shows, from the selection: the task,
   /// the habit, or the event selected on Today or Calendar; nil when it
@@ -25,9 +27,10 @@ extension AppStore {
 
   /// Closes the inspector on `subject`, as its close button, Escape, and a
   /// second click on the subject do. Where the main window's inspector
-  /// stands open on `subject`, it slides out still showing it and the
-  /// selection clears once it is out; otherwise the selection clears at
-  /// once.
+  /// stands open on `subject` and the close is asked for in that window, it
+  /// slides out still showing it and the selection clears once it is out;
+  /// otherwise, as for a close asked for in another window that shares the
+  /// selection, the selection clears at once.
   func closeInspector(on subject: InspectorSubject) {
     if mainInspectorSubject == subject, let mainWindowLayout,
       mainWindowLayout.closeInspectorAfterSlide(
@@ -47,11 +50,24 @@ extension AppStore {
     return true
   }
 
-  /// Gives up a close the person asked for, because the selection has moved
-  /// to another subject: that subject is theirs, and the inspector opens on
-  /// it once its slide out is over. The selection's observers call this when
-  /// its value changes; a save that writes back the value it has does not.
+  /// Gives up a close the person asked for once the selection gives the main
+  /// window's inspector another subject: that subject is theirs, and the
+  /// inspector opens on it once its slide out is over. The selection's
+  /// observers call this when its value changes. A selection made in another
+  /// window that leaves the main inspector's subject as it was, and a save
+  /// that writes back the value it has, give up nothing.
   func inspectorSelectionDidMove() {
+    guard let mainWindowLayout, let closing = mainWindowLayout.inspectorSubjectClosing,
+      mainInspectorSubject != closing
+    else { return }
+    mainWindowLayout.cancelInspectorClose()
+  }
+
+  /// Gives up a close the person asked for on `subject` when they open it
+  /// again before the inspector is out, in a way that writes the selection
+  /// it already has: Return on its row, a click on its Calendar block.
+  func inspectorDidOpen(_ subject: InspectorSubject) {
+    guard mainWindowLayout?.inspectorSubjectClosing == subject else { return }
     mainWindowLayout?.cancelInspectorClose()
   }
 

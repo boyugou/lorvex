@@ -113,6 +113,7 @@ RULES = [
     # screen too narrow for three columns gives the sidebar's place to the
     # inspector instead of clipping both.
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'layout.inspectorDidChange(isOpen: isOpen)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'layout.sidebarVisibilityDidChange(inspectorOpen: store.isMainInspectorOpen)'),
     ('contains', ('file', 'Sources/LorvexApple/Support/MainWindowLayout.swift'), 'return min(width, screenWidth)'),
     ('contains', ('file', 'Sources/LorvexApple/Support/WindowMinWidthEnforcer.swift'), 'NSWindow.didChangeScreenNotification'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'toolbarButton(.quickCapture)'),

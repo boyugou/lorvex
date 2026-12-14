@@ -326,10 +326,12 @@ person living with the app, and then a decision.
   a second click on its subject, slides the inspector out still showing
   the subject, which stays selected until the slide is over
   (`AppStore.closeInspector(on:)`,
-  `MainWindowLayout.closeInspectorAfterSlide(on:close:)`). Every other
-  close still clears the selection first, and an empty panel slides out:
-  moving to another workspace, deleting or archiving the subject, and the
-  sidebar taking the inspector's place on a narrow screen (#186).
+  `MainWindowLayout.closeInspectorAfterSlide(on:close:)`). A close asked
+  for in another window that shares the selection, such as a click in the
+  Calendar window, clears it at once. Every other close still clears the
+  selection first, and an empty panel slides out: moving to another
+  workspace, deleting or archiving the subject, and the sidebar taking the
+  inspector's place on a narrow screen (#186).
 
   A task completed on Today shows done in its row at once, before the
   write returns, and Today's column stays as it stood at the click until

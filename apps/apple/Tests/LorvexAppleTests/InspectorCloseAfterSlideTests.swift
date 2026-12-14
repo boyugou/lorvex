@@ -208,10 +208,10 @@ struct InspectorCloseAfterSlideTests {
     store.closeInspector(on: .task("t"))
     layout.inspectorDidChange(isOpen: false)
     #expect(layout.columnVisibility == .all)
-    // The window reports the sidebar's return with whether the inspector is
-    // on screen; the selection still asks for it.
+    // The window reports the sidebar's return with whether the selection
+    // asks for the inspector, which it still does.
     #expect(store.isMainInspectorOpen)
-    #expect(!layout.sidebarVisibilityDidChange(inspectorOpen: presents(store, layout)))
+    #expect(!layout.sidebarVisibilityDidChange(inspectorOpen: store.isMainInspectorOpen))
     #expect(store.selectedTaskID == "t")
     #expect(layout.inspectorSubjectClosing == .task("t"))
   }
@@ -229,6 +229,53 @@ struct InspectorCloseAfterSlideTests {
     #expect(store.selectedTaskID == "t")
     slideAllTheWayOut(layout)
     #expect(store.selectedTaskID == "t")
+    #expect(presents(store, layout))
+  }
+
+  @Test("Opening the closing subject again, as Return on its row does, keeps it")
+  func openingTheClosingSubjectAgainKeepsIt() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    store.closeInspector(on: .task("t"))
+    slideHalfwayOut(layout)
+    store.selectTaskFromList("t")
+    #expect(layout.inspectorSubjectClosing == nil)
+    // The inspector shows it all the way out and opens on it again.
+    #expect(layout.inspectorSubjectLeaving == .task("t"))
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == "t")
+    #expect(layout.inspectorSubjectLeaving == nil)
+    #expect(presents(store, layout))
+  }
+
+  @Test("A selection made in another window that leaves the main inspector's subject as it was keeps the close")
+  func aSelectionElsewhereKeepsTheClose() async throws {
+    let event = Self.event("e")
+    let (store, layout) = try await openInspector(events: [event]) { store in
+      store.selection = .tasks
+      store.selectedTaskID = "t"
+    }
+    store.closeInspector(on: .task("t"))
+    slideHalfwayOut(layout)
+    // The Calendar window opens an event; the main window shows All Tasks.
+    store.selectCalendarEvent(event)
+    #expect(store.mainInspectorSubject == .task("t"))
+    #expect(layout.inspectorSubjectClosing == .task("t"))
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == nil)
+    #expect(store.selectedCalendarEventID == "e")
+  }
+
+  @Test("A close the person did not make leaves nothing to show on the way out")
+  func otherClosesShowNothingOnTheWayOut() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    store.dismissOpenInspector()
+    layout.inspectorDidChange(isOpen: false)
+    #expect(layout.inspectorSubjectLeaving == nil)
+    #expect(layout.inspectorIsLeaving)
+    store.selectedTaskID = "u"
+    #expect(layout.inspectorSubjectLeaving == nil)
+    slideAllTheWayOut(layout)
+    #expect(!layout.inspectorIsLeaving)
     #expect(presents(store, layout))
   }
 

@@ -338,6 +338,11 @@ Failures and what they mean:
   Connect → Business → Agreements if needed. Allow a few minutes for acceptance
   to propagate, then retry API access and only the package validation and
   upload steps; the signed packages do not need rebuilding.
+- `422 ENTITY_UNPROCESSABLE.ANOTHER_BUILD_IN_REVIEW` when submitting a build
+  for Beta App Review: another build of the same version and platform is
+  still waiting for or in that review, and only one may be. Submit the new
+  build once the earlier one is approved or rejected; it keeps its notes and
+  groups meanwhile.
 - `NSURLError -1005` (a lost connection) or an HTTP 504: a transient network
   failure. The script retries the step once; a second failure means re-running
   the step alone (`script/archive_mas.sh --upload`, for example).

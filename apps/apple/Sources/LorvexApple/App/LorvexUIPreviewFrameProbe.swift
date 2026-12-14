@@ -122,7 +122,7 @@
     /// that number while the store is on one of those destinations, unscoped,
     /// and it is kept for a pick made from anywhere else.
     @MainActor
-    private static func pick(
+    static func pick(
       _ destination: SidebarSelection, inSidebarOf window: NSWindow, store: AppStore
     ) -> String? {
       let rows = SidebarSelection.sidebarGroups.first?.items ?? []
@@ -177,7 +177,7 @@
     /// The split view controller that owns the window's sidebar: the one a
     /// `NavigationSplitView` builds, found through its split view's delegate.
     @MainActor
-    private static func sidebarController(in view: NSView?) -> NSSplitViewController? {
+    static func sidebarController(in view: NSView?) -> NSSplitViewController? {
       guard let view else { return nil }
       if let split = view as? NSSplitView, let controller = split.delegate as? NSSplitViewController,
         controller.splitViewItems.contains(where: { $0.behavior == .sidebar })
@@ -193,7 +193,7 @@
     /// The tasks the store's current workspace lists first: Today's unfinished
     /// tasks, or the Tasks workspace's open ones.
     @MainActor
-    private static func openTasks(in store: AppStore) -> [LorvexTask] {
+    static func openTasks(in store: AppStore) -> [LorvexTask] {
       store.selection == .tasks
         ? store.taskWorkspaceOpenTasks
         : store.today.tasks.filter { $0.status.isActionable }

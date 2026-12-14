@@ -150,13 +150,7 @@ struct CalendarPlanRail: View {
     TaskRowItem(store: store, task: task, isBlocked: store.isBlocked(task))
       .frame(maxWidth: .infinity, alignment: .leading)
       .contentShape(Rectangle())
-      .onTapGesture {
-        if store.selectedTaskID == task.id {
-          store.selectedTaskID = nil
-        } else {
-          openTask(task)
-        }
-      }
+      .onTapGesture { store.toggleTaskInspector(task.id) { openTask(task) } }
       .lorvexKeyboardActivation { openTask(task) }
       .accessibilityAction(.default) { openTask(task) }
       .contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }

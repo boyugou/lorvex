@@ -232,7 +232,6 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), 'HStack(alignment: .top'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), 'if flags.contains(.command)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), 'store.extendTaskSelection(on: selectionSurface, to: task.id)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), 'openTask()'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), 'WorkspaceTaskContextMenu(store: store, task: task, batchItem: batchMenuItem)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceSelectableTaskRow.swift'), '.frame(maxWidth: .infinity, alignment: .leading)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceBatchSelectionButton.swift'), 'private enum WorkspaceBatchSelectionButtonMetrics'),

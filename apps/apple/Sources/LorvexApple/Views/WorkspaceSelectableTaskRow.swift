@@ -167,20 +167,17 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     .contentShape(RoundedRectangle(cornerRadius: style.cornerRadius))
     // macOS multi-select conventions: ⌘-click toggles a row in/out of the
     // batch, ⇧-click extends the range from the last plain-clicked anchor, a
-    // plain click opens the task. Modifiers are read at click time via
-    // `NSEvent` because SwiftUI's `TapGesture` doesn't surface them.
+    // plain click opens the task or closes it when it is open. Modifiers are
+    // read at click time via `NSEvent` because SwiftUI's `TapGesture` doesn't
+    // surface them.
     .onTapGesture {
       let flags = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask)
       if flags.contains(.command) {
         toggleBatchSelection()
       } else if flags.contains(.shift) {
         store.extendTaskSelection(on: selectionSurface, to: task.id)
-      } else if store.selectedTaskID == task.id {
-        // Re-clicking the open task collapses its detail, matching the
-        // inspector's ✕ and the habit / calendar panels.
-        store.selectedTaskID = nil
       } else {
-        openTask()
+        store.toggleTaskInspector(task.id, open: openTask)
       }
     }
     // VoiceOver: the default activation opens the task detail inspector,

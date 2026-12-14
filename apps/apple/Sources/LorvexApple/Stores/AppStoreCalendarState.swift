@@ -77,9 +77,12 @@ extension AppStore {
   }
 
   /// Toggle the inspector for `event`: re-tapping the open event collapses it,
-  /// matching the inspector's ✕. Backs the event-block tap.
+  /// matching the inspector's ✕, and the second click of a double-click does
+  /// nothing (``InspectorClickGate``). Backs the event-block tap.
   func toggleCalendarEventSelection(_ event: CalendarTimelineEvent) {
-    if event.containsDisplayCopy(id: calendarStorage.selectedCalendarEventID) {
+    let isOpen = event.containsDisplayCopy(id: calendarStorage.selectedCalendarEventID)
+    guard inspectorClickGate.admits(.event(event.id), isOpen: isOpen) else { return }
+    if isOpen {
       clearSelectedCalendarEvent()
     } else {
       selectCalendarEvent(event)
@@ -100,10 +103,13 @@ extension AppStore {
   }
 
   /// Opens `event` in Today's inspector, or closes it when it is already
-  /// open, as re-clicking an open task row does. The inspector shows one
-  /// subject, so an open task closes first.
+  /// open, as re-clicking an open task row does; the second click of a
+  /// double-click does nothing (``InspectorClickGate``). The inspector shows
+  /// one subject, so an open task closes first.
   func toggleTodayEventSelection(_ event: CalendarTimelineEvent) {
-    if event.containsDisplayCopy(id: calendarStorage.selectedCalendarEventID) {
+    let isOpen = event.containsDisplayCopy(id: calendarStorage.selectedCalendarEventID)
+    guard inspectorClickGate.admits(.event(event.id), isOpen: isOpen) else { return }
+    if isOpen {
       clearSelectedCalendarEvent()
       return
     }

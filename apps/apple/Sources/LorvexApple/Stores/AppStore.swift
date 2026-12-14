@@ -162,6 +162,10 @@ final class AppStore {
   /// confirmation appears regardless of which window raised it.
   var pendingPermanentDeleteTask: LorvexTask?
 
+  /// Drops the second click of a double-click on a row that opens or closes
+  /// an inspector (`AppStoreInspectorClicks`).
+  @ObservationIgnored var inspectorClickGate = InspectorClickGate()
+
   // MARK: - Task capture
 
   /// Commands routed through the main workspace can precede the field

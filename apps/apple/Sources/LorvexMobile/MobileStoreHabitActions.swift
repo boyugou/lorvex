@@ -80,7 +80,9 @@ extension MobileStore {
       case .addOne: _ = try await core.adjustHabitCompletion(id: habit.id, date: date, delta: 1)
       case .none: break
       }
-      habits = try await core.loadHabits(date: logicalTodayString)
+      await reconcileAfterCommittedMutation(source: "ios.habit.checkIn.reconcile") {
+        habits = try await core.loadHabits(date: logicalTodayString)
+      }
     } afterWrite: {
       if action == .uncomplete {
         feedbackProvider.playFeedback(.habitReset)
@@ -111,11 +113,8 @@ extension MobileStore {
       if day.id == logicalTodayString {
         habits = updated
       } else {
-        do {
+        await reconcileAfterCommittedMutation(source: "ios.habit.dayEdit.reconcile") {
           habits = try await core.loadHabits(date: logicalTodayString)
-        } catch {
-          // The edit committed. Still refresh detail, widgets and reminders.
-          await presentUserFacingError(error)
         }
       }
     } afterWrite: {
@@ -268,35 +267,36 @@ extension MobileStore {
       } else {
         draft.milestoneTarget.map { .set($0) } ?? .clear
       }
-    do {
-      // Only the fields the user changed from the draft's baseline are sent; nil
-      // and `.unset` leave the others as stored, including a change another
-      // writer made while the sheet was open. A cue or goal the user emptied
-      // clears it, and a written cadence replaces the whole rhythm.
-      _ = try await core.updateHabit(
-        id: habit.id,
-        name: draft.trimmedName == baseline?.name ? nil : draft.trimmedName,
-        cue: cue == baseline?.cue ? .unset : cue.isEmpty ? .clear : .set(cue),
-        color: draft.color == baseline?.color ? nil : draft.color,
-        icon: draft.icon == baseline?.icon ? nil : draft.icon,
-        targetCount: rhythmChanged ? targetCount : nil,
-        archived: nil,
-        cadence: rhythmChanged ? cadence : nil,
-        milestoneTarget: milestone
-      )
+    // Only the fields the user changed from the draft's baseline are sent; nil
+    // and `.unset` leave the others as stored, including a change another
+    // writer made while the sheet was open. A cue or goal the user emptied
+    // clears it, and a written cadence replaces the whole rhythm.
+    guard
+      await performCanonicalMutation({
+        try await core.updateHabit(
+          id: habit.id,
+          name: draft.trimmedName == baseline?.name ? nil : draft.trimmedName,
+          cue: cue == baseline?.cue ? .unset : cue.isEmpty ? .clear : .set(cue),
+          color: draft.color == baseline?.color ? nil : draft.color,
+          icon: draft.icon == baseline?.icon ? nil : draft.icon,
+          targetCount: rhythmChanged ? targetCount : nil,
+          archived: nil,
+          cadence: rhythmChanged ? cadence : nil,
+          milestoneTarget: milestone
+        )
+      }) != nil
+    else { return false }
+    await reconcileAfterCommittedMutation(source: "ios.habit.update.reconcile") {
       habits = try await core.loadHabits(date: logicalTodayString)
-      await refreshHabitDetailIfLoaded(id: habit.id)
-      // A cadence change re-arms a different set of days and a name/icon/color
-      // change alters the widget; mirror `mutateHabit`'s tail so the reminder
-      // plan and the App-Group snapshot reflect the edit immediately instead of
-      // waiting for an unrelated reschedule/refresh.
-      await publishMobileSyncSurfaces()
-      await rescheduleReminders()
-      return true
-    } catch {
-      await presentUserFacingError(error)
-      return false
     }
+    await refreshHabitDetailIfLoaded(id: habit.id)
+    // A cadence change re-arms a different set of days and a name/icon/color
+    // change alters the widget; mirror `mutateHabit`'s tail so the reminder
+    // plan and the App-Group snapshot reflect the edit immediately instead of
+    // waiting for an unrelated reschedule/refresh.
+    await publishMobileSyncSurfaces()
+    await rescheduleReminders()
+    return true
   }
 
   @discardableResult
@@ -395,7 +395,9 @@ extension MobileStore {
       _ = try await core.updateHabit(
         id: habit.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: nil,
         archived: archived)
-      habits = try await core.loadHabits(date: logicalTodayString)
+      await reconcileAfterCommittedMutation(source: "ios.habit.archive.reconcile") {
+        habits = try await core.loadHabits(date: logicalTodayString)
+      }
     } afterWrite: {
       if archived {
         habitDetailsByID[habit.id] = nil
@@ -440,22 +442,8 @@ extension MobileStore {
 
   @discardableResult
   public func loadHabitDetail(id: LorvexHabit.ID) async -> Bool {
-    habitDetailReadSerial += 1
-    let readNumber = habitDetailReadSerial
-    latestHabitDetailRead[id] = readNumber
     do {
-      let to = logicalTodayString
-      let from = habitDetailStartDateString(endingAt: to)
-      async let completions = core.getHabitCompletions(id: id, from: from, to: to, limit: 400)
-      async let stats = core.getHabitStats(id: id)
-      async let policies = core.getHabitReminderPolicies(id: id)
-      let detail = HabitDetail(
-        completions: try await completions,
-        stats: try await stats,
-        reminderPolicies: try await policies
-      )
-      // A later read for this habit started while this one ran, so it holds newer data.
-      if latestHabitDetailRead[id] == readNumber { habitDetailsByID[id] = detail }
+      try await readHabitDetailIntoCache(id: id)
       return true
     } catch {
       await presentUserFacingError(error)
@@ -463,15 +451,39 @@ extension MobileStore {
     }
   }
 
-  private func refreshHabitDetailIfLoaded(id: LorvexHabit.ID) async {
-    guard habitDetailsByID[id] != nil else { return }
-    _ = await loadHabitDetail(id: id)
+  /// Reads habit `id`'s history, stats and reminder policies into
+  /// `habitDetailsByID`. A read that a later one for the same habit
+  /// overtook leaves the cache to the later one.
+  private func readHabitDetailIntoCache(id: LorvexHabit.ID) async throws {
+    habitDetailReadSerial += 1
+    let readNumber = habitDetailReadSerial
+    latestHabitDetailRead[id] = readNumber
+    let to = logicalTodayString
+    let from = habitDetailStartDateString(endingAt: to)
+    async let completions = core.getHabitCompletions(id: id, from: from, to: to, limit: 400)
+    async let stats = core.getHabitStats(id: id)
+    async let policies = core.getHabitReminderPolicies(id: id)
+    let detail = HabitDetail(
+      completions: try await completions,
+      stats: try await stats,
+      reminderPolicies: try await policies
+    )
+    if latestHabitDetailRead[id] == readNumber { habitDetailsByID[id] = detail }
   }
 
-  private func refreshLoadedHabitDetails(ids: [LorvexHabit.ID]) async {
-    for id in ids where habitDetailsByID[id] != nil {
-      _ = await loadHabitDetail(id: id)
+  /// Rereads habit `id`'s detail after a write to it committed, when the
+  /// detail is loaded. A failed read is logged, not presented: the write is
+  /// stored, and the detail is read again when it is next opened.
+  private func refreshHabitDetailIfLoaded(id: LorvexHabit.ID) async {
+    guard habitDetailsByID[id] != nil else { return }
+    await reconcileAfterCommittedMutation(source: "ios.habit.detail.reconcile") {
+      try await readHabitDetailIntoCache(id: id)
     }
+  }
+
+  /// ``refreshHabitDetailIfLoaded(id:)`` for each of `ids`.
+  private func refreshLoadedHabitDetails(ids: [LorvexHabit.ID]) async {
+    for id in ids { await refreshHabitDetailIfLoaded(id: id) }
   }
 
   private func habitDetailStartDateString(endingAt dayString: String) -> String {

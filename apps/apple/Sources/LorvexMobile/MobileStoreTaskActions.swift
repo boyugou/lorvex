@@ -75,7 +75,7 @@ extension MobileStore {
   public func permanentlyDeleteTask(_ id: LorvexTask.ID) async -> Bool {
     let didDelete = await mutateTaskReturningToday(id: id) {
       try await core.permanentlyDeleteTask(id: id)
-      return try await core.loadToday()
+      return await todayAfterCommittedMutation(source: "ios.task.permanentDelete.reconcile")
     }
     if didDelete { await refreshTaskForRoute(id) }
     return didDelete

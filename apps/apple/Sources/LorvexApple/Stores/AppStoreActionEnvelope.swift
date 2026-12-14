@@ -21,16 +21,6 @@ extension AppStore {
     }
   }
 
-  /// Runs `action`, one of the store's actions that presents its own failure,
-  /// and returns whether it finished without presenting an error. A sheet that
-  /// closes on success asks this rather than reading ``errorMessage``, which
-  /// may still hold an earlier error the user has not acknowledged.
-  func finishesWithoutError(_ action: () async -> Void) async -> Bool {
-    let presentedBefore = presentedErrorCount
-    await action()
-    return presentedErrorCount == presentedBefore
-  }
-
   /// Run only the canonical, transactional portion of a mutation and return its
   /// committed result. Callers must keep reloads, indexing, notification
   /// scheduling, and other derived work outside this closure: once the core

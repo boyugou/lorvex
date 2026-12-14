@@ -36,33 +36,34 @@ extension MobileStore {
     guard canSaveMemoryDraft else { return false }
     isSavingMemory = true
     defer { isSavingMemory = false }
-    do {
-      let originalKey = memoryEditingKey
-      // Editing an entry under a new key is an atomic rename (one in-place record
-      // edit), not an upsert-new-then-delete-old pair that could leave both keys
-      // present on a crash between the two writes.
-      let saved: MemoryEntry
-      if let originalKey,
-        originalKey != memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-      {
-        saved = try await core.renameMemory(
-          oldKey: originalKey, newKey: memoryKeyDraft, content: memoryContentDraft)
-      } else if originalKey == nil {
-        saved = try await core.createMemory(key: memoryKeyDraft, content: memoryContentDraft)
-      } else {
-        saved = try await core.upsertMemory(key: memoryKeyDraft, content: memoryContentDraft)
-      }
+    let originalKey = memoryEditingKey
+    // Editing an entry under a new key is an atomic rename (one in-place record
+    // edit), not an upsert-new-then-delete-old pair that could leave both keys
+    // present on a crash between the two writes.
+    guard
+      let saved = await performCanonicalMutation({
+        if let originalKey,
+          originalKey != memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        {
+          try await core.renameMemory(
+            oldKey: originalKey, newKey: memoryKeyDraft, content: memoryContentDraft)
+        } else if originalKey == nil {
+          try await core.createMemory(key: memoryKeyDraft, content: memoryContentDraft)
+        } else {
+          try await core.upsertMemory(key: memoryKeyDraft, content: memoryContentDraft)
+        }
+      })
+    else { return false }
+    await reconcileAfterCommittedMutation(source: "ios.memory.save.reconcile") {
       memory = try await core.loadMemory()
-      // Select the entry that was just saved. `loadMemory` returns entries
-      // ordered by key, so `entries.first` would jump the detail pane to the
-      // alphabetically-first entry instead of the one the user wrote.
-      selectedMemoryKey = saved.id
-      feedbackProvider.playFeedback(.contentSaved)
-      return true
-    } catch {
-      await presentUserFacingError(error)
-      return false
     }
+    adoptSavedMemoryEntry(saved, replacing: originalKey)
+    // Select the entry that was just saved. `loadMemory` returns entries
+    // ordered by key, so `entries.first` would jump the detail pane to the
+    // alphabetically-first entry instead of the one the user wrote.
+    selectedMemoryKey = saved.id
+    feedbackProvider.playFeedback(.contentSaved)
+    return true
   }
 
   /// Save an edit made in the modal editor sheet, which owns its own draft rather
@@ -79,22 +80,36 @@ extension MobileStore {
     guard !trimmedKey.isEmpty, !trimmedContent.isEmpty, !isSavingMemory else { return false }
     isSavingMemory = true
     defer { isSavingMemory = false }
-    do {
-      let saved: MemoryEntry
-      if originalKey != trimmedKey {
-        saved = try await core.renameMemory(
-          oldKey: originalKey, newKey: trimmedKey, content: trimmedContent)
-      } else {
-        saved = try await core.upsertMemory(key: trimmedKey, content: trimmedContent)
-      }
+    guard
+      let saved = await performCanonicalMutation({
+        if originalKey != trimmedKey {
+          try await core.renameMemory(
+            oldKey: originalKey, newKey: trimmedKey, content: trimmedContent)
+        } else {
+          try await core.upsertMemory(key: trimmedKey, content: trimmedContent)
+        }
+      })
+    else { return false }
+    await reconcileAfterCommittedMutation(source: "ios.memory.edit.reconcile") {
       memory = try await core.loadMemory()
-      selectedMemoryKey = saved.id
-      feedbackProvider.playFeedback(.contentSaved)
-      return true
-    } catch {
-      await presentUserFacingError(error)
-      return false
     }
+    adoptSavedMemoryEntry(saved, replacing: originalKey)
+    selectedMemoryKey = saved.id
+    feedbackProvider.playFeedback(.contentSaved)
+    return true
+  }
+
+  /// Puts `saved` in the loaded memory in place of the entry under
+  /// `originalKey`, when the reload after the save did not bring it, so the
+  /// list shows the saved entry and selecting it finds it.
+  private func adoptSavedMemoryEntry(_ saved: MemoryEntry, replacing originalKey: String?) {
+    guard var snapshot = memory, !snapshot.entries.contains(where: { $0.id == saved.id }) else {
+      return
+    }
+    snapshot.entries.removeAll { $0.key == originalKey }
+    snapshot.entries.append(saved)
+    snapshot.entries.sort { $0.key < $1.key }
+    memory = snapshot
   }
 
   @discardableResult
@@ -103,20 +118,18 @@ extension MobileStore {
     isSavingMemory = true
     defer { isSavingMemory = false }
 
-    do {
-      _ = try await core.deleteMemory(key: entry.key)
+    guard await performCanonicalMutation({ try await core.deleteMemory(key: entry.key) }) != nil
+    else { return false }
+    await reconcileAfterCommittedMutation(source: "ios.memory.delete.reconcile") {
       memory = try await core.loadMemory()
-      if selectedMemoryKey == entry.id {
-        selectedMemoryKey = nil
-      }
-      if memoryEditingKey == entry.key {
-        clearMemoryDraft()
-      }
-      return true
-    } catch {
-      await presentUserFacingError(error)
-      return false
     }
+    if selectedMemoryKey == entry.id {
+      selectedMemoryKey = nil
+    }
+    if memoryEditingKey == entry.key {
+      clearMemoryDraft()
+    }
+    return true
   }
 
   @discardableResult

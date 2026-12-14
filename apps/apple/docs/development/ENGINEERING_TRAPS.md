@@ -83,6 +83,17 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   End the flag after the write and the reads that show its result, then run
   the fan-out (`publishAfterTaskCreate()` on macOS; a detached
   `publishMobileSyncSurfaces()` or `habitSurfacesFlight` on iOS).
+- **A save reports its own write.** An action whose caller acts on whether
+  it saved (a sheet closes, Undo is offered) returns whether its write
+  committed. The write runs in `performCanonicalMutation`; the reloads after
+  it run in `reconcileAfterCommittedMutation`, which logs a failure instead of
+  presenting it, and the database-change signal reloads again. A committed
+  write reported as failed because a reload threw brings Save back for a
+  change already stored, and a second press writes it again: a second
+  check-in, or a "This and Following Events" edit of a series the first press
+  already split. Never infer the outcome from the store's error state either:
+  an error presented meanwhile by other work, or one not yet read, says
+  nothing about this action.
 - **Never block a cooperative-pool thread on something only async work can
   end.** Swift's cooperative thread pool has one thread per core (three on a
   hosted CI runner) and does not add a thread when one blocks. A blocking read

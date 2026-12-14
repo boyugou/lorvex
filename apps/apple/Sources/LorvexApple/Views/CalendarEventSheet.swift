@@ -227,13 +227,12 @@ struct CalendarEventSheet: View {
   private func runDelete(scope: CalendarEventEditScope?, event: CalendarTimelineEvent) {
     isSubmitting = true
     Task {
-      let deleted = await store.finishesWithoutError {
+      let deleted =
         if let scope {
           await store.deleteScopedCalendarEvent(event, scope: scope)
         } else {
           await store.deleteCalendarEvent(event)
         }
-      }
       if deleted { store.clearSelectedCalendarEvent() }
       finish(succeeded: deleted)
     }

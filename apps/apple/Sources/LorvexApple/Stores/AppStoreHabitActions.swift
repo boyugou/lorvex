@@ -317,9 +317,16 @@ extension AppStore {
     selectedHabitID = nil
   }
 
+  /// Rereads habit `id`'s detail after a write to it committed, when the
+  /// detail is loaded. A failed read is logged, not presented: the write is
+  /// stored, and the detail is read again when it is next opened.
   func refreshHabitDetailIfLoaded(id: LorvexHabit.ID) async {
     guard habitsStorage.detailsByHabitID[id] != nil else { return }
-    await loadHabitDetail(id: id)
+    await reconcileAfterCommittedMutation(source: "macos.habit.detail.reconcile") {
+      let readNumber = startHabitDetailRead(id: id)
+      let detail = try await readHabitDetail(id: id)
+      adoptHabitDetail(detail, id: id, readNumber: readNumber)
+    }
   }
 
   // MARK: - Reminder policies

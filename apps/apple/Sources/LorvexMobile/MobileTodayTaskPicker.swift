@@ -18,11 +18,11 @@ extension MobileStore {
           guard let self else { return }
           _ = await self.mutateTaskReturningToday(id: task.id) {
             try await self.core.restoreReviewTasks([change], undo: true)
-            return try await self.core.loadToday()
+            return await self.todayAfterCommittedMutation(source: "ios.today.plan.undo.reconcile")
           }
         }
       }
-      return try await core.loadToday()
+      return await todayAfterCommittedMutation(source: "ios.today.plan.reconcile")
     }
     return changed
   }

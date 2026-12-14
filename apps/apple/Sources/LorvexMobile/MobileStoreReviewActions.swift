@@ -31,21 +31,15 @@ extension MobileStore {
           guard let self else { return }
           _ = await self.mutateTaskReturningToday(affectedIDs: changes.map(\.id)) {
             try await self.core.restoreReviewTasks(changes, undo: true)
-            return await self.loadTodayAfterTaskArrangement()
+            return await self.todayAfterCommittedMutation(source: "review.plan.today")
           }
         }
         feedbackProvider.playFeedback(.taskDeferred)
       }
       onCommitted()
       if let skipped = ReviewTaskChange.unmovedNotice(for: tasks, changes: changes) { errorMessage = skipped }
-      return await loadTodayAfterTaskArrangement()
+      return await todayAfterCommittedMutation(source: "review.plan.today")
     }
-  }
-
-  private func loadTodayAfterTaskArrangement() async -> TodaySnapshot? {
-    var updated: TodaySnapshot?
-    await reconcileAfterCommittedMutation(source: "review.plan.today") { updated = try await core.loadToday() }
-    return updated
   }
 
   public var selectedReviewDayIsEditable: Bool {

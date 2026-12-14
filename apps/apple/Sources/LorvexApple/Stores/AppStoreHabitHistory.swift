@@ -57,11 +57,9 @@ extension AppStore {
       if day.id == today {
         habits = updated
       } else {
-        do {
+        await reconcileAfterCommittedMutation(source: "macos.habit.dayEdit.reconcile") {
           let live = try await core.loadHabits(date: today)
           if today == logicalTodayDateString { habits = live }
-        } catch {
-          await presentUserFacingError(error)
         }
       }
       await refreshHabitDetailIfLoaded(id: id)

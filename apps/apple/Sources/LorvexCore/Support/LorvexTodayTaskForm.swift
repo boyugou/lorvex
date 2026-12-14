@@ -3,6 +3,11 @@
 
   /// One literal task title, planned for the user's Today. The welcome sheet
   /// also offers the existing-plan and skip paths below the local action.
+  ///
+  /// Each host removes the form once its task exists: the welcome sheet closes,
+  /// and Today's empty state gives way to the task. So after a successful
+  /// create the form keeps its title and stays disabled until it is gone,
+  /// rather than emptying its field and offering a second add on the way out.
   public struct LorvexTodayTaskForm: View {
     public struct Welcome {
       let context: String
@@ -130,12 +135,11 @@
       saving = true
       errorMessage = nil
       Task {
-        defer { saving = false }
         do {
           try await create(submitted)
-          title = ""
         } catch {
           errorMessage = UserFacingError.message(for: UserFacingError.classify(error), copy: .standard)
+          saving = false
         }
       }
     }

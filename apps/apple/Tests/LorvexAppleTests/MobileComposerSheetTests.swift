@@ -26,24 +26,23 @@ struct MobileComposerSheetTests {
     #expect(!view.contains("$store.memoryKeyDraft"))
     #expect(!view.contains("$store.memoryContentDraft"))
     // The sheet edits the shared draft that inbound sync reloads preserve, saves
-    // through the store, discards on Cancel, and cannot be swiped away mid-draft.
+    // through the store, and cannot be swiped away mid-draft.
     #expect(composer.contains("$store.memoryKeyDraft"))
     #expect(composer.contains("$store.memoryContentDraft"))
     #expect(composer.contains("await store.saveMemoryDraft()"))
-    #expect(composer.contains("store.clearMemoryDraft()"))
     #expect(composer.contains(".interactiveDismissDisabled(hasDraftText)"))
   }
 
   @MainActor
-  @Test("saving from the composer clears the shared draft it edited")
-  func composerSaveClearsSharedDraft() async throws {
+  @Test("saving from the composer keeps the draft it shows while it closes")
+  func composerSaveKeepsSharedDraftForTheClosingSheet() async throws {
     let store = MobileStore(core: try await makeSeededInMemoryCore())
     store.memoryKeyDraft = "composer_key"
     store.memoryContentDraft = "Drafted in the New Memory sheet."
 
     #expect(await store.saveMemoryDraft())
-    #expect(store.memoryKeyDraft.isEmpty)
-    #expect(store.memoryContentDraft.isEmpty)
+    #expect(store.memoryKeyDraft == "composer_key")
+    #expect(store.memoryContentDraft == "Drafted in the New Memory sheet.")
     #expect(store.memory?.entries.contains { $0.key == "composer_key" } == true)
   }
 

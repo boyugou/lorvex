@@ -43,9 +43,10 @@ extension AppStore {
   /// Reset the shared calendar-event draft to fresh defaults before presenting
   /// the create sheet: an untitled one-hour event from the next full hour. The
   /// draft fields are reused by the edit flow (``prepareCalendarDraft(for:)``),
-  /// so a create sheet opened after an edit would otherwise inherit the edited
-  /// event's title and times. The current draft is stashed first so an open
-  /// inline edit is restored when the create sheet dismisses.
+  /// and a save leaves them for the closing sheet, so a create sheet would
+  /// otherwise inherit the last edited or saved event's title and times. The
+  /// current draft is stashed first, so an edit sheet open in another window
+  /// gets its values back when the create sheet dismisses.
   func beginCreateCalendarDraft() {
     stashCalendarDraftForCreate()
     draftCalendarTitle = ""
@@ -95,14 +96,8 @@ extension AppStore {
     await reconcileAfterCommittedMutation(source: "macos.calendar.create.reconcile") {
       try await refreshCurrentCalendarTimeline()
     }
-    draftCalendarTitle = ""
-    draftCalendarLocation = ""
-    draftCalendarNotes = ""
-    draftCalendarColor = nil
-    draftCalendarRecurrence = nil
-    calendarDraftStorage.draftCalendarRecurrenceWasEdited = false
-    calendarDraftStorage.draftCalendarRecurrenceBaseline = .known(nil)
-    calendarDraftStorage.draftCalendarEditBaseline = nil
+    // The draft keeps what the sheet shows while it slides away; every way to
+    // open the event sheet sets the draft up first.
     selection = .calendar
   }
 
@@ -150,14 +145,6 @@ extension AppStore {
         operation: "eventkit-update",
         target: draftExistingEventKitWriteTarget, previousDays: [event.startDate])
       try await refreshCurrentCalendarTimeline()
-      draftCalendarTitle = ""
-      draftCalendarLocation = ""
-      draftCalendarNotes = ""
-      draftCalendarColor = nil
-      draftCalendarRecurrence = nil
-      calendarDraftStorage.draftCalendarRecurrenceWasEdited = false
-      calendarDraftStorage.draftCalendarRecurrenceBaseline = .known(nil)
-      calendarDraftStorage.draftCalendarEditBaseline = nil
       selection = .calendar
     }
   }

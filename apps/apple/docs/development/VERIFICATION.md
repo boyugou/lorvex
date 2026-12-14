@@ -483,6 +483,23 @@ for `AXDUMP done`, then remove both keys with `plutil -remove` on the shut-down
 device. The dump matches what VoiceOver reads; XCUITest trees list children of
 ignored elements that VoiceOver never reaches.
 
+### Sheets and dialogs closing
+
+A screenshot cannot show what a sheet draws while it slides away, which is
+where a sheet that empties its draft on save goes wrong (the trap in
+`ENGINEERING_TRAPS.md`, Lists, sheets, and dialogs).
+`script/ios_sim_record_dismissals.sh <outdir> [test …]` records the
+simulator's screen while each `SheetDismissalRecordingTests` UI test fills a
+sheet and confirms it, with the app's animations slowed eight times
+(`-lorvexSlowAnimations 8`, `Sources/LorvexMobileApp/DebugSlowAnimations.swift`).
+For every mark a test prints just before the tap that closes (or, in one
+test, opens) a sheet, it writes one image of 24 frames, 4 a second, starting
+half a second before the tap. Read them in order: a closing sheet should keep
+its fields and its busy confirm button until it is gone, and a create sheet
+opened after a save should open empty. It needs `ffmpeg`. Add a test there for a new sheet that
+saves and closes. A confirmation dialog's own closing is not slowed, so its
+image shows at most a frame of it.
+
 ### Accessibility audit
 
 `script/ios_sim_accessibility_audit.sh <outdir> [light|dark] [screen …]` runs

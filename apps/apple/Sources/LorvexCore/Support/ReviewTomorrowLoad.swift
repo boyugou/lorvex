@@ -24,7 +24,9 @@ public struct ReviewTomorrowSelection {
 }
 
 /// Holds the picker open until its write commits. The action can continue
-/// refreshing other views after the picker has closed.
+/// refreshing other views after the picker has closed. A committed submission
+/// stays saving, so the closing picker keeps its spinner and disabled controls
+/// while it slides away instead of offering the move again.
 @MainActor @Observable
 public final class ReviewTomorrowSubmission {
   public typealias Move = @MainActor (_ selection: [ReviewTaskSummary], _ committed: @MainActor () -> Void) async -> Void
@@ -48,7 +50,7 @@ public final class ReviewTomorrowSubmission {
         dismiss()
       }
       needsRetry = !committed
-      isSaving = false
+      if !committed { isSaving = false }
     }
   }
 }

@@ -50,7 +50,9 @@ func calendarCreateWritesTypedRecurrenceThroughCore() async throws {
   let parsed = try #require(TaskRecurrenceRule.bridgeRule(from: created.recurrenceRule))
   #expect(parsed.freq == .weekly)
   #expect(parsed.byDay == ["MO", "WE"])
-  // The draft's recurrence resets alongside the other fields after a create.
+  // The draft keeps what the closing sheet shows; the next create starts clean.
+  #expect(store.draftCalendarRecurrence?.byDay == ["MO", "WE"])
+  store.beginCreateCalendarDraft()
   #expect(store.draftCalendarRecurrence == nil)
   #expect(store.errorMessage == nil)
 }
@@ -78,7 +80,8 @@ func calendarUpdateWritesTypedRecurrenceThroughCore() async throws {
   let parsed = try #require(TaskRecurrenceRule.bridgeRule(from: updated.recurrenceRule))
   #expect(parsed.freq == .daily)
   #expect(parsed.interval == 2)
-  #expect(store.draftCalendarRecurrence == nil)
+  // The draft keeps what the closing sheet shows.
+  #expect(store.draftCalendarRecurrence?.interval == 2)
   #expect(store.errorMessage == nil)
 }
 

@@ -274,7 +274,8 @@ func appStoreUpdatesPreviewList() async throws {
   #expect(updated.description == "Native app work")
   #expect(store.selectedListID == list.id)
   #expect(store.selectedListDetail?.list.name == "Apple Platform")
-  #expect(store.draftListName == "")
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.draftListName == "  Apple Platform  ")
   // Editing a list no longer force-navigates to the Lists workspace (which no
   // longer has a sidebar row); management happens in place.
   #expect(store.selection != .lists)
@@ -398,8 +399,9 @@ func appStoreCreatesPreviewHabit() async throws {
   let habit = try #require(store.habits?.habits.first { $0.name == "Hydrate" })
   #expect(habit.cue == "After coffee")
   #expect(habit.targetCount == 2)
-  #expect(store.draftHabitName == "")
-  #expect(store.draftHabitTargetCountText == "1")
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.draftHabitName == "Hydrate")
+  #expect(store.draftHabitTargetCountText == "2")
   #expect(store.selection == .habits)
   #expect(store.errorMessage == nil)
 }
@@ -497,7 +499,9 @@ func appStoreThreadsMilestoneGoalThroughCreateEditAndClear() async throws {
   await store.createDraftHabit()
   let created = try #require(store.habits?.habits.first { $0.name == "Meditate" })
   #expect(created.milestoneTarget == 30)
-  // The draft field is cleared after a create, like the other draft fields.
+  // The draft keeps what the closing sheet shows; the next create starts clean.
+  #expect(store.draftHabitMilestoneTargetText == "30")
+  store.beginCreateHabitDraft()
   #expect(store.draftHabitMilestoneTargetText == "")
 
   // The inspector's Goal editor raises the stored goal.

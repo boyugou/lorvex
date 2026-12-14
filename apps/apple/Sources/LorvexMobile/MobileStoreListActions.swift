@@ -14,9 +14,9 @@ extension MobileStore {
   }
 
   /// Reset the shared list draft to empty before presenting the create sheet.
-  /// `listDraft` is reused by the edit flow (``prepareListDraft(for:)``), so a
-  /// create sheet opened after an edit would otherwise inherit the edited
-  /// list's name and description.
+  /// `listDraft` is reused by the edit flow (``prepareListDraft(for:)``), and a
+  /// save leaves its fields for the closing sheet, so a create sheet would
+  /// otherwise inherit the last edited or saved list's name and description.
   public func beginCreateListDraft() {
     listDraft = MobileListDraft()
   }
@@ -37,7 +37,8 @@ extension MobileStore {
       })
     else { return false }
 
-    listDraft = MobileListDraft()
+    // The draft keeps what the sheet shows while it slides away; the next
+    // create or edit sets it up again (`beginCreateListDraft`, `prepareListDraft`).
     // The catalog must hold the new list before its screen opens, or the route
     // would read it as missing. A failed reload still adds the created row.
     await reconcileAfterCommittedMutation(source: "ios.list.create.reconcile") {
@@ -76,7 +77,6 @@ extension MobileStore {
         icon: draft.icon == baseline?.icon ? nil : draft.icon
       )
       lists = try await core.loadLists()
-      listDraft = MobileListDraft()
       return true
     } catch {
       await presentUserFacingError(error)

@@ -18,7 +18,9 @@ func mobileStoreThreadsMilestoneGoalThroughCreateEditAndClear() async throws {
   #expect(await store.createDraftHabit())
   let created = try #require(store.habits?.habits.first { $0.name == "Meditate" })
   #expect(created.milestoneTarget == 30)
-  // The draft is reset after a create, like the other draft fields.
+  // The draft keeps what the closing sheet shows; the next create starts clean.
+  #expect(store.habitDraft.milestoneTargetText == "30")
+  store.beginCreateHabitDraft()
   #expect(store.habitDraft.milestoneTargetText == "")
 
   // Editing seeds the field from the stored goal, then raises it.

@@ -159,7 +159,8 @@ func retryTomorrowMove(onPhone: Bool) async throws {
   let retry = try #require(submit(to: next))
   #expect(submission.isSaving && !submission.needsRetry)
   await retry.value
-  #expect(closed == 1 && !submission.needsRetry && !submission.isSaving)
+  // A committed submission stays saving while its picker slides away.
+  #expect(closed == 1 && !submission.needsRetry && submission.isSaving)
   #expect(try await core.loadTask(id: task.id).plannedDate == to)
   #expect((onPhone ? phone.errorMessage : mac.errorMessage) == nil)
 }

@@ -108,12 +108,12 @@ struct MobileStoreTaskDetailView: View {
           searchDependencyCandidates: searchDependencyCandidates,
           resolveDependencyTasks: resolveDependencyTasks,
           save: {
-            if let editDraft {
-              let saved = await saveEditDraft(editDraft)
-              if saved {
-                self.editDraft = nil
-              }
+            guard let editDraft else { return false }
+            let saved = await saveEditDraft(editDraft)
+            if saved {
+              self.editDraft = nil
             }
+            return saved
           },
           cancel: { editDraft = nil }
         )

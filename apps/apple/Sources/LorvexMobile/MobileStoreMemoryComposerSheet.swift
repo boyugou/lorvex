@@ -4,13 +4,17 @@ import SwiftUI
 /// Sheet for drafting a new memory entry, raised by the Memory workspace's
 /// toolbar ＋. It edits the store's shared draft (`memoryKeyDraft` /
 /// `memoryContentDraft`), which inbound sync reloads leave untouched, and saves
-/// through `MobileStore.saveMemoryDraft`, which clears the draft on success.
-/// Cancel discards the draft. While the draft has text the sheet cannot be
-/// swiped away, so a half-typed entry is never lost to an accidental drag.
+/// through `MobileStore.saveMemoryDraft`. The sheet keeps showing the draft
+/// while it slides away; its presenter clears the draft once the sheet is gone,
+/// so Cancel discards it. While the draft has text the sheet cannot be swiped
+/// away, so a half-typed entry is never lost to an accidental drag.
 @MainActor
 struct MobileStoreMemoryComposerSheet: View {
   @Bindable var store: MobileStore
   @Environment(\.dismiss) private var dismiss
+  /// Set when the save succeeds, so the sheet keeps its spinner and its
+  /// disabled button while it slides away instead of offering a second save.
+  @State private var saved = false
   @FocusState private var focusedField: Field?
 
   private enum Field {
@@ -67,7 +71,6 @@ struct MobileStoreMemoryComposerSheet: View {
               localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
               bundle: MobileL10n.bundle)
           ) {
-            store.clearMemoryDraft()
             dismiss()
           }
           .accessibilityIdentifier("mobileMemory.composer.cancel")
@@ -77,7 +80,7 @@ struct MobileStoreMemoryComposerSheet: View {
           Button {
             save()
           } label: {
-            if store.isSavingMemory {
+            if store.isSavingMemory || saved {
               ProgressView().tint(.white)
             } else {
               Text(
@@ -87,7 +90,7 @@ struct MobileStoreMemoryComposerSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!store.canSaveMemoryDraft)
+          .disabled(!store.canSaveMemoryDraft || saved)
           .accessibilityIdentifier("mobileMemory.save")
         }
       }
@@ -103,8 +106,10 @@ struct MobileStoreMemoryComposerSheet: View {
   }
 
   private func save() {
+    guard !saved else { return }
     Task {
       if await store.saveMemoryDraft() {
+        saved = true
         dismiss()
       }
     }

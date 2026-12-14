@@ -513,10 +513,26 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   their role; `mobileNeutralSwipeStyle()` (`.tint(nil)`) gives gray.
 - A `.sheet` attached to a `Section` can need two taps; attach tap-driven
   presentations to the tapped view.
-- **A sheet keeps drawing from live state while it slides away.** Emptying
-  the state it shows in the same turn that closes it changes its fields on
-  the way out (a list label turns into Inbox). Keep what it showed until
-  `onDismiss`, as the capture sheet does with `closingCaptureDraft`.
+- **A sheet keeps drawing from live state while it slides away.** Once a
+  sheet starts closing, SwiftUI no longer runs the presenter's content
+  closure, so values passed in and an `if let` around the content stay as
+  they were. The sheet's own views still redraw from any store state they
+  read, on iOS and macOS alike. A close leaves everything the sheet shows
+  as it was:
+  - A store action does not empty a sheet's draft after a save. Every way
+    to open the sheet sets the draft up first (`beginCreate…Draft`,
+    `prepare…Draft`). A draft that must be cleared afterwards is cleared in
+    the presenter's `onDismiss`, as the memory composer does.
+  - The capture sheet keeps its draft for the next capture, so it shows a
+    frozen copy, `closingCaptureDraft`, until `onDismiss`.
+  - A sheet that saved keeps its spinner and its disabled button until it is
+    gone (a `saved` state in the view, or a submission that stays saving).
+    Emptying the draft used to be what disabled the button, so without this
+    a second tap during the slide saves again.
+  - A list the sheet loads for itself does not reload for the change its
+    own commit made (the Today task picker, the plan-tomorrow forecast).
+  A presented confirmation dialog keeps the title, message and buttons it
+  opened with until it is gone, so its title can read state its buttons clear.
 - A root `.tint` reaches only views inside it. Put `.tint(.accentColor)` last
   in the root body, or sheets draw a black Cancel.
 - iPad sheets are floating cards sized by their detents, and

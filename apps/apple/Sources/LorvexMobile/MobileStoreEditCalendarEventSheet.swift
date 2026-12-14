@@ -9,6 +9,9 @@ struct MobileStoreEditCalendarEventSheet: View {
   @State private var isConfirmingDelete = false
   @State private var isShowingSaveScope = false
   @State private var isShowingDeleteScope = false
+  /// Set when a save or a delete succeeds, so the sheet keeps its spinner and
+  /// its disabled buttons while it slides away instead of offering them again.
+  @State private var saved = false
   @FocusState private var focusedField: Field?
 
   private enum Field {
@@ -117,7 +120,7 @@ struct MobileStoreEditCalendarEventSheet: View {
           bundle: MobileL10n.bundle), systemImage: "trash")
     }
     .mobileDestructiveRowStyle()
-    .disabled(store.isMutatingCalendarEvent)
+    .disabled(store.isMutatingCalendarEvent || saved)
     .accessibilityIdentifier("mobileEditCalendarEvent.delete")
     .mobileDeleteConfirmation(
       isPresented: $isConfirmingDelete,
@@ -130,7 +133,7 @@ struct MobileStoreEditCalendarEventSheet: View {
     ) {
       Task {
         let deleted = await store.deleteCalendarEvent(event)
-        if deleted { isPresented = false }
+        if deleted { close() }
       }
     }
     .confirmationDialog(
@@ -155,7 +158,7 @@ struct MobileStoreEditCalendarEventSheet: View {
     Button {
       attemptSave()
     } label: {
-      if store.isMutatingCalendarEvent {
+      if store.isMutatingCalendarEvent || saved {
         ProgressView().tint(.white)
       } else {
         Text(
@@ -165,7 +168,7 @@ struct MobileStoreEditCalendarEventSheet: View {
       }
     }
     .mobileProminentToolbarButtonStyle()
-    .disabled(!store.canUpdateCalendarDraft)
+    .disabled(!store.canUpdateCalendarDraft || saved)
     .accessibilityIdentifier("mobileEditCalendarEvent.confirm")
     .confirmationDialog(
       String(
@@ -255,12 +258,13 @@ struct MobileStoreEditCalendarEventSheet: View {
   }
 
   private func attemptSave() {
+    guard !saved else { return }
     if event.supportsScopedMutation {
       isShowingSaveScope = true
     } else {
       Task {
         let updated = await store.updateCalendarEvent(event)
-        if updated { isPresented = false }
+        if updated { close() }
       }
     }
   }
@@ -279,7 +283,12 @@ struct MobileStoreEditCalendarEventSheet: View {
         isDelete
         ? await store.deleteScopedCalendarEvent(event, scope: scope)
         : await store.saveScopedCalendarEvent(event, scope: scope)
-      if succeeded { isPresented = false }
+      if succeeded { close() }
     }
+  }
+
+  private func close() {
+    saved = true
+    isPresented = false
   }
 }

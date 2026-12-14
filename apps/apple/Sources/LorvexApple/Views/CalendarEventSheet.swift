@@ -220,8 +220,7 @@ struct CalendarEventSheet: View {
       isSubmitting = true
       Task {
         let saved = await store.finishesWithoutError { await store.createDraftCalendarEvent() }
-        isSubmitting = false
-        if saved { dismiss() }
+        finish(succeeded: saved)
       }
     }
   }
@@ -236,8 +235,7 @@ struct CalendarEventSheet: View {
           await store.updateCalendarEvent(event)
         }
       }
-      isSubmitting = false
-      if saved { dismiss() }
+      finish(succeeded: saved)
     }
   }
 
@@ -251,12 +249,16 @@ struct CalendarEventSheet: View {
           await store.deleteCalendarEvent(event)
         }
       }
-      isSubmitting = false
-      if deleted {
-        store.clearSelectedCalendarEvent()
-        dismiss()
-      }
+      if deleted { store.clearSelectedCalendarEvent() }
+      finish(succeeded: deleted)
     }
+  }
+
+  /// Closes the sheet after a save or delete that succeeded. The sheet stays
+  /// submitting, with its buttons disabled, while it slides away; a failure
+  /// gives the buttons back.
+  private func finish(succeeded: Bool) {
+    if succeeded { dismiss() } else { isSubmitting = false }
   }
 
   // MARK: Enablement + labels

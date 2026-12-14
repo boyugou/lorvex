@@ -45,14 +45,6 @@ extension AppStore {
       )
       await mirrorScopedEditToEventKit(result, scope: scope, addressedEvent: event)
       try await refreshCurrentCalendarTimeline()
-      draftCalendarTitle = ""
-      draftCalendarLocation = ""
-      draftCalendarNotes = ""
-      draftCalendarColor = nil
-      draftCalendarRecurrence = nil
-      calendarDraftStorage.draftCalendarRecurrenceWasEdited = false
-      calendarDraftStorage.draftCalendarRecurrenceBaseline = .known(nil)
-      calendarDraftStorage.draftCalendarEditBaseline = nil
       selection = .calendar
     }
   }

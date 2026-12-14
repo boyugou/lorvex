@@ -40,7 +40,8 @@ extension MobileStore {
       }) != nil
     else { return false }
 
-    calendarDraft = MobileCalendarDraft(now: now)
+    // The draft keeps what the sheet shows while it slides away; every way to
+    // open the event sheet sets the draft up first.
     await reloadCalendarWindowAfterMutation(fallback: CalendarTimelineWindow(
       from: logicalTodayString, to: Self.calendarEndDateString(from: logicalTodayString)))
     return true
@@ -97,7 +98,6 @@ extension MobileStore {
         notes: draft.trimmedNotes == baseline?.notes ? nil : draft.trimmedNotes
       )
       await reloadCalendarWindowAfterMutation()
-      calendarDraft = MobileCalendarDraft(now: now)
       return true
     } catch {
       await presentUserFacingError(error)

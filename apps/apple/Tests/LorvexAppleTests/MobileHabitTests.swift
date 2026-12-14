@@ -186,7 +186,8 @@ func mobileStoreCreatesHabitThroughCore() async throws {
   #expect(habit.cue == "After coffee")
   #expect(habit.targetCount == 2)
   #expect(habit.completionsToday == 0)
-  #expect(store.habitDraft == MobileHabitDraft())
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.habitDraft.name == "  Morning Review  ")
   #expect(store.errorMessage == nil)
   #expect(store.isCreatingHabit == false)
 }
@@ -212,7 +213,8 @@ func mobileStoreUpdatesHabitThroughCore() async throws {
   #expect(updatedHabit.name == "Planning Review")
   #expect(updatedHabit.cue == "After standup")
   #expect(updatedHabit.targetCount == 3)
-  #expect(store.habitDraft == MobileHabitDraft())
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.habitDraft.name == "  Planning Review  ")
   #expect(store.errorMessage == nil)
   #expect(store.isUpdatingHabit == false)
 }

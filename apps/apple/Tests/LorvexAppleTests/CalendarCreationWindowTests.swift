@@ -34,11 +34,9 @@ struct CalendarCreationWindowTests {
       if mobile {
         #expect(await phone.createDraftCalendarEvent())
         #expect(phone.errorMessage == nil)
-        #expect(phone.calendarDraft.title.isEmpty)
       } else {
         await mac.createDraftCalendarEvent()
         #expect(mac.errorMessage == nil)
-        #expect(mac.draftCalendarTitle.isEmpty)
       }
     }
   }

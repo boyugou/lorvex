@@ -27,8 +27,9 @@ extension AppStore {
 
   /// Reset the shared habit draft to its defaults before presenting the create
   /// sheet. The habit inspector's Repeat editor loads a saved habit's rhythm
-  /// into the same draft (``prepareHabitRhythmDraft(for:)``), so a create
-  /// sheet opened after it would otherwise inherit that habit's cadence.
+  /// into the same draft (``prepareHabitRhythmDraft(for:)``), and a create
+  /// leaves its fields for the closing sheet, so a create sheet would
+  /// otherwise inherit that habit's cadence or the last created habit.
   func beginCreateHabitDraft() {
     resetHabitDraft()
   }
@@ -56,7 +57,8 @@ extension AppStore {
       }) != nil
     else { return }
 
-    resetHabitDraft()
+    // The draft keeps what the sheet shows while it slides away; the next
+    // create sets it up again (`beginCreateHabitDraft`).
     selection = .habits
     await reconcileAfterCommittedMutation(source: "macos.habit.create.reconcile") {
       habits = try await core.loadHabits(date: logicalTodayDateString)

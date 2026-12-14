@@ -309,7 +309,8 @@ func appStoreCreatesPreviewCalendarEvent() async throws {
   #expect(writes.contains { $0.title == "Native planning block" })
   #expect(store.lastCalendarExportReport.status == .succeeded)
   #expect(store.lastCalendarExportReport.eventCount == 1)
-  #expect(store.draftCalendarTitle == "")
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.draftCalendarTitle == "Native planning block")
   #expect(store.selection == .calendar)
   #expect(store.errorMessage == nil)
 }
@@ -342,7 +343,8 @@ func appStoreUpdatesEditableCalendarEventThroughCore() async throws {
   #expect(updated.startTime == "09:15")
   #expect(updated.endTime == "10:00")
   #expect(updated.location == "Design Studio")
-  #expect(store.draftCalendarTitle == "")
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.draftCalendarTitle == "  Native calendar review  ")
   #expect(store.selection == .calendar)
   #expect(store.errorMessage == nil)
 }

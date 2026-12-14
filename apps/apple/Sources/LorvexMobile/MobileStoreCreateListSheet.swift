@@ -3,6 +3,9 @@ import SwiftUI
 struct MobileStoreCreateListSheet: View {
   @Bindable var store: MobileStore
   @Binding var isPresented: Bool
+  /// Set when the save succeeds, so the sheet keeps its spinner and its
+  /// disabled button while it slides away instead of offering a second save.
+  @State private var saved = false
 
   var body: some View {
     NavigationStack {
@@ -32,7 +35,7 @@ struct MobileStoreCreateListSheet: View {
           Button {
             submit()
           } label: {
-            if store.isCreatingList {
+            if store.isCreatingList || saved {
               ProgressView().tint(.white)
             } else {
               Text(
@@ -42,7 +45,7 @@ struct MobileStoreCreateListSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!store.canCreateListDraft)
+          .disabled(!store.canCreateListDraft || saved)
           .accessibilityIdentifier("mobileCreateList.confirm")
         }
       }
@@ -54,9 +57,11 @@ struct MobileStoreCreateListSheet: View {
   }
 
   private func submit() {
+    guard !saved else { return }
     Task {
       let created = await store.createDraftList()
       if created {
+        saved = true
         isPresented = false
       }
     }

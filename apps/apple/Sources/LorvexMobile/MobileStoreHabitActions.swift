@@ -219,7 +219,8 @@ extension MobileStore {
       }) != nil
     else { return false }
 
-    habitDraft = MobileHabitDraft()
+    // The draft keeps what the sheet shows while it slides away; the next
+    // create or edit sets it up again (`beginCreateHabitDraft`, `prepareHabitDraft`).
     await reconcileAfterCommittedMutation(source: "ios.habit.create.reconcile") {
       habits = try await core.loadHabits(date: logicalTodayString)
     }
@@ -240,8 +241,9 @@ extension MobileStore {
 
   /// Reset the shared habit draft to its defaults before presenting the create
   /// sheet. `habitDraft` is reused by the edit flow
-  /// (``prepareHabitDraft(for:)``), so a create sheet opened after an edit
-  /// would otherwise inherit the edited habit's fields.
+  /// (``prepareHabitDraft(for:)``), and a save leaves its fields for the
+  /// closing sheet, so a create sheet would otherwise inherit the last edited
+  /// or saved habit's fields.
   public func beginCreateHabitDraft() {
     habitDraft = MobileHabitDraft()
   }
@@ -284,7 +286,6 @@ extension MobileStore {
       )
       habits = try await core.loadHabits(date: logicalTodayString)
       await refreshHabitDetailIfLoaded(id: habit.id)
-      habitDraft = MobileHabitDraft()
       // A cadence change re-arms a different set of days and a name/icon/color
       // change alters the widget; mirror `mutateHabit`'s tail so the reminder
       // plan and the App-Group snapshot reflect the edit immediately instead of

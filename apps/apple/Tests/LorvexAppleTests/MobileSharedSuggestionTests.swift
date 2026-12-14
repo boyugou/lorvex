@@ -82,7 +82,12 @@
       await s.zone.failNext(.disconnectAfterSave)
       #expect(await s.mobile.reviewSuggestion(s.card, action: .decide(.accept)) == .waiting)
       #expect(s.mobile.sharedReviewItems.first?.phase == .confirming)
-      #expect(await s.mobile.reviewSuggestion(s.card, action: .cancel) == .failed)
+      let cancelled = await s.mobile.reviewSuggestion(s.card, action: .cancel)
+      if case .failed(let message) = cancelled {
+        #expect(message != nil && message == s.mobile.errorMessage)
+      } else {
+        Issue.record("Expected the cancel to fail, got \(cancelled)")
+      }
       await s.zone.reconnect()
       let other = MobileStore(core: s.receiver)
       other.sharedReview = s.session()

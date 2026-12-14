@@ -319,6 +319,21 @@ func aWriteFinishingAfterANewPresentationLeavesTheNewLineAlone() async throws {
 
 @MainActor
 @Test
+func aFailedQuickCaptureShowsItsOwnErrorAndLeavesAnotherActionsAlert() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let (store, model) = await makeCaptureModel(core: core)
+  store.errorMessage = "Another action failed."
+  core.createTaskError = .validation(field: "title", message: "Injected capture failure.")
+  model.text = "Pay the invoice"
+
+  await model.submit()
+
+  #expect(model.phase == .failed(message: "Injected capture failure."))
+  #expect(store.errorMessage == "Another action failed.")
+}
+
+@MainActor
+@Test
 func aFailureAfterTheWindowMovedOnIsLeftForTheMainWindowAlert() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let gate = WriteGate()

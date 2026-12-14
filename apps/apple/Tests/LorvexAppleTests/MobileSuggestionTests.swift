@@ -23,6 +23,26 @@ struct MobileSuggestionTests {
     #expect(try await core.loadSearchIndexTasks().isEmpty)
   }
 
+  @Test func aFailedDecisionCarriesItsOwnMessageNotAnotherActionsAlert() async throws {
+    let core = try SwiftLorvexCoreService.inMemory()
+    let store = MobileStore(core: core)
+    _ = try await core.proposeTaskForMcp(draft: .init(title: "Order prints"),
+      reason: "Gallery", reference: "prints")
+    store.snapshot.today = try await core.loadToday()
+    let card = try #require(store.snapshot.today.suggestions.first)
+    var blank = try #require(card.proposal)
+    blank.draft.title = "  "
+    store.errorMessage = "Another action failed."
+
+    let outcome = await store.resolveLocalSuggestion(card.id, decision: .edited(blank))
+
+    guard case .failed(let message) = outcome else {
+      Issue.record("Expected the decision to fail, got \(outcome)")
+      return
+    }
+    #expect(message != nil && message != "Another action failed.")
+  }
+
   @Test func editedRecurringDraftPreservesAnchorAndChecklist() async throws {
     let core = try SwiftLorvexCoreService.inMemory()
     let store = MobileStore(core: core)

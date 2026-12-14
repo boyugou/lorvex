@@ -314,7 +314,7 @@ struct MobileSuggestionReview: View {
         // the edited draft visible and send it with explicit confirmation.
         if let latest { selected = latest }
         comparison = match
-      case .failed: failure = store.errorMessage
+      case .failed(let message): failure = message
       }
     }
   }

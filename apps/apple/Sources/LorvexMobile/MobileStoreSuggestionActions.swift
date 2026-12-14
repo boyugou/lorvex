@@ -14,7 +14,10 @@ enum MobileSuggestionOutcome: Equatable {
   #if DEBUG
     case updated, waiting, addedElsewhere, dismissedElsewhere, withdrawn
   #endif
-  case resolved, stale, compare(TaskSuggestionMatch), failed
+  case resolved, stale, compare(TaskSuggestionMatch)
+  /// The decision did not go through. `message` is the text for its own
+  /// error, which the review shows; nil when there is none to show.
+  case failed(message: String?)
 }
 
 extension MobileStore {
@@ -72,7 +75,9 @@ extension MobileStore {
       wake: (@MainActor () -> Bool)? = nil,
       operation: () async throws -> SharedSuggestionReview.Update
     ) async -> MobileSuggestionOutcome {
-      guard !sharedReviewBusy, !DatabaseSuspension.isSuspended, !isDataImportRunning else { return .failed }
+      guard !sharedReviewBusy, !DatabaseSuspension.isSuspended, !isDataImportRunning else {
+        return .failed(message: nil)
+      }
       sharedReviewBusy = true
       defer {
         sharedReviewBusy = false
@@ -119,7 +124,7 @@ extension MobileStore {
           detachSharedReview()
         }
         if wake == nil { await presentUserFacingError(error) }
-        return .failed
+        return .failed(message: userFacingMessage(for: error))
       }
     }
   #endif
@@ -145,7 +150,7 @@ extension MobileStore {
       return .compare(match)
     } catch {
       await presentUserFacingError(error)
-      return .failed
+      return .failed(message: userFacingMessage(for: error))
     }
   }
 }

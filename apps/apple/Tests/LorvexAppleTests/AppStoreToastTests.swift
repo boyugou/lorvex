@@ -68,8 +68,8 @@ func theQuickCaptureWriteLeavesNoToastButTheCaptureLineStillSetsOne() async thro
   await store.refresh()
 
   // Quick Capture shows its own confirmation, so the write alone sets no toast.
-  let receipt = await store.commitCapture("Quick capture write")
-  #expect(receipt != nil)
+  let result = await store.commitCapture("Quick capture write")
+  #expect(try result?.get() != nil)
   #expect(store.toastMessage == nil)
 
   // The menu bar and the palette have no confirmation of their own.

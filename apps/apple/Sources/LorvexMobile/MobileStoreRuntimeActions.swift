@@ -216,6 +216,14 @@ extension MobileStore {
     invalidateAllViewOwnedData()
   }
 
+  /// Empties ``captureDraft`` and closes the capture sheet, which shows the
+  /// draft as it stood (``closingCaptureDraft``) until it is gone.
+  func closeCaptureEmptyingDraft() {
+    closingCaptureDraft = captureDraft
+    captureDraft = MobileCaptureDraft()
+    isPresentingCapture = false
+  }
+
   public func submitCaptureDraft() async {
     guard canSubmitCapture else { return }
     isCapturing = true
@@ -231,8 +239,7 @@ extension MobileStore {
     // The receipt opens the exact rows returned by the write, even when a
     // background refresh is still waiting on the network.
     cacheTasks(tasks)
-    captureDraft = MobileCaptureDraft()
-    isPresentingCapture = false
+    closeCaptureEmptyingDraft()
     captureReceipt = MobileCaptureReceipt(tasks: tasks, lists: lists?.lists ?? [])
     isCapturing = false
     feedbackProvider.playFeedback(.captureSubmitted)

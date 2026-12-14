@@ -27,11 +27,21 @@ public final class MobileStore {
     var recoveredSuggestions: [String: SharedSuggestionReview.Result] = [:]
   #endif
   public var captureDraft: MobileCaptureDraft
+  /// The draft as it stood when Add or Discard closed the capture sheet,
+  /// which the sheet goes on showing while it slides away, so its title, list
+  /// and day do not change on the way out. ``captureDraft`` is already empty
+  /// by then. Nil while the sheet is open and once it is gone.
+  var closingCaptureDraft: MobileCaptureDraft?
   /// Drives the global quick-capture sheet. Quick capture is a sheet raised by
   /// the tab bar's round ＋ (and ⌘N), not a tab — capture is an action, not a
   /// place.
   public var isPresentingCapture = false {
-    didSet { if isPresentingCapture { captureReceipt = nil } }
+    didSet {
+      if isPresentingCapture {
+        captureReceipt = nil
+        closingCaptureDraft = nil
+      }
+    }
   }
   var captureReceipt: MobileCaptureReceipt?
   public internal(set) var isLoading = false

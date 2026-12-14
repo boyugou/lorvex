@@ -18,24 +18,31 @@ struct MobileStoreCaptureSheet: View {
   private static let cardHeight: CGFloat = 530
 
   private func discard() {
-    store.captureDraft = MobileCaptureDraft()
-    store.isPresentingCapture = false
+    store.closeCaptureEmptyingDraft()
+  }
+
+  /// The draft the sheet shows: the one being edited, or, while the sheet
+  /// slides away after Add or Discard, the draft as it stood then, which
+  /// nothing edits.
+  private var draft: Binding<MobileCaptureDraft> {
+    if let closing = store.closingCaptureDraft { return .constant(closing) }
+    return $store.captureDraft
   }
 
   private var listMenu: some View {
     let lists = (store.lists?.lists ?? []).filter { !$0.isArchived && !$0.isInbox }
-    let current = lists.first { $0.id == store.captureDraft.defaultListID }
+    let current = lists.first { $0.id == draft.wrappedValue.defaultListID }
     let inbox = LorvexListNaming.localizedInboxName
     let label = String(
       localized: "task_detail.picker.list", defaultValue: "List",
       table: "Localizable", bundle: MobileL10n.bundle)
     return Menu {
-      Button { store.captureDraft.defaultListID = nil } label: {
-        Label(inbox, systemImage: store.captureDraft.defaultListID == nil ? "checkmark" : "tray")
+      Button { draft.wrappedValue.defaultListID = nil } label: {
+        Label(inbox, systemImage: draft.wrappedValue.defaultListID == nil ? "checkmark" : "tray")
       }
       ForEach(lists) { list in
-        Button { store.captureDraft.defaultListID = list.id } label: {
-          if list.id == store.captureDraft.defaultListID {
+        Button { draft.wrappedValue.defaultListID = list.id } label: {
+          if list.id == draft.wrappedValue.defaultListID {
             Label { Text(userContent: list.displayName) } icon: { Image(systemName: "checkmark") }
           } else {
             MobileListMenuLabel(list: list)
@@ -56,14 +63,15 @@ struct MobileStoreCaptureSheet: View {
   }
 
   var body: some View {
-    let lines = store.captureDraft.parsedTitles
-    let line = lines.count == 1 && !store.captureDraft.keepsOriginalTitle
+    let draft = self.draft
+    let lines = draft.wrappedValue.parsedTitles
+    let line = lines.count == 1 && !draft.wrappedValue.keepsOriginalTitle
       ? lines.first.map(store.captureParse) : nil
     let showDay = line?.acceptsCaptureDay ?? true
     NavigationStack {
       Form {
         MobileCaptureSections(
-          draft: $store.captureDraft,
+          draft: draft,
           isCapturing: store.isCapturing,
           preview: line.map(store.capturePreview) ?? .empty,
           isBatch: lines.count > 1,
@@ -75,7 +83,7 @@ struct MobileStoreCaptureSheet: View {
                 if line?.listID == nil { listMenu }
                 if showDay {
                   MobileCaptureDayButton(
-                    selection: $store.captureDraft.defaultPlannedDate,
+                    selection: draft.defaultPlannedDate,
                     logicalDay: store.logicalTodayString,
                     hasTime: line?.startMinutes != nil)
                 }
@@ -101,7 +109,7 @@ struct MobileStoreCaptureSheet: View {
               localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
               bundle: MobileL10n.bundle)
           ) {
-            if store.captureDraft.hasContent { confirmsDiscard = true }
+            if draft.wrappedValue.hasContent { confirmsDiscard = true }
             else { discard() }
           }
           .disabled(store.isCapturing)
@@ -121,7 +129,7 @@ struct MobileStoreCaptureSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!store.captureDraft.canSubmit || store.isCapturing)
+          .disabled(!draft.wrappedValue.canSubmit || store.isCapturing)
           .accessibilityLabel(
             store.isCapturing
               ? String(

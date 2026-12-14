@@ -113,11 +113,8 @@ extension MobileStore {
       if day.id == logicalTodayString {
         habits = updated
       } else {
-        do {
+        await reconcileAfterCommittedMutation(source: "ios.habit.dayEdit.reconcile") {
           habits = try await core.loadHabits(date: logicalTodayString)
-        } catch {
-          // The edit committed. Still refresh detail, widgets and reminders.
-          await presentUserFacingError(error)
         }
       }
     } afterWrite: {
@@ -445,22 +442,8 @@ extension MobileStore {
 
   @discardableResult
   public func loadHabitDetail(id: LorvexHabit.ID) async -> Bool {
-    habitDetailReadSerial += 1
-    let readNumber = habitDetailReadSerial
-    latestHabitDetailRead[id] = readNumber
     do {
-      let to = logicalTodayString
-      let from = habitDetailStartDateString(endingAt: to)
-      async let completions = core.getHabitCompletions(id: id, from: from, to: to, limit: 400)
-      async let stats = core.getHabitStats(id: id)
-      async let policies = core.getHabitReminderPolicies(id: id)
-      let detail = HabitDetail(
-        completions: try await completions,
-        stats: try await stats,
-        reminderPolicies: try await policies
-      )
-      // A later read for this habit started while this one ran, so it holds newer data.
-      if latestHabitDetailRead[id] == readNumber { habitDetailsByID[id] = detail }
+      try await readHabitDetailIntoCache(id: id)
       return true
     } catch {
       await presentUserFacingError(error)
@@ -468,15 +451,39 @@ extension MobileStore {
     }
   }
 
-  private func refreshHabitDetailIfLoaded(id: LorvexHabit.ID) async {
-    guard habitDetailsByID[id] != nil else { return }
-    _ = await loadHabitDetail(id: id)
+  /// Reads habit `id`'s history, stats and reminder policies into
+  /// `habitDetailsByID`. A read that a later one for the same habit
+  /// overtook leaves the cache to the later one.
+  private func readHabitDetailIntoCache(id: LorvexHabit.ID) async throws {
+    habitDetailReadSerial += 1
+    let readNumber = habitDetailReadSerial
+    latestHabitDetailRead[id] = readNumber
+    let to = logicalTodayString
+    let from = habitDetailStartDateString(endingAt: to)
+    async let completions = core.getHabitCompletions(id: id, from: from, to: to, limit: 400)
+    async let stats = core.getHabitStats(id: id)
+    async let policies = core.getHabitReminderPolicies(id: id)
+    let detail = HabitDetail(
+      completions: try await completions,
+      stats: try await stats,
+      reminderPolicies: try await policies
+    )
+    if latestHabitDetailRead[id] == readNumber { habitDetailsByID[id] = detail }
   }
 
-  private func refreshLoadedHabitDetails(ids: [LorvexHabit.ID]) async {
-    for id in ids where habitDetailsByID[id] != nil {
-      _ = await loadHabitDetail(id: id)
+  /// Rereads habit `id`'s detail after a write to it committed, when the
+  /// detail is loaded. A failed read is logged, not presented: the write is
+  /// stored, and the detail is read again when it is next opened.
+  private func refreshHabitDetailIfLoaded(id: LorvexHabit.ID) async {
+    guard habitDetailsByID[id] != nil else { return }
+    await reconcileAfterCommittedMutation(source: "ios.habit.detail.reconcile") {
+      try await readHabitDetailIntoCache(id: id)
     }
+  }
+
+  /// ``refreshHabitDetailIfLoaded(id:)`` for each of `ids`.
+  private func refreshLoadedHabitDetails(ids: [LorvexHabit.ID]) async {
+    for id in ids { await refreshHabitDetailIfLoaded(id: id) }
   }
 
   private func habitDetailStartDateString(endingAt dayString: String) -> String {

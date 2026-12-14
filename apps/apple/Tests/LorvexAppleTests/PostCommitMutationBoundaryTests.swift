@@ -90,6 +90,33 @@ func macOSListEditIsSavedWhenTheListsCannotReload() async throws {
 }
 
 @MainActor
+@Test("macOS judges a list edit by its own write, not by an error already on screen")
+func macOSListEditIsJudgedByItsOwnWrite() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let store = AppStore(core: preview)
+  await store.refresh()
+  let list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
+
+  // An alert the person has not read yet says nothing about this save.
+  store.errorMessage = "Couldn't sync."
+  let saved = ListDraft(editing: list)
+  saved.name = "Apple Platform"
+  #expect(await store.updateList(from: saved))
+  #expect(saved.saveState == .saved)
+
+  // A write that fails reports so, and the form can be saved again.
+  store.errorMessage = nil
+  let other = try await preview.createList(
+    name: "Errands", description: nil, color: nil, icon: nil)
+  let stale = ListDraft(editing: other)
+  stale.name = "Weekend errands"
+  try await preview.deleteList(id: other.id)
+  #expect(!(await store.updateList(from: stale)))
+  #expect(stale.saveState == .editing)
+  #expect(store.errorMessage != nil)
+}
+
+@MainActor
 @Test("macOS reports a committed event edit as saved when the timeline cannot reload")
 func macOSEventEditIsSavedWhenTheTimelineCannotReload() async throws {
   let preview = try await makeSeededInMemoryCore()
@@ -140,5 +167,25 @@ func mobilePermanentDeleteIsDoneWhenTodayCannotReload() async throws {
   core.loadTodayError = .unsupportedOperation("Injected Today read failure.")
 
   #expect(await store.permanentlyDeleteTask(LorvexPreviewSeedID.venueTask))
+  #expect(store.errorMessage == nil)
   #expect((try? await preview.loadTask(id: LorvexPreviewSeedID.venueTask)) == nil)
+}
+
+private struct MemoryReloadProbeError: Error {}
+
+@MainActor
+@Test("iPhone shows and selects a saved memory entry when the memory cannot reload")
+func mobileMemorySaveShowsTheEntryWhenTheMemoryCannotReload() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let store = MobileStore(core: core)
+  await store.loadMemorySnapshot()
+  store.memoryKeyDraft = "travel_preferences"
+  store.memoryContentDraft = "Aisle seat."
+  core.loadMemoryGate = { throw MemoryReloadProbeError() }
+
+  #expect(await store.saveMemoryDraft())
+  #expect(store.errorMessage == nil)
+  #expect(store.selectedMemoryKey == "travel_preferences")
+  #expect(store.memory?.entries.contains { $0.key == "travel_preferences" } == true)
 }

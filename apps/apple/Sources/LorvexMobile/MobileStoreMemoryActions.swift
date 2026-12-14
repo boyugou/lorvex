@@ -57,6 +57,7 @@ extension MobileStore {
     await reconcileAfterCommittedMutation(source: "ios.memory.save.reconcile") {
       memory = try await core.loadMemory()
     }
+    adoptSavedMemoryEntry(saved, replacing: originalKey)
     // Select the entry that was just saved. `loadMemory` returns entries
     // ordered by key, so `entries.first` would jump the detail pane to the
     // alphabetically-first entry instead of the one the user wrote.
@@ -92,9 +93,23 @@ extension MobileStore {
     await reconcileAfterCommittedMutation(source: "ios.memory.edit.reconcile") {
       memory = try await core.loadMemory()
     }
+    adoptSavedMemoryEntry(saved, replacing: originalKey)
     selectedMemoryKey = saved.id
     feedbackProvider.playFeedback(.contentSaved)
     return true
+  }
+
+  /// Puts `saved` in the loaded memory in place of the entry under
+  /// `originalKey`, when the reload after the save did not bring it, so the
+  /// list shows the saved entry and selecting it finds it.
+  private func adoptSavedMemoryEntry(_ saved: MemoryEntry, replacing originalKey: String?) {
+    guard var snapshot = memory, !snapshot.entries.contains(where: { $0.id == saved.id }) else {
+      return
+    }
+    snapshot.entries.removeAll { $0.key == originalKey }
+    snapshot.entries.append(saved)
+    snapshot.entries.sort { $0.key < $1.key }
+    memory = snapshot
   }
 
   @discardableResult

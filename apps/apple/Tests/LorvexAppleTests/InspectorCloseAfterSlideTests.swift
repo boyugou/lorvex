@@ -1,0 +1,221 @@
+import Foundation
+import LorvexCore
+import Testing
+
+@testable import LorvexApple
+
+/// The person closes the main window's inspector with its close button,
+/// Escape, or a second click on its subject: the inspector slides out still
+/// showing the subject, and the selection clears once it is out. The tests
+/// report the split view's frames to the layout, and tell it the inspector
+/// opened or closed, as the window does.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct InspectorCloseAfterSlideTests {
+  /// The split view of a 1440 point window beside a 180 point sidebar, and
+  /// what it leaves the workspace beside a task inspector at 492 points.
+  private static let split: CGFloat = 1_259
+  private static let beside: CGFloat = 766
+
+  /// The time the click gate reads, moved by a test between clicks.
+  private final class Clock {
+    var time: TimeInterval = 1_000
+  }
+
+  private let clock = Clock()
+
+  private static func frame(
+    workspace: CGFloat, inspector: CGFloat? = nil, end: CGFloat? = nil
+  ) -> MainWindowLayout.WorkspaceSplitLayout {
+    MainWindowLayout.WorkspaceSplitLayout(
+      width: split, dividerThickness: 1, workspaceWidth: workspace, inspectorWidth: inspector,
+      inspectorEndWidth: end)
+  }
+
+  /// A store whose main window layout stands open on `subject`, selected
+  /// by `select`. `waits` stands in for the layout's waits of
+  /// ``MainWindowLayout/inspectorSlideAllowance``; without it they never
+  /// end.
+  private func openInspector(
+    waits: LayoutWaits? = nil, select: (AppStore) -> Void
+  ) async throws -> (AppStore, MainWindowLayout) {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    let clock = clock
+    store.inspectorClickGate = InspectorClickGate(now: { clock.time }, interval: { 0.5 })
+    let layout = MainWindowLayout(wait: { duration in
+      if let waits, duration == MainWindowLayout.inspectorSlideAllowance {
+        await waits.wait()
+      } else {
+        try? await Task.sleep(for: .seconds(3_600))
+      }
+    })
+    layout.screenDidChange(width: 1_728, inspectorOpen: false)
+    layout.windowWidth = 1_440
+    layout.sidebarWidth = 180
+    layout.windowDidAppear(inspectorOpen: false)
+    layout.workspaceSplitDidLayOut(Self.frame(workspace: Self.split), showsTask: false)
+    store.mainWindowLayout = layout
+    select(store)
+    layout.inspectorDidChange(isOpen: true)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(workspace: Self.beside, inspector: 492, end: 492), showsTask: true)
+    #expect(layout.inspectorStandsOpen)
+    return (store, layout)
+  }
+
+  private func presents(_ store: AppStore, _ layout: MainWindowLayout) -> Bool {
+    layout.presentsInspector(wanted: store.isMainInspectorOpen)
+  }
+
+  /// Tells the layout the inspector closed, as the window does when
+  /// ``MainWindowLayout/presentsInspector(wanted:)`` turns false, and
+  /// reports a frame halfway through the slide out.
+  private func slideHalfwayOut(_ layout: MainWindowLayout) {
+    layout.inspectorDidChange(isOpen: false)
+    layout.workspaceSplitDidLayOut(Self.frame(workspace: 1_000, inspector: 258), showsTask: false)
+  }
+
+  private func slideAllTheWayOut(_ layout: MainWindowLayout) {
+    layout.workspaceSplitDidLayOut(Self.frame(workspace: Self.split), showsTask: false)
+  }
+
+  @Test(
+    "A close the person makes keeps the subject selected while the inspector slides out, and clears it once it is out",
+    arguments: [InspectorSubject.task("t"), .habit("h")])
+  func theSelectionClearsOnceTheInspectorIsOut(subject: InspectorSubject) async throws {
+    let (store, layout) = try await openInspector { store in
+      switch subject {
+      case .task(let id): store.selectedTaskID = id
+      case .habit(let id): store.selectedHabitID = id
+      case .event: Issue.record("not an argument")
+      }
+    }
+    store.closeInspector(on: subject)
+    #expect(store.mainInspectorSubject == subject)
+    #expect(layout.inspectorSubjectClosing == subject)
+    #expect(!presents(store, layout))
+
+    slideHalfwayOut(layout)
+    #expect(store.mainInspectorSubject == subject)
+    #expect(!presents(store, layout))
+
+    slideAllTheWayOut(layout)
+    #expect(store.mainInspectorSubject == nil)
+    #expect(layout.inspectorSubjectClosing == nil)
+    #expect(!presents(store, layout))
+  }
+
+  @Test("Escape and the close button close the open inspector the same way")
+  func escapeClosesAfterTheSlide() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    #expect(store.closeOpenInspector())
+    #expect(store.selectedTaskID == "t")
+    slideHalfwayOut(layout)
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == nil)
+    #expect(!store.closeOpenInspector())
+  }
+
+  @Test("An inspector that does not stand open, or another window's subject, closes at once")
+  func closesAtOnceWhereNoInspectorStandsOpen() async throws {
+    // No main window.
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    store.selectedTaskID = "t"
+    store.closeInspector(on: .task("t"))
+    #expect(store.selectedTaskID == nil)
+
+    // An inspector still sliding in.
+    let (sliding, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    sliding.closeInspector(on: .task("t"))
+    slideHalfwayOut(layout)
+    slideAllTheWayOut(layout)
+    sliding.selectedTaskID = "u"
+    layout.inspectorDidChange(isOpen: true)
+    #expect(!layout.inspectorStandsOpen)
+    sliding.closeInspector(on: .task("u"))
+    #expect(sliding.selectedTaskID == nil)
+    #expect(layout.inspectorSubjectClosing == nil)
+
+    // A subject the main window's inspector does not show.
+    let (other, otherLayout) = try await openInspector { $0.selectedTaskID = "t" }
+    other.closeInspector(on: .habit("h"))
+    #expect(other.selectedTaskID == "t")
+    #expect(otherLayout.inspectorSubjectClosing == nil)
+  }
+
+  @Test("A subject selected while the inspector slides out stays, and the inspector opens again for it")
+  func aNewSelectionDuringTheSlideReopens() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    store.closeInspector(on: .task("t"))
+    slideHalfwayOut(layout)
+    store.selectedTaskID = "u"
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == "u")
+    #expect(presents(store, layout))
+  }
+
+  @Test("A click on the subject on its way out keeps it, and the inspector opens again")
+  func aClickOnTheClosingSubjectKeepsIt() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    store.toggleTaskInspector("t") { store.selectedTaskID = "t" }
+    #expect(layout.inspectorSubjectClosing == .task("t"))
+    slideHalfwayOut(layout)
+    // A click within the double-click interval is the second click of a
+    // double-click, which keeps the close.
+    clock.time += 0.2
+    store.toggleTaskInspector("t") { store.selectedTaskID = "t" }
+    #expect(layout.inspectorSubjectClosing == .task("t"))
+    clock.time += 1
+    store.toggleTaskInspector("t") { store.selectedTaskID = "t" }
+    #expect(layout.inspectorSubjectClosing == nil)
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == "t")
+    #expect(presents(store, layout))
+  }
+
+  @Test("A close asked for again while one is pending clears the subject closed last")
+  func aLaterCloseTakesThePendingOnesPlace() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    store.closeInspector(on: .task("t"))
+    store.closeInspector(on: .task("t"))
+    slideHalfwayOut(layout)
+    store.selectedTaskID = "u"
+    #expect(store.closeOpenInspector())
+    #expect(layout.inspectorSubjectClosing == .task("u"))
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == nil)
+    #expect(!presents(store, layout))
+  }
+
+  @Test("A slide out no frame ends runs the close after the allowance")
+  func theAllowanceEndsTheSlideAndRunsTheClose() async throws {
+    let waits = LayoutWaits()
+    let (store, layout) = try await openInspector(waits: waits) { $0.selectedTaskID = "t" }
+    // The opening's allowance, which ends nothing once its slide is over.
+    #expect(await waits.started(1))
+    store.closeInspector(on: .task("t"))
+    slideHalfwayOut(layout)
+    // The close's own allowance and the slide out's.
+    #expect(await waits.started(3))
+    #expect(await waits.endNext())
+    #expect(await waits.endNext())
+    #expect(store.selectedTaskID == "t")
+    #expect(await waits.endNext())
+    #expect(store.selectedTaskID == nil)
+    #expect(layout.inspectorSubjectClosing == nil)
+  }
+
+  @Test("A close no slide out follows, as in a window that draws nothing, runs after the allowance")
+  func aCloseWithoutASlideRunsAfterTheAllowance() async throws {
+    let waits = LayoutWaits()
+    let (store, layout) = try await openInspector(waits: waits) { $0.selectedTaskID = "t" }
+    #expect(await waits.started(1))
+    store.closeInspector(on: .task("t"))
+    #expect(await waits.started(2))
+    #expect(await waits.endNext())
+    #expect(store.selectedTaskID == "t")
+    #expect(await waits.endNext())
+    #expect(store.selectedTaskID == nil)
+    #expect(layout.inspectorSubjectClosing == nil)
+  }
+}

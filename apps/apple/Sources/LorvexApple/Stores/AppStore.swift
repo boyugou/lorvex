@@ -120,10 +120,11 @@ final class AppStore {
     return isMainInspectorOpen ? false : nil
   }
 
-  /// Collapse whichever right-hand inspector is open, the same effect as its
-  /// ✕ or re-clicking the open row. Returns
-  /// whether anything was dismissed so an Escape handler can let the key fall
-  /// through when no inspector is open.
+  /// Closes whichever right-hand inspector is open at once, clearing its
+  /// selection: for the split view dismissing the inspector itself, and for
+  /// a sidebar that takes the inspector's place. The person's own close
+  /// gestures go through ``closeInspector(on:)`` instead. Returns whether
+  /// anything was dismissed.
   @discardableResult
   func dismissOpenInspector() -> Bool {
     guard isMainInspectorOpen else { return false }
@@ -164,6 +165,11 @@ final class AppStore {
   /// Drops the second click of a double-click on a row that opens or closes
   /// an inspector (`AppStoreInspectorClicks`).
   @ObservationIgnored var inspectorClickGate = InspectorClickGate()
+
+  /// The main window's layout while that window is open, which lets the
+  /// inspector slide out showing what the person closed it on
+  /// (``closeInspector(on:)``).
+  @ObservationIgnored weak var mainWindowLayout: MainWindowLayout?
 
   // MARK: - Task capture
 

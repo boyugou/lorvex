@@ -38,6 +38,7 @@ struct InspectorSplitObserver: NSViewRepresentable {
           guard let self, let layout = self.splitLayout() else { return nil }
           return (layout, self.showsTask())
         }
+        layoutState?.endEditingInInspector = { [weak self] in self?.endEditingInInspector() }
       }
     }
     var showsTask: @MainActor () -> Bool = { false }
@@ -118,6 +119,17 @@ struct InspectorSplitObserver: NSViewRepresentable {
         }), !item.isCollapsed
       else { return nil }
       return item.viewController.view.frame.width
+    }
+
+    /// Ends text editing in the inspector's pane: where the window's first
+    /// responder is in that pane, such as the editor of a field being typed
+    /// in, the window takes its place.
+    func endEditingInInspector() {
+      guard let window, let split = enclosingSplit(), split.arrangedSubviews.count == 2,
+        let responder = window.firstResponder as? NSView,
+        responder.isDescendant(of: split.arrangedSubviews[1])
+      else { return }
+      window.makeFirstResponder(nil)
     }
 
     /// The split view whose first pane holds this view: the workspace's pane

@@ -175,13 +175,80 @@ final class MainWindowLayout {
   /// inspector as closed; told to open while it slides out, it finishes
   /// closing and SwiftUI reports it dismissed. So while the inspector slides
   /// this is where the slide is heading, whatever the app wants by then, and
-  /// what the app wants is taken up when the slide is over.
+  /// what the app wants is taken up when the slide is over. A close the
+  /// person asked for holds the inspector closed from the request until its
+  /// slide out is over, while the selection it clears still wants it open
+  /// (``closeInspectorAfterSlide(on:close:)``).
   ///
   /// The window's views read this wherever they need to know whether the
   /// inspector is on screen, and report each change of it with
   /// ``inspectorDidChange(isOpen:)``.
   func presentsInspector(wanted: Bool) -> Bool {
-    inspectorSlide == nil ? wanted : inspectorIsOpen
+    inspectorSlide == nil ? wanted && inspectorSubjectClosing == nil : inspectorIsOpen
+  }
+
+  /// The subject the person closed the inspector on, from the request until
+  /// the inspector has slid out showing it; nil otherwise.
+  private(set) var inspectorSubjectClosing: InspectorSubject?
+  /// Clears the selection of ``inspectorSubjectClosing``, run once the
+  /// inspector is out.
+  @ObservationIgnored private var closeAfterSlide: (@MainActor () -> Void)?
+  /// Counts the closes asked for, so the wait started by one does nothing
+  /// once a later one has been asked for.
+  @ObservationIgnored private var closeRequestCount = 0
+
+  /// Ends text editing in the inspector's column, where a field there is
+  /// being edited, and leaves editing elsewhere in the window alone; nil
+  /// where there is no split view to look in.
+  @ObservationIgnored var endEditingInInspector: (@MainActor () -> Void)?
+
+  /// Closes the inspector on `subject` the way the person closes it: with
+  /// its close button, Escape, or a second click on the subject. The
+  /// inspector slides out still showing `subject`, and `close`, which clears
+  /// the selection, runs once the slide out is over. A field being edited in
+  /// the inspector stops being edited at once, so no keystroke lands in a
+  /// panel on its way out.
+  ///
+  /// Only an inspector that stands open (``inspectorStandsOpen``) closes
+  /// this way. For any other the call runs nothing and returns false, and
+  /// the caller clears the selection at once. A request while a close is
+  /// pending takes that close's place, so the selection cleared at the end
+  /// is the one the person closed last, and returns true. Should no slide
+  /// out begin, as in a window that draws nothing, `close` runs after
+  /// ``inspectorSlideAllowance``.
+  func closeInspectorAfterSlide(
+    on subject: InspectorSubject, close: @escaping @MainActor () -> Void
+  ) -> Bool {
+    guard inspectorSubjectClosing != nil || inspectorStandsOpen else { return false }
+    if inspectorSubjectClosing != subject { inspectorSubjectClosing = subject }
+    closeAfterSlide = close
+    endEditingInInspector?()
+    closeRequestCount += 1
+    let count = closeRequestCount
+    Task {
+      await wait(Self.inspectorSlideAllowance)
+      guard count == closeRequestCount, inspectorSlide == nil else { return }
+      finishClose()
+    }
+    return true
+  }
+
+  /// Gives up the close pending on the inspector: the selection stays, and
+  /// the inspector opens again once its slide out is over.
+  func cancelInspectorClose() {
+    guard inspectorSubjectClosing != nil else { return }
+    closeAfterSlide = nil
+    inspectorSubjectClosing = nil
+  }
+
+  /// Runs the pending close. The selection is cleared before the close stops
+  /// holding the inspector shut, so no reading in between finds the
+  /// inspector wanted.
+  private func finishClose() {
+    guard inspectorSubjectClosing != nil else { return }
+    closeAfterSlide?()
+    closeAfterSlide = nil
+    inspectorSubjectClosing = nil
   }
 
   /// Counts the times the split view was asked again to show or hide the
@@ -532,11 +599,11 @@ final class MainWindowLayout {
     case .arriving(_, let endWidth):
       let whole = endWidth ?? inspectorOpeningWidth(showsTask: showsTask)
       if let width = layout.inspectorWidth, width >= whole - Self.widthTolerance {
-        inspectorSlide = nil
+        endSlide()
       }
     case .leaving:
       if layout.inspectorWidth == nil, layout.workspaceWidth >= layout.width - Self.widthTolerance {
-        inspectorSlide = nil
+        endSlide()
       }
     case nil:
       break
@@ -600,7 +667,7 @@ final class MainWindowLayout {
     Task {
       await wait(Self.inspectorSlideAllowance)
       guard count == slideCount, inspectorSlide != nil else { return }
-      inspectorSlide = nil
+      endSlide()
     }
     Task {
       while true {
@@ -612,6 +679,13 @@ final class MainWindowLayout {
         if !splitViewFollows(slide, in: read.layout) { inspectorAskCount += 1 }
       }
     }
+  }
+
+  /// Ends the slide in progress. The end of a slide out runs the close the
+  /// person asked for (``closeInspectorAfterSlide(on:close:)``).
+  private func endSlide() {
+    inspectorSlide = nil
+    if !inspectorIsOpen { finishClose() }
   }
 
   /// Whether the split view laid out as `split` has begun `slide`.

@@ -83,7 +83,7 @@ struct HabitDetailHeader: View {
       }
 
       InspectorCloseButton(accessibilityIdentifier: "habit.detail.inspector.close") {
-        store.selectedHabitID = nil
+        store.closeInspector(on: .habit(habit.id))
       }
     }
     .onChange(of: focusedField) { previous, _ in

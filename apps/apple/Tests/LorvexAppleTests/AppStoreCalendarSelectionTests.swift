@@ -96,18 +96,18 @@ func todayEventOpensInTheInspectorInPlaceOfATask() async throws {
   store.selection = .today
   store.selectedTaskID = "some-task"
 
-  store.toggleTodayEventSelection(owned)
+  store.toggleEventInspector(owned)
   #expect(store.selectedTaskID == nil)
   #expect(store.inspectorCalendarEvent?.id == "owned")
   #expect(store.isMainInspectorOpen)
 
   // Clicking the open event again closes it, as re-clicking a task row does.
-  store.toggleTodayEventSelection(owned)
+  store.toggleEventInspector(owned)
   #expect(store.inspectorCalendarEvent == nil)
   #expect(!store.isMainInspectorOpen)
 
   // A task opened on Today replaces the open event.
-  store.toggleTodayEventSelection(owned)
+  store.toggleEventInspector(owned)
   store.selectedTaskID = "some-task"
   #expect(store.selectedCalendarEventID == nil)
   #expect(store.isMainInspectorOpen)
@@ -121,7 +121,7 @@ func calendarTaskAndEventTakeTurnsInTheMainInspector() async throws {
   store.selection = .calendar
   store.selectedTaskID = "task"
 
-  store.toggleCalendarEventSelection(owned)
+  store.toggleEventInspector(owned)
   #expect(store.selectedTaskID == nil)
   #expect(store.inspectorCalendarEvent?.id == owned.id)
   #expect(store.isMainInspectorOpen)
@@ -130,7 +130,7 @@ func calendarTaskAndEventTakeTurnsInTheMainInspector() async throws {
   #expect(store.selectedCalendarEventID == nil)
   #expect(store.isMainInspectorOpen)
 
-  store.toggleCalendarEventSelection(owned)
+  store.toggleEventInspector(owned)
   #expect(store.dismissOpenInspector())
   #expect(store.selectedCalendarEventID == nil)
   #expect(!store.isMainInspectorOpen)
@@ -143,13 +143,13 @@ func todayEventInspectorClosesOnEscapeAndOnNavigation() async throws {
   let store = try await makeStore(events: [owned])
   store.selection = .today
 
-  store.toggleTodayEventSelection(owned)
+  store.toggleEventInspector(owned)
   #expect(store.dismissOpenInspector())
   #expect(store.selectedCalendarEventID == nil)
   #expect(!store.dismissOpenInspector())
 
   // The event selection belongs to the workspace that opened it.
-  store.toggleTodayEventSelection(owned)
+  store.toggleEventInspector(owned)
   store.navigateToWorkspace(.calendar)
   #expect(store.selectedCalendarEventID == nil)
   #expect(!store.isMainInspectorOpen)

@@ -52,12 +52,16 @@ struct ContentView: View {
         .environment(\.mainCalendarEventActions, eventActions)
         .inspector(isPresented: inspectorPresented) {
           // A clear view stands in while the inspector has nothing to show:
-          // as it slides out, whatever is selected by then, and as it
-          // finishes sliding in after its selection was cleared. The
-          // column's widths below reach the split view only through a view,
-          // and without them the column takes the split view's own width.
+          // as it slides out after its selection was cleared or moved on,
+          // and as it finishes sliding in after its selection was cleared.
+          // An inspector the person closed slides out showing its subject,
+          // which stays selected until it is out, and takes no clicks or
+          // accessibility focus on its way. The subject's view is the same
+          // one that stood open, so nothing in it loads again. The column's
+          // widths below reach the split view only through a view, and
+          // without them the column takes the split view's own width.
           Group {
-            if !presentsInspector {
+            if !presentsInspector && !showsSubjectClosing {
               Color.clear
             } else if store.selectedTaskID != nil {
               TaskDetailView(store: store)
@@ -69,7 +73,7 @@ struct ContentView: View {
                 actions: .manage(
                   edit: { eventActions.beginEditing(event, store: store) },
                   requestDelete: { eventActions.requestDelete(event) }),
-                close: { store.clearSelectedCalendarEvent() },
+                close: { store.closeOpenInspector() },
                 resolveSource: { await store.calendarEventSource(for: $0) },
                 fixedWidth: nil,
                 selectCopy: { store.selectCalendarEvent($0) }
@@ -78,6 +82,8 @@ struct ContentView: View {
               Color.clear
             }
           }
+          .allowsHitTesting(!showsSubjectClosing)
+          .accessibilityHidden(showsSubjectClosing)
           .inspectorColumnWidth(
             min: MainWindowLayoutMetrics.inspectorMinWidth,
             ideal: layout.inspectorColumnIdealWidth(
@@ -93,7 +99,7 @@ struct ContentView: View {
     // Escape collapses the open task/habit inspector, matching its ✕ and the
     // re-click-to-close gesture. A focused text field consumes Escape first
     // (cancelling its edit), so this only fires once nothing else claims it.
-    .onExitCommand { store.dismissOpenInspector() }
+    .onExitCommand { store.closeOpenInspector() }
     // The inspector lives inside the detail column, so a fixed window minimum
     // would over-constrain the split view whenever it opens, and the split
     // view would slide the sidebar half off the window. The minimum follows
@@ -142,6 +148,7 @@ struct ContentView: View {
       CommandPaletteView(store: store)
     }
     .onAppear {
+      store.mainWindowLayout = layout
       layout.windowDidAppear(inspectorOpen: store.isMainInspectorOpen)
       if !settings.setupCompleted {
         showSetupWizard = true
@@ -197,6 +204,15 @@ struct ContentView: View {
   /// (``MainWindowLayout/presentsInspector(wanted:)``).
   private var presentsInspector: Bool {
     layout.presentsInspector(wanted: store.isMainInspectorOpen)
+  }
+
+  /// Whether the inspector slides out showing the subject the person closed
+  /// it on, which is still selected
+  /// (``MainWindowLayout/closeInspectorAfterSlide(on:close:)``). Reads the
+  /// selection only while such a close is pending.
+  private var showsSubjectClosing: Bool {
+    guard let closing = layout.inspectorSubjectClosing else { return false }
+    return closing == store.mainInspectorSubject
   }
 
   /// Whether the inspector's column is sized for a task

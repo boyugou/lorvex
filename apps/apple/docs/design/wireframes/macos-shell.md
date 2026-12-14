@@ -100,8 +100,11 @@ pane's own header.
   inspector holds one subject: opening a task closes an open habit or Today
   event, opening a habit closes an open task (the `selectedTaskID` and
   `selectedHabitID` observers in `AppStore`), and opening a Today event closes
-  an open task (`toggleTodayEventSelection`). Navigating to a workspace that
-  carries no selection clears it.
+  an open task (`selectCalendarEvent`). Navigating to a workspace that
+  carries no selection clears it. The inspector's close button, Escape, and
+  a second click on its subject close it: it slides out still showing the
+  subject, which stays selected until it is out
+  (`AppStore.closeInspector(on:)`).
 - "Pin as Sticky" (the task detail's More menu or the task right-click menu) opens
   a floating, always-on-top sticky note window for the task
   (`Views/StickyTaskWindow.swift`).

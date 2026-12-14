@@ -144,7 +144,7 @@ struct CalendarWorkspaceView: View {
             store: store,
             weekStart: visiblePeriod.start,
             visibleDayCount: 1,
-            selectEvent: { store.toggleCalendarEventSelection($0) },
+            selectEvent: { store.toggleEventInspector($0) },
             editEvent: { eventActions.beginEditing($0, store: store) },
             requestDeleteEvent: { eventActions.requestDelete($0) },
             openTask: { task in
@@ -160,7 +160,7 @@ struct CalendarWorkspaceView: View {
           CalendarWeekGridView(
             store: store,
             weekStart: weekStart,
-            selectEvent: { store.toggleCalendarEventSelection($0) },
+            selectEvent: { store.toggleEventInspector($0) },
             editEvent: { eventActions.beginEditing($0, store: store) },
             requestDeleteEvent: { eventActions.requestDelete($0) },
             openTask: { task in
@@ -176,7 +176,7 @@ struct CalendarWorkspaceView: View {
           CalendarMonthGridView(
             store: store,
             monthAnchor: monthAnchor,
-            selectEvent: { store.toggleCalendarEventSelection($0) },
+            selectEvent: { store.toggleEventInspector($0) },
             editEvent: { eventActions.beginEditing($0, store: store) },
             requestDeleteEvent: { eventActions.requestDelete($0) },
             openTask: { task in

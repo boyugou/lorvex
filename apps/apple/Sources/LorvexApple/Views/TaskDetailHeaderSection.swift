@@ -128,7 +128,7 @@ extension TaskDetailView {
   // the task's row in the list collapses it the same way.
   private var hideInspectorButton: some View {
     InspectorCloseButton(accessibilityIdentifier: "task.detail.inspector.close") {
-      store.selectedTaskID = nil
+      if let id = store.selectedTaskID { store.closeInspector(on: .task(id)) }
     }
   }
 

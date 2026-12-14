@@ -214,7 +214,7 @@
         }
         await pause(0.9)
         probe.mark("close.\(round)")
-        store.dismissOpenInspector()
+        store.closeOpenInspector()
         await pause(0.9)
       }
     }

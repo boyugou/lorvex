@@ -322,13 +322,14 @@ person living with the app, and then a decision.
   click of a double-click and does nothing, as it would be anywhere else
   on that Mac.
 
-  Found while measuring and open: a closing removes the inspector's
-  content in its first frame, because the selection it draws is already
-  gone, and an empty panel slides out. The task inspector is the live
-  editor of the selection, and its draft is cleared with the selection, so
-  showing it through the slide needs either a read-only copy of the editor
-  built from values or a picture of the panel taken before SwiftUI
-  replaces its content; neither has been built.
+  A close the person makes, with the inspector's close button, Escape, or
+  a second click on its subject, slides the inspector out still showing
+  the subject, which stays selected until the slide is over
+  (`AppStore.closeInspector(on:)`,
+  `MainWindowLayout.closeInspectorAfterSlide(on:close:)`). Every other
+  close still clears the selection first, and an empty panel slides out:
+  moving to another workspace, deleting or archiving the subject, and the
+  sidebar taking the inspector's place on a narrow screen (#186).
 
   A task completed on Today shows done in its row at once, before the
   write returns, and Today's column stays as it stood at the click until

@@ -1,8 +1,9 @@
 import AppKit
 import LorvexCore
 
-/// What a click on a row, block or card shows in the main window's inspector.
-enum InspectorClickSubject: Hashable {
+/// What the main window's inspector shows, and what a click on a row, block
+/// or card opens there: a task, a habit, or an event.
+enum InspectorSubject: Hashable {
   case task(LorvexTask.ID)
   case habit(LorvexHabit.ID)
   case event(CalendarTimelineEvent.ID)
@@ -51,12 +52,12 @@ struct InspectorClickGate {
   /// The longest time between the two clicks of a double-click, in seconds.
   var interval: () -> TimeInterval = { NSEvent.doubleClickInterval }
 
-  private var last: (subject: InspectorClickSubject, time: TimeInterval, leftOpen: Bool)?
+  private var last: (subject: InspectorSubject, time: TimeInterval, leftOpen: Bool)?
 
   /// Whether a request to open or close `subject`'s inspector should be
   /// carried out. `isOpen` says whether the inspector shows `subject` now.
   @MainActor
-  mutating func admits(_ subject: InspectorClickSubject, isOpen: Bool) -> Bool {
+  mutating func admits(_ subject: InspectorSubject, isOpen: Bool) -> Bool {
     if Self.isPressingKey { return true }
     let time = now()
     if let last, last.subject == subject, isOpen == last.leftOpen,

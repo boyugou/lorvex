@@ -741,7 +741,7 @@ private final class AppEntityWalk {
         })
       steps.append(
         Step(weight: 4, name: "select-event \(eventBrief(ev))") { [self] in
-          store.toggleCalendarEventSelection(ev)
+          store.toggleEventInspector(ev)
         })
     }
     if store.selectedCalendarEventID != nil {

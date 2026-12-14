@@ -240,17 +240,26 @@ func reopenDuringAFailingWriteChangesNothing() async throws {
 @MainActor
 @Test("Each completion restarts the wait, and the held rows leave together")
 func eachCompletionRestartsTheWait() async throws {
-  let (store, _) = try await todayStore(hold: .milliseconds(400))
+  let (store, core) = try await todayStore(hold: .milliseconds(400))
   let tasks = Array(openListTasks(store).prefix(2))
   try #require(tasks.count == 2)
+  // The hold's time starts counting only once no completion is being written,
+  // so holding the writes keeps the first row from leaving before the second
+  // completion, however slowly the run goes.
+  let gate = ReviewGate()
+  core.completeTaskGate = { await gate.hold() }
 
-  await store.toggleTaskCompletion(tasks[0])
+  let completingFirst = Task { await store.toggleTaskCompletion(tasks[0]) }
+  await gate.waitUntilHeld()
   let first = try #require(store.todayStorage.completionHoldStarted)
-  try await Task.sleep(for: .milliseconds(100))
-  await store.toggleTaskCompletion(tasks[1])
+  try await Task.sleep(for: .milliseconds(10))
+  let completingSecond = Task { await store.toggleTaskCompletion(tasks[1]) }
+  #expect(try await waitUntil { store.todayStorage.completionHold.ids == Set(tasks.map(\.id)) })
   let second = try #require(store.todayStorage.completionHoldStarted)
   #expect(second > first)
-  #expect(store.todayStorage.completionHold.ids == Set(tasks.map(\.id)))
+  await gate.release()
+  await completingFirst.value
+  await completingSecond.value
 
   #expect(try await waitUntil { store.todayStorage.completionHold.isEmpty })
   await store.loadDoneTodayCount()

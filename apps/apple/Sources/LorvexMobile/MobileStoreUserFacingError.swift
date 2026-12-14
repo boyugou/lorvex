@@ -18,14 +18,21 @@ extension MobileStore {
   /// pass through; not-found and generic failures show localized copy, and
   /// their raw technical detail is routed to `error_logs` for diagnosis.
   func presentUserFacingError(_ error: Error) async {
-    if let recurrenceError = error as? TaskRecurrenceEditorError {
-      errorMessage = localizedRecurrenceEditorMessage(recurrenceError)
-      return
-    }
+    errorMessage = userFacingMessage(for: error)
+    guard !(error is TaskRecurrenceEditorError) else { return }
     let classification = UserFacingError.classify(error)
-    errorMessage = UserFacingError.message(for: classification, copy: userFacingErrorCopy)
     guard classification.category != .validation else { return }
     await recordFailure(classification, source: "ios.ui.action_failed", message: "A user action failed.")
+  }
+
+  /// The message ``presentUserFacingError(_:)`` shows for `error`, for a
+  /// surface that shows the failure of its own action, such as the suggestion
+  /// review sheet, so it never shows another action's message instead.
+  func userFacingMessage(for error: Error) -> String {
+    if let recurrenceError = error as? TaskRecurrenceEditorError {
+      return localizedRecurrenceEditorMessage(recurrenceError)
+    }
+    return UserFacingError.message(for: UserFacingError.classify(error), copy: userFacingErrorCopy)
   }
 
   /// Present a failure of the local refresh, which runs without the user

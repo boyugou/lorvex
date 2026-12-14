@@ -41,10 +41,17 @@ extension AppStore {
   /// never holds the capture field.
   @discardableResult
   func captureLine(_ line: String, keepOriginalTitle: Bool = false) async -> Bool {
-    guard let receipt = await commitCapture(line, keepOriginalTitle: keepOriginalTitle) else { return false }
-    toastMessage = Self.captureToastMessage(count: 1, listName: receipt.listName)
-    await publishAfterTaskCreate()
-    return true
+    switch await commitCapture(line, keepOriginalTitle: keepOriginalTitle) {
+    case nil:
+      return false
+    case .failure(let error)?:
+      await presentUserFacingError(error)
+      return false
+    case .success(let receipt)?:
+      toastMessage = Self.captureToastMessage(count: 1, listName: receipt.listName)
+      await publishAfterTaskCreate()
+      return true
+    }
   }
 
   /// Where a global capture landed.
@@ -58,13 +65,19 @@ extension AppStore {
   /// that list it, and the capture feedback plays. A caller with its own
   /// confirmation, such as the Quick Capture window, shows it as soon as this
   /// returns, then runs ``publishAfterTaskCreate()`` on its own time. Returns
-  /// `nil` for a blank line and when the write failed (the error has already
-  /// been presented).
-  func commitCapture(_ line: String, keepOriginalTitle: Bool = false) async -> CaptureReceipt? {
+  /// nil for a blank line, and otherwise where the task landed or why the
+  /// write failed. A failure is not presented: the caller shows it, in the
+  /// shared alert or in a window of its own.
+  func commitCapture(_ line: String, keepOriginalTitle: Bool = false) async
+    -> Result<CaptureReceipt, any Error>?
+  {
     guard let trimmed = line.trimmedNilIfEmpty else { return nil }
-    guard let task = await commitSerialized(trimmed, destination: .inbox, keepOriginalTitle: keepOriginalTitle) else { return nil }
-    feedbackProvider.playFeedback(.captureSubmitted)
-    return CaptureReceipt(listName: listDisplayName(task.listID))
+    let result = await commitSerialized(
+      trimmed, destination: .inbox, keepOriginalTitle: keepOriginalTitle)
+    return result.map { task in
+      feedbackProvider.playFeedback(.captureSubmitted)
+      return CaptureReceipt(listName: listDisplayName(task.listID))
+    }
   }
 
   /// Confirmation for a capture that lands out of sight: the created count and
@@ -111,7 +124,12 @@ extension AppStore {
   @discardableResult
   func createInlineTask(_ text: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool = false) async -> Bool {
     guard let trimmed = text.trimmedNilIfEmpty else { return false }
-    guard await commitSerialized(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle) != nil else { return false }
+    if case .failure(let error) = await commitSerialized(
+      trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle)
+    {
+      await presentUserFacingError(error)
+      return false
+    }
     feedbackProvider.playFeedback(.captureSubmitted)
     await publishAfterTaskCreate()
     return true
@@ -119,11 +137,10 @@ extension AppStore {
 
   /// Commit `trimmed` after every capture line committed before it, so lines
   /// typed back to back land in the order they were entered. Returns the
-  /// created task, or `nil` when the write failed (the error has already been
-  /// presented).
+  /// created task, or why the write failed, which it does not present.
   private func commitSerialized(
     _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool
-  ) async -> LorvexTask? {
+  ) async -> Result<LorvexTask, any Error> {
     let previous = inlineCaptureCommitTail
     let commit = Task { @MainActor in
       await previous?.value
@@ -134,38 +151,38 @@ extension AppStore {
   }
 
   /// Write one capture line and reload the surfaces that show it. Returns the
-  /// created task, or `nil` when the write failed (the error has already been
-  /// presented). Parsing happens here, after any earlier commit, so a `#list`
-  /// naming a list created a moment ago resolves.
+  /// created task, or why the write failed, which it does not present. The
+  /// reload after the write is best effort. Parsing happens here, after any
+  /// earlier commit, so a `#list` naming a list created a moment ago resolves.
   private func commitInlineTask(
     _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool
-  ) async -> LorvexTask? {
+  ) async -> Result<LorvexTask, any Error> {
     let parse = keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed)
-    guard
-      let task = await performCanonicalMutation({
-        var draft = TaskCreateDraft(title: parse.title)
-        draft.priority = parse.priority ?? draft.priority
-        draft.estimatedMinutes = parse.estimatedMinutes
-        draft.tags = parse.tags.isEmpty ? nil : parse.tags
-        draft.rawInput = parse.hasDetails ? trimmed : nil
-        draft.listID = parse.listID
-        if case .list(let listID) = destination, draft.listID == nil { draft.listID = listID }
-        if let offset = parse.resolvedPlannedDayOffset {
-          draft.plannedDate = try storageDate(daysFromLogicalToday: offset)
-        } else if destination == .today {
-          draft.plannedDate = try storageDate(daysFromLogicalToday: 0)
-        }
-        draft.plannedTime = parse.plannedTime
-        if let offset = parse.resolvedDueDayOffset {
-          draft.dueDate = try storageDate(daysFromLogicalToday: offset)
-        }
-        draft.recurrence = parse.recurrence
-        return try await core.createTask(draft)
-      })
-    else { return nil }
-
-    await reloadAfterTaskCreation()
-    return task
+    let result: Result<LorvexTask, any Error>
+    do {
+      var draft = TaskCreateDraft(title: parse.title)
+      draft.priority = parse.priority ?? draft.priority
+      draft.estimatedMinutes = parse.estimatedMinutes
+      draft.tags = parse.tags.isEmpty ? nil : parse.tags
+      draft.rawInput = parse.hasDetails ? trimmed : nil
+      draft.listID = parse.listID
+      if case .list(let listID) = destination, draft.listID == nil { draft.listID = listID }
+      if let offset = parse.resolvedPlannedDayOffset {
+        draft.plannedDate = try storageDate(daysFromLogicalToday: offset)
+      } else if destination == .today {
+        draft.plannedDate = try storageDate(daysFromLogicalToday: 0)
+      }
+      draft.plannedTime = parse.plannedTime
+      if let offset = parse.resolvedDueDayOffset {
+        draft.dueDate = try storageDate(daysFromLogicalToday: offset)
+      }
+      draft.recurrence = parse.recurrence
+      result = .success(try await core.createTask(draft))
+    } catch {
+      result = .failure(error)
+    }
+    if case .success = result { await reloadAfterTaskCreation() }
+    return result
   }
 
   func addTaskForToday(_ title: String) async throws {

@@ -93,25 +93,31 @@ final class QuickCaptureModel {
   /// store's own alert is not raised for it. A write that finishes after the
   /// window was dismissed or presented again is still a created task (its
   /// fan-out runs), but it leaves the new presentation's line and state alone,
-  /// and its failure is left on the store for the main window's alert instead
-  /// of being lost.
+  /// and its failure is shown in the main window's alert instead of being
+  /// lost. The window's failure text is the capture's own error, never another
+  /// action's message waiting in that alert.
   func submit() async {
     guard !isSubmitting, phase == .editing || isFailed,
       !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     else { return }
     isSubmitting = true
     let owner = generation
-    let receipt = await store.commitCapture(text, keepOriginalTitle: keepsOriginalTitle)
-    if receipt != nil {
+    let result = await store.commitCapture(text, keepOriginalTitle: keepsOriginalTitle)
+    if case .success? = result {
       // The fan-out (Spotlight, reminders, badge, widget, one sync cycle) runs
       // on its own time: the confirmation never waits for it.
       Task { await store.publishAfterTaskCreate() }
     }
-    guard owner == generation else { return }
-    guard let receipt else {
+    guard owner == generation else {
+      if case .failure(let error)? = result { await store.presentUserFacingError(error) }
+      return
+    }
+    guard case .success(let receipt)? = result else {
       isSubmitting = false
-      phase = .failed(message: store.errorMessage ?? "")
-      store.errorMessage = nil
+      if case .failure(let error)? = result {
+        phase = .failed(message: store.userFacingMessage(for: error))
+        await store.logUserFacingFailure(error)
+      }
       return
     }
     text = ""

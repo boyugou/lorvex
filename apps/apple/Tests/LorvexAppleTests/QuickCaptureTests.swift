@@ -319,6 +319,43 @@ func aWriteFinishingAfterANewPresentationLeavesTheNewLineAlone() async throws {
 
 @MainActor
 @Test
+func aFailedQuickCaptureShowsItsOwnErrorAndLeavesAnotherActionsAlert() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let (store, model) = await makeCaptureModel(core: core)
+  store.errorMessage = "Another action failed."
+  core.createTaskError = .validation(field: "title", message: "Injected capture failure.")
+  model.text = "Pay the invoice"
+
+  await model.submit()
+
+  #expect(model.phase == .failed(message: "Injected capture failure."))
+  #expect(store.errorMessage == "Another action failed.")
+}
+
+@MainActor
+@Test
+func aQuickCaptureFaultIsLoggedWhileTheWindowShowsIt() async throws {
+  let preview = try await makeSeededInMemoryCore()
+  let core = StubCoreService(preview: preview)
+  let (store, model) = await makeCaptureModel(core: core)
+  core.createTaskError = .malformedCoreData(path: "task.id", reason: "Injected capture fault.")
+  model.text = "Pay the invoice"
+
+  await model.submit()
+
+  guard case .failed(let message) = model.phase else {
+    Issue.record("expected a failed phase, got \(model.phase)")
+    return
+  }
+  #expect(!message.isEmpty)
+  #expect(store.errorMessage == nil)
+  let logs = try await preview.loadRecentLogs(
+    limit: 20, offset: 0, since: nil, levels: nil, sources: ["error_log"], redact: false)
+  #expect(logs.entries.contains { $0.origin == "macos.ui.action_failed" })
+}
+
+@MainActor
+@Test
 func aFailureAfterTheWindowMovedOnIsLeftForTheMainWindowAlert() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let gate = WriteGate()

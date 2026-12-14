@@ -14,12 +14,27 @@ extension AppStore {
   /// pass through; not-found and generic failures show localized copy, and
   /// their raw technical detail is routed to `error_logs` for diagnosis.
   func presentUserFacingError(_ error: Error) async {
+    errorMessage = userFacingMessage(for: error)
+    await logUserFacingFailure(error)
+  }
+
+  /// The message ``presentUserFacingError(_:)`` shows for `error`, for a
+  /// surface that shows a failure of its own, such as the Quick Capture
+  /// window, rather than in the shared alert.
+  func userFacingMessage(for error: Error) -> String {
     if let recurrenceError = error as? TaskRecurrenceEditorError {
-      errorMessage = localizedRecurrenceEditorMessage(recurrenceError)
-      return
+      return localizedRecurrenceEditorMessage(recurrenceError)
     }
+    return UserFacingError.message(for: UserFacingError.classify(error), copy: userFacingErrorCopy)
+  }
+
+  /// Routes `error`'s technical detail to `error_logs` as a failed user
+  /// action, as ``presentUserFacingError(_:)`` does. A validation failure or a
+  /// rejected recurrence rule is the user's to fix, not a fault, and is not
+  /// logged.
+  func logUserFacingFailure(_ error: Error) async {
+    guard !(error is TaskRecurrenceEditorError) else { return }
     let classification = UserFacingError.classify(error)
-    errorMessage = UserFacingError.message(for: classification, copy: userFacingErrorCopy)
     guard classification.category != .validation else { return }
     try? await core.appendDiagnosticLog(
       source: "macos.ui.action_failed",

@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The calm field panels shared by the create and edit calendar-event sheets.
 struct CalendarEventFormFields: View {
-  @Bindable var store: AppStore
+  let store: AppStore
+  @Bindable var draft: CalendarEventDraft
   let idPrefix: String
   /// Claimed when the sheet appears so the user can type immediately.
   @FocusState private var titleFocused: Bool
@@ -21,7 +22,7 @@ struct CalendarEventFormFields: View {
         ) {
           TextField(
             String(localized: "calendar.field.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle),
-            text: $store.draftCalendarTitle
+            text: $draft.title
           )
           .font(LorvexDesign.Typography.primaryText)
           .textFieldStyle(.plain)
@@ -39,7 +40,7 @@ struct CalendarEventFormFields: View {
           title: String(localized: "calendar.field.all_day", defaultValue: "All Day", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "sun.max"
         ) {
-          Toggle("", isOn: $store.draftCalendarTiming.allDay)
+          Toggle("", isOn: $draft.timing.allDay)
             .labelsHidden()
             .accessibilityLabel(String(
               localized: "calendar.field.all_day",
@@ -60,20 +61,20 @@ struct CalendarEventFormFields: View {
         ) {
           HStack(spacing: LorvexDesign.Spacing.xs) {
             LorvexDateChip(
-              date: store.draftCalendarTiming.start,
+              date: draft.timing.start,
               placeholder: startDateName,
               accessibilityName: startDateName,
-              onSet: { store.draftCalendarTiming.setStartDay($0) }
+              onSet: { draft.timing.setStartDay($0) }
             )
             .accessibilityIdentifier("\(idPrefix).startDate")
-            if !store.draftCalendarTiming.allDay {
+            if !draft.timing.allDay {
               LorvexTimeChip(
-                date: store.draftCalendarTiming.start,
+                date: draft.timing.start,
                 accessibilityIdentifier: "\(idPrefix).startTime",
                 accessibilityName: String(
                   localized: "calendar.start_time.a11y", defaultValue: "Start time",
                   table: "Localizable", bundle: LorvexL10n.bundle),
-                onSet: { store.draftCalendarTiming.setStartTime($0) }
+                onSet: { draft.timing.setStartTime($0) }
               )
             }
           }
@@ -83,28 +84,28 @@ struct CalendarEventFormFields: View {
           title: String(localized: "calendar.field.end", defaultValue: "End", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "timer"
         ) {
-          if store.draftCalendarTiming.allDay || store.draftCalendarTiming.hasEndTime {
+          if draft.timing.allDay || draft.timing.hasEndTime {
             HStack(spacing: LorvexDesign.Spacing.xs) {
               LorvexDateChip(
-                date: store.draftCalendarTiming.end,
+                date: draft.timing.end,
                 placeholder: endDateName,
-                minDate: store.draftCalendarTiming.calendar.startOfDay(
-                  for: store.draftCalendarTiming.start),
+                minDate: draft.timing.calendar.startOfDay(
+                  for: draft.timing.start),
                 accessibilityName: endDateName,
-                onSet: { store.draftCalendarTiming.setEndDay($0) }
+                onSet: { draft.timing.setEndDay($0) }
               )
               .accessibilityIdentifier("\(idPrefix).endDate")
-              if !store.draftCalendarTiming.allDay {
+              if !draft.timing.allDay {
                 LorvexTimeChip(
-                  date: store.draftCalendarTiming.end,
+                  date: draft.timing.end,
                   accessibilityIdentifier: "\(idPrefix).endTime",
                   accessibilityName: String(
                     localized: "calendar.end_time.a11y", defaultValue: "End time",
                     table: "Localizable", bundle: LorvexL10n.bundle),
-                  onSet: { store.draftCalendarTiming.setEndTime($0) }
+                  onSet: { draft.timing.setEndTime($0) }
                 )
                 Button {
-                  lorvexAnimated { store.draftCalendarTiming.removeEndTime() }
+                  lorvexAnimated { draft.timing.removeEndTime() }
                 } label: {
                   Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(.secondary)
@@ -117,14 +118,14 @@ struct CalendarEventFormFields: View {
             }
           } else {
             Button(CalendarEventEditorCopy.addEndTime) {
-              lorvexAnimated { store.draftCalendarTiming.addEndTime() }
+              lorvexAnimated { draft.timing.addEndTime() }
             }
             .buttonStyle(.link)
             .accessibilityIdentifier("\(idPrefix).addEndTime")
           }
         }
 
-        if !store.draftCalendarTiming.isValid {
+        if !draft.timing.isValid {
           Label(
             String(
               localized: "calendar.event.end_after_start.help",
@@ -138,16 +139,16 @@ struct CalendarEventFormFields: View {
           .accessibilityIdentifier("\(idPrefix).timesInvalid")
         }
 
-        if !store.draftCalendarTiming.allDay {
+        if !draft.timing.allDay {
           DraftSheetControlRow(
             title: String(localized: "settings.time_zone", defaultValue: "Time Zone",
               table: "Localizable", bundle: LorvexL10n.bundle),
             systemImage: "globe"
           ) {
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-              Text(store.draftCalendarTiming.timeZoneSummary)
+              Text(draft.timing.timeZoneSummary)
                 .accessibilityIdentifier("\(idPrefix).timeZone")
-              if let note = store.draftCalendarTiming.clockOffsetNote {
+              if let note = draft.timing.clockOffsetNote {
                 Text(note)
                   .fixedSize(horizontal: false, vertical: true)
                   .accessibilityIdentifier("\(idPrefix).clockOffsets")
@@ -164,7 +165,7 @@ struct CalendarEventFormFields: View {
         ) {
           TextField(
             String(localized: "calendar.field.location", defaultValue: "Location", table: "Localizable", bundle: LorvexL10n.bundle),
-            text: $store.draftCalendarLocation
+            text: $draft.location
           )
           .font(LorvexDesign.Typography.primaryText)
           .textFieldStyle(.plain)
@@ -181,13 +182,13 @@ struct CalendarEventFormFields: View {
           calendarPickerRow
         }
 
-        LorvexColorField(color: $store.draftCalendarColor, idPrefix: idPrefix)
+        LorvexColorField(color: $draft.color, idPrefix: idPrefix)
 
         CalendarEventRepeatField(
-          recurrence: $store.draftCalendarRecurrence,
-          isOpaque: store.draftCalendarRecurrenceIsOpaque,
-          referenceTiming: store.draftCalendarRecurrenceTiming,
-          displayTimeZone: store.draftCalendarTiming.calendar.timeZone,
+          recurrence: $draft.recurrence,
+          isOpaque: draft.recurrenceIsOpaque,
+          referenceTiming: draft.recurrenceTiming,
+          displayTimeZone: draft.timing.calendar.timeZone,
           idPrefix: idPrefix)
       }
 
@@ -197,7 +198,7 @@ struct CalendarEventFormFields: View {
           systemImage: "note.text"
         ) {
           LorvexPlainTextEditor(
-            text: $store.draftCalendarNotes,
+            text: $draft.notes,
             documentID: idPrefix,
             placeholder: String(localized: "calendar.section.notes", defaultValue: "Notes", table: "Localizable", bundle: LorvexL10n.bundle),
             minHeight: 80,
@@ -213,7 +214,7 @@ struct CalendarEventFormFields: View {
         }
       }
     }
-    .environment(\.timeZone, store.draftCalendarTiming.calendar.timeZone)
+    .environment(\.timeZone, draft.timing.calendar.timeZone)
     .task {
       titleFocused = false
       await Task.yield()
@@ -244,7 +245,7 @@ struct CalendarEventFormFields: View {
     let defaultTitle = String(
       localized: "calendar.picker.lorvex_default", defaultValue: "Lorvex",
       table: "Localizable", bundle: LorvexL10n.bundle)
-    let selectedID = store.draftCalendarTargetCalendarID
+    let selectedID = draft.targetCalendarID
     let selected = writableCalendars.first { $0.id == selectedID }
     let unavailableTitle = String(
       localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
@@ -270,8 +271,8 @@ struct CalendarEventFormFields: View {
 
   private func calendarOption(id: String?, title: String, dot: Color) -> some View {
     Toggle(isOn: Binding(
-      get: { store.draftCalendarTargetCalendarID == id },
-      set: { _ in store.draftCalendarTargetCalendarID = id }
+      get: { draft.targetCalendarID == id },
+      set: { _ in draft.targetCalendarID = id }
     )) {
       Label {
         Text(userContent: title)

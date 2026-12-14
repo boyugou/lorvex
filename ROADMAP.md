@@ -454,9 +454,9 @@ person living with the app, and then a decision.
     would save those 2 to 6 ms a step; not done, for the size of the gain.
   - The refresh after each write still runs its reads and adopts them. It
     takes about 1.5 ms of the main thread; its reads run off it.
-  - The review, task detail, calendar draft, memory and sync report storage
-    are still observed as whole values, so a write to one field redraws every
-    reader of the others.
+  - The review, task detail, memory and sync report storage are still
+    observed as whole values, so a write to one field redraws every reader
+    of the others (#174).
 
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;

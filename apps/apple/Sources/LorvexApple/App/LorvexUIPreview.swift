@@ -322,12 +322,11 @@
         }
         sheetStops.append(("sheet-createHabit", AnyView(CreateHabitSheet(store: store, draft: HabitDraft(), isPresented: closed))))
         sheetStops.append(("sheet-createEvent", AnyView(
-          CalendarEventSheet(store: store, mode: .create, dismiss: {})
-            .onAppear { store.beginCreateCalendarDraft() })))
+          CalendarEventSheet(store: store, draft: store.newCalendarEventDraft(), dismiss: {}))))
         if let event = store.calendarTimeline?.events.first(where: { $0.editable && !$0.allDay }) {
           sheetStops.append(("sheet-editEvent", AnyView(
-            CalendarEventSheet(store: store, mode: .edit(event), dismiss: {})
-              .onAppear { store.prepareCalendarDraft(for: event) })))
+            CalendarEventSheet(
+              store: store, draft: store.calendarEventDraft(editing: event), dismiss: {}))))
         }
         for (stop, sheet) in sheetStops {
           let sheetWindow = makeSheetWindow(sheet, beside: window)

@@ -12,6 +12,7 @@ struct CalendarCreationWindowTests {
     let core: SwiftLorvexCoreService
     let stub: StubCoreService
     let mac: AppStore
+    let macDraft: CalendarEventDraft
     let phone: MobileStore
     let mobile: Bool
 
@@ -35,7 +36,7 @@ struct CalendarCreationWindowTests {
         #expect(await phone.createDraftCalendarEvent())
         #expect(phone.errorMessage == nil)
       } else {
-        await mac.createDraftCalendarEvent()
+        await mac.createCalendarEvent(from: macDraft)
         #expect(mac.errorMessage == nil)
       }
     }
@@ -54,10 +55,11 @@ struct CalendarCreationWindowTests {
     let start = try #require(ISO8601DateFormatter().date(from: "2026-11-15T15:00:00Z"))
     let timing = CalendarEventTiming.timed(
       startingAt: start, calendar: LorvexDateFormatters.gregorianCalendar(timeZone: zone))
-    mac.draftCalendarTitle = "Tokyo midnight"
-    mac.draftCalendarTiming = timing
+    let macDraft = mac.newCalendarEventDraft()
+    macDraft.title = "Tokyo midnight"
+    macDraft.timing = timing
     phone.calendarDraft = MobileCalendarDraft(title: "Tokyo midnight", timing: timing)
-    return Fixture(core: core, stub: stub, mac: mac, phone: phone, mobile: mobile)
+    return Fixture(core: core, stub: stub, mac: mac, macDraft: macDraft, phone: phone, mobile: mobile)
   }
 
   @Test(arguments: [false, true], [false, true])

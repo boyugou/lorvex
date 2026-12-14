@@ -24,10 +24,10 @@ struct CalendarOptionalEndTests {
       #expect(await store.updateCalendarEvent(event))
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
-      store.prepareCalendarDraft(for: event)
-      store.draftCalendarTitle = "Doors open downstairs"
-      #expect(store.draftCalendarTiming.isValid)
-      await store.updateCalendarEvent(event)
+      let draft = store.calendarEventDraft(editing: event)
+      draft.title = "Doors open downstairs"
+      #expect(draft.timing.isValid)
+      await store.updateCalendarEvent(from: draft)
       #expect(store.errorMessage == nil)
     }
     let saved = try #require(await core.getCalendarEvent(id: raw.eventID))
@@ -180,10 +180,10 @@ struct CalendarOptionalEndTests {
       #expect(store.errorMessage == nil)
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
-      store.prepareCalendarDraft(for: event)
-      change(&store.draftCalendarTiming)
-      if let scope { await store.saveScopedCalendarEvent(event, scope: scope) }
-      else { await store.updateCalendarEvent(event) }
+      let draft = store.calendarEventDraft(editing: event)
+      change(&draft.timing)
+      if let scope { await store.saveScopedCalendarEvent(from: draft, scope: scope) }
+      else { await store.updateCalendarEvent(from: draft) }
       #expect(store.errorMessage == nil)
     }
   }

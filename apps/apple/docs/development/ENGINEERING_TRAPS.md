@@ -519,19 +519,20 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   they were. The sheet's own views still redraw from any store state they
   read, on iOS and macOS alike. A close leaves everything the sheet shows
   as it was:
-  - The Mac list and habit sheets own their form: the presenter makes a
-    `ListDraft` or `HabitDraft` object when the sheet is requested and
-    presents the sheet with it (`sheet(item:)`), and the store's save takes
-    the draft. Nothing else writes to it, so it stays as it was while the
-    sheet closes, and two windows with a sheet open never edit one form. The
-    draft also carries its save state, which disables the sheet from the
-    first press on. The habit inspector's Repeat editor makes its own
-    `HabitDraft` the same way. A new sheet follows this pattern.
-  - A sheet whose draft lives in the store (the others) is set up by every
-    way that opens it (`beginCreate…Draft`, `prepare…Draft`), and a store
-    action does not empty that draft after a save. A draft that must be
-    cleared afterwards is cleared in the presenter's `onDismiss`, as the
-    memory composer does.
+  - The Mac list, habit and event sheets own their form: the presenter
+    makes a `ListDraft`, `HabitDraft` or `CalendarEventDraft` object when the
+    sheet is requested and presents the sheet with it (`sheet(item:)`), and
+    the store's save takes the draft. Nothing but the sheet writes to it
+    (apart from the lookup that fills an event edit's calendar picker), so it
+    stays as it was while the sheet closes, and two windows with a sheet open
+    never edit one form. The draft also carries its save state, so a second save of
+    it does nothing. The habit inspector's Repeat editor makes its own
+    `HabitDraft` the same way. A new Mac sheet follows this pattern.
+  - A sheet whose draft lives in the store (the iPhone and iPad sheets) is
+    set up by every way that opens it (`beginCreate…Draft`,
+    `prepare…Draft`), and a store action does not empty that draft after a
+    save. A draft that must be cleared afterwards is cleared in the
+    presenter's `onDismiss`, as the memory composer does.
   - The capture sheet keeps its draft for the next capture, so it shows a
     frozen copy, `closingCaptureDraft`, until `onDismiss`.
   - A sheet that saved keeps its spinner and its disabled button until it is
@@ -982,10 +983,10 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   day keys rather than reconstructing a single-day range as a two-day one.
   Date/time controls use
   the draft calendar's zone, which stays pinned while the editor is open.
-  Repeat controls instead use `draftCalendarRecurrenceTiming`: timed edits
+  Repeat controls instead use the draft's `recurrenceTiming`: timed edits
   keep the source zone in the edit baseline, new drafts use their pinned zone,
-  and all-day/floating values stay civil. The grid-create path clears the edit
-  baseline too; stash/restore carries it back when that sheet closes.
+  and all-day/floating values stay civil. A new event's draft, from the
+  toolbar or the grid, has no edit baseline.
   Repeat summaries convert a projected instant back to its source day before
   inferring an implicit weekday. Pass that day as UTC midnight to the shared
   recurrence formatter; a device-midnight anchor can shift the weekday again.

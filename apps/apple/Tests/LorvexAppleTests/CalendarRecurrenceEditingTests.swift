@@ -38,12 +38,13 @@ func calendarCreateWritesTypedRecurrenceThroughCore() async throws {
   await store.refresh()
 
   try await store.refreshCalendarTimeline(anchorDate: makeDate(2026, 7, 6, 0, 0))
-  store.draftCalendarTitle = "Weekly sync"
-  store.draftCalendarTiming = CalendarEventTiming(
+  let draft = store.newCalendarEventDraft()
+  draft.title = "Weekly sync"
+  draft.timing = CalendarEventTiming(
     start: makeDate(2026, 7, 6, 10, 0), end: makeDate(2026, 7, 6, 10, 30), allDay: false)
-  store.draftCalendarRecurrence = TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["MO", "WE"])
+  draft.recurrence = TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["MO", "WE"])
 
-  await store.createDraftCalendarEvent()
+  await store.createCalendarEvent(from: draft)
 
   let created = try #require(store.calendarTimeline?.events.first { $0.title == "Weekly sync" })
   #expect(created.isRecurring)
@@ -51,9 +52,8 @@ func calendarCreateWritesTypedRecurrenceThroughCore() async throws {
   #expect(parsed.freq == .weekly)
   #expect(parsed.byDay == ["MO", "WE"])
   // The draft keeps what the closing sheet shows; the next create starts clean.
-  #expect(store.draftCalendarRecurrence?.byDay == ["MO", "WE"])
-  store.beginCreateCalendarDraft()
-  #expect(store.draftCalendarRecurrence == nil)
+  #expect(draft.recurrence?.byDay == ["MO", "WE"])
+  #expect(store.newCalendarEventDraft().recurrence == nil)
   #expect(store.errorMessage == nil)
 }
 
@@ -71,9 +71,9 @@ func calendarUpdateWritesTypedRecurrenceThroughCore() async throws {
   await store.refresh()
   let event = try #require(store.calendarTimeline?.events.first { $0.id == seeded.id })
 
-  store.prepareCalendarDraft(for: event)
-  store.draftCalendarRecurrence = TaskRecurrenceRule(freq: .daily, interval: 2)
-  await store.updateCalendarEvent(event)
+  let draft = store.calendarEventDraft(editing: event)
+  draft.recurrence = TaskRecurrenceRule(freq: .daily, interval: 2)
+  await store.updateCalendarEvent(from: draft)
 
   let updated = try #require(store.calendarTimeline?.events.first { $0.eventID == event.eventID })
   #expect(updated.isRecurring)
@@ -81,7 +81,7 @@ func calendarUpdateWritesTypedRecurrenceThroughCore() async throws {
   #expect(parsed.freq == .daily)
   #expect(parsed.interval == 2)
   // The draft keeps what the closing sheet shows.
-  #expect(store.draftCalendarRecurrence?.interval == 2)
+  #expect(draft.recurrence?.interval == 2)
   #expect(store.errorMessage == nil)
 }
 
@@ -104,10 +104,10 @@ func calendarUpdateCanExplicitlyClearRecurrence() async throws {
       $0.eventID == seeded.id && $0.occurrenceDate == seeded.startDate
     })
 
-  store.prepareCalendarDraft(for: event)
-  store.draftCalendarRecurrence = nil
-  #expect(store.draftCalendarRecurrencePatch == .clear)
-  await store.saveScopedCalendarEvent(event, scope: .allEvents)
+  let draft = store.calendarEventDraft(editing: event)
+  draft.recurrence = nil
+  #expect(draft.recurrencePatch == .clear)
+  await store.saveScopedCalendarEvent(from: draft, scope: .allEvents)
 
   let updated = try #require(store.calendarTimeline?.events.first { $0.eventID == event.eventID })
   #expect(!updated.isRecurring)
@@ -131,8 +131,8 @@ func unchangedCalendarRecurrenceProducesUnsetPatch() async throws {
   await store.refresh()
   let event = try #require(store.calendarTimeline?.events.first { $0.eventID == seeded.id })
 
-  store.prepareCalendarDraft(for: event)
-  #expect(store.draftCalendarRecurrencePatch == .unset)
+  let draft = store.calendarEventDraft(editing: event)
+  #expect(draft.recurrencePatch == .unset)
 }
 
 @MainActor
@@ -154,23 +154,23 @@ func opaqueCalendarRecurrencePreservesUntilExplicitlyCleared(rawRule: String) as
 
   #expect(futureRuleEvent.recurrenceDescription(generic: "Repeating event") == "Repeating event")
 
-  store.prepareCalendarDraft(for: futureRuleEvent)
-  #expect(store.draftCalendarRecurrenceIsOpaque)
-  #expect(store.draftCalendarRecurrence == nil)
-  #expect(store.draftCalendarRecurrencePatch == .unset)
+  let draft = store.calendarEventDraft(editing: futureRuleEvent)
+  #expect(draft.recurrenceIsOpaque)
+  #expect(draft.recurrence == nil)
+  #expect(draft.recurrencePatch == .unset)
 
   // The Custom → None picker transition assigns nil intentionally. The value
   // is unchanged structurally, so the touched bit is what distinguishes clear.
-  store.draftCalendarRecurrence = nil
-  #expect(store.draftCalendarRecurrencePatch == .clear)
-  #expect(!store.draftCalendarRecurrenceIsOpaque)
+  draft.recurrence = nil
+  #expect(draft.recurrencePatch == .clear)
+  #expect(!draft.recurrenceIsOpaque)
 
-  store.prepareCalendarDraft(for: futureRuleEvent)
-  #expect(store.draftCalendarRecurrenceIsOpaque)
+  let reopened = store.calendarEventDraft(editing: futureRuleEvent)
+  #expect(reopened.recurrenceIsOpaque)
   let replacement = TaskRecurrenceRule(freq: .weekly, byDay: ["MO"])
-  store.draftCalendarRecurrence = replacement
-  #expect(!store.draftCalendarRecurrenceIsOpaque)
-  #expect(store.draftCalendarRecurrencePatch == .set(replacement))
+  reopened.recurrence = replacement
+  #expect(!reopened.recurrenceIsOpaque)
+  #expect(reopened.recurrencePatch == .set(replacement))
 }
 
 @MainActor
@@ -214,23 +214,22 @@ func calendarPrepareDraftSeedsRecurrenceFromEvent() async throws {
   // A one-off event opens the Repeat row on "None".
   let oneOff = try #require(store.calendarTimeline?.events.first { $0.id == seeded.id })
   #expect(!oneOff.isRecurring)
-  store.prepareCalendarDraft(for: oneOff)
-  #expect(store.draftCalendarRecurrence == nil)
+  #expect(store.calendarEventDraft(editing: oneOff).recurrence == nil)
 
   // A recurring event round-trips its rule back into the draft so the editor
   // opens showing the current cadence.
-  store.beginCreateCalendarDraft()
+  let created = store.newCalendarEventDraft()
   try await store.refreshCalendarTimeline(anchorDate: makeDate(2026, 7, 13, 0, 0))
-  store.draftCalendarTitle = "Standup"
-  store.draftCalendarTiming = CalendarEventTiming(
+  created.title = "Standup"
+  created.timing = CalendarEventTiming(
     start: makeDate(2026, 7, 13, 9, 0), end: makeDate(2026, 7, 13, 9, 15), allDay: false)
-  store.draftCalendarRecurrence = TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["MO"])
-  await store.createDraftCalendarEvent()
+  created.recurrence = TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["MO"])
+  await store.createCalendarEvent(from: created)
 
   let recurring = try #require(store.calendarTimeline?.events.first { $0.title == "Standup" })
-  store.prepareCalendarDraft(for: recurring)
-  #expect(store.draftCalendarRecurrence?.freq == .weekly)
-  #expect(store.draftCalendarRecurrence?.byDay == ["MO"])
+  let draft = store.calendarEventDraft(editing: recurring)
+  #expect(draft.recurrence?.freq == .weekly)
+  #expect(draft.recurrence?.byDay == ["MO"])
 }
 
 // MARK: - Source-scan guards

@@ -2,40 +2,54 @@ import Foundation
 import LorvexCore
 
 extension AppStore {
-  /// Save the edit-sheet draft to a recurring calendar event with an explicit
-  /// occurrence scope. Every scope routes through the same core workflow so the
-  /// app and MCP surfaces cannot disagree about series-reset semantics.
-  func saveScopedCalendarEvent(_ event: CalendarTimelineEvent, scope: CalendarEventEditScope) async
+  /// Saves the edit `draft` holds to the repeating event occurrence it was
+  /// made from, with an explicit occurrence scope, and returns whether it
+  /// saved. Every scope routes through the same core workflow so the app and
+  /// MCP surfaces cannot disagree about series-reset semantics. Does nothing
+  /// for a draft of a new event or of a one-off event.
+  @discardableResult
+  func saveScopedCalendarEvent(from draft: CalendarEventDraft, scope: CalendarEventEditScope) async
+    -> Bool
   {
-    guard event.editable, event.supportsScopedMutation else { return }
+    guard let event = draft.editedEvent, event.editable, event.supportsScopedMutation else {
+      return false
+    }
+    return await saveCalendarEventDraft(draft) {
+      await saveScopedCalendarEventEdit(draft, to: event, scope: scope)
+    }
+  }
+
+  private func saveScopedCalendarEventEdit(
+    _ draft: CalendarEventDraft, to event: CalendarTimelineEvent, scope: CalendarEventEditScope
+  ) async {
     await perform {
       guard let occurrenceDate = event.occurrenceDate else {
         throw LorvexCoreError.validation(
           field: "occurrence_date",
           message: "Recurring calendar occurrence is missing its identity.")
       }
-      let baseline = calendarDraftStorage.draftCalendarEditBaseline
-      let title = draftCalendarTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-      let location = draftCalendarLocation.trimmingCharacters(in: .whitespacesAndNewlines)
-      let notes = draftCalendarNotes.trimmingCharacters(in: .whitespacesAndNewlines)
-      let timingChanged = baseline.map { !draftCalendarTiming.storesSameFields(as: $0.timing) } ?? true
-      let colorChanged = baseline.map { draftCalendarColor != $0.color } ?? true
+      let baseline = draft.editBaseline
+      let title = draft.trimmedTitle
+      let location = draft.location.trimmingCharacters(in: .whitespacesAndNewlines)
+      let notes = draft.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+      let timingChanged = baseline.map { !draft.timing.storesSameFields(as: $0.timing) } ?? true
+      let colorChanged = baseline.map { draft.color != $0.color } ?? true
       // The draft is seeded with THIS occurrence's days, so its dates go out
       // only when the day or the length in days changed: sending them on a
       // time-only or detail-only edit would re-anchor the whole series.
-      let dates = draftCalendarTiming.scopedDates(for: event)
-      let timing = draftCalendarTiming.sourceFields(for: event)
+      let dates = draft.timing.scopedDates(for: event)
+      let timing = draft.timing.sourceFields(for: event)
       let updates = ScopedCalendarEventUpdates(
         title: title == baseline?.title ? nil : title,
         startDate: timingChanged ? dates.startDate : nil,
         endDate: timingChanged ? dates.endDate : nil,
         startTime: timingChanged ? timing.startTime : nil,
         endTime: timingChanged ? timing.endTime ?? "" : nil,
-        allDay: timingChanged ? draftCalendarTiming.allDay : nil,
+        allDay: timingChanged ? draft.timing.allDay : nil,
         location: location == baseline?.location ? nil : location,
         notes: notes == baseline?.notes ? nil : notes,
-        recurrence: draftCalendarRecurrencePatch,
-        color: colorChanged ? draftCalendarColor ?? "" : nil
+        recurrence: draft.recurrencePatch,
+        color: colorChanged ? draft.color ?? "" : nil
       )
       let result = try await core.editScopedCalendarEvent(
         eventID: event.eventID,
@@ -43,7 +57,7 @@ extension AppStore {
         scope: scope.rawValue,
         updates: updates
       )
-      await mirrorScopedEditToEventKit(result, scope: scope, addressedEvent: event)
+      await mirrorScopedEditToEventKit(result, scope: scope, addressedEvent: event, draft: draft)
       try await refreshCurrentCalendarTimeline()
       selection = .calendar
     }
@@ -81,7 +95,8 @@ extension AppStore {
   private func mirrorScopedEditToEventKit(
     _ result: ScopedCalendarEventEditResult,
     scope: CalendarEventEditScope,
-    addressedEvent: CalendarTimelineEvent
+    addressedEvent: CalendarTimelineEvent,
+    draft: CalendarEventDraft
   ) async {
     guard eventKitCoordinator != nil, !result.noop,
       let replacement = result.replacementEvent
@@ -114,7 +129,7 @@ extension AppStore {
           occurrenceDay: addressedEvent.occurrenceDate,
           replacement: export,
           replacementLorvexEventID: replacement.id,
-          target: draftExistingEventKitWriteTarget)
+          target: draft.existingEventKitWriteTarget)
         lastCalendarExportReport = .succeeded(
           operation: "eventkit-scope-edit", eventCount: 1, eventID: replacement.id)
       } catch {
@@ -131,7 +146,7 @@ extension AppStore {
       ? addressedEvent.seriesMirrorDayHints(seriesStartDay: result.previousSeriesStartDay)
       : [addressedEvent.startDate]
     let target = scope == .thisEvent && addressedEvent.occurrenceState != .replacement
-      ? draftEventKitWriteTarget : draftExistingEventKitWriteTarget
+      ? draft.eventKitWriteTarget : draft.existingEventKitWriteTarget
     // Never remove the old EventKit occurrence/series unless its replacement
     // was written successfully. The Lorvex database remains authoritative, but
     // a failed best-effort mirror must not turn a visible old event into data

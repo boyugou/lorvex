@@ -41,11 +41,11 @@ struct CalendarTimeZoneEditingTests {
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
       await store.refresh()
-      store.prepareCalendarDraft(for: event)
-      let timing = store.draftCalendarTiming
-      store.draftCalendarTiming.moveStart(to: try #require(
+      let draft = store.calendarEventDraft(editing: event)
+      let timing = draft.timing
+      draft.timing.moveStart(to: try #require(
         timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
-      await store.updateCalendarEvent(event)
+      await store.updateCalendarEvent(from: draft)
       #expect(store.errorMessage == nil)
     }
     let stored = try #require(await core.getCalendarEvent(id: event.eventID))
@@ -106,11 +106,11 @@ struct CalendarTimeZoneEditingTests {
       #expect(await store.saveScopedCalendarEvent(event, scope: scope))
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
-      store.prepareCalendarDraft(for: event)
-      let timing = store.draftCalendarTiming
-      store.draftCalendarTiming.moveStart(to: try #require(
+      let draft = store.calendarEventDraft(editing: event)
+      let timing = draft.timing
+      draft.timing.moveStart(to: try #require(
         timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
-      await store.saveScopedCalendarEvent(event, scope: scope)
+      await store.saveScopedCalendarEvent(from: draft, scope: scope)
       #expect(store.errorMessage == nil)
     }
     let updated = try await core.loadCalendarTimeline(from: "2026-11-16", to: "2026-11-30")
@@ -146,9 +146,9 @@ struct CalendarTimeZoneEditingTests {
       #expect(await store.saveScopedCalendarEvent(event, scope: .allEvents))
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
-      store.prepareCalendarDraft(for: event)
-      store.draftCalendarTitle = "Renamed meeting"
-      await store.saveScopedCalendarEvent(event, scope: .allEvents)
+      let draft = store.calendarEventDraft(editing: event)
+      draft.title = "Renamed meeting"
+      await store.saveScopedCalendarEvent(from: draft, scope: .allEvents)
       #expect(store.errorMessage == nil)
     }
     let stored = try #require(await core.getCalendarEvent(id: first.eventID))
@@ -175,12 +175,12 @@ struct CalendarTimeZoneEditingTests {
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off, now: { now })
       await store.refresh()
-      store.beginCreateCalendarDraft()
-      #expect(store.draftCalendarTiming.startDate == "2026-11-16")
-      #expect(store.draftCalendarTiming.startTime == "09:00")
-      store.draftCalendarTitle = "Tokyo morning"
+      let draft = store.newCalendarEventDraft()
+      #expect(draft.timing.startDate == "2026-11-16")
+      #expect(draft.timing.startTime == "09:00")
+      draft.title = "Tokyo morning"
       #expect(await store.setLogicalTimeZone("America/Los_Angeles"))
-      await store.createDraftCalendarEvent()
+      await store.createCalendarEvent(from: draft)
       #expect(store.errorMessage == nil)
     }
     let events = try await core.searchCalendarEvents(query: "Tokyo morning", from: nil, to: nil, limit: 10)
@@ -271,11 +271,11 @@ struct CalendarTimeZoneEditingTests {
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
       await store.refresh()
-      store.prepareCalendarDraft(for: event)
-      store.draftCalendarTiming.allDay = false
-      #expect(store.draftCalendarTiming.startDate == "2026-11-16")
-      #expect(store.draftCalendarTiming.startTime == "09:00")
-      await store.updateCalendarEvent(event)
+      let draft = store.calendarEventDraft(editing: event)
+      draft.timing.allDay = false
+      #expect(draft.timing.startDate == "2026-11-16")
+      #expect(draft.timing.startTime == "09:00")
+      await store.updateCalendarEvent(from: draft)
       #expect(store.errorMessage == nil)
     }
     let timeline = try await core.loadCalendarTimeline(from: "2026-11-16", to: "2026-11-16")

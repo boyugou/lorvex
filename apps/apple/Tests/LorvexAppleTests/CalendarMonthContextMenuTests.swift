@@ -49,8 +49,8 @@ func theWorkspaceStartsAMonthDayEventTodayAtTheNextHourAndElsewhereAtNineAM() th
   let body = workspace[create.upperBound...].prefix(380)
   #expect(body.contains("calendar.isDate(day, inSameDayAs: logicalTodayAnchor)"))
   #expect(body.contains("eventActions.beginCreating(store: store)"))
-  #expect(body.contains("prepareCreateDraft(date: day, minutes: 9 * 60)"))
-  #expect(body.contains("eventActions.activeSheet = .create"))
+  #expect(body.contains("eventActions.activeSheet = store.newCalendarEventDraft("))
+  #expect(body.contains("date: day, minutes: 9 * 60, dayCalendar: calendar"))
 }
 
 @Test

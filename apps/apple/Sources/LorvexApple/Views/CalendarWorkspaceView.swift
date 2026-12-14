@@ -151,8 +151,8 @@ struct CalendarWorkspaceView: View {
               store.selectTaskFromList(task.id)
             },
             createAt: { date, minutes, duration in
-              prepareCreateDraft(date: date, minutes: minutes, durationMinutes: duration)
-              eventActions.activeSheet = .create
+              eventActions.activeSheet = store.newCalendarEventDraft(
+                date: date, minutes: minutes, durationMinutes: duration, dayCalendar: calendar)
             },
             allDayRows: $allDayRows
           )
@@ -167,8 +167,8 @@ struct CalendarWorkspaceView: View {
               store.selectTaskFromList(task.id)
             },
             createAt: { date, minutes, duration in
-              prepareCreateDraft(date: date, minutes: minutes, durationMinutes: duration)
-              eventActions.activeSheet = .create
+              eventActions.activeSheet = store.newCalendarEventDraft(
+                date: date, minutes: minutes, durationMinutes: duration, dayCalendar: calendar)
             },
             allDayRows: $allDayRows
           )
@@ -334,8 +334,8 @@ struct CalendarWorkspaceView: View {
     if calendar.isDate(day, inSameDayAs: logicalTodayAnchor) {
       eventActions.beginCreating(store: store)
     } else {
-      prepareCreateDraft(date: day, minutes: 9 * 60)
-      eventActions.activeSheet = .create
+      eventActions.activeSheet = store.newCalendarEventDraft(
+        date: day, minutes: 9 * 60, dayCalendar: calendar)
     }
   }
 

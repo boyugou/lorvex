@@ -147,12 +147,13 @@ func appStoreThisEventEditMirrorsOccurrenceRemoval() async throws {
     attendees: nil, timezone: nil, recurrence: event.recurrenceRule,
     seriesId: nil, recurrenceInstanceDate: nil, occurrenceState: nil,
     recurrenceGeneration: nil, seriesCutoverId: nil)
-  store.draftCalendarTitle = "Moved planning"
-  store.draftCalendarTiming = CalendarEventTiming(
+  let draft = store.calendarEventDraft(editing: event)
+  draft.title = "Moved planning"
+  draft.timing = CalendarEventTiming(
     start: try scopedMirrorDate(2026, 6, 24, 11), end: try scopedMirrorDate(2026, 6, 24, 11, 30),
     allDay: false)
 
-  await store.saveScopedCalendarEvent(event, scope: .thisEvent)
+  await store.saveScopedCalendarEvent(from: draft, scope: .thisEvent)
 
   let removals = await access.recordedOccurrenceRemovals()
   let expectedDate = try scopedMirrorDate(2026, 6, 24, 10)
@@ -183,10 +184,10 @@ func appStoreScopedEditDoesNotRemoveOccurrenceWhenReplacementWriteFails() async 
     eventType: nil, personName: nil, attendees: nil, timezone: nil,
     recurrence: event.recurrenceRule, seriesId: nil, recurrenceInstanceDate: nil,
     occurrenceState: nil, recurrenceGeneration: nil, seriesCutoverId: nil)
-  store.prepareCalendarDraft(for: event)
-  store.draftCalendarTitle = "Replacement that cannot mirror"
+  let draft = store.calendarEventDraft(editing: event)
+  draft.title = "Replacement that cannot mirror"
 
-  await store.saveScopedCalendarEvent(event, scope: .thisEvent)
+  await store.saveScopedCalendarEvent(from: draft, scope: .thisEvent)
 
   #expect(await access.recordedWrites().isEmpty)
   #expect(await access.recordedOccurrenceRemovals().isEmpty)
@@ -212,10 +213,10 @@ func appStoreOverrideAddressedEditRemovesOccurrenceFromMasterMirror() async thro
     eventID: masterID, occurrenceDate: "2026-06-24", scope: "this_only",
     updates: ScopedCalendarEventUpdates(title: "First override"))
   let override = try #require(first.replacementEvent)
-  store.prepareCalendarDraft(for: override)
-  store.draftCalendarTitle = "Re-edited override"
+  let draft = store.calendarEventDraft(editing: override)
+  draft.title = "Re-edited override"
 
-  await store.saveScopedCalendarEvent(override, scope: .thisEvent)
+  await store.saveScopedCalendarEvent(from: draft, scope: .thisEvent)
 
   let removal = try #require(await access.recordedOccurrenceRemovals().last)
   #expect(removal.lorvexID == masterID)
@@ -269,11 +270,12 @@ func appStoreReplacementResolvesItsOwnEventKitCalendar() async throws {
     from: "2026-06-22", to: "2026-06-28", events: [replacement], truncated: false,
     nextOffset: nil)
   store.selectCalendarEvent(replacement)
+  let draft = store.calendarEventDraft(editing: replacement)
 
-  await store.resolveDraftTargetCalendar(for: replacement).value
+  await store.resolveTargetCalendar(of: replacement, into: draft).value
 
   #expect(await access.recordedCalendarIDLookups() == [replacement.id])
-  #expect(store.draftCalendarTargetCalendarID == "work-calendar")
+  #expect(draft.targetCalendarID == "work-calendar")
 }
 
 @MainActor
@@ -297,10 +299,10 @@ func appStoreEditAllRemovesEveryInvalidatedReplacementMirror() async throws {
     updates: ScopedCalendarEventUpdates(title: "Second one-off"))
   let firstID = try #require(first.replacementEvent?.id)
   let secondID = try #require(second.replacementEvent?.id)
-  store.prepareCalendarDraft(for: master)
-  store.draftCalendarTitle = "Reset planning"
+  let draft = store.calendarEventDraft(editing: master)
+  draft.title = "Reset planning"
 
-  await store.saveScopedCalendarEvent(master, scope: .allEvents)
+  await store.saveScopedCalendarEvent(from: draft, scope: .allEvents)
 
   #expect(Set(await access.recordedDeletes()) == Set([firstID, secondID]))
 }
@@ -321,10 +323,10 @@ func appStoreFollowingEditUsesOneAtomicFutureSeriesReplacement() async throws {
       .events.first { $0.source == "canonical" && $0.occurrenceDate == "2026-07-02" })
   let store = AppStore(
     core: core, eventKitCoordinator: scopedMirrorCoordinator(access: access))
-  store.prepareCalendarDraft(for: occurrence)
-  store.draftCalendarTitle = "New cadence"
+  let draft = store.calendarEventDraft(editing: occurrence)
+  draft.title = "New cadence"
 
-  await store.saveScopedCalendarEvent(occurrence, scope: .thisAndFollowing)
+  await store.saveScopedCalendarEvent(from: draft, scope: .thisAndFollowing)
 
   let calls = await access.recordedFutureSeriesReplacements()
   let call = try #require(calls.first)
@@ -370,10 +372,10 @@ func appStoreNestedFollowingEditTargetsTheAddressedSegmentMirror() async throws 
       })
   let store = AppStore(
     core: core, eventKitCoordinator: scopedMirrorCoordinator(access: access))
-  store.prepareCalendarDraft(for: nestedOccurrence)
-  store.draftCalendarTitle = "Nested segment"
+  let draft = store.calendarEventDraft(editing: nestedOccurrence)
+  draft.title = "Nested segment"
 
-  await store.saveScopedCalendarEvent(nestedOccurrence, scope: .thisAndFollowing)
+  await store.saveScopedCalendarEvent(from: draft, scope: .thisAndFollowing)
 
   let calls = await access.recordedFutureSeriesReplacements()
   let call = try #require(calls.first)
@@ -411,12 +413,12 @@ func appStoreAllInCurrentSegmentClipsRootAndMiddleEventKitMirrorsOnly() async th
   let store = AppStore(
     core: core, eventKitCoordinator: scopedMirrorCoordinator(access: access))
 
-  store.prepareCalendarDraft(for: root)
-  store.draftCalendarTitle = "Edited root"
-  await store.saveScopedCalendarEvent(root, scope: .allEvents)
-  store.prepareCalendarDraft(for: middle)
-  store.draftCalendarTitle = "Edited middle"
-  await store.saveScopedCalendarEvent(middle, scope: .allEvents)
+  let rootDraft = store.calendarEventDraft(editing: root)
+  rootDraft.title = "Edited root"
+  await store.saveScopedCalendarEvent(from: rootDraft, scope: .allEvents)
+  let middleDraft = store.calendarEventDraft(editing: middle)
+  middleDraft.title = "Edited middle"
+  await store.saveScopedCalendarEvent(from: middleDraft, scope: .allEvents)
 
   let recurrences = await access.recordedWriteRecurrences()
   #expect(recurrences.count == 2)
@@ -445,10 +447,10 @@ func appStoreFollowingEditFailureDoesNotCreateOrRemoveAnyMirror() async throws {
       .events.first { $0.source == "canonical" && $0.occurrenceDate == "2026-07-03" })
   let store = AppStore(
     core: core, eventKitCoordinator: scopedMirrorCoordinator(access: access))
-  store.prepareCalendarDraft(for: occurrence)
-  store.draftCalendarTitle = "Failed future cadence"
+  let draft = store.calendarEventDraft(editing: occurrence)
+  draft.title = "Failed future cadence"
 
-  await store.saveScopedCalendarEvent(occurrence, scope: .thisAndFollowing)
+  await store.saveScopedCalendarEvent(from: draft, scope: .thisAndFollowing)
 
   #expect(await access.recordedFutureSeriesReplacements().count == 1)
   #expect(await access.recordedWrites().isEmpty)

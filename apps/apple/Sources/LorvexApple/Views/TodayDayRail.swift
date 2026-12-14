@@ -50,9 +50,8 @@ struct TodayDayRail: View {
           // The event sheet belongs to the main window, the only place the
           // rail is drawn; without it there is nothing to open.
           guard let eventActions else { return }
-          store.prepareCalendarCreateDraft(
+          eventActions.activeSheet = store.newCalendarEventDraft(
             date: date, minutes: minutes, durationMinutes: duration, dayCalendar: calendar)
-          eventActions.activeSheet = .create
         },
         showsDayHeader: false,
         hidesEmptyAllDayStrip: true,

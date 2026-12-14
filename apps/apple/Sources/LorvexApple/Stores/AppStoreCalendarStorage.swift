@@ -4,7 +4,7 @@ import Observation
 
 /// Holds runtime state for the calendar domain: the loaded timeline snapshot,
 /// the tasks drawn in its window, and what the workspace has selected. The
-/// event form's draft fields live in ``AppStoreCalendarDraftStorage``.
+/// event sheet's form is its own ``CalendarEventDraft``.
 @MainActor
 @Observable
 final class AppStoreCalendarStorage {

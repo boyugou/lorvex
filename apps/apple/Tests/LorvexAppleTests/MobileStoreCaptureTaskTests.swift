@@ -551,3 +551,32 @@ func archivedListShortcutRefusesCapture() async throws {
   #expect(!store.isPresentingCapture)
   #expect(store.captureDraft == MobileCaptureDraft())
 }
+
+@MainActor
+@Test("A closed capture sheet keeps showing its draft until it opens again")
+func mobileCaptureKeepsTheClosedDraftForTheSheet() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let reading = try await core.createList(name: "Reading", description: nil)
+  let store = MobileStore(core: core, todayString: { "2026-05-23" })
+  await store.refresh()
+  store.openListRouteOnCurrentStack(reading.id)
+
+  // Cancel on an untouched sheet opened from a list.
+  store.openCaptureFromCurrentScope()
+  store.closeCaptureEmptyingDraft()
+  #expect(!store.isPresentingCapture)
+  #expect(store.captureDraft == MobileCaptureDraft())
+  #expect(store.closingCaptureDraft?.defaultListID == reading.id)
+
+  // Opening again starts from the list in view, with nothing kept.
+  store.openCaptureFromCurrentScope()
+  #expect(store.closingCaptureDraft == nil)
+  #expect(store.captureDraft.defaultListID == reading.id)
+
+  // Add.
+  store.captureDraft.title = "Pick a book"
+  await store.submitCaptureDraft()
+  #expect(store.captureDraft == MobileCaptureDraft())
+  #expect(store.closingCaptureDraft?.title == "Pick a book")
+  #expect(store.closingCaptureDraft?.defaultListID == reading.id)
+}

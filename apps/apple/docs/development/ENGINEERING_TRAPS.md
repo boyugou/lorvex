@@ -513,6 +513,10 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   their role; `mobileNeutralSwipeStyle()` (`.tint(nil)`) gives gray.
 - A `.sheet` attached to a `Section` can need two taps; attach tap-driven
   presentations to the tapped view.
+- **A sheet keeps drawing from live state while it slides away.** Emptying
+  the state it shows in the same turn that closes it changes its fields on
+  the way out (a list label turns into Inbox). Keep what it showed until
+  `onDismiss`, as the capture sheet does with `closingCaptureDraft`.
 - A root `.tint` reaches only views inside it. Put `.tint(.accentColor)` last
   in the root body, or sheets draw a black Cancel.
 - iPad sheets are floating cards sized by their detents, and

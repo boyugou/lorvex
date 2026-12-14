@@ -123,7 +123,13 @@ public struct LorvexMobileStoreRootView: View {
         })
       .interactiveDismissDisabled(true)
     }
-    .sheet(isPresented: $store.isPresentingCapture, onDismiss: { captureSheetVisible = false }) {
+    .sheet(
+      isPresented: $store.isPresentingCapture,
+      onDismiss: {
+        captureSheetVisible = false
+        store.closingCaptureDraft = nil
+      }
+    ) {
       MobileStoreCaptureSheet(store: store, showsAsCard: horizontalSizeClass == .regular)
         .onAppear { captureSheetVisible = true }
     }

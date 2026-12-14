@@ -161,21 +161,21 @@ struct AppStoreMemorySaveDraftTests {
     #expect(!entries.contains { $0.key == entry.key })
   }
 
-  @Test("A successful write followed by a failed reload can be retried without a duplicate")
-  func canRetryMemoryAfterReloadFailure() async throws {
+  @Test("A write that commits is saved even when the memory then fails to reload")
+  func memorySaveIsSavedWhenTheReloadFails() async throws {
     let preview = try await makeSeededInMemoryCore()
     let core = StubCoreService(preview: preview)
     let store = AppStore(core: core)
     store.memoryKeyDraft = "next_trip"
     store.memoryContentDraft = "Take the train."
     core.loadMemoryGate = { throw LorvexCoreError.unsupportedOperation("Read unavailable") }
-    #expect(!(await store.saveMemoryDraft()))
-    #expect(store.memoryEditingKey == "next_trip")
-    #expect(store.memoryContentDraft == "Take the train.")
-    core.loadMemoryGate = nil
-    store.memoryContentDraft = "Take the early train."
     #expect(await store.saveMemoryDraft())
+    #expect(store.errorMessage == nil)
+    // The composer is cleared, so a second Save cannot write the entry again.
+    #expect(store.memoryEditingKey == nil)
+    #expect(store.memoryContentDraft.isEmpty)
+    core.loadMemoryGate = nil
     let saved = try await preview.loadMemory().entries.filter { $0.key == "next_trip" }
-    #expect(saved.map(\.content) == ["Take the early train."])
+    #expect(saved.map(\.content) == ["Take the train."])
   }
 }

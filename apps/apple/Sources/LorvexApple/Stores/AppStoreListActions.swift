@@ -41,34 +41,41 @@ extension AppStore {
   func updateList(from draft: ListDraft) async -> Bool {
     guard let list = draft.editedList, draft.saveState == .editing else { return false }
     draft.saveState = .saving
-    let saved = await finishesWithoutError { await saveListEdit(draft, to: list) }
+    let saved = await saveListEdit(draft, to: list)
     draft.saveState = saved ? .saved : .editing
     return saved
   }
 
-  private func saveListEdit(_ draft: ListDraft, to list: LorvexList) async {
-    await perform {
-      let baseline = draft.baseline
-      let name = draft.trimmedName
-      let description = draft.description.trimmingCharacters(in: .whitespacesAndNewlines)
-      // Only the fields the user changed from the baseline are sent; nil and
-      // `.unset` leave the others as stored, including a change another writer
-      // made while the sheet was open. A description the user emptied clears it.
-      _ = try await core.updateList(
-        id: list.id,
-        name: name == baseline?.name
-          ? nil
-          : LorvexListNaming.nameToStore(
-            id: list.id, storedName: baseline?.storedName ?? list.name, editedName: name),
-        description: description == baseline?.description
-          ? .unset : description.isEmpty ? .clear : .set(description),
-        color: draft.color == baseline?.color ? nil : draft.color,
-        icon: draft.icon == baseline?.icon ? nil : draft.icon
-      )
+  /// Writes the edit `draft` holds onto `list` and returns whether the write
+  /// committed. The reload after it is best effort.
+  private func saveListEdit(_ draft: ListDraft, to list: LorvexList) async -> Bool {
+    let baseline = draft.baseline
+    let name = draft.trimmedName
+    let description = draft.description.trimmingCharacters(in: .whitespacesAndNewlines)
+    // Only the fields the user changed from the baseline are sent; nil and
+    // `.unset` leave the others as stored, including a change another writer
+    // made while the sheet was open. A description the user emptied clears it.
+    guard
+      await performCanonicalMutation({
+        try await core.updateList(
+          id: list.id,
+          name: name == baseline?.name
+            ? nil
+            : LorvexListNaming.nameToStore(
+              id: list.id, storedName: baseline?.storedName ?? list.name, editedName: name),
+          description: description == baseline?.description
+            ? .unset : description.isEmpty ? .clear : .set(description),
+          color: draft.color == baseline?.color ? nil : draft.color,
+          icon: draft.icon == baseline?.icon ? nil : draft.icon
+        )
+      }) != nil
+    else { return false }
+    await reconcileAfterCommittedMutation(source: "macos.list.update.reconcile") {
       lists = try await core.loadLists()
       selectedListID = list.id
       try await loadSelectedListDetail()
     }
+    return true
   }
 
   func deleteList(_ list: LorvexList) async {

@@ -19,72 +19,86 @@ extension AppStore {
     }
   }
 
+  /// Writes the edit `draft` holds onto `event`'s series with `scope`, and
+  /// returns whether the write committed. The reload after it is best effort.
   private func saveScopedCalendarEventEdit(
     _ draft: CalendarEventDraft, to event: CalendarTimelineEvent, scope: CalendarEventEditScope
-  ) async {
-    await perform {
-      guard let occurrenceDate = event.occurrenceDate else {
-        throw LorvexCoreError.validation(
-          field: "occurrence_date",
-          message: "Recurring calendar occurrence is missing its identity.")
-      }
-      let baseline = draft.editBaseline
-      let title = draft.trimmedTitle
-      let location = draft.location.trimmingCharacters(in: .whitespacesAndNewlines)
-      let notes = draft.notes.trimmingCharacters(in: .whitespacesAndNewlines)
-      let timingChanged = baseline.map { !draft.timing.storesSameFields(as: $0.timing) } ?? true
-      let colorChanged = baseline.map { draft.color != $0.color } ?? true
-      // The draft is seeded with THIS occurrence's days, so its dates go out
-      // only when the day or the length in days changed: sending them on a
-      // time-only or detail-only edit would re-anchor the whole series.
-      let dates = draft.timing.scopedDates(for: event)
-      let timing = draft.timing.sourceFields(for: event)
-      let updates = ScopedCalendarEventUpdates(
-        title: title == baseline?.title ? nil : title,
-        startDate: timingChanged ? dates.startDate : nil,
-        endDate: timingChanged ? dates.endDate : nil,
-        startTime: timingChanged ? timing.startTime : nil,
-        endTime: timingChanged ? timing.endTime ?? "" : nil,
-        allDay: timingChanged ? draft.timing.allDay : nil,
-        location: location == baseline?.location ? nil : location,
-        notes: notes == baseline?.notes ? nil : notes,
-        recurrence: draft.recurrencePatch,
-        color: colorChanged ? draft.color ?? "" : nil
-      )
-      let result = try await core.editScopedCalendarEvent(
-        eventID: event.eventID,
-        occurrenceDate: occurrenceDate,
-        scope: scope.rawValue,
-        updates: updates
-      )
-      await mirrorScopedEditToEventKit(result, scope: scope, addressedEvent: event, draft: draft)
+  ) async -> Bool {
+    let baseline = draft.editBaseline
+    let title = draft.trimmedTitle
+    let location = draft.location.trimmingCharacters(in: .whitespacesAndNewlines)
+    let notes = draft.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+    let timingChanged = baseline.map { !draft.timing.storesSameFields(as: $0.timing) } ?? true
+    let colorChanged = baseline.map { draft.color != $0.color } ?? true
+    // The draft is seeded with THIS occurrence's days, so its dates go out
+    // only when the day or the length in days changed: sending them on a
+    // time-only or detail-only edit would re-anchor the whole series.
+    let dates = draft.timing.scopedDates(for: event)
+    let timing = draft.timing.sourceFields(for: event)
+    let updates = ScopedCalendarEventUpdates(
+      title: title == baseline?.title ? nil : title,
+      startDate: timingChanged ? dates.startDate : nil,
+      endDate: timingChanged ? dates.endDate : nil,
+      startTime: timingChanged ? timing.startTime : nil,
+      endTime: timingChanged ? timing.endTime ?? "" : nil,
+      allDay: timingChanged ? draft.timing.allDay : nil,
+      location: location == baseline?.location ? nil : location,
+      notes: notes == baseline?.notes ? nil : notes,
+      recurrence: draft.recurrencePatch,
+      color: colorChanged ? draft.color ?? "" : nil
+    )
+    guard
+      let result = await performCanonicalMutation({
+        guard let occurrenceDate = event.occurrenceDate else {
+          throw LorvexCoreError.validation(
+            field: "occurrence_date",
+            message: "Recurring calendar occurrence is missing its identity.")
+        }
+        return try await core.editScopedCalendarEvent(
+          eventID: event.eventID,
+          occurrenceDate: occurrenceDate,
+          scope: scope.rawValue,
+          updates: updates
+        )
+      })
+    else { return false }
+    await mirrorScopedEditToEventKit(result, scope: scope, addressedEvent: event, draft: draft)
+    await reconcileAfterCommittedMutation(source: "macos.calendar.scopedUpdate.reconcile") {
       try await refreshCurrentCalendarTimeline()
-      selection = .calendar
     }
+    selection = .calendar
+    return true
   }
 
-  /// Delete a recurring calendar event with an explicit occurrence scope.
-  /// `allEvents` removes the currently addressed series segment; `thisEvent`
-  /// records a cancellation decision for the tapped occurrence;
-  /// `thisAndFollowing` removes that segment from the selected day onward.
+  /// Delete a recurring calendar event with an explicit occurrence scope, and
+  /// return whether the delete committed. `allEvents` removes the currently
+  /// addressed series segment; `thisEvent` records a cancellation decision for
+  /// the tapped occurrence; `thisAndFollowing` removes that segment from the
+  /// selected day onward. The reload after it is best effort.
+  @discardableResult
   func deleteScopedCalendarEvent(_ event: CalendarTimelineEvent, scope: CalendarEventEditScope)
-    async
+    async -> Bool
   {
-    guard event.editable, event.supportsScopedMutation else { return }
-    await perform {
-      guard let occurrenceDate = event.occurrenceDate else {
-        throw LorvexCoreError.validation(
-          field: "occurrence_date",
-          message: "Recurring calendar occurrence is missing its identity.")
-      }
-      let result = try await core.deleteScopedCalendarEvent(
-        eventID: event.eventID,
-        occurrenceDate: occurrenceDate,
-        scope: scope.rawValue
-      )
-      await mirrorScopedDeleteToEventKit(result, scope: scope, addressedEvent: event)
+    guard event.editable, event.supportsScopedMutation else { return false }
+    guard
+      let result = await performCanonicalMutation({
+        guard let occurrenceDate = event.occurrenceDate else {
+          throw LorvexCoreError.validation(
+            field: "occurrence_date",
+            message: "Recurring calendar occurrence is missing its identity.")
+        }
+        return try await core.deleteScopedCalendarEvent(
+          eventID: event.eventID,
+          occurrenceDate: occurrenceDate,
+          scope: scope.rawValue
+        )
+      })
+    else { return false }
+    await mirrorScopedDeleteToEventKit(result, scope: scope, addressedEvent: event)
+    await reconcileAfterCommittedMutation(source: "macos.calendar.scopedDelete.reconcile") {
       try await refreshCurrentCalendarTimeline()
     }
+    return true
   }
 
   /// Best-effort EventKit mirror for a scoped edit. The canonical store is

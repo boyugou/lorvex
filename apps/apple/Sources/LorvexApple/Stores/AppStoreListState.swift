@@ -98,24 +98,4 @@ extension AppStore {
     get { listsStorage.selectedListTaskIDs }
     set { listsStorage.selectedListTaskIDs = newValue }
   }
-
-  var draftListName: String {
-    get { listsStorage.draftListName }
-    set { listsStorage.draftListName = newValue }
-  }
-
-  var draftListDescription: String {
-    get { listsStorage.draftListDescription }
-    set { listsStorage.draftListDescription = newValue }
-  }
-
-  var draftListIcon: String? {
-    get { listsStorage.draftListIcon }
-    set { listsStorage.draftListIcon = newValue }
-  }
-
-  var draftListColor: String? {
-    get { listsStorage.draftListColor }
-    set { listsStorage.draftListColor = newValue }
-  }
 }

@@ -316,10 +316,9 @@
         // a seeded list; a habit is edited in its inspector.
         var sheetStops: [(String, AnyView)] = []
         let closed = Binding.constant(false)
-        sheetStops.append(("sheet-createList", AnyView(CreateListSheet(store: store, isPresented: closed))))
+        sheetStops.append(("sheet-createList", AnyView(CreateListSheet(store: store, draft: ListDraft(), isPresented: closed))))
         if let list = Self.tourList(in: store) {
-          sheetStops.append(("sheet-editList", AnyView(EditListSheet(list: list, store: store, isPresented: closed)
-            .onAppear { store.prepareListDraft(for: list) })))
+          sheetStops.append(("sheet-editList", AnyView(EditListSheet(store: store, draft: ListDraft(editing: list), isPresented: closed))))
         }
         sheetStops.append(("sheet-createHabit", AnyView(CreateHabitSheet(store: store, isPresented: closed))))
         sheetStops.append(("sheet-createEvent", AnyView(

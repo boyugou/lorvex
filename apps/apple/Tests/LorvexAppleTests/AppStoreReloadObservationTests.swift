@@ -75,7 +75,6 @@ func listCatalogReadersOnlySeeTheCatalog() async throws {
   let selection = track { _ = store.selectedListTaskIDs }
 
   store.selectedListID = listID
-  store.draftListName = "Errands"
   store.isLoadingMoreSelectedListTasks = true
   store.selectedListTaskIDs = ["one"]
   #expect(selection.fired)

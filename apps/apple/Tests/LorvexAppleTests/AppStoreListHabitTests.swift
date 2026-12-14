@@ -51,9 +51,7 @@ func appStoreCreatesListAndMovesSelectedPreviewTask() async throws {
   await store.refresh()
   store.selectedTaskID = LorvexPreviewSeedID.agendaTask
   let selectedTaskID = try #require(store.selectedTaskID)
-  store.draftListName = "Writing"
-  store.draftListDescription = "Drafting work"
-  await store.createDraftList()
+  await store.createList(from: .new(named: "Writing", description: "Drafting work"))
 
   #expect(store.selectedListDetail?.list.name == "Writing")
   #expect(store.selectedListDetail?.tasks.isEmpty == true)
@@ -78,17 +76,20 @@ func creatingAListOpensItForTheFirstTask() async throws {
   store.openTaskListScope(previousID)
   store.searchText = "Previous search"
   store.selectedTaskID = LorvexPreviewSeedID.agendaTask
-  store.draftListName = "Fieldwork"
+  let draft = ListDraft.new(named: "Fieldwork")
 
   var presented = true
-  let sheet = CreateListSheet(store: store, isPresented: Binding(get: { presented }, set: { presented = $0 }))
-  store.isCreating = true
+  let sheet = CreateListSheet(
+    store: store, draft: draft, isPresented: Binding(get: { presented }, set: { presented = $0 }))
+  // A draft whose save is already running takes no second save.
+  draft.saveState = .saving
   await sheet.createAndOpenList()
   #expect(presented)
   #expect(store.taskWorkspaceListScopeID == previousID)
-  store.isCreating = false
+  draft.saveState = .editing
   await sheet.createAndOpenList()
   #expect(!presented)
+  #expect(draft.saveState == .saved)
   let created = try #require(store.taskWorkspaceList)
   #expect(created.displayName == "Fieldwork")
   #expect(created.id != previousID)
@@ -115,13 +116,15 @@ func unsuccessfulListCreationKeepsTheSheetDraftAndPreviousWorkspace() async thro
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let store = AppStore(core: core, defaults: defaults)
   store.openTaskListScope(LorvexPreviewSeedID.appleNativeList)
-  store.draftListName = "Fieldwork"
+  let draft = ListDraft.new(named: "Fieldwork")
   var presented = true
-  let sheet = CreateListSheet(store: store, isPresented: Binding(get: { presented }, set: { presented = $0 }))
+  let sheet = CreateListSheet(
+    store: store, draft: draft, isPresented: Binding(get: { presented }, set: { presented = $0 }))
   await sheet.createAndOpenList()
   #expect(presented)
   #expect(store.errorMessage != nil)
-  #expect(store.draftListName == "Fieldwork")
+  #expect(draft.name == "Fieldwork")
+  #expect(draft.saveState == .editing)
   #expect(store.taskWorkspaceListScopeID == LorvexPreviewSeedID.appleNativeList)
 }
 
@@ -195,8 +198,7 @@ func appStoreListDetailSelectionSupportsBatchMoveAndCancel() async throws {
   let store = AppStore(core: try await makeSeededInMemoryCore())
 
   await store.refresh()
-  store.draftListName = "Batch Destination"
-  await store.createDraftList()
+  await store.createList(from: .new(named: "Batch Destination"))
   let targetListID = try #require(store.selectedListID)
   store.selectedListID = LorvexPreviewSeedID.appleNativeList
   await store.loadSelectedListDetailForUI()
@@ -263,19 +265,20 @@ func appStoreUpdatesPreviewList() async throws {
 
   await store.refresh()
   let list = try #require(store.lists?.lists.first { $0.id == LorvexPreviewSeedID.appleNativeList })
-  store.prepareListDraft(for: list)
-  store.draftListName = "  Apple Platform  "
-  store.draftListDescription = "  Native app work  "
+  let draft = ListDraft(editing: list)
+  draft.name = "  Apple Platform  "
+  draft.description = "  Native app work  "
 
-  await store.updateList(list)
+  #expect(await store.updateList(from: draft))
 
   let updated = try #require(store.lists?.lists.first { $0.id == list.id })
   #expect(updated.name == "Apple Platform")
   #expect(updated.description == "Native app work")
   #expect(store.selectedListID == list.id)
   #expect(store.selectedListDetail?.list.name == "Apple Platform")
-  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
-  #expect(store.draftListName == "  Apple Platform  ")
+  // A saved draft takes no second save.
+  #expect(draft.saveState == .saved)
+  #expect(!(await store.updateList(from: draft)))
   // Editing a list no longer force-navigates to the Lists workspace (which no
   // longer has a sidebar row); management happens in place.
   #expect(store.selection != .lists)
@@ -288,8 +291,7 @@ func appStoreDeletesEmptyPreviewList() async throws {
   let store = AppStore(core: try await makeSeededInMemoryCore())
 
   await store.refresh()
-  store.draftListName = "Empty List"
-  await store.createDraftList()
+  await store.createList(from: .new(named: "Empty List"))
   let list = try #require(store.lists?.lists.first { $0.name == "Empty List" })
 
   await store.deleteList(list)
@@ -320,8 +322,7 @@ func appStoreUnarchivingTheSelectedListRefreshesItsHeader() async throws {
   let core = try await makeSeededInMemoryCore()
   let store = AppStore(core: core)
   await store.refresh()
-  store.draftListName = "Archive then restore"
-  await store.createDraftList()
+  await store.createList(from: .new(named: "Archive then restore"))
   let created = try #require(store.lists?.lists.first { $0.name == "Archive then restore" })
 
   // An assistant archives the list the Lists workspace shows. An archived list

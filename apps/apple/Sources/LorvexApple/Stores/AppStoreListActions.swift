@@ -2,49 +2,30 @@ import Foundation
 import LorvexCore
 
 extension AppStore {
-  func prepareListDraft(for list: LorvexList) {
-    draftListName = list.displayName
-    draftListDescription = list.description ?? ""
-    draftListIcon = list.icon
-    draftListColor = list.color
-    listsStorage.draftListBaseline = AppStoreListsStorage.ListDraftBaseline(
-      storedName: list.name,
-      name: draftListName.trimmingCharacters(in: .whitespacesAndNewlines),
-      description: draftListDescription.trimmingCharacters(in: .whitespacesAndNewlines),
-      icon: draftListIcon,
-      color: draftListColor)
-  }
-
-  /// Reset the shared list draft to empty before presenting the create sheet.
-  /// The draft fields are reused by the edit flow (``prepareListDraft(for:)``),
-  /// and a save leaves them for the closing sheet, so a create sheet would
-  /// otherwise inherit the last edited or saved list's name and description.
-  func beginCreateListDraft() {
-    resetListDraft()
-  }
-
+  /// Creates the list `draft` holds and selects it. Returns the new list's
+  /// identity, or nil when the draft was not `.editing` or the write failed
+  /// (the error is then in `errorMessage` and the draft is `.editing` again).
   @discardableResult
-  func createDraftList() async -> LorvexList.ID? {
-    // Guard against a double Return/click during the create round-trip (write +
-    // reload), which would otherwise create duplicate lists.
-    guard !isCreating else { return nil }
-    isCreating = true
-    defer { isCreating = false }
+  func createList(from draft: ListDraft) async -> LorvexList.ID? {
+    guard draft.saveState == .editing else { return nil }
+    draft.saveState = .saving
     guard
       let list = await performCanonicalMutation({
         try await core.createList(
-          name: draftListName.trimmingCharacters(in: .whitespacesAndNewlines),
-          description: draftListDescription.trimmedNilIfEmpty,
-          color: draftListColor,
-          icon: draftListIcon
+          name: draft.trimmedName,
+          description: draft.description.trimmedNilIfEmpty,
+          color: draft.color,
+          icon: draft.icon
         )
       })
-    else { return nil }
+    else {
+      draft.saveState = .editing
+      return nil
+    }
 
     // The create is durable at this point. Preserve the new identity even if a
-    // derived list/detail reload fails afterward. The draft keeps what the
-    // sheet shows while it slides away; the next create or edit sets it up
-    // again (`beginCreateListDraft`, `prepareListDraft`).
+    // derived list/detail reload fails afterward.
+    draft.saveState = .saved
     selectedListID = list.id
     await reconcileAfterCommittedMutation(source: "macos.list.create.reconcile") {
       lists = try await core.loadLists()
@@ -53,15 +34,23 @@ extension AppStore {
     return list.id
   }
 
-  func updateList(_ list: LorvexList) async {
-    // Guard against a double Return/click during the save round-trip.
-    guard !isCreating else { return }
-    isCreating = true
-    defer { isCreating = false }
+  /// Saves the edit `draft` holds onto the list it was made from, and
+  /// returns whether it saved. Does nothing for a draft of a new list or one
+  /// that is not `.editing`; a failed save leaves the draft `.editing` again.
+  @discardableResult
+  func updateList(from draft: ListDraft) async -> Bool {
+    guard let list = draft.editedList, draft.saveState == .editing else { return false }
+    draft.saveState = .saving
+    let saved = await finishesWithoutError { await saveListEdit(draft, to: list) }
+    draft.saveState = saved ? .saved : .editing
+    return saved
+  }
+
+  private func saveListEdit(_ draft: ListDraft, to list: LorvexList) async {
     await perform {
-      let baseline = listsStorage.draftListBaseline
-      let name = draftListName.trimmingCharacters(in: .whitespacesAndNewlines)
-      let description = draftListDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+      let baseline = draft.baseline
+      let name = draft.trimmedName
+      let description = draft.description.trimmingCharacters(in: .whitespacesAndNewlines)
       // Only the fields the user changed from the baseline are sent; nil and
       // `.unset` leave the others as stored, including a change another writer
       // made while the sheet was open. A description the user emptied clears it.
@@ -73,21 +62,13 @@ extension AppStore {
             id: list.id, storedName: baseline?.storedName ?? list.name, editedName: name),
         description: description == baseline?.description
           ? .unset : description.isEmpty ? .clear : .set(description),
-        color: draftListColor == baseline?.color ? nil : draftListColor,
-        icon: draftListIcon == baseline?.icon ? nil : draftListIcon
+        color: draft.color == baseline?.color ? nil : draft.color,
+        icon: draft.icon == baseline?.icon ? nil : draft.icon
       )
       lists = try await core.loadLists()
       selectedListID = list.id
       try await loadSelectedListDetail()
     }
-  }
-
-  private func resetListDraft() {
-    draftListName = ""
-    draftListDescription = ""
-    draftListIcon = nil
-    draftListColor = nil
-    listsStorage.draftListBaseline = nil
   }
 
   func deleteList(_ list: LorvexList) async {

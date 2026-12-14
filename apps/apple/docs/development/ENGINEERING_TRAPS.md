@@ -519,10 +519,18 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   they were. The sheet's own views still redraw from any store state they
   read, on iOS and macOS alike. A close leaves everything the sheet shows
   as it was:
-  - A store action does not empty a sheet's draft after a save. Every way
-    to open the sheet sets the draft up first (`beginCreate…Draft`,
-    `prepare…Draft`). A draft that must be cleared afterwards is cleared in
-    the presenter's `onDismiss`, as the memory composer does.
+  - The Mac list sheets own their form: the presenter makes a `ListDraft`
+    object when the sheet is requested and presents the sheet with it
+    (`sheet(item:)`), and the store's save takes the draft. Nothing else
+    writes to it, so it stays as it was while the sheet closes, and two
+    windows with a sheet open never edit one form. The draft also carries
+    its save state, which disables the sheet from the first press on. A new
+    sheet follows this pattern.
+  - A sheet whose draft lives in the store (the others) is set up by every
+    way that opens it (`beginCreate…Draft`, `prepare…Draft`), and a store
+    action does not empty that draft after a save. A draft that must be
+    cleared afterwards is cleared in the presenter's `onDismiss`, as the
+    memory composer does.
   - The capture sheet keeps its draft for the next capture, so it shows a
     frozen copy, `closingCaptureDraft`, until `onDismiss`.
   - A sheet that saved keeps its spinner and its disabled button until it is

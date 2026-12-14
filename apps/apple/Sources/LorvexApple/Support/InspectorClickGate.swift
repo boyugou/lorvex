@@ -25,17 +25,39 @@ enum InspectorClickSubject: Hashable {
 /// inspector's close button, opened or closed in between. Each request,
 /// admitted or not, starts the interval again, so the later clicks of a
 /// triple-click do nothing either.
+///
+/// Return and Space on a focused row run the same action through
+/// ``View/lorvexKeyboardActivation(focusRingCornerRadius:_:)``, which runs it
+/// inside ``pressingKey(_:)``; the gate admits those without counting them, so
+/// a key pressed twice opens and closes. A VoiceOver activation is judged as a
+/// click.
 struct InspectorClickGate {
-  /// Seconds on a clock that only moves forward.
-  var now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+  /// Seconds on the clock `NSEvent.timestamp` counts on: the time of the mouse
+  /// click being handled, so a click handled late behind other main-thread
+  /// work keeps its own time, and otherwise the time now. A click more than a
+  /// second old is not the one being handled: an activation that brings no
+  /// event of its own, such as VoiceOver's, finds the last click still
+  /// current, and reading its time would join every such activation to it.
+  var now: @MainActor () -> TimeInterval = {
+    let uptime = ProcessInfo.processInfo.systemUptime
+    if let event = NSApp?.currentEvent,
+      event.type == .leftMouseUp || event.type == .leftMouseDown,
+      uptime - event.timestamp < 1
+    {
+      return event.timestamp
+    }
+    return uptime
+  }
   /// The longest time between the two clicks of a double-click, in seconds.
   var interval: () -> TimeInterval = { NSEvent.doubleClickInterval }
 
   private var last: (subject: InspectorClickSubject, time: TimeInterval, leftOpen: Bool)?
 
-  /// Whether a click on `subject` should open or close its inspector.
-  /// `isOpen` says whether the inspector shows `subject` now.
+  /// Whether a request to open or close `subject`'s inspector should be
+  /// carried out. `isOpen` says whether the inspector shows `subject` now.
+  @MainActor
   mutating func admits(_ subject: InspectorClickSubject, isOpen: Bool) -> Bool {
+    if Self.isPressingKey { return true }
     let time = now()
     if let last, last.subject == subject, isOpen == last.leftOpen,
       time >= last.time, time - last.time < interval()
@@ -45,5 +67,16 @@ struct InspectorClickGate {
     }
     last = (subject, time, !isOpen)
     return true
+  }
+
+  @MainActor private static var isPressingKey = false
+
+  /// Runs `action`, a key press's activation of a row, so that the gate
+  /// admits every request it makes without counting it as a click.
+  @MainActor
+  static func pressingKey(_ action: () -> Void) {
+    isPressingKey = true
+    defer { isPressingKey = false }
+    action()
   }
 }

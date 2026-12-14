@@ -12,6 +12,8 @@ extension View {
   /// `accessibilityAction`.
   ///
   /// Supply a corner radius to draw keyboard focus around the interactive surface.
+  /// A key press is never taken for the second click of a double-click
+  /// (``InspectorClickGate``), so pressing the key again closes what it opened.
   func lorvexKeyboardActivation(
     focusRingCornerRadius: CGFloat? = nil,
     _ action: @escaping () -> Void
@@ -24,11 +26,11 @@ extension View {
       .focusable(true)
       .focusEffectDisabled(focusRingCornerRadius != nil)
       .onKeyPress(.return) {
-        action()
+        InspectorClickGate.pressingKey(action)
         return .handled
       }
       .onKeyPress(.space) {
-        action()
+        InspectorClickGate.pressingKey(action)
         return .handled
       }
   }

@@ -88,6 +88,21 @@ struct InspectorClickGateTests {
   }
 
   @Test
+  func returnPressedTwiceQuicklyOpensAndCloses() async throws {
+    let store = try await makeStore()
+    InspectorClickGate.pressingKey { store.toggleHabitInspector("h") }
+    #expect(store.selectedHabitID == "h")
+    clock.time += 0.1
+    InspectorClickGate.pressingKey { store.toggleHabitInspector("h") }
+    #expect(store.selectedHabitID == nil)
+    // A key press is not counted, so a click right after it is a click of
+    // its own.
+    clock.time += 0.1
+    store.toggleHabitInspector("h")
+    #expect(store.selectedHabitID == "h")
+  }
+
+  @Test
   func aDoubleClickOnAHabitLeavesItOpen() async throws {
     let store = try await makeStore()
     store.selection = .habits

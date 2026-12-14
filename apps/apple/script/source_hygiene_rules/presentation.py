@@ -102,10 +102,12 @@ RULES = [
     # its file. The listed files hold one tap each that needs none: the month cell's
     # task chips sit inside a cell that is itself the focus stop, the week grid's
     # empty-area tap creates an event (New Event is the keyboard path), quick-add
-    # and checklist taps only focus fields that Tab reaches, and the toast and the
-    # milestone card dismiss themselves.
+    # and checklist taps only focus fields that Tab reaches, the toast and the
+    # milestone card dismiss themselves, and the all-day strip's edge resets on a
+    # double-click while VoiceOver moves it as a slider, a row at a time.
     ('paired', ('dir', 'Sources/LorvexApple', True), '.onTapGesture', '.lorvexKeyboardActivation', {
         'Sources/LorvexApple/Views/CalendarMonthGridDayCell.swift': 1,
+        'Sources/LorvexApple/Views/CalendarWeekGridAllDayRows.swift': 1,
         'Sources/LorvexApple/Views/CalendarWeekGridView.swift': 1,
         'Sources/LorvexApple/Views/HabitMilestoneCelebrationView.swift': 1,
         'Sources/LorvexApple/Views/LorvexToast.swift': 1,

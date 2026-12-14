@@ -95,10 +95,14 @@ extension CalendarWeekGridView {
       bundle: LorvexL10n.bundle)
   }
 
-  func allDayStrip(_ columns: [CalendarGridDay]) -> some View {
+  /// The all-day strip: each day's pills under `cap`
+  /// (``CalendarAllDayRows/shown(events:tasks:cap:)``), as tall as its
+  /// busiest day.
+  func allDayStrip(_ columns: [CalendarGridDay], cap: Int) -> some View {
     let hasContent = columns.contains {
       !$0.allDayEvents.isEmpty || !$0.scheduledTasks.isEmpty
     }
+    let rows = CalendarAllDayRows.rows(itemCounts: columns.map(\.allDayItemCount), cap: cap)
     return HStack(alignment: .top, spacing: 0) {
       Text(allDayLabel)
         .font(LorvexDesign.Typography.tertiaryText)
@@ -109,10 +113,17 @@ extension CalendarWeekGridView {
         .multilineTextAlignment(.trailing)
         .frame(width: gutterWidth - CalendarWeekGridMetrics.gutterLabelInset, alignment: .trailing)
         .frame(width: gutterWidth)
-      ForEach(columns) { day in
-        groupedByDay(
-          allDayColumn(day), day: day, totalDays: columns.count,
-          isEmpty: day.allDayEvents.isEmpty && day.scheduledTasks.isEmpty)
+      HStack(alignment: .top, spacing: 0) {
+        ForEach(columns) { day in
+          groupedByDay(
+            allDayColumn(day, cap: cap), day: day, totalDays: columns.count,
+            isEmpty: day.allDayEvents.isEmpty && day.scheduledTasks.isEmpty)
+        }
+      }
+      .onGeometryChange(for: CGFloat.self) { proxy in
+        CalendarAllDayRows.pitch(columnsHeight: proxy.size.height, rows: rows)
+      } action: { pitch in
+        allDayMeasured(rowPitch: pitch)
       }
     }
     .padding(.vertical, hasContent ? CalendarWeekGridMetrics.allDayStripContentPadding : CalendarWeekGridMetrics.allDayStripEmptyPadding)
@@ -125,12 +136,11 @@ extension CalendarWeekGridView {
   /// One day's stack in the all-day strip: event pills, then task pills. Task
   /// pills are draggable by id and every column is a drop target, so a task
   /// can be re-planned onto another day without opening it. The stack
-  /// is capped at ``CalendarWeekGridMetrics/allDayMaxItems``; anything past the
-  /// cap collapses into a "+N more" overflow pill so a busy day can't grow the
-  /// strip without bound.
-  func allDayColumn(_ day: CalendarGridDay) -> some View {
-    let layout = allDayLayout(for: day)
-    return VStack(spacing: LorvexDesign.Spacing.xxs) {
+  /// holds at most `cap` rows; anything past them collapses into a "+N more"
+  /// overflow pill so a busy day can't grow the strip without bound.
+  func allDayColumn(_ day: CalendarGridDay, cap: Int) -> some View {
+    let layout = allDayLayout(for: day, cap: cap)
+    return VStack(spacing: CalendarAllDayRows.spacing) {
       ForEach(layout.events) { event in
         allDayEventPill(event, on: day)
       }
@@ -166,24 +176,17 @@ extension CalendarWeekGridView {
     }
   }
 
-  /// The bounded slices for one column: the events + tasks that fit under the
-  /// per-column cap, and the ones that spill into the overflow pill. When the
-  /// column overflows, one visible slot is reserved for the "+N" pill itself.
-  private func allDayLayout(for day: CalendarGridDay) -> (
+  /// The bounded slices for one column: the events and tasks it shows under
+  /// `cap`, and the ones that spill into the overflow pill.
+  private func allDayLayout(for day: CalendarGridDay, cap: Int) -> (
     events: [CalendarTimelineEvent], tasks: [LorvexTask],
     hiddenEvents: [CalendarTimelineEvent], hiddenTasks: [LorvexTask]
   ) {
-    let total = day.allDayEvents.count + day.scheduledTasks.count
-    guard total > CalendarWeekGridMetrics.allDayMaxItems else {
-      return (day.allDayEvents, day.scheduledTasks, [], [])
-    }
-    let cap = max(0, CalendarWeekGridMetrics.allDayMaxItems - 1)
-    let events = Array(day.allDayEvents.prefix(cap))
-    let tasks = Array(day.scheduledTasks.prefix(max(0, cap - events.count)))
+    let shown = CalendarAllDayRows.shown(
+      events: day.allDayEvents.count, tasks: day.scheduledTasks.count, cap: cap)
     return (
-      events, tasks,
-      Array(day.allDayEvents.dropFirst(events.count)),
-      Array(day.scheduledTasks.dropFirst(tasks.count)))
+      Array(day.allDayEvents.prefix(shown.events)), Array(day.scheduledTasks.prefix(shown.tasks)),
+      Array(day.allDayEvents.dropFirst(shown.events)), Array(day.scheduledTasks.dropFirst(shown.tasks)))
   }
 
   /// An event's pill: its title, followed by its start on the day a timed

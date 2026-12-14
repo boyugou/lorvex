@@ -8425,6 +8425,378 @@
         }
       }
     },
+    "calendar.all_day_strip.resize.a11y": {
+      "comment": "VoiceOver label of the draggable bottom edge of the all-day strip in the macOS calendar day and week grids. Its value is the number of rows each day shows there, which VoiceOver can raise or lower.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفوف طوال اليوم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সারাদিনের সারি"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganztägige Zeilen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γραμμές ολοήμερων"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All-day rows"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filas de todo el día"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ردیف‌های تمام‌روز"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lignes sur toute la journée"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שורות של כל היום"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरे दिन की पंक्तियाँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baris seharian"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Righe per tutto il giorno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終日の行数"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종일 행 수"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दिवसभराच्या ओळी"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baris sepanjang hari"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijen voor de hele dag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiersze całodniowe"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linhas de dia inteiro"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rânduri pe toată ziua"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строки на весь день"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "முழு நாள் வரிசைகள்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రోజంతా వరుసలు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แถวทั้งวัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam gün satırları"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рядки на весь день"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پورے دن کی قطاریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số hàng cả ngày"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全天行数"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全天列數"
+          }
+        }
+      }
+    },
+    "calendar.all_day_strip.resize.help": {
+      "comment": "Tooltip of the draggable bottom edge of the all-day strip in the macOS calendar day and week grids.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب لإظهار عناصر أكثر أو أقل طوال اليوم. انقر مرتين لإعادة التعيين."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সারাদিনের আরও বেশি বা কম আইটেম দেখাতে টানুন। রিসেট করতে ডাবল-ক্লিক করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehen, um mehr oder weniger ganztägige Einträge anzuzeigen. Doppelklicken zum Zurücksetzen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σύρετε για να εμφανίσετε περισσότερα ή λιγότερα ολοήμερα στοιχεία. Κάντε διπλό κλικ για επαναφορά."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to show more or fewer all-day items. Double-click to reset."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra para mostrar más o menos elementos de todo el día. Haz doble clic para restablecer."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای نمایش موارد تمام‌روز بیشتر یا کمتر بکشید. برای بازنشانی دوبار کلیک کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser pour afficher plus ou moins d’éléments sur toute la journée. Double-cliquez pour rétablir."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גררו כדי להציג יותר או פחות פריטים של כל היום. לחצו פעמיים לאיפוס."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरे दिन के ज़्यादा या कम आइटम दिखाने के लिए खींचें। रीसेट करने के लिए डबल-क्लिक करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seret untuk menampilkan lebih banyak atau lebih sedikit item seharian. Klik dua kali untuk mengatur ulang."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina per mostrare più o meno elementi per tutto il giorno. Fai doppio clic per ripristinare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグすると、表示する終日の項目を増減できます。ダブルクリックで元に戻ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드래그하여 표시할 종일 항목을 늘리거나 줄입니다. 이중 클릭하면 재설정됩니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दिवसभराचे जास्त किंवा कमी आयटम दाखवण्यासाठी ओढा. रीसेट करण्यासाठी डबल-क्लिक करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seret untuk menunjukkan lebih banyak atau lebih sedikit item seharian. Dwiklik untuk menetapkan semula."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep om meer of minder onderdelen voor de hele dag te tonen. Dubbelklik om terug te zetten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeciągnij, aby pokazać więcej lub mniej elementów całodniowych. Kliknij dwukrotnie, aby przywrócić."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste para mostrar mais ou menos itens de dia inteiro. Clique duas vezes para redefinir."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trage pentru a afișa mai multe sau mai puține elemente pe toată ziua. Fă dublu clic pentru resetare."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите, чтобы показать больше или меньше элементов на весь день. Дважды щёлкните, чтобы сбросить."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "முழு நாள் ஐட்டங்களை அதிகமாகவோ குறைவாகவோ காட்ட இழுக்கவும். மீட்டமைக்க இருமுறை கிளிக் செய்யவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రోజంతా ఐటెమ్‌లను ఎక్కువగా లేదా తక్కువగా చూపడానికి లాగండి. రీసెట్ చేయడానికి డబుల్-క్లిక్ చేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลากเพื่อแสดงรายการทั้งวันมากขึ้นหรือน้อยลง คลิกสองครั้งเพื่อรีเซ็ต"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha fazla veya daha az tam gün öğesi göstermek için sürükleyin. Sıfırlamak için çift tıklayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягніть, щоб показати більше чи менше елементів на весь день. Двічі клацніть, щоб скинути."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پورے دن کے زیادہ یا کم آئٹمز دکھانے کے لیے گھسیٹیں۔ دوبارہ ترتیب دینے کے لیے ڈبل کلک کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kéo để hiện nhiều hơn hoặc ít hơn mục cả ngày. Bấm đúp để đặt lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖移以显示更多或更少的全天项目。连按两次可还原。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖移以顯示更多或更少的全天項目。按兩下可還原。"
+          }
+        }
+      }
+    },
     "calendar.commands.hide_plan_rail": {
       "comment": "View menu item that hides the Calendar's Unplanned Tasks rail",
       "extractionState": "manual",

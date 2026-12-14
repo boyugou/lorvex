@@ -3835,6 +3835,13 @@ Right-click a task for **Plan a Day Later** and **Plan a Week Later**. Every one
 of these changes can be undone with ⌘Z (**Plan Task**), and a finished task
 stays where it is.
 
+The all-day row shows up to three items a day; a day with more shows two and a
+**+N** pill that lists the rest. To see more of them at once, drag the line under
+the all-day row down, a row at a time, or drag it up to give the hours more room.
+The row grows only as far as the busiest day needs and always leaves three hours
+of the grid in view. Lorvex keeps the size on this Mac for both the day and week
+grids; double-click the line to go back to three.
+
 Month view takes the same drops: drag a task chip onto another day and the task
 moves there, keeping its time if it has one. Right-click a day for **Create
 Event** on that day (at 9 AM, or at the next full hour for today), and

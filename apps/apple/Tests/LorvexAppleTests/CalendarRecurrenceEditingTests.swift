@@ -266,9 +266,6 @@ func calendarAllDayTaskPillsWearTheTaskSurfaceAndAreBounded() throws {
   let chrome = try String(
     contentsOf: root.appending(path: "Sources/LorvexApple/Views/CalendarWeekGridChrome.swift"),
     encoding: .utf8)
-  let metrics = try String(
-    contentsOf: root.appending(path: "Sources/LorvexApple/Views/CalendarWeekGridComponents.swift"),
-    encoding: .utf8)
 
   // Task pills speak the timed blocks' task vocabulary, never an event pill's
   // fill and rail: a completion circle on the calendar task surface.
@@ -278,9 +275,7 @@ func calendarAllDayTaskPillsWearTheTaskSurfaceAndAreBounded() throws {
   // Event pills still reflect their event color.
   #expect(chrome.contains("color: eventColor(event)"))
 
-  // The all-day strip is bounded: a per-column cap + a "+N more" overflow pill.
-  #expect(metrics.contains("static let allDayMaxItems"))
+  // What the cap leaves out goes into a "+N more" overflow pill.
   #expect(chrome.contains("allDayOverflowPill("))
-  #expect(chrome.contains("CalendarWeekGridMetrics.allDayMaxItems"))
   #expect(chrome.contains(#".accessibilityIdentifier("calendar.allDay.overflow")"#))
 }

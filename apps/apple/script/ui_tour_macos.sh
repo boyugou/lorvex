@@ -183,6 +183,13 @@ while IFS= read -r -t 120 line <&3; do
     LORVEX_UI_PREVIEW_TOUR_DONE) tour_done=true; echo "tour done"; break ;;
   esac
 done
+# A run that went quiet with the app still alive is stuck somewhere: keep its
+# main-thread stack, which is the only evidence once the process is killed.
+if [[ "$tour_done" != true ]] && kill -0 "$APP_PID" 2>/dev/null; then
+  STUCK="$OUT/tour-$APPEARANCE-stuck.txt"
+  sample "$APP_PID" 3 -file "$STUCK" >/dev/null 2>&1 \
+    && echo "the app was alive but silent; its stack is in $STUCK" >&2
+fi
 kill "$APP_PID" 2>/dev/null
 wait "$APP_PID" 2>/dev/null
 exec 3<&-

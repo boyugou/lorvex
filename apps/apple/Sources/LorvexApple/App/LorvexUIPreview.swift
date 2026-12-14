@@ -15,6 +15,21 @@
       CommandLine.arguments.contains("--ui-preview")
     }
 
+    /// Keeps App Nap away for the rest of the process. A preview run starts in
+    /// the background with no window and drives itself with timers (the tour's
+    /// settle delays, the frame probe's steps); App Nap may throttle exactly
+    /// those timers in an app that is neither visible nor frontmost, so a
+    /// driver waiting for the first marker can time out. The activity is never
+    /// ended: the run exits when it is done.
+    @MainActor
+    static func preventAppNap() {
+      guard heldActivity == nil else { return }
+      heldActivity = ProcessInfo.processInfo.beginActivity(
+        options: .userInitiated, reason: "Lorvex UI preview run")
+    }
+
+    @MainActor private static var heldActivity: NSObjectProtocol?
+
     /// `-uiPreviewAppearance dark|light` selects the app's own Appearance
     /// setting for the preview run, so both modes can be captured without
     /// touching the system setting. It goes through the setting because the

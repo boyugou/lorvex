@@ -1,18 +1,9 @@
 import Foundation
 import LorvexCore
 
-/// Milestone-goal draft parsing and the completion-driven milestone celebration,
-/// kept separate from the core habit CRUD/completion actions.
+/// The completion-driven milestone celebration, kept separate from the core
+/// habit CRUD/completion actions.
 extension AppStore {
-  /// The optional milestone goal parsed from the draft field: a positive integer,
-  /// or nil when the field is empty or not a positive number (an optional
-  /// personal goal, so a blank / invalid field simply means "no goal").
-  var parsedDraftHabitMilestoneTarget: Int? {
-    guard let value = LorvexNumberInput.integer(from: draftHabitMilestoneTargetText), value > 0
-    else { return nil }
-    return value
-  }
-
   /// Fire a milestone celebration when `updated` shows `before` just crossed a
   /// milestone. Prefers the authoritative `justReached` (stamped by
   /// `completeHabit`); falls back to a `currentMilestone` increase for the adjust

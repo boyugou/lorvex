@@ -1,19 +1,20 @@
 import LorvexCore
 import SwiftUI
 
-/// Cadence editor for the create/edit habit sheets. A three-way top picker
-/// (Daily / Weekly / Monthly) reveals the detail control for the chosen rhythm:
-/// Weekly splits into "specific days" (a weekday picker) and "times a week" (a
-/// flexible count), and Monthly picks the day of the month its reminder fires.
+/// Cadence editor for the New Habit sheet and the habit inspector's Repeat
+/// editor, editing a ``HabitDraft``. A three-way top picker (Daily / Weekly /
+/// Monthly) reveals the detail control for the chosen rhythm: Weekly splits
+/// into "specific days" (a weekday picker) and "times a week" (a flexible
+/// count), and Monthly picks the day of the month its reminder fires.
 ///
-/// The store keeps four internal modes (`daily` / `weekly` / `timesPerWeek` /
+/// The draft keeps four modes (`daily` / `weekly` / `timesPerWeek` /
 /// `monthly`); this view projects the two weekly modes under the single
 /// top-level "Weekly" segment so the top control stays uncluttered.
 struct HabitCadenceEditor: View {
-  @Bindable var store: AppStore
+  @Bindable var draft: HabitDraft
   let idPrefix: String
 
-  private var mode: HabitCadenceMode { store.draftHabitCadenceMode }
+  private var mode: HabitCadenceMode { draft.cadenceMode }
   private var isWeeklyFamily: Bool { mode == .weekly || mode == .timesPerWeek }
 
   var body: some View {
@@ -44,14 +45,14 @@ struct HabitCadenceEditor: View {
 
         if mode == .weekly {
           HStack(alignment: .center, spacing: LorvexDesign.Spacing.xs) {
-            HabitWeekdayPicker(selection: $store.draftHabitWeekdays, idPrefix: idPrefix)
+            HabitWeekdayPicker(selection: $draft.weekdays, idPrefix: idPrefix)
             spreadEvenlyMenu
           }
         } else {
-          Stepper(value: $store.draftHabitTimesPerWeek, in: 1...7) {
+          Stepper(value: $draft.timesPerWeek, in: 1...7) {
             Text(String(
               localized: "habits.sheet.cadence.times_per_week_label",
-              defaultValue: "\(store.draftHabitTimesPerWeek) times a week",
+              defaultValue: "\(draft.timesPerWeek) times a week",
               table: "Localizable",
               bundle: LorvexL10n.bundle))
               .font(LorvexDesign.Typography.primaryText)
@@ -59,10 +60,10 @@ struct HabitCadenceEditor: View {
           .accessibilityIdentifier("\(idPrefix).timesPerWeek")
         }
       } else if mode == .monthly {
-        Stepper(value: $store.draftHabitDayOfMonth, in: 1...31) {
+        Stepper(value: $draft.dayOfMonth, in: 1...31) {
           Text(String(
             localized: "habits.sheet.cadence.month_day_label",
-            defaultValue: "On day \(store.draftHabitDayOfMonth)",
+            defaultValue: "On day \(draft.dayOfMonth)",
             table: "Localizable", bundle: LorvexL10n.bundle))
             .font(LorvexDesign.Typography.primaryText)
         }
@@ -75,7 +76,7 @@ struct HabitCadenceEditor: View {
     Menu {
       ForEach(2...5, id: \.self) { n in
         Button {
-          store.draftHabitWeekdays = Self.evenlyDistributedWeekdays(n)
+          draft.weekdays = Self.evenlyDistributedWeekdays(n)
         } label: {
           Text(String(
             localized: "habits.sheet.cadence.spread_n_days", defaultValue: "\(n) days",
@@ -106,7 +107,7 @@ struct HabitCadenceEditor: View {
   private var topLevelBinding: Binding<HabitCadenceMode> {
     Binding(
       get: {
-        switch store.draftHabitCadenceMode {
+        switch draft.cadenceMode {
         case .weekly, .timesPerWeek: return .weekly
         case .monthly: return .monthly
         case .daily: return .daily
@@ -115,13 +116,13 @@ struct HabitCadenceEditor: View {
       set: { newTop in
         switch newTop {
         case .weekly:
-          if store.draftHabitCadenceMode != .timesPerWeek {
-            store.draftHabitCadenceMode = .weekly
+          if draft.cadenceMode != .timesPerWeek {
+            draft.cadenceMode = .weekly
           }
         case .monthly:
-          store.draftHabitCadenceMode = .monthly
+          draft.cadenceMode = .monthly
         case .daily, .timesPerWeek:
-          store.draftHabitCadenceMode = .daily
+          draft.cadenceMode = .daily
         }
       }
     )
@@ -129,8 +130,8 @@ struct HabitCadenceEditor: View {
 
   private var weeklyStyleBinding: Binding<HabitCadenceMode> {
     Binding(
-      get: { store.draftHabitCadenceMode == .timesPerWeek ? .timesPerWeek : .weekly },
-      set: { store.draftHabitCadenceMode = $0 }
+      get: { draft.cadenceMode == .timesPerWeek ? .timesPerWeek : .weekly },
+      set: { draft.cadenceMode = $0 }
     )
   }
 

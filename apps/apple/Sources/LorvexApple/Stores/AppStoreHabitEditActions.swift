@@ -53,22 +53,14 @@ extension AppStore {
     return true
   }
 
-  /// Loads `habit`'s rhythm (its cadence and per-day count) into the habit
-  /// draft, which the cadence editor binds to. The inspector's Repeat editor
-  /// calls it as it opens; the draft's other fields are left as they are.
-  func prepareHabitRhythmDraft(for habit: LorvexHabit) {
-    draftHabitTargetCountText = "\(habit.targetCount)"
-    applyCadenceDraft(from: habit)
-  }
-
-  /// Saves the rhythm the habit draft holds — the cadence and the per-day
-  /// count, as ``draftHabitCadenceInput()`` assembles them — to `habit`,
-  /// leaving its other fields as stored. A per-day count that does not parse
-  /// saves nothing.
-  func saveHabitRhythmDraft(_ habit: LorvexHabit) async {
-    guard !draftHabitTargetCountBlocksConfirm else { return }
-    let draft = draftHabitCadenceInput()
-    await updateHabitFields(habit, targetCount: draft.targetCount, cadence: draft.cadence)
+  /// Saves the rhythm `draft` holds (its cadence and per-day count, as
+  /// ``HabitDraft/cadenceInput()`` assembles them) to the habit the draft was
+  /// made from, leaving the habit's other fields as stored. A draft of a new
+  /// habit, or one whose per-day count blocks the save, saves nothing.
+  func saveHabitRhythm(from draft: HabitDraft) async {
+    guard let habit = draft.rhythmHabit, !draft.targetCountBlocksConfirm else { return }
+    let rhythm = draft.cadenceInput()
+    await updateHabitFields(habit, targetCount: rhythm.targetCount, cadence: rhythm.cadence)
   }
 
   /// The core's `icon` / `color` argument for an appearance patch: the value

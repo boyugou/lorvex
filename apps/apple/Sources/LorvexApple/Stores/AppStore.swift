@@ -207,9 +207,9 @@ final class AppStore {
   var showCommandPalette = false
 
   /// True while a create action is writing through the core and reading the
-  /// surfaces that show the new row. The habit and calendar sheets guard
-  /// their actions on it and disable their confirm button on it, so a double
-  /// Return cannot start a duplicate create. It is released before any
+  /// surfaces that show the new row. The calendar event sheet guards its
+  /// actions on it and disables its confirm button on it, so a double Return
+  /// cannot start a duplicate create. It is released before any
   /// post-commit fan-out (Spotlight, reminders, badge, widget, sync), which can
   /// take as long as a CloudKit cycle. Task capture never raises it: the inline
   /// quick-add rows and the global capture serialize through

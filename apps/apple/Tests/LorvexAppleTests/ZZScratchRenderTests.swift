@@ -7,7 +7,8 @@
   @testable import LorvexCore
   @testable import LorvexMobile
 
-  // Throwaway visual QA harness; not committed.
+  // Renders surfaces to PNG files for visual QA; runs only when
+  // LORVEX_SCRATCH_DIR is set (docs/development/VERIFICATION.md).
   @Suite(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_SCRATCH_DIR"] != nil))
   @MainActor
   struct ZZScratchRenderTests {
@@ -15,18 +16,18 @@
       let store = AppStore(core: try await makeSeededInMemoryCore())
       await store.refresh()
 
-      store.beginCreateHabitDraft()
-      store.draftHabitName = "Drink water"
-      store.draftHabitCue = "A glass with every meal"
-      store.draftHabitTargetCountText = "6"
-      await store.createDraftHabit()
+      let waterDraft = HabitDraft()
+      waterDraft.name = "Drink water"
+      waterDraft.cue = "A glass with every meal"
+      waterDraft.targetCountText = "6"
+      await store.createHabit(from: waterDraft)
 
-      store.beginCreateHabitDraft()
-      store.draftHabitName = "Strength training"
-      store.draftHabitCadenceMode = .weekly
-      store.draftHabitWeekdays = [0, 2, 4]
-      store.draftHabitMilestoneTargetText = "12"
-      await store.createDraftHabit()
+      let gymDraft = HabitDraft()
+      gymDraft.name = "Strength training"
+      gymDraft.cadenceMode = .weekly
+      gymDraft.weekdays = [0, 2, 4]
+      gymDraft.milestoneTargetText = "12"
+      await store.createHabit(from: gymDraft)
 
       let habits = store.habits?.habits ?? []
       let water = try #require(habits.first { $0.name == "Drink water" })

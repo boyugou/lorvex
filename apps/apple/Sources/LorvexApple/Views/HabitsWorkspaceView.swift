@@ -3,7 +3,8 @@ import SwiftUI
 
 struct HabitsWorkspaceView: View {
   @Bindable var store: AppStore
-  @State private var isShowingCreateHabit = false
+  /// The form of the New Habit sheet this workspace shows, if any.
+  @State private var habitSheet: HabitDraft?
   // Non-private so the archived-section view, split into
   // `HabitsWorkspaceArchivedSection.swift`, can drive the same confirmation.
   @State var archivedHabitPendingDeletion: LorvexHabit?
@@ -76,7 +77,7 @@ struct HabitsWorkspaceView: View {
 
       ToolbarItem(placement: .primaryAction) {
         Button {
-          isShowingCreateHabit = true
+          habitSheet = HabitDraft()
         } label: {
           Label(
             String(localized: "habits.workspace.create_a11y", defaultValue: "Create Habit", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -91,8 +92,11 @@ struct HabitsWorkspaceView: View {
       await store.loadAllHabitStats()
       await store.loadArchivedHabits()
     }
-    .sheet(isPresented: $isShowingCreateHabit) {
-      CreateHabitSheet(store: store, isPresented: $isShowingCreateHabit)
+    .sheet(item: $habitSheet) { draft in
+      CreateHabitSheet(
+        store: store,
+        draft: draft,
+        isPresented: Binding(get: { habitSheet != nil }, set: { if !$0 { habitSheet = nil } }))
     }
   }
 

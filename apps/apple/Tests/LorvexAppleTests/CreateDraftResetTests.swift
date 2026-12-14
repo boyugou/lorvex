@@ -6,35 +6,10 @@ import Testing
 @testable import LorvexMobile
 
 // `beginCreate*Draft()` exists because a create sheet's draft outlives the
-// sheet: an edit that shares the draft (an iOS list or habit edit, the Mac
-// habit inspector's Repeat editor), a cancelled create, or a save (which
-// keeps the fields for the closing sheet) leaves fields behind, and the next
-// create sheet must start clean rather than inherit them.
-
-@MainActor
-@Test
-func appStoreBeginCreateHabitDraftResetsToDefaults() async throws {
-  let store = AppStore(core: try await makeSeededInMemoryCore())
-  await store.refresh()
-  let habit = try #require(store.habits?.habits.first)
-
-  // A cancelled create leaves its name and encouragement behind; the Repeat
-  // editor leaves the habit's rhythm behind.
-  store.draftHabitName = "Abandoned"
-  store.draftHabitCue = "Never mind"
-  store.draftHabitMilestoneTargetText = "30"
-  store.prepareHabitRhythmDraft(for: habit)
-  store.draftHabitCadenceMode = .weekly
-  store.draftHabitWeekdays = [1, 3]
-  store.draftHabitTargetCountText = "4"
-
-  store.beginCreateHabitDraft()
-  #expect(store.draftHabitName.isEmpty)
-  #expect(store.draftHabitCue.isEmpty)
-  #expect(store.draftHabitMilestoneTargetText.isEmpty)
-  #expect(store.draftHabitTargetCountText == "1")
-  #expect(store.draftHabitCadenceMode == .daily)
-}
+// sheet: an edit that shares the draft (an iOS list or habit edit), a
+// cancelled create, or a save (which keeps the fields for the closing sheet)
+// leaves fields behind, and the next create sheet must start clean rather
+// than inherit them.
 
 @MainActor
 @Test

@@ -2,83 +2,42 @@ import Foundation
 import LorvexCore
 
 extension AppStore {
-  var draftHabitTargetCountIsValid: Bool {
-    parsedDraftHabitTargetCount != nil
-  }
-
-  /// Whether an invalid per-day target count should block creating the habit
-  /// in the New Habit sheet or saving the inspector's Repeat editor. The
-  /// target field is shown — and parsed into `target_count` — only for Daily
-  /// and Weekly-specific-days cadences; `timesPerWeek` and `monthly` hide it
-  /// and pin the count to 1, so a stale invalid value there must not silently
-  /// block the save with no visible cause.
-  var draftHabitTargetCountBlocksConfirm: Bool {
-    guard draftHabitCadenceMode != .timesPerWeek, draftHabitCadenceMode != .monthly else {
-      return false
-    }
-    return !draftHabitTargetCountIsValid
-  }
-
-  var parsedDraftHabitTargetCount: Int? {
-    guard let value = LorvexNumberInput.integer(from: draftHabitTargetCountText), value > 0
-    else { return nil }
-    return value
-  }
-
-  /// Reset the shared habit draft to its defaults before presenting the create
-  /// sheet. The habit inspector's Repeat editor loads a saved habit's rhythm
-  /// into the same draft (``prepareHabitRhythmDraft(for:)``), and a create
-  /// leaves its fields for the closing sheet, so a create sheet would
-  /// otherwise inherit that habit's cadence or the last created habit.
-  func beginCreateHabitDraft() {
-    resetHabitDraft()
-  }
-
-  func createDraftHabit() async {
-    // Guard against a double Return/click during the create round-trip (write +
-    // reload), which would otherwise create duplicate habits.
-    guard !draftHabitTargetCountBlocksConfirm, !isCreating else { return }
-    isCreating = true
-    defer { isCreating = false }
-    let reminderTimes = draftHabitReminderTimes
-    let draft = draftHabitCadenceInput()
+  /// Creates the habit `draft` holds and shows the Habits workspace. Returns
+  /// whether it created one: not when the draft was not `.editing`, its
+  /// per-day count blocks the save, or the write failed (the error is then
+  /// in `errorMessage` and the draft is `.editing` again).
+  @discardableResult
+  func createHabit(from draft: HabitDraft) async -> Bool {
+    guard draft.saveState == .editing, !draft.targetCountBlocksConfirm else { return false }
+    draft.saveState = .saving
+    let reminderTimes = draft.reminderTimes
+    let rhythm = draft.cadenceInput()
     guard
       await performCanonicalMutation({
         try await core.createHabit(
-          name: draftHabitName.trimmingCharacters(in: .whitespacesAndNewlines),
-          cue: draftHabitCue.trimmedNilIfEmpty,
-          icon: draftHabitIcon,
-          color: draftHabitColor,
-          targetCount: draft.targetCount,
-          cadence: draft.cadence,
-          milestoneTarget: parsedDraftHabitMilestoneTarget,
+          name: draft.trimmedName,
+          cue: draft.cue.trimmedNilIfEmpty,
+          icon: draft.icon,
+          color: draft.color,
+          targetCount: rhythm.targetCount,
+          cadence: rhythm.cadence,
+          milestoneTarget: draft.parsedMilestoneTarget,
           reminderTimes: reminderTimes
         )
       }) != nil
-    else { return }
+    else {
+      draft.saveState = .editing
+      return false
+    }
 
-    // The draft keeps what the sheet shows while it slides away; the next
-    // create sets it up again (`beginCreateHabitDraft`).
+    draft.saveState = .saved
     selection = .habits
     await reconcileAfterCommittedMutation(source: "macos.habit.create.reconcile") {
       habits = try await core.loadHabits(date: logicalTodayDateString)
     }
     await loadAllHabitStats()
     if !reminderTimes.isEmpty { await rescheduleHabitReminders() }
-  }
-
-  private func resetHabitDraft() {
-    draftHabitName = ""
-    draftHabitCue = ""
-    draftHabitTargetCountText = "1"
-    draftHabitMilestoneTargetText = ""
-    draftHabitCadenceMode = .daily
-    draftHabitWeekdays = [0, 2, 4]
-    draftHabitTimesPerWeek = 3
-    draftHabitDayOfMonth = 1
-    draftHabitIcon = nil
-    draftHabitColor = nil
-    draftHabitReminderTimes = []
+    return true
   }
 
   /// Archived habits (hidden from the active catalog), surfaced by the Habits

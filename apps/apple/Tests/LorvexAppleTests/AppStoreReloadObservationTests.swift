@@ -113,7 +113,6 @@ func reloadingUnchangedHabitsNotifiesNoOne() async throws {
 
   let strip = track { _ = store.habits }
   store.habits = try await store.core.loadHabits(date: date)
-  store.draftHabitName = "Stretch"
   store.habitsStorage.detailReadSerial += 1
   store.habitsStorage.habitStatsByID = [:]
   store.habitNameFocusRequest = "habit-1"

@@ -136,11 +136,13 @@ enum HabitDetailFieldCopy {
 /// editor (``HabitCadenceEditor``) and, for the cadences counted per day, the
 /// check-ins that complete a day.
 ///
-/// It edits a ``HabitDraft`` of its own, made from `habit` as it opens. While
-/// it is open, `preview` holds the habit as the draft would leave it, for the
-/// Repeat row. When it closes with the rhythm changed, it saves the draft to
-/// the habit it was made from (``AppStore/saveHabitRhythm(from:)``) and ends
-/// the preview once the save lands; otherwise it ends the preview at once.
+/// It edits a ``HabitDraft`` of its own, made from `habit` each time it opens,
+/// so a reopen shows the habit as stored now, whatever the popover's content
+/// kept from an earlier opening. While it is open, `preview` holds the habit
+/// as the draft would leave it, for the Repeat row. When it closes with the
+/// rhythm changed, it saves the draft to the habit it was made from
+/// (``AppStore/saveHabitRhythm(from:)``) and ends the preview once the save
+/// lands; otherwise it ends the preview at once.
 private struct HabitRhythmEditor: View {
   let store: AppStore
   let habit: LorvexHabit
@@ -181,6 +183,7 @@ private struct HabitRhythmEditor: View {
     }
     .frame(width: 300, alignment: .leading)
     .onAppear {
+      draft = HabitDraft(rhythmOf: habit)
       initial = current
       preview = previewHabit(current)
     }

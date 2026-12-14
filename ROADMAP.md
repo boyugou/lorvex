@@ -309,15 +309,26 @@ person living with the app, and then a decision.
   Today's rows as it closes the inspector, such as deleting the open task,
   where the column's own animation still animates its width.
 
-  Found while measuring, in the build before the change as well, and open:
+  A click on a task row, a task block on Today's rail, a task in the
+  Calendar's plan rail, a habit card or an event opens its inspector, or
+  closes it when that subject is open. The second click of a double-click
+  does nothing (`InspectorClickGate`), so a double-click leaves the
+  inspector as its first click left it; before, it opened the inspector
+  and closed it again, two whole slides of about 0.6 s together. Return
+  and Space on a focused row are never taken for a second click. The gate
+  uses the system's double-click interval, which a person can lengthen in
+  Accessibility settings. With a longer interval, a click meant to close a
+  subject soon after the click that opened it is taken for the second
+  click of a double-click and does nothing, as it would be anywhere else
+  on that Mac.
 
-  - A double-click on a row opens the inspector and closes it again, each
-    a whole slide, about 0.6 s together, because each click toggles it.
-    Counting the second click of a double-click as part of the first is
-    one rule in seven places: task rows, Today's rail and schedule, the
-    calendar's plan rail, and habit rows.
-  - A closing removes the inspector's content in its first frame, because
-    the selection it draws is already gone, and an empty panel slides out.
+  Found while measuring and open: a closing removes the inspector's
+  content in its first frame, because the selection it draws is already
+  gone, and an empty panel slides out. The task inspector is the live
+  editor of the selection, and its draft is cleared with the selection, so
+  showing it through the slide needs either a read-only copy of the editor
+  built from values or a picture of the panel taken before SwiftUI
+  replaces its content; neither has been built.
 
   A task completed on Today shows done in its row at once, before the
   write returns, and Today's column stays as it stood at the click until

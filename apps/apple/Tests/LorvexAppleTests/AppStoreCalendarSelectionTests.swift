@@ -7,6 +7,9 @@ import Testing
 @MainActor
 private func makeStore(events: [CalendarTimelineEvent]) async throws -> AppStore {
   let store = AppStore(core: try await makeSeededInMemoryCore())
+  // Each toggle in these tests is a click of its own, never the second click
+  // of a double-click.
+  store.inspectorClickGate.interval = { 0 }
   store.calendarTimeline = CalendarTimelineSnapshot(
     from: "2026-06-15", to: "2026-06-21", events: events, truncated: false, nextOffset: nil)
   return store

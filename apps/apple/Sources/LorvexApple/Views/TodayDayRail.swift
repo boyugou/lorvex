@@ -44,11 +44,7 @@ struct TodayDayRail: View {
         },
         requestDeleteEvent: { eventActions?.requestDelete($0) },
         openTask: { task in
-          if store.selectedTaskID == task.id {
-            store.selectedTaskID = nil
-          } else {
-            store.selectOnlyTodayTask(task.id)
-          }
+          store.toggleTaskInspector(task.id) { store.selectOnlyTodayTask(task.id) }
         },
         createAt: { date, minutes, duration in
           // The event sheet belongs to the main window, the only place the

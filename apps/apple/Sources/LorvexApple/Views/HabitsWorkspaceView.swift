@@ -111,9 +111,7 @@ struct HabitsWorkspaceView: View {
           adjust: { delta in Task { await store.adjustHabitCompletion(habit, delta: delta) } },
           reset: { Task { await store.uncompleteHabit(habit) } },
           toggleSkip: { Task { await store.toggleHabitSkip(habit) } },
-          // Re-clicking the open habit collapses its detail (toggle), matching
-          // the inspector's ✕.
-          select: { store.selectedHabitID = store.selectedHabitID == habit.id ? nil : habit.id },
+          select: { store.toggleHabitInspector(habit.id) },
           // A habit is edited in its inspector; Edit opens it with the
           // name ready to type.
           edit: {

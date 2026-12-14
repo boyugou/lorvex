@@ -150,6 +150,9 @@ private final class AppEntityWalk {
     self.sabotage = sabotage
     core = try await makeSeededInMemoryCore()
     store = AppStore(core: core)
+    // Steps run microseconds apart; each toggle is a click of its own, never
+    // the second click of a double-click.
+    store.inspectorClickGate.interval = { 0 }
     rng = SplitMix64(state: seed)
     await store.refresh()
   }

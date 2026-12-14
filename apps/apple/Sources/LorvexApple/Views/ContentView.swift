@@ -231,7 +231,9 @@ struct ContentView: View {
         selectionSurface: .selectedList,
         fallbackTaskID: store.selectedTaskID
       )
-    case .calendar where store.selectedTask != nil:
+    // The ID and not the task: finding the task can read the inspector's
+    // draft, and this view would then be built again on each keystroke there.
+    case .calendar where store.selectedTaskID != nil:
       LorvexTaskCommandContext(store: store, selectionSurface: nil)
     case .calendar, .habits, .reviews, .memory:
       nil

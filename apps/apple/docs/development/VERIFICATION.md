@@ -193,6 +193,10 @@ during the run (`hz`, from the median gap), because the system can offer a
 window fewer frames than its display's fastest rate: a 120 Hz display has
 been seen to give this window 60. The window has to be on screen: a covered
 window draws no frames, and the script fails a run that reports `visible=0`.
+A locked screen covers every window, so a Mac left alone long enough to lock
+cannot be measured. A run on a locked screen does not give usable main-thread
+figures either: with no frames to draw, a sidebar step was reported busy for
+the whole step.
 The numbers are the Mac's own, and they rise when anything else is building
 or testing on the Mac, so compare two builds by running them in turn. A step that awaits the store first
 (`complete`, `capture`) reports a `response_ms` near zero, because the main

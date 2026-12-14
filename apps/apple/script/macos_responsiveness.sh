@@ -23,7 +23,9 @@
 #        worst of each figure over the step's repeats.
 # Keep the window uncovered while it runs: a covered window gets no frames,
 #        which the lines report as visible=0 and the script as a failure. The
-#        main-thread figures stay valid either way.
+#        main-thread figures stay valid for a window that other windows
+#        cover, but not on a locked screen, which covers every window and
+#        whose runs give no usable figures (docs/development/VERIFICATION.md).
 # Env:   LORVEX_JOBS                    compiler jobs (default: 4)
 #        LORVEX_RESPONSIVENESS_BUILD    build folder (default: dist/SwiftPM-LorvexApple-optimized)
 #        LORVEX_RESPONSIVENESS_ARGS     extra launch arguments, e.g. -lorvexSeedStressData

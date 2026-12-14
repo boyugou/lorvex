@@ -124,10 +124,7 @@ struct InspectorClickGateTests {
       isRecurring: false)
     let store = try await makeStore(events: [event])
     store.selection = workspace
-    let toggle = {
-      workspace == .today
-        ? store.toggleTodayEventSelection(event) : store.toggleCalendarEventSelection(event)
-    }
+    let toggle = { store.toggleEventInspector(event) }
     toggle()
     clock.time += 0.2
     toggle()

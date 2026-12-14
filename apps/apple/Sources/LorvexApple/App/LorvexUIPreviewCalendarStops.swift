@@ -51,7 +51,7 @@
             else { return false }
             return end - span.start >= 45
           }) {
-            store.toggleCalendarEventSelection(event)
+            store.toggleEventInspector(event)
             try? await Task.sleep(for: .seconds(1))
           }
         case .search:

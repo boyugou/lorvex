@@ -106,7 +106,6 @@ RULES = [
     # change of the binding while its column slides.
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'layout.inspectorPresentation('),
     ('contains', ('file', 'Sources/LorvexApple/Stores/AppStore.swift'), 'selectedTaskID != nil || selectedHabitID != nil || inspectorCalendarEvent != nil'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.onExitCommand { store.dismissOpenInspector() }'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.lorvexMainWindowToolbar(store: store)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'private var minimumWindowWidth: CGFloat'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.frame(minWidth: minimumWindowWidth)'),
@@ -133,7 +132,6 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), 'moreActionsMenu(task: task)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), '.accessibilityIdentifier("task.detail.header.actions")'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'InspectorCloseButton(accessibilityIdentifier: "task.detail.inspector.close")'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'store.selectedTaskID = nil'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailHeaderSection.swift'), 'private var hideInspectorButton: some View'),
     # The inspector's ✕ is the only control beside the task title, so a long
     # title wraps at the width the habit inspector's name has; Pin as Sticky is

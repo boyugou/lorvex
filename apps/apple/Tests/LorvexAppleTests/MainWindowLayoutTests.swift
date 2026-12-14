@@ -192,7 +192,7 @@ struct MainWindowLayoutTests {
   /// wait never ends by itself.
   private static func slidingLayout(
     screenWidth: CGFloat = 1_728, windowWidth: CGFloat = 1_440, sidebarWidth: CGFloat = 180,
-    waits: Waits? = nil, checks: Waits? = nil
+    waits: LayoutWaits? = nil, checks: LayoutWaits? = nil
   ) -> MainWindowLayout {
     let layout = MainWindowLayout(wait: { duration in
       if let waits = duration == MainWindowLayout.inspectorSlideAllowance ? waits : checks {
@@ -212,7 +212,7 @@ struct MainWindowLayoutTests {
 
   /// A layout whose task inspector has slid in and stands open.
   private static func layoutWithOpenTaskInspector(
-    waits: Waits? = nil, checks: Waits? = nil
+    waits: LayoutWaits? = nil, checks: LayoutWaits? = nil
   ) -> MainWindowLayout {
     let layout = slidingLayout(waits: waits, checks: checks)
     layout.inspectorDidChange(isOpen: true)
@@ -451,7 +451,7 @@ struct MainWindowLayoutTests {
 
   @Test("A slide no frame ends is over after the allowance")
   func slidesEndAfterTheAllowance() async {
-    let waits = Waits()
+    let waits = LayoutWaits()
     let layout = Self.slidingLayout(waits: waits)
     layout.inspectorDidChange(isOpen: true)
     #expect(await waits.started(1))
@@ -468,7 +468,7 @@ struct MainWindowLayoutTests {
 
   @Test("The allowance of a slide that another has replaced ends nothing")
   func aLaterSlideOutlivesAnEarlierAllowance() async {
-    let waits = Waits()
+    let waits = LayoutWaits()
     let layout = Self.layoutWithOpenTaskInspector(waits: waits)
     layout.inspectorDidChange(isOpen: false)
     #expect(await waits.started(2))
@@ -610,7 +610,7 @@ struct MainWindowLayoutTests {
 
   @Test("A view that makes the inspector's binding is updated each time the split view is asked again")
   func makingTheBindingReadsTheCountOfRepeatedRequests() async {
-    let checks = Waits()
+    let checks = LayoutWaits()
     let layout = Self.slidingLayout(checks: checks)
     // A split view that never shows the inspector.
     layout.readWorkspaceSplit = { (Self.frame(workspace: Self.splitWidth), true) }
@@ -780,7 +780,7 @@ struct MainWindowLayoutTests {
 
   @Test("While the inspector slides the layout reads the split view at each interval, and the slide ends on what it reads where no frame was reported")
   func aSlideEndsOnWhatTheLayoutReads() async {
-    let checks = Waits()
+    let checks = LayoutWaits()
     let split = SplitNow(Self.frame(workspace: 900, inspector: 358, end: 492))
     let layout = Self.slidingLayout(checks: checks)
     layout.readWorkspaceSplit = { split.read }
@@ -802,7 +802,7 @@ struct MainWindowLayoutTests {
 
   @Test("A split view that has not begun to hide the inspector is asked again at each interval, until it has")
   func aSplitViewThatDoesNotFollowIsAskedAgain() async {
-    let checks = Waits()
+    let checks = LayoutWaits()
     let split = SplitNow(Self.frame(workspace: Self.besideTask, inspector: 492, end: 492))
     let layout = Self.layoutWithOpenTaskInspector(checks: checks)
     layout.readWorkspaceSplit = { split.read }
@@ -844,7 +844,7 @@ struct MainWindowLayoutTests {
 
   @Test("Where the width a closing began at was not read, a narrower column shows nothing, and the split view counting the inspector as hidden tells that it follows")
   func aClosingWhoseFirstWidthWasNotReadGoesByTheSplitViewsCount() async {
-    let checks = Waits()
+    let checks = LayoutWaits()
     let layout = Self.layoutWithOpenTaskInspector(checks: checks)
     layout.inspectorDidChange(isOpen: false)
     // Read only from now on.
@@ -863,7 +863,7 @@ struct MainWindowLayoutTests {
 
   @Test("A split view that has not begun to show the inspector is asked again, and one that shows its column is not")
   func aSplitViewThatDoesNotShowTheInspectorIsAskedAgain() async {
-    let checks = Waits()
+    let checks = LayoutWaits()
     let split = SplitNow(Self.frame(workspace: Self.splitWidth))
     let layout = Self.slidingLayout(checks: checks)
     layout.readWorkspaceSplit = { split.read }
@@ -882,7 +882,7 @@ struct MainWindowLayoutTests {
 
   @Test("Nothing is read or asked without a split view to read, nor once the slide is over")
   func nothingIsAskedWithoutASplitViewOrAfterTheSlide() async {
-    let checks = Waits()
+    let checks = LayoutWaits()
     let unread = Self.slidingLayout(checks: checks)
     unread.inspectorDidChange(isOpen: true)
     #expect(await checks.started(1))
@@ -971,43 +971,4 @@ private final class SplitNow {
   }
 
   var read: (layout: MainWindowLayout.WorkspaceSplitLayout, showsTask: Bool)? { (layout, true) }
-}
-
-/// Stands in for one of the layout's waits: each wait goes on until the test
-/// ends it.
-@MainActor
-private final class Waits {
-  private var waiters: [CheckedContinuation<Void, Never>] = []
-  private var ended = 0
-  private var returned = 0
-
-  /// Suspends until the test ends this wait.
-  func wait() async {
-    await withCheckedContinuation { waiters.append($0) }
-    returned += 1
-  }
-
-  /// Whether `count` waits are going, polled for up to two seconds.
-  func started(_ count: Int) async -> Bool {
-    for _ in 0..<100 {
-      if waiters.count == count { return true }
-      try? await Task.sleep(for: .milliseconds(20))
-    }
-    return false
-  }
-
-  /// Ends the earliest wait still going, and returns once the code that
-  /// waited has run on from it; false if it has not within two seconds.
-  func endNext() async -> Bool {
-    guard !waiters.isEmpty else { return false }
-    waiters.removeFirst().resume()
-    ended += 1
-    for _ in 0..<400 {
-      // The wait returns and its caller runs on in one turn of the main
-      // actor, so a turn that sees the wait returned comes after both.
-      if returned == ended { return true }
-      try? await Task.sleep(for: .milliseconds(5))
-    }
-    return false
-  }
 }

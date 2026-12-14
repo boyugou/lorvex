@@ -159,7 +159,7 @@
             try? await Task.sleep(for: .seconds(0.5))
             // An event opened from the schedule, in the inspector.
             if let event = store.todayScheduleEvents.last(where: { !$0.allDay }) {
-              store.toggleTodayEventSelection(event)
+              store.toggleEventInspector(event)
               try? await Task.sleep(for: .seconds(2))
               await emitStop("today-event")
               store.clearSelectedCalendarEvent()

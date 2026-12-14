@@ -350,6 +350,7 @@ extension AppStore {
   func selectOnlyTaskInWorkspace(_ id: LorvexTask.ID) {
     taskWorkspaceStorage.selectedTaskIDs = [id]
     selectedTaskID = id
+    inspectorDidOpen(.task(id))
   }
 
   func toggleTaskWorkspaceBatchSelection(_ id: LorvexTask.ID) {

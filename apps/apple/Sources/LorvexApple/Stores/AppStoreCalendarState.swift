@@ -43,8 +43,11 @@ extension AppStore {
     if selectedTaskID != nil, selection == .today || selection == .calendar {
       selectedTaskID = nil
     }
+    let moved = calendarStorage.selectedCalendarEventID != event.id
     calendarStorage.selectedCalendarEventID = event.id
     calendarStorage.selectedCalendarEventReference = event
+    if moved { inspectorSelectionDidMove() }
+    inspectorDidOpen(.event(event.id))
     adoptSelectedCalendarOccurrence()
   }
 
@@ -76,19 +79,6 @@ extension AppStore {
     return reference.isSameEvent(as: event)
   }
 
-  /// Toggle the inspector for `event`: re-tapping the open event collapses it,
-  /// matching the inspector's ✕, and the second click of a double-click does
-  /// nothing (``InspectorClickGate``). Backs the event-block tap.
-  func toggleCalendarEventSelection(_ event: CalendarTimelineEvent) {
-    let isOpen = event.containsDisplayCopy(id: calendarStorage.selectedCalendarEventID)
-    guard inspectorClickGate.admits(.event(event.id), isOpen: isOpen) else { return }
-    if isOpen {
-      clearSelectedCalendarEvent()
-    } else {
-      selectCalendarEvent(event)
-    }
-  }
-
   /// Close the calendar detail inspector.
   func clearSelectedCalendarEvent() {
     calendarStorage.selectedCalendarEventID = nil
@@ -100,20 +90,6 @@ extension AppStore {
     case .today, .calendar: selectedCalendarEvent
     default: nil
     }
-  }
-
-  /// Opens `event` in Today's inspector, or closes it when it is already
-  /// open, as re-clicking an open task row does; the second click of a
-  /// double-click does nothing (``InspectorClickGate``). The inspector shows
-  /// one subject, so an open task closes first.
-  func toggleTodayEventSelection(_ event: CalendarTimelineEvent) {
-    let isOpen = event.containsDisplayCopy(id: calendarStorage.selectedCalendarEventID)
-    guard inspectorClickGate.admits(.event(event.id), isOpen: isOpen) else { return }
-    if isOpen {
-      clearSelectedCalendarEvent()
-      return
-    }
-    selectCalendarEvent(event)
   }
 
   /// Shows the main window's Today with `event`'s detail open in the

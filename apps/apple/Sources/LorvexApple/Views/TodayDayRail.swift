@@ -35,7 +35,7 @@ struct TodayDayRail: View {
         store: store,
         weekStart: today,
         visibleDayCount: 1,
-        selectEvent: { store.toggleTodayEventSelection($0) },
+        selectEvent: { store.toggleEventInspector($0) },
         editEvent: { event in
           guard let eventActions else { return }
           // The inspector shows one subject, so an open task closes first.

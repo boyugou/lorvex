@@ -46,7 +46,7 @@ struct TodayWorkActionLine: View {
       Button {
         // Resolve the occurrence again at click time in case the day changed.
         if let event = store.todayScheduleEvents.first(where: { $0.id == upcoming.id && $0.occurrenceState != .cancelled }) {
-          store.toggleTodayEventSelection(event)
+          store.toggleEventInspector(event)
         }
       } label: {
         HStack(spacing: LorvexDesign.Spacing.xs) {

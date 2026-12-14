@@ -80,7 +80,7 @@ struct TodayScheduleSection: View {
         timeLabel: Self.eventTimeLabel(row),
         isPast: row.isPast,
         isSelected: event.containsDisplayCopy(id: store.selectedCalendarEventID),
-        open: { store.toggleTodayEventSelection(event) }
+        open: { store.toggleEventInspector(event) }
       )
       // The arrow keys scroll to a row by the id of the task or event it shows.
       .id(event.id)

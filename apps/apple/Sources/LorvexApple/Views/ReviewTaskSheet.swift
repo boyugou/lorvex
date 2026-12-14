@@ -59,8 +59,13 @@ struct ReviewTaskSheet: View {
       closing = true
       Task {
         await store.waitForLeftBehindDraftWrites()
-        if store.selectedTaskID == nil && store.errorMessage == nil { closeEditor() }
-        closing = false
+        // A sheet that closes keeps its spinner while it slides away; one that
+        // stays (a task reopened meanwhile, or an error to read) shows its content.
+        if store.selectedTaskID == nil && store.errorMessage == nil {
+          closeEditor()
+        } else {
+          closing = false
+        }
       }
     }
     .onExitCommand {

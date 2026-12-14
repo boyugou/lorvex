@@ -22,7 +22,6 @@ extension MobileStore {
         scope: scope.rawValue,
         updates: scopedUpdatesFromDraft(for: event)
       )
-      calendarDraft = MobileCalendarDraft(now: now)
       await reloadCalendarWindowAfterMutation()
       return true
     } catch {

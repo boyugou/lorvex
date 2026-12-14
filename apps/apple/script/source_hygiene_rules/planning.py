@@ -361,8 +361,6 @@ RULES = [
     ('file_missing', 'Sources/LorvexApple/Views/EditHabitSheet.swift'),
     ('contains', ('file', 'Sources/LorvexApple/Views/CreateListSheet.swift'), 'idPrefix: "createList"'),
     ('contains', ('file', 'Sources/LorvexApple/Views/EditListSheet.swift'), 'idPrefix: "editList"'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/CreateListSheet.swift'), 'store.isCreating\n          || store.draftListName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/EditListSheet.swift'), 'store.isCreating\n          || store.draftListName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty'),
     ('absent', ('file', 'Sources/LorvexApple/Views/ListFormFields.swift'), 'DraftSheetPanel('),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitFormFields.swift'), '.accessibilityIdentifier("\\(idPrefix).cue")'),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitFormFields.swift'), '.accessibilityIdentifier("\\(idPrefix).targetCount")'),

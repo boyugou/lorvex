@@ -116,7 +116,8 @@ func mobileStoreCreatesListAndOpensItsScreen() async throws {
   // The catalog already holds the list when its screen opens, so the route
   // never reads it as missing.
   #expect(store.tasksRoutePath == [.tasksScope(.list(list.id))])
-  #expect(store.listDraft == MobileListDraft())
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.listDraft.name == "  Mobile Writing  ")
   #expect(store.errorMessage == nil)
   #expect(store.isCreatingList == false)
 }
@@ -139,7 +140,8 @@ func mobileStoreUpdatesListThroughCore() async throws {
   #expect(updated)
   #expect(reloaded.name == "Native Apple Work")
   #expect(reloaded.description == "Focused Swift surfaces")
-  #expect(store.listDraft == MobileListDraft())
+  // The draft keeps what the closing sheet shows; the next sheet sets it up again.
+  #expect(store.listDraft.name == "  Native Apple Work  ")
   #expect(store.errorMessage == nil)
   #expect(store.isUpdatingList == false)
 }

@@ -28,6 +28,9 @@ extension MobileStore {
     memoryContentDraft = ""
   }
 
+  /// Saves the shared new-entry draft and selects the saved entry. The draft
+  /// keeps its text, which the composer shows while it slides away; the
+  /// composer's presenter clears it once the sheet is gone.
   @discardableResult
   public func saveMemoryDraft() async -> Bool {
     guard canSaveMemoryDraft else { return false }
@@ -54,7 +57,6 @@ extension MobileStore {
       // ordered by key, so `entries.first` would jump the detail pane to the
       // alphabetically-first entry instead of the one the user wrote.
       selectedMemoryKey = saved.id
-      clearMemoryDraft()
       feedbackProvider.playFeedback(.contentSaved)
       return true
     } catch {

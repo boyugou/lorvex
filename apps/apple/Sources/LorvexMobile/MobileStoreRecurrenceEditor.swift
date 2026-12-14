@@ -10,6 +10,10 @@ struct MobileStoreRecurrenceEditor: View {
   @Bindable var store: MobileStore
   let isSaving: Bool
   let dismiss: () -> Void
+  /// The task as it stood when Save was tapped, kept once the save succeeds.
+  /// The footer reads it from then on, so it keeps naming the rule it named
+  /// while the sheet slides away, and Save stays disabled.
+  @State private var savingTask: LorvexTask?
 
   var body: some View {
     NavigationStack {
@@ -21,14 +25,14 @@ struct MobileStoreRecurrenceEditor: View {
               table: "Localizable", bundle: MobileL10n.bundle), isOn: $store.taskDetailHasRecurrence
           )
         } footer: {
-          if let recurrence = store.selectedTask?.recurrence {
+          if let recurrence = shownTask?.recurrence {
             Text(
               String(
                 format: String(
                   localized: "recurrence.currently", defaultValue: "Currently %@",
                   table: "Localizable", bundle: MobileL10n.bundle),
                 recurrence.localizedDisplaySummary(
-                  exceptions: store.selectedTask?.recurrenceExceptions ?? [],
+                  exceptions: shownTask?.recurrenceExceptions ?? [],
                   anchorDay: anchorDay)))
           }
         }
@@ -113,18 +117,23 @@ struct MobileStoreRecurrenceEditor: View {
                 bundle: MobileL10n.bundle)
           ) {
             Task {
+              savingTask = store.selectedTask
               if await store.saveSelectedTaskRecurrence() {
                 dismiss()
+              } else {
+                savingTask = nil
               }
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(isSaving || !store.taskDetailRecurrenceCanSave)
+          .disabled(isSaving || savingTask != nil || !store.taskDetailRecurrenceCanSave)
         }
       }
     }
     .interactiveDismissDisabled(store.taskDetailRecurrenceDraft.hasChanges)
   }
+
+  private var shownTask: LorvexTask? { savingTask ?? store.selectedTask }
 
   private var frequencyBinding: Binding<TaskRecurrenceRule.Frequency> {
     Binding(

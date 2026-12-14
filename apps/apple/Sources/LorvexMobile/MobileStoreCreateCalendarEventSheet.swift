@@ -8,6 +8,9 @@ struct MobileStoreCreateCalendarEventSheet: View {
   /// The draft the sheet opened with, which its opener seeded with a day and
   /// time; the sheet refuses a swipe-down while the draft differs from it.
   @State private var openingDraft: MobileCalendarDraft
+  /// Set when the save succeeds, so the sheet keeps its spinner and its
+  /// disabled button while it slides away instead of offering a second save.
+  @State private var saved = false
 
   private enum Field {
     case title
@@ -90,7 +93,7 @@ struct MobileStoreCreateCalendarEventSheet: View {
           Button {
             submit()
           } label: {
-            if store.isMutatingCalendarEvent {
+            if store.isMutatingCalendarEvent || saved {
               ProgressView().tint(.white)
             } else {
               Text(
@@ -100,7 +103,7 @@ struct MobileStoreCreateCalendarEventSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!store.canCreateCalendarDraft)
+          .disabled(!store.canCreateCalendarDraft || saved)
           .accessibilityIdentifier("mobileCreateCalendarEvent.confirm")
         }
       }
@@ -111,9 +114,11 @@ struct MobileStoreCreateCalendarEventSheet: View {
   }
 
   private func submit() {
+    guard !saved else { return }
     Task {
       let created = await store.createDraftCalendarEvent()
       if created {
+        saved = true
         isPresented = false
       }
     }

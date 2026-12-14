@@ -77,11 +77,17 @@ struct MobileTodayTaskPicker: View {
   @State private var tasks: [LorvexTask] = []
   @State private var nextOffset: Int?
   @State private var loading = true
+  /// True while a chosen task is being added, and for good once it was: the
+  /// picker then keeps its rows as they are while it slides away, rather than
+  /// reloading them for the change the add made.
   @State private var saving = false
 
+  /// What the results load for. `saving` is part of it so a failed add,
+  /// which turns it off, loads whatever changed while it ran.
   private struct Search: Equatable {
     let text: String
     let revision: UInt64
+    let saving: Bool
   }
 
   var body: some View {
@@ -92,8 +98,11 @@ struct MobileTodayTaskPicker: View {
             guard !saving else { return }
             saving = true
             Task {
-              if await store.addExistingTaskToToday(task, on: day) { dismiss() }
-              saving = false
+              if await store.addExistingTaskToToday(task, on: day) {
+                dismiss()
+              } else {
+                saving = false
+              }
             }
           } label: {
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
@@ -126,7 +135,10 @@ struct MobileTodayTaskPicker: View {
           Button(MobileTodayCalmCopy.cancel) { dismiss() }
         }
       }
-      .task(id: Search(text: text, revision: store.taskWorkspaceRevision)) { await load(offset: 0) }
+      .task(id: Search(text: text, revision: store.taskWorkspaceRevision, saving: saving)) {
+        guard !saving else { return }
+        await load(offset: 0)
+      }
       .onChange(of: store.logicalTodayString) { dismiss() }
     }
     .mobileCompactEditorSheetPresentation()

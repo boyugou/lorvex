@@ -7,8 +7,9 @@ import Testing
 
 // `beginCreate*Draft()` exists because a create sheet's draft outlives the
 // sheet: an edit that shares the draft (a list edit, an iOS habit edit, the
-// Mac habit inspector's Repeat editor) or a cancelled create leaves fields
-// behind, and the next create sheet must start clean rather than inherit them.
+// Mac habit inspector's Repeat editor), a cancelled create, or a save (which
+// keeps the fields for the closing sheet) leaves fields behind, and the next
+// create sheet must start clean rather than inherit them.
 
 @MainActor
 @Test

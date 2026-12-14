@@ -19,6 +19,11 @@ struct MobileReviewTomorrowPlan: View {
   @State private var loadedAgenda: LorvexAgendaDay?
   @State private var loading = true
 
+  private struct ForecastLoad: Equatable {
+    let key: DayReviewReadKey
+    let saving: Bool
+  }
+
   init(store: MobileStore, dayKey: String, tasks: [ReviewTaskSummary], todayRemaining: Int? = nil, suggestedIDs: Set<String>? = nil, move: @escaping ReviewTomorrowSubmission.Move) {
     self.store = store
     self.dayKey = dayKey
@@ -119,7 +124,13 @@ struct MobileReviewTomorrowPlan: View {
             .accessibilityIdentifier("review.plan.cancel")
         }
       }
-      .task(id: store.dayReviewReadKey) { await load() }
+      .task(id: ForecastLoad(key: store.dayReviewReadKey, saving: submission.isSaving)) {
+        // The move's own write changes the key; a closing sheet keeps the
+        // forecast it showed rather than reloading it with the moved tasks.
+        // A failed move turns `saving` off, which loads what changed meanwhile.
+        guard !submission.isSaving else { return }
+        await load()
+      }
     }
     .disabled(submission.isSaving)
     .interactiveDismissDisabled(submission.isSaving)

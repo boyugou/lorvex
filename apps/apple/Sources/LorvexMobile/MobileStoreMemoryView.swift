@@ -82,7 +82,7 @@ public struct MobileStoreMemoryView: View {
     .sheet(item: $editingEntry) { entry in
       MobileStoreMemoryEditorSheet(store: store, entry: entry)
     }
-    .sheet(isPresented: $isComposingMemory) {
+    .sheet(isPresented: $isComposingMemory, onDismiss: store.clearMemoryDraft) {
       MobileStoreMemoryComposerSheet(store: store)
     }
     #if DEBUG

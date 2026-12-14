@@ -6,6 +6,9 @@ import SwiftUI
 struct CreateHabitSheet: View {
   @Bindable var store: AppStore
   @Binding var isPresented: Bool
+  /// Set when the save succeeds, so the sheet stays disabled while it slides
+  /// away instead of offering a second save.
+  @State private var saved = false
 
   var body: some View {
     CreationSheetLayout(
@@ -24,11 +27,12 @@ struct CreateHabitSheet: View {
           table: "Localizable",
           bundle: LorvexL10n.bundle),
         isConfirmDisabled: store.draftHabitName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-          || store.draftHabitTargetCountBlocksConfirm || store.isCreating,
+          || store.draftHabitTargetCountBlocksConfirm || store.isCreating || saved,
         cancel: { isPresented = false },
         confirm: {
           Task {
             if await store.finishesWithoutError({ await store.createDraftHabit() }) {
+              saved = true
               isPresented = false
             }
           }

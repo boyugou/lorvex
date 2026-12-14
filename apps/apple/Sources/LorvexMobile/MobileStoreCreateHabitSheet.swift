@@ -3,6 +3,9 @@ import SwiftUI
 struct MobileStoreCreateHabitSheet: View {
   @Bindable var store: MobileStore
   @Binding var isPresented: Bool
+  /// Set when the save succeeds, so the sheet keeps its spinner and its
+  /// disabled button while it slides away instead of offering a second save.
+  @State private var saved = false
 
   var body: some View {
     NavigationStack {
@@ -33,14 +36,14 @@ struct MobileStoreCreateHabitSheet: View {
           Button {
             submit()
           } label: {
-            if store.isCreatingHabit {
+            if store.isCreatingHabit || saved {
               ProgressView().tint(.white)
             } else {
               Text(String(localized: "common.create", defaultValue: "Create", table: "Localizable", bundle: MobileL10n.bundle))
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!store.canCreateHabitDraft)
+          .disabled(!store.canCreateHabitDraft || saved)
           .accessibilityIdentifier("mobileCreateHabit.confirm")
         }
       }
@@ -52,9 +55,11 @@ struct MobileStoreCreateHabitSheet: View {
   }
 
   private func submit() {
+    guard !saved else { return }
     Task {
       let created = await store.createDraftHabit()
       if created {
+        saved = true
         isPresented = false
       }
     }

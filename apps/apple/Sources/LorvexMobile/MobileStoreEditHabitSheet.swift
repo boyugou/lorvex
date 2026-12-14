@@ -5,6 +5,9 @@ struct MobileStoreEditHabitSheet: View {
   let habit: LorvexHabit
   @Bindable var store: MobileStore
   @Binding var isPresented: Bool
+  /// Set when the save succeeds, so the sheet keeps its spinner and its
+  /// disabled button while it slides away instead of offering a second save.
+  @State private var saved = false
 
   var body: some View {
     NavigationStack {
@@ -35,14 +38,14 @@ struct MobileStoreEditHabitSheet: View {
           Button {
             submit()
           } label: {
-            if store.isUpdatingHabit {
+            if store.isUpdatingHabit || saved {
               ProgressView().tint(.white)
             } else {
               Text(String(localized: "common.save", defaultValue: "Save", table: "Localizable", bundle: MobileL10n.bundle))
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!store.canUpdateHabitDraft)
+          .disabled(!store.canUpdateHabitDraft || saved)
           .accessibilityIdentifier("mobileEditHabit.confirm")
         }
       }
@@ -53,9 +56,11 @@ struct MobileStoreEditHabitSheet: View {
   }
 
   private func submit() {
+    guard !saved else { return }
     Task {
       let updated = await store.updateHabit(habit)
       if updated {
+        saved = true
         isPresented = false
       }
     }

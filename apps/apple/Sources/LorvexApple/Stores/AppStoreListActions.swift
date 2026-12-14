@@ -17,8 +17,8 @@ extension AppStore {
 
   /// Reset the shared list draft to empty before presenting the create sheet.
   /// The draft fields are reused by the edit flow (``prepareListDraft(for:)``),
-  /// so a create sheet opened after an edit would otherwise inherit the edited
-  /// list's name and description.
+  /// and a save leaves them for the closing sheet, so a create sheet would
+  /// otherwise inherit the last edited or saved list's name and description.
   func beginCreateListDraft() {
     resetListDraft()
   }
@@ -41,10 +41,11 @@ extension AppStore {
       })
     else { return nil }
 
-    // The create is durable at this point. Close the draft and preserve the new
-    // identity even if a derived list/detail reload fails afterward.
+    // The create is durable at this point. Preserve the new identity even if a
+    // derived list/detail reload fails afterward. The draft keeps what the
+    // sheet shows while it slides away; the next create or edit sets it up
+    // again (`beginCreateListDraft`, `prepareListDraft`).
     selectedListID = list.id
-    resetListDraft()
     await reconcileAfterCommittedMutation(source: "macos.list.create.reconcile") {
       lists = try await core.loadLists()
       try await loadSelectedListDetail()
@@ -78,7 +79,6 @@ extension AppStore {
       lists = try await core.loadLists()
       selectedListID = list.id
       try await loadSelectedListDetail()
-      resetListDraft()
     }
   }
 

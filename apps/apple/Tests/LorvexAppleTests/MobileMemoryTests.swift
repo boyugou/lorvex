@@ -25,6 +25,9 @@ func mobileStoreLoadsAndWritesMemoryThroughCore() async throws {
   #expect(saved)
   #expect(entry.content == "Mobile review owns quick memory edits.")
   #expect(reloaded.entries.contains { $0.key == "mobile_context" })
+  // The draft keeps what the closing composer shows until its presenter clears it.
+  #expect(store.memoryKeyDraft == "mobile_context")
+  store.clearMemoryDraft()
   #expect(store.memoryKeyDraft == "")
   #expect(store.memoryContentDraft == "")
   #expect(store.errorMessage == nil)
@@ -49,6 +52,8 @@ func mobileStoreRenamesEditedMemoryInsteadOfDuplicatingKey() async throws {
   #expect(entries.contains { $0.key == "new_laptop_mobile" })
   #expect(!entries.contains { $0.key == "new_laptop" })
   #expect(store.selectedMemoryKey == "new_laptop_mobile")
+  #expect(store.memoryKeyDraft == "new_laptop_mobile")
+  store.clearMemoryDraft()
   #expect(store.memoryEditingKey == nil)
   #expect(store.memoryKeyDraft == "")
   #expect(store.memoryContentDraft == "")

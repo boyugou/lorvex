@@ -109,7 +109,9 @@ func appStoreCreateDraftHabitArmsCreateTimeReminders() async throws {
   let policies = try await core.getHabitReminderPolicies(id: created.id)
   #expect(Set(policies.map(\.reminderTime)) == ["07:00", "21:30"])
   #expect(policies.allSatisfy { $0.enabled })
-  // A successful create clears the shared draft, including its reminder times.
+  // The draft keeps what the closing sheet shows; the next create starts clean.
+  #expect(store.draftHabitReminderTimes == ["07:00", "21:30"])
+  store.beginCreateHabitDraft()
   #expect(store.draftHabitReminderTimes.isEmpty)
 }
 

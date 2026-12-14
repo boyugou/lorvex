@@ -102,6 +102,7 @@ struct LorvexMobileApp: App {
         #if DEBUG
           #if os(iOS)
             DebugLaunchOrientation.applyIfRequested()
+            DebugSlowAnimations.applyIfRequested()
           #endif
           // iOS 27 reports a foreground launch as backgrounded until its scene
           // connects, so the store starts suspended and resumes as the scene

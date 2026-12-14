@@ -5,6 +5,9 @@ struct MobileStoreEditListSheet: View {
   let list: LorvexList
   @Bindable var store: MobileStore
   @Binding var isPresented: Bool
+  /// Set when the save succeeds, so the sheet keeps its spinner and its
+  /// disabled button while it slides away instead of offering a second save.
+  @State private var saved = false
 
   var body: some View {
     NavigationStack {
@@ -34,7 +37,7 @@ struct MobileStoreEditListSheet: View {
           Button {
             submit()
           } label: {
-            if store.isUpdatingList {
+            if store.isUpdatingList || saved {
               ProgressView().tint(.white)
             } else {
               Text(
@@ -44,7 +47,7 @@ struct MobileStoreEditListSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!store.canUpdateListDraft)
+          .disabled(!store.canUpdateListDraft || saved)
           .accessibilityIdentifier("mobileEditList.confirm")
         }
       }
@@ -55,9 +58,11 @@ struct MobileStoreEditListSheet: View {
   }
 
   private func submit() {
+    guard !saved else { return }
     Task {
       let updated = await store.updateList(list)
       if updated {
+        saved = true
         isPresented = false
       }
     }

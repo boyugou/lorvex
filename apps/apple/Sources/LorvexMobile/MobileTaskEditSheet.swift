@@ -7,11 +7,15 @@ struct MobileTaskEditSheet: View {
   let tagSuggestions: [String]
   let searchDependencyCandidates: (String, Set<LorvexTask.ID>) async -> [LorvexTask]
   let resolveDependencyTasks: ([LorvexTask.ID]) async -> [LorvexTask]
-  let save: () async -> Void
+  /// Saves the draft; true when it saved and the sheet is closing.
+  let save: () async -> Bool
   let cancel: () -> Void
   @FocusState private var focusedField: Field?
   /// A tag typed into the tag field but not yet added with Return.
   @State private var pendingTag = ""
+  /// Set when the save succeeds, so the sheet keeps its spinner and its
+  /// disabled button while it slides away instead of offering a second save.
+  @State private var saved = false
 
   private enum Field {
     case title
@@ -168,7 +172,7 @@ struct MobileTaskEditSheet: View {
           Button {
             Task { await commitPendingTagAndSave() }
           } label: {
-            if isSaving {
+            if isSaving || saved {
               ProgressView().tint(.white)
             } else {
               Text(
@@ -178,7 +182,7 @@ struct MobileTaskEditSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
-          .disabled(!draft.canSave || isSaving)
+          .disabled(!draft.canSave || isSaving || saved)
         }
       }
     }
@@ -219,7 +223,7 @@ struct MobileTaskEditSheet: View {
       draft.tags = MobileTagTokenField.merging(pendingTag, into: draft.tags)
       pendingTag = ""
     }
-    await save()
+    saved = await save()
   }
 
   /// One schedulable-date row: a toggle that reveals a day `DatePicker` when on.

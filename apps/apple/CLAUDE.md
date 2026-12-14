@@ -305,6 +305,11 @@ implementation or fetching another file.
    refactor; a pinned line breaks on every reword. When a refactor meets a pin
    that only restates the implementation, delete the pin instead of rewording
    it.
+8. **Fix the whole class, or file it.** When a bug's cause can recur
+   elsewhere, search both apps for every instance and fix them in the same
+   change. An instance left unfixed, and any defect noticed along the way,
+   even one unrelated to the change, gets a GitHub issue with what is known.
+   A known problem never lives only in a PR's out-of-scope note or a chat.
 
 ### Before Starting Work
 

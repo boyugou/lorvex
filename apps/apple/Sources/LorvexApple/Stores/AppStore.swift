@@ -72,6 +72,7 @@ final class AppStore {
   /// could wedge the pane open on a deleted item).
   var selectedHabitID: LorvexHabit.ID? {
     didSet {
+      if selectedHabitID != oldValue { inspectorSelectionDidMove() }
       if selectedHabitID != nil, selectedTaskID != nil {
         selectedTaskID = nil
       }
@@ -84,6 +85,7 @@ final class AppStore {
       // that fill it for the next task; unsaved edits to the task being left
       // are handed to the store first.
       if selectedTaskID != oldValue {
+        inspectorSelectionDidMove()
         saveTaskDraftLeftBehind(for: oldValue)
       }
       if selectedTaskID == nil {

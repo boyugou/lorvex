@@ -39,6 +39,12 @@ struct InspectorSplitObserver: NSViewRepresentable {
           return (layout, self.showsTask())
         }
         layoutState?.endEditingInInspector = { [weak self] in self?.endEditingInInspector() }
+        layoutState?.eventIsInAnotherWindow = { [weak self] in
+          guard let window = self?.window, let eventWindow = NSApp.currentEvent?.window else {
+            return false
+          }
+          return eventWindow !== window
+        }
       }
     }
     var showsTask: @MainActor () -> Bool = { false }

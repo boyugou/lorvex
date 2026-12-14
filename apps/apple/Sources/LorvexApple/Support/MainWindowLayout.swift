@@ -202,6 +202,17 @@ final class MainWindowLayout {
   /// where there is no split view to look in.
   @ObservationIgnored var endEditingInInspector: (@MainActor () -> Void)?
 
+  /// Whether the event being handled, such as the click or key press that
+  /// asks for a close, belongs to another window than the inspector's; nil
+  /// where there is no window to compare with.
+  @ObservationIgnored var eventIsInAnotherWindow: (@MainActor () -> Bool)?
+
+  /// Whether the inspector is on its way out: held closed for a close the
+  /// person asked for, or sliding out. What it shows then takes no clicks.
+  var inspectorIsLeaving: Bool {
+    inspectorSubjectClosing != nil || (inspectorSlide != nil && !inspectorIsOpen)
+  }
+
   /// Closes the inspector on `subject` the way the person closes it: with
   /// its close button, Escape, or a second click on the subject. The
   /// inspector slides out still showing `subject`, and `close`, which clears
@@ -209,17 +220,21 @@ final class MainWindowLayout {
   /// the inspector stops being edited at once, so no keystroke lands in a
   /// panel on its way out.
   ///
-  /// Only an inspector that stands open (``inspectorStandsOpen``) closes
-  /// this way. For any other the call runs nothing and returns false, and
-  /// the caller clears the selection at once. A request while a close is
-  /// pending takes that close's place, so the selection cleared at the end
-  /// is the one the person closed last, and returns true. Should no slide
-  /// out begin, as in a window that draws nothing, `close` runs after
+  /// Only an inspector that stands open (``inspectorStandsOpen``), closed
+  /// from its own window, closes this way. For any other the call runs
+  /// nothing and returns false, and the caller clears the selection at
+  /// once: a close asked for in another window that shares the selection
+  /// does not wait for this one. A request while a close is pending takes
+  /// that close's place, so the selection cleared at the end is the one the
+  /// person closed last, and returns true. Should no slide out begin, as in
+  /// a window that draws nothing, `close` runs after
   /// ``inspectorSlideAllowance``.
   func closeInspectorAfterSlide(
     on subject: InspectorSubject, close: @escaping @MainActor () -> Void
   ) -> Bool {
-    guard inspectorSubjectClosing != nil || inspectorStandsOpen else { return false }
+    guard eventIsInAnotherWindow?() != true,
+      inspectorSubjectClosing != nil || inspectorStandsOpen
+    else { return false }
     if inspectorSubjectClosing != subject { inspectorSubjectClosing = subject }
     closeAfterSlide = close
     endEditingInInspector?()
@@ -234,7 +249,7 @@ final class MainWindowLayout {
   }
 
   /// Gives up the close pending on the inspector: the selection stays, and
-  /// the inspector opens again once its slide out is over.
+  /// the inspector opens on it again once its slide out is over.
   func cancelInspectorClose() {
     guard inspectorSubjectClosing != nil else { return }
     closeAfterSlide = nil
@@ -681,11 +696,12 @@ final class MainWindowLayout {
     }
   }
 
-  /// Ends the slide in progress. The end of a slide out runs the close the
-  /// person asked for (``closeInspectorAfterSlide(on:close:)``).
+  /// Ends the slide in progress, and runs a close the person asked for
+  /// (``closeInspectorAfterSlide(on:close:)``), which waits for nothing
+  /// more once a slide is over.
   private func endSlide() {
     inspectorSlide = nil
-    if !inspectorIsOpen { finishClose() }
+    finishClose()
   }
 
   /// Whether the split view laid out as `split` has begun `slide`.

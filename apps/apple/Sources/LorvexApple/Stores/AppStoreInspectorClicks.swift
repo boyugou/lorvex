@@ -9,7 +9,9 @@ import LorvexCore
 /// A close the person makes slides the inspector out still showing its
 /// subject, and the selection clears once it is out
 /// (``MainWindowLayout/closeInspectorAfterSlide(on:close:)``). Until then the
-/// subject counts as closed here: a click on it keeps it open.
+/// subject counts as closed here: a click on it keeps it open. A selection
+/// that moves to another subject in the meantime gives up the close
+/// (``inspectorSelectionDidMove()``), so what the person selected stays.
 extension AppStore {
   /// What the main window's inspector shows, from the selection: the task,
   /// the habit, or the event selected on Today or Calendar; nil when it
@@ -45,15 +47,24 @@ extension AppStore {
     return true
   }
 
+  /// Gives up a close the person asked for, because the selection has moved
+  /// to another subject: that subject is theirs, and the inspector opens on
+  /// it once its slide out is over. The selection's observers call this when
+  /// its value changes; a save that writes back the value it has does not.
+  func inspectorSelectionDidMove() {
+    mainWindowLayout?.cancelInspectorClose()
+  }
+
   /// Opens task `id` with `open`, which each surface supplies because each
   /// selects a task its own way, or closes the inspector when that task is open.
   func toggleTaskInspector(_ id: LorvexTask.ID, open: () -> Void) {
     let subject = InspectorSubject.task(id)
-    let isOpen = selectedTaskID == id && !inspectorIsClosing(on: subject)
+    let closing = selectedTaskID == id && inspectorIsClosing(on: subject)
+    let isOpen = selectedTaskID == id && !closing
     guard inspectorClickGate.admits(subject, isOpen: isOpen) else { return }
     if isOpen {
       closeInspector(on: subject)
-    } else if inspectorIsClosing(on: subject) {
+    } else if closing {
       mainWindowLayout?.cancelInspectorClose()
     } else {
       open()
@@ -64,11 +75,12 @@ extension AppStore {
   /// habit is open.
   func toggleHabitInspector(_ id: LorvexHabit.ID) {
     let subject = InspectorSubject.habit(id)
-    let isOpen = selectedHabitID == id && !inspectorIsClosing(on: subject)
+    let closing = selectedHabitID == id && inspectorIsClosing(on: subject)
+    let isOpen = selectedHabitID == id && !closing
     guard inspectorClickGate.admits(subject, isOpen: isOpen) else { return }
     if isOpen {
       closeInspector(on: subject)
-    } else if inspectorIsClosing(on: subject) {
+    } else if closing {
       mainWindowLayout?.cancelInspectorClose()
     } else {
       selectedHabitID = id
@@ -99,11 +111,17 @@ extension AppStore {
     mainWindowLayout?.inspectorSubjectClosing == subject
   }
 
-  /// Clears the selection of `subject` once the inspector has slid out, when
-  /// the person has selected nothing else since.
+  /// Clears the selection of `subject`'s kind once the inspector has slid
+  /// out. A close still pending then has seen no other subject selected
+  /// (``inspectorSelectionDidMove()``), so that selection is the one the
+  /// person closed, though an event's may since have moved to another copy
+  /// of the same event, or out of the loaded timeline.
   private func finishClosingInspector(on subject: InspectorSubject) {
-    guard mainInspectorSubject == subject else { return }
-    clearSelection(of: subject)
+    switch subject {
+    case .task: selectedTaskID = nil
+    case .habit: selectedHabitID = nil
+    case .event: clearSelectedCalendarEvent()
+    }
   }
 
   private func clearSelection(of subject: InspectorSubject) {

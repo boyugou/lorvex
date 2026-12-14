@@ -312,7 +312,9 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   the selection clears when the slide is over. The inspector's content is
   the same view throughout, so nothing in it loads again; it takes no
   clicks, and a field being edited in it stops being edited as the close
-  is asked for.
+  is asked for. Only a change of the selection's value gives the close up:
+  the draft save that blur starts writes the same task back, and must not
+  reopen the inspector.
 - **A slide's end is told on any frame the split view has room for.** Where
   the inspector takes the sidebar's place the split view is as wide as the
   window, which is wider than the area right of the sidebar that a
@@ -948,7 +950,7 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   true)`) checks dirtiness first with `taskDetailReloadSnapshot()` and
   `dirtyTaskIDToPreserve(after:)`; never unbind the draft
   (`taskDetailDraftTaskID = nil`) and refill it without that check. In a test,
-  drive the path the UI takes (`selectTaskFromList`, `closeOpenInspector`),
+  drive the path the UI takes (`selectTaskFromList`, `dismissOpenInspector`),
   then `await store.waitForLeftBehindDraftWrites()`.
 - **A Mac field that saves on blur reports its text to the store.** ⌘Q asks
   `applicationShouldTerminate` before any field loses focus, and Quit can only

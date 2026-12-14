@@ -25,7 +25,7 @@ struct InspectorCloseAfterSlideTests {
   private let clock = Clock()
 
   private static func frame(
-    workspace: CGFloat, inspector: CGFloat? = nil, end: CGFloat? = nil
+    split: CGFloat = split, workspace: CGFloat, inspector: CGFloat? = nil, end: CGFloat? = nil
   ) -> MainWindowLayout.WorkspaceSplitLayout {
     MainWindowLayout.WorkspaceSplitLayout(
       width: split, dividerThickness: 1, workspaceWidth: workspace, inspectorWidth: inspector,
@@ -37,9 +37,12 @@ struct InspectorCloseAfterSlideTests {
   /// ``MainWindowLayout/inspectorSlideAllowance``; without it they never
   /// end.
   private func openInspector(
-    waits: LayoutWaits? = nil, select: (AppStore) -> Void
+    waits: LayoutWaits? = nil, events: [CalendarTimelineEvent] = [],
+    select: (AppStore) -> Void
   ) async throws -> (AppStore, MainWindowLayout) {
     let store = AppStore(core: try await makeSeededInMemoryCore())
+    store.calendarTimeline = CalendarTimelineSnapshot(
+      from: "2026-06-15", to: "2026-06-21", events: events, truncated: false, nextOffset: nil)
     let clock = clock
     store.inspectorClickGate = InspectorClickGate(now: { clock.time }, interval: { 0.5 })
     let layout = MainWindowLayout(wait: { duration in
@@ -105,7 +108,7 @@ struct InspectorCloseAfterSlideTests {
     #expect(!presents(store, layout))
   }
 
-  @Test("Escape and the close button close the open inspector the same way")
+  @Test("Escape closes the open inspector after the slide")
   func escapeClosesAfterTheSlide() async throws {
     let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
     #expect(store.closeOpenInspector())
@@ -136,11 +139,109 @@ struct InspectorCloseAfterSlideTests {
     #expect(sliding.selectedTaskID == nil)
     #expect(layout.inspectorSubjectClosing == nil)
 
-    // A subject the main window's inspector does not show.
+    // A close asked for in another window that shares the selection.
     let (other, otherLayout) = try await openInspector { $0.selectedTaskID = "t" }
-    other.closeInspector(on: .habit("h"))
-    #expect(other.selectedTaskID == "t")
+    otherLayout.eventIsInAnotherWindow = { true }
+    other.closeInspector(on: .task("t"))
+    #expect(other.selectedTaskID == nil)
     #expect(otherLayout.inspectorSubjectClosing == nil)
+
+    // An event the main window's inspector does not show, because the main
+    // window shows All Tasks while another window shows the event.
+    let event = Self.event("e")
+    let (unshown, unshownLayout) = try await openInspector(events: [event]) {
+      $0.selectedTaskID = "t"
+    }
+    unshown.selection = .tasks
+    unshown.selectedCalendarEventID = "e"
+    unshown.closeInspector(on: .event("e"))
+    #expect(unshown.selectedCalendarEventID == nil)
+    #expect(unshownLayout.inspectorSubjectClosing == nil)
+  }
+
+  private static func event(_ id: String) -> CalendarTimelineEvent {
+    CalendarTimelineEvent(
+      id: id, title: "Event", source: "Work", editable: true,
+      startDate: "2026-06-16", startTime: "09:00", endDate: "2026-06-16", endTime: "10:00",
+      allDay: false, location: nil, color: nil, eventType: "event", timezone: nil,
+      isRecurring: false)
+  }
+
+  @Test("A second click on an event slides its inspector out, and the selection clears even once the event has left the loaded timeline")
+  func anEventClosesAfterTheSlide() async throws {
+    let event = Self.event("e")
+    let (store, layout) = try await openInspector(events: [event]) { store in
+      store.selection = .today
+      store.toggleEventInspector(event)
+    }
+    #expect(store.mainInspectorSubject == .event("e"))
+    clock.time += 1
+    store.toggleEventInspector(event)
+    #expect(layout.inspectorSubjectClosing == .event("e"))
+    #expect(store.selectedCalendarEventID == "e")
+    slideHalfwayOut(layout)
+    // Another week loads while the inspector slides out.
+    store.calendarTimeline = CalendarTimelineSnapshot(
+      from: "2026-06-22", to: "2026-06-28", events: [], truncated: false, nextOffset: nil)
+    slideAllTheWayOut(layout)
+    #expect(store.selectedCalendarEventID == nil)
+  }
+
+  @Test("On a screen too narrow for three columns, the sidebar that comes back as the inspector slides out closes nothing")
+  func theSidebarComingBackKeepsTheSubjectOnANarrowScreen() async throws {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    let layout = MainWindowLayout(wait: { _ in try? await Task.sleep(for: .seconds(3_600)) })
+    layout.screenDidChange(width: 1_147, inspectorOpen: false)
+    layout.windowWidth = 1_147
+    layout.sidebarWidth = 180
+    layout.windowDidAppear(inspectorOpen: false)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(split: 966, workspace: 966), showsTask: false)
+    store.mainWindowLayout = layout
+    store.selectedTaskID = "t"
+    layout.inspectorDidChange(isOpen: true)
+    #expect(layout.columnVisibility == .detailOnly)
+    layout.workspaceSplitDidLayOut(
+      Self.frame(split: 1_147, workspace: 654, inspector: 492, end: 492), showsTask: true)
+    #expect(layout.inspectorStandsOpen)
+
+    store.closeInspector(on: .task("t"))
+    layout.inspectorDidChange(isOpen: false)
+    #expect(layout.columnVisibility == .all)
+    // The window reports the sidebar's return with whether the inspector is
+    // on screen; the selection still asks for it.
+    #expect(store.isMainInspectorOpen)
+    #expect(!layout.sidebarVisibilityDidChange(inspectorOpen: presents(store, layout)))
+    #expect(store.selectedTaskID == "t")
+    #expect(layout.inspectorSubjectClosing == .task("t"))
+  }
+
+  @Test("A subject selected again after another during the slide stays selected")
+  func aSubjectSelectedAgainStays() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    store.toggleTaskInspector("t") { store.selectedTaskID = "t" }
+    slideHalfwayOut(layout)
+    clock.time += 1
+    store.toggleTaskInspector("u") { store.selectedTaskID = "u" }
+    #expect(layout.inspectorSubjectClosing == nil)
+    clock.time += 1
+    store.toggleTaskInspector("t") { store.selectedTaskID = "t" }
+    #expect(store.selectedTaskID == "t")
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == "t")
+    #expect(presents(store, layout))
+  }
+
+  @Test("A save that writes the closing task back as the selection does not keep it")
+  func aSaveWritingTheSameTaskBackDoesNotKeepIt() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
+    store.closeInspector(on: .task("t"))
+    slideHalfwayOut(layout)
+    // The draft save a field's blur starts re-asserts the task it saved.
+    store.selectedTaskID = "t"
+    #expect(layout.inspectorSubjectClosing == .task("t"))
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == nil)
   }
 
   @Test("A subject selected while the inspector slides out stays, and the inspector opens again for it")
@@ -173,15 +274,28 @@ struct InspectorCloseAfterSlideTests {
     #expect(presents(store, layout))
   }
 
-  @Test("A close asked for again while one is pending clears the subject closed last")
-  func aLaterCloseTakesThePendingOnesPlace() async throws {
+  @Test("A close asked for again while one is pending runs once, at the end of the slide")
+  func aRepeatedCloseRunsOnce() async throws {
     let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
     store.closeInspector(on: .task("t"))
+    #expect(store.closeOpenInspector())
+    #expect(layout.inspectorSubjectClosing == .task("t"))
+    slideHalfwayOut(layout)
+    #expect(store.selectedTaskID == "t")
+    slideAllTheWayOut(layout)
+    #expect(store.selectedTaskID == nil)
+    #expect(!presents(store, layout))
+  }
+
+  @Test("A subject selected during the slide gives the close up, and closing it before the slide is over clears it at once")
+  func aSubjectSelectedDuringTheSlideClosesAtOnce() async throws {
+    let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
     store.closeInspector(on: .task("t"))
     slideHalfwayOut(layout)
     store.selectedTaskID = "u"
+    #expect(layout.inspectorSubjectClosing == nil)
     #expect(store.closeOpenInspector())
-    #expect(layout.inspectorSubjectClosing == .task("u"))
+    #expect(store.selectedTaskID == nil)
     slideAllTheWayOut(layout)
     #expect(store.selectedTaskID == nil)
     #expect(!presents(store, layout))

@@ -43,6 +43,7 @@ extension AppStore {
     if selectedTaskID != nil, selection == .today || selection == .calendar {
       selectedTaskID = nil
     }
+    if calendarStorage.selectedCalendarEventID != event.id { inspectorSelectionDidMove() }
     calendarStorage.selectedCalendarEventID = event.id
     calendarStorage.selectedCalendarEventReference = event
     adoptSelectedCalendarOccurrence()

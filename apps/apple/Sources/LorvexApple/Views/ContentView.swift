@@ -51,19 +51,16 @@ struct ContentView: View {
         .calendarEventActions(eventActions, store: store)
         .environment(\.mainCalendarEventActions, eventActions)
         .inspector(isPresented: inspectorPresented) {
-          // A clear view stands in while the inspector has nothing to show:
-          // as it slides out after its selection was cleared or moved on,
-          // and as it finishes sliding in after its selection was cleared.
-          // An inspector the person closed slides out showing its subject,
-          // which stays selected until it is out, and takes no clicks or
-          // accessibility focus on its way. The subject's view is the same
-          // one that stood open, so nothing in it loads again. The column's
-          // widths below reach the split view only through a view, and
-          // without them the column takes the split view's own width.
+          // The inspector shows the selection whenever there is one, sliding
+          // in or out as well, and a clear view once nothing is selected. An
+          // inspector the person closed slides out showing its subject,
+          // which stays selected until it is out, in the same view that
+          // stood open, so nothing in it loads again. On its way out it
+          // takes no clicks or accessibility focus. The column's widths
+          // below reach the split view only through a view, and without
+          // them the column takes the split view's own width.
           Group {
-            if !presentsInspector && !showsSubjectClosing {
-              Color.clear
-            } else if store.selectedTaskID != nil {
+            if store.selectedTaskID != nil {
               TaskDetailView(store: store)
             } else if let habitID = store.selectedHabitID {
               HabitDetailInspector(store: store, habitID: habitID)
@@ -82,8 +79,8 @@ struct ContentView: View {
               Color.clear
             }
           }
-          .allowsHitTesting(!showsSubjectClosing)
-          .accessibilityHidden(showsSubjectClosing)
+          .allowsHitTesting(!layout.inspectorIsLeaving)
+          .accessibilityHidden(layout.inspectorIsLeaving)
           .inspectorColumnWidth(
             min: MainWindowLayoutMetrics.inspectorMinWidth,
             ideal: layout.inspectorColumnIdealWidth(
@@ -117,8 +114,11 @@ struct ContentView: View {
     .onChange(of: presentedInspectorShowsTask, initial: true) { _, isTask in
       if let isTask { layout.inspectorSubjectDidChange(isTask: isTask) }
     }
+    // Whether the inspector is on screen, not whether the selection asks for
+    // it: the sidebar a person's close brings back, while the subject stays
+    // selected until the inspector is out, closes nothing.
     .onChange(of: layout.columnVisibility) {
-      if layout.sidebarVisibilityDidChange(inspectorOpen: store.isMainInspectorOpen) {
+      if layout.sidebarVisibilityDidChange(inspectorOpen: presentsInspector) {
         store.dismissOpenInspector()
       }
     }
@@ -204,15 +204,6 @@ struct ContentView: View {
   /// (``MainWindowLayout/presentsInspector(wanted:)``).
   private var presentsInspector: Bool {
     layout.presentsInspector(wanted: store.isMainInspectorOpen)
-  }
-
-  /// Whether the inspector slides out showing the subject the person closed
-  /// it on, which is still selected
-  /// (``MainWindowLayout/closeInspectorAfterSlide(on:close:)``). Reads the
-  /// selection only while such a close is pending.
-  private var showsSubjectClosing: Bool {
-    guard let closing = layout.inspectorSubjectClosing else { return false }
-    return closing == store.mainInspectorSubject
   }
 
   /// Whether the inspector's column is sized for a task

@@ -348,6 +348,11 @@ person living with the app, and then a decision.
   of the change, one run without the check and bounce measured about 400
   ms a completion, so about 125 ms of the added work is that feedback,
   which now plays; the rest is a second update of the page at the click.
+  The bounce alone was measured on 2026-12-13 by building without it: it
+  keeps the window updating on every frame for about 0.4 s after the row
+  has settled, about 100 ms of main thread in all, but at 3 to 6 ms a
+  frame it stays inside the frame and drops none, and the first 0.3 s and
+  the late frames were the same without it. It is kept.
 
   What is left, by cause. Time Profiler recordings cut at the probe's steps
   put about a tenth of the main-thread time, or less, in the app's own
@@ -388,10 +393,21 @@ person living with the app, and then a decision.
   - While the sidebar slides, and while the inspector slides beside a
     workspace other than Today, each frame lays the workspace out again at
     the new width: text is measured again, and AppKit rebuilds the window's
-    drag region through every hosted AppKit view (27 ms of a sidebar
-    slide). Today is laid out once for the inspector's slide. What an
-    opening still costs there, about 390 ms, is close to what it costs on
-    All Tasks: the inspector's own content and the split view's frames.
+    drag region through every hosted AppKit view. Today is laid out once
+    for the inspector's slide. What an opening still costs there, about 390
+    ms, is close to what it costs on All Tasks: the inspector's own content
+    and the split view's frames. A sidebar slide on Today (2026-12-13, 120
+    Hz, a 1440 point window) holds the main thread for a longest stretch of
+    24 to 33 ms (medians; worst 41) with 3 to 5 late frames (worst 15), and 18 to 28 ms
+    (worst 32) with 2 on All Tasks. Of its 212 ms of main thread, SwiftUI's
+    layout pass is about 107 ms, of which measuring views, the sidebar's and
+    the workspace's together, is about 20 ms; the rest of the pass updates
+    and draws the window on each frame. The drag region takes 27 ms and the
+    split view's own resizing about 15 ms. Laying the workspace out once for
+    the slide, as Today does for the inspector, would save at most those 20
+    ms, so it is not built: the split view's
+    traps listed in `apps/apple/docs/development/ENGINEERING_TRAPS.md`
+    (Layout) make it a large change for a small gain.
   - A task change on Today no longer notifies Today's readers twice. A
     write returns a Today snapshot read before the write advances the change
     sequence, and the full local refresh that follows every commit (the
@@ -410,13 +426,32 @@ person living with the app, and then a decision.
     Time Profiler recordings run in turn: completing 342 to 300 ms,
     reopening 376 to 331 ms. Other builds were running on the Mac
     throughout, so the gaps between frames could not be compared.
-  - What a completion on Today still costs, of about 300 ms: 105 ms in the
-    window's layout pass, where SwiftUI updates its graph and lays out on
-    each frame of the animation; 55 ms committing and drawing layers; 35 to
-    45 ms rebuilding the window's drag region on each of those frames, which
-    SwiftUI answers by walking the window's view responders and hosted
-    AppKit views; 12 ms drawing the menu bar item when its count changes;
-    and 11 ms laying out the toolbar.
+  - A change to Today's rows costs about twice what it costs on All Tasks.
+    Main thread in the 0.7 s after each step, Time Profiler (2026-12-13,
+    120 Hz, a 1440 point window, all runs with the window on screen):
+    completing 298 ms on Today against 172 on All Tasks, reopening 306
+    against 171, adding 263 against 130. Today's extra is in SwiftUI's
+    layout pass (126, 129 and 97 ms against 51, 54 and 36) and, where rows
+    move, in the window's drag region (43 and 50 ms against 13 and 14). In
+    the frame probe the median longest stretch on Today was 74 ms completing
+    (worst 111), 92 reopening (worst 179) and 73 adding (worst 92), against
+    19 to 27 ms on All Tasks (worst 85). Each candidate was measured: the
+    views' own bodies take 6 to 8 ms a step (370 to 410 bodies, counted on a
+    build without the completion bounce); parsing dates 2 to 6 ms; the rail
+    beside the column 16 to 54 ms (a window too narrow for it); the Defer
+    menu each of Today's rows carries, built only on hover, nothing. Most of
+    the rest is per frame: while rows move, the window is updated, laid
+    out, committed and its drag region rebuilt on each frame, which kept the
+    main thread busy for 108 ms of a 120 ms span in one reopening, so the
+    frames of the row's animation run late one after another. The cost
+    grows with how much Today shows, the lead, the
+    schedule, the habits and Done included, and no single view accounts for
+    most of it.
+  - Parsing a `yyyy-MM-dd` or `HH:mm` string with `DateFormatter` loads
+    ICU's date symbols on each call, and an update of Today parses several (`lorvexClockTimeLabel(_:)`,
+    `CalendarAgendaClock.init(day:events:)`, made by the work cue, the
+    agenda sort and the timeline in turn). Parsing the fixed formats by hand
+    would save those 2 to 6 ms a step; not done, for the size of the gain.
   - The refresh after each write still runs its reads and adopts them. It
     takes about 1.5 ms of the main thread; its reads run off it.
   - The review, task detail, calendar draft, memory and sync report storage

@@ -1175,6 +1175,21 @@ with `LORVEX_TEST_WORKSPACE_TOOLBAR=1` and the
 `WorkspaceToolbarGeometryTests` filter. Inspect a burst of real window
 captures with the `enter-calendar` and `enter-reviews` scenarios too.
 
+### 2026-12-15 · Scrolling past the pointer on Mac
+
+In All Tasks, a stationary pointer crosses rows while the list scrolls.
+Keep the title, metadata and list name in place as the background lights
+up. Only the fill and any actions that appear on hover should read hover
+state. Reserve the action space even when the buttons are hidden.
+
+Profile a long list in SwiftUI Instruments. Move the pointer repeatedly
+across the same six rows without scrolling. Hover alone should cause no
+`LorvexTaskRow.body` updates. Then scroll down and back with the pointer
+over the list and again outside it. Check the batch selection affordance
+and the Start and Defer buttons on Today. The offscreen
+`LORVEX_SCROLL_BENCH=1` run of `TaskScrollBenchmarks` exercises scrolling
+without a pointer. Use it as a separate baseline.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

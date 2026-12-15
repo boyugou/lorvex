@@ -122,47 +122,51 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
         // rows, so hover and keyboard focus never cover or move list names.
         .padding(.trailing, WorkspaceSelectableTaskRowMetrics.reservedWidth(today: showsTodayActions))
         .overlay(alignment: .topTrailing) {
-          // Trailing affordances are secondary. Keep them out of the leading scan
-          // path so selected rows do not grow a noisy gutter beside the completion
-          // circle. Start and defer sit left of batch-select and reveal on hover;
-          // batch-select shows only during a batch, since outside one its circle
-          // would read as a second completion circle.
-          HStack(spacing: WorkspaceSelectableTaskRowMetrics.trailingControlSpacing) {
-            if showsTodayActions, task.status.isActionable {
-              // A task held up by an unfinished one shows no Start: its
-              // blocked badge already says why. Every caller that shows these
-              // controls passes the store's answer for an open task in
-              // `isBlocked`, so the row reads none of the store's task
-              // collections to decide it and is not redrawn when another
-              // task changes.
-              if showsRowStart, !(task.status == .open && isBlocked) {
-                WorkspaceRowStartButton(store: store, task: task, isVisible: isHovering)
+          TaskRowHoverLayer(isHovering: showsTodayActions || batchIsActive ? $isHovering : .constant(false)) { isHovering in
+            // Trailing affordances are secondary. Keep them out of the leading scan
+            // path so selected rows do not grow a noisy gutter beside the completion
+            // circle. Start and defer sit left of batch-select and reveal on hover;
+            // batch-select shows only during a batch, since outside one its circle
+            // would read as a second completion circle.
+            HStack(spacing: WorkspaceSelectableTaskRowMetrics.trailingControlSpacing) {
+              if showsTodayActions, task.status.isActionable {
+                // A task held up by an unfinished one shows no Start: its
+                // blocked badge already says why. Every caller that shows these
+                // controls passes the store's answer for an open task in
+                // `isBlocked`, so the row reads none of the store's task
+                // collections to decide it and is not redrawn when another
+                // task changes.
+                if showsRowStart, !(task.status == .open && isBlocked) {
+                  WorkspaceRowStartButton(store: store, task: task, isVisible: isHovering)
+                }
+                WorkspaceRowDeferButton(store: store, task: task, isVisible: isHovering)
               }
-              WorkspaceRowDeferButton(store: store, task: task, isVisible: isHovering)
+              WorkspaceBatchSelectionButton(
+                isSelected: isBatchSelected && batchIsActive,
+                isVisible: isHovering && batchIsActive,
+                accessibilityIdentifier: batchAccessibilityIdentifier,
+                action: toggleBatchSelection
+              )
             }
-            WorkspaceBatchSelectionButton(
-              isSelected: isBatchSelected && batchIsActive,
-              isVisible: isHovering && batchIsActive,
-              accessibilityIdentifier: batchAccessibilityIdentifier,
-              action: toggleBatchSelection
-            )
+            .environment(\.isFocusEffectEnabled, true)
+            .padding(.top, WorkspaceSelectableTaskRowMetrics.batchControlTopPadding)
+            .padding(.trailing, WorkspaceSelectableTaskRowMetrics.batchControlTrailingPadding)
           }
-          .environment(\.isFocusEffectEnabled, true)
-          .padding(.top, WorkspaceSelectableTaskRowMetrics.batchControlTopPadding)
-          .padding(.trailing, WorkspaceSelectableTaskRowMetrics.batchControlTrailingPadding)
         }
       supplement
         .environment(\.isFocusEffectEnabled, true)
     }
     .padding(style.padding)
     .background {
-      ZStack {
-        RoundedRectangle(cornerRadius: style.cornerRadius)
-          .fill(isSelected ? LorvexDesign.Palette.selectionFill
-            : isHovering && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
-        if isBatchSelected, !isSelected {
+      TaskRowHoverLayer(isHovering: $isHovering) { isHovering in
+        ZStack {
           RoundedRectangle(cornerRadius: style.cornerRadius)
-            .fill(.tint.opacity(0.035))
+            .fill(isSelected ? LorvexDesign.Palette.selectionFill
+              : isHovering && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
+          if isBatchSelected, !isSelected {
+            RoundedRectangle(cornerRadius: style.cornerRadius)
+              .fill(.tint.opacity(0.035))
+          }
         }
       }
     }
@@ -203,4 +207,13 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
     .frame(maxWidth: .infinity, alignment: .leading)
   }
+}
+
+/// Only these layers read hover state. Moving the pointer between rows
+/// must not rebuild the task text, drag preview or context menu.
+private struct TaskRowHoverLayer<Content: View>: View {
+  @Binding var isHovering: Bool
+  @ViewBuilder let content: (Bool) -> Content
+
+  var body: some View { content(isHovering) }
 }

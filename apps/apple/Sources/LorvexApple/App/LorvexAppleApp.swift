@@ -39,7 +39,7 @@ struct LorvexAppleApp: App {
         LorvexWorkspaceSearchCheck.runIfRequested(store: previewStore)
         LorvexUIPreview.runTourIfRequested(store: previewStore, settings: settings)
         LorvexUIPreview.runFrameProbeIfRequested(store: previewStore)
-        LorvexUIPreview.runSlideCaptureIfRequested(store: previewStore)
+        LorvexUIPreview.runSlideCaptureIfRequested(store: previewStore, settings: settings)
       } else {
         let settings = LorvexAppleBootstrap.makeSettings()
         _settings = State(initialValue: settings)

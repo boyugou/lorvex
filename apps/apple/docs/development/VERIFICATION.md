@@ -365,9 +365,13 @@ few frames of it. The scenarios are `close` (a task closed as Escape closes
 it), `close-habit`, `sidebar` (on a display simulated as too narrow for three
 columns, the sidebar shown again takes the inspector's place) and `workspace`
 (Habits picked in the sidebar with a task open). Read each round's frames in
-order: while the inspector's column narrows it should show its subject. The
-window comes to the front without activating, so run it when nobody is using
-the Mac.
+order: while the inspector's column narrows it should show its subject. Two
+more scenarios, `enter-calendar` and `enter-reviews`, pick the workspace from
+Today with nothing open, for what the toolbar and header draw as it arrives;
+the first round is the workspace's first visit, the later ones are returns.
+`LORVEX_SLIDE_APP` runs another build, such as a copy kept from before a
+change, so the two can be compared. The window comes to the front without
+activating, so run it when nobody is using the Mac.
 
 Popovers cannot be toured, and `ImageRenderer` draws a placeholder glyph for
 AppKit-backed views. `script/widget_gallery_macos.sh <outdir>` renders the Mac

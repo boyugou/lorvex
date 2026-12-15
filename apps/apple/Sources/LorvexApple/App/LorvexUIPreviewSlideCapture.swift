@@ -14,7 +14,10 @@
     /// window has settled it prints `LORVEX_SLIDE_SETTLED=<step>` and waits
     /// for `<step>-end.ack`. It ends with `LORVEX_SLIDE_CAPTURE_DONE`, or
     /// `LORVEX_SLIDE_CAPTURE_ERROR=<reason>`, and exits. The run never
-    /// activates, and its window is the tour's.
+    /// activates. SwiftUI opens the `Window` scene's window only once the app
+    /// activates, so where it has not, the run draws the main window's view
+    /// in a window of its own, as the tour does (``makeTourWindow(store:settings:)``).
+    /// Either window gets the tour's size.
     ///
     /// Scenarios:
     /// - `close`: a task open on All Tasks closes as Escape closes it.
@@ -25,6 +28,9 @@
     ///   own toggle.
     /// - `workspace`: with a task open on Today, Habits is picked in the
     ///   sidebar.
+    /// - `enter-calendar` and `enter-reviews`: from Today, with no inspector
+    ///   open, Calendar or Review is picked in the sidebar, so the bursts show
+    ///   the window's toolbar and the page's header as the workspace arrives.
     static var slideCaptureScenario: String? {
       let arguments = CommandLine.arguments
       guard let index = arguments.firstIndex(of: "-uiPreviewSlideCapture"), index + 1 < arguments.count
@@ -43,12 +49,13 @@
     private static let narrowScreenWidth: CGFloat = 1_147
 
     @MainActor
-    static func runSlideCaptureIfRequested(store: AppStore) {
+    static func runSlideCaptureIfRequested(store: AppStore, settings: AppSettingsStore) {
       guard let scenario = slideCaptureScenario else { return }
       Task { @MainActor in
         try? await Task.sleep(for: .seconds(2))
-        guard let window = NSApp.windows.first(where: { $0.isVisible && $0.styleMask.contains(.titled) })
-        else { fail("no main window") }
+        let window =
+          NSApp.windows.first(where: { $0.isVisible && $0.styleMask.contains(.titled) })
+          ?? makeTourWindow(store: store, settings: settings)
         var content = tourWindowContentRect
         if scenario == "sidebar" {
           simulatedScreenWidth = narrowScreenWidth
@@ -61,9 +68,11 @@
         if let problem = await prepare(scenario, store: store, window: window) { fail(problem) }
         for (round, offset) in [0, 70, 140, 210].enumerated() {
           let step = "\(scenario)-\(round + 1)"
-          if let problem = await openSubject(scenario, store: store) { fail(problem) }
-          try? await Task.sleep(for: .seconds(1.5))
-          guard store.isMainInspectorOpen else { fail("the inspector did not open for \(step)") }
+          if !entersWorkspace(scenario) {
+            if let problem = await openSubject(scenario, store: store) { fail(problem) }
+            try? await Task.sleep(for: .seconds(1.5))
+            guard store.isMainInspectorOpen else { fail("the inspector did not open for \(step)") }
+          }
           emitSlideLine("LORVEX_SLIDE_READY=\(step)")
           await waitForAcknowledgement(step)
           try? await Task.sleep(for: .milliseconds(offset))
@@ -84,7 +93,7 @@
       switch scenario {
       case "close": store.navigateToWorkspace(.tasks)
       case "close-habit": store.navigateToWorkspace(.habits)
-      case "sidebar", "workspace": store.navigateToWorkspace(.today)
+      case "sidebar", "workspace", "enter-calendar", "enter-reviews": store.navigateToWorkspace(.today)
       default: return "unknown scenario \(scenario)"
       }
       try? await Task.sleep(for: .seconds(2))
@@ -120,6 +129,10 @@
         return nil
       case "workspace":
         return pick(.habits, inSidebarOf: window, store: store)
+      case "enter-calendar":
+        return pick(.calendar, inSidebarOf: window, store: store)
+      case "enter-reviews":
+        return pick(.reviews, inSidebarOf: window, store: store)
       default:
         store.closeOpenInspector()
         return nil
@@ -130,10 +143,16 @@
     /// stopped it.
     @MainActor
     private static func restore(_ scenario: String, store: AppStore, window: NSWindow) async -> String? {
-      guard scenario == "workspace" else { return nil }
+      guard scenario == "workspace" || entersWorkspace(scenario) else { return nil }
       let problem = pick(.today, inSidebarOf: window, store: store)
       try? await Task.sleep(for: .seconds(1.5))
       return problem
+    }
+
+    /// Whether the scenario captures a workspace arriving rather than an
+    /// inspector leaving.
+    private static func entersWorkspace(_ scenario: String) -> Bool {
+      scenario.hasPrefix("enter-")
     }
 
     /// Waits until the driver creates `<name>.ack`, for up to 30 seconds; at

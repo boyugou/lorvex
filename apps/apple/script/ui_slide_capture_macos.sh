@@ -13,7 +13,11 @@
 #
 # Scenarios (`LorvexUIPreviewSlideCapture.swift` describes each): close,
 # close-habit, sidebar (a simulated narrow display, where showing the sidebar
-# takes the inspector's place), workspace (Habits picked with a task open).
+# takes the inspector's place), workspace (Habits picked with a task open),
+# and enter-calendar and enter-reviews (the workspace picked from Today, for
+# what its toolbar and header draw as it arrives).
+# LORVEX_SLIDE_APP runs another build of the app, such as a copy kept from
+# before a change, to compare the two.
 #
 # Usage: script/ui_slide_capture_macos.sh <outdir> <scenario> [light|dark]
 # Requires a debug build first: `swift build -j 4 --product LorvexApple`.
@@ -27,7 +31,7 @@ OUT="${1:?usage: ui_slide_capture_macos.sh <outdir> <scenario> [light|dark]}"
 SCENARIO="${2:?usage: ui_slide_capture_macos.sh <outdir> <scenario> [light|dark]}"
 APPEARANCE="${3:-light}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP="$ROOT_DIR/.build/debug/LorvexApple"
+APP="${LORVEX_SLIDE_APP:-$ROOT_DIR/.build/debug/LorvexApple}"
 if [[ ! -x "$APP" ]]; then
   echo "missing $APP — run: swift build -j 4 --product LorvexApple" >&2
   exit 1

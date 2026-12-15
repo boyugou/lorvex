@@ -339,6 +339,11 @@ final class MainWindowLayout {
   @ObservationIgnored var readWorkspaceSplit:
     (@MainActor () -> (layout: WorkspaceSplitLayout, showsTask: Bool)?)?
 
+  var inspectorIsOpening: Bool {
+    if case .arriving = inspectorSlide { return true }
+    return false
+  }
+
   /// Whether the inspector stands open and at rest, the only time a
   /// dismissal the split view reports is the user's.
   ///

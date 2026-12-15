@@ -11,9 +11,9 @@ private enum WorkspaceTaskSectionMetrics {
 enum WorkspaceTaskColumns {
   /// From the lane's edge to the marker column: the row's outer inset plus its
   /// own inner padding.
-  static let markerLeading = LorvexDesign.Spacing.l
+  static let markerLeading = LorvexDesign.Spacing.m + LorvexDesign.Spacing.s
   /// The marker column's width: a task row's completion circle.
-  static let markerWidth: CGFloat = 20
+  static let markerWidth = LorvexTaskRow.completionTarget
   /// From the marker column to the text column.
   static let markerSpacing = LorvexDesign.Spacing.m
 }

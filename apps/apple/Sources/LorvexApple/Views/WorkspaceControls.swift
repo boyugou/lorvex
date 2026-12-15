@@ -70,11 +70,11 @@ private struct WorkspaceWritingSurface: ViewModifier {
   func body(content: Content) -> some View {
     let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
     content
-      .background(LorvexDesign.Palette.card.opacity(focused || hovering ? 1 : 0.72), in: shape)
+      .background(focused ? LorvexDesign.Palette.card : LorvexDesign.Palette.insetFill, in: shape)
       .overlay {
         shape.strokeBorder(
           focused ? LorvexDesign.Palette.accent : Color.primary.opacity(
-            contrast == .increased ? 0.54 : hovering ? 0.22 : 0.11),
+            contrast == .increased ? 0.54 : hovering ? 0.22 : 0),
           lineWidth: focused ? 1.5 : 1)
           .allowsHitTesting(false)
       }

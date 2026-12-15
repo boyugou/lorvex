@@ -16,7 +16,7 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'LorvexWholeLabelsLine('),
     ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'task.cachedDueRelativeLabel(timeZone: productTimeZone)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'let isDueOverdue = task.isOverdue(timeZone: productTimeZone)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon) : AnyShapeStyle(.secondary)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))'),
     ('absent', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'TaskDueBadge'),
     ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), '.font(LorvexDesign.Typography.primaryText)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), '.font(.system(size:'),

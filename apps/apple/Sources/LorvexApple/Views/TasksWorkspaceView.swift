@@ -67,7 +67,6 @@ struct TasksView: View {
         iconTint: headerIconTint
       )
 
-      Divider()
       WorkspaceReviewLane {
         quickAdd
           .padding(.bottom, LorvexDesign.Spacing.s)
@@ -141,6 +140,7 @@ struct TasksView: View {
         }
       }
     }
+    .background(LorvexDesign.Palette.card)
     .task(id: store.taskWorkspaceLoadSignature) {
       // A typed query waits for a typing pause, so a keystroke doesn't fire a
       // six-query workspace load each time; `loadTaskWorkspace` discards the

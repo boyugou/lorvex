@@ -2,10 +2,15 @@ import AppKit
 import LorvexCore
 import SwiftUI
 
-private enum WorkspaceSelectableTaskRowMetrics {
+enum WorkspaceSelectableTaskRowMetrics {
   static let batchControlTrailingPadding: CGFloat = 6
-  static let batchControlTopPadding: CGFloat = 7
+  static let batchControlTopPadding: CGFloat = LorvexDesign.Spacing.m
   static let trailingControlSpacing: CGFloat = 4
+  static let controlSize: CGFloat = 17
+
+  static func reservedWidth(today: Bool) -> CGFloat {
+    batchControlTrailingPadding + controlSize + (today ? 2 * (controlSize + trailingControlSpacing) : 0)
+  }
 }
 
 enum WorkspaceTaskRowStyle {
@@ -113,6 +118,9 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
           ? store.taskSelectionCount(on: selectionSurface) : 1,
         showsSelectionBackground: false)
         .environment(\.lorvexFeaturedTask, style == .featured)
+        // The entire lane reserves the same space, including non-actionable
+        // rows, so hover and keyboard focus never cover or move list names.
+        .padding(.trailing, WorkspaceSelectableTaskRowMetrics.reservedWidth(today: showsTodayActions))
         .overlay(alignment: .topTrailing) {
           // Trailing affordances are secondary. Keep them out of the leading scan
           // path so selected rows do not grow a noisy gutter beside the completion
@@ -150,7 +158,8 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     .background {
       ZStack {
         RoundedRectangle(cornerRadius: style.cornerRadius)
-          .fill(isSelected ? LorvexDesign.Palette.selectionFill : style.fill)
+          .fill(isSelected ? LorvexDesign.Palette.selectionFill
+            : isHovering && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
         if isBatchSelected, !isSelected {
           RoundedRectangle(cornerRadius: style.cornerRadius)
             .fill(.tint.opacity(0.035))

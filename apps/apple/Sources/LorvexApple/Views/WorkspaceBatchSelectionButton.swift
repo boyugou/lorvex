@@ -2,7 +2,7 @@ import LorvexCore
 import SwiftUI
 
 private enum WorkspaceBatchSelectionButtonMetrics {
-  static let size: CGFloat = 17
+  static let size = WorkspaceSelectableTaskRowMetrics.controlSize
 }
 
 /// A task row's trailing batch-selection control. An unselected row shows it

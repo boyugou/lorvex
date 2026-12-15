@@ -2,7 +2,7 @@ import LorvexCore
 import SwiftUI
 
 private enum WorkspaceRowDeferButtonMetrics {
-  static let size: CGFloat = 17
+  static let size = WorkspaceSelectableTaskRowMetrics.controlSize
 }
 
 /// A hover-revealed defer control for Today rows — a quick way to push a task to

@@ -7,12 +7,8 @@ import SwiftUI
 /// - a leading completion circle, tinted by priority, that you tap to check the
 ///   task off **without** opening its detail inspector;
 /// - the title, struck through and dimmed once the task is done or cancelled;
-/// - one compact metadata line that reads as a single unit — the due date
-///   (tinted when overdue) leads, followed by a repeat glyph on a repeating
-///   task, then estimate and tags, the last tags
-///   dropping whole when the line runs out of room — rendered only
-///   when there's something to say. Due and overdue share this inline treatment
-///   so the row never strands a badge against the far edge.
+/// - time, plan and deadline together under the title, wrapping as units;
+/// - list identity on a separate axis, away from the work and its urgency.
 /// - a Started marker on a task the user has begun, and a blocked marker when
 ///   the host says the task's dependencies are still open.
 /// - on Today, the task's time leading the metadata line, and status chips the
@@ -35,7 +31,7 @@ struct LorvexTaskRow: View {
   /// a blocked task is usually to open it or push it out, not to be unable to touch
   /// it.
   var isBlocked: Bool = false
-  /// The task's owning list, shown leading in the metadata line on cross-list
+  /// The task's owning list, shown in a separate column on cross-list
   /// surfaces (Tasks, Today) where which list a task belongs to is
   /// important context. `nil` on single-list surfaces, where it is redundant.
   var owningList: TaskRowListLabel? = nil
@@ -72,7 +68,7 @@ struct LorvexTaskRow: View {
   /// excerpt, because the row already shows it.
   static let visibleTagCount = 3
 
-  static let completionTarget: CGFloat = 24
+  nonisolated static let completionTarget: CGFloat = 24
   static var titleInset: CGFloat { LorvexDesign.Spacing.s + completionTarget + LorvexDesign.Spacing.m }
 
   private var isDone: Bool { task.status == .completed }
@@ -91,32 +87,46 @@ struct LorvexTaskRow: View {
   var body: some View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
       completionCircle
+        .alignmentGuide(.top) { ($0.height - LorvexDesign.Spacing.l) / 2 }
 
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(userContent: task.title)
-          .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryText)
-          .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-          .strikethrough(isInactive, color: .secondary)
-          .lineLimit(2)
+      TaskReadingLayout {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          Text(userContent: task.title)
+            .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryEmphasis)
+            .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+            .strikethrough(isInactive, color: .secondary)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
 
-        if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
+          if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
 
-        if isInProgress || isBlocked || !chips.isEmpty {
-          HStack(spacing: LorvexDesign.Spacing.xs) {
-            ForEach(chips) { chip in
-              chipView(chip)
+          if isInProgress || isBlocked || !chips.isEmpty {
+            LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xxs) {
+              ForEach(chips) { chip in
+                chipView(chip)
+              }
+              if isInProgress { inProgressBadge }
+              if isBlocked { blockedBadge }
             }
-            if isInProgress { inProgressBadge }
-            if isBlocked { blockedBadge }
           }
+
+          metadataLine
         }
-
-        metadataLine
+        if let owningList {
+          HStack(spacing: LorvexDesign.Spacing.sm) {
+            LorvexListIconView(
+              icon: owningList.icon, tint: owningList.tint, size: 12,
+              font: LorvexDesign.Typography.secondaryText)
+            Text(verbatim: owningList.name)
+              .lineLimit(1)
+          }
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          .help(owningList.name)
+        }
       }
-
-      Spacer(minLength: LorvexDesign.Spacing.s)
     }
-    .padding(.vertical, LorvexDesign.Spacing.s)
+    .padding(.vertical, LorvexDesign.Spacing.m)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .background(rowBackground)
     .contentShape(Rectangle())
@@ -216,12 +226,12 @@ struct LorvexTaskRow: View {
     return details
   }
 
-  /// The estimate, then up to three tags: the calm part of the metadata that
-  /// always reads `.secondary`. The due date is rendered separately so it can
-  /// carry its own (overdue) tint. A row showing Today's time drops the
-  /// estimate, since the time already says how long the work takes.
   @Environment(\.lorvexTaskRowDay) private var rowDay
 
+  /// The estimate, then up to three tags: the calm part of the metadata that
+  /// uses the supporting text style. The due date is rendered separately so it can
+  /// carry its own (overdue) tint. A row showing Today's time drops the
+  /// estimate, since the time already says how long the work takes.
   private var calmMetadata: [String] {
     var parts: [String] = []
     if timeLabel == nil, let minutes = task.estimatedMinutes {
@@ -231,129 +241,82 @@ struct LorvexTaskRow: View {
     return parts
   }
 
-  /// One inline metadata line: the hand-off marker leads while the assistant holds the task or has handed it back, then Today's time when the
-  /// host supplies one, the owning list, the "Hidden until" badge for a deferred-until task, the due date (red when overdue, orange when due
-  /// today or tomorrow), and finally estimate and tags. Rendered only when at least one piece exists, so an empty row stays a clean title.
+  /// Keep the schedule and deadline near the verb. Only estimates and tags
+  /// may drop whole. A narrow inspector must never elide a date or a hand-off.
   @ViewBuilder
   private var metadataLine: some View {
     let plan = LorvexTaskRowPlan(task, timeZone: productTimeZone, dayInHeading: rowDay,
       timeAlreadyShown: timeLabel != nil)
-    if let plan { LorvexTaskRowPlanLine(plan) }
     let delegation = LorvexTaskDelegationMarker(task: task)
     let dueLabel = plan == nil
       ? task.cachedDueRelativeLabel(timeZone: productTimeZone).map(LorvexTaskRowPlan.dueLabel) : nil
-    let isDueOverdue = task.isOverdue(timeZone: productTimeZone)
-    let isDueSoon = !isDueOverdue && task.isDueSoon(timeZone: productTimeZone)
-    // Hidden-until only surfaces on rows that reach a list at all (Scheduled
-    // section, search); on the day surfaces the task is filtered out entirely.
     let hiddenLabel = task.hiddenUntilShortLabel(timeZone: productTimeZone)
     let calm = calmMetadata
     let repeats = task.recurrence != nil
-    if delegation != nil || timeLabel != nil || owningList != nil || hiddenLabel != nil || dueLabel != nil
-      || repeats || !calm.isEmpty
-    {
-      HStack(spacing: LorvexDesign.Spacing.sm) {
-        if let delegation {
-          // The hand-off leads: whether the assistant holds the task, or has
-          // replied and waits on the person, is the first thing to read.
-          delegationMarker(delegation)
-          if timeLabel != nil || owningList != nil || hiddenLabel != nil || dueLabel != nil || repeats {
-            Text("·").foregroundStyle(.tertiary)
+    let hasSchedule = delegation != nil || timeLabel != nil || plan != nil
+      || hiddenLabel != nil || dueLabel != nil || repeats
+    if hasSchedule || !calm.isEmpty {
+      HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+        if hasSchedule {
+          LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs) {
+            if let delegation { delegationMarker(delegation) }
+            if let plan { LorvexTaskRowPlanLine(plan) }
+            if let timeLabel {
+              HStack(spacing: LorvexDesign.Spacing.xs) {
+                Image(systemName: "clock").accessibilityHidden(true)
+                Text(timeLabel).monospacedDigit()
+              }
+              .foregroundStyle(timeIsRunning ? LorvexDesign.Palette.accent : LorvexDesign.Palette.taskMetadata)
+            }
+            if let hiddenLabel {
+              HStack(spacing: LorvexDesign.Spacing.xs) {
+                Image(systemName: "eye.slash").accessibilityHidden(true)
+                Text(TaskDisplayText.hiddenUntil(hiddenLabel)).monospacedDigit()
+              }
+            }
+            if let due = dueLabel {
+              let isDueOverdue = task.isOverdue(timeZone: productTimeZone)
+              let isDueSoon = !isDueOverdue && task.isDueSoon(timeZone: productTimeZone)
+              HStack(spacing: LorvexDesign.Spacing.xs) {
+                Image(systemName: isDueOverdue ? "clock.badge.exclamationmark" : "calendar")
+                  .accessibilityHidden(true)
+                Text(due).monospacedDigit()
+              }
+              .foregroundStyle(isDueOverdue
+                ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue))
+                : isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
+                  : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
+            }
+            if repeats {
+              Image(systemName: "repeat").foregroundStyle(.secondary).accessibilityHidden(true)
+            }
           }
-        }
-        if let timeLabel {
-          // The time leads: it is when the work happens today.
-          HStack(spacing: LorvexDesign.Spacing.xs) {
-            Image(systemName: "clock").accessibilityHidden(true)
-            Text(timeLabel).monospacedDigit()
-          }
-          .foregroundStyle(
-            timeIsRunning ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.secondary))
-          .layoutPriority(2)
-          if owningList != nil || hiddenLabel != nil || dueLabel != nil || repeats {
-            Text("·").foregroundStyle(.tertiary)
-          }
-        }
-        if let owningList {
-          // The owning list leads, so a task's home is the first thing you
-          // read on a cross-list surface. Its own color stays on the icon: on
-          // the name it would compete with the date's state colors.
-          HStack(spacing: LorvexDesign.Spacing.xs) {
-            LorvexListIconView(
-              icon: owningList.icon,
-              tint: owningList.tint,
-              size: 11,
-              font: LorvexDesign.Typography.tertiaryText)
-            Text(owningList.name)
-              .foregroundStyle(.secondary)
-          }
-          .lineLimit(1)
           .layoutPriority(1)
-        }
-        if let hiddenLabel {
-          if owningList != nil { Text("·").foregroundStyle(.tertiary) }
-          // Muted like the Someday/moon treatment — a parked, set-aside state
-          // rather than active work.
-          HStack(spacing: LorvexDesign.Spacing.xs) {
-            Image(systemName: "eye.slash").accessibilityHidden(true)
-            Text(TaskDisplayText.hiddenUntil(hiddenLabel)).monospacedDigit()
-          }
-          .foregroundStyle(.secondary)
-          // Like the due date, it outranks the estimate and tags after it.
-          .layoutPriority(1)
-        }
-        if let due = dueLabel {
-          if owningList != nil || hiddenLabel != nil { Text("·").foregroundStyle(.tertiary) }
-          HStack(spacing: LorvexDesign.Spacing.xs) {
-            Image(systemName: isDueOverdue ? "clock.badge.exclamationmark" : "calendar")
-              .accessibilityHidden(true)
-            Text(due).monospacedDigit()
-          }
-          .foregroundStyle(
-            isDueOverdue
-              ? AnyShapeStyle(LorvexDesign.Palette.overdue)
-              : isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon) : AnyShapeStyle(.secondary))
-          // The date outranks the estimate and tags after it, which drop
-          // whole when the row is short of room.
-          .layoutPriority(1)
-        }
-        if repeats {
-          if owningList != nil || hiddenLabel != nil || dueLabel != nil {
-            Text("·").foregroundStyle(.tertiary)
-          }
-          // VoiceOver already hears "repeats" in the row's spoken label.
-          Image(systemName: "repeat").foregroundStyle(.secondary).accessibilityHidden(true)
         }
         if !calm.isEmpty {
-          // Short of room, the last tags drop whole rather than truncating.
-          LorvexWholeLabelsLine(
-            calm,
-            leadingSeparator: delegation != nil || timeLabel != nil || owningList != nil
-              || hiddenLabel != nil || dueLabel != nil || repeats,
-            spacing: LorvexDesign.Spacing.sm)
+          LorvexWholeLabelsLine(calm, leadingSeparator: false, spacing: LorvexDesign.Spacing.sm)
         }
       }
-      .font(LorvexDesign.Typography.tertiaryText)
-      .lineLimit(1)
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
     }
   }
 
   /// The hand-off marker: the sparkles glyph and its words, neutral while the
   /// assistant holds the task and in the accent once it replied. It keeps its
-  /// whole width; the list name, the due date, and the tags give way first.
+  /// own place even when the schedule wraps.
   private func delegationMarker(_ marker: LorvexTaskDelegationMarker) -> some View {
     HStack(spacing: LorvexDesign.Spacing.xs) {
       Image(systemName: LorvexTaskDelegationMarker.systemImage).accessibilityHidden(true)
       Text(TaskDisplayText.delegation(marker))
     }
     .foregroundStyle(marker.tint)
-    .fixedSize()
-    .layoutPriority(3)
+    .fixedSize(horizontal: false, vertical: true)
     .accessibilityIdentifier("task.row.delegation")
   }
 }
 
-/// A task's owning-list label for ``LorvexTaskRow``'s metadata line: the list
+/// A task's owning-list label for ``LorvexTaskRow``: the list
 /// name plus its icon (SF Symbol or emoji, rendered by ``LorvexListIconView``)
 /// and accent tint.
 struct TaskRowListLabel: Equatable {

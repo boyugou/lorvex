@@ -41,6 +41,7 @@ struct TaskOpenRows: View {
       .frame(height: LorvexDesign.Spacing.xs)
     ForEach(tasks) { task in
       TaskRowDropTarget(task: task, store: store, timeLabel: timeLabels[task.id])
+        .taskReadingRule(visible: task.id != tasks.last?.id)
         .padding(.horizontal, LorvexDesign.Spacing.m)
     }
     if showsLoadMore && store.taskWorkspaceHasMore(status: .open) {
@@ -93,6 +94,7 @@ struct TaskFoldSection: View {
       if isExpanded {
         ForEach(tasks) { task in
           TaskRowDropTarget(task: task, store: store)
+            .taskReadingRule(visible: task.id != tasks.last?.id)
             .padding(.horizontal, LorvexDesign.Spacing.m)
         }
         if !sectionsWithMore.isEmpty {
@@ -139,5 +141,22 @@ struct TaskRowDropTarget: View {
       timeLabel: timeLabel,
       searchQuery: store.trimmedSearchText
     )
+  }
+}
+
+private extension View {
+  /// Carry the eye to the owning list on wide screens without boxing the
+  /// completion targets or drawing a rule between unrelated groups.
+  func taskReadingRule(visible: Bool) -> some View {
+    overlay(alignment: .bottom) {
+      if visible {
+        Divider()
+          .opacity(0.48)
+          .padding(.leading, LorvexTaskRow.titleInset)
+          .padding(.trailing, LorvexDesign.Spacing.s)
+          .accessibilityHidden(true)
+          .allowsHitTesting(false)
+      }
+    }
   }
 }

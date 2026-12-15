@@ -115,14 +115,15 @@ struct QuickAddRow: View {
 
   private var field: some View {
     HStack(spacing: WorkspaceTaskColumns.markerSpacing) {
-      Image(systemName: "plus")
+      Image(systemName: "plus.circle.fill")
+        .imageScale(.large)
         .font(LorvexDesign.Typography.primaryText.weight(.semibold))
         .foregroundStyle(LorvexDesign.Palette.accent)
         .frame(width: WorkspaceTaskColumns.markerWidth)
         .accessibilityHidden(true)
 
       TextField(placeholder, text: $draft.title, selection: $selection,
-        prompt: Text(verbatim: placeholder).foregroundColor(.secondary))
+        prompt: Text(verbatim: placeholder).foregroundColor(LorvexDesign.Palette.taskMetadata))
         .textFieldStyle(.plain)
         .font(LorvexDesign.Typography.primaryText)
         .focused($isFocused)

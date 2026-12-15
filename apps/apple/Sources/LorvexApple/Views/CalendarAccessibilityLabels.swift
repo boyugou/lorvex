@@ -32,3 +32,12 @@ func calendarTimedTaskAccessibilityLabel(title: String, startMinutes: Int, endMi
     lorvexClockTimeLabel(minutes: startMinutes),
     lorvexClockTimeLabel(minutes: endMinutes))
 }
+
+/// The same task is announced the same way in the strip and behind +N.
+func calendarAllDayTaskAccessibilityLabel(_ title: String) -> String {
+  String(
+    format: String(
+      localized: "calendar.scheduled_task.a11y", defaultValue: "Scheduled task %@",
+      table: "Localizable", bundle: LorvexL10n.bundle),
+    title)
+}

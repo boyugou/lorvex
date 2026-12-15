@@ -1198,6 +1198,24 @@ for visible detail during an explicit close. Compare the native column
 widths in `navigationRemovesTheInspectorInOneStep` with
 `LORVEX_TEST_WORKSPACE_TOOLBAR=1`.
 
+### 2026-12-15 · Seeing a busy day in Mac Calendar
+
+Day and Week show a small grip only when dragging can change the number
+of rows. Leave the whole divider available to the pointer. The grip uses
+the space already reserved at the edge so the first hour stays in place.
+Double-clicking restores three rows. The slider remains the VoiceOver
+alternative.
+
+The +N button is for reading what didn't fit. Keep its date above the
+list, distinguish events from tasks by shape, and let the names wrap.
+Short lists should end after the last item. On a busy day scroll just
+the entries, keeping the day in view.
+
+From `apps/apple`, run `LORVEX_TEST_CALENDAR_STRIP=1 script/verify_swift.sh --filter 'Calendar(AllDay|WeekGridGutter)'`.
+The pointer check sends events to an isolated Mac window. Compare both
+the stored setting and the top of the time grid. A binding that records
+a change without redrawing the grid would otherwise pass.
+
 ### 2026-12-15 · A tall Mac window
 
 - A 900 pt display simulation opened at 1000 pt. The outer scene repeated

@@ -19,6 +19,37 @@
         .sizeThatFits(in: CGSize(width: 10_000, height: 1_000)).width
     }
 
+    /// A wrapped translation must not make a two-row strip taller than its
+    /// pills. Resize limits are calculated from the pills, not the label.
+    @Test func allDayTranslationsFitTheMinimumResizableStrip() throws {
+      let languages = LorvexL10n.bundle.localizations.filter { $0 != "Base" }
+      #expect(languages.contains("en") && languages.count > 1)
+      for language in languages {
+        let url = try #require(LorvexL10n.bundle.url(forResource: language, withExtension: "lproj"))
+        let bundle = try #require(Bundle(url: url))
+        let label = bundle.localizedString(forKey: "calendar.all_day_strip", value: nil, table: "Localizable")
+        #expect(label != "calendar.all_day_strip", "\(language)")
+        let width = CalendarWeekGridMetrics.gutterWidth(fittingHourLabels: [], allDayLabel: label)
+          - CalendarWeekGridMetrics.gutterLabelInset
+        let locale = Locale(identifier: language)
+        let text = Text(label)
+          .font(LorvexDesign.Typography.tertiaryText)
+          .multilineTextAlignment(.trailing)
+          .frame(width: width, alignment: .trailing)
+          .environment(\.locale, locale)
+        let pills = VStack(spacing: CalendarAllDayRows.spacing) {
+          Text("Plan").lineLimit(1).padding(.vertical, LorvexDesign.Spacing.xxs)
+          Text("+3").lineLimit(1).padding(.vertical, LorvexDesign.Spacing.xxs)
+        }
+        .font(LorvexDesign.Typography.tertiaryText)
+        .environment(\.locale, locale)
+        let size = CGSize(width: width, height: 1_000)
+        let height = NSHostingController(rootView: text).sizeThatFits(in: size).height
+        let limit = NSHostingController(rootView: pills).sizeThatFits(in: size).height
+        #expect(height <= limit, "\(language) — \(label)")
+      }
+    }
+
     /// English asks for nothing beyond the stock width, so its grid does not move.
     @Test func englishLabelsKeepTheStockGutter() {
       let fitted = CalendarWeekGridMetrics.gutterWidth(

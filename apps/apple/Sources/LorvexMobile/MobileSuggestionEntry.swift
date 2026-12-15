@@ -44,11 +44,42 @@ extension View {
   /// Present from the page, so removing a card while it is being edited
   /// does not also tear down the editor.
   func suggestionReview(store: MobileStore, selection: Binding<TaskSuggestion?>) -> some View {
-    sheet(item: selection) { card in
-      MobileSuggestionReview(store: store, card: card)
+    modifier(MobileSuggestionSheet(store: store, selection: selection))
+  }
+}
+
+/// Keep this outside the sheet. The banner's timeout and VoiceOver focus
+/// must start after dismissal, including a swipe down between decisions.
+private struct MobileSuggestionSheet: ViewModifier {
+  let store: MobileStore
+  @Binding var selection: TaskSuggestion?
+  @State private var session = MobileSuggestionSession()
+
+  func body(content: Content) -> some View {
+    content.sheet(item: $selection, onDismiss: { session.finish(in: store) }) { card in
+      MobileSuggestionReview(store: store, card: card, session: $session)
         #if os(iOS)
           .presentationSizing(.page)
         #endif
     }
+  }
+}
+
+struct MobileSuggestionSession {
+  private var added: [LorvexTask] = []
+  private(set) var receipt: MobileCaptureReceipt?
+  var openOnDismiss = false
+
+  mutating func record(_ task: LorvexTask, lists: [LorvexList]) {
+    guard !added.contains(where: { $0.id == task.id }) else { return }
+    added.append(task)
+    receipt = MobileCaptureReceipt(tasks: added, lists: lists)
+  }
+
+  @MainActor mutating func finish(in store: MobileStore) {
+    defer { self = Self() }
+    guard let receipt, !store.isDataImportRunning else { return }
+    store.captureReceipt = receipt
+    if openOnDismiss { store.openCaptureReceipt(receipt) }
   }
 }

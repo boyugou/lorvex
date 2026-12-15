@@ -55,11 +55,25 @@ struct MobileSuggestionTests {
     var proposal = try #require(card.proposal)
     proposal.draft.title = "Plan workshop"
     proposal.checklist.removeLast()
-    #expect(await store.resolveLocalSuggestion(card.id, decision: .edited(proposal)) == .resolved)
+    let result = await store.reviewSuggestion(card, action: .decide(.edited(proposal)))
     #expect(await store.resolveLocalSuggestion(card.id, decision: .accept) == .stale)
     let tasks = try await core.loadAgendaTasks(from: "2038-01-06", to: "2038-01-06")
     let saved = try #require(tasks.first)
     #expect(tasks.count == 1 && saved.title == "Plan workshop")
+    guard case .added(let task) = result else {
+      Issue.record("Missing committed task")
+      return
+    }
+    #expect(task.id == saved.id && task.title == saved.title)
+    var session = MobileSuggestionSession()
+    session.record(task, lists: [])
+    #expect(store.captureReceipt == nil)
+    session.openOnDismiss = true
+    session.finish(in: store)
+    #expect(store.selectedTab == .today)
+    #expect(store.routePath == [.task(saved.id)])
+    #expect(store.captureReceipt == nil)
+    #expect(session.receipt == nil && !session.openOnDismiss)
     #expect(saved.dueDate == day && saved.recurrence != nil)
     #expect(try await core.loadTask(id: saved.id).checklistItems.map(\.text) == ["Sketch"])
   }
@@ -87,13 +101,52 @@ struct MobileSuggestionTests {
       reason: "Workshop", reference: "paper")
     store.snapshot.today = try await core.loadToday()
     let card = try #require(store.snapshot.today.suggestions.first)
-    _ = try await core.createTask(title: "Get paper", notes: "")
+    let existing = try await core.createTask(title: "Get paper", notes: "")
     guard case .compare(let match) = await store.resolveLocalSuggestion(card.id, decision: .accept) else {
       Issue.record("Expected a fresh comparison")
       return
     }
     #expect(store.snapshot.today.suggestions.count == 1)
-    #expect(await store.resolveLocalSuggestion(card.id, decision: .addSeparately(nil, confirming: match)) == .resolved)
+    guard case .added(let task) = await store.resolveLocalSuggestion(card.id,
+      decision: .addSeparately(nil, confirming: match)) else {
+      Issue.record("Missing separate task")
+      return
+    }
+    #expect(task.id != existing.id)
+    #expect(try await core.loadTask(id: task.id).title == "Get paper")
     #expect(try await core.loadSearchIndexTasks().count == 2)
+  }
+
+  @Test func sessionKeepsOnlyItsCommittedTasksAndOpensOnOriginalStack() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let store = MobileStore(core: core)
+    await store.refresh()
+    store.selectedTab = .tasks
+    let list = try #require(store.lists?.lists.first { !$0.isInbox })
+    var session = MobileSuggestionSession()
+    var ids: [LorvexTask.ID] = []
+    for title in ["Confirm slide order", "Pick up the prints"] {
+      _ = try await core.proposeTaskForMcp(
+        draft: .init(title: title, listID: ids.isEmpty ? list.id : nil), reason: "Workshop", reference: title)
+      store.snapshot.today = try await core.loadToday()
+      let card = try #require(store.reviewCards.first { $0.title == title })
+      guard case .added(let task) = await store.reviewSuggestion(card, action: .decide(.accept)) else {
+        Issue.record("Expected a new task")
+        return
+      }
+      ids.append(task.id)
+      session.record(task, lists: store.lists?.lists ?? [])
+      session.record(task, lists: store.lists?.lists ?? [])
+      #expect(store.captureReceipt == nil)
+    }
+    session.finish(in: store)
+    let batch = try #require(store.captureReceipt)
+    #expect(batch.entries.map(\.id) == ids)
+    #expect(batch.destinations == [list.displayName, LorvexListNaming.localizedInboxName])
+    #expect(store.tasksRoutePath.isEmpty)
+    store.openCaptureReceipt(batch)
+    #expect(store.tasksRoutePath == [.capturedTasks(batch)])
+    session.finish(in: store)
+    #expect(store.captureReceipt == nil)
   }
 }

@@ -78,6 +78,7 @@ struct CalendarWorkspaceView: View {
     .onAppear {
       if toolbarLayout.isRetired { toolbarLayout = WorkspaceToolbarLayout(workspace: .calendar) }
       toolbarLayout.calendarMode = $mode
+      toolbarContext?.prepare(toolbarLayout)
       #if DEBUG
         if LorvexUIPreview.isActive && CommandLine.arguments.contains("-uiPreviewResponse") {
           LorvexUIPreview.responseRail = planRailVisibility
@@ -85,7 +86,7 @@ struct CalendarWorkspaceView: View {
       #endif
     }
     .onDisappear {
-      toolbarLayout.retire()
+      if let toolbarContext { toolbarContext.retire(toolbarLayout) } else { toolbarLayout.retire() }
       #if DEBUG
         if LorvexUIPreview.isActive { LorvexUIPreview.responseRail = nil }
       #endif

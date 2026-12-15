@@ -444,6 +444,23 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   items once at the window root, while `WorkspaceToolbarOwner` publishes live
   workspace bindings and retires old geometry models. Toolbar bookkeeping is
   coalesced on the main queue; never force a nested window layout from it.
+- **Keep toolbar state that must outlast a visit in `WorkspaceToolbarContext`.**
+  Every change of workspace is a new pane (next entry), so
+  `WorkspaceToolbarBoundary`'s view and the workspace's
+  `WorkspaceToolbarLayout` are built anew on every visit, and what they hold
+  is lost. SwiftUI also takes the search item out and puts it back between the
+  old boundary leaving the window and the new one joining it, so neither sees
+  it arrive. The context lasts as long as the window: it starts a new layout
+  where that workspace's toolbar last settled with the inspector closed (the
+  state every visit starts in, since leaving a workspace clears what its
+  inspector shows) and makes it the active one as the workspace appears
+  (`prepare`, `retire`), and its `WorkspaceSearchWidthKeeper` caps the search
+  field as AppKit adds it back or the window turns to another workspace.
+  Without them, every visit draws the toolbar at default positions and then
+  moves it into place. A new boundary also schedules its reads before it joins
+  the window, and they can run back to back once the workspace is built,
+  before AppKit lays out what they changed; it reads once more after a change
+  that resizes an item (`scheduleRereadAfterResize`).
 - **Do not put the main window's workspaces in one container.**
   `WorkspaceView` is the content of the inspector's split view, and the split
   view replaces its content pane (the split view item, its view controller and

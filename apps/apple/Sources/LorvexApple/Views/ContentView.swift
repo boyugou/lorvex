@@ -37,7 +37,9 @@ struct ContentView: View {
       WorkspaceView(store: store)
         .environment(toolbarContext)
         .background(
-          WorkspaceToolbarBoundary(layout: layout, selection: store.selection)
+          WorkspaceToolbarBoundary(
+            layout: layout, selection: store.selection, searchWidths: toolbarContext.searchWidths,
+            currentSelection: { [weak store] in store?.selection })
             .background(
               InspectorSplitObserver(
                 layout: layout,

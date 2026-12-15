@@ -339,6 +339,11 @@ final class MainWindowLayout {
     inspectorIsOpen && inspectorSlide == nil
   }
 
+  /// Whether the inspector is closed and not sliding.
+  var inspectorRestsClosed: Bool {
+    !inspectorIsOpen && inspectorSlide == nil
+  }
+
   /// Whether the inspector's column is sized for a task, whose inspector is
   /// wider than a habit's or an event's.
   ///

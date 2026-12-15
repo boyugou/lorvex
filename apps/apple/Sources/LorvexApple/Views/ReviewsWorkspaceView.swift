@@ -23,6 +23,12 @@ struct ReviewsWorkspaceView: View {
   @State private var weekVisit: WeekVisit?
   @State private var dayToLeave: String?
 
+  /// Retires the toolbar layout; in the main window, where its toolbar
+  /// settled is kept for the next one (``WorkspaceToolbarContext/retire(_:)``).
+  private func retireToolbarLayout() {
+    if let toolbarContext { toolbarContext.retire(toolbarLayout) } else { toolbarLayout.retire() }
+  }
+
   var body: some View {
     VStack(spacing: 0) {
       if query.isEmpty {
@@ -73,6 +79,7 @@ struct ReviewsWorkspaceView: View {
     .onAppear {
       if toolbarLayout.isRetired { toolbarLayout = WorkspaceToolbarLayout(workspace: .reviews) }
       toolbarLayout.reviewMode = Binding(get: { mode }, set: chooseMode)
+      if query.isEmpty { toolbarContext?.prepare(toolbarLayout) }
     }
     .onChange(of: mode) {
       // The stored getter captures this view's Binding value at registration.
@@ -131,7 +138,10 @@ struct ReviewsWorkspaceView: View {
       if query.isEmpty {
         toolbarLayout = WorkspaceToolbarLayout(workspace: .reviews)
         toolbarLayout.reviewMode = Binding(get: { mode }, set: chooseMode)
-      } else { toolbarLayout.retire() }
+        toolbarContext?.prepare(toolbarLayout)
+      } else {
+        retireToolbarLayout()
+      }
       weekVisit = nil
       dayToLeave = nil
     }
@@ -145,7 +155,7 @@ struct ReviewsWorkspaceView: View {
       }
     }
     .onDisappear {
-      toolbarLayout.retire()
+      retireToolbarLayout()
       dayToLeave = nil
       weekVisit = nil
       dailyReviewEditorFocused = false

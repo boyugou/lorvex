@@ -1692,3 +1692,16 @@ animating.
 `.spring(`, `.easeOut(`, …) passed to an animation helper or built with
 `Animation.`, so a new animation picks one of these tokens or adds a token
 here.
+
+### 2026-12-15 · Returning to a short All Tasks list
+
+Base the scroll layout on the rows shown. A saved expansion for a group
+that has since emptied should cost nothing on a return visit. Keep the
+ten-row preview measured until an expanded group contributes actual tasks.
+Leave the saved choice intact so the next task in that group appears.
+Test with Backlog open while crossing the tenth task, and with Later and
+History open while emptying and refilling each section.
+
+Compare the lazy reference and measured preview in TaskScrollBenchmarks.
+Measure both mounting and scrolling. The short queue trades some initial
+layout work for a stable scroll thumb. A long queue must stay lazy.

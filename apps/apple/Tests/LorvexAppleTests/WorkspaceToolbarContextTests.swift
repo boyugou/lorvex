@@ -36,6 +36,18 @@ struct WorkspaceToolbarContextTests {
     #expect(calendar.navigationWidth == initial)
   }
 
+  @Test("Review leaves room for the native field at the narrow window edge")
+  func reviewSearchFitsWithoutNativeCompression() {
+    let budget = WorkspaceToolbarSizing(workspaceWidth: 866 - 232, controlWidth: 111,
+      padding: LorvexDesign.Spacing.s, leadingReserve: 0)
+    // The window measured 226.5 pt for a settled search field. Asking
+    // for 237 pt sometimes drew a 36 pt icon on return from the inspector.
+    let width = budget.searchLimit(for: .reviews)
+    #expect(width <= 226.5)
+    #expect(width >= 200)
+    #expect(budget.searchLimit(for: .calendar) == width - 80)
+  }
+
   private func measured(_ workspace: SidebarSelection) -> WorkspaceToolbarLayout {
     let layout = WorkspaceToolbarLayout(workspace: workspace)
     layout.interactionPadding = 8

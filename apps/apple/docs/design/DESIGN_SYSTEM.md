@@ -1705,3 +1705,10 @@ History open while emptying and refilling each section.
 Compare the lazy reference and measured preview in TaskScrollBenchmarks.
 Measure both mounting and scrolling. The short queue trades some initial
 layout work for a stable scroll thumb. A long queue must stay lazy.
+
+At 866 pt with a 232 pt sidebar, the 111 pt Review picker stayed centered
+while search occasionally appeared as a 36 pt icon, then expanded to
+226.5 pt on return from the inspector. The previous width budget requested
+237 pt. Reserve the same gaps as Calendar, excluding its two action slots.
+This leaves a 221 pt search field in that window. Keep comparing the entire
+field on return, including after switching from a page without search.

@@ -194,9 +194,15 @@ extension TasksView {
     )
   }
 
+  /// Keep the layout and keyboard order of the rows still on screen.
+  /// The field can be several keystrokes ahead of the loaded snapshot.
+  var showsSearchResults: Bool {
+    store.taskWorkspaceResultQuery.map { !$0.isEmpty } ?? store.hasActiveSearch
+  }
+
   var isDefaultTaskReviewHeader: Bool {
     !isTableMode
-      && !store.hasActiveSearch
+      && !showsSearchResults
       && store.taskWorkspacePriorityFilter == nil
       && store.taskWorkspaceListScopeID == nil
   }

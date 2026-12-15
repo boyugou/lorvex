@@ -8,6 +8,34 @@ import Testing
 @MainActor
 struct MacTaskSearchContextTests {
   @Test
+  func originKeepsTheCentralVisibleTitleInPlace() throws {
+    func bounds(_ y: CGFloat, _ height: CGFloat) -> CGRect {
+      CGRect(x: 0, y: y, width: 500, height: height)
+    }
+    let rows = [("cut", bounds(-2, 99)), ("first", bounds(6, 20)),
+      ("middle", bounds(30, 30)), ("last", bounds(70, 28)), ("hidden", bounds(55, 0))]
+    let origin = try #require(TaskSearchPosition.origin(rows: rows, height: 100))
+    #expect(origin.id == "middle")
+    #expect(abs(origin.anchor * (100 - 30) - 30) < 0.001)
+    #expect(TaskSearchPosition.origin(rows: rows, height: 0) == nil)
+    #expect(TaskSearchPosition.origin(rows: [("top", bounds(-1, 40)), ("end", bounds(80, 40))], height: 100) == nil)
+  }
+
+  @Test
+  func foldingFollowsDisplayedRowsWhileTheFieldIsAheadOfResults() async throws {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    let view = TasksView(store: store)
+    store.taskWorkspaceStorage.loadedQuery = ""
+    store.searchText = "test"
+    #expect(!view.showsSearchResults)
+    store.taskWorkspaceStorage.loadedQuery = "test"
+    store.searchText = ""
+    #expect(view.showsSearchResults)
+    store.taskWorkspaceStorage.loadedQuery = ""
+    #expect(!view.showsSearchResults)
+  }
+
+  @Test
   func countsOnlyCurrentMatchesOnceEvenWhenTwoGroupsShareATask() async throws {
     let store = AppStore(core: try await makeSeededInMemoryCore())
     let view = TasksView(store: store)

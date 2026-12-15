@@ -9,7 +9,9 @@ import Testing
 /// Run with LORVEX_SCROLL_BENCH=1 script/verify_swift.sh --filter TaskScrollBenchmarks.
 /// Exercise the production review lane and task rows without touching a
 /// user's store. Compare distributions on the same machine and build mode.
-/// An offscreen window measures main-thread work, not display refresh rate.
+/// An offscreen panel measures main-thread work, not display refresh rate.
+/// AppKit can move titled windows back onto a display. A stationary mouse
+/// then changes the hovered row and invalidates the pixel comparison.
 @MainActor
 struct TaskScrollBenchmarks {
   @Test
@@ -98,14 +100,15 @@ struct TaskScrollBenchmarks {
           }
         }
       }
-      let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 700, height: 390),
-        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+      let window = NSPanel(contentRect: NSRect(x: -20000, y: -20000, width: 700, height: 390),
+        styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
       window.isReleasedWhenClosed = false
       window.appearance = NSAppearance(named: animate ? .darkAqua : .aqua)
       defer { window.close() }
       let host = NSHostingView(rootView: root.background(LorvexDesign.Palette.card))
       window.contentView = host
       window.orderBack(nil)
+      try #require(!NSScreen.screens.contains { $0.frame.intersects(window.frame) })
       try await Task.sleep(for: .milliseconds(350))
       let scroll = try #require(findScroll(in: host))
       let clip = scroll.contentView
@@ -228,7 +231,9 @@ struct TaskScrollBenchmarks {
       func page() -> some View {
         WorkspaceReviewList(
           taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
-          previewIDs: surface == .preview && !expanded.isOpen ? tasks.prefix(limit).map(\.id) : nil
+          previewIDs: surface == .preview && !expanded.isOpen ? tasks.prefix(limit).map(\.id) : nil,
+          searchContext: .init(query: store.taskWorkspaceResultQuery ?? "", typing: store.hasActiveSearch,
+            includes: { id in tasks.contains { $0.id == id } })
         ) {
           TaskOpenRows(tasks: Array(tasks.prefix(limit)), store: store, showsLoadMore: false)
           if preview {
@@ -247,14 +252,15 @@ struct TaskScrollBenchmarks {
       }
       let root = ScrollFoldPage(content: page)
       let height: CGFloat = preview ? 438 : 560
-      let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: height),
-        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+      let window = NSPanel(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: height),
+        styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
       window.isReleasedWhenClosed = false
       defer { window.close() }
       let mounting = CACurrentMediaTime()
       let host = NSHostingView(rootView: root.defaultAppStorage(defaults))
       window.contentView = host
       window.orderBack(nil)
+      try #require(!NSScreen.screens.contains { $0.frame.intersects(window.frame) })
       window.displayIfNeeded()
       let mount = Int((CACurrentMediaTime() - mounting) * 1000)
       try await Task.sleep(for: .milliseconds(450))

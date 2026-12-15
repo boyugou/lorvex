@@ -124,6 +124,7 @@ struct TaskFoldSection: View {
 }
 
 struct TaskRowDropTarget: View {
+  @Environment(\.measuringSearchOrigin) private var measuringSearchOrigin
   let task: LorvexTask
   @Bindable var store: AppStore
   /// Both sides of the Backlog fold show the same time for a task.
@@ -155,6 +156,11 @@ struct TaskRowDropTarget: View {
       timeLabel: timeLabel,
       searchQuery: store.taskWorkspaceResultQuery ?? ""
     )
+    .background {
+      if measuringSearchOrigin {
+        Color.clear.anchorPreference(key: TaskSearchBounds.self, value: .bounds) { [(task.id, $0)] }
+      }
+    }
   }
 }
 

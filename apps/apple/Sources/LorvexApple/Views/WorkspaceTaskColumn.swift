@@ -263,6 +263,7 @@ struct WorkspaceReviewList<Content: View>: View {
   /// Only a single selection in the main Tasks pane opens a task we
   /// should follow. A batch can have a selection anchor far off screen.
   var revealInspectorSelection = false
+  var searchContext: TaskSearchPosition.Context? = nil
   @Environment(MainWindowLayout.self) private var mainLayout: MainWindowLayout?
   @State private var interruptedReveal = false
   @State private var readingPosition = ScrollPosition()
@@ -286,6 +287,7 @@ struct WorkspaceReviewList<Content: View>: View {
         }
       }
       .scrollPosition($readingPosition)
+      .modifier(TaskSearchPosition(search: searchContext, proxy: proxy, position: $readingPosition))
       .onScrollPhaseChange { _, phase in
         if phase == .interacting || phase == .tracking, mainLayout?.inspectorIsOpening == true {
           interruptedReveal = true

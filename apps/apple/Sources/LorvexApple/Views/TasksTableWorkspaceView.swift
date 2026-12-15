@@ -54,6 +54,7 @@ struct TasksTableWorkspaceView: View {
   let sortOrder: Binding<[KeyPathComparator<LorvexTask>]>
   let selection: Binding<Set<LorvexTask.ID>>
 
+  @State private var viewport = TaskTableViewport()
   @State private var layout = TaskTableLayout(width: 0)
 
   var body: some View {
@@ -62,6 +63,12 @@ struct TasksTableWorkspaceView: View {
     let listNames = store.taskListNamesByID
     return WorkspaceAuditLane {
       table(sortedTasks: tasks, listNames: listNames)
+        .onChange(of: store.hasActiveSearch) { _, active in
+          if active, store.taskWorkspaceResultQuery == "" { viewport.remember(tasks) }
+        }
+        .onChange(of: store.taskWorkspaceResultQuery) { _, query in
+          viewport.move(toResults: query != "", tasks: tasks)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: TaskTableLayout.self) { proxy in
           TaskTableLayout(width: proxy.size.width)
@@ -99,6 +106,7 @@ struct TasksTableWorkspaceView: View {
   }
 
   private func table(sortedTasks: [LorvexTask], listNames: [String: String]) -> some View {
+    let firstID = sortedTasks.first?.id
     let searchQuery = store.taskWorkspaceResultQuery ?? ""
     let isListScoped = store.taskWorkspaceListScopeID != nil
     return Table(of: LorvexTask.self, selection: selection, sortOrder: headerOrder(isListScoped: isListScoped)) {
@@ -112,6 +120,12 @@ struct TasksTableWorkspaceView: View {
           listName: isListScoped || layout.showsList ? nil : task.listID.flatMap { listNames[$0] },
           searchQuery: searchQuery,
           searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit))
+          .background {
+            if task.id == firstID {
+              TaskTableViewport.Anchor(viewport: viewport)
+                .frame(width: 0, height: 0).allowsHitTesting(false).accessibilityHidden(true)
+            }
+          }
       }
       .width(
         min: layout.showsDue ? TasksTableMetrics.titleColumn.min : 80,
@@ -317,6 +331,9 @@ private struct TaskTableTitleCell: View {
           .accessibilityLabel(secondarySpokenText ?? secondaryText)
       }
     }
+    // Keep short titles at the same baseline height as a title and
+    // one line of details. Wrapped titles and excerpts can grow.
+    .frame(minHeight: 33)
   }
 
   private var compactDetails: some View {

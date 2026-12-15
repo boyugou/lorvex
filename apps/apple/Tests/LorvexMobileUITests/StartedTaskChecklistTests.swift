@@ -80,7 +80,10 @@ final class StartedTaskChecklistTests: XCTestCase {
     let takeBack = app.buttons["task.detail.takeBack"]
     XCTAssertTrue(delegate.waitForExistence(timeout: 35), app.debugDescription)
     XCTAssertTrue(takeBack.waitForExistence(timeout: 8))
-    if !takeBack.isHittable { app.swipeUp() }
+    let bar = app.tabBars.firstMatch
+    if !takeBack.isHittable || (bar.exists && takeBack.frame.maxY > bar.frame.minY) {
+      app.swipeUp()
+    }
     let reply = XCTAttachment(screenshot: app.screenshot())
     reply.name = "Large reply"
     reply.lifetime = .keepAlways
@@ -91,6 +94,7 @@ final class StartedTaskChecklistTests: XCTestCase {
       XCTAssertTrue(choice.isHittable)
       XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
       XCTAssertTrue(app.frame.contains(choice.frame))
+      if bar.exists { XCTAssertLessThanOrEqual(choice.frame.maxY, bar.frame.minY) }
     }
   }
 

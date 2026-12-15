@@ -36,8 +36,8 @@
 # each stop logs one `AXDUMP SKIPPED` line. `-uiPreviewWindowSize 1000x600`
 # sizes the main window in points (default 1440x900, never larger than the
 # roomiest display). 1000x600 is the two-column content minimum on a wide
-# Mac. The toolbar adds to the height. Opening an inspector can grow a window
-# to 1320 points wide. Each LORVEX_UI_PREVIEW_SIZE line reports the main
+# Mac. The toolbar adds to the height. Below 1320 points the inspector
+# takes the sidebar’s place. Each LORVEX_UI_PREVIEW_SIZE line reports the main
 # window frame, usable layout and live minimum at that stop.
 # -uiPreviewBehindDesktop keeps the tour behind the desktop during capture.
 # -uiPreviewScreenWidth 900 simulates the width policy of a portrait Mac.

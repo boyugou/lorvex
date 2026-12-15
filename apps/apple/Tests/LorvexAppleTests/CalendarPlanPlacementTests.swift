@@ -4,6 +4,12 @@
   @testable import LorvexApple
 
   struct CalendarPlanPlacementTests {
+    @Test func navigationMovesOnlyWhenTheCompactButtonsCannotFit() {
+      #expect(!WorkspacePeriodNavigationMetrics.needsHeader(available: nil))
+      #expect(!WorkspacePeriodNavigationMetrics.needsHeader(available: 128))
+      #expect(WorkspacePeriodNavigationMetrics.needsHeader(available: 127))
+    }
+
     @Test func portraitKeepsTheWeekAndMonthAtFullWidth() {
       let space = CGSize(width: 668, height: 1048)
       for mode in [CalendarPresentationMode.week, .month, .day] {

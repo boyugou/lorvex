@@ -11,22 +11,11 @@ enum MainWindowLayoutMetrics {
   static let taskInspectorMaxWidth: CGFloat = InspectorColumnMetrics.maxContentWidth
 }
 
-/// The main window's columns: whether the sidebar shows, how wide the window
-/// must stay for the columns on screen, and how much room its screen gives.
-///
-/// The window's minimum width is the sum of its visible columns: the
-/// two-column base of sidebar and workspace, less the sidebar while it is
-/// hidden, plus the inspector while it is open, and never more than the screen
-/// is wide, so the columns are never wider than the window that holds them.
-///
-/// A screen narrower than all three columns cannot show them side by side.
-/// There the inspector takes the sidebar's place, the way a Mac split view
-/// collapses its sidebar when the window runs out of room: opening the
-/// inspector hides the sidebar, and closing it shows the sidebar again, unless
-/// the person had hidden the sidebar themselves. Showing the sidebar while the
-/// inspector is open on such a screen closes the inspector instead, because
-/// the person asked for the sidebar last. On a screen wide enough for all
-/// three, the sidebar stays and the window grows to fit the inspector.
+/// The main window keeps the size the person chose. When all three columns
+/// fit in that window, show them side by side. In a narrower window the
+/// inspector borrows the sidebar's place. Closing it or widening the window
+/// returns the sidebar unless the person had already hidden it. Asking for
+/// the sidebar explicitly in a narrow window dismisses the inspector.
 ///
 /// The inspector slides in and out over several frames, and the workspace's
 /// pane is a different width on each of them. A workspace that would lay
@@ -44,7 +33,7 @@ enum MainWindowLayoutMetrics {
 /// inspector is open as the window appears, the inspector opening and
 /// closing, and the sidebar showing and hiding.
 /// `WindowMinWidthEnforcer` holds the AppKit window to
-/// ``minimumContentWidth(inspectorOpen:)`` and reports the window's width and
+/// ``minimumContentWidth`` and reports the window's width and
 /// its screen's. `InspectorSplitObserver` reports how the workspace's pane and
 /// the inspector column were laid out.
 @MainActor
@@ -83,7 +72,13 @@ final class MainWindowLayout {
   /// measure of it: while the inspector opens and closes, the split view
   /// asks for more width than the window has, and for a frame or two SwiftUI
   /// lays it out that wide.
-  var windowWidth: CGFloat?
+  var windowWidth: CGFloat? {
+    didSet {
+      guard inspectorIsOpen, fitsAllColumns != fitsColumns(in: oldValue) else { return }
+      fitInspector()
+    }
+  }
+
   /// The sidebar column's width as laid out, or nil before the first layout.
   var sidebarWidth: CGFloat?
 
@@ -146,17 +141,19 @@ final class MainWindowLayout {
 
   var isSidebarVisible: Bool { columnVisibility != .detailOnly }
 
-  /// Whether the screen fits the sidebar, the workspace, and the inspector
-  /// side by side. True while the screen is unknown.
-  var fitsAllColumns: Bool {
-    guard let screenWidth else { return true }
-    return Self.columnsWidth(sidebar: true, inspector: true) <= screenWidth
+  /// Use the window itself, including when tiled on a large display.
+  /// The display can shrink before AppKit reports the new window frame.
+  var fitsAllColumns: Bool { fitsColumns(in: windowWidth) }
+
+  private func fitsColumns(in width: CGFloat?) -> Bool {
+    min(width ?? .infinity, screenWidth ?? .infinity) >= Self.columnsWidth(sidebar: true, inspector: true)
   }
 
-  /// The window's minimum content width for the columns on screen, never more
-  /// than the screen is wide.
-  func minimumContentWidth(inspectorOpen: Bool) -> CGFloat {
-    let width = Self.columnsWidth(sidebar: isSidebarVisible, inspector: inspectorOpen)
+  /// Keep the same resize range through opening and closing. In particular
+  /// the first update can precede the sidebar sliding out. Raising the floor
+  /// then would resize the window before it could give up its sidebar.
+  var minimumContentWidth: CGFloat {
+    let width = Self.columnsWidth(sidebar: isSidebarVisible || sidebarHiddenForInspector, inspector: false)
     guard let screenWidth else { return width }
     return min(width, screenWidth)
   }
@@ -175,7 +172,8 @@ final class MainWindowLayout {
   /// Takes note of whether the inspector is open as the window appears, when
   /// nothing slides.
   func windowDidAppear(inspectorOpen: Bool) {
-    if inspectorIsOpen != inspectorOpen { inspectorIsOpen = inspectorOpen }
+    inspectorIsOpen = inspectorOpen
+    if inspectorOpen { fitInspector() }
   }
 
   /// Whether the split view is to show the inspector, given whether the app
@@ -504,9 +502,8 @@ final class MainWindowLayout {
   ///
   /// There are no widths while the inspector is at rest, open or closed, and
   /// for a slide whose ends cannot be told ahead: before the split view has
-  /// been laid out, on a screen where the inspector takes the sidebar's
-  /// place, whose slide changes the pane's width as well, while the window
-  /// grows to fit the inspector, from the moment the sidebar shows or hides
+  /// been laid out, in a window where the inspector takes the sidebar's
+  /// place, from the moment the sidebar shows or hides
   /// during the slide, and for an opening in a window whose split view has
   /// shown that the width the inspector ends at cannot be read from it.
   ///
@@ -592,20 +589,9 @@ final class MainWindowLayout {
     showsTask ? taskInspectorIdealWidth : MainWindowLayoutMetrics.inspectorIdealWidth
   }
 
-  /// Whether the pane's width beside an inspector that opens now can be told
-  /// ahead: the screen fits all three columns and the window does not have
-  /// to grow for the inspector, either of which changes the pane's width on
-  /// its own, and no earlier opening has shown that the width the inspector
-  /// ends at cannot be read from the split view.
+  /// A sidebar swap changes both ends of the workspace at once.
   private var opensAtAKnownWidth: Bool {
-    fitsAllColumns && inspectorViewKeepsItsWidth != false && !windowGrowsForInspector
-  }
-
-  /// Whether the window is narrower than its columns with the inspector
-  /// open, so that opening the inspector makes the window wider.
-  private var windowGrowsForInspector: Bool {
-    guard let windowWidth else { return false }
-    return windowWidth < minimumContentWidth(inspectorOpen: true) - Self.widthTolerance
+    fitsAllColumns && inspectorViewKeepsItsWidth != false
   }
 
   /// Takes note of how the split view was laid out in the frame just drawn.
@@ -668,7 +654,7 @@ final class MainWindowLayout {
   /// An opening that gives a workspace no widths reads the view's width for
   /// its own end alone, once a frame has shown the view wider than its
   /// column: the width the inspector was expected to open at does not hold
-  /// where the window grows for it.
+  /// when the sidebar is also moving.
   private func takeInspectorEndWidth(from layout: WorkspaceSplitLayout) {
     guard case .arriving(let widthsKnown, let taken) = inspectorSlide,
       let view = layout.inspectorEndWidth, let column = layout.inspectorWidth
@@ -758,7 +744,10 @@ final class MainWindowLayout {
   func screenDidChange(width: CGFloat?, inspectorOpen: Bool) {
     guard width != screenWidth else { return }
     screenWidth = width
-    guard inspectorOpen else { return }
+    if inspectorOpen { fitInspector() }
+  }
+
+  private func fitInspector() {
     if fitsAllColumns {
       showSidebarHiddenForInspector()
     } else {
@@ -768,7 +757,7 @@ final class MainWindowLayout {
 
   /// Takes note of the sidebar showing or hiding, and returns whether the
   /// inspector must close: true when the sidebar was shown while the inspector
-  /// is open on a screen without room for both.
+  /// is open in a window without room for both.
   ///
   /// A sidebar that shows or hides while the inspector slides changes the
   /// pane's width as well, so the widths at the slide's ends no longer hold,

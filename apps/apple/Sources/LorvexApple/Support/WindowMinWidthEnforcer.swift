@@ -3,10 +3,8 @@ import SwiftUI
 
 /// Enforces the main window's dynamic minimum width at the AppKit level.
 ///
-/// The window's content floor depends on which columns are visible
-/// (``MainWindowLayout/minimumContentWidth(inspectorOpen:)``): the workspace,
-/// the sidebar while it shows, and the inspector while a task, habit, or Today
-/// event is selected, capped at the screen's width. SwiftUI's
+/// The floor follows the person's sidebar preference and the available
+/// display, remaining stable through an inspector transition. SwiftUI's
 /// `.windowResizability(.contentMinSize)` captures the content minimum around
 /// window creation and does not re-clamp an already open window when
 /// `.frame(minWidth:)` later changes — the content then refuses to compress
@@ -81,7 +79,7 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
 
     /// The content-width floor for the columns on screen.
     var desiredMinWidth: CGFloat {
-      layout.minimumContentWidth(inspectorOpen: presentsInspector)
+      layout.minimumContentWidth
     }
 
     /// Whether the split view shows the inspector
@@ -152,8 +150,7 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
     }
 
     /// One continuous, self-re-arming Observation loop on the floor's inputs
-    /// (whether the inspector is open, whether the sidebar shows, and the
-    /// screen's width). Independent of SwiftUI re-rendering.
+    /// (the sidebar preference and screen width). Independent of SwiftUI.
     private func armFloorObservation() {
       guard !isObservingFloor else { return }
       isObservingFloor = true

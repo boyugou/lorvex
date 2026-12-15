@@ -52,16 +52,7 @@ struct TaskDetailView: View {
       guard !isFocused else { return }
       Task { await store.saveSelectedTaskDraftIfNeeded() }
     }
-    // Autosave ~1.2s after the user stops editing any draft field. Blur and
-    // navigation saves still run; this covers the paths they miss — closing
-    // the window or quitting with focus still in a field. Each keystroke
-    // changes the fingerprint, cancelling the pending sleep (debounce).
-    .task(id: store.taskDetailDraftFingerprint) {
-      guard let id = store.selectedTaskID, store.taskDetailDraftHasChanges(for: id) else { return }
-      try? await Task.sleep(nanoseconds: 1_200_000_000)
-      guard !Task.isCancelled else { return }
-      await store.saveSelectedTaskDraftIfNeeded()
-    }
+    .modifier(TaskDraftAutosave(store: store))
     .onChange(of: store.selectedTaskID) { oldValue, newValue in
       Task {
         if let oldValue,
@@ -386,6 +377,22 @@ struct TaskDetailView: View {
     Divider()
     Button(String(localized: "recurrence.preset.custom", defaultValue: "Custom…", table: "Localizable", bundle: LorvexL10n.bundle)) {
       openEditor()
+    }
+  }
+}
+
+/// Only the debounce needs to follow every keystroke. Keep its read out
+/// of the inspector and sticky window bodies, including their toolbars.
+/// Blur, navigation and quit still flush edits immediately.
+struct TaskDraftAutosave: ViewModifier {
+  let store: AppStore?
+
+  func body(content: Content) -> some View {
+    content.task(id: store?.taskDetailDraftFingerprint) {
+      guard let store, let id = store.selectedTaskID else { return }
+      try? await Task.sleep(for: .milliseconds(1200))
+      guard !Task.isCancelled, store.selectedTaskID == id else { return }
+      await store.saveSelectedTaskDraftIfNeeded()
     }
   }
 }

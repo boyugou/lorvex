@@ -1,9 +1,12 @@
 import Foundation
 import LorvexCore
+import Observation
 
 /// Holds runtime state for the task-detail editing surface: all editable fields
 /// for the currently selected task and its checklist draft state.
-struct AppStoreTaskDetailStorage {
+@MainActor
+@Observable
+final class AppStoreTaskDetailStorage {
   var loadedTasksByID: [LorvexTask.ID: LorvexTask] = [:]
   /// The title of the task the draft waits on, by its id, as the detail last
   /// read it, so the Waits on row can name a task none of the loaded lists
@@ -36,7 +39,10 @@ struct AppStoreTaskDetailStorage {
   var taskDetailPickerTimeZone: TimeZone = .autoupdatingCurrent
   var taskDetailTagsText = ""
   var taskDetailDependsOnText = ""
-  var taskDetailNewChecklistText = ""
+  /// A new step isn't an item until Return. Keep its text in this window
+  /// for the task it belongs to, even across an inspector close and reopen.
+  var newChecklistInputs: [LorvexTask.ID: String] = [:]
+  @ObservationIgnored private(set) var session = UUID()
   var taskDetailChecklistDrafts: [TaskChecklistItem.ID: String] = [:]
   var taskDetailReminderDate = AppStoreTaskDetailStorage.defaultReminderDate()
   var taskDetailRecurrenceDraft = TaskRecurrenceEditorDraft()
@@ -48,47 +54,53 @@ struct AppStoreTaskDetailStorage {
   /// draft, which would then read as the user's own edit.
   var taskDetailDraftSource: LorvexTask?
 
-  mutating func reset() {
+  func reset() {
+    session = UUID()
+    newChecklistInputs = [:]
     loadedTasksByID = [:]
     dependencyTitlesByID = [:]
     resetDraft()
   }
 
-  /// Takes the editor's fields from `other`, keeping this storage's loaded
-  /// records: what puts back a draft whose write failed.
-  mutating func restoreDraft(from other: AppStoreTaskDetailStorage) {
-    let loaded = loadedTasksByID
-    let titles = dependencyTitlesByID
-    self = other
-    loadedTasksByID = loaded
-    dependencyTitlesByID = titles
-    isSavingTaskRecurrence = false
+  /// A handoff can outlive the selection. Freeze the editor before the
+  /// next task fills these fields. The loaded record caches stay live.
+  func copyDraft() -> AppStoreTaskDetailStorage {
+    let copy = AppStoreTaskDetailStorage()
+    copy.restoreDraft(from: self)
+    return copy
   }
 
-  mutating func resetDraft() {
-    taskDetailTitle = ""
-    taskDetailNotes = ""
-    taskDetailPriority = .p2
-    taskDetailEstimatedMinutesText = ""
-    taskDetailPlannedDate = nil
-    taskDetailPlannedDayStash = nil
-    taskDetailHasPlannedDate = false
-    taskDetailPlannedTime = nil
-    taskDetailDueDate = nil
-    taskDetailDueDayStash = nil
-    taskDetailHasDueDate = false
-    taskDetailAvailableFrom = nil
-    taskDetailAvailableFromDayStash = nil
-    taskDetailHasAvailableFrom = false
-    taskDetailTagsText = ""
-    taskDetailDependsOnText = ""
-    taskDetailNewChecklistText = ""
-    taskDetailChecklistDrafts = [:]
-    taskDetailReminderDate = Self.defaultReminderDate()
-    taskDetailRecurrenceDraft = TaskRecurrenceEditorDraft()
+  func resetDraft() {
+    let empty = AppStoreTaskDetailStorage()
+    empty.taskDetailPickerTimeZone = taskDetailPickerTimeZone
+    restoreDraft(from: empty)
+  }
+
+  /// Copy, reset and restore use the same field list. Saving is transient.
+  func restoreDraft(from other: AppStoreTaskDetailStorage) {
+    taskDetailTitle = other.taskDetailTitle
+    taskDetailNotes = other.taskDetailNotes
+    taskDetailPriority = other.taskDetailPriority
+    taskDetailEstimatedMinutesText = other.taskDetailEstimatedMinutesText
+    taskDetailPlannedDate = other.taskDetailPlannedDate
+    taskDetailPlannedDayStash = other.taskDetailPlannedDayStash
+    taskDetailHasPlannedDate = other.taskDetailHasPlannedDate
+    taskDetailPlannedTime = other.taskDetailPlannedTime
+    taskDetailDueDate = other.taskDetailDueDate
+    taskDetailDueDayStash = other.taskDetailDueDayStash
+    taskDetailHasDueDate = other.taskDetailHasDueDate
+    taskDetailAvailableFrom = other.taskDetailAvailableFrom
+    taskDetailAvailableFromDayStash = other.taskDetailAvailableFromDayStash
+    taskDetailHasAvailableFrom = other.taskDetailHasAvailableFrom
+    taskDetailPickerTimeZone = other.taskDetailPickerTimeZone
+    taskDetailTagsText = other.taskDetailTagsText
+    taskDetailDependsOnText = other.taskDetailDependsOnText
+    taskDetailChecklistDrafts = other.taskDetailChecklistDrafts
+    taskDetailReminderDate = other.taskDetailReminderDate
+    taskDetailRecurrenceDraft = other.taskDetailRecurrenceDraft
+    taskDetailDraftTaskID = other.taskDetailDraftTaskID
+    taskDetailDraftSource = other.taskDetailDraftSource
     isSavingTaskRecurrence = false
-    taskDetailDraftTaskID = nil
-    taskDetailDraftSource = nil
   }
 
   /// A sensible future default for the reminder picker — tomorrow at 9am in

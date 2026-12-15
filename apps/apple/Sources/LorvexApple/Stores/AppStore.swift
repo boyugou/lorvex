@@ -14,7 +14,7 @@ final class AppStore {
   // Frequently refreshed domains track individual fields. A selection,
   // load token, or workday preference must not invalidate every task row.
   let todayStorage = AppStoreTodayStorage()
-  var dailyReviewStorage = AppStoreDailyReviewStorage()
+  let dailyReviewStorage = AppStoreDailyReviewStorage()
   let listsStorage = AppStoreListsStorage()
   let calendarStorage = AppStoreCalendarStorage()
   var calendarDuplicateGrouping: CalendarDuplicateGrouping {
@@ -24,11 +24,11 @@ final class AppStore {
       calendarStorage.timelinePresentation?.regroup(calendarDuplicateGrouping)
     }
   }
-  var taskDetailStorage = AppStoreTaskDetailStorage()
+  let taskDetailStorage = AppStoreTaskDetailStorage()
   let taskWorkspaceStorage = AppStoreTaskWorkspaceStorage()
   let habitsStorage = AppStoreHabitsStorage()
-  var memoryStorage = AppStoreMemoryStorage()
-  var syncReportsStorage = AppStoreSyncReportsStorage()
+  let memoryStorage = AppStoreMemoryStorage()
+  let syncReportsStorage = AppStoreSyncReportsStorage()
 
   // MARK: - Navigation (persisted; kept flat — tied to UserDefaults)
 

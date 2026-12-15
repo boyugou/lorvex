@@ -82,9 +82,22 @@ extension AppStore {
     set { taskDetailStorage.taskDetailDependsOnText = newValue }
   }
 
+  /// During a handoff the outgoing draft still owns its text. Before the
+  /// editor first loads, a selection alone is enough to accept input.
   var taskDetailNewChecklistText: String {
-    get { taskDetailStorage.taskDetailNewChecklistText }
-    set { taskDetailStorage.taskDetailNewChecklistText = newValue }
+    get {
+      guard let id = taskDetailDraftTaskID ?? selectedTaskID else { return "" }
+      return self[checklistInput: id]
+    }
+    set {
+      guard let id = taskDetailDraftTaskID ?? selectedTaskID else { return }
+      self[checklistInput: id] = newValue
+    }
+  }
+
+  subscript(checklistInput id: LorvexTask.ID) -> String {
+    get { taskDetailStorage.newChecklistInputs[id] ?? "" }
+    set { taskDetailStorage.newChecklistInputs[id] = newValue.isEmpty ? nil : newValue }
   }
 
   var taskDetailChecklistDrafts: [TaskChecklistItem.ID: String] {

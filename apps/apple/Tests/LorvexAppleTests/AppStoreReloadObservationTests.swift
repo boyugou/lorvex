@@ -182,7 +182,7 @@ func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
 
   var timed = task
   timed.status = .open
-  timed.plannedDate = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2030-03-15"))
+  timed.plannedDate = PlannedDayBridge.storageDate(forLogicalDay: "2030-03-15")
   timed.plannedTime = 545..<610
   snapshot.logicalDay = "2030-03-15"
   snapshot.tasks = [timed]
@@ -203,4 +203,43 @@ func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
   #expect(store.todayTimeLabels.isEmpty)
   store.todayStorage.reset()
   #expect(!store.isBlocked(task))
+}
+
+@MainActor
+@Test("Drafts and background reports only notify readers of the changed fields")
+func independentEditorReaders() async throws {
+  let (store, cleanup) = try await makeStore()
+  defer { cleanup() }
+  let header = track { _ = store.taskDetailTitle }
+  let notes = track { _ = store.taskDetailNotes }
+  let fingerprint = track { _ = store.taskDetailDraftFingerprint }
+  store.taskDetailNotes = "An edit"
+  #expect(notes.fired && fingerprint.fired)
+  #expect(!header.fired)
+  store.taskDetailTitle = "New title"
+  #expect(header.fired)
+
+  let reviewDate = track { _ = store.selectedReviewDate }
+  let mood = track { _ = store.dailyReviewMood }
+  let daily = track { _ = store.dailyReviewDraftValues }
+  store.dailyReviewSummaryDraft = "An observation"
+  #expect(daily.fired)
+  #expect(!reviewDate.fired)
+  #expect(!mood.fired)
+  store.dailyReviewMood = 4
+  #expect(mood.fired)
+
+  let list = track { _ = store.memoryEntries }
+  let content = track { _ = store.memoryContentDraft }
+  store.memoryContentDraft = "New memory"
+  #expect(content.fired)
+  #expect(!list.fired)
+
+  let sync = track { _ = store.lastCloudSyncRemoteChangeErrorMessage }
+  let index = track { _ = store.lastSpotlightIndexedTaskCount }
+  store.lastSpotlightIndexedTaskCount = 10
+  #expect(index.fired)
+  #expect(!sync.fired)
+  store.lastCloudSyncRemoteChangeErrorMessage = "Offline"
+  #expect(sync.fired)
 }

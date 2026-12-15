@@ -5,20 +5,28 @@ import SwiftUI
 extension AppStore {
   func addChecklistItemToSelectedTask() async {
     guard let taskID = selectedTask?.id else { return }
-    let text = taskDetailNewChecklistText.trimmingCharacters(in: .whitespacesAndNewlines)
+    await addChecklistItem(to: taskID)
+  }
+
+  /// The original task still owns the submission if the selection moves
+  /// before the button's async action runs or while the write is pending.
+  func addChecklistItem(to taskID: LorvexTask.ID) async {
+    guard let input = taskDetailStorage.newChecklistInputs[taskID] else { return }
+    let session = taskDetailStorage.session
+    let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty else { return }
     // Clear the field synchronously, before the await, so a fast second Return
     // sees no text and no-ops instead of adding a duplicate item.
-    taskDetailNewChecklistText = ""
+    taskDetailStorage.newChecklistInputs[taskID] = nil
     do {
       let task = try await core.addTaskChecklistItem(taskID: taskID, text: text)
+      guard taskDetailStorage.session == session else { return }
       replaceTask(task)
-      syncSelectedTaskChecklistDrafts()
+      if selectedTaskID == taskID { syncSelectedTaskChecklistDrafts() }
     } catch {
-      // Put the text back so the user can retry, unless the field has since
-      // taken the next item or belongs to another task.
-      if taskDetailNewChecklistText.isEmpty, taskDetailDraftTaskID == taskID {
-        taskDetailNewChecklistText = text
+      guard taskDetailStorage.session == session else { return }
+      if taskDetailStorage.newChecklistInputs[taskID] == nil {
+        taskDetailStorage.newChecklistInputs[taskID] = input
       }
       await presentUserFacingError(error)
     }

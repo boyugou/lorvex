@@ -67,6 +67,13 @@ extension AppStore {
     }
     let isNewTask = taskDetailDraftTaskID != task.id
     guard force || isNewTask else { return }
+    // A date temporarily switched off can be restored within this task.
+    // Never use it to seed a different task's empty picker.
+    if taskDetailStorage.taskDetailDraftSource?.id != task.id {
+      taskDetailStorage.taskDetailPlannedDayStash = nil
+      taskDetailStorage.taskDetailDueDayStash = nil
+      taskDetailStorage.taskDetailAvailableFromDayStash = nil
+    }
     taskDetailDraftTaskID = task.id
     taskDetailStorage.taskDetailDraftSource = task
     taskDetailTitle = task.title

@@ -1,12 +1,15 @@
 import Foundation
 import LorvexCore
+import Observation
 import LorvexWidgetKitSupport
 import LorvexCloudSync
 
 /// Holds runtime state for Apple-surface sync and publishing reports:
 /// Spotlight indexing counts, widget snapshot, cloud-sync envelope and report,
 /// and calendar import/export counts and reports.
-struct AppStoreSyncReportsStorage {
+@MainActor
+@Observable
+final class AppStoreSyncReportsStorage {
   var lastSpotlightIndexedTaskCount = 0
   var lastSpotlightIndexedCalendarEventCount = 0
   var lastSpotlightTaskIndexErrorMessage: String?
@@ -35,7 +38,7 @@ struct AppStoreSyncReportsStorage {
   var lastCalendarExportReport: CalendarIntegrationReport = .notStarted
   var lastCalendarImportReport: CalendarIntegrationReport = .notStarted
 
-  mutating func reset() {
+  func reset() {
     lastSpotlightIndexedTaskCount = 0
     lastSpotlightIndexedCalendarEventCount = 0
     lastSpotlightTaskIndexErrorMessage = nil

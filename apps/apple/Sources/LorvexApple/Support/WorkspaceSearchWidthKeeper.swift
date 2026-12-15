@@ -11,9 +11,11 @@ import LorvexCore
 /// search, and AppKit draws a field put back at a width of its own, wider
 /// than the fit allows, until the next fit narrows it and moves the items
 /// beside it. The keeper holds the field's own width (the most it is given),
-/// the cap that holds it to its fitted width, and the width last fitted for
-/// each workspace; as AppKit adds the field back, the keeper caps it at that
-/// workspace's width at once.
+/// the cap that holds it to its fitted width, and the width each workspace
+/// was last fitted to as a visit starts: beside its mode control, with the
+/// inspector closed. As AppKit adds the field back, or the window turns to
+/// another workspace with the field still in place, the keeper caps it at
+/// that workspace's width at once.
 @MainActor
 final class WorkspaceSearchWidthKeeper: NSObject {
   /// The workspace the window shows, read as the field is added.
@@ -42,16 +44,23 @@ final class WorkspaceSearchWidthKeeper: NSObject {
     return ownWidth
   }
 
-  /// Holds `search` to `width`, the width fitted for `workspace`, and keeps
-  /// that width for the workspace's next visit.
-  func fit(_ search: NSSearchToolbarItem, to width: CGFloat, for workspace: SidebarSelection) {
+  /// Holds `search` to `width`. When `workspace` is given, the width was
+  /// fitted beside its mode control with the inspector closed, as a visit to
+  /// it starts, and is kept for its next visit.
+  func fit(_ search: NSSearchToolbarItem, to width: CGFloat, for workspace: SidebarSelection?) {
     adopt(search)
-    fittedWidths[workspace] = width
+    if let workspace { fittedWidths[workspace] = width }
     hold(search, at: width)
   }
 
-  /// The width last fitted for `workspace`, if it has been fitted.
-  func fittedWidth(for workspace: SidebarSelection) -> CGFloat? { fittedWidths[workspace] }
+  /// Caps a field that stays in the toolbar as the window turns to
+  /// `workspace` at that workspace's width; a field put back is capped as
+  /// AppKit adds it.
+  func workspaceDidChange(to workspace: SidebarSelection) {
+    guard let search, toolbar?.items.contains(where: { $0 === search }) == true else { return }
+    adopt(search)
+    hold(search, at: fittedWidths[workspace] ?? ownWidth)
+  }
 
   @objc private func toolbarWillAddItem(_ notification: Notification) {
     guard let search = notification.userInfo?["item"] as? NSSearchToolbarItem else { return }

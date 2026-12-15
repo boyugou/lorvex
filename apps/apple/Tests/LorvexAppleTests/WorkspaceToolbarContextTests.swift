@@ -13,6 +13,7 @@ struct WorkspaceToolbarContextTests {
     layout.centerOffset = -6
     layout.interactionPadding = 8
     layout.navigationWidth = 312
+    layout.arrivalGeometry = layout.geometry
     return layout
   }
 
@@ -46,6 +47,22 @@ struct WorkspaceToolbarContextTests {
     context.prepare(remeasured)
     #expect(remeasured.navigationWidth == 280)
     #expect(remeasured.centerOffset == 0)
+  }
+
+  @Test("The positions kept are the ones measured with the inspector closed")
+  func theKeptPositionsAreTheInspectorClosedOnes() {
+    let context = WorkspaceToolbarContext()
+    let layout = measured(.calendar)
+    let closed = layout.geometry
+    layout.navigationWidth = 220
+    layout.centerOffset = -3
+    context.retire(layout)
+
+    let next = WorkspaceToolbarLayout(workspace: .calendar)
+    context.prepare(next)
+
+    #expect(next.geometry == closed)
+    #expect(next.holdsAdoptedGeometry)
   }
 
   @Test("A layout retired before it was measured leaves the last settled positions")

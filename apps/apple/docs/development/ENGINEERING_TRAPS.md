@@ -451,9 +451,11 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   is lost. SwiftUI also takes the search item out and puts it back between the
   old boundary leaving the window and the new one joining it, so neither sees
   it arrive. The context lasts as long as the window: it starts a new layout
-  where that workspace's toolbar last settled and makes it the active one as
-  the workspace appears (`prepare`, `retire`), and its
-  `WorkspaceSearchWidthKeeper` caps the search field as AppKit adds it back.
+  where that workspace's toolbar last settled with the inspector closed (the
+  state every visit starts in, since leaving a workspace clears what its
+  inspector shows) and makes it the active one as the workspace appears
+  (`prepare`, `retire`), and its `WorkspaceSearchWidthKeeper` caps the search
+  field as AppKit adds it back or the window turns to another workspace.
   Without them, every visit draws the toolbar at default positions and then
   moves it into place. A new boundary also schedules its reads before it joins
   the window, and they can run back to back once the workspace is built,

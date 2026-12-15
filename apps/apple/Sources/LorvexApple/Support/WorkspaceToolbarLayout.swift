@@ -16,6 +16,13 @@ final class WorkspaceToolbarLayout {
   var navigationWidth: CGFloat?
   @ObservationIgnored weak var ownerWindow: NSWindow?
   @ObservationIgnored var contentDidLayout: (@MainActor () -> Void)?
+  /// The positions last measured with the inspector closed and at rest, the
+  /// state every visit to the workspace starts in, since leaving a workspace
+  /// clears what its inspector shows. Nil until measured so.
+  @ObservationIgnored var arrivalGeometry: WorkspaceToolbarGeometry?
+  /// Whether the positions were taken over from an earlier visit
+  /// (``adopt(_:)``) and have not been measured on this one.
+  @ObservationIgnored var holdsAdoptedGeometry = false
 
   init(workspace: SidebarSelection) { self.workspace = workspace }
 
@@ -28,6 +35,7 @@ final class WorkspaceToolbarLayout {
 
   /// Takes `geometry` as the toolbar's positions until they are measured again.
   func adopt(_ geometry: WorkspaceToolbarGeometry) {
+    holdsAdoptedGeometry = true
     if centerOffset != geometry.centerOffset { centerOffset = geometry.centerOffset }
     if interactionPadding != geometry.interactionPadding {
       interactionPadding = geometry.interactionPadding
@@ -86,11 +94,12 @@ final class WorkspaceToolbarContext {
     if activeLayout !== layout { activeLayout = layout }
   }
 
-  /// Retires `layout`, keeping where its toolbar settled, once measured, for
-  /// the workspace's next layout in this window.
+  /// Retires `layout`, keeping where its toolbar settled with the inspector
+  /// closed (``WorkspaceToolbarLayout/arrivalGeometry``), once measured so,
+  /// for the workspace's next layout in this window.
   func retire(_ layout: WorkspaceToolbarLayout) {
-    if !layout.isRetired, layout.navigationWidth != nil {
-      settledGeometry[layout.workspace] = layout.geometry
+    if !layout.isRetired, let geometry = layout.arrivalGeometry {
+      settledGeometry[layout.workspace] = geometry
     }
     layout.retire()
   }

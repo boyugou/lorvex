@@ -22,6 +22,9 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     view.selection = selection
     view.searchWidths = searchWidths
     searchWidths.currentSelection = currentSelection
+    // Built with its workspace: a search field that stays in the toolbar
+    // takes this workspace's width before the frame is drawn.
+    searchWidths.workspaceDidChange(to: selection)
     return view
   }
   func updateNSView(_ view: BoundaryView, context: Context) {
@@ -201,10 +204,13 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       // correction. Deriving padding from that correction feeds toolbar
       // compression back into its own item size. Keep the largest chrome
       // reading during a sidebar transition, then reset when it is visible.
+      // A padding taken over from an earlier visit is measured again, not kept.
       let chromePadding = max(0, workspace.minX - convert(bounds, to: nil).minX) / 2
         + LorvexDesign.Spacing.s
+      let heldPadding = model.holdsAdoptedGeometry ? 0 : model.interactionPadding
+      model.holdsAdoptedGeometry = false
       let interactionPadding = windowLayout.isSidebarVisible
-        ? LorvexDesign.Spacing.s : max(model.interactionPadding, chromePadding)
+        ? LorvexDesign.Spacing.s : max(heldPadding, chromePadding)
       var resized = false
       if model.interactionPadding != interactionPadding {
         model.interactionPadding = interactionPadding
@@ -233,6 +239,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       if model.centerOffset != correction {
         model.centerOffset = correction
       }
+      if windowLayout.inspectorRestsClosed { model.arrivalGeometry = model.geometry }
     }
 
     /// Reserve the centered control and the trailing actions before letting
@@ -251,7 +258,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         item.visibilityPriority = .high
       }
       guard let modeView = mode?.view else {
-        searchWidths.fit(search, to: ownWidth, for: selection)
+        searchWidths.fit(search, to: ownWidth, for: nil)
         return
       }
       let workspace = toolbarWorkspaceRect(toolbar)
@@ -260,7 +267,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       let modeWidth = activeMode(in: toolbar)?.item.bounds.width ?? modeView.fittingSize.width
       let available = workspace.width / 2 - modeWidth / 2 - reserved
       let width = min(ownWidth, max(search.searchField.bounds.height, available.rounded(.down)))
-      searchWidths.fit(search, to: width, for: selection)
+      searchWidths.fit(
+        search, to: width, for: layoutState?.inspectorRestsClosed == true ? selection : nil)
     }
 
     deinit {

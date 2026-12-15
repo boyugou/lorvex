@@ -172,7 +172,10 @@ struct WorkspaceToolbarGeometryTests {
 
   /// A workspace's toolbar layout is built anew on each visit. From the first
   /// frame of a return visit, the window draws it where it settled on the
-  /// last one: the mode control is there, and nothing in the bar moves.
+  /// last one: the mode control is there, and nothing in the bar moves. That
+  /// holds after a visit that ended with the inspector open, which leaving the
+  /// workspace closes, and in a narrow window entered straight from Tasks,
+  /// whose search field stays in the toolbar at a wider width.
   @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_WORKSPACE_TOOLBAR"] == "1"))
   func aReturnVisitDrawsTheToolbarWhereItSettled() async throws {
     let core = try await LorvexPreviewCoreFactory.makeUIPreviewSeeded(todaySchedule: true, plannedDay: true)
@@ -181,9 +184,11 @@ struct WorkspaceToolbarGeometryTests {
     defer { defaults.removePersistentDomain(forName: suite) }
     let store = AppStore(core: core, defaults: defaults)
     await store.refresh()
-    let (window, _) = hostMainWindow(store: store, defaults: defaults)
+    let (window, layout) = hostMainWindow(store: store, defaults: defaults)
     defer { window.close() }
     try await settle(window, store: store)
+    let tasks = try await core.listTasks(status: "all", listID: nil, priority: nil, text: nil, limit: 1, offset: 0)
+    let task = try #require(tasks.tasks.first)
 
     let pages: [(SidebarSelection, navigation: String, mode: String)] = [
       (.calendar, "calendar.periodNavigation", "calendar.viewmode"),
@@ -194,19 +199,54 @@ struct WorkspaceToolbarGeometryTests {
       try await settle(window, store: store)
       let settled = try #require(toolbarFrames(window, navigation: navigation, mode: mode))
       #expect(settled.mode != nil)
-      store.navigateToWorkspace(.today)
-      try await settle(window, store: store)
+      for leavesWithInspector in [false, true] {
+        if leavesWithInspector {
+          store.selectedTaskID = task.id
+          try await settle(window, store: store)
+          #expect(store.isMainInspectorOpen)
+        }
+        store.navigateToWorkspace(.today)
+        try await settle(window, store: store)
 
-      store.navigateToWorkspace(page)
-      var drawn: [ToolbarFrames] = []
-      for _ in 0..<300 {
-        try await Task.sleep(for: .milliseconds(1))
-        if let frames = toolbarFrames(window, navigation: navigation, mode: mode) { drawn.append(frames) }
+        store.navigateToWorkspace(page)
+        let drawn = try await framesDrawn(window, navigation: navigation, mode: mode)
+        expect(drawn, toMatch: settled, visit: "\(page.rawValue)\(leavesWithInspector ? " after the inspector" : "")")
+        try await settle(window, store: store)
       }
-      #expect(!drawn.isEmpty, "\(page.rawValue): the toolbar never arrived")
-      let moved = drawn.filter { !$0.matches(settled) }
-      #expect(moved.isEmpty, "\(page.rawValue): settled at \(settled), drawn at \(Array(Set(moved.map { "\($0)" })))")
     }
+
+    window.setContentSize(NSSize(width: layout.minimumContentWidth(inspectorOpen: false), height: 800))
+    store.navigateToWorkspace(.tasks)
+    try await settle(window, store: store)
+    let tasksSearch = try #require(window.toolbar?.items.compactMap { $0 as? NSSearchToolbarItem }.first)
+    let tasksSearchWidth = tasksSearch.searchField.bounds.width
+    store.navigateToWorkspace(.calendar)
+    try await settle(window, store: store)
+    let narrow = try #require(toolbarFrames(window, navigation: "calendar.periodNavigation", mode: "calendar.viewmode"))
+    let narrowSearch = try #require(narrow.search)
+    #expect(narrowSearch.width < tasksSearchWidth, "The narrow window must narrow Calendar's search field")
+    store.navigateToWorkspace(.tasks)
+    try await settle(window, store: store)
+    store.navigateToWorkspace(.calendar)
+    let drawn = try await framesDrawn(window, navigation: "calendar.periodNavigation", mode: "calendar.viewmode")
+    expect(drawn, toMatch: narrow, visit: "calendar from tasks in a narrow window")
+  }
+
+  /// The workspace's toolbar frames sampled about every millisecond for 300 ms
+  /// after a change of workspace, from when its navigation is shown.
+  private func framesDrawn(_ window: NSWindow, navigation: String, mode: String) async throws -> [ToolbarFrames] {
+    var drawn: [ToolbarFrames] = []
+    for _ in 0..<300 {
+      try await Task.sleep(for: .milliseconds(1))
+      if let frames = toolbarFrames(window, navigation: navigation, mode: mode) { drawn.append(frames) }
+    }
+    return drawn
+  }
+
+  private func expect(_ drawn: [ToolbarFrames], toMatch settled: ToolbarFrames, visit: String) {
+    #expect(!drawn.isEmpty, "\(visit): the toolbar never arrived")
+    let moved = drawn.filter { !$0.matches(settled) }
+    #expect(moved.isEmpty, "\(visit): settled at \(settled), drawn at \(Array(Set(moved.map { "\($0)" })))")
   }
 
   /// The frames, in window coordinates, of a workspace's period navigation,

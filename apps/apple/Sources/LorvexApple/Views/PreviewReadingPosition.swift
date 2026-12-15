@@ -21,23 +21,35 @@ struct PreviewReadingPosition: ViewModifier {
 
   let ids: [LorvexTask.ID]
   @Binding var position: ScrollPosition
-  @State private var prefixCount = 0
+
+  // Only the next change to the task order needs this information.
+  // Publishing it as view state would update the stack on every row
+  // boundary crossed by the trackpad.
+  @MainActor private final class ReadingPrefix {
+    var ids: ArraySlice<LorvexTask.ID> = []
+  }
+
+  @State private var prefix = ReadingPrefix()
 
   func body(content: Content) -> some View {
+    let movesLeadingRows = !ids.starts(with: prefix.ids)
     content
       // When rows arrive above us, move the content and the viewport
       // together. Visible changes below that point keep their animation.
-      .transaction(value: Array(ids.prefix(prefixCount))) { $0.animation = nil }
+      .transaction(value: ids) { transaction in
+        if movesLeadingRows { transaction.animation = nil }
+      }
       .backgroundPreferenceValue(PreviewTaskBounds.self) { anchors in
         GeometryReader { geometry in
           let rows = anchors.map { Row(id: $0.0, frame: geometry[$0.1]) }
           Color.clear
-            .onGeometryChange(for: Int.self) { proxy in
+            .onGeometryChange(for: ArraySlice<LorvexTask.ID>.self) { proxy in
               let offset = -proxy.frame(in: .scrollView).minY
-              guard offset > 0 else { return 0 }
-              return rows.prefix { $0.frame.maxY <= offset }.count + 1
-            } action: { count in
-              prefixCount = count
+              guard offset > 0 else { return [] }
+              let count = rows.prefix { $0.frame.maxY <= offset }.count + 1
+              return ids.prefix(count)
+            } action: { leadingIDs in
+              prefix.ids = leadingIDs
             }
             .onChange(of: rows) { before, after in
               let offset = -geometry.frame(in: .scrollView).minY

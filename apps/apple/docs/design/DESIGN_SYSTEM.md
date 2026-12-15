@@ -1363,6 +1363,21 @@ after insertion and removal in both previews, the expanded queue and a
 single list. Save the windows with `LORVEX_TEST_TASK_ROW_CAPTURES` for
 inspection. This checks settled positions, not live sync or frame pacing.
 
+### 2026-12-15 · Scrolling and keyboard focus on Mac
+
+When a trackpad scrolls past a task, keep the keyboard focus where the
+person left it. Only a keyboard jump needs to track its destination as
+the row enters the viewport. In the folded preview, remember which tasks
+precede and include the first visible row for the next change to the task
+order. Crossing a row boundary alone should leave the stack untouched.
+
+Run the offscreen scroll and keyboard checks serially with
+`LORVEX_TEST_TASK_NAVIGATION_FOCUS=1 LORVEX_SCROLL_BENCH=1 bash script/verify_swift.sh --no-parallel --filter 'macTaskNavigationFocusFollowsSelection|TaskScrollBenchmarks'`.
+Scroll back and forth before inserting a task. Check reading position
+after both insertion and removal. Compare the folded preview and expanded
+Backlog separately. On a Mac, also scroll under the pointer with a trackpad,
+then use End, Up, Home and Return to open the focused task.
+
 ### 2026-12-15 · Finding and editing a memory
 
 The original Mac list ran across the window. Each date took a line of its

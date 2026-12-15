@@ -11,6 +11,118 @@ import Testing
 /// An offscreen window measures main-thread work, not display refresh rate.
 @MainActor
 struct TaskScrollBenchmarks {
+  // Exercise the geometry independently of the opt-in AppKit run.
+  @Test
+  func previewKeepsTheFirstSurvivingVisibleTask() {
+    typealias Row = PreviewReadingPosition.Row
+    func rows(_ ids: [String], width: CGFloat = 680) -> [Row] {
+      var y: CGFloat = 4
+      return ids.map { id in
+        let height: CGFloat = id == "long" ? 82 : 65
+        defer { y += height }
+        return Row(id: id, frame: CGRect(x: 12, y: y, width: width, height: height))
+      }
+    }
+    let original = rows(["first", "second", "third", "fourth"])
+    let inserted = rows(["long", "first", "second", "third"])
+    func target(_ after: [Row], at offset: CGFloat = 90) -> CGFloat? {
+      PreviewReadingPosition.target(before: original, after: after, offset: offset)
+    }
+    #expect(target(inserted) == 172)
+    #expect(target(rows(["second", "third", "fourth"])) == 25)
+    // If the partially visible second row leaves too, use the third
+    // and clamp the result to the start of the list.
+    #expect(target(rows(["third", "fourth"])) == 0)
+    #expect(target(inserted, at: 0) == nil)
+    #expect(target(inserted, at: -6) == nil)
+    #expect(target(rows(["first", "second", "long", "third"])) == nil)
+    #expect(target(rows(["third", "second", "first", "fourth"])) == nil)
+    #expect(target(rows(["long", "first", "second"], width: 540)) == nil)
+    #expect(target(rows(["long"])) == nil)
+    #expect(target(original) == nil)
+  }
+
+  @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_SCROLL_BENCH"] == "1"))
+  func readingPosition() async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core, widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
+    let tasks = (0..<120).map { index -> LorvexTask in
+      let text = index.isMultiple(of: 4)
+        ? String(repeating: "Arrange a time for the product walkthrough ", count: 3) : "Prepare the agenda"
+      return LorvexTask(id: "row-\(index)", title: "\(index) · \(text)", notes: "",
+        priority: .p2, status: .open, dueDate: nil, estimatedMinutes: 25, tags: ["planning", "draft"])
+    }
+    for (name, offset) in [("preview", 166), ("expanded", 2655), ("single", 2655), ("animated", 166), ("top", 0)] {
+      let folded = name != "expanded" && name != "single"
+      let animate = name == "animated" || name == "top"
+      store.taskWorkspaceStorage.openTasks = tasks
+      let root = ScrollFoldPage {
+        let rows = store.taskWorkspaceStorage.openTasks
+        let whole = name == "single"
+        let limit = whole ? rows.count : TasksView.reviewQueuePreviewLimit
+        return WorkspaceReviewList(
+          taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
+          previewIDs: folded ? rows.prefix(limit).map(\.id) : nil
+        ) {
+          TaskOpenRows(tasks: Array(rows.prefix(limit)), store: store, showsLoadMore: false)
+          if !whole {
+            TaskFoldSection(isExpanded: .constant(!folded), title: "Backlog",
+              tasks: Array(rows.dropFirst(limit)), pagedSections: [.open], store: store,
+              accessibilityIdentifier: "test.backlog")
+          }
+        }
+      }
+      let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 700, height: 390),
+        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+      window.isReleasedWhenClosed = false
+      window.appearance = NSAppearance(named: animate ? .darkAqua : .aqua)
+      defer { window.close() }
+      let host = NSHostingView(rootView: root.background(LorvexDesign.Palette.card))
+      window.contentView = host
+      window.orderBack(nil)
+      try await Task.sleep(for: .milliseconds(350))
+      let scroll = try #require(findScroll(in: host))
+      let clip = scroll.contentView
+      clip.scroll(to: CGPoint(x: 0, y: offset))
+      scroll.reflectScrolledClipView(clip)
+      // A lazy list may revise both its height estimate and its offset.
+      // Compare the same rendered title area within this run, excluding
+      // the changing scroll thumb. No reference image or user data.
+      func capture(_ stage: String) async throws -> Data {
+        try await Task.sleep(for: .milliseconds(350))
+        print("[POSITION] \(name) \(stage) \(clip.bounds.minY)")
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        if let directory = ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_ROW_CAPTURES"] {
+          let png = try #require(bitmap.representation(using: .png, properties: [:]))
+          try png.write(to: URL(fileURLWithPath: directory).appendingPathComponent("\(name)-\(stage).png"))
+        }
+        let image = try #require(bitmap.cgImage)
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        let band = bounds.insetBy(dx: bounds.width / 8, dy: bounds.height / 3).integral
+        let crop = try #require(image.cropping(to: band))
+        return try #require(NSBitmapImageRep(cgImage: crop).representation(using: .png, properties: [:]))
+      }
+      let initial = try await capture("before")
+      let before = clip.bounds.minY
+      let added = LorvexTask(id: "added", title: "New priority", notes: "", priority: .p1,
+        status: .open, dueDate: nil, estimatedMinutes: 20, tags: [])
+      let animation = animate ? TaskRowChangeAnimation.animation : nil
+      withAnimation(animation) { store.taskWorkspaceStorage.openTasks.insert(added, at: 0) }
+      let inserted = try await capture("insert")
+      if offset == 0 {
+        #expect(initial != inserted, "A new first task must appear at the top")
+        #expect(clip.bounds.minY == 0)
+      } else {
+        #expect(initial == inserted, "Reading position after insertion in \(name)")
+      }
+      withAnimation(animation) { _ = store.taskWorkspaceStorage.openTasks.removeFirst() }
+      let removed = try await capture("delete")
+      #expect(initial == removed, "Reading position after deletion in \(name)")
+      if folded { #expect(abs(clip.bounds.minY - before) < 1) }
+    }
+  }
+
   @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_SCROLL_BENCH"] == "1"))
   func scrollAllTasks() async throws {
     let core = try await LorvexPreviewCoreFactory.makeUIPreviewSeeded(todaySchedule: false)
@@ -50,7 +162,8 @@ struct TaskScrollBenchmarks {
       let expanded = ScrollFoldState(expanded: surface == .expanded)
       func page() -> some View {
         WorkspaceReviewList(
-          taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace), fixedPreview: surface == .preview && !expanded.isOpen
+          taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
+          previewIDs: surface == .preview && !expanded.isOpen ? tasks.prefix(limit).map(\.id) : nil
         ) {
           TaskOpenRows(tasks: Array(tasks.prefix(limit)), store: store, showsLoadMore: false)
           if preview {

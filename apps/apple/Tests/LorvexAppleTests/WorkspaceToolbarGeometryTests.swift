@@ -35,18 +35,7 @@ struct WorkspaceToolbarGeometryTests {
       title: "Design review", startDate: "2020-01-01", endDate: nil, startTime: "09:00",
       endTime: "10:00", allDay: false, location: nil, notes: nil)
     await store.refresh()
-    let settings = AppSettingsStore(defaults: defaults)
-    settings.setupCompleted = true
-    let layout = MainWindowLayout()
-    let host = NSHostingView(rootView: ContentView(store: store, settings: settings, layout: layout).defaultAppStorage(defaults))
-    host.sceneBridgingOptions = [.toolbars]
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1440, height: 800),
-      styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
-    window.toolbarStyle = .unified
-    window.titleVisibility = .hidden
-    window.contentView = host
-    window.orderBack(nil)
+    let (window, layout) = hostMainWindow(store: store, defaults: defaults)
     defer { window.close() }
     try await settle(window, store: store)
     let tasks = try await core.listTasks(status: "all", listID: nil, priority: nil, text: nil, limit: 100, offset: 0)
@@ -179,6 +168,99 @@ struct WorkspaceToolbarGeometryTests {
         window.setContentSize(NSSize(width: 1440, height: 800))
       }
     }
+  }
+
+  /// A workspace's toolbar layout is built anew on each visit. From the first
+  /// frame of a return visit, the window draws it where it settled on the
+  /// last one: the mode control is there, and nothing in the bar moves.
+  @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_WORKSPACE_TOOLBAR"] == "1"))
+  func aReturnVisitDrawsTheToolbarWhereItSettled() async throws {
+    let core = try await LorvexPreviewCoreFactory.makeUIPreviewSeeded(todaySchedule: true, plannedDay: true)
+    let suite = "com.lorvex.tests.toolbarReturn.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let store = AppStore(core: core, defaults: defaults)
+    await store.refresh()
+    let (window, _) = hostMainWindow(store: store, defaults: defaults)
+    defer { window.close() }
+    try await settle(window, store: store)
+
+    let pages: [(SidebarSelection, navigation: String, mode: String)] = [
+      (.calendar, "calendar.periodNavigation", "calendar.viewmode"),
+      (.reviews, "reviews.periodNavigation", "reviews.mode"),
+    ]
+    for (page, navigation, mode) in pages {
+      store.navigateToWorkspace(page)
+      try await settle(window, store: store)
+      let settled = try #require(toolbarFrames(window, navigation: navigation, mode: mode))
+      #expect(settled.mode != nil)
+      store.navigateToWorkspace(.today)
+      try await settle(window, store: store)
+
+      store.navigateToWorkspace(page)
+      var drawn: [ToolbarFrames] = []
+      for _ in 0..<300 {
+        try await Task.sleep(for: .milliseconds(1))
+        if let frames = toolbarFrames(window, navigation: navigation, mode: mode) { drawn.append(frames) }
+      }
+      #expect(!drawn.isEmpty, "\(page.rawValue): the toolbar never arrived")
+      let moved = drawn.filter { !$0.matches(settled) }
+      #expect(moved.isEmpty, "\(page.rawValue): settled at \(settled), drawn at \(Array(Set(moved.map { "\($0)" })))")
+    }
+  }
+
+  /// The frames, in window coordinates, of a workspace's period navigation,
+  /// its mode control's visible content, and the search field; nil while the
+  /// toolbar does not show that workspace's navigation.
+  private struct ToolbarFrames: Equatable {
+    var navigation: CGRect
+    var mode: CGRect?
+    var search: CGRect?
+
+    /// The same toolbar as `settled`: every item there and the same size, the
+    /// navigation where it was, and the mode control and the search field
+    /// within AppKit's half-point rounding.
+    func matches(_ settled: ToolbarFrames) -> Bool {
+      guard navigation == settled.navigation, let mode, let settledMode = settled.mode,
+        mode.size == settledMode.size, abs(mode.minX - settledMode.minX) <= 0.5,
+        (search == nil) == (settled.search == nil)
+      else { return false }
+      guard let search, let settledSearch = settled.search else { return true }
+      return search.size == settledSearch.size && abs(search.minX - settledSearch.minX) <= 0.5
+    }
+  }
+
+  private func toolbarFrames(_ window: NSWindow, navigation id: String, mode modeID: String) -> ToolbarFrames? {
+    guard let items = window.toolbar?.visibleItems,
+      let navigation = items.first(where: { $0.itemIdentifier.rawValue == id })?.view,
+      navigation.window === window
+    else { return nil }
+    func frame(_ view: NSView?) -> CGRect? {
+      guard let view, view.window === window else { return nil }
+      return view.convert(view.bounds, to: nil)
+    }
+    return ToolbarFrames(
+      navigation: navigation.convert(navigation.bounds, to: nil),
+      mode: frame(items.first { $0.itemIdentifier.rawValue == modeID }?.view.flatMap { marker(in: $0) }),
+      search: frame(items.compactMap { $0 as? NSSearchToolbarItem }.first?.searchField))
+  }
+
+  /// The production main window content in an offscreen window behind every
+  /// other, so a run never covers the developer's windows.
+  private func hostMainWindow(store: AppStore, defaults: UserDefaults) -> (NSWindow, MainWindowLayout) {
+    let settings = AppSettingsStore(defaults: defaults)
+    settings.setupCompleted = true
+    let layout = MainWindowLayout()
+    let host = NSHostingView(rootView: ContentView(store: store, settings: settings, layout: layout).defaultAppStorage(defaults))
+    host.sceneBridgingOptions = [.toolbars]
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1440, height: 800),
+      styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.toolbarStyle = .unified
+    window.titleVisibility = .hidden
+    window.contentView = host
+    window.orderBack(nil)
+    return (window, layout)
   }
 
   private func navigationFrame(_ window: NSWindow, id: String) throws -> CGRect {

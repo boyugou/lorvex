@@ -11,15 +11,23 @@ import SwiftUI
 struct WorkspaceToolbarBoundary: NSViewRepresentable {
   let layout: MainWindowLayout
   let selection: SidebarSelection
+  /// The window's search field width, which outlasts this view.
+  let searchWidths: WorkspaceSearchWidthKeeper
+  /// The workspace the window shows, read live.
+  let currentSelection: () -> SidebarSelection?
 
   func makeNSView(context: Context) -> BoundaryView {
     let view = BoundaryView()
     view.layoutState = layout
     view.selection = selection
+    view.searchWidths = searchWidths
+    searchWidths.currentSelection = currentSelection
     return view
   }
   func updateNSView(_ view: BoundaryView, context: Context) {
     view.selection = selection
+    view.searchWidths = searchWidths
+    searchWidths.currentSelection = currentSelection
     view.scheduleUpdate()
   }
 
@@ -29,16 +37,16 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     var selection: SidebarSelection = .today
     private var updateScheduled = false
     private var settledUpdateScheduled = false
+    private var resizeRereadScheduled = false
     private var toolbarViewIDs: Set<ObjectIdentifier> = []
-    private weak var searchItem: NSSearchToolbarItem?
-    private var searchWidthLimit: NSLayoutConstraint?
-    private var preferredSearchWidth: CGFloat = 0
+    weak var searchWidths: WorkspaceSearchWidthKeeper?
 
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
       observers.forEach { $0.cancel() }
       observers = []
       guard let window else { return }
+      if let toolbar = window.toolbar { searchWidths?.watch(toolbar) }
       for name in [NSToolbar.willAddItemNotification, NSToolbar.didRemoveItemNotification] {
         observers.append(Task { @MainActor [weak self, weak window] in
           for await notification in NotificationCenter.default.notifications(named: name) {
@@ -88,6 +96,23 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(120)) { [weak self] in
         guard let self else { return }
         self.settledUpdateScheduled = false
+        self.updateToolbar()
+      }
+    }
+
+    /// Changing the reserved padding or the navigation width resizes toolbar
+    /// items, and AppKit moves the mode control's item only when it next lays
+    /// out. The reads already scheduled can all come before that layout: a
+    /// boundary built with its workspace schedules them before it joins the
+    /// window, and they run back to back once the workspace has been built.
+    /// Read once more after the layout the change causes. Both values settle
+    /// within a pass or two, so this does not repeat without end.
+    private func scheduleRereadAfterResize() {
+      guard !resizeRereadScheduled else { return }
+      resizeRereadScheduled = true
+      DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(120)) { [weak self] in
+        guard let self else { return }
+        self.resizeRereadScheduled = false
         self.updateToolbar()
       }
     }
@@ -180,8 +205,10 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         + LorvexDesign.Spacing.s
       let interactionPadding = windowLayout.isSidebarVisible
         ? LorvexDesign.Spacing.s : max(model.interactionPadding, chromePadding)
+      var resized = false
       if model.interactionPadding != interactionPadding {
         model.interactionPadding = interactionPadding
+        resized = true
       }
       // Budget against the mode control's visual width and the intended
       // insets, before AppKit reallocates the native item. When the sidebar
@@ -194,7 +221,9 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         - interactionPadding - leadingChromeReserve - LorvexDesign.Spacing.m).rounded(.down)
       if model.navigationWidth != navigationWidth {
         model.navigationWidth = navigationWidth
+        resized = true
       }
+      if resized { scheduleRereadAfterResize() }
       let scale = window.backingScaleFactor
       let roundedOffset = ((workspace.midX - native.midX) * scale).rounded() / scale
       // Provisional slots can be far from center. Keep the visual control
@@ -210,15 +239,10 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     /// search expand. Native search collapses on its own when this cap is small;
     /// its focused width uses the same budget, so Find cannot displace the mode.
     private func fitSearchBesideModeControl() {
-      guard let toolbar = window?.toolbar,
+      guard let toolbar = window?.toolbar, let searchWidths,
         let search = toolbar.items.compactMap({ $0 as? NSSearchToolbarItem }).first else { return }
-      if search !== searchItem {
-        searchWidthLimit?.isActive = false
-        searchItem = search
-        preferredSearchWidth = search.preferredWidthForSearchField
-        searchWidthLimit = search.searchField.widthAnchor.constraint(lessThanOrEqualToConstant: preferredSearchWidth)
-        searchWidthLimit?.isActive = true
-      }
+      searchWidths.watch(toolbar)
+      let ownWidth = searchWidths.ownWidth(of: search)
       let actionIDs: Set<String> = ["calendar.planRail.toggle", "calendar.create"]
       let actions = toolbar.items.filter { actionIDs.contains($0.itemIdentifier.rawValue) }
       let mode = toolbar.items.first { toolbar.centeredItemIdentifiers.contains($0.itemIdentifier) }
@@ -227,8 +251,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         item.visibilityPriority = .high
       }
       guard let modeView = mode?.view else {
-        searchWidthLimit?.constant = preferredSearchWidth
-        search.preferredWidthForSearchField = preferredSearchWidth
+        searchWidths.fit(search, to: ownWidth, for: selection)
         return
       }
       let workspace = toolbarWorkspaceRect(toolbar)
@@ -236,9 +259,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       let reserved = actions.reduce(CGFloat.zero) { $0 + ($1.view?.fittingSize.width ?? 0) } + spacing * CGFloat(actions.count + 2)
       let modeWidth = activeMode(in: toolbar)?.item.bounds.width ?? modeView.fittingSize.width
       let available = workspace.width / 2 - modeWidth / 2 - reserved
-      let width = min(preferredSearchWidth, max(search.searchField.bounds.height, available.rounded(.down)))
-      if searchWidthLimit?.constant != width { searchWidthLimit?.constant = width }
-      if search.preferredWidthForSearchField != width { search.preferredWidthForSearchField = width }
+      let width = min(ownWidth, max(search.searchField.bounds.height, available.rounded(.down)))
+      searchWidths.fit(search, to: width, for: selection)
     }
 
     deinit {

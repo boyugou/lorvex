@@ -264,7 +264,7 @@ private struct MobileDismissSuggestion: View {
   let store: MobileStore
 
   var body: some View {
-    Button(MobileTodayCalmCopy.dismissSuggestion, role: .cancel) {
+    Button(MobileL10n.dismiss, role: .cancel) {
       store.dismissSuggestedDayTimes()
     }
     .disabled(store.isSavingDayTimes)

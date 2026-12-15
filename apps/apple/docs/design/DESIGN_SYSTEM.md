@@ -1353,6 +1353,23 @@ changing the active day. A separate list window has no inspector, so a row
 or a confirmation opens an editor sheet owned by that window. Close it
 and check both the changed row and the draft left in the main window.
 
+### 2026-12-15 · Returning to a list after saving on iPhone
+
+The save confirmation covered a list row for eight seconds, even after
+following the list into its tasks. Let a tap on the trailing close control
+or a deliberate swipe down clear just the confirmation. Keep the task,
+the current scroll position and any separate Undo. Open still leads to
+the saved task or batch. VoiceOver reads the destination before Open and
+keeps the confirmation available until the user acts.
+
+The first capture left a wide gap above the tab bar. At the largest text
+size the close symbol grew almost as tall as its touch target. Place the
+card nearer the bar, keep both targets at least 44 pt across and let the
+text grow independently of the symbol. Check the standard and largest
+text sizes with `TaskPlanningTests` on an iPhone. Swipe from Open and
+verify the same row stays in place. Check the spoken order and timeout
+with `CaptureVoiceOverTests`.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

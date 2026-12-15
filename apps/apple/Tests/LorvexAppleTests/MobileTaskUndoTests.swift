@@ -206,8 +206,9 @@ func mobileRootViewFloatsTheUndoBanner() throws {
   #expect(banner.contains("identifier + \".button\""))
   #expect(banner.contains("AccessibilityNotification.Announcement(offer.message).post()"))
   // The tab bar keeps one height at every text size, so the clearance above it
-  // must not scale with Dynamic Type.
-  #expect(banner.contains("private static let tabBarClearance: CGFloat = 84"))
+  // must not scale with Dynamic Type. TaskPlanningTests checks the actual
+  // gap above Capture at both default and maximum accessibility text sizes.
+  #expect(banner.contains("private static let tabBarClearance: CGFloat = 64"))
   #expect(!banner.contains("@ScaledMetric"))
 }
 

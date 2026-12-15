@@ -241,12 +241,6 @@ enum MobileTodayCalmCopy {
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 
-  static var dismissSuggestion: String {
-    String(
-      localized: "today.schedule.suggestion.dismiss", defaultValue: "Dismiss",
-      table: "Localizable", bundle: MobileL10n.bundle)
-  }
-
   /// The time column of a task the suggestion could not place.
   static func suggestTimesHelp(workingHours: Range<Int>) -> String {
     let hours = lorvexClockRangeLabel(

@@ -103,6 +103,16 @@ struct TaskScrollBenchmarks {
         let crop = try #require(image.cropping(to: band))
         return try #require(NSBitmapImageRep(cgImage: crop).representation(using: .png, properties: [:]))
       }
+      if name == "animated" {
+        // Cross several row boundaries in both directions before an
+        // update. Protect the current reading position, not the furthest.
+        for y in [295, 62, 248, offset] {
+          clip.scroll(to: CGPoint(x: 0, y: y))
+          scroll.reflectScrolledClipView(clip)
+          window.displayIfNeeded()
+          try await Task.sleep(for: .milliseconds(30))
+        }
+      }
       let initial = try await capture("before")
       let before = clip.bounds.minY
       let added = LorvexTask(id: "added", title: "New priority", notes: "", priority: .p1,

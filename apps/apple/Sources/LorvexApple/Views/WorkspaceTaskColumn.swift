@@ -369,17 +369,20 @@ private extension EnvironmentValues {
 private struct WorkspaceTaskRowFocusTarget: ViewModifier {
   let id: LorvexTask.ID
   @Environment(\.workspaceTaskRowFocus) private var focus
-  @State private var isVisible = false
 
   @ViewBuilder
   func body(content: Content) -> some View {
     if let focus {
+      let requested = focus.pendingRowID == id
       content
         .focused(focus.row, equals: id)
-        .onScrollVisibilityChange(threshold: 0.01) { isVisible = $0 }
-        .onChange(of: isVisible && focus.pendingRowID == id) { _, shouldFocus in
-          // A distant destination can be created midway through the scroll.
-          if shouldFocus { focus.row.wrappedValue = id }
+        // A distant destination can be created midway through a keyboard
+        // jump. Only that row needs to track the moving viewport.
+        .onGeometryChange(for: Bool.self) { proxy in
+          guard requested, let viewport = proxy.bounds(of: .scrollView) else { return false }
+          return CGRect(origin: .zero, size: proxy.size).intersects(viewport)
+        } action: { visible in
+          if visible && requested { focus.row.wrappedValue = id }
         }
     } else {
       content

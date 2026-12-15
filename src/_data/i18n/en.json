@@ -283,6 +283,7 @@
     "tab_app": "App",
     "tab_site": "Site",
     "jump": "Jump",
+    "v1_0_7_summary": "On Mac, open a task from the save confirmation. In Calendar, drag the divider below all-day events to show more of them.",
     "v1_0_6_summary": "Open a web address from a task's notes, see scheduled tasks first in every list, and on Mac, completed tasks stay in place on Today for a moment.",
     "v1_0_5_summary": "On Mac, review and edit a task your assistant suggests before adding it, even if it repeats every week.",
     "v1_0_4_summary": "Event titles are easier to read in the iPhone week view, and Calendar navigation stays in place on Mac.",

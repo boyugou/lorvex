@@ -1738,6 +1738,12 @@ tasks and Backlog. Scroll down and back. A longer list can change its
 estimated total height without moving the words under the pointer.
 Check the words themselves as well as the cost of drawing new rows.
 
+Keep the gap below quick add on the first open task. A clear spacer in
+the lazy stack counts as a short first row and can shrink the initial
+height estimate for the entire queue. In a single list, test inserting
+and removing a task above the viewport at both nine and ten rows.
+Only the default All Tasks view folds the queue after ten tasks.
+
 A task with a planned day can show that day beside a different deadline.
 Keep the product day as a date when formatting both. Share the visible
 plan with the spoken label. On Today a heading can supply the day for

@@ -47,10 +47,11 @@ struct TaskOpenRows: View {
   }
 
   var body: some View {
-    Color.clear
-      .frame(height: LorvexDesign.Spacing.xs)
     ForEach(tasks) { task in
+      // Keep the gap below quick add on the first real row. A clear
+      // spacer counts as a very short task in LazyVStack's estimate.
       row(task)
+        .padding(.top, task.id == tasks.first?.id ? LorvexDesign.Spacing.xs : 0)
         .taskReadingRule(visible: task.id != tasks.last?.id)
         .padding(.horizontal, LorvexDesign.Spacing.m)
     }

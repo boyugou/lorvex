@@ -123,6 +123,15 @@ extension MobileStore {
     return lists.allSatisfy { $0.openCount == 0 }
   }
 
+  enum EmptyDayEntry { case quiet, firstTask, plan }
+
+  /// A free day gets a different entry point from an empty workspace.
+  /// While counts are loading, neither action has enough context.
+  var emptyDayEntry: EmptyDayEntry {
+    guard isSetupCompleted, doneTodayTasks.isEmpty, lists != nil else { return .quiet }
+    return hasNoOpenTasks ? .firstTask : .plan
+  }
+
   /// The day strip's segments: timed meetings, and timed tasks (the one whose
   /// time contains the clock in full accent, finished ones green).
   func todayStripSegments(in schedule: [LorvexTodayTimelineItem], now: Int?) -> [LorvexDayStrip.Segment] {

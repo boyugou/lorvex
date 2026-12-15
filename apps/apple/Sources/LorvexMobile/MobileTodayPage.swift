@@ -338,7 +338,8 @@ struct MobileTodayPage: View {
   /// planned for this day, leaving the global Capture shortcut undated.
   private var emptyDaySection: some View {
     Section {
-      if store.isSetupCompleted && store.doneTodayTasks.isEmpty && store.hasNoOpenTasks {
+      let entry = store.emptyDayEntry
+      if entry == .firstTask {
         LorvexTodayTaskForm(create: store.addTaskForToday)
       } else if appointment == nil, let nowMinutes {
         LorvexSunArc(
@@ -349,7 +350,7 @@ struct MobileTodayPage: View {
         .padding(.horizontal, LorvexDesign.Spacing.m)
         .accessibilityIdentifier("today.sun")
       }
-      if store.isSetupCompleted && store.doneTodayTasks.isEmpty && store.lists != nil && !store.hasNoOpenTasks {
+      if entry == .plan {
         MobileTodayPlanActions(store: store, openPicker: chooseTask)
       }
     }

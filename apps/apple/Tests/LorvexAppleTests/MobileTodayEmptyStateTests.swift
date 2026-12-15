@@ -98,6 +98,27 @@ func firstTaskOnEmptyTodayKeepsTitleAndPlan() async throws {
 
 @MainActor
 struct MobileTodayEmptyStateTests {
+  @Test("A free day can start a task even when every open task is already scheduled")
+  func entryChoice() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    #expect(store.emptyDayEntry == .quiet)
+    await store.refresh()
+    #expect(store.emptyDayEntry == .firstTask)
+    let later = try store.captureStorageDate(daysFromLogicalToday: 4)
+    _ = try await core.createTask(.init(title: "Planned", plannedDate: later))
+    await store.refresh()
+    #expect(try await store.unplannedTodayCandidates().tasks.isEmpty)
+    #expect(store.emptyDayEntry == .plan)
+    store.isSetupCompleted = false
+    #expect(store.emptyDayEntry == .quiet)
+    store.isSetupCompleted = true
+    let task = try await core.createTask(title: "Finished", notes: "")
+    _ = try await core.completeTask(id: task.id)
+    await store.loadDoneTodayCount()
+    #expect(store.emptyDayEntry == .quiet)
+  }
+
   @Test("An empty Today sheet can be swiped away without dating the next Inbox task")
   func swipeAway() throws {
     let store = MobileStore(core: try makeInMemoryCore(), todayString: { "2026-12-31" })

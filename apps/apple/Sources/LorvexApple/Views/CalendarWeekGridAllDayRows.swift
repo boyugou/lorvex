@@ -157,6 +157,12 @@ extension CalendarWeekGridView {
   private func allDayResizeHandle(_ stored: Binding<Int>, rows: Int, upperBound: Int) -> some View {
     Color.clear
       .frame(height: CalendarAllDayRows.handleHeight)
+      .overlay {
+        Capsule()
+          .fill(allDayDrag == nil ? AnyShapeStyle(.secondary.opacity(0.55)) : AnyShapeStyle(.tint))
+          .frame(width: 34, height: 3)
+          .allowsHitTesting(false)
+      }
       .contentShape(Rectangle())
       .calendarResizeCursor()
       .gesture(

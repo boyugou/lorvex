@@ -250,14 +250,7 @@ extension CalendarWeekGridView {
     // Opening the task is the default action and completing it a named one.
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isButton)
-    .accessibilityLabel(
-      String(
-        format: String(
-          localized: "calendar.scheduled_task.a11y",
-          defaultValue: "Scheduled task %@",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        task.title))
+    .accessibilityLabel(calendarAllDayTaskAccessibilityLabel(task.title))
     .accessibilityValue(
       isOverdue
         ? String(localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable", bundle: LorvexL10n.bundle)
@@ -294,45 +287,17 @@ extension CalendarWeekGridView {
         get: { allDayOverflowDayID == day.id },
         set: { if !$0 { allDayOverflowDayID = nil } })
     ) {
-      allDayOverflowPopover(day: day, events: hidden, tasks: hiddenTasks)
-    }
-  }
-
-  private func allDayOverflowPopover(
-    day: CalendarGridDay, events: [CalendarTimelineEvent], tasks: [LorvexTask]
-  ) -> some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Text(LocalizedStringResource("calendar.all_day.overflow.title", defaultValue: "All-day", table: "Localizable", bundle: LorvexL10n.bundle))
-        .font(LorvexDesign.Typography.primaryEmphasis)
-      ForEach(events) { event in
-        overflowRow(title: event.title, color: eventColor(event)) {
+      CalendarAllDayOverflow(
+        date: headerAccessibilityLabel(day.date), events: hidden, tasks: hiddenTasks,
+        selectEvent: { event in
           allDayOverflowDayID = nil
           selectEvent(event)
-        }
-      }
-      ForEach(tasks) { task in
-        overflowRow(title: task.title, color: LorvexDesign.Palette.accent) {
+        },
+        openTask: { task in
           allDayOverflowDayID = nil
           openTask(task)
-        }
-      }
+        })
     }
-    .padding(LorvexDesign.Spacing.m)
-    .frame(width: 240, alignment: .leading)
-  }
-
-  private func overflowRow(title: String, color: Color, action: @escaping () -> Void) -> some View {
-    Button(action: action) {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        Circle().fill(color).frame(width: 8, height: 8)
-        Text(title)
-          .font(LorvexDesign.Typography.secondaryText)
-          .lineLimit(1)
-        Spacer(minLength: 0)
-      }
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
   }
 
   /// The context menu of a task block or pill on the week grid: Open Task, the

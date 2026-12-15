@@ -358,6 +358,19 @@ struct WorkspaceToolbarGeometryTests {
     let split = separator.splitView
     #expect(split.window === window)
     let column = split.arrangedSubviews[separator.dividerIndex + 1]
+    if inspector, page == .tasks || page == .habits {
+      // Check the actual title field. The inspector pane itself can extend
+      // all the way to the top of the window with a zero safe area.
+      func fieldTops(in view: NSView) -> [CGFloat] {
+        if let field = view as? NSTextField, field.isEditable {
+          return [field.convert(field.bounds, to: nil).maxY]
+        }
+        return view.subviews.flatMap { fieldTops(in: $0) }
+      }
+      let titleTop = try #require(fieldTops(in: column).max())
+      let gap = window.contentLayoutRect.maxY - titleTop
+      #expect(abs(gap - InspectorColumnMetrics.topPadding) <= 2, "\(page): title inset \(gap)")
+    }
     let right = inspector ? column.convert(column.bounds, to: nil).minX : window.contentLayoutRect.maxX
     func boundary(in view: NSView) -> NSView? {
       if view is WorkspaceToolbarBoundary.BoundaryView { return view }

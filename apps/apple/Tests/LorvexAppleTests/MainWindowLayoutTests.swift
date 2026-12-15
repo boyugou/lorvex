@@ -63,6 +63,26 @@ struct MainWindowLayoutTests {
     #expect(layout.minimumContentWidth(inspectorOpen: true) == 1_320)
   }
 
+  @Test("A manually widened inspector leaves room for the toolbar after a window shrinks")
+  func inspectorLimitFollowsAvailableRoom() {
+    let layout = Self.layout(screenWidth: 866)
+    layout.inspectorDidChange(isOpen: true)
+    layout.windowWidth = 866
+    #expect(layout.inspectorWidthLimit(showsTask: true) == 320)
+    #expect(layout.inspectorWidthLimit(showsTask: false) == 320)
+    layout.windowWidth = 988
+    #expect(layout.inspectorWidthLimit(showsTask: true) == 400)
+    #expect(layout.inspectorWidthLimit(showsTask: false) == 380)
+    layout.windowWidth = 1088
+    #expect(layout.inspectorWidthLimit(showsTask: true) == 500)
+    layout.screenDidChange(width: 1440, inspectorOpen: true)
+    layout.windowWidth = 1320
+    layout.sidebarWidth = 232
+    #expect(layout.inspectorWidthLimit(showsTask: true) == 500)
+    layout.sidebarWidth = 300
+    #expect(layout.inspectorWidthLimit(showsTask: true) == 432)
+  }
+
   @Test("The floor never exceeds the screen, even without the sidebar")
   func floorStaysWithinTheScreen() {
     let layout = Self.layout(screenWidth: 1024)

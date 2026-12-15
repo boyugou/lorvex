@@ -109,6 +109,18 @@ final class MainWindowLayout {
     return isSidebarVisible ? windowWidth - sidebarColumnWidth : windowWidth
   }
 
+  /// A divider dragged out on a large display can keep its width when the
+  /// window shrinks. Preserve the workspace left by a fully widened task
+  /// inspector at the normal window minimum. Below that, give back the
+  /// extra inspector width before squeezing Calendar's toolbar.
+  func inspectorWidthLimit(showsTask: Bool) -> CGFloat {
+    let widest = MainWindowLayoutMetrics.taskInspectorMaxWidth
+    let limit = showsTask ? widest : MainWindowLayoutMetrics.inspectorMaxWidth
+    guard let splitViewRoom else { return limit }
+    let workspace = Self.columnsWidth(sidebar: false, inspector: true) - widest
+    return min(limit, max(MainWindowLayoutMetrics.inspectorIdealWidth, splitViewRoom - workspace))
+  }
+
   /// Give notes and checklists more room when the workspace can keep its
   /// normal minimum width. The default and the window's floor stay compact.
   var taskInspectorIdealWidth: CGFloat {

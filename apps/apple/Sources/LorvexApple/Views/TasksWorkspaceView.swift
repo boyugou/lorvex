@@ -31,8 +31,8 @@ struct TasksView: View {
     KeyPathComparator(\.id),
   ]
 
-  var laterExpansion: Binding<Bool> { store.hasActiveSearch ? $showSearchLater : $showLater }
-  var historyExpansion: Binding<Bool> { store.hasActiveSearch ? $showSearchHistory : $showHistory }
+  var laterExpansion: Binding<Bool> { showsSearchResults ? $showSearchLater : $showLater }
+  var historyExpansion: Binding<Bool> { showsSearchResults ? $showSearchHistory : $showHistory }
 
   /// The inline quick-add both view modes lead with, so ⌘N always has a field
   /// to focus. With an active list scope this surface IS the list (the sidebar
@@ -88,7 +88,7 @@ struct TasksView: View {
           .padding(.bottom, LorvexDesign.Spacing.s)
       }
 
-      if suggestionSession.presented || (store.taskWorkspaceListScopeID == nil && !store.hasActiveSearch
+      if suggestionSession.presented || (store.taskWorkspaceListScopeID == nil && !showsSearchResults
         && (store.todayStorage.hasSuggestions || !suggestionSession.added.isEmpty)) {
         WorkspaceReviewLane {
           TaskSuggestionsEntry(store: store, session: suggestionSession)
@@ -117,7 +117,10 @@ struct TasksView: View {
           WorkspaceReviewList(
             taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
             previewIDs: fixedPreview ? visibleReviewQueueTasks.map(\.id) : nil,
-            revealInspectorSelection: store.taskWorkspaceSelectionCount <= 1
+            revealInspectorSelection: store.taskWorkspaceSelectionCount <= 1,
+            searchContext: .init(
+              query: store.taskWorkspaceResultQuery ?? "", typing: store.hasActiveSearch,
+              includes: { visibleOrderedTaskIDs.contains($0) })
           ) {
             TaskOpenRows(
               tasks: visibleReviewQueueTasks,
@@ -173,7 +176,7 @@ struct TasksView: View {
     .onChange(of: isTableMode, initial: true) { _, tableMode in
       store.setTaskWorkspaceTableMode(tableMode)
     }
-    .onChange(of: store.hasActiveSearch) { _, hasQuery in
+    .onChange(of: showsSearchResults) { _, hasQuery in
       if !hasQuery {
         showSearchLater = true
         showSearchHistory = true

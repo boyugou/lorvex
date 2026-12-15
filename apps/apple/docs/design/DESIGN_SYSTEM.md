@@ -454,9 +454,9 @@ the body text from its design size up to 48pt, so a row's leading tile keeps
 in proportion with the row's text; a tile designed at 48pt or larger keeps its
 size. A task title, and an agenda row's title and facts, take up to two lines,
 and as many as they need at accessibility sizes
-(`lineLimitUnlessAccessibilitySize`). A mobile task row's metadata line keeps to one
-line, its estimate and tags dropping whole from the end, until the
-accessibility sizes, where it wraps between its items instead. A label, a
+(`lineLimitUnlessAccessibilitySize`). In a mobile task row, time, deadline and
+assistant status wrap as units even below accessibility sizes. Let estimates
+and tags drop whole from the end. At accessibility sizes, wrap those too. A label, a
 duration, or a date range keeps its words together where the text around it
 wraps (`lorvexUnbreakable`), a range breaks only after its dash, and a dot
 stays with the fact before it (`lorvexDotJoined`), so no line starts with one.

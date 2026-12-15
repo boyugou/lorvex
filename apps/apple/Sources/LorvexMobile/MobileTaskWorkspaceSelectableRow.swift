@@ -67,8 +67,9 @@ struct MobileTaskWorkspaceSelectableRow: View {
   private var rowBody: some View {
     if isBatchSelecting {
       Button(action: select) {
-        HStack(spacing: LorvexDesign.Spacing.s) {
+        HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
           batchSelectionCheckbox
+            .padding(.top, LorvexDesign.Spacing.xs)
           MobileTaskRowContent(
             task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
             searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay)
@@ -101,7 +102,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
     Image(systemName: isBatchSelected ? "checkmark.circle.fill" : "circle")
       .font(.title3)
       .foregroundStyle(isBatchSelected ? Color.accentColor : .secondary)
-      .mobileTaskCircleFrame(isSquare: false)
+      .mobileTaskCircleFrame()
       .accessibilityHidden(true)
   }
 

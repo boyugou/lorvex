@@ -258,8 +258,8 @@ func theBatchActionBarDimsADisabledActionOnlyOnce() throws {
   // dimming drew the labels at about 1.7:1 on the dark bar; one dimming leaves
   // them at about 2.5:1 beside the 8:1 or better of the enabled actions.
   let source = try mobileSourceFile("Sources/LorvexMobile/MobileTaskBatchActionBar.swift")
-  #expect(source.contains("enabled ? Color.accentColor : Color.secondary)"))
-  #expect(source.contains("enabled && !isMutating ? tint : Color.secondary)"))
+  #expect(source.contains("enabled ? LorvexDesign.Palette.taskMetadataTint(.accentColor) : Color.secondary)"))
+  #expect(source.contains("enabled && !isMutating ? LorvexDesign.Palette.taskMetadataTint(tint) : Color.secondary)"))
   #expect(!source.contains("Color.secondary.opacity"))
 }
 

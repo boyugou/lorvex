@@ -67,9 +67,8 @@ struct MobileTaskMetadataLine: View {
   }
 
   /// Every item as one text. A no-break space ties each glyph to its label
-  /// and each dot to the item before it, and a label's own spaces do not
-  /// break, so the line breaks at the space after a dot, or inside a label
-  /// too long for a line of its own.
+  /// and each dot to the item before it. At large sizes let phrases wrap
+  /// between words rather than splitting the last word down the middle.
   private var wrappingLine: Text {
     var items: [Text] = []
     if let delegation {
@@ -86,14 +85,14 @@ struct MobileTaskMetadataLine: View {
     if repeats {
       items.append(Text(Image(systemName: "repeat")).foregroundStyle(LorvexDesign.Palette.taskMetadata))
     }
-    items += calmLabels.map { Text(verbatim: lorvexUnbreakable($0)).foregroundStyle(LorvexDesign.Palette.taskMetadata) }
+    items += calmLabels.map { Text(verbatim: $0).foregroundStyle(LorvexDesign.Palette.taskMetadata) }
     guard let first = items.first else { return Text(verbatim: "") }
     let dot = Text(verbatim: "\u{00A0}·").foregroundStyle(LorvexDesign.Palette.taskMetadata)
     return items.dropFirst().reduce(first) { line, item in Text("\(line)\(dot) \(item)") }
   }
 
   private func glyphed(_ symbol: String, _ label: String) -> Text {
-    let label = Text(verbatim: lorvexUnbreakable(label)).monospacedDigit()
+    let label = Text(verbatim: dynamicTypeSize.isAccessibilitySize ? label : lorvexUnbreakable(label)).monospacedDigit()
     return Text("\(Image(systemName: symbol))\u{00A0}\(label)")
   }
 

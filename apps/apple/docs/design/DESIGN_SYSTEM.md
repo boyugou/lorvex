@@ -449,14 +449,16 @@ Words stay whole at every text size. A column sized for text grows with it
 through `@ScaledMetric`, relative to the style the column holds: the time
 column of a timeline row and of an assistant change, the week review's day
 column, the calendar's hour gutter, the rating dots, and a task row's circle,
-which grows with its title3 glyph. An icon tile (`MobileIconTile`) grows with
+which grows with its title3 glyph through XXXL. Keep the circle column
+between 26 and 36 pt and center its glyph on the first line. An icon tile (`MobileIconTile`) grows with
 the body text from its design size up to 48pt, so a row's leading tile keeps
 in proportion with the row's text; a tile designed at 48pt or larger keeps its
-size. A task title, and an agenda row's title and facts, take up to two lines,
-and as many as they need at accessibility sizes
-(`lineLimitUnlessAccessibilitySize`). In a mobile task row, time, deadline and
+size. Task titles take two lines, or three at XXL and XXXL. Agenda titles
+and facts take two lines. At accessibility sizes let both kinds of rows
+show the entire text. In a mobile task row, time, deadline and
 assistant status wrap as units even below accessibility sizes. Let estimates
-and tags drop whole from the end. At accessibility sizes, wrap those too. A label, a
+and tags drop whole from the end. At accessibility sizes, wrap those too
+and allow phrases to break at their normal word boundaries. Elsewhere a label, a
 duration, or a date range keeps its words together where the text around it
 wraps (`lorvexUnbreakable`), a range breaks only after its dash, and a dot
 stays with the fact before it (`lorvexDotJoined`), so no line starts with one.
@@ -1369,6 +1371,32 @@ text grow independently of the symbol. Check the standard and largest
 text sizes with `TaskPlanningTests` on an iPhone. Swipe from Open and
 verify the same row stays in place. Check the spoken order and timeout
 with `CaptureVoiceOverTests`.
+
+### 2026-12-15 · Reading and selecting tasks on a narrow iPhone
+
+1. On the 390 pt iPhone 17e at the largest accessibility size the first
+   stress task took ten lines and pushed its deadline below the tab bar.
+   Removing the trailing spacer and bounding the icon column took the title
+   down to seven lines. In the first pass the circle sat above the text
+   and the overdue label broke “ago” into two pieces. Center the control on
+   the first line and keep ordinary spaces in large text. Preserve the gap
+   between Complete and the task link. At XXXL the same title fits in
+   three lines. Use the same leading edge in selection mode.
+2. The first batch layout left too little reading room for the task. In
+   German the count was clipped and two rows of icons and labels took
+   nearly half the screen. Keep the count inline at accessibility sizes.
+   From XXL use two rows of text actions with independent heights. The
+   second pass needed more height below the divider for “Wieder öffnen”.
+   Tomorrow names the day the action actually uses. Check the four labels
+   in English, German and Simplified Chinese. Compare the local simulator
+   captures in `.build/form/mobile-rows` from `batch-before` to `last`.
+
+Open All Tasks with sample and stress data. The initial screen waits
+for results before showing an empty state. Replace loading placeholders
+in place so they don't fade over real tasks. Keep the exit animation
+when completing a task. Run `TaskPlanningTests` for the title width,
+hit areas, batch actions, opening a selected task after leaving batch
+mode and keeping the first row still while clearing a save confirmation.
 
 ## 8. The calm page grammar
 

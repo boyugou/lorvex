@@ -4,8 +4,8 @@ import SwiftUI
 /// A single, light contextual action row (Photos-style) shown while batch
 /// selecting. Each action is an equal-width icon-over-label control that tints
 /// when enabled and dims when not; the selection count lives in the nav title.
-/// At accessibility text sizes the four actions take two rows of two, so a
-/// translated label keeps its word on one line instead of breaking mid-word.
+/// At larger text sizes two rows of labels leave more room for the selected
+/// tasks than two rows of symbols stacked over the same labels.
 ///
 /// Complete, Defer, and Reopen act on the tasks of the selection they fit. List
 /// opens a menu of the lists the selection can be filed into.
@@ -34,13 +34,14 @@ struct MobileTaskBatchActionBar: View {
 
   var body: some View {
     Group {
-      if dynamicTypeSize.isAccessibilitySize {
-        Grid(horizontalSpacing: 0, verticalSpacing: 0) {
-          GridRow(alignment: .top) {
+      if dynamicTypeSize >= .xxLarge {
+        VStack(spacing: 0) {
+          HStack(spacing: LorvexDesign.Spacing.s) {
             completeAction
             deferAction
           }
-          GridRow(alignment: .top) {
+          Divider()
+          HStack(spacing: LorvexDesign.Spacing.s) {
             reopenAction
             listMenu
           }
@@ -59,6 +60,7 @@ struct MobileTaskBatchActionBar: View {
     .padding(.top, LorvexDesign.Spacing.xs)
     .background(.bar)
     .overlay(alignment: .top) { Divider() }
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("mobileTasks.batchActionBar")
   }
 
@@ -75,11 +77,14 @@ struct MobileTaskBatchActionBar: View {
   private var deferAction: some View {
     action(
       label: LocalizedStringResource(
-        "action.defer", defaultValue: "Defer",
+        "date_chip.tomorrow", defaultValue: "Tomorrow",
         table: "Localizable", bundle: MobileL10n.bundle),
       identifier: "defer",
       systemImage: "clock", tint: LorvexDesign.Palette.dueSoon,
       enabled: canCompleteOrDefer, action: deferTask)
+      .accessibilityLabel(Text(LocalizedStringResource(
+        "notification.action.defer_tomorrow", defaultValue: "Defer to Tomorrow",
+        table: "Localizable", bundle: MobileL10n.bundle)))
   }
 
   private var reopenAction: some View {
@@ -109,7 +114,7 @@ struct MobileTaskBatchActionBar: View {
           table: "Localizable", bundle: MobileL10n.bundle),
         systemImage: "folder"
       )
-      .foregroundStyle(enabled ? Color.accentColor : Color.secondary)
+      .foregroundStyle(enabled ? LorvexDesign.Palette.taskMetadataTint(.accentColor) : Color.secondary)
     }
     .disabled(!enabled)
     .accessibilityIdentifier("mobileTasks.batch.list")
@@ -127,21 +132,27 @@ struct MobileTaskBatchActionBar: View {
       actionLabel(label, systemImage: systemImage)
     }
     .buttonStyle(.plain)
-    .foregroundStyle(enabled && !isMutating ? tint : Color.secondary)
+    .foregroundStyle(enabled && !isMutating ? LorvexDesign.Palette.taskMetadataTint(tint) : Color.secondary)
     .disabled(!enabled || isMutating)
     .accessibilityIdentifier("mobileTasks.batch.\(identifier)")
   }
 
   private func actionLabel(_ label: LocalizedStringResource, systemImage: String) -> some View {
     VStack(spacing: LorvexDesign.Spacing.xxs) {
-      Image(systemName: systemImage)
-        .font(.title3)
-        .frame(height: iconHeight)
+      if dynamicTypeSize < .xxLarge {
+        Image(systemName: systemImage)
+          .font(.title3)
+          .frame(height: iconHeight)
+          .accessibilityHidden(true)
+      }
       Text(label)
-        .font(.caption2)
+        .font(.caption2.weight(.medium))
+        .allowsTightening(true)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
     }
-    .frame(maxWidth: .infinity)
     .padding(.vertical, LorvexDesign.Spacing.xs)
+    .frame(maxWidth: .infinity, minHeight: 44)
     .contentShape(Rectangle())
   }
 }

@@ -384,7 +384,7 @@ struct MobileTodayPage: View {
             // As wide as a task row's circle, so the names line up with the
             // task titles above.
             habitRing(habit)
-              .mobileTaskCircleFrame(isSquare: false)
+              .mobileTaskCircleFrame(alignsWithTitle: false)
             habitName(habit)
             Spacer(minLength: 0)
           }

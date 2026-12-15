@@ -32,11 +32,15 @@ extension MobileStoreTasksView {
       }
       return
     }
-    // Animate the row diff so a completed/deferred task glides out of the list
-    // after its completion moment instead of snapping away.
-    lorvexAnimated(LorvexDesign.Motion.standard) {
+    // Skeletons have different heights from real tasks. Animating their
+    // replacement briefly draws both sets of rows on top of one another.
+    if page.tasks.isEmpty {
       page = loaded
+    } else {
+      // Keep the exit animation when a task is completed or deferred.
+      lorvexAnimated(LorvexDesign.Motion.standard) { page = loaded }
     }
+    hasLoadedPage = true
     pruneBatchSelection()
     reconcileSelectionAfterLoad()
     isLoading = false

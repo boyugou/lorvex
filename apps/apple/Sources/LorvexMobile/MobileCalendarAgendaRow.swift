@@ -22,7 +22,7 @@ struct MobileCalendarAgendaRow: View {
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(Color.primary.opacity(0.68))
         .opacity(isPast ? LorvexDesign.Palette.pastMarkOpacity : 1)
-        .mobileTaskCircleFrame(isSquare: false)
+        .mobileTaskCircleFrame(alignsWithTitle: false)
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {

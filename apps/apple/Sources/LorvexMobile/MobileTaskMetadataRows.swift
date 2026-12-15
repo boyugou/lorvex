@@ -75,7 +75,7 @@ private struct MobileDetailGlyphLabelStyle: LabelStyle {
     HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
       configuration.icon
         .font(LorvexDesign.Typography.primaryText)
-        .mobileTaskCircleFrame(isSquare: false)
+        .mobileTaskCircleFrame(alignsWithTitle: false)
         .accessibilityHidden(true)
       configuration.title
         .frame(maxWidth: .infinity, alignment: .leading)

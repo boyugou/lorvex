@@ -13,9 +13,13 @@ public struct MobileStoreTasksView: View {
   let scope: MobileTasksScope
   let scopeTitle: String
   @Environment(\.horizontalSizeClass) var horizontalSizeClass
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.scenePhase) var scenePhase
   @State var query = ""
   @State var page = MobileTaskWorkspacePage.empty
+  // The initial empty page has no result yet. Only show the empty state
+  // once a load actually returns an empty result.
+  @State var hasLoadedPage = false
   @State var isLoading = false
   @State var isLoadingMore = false
   /// A reload requested while a `loadMore` (or another `load`) was in flight,
@@ -62,6 +66,9 @@ public struct MobileStoreTasksView: View {
     // (Photos idiom) rather than stacking two bars at the bottom. `.tabBar`
     // placement is iOS-only (LorvexMobile also compiles on the macOS host).
     #if os(iOS)
+      // At accessibility sizes the large title clips a translated selection
+      // count. Keep a stable inline title through both sides of Select.
+      .navigationBarTitleDisplayMode(typeSize.isAccessibilitySize ? .inline : .automatic)
       .toolbar(isBatchSelecting ? .hidden : .visible, for: .tabBar)
     #endif
     .toolbar {
@@ -214,7 +221,7 @@ public struct MobileStoreTasksView: View {
 
   private var ungroupedSection: some View {
     Section {
-      if isLoading && page.tasks.isEmpty {
+      if !hasLoadedPage {
         MobileSkeletonRows(count: 5)
       } else if page.tasks.isEmpty {
         MobileStoreTaskEmptyState(store: store, title: scope.emptyTitle, message: scope.emptyMessage)

@@ -28,6 +28,14 @@ module.exports = function (eleventyConfig) {
     );
   });
 
+  // Encode the same storefront-neutral link used by the button. No scan service.
+  eleventyConfig.addFilter('appStoreQR', function (url) {
+    const qr = require('qrcode-generator')(0, 'M');
+    qr.addData(url);
+    qr.make();
+    return qr.createDataURL(4);
+  });
+
   // Build a same-page URL for a different language
   // e.g. {{ "/vision/" | langUrl("zh-Hans") }} → "/zh-Hans/vision/"
   eleventyConfig.addFilter('langUrl', function (pagePath, langCode) {

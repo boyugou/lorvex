@@ -11,6 +11,12 @@ function publishedUrl(name) {
   return `/${name}?v=${digest.slice(0, 12)}`;
 }
 
+const {iosAppStore} = require('../src/_data/distribution.json');
+const facts = require('../src/_data/releaseFacts.json');
+const qr = require('qrcode-generator')(0, 'M');
+qr.addData(iosAppStore);
+qr.make();
+const scan = qr.createDataURL(4);
 const switcher = publishedUrl('lang-switcher.js');
 const demo = publishedUrl('site.js');
 function checkPage(filename, page) {
@@ -18,6 +24,18 @@ function checkPage(filename, page) {
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"\s*\/>/g)];
   assert.deepEqual(links.map(match => match[1]), [publishedUrl(styles.filename(page))], filename);
   assert.ok(html.includes(`src="${switcher}"`), filename);
+  if (page === 'download') {
+    for (const expected of [
+      'src="' + publishedUrl('download.js') + '"',
+      'src="' + publishedUrl('icon-192.png') + '"',
+      'href="' + iosAppStore + '"', 'src="' + scan + '"',
+      'href="' + facts.url + '"',
+      'href="https://github.com/boyugou/lorvex/releases/latest/download/Lorvex-macOS-arm64.dmg"',
+      'id="brew-command">brew install --cask boyugou/tap/lorvex</code>',
+    ]) assert.ok(html.includes(expected), filename + ' missing ' + expected.slice(0, 85));
+    assert.equal(html.match(/class="release-card"/g)?.length, 2, filename);
+    assert.ok(!html.includes('aria-disabled="true"'), filename);
+  }
   if (page === 'home') assert.ok(html.includes(`src="${demo}"`), filename);
 }
 

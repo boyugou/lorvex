@@ -5,8 +5,7 @@ a roadmap. Public copy should describe only behavior that the current Apple
 implementation supports, and unreleased apps must remain labeled as coming
 soon.
 
-Release facts audited on 2026-12-02 against GitHub release `v1.0.2+198`,
-commit `cda4ffa8eeed0d7aa1bac39ea254aa7714024771`, and the US App Store listing.
+Check the published GitHub release and US App Store listing before deployment.
 The download and changelog templates read `src/_data/releaseFacts.json`.
 Earlier feature audits covered storage, scheduling and calendar behavior.
 
@@ -77,9 +76,7 @@ App sources: `PRIVACY.md`, `apps/apple/docs/reference/FEATURES.md`, and
   phrases; Spotlight; the Mac menu bar Today view; and keyboard control on Mac
   and iPad.
 - The notarized Mac download requires Apple silicon and macOS 15 or later.
-  The 1.0.2 (198) build targets iOS and iPadOS 18.0 and watchOS 26.0.
-  On the audit date the US App Store served iPhone and iPad version 1.0.1
-  with a minimum OS of 18.0. Check the public listing before changing store copy.
+  Check the minimum OS for each platform in the generated release facts.
 - The released build declares 30 localizations in its mobile Info.plist.
 
 - Version 1.0.0 is the first public release. The Mac app is published as a
@@ -93,8 +90,11 @@ App sources: `PRIVACY.md`, `apps/apple/docs/reference/FEATURES.md`, and
   on November 30, 2026. Download and Changelog link to the listing without
   hardcoding a storefront. Availability depends on the user's Apple Account
   region.
-- The Mac App Store card is still marked Coming Soon. The notarized GitHub
-  download is available for Apple silicon Macs.
+- Download offers one working route per device family. The QR code and
+  mobile button use the same public App Store URL. Verify the code from
+  a desktop screenshot and keep the button usable without JavaScript.
+  The Mac card links to the signed download and the matching release notes.
+  Homebrew users can copy the command manually if the clipboard is unavailable.
 - iPhone and iPad are full native applications, not merely companion apps.
 
 App sources: `apps/apple/Package.swift`, `apps/apple/Config/XcodeGen/project.yml`

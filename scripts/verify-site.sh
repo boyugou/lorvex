@@ -486,7 +486,7 @@ for lang in "${LANG_CODES[@]}"; do
     assert_contains_fixed "$SITE_DIR/$lang/$page/index.html" 'href="https://apps.apple.com/app/id6794125930"' "iOS App Store link missing ($lang/$page)"
   done
 done
-assert_contains_fixed "$SITE_DIR/en/download/index.html" "Apple-native apps for Mac, iPhone, iPad, and Apple Watch." "English download platform statement missing"
+assert_contains_fixed "$SITE_DIR/en/download/index.html" "Free on Mac, iPhone, iPad and Apple Watch." "English download platform statement missing"
 assert_contains_fixed "$SITE_DIR/en/trust/index.html" "optional iCloud sync, manual export, or an external AI assistant connected through MCP" "English trust data-egress boundary missing"
 assert_contains_fixed "$SITE_DIR/en/trust/index.html" "You choose how long it is kept, or turn it off." "English trust activity-log retention boundary missing"
 assert_contains_fixed "$SITE_DIR/en/privacy/index.html" "Permitted external calendar records are mirrored only on the device" "English privacy EventKit local-mirror boundary missing"

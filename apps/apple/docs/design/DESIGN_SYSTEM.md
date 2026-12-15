@@ -1811,3 +1811,10 @@ window. Set `LORVEX_TEST_TASK_ROW_CAPTURES` to an existing directory
 to compare the rows at 300, 516, 600 and 900 pt. Compare pictures
 separately from scroll timings so capturing a bitmap adds no work
 to the steps being measured.
+
+In the separate `LORVEX_SCROLL_MOTION=1` run, setting the same capture
+directory records a failing text band as three 224 × 144, single-channel,
+8-bit grayscale buffers. Compare `.before` at the expected destination,
+`.after` at the next sample and `.later` after another 120 ms. The
+extra wait applies only after a failure. The original comparison still
+decides the test. The fixture contains only generated tasks.

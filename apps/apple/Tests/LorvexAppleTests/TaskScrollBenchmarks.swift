@@ -79,18 +79,30 @@ struct TaskScrollBenchmarks {
       return LorvexTask(id: "row-\(index)", title: "\(index) · \(text)", notes: "",
         priority: .p2, status: .open, dueDate: nil, estimatedMinutes: 25, tags: ["planning", "draft"])
     }
-    for (name, offset) in [("preview", 166), ("expanded", 2655), ("single", 2655), ("animated", 166), ("top", 0)] {
-      let folded = name != "expanded" && name != "single"
+    // A single list shows all its rows even when it grows from ten to
+    // eleven. Inserting above the viewport must keep the same title still.
+    let cases: [(name: String, offset: Int, scoped: Bool, count: Int)] = [
+      ("preview", 166, false, 120), ("expanded", 2655, false, 120),
+      ("nearFold", 92, false, 120),
+      ("single", 2655, true, 120), ("short", 92, true, 9),
+      ("boundary", 92, true, TasksView.reviewQueuePreviewLimit),
+      ("animated", 166, false, 120), ("top", 0, false, 120),
+    ]
+    for (name, offset, whole, length) in cases {
+      let folded = !whole && name != "expanded" && name != "nearFold"
       let animate = name == "animated" || name == "top"
-      store.taskWorkspaceStorage.openTasks = tasks
+      store.taskWorkspaceStorage.listScopeID = whole ? "test" : nil
+      store.taskWorkspaceStorage.openTasks = Array(tasks.prefix(length))
       let backlog = ScrollFoldState(expanded: !folded)
       let root = ScrollFoldPage {
         let rows = store.taskWorkspaceStorage.openTasks
-        let whole = name == "single"
+        let view = TasksView(store: store)
+        let measured = view.usesReviewQueuePreview && view.canMeasurePreview(
+          backlog: backlog.isOpen, later: false, history: false)
         let limit = whole ? rows.count : TasksView.reviewQueuePreviewLimit
         return WorkspaceReviewList(
           taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
-          previewIDs: backlog.isOpen ? nil : rows.prefix(limit).map(\.id)
+          previewIDs: measured ? rows.prefix(limit).map(\.id) : nil
         ) {
           TaskOpenRows(tasks: Array(rows.prefix(limit)), store: store, showsLoadMore: false)
           if !whole {
@@ -308,7 +320,8 @@ struct TaskScrollBenchmarks {
       let cycles = folded ? 4 : 1
       for step in 1...(cycles * 2 * steps) {
         let n = (step - 1) % (2 * steps) + 1
-        let y = CGFloat(min(n, 2 * steps - n)) * CGFloat(delta)
+        let requested = CGFloat(min(n, 2 * steps - n)) * CGFloat(delta)
+        let y = min(requested, max(0, document.bounds.height - clip.bounds.height))
         let startCPU = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
         let begin = CACurrentMediaTime()
         let isUpdate = publish && n.isMultiple(of: 4)
@@ -413,15 +426,23 @@ struct TaskScrollBenchmarks {
       }
     }
     let roundTrip = distances + distances.reversed().map { -$0 }
+    let document = try #require(scroll.documentView)
+    var furthest: CGFloat = 0
     for (step, delta) in roundTrip.enumerated() {
-      let dy = CGFloat(delta)
+      // AppKit accepts synthetic offsets beyond the document. The last
+      // few lazy rows can shorten it, so compare just the part of the
+      // step that fits, including the partial step back to the top.
+      let limit = max(0, document.bounds.height - clip.bounds.height)
+      let y = min(limit, max(0, clip.bounds.minY + CGFloat(delta)))
+      let dy = y - clip.bounds.minY
+      guard dy != 0 else { continue }
       let before = try pixels(dy)
-      try #require(before.contains { $0 < 128 } && before.contains { $0 > 128 }, "Empty title band")
-      let y = max(0, clip.bounds.minY + dy)
+      try #require(before.contains { $0 < 128 } && before.contains { $0 > 128 }, "Empty title band in \(name) at step \(step)")
       clip.scroll(to: CGPoint(x: 0, y: y))
       scroll.reflectScrolledClipView(clip)
       host.window?.displayIfNeeded()
       try await Task.sleep(for: .milliseconds(10))
+      furthest = max(furthest, clip.bounds.minY)
       let after = try pixels(0)
       var difference = 0
       for i in before.indices { difference += abs(Int(before[i]) - Int(after[i])) }
@@ -438,6 +459,7 @@ struct TaskScrollBenchmarks {
       }
       try #require(difference < before.count * 5, "Text drift at step \(step), delta \(dy)")
     }
+    #expect(furthest >= CGFloat(distances.max() ?? 0) * 3)
     #expect(clip.bounds.minY < 2)
   }
 

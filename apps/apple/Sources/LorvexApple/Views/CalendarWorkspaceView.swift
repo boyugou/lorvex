@@ -133,11 +133,24 @@ struct CalendarWorkspaceView: View {
     .transition(.identity)
   }
 
+  private func toolbar(planBelow: Bool) -> CalendarWorkspaceToolbar {
+    CalendarWorkspaceToolbar(
+      anchorDate: $anchorDate,
+      mode: $mode,
+      showsPlanRail: planRailVisibility,
+      rangeTitle: rangeTitle,
+      isViewingCurrent: isViewingCurrent,
+      step: step,
+      jumpToCurrent: jumpToCurrent,
+      createEvent: { eventActions.beginCreating(store: store) },
+      toolbarLayout: toolbarLayout,
+      showsModePicker: toolbarContext == nil, planBelow: planBelow
+    )
+  }
+
   private func calendarColumn(planBelow: Bool) -> some View {
     VStack(spacing: 0) {
-      CalendarWorkspaceHeader(
-        periodTitle: WorkspacePeriodNavigationMetrics.showsDateText(available: toolbarLayout.navigationWidth)
-          ? "" : rangeTitle)
+      CalendarWorkspaceHeader(toolbar: toolbar(planBelow: planBelow))
 
       Divider()
 
@@ -208,20 +221,7 @@ struct CalendarWorkspaceView: View {
       }
     }
     .navigationTitle(String(localized: SidebarSelection.calendar.macOSLocalizedTitle))
-    .toolbar {
-      CalendarWorkspaceToolbar(
-        anchorDate: $anchorDate,
-        mode: $mode,
-        showsPlanRail: planRailVisibility,
-        rangeTitle: rangeTitle,
-        isViewingCurrent: isViewingCurrent,
-        step: step,
-        jumpToCurrent: jumpToCurrent,
-        createEvent: { eventActions.beginCreating(store: store) },
-        toolbarLayout: toolbarLayout,
-        showsModePicker: toolbarContext == nil, planBelow: planBelow
-      )
-    }
+    .toolbar { toolbar(planBelow: planBelow) }
     .lorvexOpenDestinationActivity(selection: .calendar, isActive: store.selection == .calendar)
     // A step, a day picked outside the visible period, and a mode switch all
     // change the period on screen; a day picked inside it changes nothing.

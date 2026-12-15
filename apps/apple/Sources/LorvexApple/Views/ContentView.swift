@@ -114,12 +114,8 @@ struct ContentView: View {
     // re-click-to-close gesture. A focused text field consumes Escape first
     // (cancelling its edit), so this only fires once nothing else claims it.
     .onExitCommand { store.closeOpenInspector() }
-    // The inspector lives inside the detail column, so a fixed window minimum
-    // would over-constrain the split view whenever it opens, and the split
-    // view would slide the sidebar half off the window. The minimum follows
-    // the visible columns instead, capped at the screen's width, and on a
-    // screen too narrow for all three columns the inspector takes the
-    // sidebar's place (`MainWindowLayout`).
+    // Reserve the sidebar the person chose even when an inspector
+    // temporarily replaces it. The inspector never enlarges this floor.
     .frame(minWidth: minimumWindowWidth)
     // `.contentMinSize` resizability only reads the content minimum at window
     // creation; this enforcer re-clamps the live window whenever the minimum
@@ -203,13 +199,11 @@ struct ContentView: View {
     .lorvexPermanentDeleteDialog(store)
   }
 
-  /// The window's minimum content width: the sum of the visible columns,
-  /// capped at the screen's width, as ``MainWindowLayout`` defines it.
   /// Before attachment the screen is unknown. Applying the uncapped
   /// floor even once can widen a restored window beyond its display.
   private var minimumWindowWidth: CGFloat? {
     guard layout.screenWidth != nil else { return nil }
-    return layout.minimumContentWidth(inspectorOpen: presentsInspector)
+    return layout.minimumContentWidth
   }
 
   /// Whether the split view shows the inspector: what the selection asks

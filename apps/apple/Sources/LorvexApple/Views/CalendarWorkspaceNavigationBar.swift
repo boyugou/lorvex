@@ -3,16 +3,23 @@ import SwiftUI
 
 /// Names the workspace and carries the period when the toolbar is icon-only.
 struct CalendarWorkspaceHeader: View {
-  var periodTitle = ""
+  let toolbar: CalendarWorkspaceToolbar
 
   var body: some View {
     WorkspacePlanHeaderChrome {
-      WorkspaceHeaderIdentity(
-        title: String(localized: SidebarSelection.calendar.macOSLocalizedTitle),
-        subtitle: periodTitle,
-        icon: "calendar",
-        accessibilityIdentifier: "calendar.nav.identity"
-      )
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        WorkspaceHeaderIdentity(
+          title: String(localized: SidebarSelection.calendar.macOSLocalizedTitle),
+          subtitle: WorkspacePeriodNavigationMetrics.showsDateText(available: toolbar.toolbarLayout?.navigationWidth)
+            ? "" : toolbar.rangeTitle,
+          icon: "calendar",
+          accessibilityIdentifier: "calendar.nav.identity"
+        )
+        if toolbar.navigationInHeader {
+          Spacer(minLength: 0)
+          toolbar.periodControls
+        }
+      }
     }
   }
 }
@@ -32,27 +39,35 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
   var showsModePicker = true
   var planBelow = false
 
+  var navigationInHeader: Bool {
+    WorkspacePeriodNavigationMetrics.needsHeader(available: toolbarLayout?.navigationWidth)
+  }
+
+  var periodControls: some View {
+    WorkspacePeriodNavigation(
+      availableWidth: toolbarLayout?.navigationWidth,
+      previousTitle: previousLabel,
+      nextTitle: nextLabel,
+      currentTitle: mode.currentPeriodTitle,
+      identifierPrefix: "calendar.nav",
+      currentIdentifier: "calendar.nav.today",
+      isViewingCurrent: isViewingCurrent,
+      step: step,
+      jumpToCurrent: jumpToCurrent
+    ) { style in
+      LorvexDateChip(
+        date: anchorDate,
+        placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
+        displayTextOverride: rangeTitle,
+        style: style,
+        onSet: { anchorDate = $0 }
+      )
+    }
+  }
+
   var body: some ToolbarContent {
-    ToolbarItem(id: "calendar.periodNavigation", placement: .navigation) {
-      WorkspacePeriodNavigation(
-        availableWidth: toolbarLayout?.navigationWidth,
-        previousTitle: previousLabel,
-        nextTitle: nextLabel,
-        currentTitle: mode.currentPeriodTitle,
-        identifierPrefix: "calendar.nav",
-        currentIdentifier: "calendar.nav.today",
-        isViewingCurrent: isViewingCurrent,
-        step: step,
-        jumpToCurrent: jumpToCurrent
-      ) { style in
-        LorvexDateChip(
-          date: anchorDate,
-          placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
-          displayTextOverride: rangeTitle,
-          style: style,
-          onSet: { anchorDate = $0 }
-        )
-      }
+    if !navigationInHeader {
+      ToolbarItem(id: "calendar.periodNavigation", placement: .navigation) { periodControls }
     }
 
     if showsModePicker {

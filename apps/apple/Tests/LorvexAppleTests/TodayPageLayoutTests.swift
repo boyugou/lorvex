@@ -115,7 +115,7 @@ func todayRailReturnsAtItsRestingWidthAsTheInspectorLeavesItsPlace() {
 
 @Test
 func todayKeepsItsPlacementWhileTheInspectorIsOpen() {
-  // A narrow window grows to fit the inspector; the growth alone would fit
+  // The person widens the window during opening. That alone would fit
   // the rail, and must not move the schedule out of the column.
   let grown = TodayPageMetrics.railThreshold + 300
   let beside = grown - MainWindowLayoutMetrics.inspectorIdealWidth

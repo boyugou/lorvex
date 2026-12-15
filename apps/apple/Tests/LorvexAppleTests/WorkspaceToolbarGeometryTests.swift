@@ -148,7 +148,14 @@ struct WorkspaceToolbarGeometryTests {
           try check(window, page: page, inspector: true)
           #expect(search.searchField.currentEditor() != nil)
           search.endSearchInteraction()
-          window.setContentSize(NSSize(width: layout.minimumContentWidth(inspectorOpen: true), height: 800))
+          let compact = min(CGFloat(1000), layout.screenWidth ?? .infinity)
+          #expect(layout.minimumContentWidth == compact)
+          window.setContentSize(NSSize(width: compact, height: 800))
+          try await settle(window, store: store, sidebarHidden: true)
+          #expect(window.frame.width == compact)
+          #expect(layout.columnVisibility == .detailOnly)
+          try check(window, page: page, inspector: true)
+          window.setContentSize(NSSize(width: 1320, height: 800))
           try await settle(window, store: store)
           try check(window, page: page, inspector: true)
         }
@@ -275,7 +282,7 @@ struct WorkspaceToolbarGeometryTests {
       }
     }
 
-    window.setContentSize(NSSize(width: layout.minimumContentWidth(inspectorOpen: false), height: 800))
+    window.setContentSize(NSSize(width: layout.minimumContentWidth, height: 800))
     store.navigateToWorkspace(.tasks)
     try await settle(window, store: store)
     let tasksSearch = try #require(window.toolbar?.items.compactMap { $0 as? NSSearchToolbarItem }.first)
@@ -308,7 +315,7 @@ struct WorkspaceToolbarGeometryTests {
   }
 
   /// The workspace's toolbar frames sampled about every millisecond for 300 ms
-  /// after a change of workspace, from when its navigation is shown.
+  /// after a change of workspace, from when its period controls arrive.
   private func framesDrawn(_ window: NSWindow, navigation: String, mode: String) async throws -> [ToolbarFrames] {
     var drawn: [ToolbarFrames] = []
     for _ in 0..<300 {
@@ -330,10 +337,10 @@ struct WorkspaceToolbarGeometryTests {
   }
 
   /// The frames, in window coordinates, of a workspace's period navigation,
-  /// its mode control's visible content, and the search field; nil while the
-  /// toolbar does not show that workspace's navigation.
+  /// its mode control’s visible content, and the search field. A nil
+  /// navigation frame represents Calendar’s compact header placement.
   private struct ToolbarFrames: Equatable {
-    var navigation: CGRect
+    var navigation: CGRect?
     var mode: CGRect?
     var search: CGRect?
 
@@ -342,28 +349,36 @@ struct WorkspaceToolbarGeometryTests {
         mode.size == settledMode.size, abs(mode.minX - settledMode.minX) <= 0.5,
         (search == nil) == (settled.search == nil)
       else { return false }
-      guard navigation.maxX <= mode.minX else { return false }
+      if let navigation, navigation.maxX > mode.minX { return false }
       guard let search, let settledSearch = settled.search else { return true }
       guard search.minX >= mode.maxX else { return false }
       if installingSearch, search.width == search.height {
         return settledSearch.width == settledSearch.height || abs(search.maxX - settledSearch.maxX) <= 0.5
       }
-      return search.size == settledSearch.size && abs(search.minX - settledSearch.minX) <= 0.5
+      // AppKit can round the trailing edge by half a point while keeping
+      // the leading edge fixed. Bound each edge independently.
+      return search.height == settledSearch.height && abs(search.minX - settledSearch.minX) <= 0.5
+        && abs(search.maxX - settledSearch.maxX) <= 0.5
     }
   }
 
   private func toolbarFrames(_ window: NSWindow, navigation id: String, mode modeID: String) -> ToolbarFrames? {
-    guard let items = window.toolbar?.visibleItems,
-      let navigation = items.first(where: { $0.itemIdentifier.rawValue == id })?.view,
-      navigation.window === window
-    else { return nil }
+    guard let items = window.toolbar?.visibleItems else { return nil }
     func frame(_ view: NSView?) -> CGRect? {
       guard let view, view.window === window else { return nil }
       return view.convert(view.bounds, to: nil)
     }
+    let navigation = frame(items.first { $0.itemIdentifier.rawValue == id }?.view)
+    let control = items.first { $0.itemIdentifier.rawValue == modeID }?.view.flatMap { marker(in: $0) }
+    if navigation == nil {
+      guard id == "calendar.periodNavigation", let model = control?.layoutState,
+        model.workspace == .calendar, !model.isRetired, model.ownerWindow === window,
+        WorkspacePeriodNavigationMetrics.needsHeader(available: model.navigationWidth)
+      else { return nil }
+    }
     return ToolbarFrames(
-      navigation: navigation.convert(navigation.bounds, to: nil),
-      mode: frame(items.first { $0.itemIdentifier.rawValue == modeID }?.view.flatMap { marker(in: $0) }),
+      navigation: navigation,
+      mode: frame(control),
       search: frame(items.compactMap { $0 as? NSSearchToolbarItem }.first?.searchField))
   }
 
@@ -401,8 +416,8 @@ struct WorkspaceToolbarGeometryTests {
     return view.convert(view.bounds, to: nil)
   }
 
-  private func marker(in view: NSView) -> NSView? {
-    if view is WorkspaceToolbarControlMarker.MarkerView { return view }
+  private func marker(in view: NSView) -> WorkspaceToolbarControlMarker.MarkerView? {
+    if let marker = view as? WorkspaceToolbarControlMarker.MarkerView { return marker }
     return view.subviews.lazy.compactMap { marker(in: $0) }.first
   }
 

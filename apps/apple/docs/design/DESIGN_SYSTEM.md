@@ -1225,6 +1225,20 @@ with `LORVEX_TEST_WORKSPACE_TOOLBAR=1` and the
 `WorkspaceToolbarGeometryTests` filter. Inspect a burst of real window
 captures with the `enter-calendar` and `enter-reviews` scenarios too.
 
+### 2026-12-15 · Opening details in a tiled Mac window
+
+Keep the frame the person chose. Below 1320 points, let a detail panel
+take the sidebar’s place. Restore the sidebar when the panel closes or
+the window becomes wide enough, unless the person hid it themselves.
+In Calendar, move the four date controls beside the heading when their
+128-point group would fall into toolbar overflow. Keep them together
+as the date changes, including across New Year.
+
+Run the Calendar tour at 1000×600 on a wide display. Compare the window
+frames before, during and after inspecting a meeting. Verify the same
+width at every stop, the sidebar’s return, and visible date controls
+alongside the mode picker and search. Repeat at 1440 with both columns.
+
 ### 2026-12-15 · Leaving an inspector on Mac
 
 When someone changes workspaces or lists, the next page should arrive

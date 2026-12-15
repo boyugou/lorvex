@@ -411,7 +411,7 @@ struct TodayInspectorSlideTests {
       panel.contentView = nil
       cleanUp()
     }
-    // A window that has to grow for the inspector: 1200 points hold the
+    // At 1200 points the window holds the
     // sidebar and the workspace and not the inspector as well.
     layout.windowWidth = 1_200
     let narrowRail = TodayPageMetrics.railMinWidth
@@ -427,7 +427,7 @@ struct TodayInspectorSlideTests {
     #expect(handOver.last == 967)
     if Self.animates { #expect(handOver.first != 967) }
     #expect(try await Self.settles(host) { (Self.railLeading(in: host) ?? 0) >= 967 })
-    // The window has grown, and the pane narrows to stand beside the inspector.
+    // The person widens the window, bringing the sidebar back beside the inspector.
     layout.windowWidth = 1_320
     for pane in [900, 800, 766] as [CGFloat] {
       Self.setPaneWidth(pane, panel, host)
@@ -456,7 +456,7 @@ struct TodayInspectorSlideTests {
       Self.columnWidth(in: host) == 807 && Self.railLeading(in: host) == nil
     })
 
-    // The window grows to 1320 points for the inspector, and stays that wide.
+    // The person widens the window to 1320 points and leaves it there.
     let task = try #require(store.today.tasks.first { $0.status.isActionable })
     store.selectOnlyTodayTask(task.id)
     layout.inspectorDidChange(isOpen: true)

@@ -2,8 +2,15 @@ import LorvexCore
 import SwiftUI
 
 enum WorkspacePeriodNavigationMetrics {
+  static let compactWidth: CGFloat = 128
+
+  static func needsHeader(available: CGFloat?) -> Bool {
+    guard let available else { return false }
+    return available < compactWidth
+  }
+
   static func width(available: CGFloat?) -> CGFloat {
-    min(420, max(128, available ?? 200))
+    min(420, max(compactWidth, available ?? 200))
   }
 
   static func showsDateText(available: CGFloat?) -> Bool {
@@ -14,7 +21,7 @@ enum WorkspacePeriodNavigationMetrics {
   }
 }
 
-/// The Calendar and Review period controls occupy one native toolbar item.
+/// The period controls move together, including in Calendar’s compact header.
 /// Window geometry determines the item's width. The repeated actions lead
 /// the date, so the formatted range cannot move their hit targets.
 struct WorkspacePeriodNavigation<DatePicker: View>: View {

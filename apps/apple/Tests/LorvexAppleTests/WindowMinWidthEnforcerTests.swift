@@ -44,12 +44,7 @@ private func makeCoordinator(
   WindowMinWidthEnforcer.Coordinator(store: store, layout: layout, screenWidth: { _ in screenWidth })
 }
 
-/// The floor with the sidebar showing: the two-column base, plus the
-/// inspector's ideal width while it is open.
-private func sidebarFloor(inspectorOpen: Bool) -> CGFloat {
-  LorvexWindowID.main.minimumContentSize.width
-    + (inspectorOpen ? MainWindowLayoutMetrics.inspectorIdealWidth : 0)
-}
+private let sidebarFloor: CGFloat = 1000
 
 /// Poll until `condition` holds (the Observation onChange hop is async).
 @MainActor
@@ -66,28 +61,33 @@ private func eventually(
 
 @MainActor
 @Test
-func enforcerRaisesFloorAndGrowsWindowWhenTaskSelected() async throws {
+func enforcerKeepsTheChosenFrameWhenInspecting() async throws {
   let store = try await makeStore("WindowMinWidthEnforcer.grow.\(UUID().uuidString)")
   await store.refresh()
   store.selectedTaskID = nil
   let window = makeWindow(width: 1000)
   defer { window.close() }
 
-  let coordinator = makeCoordinator(store: store, screenWidth: wideScreenWidth)
+  let layout = MainWindowLayout()
+  let coordinator = makeCoordinator(store: store, layout: layout, screenWidth: wideScreenWidth)
   coordinator.attach(to: window)
-
-  let base = sidebarFloor(inspectorOpen: false)
-  #expect(window.contentMinSize.width == base)
-
-  // Selecting a task raises the floor by the inspector's ideal width and
-  // grows the too-narrow window on the spot.
+  let frame = window.frame
   store.selectedTaskID = store.today.tasks.first?.id ?? "task-1"
-  let expected = sidebarFloor(inspectorOpen: true)
-  let grew = await eventually {
-    window.contentMinSize.width == expected
-      && window.contentRect(forFrameRect: window.frame).width >= expected
-  }
-  #expect(grew, "window must re-clamp and grow when the inspector opens")
+  layout.inspectorDidChange(isOpen: true)
+  coordinator.enforce()
+  #expect(window.frame == frame)
+  #expect(window.contentMinSize.width == sidebarFloor)
+  #expect(layout.columnVisibility == .detailOnly)
+
+  window.setContentSize(NSSize(width: 1440, height: 600))
+  #expect(await eventually { layout.columnVisibility == .all })
+  window.setContentSize(NSSize(width: 1000, height: 600))
+  #expect(await eventually { layout.columnVisibility == .detailOnly })
+  store.selectedTaskID = nil
+  layout.inspectorDidChange(isOpen: false)
+  coordinator.enforce()
+  #expect(layout.columnVisibility == .all)
+  #expect(window.frame.width == frame.width)
 }
 
 @MainActor
@@ -101,7 +101,7 @@ func enforcerSnapsBackAfterResizeBelowFloor() async throws {
 
   let coordinator = makeCoordinator(store: store, screenWidth: wideScreenWidth)
   coordinator.attach(to: window)
-  let expected = sidebarFloor(inspectorOpen: true)
+  let expected = sidebarFloor
   _ = await eventually { window.contentMinSize.width == expected }
 
   // Programmatic resizes bypass contentMinSize; the resize hook must snap
@@ -115,24 +115,24 @@ func enforcerSnapsBackAfterResizeBelowFloor() async throws {
 
 @MainActor
 @Test
-func enforcerLowersFloorWhenSelectionClears() async throws {
+func enforcerTracksThePersonsSidebarPreference() async throws {
   let store = try await makeStore("WindowMinWidthEnforcer.lower.\(UUID().uuidString)")
-  await store.refresh()
-  store.selectedTaskID = store.today.tasks.first?.id ?? "task-1"
   let window = makeWindow(width: 1400)
   defer { window.close() }
-
-  let coordinator = makeCoordinator(store: store, screenWidth: wideScreenWidth)
+  let layout = MainWindowLayout()
+  let coordinator = makeCoordinator(store: store, layout: layout, screenWidth: wideScreenWidth)
   coordinator.attach(to: window)
-  let raised = sidebarFloor(inspectorOpen: true)
-  _ = await eventually { window.contentMinSize.width == raised }
-
-  store.selectedTaskID = nil
-  let base = sidebarFloor(inspectorOpen: false)
-  let lowered = await eventually { window.contentMinSize.width == base }
-  #expect(lowered, "closing the inspector returns the floor to the base minimum")
-  // The window itself keeps its size — only the floor moves.
-  #expect(window.contentRect(forFrameRect: window.frame).width >= raised)
+  layout.columnVisibility = .detailOnly
+  #expect(await eventually { window.contentMinSize.width == 768 })
+  #expect(window.frame.width == 1400)
+  window.setContentSize(NSSize(width: 950, height: 600))
+  layout.inspectorDidChange(isOpen: true)
+  coordinator.enforce()
+  #expect(window.frame.width == 950)
+  layout.inspectorDidChange(isOpen: false)
+  #expect(layout.columnVisibility == .detailOnly)
+  layout.columnVisibility = .all
+  #expect(await eventually { window.contentMinSize.width == sidebarFloor && window.frame.width == sidebarFloor })
 }
 
 @MainActor
@@ -149,26 +149,19 @@ func enforcerGivesTheSidebarsPlaceToTheInspectorOnANarrowScreen() async throws {
   coordinator.attach(to: window)
   #expect(layout.screenWidth == narrowScreenWidth)
 
-  // ContentView reports the inspector opening; on a screen without room for
-  // three columns the sidebar hides, and the floor is the workspace plus the
-  // inspector, which the screen holds.
   store.selectedTaskID = store.today.tasks.first?.id ?? "task-1"
   layout.inspectorDidChange(isOpen: true)
   #expect(layout.columnVisibility == .detailOnly)
-  let expected = MainWindowLayout.columnsWidth(sidebar: false, inspector: true)
-  #expect(expected <= narrowScreenWidth)
-  let fitted = await eventually {
-    window.contentMinSize.width == expected
-      && window.contentRect(forFrameRect: window.frame).width >= expected
-  }
-  #expect(fitted, "the window must hold the workspace and the inspector")
+  coordinator.enforce()
+  #expect(window.contentMinSize.width == sidebarFloor)
+  #expect(window.frame.width == sidebarFloor)
 
   // Closing the inspector shows the sidebar again at the two-column floor.
   store.selectedTaskID = nil
   layout.inspectorDidChange(isOpen: false)
   #expect(layout.columnVisibility == .all)
   let restored = await eventually {
-    window.contentMinSize.width == sidebarFloor(inspectorOpen: false)
+    window.contentMinSize.width == sidebarFloor
   }
   #expect(restored)
 }
@@ -210,7 +203,7 @@ func aRotatedDisplayFitsTheOpenWindowAndKeepsItsHeight() async throws {
   // A return to landscape needs only the normal two-column floor.
   screen.width = wideScreenWidth
   NotificationCenter.default.post(name: NSWindow.didChangeScreenNotification, object: window)
-  #expect(await eventually { window.frame.width == sidebarFloor(inspectorOpen: false) })
+  #expect(await eventually { window.frame.width == sidebarFloor })
 }
 
 @MainActor

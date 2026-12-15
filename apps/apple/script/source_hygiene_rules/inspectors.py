@@ -109,9 +109,9 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.lorvexMainWindowToolbar(store: store)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'private var minimumWindowWidth: CGFloat'),
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), '.frame(minWidth: minimumWindowWidth)'),
-    # The floor is the sum of the visible columns, capped at the screen, and a
-    # screen too narrow for three columns gives the sidebar's place to the
-    # inspector instead of clipping both.
+    # The window floor follows the chosen sidebar visibility, capped at the
+    # display width. An inspector can borrow the sidebar’s place without
+    # changing that minimum.
     ('contains', ('file', 'Sources/LorvexApple/Views/ContentView.swift'), 'layout.inspectorDidChange(isOpen: isOpen)'),
     ('contains', ('file', 'Sources/LorvexApple/Support/MainWindowLayout.swift'), 'return min(width, screenWidth)'),
     ('contains', ('file', 'Sources/LorvexApple/Support/WindowMinWidthEnforcer.swift'), 'NSWindow.didChangeScreenNotification'),

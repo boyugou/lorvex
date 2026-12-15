@@ -1155,6 +1155,26 @@ Check the seeded phone at 10:00 and 11:20, then open the returned task.
 See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
 and [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md).
 
+### 2026-12-15 · Opening Calendar and Review on Mac
+
+A person moving the pointer toward Week should find it in the same place
+from the first frame. The search field and period navigation share the
+space on either side. Measure the localized mode control once per window,
+reserve its click area on both sides, and fit both neighbours to the
+current split before the toolbar appears. The principal item positions the
+control inside that area before drawing. Its position can follow an actual
+window resize without sending a second offset through SwiftUI.
+
+In an isolated window, Calendar initially moved 6 pt between samples and
+Review moved 2.5 pt. After narrowing the window in Tasks, Calendar first
+appeared 66 pt from its final position. Pre-sizing the neighbours alone
+removed the large jump but left a small correction visible. Check both
+the first visit and a return with the inspector previously open. Compare
+the navigation, mode and search frames against their settled positions
+with `LORVEX_TEST_WORKSPACE_TOOLBAR=1` and the
+`WorkspaceToolbarGeometryTests` filter. Inspect a burst of real window
+captures with the `enter-calendar` and `enter-reviews` scenarios too.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

@@ -20,6 +20,7 @@ import LorvexCore
 final class WorkspaceSearchWidthKeeper: NSObject {
   /// The workspace the window shows, read as the field is added.
   var currentSelection: () -> SidebarSelection? = { nil }
+  weak var context: WorkspaceToolbarContext?
   private weak var toolbar: NSToolbar?
   private weak var search: NSSearchToolbarItem?
   private var limit: NSLayoutConstraint?
@@ -53,23 +54,43 @@ final class WorkspaceSearchWidthKeeper: NSObject {
     hold(search, at: width)
   }
 
+  func prepare(_ workspace: SidebarSelection, width: CGFloat) {
+    fittedWidths[workspace] = width
+    workspaceDidChange(to: workspace)
+  }
+
+  private func preferredWidth(for workspace: SidebarSelection?) -> CGFloat {
+    // AppKit can add the search field before SwiftUI calls onAppear.
+    let cap = workspace.flatMap { page in
+      context?.arrivalSizing(for: page)?.searchLimit(for: page) ?? fittedWidths[page]
+    } ?? ownWidth
+    return min(ownWidth, max(search?.searchField.bounds.height ?? 0, cap))
+  }
+
   /// Caps a field that stays in the toolbar as the window turns to
   /// `workspace` at that workspace's width; a field put back is capped as
   /// AppKit adds it.
   func workspaceDidChange(to workspace: SidebarSelection) {
     guard let search, toolbar?.items.contains(where: { $0 === search }) == true else { return }
     adopt(search)
-    hold(search, at: fittedWidths[workspace] ?? ownWidth)
+    hold(search, at: preferredWidth(for: workspace))
   }
 
   @objc private func toolbarWillAddItem(_ notification: Notification) {
-    guard let search = notification.userInfo?["item"] as? NSSearchToolbarItem else { return }
+    guard let item = notification.userInfo?["item"] as? NSToolbarItem else { return }
+    // Establish the compression order before AppKit allocates search.
+    switch item.itemIdentifier.rawValue {
+    case "calendar.planRail.toggle", "calendar.create", "calendar.viewmode", "reviews.mode":
+      item.visibilityPriority = .high
+    default: break
+    }
+    guard let search = item as? NSSearchToolbarItem else { return }
     adopt(search)
     // A field put back has lost its cap; give it one at once.
     limit?.isActive = false
     limit = search.searchField.widthAnchor.constraint(lessThanOrEqualToConstant: ownWidth)
     limit?.isActive = true
-    hold(search, at: currentSelection().flatMap { fittedWidths[$0] } ?? ownWidth)
+    hold(search, at: preferredWidth(for: currentSelection()))
   }
 
   private func adopt(_ search: NSSearchToolbarItem) {

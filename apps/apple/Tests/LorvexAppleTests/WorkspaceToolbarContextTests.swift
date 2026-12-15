@@ -1,3 +1,4 @@
+import AppKit
 import LorvexCore
 import Testing
 
@@ -8,9 +9,35 @@ import Testing
 /// not drawn at default positions and moved into place on every visit.
 @MainActor
 struct WorkspaceToolbarContextTests {
+  @Test("First visit reserves the mode, its hit area and Calendar's actions before search")
+  func firstVisitAndResize() throws {
+    let context = WorkspaceToolbarContext()
+    let window = MainWindowLayout()
+    window.windowWidth = 1200
+    window.sidebarWidth = 240
+    let boundary = WorkspaceToolbarBoundary.BoundaryView()
+    boundary.layoutState = window
+    context.boundary = boundary
+    let calendar = WorkspaceToolbarLayout(workspace: .calendar)
+    context.prepare(calendar)
+    let initial = try #require(calendar.navigationWidth)
+    let budget = try #require(context.arrivalSizing(for: .calendar))
+    #expect(initial == budget.navigationWidth)
+    #expect(budget.searchLimit(for: .calendar) < budget.searchLimit(for: .reviews))
+    calendar.arrivalGeometry = calendar.geometry
+    context.retire(calendar)
+
+    window.windowWidth = 1000
+    let next = WorkspaceToolbarLayout(workspace: .calendar)
+    context.prepare(next)
+    let resized = try #require(next.navigationWidth)
+    let lostWidth = initial - resized
+    #expect(lostWidth == 100)
+    #expect(calendar.navigationWidth == initial)
+  }
+
   private func measured(_ workspace: SidebarSelection) -> WorkspaceToolbarLayout {
     let layout = WorkspaceToolbarLayout(workspace: workspace)
-    layout.centerOffset = -6
     layout.interactionPadding = 8
     layout.navigationWidth = 312
     layout.arrivalGeometry = layout.geometry
@@ -40,13 +67,11 @@ struct WorkspaceToolbarContextTests {
     let reviews = WorkspaceToolbarLayout(workspace: .reviews)
     context.prepare(reviews)
     #expect(reviews.navigationWidth == nil)
-    #expect(reviews.centerOffset == 0)
 
     let remeasured = WorkspaceToolbarLayout(workspace: .calendar)
     remeasured.navigationWidth = 280
     context.prepare(remeasured)
     #expect(remeasured.navigationWidth == 280)
-    #expect(remeasured.centerOffset == 0)
   }
 
   @Test("The positions kept are the ones measured with the inspector closed")
@@ -55,7 +80,6 @@ struct WorkspaceToolbarContextTests {
     let layout = measured(.calendar)
     let closed = layout.geometry
     layout.navigationWidth = 220
-    layout.centerOffset = -3
     context.retire(layout)
 
     let next = WorkspaceToolbarLayout(workspace: .calendar)

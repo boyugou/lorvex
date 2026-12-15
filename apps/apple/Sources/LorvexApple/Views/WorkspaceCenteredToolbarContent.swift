@@ -1,44 +1,105 @@
 import AppKit
 import SwiftUI
 
-/// Keep keyboard/focus semantics on the original control. Offset only its
-/// hosted content and reserve room around it so the corrected control stays
-/// inside the native toolbar item's hit-testing bounds.
+/// AppKit positions the principal toolbar item with asymmetric insets. Keep
+/// its size stable and place the control inside the reserved click area in
+/// the same layout pass, before the window draws.
 struct WorkspaceCenteredToolbarContent<Content: View>: View {
   let layout: WorkspaceToolbarLayout?
   @ViewBuilder var content: Content
 
   var body: some View {
-    content
-      .fixedSize()
-      .background(WorkspaceToolbarControlMarker(layout: layout))
-      .offset(x: layout?.centerOffset ?? 0)
-      .padding(.horizontal, layout?.interactionPadding ?? 0)
+    if let layout, layout.context != nil {
+      ToolbarSlot(layout: layout, padding: layout.interactionPadding, content: content)
+        .fixedSize()
+    } else {
+      content.fixedSize()
+    }
   }
 }
 
-/// A geometry witness inside the visual control, used by real-window tests.
-struct WorkspaceToolbarControlMarker: NSViewRepresentable {
-  let layout: WorkspaceToolbarLayout?
+private struct ToolbarSlot<Content: View>: NSViewRepresentable {
+  let layout: WorkspaceToolbarLayout
+  let padding: CGFloat
+  let content: Content
 
-  func makeNSView(context: Context) -> MarkerView {
-    let view = MarkerView()
-    view.layoutState = layout
-    return view
+  func makeNSView(context: Context) -> WorkspaceToolbarControlMarker {
+    WorkspaceToolbarControlMarker(layout: layout, content: AnyView(content))
   }
 
-  func updateNSView(_ view: MarkerView, context: Context) {
-    view.layoutState = layout
-    layout?.contentDidLayout?()
+  func updateNSView(_ slot: WorkspaceToolbarControlMarker, context: Context) {
+    slot.control.layoutState = layout
+    slot.control.rootView = AnyView(content)
+    slot.needsLayout = true
   }
 
-  final class MarkerView: NSView {
+  func sizeThatFits(_ proposal: ProposedViewSize, nsView: WorkspaceToolbarControlMarker, context: Context) -> CGSize? {
+    let size = nsView.control.fittingSize
+    return CGSize(width: size.width + 2 * padding, height: size.height)
+  }
+}
+
+final class WorkspaceToolbarControlMarker: NSView {
+  final class MarkerView: NSHostingView<AnyView> {
     weak var layoutState: WorkspaceToolbarLayout?
+  }
 
-    override func layout() {
-      super.layout()
-      layoutState?.contentDidLayout?()
+  let control: MarkerView
+
+  init(layout: WorkspaceToolbarLayout, content: AnyView) {
+    control = MarkerView(rootView: content)
+    control.layoutState = layout
+    super.init(frame: .zero)
+    control.sizingOptions = [.intrinsicContentSize]
+    addSubview(control)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) { fatalError() }
+
+  // AppKit can translate the item container without laying out its
+  // contents. Keep the visible control and its click target together
+  // synchronously, without changing the size requested from the toolbar.
+  override func viewDidMoveToWindow() {
+    super.viewDidMoveToWindow()
+    let center = NotificationCenter.default
+    center.removeObserver(self, name: NSView.frameDidChangeNotification, object: nil)
+    guard let window else { return }
+    var ancestor = superview
+    while let view = ancestor, view !== window.contentView?.superview {
+      view.postsFrameChangedNotifications = true
+      center.addObserver(self, selector: #selector(containerMoved(_:)), name: NSView.frameDidChangeNotification, object: view)
+      ancestor = view.superview
     }
+  }
+
+  override func layout() {
+    super.layout()
+    align()
+  }
+
+  override func viewWillDraw() {
+    align()
+    super.viewWillDraw()
+  }
+
+  @objc private func containerMoved(_ notification: Notification) {
+    align()
+  }
+
+  func align() {
+    guard let model = control.layoutState, !model.isRetired else { return }
+    let inset = model.interactionPadding
+    var x = inset
+    if let window, let toolbar = window.toolbar, let boundary = model.context?.boundary,
+      boundary.window === window {
+      let target = boundary.toolbarWorkspaceRect(toolbar).midX
+      let scale = window.backingScaleFactor
+      let delta = ((target - convert(bounds, to: nil).midX) * scale).rounded() / scale
+      x += min(inset, max(-inset, delta))
+    }
+    let rect = CGRect(x: x, y: 0, width: max(0, bounds.width - 2 * inset), height: bounds.height)
+    if control.frame != rect { control.frame = rect }
   }
 }
 

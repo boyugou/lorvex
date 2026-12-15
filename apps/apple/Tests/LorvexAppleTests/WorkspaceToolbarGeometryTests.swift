@@ -170,9 +170,8 @@ struct WorkspaceToolbarGeometryTests {
     }
   }
 
-  /// A workspace's toolbar layout is built anew on each visit. From the first
-  /// frame of a return visit, the window draws it where it settled on the
-  /// last one: the mode control is there, and nothing in the bar moves. That
+  /// The first frame should match the settled one even without any saved
+  /// geometry, or when another workspace has resized the window. That
   /// holds after a visit that ended with the inspector open, which leaving the
   /// workspace closes, and in a narrow window entered straight from Tasks,
   /// whose search field stays in the toolbar at a wider width.
@@ -196,9 +195,11 @@ struct WorkspaceToolbarGeometryTests {
     ]
     for (page, navigation, mode) in pages {
       store.navigateToWorkspace(page)
+      let first = try await framesDrawn(window, navigation: navigation, mode: mode)
       try await settle(window, store: store)
       let settled = try #require(toolbarFrames(window, navigation: navigation, mode: mode))
       #expect(settled.mode != nil)
+      expect(first, toMatch: settled, installingSearch: page == .calendar, visit: "first visit to \(page.rawValue)")
       for leavesWithInspector in [false, true] {
         if leavesWithInspector {
           store.selectedTaskID = task.id
@@ -221,8 +222,10 @@ struct WorkspaceToolbarGeometryTests {
     let tasksSearch = try #require(window.toolbar?.items.compactMap { $0 as? NSSearchToolbarItem }.first)
     let tasksSearchWidth = tasksSearch.searchField.bounds.width
     store.navigateToWorkspace(.calendar)
+    let resized = try await framesDrawn(window, navigation: "calendar.periodNavigation", mode: "calendar.viewmode")
     try await settle(window, store: store)
     let narrow = try #require(toolbarFrames(window, navigation: "calendar.periodNavigation", mode: "calendar.viewmode"))
+    expect(resized, toMatch: narrow, visit: "calendar after resizing in Tasks")
     let narrowSearch = try #require(narrow.search)
     #expect(narrowSearch.width < tasksSearchWidth, "The narrow window must narrow Calendar's search field")
     store.navigateToWorkspace(.tasks)
@@ -230,6 +233,19 @@ struct WorkspaceToolbarGeometryTests {
     store.navigateToWorkspace(.calendar)
     let drawn = try await framesDrawn(window, navigation: "calendar.periodNavigation", mode: "calendar.viewmode")
     expect(drawn, toMatch: narrow, visit: "calendar from tasks in a narrow window")
+
+    store.navigateToWorkspace(.today)
+    try await settle(window, store: store)
+    layout.columnVisibility = .detailOnly
+    try await settle(window, store: store, sidebarHidden: true)
+    for (page, navigation, mode) in pages {
+      store.navigateToWorkspace(page)
+      let arrival = try await framesDrawn(window, navigation: navigation, mode: mode)
+      try await settle(window, store: store)
+      let final = try #require(toolbarFrames(window, navigation: navigation, mode: mode))
+      expect(arrival, toMatch: final, installingSearch: page == .calendar, visit: "\(page.rawValue) without sidebar")
+      try check(window, page: page, inspector: false)
+    }
   }
 
   /// The workspace's toolbar frames sampled about every millisecond for 300 ms
@@ -243,9 +259,14 @@ struct WorkspaceToolbarGeometryTests {
     return drawn
   }
 
-  private func expect(_ drawn: [ToolbarFrames], toMatch settled: ToolbarFrames, visit: String) {
+  /// During first installation AppKit can report a compact search item
+  /// before it expands, or move the magnifier as the window controls settle.
+  /// Neither change may move the date, move the picker, or cover either.
+  /// Return visits additionally require the same search frame (below).
+  private func expect(_ drawn: [ToolbarFrames], toMatch settled: ToolbarFrames,
+    installingSearch: Bool = false, visit: String) {
     #expect(!drawn.isEmpty, "\(visit): the toolbar never arrived")
-    let moved = drawn.filter { !$0.matches(settled) }
+    let moved = drawn.filter { !$0.matches(settled, installingSearch: installingSearch) }
     #expect(moved.isEmpty, "\(visit): settled at \(settled), drawn at \(Array(Set(moved.map { "\($0)" })))")
   }
 
@@ -257,15 +278,17 @@ struct WorkspaceToolbarGeometryTests {
     var mode: CGRect?
     var search: CGRect?
 
-    /// The same toolbar as `settled`: every item there and the same size, the
-    /// navigation where it was, and the mode control and the search field
-    /// within AppKit's half-point rounding.
-    func matches(_ settled: ToolbarFrames) -> Bool {
+    func matches(_ settled: ToolbarFrames, installingSearch: Bool) -> Bool {
       guard navigation == settled.navigation, let mode, let settledMode = settled.mode,
         mode.size == settledMode.size, abs(mode.minX - settledMode.minX) <= 0.5,
         (search == nil) == (settled.search == nil)
       else { return false }
+      guard navigation.maxX <= mode.minX else { return false }
       guard let search, let settledSearch = settled.search else { return true }
+      guard search.minX >= mode.maxX else { return false }
+      if installingSearch, search.width == search.height {
+        return settledSearch.width == settledSearch.height || abs(search.maxX - settledSearch.maxX) <= 0.5
+      }
       return search.size == settledSearch.size && abs(search.minX - settledSearch.minX) <= 0.5
     }
   }
@@ -325,7 +348,7 @@ struct WorkspaceToolbarGeometryTests {
     }
   }
 
-  private func settle(_ window: NSWindow, store: AppStore) async throws {
+  private func settle(_ window: NSWindow, store: AppStore, sidebarHidden: Bool = false) async throws {
     var last: CGRect?
     var stable = 0
     for _ in 0..<120 {
@@ -335,6 +358,12 @@ struct WorkspaceToolbarGeometryTests {
       }) as? NSTrackingSeparatorToolbarItem, separator.splitView.window === window,
         separator.splitView.arrangedSubviews.count > separator.dividerIndex + 1 else { continue }
       let split = separator.splitView
+      // An inspector can stay still throughout a sidebar animation. Check
+      // the workspace's leading edge as well before testing a page change.
+      if sidebarHidden, split.convert(split.bounds, to: nil).minX > 1 {
+        stable = 0
+        continue
+      }
       let pane = split.arrangedSubviews[separator.dividerIndex + 1]
       let rect = pane.convert(pane.bounds, to: nil)
       let open = !split.isSubviewCollapsed(pane) && rect.minX < window.contentLayoutRect.maxX - 1
@@ -401,7 +430,7 @@ struct WorkspaceToolbarGeometryTests {
       if toolbar.centeredItemIdentifiers.contains(item.itemIdentifier) {
         let visual = try #require(marker(in: view))
         let visualRect = visual.convert(visual.bounds, to: nil)
-        print("visual mode \(visualRect), native \(rect), correction \((visual as? WorkspaceToolbarControlMarker.MarkerView)?.layoutState?.centerOffset ?? 0)")
+        print("visual mode \(visualRect), native \(rect), correction \(visualRect.midX - rect.midX)")
         rect = visualRect
         #expect(abs(visualRect.midX - (left + right) / 2) <= 0.5,
           "\(page.rawValue): mode control is not centered")

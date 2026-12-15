@@ -76,8 +76,8 @@ final class InlineCaptureDraft {
     return line
   }
 
-  func recover(_ line: Line) {
-    if title.isEmpty, latestSubmission == line.id {
+  func recover(_ line: Line, restoringIfEmpty: Bool = true) {
+    if restoringIfEmpty, title.isEmpty, latestSubmission == line.id {
       edit(line)
     } else {
       unsent.append(line)

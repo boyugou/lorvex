@@ -103,9 +103,8 @@ final class QuickCapturePanelPresenter: QuickCapturePresenting {
     panel.setFrameOrigin(NSPoint(x: visible.midX - size.width / 2, y: top - size.height))
   }
 
-  /// Resizes the panel to the content, keeping its top edge and centre. While
-  /// the panel is on screen the resize uses the system's window animation, and
-  /// none under Reduce Motion.
+  /// Fit each edit immediately. Animating the window through intermediate
+  /// heights moves the editor under the pointer as the preview comes and goes.
   private func fit(to size: CGSize) {
     guard let panel, size.width > 0, size.height > 0 else { return }
     let current = panel.frame
@@ -113,6 +112,6 @@ final class QuickCapturePanelPresenter: QuickCapturePresenting {
       x: current.midX - size.width / 2, y: current.maxY - size.height,
       width: size.width, height: size.height)
     guard fitted != current else { return }
-    panel.setFrame(fitted, display: true, animate: panel.isVisible && !lorvexReduceMotionEnabled)
+    panel.setFrame(fitted, display: true)
   }
 }

@@ -68,20 +68,10 @@ struct QuickAddRow: View {
           .transition(.opacity)
       }
       if !draft.unsent.isEmpty {
-        Menu {
-          ForEach(draft.unsent) { line in
-            Button {
-              draft.resume(line)
-              focusAtEnd()
-            } label: {
-              Text(verbatim: line.text)
-            }
-          }
-        } label: {
-          Label(String(localized: "capture.unsent_drafts", defaultValue: "Unsent drafts",
-            table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "tray")
+        CaptureDraftMenu(lines: draft.unsent) { line in
+          draft.resume(line)
+          focusAtEnd()
         }
-        .fixedSize()
         .padding(.leading, QuickAddRowMetrics.previewLeading)
         .accessibilityIdentifier("workspace.quickAdd.unsent")
       }
@@ -134,14 +124,8 @@ struct QuickAddRow: View {
         .accessibilityIdentifier("workspace.quickAdd.field")
 
       if canAdd {
-        Button(action: submitTitle) {
-          Label(String(localized: "capture.add", defaultValue: "Add", table: "Localizable",
-            bundle: LorvexL10n.bundle), systemImage: "return")
-        }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .fixedSize()
-        .accessibilityIdentifier("workspace.quickAdd.submit")
+        CaptureSubmitButton(action: submitTitle)
+          .accessibilityIdentifier("workspace.quickAdd.submit")
       } else if let receipt = draft.receipt {
         confirmation(receipt)
       } else {
@@ -154,7 +138,7 @@ struct QuickAddRow: View {
           .accessibilityHidden(true)
       }
     }
-    .frame(minHeight: 28)
+    .frame(minHeight: 30)
   }
 
   private func confirmation(_ receipt: InlineCaptureDraft.Receipt) -> some View {

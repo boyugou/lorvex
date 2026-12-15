@@ -151,7 +151,7 @@ func submittingALineWritesTheTaskAndShowsWhereItLanded() async throws {
   model.prepare()
   model.text = "Call the caterer tomorrow"
 
-  await model.submit()
+  await model.submit()?.value
 
   let open = try await store.core.listTasks(
     status: "open", listID: nil, priority: nil, text: nil, limit: 50, offset: 0)
@@ -176,7 +176,7 @@ func theFanOutAfterAQuickCaptureStillRuns() async throws {
   core.widgetStatsGate = { await MainActor.run { badgeReads.count += 1 } }
   model.text = "Fan-out check"
 
-  await model.submit()
+  await model.submit()?.value
 
   // The fan-out is the badge's read among other work: it runs on its own time,
   // after the confirmation has been shown.
@@ -192,7 +192,7 @@ func aBlankQuickCaptureCreatesNothingAndStaysOpen() async throws {
   model.onFinish = { finished.count += 1 }
   model.text = "  \n "
 
-  await model.submit()
+  await model.submit()?.value
 
   #expect(core.createdTaskTitles.isEmpty)
   #expect(model.phase == .editing)
@@ -208,13 +208,109 @@ func aSecondReturnWhileTheWriteIsUnderWayCreatesOneTask() async throws {
   let (_, model) = await makeCaptureModel(core: core)
   model.text = "Return twice"
 
-  let first = Task { await model.submit() }
+  let first = try #require(model.submit())
   await gate.waitUntilHeld()
-  await model.submit()
+  await model.submit()?.value
   await gate.release()
   await first.value
 
   #expect(core.createdTaskTitles == ["Return twice"])
+}
+
+@MainActor
+@Test
+func aSlowQuickCaptureCannotEraseTheNextDraft() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let gate = WriteGate()
+  core.createTaskGate = { await gate.hold() }
+  let (_, model) = await makeCaptureModel(core: core)
+  let finished = CallCounter()
+  model.onFinish = { finished.count += 1 }
+  model.text = "Send the draft"
+
+  let first = try #require(model.submit())
+  await gate.waitUntilHeld()
+  #expect(model.text.isEmpty)
+  model.text = "Book the studio tomorrow"
+  model.keepsOriginalTitle = true
+  await gate.release()
+  await first.value
+
+  #expect(core.createdTaskTitles == ["Send the draft"])
+  #expect(model.text == "Book the studio tomorrow")
+  #expect(model.keepsOriginalTitle)
+  #expect(model.phase == .editing)
+  #expect(finished.count == 0)
+}
+
+@MainActor
+@Test
+func twoQuickCaptureLinesCanBeSubmittedBeforeTheFirstWriteFinishes() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let gate = WriteGate()
+  core.createTaskGate = { await gate.hold() }
+  let (_, model) = await makeCaptureModel(core: core)
+  let finished = CallCounter()
+  model.onFinish = { finished.count += 1 }
+  model.text = "Send the draft tomorrow"
+  model.keepsOriginalTitle = true
+  let first = try #require(model.submit())
+  #expect(model.text.isEmpty)
+  #expect(!model.keepsOriginalTitle)
+  await gate.waitUntilHeld()
+  model.text = "Call the studio tomorrow"
+  let second = try #require(model.submit())
+  #expect(model.submit() == nil)
+  await gate.release()
+  await first.value
+  await second.value
+
+  #expect(core.createdTaskTitles == ["Send the draft tomorrow", "Call the studio"])
+  #expect(finished.count == 1)
+}
+
+@MainActor
+@Test
+func aFailedEarlierCaptureCanBeRecoveredWithoutLosingEitherLine() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let gate = WriteGate()
+  core.createTaskGate = { await gate.hold() }
+  core.createTaskError = .validation(field: "title", message: "Injected failure.")
+  let (_, model) = await makeCaptureModel(core: core)
+  model.text = "The day after tomorrow"
+  model.keepsOriginalTitle = true
+  let first = try #require(model.submit())
+  await gate.waitUntilHeld()
+  model.text = "Book the studio"
+  await gate.release()
+  await first.value
+
+  #expect(model.text == "Book the studio")
+  #expect(model.phase == .editing)
+  let failed = try #require(model.unsent.first)
+  model.resume(failed)
+  #expect(model.text == "The day after tomorrow")
+  #expect(model.keepsOriginalTitle)
+  #expect(model.unsent.map(\.text) == ["Book the studio"])
+}
+
+@MainActor
+@Test
+func typingDuringAQuickCaptureReceiptCancelsItsDismissal() async throws {
+  let (_, model) = await makeCaptureModel(
+    core: try await makeSeededInMemoryCore(), hold: .seconds(3600))
+  let finished = CallCounter()
+  model.onFinish = { finished.count += 1 }
+  model.text = "First"
+  let write = try #require(model.submit())
+  #expect(await settle { model.phase != .editing })
+  model.text = "Second"
+  write.cancel()
+  await write.value
+
+  #expect(finished.count == 0)
+  #expect(model.phase == .editing)
+  #expect(model.text == "Second")
 }
 
 @MainActor
@@ -227,7 +323,7 @@ func aFailedQuickCaptureKeepsTheLineShowsTheFailureAndRetries() async throws {
   core.createTaskError = .validation(field: "title", message: "Injected capture failure.")
   model.text = "Pay the invoice"
 
-  await model.submit()
+  await model.submit()?.value
 
   guard case .failed(let message) = model.phase else {
     Issue.record("expected a failed phase, got \(model.phase)")
@@ -243,7 +339,7 @@ func aFailedQuickCaptureKeepsTheLineShowsTheFailureAndRetries() async throws {
   core.createTaskError = nil
   model.text = "Pay the invoice today"
   #expect(model.phase == .editing)
-  await model.submit()
+  await model.submit()?.value
   guard case .captured(let listName) = model.phase else {
     Issue.record("the retry should have been captured, got \(model.phase)")
     return
@@ -260,11 +356,11 @@ func aFailedQuickCaptureCanBeRetriedWithoutEditingTheLine() async throws {
   let (_, model) = await makeCaptureModel(core: core)
   core.createTaskError = .validation(field: "title", message: "Injected capture failure.")
   model.text = "Same line again"
-  await model.submit()
+  await model.submit()?.value
   #expect(model.phase != .editing)
 
   core.createTaskError = nil
-  await model.submit()
+  await model.submit()?.value
 
   #expect(model.text.isEmpty)
   if case .captured = model.phase {} else { Issue.record("the retry should have captured") }
@@ -281,7 +377,7 @@ func aNewPresentationDuringTheConfirmationKeepsTheWindowOpen() async throws {
   model.onFinish = { finished.count += 1 }
   model.text = "Held open"
 
-  let submit = Task { await model.submit() }
+  let submit = try #require(model.submit())
   #expect(await settle { model.phase != .editing })
   // The confirmation is showing when the user opens the window again.
   model.prepare()
@@ -303,7 +399,7 @@ func aWriteFinishingAfterANewPresentationLeavesTheNewLineAlone() async throws {
   model.onFinish = { finished.count += 1 }
   model.text = "Slow first"
 
-  let first = Task { await model.submit() }
+  let first = try #require(model.submit())
   await gate.waitUntilHeld()
   // The window is dismissed and opened again while the first write is held.
   model.prepare()
@@ -326,7 +422,7 @@ func aFailedQuickCaptureShowsItsOwnErrorAndLeavesAnotherActionsAlert() async thr
   core.createTaskError = .validation(field: "title", message: "Injected capture failure.")
   model.text = "Pay the invoice"
 
-  await model.submit()
+  await model.submit()?.value
 
   #expect(model.phase == .failed(message: "Injected capture failure."))
   #expect(store.errorMessage == "Another action failed.")
@@ -341,7 +437,7 @@ func aQuickCaptureFaultIsLoggedWhileTheWindowShowsIt() async throws {
   core.createTaskError = .malformedCoreData(path: "task.id", reason: "Injected capture fault.")
   model.text = "Pay the invoice"
 
-  await model.submit()
+  await model.submit()?.value
 
   guard case .failed(let message) = model.phase else {
     Issue.record("expected a failed phase, got \(model.phase)")
@@ -364,7 +460,7 @@ func aFailureAfterTheWindowMovedOnIsLeftForTheMainWindowAlert() async throws {
   let (store, model) = await makeCaptureModel(core: core)
   model.text = "Lost unless surfaced"
 
-  let first = Task { await model.submit() }
+  let first = try #require(model.submit())
   await gate.waitUntilHeld()
   model.cancel()
   await gate.release()
@@ -552,7 +648,7 @@ func presentingResetsAFinishedCaptureAndShowsTheWindow() async throws {
   let harness = try await ControllerHarness()
   defer { harness.tearDown() }
   harness.model.text = "Finished before"
-  await harness.model.submit()
+  await harness.model.submit()?.value
   #expect(harness.model.phase != .editing)
 
   harness.controller.present()
@@ -569,7 +665,7 @@ func finishingACaptureOrPressingEscapeClosesTheWindow() async throws {
   harness.controller.present()
   harness.model.text = "Close me after"
 
-  await harness.model.submit()
+  await harness.model.submit()?.value
   #expect(!harness.presenter.isPresented)
 
   harness.controller.present()

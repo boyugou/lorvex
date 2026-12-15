@@ -1836,3 +1836,33 @@ Run `LORVEX_TASK_CONTINUITY=1 bash script/verify_swift.sh --no-parallel --filter
 The search check compares all column widths and the rendered titles
 before and after an empty result. The resize check follows the selection
 and sort indicator while the window narrows and widens again.
+
+### 2026-12-15 · Writing consecutive tasks in Mac Quick Capture
+
+Keep the original editor mounted from the first keystroke through the
+receipt. Return takes the line and its interpretation together. A second
+Return on an empty field does nothing. Another line can be typed immediately.
+Show the destination as a temporary prompt, so typing through the receipt
+starts the next task and cancels dismissal. Show progress after 250 ms
+only if the user is still waiting on that write.
+
+A failed save returns to its own empty field. If the user has moved on,
+keep the failed line under Unsent drafts for this app session. Selecting it
+swaps in the failed line and preserves the current draft and both title
+choices. Leave the window open when there are drafts to recover.
+
+- First pass. Give the floating field the same Add action as All Tasks.
+  Reserve the action height before typing. In a 520 pt card, 88 synthetic
+  tags grew the original panel to 438 pt including its shadow margin.
+  Scrolling just the preview reduced the panel to 218 pt and left the
+  original-title option accessible.
+- Second pass. Use the system control background behind text and controls
+  for stable contrast over other apps. Keep the leading symbol, editor
+  and trailing action in a single row. Fit the panel from the top edge
+  immediately when a date appears or disappears. In light and dark
+  offscreen renders, the empty, plain and receipt panels measured 102 pt
+  and a date, duration and tag together measured 147 pt.
+
+Run `bash script/verify_swift.sh --no-parallel --filter 'QuickCapture|MacQuickAdd|aFailedEarlierCapture|aSecondReturn'`.
+Also type a second line during the first receipt and wait past its original
+dismissal time before pressing Return again. Verify both titles in Inbox.

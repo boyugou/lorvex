@@ -94,6 +94,47 @@ struct MacQuickAddTests {
     }
   }
 
+  @Test("Quick Capture keeps its editor through confirmation and bounds the height of a long paste")
+  func quickCaptureEditor() async throws {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    await store.refresh()
+    let model = QuickCaptureModel(store: store, confirmationHold: .seconds(3600))
+    let host = NSHostingView(rootView: QuickCaptureCard(model: model))
+    let panel = QuickCapturePanel(
+      contentRect: NSRect(origin: .zero, size: host.fittingSize),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    panel.contentView = host
+    defer { panel.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let field = try #require(editableField(host))
+    let blank = host.fittingSize
+    model.text = "Read the brief"
+    host.layoutSubtreeIfNeeded()
+    #expect(host.fittingSize == blank)
+    let write = try #require(model.submit())
+    defer { write.cancel() }
+    for _ in 0..<200 {
+      if model.phase != .editing { break }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    guard case .captured = model.phase else {
+      Issue.record("Capture never reached confirmation")
+      return
+    }
+    host.layoutSubtreeIfNeeded()
+    #expect(editableField(host) === field)
+    #expect(host.fittingSize == blank)
+    model.text = "Read tomorrow " + (0..<88).map { "#sample\($0)" }.joined(separator: " ")
+    host.layoutSubtreeIfNeeded()
+    let pasted = host.fittingSize
+    #expect(pasted.width == blank.width)
+    #expect(pasted.height > blank.height)
+    #expect(pasted.height <= blank.height + QuickAddRowMetrics.previewLimit + 40)
+    #expect(editableField(host) === field)
+    write.cancel()
+    await write.value
+  }
+
   private func measure(_ store: AppStore, title: String, edge: VerticalEdge) throws -> (height: CGFloat, inset: CGFloat) {
     let draft = InlineCaptureDraft()
     draft.title = title

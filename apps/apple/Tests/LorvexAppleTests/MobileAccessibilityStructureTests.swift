@@ -267,10 +267,14 @@ struct MobileAccessibilityStructureTests {
 
   // MARK: Text sizes
 
-  @Test("the capture preview's first line wraps at the accessibility text sizes")
+  @Test("capture titles and recognized details can wrap at every text size")
   func capturePreviewLineWrapsAtAccessibilitySizes() throws {
     let preview = try Self.source("Sources/LorvexMobile/MobileCapturePreview.swift")
-    #expect(Self.follows(".lineLimitUnlessAccessibilitySize(1)", "Text(preview.addsLine)", in: preview, within: 200))
+    for label in ["Text(preview.addsLine)", "Text(userContent: result.title)", "Text(userContent: word.label)"] {
+      #expect(Self.follows(".fixedSize(horizontal: false, vertical: true)", label, in: preview, within: 200), "\(label)")
+    }
+    #expect(!preview.contains(".lineLimit("))
+    #expect(Self.follows("Toggle(", ".accessibilityRepresentation", in: preview, within: 100))
   }
 
   // MARK: Tap targets

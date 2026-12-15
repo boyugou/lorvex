@@ -214,6 +214,9 @@ repeat schedule, or list written into a line takes precedence for that line.
 For example, with **Tomorrow** selected, “Buy paper” goes on tomorrow's plan
 and “Print tickets today” stays on today's. For one task the preview shows
 the details read from the title in place of the corresponding controls.
+Tap those details to check the exact title that will be saved. With multiple
+lines, tap the task count to check each title, list and schedule before adding
+the tasks. Blank lines are skipped.
 Turn on **Keep title as typed** to keep those words and use just your
 manual choices.
 
@@ -4512,8 +4515,8 @@ Text pasted over several lines becomes one task: each line break reads as a
 space. The menu bar field, the command palette, and the Quick Capture window do
 the same.
 
-On iPhone and iPad, the **+** opens a capture sheet instead: fill in the title
-(and optional notes) and tap **Capture**, or tap **Cancel** to dismiss.
+On iPhone and iPad, tap **+** to open Capture. Enter a title and optional
+notes, then tap **Add**. Tap **Cancel** to dismiss the sheet.
 
 ---
 

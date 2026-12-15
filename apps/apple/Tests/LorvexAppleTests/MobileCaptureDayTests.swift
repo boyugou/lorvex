@@ -39,6 +39,44 @@ struct MobileCaptureDayTests {
     #expect(store.captureDraft == MobileCaptureDraft())
   }
 
+  @Test("Expanded capture previews resolve the list and day for each line, even after dismissal")
+  func previewDestinations() async throws {
+    let core = try makeInMemoryCore()
+    let studio = try await core.createList(name: "Studio", description: nil)
+    _ = try await core.createList(name: "House", description: nil)
+    let store = MobileStore(core: core, todayString: { "2026-12-14" })
+    await store.refresh()
+    let chosen = try store.captureStorageDate(daysFromLogicalToday: 5)
+    let tomorrow = try store.captureStorageDate(daysFromLogicalToday: 1)
+    let chosenLabel = LorvexDayPhrase.phrase(for: chosen, logicalDay: store.logicalTodayString, position: .leading)
+    let tomorrowLabel = LorvexDayPhrase.phrase(for: tomorrow, logicalDay: store.logicalTodayString, position: .leading)
+    let input = "Buy paper tomorrow #House"
+    var draft = MobileCaptureDraft(title: "  Write  \n\n" + input + "\nCall every Wednesday")
+    draft.defaultListID = studio.id
+    draft.defaultPlannedDate = chosen
+    let lines = draft.parsedTitles
+    try #require(lines.count == 3)
+    let plain = store.batchPreview(lines[0], draft: draft)
+    #expect(plain.title == "Write")
+    #expect(plain.words.map(\.label) == [chosenLabel, "Studio"])
+    let override = store.batchPreview(lines[1], draft: draft)
+    #expect(override.title == "Buy paper")
+    #expect(override.words.map(\.label) == [tomorrowLabel, "House"])
+    let repeatLine = store.batchPreview(lines[2], draft: draft)
+    #expect(repeatLine.title == "Call")
+    #expect(repeatLine.words.contains { $0.id == "repeats" })
+    #expect(!repeatLine.words.contains { $0.label == chosenLabel })
+    draft.keepsOriginalTitle = true
+    let literal = store.batchPreview(input, draft: draft)
+    #expect(literal.title == input)
+    #expect(literal.words == plain.words)
+    draft.defaultListID = nil
+    draft.defaultPlannedDate = nil
+    let inbox = store.batchPreview(input, draft: draft)
+    #expect(inbox.words.map(\.label) == [LorvexListNaming.localizedInboxName])
+    #expect(store.capturePreview("Write") == .empty)
+  }
+
   @Test("Keeping the title literal keeps the chosen day and leaves typed words alone")
   func literalAndClear() async throws {
     let store = MobileStore(core: try makeInMemoryCore(), todayString: { "2026-12-31" })

@@ -4,10 +4,9 @@ import SwiftUI
 struct MobileCaptureSections<Destinations: View>: View {
   @Binding var draft: MobileCaptureDraft
   let isCapturing: Bool
-  /// Reads the details out of a single typed line for the preview under the
-  /// title; several lines are previewed only by the footer hint.
   let preview: LorvexCapturePreview
-  let isBatch: Bool
+  let lines: [String]
+  let previewLine: (String) -> LorvexCapturePreview
   let showsDayPicker: Bool
   @ViewBuilder let destinations: () -> Destinations
   let onSubmit: (() async -> Void)?
@@ -19,16 +18,16 @@ struct MobileCaptureSections<Destinations: View>: View {
   }
 
   var body: some View {
-    Section {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       titleField
-      if !preview.words.isEmpty {
-        MobileCapturePreviewLine(preview: preview, showsDay: !showsDayPicker)
-          .transition(.opacity)
-      }
-      if !preview.words.isEmpty || draft.keepsOriginalTitle || isBatch {
-        LorvexCaptureTitleToggle(keepsOriginalTitle: $draft.keepsOriginalTitle)
+        .frame(minHeight: 44, alignment: .topLeading)
+      if !preview.words.isEmpty || lines.count > 1 || draft.keepsOriginalTitle {
+        MobileCaptureSummary(
+          lines: lines, preview: preview, showsDayPicker: showsDayPicker,
+          previewLine: previewLine, keepsOriginalTitle: $draft.keepsOriginalTitle)
       }
       destinations()
+      Divider()
       MobilePlainTextEditor(
         text: $draft.notes,
         placeholder: String(
@@ -43,8 +42,7 @@ struct MobileCaptureSections<Destinations: View>: View {
       .submitLabel(.done)
       .onSubmit { submit() }
       .accessibilityIdentifier("mobileCapture.notes")
-    } footer: {
-      if !draft.keepsOriginalTitle && preview.words.isEmpty {
+      if lines.isEmpty {
         // Surface the capture vocabulary: one task per line, details in words.
         Text(
           String(
@@ -52,10 +50,15 @@ struct MobileCaptureSections<Destinations: View>: View {
             defaultValue:
               "One task per line. Words like “tomorrow”, “3pm”, “every Monday”, “20 min”, or “#list” fill in its details.",
             table: "Localizable", bundle: MobileL10n.bundle))
-          .foregroundStyle(Color.primary.opacity(0.72))
+          .font(.footnote)
+          .foregroundStyle(Color.primary.opacity(0.68))
           .fixedSize(horizontal: false, vertical: true)
       }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, LorvexDesign.Spacing.l)
+    .padding(.top, LorvexDesign.Spacing.m)
+    .padding(.bottom, LorvexDesign.Spacing.l)
     .disabled(isCapturing)
   }
 

@@ -30,6 +30,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
   let createEvent: () -> Void
   var toolbarLayout: WorkspaceToolbarLayout? = nil
   var showsModePicker = true
+  var planBelow = false
 
   var body: some ToolbarContent {
     ToolbarItem(id: "calendar.periodNavigation", placement: .navigation) {
@@ -62,7 +63,11 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
 
     ToolbarItem(id: "calendar.planRail.toggle", placement: .primaryAction) {
       Toggle(isOn: $showsPlanRail) {
-        Label(CalendarPlanRailCopy.title, systemImage: "sidebar.trailing")
+        if planBelow {
+          Label(CalendarPlanRailCopy.title, systemImage: "rectangle.bottomthird.inset.filled")
+        } else {
+          Label(CalendarPlanRailCopy.title, systemImage: "sidebar.trailing")
+        }
       }
       .toggleStyle(.button)
       .help(CalendarViewCommands.planRailTitle(isShown: showsPlanRail))

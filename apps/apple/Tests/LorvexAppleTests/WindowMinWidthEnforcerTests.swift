@@ -188,3 +188,32 @@ func enforcerReportsTheWindowsWidthWhenItAttachesAndWhenTheWindowIsResized() asy
   window.setContentSize(NSSize(width: 1_600, height: 600))
   #expect(await eventually { layout.windowWidth == 1_600 })
 }
+
+@MainActor
+@Test
+func aRotatedDisplayFitsTheOpenWindowAndKeepsItsHeight() async throws {
+  let store = try await makeStore("WindowMinWidthEnforcer.rotate.\(UUID().uuidString)")
+  let window = makeWindow(width: 1440)
+  defer { window.close() }
+  let height = window.frame.height
+  let layout = MainWindowLayout()
+  let screen = TestScreenWidth()
+  let coordinator = WindowMinWidthEnforcer.Coordinator(store: store, layout: layout, screenWidth: { _ in screen.width })
+  coordinator.attach(to: window)
+  #expect(window.frame.width == 1440)
+  screen.width = 900
+  NotificationCenter.default.post(name: NSWindow.didChangeScreenNotification, object: window)
+  #expect(window.frame.width == 900)
+  #expect(window.frame.height == height)
+  #expect(window.contentMinSize.width == 900)
+  #expect(layout.windowWidth == 900)
+  // A return to landscape needs only the normal two-column floor.
+  screen.width = wideScreenWidth
+  NotificationCenter.default.post(name: NSWindow.didChangeScreenNotification, object: window)
+  #expect(await eventually { window.frame.width == sidebarFloor(inspectorOpen: false) })
+}
+
+@MainActor
+private final class TestScreenWidth {
+  var width: CGFloat = wideScreenWidth
+}

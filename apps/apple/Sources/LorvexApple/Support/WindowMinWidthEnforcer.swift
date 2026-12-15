@@ -129,7 +129,19 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
     private func reportScreen() {
       var width: CGFloat?
       if let window { width = screenWidth(window) }
+      let previous = layout.screenWidth
       layout.screenDidChange(width: width, inspectorOpen: presentsInspector)
+      // Lowering the minimum alone leaves a landscape frame hanging off
+      // the edge after rotation. Fit it once when the available width
+      // changes. Ordinary resizes and intentional spanning stay untouched.
+      guard let window, let width, width > 0, width != previous,
+        !window.styleMask.contains(.fullScreen), window.frame.width > width
+      else { return }
+      enforce()
+      var frame = window.frame
+      frame.size.width = width
+      if let screen = window.screen { frame.origin.x = screen.visibleFrame.minX }
+      window.setFrame(frame, display: true)
     }
 
     /// Tells the layout how wide the window's content is.

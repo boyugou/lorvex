@@ -26,7 +26,7 @@ enum WorkspaceTaskRowStyle {
 
 struct WorkspaceSelectableTaskRow<Supplement: View>: View {
   let task: LorvexTask
-  @Bindable var store: AppStore
+  let store: AppStore
   let selectionSurface: AppStoreBatchCancelSurface
   let isBatchSelected: Bool
   let batchAccessibilityIdentifier: String
@@ -158,24 +158,8 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     }
     .padding(style.padding)
     .background {
-      TaskRowHoverLayer(isHovering: $isHovering) { isHovering in
-        ZStack {
-          RoundedRectangle(cornerRadius: style.cornerRadius)
-            .fill(isSelected ? LorvexDesign.Palette.selectionFill
-              : isHovering && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
-          if isBatchSelected, !isSelected {
-            RoundedRectangle(cornerRadius: style.cornerRadius)
-              .fill(.tint.opacity(0.035))
-          }
-        }
-      }
-    }
-    .overlay {
-      if style == .featured {
-        RoundedRectangle(cornerRadius: style.cornerRadius)
-          .strokeBorder(LorvexDesign.Palette.separator.opacity(0.5), lineWidth: 0.5)
-          .allowsHitTesting(false)
-      }
+      TaskRowBackdrop(style: style, isSelected: isSelected, isBatchSelected: isBatchSelected,
+        isHovering: $isHovering)
     }
     .contentShape(RoundedRectangle(cornerRadius: style.cornerRadius))
     // macOS multi-select conventions: ⌘-click toggles a row in/out of the
@@ -238,9 +222,24 @@ private struct TaskRowControls<Content: View>: View {
 
 /// Only these layers read hover state. Moving the pointer between rows
 /// must not rebuild the task text, drag preview or context menu.
-private struct TaskRowHoverLayer<Content: View>: View {
+private struct TaskRowBackdrop: View {
+  let style: WorkspaceTaskRowStyle
+  let isSelected: Bool
+  let isBatchSelected: Bool
   @Binding var isHovering: Bool
-  @ViewBuilder let content: (Bool) -> Content
 
-  var body: some View { content(isHovering) }
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: style.cornerRadius)
+    if isSelected || isHovering || style == .featured {
+      shape.fill(isSelected ? LorvexDesign.Palette.selectionFill
+        : isHovering && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
+    }
+    if isBatchSelected && !isSelected {
+      shape.fill(.tint.opacity(0.035))
+    }
+    if style == .featured {
+      shape.strokeBorder(LorvexDesign.Palette.separator.opacity(0.5), lineWidth: 0.5)
+        .allowsHitTesting(false)
+    }
+  }
 }

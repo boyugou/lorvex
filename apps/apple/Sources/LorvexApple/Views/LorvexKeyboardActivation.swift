@@ -81,10 +81,12 @@ private struct LorvexKeyboardFocusRing: View {
   @Environment(\.isFocused) private var isFocused
 
   var body: some View {
-    RoundedRectangle(cornerRadius: cornerRadius)
-      .strokeBorder(LorvexDesign.Palette.accent.opacity(0.65), lineWidth: 1.5)
-      .opacity(isFocused ? 1 : 0)
-      .allowsHitTesting(false)
-      .accessibilityHidden(true)
+    if isFocused {
+      RoundedRectangle(cornerRadius: cornerRadius)
+        .strokeBorder(LorvexDesign.Palette.accent.opacity(0.65), lineWidth: 1.5)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .transition(.identity)
+    }
   }
 }

@@ -108,11 +108,15 @@ Lorvex began as a cross-platform Tauri app. That implementation was removed on
 
 ## Install
 
-**Mac:** download `Lorvex-macOS-arm64.dmg` from the
-[latest release](https://github.com/boyugou/lorvex/releases/latest), open it,
-and drag Lorvex to Applications. The download is notarized by Apple. You can sync Lorvex across
-your devices through your iCloud account. The DMG does not update itself; the newest build
-is always on the same releases page.
+On an Apple silicon Mac running macOS 15 or later, download
+`Lorvex-macOS-arm64.dmg` from the [latest release](https://github.com/boyugou/lorvex/releases/latest).
+Open the disk image and drag Lorvex to Applications. To update, download the latest image.
+
+With Homebrew, install the same notarized app using
+`brew install --cask boyugou/tap/lorvex`.
+Use `brew upgrade --cask boyugou/tap/lorvex` to update it.
+
+Lorvex works offline. Turn on iCloud sync to use the same workspace across your devices.
 
 ## Getting started
 

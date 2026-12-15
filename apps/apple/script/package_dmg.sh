@@ -199,6 +199,7 @@ reject_existing_release_outputs() {
 
 verify_final_app() {
   local app_bundle="$1"
+  bash "$ROOT_DIR/script/check_bundle_access.sh" --check "$app_bundle"
   codesign --verify --deep --strict --verbose=2 "$app_bundle"
   CODE_SIGN_IDENTITY="$CODE_SIGN_IDENTITY" \
     "$ROOT_DIR/script/verify_codesign_entitlements.py" \
@@ -375,7 +376,10 @@ if [[ "$MACHO_COUNT" -eq 0 ]]; then
   exit 1
 fi
 
+bash "$ROOT_DIR/script/check_bundle_access.sh" --prepare "$STAGED_APP"
 echo "==> Signing app, helper, and widget with production profiles"
+(
+umask 022
 CODE_SIGN_IDENTITY="$CODE_SIGN_IDENTITY" \
 SIGN_TIMESTAMP=secure \
 ENTITLEMENTS_PATH="$ENTITLEMENTS_DIR/app.plist" \
@@ -385,6 +389,7 @@ APP_PROVISIONING_PROFILE="$DEVELOPER_ID_APP_PROVISIONING_PROFILE" \
 HELPER_PROVISIONING_PROFILE="$DEVELOPER_ID_MCP_HOST_PROVISIONING_PROFILE" \
 WIDGET_PROVISIONING_PROFILE="$DEVELOPER_ID_WIDGET_PROVISIONING_PROFILE" \
   "$ROOT_DIR/script/sign_app_bundle.sh" "$STAGED_APP"
+)
 
 verify_final_app "$STAGED_APP" 2>&1 | tee "$EVIDENCE_DIR/pre-notary-app-verification.txt"
 

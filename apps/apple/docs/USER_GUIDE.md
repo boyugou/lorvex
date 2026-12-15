@@ -3261,8 +3261,14 @@ next one with its time. Tap it to open the event, or tap **Schedule** for the
 full day. When only all-day events remain, Today shows the first one. A wide
 iPad window puts the full schedule beside the tasks.
 
-When no tasks are planned on iPhone or iPad, Today can show **Select a Task**.
-Tap it to search unscheduled work by title and choose one task for today.
+On iPhone and iPad, if your tasks are all planned for other days or still
+unscheduled, tap **New Task for Today** to start with today selected. This
+sets the planned day and leaves the deadline open. You can change or clear
+the day before saving. To jot something down without a date, use the **+**
+in the tab bar.
+
+When unscheduled tasks are available, **Choose Existing Task** also appears.
+Tap it to search by title and pick a task for today.
 Each row shows its list and any deadline. Choosing keeps both, and **Undo**
 returns the task to its previous plan. Tap **Cancel** to leave the day free.
 

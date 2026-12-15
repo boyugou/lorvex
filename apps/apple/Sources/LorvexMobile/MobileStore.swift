@@ -40,6 +40,11 @@ public final class MobileStore {
       if isPresentingCapture {
         captureReceipt = nil
         closingCaptureDraft = nil
+      } else if captureDraft.isEmptyTodayCapture {
+        // Interactive dismissal skips Cancel. Keep the date visible
+        // during dismissal without carrying it into the next capture.
+        closingCaptureDraft = captureDraft
+        captureDraft = MobileCaptureDraft()
       }
     }
   }

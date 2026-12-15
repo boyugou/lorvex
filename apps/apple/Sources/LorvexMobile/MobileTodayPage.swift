@@ -334,8 +334,8 @@ struct MobileTodayPage: View {
     return chips
   }
 
-  /// First capture belongs to a new workspace; on a free morning, offer
-  /// existing unscheduled work only while there is something to choose.
+  /// A new workspace gets inline entry. On a free day offer a task
+  /// planned for this day, leaving the global Capture shortcut undated.
   private var emptyDaySection: some View {
     Section {
       if store.isSetupCompleted && store.doneTodayTasks.isEmpty && store.hasNoOpenTasks {
@@ -349,8 +349,8 @@ struct MobileTodayPage: View {
         .padding(.horizontal, LorvexDesign.Spacing.m)
         .accessibilityIdentifier("today.sun")
       }
-      if store.isSetupCompleted && store.doneTodayTasks.isEmpty && !store.hasNoOpenTasks {
-        MobileTodayPlanButton(store: store, openPicker: chooseTask)
+      if store.isSetupCompleted && store.doneTodayTasks.isEmpty && store.lists != nil && !store.hasNoOpenTasks {
+        MobileTodayPlanActions(store: store, openPicker: chooseTask)
       }
     }
     .listRowBackground(Color.clear)

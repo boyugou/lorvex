@@ -13,6 +13,17 @@ public struct MobileCaptureDraft: Equatable, Sendable {
   /// UTC midnight for the chosen calendar day. A retained draft keeps the
   /// same day even if the planner crosses midnight while it is open.
   var defaultPlannedDate: Date?
+  // An untouched Today shortcut should be as easy to dismiss as the
+  // blank Inbox sheet. A day explicitly chosen by the user is an edit.
+  private var suggestedDay: Date?
+
+  var isEmptyTodayCapture: Bool { suggestedDay != nil && !hasContent }
+
+  init(forToday day: Date) {
+    self.init()
+    suggestedDay = day
+    defaultPlannedDate = day
+  }
 
   public init(title: String = "", notes: String = "") {
     self.title = title
@@ -28,7 +39,8 @@ public struct MobileCaptureDraft: Equatable, Sendable {
   }
 
   var hasContent: Bool {
-    canSubmit || notes.trimmedNilIfEmpty != nil || defaultPlannedDate != nil
+    canSubmit || notes.trimmedNilIfEmpty != nil
+      || (defaultPlannedDate != nil && defaultPlannedDate != suggestedDay)
   }
 
   public var parsedTitles: [String] {

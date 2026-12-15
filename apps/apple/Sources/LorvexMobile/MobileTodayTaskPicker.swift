@@ -28,44 +28,50 @@ extension MobileStore {
   }
 }
 
-/// Keeps the free day quiet unless there is work that can actually be chosen.
-struct MobileTodayPlanButton: View {
+/// The existing-task lookup can finish after the first frame. Keep
+/// the new-task target still by inserting the second action below it.
+struct MobileTodayPlanActions: View {
   let store: MobileStore
+  let openPicker: () -> Void
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var hasCandidates = false
-  let openPicker: () -> Void
 
   var body: some View {
-    Group {
+    VStack(spacing: LorvexDesign.Spacing.xs) {
+      Button(action: store.openCaptureForToday) {
+        let title = String(localized: "today.new_task", defaultValue: "New Task for Today",
+          table: "Localizable", bundle: MobileL10n.bundle)
+        if typeSize.isAccessibilitySize {
+          Text(verbatim: title)
+        } else {
+          Label(title, systemImage: "plus")
+        }
+      }
+      .buttonStyle(LorvexWorkButtonStyle())
+      .disabled(!store.canStartScopedCapture)
+      .accessibilityIdentifier("today.newTask")
+
       if hasCandidates {
         Button(action: openPicker) {
-          Group {
-            if typeSize.isAccessibilitySize {
-              Text(verbatim: Self.title)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            } else {
-              Label(Self.title, systemImage: "text.badge.plus")
-            }
-          }
-          .frame(maxWidth: .infinity, minHeight: 44)
-          .contentShape(Rectangle())
+          Text(String(localized: "today.choose_existing", defaultValue: "Choose Existing Task",
+            table: "Localizable", bundle: MobileL10n.bundle))
+            .font(.subheadline.weight(.medium))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .accessibilityIdentifier("today.chooseTask")
-      } else {
-        Color.clear.frame(height: 0)
       }
     }
+    .multilineTextAlignment(.center)
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(maxWidth: .infinity)
+    .padding(.top, LorvexDesign.Spacing.s)
     .task(id: store.taskWorkspaceRevision) {
       if let page = try? await store.unplannedTodayCandidates(limit: 1), !Task.isCancelled {
         hasCandidates = !page.tasks.isEmpty
       }
     }
-  }
-
-  static var title: String {
-    String(localized: "tasks.detail.empty.title", defaultValue: "Select a Task", table: "Localizable", bundle: MobileL10n.bundle)
   }
 }
 

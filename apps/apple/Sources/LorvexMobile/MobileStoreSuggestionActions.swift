@@ -14,6 +14,8 @@ enum MobileSuggestionOutcome: Equatable {
   #if DEBUG
     case updated, waiting, addedElsewhere, dismissedElsewhere, withdrawn
   #endif
+  /// Only a successful creation can identify a new task to open.
+  case added(LorvexTask)
   case resolved, stale, compare(TaskSuggestionMatch)
   /// The decision did not go through. `message` is the text for its own
   /// error, which the review shows; nil when there is none to show.
@@ -145,7 +147,7 @@ extension MobileStore {
         replaceKnownTask(task)
         feedbackProvider.playFeedback(.captureSubmitted)
         await refreshAfterTaskCreation()
-        return .resolved
+        return decision == .applyDeadline ? .resolved : .added(task)
       }
       await reconcileAfterCommittedMutation(source: "ios.suggestion.resolve") {
         await self.adoptToday(try await self.core.loadToday())

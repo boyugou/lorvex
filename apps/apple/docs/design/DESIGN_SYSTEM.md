@@ -1184,6 +1184,27 @@ confirmation in light and dark appearances. These runs use offscreen
 panels and in-memory data. See Apple's [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback.md)
 and [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets.md).
 
+### 2026-12-15 · Following a suggestion into a saved task on iPhone and iPad
+
+The first weekly task could disappear from view as soon as the next
+suggestion opened. Show what was saved above the next offer. One tap
+opens that task, or the list of tasks added together. Ask before dropping
+unfinished edits and offer an explicit Cancel. When the sheet closes
+normally, start the existing save confirmation in the originating tab.
+Only a committed creation with a local task ID belongs in this list.
+Changing a deadline, declining or waiting on another device adds nothing.
+
+Moving between short and detailed offers used to move the decision under
+the person's finger. Keep actions at the bottom when they fit. For a
+comparison, a short viewport or accessibility text sizes, follow the
+content with the actions so the person can read the details first.
+
+In `SuggestionReviewTests`, accept a weekly task, edit the next offer and
+cancel opening the saved one. Check the draft, then discard and verify the
+task that opens. At the largest text size, add two tasks, close the sheet
+and open both from the confirmation. Exercise the offline retry separately
+with the simulated shared queue.
+
 ### 2026-12-15 · Opening Calendar and Review on Mac
 
 A person moving the pointer toward Week should find it in the same place

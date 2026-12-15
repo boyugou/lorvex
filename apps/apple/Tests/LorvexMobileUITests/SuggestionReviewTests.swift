@@ -188,6 +188,7 @@ final class SuggestionReviewTests: XCTestCase {
       "-lorvexOpenURL", "lorvex://tab/tasks", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
+    XCTAssertTrue(app.navigationBars["Tasks"].waitForExistence(timeout: 20))
     let open = app.buttons["suggestions.open"].firstMatch
     XCTAssertTrue(open.waitForExistence(timeout: 20))
     open.tap()
@@ -195,6 +196,7 @@ final class SuggestionReviewTests: XCTestCase {
     let decline = app.buttons["suggestions.dismiss"].firstMatch
     for _ in 0..<3 {
       let weekly = app.staticTexts["Choose three highlights"].waitForExistence(timeout: 3)
+      if weekly { capture("Weekly suggestion") }
       let action = weekly ? add : decline
       for _ in 0..<4 where !action.isHittable { app.swipeUp() }
       XCTAssertTrue(action.isHittable)
@@ -205,9 +207,100 @@ final class SuggestionReviewTests: XCTestCase {
     }
     XCTAssertTrue(decline.waitForNonExistence(timeout: 5))
     XCTAssertFalse(open.exists)
+    let receipt = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(receipt.waitForExistence(timeout: 8))
+    capture("Saved after remaining suggestions were declined")
+    receipt.tap()
+    XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["task.detail.add"].waitForExistence(timeout: 8))
+    capture("Saved recurring task")
     app.terminate()
     app.launch()
     XCTAssertTrue(app.navigationBars["Tasks"].waitForExistence(timeout: 12))
     XCTAssertFalse(open.exists)
+  }
+
+  @MainActor
+  func testOpeningAnAcceptedSuggestionProtectsTheNextEdit() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+      "Requires the dedicated empty suggestions fixture")
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
+      "-lorvexPreviewSuggestionReview", "-lorvexOpenURL", "lorvex://tab/tasks",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let accept = app.buttons["suggestions.accept"].firstMatch
+    XCTAssertTrue(accept.waitForExistence(timeout: 30))
+    XCTAssertTrue(accept.isHittable)
+    let y = accept.frame.midY
+    accept.tap()
+    let saved = app.buttons["suggestions.saved"].firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 8))
+    XCTAssertEqual(accept.frame.midY, y, accuracy: 2)
+    capture("Continue with the next suggestion")
+    let title = app.descendants(matching: .any).matching(identifier: "suggestions.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 5))
+    title.tap()
+    title.typeText(" today")
+    saved.tap()
+    let confirmation = app.alerts["Discard unsaved changes?"]
+    XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+    capture("Protect edits before opening a saved task")
+    confirmation.buttons["Cancel"].tap()
+    XCTAssertTrue((title.value as? String)?.contains("today") == true)
+    saved.tap()
+    confirmation.buttons["Discard"].tap()
+    XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
+    XCTAssertFalse(app.buttons["capture.receipt.button"].exists)
+  }
+
+  @MainActor
+  func testReviewBatchAtLargestTextSize() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+      "Requires the dedicated empty suggestions fixture")
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
+      "-lorvexPreviewSuggestionReview", "-lorvexOpenURL", "lorvex://tab/tasks",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let title = app.descendants(matching: .any).matching(identifier: "suggestions.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 30))
+    let accept = app.buttons["suggestions.accept"].firstMatch
+    let decline = app.buttons["suggestions.dismiss"].firstMatch
+    let tasks = ["Prepare the weekly studio brief", "Collect the print samples"]
+    for task in tasks {
+      XCTAssertEqual(title.value as? String, task)
+      for _ in 0..<9 where !accept.isHittable { app.swipeUp() }
+      XCTAssertTrue(accept.isHittable && decline.isHittable)
+      XCTAssertLessThanOrEqual(decline.frame.maxY, accept.frame.minY)
+      capture("Actions at largest text size")
+      accept.tap()
+      XCTAssertTrue(app.buttons["suggestions.saved"].firstMatch.waitForExistence(timeout: 8))
+    }
+    app.buttons["Done"].firstMatch.tap()
+    let receipt = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(receipt.waitForExistence(timeout: 8))
+    receipt.tap()
+    XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 8))
+    for task in tasks {
+      let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", task)).firstMatch
+      XCTAssertTrue(row.waitForExistence(timeout: 5))
+    }
+    capture("Two accepted suggestions")
+  }
+
+  @MainActor
+  private func capture(_ name: String) {
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = name
+    shot.lifetime = .keepAlways
+    add(shot)
   }
 }

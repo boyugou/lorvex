@@ -11,7 +11,7 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), '.stroke(.secondary.opacity(0.12)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), '.fill(.tint.opacity(0.055))'),
     ('absent', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), '.frame(width: 2)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'private var metadataLine: some View'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'private func metadataLine(plan: LorvexTaskRowPlan?) -> some View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'private var calmMetadata: [String]'),
     ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'LorvexWholeLabelsLine('),
     ('contains', ('file', 'Sources/LorvexApple/Views/LorvexTaskRow.swift'), 'task.cachedDueRelativeLabel(timeZone: productTimeZone)'),

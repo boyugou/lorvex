@@ -23,7 +23,8 @@ public func taskAccessibilityLabel(
   _ task: LorvexTask,
   timeLabel: String? = nil,
   details: [String] = [],
-  timeZone: TimeZone = .current
+  timeZone: TimeZone = .current,
+  visiblePlan: LorvexTaskRowPlan? = nil
 ) -> String {
   var facts: [String] = []
   if task.priority != .p2 {
@@ -35,7 +36,9 @@ public func taskAccessibilityLabel(
   if let timeLabel {
     facts.append(timeLabel)
   }
-  let plan = LorvexTaskRowPlan(task, timeZone: timeZone, timeAlreadyShown: timeLabel != nil)
+  // Reuse the same row's plan. When a heading supplied the day in
+  // place of a visible plan, speech still names it on the task itself.
+  let plan = visiblePlan ?? LorvexTaskRowPlan(task, timeZone: timeZone, timeAlreadyShown: timeLabel != nil)
   if let plan { facts.append(plan.work) }
   facts.append(contentsOf: details)
   if let minutes = task.estimatedMinutes {

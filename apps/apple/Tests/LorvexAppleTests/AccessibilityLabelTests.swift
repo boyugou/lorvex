@@ -168,7 +168,7 @@ func macTaskRowMarksARepeatingTask() throws {
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
       .appending(path: "Sources/LorvexApple/Views/LorvexTaskRow.swift"),
     encoding: .utf8)
-  let line = try #require(source.range(of: "private var metadataLine: some View"))
+  let line = try #require(source.range(of: "private func metadataLine("))
   let body = String(source[line.lowerBound...].prefix(5_500))
   #expect(body.contains("let repeats = task.recurrence != nil"))
   #expect(body.contains("Image(systemName: \"repeat\").foregroundStyle(.secondary).accessibilityHidden(true)"))

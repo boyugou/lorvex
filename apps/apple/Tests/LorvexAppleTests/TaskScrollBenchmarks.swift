@@ -167,19 +167,30 @@ struct TaskScrollBenchmarks {
     await store.refresh()
     let list = try #require(store.orderedLists.first)
     let now = Date()
-    enum Surface: String { case list, lazyReference, preview, expanded }
-    let runs: [(Surface, Int, Int, Bool)] = [
+    enum Surface: String { case list, lazyReference, preview, expanded, scheduled }
+    let checkMotion = ProcessInfo.processInfo.environment["LORVEX_SCROLL_MOTION"] == "1"
+    let datesOnly = ProcessInfo.processInfo.environment["LORVEX_SCROLL_DATES"] == "1"
+    let runs: [(Surface, Int, Int, Bool)] = checkMotion ? [
+      (.preview, 120, 26, false), (.expanded, 120, 28, false), (.expanded, 120, 108, false),
+    ] : datesOnly ? [
+      (.scheduled, 120, 28, false), (.scheduled, 120, 108, false),
+    ] : [
       (.list, 24, 28, false), (.list, 120, 28, false), (.list, 120, 108, false),
       (.list, 120, 28, true), (.list, 120, 108, true),
       (.lazyReference, 120, 26, false), (.preview, 120, 26, false), (.expanded, 120, 108, false),
     ]
     for (surface, count, delta, publish) in runs {
+      let scheduled = surface == .scheduled
+      let today = PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: .current)
       let tasks = (0..<count).map { index -> LorvexTask in
         let title = index.isMultiple(of: 4)
           ? String(repeating: "Review the checklist for tomorrow · 核对会议记录 ", count: 4)
           : "Review proposal · 核对本周进度"
+        let plan = today.addingTimeInterval(Double(index % 14 - 5) * 86_400)
+        let due = plan.addingTimeInterval(Double(index % 4) * 86_400)
         return LorvexTask(id: "row-\(index)", title: "\(title) \(index)", notes: "",
-          priority: .p2, status: .open, dueDate: index.isMultiple(of: 3) ? nil : now,
+          priority: .p2, status: .open, dueDate: scheduled ? due : (index.isMultiple(of: 3) ? nil : now),
+          plannedDate: scheduled ? plan : nil,
           estimatedMinutes: 25, tags: ["planning", "draft"], listID: list.id)
       }
       // Stress a Today-only publication while scrolling. The task list,
@@ -193,7 +204,7 @@ struct TaskScrollBenchmarks {
       let preview = surface != .list
       let folded = surface == .preview || surface == .lazyReference
       let limit = preview ? TasksView.reviewQueuePreviewLimit : tasks.count
-      let expanded = ScrollFoldState(expanded: surface == .expanded)
+      let expanded = ScrollFoldState(expanded: surface == .expanded || scheduled)
       func page() -> some View {
         WorkspaceReviewList(
           taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
@@ -234,6 +245,11 @@ struct TaskScrollBenchmarks {
       let minimum: CGFloat = folded ? 120 : 500
       try #require(distance > minimum)
       let steps = folded ? 14 : Int(min(distance / CGFloat(delta), 180))
+      if checkMotion {
+        // Never include rendering a bitmap in the timing distribution.
+        try await checkTravel(host, scroll: scroll, delta: delta, steps: steps)
+        continue
+      }
       var samples: [Double] = []
       var work: [Double] = []
       var updated: [Double] = []
@@ -302,6 +318,45 @@ struct TaskScrollBenchmarks {
         + " surface=\(surface.rawValue) drift=\(Int(heightDrift)) mount=\(mount) first=\(first)"
         + " p50=\(ms(0.5)) p95=\(ms(0.95)) p99=\(ms(0.99)) max=\(ms(1)) over16=\(slow)")
     }
+  }
+
+  // Compare the same patch of text before and after each relative step.
+  // A lazy list can revise its total height while keeping text perfectly
+  // still relative to the gesture. The scrollbar is outside this patch.
+  private func checkTravel(_ host: NSView, scroll: NSScrollView, delta: Int, steps: Int) async throws {
+    let clip = scroll.contentView
+    let band = CGRect(x: 54, y: 140, width: 224, height: 144)
+    func pixels(_ origin: CGFloat) throws -> [UInt8] {
+      let rect = band.offsetBy(dx: 0, dy: host.isFlipped ? origin : -origin)
+      let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: rect))
+      host.cacheDisplay(in: rect, to: bitmap)
+      let image = try #require(bitmap.cgImage)
+      let width = Int(band.width), height = Int(band.height)
+      let context = try #require(CGContext(data: nil, width: width, height: height,
+        bitsPerComponent: 8, bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0))
+      context.draw(image, in: CGRect(origin: .zero, size: band.size))
+      let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+      return withExtendedLifetime(context) {
+        Array(UnsafeBufferPointer(start: bytes, count: width * height))
+      }
+    }
+    for step in 0..<(2 * steps) {
+      let dy = CGFloat(step < steps ? delta : -delta)
+      let before = try pixels(dy)
+      try #require(before.contains { $0 < 128 } && before.contains { $0 > 128 }, "Empty title band")
+      let y = max(0, clip.bounds.minY + dy)
+      clip.scroll(to: CGPoint(x: 0, y: y))
+      scroll.reflectScrolledClipView(clip)
+      host.window?.displayIfNeeded()
+      try await Task.sleep(for: .milliseconds(10))
+      let after = try pixels(0)
+      var difference = 0
+      for i in before.indices { difference += abs(Int(before[i]) - Int(after[i])) }
+      // Allow small antialiasing differences. A one-point displacement
+      // changes the average by over 20 levels in the mixed title fixture.
+      try #require(difference < before.count * 5, "Text drift at step \(step), delta \(dy)")
+    }
+    #expect(clip.bounds.minY < 2)
   }
 
   private func findScroll(in view: NSView) -> NSScrollView? {

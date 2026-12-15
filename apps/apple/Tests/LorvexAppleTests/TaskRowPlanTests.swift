@@ -38,6 +38,28 @@ import Testing
   #expect(LorvexTaskRowPlan(task, now: now, timeZone: tokyo) == nil)
 }
 
+@Test func reuseVisibleTaskPlanForSpeechWithoutLosingTheDayInToday() throws {
+  let zone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+  let today = PlannedDayBridge.storageDate(forLocalInstant: Date(), timeZone: zone)
+  let key = LorvexDateFormatters.ymdUTC.string(from: today)
+  var task = LorvexTask(id: "plan", title: "Send agenda", notes: "", priority: .p2,
+    status: .open, dueDate: nil, plannedDate: today, estimatedMinutes: 25, tags: ["work"])
+  for offset in [-3, 0, 4, 30, 370] {
+    let due = try #require(PlannedDayBridge.storageDate(forLogicalDay: key, addingDays: offset))
+    task.dueDate = due
+    let plan = try #require(LorvexTaskRowPlan(task, timeZone: zone))
+    let label = taskAccessibilityLabel(task, timeZone: zone)
+    #expect(taskAccessibilityLabel(task, timeZone: zone, visiblePlan: plan) == label)
+    let hidden = LorvexTaskRowPlan(task, timeZone: zone, dayInHeading: key)
+    #expect(hidden == nil)
+    #expect(taskAccessibilityLabel(task, timeZone: zone, visiblePlan: hidden).contains(plan.work))
+    if offset != 0 {
+      let day = LorvexDayPhrase.phrase(for: due, logicalDay: key, position: .inline)
+      #expect(plan.deadline == LorvexTaskRowPlan.dueLabel(day))
+    }
+  }
+}
+
 @MainActor
 @Test func mobileSmartCollectionFiltersBeforeCountingPagingAndSearching() async throws {
   let core = try SwiftLorvexCoreService.inMemory()

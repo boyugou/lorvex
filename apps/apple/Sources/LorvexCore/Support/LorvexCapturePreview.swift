@@ -68,8 +68,11 @@ public struct LorvexCapturePreview: Equatable, Sendable {
   /// - Parameters:
   ///   - parse: the line as ``LorvexCaptureParser`` read it.
   ///   - logicalDay: the product's logical today, `yyyy-MM-dd`.
-  public init(parse: LorvexCaptureParse, logicalDay: String) {
-    guard parse.hasDetails else {
+  ///   - defaultListName: For an expanded batch, include the destination of
+  ///     every line, even one with no recognized phrases. Inline previews
+  ///     omit this because their list picker already shows the destination.
+  public init(parse: LorvexCaptureParse, logicalDay: String, defaultListName: String? = nil) {
+    guard parse.hasDetails || defaultListName != nil else {
       self = .empty
       return
     }
@@ -102,7 +105,7 @@ public struct LorvexCapturePreview: Equatable, Sendable {
         bundle: CoreL10n.bundle)
       words.append(Word(id: "due", label: label, role: .due))
     }
-    if let listName = parse.listName {
+    if let listName = parse.listName ?? defaultListName {
       words.append(Word(id: "list", label: listName, role: .plain))
     }
     if let priority = parse.priority {

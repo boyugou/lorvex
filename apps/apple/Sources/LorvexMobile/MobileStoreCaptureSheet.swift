@@ -69,12 +69,13 @@ struct MobileStoreCaptureSheet: View {
       ? lines.first.map(store.captureParse) : nil
     let showDay = line?.acceptsCaptureDay ?? true
     NavigationStack {
-      Form {
+      ScrollView {
         MobileCaptureSections(
           draft: draft,
           isCapturing: store.isCapturing,
           preview: line.map(store.capturePreview) ?? .empty,
-          isBatch: lines.count > 1,
+          lines: lines,
+          previewLine: { store.batchPreview($0, draft: draft.wrappedValue) },
           showsDayPicker: showDay,
           destinations: {
             if line?.listID == nil || showDay {
@@ -94,8 +95,7 @@ struct MobileStoreCaptureSheet: View {
           await store.submitCaptureDraft()
         }
       }
-      // Long capture form with multi-line notes: let the user swipe the scroll to
-      // dismiss the keyboard.
+      .scrollBounceBehavior(.basedOnSize)
       .scrollDismissesKeyboard(.interactively)
       .mobileSheetTitle(
         String(

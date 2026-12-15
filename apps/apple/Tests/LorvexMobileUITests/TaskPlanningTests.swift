@@ -396,11 +396,44 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(app.buttons["mobileCapture.day"].exists)
     XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
-    // Tap the native control itself after using the middle of its row.
+    // The whole label remains a target, including its trailing edge.
     literal.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap()
     XCTAssertTrue(list.waitForNonExistence(timeout: 6))
     XCTAssertTrue(app.buttons["mobileCapture.day"].waitForNonExistence(timeout: 6))
     XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
+  }
+
+  @MainActor
+  func testCapturePreviewCanBeCheckedWithoutChangingTheSentence() {
+    let app = launchTasksHome()
+    app.buttons["Capture"].firstMatch.tap()
+    let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+    let sentence = "Read tomorrow 20 min"
+    app.typeText(sentence)
+    let intro = app.buttons["Continue"].firstMatch
+    if intro.exists, intro.isHittable { intro.tap() }
+    let preview = app.buttons["mobileCapture.preview"].firstMatch
+    XCTAssertTrue(preview.waitForExistence(timeout: 5), app.debugDescription)
+    let saved = app.staticTexts["Adds “Read”"]
+    XCTAssertFalse(saved.exists)
+    attach(app, "Recognized sentence")
+    preview.tap()
+    XCTAssertTrue(saved.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertEqual(title.value as? String, sentence)
+    attach(app, "Saved title")
+    preview.tap()
+    XCTAssertTrue(saved.waitForNonExistence(timeout: 5))
+    app.typeText("\nCall every Wednesday")
+    XCTAssertTrue(preview.waitForExistence(timeout: 5))
+    attach(app, "Batch summary")
+    preview.tap()
+    let second = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Call", "Inbox")).firstMatch
+    XCTAssertTrue(second.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(second.label.contains("Wed"), second.label)
+    XCTAssertEqual(title.value as? String, sentence + "\nCall every Wednesday")
+    attach(app, "Batch preview")
   }
 
   @MainActor

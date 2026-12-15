@@ -1121,6 +1121,22 @@ and destructive tints. Give both at least 44 points of tappable height and
 stack them when their labels need the width. Check the bottom of the page
 with the `habit-detail-end` accessibility audit and the reminder editor test.
 
+### 2026-12-14 · Checking a capture before saving
+
+Keep the sentence at the same starting point as it gains a date or a list.
+Show recognized details below it with a symbol and a label. Keep the saved
+title behind a disclosure so a long sentence appears only once while typing.
+Use the same disclosure for a paste, with one numbered result per task.
+Include inherited days and lists so someone can check where each line will
+land. Keeping the original wording must leave the insertion field intact.
+
+The first keyboard pass exposed a missing destination on plain pasted
+lines. The second grouped the preview and the literal title option and
+checked the defaults against the tasks written by Capture. Repeat with
+the keyboard up, a recurrence, and a long translated label. See Apple's
+[Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data.md)
+and [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md).
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

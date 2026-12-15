@@ -13,6 +13,10 @@ struct PreviewTaskBounds: PreferenceKey {
   }
 }
 
+extension EnvironmentValues {
+  @Entry var tracksTaskPreview = false
+}
+
 struct PreviewReadingPosition: ViewModifier {
   struct Row: Equatable {
     let id: LorvexTask.ID
@@ -34,6 +38,7 @@ struct PreviewReadingPosition: ViewModifier {
   func body(content: Content) -> some View {
     let movesLeadingRows = !ids.starts(with: prefix.ids)
     content
+      .environment(\.tracksTaskPreview, true)
       // When rows arrive above us, move the content and the viewport
       // together. Visible changes below that point keep their animation.
       .transaction(value: ids) { transaction in

@@ -32,15 +32,25 @@ struct TaskOpenRows: View {
   /// False while the rows are a preview whose overflow folds into Backlog,
   /// which then owns paging.
   var showsLoadMore = true
+  @Environment(\.tracksTaskPreview) private var tracksTaskPreview
+
+  // Anchor preferences are only consumed by the measured preview. Leave
+  // lazy rows to the scroll view, including the ten above an open Backlog.
+  @ViewBuilder
+  private func row(_ task: LorvexTask) -> some View {
+    let target = TaskRowDropTarget(task: task, store: store)
+    if tracksTaskPreview {
+      target.anchorPreference(key: PreviewTaskBounds.self, value: .bounds) { [(task.id, $0)] }
+    } else {
+      target
+    }
+  }
 
   var body: some View {
     Color.clear
       .frame(height: LorvexDesign.Spacing.xs)
     ForEach(tasks) { task in
-      TaskRowDropTarget(task: task, store: store)
-        .anchorPreference(key: PreviewTaskBounds.self, value: .bounds) { bounds in
-          [(task.id, bounds)]
-        }
+      row(task)
         .taskReadingRule(visible: task.id != tasks.last?.id)
         .padding(.horizontal, LorvexDesign.Spacing.m)
     }

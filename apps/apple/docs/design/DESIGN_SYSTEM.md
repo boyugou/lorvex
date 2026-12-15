@@ -1757,3 +1757,22 @@ steps included two intervals above 16.67 ms before and four after.
 Keep [#235](https://github.com/boyugou/lorvex/issues/235) open for
 the occasional long interval. Lower average work alone cannot establish
 that the hitch is gone.
+
+### 2026-12-15 · Starting a fast scroll in All Tasks
+
+Keep row bounds local to the folded preview. When the person opens
+Backlog, the lazy stack handles reading position for the entire list,
+including the ten tasks above the fold. Single lists use the same lazy
+path. On returning to the folded preview, reattach the bounds before
+the next insertion or deletion. Exercise that transition in
+`TaskScrollBenchmarks.readingPosition`.
+
+In the dates run above, compare 108 pt steps with and without a Today
+briefing update every fourth step. The task rows stay the same.
+`[SCROLL-START]` reports milliseconds. Compare the first four steps,
+the busiest synchronous step and the longest test loop interval.
+`display` measures the call to `displayIfNeeded()`, including layout.
+`cpu` measures the main thread during the whole synchronous step.
+`intervalWork` is the work during the longest interval, which may
+also include a late wake-up. The 120 Hz budget count measures steps
+over 8.33 ms. Use a presentation trace to count visible missed frames.

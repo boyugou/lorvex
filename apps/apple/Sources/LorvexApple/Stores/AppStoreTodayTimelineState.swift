@@ -51,7 +51,7 @@ struct TodayColumnContent {
   ///     completed.
   ///   - schedule: the day on the clock, worked out the same way, so a held
   ///     task keeps its place and is not folded away as past.
-  ///   - workCue: the cue for `page`'s lead.
+  ///   - workCue: the action available to the person on this page.
   ///   - hold: the completion hold, whose rows are drawn done.
   init(
     nowMinutes: Int?, page: LorvexCalmToday, schedule: [LorvexTodayTimelineItem],
@@ -65,7 +65,7 @@ struct TodayColumnContent {
     let held = hold.ids
     let featuredID = workCue.flatMap { $0.bringsTaskToTop ? $0.taskID : nil }
     self.workCue = workCue.flatMap { held.contains($0.taskID) ? nil : $0 }
-    featured = featuredID == nil ? nil : page.lead.map(hold.shown)
+    featured = workCue?.featuredItem(in: page).map(hold.shown)
     self.schedule = schedule.compactMap { row in
       guard case .task(let task) = row.kind else { return row }
       guard task.id != featuredID else { return nil }
@@ -126,7 +126,7 @@ extension AppStore {
     let page = calmToday(nowMinutes: nowMinutes, events: events, now: now, hold: hold)
     let hasCalendar = calendarTimeline.map { !$0.truncated && $0.from <= day && day <= $0.to } ?? false
     let cue = hasCalendar ? TodayWorkCue.resolve(
-      lead: page.lead, blocked: today.blockedTaskIDs,
+      page: page, blocked: today.blockedTaskIDs,
       events: events, day: day, nowMinutes: nowMinutes, now: now) : nil
     let tasks = todayTasksOnTheClock(hold: hold)
     return TodayColumnContent(

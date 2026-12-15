@@ -36,7 +36,20 @@ extension TaskDetailView {
 
   @ViewBuilder
   private func remainingActions(task: LorvexTask) -> some View {
-    if !task.status.isResolved { deferButton }
+    // A handoff lives beside the status controls. Defer stays in More.
+    if LorvexTaskDelegationMarker(task: task) != nil {
+      Button {
+        Task { await store.performDelegationAction(.takeBack, taskID: task.id) }
+      } label: {
+        InspectorActionChip(
+          systemImage: LorvexTaskDelegationAction.takeBack.systemImage,
+          title: TaskDisplayText.delegationAction(.takeBack))
+      }
+      .buttonStyle(.plain)
+      .accessibilityIdentifier("task.detail.takeBack")
+    } else if !task.status.isResolved {
+      deferButton
+    }
     Spacer(minLength: 0)
     moreActionsMenu(task: task)
   }
@@ -69,7 +82,7 @@ extension TaskDetailView {
         title: isStarted
           ? String(localized: "task.row.started", defaultValue: "Started", table: "Localizable", bundle: LorvexL10n.bundle)
           : String(localized: "task.action.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle),
-        isActive: isStarted, isPrimary: !isStarted && !isUnavailable)
+        isActive: isStarted, isPrimary: !isStarted && !isUnavailable && task.delegation == nil)
     }
     .buttonStyle(.plain)
     .disabled(isUnavailable)
@@ -144,17 +157,18 @@ extension TaskDetailView {
     }
   }
 
-  /// Hand to Assistant and Take Back, beside Complete: each only while the
-  /// task offers it (``LorvexTaskDelegationAction/available(for:)``).
+  /// Take Back is already visible beside Start. Keep the less frequent
+  /// handoff action beside Complete in More.
+  @ViewBuilder
   private func delegationMenuItems(task: LorvexTask) -> some View {
-    ForEach(LorvexTaskDelegationAction.available(for: task), id: \.self) { action in
+    let action = LorvexTaskDelegationAction.handToAssistant
+    if LorvexTaskDelegationAction.available(for: task).contains(action) {
       Button {
         Task { await store.performDelegationAction(action, taskID: task.id) }
       } label: {
         Label(TaskDisplayText.delegationAction(action), systemImage: action.systemImage)
       }
-      .accessibilityIdentifier(
-        action == .handToAssistant ? "task.detail.handToAssistant" : "task.detail.takeBack")
+      .accessibilityIdentifier("task.detail.handToAssistant")
     }
   }
 

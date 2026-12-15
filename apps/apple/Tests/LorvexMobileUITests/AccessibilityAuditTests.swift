@@ -93,15 +93,15 @@ final class AccessibilityAuditTests: XCTestCase {
     // a few runloop turns later.
     Thread.sleep(forTimeInterval: screen.arguments.isEmpty ? 5 : 8)
     if screen.name == "task-detail-end" {
-      // Check delegation rows clear of the floating tab bar. They can
-      // partially overlap the bar when the task first opens.
-      let lastAction = app.buttons["task.detail.takeBack"]
+      // A returned task now puts the handoff actions above the fields.
+      let lastAction = app.buttons["task.detail.add"]
+      let bar = app.tabBars.firstMatch
       for _ in 0..<4 {
+        if lastAction.isHittable && (!bar.exists || lastAction.frame.maxY <= bar.frame.minY) { break }
         app.swipeUp()
-        if lastAction.isHittable { break }
       }
       guard lastAction.isHittable else {
-        print("AXAUDIT|task-detail-end|error|could not reveal the delegation actions")
+        print("AXAUDIT|task-detail-end|error|could not reveal Add Detail")
         return
       }
     }

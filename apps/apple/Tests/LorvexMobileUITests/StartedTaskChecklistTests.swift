@@ -49,9 +49,60 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testReturnedTaskKeepsReplyAndHandoffActionsAbovePlanningFields() {
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
+    // The first cold launch seeds the entire workspace before navigating.
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 35), app.debugDescription)
+    let context = app.staticTexts["Assistant Context"].firstMatch
+    XCTAssertTrue(context.waitForExistence(timeout: 8), app.debugDescription)
+    let takeBack = app.buttons["task.detail.takeBack"]
+    let delegate = app.buttons["task.detail.handToAssistant"]
+    XCTAssertTrue(takeBack.isHittable)
+    XCTAssertTrue(delegate.isHittable)
+    XCTAssertGreaterThanOrEqual(takeBack.frame.height, 44)
+    XCTAssertLessThan(context.frame.maxY, takeBack.frame.minY)
+    XCTAssertLessThanOrEqual(takeBack.frame.maxY, app.buttons["task.detail.start"].frame.minY)
+    let reply = XCTAttachment(screenshot: app.screenshot())
+    reply.name = "Returned task"
+    reply.lifetime = .keepAlways
+    add(reply)
+    XCTAssertTrue(app.buttons["task.detail.start"].isHittable)
+    checkReminderChoices(app)
+  }
+
+  @MainActor
+  func testReturnedTaskKeepsBothChoicesDistinctAtAccessibilitySizes() {
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email",
+      textSize: "UICTContentSizeCategoryAccessibilityL")
+    let delegate = app.buttons["task.detail.handToAssistant"]
+    let takeBack = app.buttons["task.detail.takeBack"]
+    XCTAssertTrue(delegate.waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertTrue(takeBack.waitForExistence(timeout: 8))
+    let bar = app.tabBars.firstMatch
+    if !takeBack.isHittable || (bar.exists && takeBack.frame.maxY > bar.frame.minY) {
+      app.swipeUp()
+    }
+    let reply = XCTAttachment(screenshot: app.screenshot())
+    reply.name = "Large reply"
+    reply.lifetime = .keepAlways
+    add(reply)
+    // A wider window can fit both labels on one line even at large sizes.
+    XCTAssertFalse(takeBack.frame.intersects(delegate.frame))
+    for choice in [delegate, takeBack] {
+      XCTAssertTrue(choice.isHittable)
+      XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
+      XCTAssertTrue(app.frame.contains(choice.frame))
+      if bar.exists { XCTAssertLessThanOrEqual(choice.frame.maxY, bar.frame.minY) }
+    }
+  }
+
+  @MainActor
   func testActionsAndReminderChoicesAreReachableWithoutSearchingBelowTheTabBar() {
     continueAfterFailure = false
     let app = openSample("lorvex://firsttask")
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 35), app.debugDescription)
     let firstProperty = app.buttons["task.detail.row.doOn"]
     XCTAssertTrue(firstProperty.waitForExistence(timeout: 10))
     for id in ["start", "defer", "moveToSomeday"] {
@@ -60,8 +111,22 @@ final class StartedTaskChecklistTests: XCTestCase {
       XCTAssertGreaterThanOrEqual(action.frame.height, 44)
       XCTAssertLessThanOrEqual(action.frame.maxY, firstProperty.frame.minY)
     }
-    app.buttons["task.detail.add"].tap()
-    app.buttons["Reminder"].firstMatch.tap()
+    checkReminderChoices(app)
+  }
+
+  @MainActor
+  private func checkReminderChoices(_ app: XCUIApplication) {
+    let addDetail = app.buttons["task.detail.add"]
+    let bar = app.tabBars.firstMatch
+    // On a longer reply the floating tab bar can intercept a direct tap.
+    if !addDetail.isHittable || (bar.exists && addDetail.frame.maxY > bar.frame.minY) {
+      app.swipeUp()
+    }
+    XCTAssertTrue(addDetail.isHittable)
+    addDetail.tap()
+    let reminder = app.buttons["Reminder"].firstMatch
+    XCTAssertTrue(reminder.waitForExistence(timeout: 5), app.debugDescription)
+    reminder.tap()
     let preset = app.buttons["task.detail.reminders.preset.inOneHour"]
     let confirm = app.buttons["task.detail.reminders.confirm"]
     XCTAssertTrue(preset.waitForExistence(timeout: 8))
@@ -92,12 +157,13 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
-  private func openSample(_ url: String) -> XCUIApplication {
+  private func openSample(_ url: String, textSize: String? = nil) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", url,
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
+    if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
     app.launch()
     return app
   }

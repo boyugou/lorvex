@@ -41,6 +41,13 @@ extension TaskDetailView {
           }
 
           statusPills(task: task)
+          if let request = task.visibleHandoffRequest {
+            Text(userContent: request)
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityIdentifier("task.detail.handoffRequest")
+          }
         }
 
         hideInspectorButton

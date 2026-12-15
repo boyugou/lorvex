@@ -6,7 +6,17 @@ public struct TodayWorkCue: Equatable, Sendable {
   public enum Action: Equatable, Sendable {
     case start
     case resume
+    /// A result is waiting. Opening it must never implicitly start the task.
+    case reviewReply
     case reviewConflict(event: String)
+
+    public var systemImage: String {
+      switch self {
+      case .start, .resume: "play.fill"
+      case .reviewReply: "text.bubble"
+      case .reviewConflict: "calendar"
+      }
+    }
   }
 
   public struct UpcomingEvent: Equatable, Sendable {
@@ -21,16 +31,39 @@ public struct TodayWorkCue: Equatable, Sendable {
 
   public var bringsTaskToTop: Bool {
     switch action {
-    case .start, .resume: true
+    case .start, .resume, .reviewReply: true
     case .reviewConflict: false
     }
+  }
+
+  /// The agenda and widgets can still show an assistant's reserved time.
+  /// Only the personal action skips it, preserving the order of all other work.
+  public static func resolve(
+    page: LorvexCalmToday, blocked: Set<LorvexTask.ID>,
+    events: [CalendarTimelineEvent], day: String, nowMinutes: Int?, now: Date? = nil
+  ) -> Self? {
+    var candidate = page.lead
+    if candidate?.task.delegation?.state == .assistant {
+      let available = page.items.filter { $0.task.delegation?.state != .assistant }
+      candidate = TodayLead.lead(
+        in: available, nowMinutes: nowMinutes, time: \.time,
+        isStarted: { $0.task.status == .inProgress }).map { available[$0.index] }
+    }
+    return resolve(lead: candidate, blocked: blocked, events: events, day: day, nowMinutes: nowMinutes, now: now)
+  }
+
+  /// Select by the action's id. The clock's lead can be a different task.
+  public func featuredItem(in page: LorvexCalmToday) -> LorvexCalmToday.Item? {
+    guard bringsTaskToTop else { return nil }
+    return page.items.first { $0.id == taskID }
   }
 
   public static func resolve(
     lead: LorvexCalmToday.Item?, blocked: Set<LorvexTask.ID>,
     events: [CalendarTimelineEvent], day: String, nowMinutes: Int?, now: Date? = nil
   ) -> Self? {
-    guard let lead, let nowMinutes, lead.task.status.isActionable else { return nil }
+    guard let lead, let nowMinutes, lead.task.status.isActionable,
+      lead.task.delegation?.state != .assistant else { return nil }
     let clock = CalendarAgendaClock(day: day, events: events)
     // Known instants distinguish the two readings of an autumn clock. A
     // caller supplying only a civil clock uses its first reading.
@@ -66,9 +99,12 @@ public struct TodayWorkCue: Equatable, Sendable {
     if let conflict, occupied || (!isStarted && isFuture) {
       return Self(taskID: lead.id, action: .reviewConflict(event: conflict.title), upcoming: nil)
     }
-    guard !occupied, isStarted || isCurrent, isStarted || !blocked.contains(lead.id) else { return nil }
+    guard !occupied, isStarted || isCurrent else { return nil }
+    let hasReply = lead.task.delegation?.state == .returned
+    guard hasReply || isStarted || !blocked.contains(lead.id) else { return nil }
     let upcoming = next.map { UpcomingEvent(id: $0.event.id, title: $0.event.title, minutesAway: Int(ceil($0.start - current))) }
-    return Self(taskID: lead.id, action: isStarted ? .resume : .start, upcoming: upcoming)
+    let action: Action = hasReply ? .reviewReply : (isStarted ? .resume : .start)
+    return Self(taskID: lead.id, action: action, upcoming: upcoming)
   }
 }
 

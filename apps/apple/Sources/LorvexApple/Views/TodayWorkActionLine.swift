@@ -69,7 +69,7 @@ struct TodayWorkActionLine: View {
     Button {
       Task { await store.performTodayWorkAction(cue) }
     } label: {
-      Label(title, systemImage: cue.bringsTaskToTop ? "play.fill" : "calendar")
+      Label(title, systemImage: cue.action.systemImage)
     }
     .buttonStyle(LorvexWorkButtonStyle())
     .environment(\.isFocusEffectEnabled, true)
@@ -82,7 +82,7 @@ struct TodayWorkActionLine: View {
       String(localized: "task.action.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle)
     case .resume:
       String(localized: "today.work.continue", defaultValue: "Continue", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .reviewConflict:
+    case .reviewConflict, .reviewReply:
       TodayCalmCopy.openDetails
     }
   }

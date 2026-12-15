@@ -148,6 +148,13 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
           statusChips
+          if let request = task.visibleHandoffRequest {
+            Text(userContent: request)
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityIdentifier("task.detail.handoffRequest")
+          }
           if presentation == .screen { headerActions() }
           if presentation == .pane {
             paneControls.padding(.top, LorvexDesign.Spacing.s)
@@ -159,6 +166,11 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         .listRowBackground(Color.clear)
       }
       .mobileListSectionSpacing(LorvexDesign.Spacing.m)
+      if leadsWithReply {
+        assistantContext
+      } else if handoff != nil {
+        Section { delegationActions }
+      }
       actions(dependencies.map { task.isHeldUp(by: $0) })
       MobileTaskDependenciesSection(
         task: task,
@@ -182,23 +194,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
           ? nil : { setComposingChecklistItem(true) },
         addReminder: showsReminders || addReminder == nil
           ? nil : { setComposingReminder(true) })
-      if let aiNotes = task.aiNotes, !aiNotes.isEmpty {
-        Section {
-          MarkdownSourceView(aiNotes,
-            taskItemAccessibility: .init(
-              completedFormat: String(
-                localized: "markdown.task.completed_a11y", defaultValue: "Completed: %@",
-                table: "Localizable", bundle: MobileL10n.bundle),
-              todoFormat: String(
-                localized: "markdown.task.todo_a11y", defaultValue: "To do: %@",
-                table: "Localizable", bundle: MobileL10n.bundle))
-          )
-          .frame(maxWidth: .infinity, alignment: .leading)
-        } header: {
-          Text(MobileTaskPropertyCopy.assistantContext)
-            .foregroundStyle(Color.primary.opacity(0.72))
-        }
-      }
+      if !leadsWithReply { assistantContext }
       if showsChecklist, !checklistLeads {
         checklistSection
       }
@@ -252,7 +248,9 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
           }
         }
       }
-      MobileTaskDelegationSection(task: task, isMutating: isMutating, delegate: delegate)
+      if handoff == nil, !LorvexTaskDelegationAction.available(for: task).isEmpty {
+        Section { delegationActions }
+      }
     }
     .mobileListSectionSpacing(LorvexDesign.Spacing.l)
     #if DEBUG
@@ -401,6 +399,38 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     lorvexAnimated(LorvexDesign.Motion.standard) { isComposingReminder = isComposing }
   }
 
+  private var handoff: LorvexTaskDelegationMarker? { LorvexTaskDelegationMarker(task: task) }
+  private var leadsWithReply: Bool { handoff == .assistantReplied }
+
+  private var delegationActions: some View {
+    MobileTaskDelegationActions(task: task, isMutating: isMutating, delegate: delegate)
+  }
+
+  /// Keep the context label even after a return. The assistant can hand a
+  /// task back without replacing an existing note.
+  @ViewBuilder private var assistantContext: some View {
+    if let aiNotes = task.aiNotes, !aiNotes.isEmpty {
+      Section {
+        MarkdownSourceView(aiNotes,
+          taskItemAccessibility: .init(
+            completedFormat: String(
+              localized: "markdown.task.completed_a11y", defaultValue: "Completed: %@",
+              table: "Localizable", bundle: MobileL10n.bundle),
+            todoFormat: String(
+              localized: "markdown.task.todo_a11y", defaultValue: "To do: %@",
+              table: "Localizable", bundle: MobileL10n.bundle))
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if leadsWithReply { delegationActions }
+      } header: {
+        Text(MobileTaskPropertyCopy.assistantContext)
+          .foregroundStyle(Color.primary.opacity(0.72))
+      }
+    } else if leadsWithReply {
+      Section { delegationActions }
+    }
+  }
+
   // MARK: Status chip
 
   /// The task's status, when it is not plain open work, and its hand-off to
@@ -408,7 +438,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   /// a second line rather than truncate.
   @ViewBuilder
   private var statusChips: some View {
-    let delegation = LorvexTaskDelegationMarker(task: task)
+    let delegation = handoff
     if statusChip != nil || delegation != nil {
       LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs) {
         if let delegation {

@@ -55,10 +55,8 @@ struct ContentView: View {
         .calendarEventActions(eventActions, store: store)
         .environment(\.mainCalendarEventActions, eventActions)
         .inspector(isPresented: inspectorPresented) {
-          // A clear view stands in while the inspector has nothing to show:
-          // as it slides out, whatever is selected by then, and as it
-          // finishes sliding in after its selection was cleared. An
-          // inspector the person closed slides out showing its subject,
+          // Keep the column metrics even when a subject disappears mid-slide.
+          // An inspector the person closed slides out showing its subject,
           // which stays selected until it is out, in the same view that
           // stood open, so nothing in it loads again, and it opens on it in
           // that view if the close is given up. On its way out it takes no
@@ -96,6 +94,17 @@ struct ContentView: View {
               presented: presentsInspector, showsTask: inspectorShowsTask),
             max: layout.inspectorWidthLimit(showsTask: inspectorShowsTask)
           )
+        }
+        // Navigation and removal clear the subject immediately. Give the
+        // incoming workspace its full width in that same frame. An explicit
+        // close (including sidebar replacement) still has content to slide
+        // out. Limit this to a change of presentation so interactions in
+        // the workspace keep their own animations.
+        .transaction(value: presentsInspector) { transaction in
+          if !presentsInspector && !showsSubjectLeaving {
+            transaction.animation = nil
+            transaction.disablesAnimations = true
+          }
         }
     }
     .toolbar { WorkspaceModeToolbar(store: store, context: toolbarContext) }

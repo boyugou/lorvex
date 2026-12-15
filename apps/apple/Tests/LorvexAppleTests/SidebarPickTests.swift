@@ -56,6 +56,47 @@ struct SidebarPickTests {
     #expect(writes.count == 1)
   }
 
+  @Test("During inspector opening the highlight follows the last pick without replacing the active split")
+  func picksDuringInspectorOpening() async throws {
+    let (store, cleanUp) = try await makeStore()
+    defer { cleanUp() }
+    let layout = MainWindowLayout()
+    store.mainWindowLayout = layout
+    store.selectedTaskID = "sample"
+    layout.inspectorDidChange(isOpen: true)
+    let pick = SidebarPick(heldKeyRepeat: { nil })
+    let writes = SelectionWrites(of: store)
+    pick.pick(.destination(.calendar), in: store)
+    await turnAfterCommit()
+    #expect(store.selection == .today)
+    #expect(store.selectedTaskID == "sample")
+    pick.pick(.destination(.habits), in: store)
+    await turnAfterCommit()
+    #expect(pick.row(in: store) == .destination(.habits))
+    #expect(writes.count == 0)
+    layout.workspaceSplitDidLayOut(.init(width: 1200, dividerThickness: 1, workspaceWidth: 699,
+      inspectorWidth: 500, inspectorEndWidth: 500), showsTask: true)
+    #expect(try await waitUntil { pick.pending == nil })
+    #expect(store.selection == .habits)
+    #expect(store.selectedTaskID == nil)
+    #expect(writes.count == 1)
+  }
+
+  @Test("An older menu request cannot undo a newer destination while a split settles")
+  func newestRequestWins() async throws {
+    let (store, cleanUp) = try await makeStore()
+    defer { cleanUp() }
+    let layout = MainWindowLayout()
+    store.mainWindowLayout = layout
+    layout.inspectorDidChange(isOpen: true)
+    let stale = try #require(store.inspectorNavigationWait())
+    store.navigateToWorkspace(.reviews)
+    store.navigateToWorkspace(.habits)
+    #expect(store.selection == .today)
+    #expect(await stale() == false)
+    #expect(try await waitUntil { store.selection == .habits })
+  }
+
   @Test("With nothing pending, the row shown is the store's workspace or list scope")
   func showsTheStoresRow() async throws {
     let (store, cleanUp) = try await makeStore()

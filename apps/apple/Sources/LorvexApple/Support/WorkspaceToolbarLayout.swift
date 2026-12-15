@@ -95,14 +95,21 @@ final class WorkspaceToolbarContext {
     return width
   }
 
+  /// AppKit can temporarily compress the hosted control as it installs
+  /// the search field. Keep that compression out of the neighbours' sizes.
+  func reservedControlWidth(_ width: CGFloat, for workspace: SidebarSelection) -> CGFloat {
+    max(width, measuredWidths[workspace] ?? 0)
+  }
+
   func arrivalSizing(for workspace: SidebarSelection) -> WorkspaceToolbarSizing? {
     guard let layout = boundary?.layoutState, let width = layout.detailAreaWidth,
       let chrome = (layout.isSidebarVisible || layout.sidebarHiddenForInspector)
         ? 0 : (boundary?.liveChromeWidth ?? leadingChrome),
       width > chrome, let mode = modeWidth(for: workspace) else { return nil }
-    let available = width - chrome
+    let reserve = WorkspaceToolbarSizing.chromeReservation(chrome)
+    let available = width - reserve
     let padding = min(WorkspaceToolbarSizing.paddingLimit(for: available),
-      LorvexDesign.Spacing.s + chrome / 2)
+      LorvexDesign.Spacing.s + reserve / 2)
     return WorkspaceToolbarSizing(workspaceWidth: available, controlWidth: mode,
       padding: padding, leadingReserve: padding - LorvexDesign.Spacing.s)
   }
@@ -149,6 +156,15 @@ struct WorkspaceToolbarSizing {
   let controlWidth: CGFloat
   let padding: CGFloat
   let leadingReserve: CGFloat
+
+  /// The sidebar toggle expands slightly as AppKit installs more items
+  /// (136 to 140 pt including window controls on a narrow Mac window).
+  /// Reserve complete pairs of insets for sizing. Visual centering still
+  /// follows the exact edge of the button.
+  static func chromeReservation(_ width: CGFloat) -> CGFloat {
+    let step = 2 * LorvexDesign.Spacing.s
+    return (width / step).rounded(.up) * step
+  }
 
   static func paddingLimit(for width: CGFloat) -> CGFloat { max(64, (width - 280) / 2) }
 

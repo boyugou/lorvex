@@ -170,6 +170,65 @@ struct WorkspaceToolbarGeometryTests {
     }
   }
 
+  /// A destination that clears the subject must get the full pane in one
+  /// step. Sampling only after the native split settles misses the empty
+  /// inspector sliding across the incoming workspace.
+  @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_WORKSPACE_TOOLBAR"] == "1"))
+  func navigationRemovesTheInspectorInOneStep() async throws {
+    let core = try await LorvexPreviewCoreFactory.makeUIPreviewSeeded(todaySchedule: true, plannedDay: true)
+    let suite = "com.lorvex.tests.inspectorNavigation.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let store = AppStore(core: core, defaults: defaults)
+    let meeting = try await core.createCalendarEvent(
+      title: "Morning check-in", startDate: store.logicalTodayDateString, endDate: nil,
+      startTime: "09:00", endTime: "10:00", allDay: false, location: nil, notes: nil)
+    await store.refresh()
+    let (window, layout) = hostMainWindow(store: store, defaults: defaults, useDisplayFrame: true)
+    defer { window.close() }
+    try await settle(window, store: store)
+    let tasks = try await core.listTasks(status: "open", listID: nil, priority: nil, text: nil, limit: 1, offset: 0)
+    store.selectedTaskID = try #require(tasks.tasks.first).id
+
+    for destination in [SidebarSelection.habits, .calendar, .reviews] {
+      try await settle(window, store: store)
+      for _ in 0..<40 where !layout.inspectorStandsOpen {
+        try await Task.sleep(for: .milliseconds(25))
+      }
+      try #require(layout.inspectorStandsOpen)
+      let initial = try #require(layout.readWorkspaceSplit?()?.layout.inspectorWidth)
+      #expect(initial >= MainWindowLayoutMetrics.inspectorMinWidth - 1)
+      store.navigateToWorkspace(destination)
+      var intermediate: [CGFloat] = []
+      for _ in 0..<100 {
+        try await Task.sleep(for: .milliseconds(4))
+        if let width = layout.readWorkspaceSplit?()?.layout.inspectorWidth, width > 1, width < initial - 1 {
+          intermediate.append(width)
+        }
+      }
+      #expect(store.selection == destination)
+      #expect(store.mainInspectorSubject == nil)
+      #expect(intermediate.isEmpty, "Blank column entering \(destination.rawValue) at widths \(intermediate)")
+      try await settle(window, store: store)
+      let final = try #require(layout.readWorkspaceSplit?()?.layout)
+      #expect(final.inspectorWidth == nil)
+      #expect(abs(final.workspaceWidth - final.width) <= 1)
+      for _ in 0..<40 where !layout.inspectorRestsClosed {
+        try await Task.sleep(for: .milliseconds(25))
+      }
+      #expect(layout.inspectorRestsClosed)
+      if destination == .habits {
+        store.habits = try await core.loadHabits(date: store.logicalTodayDateString)
+        store.selectedHabitID = try #require(store.orderedHabits.first).id
+      } else if destination == .calendar {
+        let day = try #require(LorvexDateFormatters.ymdUTC.date(from: store.logicalTodayDateString))
+        try await store.refreshCalendarTimeline(anchorDate: day, dayCount: 1, ingestingEventKit: false)
+        let event = try #require(store.calendarTimeline?.events.first { $0.eventID == meeting.id })
+        store.selectCalendarEvent(event)
+      }
+    }
+  }
+
   /// The first frame should match the settled one even without any saved
   /// geometry, or when another workspace has resized the window. That
   /// holds after a visit that ended with the inspector open, which leaving the
@@ -308,19 +367,30 @@ struct WorkspaceToolbarGeometryTests {
       search: frame(items.compactMap { $0 as? NSSearchToolbarItem }.first?.searchField))
   }
 
-  /// The production main window content in an offscreen window behind every
-  /// other, so a run never covers the developer's windows.
-  private func hostMainWindow(store: AppStore, defaults: UserDefaults) -> (NSWindow, MainWindowLayout) {
+  /// Keep the window behind the desktop. For the inspector transition use
+  /// a real display origin. Far offscreen AppKit can give both the entire
+  /// window and the pane beside a visible inspector the same width.
+  private func hostMainWindow(
+    store: AppStore, defaults: UserDefaults, useDisplayFrame: Bool = false
+  ) -> (NSWindow, MainWindowLayout) {
     let settings = AppSettingsStore(defaults: defaults)
     settings.setupCompleted = true
     let layout = MainWindowLayout()
     let host = NSHostingView(rootView: ContentView(store: store, settings: settings, layout: layout).defaultAppStorage(defaults))
     host.sceneBridgingOptions = [.toolbars]
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1440, height: 800),
+    var frame = NSRect(x: -20000, y: -20000, width: 1440, height: 800)
+    if useDisplayFrame, let screen = NSScreen.screens.max(by: { $0.visibleFrame.width < $1.visibleFrame.width }) {
+      frame.origin = screen.visibleFrame.origin
+      frame.size.height = min(900, screen.visibleFrame.height)
+    }
+    let window = NSWindow(contentRect: frame,
       styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
     window.toolbarStyle = .unified
     window.titleVisibility = .hidden
+    if useDisplayFrame {
+      window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+    }
     window.contentView = host
     window.orderBack(nil)
     return (window, layout)

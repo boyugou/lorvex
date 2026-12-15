@@ -1175,6 +1175,29 @@ with `LORVEX_TEST_WORKSPACE_TOOLBAR=1` and the
 `WorkspaceToolbarGeometryTests` filter. Inspect a burst of real window
 captures with the `enter-calendar` and `enter-reviews` scenarios too.
 
+### 2026-12-15 · Leaving an inspector on Mac
+
+When someone changes workspaces or lists, the next page should arrive
+at the width they will use. A panel with nothing left to show should
+disappear in the same change as its subject. Never keep a deleted entry
+open for the sake of a transition.
+
+When someone closes the detail itself, keep its content visible but
+inactive until the column slides away. Apply the same rule when the
+sidebar takes its place on a narrow display. Let Reduce Motion govern
+these transitions.
+
+A sidebar pick during an inspector transition highlights immediately.
+Keep the old workspace mounted until AppKit has released the split
+constraints, then open only the last destination picked.
+
+Run the `workspace`, `workspace-rapid`, `close`, `close-habit` and `sidebar` scenarios of
+`script/ui_slide_capture_macos.sh` with seeded data. In each burst,
+look for the destination toolbar at the right edge on arrival and
+for visible detail during an explicit close. Compare the native column
+widths in `navigationRemovesTheInspectorInOneStep` with
+`LORVEX_TEST_WORKSPACE_TOOLBAR=1`.
+
 ### 2026-12-15 · Scrolling past the pointer on Mac
 
 In All Tasks, a stationary pointer crosses rows while the list scrolls.

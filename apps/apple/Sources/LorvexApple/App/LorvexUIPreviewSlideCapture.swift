@@ -27,7 +27,7 @@
     ///   sidebar's place, the sidebar is shown again through the split view's
     ///   own toggle.
     /// - `workspace`: with a task open on Today, Habits is picked in the
-    ///   sidebar.
+    ///   sidebar. `workspace-rapid` makes the pick during the opening.
     /// - `enter-calendar` and `enter-reviews`: from Today, with no inspector
     ///   open, Calendar or Review is picked in the sidebar, so the bursts show
     ///   the window's toolbar and the page's header as the workspace arrives.
@@ -70,7 +70,7 @@
           let step = "\(scenario)-\(round + 1)"
           if !entersWorkspace(scenario) {
             if let problem = await openSubject(scenario, store: store) { fail(problem) }
-            try? await Task.sleep(for: .seconds(1.5))
+            try? await Task.sleep(for: scenario == "workspace-rapid" ? .milliseconds(90) : .seconds(1.5))
             guard store.isMainInspectorOpen else { fail("the inspector did not open for \(step)") }
           }
           emitSlideLine("LORVEX_SLIDE_READY=\(step)")
@@ -93,7 +93,7 @@
       switch scenario {
       case "close": store.navigateToWorkspace(.tasks)
       case "close-habit": store.navigateToWorkspace(.habits)
-      case "sidebar", "workspace", "enter-calendar", "enter-reviews": store.navigateToWorkspace(.today)
+      case "sidebar", "workspace", "workspace-rapid", "enter-calendar", "enter-reviews": store.navigateToWorkspace(.today)
       default: return "unknown scenario \(scenario)"
       }
       try? await Task.sleep(for: .seconds(2))
@@ -127,7 +127,7 @@
         }
         controller.toggleSidebar(nil)
         return nil
-      case "workspace":
+      case "workspace", "workspace-rapid":
         return pick(.habits, inSidebarOf: window, store: store)
       case "enter-calendar":
         return pick(.calendar, inSidebarOf: window, store: store)
@@ -143,7 +143,13 @@
     /// stopped it.
     @MainActor
     private static func restore(_ scenario: String, store: AppStore, window: NSWindow) async -> String? {
-      guard scenario == "workspace" || entersWorkspace(scenario) else { return nil }
+      if scenario == "workspace" || scenario == "workspace-rapid" {
+        guard store.selection == .habits, !store.isMainInspectorOpen,
+          store.mainWindowLayout?.inspectorRestsClosed == true
+        else { return "the workspace switch did not finish with the inspector closed" }
+      } else if !entersWorkspace(scenario) {
+        return nil
+      }
       let problem = pick(.today, inSidebarOf: window, store: store)
       try? await Task.sleep(for: .seconds(1.5))
       return problem

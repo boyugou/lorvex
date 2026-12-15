@@ -14,6 +14,7 @@
 # Scenarios (`LorvexUIPreviewSlideCapture.swift` describes each): close,
 # close-habit, sidebar (a simulated narrow display, where showing the sidebar
 # takes the inspector's place), workspace (Habits picked with a task open),
+# workspace-rapid (the same pick while the task opens),
 # and enter-calendar and enter-reviews (the workspace picked from Today, for
 # what its toolbar and header draw as it arrives).
 # LORVEX_SLIDE_APP runs another build of the app, such as a copy kept from

@@ -23,6 +23,7 @@ extension AppStore {
   /// gives each list a scroll view of its own, so the new rows start at the
   /// top.
   func openTaskListScopeAfterReading(_ id: LorvexList.ID) async {
+    if let wait = inspectorNavigationWait(), !(await wait()) { return }
     guard let scope = id.trimmedNilIfEmpty, scope != taskWorkspaceListScopeID else {
       openTaskListScope(id)
       return
@@ -35,8 +36,10 @@ extension AppStore {
       order: taskWorkspaceStorage.isAuditing ? .priority : listOrdering[scope])
     let pages = await taskWorkspacePages(filter: filter, within: Self.taskListSwitchReadLimit)
     guard request == taskWorkspaceStorage.listSwitchRequest,
-      navigation == taskWorkspaceStorage.navigationCount,
-      (orderedLists + orderedArchivedLists).contains(where: { $0.id == scope })
+      navigation == taskWorkspaceStorage.navigationCount else { return }
+    // An inspector can start opening during the page read.
+    if let wait = inspectorNavigationWait(), !(await wait()) { return }
+    guard (orderedLists + orderedArchivedLists).contains(where: { $0.id == scope })
     else { return }
     openTaskListScope(scope)
     if let pages, filter == taskWorkspaceLoadSignature {

@@ -178,7 +178,11 @@ struct WorkspaceToolbarSizing {
     // Calendar has two icon actions. Give each a stable slot even when
     // AppKit initially reports only its image size.
     let actions: CGFloat = workspace == .calendar ? 2 : 0
-    let reserve = max(measuredActions, actions * 40) + (actions + 2) * LorvexDesign.Spacing.s
+    // With no intervening action buttons, AppKit still needs a gap
+    // on either side of search. Letting Review consume that last inset
+    // can collapse the field to an icon during toolbar installation.
+    let gaps = 4 * LorvexDesign.Spacing.s
+    let reserve = max(measuredActions, actions * 40) + gaps
     return max(0, side - reserve).rounded(.down)
   }
 }

@@ -11,6 +11,30 @@ import Testing
 /// An offscreen window measures main-thread work, not display refresh rate.
 @MainActor
 struct TaskScrollBenchmarks {
+  @Test
+  func rememberedEmptyGroupsKeepTheMeasuredQueue() throws {
+    let store = AppStore(core: try makeInMemoryCore(), widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
+    let rows = store.taskWorkspaceStorage
+    let view = TasksView(store: store)
+    let tasks = (0...TasksView.reviewQueuePreviewLimit).map { index in
+      LorvexTask(id: "row-\(index)", title: "Agenda", notes: "", priority: .p2, status: .open,
+        dueDate: nil, estimatedMinutes: nil, tags: [])
+    }
+    rows.openTasks = Array(tasks.dropLast())
+    #expect(view.canMeasurePreview(backlog: true, later: true, history: true))
+    rows.openTasks = tasks
+    #expect(!view.canMeasurePreview(backlog: true, later: true, history: true))
+    #expect(view.canMeasurePreview(backlog: false, later: true, history: true))
+    for key in [\AppStoreTaskWorkspaceStorage.deferredTasks, \.scheduledTasks, \.somedayTasks,
+      \.completedTasks, \.cancelledTasks] {
+      rows[keyPath: key] = [tasks[0]]
+      #expect(!view.canMeasurePreview(backlog: false, later: true, history: true))
+      #expect(view.canMeasurePreview(backlog: false, later: false, history: false))
+      rows[keyPath: key] = []
+      #expect(view.canMeasurePreview(backlog: false, later: true, history: true))
+    }
+  }
+
   // Exercise the geometry independently of the opt-in AppKit run.
   @Test
   func previewKeepsTheFirstSurvivingVisibleTask() {

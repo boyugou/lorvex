@@ -142,9 +142,11 @@ RULES = [
     # --- macOSTaskWorkspaceIsOneFlatListOnTwoColumns ---
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'struct TaskOpenRows: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'struct TaskFoldSection: View'),
-    # Only the capped, folded preview can premeasure rows. Long lists stay
+    # Only the capped preview without extra visible rows can premeasure. Lists stay
     # flat so even an expanded section has just one lazy stack.
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'usesReviewQueuePreview && canMeasurePreview('),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'backlog: showOpenBacklog, later: showLater, history: showHistory)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'backlog && visibleOpenTasks.count > Self.reviewQueuePreviewLimit'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'previewIDs: fixedPreview ? visibleReviewQueueTasks.map(\\.id) : nil'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift'), 'visibleOpenTasks.prefix(Self.reviewQueuePreviewLimit)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'VStack('),

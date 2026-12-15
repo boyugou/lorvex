@@ -58,8 +58,19 @@ struct TasksView: View {
       .padding(.top, LorvexDesign.Spacing.s)
   }
 
+  // Expansion is saved across visits. An empty group has no rows to
+  // virtualize, even if it was open the last time it had content.
   private var fixedPreview: Bool {
-    usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory
+    usesReviewQueuePreview && canMeasurePreview(
+      backlog: showOpenBacklog, later: showLater, history: showHistory)
+  }
+
+  func canMeasurePreview(backlog: Bool, later: Bool, history: Bool) -> Bool {
+    if backlog && visibleOpenTasks.count > Self.reviewQueuePreviewLimit { return false }
+    if later && (!visibleDeferredTasks.isEmpty || !visibleScheduledTasks.isEmpty || !visibleSomedayTasks.isEmpty) {
+      return false
+    }
+    return !history || (visibleCompletedTasks.isEmpty && visibleCancelledTasks.isEmpty)
   }
 
   var body: some View {

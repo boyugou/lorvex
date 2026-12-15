@@ -396,6 +396,29 @@ class NotaryEvidenceTests(unittest.TestCase):
 
 
 class ProductionDMGScriptContractTests(unittest.TestCase):
+    def test_public_bundle_modes_even_with_private_build_cache(self) -> None:
+        check = PACKAGE_DMG.with_name("check_bundle_access.sh")
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "Example.app"
+            code = app / "Contents/MacOS/Example"
+            data = app / "Contents/Info.plist"
+            code.parent.mkdir(parents=True)
+            code.touch()
+            data.touch()
+            code.chmod(0o700)
+            data.chmod(0o600)
+            subprocess.run(["bash", check, "--prepare", app], check=True)
+            subprocess.run(["bash", check, "--check", app], check=True)
+            self.assertEqual(code.stat().st_mode & 0o777, 0o755)
+            self.assertEqual(data.stat().st_mode & 0o777, 0o644)
+            for path, mode in [(data, 0o600), (code, 0o744), (code.parent, 0o700)]:
+                original = path.stat().st_mode
+                path.chmod(mode)
+                result = subprocess.run(["bash", check, "--check", app], capture_output=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(path.stat().st_mode & 0o777, mode)
+                path.chmod(original)
+
     def test_script_is_fail_closed_production_orchestration(self) -> None:
         source = PACKAGE_DMG.read_text(encoding="utf-8")
 

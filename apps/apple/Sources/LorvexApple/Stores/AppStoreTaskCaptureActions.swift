@@ -210,7 +210,7 @@ extension AppStore {
     return task
   }
 
-  enum SuggestionOutcome { case resolved, stale, failed, compare(TaskSuggestionMatch) }
+  enum SuggestionOutcome { case added(LorvexTask), resolved, stale, failed, compare(TaskSuggestionMatch) }
 
   func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async -> SuggestionOutcome {
     let detail = taskDetailReloadSnapshot()
@@ -239,7 +239,7 @@ extension AppStore {
     }
     await reloadAfterTaskCreation()
     await publishAfterTaskCreate()
-    return .resolved
+    return decision == .applyDeadline ? .resolved : .added(created)
   }
 
   private func reloadAfterTaskCreation() async {

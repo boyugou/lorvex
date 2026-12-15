@@ -26,7 +26,7 @@ struct TodayColumn: View {
   @Bindable var store: AppStore
   /// The day as of this render, built once (``AppStore/todayColumnContent``).
   let content: TodayColumnContent
-  @State private var reviewingSuggestions = false
+  @State private var suggestionSession = SuggestionReviewSession()
   @State private var planningDay: String?
   @State private var tomorrowAgenda: LorvexAgendaDay?
   @State private var loadingAgenda = true
@@ -88,8 +88,8 @@ struct TodayColumn: View {
         .padding(.top, LorvexDesign.Spacing.l)
         .accessibilityIdentifier("today.sun")
       }
-      if reviewingSuggestions || !store.today.suggestions.isEmpty {
-        TaskSuggestionsEntry(store: store, reviewing: $reviewingSuggestions)
+      if suggestionSession.presented || !suggestionSession.added.isEmpty || !store.today.suggestions.isEmpty {
+        TaskSuggestionsEntry(store: store, session: suggestionSession)
           .padding(.top, LorvexDesign.Spacing.l)
       }
       if !content.doneListTasks.isEmpty {

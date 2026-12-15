@@ -457,9 +457,12 @@ person living with the app, and then a decision.
     would save those 2 to 6 ms a step; not done, for the size of the gain.
   - The refresh after each write still runs its reads and adopts them. It
     takes about 1.5 ms of the main thread; its reads run off it.
-  - The review, task detail, memory and sync report storage are still
-    observed as whole values, so a write to one field redraws every reader
-    of the others (#174).
+  - Mac Review, task detail, Memory and sync reports now track fields
+    separately (#174). In a mounted sample window, 32 successive note
+    edits previously led to 32 evaluations of the task inspector body.
+    The daily review workspace gave the same result. Both counts fell
+    to zero during input after isolating autosave. See the editor check
+    in `apps/apple/docs/design/DESIGN_SYSTEM.md` for scope and reproduction.
 
   The views are measured in the iPhone simulator (2026-11-23, optimized
   build, 60 Hz, the sample day with the stress content;

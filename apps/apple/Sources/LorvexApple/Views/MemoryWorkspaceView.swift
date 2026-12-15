@@ -148,6 +148,7 @@ struct MemoryWorkspaceView: View {
 
   @ViewBuilder
   private var entriesArea: some View {
+    let entries = store.filteredMemoryEntries
     if store.memory == nil {
       WorkspaceDashboardLane {
         LorvexSkeletonRows(count: 3)
@@ -166,7 +167,7 @@ struct MemoryWorkspaceView: View {
         systemImage: "brain",
         tint: .accentColor
       )
-    } else if store.filteredMemoryEntries.isEmpty {
+    } else if entries.isEmpty {
       LorvexEmptyStatePanel(
         title: String(localized: "memory.empty.search_title", defaultValue: "No Matching Memory Entries", table: "Localizable", bundle: LorvexL10n.bundle),
         message: String(
@@ -187,17 +188,18 @@ struct MemoryWorkspaceView: View {
         .accessibilityIdentifier("memory.empty.clearSearch")
       }
     } else {
-      entriesList
+      entriesList(entries)
     }
   }
 
   @FocusState private var focusedEntryID: String?
 
-  private var entriesList: some View {
-    LorvexScrollView {
+  private func entriesList(_ entries: [MemoryEntry]) -> some View {
+    let order = entries.map(\.id)
+    return LorvexScrollView {
       WorkspaceDashboardLane {
         LazyVStack(alignment: .leading, spacing: 0) {
-          ForEach(Array(store.filteredMemoryEntries.enumerated()), id: \.element.id) { index, entry in
+          ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
             if index > 0 {
               Divider()
             }
@@ -207,7 +209,7 @@ struct MemoryWorkspaceView: View {
               delete: { entryPendingDeletion = entry }
             )
             .lorvexArrowKeyFocus(
-              id: entry.id, order: store.filteredMemoryEntries.map(\.id), focus: $focusedEntryID
+              id: entry.id, order: order, focus: $focusedEntryID
             )
             .padding(.vertical, LorvexDesign.Spacing.xs)
           }

@@ -47,7 +47,7 @@ extension TaskDetailView {
             .accessibilityHidden(true)
           let placeholder = String(localized: "task_detail.checklist.new_placeholder",
             defaultValue: "New checklist item", table: "Localizable", bundle: LorvexL10n.bundle)
-          TextField(placeholder, text: $store.taskDetailNewChecklistText,
+          TextField(placeholder, text: newChecklistBinding(for: task),
             prompt: Text(verbatim: placeholder).foregroundColor(.secondary))
             .font(LorvexDesign.Typography.primaryText)
             .textFieldStyle(.plain)
@@ -56,11 +56,11 @@ extension TaskDetailView {
             .focused($newStepFocused)
             .accessibilityLabel(String(localized: "task_detail.checklist.new_a11y", defaultValue: "New checklist item", table: "Localizable", bundle: LorvexL10n.bundle))
             .onSubmit {
-              Task { await store.addChecklistItemToSelectedTask() }
+              Task { await store.addChecklistItem(to: task.id) }
             }
-          if !store.taskDetailNewChecklistText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+          if !newChecklistBinding(for: task).wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             Button {
-              Task { await store.addChecklistItemToSelectedTask() }
+              Task { await store.addChecklistItem(to: task.id) }
             } label: {
               Label(String(localized: "task_detail.checklist.add", defaultValue: "Add",
                            table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "return")

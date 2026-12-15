@@ -1198,6 +1198,30 @@ for visible detail during an explicit close. Compare the native column
 widths in `navigationRemovesTheInspectorInOneStep` with
 `LORVEX_TEST_WORKSPACE_TOOLBAR=1`.
 
+### 2026-12-15 · Editing without disturbing the page on Mac
+
+A keystroke should reach the field and its save timer without rebuilding
+the inspector or the journal’s date controls. Keep the timer in its own
+view modifier. Read only the relevant fields of the draft and publish
+changes to search results independently of the Memory composer.
+
+In task detail, leaving a note saves it. A new checklist step has a
+separate confirmation action. Keep unsubmitted text with its task in
+this window until the person adds or erases it, including on a return
+after closing the inspector. Never add it to another task. Discard this
+temporary text when the workspace database is replaced. Picker dates
+remembered while a field is off also belong to just that task.
+
+From `apps/apple`, run
+`LORVEX_EDITOR_BENCH=1 script/verify_swift.sh --no-parallel --filter mountedEditorAutosave`.
+The check mounts each editor in a separate offscreen window and changes
+its draft 32 times. Verify the original content during the burst and the
+complete text in the database after the pause. Count evaluations of
+`TaskDetailView.body` and `ReviewsWorkspaceView.body` between the start
+and end markers with SwiftUI Instruments or a temporary trace. This
+measures page invalidation during input. The editor itself still updates
+and the save can update the page once typing stops.
+
 ### 2026-12-15 · Seeing a busy day in Mac Calendar
 
 Day and Week show a small grip only when dragging can change the number

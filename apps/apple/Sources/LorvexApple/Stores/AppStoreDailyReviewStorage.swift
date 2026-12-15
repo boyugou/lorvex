@@ -1,9 +1,12 @@
 import Foundation
 import LorvexCore
+import Observation
 
 /// Holds runtime state for the daily-review and weekly-review domains:
 /// the loaded review entry, mood/energy scores, and all section drafts.
-struct AppStoreDailyReviewStorage {
+@MainActor
+@Observable
+final class AppStoreDailyReviewStorage {
   /// Only the most recent date request may replace the visible entry.
   var pendingDay: (request: UUID, date: String)?
   var pendingWeek: (request: UUID, endingOn: String)?
@@ -43,7 +46,7 @@ struct AppStoreDailyReviewStorage {
   /// the live trailing week ending today.
   var weeklyReviewAnchor: String?
 
-  mutating func reset() {
+  func reset() {
     pendingSave = nil
     pendingDay = nil
     pendingWeek = nil

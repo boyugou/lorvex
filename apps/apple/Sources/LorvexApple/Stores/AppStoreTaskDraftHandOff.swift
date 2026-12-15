@@ -64,7 +64,7 @@ extension AppStore {
     guard update != nil || !checklistTexts.isEmpty else { return nil }
     return TaskDraftLeftBehind(
       update: update, checklistTexts: checklistTexts, record: record,
-      editor: taskDetailStorage, fingerprint: taskDetailDraftFingerprint)
+      editor: taskDetailStorage.copyDraft(), fingerprint: taskDetailDraftFingerprint)
   }
 
   /// The checklist rows of `task` whose draft text differs from the stored

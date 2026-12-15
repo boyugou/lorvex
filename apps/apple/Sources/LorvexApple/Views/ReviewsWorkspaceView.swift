@@ -105,21 +105,7 @@ struct ReviewsWorkspaceView: View {
         await store.loadWeekReviewDigest(weekOf: store.weeklyReviewAnchor)
       }
     }
-    // Autosave: persist the daily draft ~1.2s after the user stops editing, the
-    // same model as Notes; the page has no Save button. Each keystroke changes
-    // the signature, cancelling the pending sleep (debounce). App quit flushes
-    // a draft still inside the debounce.
-    .task(id: dailyReviewDraftSignature) {
-      // Autosave ANY unsaved edit (body-only included) — the core accepts a
-      // summary-less review, so the old "needs a summary" gate dropped wins /
-      // blockers / learnings on a switch. Never arms on a read-only past day.
-      guard mode == .daily, store.selectedReviewDayIsEditable,
-        !store.dailyReviewDraftMatchesLoaded
-      else { return }
-      try? await Task.sleep(nanoseconds: 1_200_000_000)
-      guard !Task.isCancelled else { return }
-      await store.saveDailyReviewDraft()
-    }
+    .modifier(DailyReviewAutosave(store: store, mode: mode))
     // The debounce above is cancelled when leaving the daily editor; flush the
     // pending draft on those exits so nothing is lost mid-edit.
     .onChange(of: mode) { _, newMode in
@@ -183,22 +169,29 @@ struct ReviewsWorkspaceView: View {
   private var query: String {
     (windowQuery ?? store.searchText).split(whereSeparator: \.isWhitespace).joined(separator: " ")
   }
-
-  /// One value that changes with any edit to the daily draft, driving the
-  /// autosave debounce.
-  private var dailyReviewDraftSignature: String {
-    [
-      store.dailyReviewSummaryDraft,
-      store.dailyReviewWinsDraft,
-      store.dailyReviewBlockersDraft,
-      store.dailyReviewLearningsDraft,
-      String(describing: store.dailyReviewMood),
-      String(describing: store.dailyReviewEnergy),
-      mode.rawValue,
-      // Anchor switches must cancel a pending autosave — never write the old
-      // day's half-typed text onto the newly opened day.
-      store.dailyReviewEditorDate,
-    ].joined(separator: "\u{1F}")
-  }
 }
 
+/// Observe the draft here so a letter in the journal leaves the workspace
+/// and date navigation alone. Switching modes or dates cancels the wait.
+private struct DailyReviewAutosave: ViewModifier {
+  let store: AppStore
+  let mode: ReviewMode
+
+  private struct DraftKey: Equatable {
+    let day: String
+    let values: DailyReviewDraftValues
+  }
+
+  func body(content: Content) -> some View {
+    let key = mode == .daily
+      ? DraftKey(day: store.dailyReviewEditorDate, values: store.dailyReviewDraftValues)
+      : nil
+    content.task(id: key) {
+      guard let key, store.selectedReviewDayIsEditable else { return }
+      try? await Task.sleep(for: .milliseconds(1200))
+      guard !Task.isCancelled, store.dailyReviewEditorDate == key.day, store.selectedReviewDayIsEditable,
+        !store.dailyReviewDraftMatchesLoaded else { return }
+      await store.saveDailyReviewDraft()
+    }
+  }
+}

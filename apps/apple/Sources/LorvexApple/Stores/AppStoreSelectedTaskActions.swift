@@ -68,7 +68,10 @@ extension AppStore {
     }
     await perform {
       let updated = try await core.updateTask(draft)
+      // Suppress only the handoff caused by this save. A later edit may
+      // legitimately restore the same text after another window changed it.
       lastSavedTaskDraft = (id, draftFingerprint)
+      defer { lastSavedTaskDraft = nil }
       await reconcileAfterCommittedMutation(source: "macos.task.save.today.reconcile") {
         today = try await core.loadToday()
       }

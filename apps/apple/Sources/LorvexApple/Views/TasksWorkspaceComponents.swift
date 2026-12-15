@@ -39,6 +39,9 @@ struct TaskOpenRows: View {
       .frame(height: LorvexDesign.Spacing.xs)
     ForEach(tasks) { task in
       TaskRowDropTarget(task: task, store: store, timeLabel: timeLabels[task.id])
+        .anchorPreference(key: PreviewTaskBounds.self, value: .bounds) { bounds in
+          [(task.id, bounds)]
+        }
         .taskReadingRule(visible: task.id != tasks.last?.id)
         .padding(.horizontal, LorvexDesign.Spacing.m)
     }

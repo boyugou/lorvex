@@ -259,7 +259,8 @@ struct WorkspaceReviewList<Content: View>: View {
   /// The All Tasks preview has at most ten open tasks and three fold
   /// headers while folded. Measure them together so the scroll thumb is
   /// stable. Keep the scroll container when switching to a long list.
-  var fixedPreview = false
+  var previewIDs: [LorvexTask.ID]? = nil
+  @State private var readingPosition = ScrollPosition()
   @ViewBuilder let content: () -> Content
 
   var body: some View {
@@ -267,8 +268,9 @@ struct WorkspaceReviewList<Content: View>: View {
       LorvexScrollView {
         WorkspaceTaskColumn {
           Group {
-            if fixedPreview {
+            if let previewIDs {
               VStack(alignment: .leading, spacing: 0) { content() }
+                .modifier(PreviewReadingPosition(ids: previewIDs, position: $readingPosition))
                 .transition(.identity)
             } else {
               LazyVStack(alignment: .leading, spacing: 0) { content() }
@@ -278,6 +280,7 @@ struct WorkspaceReviewList<Content: View>: View {
           .padding(.bottom, bottomPadding)
         }
       }
+      .scrollPosition($readingPosition)
       .modifier(WorkspaceTaskArrowKeyNavigationModifier(navigation: taskNavigation, proxy: proxy))
     }
   }

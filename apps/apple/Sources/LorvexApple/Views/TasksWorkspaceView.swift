@@ -58,6 +58,10 @@ struct TasksView: View {
       .padding(.top, LorvexDesign.Spacing.s)
   }
 
+  private var fixedPreview: Bool {
+    usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory
+  }
+
   var body: some View {
     VStack(spacing: 0) {
       TasksWorkspaceHeader(
@@ -99,7 +103,7 @@ struct TasksView: View {
         } else {
           WorkspaceReviewList(
             taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
-            fixedPreview: usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory
+            previewIDs: fixedPreview ? visibleReviewQueueTasks.map(\.id) : nil
           ) {
             TaskOpenRows(
               tasks: visibleReviewQueueTasks,

@@ -1313,6 +1313,29 @@ Compare the preview and expanded runs of `TaskScrollBenchmarks` and check
 initial layout cost alongside scroll times. Only the collapsed preview
 has a known height throughout the first pass.
 
+### 2026-12-15 · Keep the same task in view on refresh
+
+After scrolling partway into All Tasks, a new task above the visible ones
+moved the text by a full row. In a 700 × 390 pt offscreen Mac window a
+65 pt insertion moved the reading area down 65 pt in the folded preview.
+The long list and expanded Backlog already held the text still, even when
+SwiftUI changed its height estimate. Leave that behavior to the lazy stack.
+
+The folded preview uses the first surviving visible task and its actual
+change in vertical position. A scroll position bound to an ID alone did
+not hold the measured stack still. Correcting the offset alone worked on
+instant updates but missed animated ones. Apply a change to the leading
+rows in one step so their movement and the offset correction coincide.
+An update further down the list can still animate. At the top show the
+new task. A reorder or width change should not pull the list to a new row.
+
+Run `TaskScrollBenchmarks.readingPosition` with `LORVEX_SCROLL_BENCH=1`.
+It changes the in-memory task array using the workspace row animation and
+also checks the instant update. The visible title band matched the original
+after insertion and removal in both previews, the expanded queue and a
+single list. Save the windows with `LORVEX_TEST_TASK_ROW_CAPTURES` for
+inspection. This checks settled positions, not live sync or frame pacing.
+
 ### 2026-12-15 · Finding and editing a memory
 
 The original Mac list ran across the window. Each date took a line of its

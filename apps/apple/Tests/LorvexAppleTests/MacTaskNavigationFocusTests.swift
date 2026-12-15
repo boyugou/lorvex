@@ -22,7 +22,7 @@ private struct TaskNavigationFixture: View {
     WorkspaceReviewList(taskNavigation: .init(
       orderedTaskIDs: tasks.map(\.id), selectedTaskID: store.selectedTaskID,
       selectOnly: { store.selectedTaskID = $0 }, extendSelection: { _ in }
-    ), fixedPreview: fixedPreview) {
+    ), previewIDs: fixedPreview ? tasks.map(\.id) : nil) {
       if fixedPreview {
         TaskOpenRows(tasks: tasks, store: store, showsLoadMore: false)
         TaskFoldSection(

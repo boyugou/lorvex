@@ -144,7 +144,8 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'struct TaskFoldSection: View'),
     # Only the capped, folded preview can premeasure rows. Long lists stay
     # flat so even an expanded section has just one lazy stack.
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'fixedPreview: usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'previewIDs: fixedPreview ? visibleReviewQueueTasks.map(\\.id) : nil'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift'), 'visibleOpenTasks.prefix(Self.reviewQueuePreviewLimit)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'VStack('),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'accessibilityIdentifier: accessibilityIdentifier'),

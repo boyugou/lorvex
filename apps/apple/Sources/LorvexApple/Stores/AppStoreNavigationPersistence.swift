@@ -1,5 +1,6 @@
 import Foundation
 import LorvexCore
+import SwiftUI
 
 extension AppStore {
   enum Key {
@@ -7,6 +8,44 @@ extension AppStore {
     static let taskWorkspaceListScopeID = "navigation.taskWorkspaceListScopeID"
     static let selectedTaskID = "navigation.selectedTaskID"
     static let todayDoneCollapsed = "today.done.collapsed"
+  }
+
+  /// A native split can report its final width before AppKit releases its
+  /// temporary constraints. Replacing the workspace in that interval can
+  /// detach their view and crash the window. Allow two layout checks after
+  /// the last frame. A window at rest takes the synchronous path.
+  private var inspectorTransitionPending: Bool {
+    guard let layout = mainWindowLayout else { return false }
+    // An overlay split can keep reporting the entire window width after
+    // dismissal. Its geometry timer may still be running, but a cleared
+    // selection and an absent pane have no constraints left to detach.
+    if !isMainInspectorOpen,
+      layout.inspectorRestsClosed || (layout.inspectorIsLeaving && layout.readWorkspaceSplit?()?.layout.inspectorWidth == nil)
+    { return false }
+    if layout.inspectorIsLeaving || (!layout.inspectorStandsOpen && !layout.inspectorRestsClosed) { return true }
+    guard let ended = layout.slideEndedAt else { return false }
+    return ended.duration(to: .now) < MainWindowLayout.inspectorCheckInterval * 2
+  }
+
+  /// Menu and palette requests share the sidebar's protection. Discard a
+  /// delayed request if another navigation or list read superseded it.
+  /// Reserve the request synchronously so creation order wins even if two
+  /// waiting tasks start in reverse order. No task is needed at rest.
+  func inspectorNavigationWait() -> (@MainActor () async -> Bool)? {
+    guard inspectorTransitionPending else { return nil }
+    let navigation = taskWorkspaceStorage.navigationCount
+    taskWorkspaceStorage.listSwitchRequest &+= 1
+    let request = taskWorkspaceStorage.listSwitchRequest
+    return { [self] in
+      while navigation == taskWorkspaceStorage.navigationCount,
+        request == taskWorkspaceStorage.listSwitchRequest, !Task.isCancelled
+      {
+        if !inspectorTransitionPending { return true }
+        do { try await Task.sleep(for: MainWindowLayout.inspectorCheckInterval) }
+        catch { return false }
+      }
+      return false
+    }
   }
 
   /// User-initiated workspace navigation from the sidebar, the Navigate menu, or
@@ -17,20 +56,44 @@ extension AppStore {
   /// directly, pairing it with a fresh `selectedTaskID`, and deliberately skip
   /// this path.
   func navigateToWorkspace(_ destination: SidebarSelection) {
-    selectedTaskID = nil
-    if destination == .tasks || destination == .lists {
-      setTaskWorkspaceListScope(nil)
+    if let wait = inspectorNavigationWait() {
+      Task {
+        guard await wait() else { return }
+        navigateToWorkspace(destination)
+      }
+      return
     }
-    selection = destination
+    navigateWithoutInspectorSlide {
+      selectedTaskID = nil
+      if destination == .tasks || destination == .lists {
+        setTaskWorkspaceListScope(nil)
+      }
+      selection = destination
+    }
   }
 
   /// Opens the Tasks workspace scoped to the list `id`, from the sidebar's list
   /// rows, the Lists catalog, or the command palette. Dismisses any selected
   /// task first, since the list it belonged to may not be the one opening.
   func openTaskListScope(_ id: LorvexList.ID) {
-    selectedTaskID = nil
-    setTaskWorkspaceListScope(id)
-    selection = .tasks
+    navigateWithoutInspectorSlide {
+      selectedTaskID = nil
+      setTaskWorkspaceListScope(id)
+      selection = .tasks
+    }
+  }
+
+  /// Clear a standing inspector together with the page that owned it.
+  /// Changing animation policy in the middle of a native transition can
+  /// detach AppKit's split pane while it still has constraints to release.
+  /// Leave an in-flight slide under the layout's normal coordination.
+  private func navigateWithoutInspectorSlide(_ navigate: () -> Void) {
+    guard isMainInspectorOpen, mainWindowLayout?.inspectorStandsOpen == true,
+      mainWindowLayout?.inspectorIsLeaving == false
+    else { return navigate() }
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction, navigate)
   }
 
   /// An archived list can still be opened from the sidebar. Only a successful

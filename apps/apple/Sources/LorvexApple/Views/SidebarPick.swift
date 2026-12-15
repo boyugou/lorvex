@@ -77,6 +77,19 @@ final class SidebarPick {
 
   private func open(_ pick: Int, in store: AppStore) {
     guard pick == serial, let row = pending else { return }
+    // Keep the highlight while the native split finishes, just as while
+    // reading a list. Only the most recent pick may replace the workspace.
+    if let wait = store.inspectorNavigationWait() {
+      Task {
+        guard pick == serial else { return }
+        if await wait() {
+          open(pick, in: store)
+        } else if pick == serial {
+          pending = nil
+        }
+      }
+      return
+    }
     switch row {
     case .destination(let destination):
       pending = nil

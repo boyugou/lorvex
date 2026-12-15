@@ -109,8 +109,8 @@ final class AppStoreTaskWorkspaceStorage {
   /// (`openTaskListScopeAfterReading`) captures it and switches only if
   /// nothing navigated while it read.
   @ObservationIgnored var navigationCount = 0
-  /// Counts the list switches that read before they switch, so that of
-  /// several reads in flight only the latest request switches.
+  /// Counts navigation requests waiting on a list read or an inspector
+  /// transition. Only the newest pending request may switch the page.
   @ObservationIgnored var listSwitchRequest = 0
   /// Returns after the given time, or as soon as its task is cancelled. A list
   /// switch waits this long for its read before switching without it.

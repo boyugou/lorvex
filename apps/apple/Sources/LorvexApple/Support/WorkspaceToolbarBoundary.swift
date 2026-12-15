@@ -182,6 +182,16 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       return rect
     }
 
+    private func sizingRect(_ toolbar: NSToolbar) -> CGRect {
+      var rect = toolbarWorkspaceRect(toolbar)
+      guard layoutState?.isSidebarVisible == false else { return rect }
+      let chrome = max(0, rect.minX - convert(bounds, to: nil).minX)
+      let extra = WorkspaceToolbarSizing.chromeReservation(chrome) - chrome
+      rect.origin.x += extra
+      rect.size.width = max(0, rect.width - extra)
+      return rect
+    }
+
     private func activeMode(in toolbar: NSToolbar)
       -> (content: WorkspaceToolbarControlMarker.MarkerView, model: WorkspaceToolbarLayout)? {
       guard let window,
@@ -198,7 +208,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
 
     private func centerModeControl() {
       guard let window, let toolbar = window.toolbar, let windowLayout = layoutState else { return }
-      let workspace = toolbarWorkspaceRect(toolbar)
+      let workspace = sizingRect(toolbar)
       // The hidden sidebar leaves the traffic lights before the workspace.
       // In a narrow split, padding for half that strip can push the entire
       // picker into overflow. Keep room for the collapsed search and overflow
@@ -241,7 +251,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       let leadingChromeReserve = windowLayout.isSidebarVisible
         ? 0 : interactionPadding - LorvexDesign.Spacing.s
       let navigationWidth = WorkspaceToolbarSizing(workspaceWidth: workspace.width,
-        controlWidth: content.bounds.width, padding: interactionPadding, leadingReserve: leadingChromeReserve)
+        controlWidth: toolbarContext?.reservedControlWidth(content.bounds.width, for: selection) ?? content.bounds.width,
+        padding: interactionPadding, leadingReserve: leadingChromeReserve)
         .navigationWidth
       if model.navigationWidth != navigationWidth {
         model.navigationWidth = navigationWidth
@@ -286,10 +297,11 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         }
         return
       }
-      let workspace = toolbarWorkspaceRect(toolbar)
+      let workspace = sizingRect(toolbar)
       let measured = actions.reduce(CGFloat.zero) { $0 + ($1.view?.fittingSize.width ?? 0) }
       let active = activeMode(in: toolbar)
-      let controlWidth = active?.content.bounds.width ?? modeView.fittingSize.width
+      let measuredWidth = active?.content.bounds.width ?? modeView.fittingSize.width
+      let controlWidth = toolbarContext?.reservedControlWidth(measuredWidth, for: selection) ?? measuredWidth
       let available = WorkspaceToolbarSizing(workspaceWidth: workspace.width, controlWidth: controlWidth,
         padding: active?.model.interactionPadding ?? 0, leadingReserve: 0)
         .searchLimit(for: selection, measuredActions: measured)

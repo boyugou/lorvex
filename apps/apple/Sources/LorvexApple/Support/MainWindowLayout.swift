@@ -722,10 +722,13 @@ final class MainWindowLayout {
     }
   }
 
+  @ObservationIgnored private(set) var slideEndedAt: ContinuousClock.Instant?
+
   /// Ends the slide in progress, and runs a close the person asked for
   /// (``closeInspectorAfterSlide(on:close:)``), which waits for nothing
   /// more once a slide is over.
   private func endSlide() {
+    slideEndedAt = .now
     inspectorSlide = nil
     finishClose()
     inspectorSubjectLeaving = nil

@@ -86,47 +86,48 @@ struct LorvexTaskRow: View {
   var body: some View {
     let plan = LorvexTaskRowPlan(task, timeZone: productTimeZone, dayInHeading: rowDay,
       timeAlreadyShown: timeLabel != nil)
-    HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-      completionCircle
-        .alignmentGuide(.top) { ($0.height - LorvexDesign.Spacing.l) / 2 }
+    TaskReadingLayout {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        Text(userContent: task.title)
+          .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryEmphasis)
+          .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+          .strikethrough(isInactive, color: .secondary)
+          .lineLimit(2)
+          .fixedSize(horizontal: false, vertical: true)
 
-      TaskReadingLayout {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          Text(userContent: task.title)
-            .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryEmphasis)
-            .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-            .strikethrough(isInactive, color: .secondary)
-            .lineLimit(2)
-            .fixedSize(horizontal: false, vertical: true)
+        if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
 
-          if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
-
-          if isInProgress || isBlocked || !chips.isEmpty {
-            LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xxs) {
-              ForEach(chips) { chip in
-                chipView(chip)
-              }
-              if isInProgress { inProgressBadge }
-              if isBlocked { blockedBadge }
+        if isInProgress || isBlocked || !chips.isEmpty {
+          LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xxs) {
+            ForEach(chips) { chip in
+              chipView(chip)
             }
+            if isInProgress { inProgressBadge }
+            if isBlocked { blockedBadge }
           }
+        }
 
-          metadataLine(plan: plan)
+        metadataLine(plan: plan)
+      }
+      if let owningList {
+        HStack(spacing: LorvexDesign.Spacing.sm) {
+          LorvexListIconView(
+            icon: owningList.icon, tint: owningList.tint, size: 12,
+            font: LorvexDesign.Typography.secondaryText)
+          Text(verbatim: owningList.name)
+            .lineLimit(1)
         }
-        if let owningList {
-          HStack(spacing: LorvexDesign.Spacing.sm) {
-            LorvexListIconView(
-              icon: owningList.icon, tint: owningList.tint, size: 12,
-              font: LorvexDesign.Typography.secondaryText)
-            Text(verbatim: owningList.name)
-              .lineLimit(1)
-          }
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-          .help(owningList.name)
-        }
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+        .help(owningList.name)
       }
     }
+    // Reserve the fixed target up front so the text column only has to
+    // lay out at its real width as a new row enters the viewport.
+    .padding(.leading, Self.completionTarget + LorvexDesign.Spacing.m)
+    .padding(.top, (Self.completionTarget - LorvexDesign.Spacing.l) / 2)
+    .frame(minHeight: Self.completionTarget, alignment: .topLeading)
+    .overlay(alignment: .topLeading) { completionCircle }
     .padding(.vertical, LorvexDesign.Spacing.m)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .background(rowBackground)
@@ -255,7 +256,7 @@ struct LorvexTaskRow: View {
     let hasSchedule = delegation != nil || timeLabel != nil || plan != nil
       || hiddenLabel != nil || dueLabel != nil || repeats
     if hasSchedule || !calm.isEmpty {
-      HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+      TaskMetadataLayout(spacing: LorvexDesign.Spacing.m) {
         if hasSchedule {
           LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs) {
             if let delegation { delegationMarker(delegation) }
@@ -290,7 +291,6 @@ struct LorvexTaskRow: View {
               Image(systemName: "repeat").foregroundStyle(.secondary).accessibilityHidden(true)
             }
           }
-          .layoutPriority(1)
         }
         if !calm.isEmpty {
           LorvexWholeLabelsLine(calm, leadingSeparator: false, spacing: LorvexDesign.Spacing.sm)
@@ -378,3 +378,33 @@ struct TaskRowItem: View {
   }
 }
 
+/// One or two children. The schedule wraps first, then estimates and tags
+/// can use what remains. With no schedule the labels have the full width.
+/// Avoid probing every shorter ViewThatFits candidate at zero width when
+/// the full set fits.
+struct TaskMetadataLayout: Layout {
+  let spacing: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+    guard let first = subviews.first else { return .zero }
+    let lead = first.sizeThatFits(.init(width: proposal.width, height: nil))
+    guard subviews.count > 1 else { return lead }
+    let tail = subviews[1].sizeThatFits(remainder(of: proposal.width, after: lead.width))
+    guard tail.width > 0 else { return lead }
+    return CGSize(width: lead.width + spacing + tail.width, height: max(lead.height, tail.height))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+    guard let first = subviews.first else { return }
+    let offer = ProposedViewSize(width: bounds.width, height: nil)
+    first.place(at: bounds.origin, proposal: offer)
+    guard subviews.count > 1 else { return }
+    let width = first.sizeThatFits(offer).width
+    subviews[1].place(at: CGPoint(x: bounds.minX + width + spacing, y: bounds.minY),
+      proposal: remainder(of: bounds.width, after: width))
+  }
+
+  private func remainder(of width: CGFloat?, after lead: CGFloat) -> ProposedViewSize {
+    .init(width: width.map { max(0, $0 - lead - spacing) }, height: nil)
+  }
+}

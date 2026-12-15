@@ -3,9 +3,34 @@ import AppKit
 import LorvexCore
 import SwiftUI
 import Testing
+@testable import LorvexApple
 
 @MainActor
 struct MacTaskMetadataTests {
+  @Test func theScheduleGetsFirstChoiceOfWidth() throws {
+    // Fixed-size stand-ins make the wrapping and drop thresholds exact.
+    let row = TaskMetadataLayout(spacing: 14) {
+      LorvexFlowLayout(spacing: 10, lineSpacing: 2) {
+        Color.blue.frame(width: 70, height: 12)
+        Color.red.frame(width: 60, height: 12)
+      }
+      ViewThatFits(in: .horizontal) {
+        Color.gray.frame(width: 100, height: 12)
+        Color.gray.frame(width: 40, height: 12)
+        Color.clear.frame(width: 0, height: 0)
+      }
+    }
+    func size(_ width: CGFloat) throws -> CGSize {
+      let renderer = ImageRenderer(content: row)
+      renderer.proposedSize = .init(width: width, height: nil)
+      return try #require(renderer.nsImage).size
+    }
+    #expect(try size(254) == CGSize(width: 254, height: 12))
+    #expect(try size(253) == CGSize(width: 194, height: 12))
+    #expect(try size(193) == CGSize(width: 140, height: 12))
+    #expect(try size(100) == CGSize(width: 70, height: 26))
+  }
+
   // Check rendered text rather than assuming a particular system font width.
   @Test(arguments: [false, true])
   func estimatesAndTagsDropWhole(leading: Bool) throws {

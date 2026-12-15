@@ -387,6 +387,15 @@ struct TaskScrollBenchmarks {
       for i in before.indices { difference += abs(Int(before[i]) - Int(after[i])) }
       // Allow small antialiasing differences. A one-point displacement
       // changes the average by over 20 levels in the mixed title fixture.
+      if difference >= before.count * 5, let dir = ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_ROW_CAPTURES"] {
+        let prefix = URL(fileURLWithPath: dir).appendingPathComponent("travel-\(delta)-\(step)")
+        try Data(before).write(to: prefix.appendingPathExtension("before"))
+        try Data(after).write(to: prefix.appendingPathExtension("after"))
+        try await Task.sleep(for: .milliseconds(120))
+        let later = try pixels(0)
+        try Data(later).write(to: prefix.appendingPathExtension("later"))
+        print("[TRAVEL] step=\(step) before=\(y-dy) expected=\(y) after=\(clip.bounds.minY) difference=\(difference)")
+      }
       try #require(difference < before.count * 5, "Text drift at step \(step), delta \(dy)")
     }
     #expect(clip.bounds.minY < 2)

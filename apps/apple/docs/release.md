@@ -328,6 +328,12 @@ the password passed through an environment reference rather than command args.
    source commit, package checksums and the final App Store Connect status
    alongside the ignored local release logs. Update the standing maintenance
    record below and push that release record to GitHub.
+   When copying groups from a previous build, add only missing external
+   groups through the build’s betaGroups relationship. Including an
+   automatic internal group in the same request can reject the whole
+   batch with HTTP 422. For an [automatic internal group](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/),
+   verify both membership and the internal state after processing. The
+   external group can be available first.
 7. Delete the superseded packages in `dist/`.
 
 Failures and what they mean:
@@ -492,7 +498,7 @@ Check these at the start of a maintenance session. Dates are absolute.
 
 - **TestFlight builds expire 90 days after upload.** Apple lists March 15,
   2027 as the expiration date for the iOS and Mac
-  [build 233](../../../docs/releases/1.0.7-233.md). Allow two weeks
+  [build 234](../../../docs/releases/1.0.7-234.md). Allow two weeks
   for distribution and Beta App Review by uploading a fresh build by
   March 1 if testers still use TestFlight.
 - **Signing material.** The Apple Distribution and Mac installer certificates,

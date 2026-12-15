@@ -33,7 +33,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
   ) -> String {
     taskAccessibilityLabel(
       task, timeLabel: timeLabel,
-      details: [searchMatch?.text].compactMap { $0 }
+      details: [searchMatch?.additionalTaskDetail].compactMap { $0 }
         + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
         + MobileTaskRowContent.delegationDetails(for: task),
       timeZone: timeZone)

@@ -60,7 +60,7 @@ struct MobileTaskRow: View, Equatable {
     .accessibilityLabel(
       taskAccessibilityLabel(
         task, timeLabel: timeLabel,
-        details: [searchMatch?.text].compactMap { $0 } + chips.map(\.title)
+        details: [searchMatch?.additionalTaskDetail].compactMap { $0 } + chips.map(\.title)
           + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
           + MobileTaskRowContent.delegationDetails(for: task),
         timeZone: timeZone))
@@ -96,7 +96,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// beside the Started and Blocked badges. Display only.
   var chips: [LorvexTaskRowChip] = []
   /// Why the task is in a search result when its title does not show the match
-  /// (``LorvexTask/searchMatch(for:visibleTagCount:)``), quoted under the
+  /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``), quoted under the
   /// title. `nil` outside a search and for a task whose title explains it.
   var searchMatch: LorvexTaskSearchMatch? = nil
   var searchQuery = ""
@@ -109,9 +109,8 @@ struct MobileTaskRowContent: View, Equatable {
   var rowDay: String? = nil
   var isFeatured = false
 
-  /// The tags the metadata line shows. A search match in one of these needs no
-  /// excerpt, because the row already shows it.
-  nonisolated static let visibleTagCount = 2
+  /// Maximum number of tags in optional metadata. Narrow rows may show none.
+  nonisolated static let tagLimit = 2
 
   private var isDone: Bool { task.status == .completed }
   private var isCancelled: Bool { task.status == .cancelled }
@@ -212,7 +211,7 @@ struct MobileTaskRowContent: View, Equatable {
     if timeLabel == nil, let minutes = task.estimatedMinutes {
       parts.append(LorvexDurationFormat.minutes(minutes))
     }
-    for tag in task.tags.prefix(Self.visibleTagCount) {
+    for tag in task.metadataTags(limit: Self.tagLimit, excluding: searchMatch) {
       // In a mixed search result a bare tag can look like a list name.
       parts.append(searchQuery.isEmpty || tag.hasPrefix("#") ? tag : "#" + tag)
     }
@@ -247,11 +246,9 @@ struct MobileTaskRowContent: View, Equatable {
 
 extension LorvexTask {
   /// The excerpt a mobile row quotes under the title for `query`, or `nil`
-  /// outside a search (an empty query) and when nothing beyond the title and the
-  /// row's own tags explains the match.
+  /// outside a search or when the title already explains the match.
   func mobileSearchMatch(for query: String) -> LorvexTaskSearchMatch? {
-    query.isEmpty
-      ? nil : searchMatch(for: query, visibleTagCount: MobileTaskRowContent.visibleTagCount)
+    rowSearchMatch(for: query, tagLimit: MobileTaskRowContent.tagLimit)
   }
 }
 

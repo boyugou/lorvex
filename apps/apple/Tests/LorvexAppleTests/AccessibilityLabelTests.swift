@@ -152,7 +152,8 @@ func tasksTableMutesASomedayTitleLikeTheListRows() throws {
       .appending(path: "Sources/LorvexApple/Views/TasksTableWorkspaceView.swift"),
     encoding: .utf8)
   let cell = try #require(source.range(of: "private struct TaskTableTitleCell: View"))
-  let body = String(source[cell.lowerBound...].prefix(2_200))
+  let end = try #require(source[cell.upperBound...].range(of: "\n}"))
+  let body = String(source[cell.lowerBound..<end.upperBound])
   #expect(body.contains("private var isDormant: Bool { isInactive || task.status == .someday }"))
   #expect(body.contains(".foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))"))
   #expect(body.contains(".strikethrough(isInactive, color: .secondary)"))

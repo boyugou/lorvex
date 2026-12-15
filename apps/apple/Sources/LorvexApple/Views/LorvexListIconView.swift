@@ -12,12 +12,14 @@ struct LorvexListIconView: View {
   let size: CGFloat
   let font: Font
   let background: Background
+  let fixedEmojiSize: CGFloat?
 
   init(
     icon: String?,
     tint: Color,
     size: CGFloat,
     font: Font,
+    fixedEmojiSize: CGFloat? = nil,
     background: Background = .none
   ) {
     self.icon = icon
@@ -25,6 +27,7 @@ struct LorvexListIconView: View {
     self.size = size
     self.font = font
     self.background = background
+    self.fixedEmojiSize = fixedEmojiSize
   }
 
   var body: some View {
@@ -41,9 +44,13 @@ struct LorvexListIconView: View {
       Image(systemName: systemImageName)
         .foregroundStyle(tint)
     } else if let icon, !icon.isEmpty {
-      Text(icon)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+      if let fixedEmojiSize, icon.count == 1, icon.unicodeScalars.contains(where: { $0.properties.isEmoji }) {
+        Text(verbatim: icon).font(.system(size: fixedEmojiSize)).fixedSize()
+      } else {
+        Text(icon)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+      }
     } else {
       Image(systemName: "folder")
         .foregroundStyle(tint)

@@ -112,9 +112,11 @@ struct LorvexTaskRow: View {
       }
       if let owningList {
         HStack(spacing: LorvexDesign.Spacing.sm) {
+          // In a 12 pt box the fitted Inbox emoji is 8.5 pt. Use that
+          // size directly instead of fitting it for every new row.
           LorvexListIconView(
             icon: owningList.icon, tint: owningList.tint, size: 12,
-            font: LorvexDesign.Typography.secondaryText)
+            font: LorvexDesign.Typography.secondaryText, fixedEmojiSize: 8.5)
           Text(verbatim: owningList.name)
             .lineLimit(1)
         }

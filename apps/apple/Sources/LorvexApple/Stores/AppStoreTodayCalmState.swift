@@ -53,14 +53,6 @@ extension AppStore {
     calmToday(nowMinutes: nowMinutesInProductDay)
   }
 
-  /// Each of today's timed tasks' time range ("9:45 – 10:45 AM"), keyed by
-  /// task id, so a list surface outside Today shows when a task happens with
-  /// the same words Today uses. Keep the times in minutes and format them
-  /// here so the text respects the current clock preferences.
-  var todayTimeLabels: [LorvexTask.ID: String] {
-    todayStorage.taskTimes.mapValues { TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) }
-  }
-
   /// ``calmToday`` with the clock at `nowMinutes`, so a caller that reads the
   /// clock once builds the page and the rest of the day at the same minute.
   /// With a `hold`, the day is worked out with each held task as it was when

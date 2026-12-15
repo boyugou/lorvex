@@ -1399,6 +1399,27 @@ after both insertion and removal. Compare the folded preview and expanded
 Backlog separately. On a Mac, also scroll under the pointer with a trackpad,
 then use End, Up, Home and Return to open the focused task.
 
+### 2026-12-15 · Scrolling past the tenth task on Mac
+
+The first ten tasks and the rows under Backlog are one queue. A task
+planned for today keeps its clock range on either side of the fold.
+Read the time when the row is built. When the day advances the row
+can show its duration again.
+
+On a fast scroll each new row used to build an invisible batch button.
+Reserve the space so entering a batch leaves the text in place. Build
+the controls when there is a batch, when Today has actions or when a
+keyboard or assistive technology needs them. Keep that decision in the
+overlay. See Apple’s [keyboard navigation setting](https://developer.apple.com/documentation/appkit/nsapplication/isfullkeyboardaccessenabled)
+and [assistive technology environment](https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityenabled).
+
+Run the scroll and focus checks above. In the expanded queue, compare
+the cost of a 108 pt step with 120 mixed-length tasks. Select two tasks,
+click a trailing check and verify the inspector stays closed. Check
+the time and estimate in both places with `MacTaskRowSurfaceTests`.
+When testing with Keyboard navigation enabled, Tab to the trailing
+button and press Space. Repeat after leaving a batch.
+
 ### 2026-12-15 · Finding and editing a memory
 
 The original Mac list ran across the window. Each date took a line of its

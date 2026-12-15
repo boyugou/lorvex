@@ -122,7 +122,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
         // rows, so hover and keyboard focus never cover or move list names.
         .padding(.trailing, WorkspaceSelectableTaskRowMetrics.reservedWidth(today: showsTodayActions))
         .overlay(alignment: .topTrailing) {
-          TaskRowHoverLayer(isHovering: showsTodayActions || batchIsActive ? $isHovering : .constant(false)) { isHovering in
+          TaskRowControls(showsActions: showsTodayActions || batchIsActive, isHovering: $isHovering) { isHovering in
             // Trailing affordances are secondary. Keep them out of the leading scan
             // path so selected rows do not grow a noisy gutter beside the completion
             // circle. Start and defer sit left of batch-select and reveal on hover;
@@ -210,6 +210,29 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     }
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// Hidden batch buttons still participate in keyboard navigation and
+/// assistive technologies. Only build them for those users, an active
+/// batch or a row with its own actions. Keep these environment reads in
+/// the overlay so switching windows doesn't rebuild each task label.
+private struct TaskRowControls<Content: View>: View {
+  let showsActions: Bool
+  @Binding var isHovering: Bool
+  @ViewBuilder let content: (Bool) -> Content
+
+  @Environment(\.accessibilityEnabled) private var accessibilityEnabled
+  @Environment(\.isFocused) private var isFocused
+  @Environment(\.controlActiveState) private var controlActiveState
+
+  var body: some View {
+    // AppKit's keyboard navigation preference isn't observable. Check
+    // again on return from System Settings and when focus reaches us.
+    let _ = controlActiveState
+    if showsActions || accessibilityEnabled || isFocused || NSApp?.isFullKeyboardAccessEnabled == true {
+      content(showsActions && isHovering)
+    }
   }
 }
 

@@ -64,6 +64,44 @@ struct MacTaskRowSurfaceTests {
     #expect(zip(before, after).contains { abs($0 - $1) > 0.005 })
   }
 
+  @Test("A task keeps its scheduled time when it moves below the Backlog fold")
+  func backlogTime() async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core)
+    var task = try await core.createTask(title: "Review the sketches", notes: "")
+    task.plannedDate = PlannedDayBridge.storageDate(forLogicalDay: "2030-03-15")
+    task.plannedTime = 545..<610
+    task.estimatedMinutes = 25
+    var snapshot = TodaySnapshot.empty
+    snapshot.logicalDay = "2030-03-15"
+    snapshot.tasks = [task]
+    store.today = snapshot
+
+    // Compare the last row without including the disclosure header.
+    func rowPixels(backlog: Bool) throws -> Data {
+      let image = try bitmap(VStack(spacing: 0) {
+        if backlog {
+          TaskFoldSection(isExpanded: .constant(true), title: "Backlog",
+            tasks: [task], pagedSections: [.open], store: store, accessibilityIdentifier: "test.backlog")
+        } else {
+          TaskOpenRows(tasks: [task], store: store, showsLoadMore: false)
+        }
+      })
+      let full = try #require(image.cgImage)
+      let band = CGRect(x: 48, y: full.height - 43, width: 280, height: 39)
+      let crop = try #require(full.cropping(to: band))
+      return try #require(NSBitmapImageRep(cgImage: crop).representation(using: .png, properties: [:]))
+    }
+
+    let scheduled = try rowPixels(backlog: false)
+    #expect(try rowPixels(backlog: true) == scheduled)
+    snapshot.logicalDay = "2030-03-16"
+    store.today = snapshot
+    let estimate = try rowPixels(backlog: true)
+    #expect(estimate != scheduled)
+    #expect(try rowPixels(backlog: false) == estimate)
+  }
+
   @Test("Independent child controls regain focus effects inside a custom-ring row")
   func childFocusEffectIsRestored() async throws {
     let core = try makeInMemoryCore()

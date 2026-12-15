@@ -430,7 +430,17 @@ Tokens live in `LorvexDesign.Typography` and are built on Dynamic Type styles.
 | `secondaryText` | `.callout` | `.subheadline` |
 | `tertiaryText` | `.subheadline` | `.footnote` |
 
-Row titles use `primaryText`, metadata uses `secondaryText` or `tertiaryText`,
+Mac task rows have two reading paths. The completion mark and
+`primaryEmphasis` title lead. Keep when, deadlines and assistant handoffs
+below that title in `secondaryText`. Wrap those facts before hiding one.
+Estimates and tags use remaining space and drop from the end as whole labels.
+Align list identity in a quiet trailing column. Stack it under the title
+when the reading column would shrink below 320 points. Reserve space for
+actions even at rest so hover and keyboard focus never change the measure.
+Keep focus color for the active editor. A resting writing surface uses an
+inset fill with an explicit edge on hover or with increased contrast.
+
+Other row titles use `primaryText`, metadata uses `secondaryText` or `tertiaryText`,
 and card or section titles use `sectionHeader`. Fixed point sizes
 (`.system(size:)`) are reserved for glyphs that scale with a container (an icon
 tile's symbol, a progress ring's numeral) and for the DEBUG snapshot renderers.
@@ -444,7 +454,7 @@ the body text from its design size up to 48pt, so a row's leading tile keeps
 in proportion with the row's text; a tile designed at 48pt or larger keeps its
 size. A task title, and an agenda row's title and facts, take up to two lines,
 and as many as they need at accessibility sizes
-(`lineLimitUnlessAccessibilitySize`). A task row's metadata line keeps to one
+(`lineLimitUnlessAccessibilitySize`). A mobile task row's metadata line keeps to one
 line, its estimate and tags dropping whole from the end, until the
 accessibility sizes, where it wraps between its items instead. A label, a
 duration, or a date range keeps its words together where the text around it

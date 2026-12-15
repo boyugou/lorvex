@@ -151,3 +151,51 @@ func memoryEmptyStateCopyMatchesMobileInEveryLanguage() throws {
     #expect(values["en"] == text, "\(key) English text")
   }
 }
+
+@Test
+func memorySearchExplainsDeepMatchesWithOriginalSpelling() throws {
+  let note = MemoryEntry(
+    key: "travel_notes",
+    content: String(repeating: "Keep offline. ", count: 400) + "Book the **Łódź** train.\n下车后换乘地铁。",
+    updatedAt: "")
+  for (query, expected) in [("travel lodz", "Łódź"), ("  notes  地铁 ", "地铁")] {
+    #expect(LorvexCatalogSearch.memory([note], query: query) == [note])
+    let match = try #require(note.contentMatch(for: query))
+    #expect(match.matched == expected)
+    #expect(match.text.hasPrefix("…"))
+    #expect(!match.text.contains("**"))
+    #expect(!match.text.contains("\n"))
+    #expect(match.text.count < 100)
+    #expect(String(match.attributedExcerpt.characters) == match.text)
+  }
+}
+
+@Test
+func memorySearchKeepsNormalPreviewForTitleAndQuotesLinkTargets() throws {
+  let note = MemoryEntry(key: "reading_list", content: "[Guide](https://example.org/handbook)", updatedAt: "")
+  for query in ["", "  \n ", "reading list", "reading_list"] {
+    #expect(note.contentMatch(for: query) == nil)
+  }
+  #expect(try #require(note.contentMatch(for: "handbook")).matched == "handbook")
+  #expect(try #require(note.contentMatch(for: "guide")).text == "Guide")
+}
+
+@MainActor
+@Test
+func memoryWorkspaceSkipsUnchangedWritesAndAllowsRename() async throws {
+  let store = AppStore(core: try await makeSeededInMemoryCore())
+  await store.loadMemory()
+  let entry = try #require(store.memoryEntries.first)
+  #expect(store.beginEditingMemory(entry))
+  #expect(!store.canSaveMemoryDraft)
+  #expect(await store.saveMemoryDraft() == false)
+  #expect(store.memoryEditingKey == entry.key)
+  store.memoryContentDraft += " Extra."
+  #expect(store.canSaveMemoryDraft)
+  store.memoryContentDraft = entry.content
+  #expect(!store.canSaveMemoryDraft)
+  store.memoryKeyDraft = "new_key"
+  #expect(store.canSaveMemoryDraft)
+  store.memoryContentDraft = "  "
+  #expect(!store.canSaveMemoryDraft)
+}

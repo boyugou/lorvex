@@ -26,7 +26,8 @@
     }
 
     static func includesWorkspace(_ selection: SidebarSelection) -> Bool {
-      !CommandLine.arguments.contains("-uiPreviewCalendarOnly") || selection == .calendar
+      if CommandLine.arguments.contains("-uiPreviewMemoryOnly") { return selection == .memory }
+      return !CommandLine.arguments.contains("-uiPreviewCalendarOnly") || selection == .calendar
     }
 
     @MainActor static weak var tourWindow: NSWindow?

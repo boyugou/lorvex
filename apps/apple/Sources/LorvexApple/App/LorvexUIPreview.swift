@@ -136,6 +136,9 @@
             try? await Task.sleep(for: .seconds(2.5))
           }
           await emitStop(selection.rawValue)
+          if selection == .memory, CommandLine.arguments.contains("-uiPreviewMemoryOnly") {
+            await emitMemoryStops(store: store)
+          }
           if selection == .today {
             // Times suggested at the pinned clock, so the capture shows the
             // suggestion starting from "now" rather than from the morning.
@@ -183,7 +186,9 @@
             store.selectedHabitID = nil
           }
         }
-        if CommandLine.arguments.contains("-uiPreviewCalendarOnly") {
+        if CommandLine.arguments.contains("-uiPreviewCalendarOnly")
+          || CommandLine.arguments.contains("-uiPreviewMemoryOnly")
+        {
           emit("LORVEX_UI_PREVIEW_TOUR_DONE")
           exit(0)
         }

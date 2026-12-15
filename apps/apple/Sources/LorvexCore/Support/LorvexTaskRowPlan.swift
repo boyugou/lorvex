@@ -18,13 +18,13 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
   ) {
     guard let planned = task.plannedDate else { return nil }
     let key = LorvexDateFormatters.ymdUTC.string(from: planned)
-    let today = LorvexDateFormatters.ymdUTC.string(
-      from: PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone))
-    let slot = timeAlreadyShown && key == today ? nil : task.plannedTime
+    let today = PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone)
+    let slot = timeAlreadyShown && key == LorvexDateFormatters.ymdUTC.string(from: today)
+      ? nil : task.plannedTime
     // Today already names this day. Keep a saved time if the timeline didn't
     // supply it; an earlier plan on a carried-over task still names its day.
     guard key != dayInHeading || slot != nil else { return nil }
-    let day = LorvexDayPhrase.phrase(for: planned, logicalDay: today, position: .inline)
+    let day = LorvexDayPhrase.phrase(for: planned, storageToday: today, position: .inline)
     let plan = String(localized: "task.row.planned_day", defaultValue: "Planned for \(day)", bundle: CoreL10n.bundle)
     sharesDeadline = task.dueDate.map { LorvexDateFormatters.ymdUTC.string(from: $0) == key } ?? false
     let clock = slot.map { lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound) }
@@ -36,7 +36,7 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
     } else {
       work = workOnly
       deadline = task.dueDate.map {
-        Self.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: today, position: .inline))
+        Self.dueLabel(LorvexDayPhrase.phrase(for: $0, storageToday: today, position: .inline))
       }
     }
     overdue = task.isOverdue(now: now, timeZone: timeZone)

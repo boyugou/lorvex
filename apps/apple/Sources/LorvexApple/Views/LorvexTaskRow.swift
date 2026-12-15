@@ -84,6 +84,8 @@ struct LorvexTaskRow: View {
   private var isDormant: Bool { isInactive || isSomeday }
 
   var body: some View {
+    let plan = LorvexTaskRowPlan(task, timeZone: productTimeZone, dayInHeading: rowDay,
+      timeAlreadyShown: timeLabel != nil)
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
       completionCircle
         .alignmentGuide(.top) { ($0.height - LorvexDesign.Spacing.l) / 2 }
@@ -109,7 +111,7 @@ struct LorvexTaskRow: View {
             }
           }
 
-          metadataLine
+          metadataLine(plan: plan)
         }
         if let owningList {
           HStack(spacing: LorvexDesign.Spacing.sm) {
@@ -136,7 +138,7 @@ struct LorvexTaskRow: View {
     .accessibilityLabel(
       taskAccessibilityLabel(
         task, timeLabel: timeLabel, details: accessibilityDetails,
-        timeZone: productTimeZone))
+        timeZone: productTimeZone, visiblePlan: plan))
     .accessibilityAddTraits(.isButton)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     // The leading completion circle is `accessibilityHidden`, so expose its
@@ -243,9 +245,7 @@ struct LorvexTaskRow: View {
   /// Keep the schedule and deadline near the verb. Only estimates and tags
   /// may drop whole. A narrow inspector must never elide a date or a hand-off.
   @ViewBuilder
-  private var metadataLine: some View {
-    let plan = LorvexTaskRowPlan(task, timeZone: productTimeZone, dayInHeading: rowDay,
-      timeAlreadyShown: timeLabel != nil)
+  private func metadataLine(plan: LorvexTaskRowPlan?) -> some View {
     let delegation = LorvexTaskDelegationMarker(task: task)
     let dueLabel = plan == nil
       ? task.cachedDueRelativeLabel(timeZone: productTimeZone).map(LorvexTaskRowPlan.dueLabel) : nil

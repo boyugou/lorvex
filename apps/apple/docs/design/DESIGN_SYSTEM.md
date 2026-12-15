@@ -1712,3 +1712,35 @@ while search occasionally appeared as a 36 pt icon, then expanded to
 237 pt. Reserve the same gaps as Calendar, excluding its two action slots.
 This leaves a 221 pt search field in that window. Keep comparing the entire
 field on return, including after switching from a page without search.
+
+### 2026-12-15 · Following text through a scroll on Mac
+
+In All Tasks, follow a title across the boundary between the first ten
+tasks and Backlog. Scroll down and back. A longer list can change its
+estimated total height without moving the words under the pointer.
+Check the words themselves as well as the cost of drawing new rows.
+
+A task with a planned day can show that day beside a different deadline.
+Keep the product day as a date when formatting both. Share the visible
+plan with the spoken label. On Today a heading can supply the day for
+sighted readers, but VoiceOver still needs the day on each task.
+
+Run the following modes separately with
+`LORVEX_SCROLL_BENCH=1 bash script/verify_swift.sh --no-parallel --filter TaskScrollBenchmarks.scrollAllTasks`.
+
+- Add `LORVEX_SCROLL_MOTION=1` to compare a band of text before and
+  after each relative step in the preview and expanded queue. The
+  image comparison adds work, so this run reports no timings.
+- Add `LORVEX_SCROLL_DATES=1` to time a 120-task backlog with planned
+  days and deadlines on the same and different days. Compare repeated
+  runs on the same Mac. The test measures synchronous work in an
+  offscreen window. Check a real trackpad separately for frame pacing.
+
+In three runs per revision of the ad hoc signed debug test bundle on
+the same Apple silicon Mac, the median of the run means at 28 pt fell
+from 3.11 to 2.75 ms. At 108 pt it fell from 7.11 to 6.45 ms and the
+median of the 95th percentiles fell from 9.70 to 9.10 ms. The 390 fast
+steps included two intervals above 16.67 ms before and four after.
+Keep [#235](https://github.com/boyugou/lorvex/issues/235) open for
+the occasional long interval. Lower average work alone cannot establish
+that the hitch is gone.

@@ -46,7 +46,17 @@ public enum LorvexDayPhrase {
     for date: Date, logicalDay: String, position: Position,
     locale: Locale = .autoupdatingCurrent
   ) -> String {
-    let offset = lorvexDayOffset(from: logicalDay, to: date)
+    phrase(for: date, storageToday: LorvexDateFormatters.ymdUTC.date(from: logicalDay),
+      position: position, locale: locale)
+  }
+
+  /// Rows already have today's local day anchored at UTC midnight.
+  /// Keep it as a date through both the work day and deadline phrases.
+  static func phrase(
+    for date: Date, storageToday: Date?, position: Position,
+    locale: Locale = .autoupdatingCurrent
+  ) -> String {
+    let offset = storageToday.flatMap { lorvexDayOffset(fromStorageDay: $0, to: date) }
     switch offset {
     case 0: return today(position)
     case 1: return tomorrow(position)
@@ -59,7 +69,7 @@ public enum LorvexDayPhrase {
         return date.formatted(style.weekday(.wide))
       }
       style = style.month(.abbreviated).day()
-      let sameYear = sharesYear(date, withLogicalDay: logicalDay, in: locale.calendar)
+      let sameYear = sharesYear(date, with: storageToday, in: locale.calendar)
       return date.formatted(sameYear ? style : style.year())
     }
   }
@@ -68,9 +78,9 @@ public enum LorvexDayPhrase {
   /// `calendar` counts years: a Persian year turns at Nowruz in March, not on
   /// January 1. False when `logicalDay` is not a day key.
   private static func sharesYear(
-    _ date: Date, withLogicalDay logicalDay: String, in calendar: Calendar
+    _ date: Date, with today: Date?, in calendar: Calendar
   ) -> Bool {
-    guard let today = LorvexDateFormatters.ymdUTC.date(from: logicalDay) else { return false }
+    guard let today else { return false }
     var calendar = calendar
     calendar.timeZone = .gmt
     return calendar.isDate(date, equalTo: today, toGranularity: .year)
@@ -187,6 +197,10 @@ public enum LorvexDayPhrase {
 /// in the past. `nil` when `logicalDay` is not a parseable `yyyy-MM-dd`.
 public func lorvexDayOffset(from logicalDay: String, to date: Date) -> Int? {
   guard let start = LorvexDateFormatters.ymdUTC.date(from: logicalDay) else { return nil }
+  return lorvexDayOffset(fromStorageDay: start, to: date)
+}
+
+private func lorvexDayOffset(fromStorageDay start: Date, to date: Date) -> Int? {
   // The day key starts at UTC midnight. Floor so even one second before
   // midnight counts as the previous day, without a formatter round trip.
   return Int(exactly: (date.timeIntervalSince(start) / 86_400).rounded(.down))

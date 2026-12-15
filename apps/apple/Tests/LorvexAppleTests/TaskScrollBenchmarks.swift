@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import Darwin
 import LorvexCore
 import SwiftUI
 import Testing
@@ -80,17 +81,18 @@ struct TaskScrollBenchmarks {
       let folded = name != "expanded" && name != "single"
       let animate = name == "animated" || name == "top"
       store.taskWorkspaceStorage.openTasks = tasks
+      let backlog = ScrollFoldState(expanded: !folded)
       let root = ScrollFoldPage {
         let rows = store.taskWorkspaceStorage.openTasks
         let whole = name == "single"
         let limit = whole ? rows.count : TasksView.reviewQueuePreviewLimit
         return WorkspaceReviewList(
           taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
-          previewIDs: folded ? rows.prefix(limit).map(\.id) : nil
+          previewIDs: backlog.isOpen ? nil : rows.prefix(limit).map(\.id)
         ) {
           TaskOpenRows(tasks: Array(rows.prefix(limit)), store: store, showsLoadMore: false)
           if !whole {
-            TaskFoldSection(isExpanded: .constant(!folded), title: "Backlog",
+            TaskFoldSection(isExpanded: .constant(backlog.isOpen), title: "Backlog",
               tasks: Array(rows.dropFirst(limit)), pagedSections: [.open], store: store,
               accessibilityIdentifier: "test.backlog")
           }
@@ -107,6 +109,16 @@ struct TaskScrollBenchmarks {
       try await Task.sleep(for: .milliseconds(350))
       let scroll = try #require(findScroll(in: host))
       let clip = scroll.contentView
+      if name == "animated" {
+        // Return from a lazy stack in the same scroll view. The preview
+        // must resume tracking the visible task after the fold closes.
+        for open in [true, false] {
+          withAnimation(LorvexDesign.Motion.quick) { backlog.isOpen = open }
+          try await Task.sleep(for: .milliseconds(450))
+          let height = try #require(scroll.documentView).bounds.height
+          #expect((height > 2_000) == open)
+        }
+      }
       clip.scroll(to: CGPoint(x: 0, y: offset))
       scroll.reflectScrolledClipView(clip)
       // A lazy list may revise both its height estimate and its offset.
@@ -173,7 +185,7 @@ struct TaskScrollBenchmarks {
     let runs: [(Surface, Int, Int, Bool)] = checkMotion ? [
       (.preview, 120, 26, false), (.expanded, 120, 28, false), (.expanded, 120, 108, false),
     ] : datesOnly ? [
-      (.scheduled, 120, 28, false), (.scheduled, 120, 108, false),
+      (.scheduled, 120, 28, false), (.scheduled, 120, 108, false), (.scheduled, 120, 108, true),
     ] : [
       (.list, 24, 28, false), (.list, 120, 28, false), (.list, 120, 108, false),
       (.list, 120, 28, true), (.list, 120, 108, true),
@@ -250,9 +262,7 @@ struct TaskScrollBenchmarks {
         try await checkTravel(host, scroll: scroll, delta: delta, steps: steps)
         continue
       }
-      var samples: [Double] = []
-      var work: [Double] = []
-      var updated: [Double] = []
+      var timings: [ScrollStep] = []
       var last = CACurrentMediaTime()
       var furthest: CGFloat = 0
       var heightDrift: CGFloat = 0
@@ -260,6 +270,7 @@ struct TaskScrollBenchmarks {
       for step in 1...(cycles * 2 * steps) {
         let n = (step - 1) % (2 * steps) + 1
         let y = CGFloat(min(n, 2 * steps - n)) * CGFloat(delta)
+        let startCPU = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
         let begin = CACurrentMediaTime()
         let isUpdate = publish && n.isMultiple(of: 4)
         if isUpdate {
@@ -268,16 +279,20 @@ struct TaskScrollBenchmarks {
         }
         clip.scroll(to: CGPoint(x: 0, y: y))
         scroll.reflectScrolledClipView(clip)
+        let beforeDisplay = CACurrentMediaTime()
         window.displayIfNeeded()
-        work.append((CACurrentMediaTime() - begin) * 1000)
-        if isUpdate, let sample = work.last { updated.append(sample) }
+        let shown = CACurrentMediaTime()
+        let cpu = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - startCPU
         furthest = max(clip.bounds.minY, furthest)
         heightDrift = max(heightDrift, abs(document.bounds.height - clip.bounds.height - distance))
         let delay = 1.0 / 120 - (CACurrentMediaTime() - last)
         if delay > 0 { try await Task.sleep(for: .seconds(delay)) }
         else { await Task.yield() }
         let end = CACurrentMediaTime()
-        samples.append((end - last) * 1000)
+        timings.append(ScrollStep(
+          index: step, updated: isUpdate, interval: (end - last) * 1000,
+          work: (shown - begin) * 1000, display: (shown - beforeDisplay) * 1000,
+          cpu: Double(cpu) / 1_000_000))
         last = end
       }
       #expect(furthest > minimum)
@@ -287,8 +302,6 @@ struct TaskScrollBenchmarks {
         #expect(heightDrift < 1)
       }
       #expect(clip.bounds.minY < 2)
-      let firstPass = work.prefix(2 * steps)
-      let first = String(format: "%.2f", firstPass.reduce(0, +) / Double(firstPass.count))
       if surface == .preview {
         clip.scroll(to: CGPoint(x: 0, y: distance - 20))
         scroll.reflectScrolledClipView(clip)
@@ -302,22 +315,42 @@ struct TaskScrollBenchmarks {
           #expect((document.bounds.height - clip.bounds.height > 500) == open)
         }
       }
-      samples.sort()
-      work.sort()
+      // The longest interval can include a delayed wake-up. Keep the
+      // synchronous cost paired with the interval at that same step.
+      let peak = try #require(timings.max { $0.work < $1.work })
+      let longest = try #require(timings.max { $0.interval < $1.interval })
+      let start = timings.prefix(4)
+      func format(_ ms: Double) -> String { String(format: "%.2f", ms) }
+      print("[SCROLL-START] surface=\(surface.rawValue) delta=\(delta) publish=\(publish)"
+        + " first4=\(format(start.map(\.work).reduce(0, +) / Double(start.count)))"
+        + " peakStep=\(peak.index) work=\(format(peak.work)) display=\(format(peak.display))"
+        + " cpu=\(format(peak.cpu)) over120HzBudget=\(timings.filter { $0.work > 1000.0 / 120 }.count)"
+        + " longestStep=\(longest.index) interval=\(format(longest.interval))"
+        + " intervalWork=\(format(longest.work))")
+      let firstPass = timings.prefix(2 * steps)
+      let first = format(firstPass.map(\.work).reduce(0, +) / Double(firstPass.count))
+      let samples = timings.map(\.interval).sorted()
+      let work = timings.map(\.work).sorted()
+      let updated = timings.filter(\.updated).map(\.work).sorted()
       let cost = String(format: "%.2f", work.reduce(0, +) / Double(work.count))
       let p95 = String(format: "%.2f", work[work.count * 95 / 100])
       let slow = samples.filter { $0 > 16.67 }.count
       func ms(_ q: Double) -> String { String(format: "%.2f", samples[Int(Double(samples.count - 1) * q)]) }
       if !updated.isEmpty {
-        updated.sort()
         let mean = String(format: "%.2f", updated.reduce(0, +) / Double(updated.count))
         let tail = String(format: "%.2f", updated[updated.count * 95 / 100])
         print("[SCROLL-WRITE] delta=\(delta) updates=\(updated.count) mean=\(mean) p95=\(tail)")
       }
-      print("[SCROLL] rows=\(count) delta=\(delta) workMean=\(cost) work95=\(p95) steps=\(samples.count)"
+      print("[SCROLL] rows=\(count) delta=\(delta) publish=\(publish) workMean=\(cost) work95=\(p95) steps=\(samples.count)"
         + " surface=\(surface.rawValue) drift=\(Int(heightDrift)) mount=\(mount) first=\(first)"
         + " p50=\(ms(0.5)) p95=\(ms(0.95)) p99=\(ms(0.99)) max=\(ms(1)) over16=\(slow)")
     }
+  }
+
+  private struct ScrollStep {
+    let index: Int
+    let updated: Bool
+    let interval, work, display, cpu: Double
   }
 
   // Compare the same patch of text before and after each relative step.

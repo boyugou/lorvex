@@ -31,6 +31,9 @@ extension MobileStore {
   func reviewSuggestion(_ card: TaskSuggestion, action: MobileSuggestionAction) async -> MobileSuggestionOutcome {
     #if DEBUG
       if let sharedReview {
+        // Keep the sheet busy while an activation or silent wake owns the
+        // session. Revalidate after waiting so an old tap cannot cross accounts.
+        guard await waitForReview(sharedReview) else { return .stale }
         let command: SharedSuggestionReview.Action
         switch action {
         case .decide(let decision): command = .decide(decision)
@@ -93,7 +96,9 @@ extension MobileStore {
         if wake == nil { recoveredSuggestions = update.recovered }
         if suggestionAlertMode != .off {
           await suggestionAlerts.reconcile(update.items, session: session,
-            mode: suggestionAlertMode, background: wake?() ?? background)
+            mode: suggestionAlertMode) {
+              !self.isDataImportRunning && !DatabaseSuspension.isSuspended && (wake?() ?? background)
+            }
           guard self.sharedReview === session else { return .stale }
         }
         if update.addedTask {

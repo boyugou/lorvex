@@ -13,8 +13,18 @@
       var sent: [UNNotificationRequest] = []
       var withdrawn: [String] = []
       var showTitles = true
-      func allowsTitles() async -> Bool { showTitles }
-      func send(_ request: UNNotificationRequest) async throws { sent.append(request) }
+      var beforePermissionReturns: (() -> Void)?
+      var beforeSendReturns: (() -> Void)?
+      var enabled = true
+      func permission() async -> SuggestionAlertPermission {
+        beforePermissionReturns?()
+        guard enabled else { return .disabled }
+        return showTitles ? .titles : .discreet
+      }
+      func send(_ request: UNNotificationRequest) async throws {
+        sent.append(request)
+        beforeSendReturns?()
+      }
       func withdraw(_ id: String) { withdrawn.append(id) }
     }
 
@@ -142,6 +152,70 @@
       #expect(try queue.ids().count == 1)
     }
 
+    private final class Visibility {
+      var background = true
+    }
+
+    @Test func reEnablingSystemAlertsDoesNotReplayMissedNotifications() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      f.recorder.enabled = false
+      await f.mobile.refreshSharedSuggestions(background: true)
+      #expect(f.recorder.sent.isEmpty)
+      f.recorder.enabled = true
+      await f.mobile.refreshSharedSuggestions(background: true)
+      #expect(f.recorder.sent.isEmpty)
+      #expect(f.mobile.reviewCards.count == 1)
+    }
+
+    @Test func disablingSystemAlertsAfterDeliveryPreventsQuickApproval() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      await f.mobile.refreshSharedSuggestions(background: true)
+      let request = try #require(f.recorder.sent.first)
+      f.recorder.enabled = false
+      #expect(!(await f.mobile.handleSuggestionNotification(id: request.identifier, category: Alert.quick,
+        action: Alert.add)))
+      #expect(f.mobile.reviewCards.count == 1)
+      #expect(try await f.receiver.loadSearchIndexTasks().isEmpty)
+    }
+
+    @Test func foregroundDuringPermissionCheckKeepsTheCardWithoutAnAlert() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      let hint = try #require(wake(f.zone.scope))
+      let visibility = Visibility()
+      f.recorder.beforePermissionReturns = { visibility.background = false }
+      #expect(await f.mobile.handleSuggestionWake(hint) { visibility.background } == .newData)
+      #expect(f.mobile.reviewCards.count == 1)
+      #expect(f.recorder.sent.isEmpty)
+      visibility.background = true
+      f.recorder.beforePermissionReturns = nil
+      #expect(await f.mobile.handleSuggestionWake(hint) { visibility.background } == .noData)
+      #expect(f.recorder.sent.isEmpty)
+    }
+
+    @Test func cancelledWakeDuringPermissionCheckDoesNotPost() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      let hint = try #require(wake(f.zone.scope))
+      f.recorder.beforePermissionReturns = { withUnsafeCurrentTask { $0?.cancel() } }
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .noData)
+      #expect(f.recorder.sent.isEmpty)
+    }
+
+    @Test func cancelledWakeDuringDeliveryWithdrawsTheRequestAndInvalidatesItsAction() async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      let hint = try #require(wake(f.zone.scope))
+      f.recorder.beforeSendReturns = { withUnsafeCurrentTask { $0?.cancel() } }
+      #expect(await f.mobile.handleSuggestionWake(hint) { true } == .noData)
+      let request = try #require(f.recorder.sent.first)
+      #expect(f.recorder.withdrawn == [request.identifier])
+      #expect(f.mobile.suggestionAlerts.consume(id: request.identifier, category: Alert.quick, action: Alert.add,
+        scope: f.session.alertScope, mode: .titles) == nil)
+    }
+
     @Test func overlappingWakesCoalesceAndOptOutWinsOverBothReads() async throws {
       let f = try await fixture()
       let hint = try #require(wake(f.zone.scope))
@@ -182,6 +256,32 @@
       await activation.value
       #expect(f.mobile.reviewCards.count == 1)
       #expect(f.recorder.sent.isEmpty)
+    }
+
+    enum WhileWaiting: Sendable { case finish, revoke, cancel }
+
+    @Test(arguments: [WhileWaiting.finish, .revoke, .cancel])
+    func sheetDecisionWaitsForRefreshAndHonorsCancellation(_ interruption: WhileWaiting) async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      await f.mobile.refreshSharedSuggestions()
+      let card = try #require(f.mobile.reviewCards.first)
+      await f.remote.hold()
+      let refresh = Task { await f.mobile.refreshSharedSuggestions() }
+      await f.remote.waitForRead()
+      let tap = Task { await f.mobile.reviewSuggestion(card, action: .decide(.accept)) }
+      for _ in 0..<1000 where f.mobile.reviewWaiters.isEmpty { await Task.yield() }
+      #expect(f.mobile.reviewWaiters.count == 1)
+      switch interruption {
+      case .finish: break
+      case .revoke: f.mobile.disconnectSharedReview()
+      case .cancel: tap.cancel()
+      }
+      await f.remote.release()
+      await refresh.value
+      #expect(await tap.value == (interruption == .finish ? .resolved : .stale))
+      #expect(f.mobile.reviewWaiters.isEmpty)
+      #expect(try await f.receiver.loadSearchIndexTasks().count == (interruption == .finish ? 1 : 0))
     }
 
     @Test(arguments: [true, false])

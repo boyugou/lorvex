@@ -91,9 +91,14 @@ draft, create a receiver, select a database or approve anything. The wake
 only fetches. Even an interrupted, previously queued choice stays queued
 until foreground recovery. A duplicate read reconciles the pending cards
 without another alert. A wake during a read can request one trailing fetch.
-The app checks foreground state again after fetching. An expired background
-lease drops the late result. Opening the app still checks for changes even
-when no push arrives.
+The app checks foreground state after fetching and again after reading
+system notification permissions. A card discovered while the app opens
+remains available for review without a banner. Cancellation before posting
+suppresses the request. If the system accepts a request during cancellation,
+the receiver invalidates its actions and asks the system to withdraw it.
+A banner may already have appeared before withdrawal. Disabling alerts
+also disables quick approval of an earlier notification. Opening the app
+still checks for changes even when no push arrives.
 
 Run the following separately with the same empty simulator and alert
 fixture as above.

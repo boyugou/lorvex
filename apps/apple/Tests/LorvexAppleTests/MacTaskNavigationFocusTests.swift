@@ -15,28 +15,41 @@ private struct TaskNavigationFixture: View {
   let tasks: [LorvexTask]
   let store: AppStore
   let style: WorkspaceTaskRowStyle
+  let fixedPreview: Bool
   let activate: (LorvexTask.ID) -> Void
 
   var body: some View {
     WorkspaceReviewList(taskNavigation: .init(
       orderedTaskIDs: tasks.map(\.id), selectedTaskID: store.selectedTaskID,
       selectOnly: { store.selectedTaskID = $0 }, extendSelection: { _ in }
-    )) {
-      ForEach(tasks) { task in
-        WorkspaceSelectableTaskRow(
-          task: task, store: store, selectionSurface: .taskWorkspace, isBatchSelected: false,
-          batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {},
-          openTask: { activate(task.id) }, style: style) {
-            if style == .featured {
-              Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
-            }
-          }
-          .id(task.id)
+    ), fixedPreview: fixedPreview) {
+      if fixedPreview {
+        TaskOpenRows(tasks: tasks, store: store, showsLoadMore: false)
+        TaskFoldSection(
+          isExpanded: .constant(false), title: "Backlog",
+          tasks: [tasks[0]], pagedSections: [.open],
+          store: store, accessibilityIdentifier: "test.backlog")
+      } else {
+        sampleRows
       }
     }
     .padding(20)
     .frame(width: 440, height: 185)
     .background(Color(nsColor: .windowBackgroundColor))
+  }
+
+  private var sampleRows: some View {
+    ForEach(tasks) { task in
+      WorkspaceSelectableTaskRow(
+        task: task, store: store, selectionSurface: .taskWorkspace, isBatchSelected: false,
+        batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {},
+        openTask: { activate(task.id) }, style: style) {
+          if style == .featured {
+            Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
+          }
+        }
+        .id(task.id)
+    }
   }
 }
 
@@ -49,20 +62,22 @@ private struct TaskNavigationFixture: View {
 func macTaskNavigationFocusFollowsSelection() async throws {
   try await checkTaskNavigation(style: .row)
   try await checkTaskNavigation(style: .featured)
+  try await checkTaskNavigation(style: .row, fixedPreview: true)
   try await checkSupplementClick()
 }
 
 @MainActor
-private func checkTaskNavigation(style: WorkspaceTaskRowStyle) async throws {
+private func checkTaskNavigation(style: WorkspaceTaskRowStyle, fixedPreview: Bool = false) async throws {
   let core = try await makeSeededInMemoryCore()
   var tasks: [LorvexTask] = []
-  for number in 1...20 {
+  let count = fixedPreview ? TasksView.reviewQueuePreviewLimit : 20
+  for number in 1...count {
     tasks.append(try await core.createTask(title: "Task \(number)", notes: ""))
   }
   let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
     widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
   var activatedTaskID: LorvexTask.ID?
-  let host = NSHostingView(rootView: TaskNavigationFixture(tasks: tasks, store: store, style: style) {
+  let host = NSHostingView(rootView: TaskNavigationFixture(tasks: tasks, store: store, style: style, fixedPreview: fixedPreview) {
     activatedTaskID = $0
   })
   let window = TaskNavigationTestPanel(
@@ -83,12 +98,18 @@ private func checkTaskNavigation(style: WorkspaceTaskRowStyle) async throws {
   try await Task.sleep(for: .milliseconds(200))
   try press("\r", code: 36)
   try await Task.sleep(for: .milliseconds(120))
-  try #require(activatedTaskID == tasks[0].id)
-  try saveCapture(host, name: "\(style)-focused")
+  // The production rows write the batch selection on activation, while
+  // the arrow handler in this fixture only writes the inspector selection.
+  func activatedID() -> String? {
+    fixedPreview ? store.taskWorkspaceSelectedTaskIDs.first : activatedTaskID
+  }
+  try #require(activatedID() == tasks[0].id)
+  let captureName = fixedPreview ? "preview" : "\(style)"
+  try saveCapture(host, name: "\(captureName)-focused")
   let steps: [(key: String, code: UInt16, expected: Int)] = [
     ("\u{F701}", 125, 1), // Down
-    ("\u{F72B}", 119, 19), // End, past the initially realized rows
-    ("\u{F700}", 126, 18), // Up
+    ("\u{F72B}", 119, count - 1), // End, past the initially realized rows
+    ("\u{F700}", 126, count - 2), // Up
     ("\u{F729}", 115, 0), // Home
   ]
   for (key, code, expected) in steps {
@@ -104,10 +125,10 @@ private func checkTaskNavigation(style: WorkspaceTaskRowStyle) async throws {
       try await Task.sleep(for: .milliseconds(25))
     }
     try #require(store.selectedTaskID == tasks[expected].id, "Selection after key code \(code)")
-    if expected == 1 { try saveCapture(host, name: "\(style)-selected") }
+    if expected == 1 { try saveCapture(host, name: "\(captureName)-selected") }
     activatedTaskID = nil
     try press("\r", code: 36)
-    try #require(activatedTaskID == tasks[expected].id, "Activation after key code \(code)")
+    try #require(activatedID() == tasks[expected].id, "Activation after key code \(code)")
   }
 }
 

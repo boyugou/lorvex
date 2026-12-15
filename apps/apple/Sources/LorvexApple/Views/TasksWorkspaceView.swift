@@ -72,7 +72,7 @@ struct TasksView: View {
           .padding(.bottom, LorvexDesign.Spacing.s)
       }
 
-      if reviewingSuggestions || (!store.today.suggestions.isEmpty && store.taskWorkspaceListScopeID == nil && !store.hasActiveSearch) {
+      if reviewingSuggestions || (store.taskWorkspaceListScopeID == nil && !store.hasActiveSearch && store.todayStorage.hasSuggestions) {
         WorkspaceReviewLane {
           TaskSuggestionsEntry(store: store, reviewing: $reviewingSuggestions)
             .padding(.horizontal, LorvexDesign.Spacing.m)

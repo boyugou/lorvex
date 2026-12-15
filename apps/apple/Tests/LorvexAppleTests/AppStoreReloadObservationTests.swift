@@ -157,3 +157,50 @@ func pruningTheTaskWorkspaceSelectionNotifiesOnlyOnALoss() async throws {
   #expect(lost.fired)
   #expect(store.taskWorkspaceStorage.selectedTaskIDs == ["two"])
 }
+
+@MainActor
+@Test("A briefing change does not touch the tasks' blocked marks or time labels")
+func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
+  let (store, cleanup) = try await makeStore()
+  defer { cleanup() }
+  var snapshot = try await store.core.loadToday()
+  store.today = snapshot
+  let task = try #require(snapshot.tasks.first)
+  let mark = track { _ = store.isBlocked(task) }
+  let time = track { _ = store.todayTimeLabels }
+  let suggestions = track { _ = store.todayStorage.hasSuggestions }
+  snapshot.briefing = "A different briefing"
+  store.today = snapshot
+  #expect(!mark.fired)
+  #expect(!time.fired)
+  #expect(!suggestions.fired)
+  snapshot.blockedTaskIDs.insert(task.id)
+  store.today = snapshot
+  #expect(mark.fired)
+  #expect(store.isBlocked(task))
+  #expect(!time.fired)
+
+  var timed = task
+  timed.status = .open
+  timed.plannedDate = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2030-03-15"))
+  timed.plannedTime = 545..<610
+  snapshot.logicalDay = "2030-03-15"
+  snapshot.tasks = [timed]
+  store.today = snapshot
+  #expect(time.fired)
+  #expect(store.todayTimeLabels == [task.id: TodayCalmCopy.timeRange(start: 545, end: 610)])
+  let timedRead = track { _ = store.todayTimeLabels }
+  snapshot.tasks[0].title += " renamed"
+  store.today = snapshot
+  #expect(!timedRead.fired)
+  snapshot.logicalDay = "2030-03-16"
+  store.today = snapshot
+  #expect(timedRead.fired)
+  #expect(store.todayTimeLabels.isEmpty)
+  snapshot.logicalDay = "2030-03-15"
+  snapshot.tasks[0].status = .completed
+  store.today = snapshot
+  #expect(store.todayTimeLabels.isEmpty)
+  store.todayStorage.reset()
+  #expect(!store.isBlocked(task))
+}

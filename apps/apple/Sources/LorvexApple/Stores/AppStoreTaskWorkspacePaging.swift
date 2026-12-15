@@ -50,14 +50,39 @@ extension AppStore {
     return TaskWorkspacePage(tasks: matches, nextOffset: cursor, blockedTaskIDs: await blockedTaskIDs(in: matches))
   }
 
-  /// The first page of each section for `filter`, read concurrently.
-  func taskWorkspacePages(filter: TaskWorkspaceFilter) async throws -> TaskWorkspacePages {
-    async let open = taskWorkspacePage(status: .open, filter: filter)
-    async let deferred = taskWorkspacePage(status: .deferred, filter: filter)
-    async let scheduled = taskWorkspacePage(status: .scheduled, filter: filter)
-    async let completed = taskWorkspacePage(status: .completed, filter: filter)
-    async let cancelled = taskWorkspacePage(status: .cancelled, filter: filter)
-    async let someday = taskWorkspacePage(status: .someday, filter: filter)
+  /// Re-read expanded sections from the beginning. Each call is still
+  /// bounded by the core's 500-row limit. A priority or scheduled filter
+  /// can skip source rows, so follow the returned cursor, never a row count.
+  private func reloadedSection(
+    _ section: TaskWorkspaceSection, filter: TaskWorkspaceFilter, extraPages: Int
+  ) async throws -> TaskWorkspacePage {
+    let first = try await taskWorkspacePage(status: section, filter: filter)
+    guard extraPages > 0, first.nextOffset != nil else { return first }
+    var tasks = first.tasks
+    var blocked = first.blockedTaskIDs
+    var cursor = first.nextOffset
+    var seen = Set(tasks.map(\.id))
+    for _ in 0..<extraPages {
+      guard let offset = cursor else { break }
+      let page = try await taskWorkspacePage(status: section, filter: filter, offset: offset)
+      // A write between reads can move the same id across a page boundary.
+      tasks.append(contentsOf: page.tasks.filter { seen.insert($0.id).inserted })
+      blocked.formUnion(page.blockedTaskIDs)
+      cursor = page.nextOffset
+    }
+    return TaskWorkspacePage(tasks: tasks, nextOffset: cursor, blockedTaskIDs: blocked)
+  }
+
+  /// Read the six sections concurrently. A new filter starts at page one.
+  func taskWorkspacePages(
+    filter: TaskWorkspaceFilter, extraPages: [TaskWorkspaceSection: Int] = [:]
+  ) async throws -> TaskWorkspacePages {
+    async let open = reloadedSection(.open, filter: filter, extraPages: extraPages[.open, default: 0])
+    async let deferred = reloadedSection(.deferred, filter: filter, extraPages: extraPages[.deferred, default: 0])
+    async let scheduled = reloadedSection(.scheduled, filter: filter, extraPages: extraPages[.scheduled, default: 0])
+    async let completed = reloadedSection(.completed, filter: filter, extraPages: extraPages[.completed, default: 0])
+    async let cancelled = reloadedSection(.cancelled, filter: filter, extraPages: extraPages[.cancelled, default: 0])
+    async let someday = reloadedSection(.someday, filter: filter, extraPages: extraPages[.someday, default: 0])
     return try await TaskWorkspacePages(
       open: open, deferred: deferred, scheduled: scheduled,
       completed: completed, cancelled: cancelled, someday: someday)
@@ -103,8 +128,7 @@ struct TaskWorkspacePage: Sendable {
   var blockedTaskIDs: Set<LorvexTask.ID> = []
 }
 
-/// The first page of each of the Tasks workspace's six sections, read for one
-/// filter.
+/// The visible pages of the Tasks workspace's six sections, read for one filter.
 struct TaskWorkspacePages: Sendable {
   let open: TaskWorkspacePage
   let deferred: TaskWorkspacePage

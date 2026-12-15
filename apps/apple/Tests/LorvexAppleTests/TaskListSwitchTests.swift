@@ -47,6 +47,57 @@ struct TaskListSwitchTests {
     !store.taskWorkspaceOpenTasks.isEmpty && store.taskWorkspaceOpenTasks.allSatisfy { $0.listID == list }
   }
 
+  @Test("A refresh and Load More preserve the full list whichever read finishes first")
+  func taskPagingDuringBackgroundRefresh() async throws {
+    let (store, core, cleanUp) = try await makeStore { service in
+      let drafts = (0..<AppStore.taskWorkspacePageLimit).map {
+        TaskCreateDraft(title: "Example \($0)", listID: first)
+      }
+      _ = try await service.batchCreateTasks(drafts)
+      _ = try await service.createTask(.init(title: "Example tail", listID: first))
+    }
+    defer { cleanUp() }
+
+    for refreshFirst in [false, true] {
+      try #require(store.taskWorkspaceHasMore(status: .open))
+      let calls = CallCounter()
+      let gate = ReviewGate()
+      core.listTasksGate = {
+        if await calls.next() == 1 { await gate.hold() }
+      }
+      let held = Task {
+        if refreshFirst { await store.reloadTaskWorkspaceIfLoaded() }
+        else { await store.loadMoreTaskWorkspace(status: .open) }
+      }
+      try await waitUntilHeld(gate)
+      if refreshFirst { await store.loadMoreTaskWorkspace(status: .open) }
+      else { await store.reloadTaskWorkspaceIfLoaded() }
+      let last = store.taskWorkspaceOpenTasks.last?.id
+      if let last { store.setTaskWorkspaceSelection([last]) }
+      await gate.release()
+      await held.value
+
+      let ids = store.taskWorkspaceOpenTasks.map(\.id)
+      #expect(ids.count > AppStore.taskWorkspacePageLimit)
+      #expect(Set(ids).count == ids.count)
+      #expect(!store.taskWorkspaceHasMore(status: .open))
+      #expect(store.taskWorkspaceSelectedTaskIDs.first == last)
+
+      store.openTaskListScope(second)
+      await store.loadTaskWorkspace()
+      #expect(store.taskWorkspaceStorage.extraPages.isEmpty)
+      store.openTaskListScope(first)
+      await store.loadTaskWorkspace()
+      #expect(store.taskWorkspaceOpenTasks.count == AppStore.taskWorkspacePageLimit)
+    }
+
+    core.listTasksError = .unsupportedOperation("Injected page read failure.")
+    await store.loadMoreTaskWorkspace(status: .open)
+    #expect(store.taskWorkspaceStorage.extraPages.isEmpty)
+    #expect(store.taskWorkspaceHasMore(status: .open))
+    #expect(store.errorMessage != nil)
+  }
+
   @Test("The window keeps the current list while the next is read, then shows its header and rows together")
   func switchesOnceTheListIsRead() async throws {
     let (store, core, cleanUp) = try await makeStore()

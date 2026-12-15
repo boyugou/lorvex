@@ -157,6 +157,7 @@ extension AppStore {
     taskWorkspaceStorage.somedayNextOffset = nil
     taskWorkspaceStorage.visibleOrderedTaskIDs = nil
     taskWorkspaceStorage.hasLoaded = false
+    taskWorkspaceStorage.extraPages = [:]
     taskWorkspaceStorage.loadedQuery = nil
     taskWorkspaceStorage.loadFailureMessage = nil
     // A page append still in flight belongs to the previous scope.
@@ -235,13 +236,20 @@ extension AppStore {
     taskWorkspaceStorage.loadRequestGeneration &+= 1
     let requestGeneration = taskWorkspaceStorage.loadRequestGeneration
     let filter = taskWorkspaceLoadSignature
-    let pages = try await taskWorkspacePages(filter: filter)
+    let depth = taskWorkspaceStorage.loadedQuery == filter.text ? taskWorkspaceStorage.extraPages : [:]
+    let pages = try await taskWorkspacePages(filter: filter, extraPages: depth)
     guard filter == taskWorkspaceLoadSignature else { return }
     // A newer full load began while this one's six reads were in flight —
     // discard so an older/slower read (e.g. a background republish- or
     // CloudSync-triggered reload landing late under heavy load) cannot
     // overwrite the newer snapshot's buckets with pre-mutation rows.
     guard requestGeneration == taskWorkspaceStorage.loadRequestGeneration else { return }
+    // Load More may have been pressed during the read. Don't briefly
+    // collapse a section and prune its selection before the trailing read.
+    if taskWorkspaceStorage.loadedQuery == filter.text, depth != taskWorkspaceStorage.extraPages {
+      taskWorkspaceStorage.reloadPending = true
+      return
+    }
     installTaskWorkspacePages(pages, filter: filter, animated: true)
   }
 
@@ -268,6 +276,7 @@ extension AppStore {
     } else {
       applyBuckets()
     }
+    if taskWorkspaceStorage.loadedQuery != filter.text { taskWorkspaceStorage.extraPages = [:] }
     taskWorkspaceStorage.loadedQuery = filter.text
     taskWorkspaceStorage.openNextOffset = pages.open.nextOffset
     taskWorkspaceStorage.deferredNextOffset = pages.deferred.nextOffset
@@ -330,10 +339,14 @@ extension AppStore {
     taskWorkspaceStorage.loadingMoreStatus = status
     defer { taskWorkspaceStorage.loadingMoreStatus = nil }
 
+    let filter = taskWorkspaceLoadSignature
+    guard taskWorkspaceStorage.loadedQuery == filter.text else { return }
+    let loadGeneration = taskWorkspaceStorage.loadGeneration
+    // Record the intent before suspending so a competing full reload can
+    // satisfy it even if the append itself is superseded.
+    let previous = taskWorkspaceStorage.extraPages[status]
+    taskWorkspaceStorage.extraPages[status] = (previous ?? 0) + 1
     do {
-      let filter = taskWorkspaceLoadSignature
-      guard taskWorkspaceStorage.loadedQuery == filter.text else { return }
-      let loadGeneration = taskWorkspaceStorage.loadGeneration
       let page = try await taskWorkspacePage(
         status: status,
         filter: filter,
@@ -347,8 +360,17 @@ extension AppStore {
       else {
         return
       }
-      appendTaskWorkspacePage(page, status: status)
+      // A peer insert can shift a row across the old cursor before
+      // its notification reaches us. Rebuild the expanded section rather
+      // than handing SwiftUI two rows with the same identity.
+      if taskWorkspaceStorage.overlaps(page, in: status) {
+        try await loadTaskWorkspaceReportingFailure()
+      } else {
+        appendTaskWorkspacePage(page, status: status)
+      }
     } catch {
+      guard loadGeneration == taskWorkspaceStorage.loadGeneration else { return }
+      taskWorkspaceStorage.extraPages[status] = previous
       await presentUserFacingError(error)
     }
   }

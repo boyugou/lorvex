@@ -20,6 +20,21 @@ func taskWorkspacePriorityFindsRowsBeyondFirstPageAndClearsInsideList() async th
   #expect(!store.taskWorkspaceOpenTasks.contains { $0.id == later.id })
   #expect(store.taskWorkspaceHasMore(status: .open))
 
+  // A peer inserted a dated task before the old cursor, but the change
+  // notification has not arrived. Page two now repeats page one's last id.
+  let inserted = try await core.createTask(.init(
+    title: "Report cover", listID: list.id, priority: .p1, dueDate: Date()))
+  let oldBoundary = try #require(store.taskWorkspaceOpenTasks.last)
+  let shifted = try await store.taskWorkspacePage(
+    status: .open, filter: store.taskWorkspaceLoadSignature, offset: AppStore.taskWorkspacePageLimit)
+  try #require(shifted.tasks.first?.id == oldBoundary.id)
+  await store.loadMoreTaskWorkspace(status: .open)
+  let ids = store.taskWorkspaceOpenTasks.map(\.id)
+  #expect(ids.contains(inserted.id))
+  #expect(ids.contains(later.id))
+  #expect(Set(ids).count == ids.count)
+  #expect(ids.count == AppStore.taskWorkspacePageLimit + 2)
+
   store.taskWorkspacePriorityFilter = .p3
   #expect(!store.taskWorkspaceHasLoaded)
   #expect(!store.taskWorkspaceHasMore(status: .open))

@@ -1256,6 +1256,21 @@ and the Start and Defer buttons on Today. The offscreen
 `LORVEX_SCROLL_BENCH=1` run of `TaskScrollBenchmarks` exercises scrolling
 without a pointer. Use it as a separate baseline.
 
+### 2026-12-15 · Keep the reader’s place during refresh
+
+While scrolling All Tasks, a change to the Today briefing should leave task
+rows alone. Update the time label when a task moves and its blocked state
+when a dependency changes. The same offscreen benchmark also publishes a
+new briefing every fourth scroll step. Compare the work on those steps
+separately from ordinary scrolling. These timings measure synchronous work
+in the test window and do not measure display frame rate.
+
+In a list with more than 500 tasks, load the next page and select its last
+row. Refresh without changing the filter. Keep the expanded pages and the
+selection if the task still matches. Repeat with a new item inserted above
+the page boundary while loading more. Each task should appear once in
+its section. A different list, search, sort or priority starts at page one.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

@@ -31,27 +31,28 @@
     }
   }
 
+  enum SuggestionAlertPermission { case disabled, discreet, titles }
+
   @MainActor
   protocol SuggestionNotificationCenter {
-    func allowsTitles() async -> Bool
+    func permission() async -> SuggestionAlertPermission
     func send(_ request: UNNotificationRequest) async throws
     func withdraw(_ id: String)
   }
 
   struct SystemSuggestionCenter: SuggestionNotificationCenter {
-    func allowsTitles() async -> Bool {
+    func permission() async -> SuggestionAlertPermission {
       let settings = await UNUserNotificationCenter.current().notificationSettings()
+      guard settings.authorizationStatus == .authorized, settings.alertSetting == .enabled else { return .disabled }
       switch settings.showPreviewsSetting {
-      case .always, .whenAuthenticated: return true
-      default: return false
+      case .always, .whenAuthenticated: return .titles
+      default: return .discreet
       }
     }
 
     func send(_ request: UNNotificationRequest) async throws {
-      let center = UNUserNotificationCenter.current()
-      let settings = await center.notificationSettings()
-      guard settings.authorizationStatus == .authorized, settings.alertSetting == .enabled else { throw CancellationError() }
-      try await center.add(request)
+      try Task.checkCancellation()
+      try await UNUserNotificationCenter.current().add(request)
     }
 
     func withdraw(_ id: String) {
@@ -109,9 +110,10 @@
     /// Reconcile after *every* read and decision. Only a new arrival in
     /// the background can interrupt. Never alert for first sync or edits.
     func reconcile(_ items: [SharedSuggestionReview.Item], session: SharedSuggestionReview,
-      mode: Mode, background: Bool, now: Date = Date()
+      mode: Mode, inBackground: @MainActor () -> Bool
     ) async {
       guard mode != .off else { revoke(); return }
+      let now = Date()
       let seen = Set(items.map(\.card.reviewID))
       guard var state = inventory, state.scope == session.alertScope, state.mode == mode else {
         revoke()
@@ -131,14 +133,19 @@
         state.ticket = nil
       }
       inventory = state
-      guard background, let first = fresh.first, let expiry = first.expires else { return }
-      let grouped = fresh.count > 1 || state.ticket != nil
-      // Never ask someone to accept an invisible task, even after unlock.
-      let show = !grouped && mode == .titles ? await center.allowsTitles() : false
-      var quick = false
-      if show { quick = await session.allowsQuickAction(first) }
-      guard inventory?.scope == state.scope, inventory?.mode == mode, inventory?.seen == seen,
+      guard !Task.isCancelled, inBackground(), let first = fresh.first, let expiry = first.expires else { return }
+      let singleTitle = fresh.count == 1 && state.ticket == nil && mode == .titles
+      var eligible = false
+      if singleTitle { eligible = await session.allowsQuickAction(first) }
+
+      // Permission and preview settings must come from the same snapshot.
+      // Recheck the wake after the final suspension, before replacing a ticket.
+      let permission = await center.permission()
+      guard permission != .disabled, !Task.isCancelled, inBackground(), expiry > Date(),
+        inventory?.scope == state.scope, inventory?.mode == mode, inventory?.seen == seen,
         inventory?.ticket == state.ticket else { return }
+      let show = singleTitle && permission == .titles
+      let quick = show && eligible
       if let previous = state.ticket { center.withdraw(previous.identifier) }
       let ticket = Ticket(identifier: Category.prefix + UUID().uuidString,
         proposal: first.card.reviewID, revision: first.card.id,
@@ -152,14 +159,17 @@
       let request = UNNotificationRequest(identifier: ticket.identifier, content: content, trigger: nil)
       state.ticket = ticket
       inventory = state
-      do { try await center.send(request) }
-      catch {
+      do {
+        try await center.send(request)
+        // The system may accept a request even after the wake expires.
+        try Task.checkCancellation()
+      } catch {
         if inventory?.ticket == ticket { inventory?.ticket = nil }
       }
       if inventory?.ticket != ticket { center.withdraw(ticket.identifier) }
     }
 
-    func allowsTitles() async -> Bool { await center.allowsTitles() }
+    func allowsTitles() async -> Bool { await center.permission() == .titles }
 
     func consume(id: String, category: String, action: String, scope: String, mode: Mode,
       now: Date = Date()

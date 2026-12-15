@@ -93,7 +93,9 @@ extension MobileStore {
         if wake == nil { recoveredSuggestions = update.recovered }
         if suggestionAlertMode != .off {
           await suggestionAlerts.reconcile(update.items, session: session,
-            mode: suggestionAlertMode, background: wake?() ?? background)
+            mode: suggestionAlertMode) {
+              !self.isDataImportRunning && !DatabaseSuspension.isSuspended && (wake?() ?? background)
+            }
           guard self.sharedReview === session else { return .stale }
         }
         if update.addedTask {

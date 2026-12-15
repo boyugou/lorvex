@@ -279,7 +279,8 @@ struct TaskScrollBenchmarks {
         let travel = folded ? distance * 0.8 : distance - height
         let count = min(folded ? 9 : 100, Int(travel / CGFloat(delta)))
         try #require(count >= 3)
-        try await TaskScrollCadence().measure(scroll, name: surface.rawValue, delta: delta, steps: count)
+        let pause = !folded && ProcessInfo.processInfo.environment["LORVEX_SCROLL_RESUME"] == "1"
+        try await TaskScrollCadence().measure(scroll, name: surface.rawValue, delta: delta, steps: count, pauseMidway: pause)
         continue
       }
       let steps = folded ? 14 : Int(min(distance / CGFloat(delta), 180))

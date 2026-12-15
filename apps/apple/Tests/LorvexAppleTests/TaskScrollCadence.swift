@@ -21,7 +21,7 @@ final class TaskScrollCadence: NSObject {
 
   @objc private func tick(_ link: CADisplayLink) { advance?(link) }
 
-  func measure(_ scroll: NSScrollView, name: String, delta: Int, steps: Int) async throws {
+  func measure(_ scroll: NSScrollView, name: String, delta: Int, steps: Int, pauseMidway: Bool) async throws {
     let screen = try #require(NSScreen.main)
     let window = try #require(scroll.window)
     let clip = scroll.contentView
@@ -33,6 +33,11 @@ final class TaskScrollCadence: NSObject {
     let count = steps * 2
     var samples: [Step] = []
     samples.reserveCapacity(count)
+    // Compare starting cold, resuming on fresh rows and changing direction
+    // without stopping. Each half needs at least four distinct steps.
+    let pauses = pauseMidway && steps >= 8
+    let halfway = steps / 2
+    var resumeAt: CFTimeInterval = 0
     var warmup = 18
     var last = CACurrentMediaTime()
     defer {
@@ -56,6 +61,9 @@ final class TaskScrollCadence: NSObject {
           warmup -= 1
           return
         }
+        // Keep ticking while idle. The intentional pause must not count
+        // as one slow callback or as a sequence of cheap scroll steps.
+        guard start >= resumeAt else { return }
         let before = clip.bounds.minY
         let dy = CGFloat(samples.count < steps ? delta : -delta)
         clip.scroll(to: CGPoint(x: clip.bounds.minX, y: max(0, before + dy)))
@@ -66,6 +74,9 @@ final class TaskScrollCadence: NSObject {
           work: (end - start) * 1000, interval: (start - last) * 1000,
           budget: (link.targetTimestamp - link.timestamp) * 1000,
           overran: end > link.targetTimestamp, travel: clip.bounds.minY - before))
+        if pauses, samples.count == halfway || samples.count == steps + halfway {
+          resumeAt = end + 0.6
+        }
         if samples.count == count {
           self?.advance = nil
           timeout.cancel()
@@ -89,6 +100,17 @@ final class TaskScrollCadence: NSObject {
     let late = samples.filter { $0.interval > 1.5 * budget }.count
     let overruns = samples.filter(\.overran).count
     func ms(_ value: Double) -> String { String(format: "%.2f", value) }
+    if pauses {
+      for (phase, offset) in [("start", 0), ("resumeDown", halfway), ("reverse", steps), ("resumeUp", steps + halfway)] {
+        let group = samples[offset..<(offset + 4)]
+        let sign: CGFloat = offset < steps ? 1 : -1
+        try #require(group.allSatisfy { $0.travel * sign > 0 }, "No travel at \(phase) in \(name)")
+        let mean = group.map(\.work).reduce(0, +) / Double(group.count)
+        print("[SCROLL-START] surface=\(name) delta=\(delta) phase=\(phase)"
+          + " workMs=\(group.map { ms($0.work) }.joined(separator: ","))"
+          + " mean4=\(ms(mean)) overTarget=\(group.filter(\.overran).count)")
+      }
+    }
     print("[SCROLL-CLOCK] surface=\(name) delta=\(delta) steps=\(count) period=\(ms(budget))"
       + " mean=\(ms(average)) first4=\(ms(start.reduce(0, +) / Double(start.count))) work95=\(ms(work[count * 95 / 100]))"
       + " overTarget=\(overruns) lateCallbacks=\(late)")

@@ -7,6 +7,7 @@ struct ContentView: View {
 
   @State private var layout = MainWindowLayout()
   @State private var toolbarContext = WorkspaceToolbarContext()
+  @State private var workspaceTop: CGFloat = 0
   @State private var showSetupWizard: Bool = false
   /// Owns the event sheet and confirmations for Today and Calendar.
   @State private var eventActions = CalendarEventActions()
@@ -38,8 +39,9 @@ struct ContentView: View {
         .environment(toolbarContext)
         .background(
           WorkspaceToolbarBoundary(
-            layout: layout, selection: store.selection, searchWidths: toolbarContext.searchWidths,
+            layout: layout, selection: store.selection, toolbarContext: toolbarContext,
             currentSelection: { [weak store] in store?.selection })
+            .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY }) { workspaceTop = $0 }
             .background(
               InspectorSplitObserver(
                 layout: layout,
@@ -85,14 +87,14 @@ struct ContentView: View {
               Color.clear
             }
           }
+          .modifier(InspectorTopAlignment(workspaceTop: workspaceTop))
           .allowsHitTesting(!layout.inspectorIsLeaving)
           .accessibilityHidden(layout.inspectorIsLeaving)
           .inspectorColumnWidth(
             min: MainWindowLayoutMetrics.inspectorMinWidth,
             ideal: layout.inspectorColumnIdealWidth(
               presented: presentsInspector, showsTask: inspectorShowsTask),
-            max: inspectorShowsTask
-              ? MainWindowLayoutMetrics.taskInspectorMaxWidth : MainWindowLayoutMetrics.inspectorMaxWidth
+            max: layout.inspectorWidthLimit(showsTask: inspectorShowsTask)
           )
         }
     }
@@ -267,5 +269,19 @@ struct ContentView: View {
   private var inspectorPresented: Binding<Bool> {
     layout.inspectorPresentation(
       wanted: { store.isMainInspectorOpen }, dismiss: { store.dismissOpenInspector() })
+  }
+}
+
+/// The native split can give its inspector the whole window height with a
+/// zero top safe area after the toolbar separator attaches. Align the two
+/// panes in window coordinates, adding only the part AppKit hasn't reserved.
+/// This also leaves a hidden toolbar and standalone detail windows alone.
+private struct InspectorTopAlignment: ViewModifier {
+  let workspaceTop: CGFloat
+
+  func body(content: Content) -> some View {
+    GeometryReader { pane in
+      content.padding(.top, max(0, workspaceTop - pane.frame(in: .global).minY))
+    }
   }
 }

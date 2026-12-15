@@ -11,8 +11,8 @@ import SwiftUI
 struct WorkspaceToolbarBoundary: NSViewRepresentable {
   let layout: MainWindowLayout
   let selection: SidebarSelection
-  /// The window's search field width, which outlasts this view.
-  let searchWidths: WorkspaceSearchWidthKeeper
+  let toolbarContext: WorkspaceToolbarContext
+  private var searchWidths: WorkspaceSearchWidthKeeper { toolbarContext.searchWidths }
   /// The workspace the window shows, read live.
   let currentSelection: () -> SidebarSelection?
 
@@ -20,6 +20,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     let view = BoundaryView()
     view.layoutState = layout
     view.selection = selection
+    view.toolbarContext = toolbarContext
     view.searchWidths = searchWidths
     searchWidths.currentSelection = currentSelection
     // Built with its workspace: a search field that stays in the toolbar
@@ -29,6 +30,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
   }
   func updateNSView(_ view: BoundaryView, context: Context) {
     view.selection = selection
+    view.toolbarContext = toolbarContext
     view.searchWidths = searchWidths
     searchWidths.currentSelection = currentSelection
     view.scheduleUpdate()
@@ -36,6 +38,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
 
   final class BoundaryView: NSView {
     weak var layoutState: MainWindowLayout?
+    weak var toolbarContext: WorkspaceToolbarContext?
     private var observers: [Task<Void, Never>] = []
     var selection: SidebarSelection = .today
     private var updateScheduled = false
@@ -184,8 +187,21 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     }
 
     private func centerModeControl() {
-      guard let window, let toolbar = window.toolbar, let windowLayout = layoutState,
-        let (view, content, model) = activeMode(in: toolbar) else { return }
+      guard let window, let toolbar = window.toolbar, let windowLayout = layoutState else { return }
+      let workspace = toolbarWorkspaceRect(toolbar)
+      // The hidden sidebar leaves the traffic lights before the workspace.
+      // In a narrow split, padding for half that strip can push the entire
+      // picker into overflow. Keep room for the collapsed search and overflow
+      // buttons. Once the picker is gone only its owner can resize it.
+      let paddingLimit = max(64, (workspace.width - 280) / 2)
+      guard let (view, content, model) = activeMode(in: toolbar) else {
+        if let model = toolbarContext?.layout(for: selection), model.interactionPadding > paddingLimit {
+          model.interactionPadding = paddingLimit
+          model.navigationWidth = 0
+          scheduleRereadAfterResize()
+        }
+        return
+      }
       model.contentDidLayout = { [weak self] in self?.scheduleUpdate() }
       // Item viewers can move a hosted control without laying out its own
       // content. Observe only the toolbar item's local ancestors, never the
@@ -198,7 +214,6 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
         toolbarViewIDs.insert(ObjectIdentifier(current))
         tracked = current.superview
       }
-      let workspace = toolbarWorkspaceRect(toolbar)
       let native = view.convert(view.bounds, to: nil)
       // Reserve the leading chrome's half-width independently of the visual
       // correction. Deriving padding from that correction feeds toolbar
@@ -210,7 +225,7 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       let heldPadding = model.holdsAdoptedGeometry ? 0 : model.interactionPadding
       model.holdsAdoptedGeometry = false
       let interactionPadding = windowLayout.isSidebarVisible
-        ? LorvexDesign.Spacing.s : max(heldPadding, chromePadding)
+        ? LorvexDesign.Spacing.s : min(paddingLimit, max(heldPadding, chromePadding))
       var resized = false
       if model.interactionPadding != interactionPadding {
         model.interactionPadding = interactionPadding

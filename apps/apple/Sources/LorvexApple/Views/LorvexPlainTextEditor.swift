@@ -244,6 +244,21 @@ private final class PlainTextView: NSTextView {
     if window.makeFirstResponder(self) {
       setSelectedRange(NSRange(location: string.utf16.count, length: 0))
       scrollRangeToVisible(selectedRange())
+      revealInsertionPoint()
+    }
+  }
+
+  // AppKit scrolls the text inside its editor. For a growing editor, the
+  // containing page also needs to reveal the new line after SwiftUI sizes it.
+  func revealInsertionPoint() {
+    guard window?.firstResponder === self, enclosingScrollView?.enclosingScrollView != nil else { return }
+    Task { @MainActor [weak self] in
+      guard let self, let window = self.window, window.firstResponder === self,
+        let editor = self.enclosingScrollView, selectedRange().length == 0 else { return }
+      window.contentView?.layoutSubtreeIfNeeded()
+      guard selectedRange().location == string.utf16.count else { return }
+      let end = NSRect(x: bounds.minX, y: max(0, bounds.maxY - 40), width: 1, height: 40)
+      editor.scrollToVisible(editor.convert(end, from: self))
     }
   }
 
@@ -304,6 +319,9 @@ private struct PlainTextNSEditor: NSViewRepresentable {
     textView.isVerticallyResizable = true
     textView.isHorizontallyResizable = false
     textView.autoresizingMask = [.width]
+    // The surrounding surface owns both insets. Match the placeholder's
+    // leading edge instead of moving the first character in by another 5 pt.
+    textView.textContainer?.lineFragmentPadding = 0
     textView.textContainer?.widthTracksTextView = true
     // Plain prose: don't let smart quotes / dashes rewrite what the user typed.
     textView.isAutomaticQuoteSubstitutionEnabled = false
@@ -473,7 +491,9 @@ private struct PlainTextNSEditor: NSViewRepresentable {
 
     func textDidChange(_ notification: Notification) {
       guard let textView = notification.object as? PlainTextView else { return }
+      let previousHeight = reportedContentHeight
       textSettled(in: textView)
+      if !isAdopting, reportedContentHeight > previousHeight { textView.revealInsertionPoint() }
     }
   }
 }

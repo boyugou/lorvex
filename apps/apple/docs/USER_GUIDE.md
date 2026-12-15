@@ -4049,10 +4049,15 @@ The **Review** workspace opens on today's review, one page per day:
   again to clear it.
 - **Tomorrow** shows the next day while you review today. All-day events
   come first. Timed work and meetings follow in clock order, with untimed
-  tasks at the end. On Mac, this preview appears when tomorrow has plans. Expand it to see more than three rows.
+  tasks at the end. On Mac, the preview shows up to three rows. Expand it
+  to see the rest. **Nothing planned yet** means the next day is clear.
 - Under **Note** on iPhone and iPad, tap **+ Wins**, **+ Blockers**, or
   **+ Learnings** to start writing in that section. Sections you fill in stay
-  visible when you return. On Mac, expand **Wins, blockers, learnings** in the editor.
+  visible when you return.
+- On Mac, select **+ Wins**, **+ Blockers**, or **+ Learnings** under
+  **Reflection** to write in that section. Select the same heading again
+  to fold it away. Your writing stays in the entry. Select **Done** to read
+  the entry or **Edit** to keep writing.
 
 On iPhone and iPad, tap the date at the top of **Review → Day** to choose
 **Yesterday** or another of the previous seven dates. You can start an entry

@@ -17,6 +17,110 @@ struct DailyReviewJournalTests {
     return nil
   }
 
+  @Test("Typing, autosave and opening more prompts keep the journal line in place", arguments: [690, 980])
+  func writingPosition(width: Int) async throws {
+    let store = AppStore(core: try makeInMemoryCore(), widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
+    await store.refresh()
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: store.selectedReviewDate))
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: CGFloat(width), height: 636),
+      styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let editor = try #require(note(in: host))
+    let original = editor.convert(editor.bounds, to: host)
+    #expect(editor.textContainer?.lineFragmentPadding == 0)
+    func checkPosition() {
+      host.layoutSubtreeIfNeeded()
+      #expect(note(in: host) === editor)
+      let current = editor.convert(editor.bounds, to: host)
+      #expect(abs(current.minX - original.minX) < 1)
+      #expect(abs(current.minY - original.minY) < 1)
+      #expect(abs(current.width - original.width) < 1)
+    }
+
+    editor.insertText("A quiet morning.", replacementRange: NSRange(location: 0, length: 0))
+    checkPosition()
+    await store.flushDailyReviewDraftIfNeeded()
+    checkPosition()
+    store.dailyReviewBlockersDraft = "Waiting for a sketch."
+    checkPosition()
+    #expect(note(in: host, prompt: ReviewCalmCopy.blockersPrompt) != nil)
+    #expect(note(in: host, prompt: ReviewCalmCopy.winsPrompt) == nil)
+    #expect(note(in: host, prompt: ReviewCalmCopy.learningsPrompt) == nil)
+    store.dailyReviewWinsDraft = "A good start."
+    store.dailyReviewLearningsDraft = "Keep the morning free."
+    checkPosition()
+  }
+
+  @Test("A prompt opens ready to type and folding it preserves the entry",
+    .enabled(if: ProcessInfo.processInfo.environment["LORVEX_JOURNAL_CLICKS"] == "1"),
+    arguments: [380, 760])
+  func optionalPromptPress(height: Int) async throws {
+    let core = try makeInMemoryCore()
+    let store = AppStore(core: core, widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
+    await store.refresh()
+    let day = store.selectedReviewDate
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day)
+      .environment(\.layoutDirection, .leftToRight))
+    let panel = NSPanel(contentRect: NSRect(x: -20000, y: -20000, width: 970, height: CGFloat(height)),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    panel.contentView = host
+    defer { panel.orderOut(nil); panel.contentView = nil }
+    try #require(!NSScreen.screens.contains { $0.frame.intersects(panel.frame) })
+    panel.orderBack(nil)
+    try await Task.sleep(for: .milliseconds(240))
+    let summary = try #require(note(in: host))
+    let initial = summary.convert(summary.bounds, to: host)
+    func click() async throws {
+      // The first prompt's leading glyph moves up when the new field
+      // scrolls into view. Its location is independent of label length.
+      let area = summary.convert(summary.bounds, to: host)
+      let point = host.convert(NSPoint(x: area.minX + 15, y: area.maxY + 43), to: nil)
+      for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+        let event = try #require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+          timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+          eventNumber: 1, clickCount: 1, pressure: 1))
+        panel.sendEvent(event)
+      }
+      try await Task.sleep(for: .milliseconds(160))
+    }
+    try await click()
+    let field = try #require(note(in: host, prompt: ReviewCalmCopy.winsPrompt))
+    #expect(panel.firstResponder === field)
+    #expect(field.convert(field.bounds, to: host).maxY <= host.bounds.maxY + 1)
+    if height == 760 {
+      #expect(summary.convert(summary.bounds, to: host) == initial)
+    }
+    #expect(note(in: host, prompt: ReviewCalmCopy.blockersPrompt) == nil)
+    let line = "画完了第一张草图 ✍️"
+    field.insertText(line, replacementRange: NSRange(location: 0, length: 0))
+    try await click()
+    #expect(note(in: host, prompt: ReviewCalmCopy.winsPrompt) == nil)
+    await store.flushDailyReviewDraftIfNeeded()
+    #expect(try await core.loadDailyReview(date: day)?.wins == line)
+    try await click()
+    let reopened = try #require(note(in: host, prompt: ReviewCalmCopy.winsPrompt))
+    #expect(panel.firstResponder === reopened)
+    #expect(reopened.string == line)
+    #expect(reopened.selectedRange() == NSRange(location: line.utf16.count, length: 0))
+
+    // The editor grows with its text. The surrounding page owns the scroll.
+    panel.firstResponder?.insertText(String(repeating: "\nAnother line.", count: 35))
+    try await Task.sleep(for: .milliseconds(180))
+    panel.firstResponder?.insertText("\nOne more.")
+    try await Task.sleep(for: .milliseconds(180))
+    let atEnd = reopened.convert(reopened.bounds, to: host)
+    #expect(atEnd.maxY <= host.bounds.maxY + 1)
+
+    let middle = (reopened.string as NSString).length - 60
+    try #require(middle > 0)
+    reopened.setSelectedRange(NSRange(location: middle, length: 0))
+    panel.firstResponder?.insertText("An earlier thought.\n")
+    try await Task.sleep(for: .milliseconds(180))
+    #expect(abs(reopened.convert(reopened.bounds, to: host).minY - atEnd.minY) < 1)
+  }
+
   @Test("Leaving a day while undoing an in-flight autosave keeps the cleared text")
   func leavingDuringAutosavePreservesUndo() async throws {
     let core = StubCoreService(preview: try makeInMemoryCore())

@@ -282,7 +282,7 @@ public struct MobileStoreMemoryView: View {
         localized: "memory.batch.select_memory", defaultValue: "Select memory",
         table: "Localizable", bundle: MobileL10n.bundle)
     ) {
-      MobileMemoryCatalogRow(entry: entry)
+      MobileMemoryCatalogRow(entry: entry, query: searchQuery)
     }
   }
 

@@ -12,15 +12,14 @@ struct MemoryComposerCard: View {
   /// Dismiss only the composer whose contents were saved and cleared.
   var onSaved: (() -> Void)? = nil
 
-  /// The content draft, for the editor made while the composer held draft
-  /// `generation`. The editor of an earlier draft is refused: it may still hold
-  /// input for a moment after the composer moved on.
-  private func contentBinding(generation: Int) -> Binding<String> {
+  /// Old field editors can deliver a final write after the user switches
+  /// notes. Reject it for both the key and the body.
+  private func draftBinding(_ field: ReferenceWritableKeyPath<AppStore, String>, generation: Int) -> Binding<String> {
     Binding(
-      get: { store.memoryContentDraft },
+      get: { store[keyPath: field] },
       set: { newValue in
         guard store.memoryDraftGeneration == generation else { return }
-        store.memoryContentDraft = newValue
+        store[keyPath: field] = newValue
       })
   }
 
@@ -32,44 +31,51 @@ struct MemoryComposerCard: View {
         } else {
           Label(
             String(localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle),
-            systemImage: "sparkles"
+            systemImage: "square.and.pencil"
           )
-          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .font(LorvexDesign.Typography.sectionHeader)
           .accessibilityIdentifier("memory.composer.title")
         }
 
-        fieldLabel(String(localized: "memory.field.key", defaultValue: "Key", table: "Localizable", bundle: LorvexL10n.bundle))
+        let keyLabel = String(localized: "memory.field.key", defaultValue: "Key", table: "Localizable", bundle: LorvexL10n.bundle)
+        fieldLabel(keyLabel)
         TextField(
           String(
             localized: "memory.field.key.example", defaultValue: "e.g. coffee order",
             table: "Localizable",
             bundle: LorvexL10n.bundle),
-          text: $store.memoryKeyDraft
+          text: draftBinding(\.memoryKeyDraft, generation: store.memoryDraftGeneration)
         )
         .textFieldStyle(.plain)
         .font(LorvexDesign.Typography.primaryEmphasis)
+        .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
+        .id(store.memoryDraftGeneration)
+        .accessibilityLabel(keyLabel)
         .accessibilityIdentifier("memory.field.key")
 
-        fieldLabel(String(
+        let contentLabel = String(
           localized: "memory.composer.content_label", defaultValue: "Content",
           table: "Localizable",
-          bundle: LorvexL10n.bundle))
+          bundle: LorvexL10n.bundle)
+        fieldLabel(contentLabel)
         LorvexPlainTextEditor(
-          text: contentBinding(generation: store.memoryDraftGeneration),
+          text: draftBinding(\.memoryContentDraft, generation: store.memoryDraftGeneration),
           documentID: store.memoryDraftGeneration,
           placeholder: String(
             localized: "memory.field.content",
             defaultValue: "What should the assistant remember?",
             table: "Localizable",
             bundle: LorvexL10n.bundle),
-          minHeight: 60,
+          minHeight: 48,
           maxHeight: 96,
-          fontSize: 13
+          fontSize: 14,
+          growsWithContent: true
         )
+        .lorvexInsetPanel(padding: LorvexDesign.Spacing.xs)
+        .accessibilityLabel(contentLabel)
         .accessibilityIdentifier("memory.field.content")
 
-        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+        HStack(spacing: LorvexDesign.Spacing.m) {
           // A visible reason for the disabled Save: both fields are required, and
           // placeholders alone left it unclear which one was still missing.
           if showsSaveRequirementHint {
@@ -87,12 +93,15 @@ struct MemoryComposerCard: View {
             .accessibilityIdentifier("memory.save.requirement")
           }
           Spacer(minLength: 0)
-          if let cancelCreate, store.memoryEditingKey == nil {
+          if store.memoryEditingKey != nil {
+            Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) {
+              store.cancelEditingMemory()
+            }
+            .accessibilityIdentifier("memory.edit.cancel")
+          } else if let cancelCreate {
             Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) {
               cancelCreate()
             }
-            .buttonStyle(.link)
-            .controlSize(.small)
             .accessibilityIdentifier("memory.create.cancel")
           }
           Button {
@@ -100,16 +109,17 @@ struct MemoryComposerCard: View {
               await store.saveMemoryDraft(onDraftCleared: onSaved)
             }
           } label: {
-            Label(
+            Text(
               store.memoryEditingKey == nil
                 ? String(localized: "common.create", defaultValue: "Create", table: "Localizable", bundle: LorvexL10n.bundle)
-                : String(localized: "memory.composer.update", defaultValue: "Update", table: "Localizable", bundle: LorvexL10n.bundle),
-              systemImage: "brain")
+                : String(localized: "memory.composer.update", defaultValue: "Update", table: "Localizable", bundle: LorvexL10n.bundle))
           }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(LorvexWorkButtonStyle())
           .disabled(!store.canSaveMemoryDraft)
           .accessibilityIdentifier("memory.save")
         }
+        .buttonStyle(.borderless)
+        .padding(.top, LorvexDesign.Spacing.xs)
       }
     }
   }
@@ -120,13 +130,12 @@ struct MemoryComposerCard: View {
       .foregroundStyle(.secondary)
   }
 
-  /// Names the active edit plainly and offers a one-click exit back to the empty
-  /// create state, so editing the shared composer is never a silent hijack.
+  /// Keep the original name in view even as the key changes.
   private func editingBanner(_ key: String) -> some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
-      Image(systemName: "pencil.circle")
+      Image(systemName: "pencil")
         .symbolRenderingMode(.hierarchical)
-        .foregroundStyle(LorvexDesign.Palette.warning)
+        .foregroundStyle(.secondary)
         .accessibilityHidden(true)
       Text(
         String(
@@ -139,22 +148,9 @@ struct MemoryComposerCard: View {
           MemoryEntry.displayTitle(forKey: key)
         )
       )
-      .font(LorvexDesign.Typography.secondaryText)
+      .font(LorvexDesign.Typography.sectionHeader)
       .lineLimit(1)
-
-      Spacer(minLength: LorvexDesign.Spacing.m)
-
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) {
-        store.cancelEditingMemory()
-      }
-      .buttonStyle(.link)
-      .controlSize(.small)
-      .accessibilityIdentifier("memory.edit.cancel")
     }
-    .padding(.horizontal, LorvexDesign.Spacing.s)
-    .padding(.vertical, LorvexDesign.Spacing.xs)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(LorvexDesign.Palette.warning.opacity(0.10), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
     .accessibilityIdentifier("memory.edit.banner")
   }
 
@@ -162,17 +158,17 @@ struct MemoryComposerCard: View {
   /// saveable — so the disabled Save button shows a reason rather than appearing
   /// broken.
   private var showsSaveRequirementHint: Bool {
-    guard !store.canSaveMemoryDraft else { return false }
+    guard !store.isSavingMemory else { return false }
     let key = store.memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     let content = store.memoryContentDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-    return !key.isEmpty || !content.isEmpty
+    return key.isEmpty != content.isEmpty
   }
 }
 
 /// An elevated surface for the memory composer. Routes through the shared
 /// `.lorvexCard()` chrome so the composer matches every other card in the app
 /// (`Palette.card` surface, `Radius.card` corners, the card shadow). The entry
-/// list renders as native `List` rows rather than cards.
+/// list itself has no cards.
 struct MemoryCard<Content: View>: View {
   @ViewBuilder var content: Content
 

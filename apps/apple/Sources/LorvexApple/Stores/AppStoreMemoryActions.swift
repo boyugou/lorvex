@@ -34,12 +34,12 @@ extension AppStore {
       || memoryContentDraft != (memoryStorage.originalEntry?.content ?? "")
   }
 
-  /// A key + content are both required, and not mid-save. Trimmed so a
-  /// whitespace-only draft can't be saved.
+  /// Opening a note and looking at it must not bump its timestamp. A
+  /// change to either field can be saved once both have meaningful text.
   var canSaveMemoryDraft: Bool {
     !memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && !memoryContentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      && !isSavingMemory
+      && !isSavingMemory && hasUnsavedMemoryChanges
   }
 
   func loadMemory() async {

@@ -1295,6 +1295,27 @@ selection if the task still matches. Repeat with a new item inserted above
 the page boundary while loading more. Each task should appear once in
 its section. A different list, search, sort or priority starts at page one.
 
+### 2026-12-15 · Finding and editing a memory
+
+The original Mac list ran across the window. Each date took a line of its
+own and looked like part of the note. Give the title, note and editor a
+common reading width. Reserve the date’s place for Edit and Delete on
+hover. Keep the title, excerpt and row height still under the pointer.
+
+In the first 1320 × 780 capture the subtitle’s unconstrained height pushed
+the header and part of the sidebar behind the toolbar. Bound the subtitle
+to three lines. At 1000 × 680 the orange editing strip read as a warning
+and put Cancel far from Update. Keep the original name above the fields,
+mark its row and put both controls under the text. Update becomes available
+when the name or content changes.
+
+Run the Mac tour with `-uiPreviewBehindDesktop -uiPreviewMemoryOnly`.
+Inspect the list, a search that matches beyond 4096 characters and the
+editor. Repeat in dark appearance and Simplified Chinese. The excerpt and
+VoiceOver label should explain the match in its original spelling. On
+iPhone and iPad, check the same query in the Memory catalog. Clear the
+search and verify that the start of the note returns.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

@@ -5,7 +5,7 @@ import SwiftUI
 
 /// One memory entry as a native macOS list row: the entry's title
 /// (``MemoryEntry/displayTitle``), the remembered content, and a last-updated
-/// footer. It carries no leading glyph: every entry is the same kind of note,
+/// date. It carries no leading glyph: every entry is the same kind of note,
 /// so a glyph would repeat on each row what the page title already says. Edit
 /// and Delete appear on hover and in the row's context menu, and the whole row
 /// taps to edit. With the keyboard, the row takes a focus stop: Return or Space
@@ -15,26 +15,35 @@ import SwiftUI
 /// day it was last updated as its value.
 struct MemoryEntryRow: View {
   let entry: MemoryEntry
+  var query = ""
+  var isEditing = false
   let edit: () -> Void
   let delete: () -> Void
 
   @State private var isHovering = false
 
   var body: some View {
-    let excerpt = MarkdownNote(String(entry.content.prefix(4_096))).excerpt
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+    let match = entry.contentMatch(for: query)
+    let excerpt = match?.text ?? MarkdownNote(String(entry.content.prefix(4_096))).excerpt
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       headerLine
       if !excerpt.isEmpty {
-        Text(userContent: excerpt)
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
+        (match.map { Text($0.attributedExcerpt) } ?? Text(userContent: excerpt))
+          .font(LorvexDesign.Typography.primaryText)
+          .foregroundStyle(.primary.opacity(0.78))
+          .lineSpacing(LorvexDesign.Spacing.xxs)
           .lineLimit(2)
           .frame(maxWidth: .infinity, alignment: .leading)
           .textSelection(.enabled)
       }
-      footerLine
     }
-    .padding(.vertical, LorvexDesign.Spacing.xs)
+    .padding(LorvexDesign.Spacing.m)
+    .background {
+      MemoryHoverLayer(isHovering: $isHovering) { hovering in
+        RoundedRectangle(cornerRadius: LorvexDesign.Radius.m)
+          .fill(isEditing ? Color.accentColor.opacity(0.10) : Color.primary.opacity(hovering ? 0.045 : 0))
+      }
+    }
     .contentShape(Rectangle())
     .onTapGesture(perform: edit)
     .lorvexKeyboardActivation(edit)
@@ -51,6 +60,7 @@ struct MemoryEntryRow: View {
     // "Edit, Edit, Edit".
     .help(String(localized: "memory.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle))
     .accessibilityAddTraits(.isButton)
+    .accessibilityAddTraits(isEditing ? .isSelected : [])
     .accessibilityIdentifier("memory.row.\(entry.key)")
     .accessibilityAction { edit() }
     .accessibilityAction(
@@ -61,25 +71,21 @@ struct MemoryEntryRow: View {
 
   private var headerLine: some View {
     HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-      Text(entry.displayTitle)
-        .font(LorvexDesign.Typography.primaryEmphasis)
-        .lineLimit(1)
+      Text(userContent: entry.displayTitle)
+        .font(LorvexDesign.Typography.sectionHeader)
+        .lineLimit(2)
       Spacer(minLength: LorvexDesign.Spacing.s)
-    }
-  }
-
-  private var footerLine: some View {
-    HStack(spacing: LorvexDesign.Spacing.m) {
-      Text(Self.formattedDay(entry.updatedAt))
-        .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(.secondary)
-
-      Spacer(minLength: 0)
-
-      // Edit / Delete reveal on hover; every action is also in the context menu.
-      if isHovering {
-        hoverActions
-          .transition(.opacity)
+      let date = spokenUpdatedDay
+      MemoryHoverLayer(isHovering: $isHovering) { isHovering in
+        Text(date)
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .frame(minWidth: 52, minHeight: 20, alignment: .trailing)
+          .opacity(isHovering ? 0 : 1)
+          .overlay(alignment: .trailing) {
+            if isHovering { hoverActions }
+          }
       }
     }
   }
@@ -118,10 +124,10 @@ struct MemoryEntryRow: View {
       action: delete)
   }
 
-  /// The day the entry was last updated, as the footer shows it.
+  /// The day the entry was last updated, as the row shows it.
   var spokenUpdatedDay: String { Self.formattedDay(entry.updatedAt) }
 
-  /// A readable absolute day (e.g. "May 22, 2026") for the row footer. Memory
+  /// A readable absolute day (e.g. "May 22, 2026") for the row. Memory
   /// timestamps arrive as ISO 8601 with or without fractional seconds (the MCP
   /// host writes `.000Z`-style values), so both forms parse; an unparseable
   /// string falls back to the raw text.
@@ -133,4 +139,13 @@ struct MemoryEntryRow: View {
     }
     return date.formatted(date: .abbreviated, time: .omitted)
   }
+}
+
+/// Moving between notes only updates the tint and the date slot. In
+/// particular, it doesn't parse Markdown or search a long entry again.
+private struct MemoryHoverLayer<Content: View>: View {
+  @Binding var isHovering: Bool
+  @ViewBuilder let content: (Bool) -> Content
+
+  var body: some View { content(isHovering) }
 }

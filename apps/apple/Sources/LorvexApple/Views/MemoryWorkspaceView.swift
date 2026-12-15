@@ -19,12 +19,12 @@ struct MemoryWorkspaceView: View {
   var body: some View {
     VStack(spacing: 0) {
       header
-      Divider()
       if showsComposer {
         composerRegion
       }
       entriesArea
     }
+    .background(LorvexDesign.Palette.card)
     .navigationTitle(String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle))
     .toolbar {
       // Leading edge: the window's search field holds the trailing one.
@@ -106,19 +106,26 @@ struct MemoryWorkspaceView: View {
   // MARK: - Header
 
   private var header: some View {
-    WorkspaceDashboardHeaderChrome {
-      WorkspaceHeaderIdentity(
-        title: String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle),
-        subtitle: String(
+    MemoryReadingLane {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+        Text(String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle))
+          .font(.system(.largeTitle, design: .serif).weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
+          .accessibilityIdentifier("memory.header.identity")
+        Text(String(
           localized: "memory.workspace.subtitle",
           defaultValue: "What the assistant remembers about you. You can add or edit entries too.",
           table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        icon: SidebarSelection.memory.systemImage,
-        accessibilityIdentifier: "memory.header.identity",
-        subtitleAccessibilityIdentifier: "memory.header.subtitle"
-      )
+          bundle: LorvexL10n.bundle))
+          .font(LorvexDesign.Typography.primaryText)
+          .foregroundStyle(.secondary)
+          .lineLimit(3)
+          .accessibilityIdentifier("memory.header.subtitle")
+      }
+      .padding(.vertical, LorvexDesign.Spacing.l)
+      .padding(.horizontal, LorvexDesign.Spacing.m)
     }
+    .padding(.horizontal, LorvexDesign.Spacing.l)
   }
 
   // MARK: - Composer
@@ -129,7 +136,7 @@ struct MemoryWorkspaceView: View {
   /// so editing always has a visible target and consecutive adds flow without
   /// scrolling.
   private var composerRegion: some View {
-    WorkspaceDashboardLane {
+    MemoryReadingLane {
       MemoryComposerCard(
         store: store,
         cancelCreate: {
@@ -140,7 +147,6 @@ struct MemoryWorkspaceView: View {
       )
     }
     .padding(.horizontal, LorvexDesign.Spacing.l)
-    .padding(.top, LorvexDesign.Spacing.m)
     .padding(.bottom, LorvexDesign.Spacing.s)
   }
 
@@ -150,7 +156,7 @@ struct MemoryWorkspaceView: View {
   private var entriesArea: some View {
     let entries = store.filteredMemoryEntries
     if store.memory == nil {
-      WorkspaceDashboardLane {
+      MemoryReadingLane {
         LorvexSkeletonRows(count: 3)
           .padding(.horizontal, LorvexDesign.Spacing.l)
           .padding(.vertical, LorvexDesign.Spacing.s)
@@ -196,29 +202,34 @@ struct MemoryWorkspaceView: View {
 
   private func entriesList(_ entries: [MemoryEntry]) -> some View {
     let order = entries.map(\.id)
+    let query = store.trimmedSearchText
+    let editingKey = store.memoryEditingKey
     return LorvexScrollView {
-      WorkspaceDashboardLane {
+      MemoryReadingLane {
         LazyVStack(alignment: .leading, spacing: 0) {
           ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-            if index > 0 {
-              Divider()
-            }
             MemoryEntryRow(
               entry: entry,
+              query: query,
+              isEditing: entry.key == editingKey,
               edit: { openComposer(for: entry) },
               delete: { entryPendingDeletion = entry }
             )
             .lorvexArrowKeyFocus(
               id: entry.id, order: order, focus: $focusedEntryID
             )
-            .padding(.vertical, LorvexDesign.Spacing.xs)
+            .overlay(alignment: .top) {
+              if index > 0 || editingKey == nil {
+                Divider().padding(.horizontal, LorvexDesign.Spacing.m)
+              }
+            }
           }
         }
       }
       // Padded outside the lane, like the header's chrome, so the rows start
       // under the header's title at every window width.
       .padding(.horizontal, LorvexDesign.Spacing.l)
-      .padding(.vertical, LorvexDesign.Spacing.s)
+      .padding(.bottom, LorvexDesign.Spacing.l)
     }
     .accessibilityIdentifier("memory.list")
   }
@@ -228,5 +239,17 @@ struct MemoryWorkspaceView: View {
       || isComposerPresented
       || !store.memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       || !store.memoryContentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+}
+
+/// A note reads as prose, so give it the same measure in the heading,
+/// open editor and scrolling list, even on a full-width desktop.
+private struct MemoryReadingLane<Content: View>: View {
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    content()
+      .frame(maxWidth: 720, alignment: .leading)
+      .frame(maxWidth: .infinity)
   }
 }

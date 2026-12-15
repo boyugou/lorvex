@@ -36,3 +36,18 @@ extension MemoryEntry {
     "iphone": "iPhone", "macos": "macOS", "watchos": "watchOS",
   ]
 }
+
+extension MemoryEntry {
+  /// Show the first query term the name doesn't explain, including matches
+  /// beyond the short preview. Use the same folding and Markdown handling as
+  /// task search. The editor always keeps the original, unabridged content.
+  public func contentMatch(for query: String) -> LorvexTaskSearchMatch? {
+    for term in query.split(whereSeparator: \.isWhitespace).map(String.init)
+    where !key.containsSearchTerm(term) {
+      if let match = LorvexTaskSearchMatch.excerpt(of: term, in: content, field: .assistantContext) {
+        return match
+      }
+    }
+    return nil
+  }
+}

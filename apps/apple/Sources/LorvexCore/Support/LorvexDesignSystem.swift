@@ -30,6 +30,9 @@ extension LorvexDesign {
       public static let accent: Color = .accentColor
     #endif
 
+    /// A match on an already-emphasized title. Keep the title's own ink.
+    public static let searchHighlight = Color.yellow.opacity(0.26)
+
     // MARK: Task time-state
 
     /// Past due — demands attention.

@@ -253,7 +253,8 @@ struct LorvexTaskSearchMatchTests {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "Sources/LorvexApple/Views/TasksTableWorkspaceView.swift"),
       encoding: .utf8)
-    #expect(source.contains("let searchQuery = store.trimmedSearchText"))
+    #expect(source.contains("let searchQuery = store.taskWorkspaceResultQuery ?? \"\""))
+    #expect(source.contains("Text(taskTitle: task.title, matching: searchQuery)"))
     #expect(
       source.contains(
         "task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit)"))

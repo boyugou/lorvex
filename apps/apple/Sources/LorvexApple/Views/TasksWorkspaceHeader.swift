@@ -1,32 +1,128 @@
 import LorvexCore
 import SwiftUI
 
-/// The Tasks workspace header: the Tasks symbol and "All Tasks", or, scoped to
-/// a list, that list's own icon (in its color) and name, over one line saying
-/// what the rows are — the active search and priority filter, else the list's
-/// description, else the All Tasks caption.
-///
-/// It carries no counts. Every section below badges its own, so a digest here
-/// could only repeat them, and for a paged section it would count just the rows
-/// loaded so far. View options and the selection-actions menu ride in the
-/// window toolbar (`TasksView`).
+/// A search keeps the same header height as the list it narrows. Only
+/// count rows belonging to the current query, including folded matches.
+struct TaskSearchCount: Equatable {
+  let count: Int
+  let hasMore: Bool
+
+  @MainActor
+  init?(_ store: AppStore) {
+    guard store.hasActiveSearch, store.taskWorkspaceHasLoaded,
+      store.taskWorkspaceResultQuery == store.trimmedSearchText else { return nil }
+    // Deferred and hidden-until sections can share a task.
+    count = Set(store.taskWorkspaceGroups.joined().lazy.map(\.id)).count
+    hasMore = TaskWorkspaceSection.allCases.contains { store.taskWorkspaceHasMore(status: $0) }
+  }
+
+  var label: String { count.formatted() + (hasMore ? "+" : "") }
+}
+
 struct TasksWorkspaceHeader: View {
+  let store: AppStore
   let title: String
   let subtitle: String
   let icon: String
-  /// The scoped list's color for its symbol icon; nil keeps the accent tint.
   let iconTint: Color?
 
   var body: some View {
     WorkspacePlanHeaderChrome {
-      WorkspaceHeaderIdentity(
-        title: title,
-        subtitle: subtitle,
-        icon: icon,
-        accessibilityIdentifier: "tasks.header.identity"
-      )
-      .tint(iconTint)
+      if let priority = store.taskWorkspacePriorityFilter {
+        // Measure the full row together. A label that fits the button
+        // alone can still push the title outside the workspace margins.
+        ViewThatFits(in: .horizontal) {
+          filteredHeader(priority, showsTitle: true)
+          filteredHeader(priority, showsTitle: false)
+        }
+      } else {
+        identity
+      }
     }
+  }
+
+  private var identity: some View {
+    WorkspaceHeaderIdentity(
+      title: title,
+      subtitle: subtitle,
+      icon: icon,
+      accessibilityIdentifier: "tasks.header.identity"
+    ) {
+      if store.hasActiveSearch, store.taskWorkspaceLoadFailureMessage == nil {
+        searchSummary
+      }
+    }
+    .tint(iconTint)
+  }
+
+  private func filteredHeader(_ priority: LorvexTask.Priority, showsTitle: Bool) -> some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      identity
+      Spacer(minLength: 0)
+      removeFilter(priority, showsTitle: showsTitle)
+    }
+  }
+
+  private var searchSummary: some View {
+    let count = TaskSearchCount(store)
+    let results = String(localized: "common.search_results", defaultValue: "Search Results",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+    let query = store.trimmedSearchText
+    return HStack(spacing: LorvexDesign.Spacing.s) {
+      Image(systemName: "chevron.forward")
+        .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+        .foregroundStyle(.tertiary)
+        .accessibilityHidden(true)
+      ViewThatFits(in: .horizontal) {
+        Text(results).lineLimit(1)
+        Image(systemName: "magnifyingglass").accessibilityLabel(results)
+      }
+      if let count {
+        Text(verbatim: count.label)
+          .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
+          .monospacedDigit()
+          .padding(.horizontal, LorvexDesign.Spacing.sm)
+          .padding(.vertical, LorvexDesign.Spacing.xxs)
+          .background(.quaternary, in: Capsule())
+          .fixedSize()
+      }
+    }
+    .font(LorvexDesign.Typography.primaryText)
+    .foregroundStyle(.secondary)
+    .help(query)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(results)
+    .accessibilityValue(count?.label ?? String(
+      format: String(localized: "tasks.header.searching", defaultValue: "Searching “%@”",
+        table: "Localizable", bundle: LorvexL10n.bundle), query))
+  }
+
+  private func filterLabel(_ priority: LorvexTask.Priority, showsTitle: Bool) -> some View {
+    HStack(spacing: LorvexDesign.Spacing.sm) {
+      Image(systemName: priority.prioritySymbolName).foregroundStyle(priority.priorityTint)
+      if showsTitle { Text(priority.localizedPhrase).lineLimit(1) }
+      Image(systemName: "xmark").imageScale(.small).foregroundStyle(.secondary)
+    }
+  }
+
+  private func removeFilter(_ priority: LorvexTask.Priority, showsTitle: Bool) -> some View {
+    let clear = String(localized: "tasks.empty.show_all_priorities", defaultValue: "Show All Priorities",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+    return Button {
+      store.taskWorkspacePriorityFilter = nil
+    } label: {
+      filterLabel(priority, showsTitle: showsTitle)
+      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .frame(height: 24)
+      .background(.quaternary, in: Capsule())
+      .contentShape(Capsule())
+    }
+    .buttonStyle(.plain)
+    .help(lorvexPairLabel(priority.localizedPhrase, clear))
+    .accessibilityLabel(clear)
+    .accessibilityValue(priority.localizedPhrase)
+    .accessibilityIdentifier("tasks.header.clearPriority")
   }
 }
 

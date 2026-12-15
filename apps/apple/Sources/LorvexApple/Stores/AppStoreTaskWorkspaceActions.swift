@@ -14,6 +14,9 @@ extension AppStore {
     taskWorkspaceStorage.loadFailureMessage
   }
 
+  /// The rows may still represent the previous query during the typing debounce.
+  var taskWorkspaceResultQuery: String? { taskWorkspaceStorage.loadedQuery }
+
   var taskWorkspaceOpenTasks: [LorvexTask] {
     taskWorkspaceStorage.openTasks
   }
@@ -237,7 +240,20 @@ extension AppStore {
     let requestGeneration = taskWorkspaceStorage.loadRequestGeneration
     let filter = taskWorkspaceLoadSignature
     let depth = taskWorkspaceStorage.loadedQuery == filter.text ? taskWorkspaceStorage.extraPages : [:]
-    let pages = try await taskWorkspacePages(filter: filter, extraPages: depth)
+    let pages: TaskWorkspacePages
+    do {
+      pages = try await taskWorkspacePages(filter: filter, extraPages: depth)
+    } catch {
+      guard filter == taskWorkspaceLoadSignature,
+        requestGeneration == taskWorkspaceStorage.loadRequestGeneration else { return }
+      // A failed refresh can keep its rows. A failed *different* search
+      // must offer a retry instead of presenting unrelated results.
+      if taskWorkspaceStorage.hasLoaded, taskWorkspaceResultQuery != filter.text {
+        clearTaskWorkspaceBuckets()
+        pruneTaskWorkspaceSelection()
+      }
+      throw error
+    }
     guard filter == taskWorkspaceLoadSignature else { return }
     // A newer full load began while this one's six reads were in flight —
     // discard so an older/slower read (e.g. a background republish- or
@@ -436,13 +452,13 @@ extension AppStore {
     }
   }
 
+  var taskWorkspaceGroups: [[LorvexTask]] {
+    [taskWorkspaceOpenTasks, taskWorkspaceDeferredTasks, taskWorkspaceScheduledTasks,
+      taskWorkspaceCompletedTasks, taskWorkspaceCancelledTasks, taskWorkspaceSomedayTasks]
+  }
+
   var taskWorkspaceAllTasks: [LorvexTask] {
-    taskWorkspaceStorage.openTasks
-      + taskWorkspaceStorage.deferredTasks
-      + taskWorkspaceStorage.scheduledTasks
-      + taskWorkspaceStorage.completedTasks
-      + taskWorkspaceStorage.cancelledTasks
-      + taskWorkspaceStorage.somedayTasks
+    Array(taskWorkspaceGroups.joined())
   }
 
   private func pruneTaskWorkspaceSelection() {

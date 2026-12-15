@@ -179,10 +179,14 @@ struct TaskScrollBenchmarks {
     await store.refresh()
     let list = try #require(store.orderedLists.first)
     let now = Date()
-    enum Surface: String { case list, lazyReference, preview, expanded, scheduled }
+    enum Surface: String { case list, search, lazyReference, preview, expanded, scheduled }
     let checkMotion = ProcessInfo.processInfo.environment["LORVEX_SCROLL_MOTION"] == "1"
     let datesOnly = ProcessInfo.processInfo.environment["LORVEX_SCROLL_DATES"] == "1"
-    let runs: [(Surface, Int, Int, Bool)] = checkMotion ? [
+    let searching = ProcessInfo.processInfo.environment["LORVEX_SCROLL_SEARCH"] == "1"
+    let runs: [(Surface, Int, Int, Bool)] = searching ? [
+      (.list, 120, 28, false), (.search, 120, 28, false),
+      (.search, 120, 108, false), (.list, 120, 108, false),
+    ] : checkMotion ? [
       (.preview, 120, 26, false), (.expanded, 120, 28, false), (.expanded, 120, 108, false),
     ] : datesOnly ? [
       (.scheduled, 120, 28, false), (.scheduled, 120, 108, false), (.scheduled, 120, 108, true),
@@ -213,7 +217,11 @@ struct TaskScrollBenchmarks {
         store.today = snapshot
       }
       // Compare the same folded page with and without estimated row heights.
-      let preview = surface != .list
+      if searching {
+        store.searchText = surface == .search ? "Review 核对" : ""
+        store.taskWorkspaceStorage.loadedQuery = store.trimmedSearchText
+      }
+      let preview = surface != .list && surface != .search
       let folded = surface == .preview || surface == .lazyReference
       let limit = preview ? TasksView.reviewQueuePreviewLimit : tasks.count
       let expanded = ScrollFoldState(expanded: surface == .expanded || scheduled)

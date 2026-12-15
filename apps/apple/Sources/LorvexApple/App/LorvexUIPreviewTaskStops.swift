@@ -91,7 +91,13 @@
       if !usesEmptyStore {
         // A search whose matches sit in the notes: the rows quote the text
         // around the word under each title that lacks it.
-        store.searchText = "team"
+        // A localized seed needs a term from its own titles or notes.
+        let arguments = CommandLine.arguments
+        if let flag = arguments.firstIndex(of: "-uiPreviewTaskSearch"), flag + 1 < arguments.count {
+          store.searchText = arguments[flag + 1]
+        } else {
+          store.searchText = "team"
+        }
         try? await Task.sleep(for: .seconds(2.5))
         await emitStop("tasks-search")
         store.searchText = ""

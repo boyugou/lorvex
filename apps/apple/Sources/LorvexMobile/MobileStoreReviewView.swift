@@ -177,7 +177,7 @@ public struct MobileStoreReviewView: View {
             }
           }
           .pickerStyle(.segmented)
-          .frame(maxWidth: 280)
+          .mobilePeriodWidth(MobileReviewMode.allCases.count, maximum: 280)
           .accessibilityIdentifier("review.mode.picker")
         }
       }

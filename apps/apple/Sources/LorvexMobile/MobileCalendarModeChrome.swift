@@ -32,7 +32,7 @@ struct MobileCalendarToolbar: ToolbarContent {
       // A segmented control in the toolbar keeps the titles it was created
       // with, so it is rebuilt whenever the grid's day count renames a segment.
       .id(gridDayCount)
-      .frame(maxWidth: 300)
+      .mobilePeriodWidth(MobileCalendarPresentationMode.allCases.count, maximum: 300)
       .accessibilityIdentifier("mobileCalendar.presentationToggle")
     }
     #if os(iOS)

@@ -178,6 +178,66 @@ final class ReviewRatingTests: XCTestCase {
     }
   }
 
+  @MainActor func testSwitchJournalFieldsWhileWritingALongNote() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    launchReview(app)
+    let summary = app.textFields["review.daily.summary"]
+    XCTAssertTrue(summary.waitForExistence(timeout: 12))
+    let unused = ["wins", "blockers"].filter { !app.textFields["review.daily.\($0)"].exists }
+    summary.tap()
+    let intro = String(UUID().uuidString.prefix(6))
+    app.typeText(intro + String(repeating: "\nOne line.", count: 10))
+    let menu = app.buttons["review.daily.fieldMenu"]
+    XCTAssertTrue(menu.waitForExistence(timeout: 5))
+    captureWithKeyboard("Long entry with keyboard")
+    menu.tap()
+    let learnings = app.buttons["review.daily.jump.learnings"]
+    XCTAssertTrue(learnings.waitForExistence(timeout: 4), app.debugDescription)
+    captureWithKeyboard("Prompt menu")
+    learnings.tap()
+    let field = app.textFields["review.daily.learnings"]
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    let answer = String(UUID().uuidString.prefix(6))
+    app.typeText(answer)
+    expectJournalText(field, contains: answer)
+    XCTAssertTrue(app.keyboards.firstMatch.exists)
+    XCTAssertTrue(field.isHittable)
+    captureWithKeyboard("Writing below a long entry")
+    menu.tap()
+    app.buttons["review.daily.jump.summary"].tap()
+    let secondNote = String(UUID().uuidString.prefix(6))
+    app.typeText(secondNote)
+    expectJournalText(summary, contains: secondNote)
+    menu.tap()
+    app.buttons["review.daily.jump.learnings"].tap()
+    let secondAnswer = String(UUID().uuidString.prefix(6))
+    app.typeText(secondAnswer)
+    expectJournalText(field, contains: secondAnswer)
+    app.buttons["review.daily.keyboardDone"].tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+    launchReview(app)
+    expectJournalText(summary, contains: intro)
+    expectJournalText(summary, contains: secondNote)
+    expectJournalText(field, contains: answer)
+    expectJournalText(field, contains: secondAnswer)
+    for name in unused { XCTAssertFalse(app.textFields["review.daily.\(name)"].exists) }
+  }
+
+  @MainActor private func captureWithKeyboard(_ name: String) {
+    // The menu and keyboard can be hosted outside the app window.
+    let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    attachment.name = name
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  @MainActor private func expectJournalText(_ field: XCUIElement, contains text: String) {
+    let predicate = NSPredicate(format: "exists == true AND value CONTAINS %@", text)
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: field)], timeout: 6), .completed)
+  }
+
   @MainActor func testFinishMultilineJournalWithoutLeavingReview() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

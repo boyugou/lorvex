@@ -50,6 +50,16 @@ extension AppStore {
     return true
   }
 
+  /// Takes note of the main window's sidebar showing or hiding in `layout`.
+  /// On a screen without room for the sidebar beside the inspector, a sidebar
+  /// the person brings back closes the inspector the way they close it
+  /// themselves: it slides out showing its subject, which stays selected
+  /// until it is out.
+  func mainSidebarVisibilityDidChange(in layout: MainWindowLayout) {
+    guard layout.sidebarVisibilityDidChange(inspectorOpen: isMainInspectorOpen) else { return }
+    closeOpenInspector()
+  }
+
   /// Gives up a close the person asked for once the selection gives the main
   /// window's inspector another subject: that subject is theirs, and the
   /// inspector opens on it once its slide out is over. The selection's

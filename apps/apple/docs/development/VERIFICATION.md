@@ -355,6 +355,24 @@ Launch arguments go in
 quick look at the first few stops (`today`, `today-suggestion`, `today-event`
 open the tour).
 
+A still capture cannot show what the inspector draws while it slides out.
+`script/ui_slide_capture_macos.sh <outdir> <scenario> [light|dark]` makes the
+`--ui-preview` window open and close its inspector four times, and takes a
+burst of six window captures around each close. Each close comes at a
+different delay after its burst starts, so the four bursts sample different
+points of the slide; one capture takes long enough that a burst holds only a
+few frames of it. The scenarios are `close` (a task closed as Escape closes
+it), `close-habit`, `sidebar` (on a display simulated as too narrow for three
+columns, the sidebar shown again takes the inspector's place) and `workspace`
+(Habits picked in the sidebar with a task open). Read each round's frames in
+order: while the inspector's column narrows it should show its subject. Two
+more scenarios, `enter-calendar` and `enter-reviews`, pick the workspace from
+Today with nothing open, for what the toolbar and header draw as it arrives;
+the first round is the workspace's first visit, the later ones are returns.
+`LORVEX_SLIDE_APP` runs another build, such as a copy kept from before a
+change, so the two can be compared. The window comes to the front without
+activating, so run it when nobody is using the Mac.
+
 Popovers cannot be toured, and `ImageRenderer` draws a placeholder glyph for
 AppKit-backed views. `script/widget_gallery_macos.sh <outdir>` renders the Mac
 widgets offscreen in light and dark.

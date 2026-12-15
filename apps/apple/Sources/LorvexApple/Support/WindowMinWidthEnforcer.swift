@@ -62,11 +62,21 @@ struct WindowMinWidthEnforcer: NSViewRepresentable {
     init(
       store: AppStore,
       layout: MainWindowLayout,
-      screenWidth: @escaping @MainActor (NSWindow) -> CGFloat? = { $0.screen?.visibleFrame.width }
+      screenWidth: @escaping @MainActor (NSWindow) -> CGFloat? = Coordinator.visibleScreenWidth(of:)
     ) {
       self.store = store
       self.layout = layout
       self.screenWidth = screenWidth
+    }
+
+    /// The visible width of `window`'s screen. A DEBUG preview run that
+    /// simulates a narrower display (``LorvexUIPreview/simulatedScreenWidth``)
+    /// reports that width instead.
+    static func visibleScreenWidth(of window: NSWindow) -> CGFloat? {
+      #if DEBUG
+        if let simulated = LorvexUIPreview.simulatedScreenWidth { return simulated }
+      #endif
+      return window.screen?.visibleFrame.width
     }
 
     /// The content-width floor for the columns on screen.

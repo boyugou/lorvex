@@ -81,20 +81,6 @@
       return URL(fileURLWithPath: arguments[index + 1])
     }
 
-    /// `-uiPreviewWindowSize <width>x<height>` sizes the tour's main window, in
-    /// points, instead of the default 1440 x 900 (never larger than the roomiest
-    /// display). `1000x600`, the main window's minimum content size, captures
-    /// the smallest layout a person can resize the window to.
-    static var tourWindowSize: NSSize? {
-      let arguments = CommandLine.arguments
-      guard let index = arguments.firstIndex(of: "-uiPreviewWindowSize"),
-        index + 1 < arguments.count
-      else { return nil }
-      let parts = arguments[index + 1].split(separator: "x").compactMap { Double($0) }
-      guard parts.count == 2, parts.allSatisfy({ $0 > 0 }) else { return nil }
-      return NSSize(width: parts[0], height: parts[1])
-    }
-
     /// How long a stop waits to be acknowledged before it gives up on the
     /// driver and advances anyway.
     private static let captureAckTimeout = Duration.seconds(30)
@@ -120,18 +106,19 @@
     @MainActor
     static func runTourIfRequested(store: AppStore, settings: AppSettingsStore) {
       guard toursWorkspaces else { return }
+      emit("LORVEX_UI_PREVIEW_START")
       Task { @MainActor in
         try? await Task.sleep(for: .seconds(2))
+        simulatedScreenWidth = screenLimit(CommandLine.arguments)
         let window = makeTourWindow(store: store, settings: settings)
         if CommandLine.arguments.contains("-uiPreviewResponse") {
           window.order(.below, relativeTo: 0)
           await previewResponse(window: window, store: store)
           exit(0)
         }
-        window.orderFrontRegardless()
-        try? await Task.sleep(for: .seconds(3))
+        await settleTourWindow(window)
         emit("LORVEX_UI_PREVIEW_WINDOW=\(window.windowNumber)")
-        for selection in SidebarSelection.allCases {
+        for selection in SidebarSelection.allCases where includesWorkspace(selection) {
           if selection == .reviews { store.mainReviewMode = .weekly }
           store.selection = selection
           store.selectedTaskID = nil
@@ -196,6 +183,10 @@
             store.selectedHabitID = nil
           }
         }
+        if CommandLine.arguments.contains("-uiPreviewCalendarOnly") {
+          emit("LORVEX_UI_PREVIEW_TOUR_DONE")
+          exit(0)
+        }
         // Settings is its own window, and its view reads the category it
         // opens on once, from the preview defaults: each category gets a
         // fresh window, announced before its stop so the driver shoots it.
@@ -203,7 +194,7 @@
         for category in SettingsCategory.allCases {
           previewDefaults.set(category.rawValue, forKey: settingsCategoryKey)
           let settingsWindow = makeSettingsWindow(store: store, settings: settings, beside: window)
-          settingsWindow.orderFrontRegardless()
+          settingsWindow.showForTour()
           try? await Task.sleep(for: .seconds(2.5))
           emit("LORVEX_UI_PREVIEW_WINDOW=\(settingsWindow.windowNumber)")
           await emitStop("settings-\(category.rawValue)")
@@ -219,7 +210,7 @@
         ] {
           previewDefaults.set(scope.rawValue, forKey: "menubar.scope")
           let panel = makeMenuBarPanelWindow(store: store, typed: typed, beside: window)
-          panel.orderFrontRegardless()
+          panel.showForTour()
           try? await Task.sleep(for: .seconds(2.5))
           emit("LORVEX_UI_PREVIEW_WINDOW=\(panel.windowNumber)")
           await emitStop(stop)
@@ -231,7 +222,7 @@
         let quickCaptureModel = QuickCaptureModel(store: store)
         quickCaptureModel.text = Self.tourCaptureLine(in: store)
         let quickCapture = makeQuickCaptureWindow(model: quickCaptureModel, store: store, beside: window)
-        quickCapture.orderFrontRegardless()
+        quickCapture.showForTour()
         try? await Task.sleep(for: .seconds(2.5))
         emit("LORVEX_UI_PREVIEW_WINDOW=\(quickCapture.windowNumber)")
         await emitStop("quick-capture")
@@ -240,7 +231,7 @@
         // to, announced like the other windows of its own.
         if let list = Self.tourList(in: store) {
           let listWindow = makeDetachedListWindow(store: store, listID: list.id, beside: window)
-          listWindow.orderFrontRegardless()
+          listWindow.showForTour()
           try? await Task.sleep(for: .seconds(2.5))
           emit("LORVEX_UI_PREVIEW_WINDOW=\(listWindow.windowNumber)")
           await emitStop("list-window")
@@ -259,7 +250,7 @@
           ("palette-habits", "review"), ("palette-capture", Self.tourCaptureLine(in: store)),
         ] {
           let palette = makeCommandPaletteWindow(store: store, query: query, beside: window)
-          palette.orderFrontRegardless()
+          palette.showForTour()
           try? await Task.sleep(for: .seconds(2.5))
           emit("LORVEX_UI_PREVIEW_WINDOW=\(palette.windowNumber)")
           await emitStop(stop)
@@ -275,7 +266,7 @@
         if let waiting = store.selectedTask, !waiting.dependsOn.isEmpty {
           for field in ["doOn", "due", "estimate", "repeat", "reminders", "tags", "dependencies"] {
             let editor = makeTaskEditorWindow(store: store, task: waiting, field: field, beside: window)
-            editor.orderFrontRegardless()
+            editor.showForTour()
             try? await Task.sleep(for: .seconds(2))
             emit("LORVEX_UI_PREVIEW_WINDOW=\(editor.windowNumber)")
             await emitStop("task-editor-\(field)")
@@ -300,7 +291,7 @@
           if let habit = store.orderedHabits.first(where: { $0.id == seeded.id }) {
             for field in ["repeat", "reminder", "goal"] {
               let editor = makeHabitEditorWindow(store: store, habit: habit, field: field, beside: window)
-              editor.orderFrontRegardless()
+              editor.showForTour()
               try? await Task.sleep(for: .seconds(2))
               emit("LORVEX_UI_PREVIEW_WINDOW=\(editor.windowNumber)")
               await emitStop("habit-editor-\(field)")
@@ -330,7 +321,7 @@
         }
         for (stop, sheet) in sheetStops {
           let sheetWindow = makeSheetWindow(sheet, beside: window)
-          sheetWindow.orderFrontRegardless()
+          sheetWindow.showForTour()
           try? await Task.sleep(for: .seconds(2))
           emit("LORVEX_UI_PREVIEW_WINDOW=\(sheetWindow.windowNumber)")
           await emitStop(stop)
@@ -342,7 +333,7 @@
         writtenModel.text = "Renew the passport"
         await writtenModel.submit()
         let written = makeQuickCaptureWindow(model: writtenModel, store: store, beside: window)
-        written.orderFrontRegardless()
+        written.showForTour()
         try? await Task.sleep(for: .seconds(2))
         emit("LORVEX_UI_PREVIEW_WINDOW=\(written.windowNumber)")
         await emitStop("quick-capture-done")
@@ -351,7 +342,7 @@
         let wizardState = SetupWizardState()
         let wizard = makeSetupWizardWindow(
           store: store, settings: settings, state: wizardState, beside: window)
-        wizard.orderFrontRegardless()
+        wizard.showForTour()
         try? await Task.sleep(for: .seconds(2))
         emit("LORVEX_UI_PREVIEW_WINDOW=\(wizard.windowNumber)")
         for step in SetupWizardStep.allCases {
@@ -388,7 +379,7 @@
         .max { $0.width * $0.height < $1.width * $1.height }
         ?? NSRect(origin: .zero, size: preferred)
       let size = NSSize(
-        width: min(preferred.width, screen.width),
+        width: min(preferred.width, screen.width, simulatedScreenWidth ?? screen.width),
         height: min(preferred.height, screen.height))
       return NSRect(
         origin: NSPoint(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2), size: size)
@@ -409,7 +400,7 @@
       window.titleVisibility = .hidden
       window.titlebarAppearsTransparent = true
       window.isReleasedWhenClosed = false
-      window.contentMinSize = LorvexWindowID.main.minimumContentSize
+      window.contentMinSize.height = LorvexWindowID.main.minimumContentSize.height
       window.toolbarStyle = .unified
       let hostingView = NSHostingView(
         rootView: LorvexMainWindowView(store: store, settings: settings, openMainWindow: {}).lorvexClockLocale()
@@ -732,6 +723,7 @@
     /// driver says it is done shooting — or until ``captureAckTimeout`` passes
     /// when no driver is listening.
     static func emitStop(_ name: String) async {
+      await logTourSize(name)
       emit("LORVEX_UI_PREVIEW_STOP=\(name)")
       await MacAccessibilityDump.dump(stop: name)
       guard let directory = captureAckDirectory else {

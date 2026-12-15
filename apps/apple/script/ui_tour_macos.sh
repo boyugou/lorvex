@@ -35,7 +35,13 @@
 # terminal that runs this script to be trusted for Accessibility; otherwise
 # each stop logs one `AXDUMP SKIPPED` line. `-uiPreviewWindowSize 1000x600`
 # sizes the main window in points (default 1440x900, never larger than the
-# roomiest display); 1000x600 is the smallest window a person can resize to.
+# roomiest display). 1000x600 is the two-column content minimum on a wide
+# Mac. The toolbar adds to the height. Opening an inspector can grow a window
+# to 1320 points wide. Each LORVEX_UI_PREVIEW_SIZE line reports the main
+# window frame, usable layout and live minimum at that stop.
+# -uiPreviewBehindDesktop keeps the tour behind the desktop during capture.
+# -uiPreviewScreenWidth 900 simulates the width policy of a portrait Mac.
+# -uiPreviewCalendarOnly limits a run to Calendar and its detail stops.
 # LORVEX_TOUR_LAST_STOP=<stop> ends the tour once that stop is captured, for a
 # quick look at the first few stops while working on one surface: the tour
 # opens on today, today-suggestion and today-event.
@@ -158,21 +164,24 @@ mkfifo "$FIFO"
   -uiPreviewAppearance "$APPEARANCE" -uiPreviewAckDir "$ACK" -lorvexPreviewNow "${LORVEX_PREVIEW_NOW:-11:20}" \
   ${LORVEX_TOUR_EXTRA_ARGS:-} >"$FIFO" 2>>"$LOG" &
 APP_PID=$!
+echo "Tour launched pid=$APP_PID" >> "$LOG"
 trap 'kill "$APP_PID" 2>/dev/null; rm -f "$FIFO"; rm -rf "$ACK"' EXIT
 exec 3< "$FIFO"
 WIN=""
 STOP="launch"
 tour_done=false
+capture_failed=false
 while IFS= read -r -t 120 line <&3; do
   echo "$line" >> "$LOG"
   case "$line" in
     LORVEX_UI_PREVIEW_WINDOW=*) WIN="${line#*=}"; echo "window=$WIN" ;;
     LORVEX_UI_PREVIEW_STOP=*)
       STOP="${line#*=}"
-      if [[ -n "$WIN" && "$WIN" != "-1" ]]; then
-        capture_settled "$WIN" "$OUT/$STOP-$APPEARANCE.png" && echo "captured $STOP"
+      if [[ -z "$WIN" || "$WIN" == "-1" ]] || ! capture_settled "$WIN" "$OUT/$STOP-$APPEARANCE.png"; then
+        echo "Missing capture for $STOP (window=$WIN)" | tee -a "$LOG" >&2
+        capture_failed=true
       else
-        echo "no window for $STOP"
+        echo "captured $STOP"
       fi
       : > "$ACK/$STOP.ack"
       if [[ -n "${LORVEX_TOUR_LAST_STOP:-}" && "$STOP" == "$LORVEX_TOUR_LAST_STOP" ]]; then
@@ -186,18 +195,26 @@ done
 # A run that went quiet with the app still alive is stuck somewhere: keep its
 # main-thread stack, which is the only evidence once the process is killed.
 if [[ "$tour_done" != true ]] && kill -0 "$APP_PID" 2>/dev/null; then
+  echo "Preview still alive after 120 seconds without a marker at $STOP" >> "$LOG"
   STUCK="$OUT/tour-$APPEARANCE-stuck.txt"
   sample "$APP_PID" 3 -file "$STUCK" >/dev/null 2>&1 \
     && echo "the app was alive but silent; its stack is in $STUCK" >&2
 fi
 kill "$APP_PID" 2>/dev/null
 wait "$APP_PID" 2>/dev/null
+app_status=$?
+trap - EXIT
 exec 3<&-
 rm -f "$FIFO"
 rm -rf "$ACK"
 
 if [[ "$tour_done" != true ]]; then
-  echo "Tour ended after $STOP without a completion marker. See $LOG" >&2
+  echo "Tour ended after $STOP without a completion marker (exit=$app_status). See $LOG" | tee -a "$LOG" >&2
+  exit 1
+fi
+
+if [[ "$capture_failed" == true ]]; then
+  echo "Incomplete tour. See $LOG" >&2
   exit 1
 fi
 

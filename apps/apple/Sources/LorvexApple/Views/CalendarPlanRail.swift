@@ -15,6 +15,7 @@ struct CalendarPlanRail: View {
   @Bindable var store: AppStore
   let openTask: (LorvexTask) -> Void
   var isVisible = true
+  var belowGrid = false
 
   @State private var searchText = ""
   @FocusState private var searchFocused: Bool
@@ -23,11 +24,17 @@ struct CalendarPlanRail: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      header
-      Divider()
-      if store.calendarUnplannedTasks?.isEmpty != true || !searchText.isEmpty || searchFocused {
-        searchField
+      let controls = belowGrid ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+      controls {
+        header
+        if !belowGrid { Divider() }
+        if store.calendarUnplannedTasks?.isEmpty != true || !searchText.isEmpty || searchFocused {
+          searchField
+            .frame(maxWidth: belowGrid ? 256 : .infinity)
+        }
       }
+      .background(belowGrid ? AnyShapeStyle(.bar) : AnyShapeStyle(.clear))
+      if belowGrid { Divider() }
       if store.calendarStorage.unplanned.readFailed {
         Button(String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable",
           bundle: LorvexL10n.bundle)) { Task { await store.reloadCalendarUnplannedTasksIfShown() } }
@@ -79,13 +86,14 @@ struct CalendarPlanRail: View {
             .font(LorvexDesign.Typography.primaryEmphasis)
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
-          Spacer(minLength: LorvexDesign.Spacing.s)
+          if !belowGrid { Spacer(minLength: LorvexDesign.Spacing.s) }
           if store.calendarUnplannedTotal > 0 {
             Text(store.calendarUnplannedTotal.formatted(.number.locale(LorvexClockFormat.displayLocale)))
               .font(LorvexDesign.Typography.secondaryText)
               .foregroundStyle(.secondary)
               .accessibilityIdentifier("calendar.planRail.count")
           }
+          if belowGrid { Spacer(minLength: 0) }
         }
       }
     }
@@ -117,7 +125,7 @@ struct CalendarPlanRail: View {
     .padding(.vertical, LorvexDesign.Spacing.s)
     .background(.quaternary, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
     .padding(.horizontal, LorvexDesign.Spacing.m)
-    .padding(.top, LorvexDesign.Spacing.s)
+    .padding(.top, belowGrid ? 0 : LorvexDesign.Spacing.s)
   }
 
   private func list(_ tasks: [LorvexTask]) -> some View {

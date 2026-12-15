@@ -10,7 +10,9 @@ struct LorvexMainWindowView: View {
   var body: some View {
     ContentView(store: store, settings: settings)
       .tint(.accentColor)
-      .lorvexMinimumWindowSize(.main)
+      // ContentView owns the live width. A second fixed width here
+      // overrules the screen cap and the hidden sidebar's narrower floor.
+      .frame(minHeight: LorvexWindowID.main.minimumContentSize.height)
       .lorvexMainWindowLifecycle(store, openMainWindow: openMainWindow)
       // App-lifetime, not per-window: the store retains these observers so they
       // keep running after this window closes (the menu-bar extra keeps the app

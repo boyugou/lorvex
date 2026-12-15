@@ -205,8 +205,11 @@ struct ContentView: View {
 
   /// The window's minimum content width: the sum of the visible columns,
   /// capped at the screen's width, as ``MainWindowLayout`` defines it.
-  private var minimumWindowWidth: CGFloat {
-    layout.minimumContentWidth(inspectorOpen: presentsInspector)
+  /// Before attachment the screen is unknown. Applying the uncapped
+  /// floor even once can widen a restored window beyond its display.
+  private var minimumWindowWidth: CGFloat? {
+    guard layout.screenWidth != nil else { return nil }
+    return layout.minimumContentWidth(inspectorOpen: presentsInspector)
   }
 
   /// Whether the split view shows the inspector: what the selection asks

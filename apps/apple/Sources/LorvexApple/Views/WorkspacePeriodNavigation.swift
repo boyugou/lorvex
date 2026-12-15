@@ -7,7 +7,10 @@ enum WorkspacePeriodNavigationMetrics {
   }
 
   static func showsDateText(available: CGFloat?) -> Bool {
-    width(available: available) >= 192
+    // The arrows, return action and chevron use about 115 points.
+    // At 192 a Chinese week already loses the middle of its range.
+    // Switch by space alone so stepping between dates stays stable.
+    width(available: available) >= 244
   }
 }
 

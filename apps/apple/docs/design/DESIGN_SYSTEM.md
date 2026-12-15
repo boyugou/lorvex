@@ -1198,6 +1198,31 @@ for visible detail during an explicit close. Compare the native column
 widths in `navigationRemovesTheInspectorInOneStep` with
 `LORVEX_TEST_WORKSPACE_TOOLBAR=1`.
 
+### 2026-12-15 · A tall Mac window
+
+- A 900 pt display simulation opened at 1000 pt. The outer scene repeated
+  the two-column width even when the split had already lowered its floor.
+  Let the split own the width once the display is known. Fit an oversized
+  window when moving to a narrower display. Keep the height and the existing
+  policy for replacing the sidebar with an inspector.
+- With the window at 900 pt, two side panels left only about 42 pt per day
+  in Week. Put Unplanned Tasks below the grid when space is tight, leaving
+  about 88 pt per day. Keep its count by its title, put search on the same
+  line, and point the toolbar symbol to the actual edge. Leave at least
+  400 pt for Calendar. In a wider workspace or a short detached window the
+  list stays on the side. Day can use the side sooner than Week or Month.
+- At 840 pt the Chinese week label lost its middle. Move the complete
+  period below the title earlier, at a fixed threshold for the controls.
+  Stepping between weeks must never change which layout is used.
+
+From `apps/apple`, run `script/ui_tour_macos.sh light .build/portrait` with
+`LORVEX_TOUR_EXTRA_ARGS="-uiPreviewBehindDesktop -uiPreviewCalendarOnly -uiPreviewWindowSize 900x1100 -uiPreviewScreenWidth 900"`.
+Compare `calendar-rail`, `calendar-rail-event` and `calendar-rail-restored`.
+Repeat in dark appearance at 840 pt with `-lorvexSeedStressData -AppleLanguages (zh-Hans)`.
+Use 1180 × 720 without a screen override for the side placement. Check the
+logged frame separately from the layout rect. On the development Mac the
+600 pt content floor included another 52 pt of toolbar in the window frame.
+
 ### 2026-12-15 · Scrolling past the pointer on Mac
 
 In All Tasks, a stationary pointer crosses rows while the list scrolls.

@@ -142,10 +142,10 @@ RULES = [
     # --- macOSTaskWorkspaceIsOneFlatListOnTwoColumns ---
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'struct TaskOpenRows: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'struct TaskFoldSection: View'),
-    # The rows are children of WorkspaceReviewList's lazy stack, not of a stack
-    # of their own, so a long list builds only the rows on screen; the fold's
-    # identifier sits on its fold row, since a modifier on the rows would
-    # reach every row.
+    # Only the capped, folded preview can premeasure rows. Long lists stay
+    # flat so even an expanded section has just one lazy stack.
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'fixedPreview: usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift'), 'visibleOpenTasks.prefix(Self.reviewQueuePreviewLimit)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'VStack('),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'accessibilityIdentifier: accessibilityIdentifier'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'WorkspaceTaskSectionHeader('),

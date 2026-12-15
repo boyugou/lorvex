@@ -24,10 +24,8 @@ struct TasksInitialLoadingState: View {
 /// quick-add field. They carry no header: the field above them already says
 /// this is the list being worked, and a title would only add an indent level.
 ///
-/// The body emits the rows themselves rather than a stack holding them, so in
-/// ``WorkspaceReviewList``'s lazy stack each row is a lazy child of its own
-/// and a long list builds only the rows on screen. The gap above the rows is a
-/// child of its own for the same reason.
+/// Emit individual rows so the parent can measure the capped preview
+/// immediately and load long lists a row at a time.
 struct TaskOpenRows: View {
   let tasks: [LorvexTask]
   @Bindable var store: AppStore

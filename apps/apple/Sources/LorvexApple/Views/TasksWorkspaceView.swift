@@ -97,7 +97,10 @@ struct TasksView: View {
             selection: taskSelection
           )
         } else {
-          WorkspaceReviewList(taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace)) {
+          WorkspaceReviewList(
+            taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
+            fixedPreview: usesReviewQueuePreview && !showOpenBacklog && !showLater && !showHistory
+          ) {
             TaskOpenRows(
               tasks: visibleReviewQueueTasks,
               store: store,

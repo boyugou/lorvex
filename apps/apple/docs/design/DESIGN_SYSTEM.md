@@ -1295,6 +1295,22 @@ selection if the task still matches. Repeat with a new item inserted above
 the page boundary while loading more. Each task should appear once in
 its section. A different list, search, sort or priority starts at page one.
 
+### 2026-12-15 · The first scroll in All Tasks on Mac
+
+The unfiltered overview shows up to ten open tasks followed by the
+Backlog, Later and History controls. Measure this short page when it
+opens so the scroll thumb keeps its size as the last rows come into view.
+Keep the same container when a section opens. Create its rows on demand.
+Single lists, filters and searches can start with hundreds of open tasks
+and still need on-demand layout from the first row.
+
+Use a short window and a mix of one- and two-line titles. Scroll to History
+and back, then expand Backlog and use End, Up, Home and Return. The task
+that opens should match the focused row even across the section boundary.
+Compare the preview and expanded runs of `TaskScrollBenchmarks` and check
+initial layout cost alongside scroll times. Only the collapsed preview
+has a known height throughout the first pass.
+
 ### 2026-12-15 · Finding and editing a memory
 
 The original Mac list ran across the window. Each date took a line of its

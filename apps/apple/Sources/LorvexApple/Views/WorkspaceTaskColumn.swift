@@ -256,14 +256,24 @@ struct WorkspaceTaskColumn<Content: View>: View {
 struct WorkspaceReviewList<Content: View>: View {
   var bottomPadding: CGFloat = LorvexDesign.Spacing.l
   var taskNavigation: WorkspaceTaskArrowKeyNavigation? = nil
+  /// The All Tasks preview has at most ten open tasks and three fold
+  /// headers while folded. Measure them together so the scroll thumb is
+  /// stable. Keep the scroll container when switching to a long list.
+  var fixedPreview = false
   @ViewBuilder let content: () -> Content
 
   var body: some View {
     ScrollViewReader { proxy in
       LorvexScrollView {
         WorkspaceTaskColumn {
-          LazyVStack(alignment: .leading, spacing: 0) {
-            content()
+          Group {
+            if fixedPreview {
+              VStack(alignment: .leading, spacing: 0) { content() }
+                .transition(.identity)
+            } else {
+              LazyVStack(alignment: .leading, spacing: 0) { content() }
+                .transition(.identity)
+            }
           }
           .padding(.bottom, bottomPadding)
         }

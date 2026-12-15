@@ -216,6 +216,61 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testWideTaskTitleAndBatchSelectionAtLargestTextSize() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-lorvexOpenURL", "lorvex://taskscope/all", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
+    app.launch()
+    // The seeded store may already contain the regular day from a previous
+    // test. Follow the first task by ID through both row presentations.
+    let prefix = "mobile.task.row."
+    let row = app.descendants(matching: .any).matching(NSPredicate(
+      format: "identifier BEGINSWITH %@", prefix)).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 15))
+    let id = String(row.identifier.dropFirst(prefix.count))
+    let circle = app.buttons["mobile.task.complete." + id]
+    XCTAssertTrue(circle.isHittable)
+    attach(app, "Largest task title")
+    // The checkbox and the link must be separate even at the largest size.
+    XCTAssertLessThanOrEqual(circle.frame.maxX, row.frame.minX)
+    XCTAssertGreaterThanOrEqual(row.frame.width, app.frame.width * 0.67)
+    XCTAssertGreaterThanOrEqual(circle.frame.width, 44)
+    XCTAssertGreaterThanOrEqual(circle.frame.height, 44)
+    XCTAssertLessThanOrEqual(circle.frame.width, 56)
+    let select = app.buttons["mobileTasks.batch.toggle"]
+    select.tap()
+    let choice = app.descendants(matching: .any).matching(identifier: "mobile.tasks.selectable." + id).firstMatch
+    XCTAssertTrue(choice.waitForExistence(timeout: 6))
+    choice.tap()
+    XCTAssertTrue(choice.isSelected)
+    let complete = app.buttons["mobileTasks.batch.complete"]
+    let deferButton = app.buttons["mobileTasks.batch.defer"]
+    let reopen = app.buttons["mobileTasks.batch.reopen"]
+    let move = app.buttons["mobileTasks.batch.list"]
+    XCTAssertTrue(complete.waitForExistence(timeout: 5), app.debugDescription)
+    for button in [complete, deferButton, reopen, move] {
+      XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+      XCTAssertFalse(button.label.isEmpty)
+    }
+    XCTAssertTrue(complete.isEnabled && deferButton.isEnabled && move.isEnabled)
+    XCTAssertFalse(reopen.isEnabled)
+    XCTAssertEqual(deferButton.label, "Defer to Tomorrow")
+    XCTAssertLessThanOrEqual(complete.frame.maxY, reopen.frame.minY)
+    XCTAssertLessThanOrEqual(deferButton.frame.maxY, move.frame.minY)
+    XCTAssertLessThanOrEqual(move.frame.maxY - complete.frame.minY, app.frame.height * 0.24)
+    attach(app, "Selected task at largest text size")
+    select.tap()
+    XCTAssertTrue(row.waitForExistence(timeout: 6))
+    XCTAssertEqual(row.identifier, prefix + id)
+    row.tap()
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor
   func testClearSaveConfirmationOverAllTasksAtLargeType() {
     continueAfterFailure = false
     let app = XCUIApplication()

@@ -44,7 +44,7 @@ struct MobileTodayWorkAction: View {
   }
 
   @ScaledMetric(relativeTo: .title3) private var circleWidth: CGFloat = MobileTaskCircleFrame.baseSide
-  private var titleInset: CGFloat { circleWidth + LorvexDesign.Spacing.m }
+  private var titleInset: CGFloat { MobileTaskCircleFrame.columnWidth(circleWidth) + LorvexDesign.Spacing.m }
 
   private var title: String {
     if cue.action == .reviewReply {

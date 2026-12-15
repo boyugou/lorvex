@@ -7,7 +7,7 @@ import SwiftUI
 /// - a leading completion circle tinted by priority (P1 red, P2 orange, P3 quiet),
 ///   its glyph carrying status (open / done / cancelled / someday);
 /// - the title at body size, struck through and dimmed once resolved, on up
-///   to two lines, or as many as it needs at accessibility text sizes;
+///   to three lines at larger sizes and unlimited at accessibility sizes;
 /// - chips for state that explains the row: Started, Blocked, and whatever the
 ///   host adds ("Until 3:00 PM", "Pushed 4 times");
 /// - the metadata (``MobileTaskMetadataLine``) — the hand-off marker while the
@@ -65,6 +65,14 @@ struct MobileTaskRow: View, Equatable {
           + MobileTaskRowContent.delegationDetails(for: task),
         timeZone: timeZone))
     .accessibilityIdentifier("mobile.task.row.\(task.id)")
+  }
+}
+
+private struct MobileTaskTitleLimit: ViewModifier {
+  @Environment(\.dynamicTypeSize) private var size
+
+  func body(content: Content) -> some View {
+    content.lineLimit(size.isAccessibilitySize ? nil : (size >= .xxLarge ? 3 : 2))
   }
 }
 
@@ -126,7 +134,7 @@ struct MobileTaskRowContent: View, Equatable {
           .font(isFeatured ? LorvexDesign.Typography.leadTitle : .body)
           .foregroundStyle(isDormant ? AnyShapeStyle(LorvexDesign.Palette.taskMetadata) : AnyShapeStyle(.primary))
           .strikethrough(isInactive, color: .secondary)
-          .lineLimitUnlessAccessibilitySize(2)
+          .modifier(MobileTaskTitleLimit())
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
         if isInProgress || isBlocked || !chips.isEmpty {
           LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs) {
@@ -139,9 +147,8 @@ struct MobileTaskRowContent: View, Equatable {
         }
         metadataLine
       }
-
-      Spacer(minLength: LorvexDesign.Spacing.s)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, LorvexDesign.Spacing.xs)
   }
 

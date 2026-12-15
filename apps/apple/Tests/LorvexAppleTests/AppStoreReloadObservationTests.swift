@@ -167,7 +167,8 @@ func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
   store.today = snapshot
   let task = try #require(snapshot.tasks.first)
   let mark = track { _ = store.isBlocked(task) }
-  let time = track { _ = store.todayTimeLabels }
+  let row = TaskRowDropTarget(task: task, store: store)
+  let time = track { _ = row.timeLabel }
   let suggestions = track { _ = store.todayStorage.hasSuggestions }
   snapshot.briefing = "A different briefing"
   store.today = snapshot
@@ -188,19 +189,21 @@ func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
   snapshot.tasks = [timed]
   store.today = snapshot
   #expect(time.fired)
-  #expect(store.todayTimeLabels == [task.id: TodayCalmCopy.timeRange(start: 545, end: 610)])
-  let timedRead = track { _ = store.todayTimeLabels }
+  #expect(store.todayStorage.taskTimes == [task.id: 545..<610])
+  let timedRow = TaskRowDropTarget(task: timed, store: store)
+  #expect(timedRow.timeLabel == TodayCalmCopy.timeRange(start: 545, end: 610))
+  let timedRead = track { _ = timedRow.timeLabel }
   snapshot.tasks[0].title += " renamed"
   store.today = snapshot
   #expect(!timedRead.fired)
   snapshot.logicalDay = "2030-03-16"
   store.today = snapshot
   #expect(timedRead.fired)
-  #expect(store.todayTimeLabels.isEmpty)
+  #expect(timedRow.timeLabel == nil)
   snapshot.logicalDay = "2030-03-15"
   snapshot.tasks[0].status = .completed
   store.today = snapshot
-  #expect(store.todayTimeLabels.isEmpty)
+  #expect(timedRow.timeLabel == nil)
   store.todayStorage.reset()
   #expect(!store.isBlocked(task))
 }

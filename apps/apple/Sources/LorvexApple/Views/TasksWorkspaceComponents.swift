@@ -34,11 +34,10 @@ struct TaskOpenRows: View {
   var showsLoadMore = true
 
   var body: some View {
-    let timeLabels = store.todayTimeLabels
     Color.clear
       .frame(height: LorvexDesign.Spacing.xs)
     ForEach(tasks) { task in
-      TaskRowDropTarget(task: task, store: store, timeLabel: timeLabels[task.id])
+      TaskRowDropTarget(task: task, store: store)
         .anchorPreference(key: PreviewTaskBounds.self, value: .bounds) { bounds in
           [(task.id, bounds)]
         }
@@ -117,8 +116,12 @@ struct TaskFoldSection: View {
 struct TaskRowDropTarget: View {
   let task: LorvexTask
   @Bindable var store: AppStore
-  /// When the task happens today, if it is timed (``AppStore/todayTimeLabels``).
-  var timeLabel: String? = nil
+  /// Both sides of the Backlog fold show the same time for a task.
+  /// Format only when a timed row is built, even in a very long list.
+  var timeLabel: String? {
+    guard task.status.isActionable, let time = store.todayStorage.taskTimes[task.id] else { return nil }
+    return TodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound)
+  }
 
   private var isBatchSelected: Bool {
     store.taskWorkspaceSelectedTaskIDs.contains(task.id)

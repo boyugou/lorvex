@@ -64,6 +64,7 @@ func macTaskNavigationFocusFollowsSelection() async throws {
   try await checkTaskNavigation(style: .featured)
   try await checkTaskNavigation(style: .row, fixedPreview: true)
   try await checkSupplementClick()
+  try await checkBatchControl()
 }
 
 @MainActor
@@ -175,8 +176,47 @@ private func checkSupplementClick() async throws {
   defer { window.orderOut(nil); window.contentView = nil }
   try await Task.sleep(for: .milliseconds(350))
   let button = try #require(buttonFrame)
+  try await click(host, in: window, at: CGPoint(x: button.midX, y: button.midY))
+  #expect(starts == 1)
+  #expect(store.selectedTaskID == task.id, "The action must not toggle the enclosing row closed")
+}
+
+/// Start a batch with rows already in view. The trailing control should
+/// appear in place and handle its own click without opening the inspector.
+@MainActor
+private func checkBatchControl() async throws {
+  let core = try makeInMemoryCore()
+  let task = try await core.createTask(title: "Review the next draft", notes: "")
+  let store = AppStore(core: core)
+  var toggled = 0
+  var opened = 0
+  let row = WorkspaceSelectableTaskRow(
+    task: task, store: store, selectionSurface: .taskWorkspace, isBatchSelected: true,
+    batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: { toggled += 1 },
+    openTask: { opened += 1 })
+    .frame(width: 440, height: 160, alignment: .topLeading)
+  let host = NSHostingView(rootView: row)
+  let window = TaskNavigationTestPanel(
+    contentRect: NSRect(x: -16000, y: -16000, width: 440, height: 160),
+    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+  window.contentView = host
+  window.orderBack(nil)
+  defer { window.orderOut(nil); window.contentView = nil }
+  try await Task.sleep(for: .milliseconds(200))
+  store.taskWorkspaceStorage.selectedTaskIDs = [task.id, "another"]
+  try await Task.sleep(for: .milliseconds(350))
+  typealias Metrics = WorkspaceSelectableTaskRowMetrics
+  let x = host.bounds.width - Metrics.batchControlTrailingPadding - Metrics.controlSize / 2
+  let y = Metrics.batchControlTopPadding + Metrics.controlSize / 2
+  try await click(host, in: window, at: CGPoint(x: x, y: y))
+  #expect(toggled == 1)
+  #expect(opened == 0)
+}
+
+@MainActor
+private func click(_ host: NSView, in window: NSWindow, at position: CGPoint) async throws {
   let point = host.convert(NSPoint(
-    x: button.midX, y: host.isFlipped ? button.midY : host.bounds.height - button.midY), to: nil)
+    x: position.x, y: host.isFlipped ? position.y : host.bounds.height - position.y), to: nil)
   for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
     let event = try #require(NSEvent.mouseEvent(
       with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
@@ -184,6 +224,4 @@ private func checkSupplementClick() async throws {
     window.sendEvent(event)
   }
   try await Task.sleep(for: .milliseconds(150))
-  #expect(starts == 1)
-  #expect(store.selectedTaskID == task.id, "The action must not toggle the enclosing row closed")
 }

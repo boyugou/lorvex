@@ -6,12 +6,8 @@ import SwiftUI
 /// tomorrow), a repeat glyph, then the estimate and up to two tags, joined by
 /// dots.
 ///
-/// At standard text sizes it keeps to one line: the marker, the time, and the
-/// due date always show, and the estimate and tags drop whole from the end
-/// when the line runs out of room. At accessibility sizes, where one line
-/// holds only a word or two, every item shows and the line wraps like a
-/// sentence, breaking between items after their dots, so a dot always follows
-/// the last word of its item and no line starts with one.
+/// At standard sizes, wrap the essential facts before giving space to tags.
+/// At accessibility sizes keep every fact, including the estimate and tags.
 struct MobileTaskMetadataLine: View {
   /// The task's hand-off to the assistant, leading the line: neutral while the
   /// assistant holds the task, in the accent once it replied.
@@ -38,61 +34,36 @@ struct MobileTaskMetadataLine: View {
       if dynamicTypeSize.isAccessibilitySize {
         wrappingLine
       } else {
-        oneLine
+        compactFacts
       }
     }
     .font(.footnote)
   }
 
-  private var oneLine: some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
-      if let delegation {
-        // The hand-off leads: whether the assistant holds the task, or has
-        // replied and waits on the person, is the first thing to read. It
-        // keeps its whole width; the items after it give way first.
-        HStack(spacing: LorvexDesign.Spacing.xs) {
-          Image(systemName: LorvexTaskDelegationMarker.systemImage).accessibilityHidden(true)
-          Text(MobileTaskDisplayText.delegation(delegation))
+  private var compactFacts: some View {
+    let hasFacts = delegation != nil || timeLabel != nil || dueLabel != nil || repeats
+    return HStack(alignment: .top, spacing: LorvexDesign.Spacing.xs) {
+      if hasFacts {
+        LorvexFlowLayout(spacing: LorvexDesign.Spacing.s, lineSpacing: LorvexDesign.Spacing.xxs) {
+          if let delegation {
+            glyphed(LorvexTaskDelegationMarker.systemImage, MobileTaskDisplayText.delegation(delegation))
+              .foregroundStyle(LorvexDesign.Palette.taskMetadataTint(delegation.tint))
+              .accessibilityIdentifier("mobile.task.row.delegation")
+          }
+          if let timeLabel { glyphed("clock", timeLabel).foregroundStyle(timeStyle) }
+          if let dueLabel { glyphed(dueSymbol, dueLabel).foregroundStyle(dueStyle) }
+          if repeats {
+            Image(systemName: "repeat").foregroundStyle(LorvexDesign.Palette.taskMetadata).accessibilityHidden(true)
+          }
         }
-        .foregroundStyle(LorvexDesign.Palette.taskMetadataTint(delegation.tint))
-        .fixedSize()
-        .layoutPriority(2)
-        .accessibilityIdentifier("mobile.task.row.delegation")
-      }
-      if let timeLabel {
-        if delegation != nil { separator }
-        // The time leads the task's own facts: on Today it is when the work
-        // happens.
-        HStack(spacing: LorvexDesign.Spacing.xs) {
-          Image(systemName: "clock").accessibilityHidden(true)
-          Text(verbatim: timeLabel).monospacedDigit()
-        }
-        .foregroundStyle(timeStyle)
+        .fixedSize(horizontal: false, vertical: true)
         .layoutPriority(1)
-      }
-      if let dueLabel {
-        if delegation != nil || timeLabel != nil { separator }
-        HStack(spacing: LorvexDesign.Spacing.xs) {
-          Image(systemName: dueSymbol).accessibilityHidden(true)
-          Text(verbatim: dueLabel).monospacedDigit()
-        }
-        .foregroundStyle(dueStyle)
-        // The deadline outranks the estimate and tags, which give way first.
-        .layoutPriority(1)
-      }
-      if repeats {
-        if delegation != nil || timeLabel != nil || dueLabel != nil { separator }
-        Image(systemName: "repeat").foregroundStyle(LorvexDesign.Palette.taskMetadata).accessibilityHidden(true)
       }
       if !calmLabels.isEmpty {
-        // Short of room, the last tags drop whole rather than truncating.
         LorvexWholeLabelsLine(
-          calmLabels,
-          leadingSeparator: delegation != nil || timeLabel != nil || dueLabel != nil || repeats,
-          spacing: LorvexDesign.Spacing.xs)
+          calmLabels, leadingSeparator: hasFacts, spacing: LorvexDesign.Spacing.xs)
       }
     }
-    .lineLimit(1)
   }
 
   /// Every item as one text. A no-break space ties each glyph to its label
@@ -141,9 +112,5 @@ struct MobileTaskMetadataLine: View {
     return isDueSoon
       ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
       : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
-  }
-
-  private var separator: some View {
-    Text(verbatim: "·").foregroundStyle(LorvexDesign.Palette.taskMetadata)
   }
 }

@@ -14,8 +14,8 @@ import SwiftUI
 ///   assistant holds the task or has replied (``LorvexTaskDelegationMarker``),
 ///   the task's time today when the host supplies it, the due date (red when
 ///   overdue), a repeat glyph,
-///   then estimate and tags — on one line whose last tags drop whole when it
-///   runs out of room, wrapping instead at accessibility text sizes; rendered
+///   then estimate and tags. Essential facts wrap as units. Tags drop whole
+///   in tight spaces except at accessibility text sizes. Rendered
 ///   only when there's something to say.
 ///
 /// Priority is carried by the circle's tint (and, with Differentiate Without
@@ -121,7 +121,7 @@ struct MobileTaskRowContent: View, Equatable {
           .accessibilityHidden(true)
       }
 
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(userContent: task.title, matching: searchQuery)
           .font(isFeatured ? LorvexDesign.Typography.leadTitle : .body)
           .foregroundStyle(isDormant ? AnyShapeStyle(LorvexDesign.Palette.taskMetadata) : AnyShapeStyle(.primary))
@@ -129,7 +129,7 @@ struct MobileTaskRowContent: View, Equatable {
           .lineLimitUnlessAccessibilitySize(2)
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
         if isInProgress || isBlocked || !chips.isEmpty {
-          HStack(spacing: LorvexDesign.Spacing.xs) {
+          LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs) {
             ForEach(chips) { chip in
               chipBadge(chip)
             }

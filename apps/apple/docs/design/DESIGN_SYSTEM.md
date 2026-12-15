@@ -1756,6 +1756,14 @@ Run the following modes separately with
   from gaps longer than one and a half typical callback periods. Neither
   counts visible dropped frames. The test checks travel in both directions
   and uses the display as a clock for an offscreen window.
+- With the display clock active, also set `LORVEX_SCROLL_RESUME=1`
+  to stop for 600 ms halfway down and halfway back up a long queue.
+  The clock keeps ticking during the pause. Each `[SCROLL-START]`
+  line with a `phase` field reports the four individual step times
+  in `workMs`, their mean and how many finished late. Compare the
+  start, both resumptions and the immediate reversal. Each of those
+  steps must move in the requested direction. The short preview
+  stays continuous because it has little room to travel.
 - Add `LORVEX_SCROLL_DATES=1` to time a 120-task backlog with planned
   days and deadlines on the same and different days. Compare repeated
   runs on the same Mac. The test measures synchronous work in an

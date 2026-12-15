@@ -1157,6 +1157,33 @@ Check the seeded phone at 10:00 and 11:20, then open the returned task.
 See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
 and [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md).
 
+### 2026-12-15 · Following a suggestion into a saved task on Mac
+
+1. The review of two studio suggestions took 520 pt, even though the
+   decisions occupied only the top part of the sheet. A recurring offer
+   hid the work in its checklist until the editor opened. Fit the sheet to
+   its contents up to 520 pt, show a short checklist preview, and keep
+   editing and comparison in the scrollable area.
+2. Accepting next week's task left nothing in Today to open. Keep the
+   latest accepted task and its destination together, with the other
+   tasks added in this review in a menu. The first compact design dimmed
+   the destination twice and squeezed the title beside Open Task. Give
+   the title more room with a chevron in the workspace. Keep the explicit
+   verb in the sheet. Open the inspector only on request and read the task
+   again by ID. A decline or deadline update creates no new link.
+
+The review belongs to the window that opened it. It keeps the same rows
+while the store refreshes after a decision. Reuse the discard alert for
+opening a task with unfinished edits. After the last decision, return to
+the workspace automatically. Closing the confirmation, leaving the
+workspace or starting a new review clears these links.
+
+Run `MacSuggestionJourneyTests` with `LORVEX_REVIEW_CAPTURES` set to an
+empty directory to inspect the offers, editor, acceptance and compact
+confirmation in light and dark appearances. These runs use offscreen
+panels and in-memory data. See Apple's [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback.md)
+and [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets.md).
+
 ### 2026-12-15 · Opening Calendar and Review on Mac
 
 A person moving the pointer toward Week should find it in the same place

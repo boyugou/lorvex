@@ -5,7 +5,7 @@ struct TasksView: View {
   static let reviewQueuePreviewLimit = 10
 
   @Bindable var store: AppStore
-  @State private var reviewingSuggestions = false
+  @State private var suggestionSession = SuggestionReviewSession()
   /// When `true`, shows the flat sortable Table instead of the sectioned List.
   /// Persisted so the user's preference survives navigation.
   @AppStorage("tasks.workspace.isTableMode") var isTableMode = false
@@ -76,9 +76,10 @@ struct TasksView: View {
           .padding(.bottom, LorvexDesign.Spacing.s)
       }
 
-      if reviewingSuggestions || (store.taskWorkspaceListScopeID == nil && !store.hasActiveSearch && store.todayStorage.hasSuggestions) {
+      if suggestionSession.presented || (store.taskWorkspaceListScopeID == nil && !store.hasActiveSearch
+        && (store.todayStorage.hasSuggestions || !suggestionSession.added.isEmpty)) {
         WorkspaceReviewLane {
-          TaskSuggestionsEntry(store: store, reviewing: $reviewingSuggestions)
+          TaskSuggestionsEntry(store: store, session: suggestionSession)
             .padding(.horizontal, LorvexDesign.Spacing.m)
             .padding(.bottom, LorvexDesign.Spacing.s)
         }

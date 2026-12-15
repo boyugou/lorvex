@@ -5,11 +5,55 @@ import SwiftUI
 /// empty state for someone who never connects an assistant.
 struct TaskSuggestionsEntry: View {
   let store: AppStore
-  @Binding var reviewing: Bool
+  @Bindable var session: SuggestionReviewSession
+
+  @State private var opening: LorvexTask.ID?
 
   var body: some View {
+    VStack(spacing: LorvexDesign.Spacing.s) {
+      if session.presented || !store.today.suggestions.isEmpty { entry }
+      if !session.presented && !session.added.isEmpty {
+        SuggestionReceipt(tasks: session.added, lists: store.orderedLists, open: { opening = $0 }, close: session.clear)
+      }
+    }
+    .onDisappear {
+      opening = nil
+      if !session.presented { session.clear() }
+    }
+    .task(id: opening) {
+      guard let id = opening else { return }
+      defer { if opening == id { opening = nil } }
+      let selection = store.selectedTaskID
+      do {
+        let task = try await store.core.loadTask(id: id)
+        guard !Task.isCancelled, opening == id, store.selectedTaskID == selection,
+          !session.presented, session.added.contains(where: { $0.id == id }) else { return }
+        session.clear()
+        if id != selection || !store.selectedTaskHasUnsavedEditorState { store.replaceTask(task) }
+        store.inspectRelatedTask(task)
+      } catch {
+        guard !Task.isCancelled, opening == id, !session.added.isEmpty else { return }
+        await store.presentUserFacingError(error)
+      }
+    }
+    .sheet(isPresented: $session.presented, onDismiss: {
+      opening = session.openOnDismiss
+      session.openOnDismiss = nil
+    }) {
+      TaskSuggestionsReview(
+        cards: store.today.suggestions,
+        lists: (store.lists?.lists ?? []).filter { !$0.isArchived },
+        day: store.today.logicalDay, timezone: store.today.timezone, session: session,
+        resolve: store.resolveTaskSuggestion
+      )
+      .suggestionSheetSize()
+      .presentationSizing(.fitted)
+    }
+  }
+
+  private var entry: some View {
     let cards = store.today.suggestions
-    Button { reviewing = true } label: {
+    return Button { session.begin() } label: {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "sparkles")
           .foregroundStyle(LorvexDesign.Palette.accent)
@@ -38,15 +82,5 @@ struct TaskSuggestionsEntry: View {
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("today.suggestions.toggle")
-    .sheet(isPresented: $reviewing) {
-      TaskSuggestionsReview(
-        cards: store.today.suggestions,
-        lists: (store.lists?.lists ?? []).filter { !$0.isArchived },
-        day: store.today.logicalDay, timezone: store.today.timezone
-      ) { id, decision in
-        await store.resolveTaskSuggestion(id: id, decision: decision)
-      }
-      .frame(width: 540, height: 520)
-    }
   }
 }

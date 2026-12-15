@@ -1793,3 +1793,21 @@ The offscreen test changes the workspace from 1150 to 766 pt with
 for a folded and expanded queue, then checks a middle row, a scroll
 away and a resize. In the app, also try scrolling away while the
 inspector is still arriving and selecting several tasks at once.
+
+### 2026-12-15 · Sizing a Mac task as it scrolls into view
+
+Reserve the completion target and its gap before measuring the text.
+The circle stays centered on the first 22 pt of the reading column.
+Measure the schedule at the available width first. Give the remaining
+width to the longest prefix of estimates and tags that fits in full.
+Omit the gap when no label fits. Rows without a schedule give the
+labels the whole column. Keep the same arrangement on Today, in a
+list, in search results and in the calendar rail.
+
+`MacTaskMetadataTests` checks the drop and wrap thresholds. Run
+`LORVEX_SCROLL_BENCH=1 bash script/verify_swift.sh --no-parallel --filter taskRowCompletionHitTarget`
+to click the completion target and the title separately in an offscreen
+window. Set `LORVEX_TEST_TASK_ROW_CAPTURES` to an existing directory
+to compare the rows at 300, 516, 600 and 900 pt. Compare pictures
+separately from scroll timings so capturing a bitmap adds no work
+to the steps being measured.

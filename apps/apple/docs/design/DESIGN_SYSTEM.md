@@ -1930,3 +1930,31 @@ windows, including switching among prompts while the page is scrolled.
 When typing adds a line at the end of a growing note, keep the new line
 in sight. Editing an earlier paragraph must keep that passage in place.
 The short and tall prompt checks cover both cases.
+
+### 2026-12-15 · Moving between periods and journal prompts on iPhone
+
+Give Calendar and Review the same native period control. In Simplified
+Chinese the shortest titles are a single character. On iPhone Air the
+original segments were 33 pt wide in both toolbars. A 56 pt minimum
+per period keeps each target distinct. The upper bound still leaves room
+for longer names. Compare the control frame before and after tapping Week
+or Month. Keep the selected period under the same finger.
+
+When the keyboard covers the rest of an entry, use the current prompt
+as the keyboard menu title. List Note, Wins, Blockers and Learnings in
+reading order. Check the current prompt. Keep Done separate so the
+person can leave the keyboard in one tap. Moving to an empty prompt
+reveals just that field, with the insertion point above the keyboard.
+Going back to a written answer must focus its existing editor.
+
+- First pass on iPhone Air. Compare the day, week and calendar controls
+  with short titles. Write past the visible lines, jump to Learnings
+  and return. Verify both edits after relaunch.
+- Second pass on iPhone SE. Check the same trip with the software
+  keyboard visible and no saved answers. Repeat with an existing
+  answer. Keep the other empty prompts folded. Check the toolbar in
+  German and Simplified Chinese.
+
+Run MobilePeriodPickerTests and the long-note and multiline cases in
+ReviewRatingTests. Capture the full simulator screen for keyboard
+controls, which can live outside the application window.

@@ -23,13 +23,23 @@ struct MobileStoreReviewDayPage: View {
     let revision: UInt64
   }
 
-  private enum Field: String { case summary, wins, blockers, learnings }
+  private enum Field: String, CaseIterable {
+    case summary, wins, blockers, learnings
+
+    var title: String {
+      switch self {
+      case .summary: Copy.noteLabel
+      case .wins: Copy.winsLabel
+      case .blockers: Copy.blockersLabel
+      case .learnings: Copy.learningsLabel
+      }
+    }
+  }
 
   private typealias Copy = MobileReviewCalmCopy
 
   private struct SectionEditor {
     let field: Field
-    let label: String
     let prompt: String
     @Binding var text: String
   }
@@ -58,11 +68,12 @@ struct MobileStoreReviewDayPage: View {
     .mobileReviewScrollAnchor()
     .sheet(isPresented: $showsDatePicker) { datePicker }
     .toolbar {
-      if focusedField != nil {
+      if let focusedField {
         ToolbarItemGroup(placement: .keyboard) {
+          fieldMenu(focusedField)
           Spacer()
           Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)) {
-            focusedField = nil
+            self.focusedField = nil
           }
           .accessibilityIdentifier("review.daily.keyboardDone")
         }
@@ -373,20 +384,59 @@ struct MobileStoreReviewDayPage: View {
     }
   }
 
-  private var optionalSections: some View {
-    let sections = [
-      SectionEditor(field: .wins, label: Copy.winsLabel, prompt: Copy.winsPrompt, text: $store.dailyReviewDraft.wins),
-      SectionEditor(field: .blockers, label: Copy.blockersLabel, prompt: Copy.blockersPrompt, text: $store.dailyReviewDraft.blockers),
-      SectionEditor(field: .learnings, label: Copy.learningsLabel, prompt: Copy.learningsPrompt, text: $store.dailyReviewDraft.learnings)
+  /// A long note can put the other prompts below the keyboard.
+  /// Reach any one directly without closing the entry or opening the rest.
+  private func fieldMenu(_ current: Field) -> some View {
+    Menu {
+      ForEach(Field.allCases, id: \.self) { field in
+        Button {
+          guard field != focusedField else { return }
+          if field == .summary || sections.contains(where: { $0.field == field && $0.text.trimmedNilIfEmpty != nil }) {
+            focusedField = field
+          } else {
+            // The editor must exist before it can accept focus.
+            requestedField = field
+          }
+        } label: {
+          if field == current {
+            Label(field.title, systemImage: "checkmark")
+          } else {
+            Text(field.title)
+          }
+        }
+        .accessibilityIdentifier("review.daily.jump.\(field.rawValue)")
+      }
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        Text(current.title).lineLimit(1)
+        Image(systemName: "chevron.up.chevron.down")
+          .font(.caption.weight(.semibold))
+          .accessibilityHidden(true)
+      }
+    }
+    .menuOrder(.fixed)
+    .accessibilityLabel(current.title)
+    .accessibilityIdentifier("review.daily.fieldMenu")
+  }
+
+  private var sections: [SectionEditor] {
+    [
+      SectionEditor(field: .wins, prompt: Copy.winsPrompt, text: $store.dailyReviewDraft.wins),
+      SectionEditor(field: .blockers, prompt: Copy.blockersPrompt, text: $store.dailyReviewDraft.blockers),
+      SectionEditor(field: .learnings, prompt: Copy.learningsPrompt, text: $store.dailyReviewDraft.learnings)
     ]
+  }
+
+  private var optionalSections: some View {
+    let sections = self.sections
     let visible = sections.filter { $0.field == focusedField || $0.field == requestedField || $0.text.trimmedNilIfEmpty != nil }
     let available = sections.filter { section in !visible.contains { $0.field == section.field } }
 
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       ForEach(visible, id: \.field) { section in
         Divider()
-        labeled(section.label) {
-          note(section.prompt, label: section.label, text: section.$text, field: section.field,
+        labeled(section.field.title) {
+          note(section.prompt, label: section.field.title, text: section.$text, field: section.field,
             id: "review.daily.\(section.field.rawValue)")
             .onAppear {
               if requestedField == section.field { focusedField = section.field }
@@ -400,7 +450,7 @@ struct MobileStoreReviewDayPage: View {
             Button { requestedField = section.field } label: {
               HStack(spacing: LorvexDesign.Spacing.xs) {
                 Image(systemName: "plus").accessibilityHidden(true)
-                Text(section.label).fixedSize(horizontal: false, vertical: true)
+                Text(section.field.title).fixedSize(horizontal: false, vertical: true)
               }
               .font(LorvexDesign.Typography.secondaryText)
               .frame(minHeight: 44)

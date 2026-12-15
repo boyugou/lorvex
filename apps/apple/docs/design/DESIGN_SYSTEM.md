@@ -1879,3 +1879,40 @@ choices. Leave the window open when there are drafts to recover.
 Run `bash script/verify_swift.sh --no-parallel --filter 'QuickCapture|MacQuickAdd|aFailedEarlierCapture|aSecondReturn'`.
 Also type a second line during the first receipt and wait past its original
 dismissal time before pressing Return again. Verify both titles in Inbox.
+
+### 2026-12-15 · Writing a daily review on Mac
+
+Keep the first line in place while the person writes. Reserve the
+header height before Done and Saved arrive. Open each optional prompt
+independently, with the insertion point at the end. A folded answer
+keeps its text. Opening an existing entry for editing reveals every
+populated field. Keep an open editor mounted through deletion of its
+last character, so replacing a line never closes the field.
+
+- First pass. The first keystroke moved the note down 3.5 pt, and
+  opening one prompt exposed all three editors. Compare the seeded
+  previews in `.build/review247/before-day.png` and `first-day-auto.png`.
+  The prompt row keeps the choices beside the writing.
+- Second pass. On a 1060 pt page with a persistent scroll bar, the
+  note still lost 17 pt of width when more content arrived. Keep the
+  page in the same column and let the bar use the trailing margin.
+  Match the placeholder and insertion point. Show the prompt name
+  above the answer only when several prompts are open. Compare
+  `second-day-more.png` and `press-blank-click-4.png`.
+- Reading. The saved note used to sit behind two headings and the
+  rating answers ran into their questions. Lead with the prose and
+  repeat the face and battery from the writing scale beside the
+  selected words. Compare `before-saved.png` and `third-saved.png`.
+
+Run `LORVEX_JOURNAL_CLICKS=1 bash script/verify_swift.sh --no-parallel --filter DailyReviewJournalTests`
+for the offscreen prompt click, focus, folding and save checks. Repeat
+with a short window, a long note, and scroll bars set to Always.
+
+A 390 pt tall test viewport put the second prompt's insertion point
+below the screen. When an explicitly opened field takes focus, reveal
+the end of that editor in its enclosing page. Leave a field that already
+fits in place. Check the writing position with both short and tall
+windows, including switching among prompts while the page is scrolled.
+When typing adds a line at the end of a growing note, keep the new line
+in sight. Editing an earlier paragraph must keep that passage in place.
+The short and tall prompt checks cover both cases.

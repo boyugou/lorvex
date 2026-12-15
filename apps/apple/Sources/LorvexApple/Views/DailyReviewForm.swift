@@ -16,7 +16,7 @@ struct DailyReviewForm: View {
   @State private var fieldToResume: String?
   @State private var readingSavedEntry: Bool?
   @State private var finishingEdit = false
-  @State private var expandedPrompts: Bool?
+  @State private var promptVisibility: [Prompt: Bool] = [:]
   @State private var habits: [LorvexHabit] = []
   @State private var calendar: CalendarTimelineSnapshot?
   @State private var tomorrow: LorvexAgendaDay?
@@ -32,6 +32,10 @@ struct DailyReviewForm: View {
       // The writing column must have its final position before any of the
       // independent agenda or habit reads return.
       let wide = geometry.size.width >= 860 && dynamicTypeSize < .xxLarge
+      // The scroll bar can appear while writing. Let it use the trailing
+      // page margin, without taking a line fragment away from the editor.
+      let pageWidth = max(0, min(wide ? 1020 : 660, geometry.size.width - 2 * LorvexDesign.Spacing.xl))
+      let margin = max(0, (geometry.size.width - pageWidth) / 2)
       let hasContext = wide || !habits.isEmpty || !dayEvents.isEmpty || tomorrowWithPlans != nil
       let layout = wide
         ? AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.xl))
@@ -69,9 +73,10 @@ struct DailyReviewForm: View {
             }
           }
         }
-        .frame(maxWidth: wide ? 1020 : 660, alignment: .leading)
-        .padding(LorvexDesign.Spacing.xl)
-        .frame(maxWidth: .infinity)
+        .frame(width: pageWidth, alignment: .leading)
+        .padding(.vertical, LorvexDesign.Spacing.xl)
+        .padding(.leading, margin)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
     .sheet(item: $inspectedTask, onDismiss: {
@@ -272,10 +277,15 @@ struct DailyReviewForm: View {
     let entry = readingEntry
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       HStack {
-        Label(Copy.reflection, systemImage: entry == nil ? "pencil.line" : "book.pages")
-          .font(LorvexDesign.Typography.detailTitle)
-          .accessibilityAddTraits(.isHeader)
-        Spacer()
+        Label {
+          Text(Copy.reflection)
+        } icon: {
+          Image(systemName: entry == nil ? "pencil.line" : "book.pages")
+            .foregroundStyle(LorvexDesign.Palette.Destination.review)
+        }
+        .font(LorvexDesign.Typography.detailTitle)
+        .accessibilityAddTraits(.isHeader)
+        Spacer(minLength: LorvexDesign.Spacing.s)
         if let entry {
           Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)) {
             resumeEditing(entry)
@@ -283,9 +293,12 @@ struct DailyReviewForm: View {
           .accessibilityIdentifier("reviews.daily.editEntry")
         } else {
           if storedEntry != nil, store.dailyReviewDraftMatchesLoaded {
-            Label(Copy.saved, systemImage: "checkmark")
-              .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+              Label(Copy.saved, systemImage: "checkmark")
+              Image(systemName: "checkmark").accessibilityLabel(Copy.saved)
+            }
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(.secondary)
           }
           if storedEntry?.hasJournalContent == true || !store.dailyReviewDraftMatchesLoaded {
             Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable",
@@ -295,6 +308,9 @@ struct DailyReviewForm: View {
           }
         }
       }
+      // Keep the first line at the same baseline as Done and Saved appear.
+      .buttonBorderShape(.capsule)
+      .frame(minHeight: 30)
       if let entry {
         LorvexJournalEntryBody(review: entry, feeling: Copy.feelWord, energy: Copy.energyWord)
           .onAppear { readingSavedEntry = true }
@@ -305,7 +321,8 @@ struct DailyReviewForm: View {
           }
       }
     }
-    .padding(LorvexDesign.Spacing.l)
+    .padding(.horizontal, LorvexDesign.Spacing.l)
+    .padding(.vertical, LorvexDesign.Spacing.m)
     .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
     .overlay {
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.card)
@@ -319,7 +336,7 @@ struct DailyReviewForm: View {
     let fields: [(id: String, text: String?)] = [("review.summary", entry.summary), ("review.wins", entry.wins),
       ("review.blockers", entry.blockers), ("review.learnings", entry.learnings)]
     fieldToResume = fields.first { $0.text.trimmedNilIfEmpty != nil }?.id ?? "review.summary"
-    if fieldToResume != "review.summary" { expandedPrompts = true }
+    promptVisibility = [:]
     readingSavedEntry = false
   }
 
@@ -342,33 +359,87 @@ struct DailyReviewForm: View {
       editor(Copy.notePrompt, label: Copy.reflection, text: $store.dailyReviewSummaryDraft,
         minHeight: 96, id: "review.summary")
       Divider()
-      DisclosureGroup(isExpanded: Binding(
-        get: { expandedPrompts ?? hasMoreText },
-        set: { expandedPrompts = $0 }
-      )) {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-          labeled(Copy.winsLabel) {
+      LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+        ForEach(Prompt.allCases, id: \.self) { prompt in
+          promptButton(prompt)
+        }
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Copy.moreFields)
+      .accessibilityIdentifier("reviews.daily.more")
+      let visible = Prompt.allCases.filter(isOpen)
+      ForEach(visible, id: \.self) { prompt in
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          if visible.count > 1 {
+            Text(prompt.label).font(LorvexDesign.Typography.pageLabel)
+          }
+          switch prompt {
+          case .wins:
             editor(Copy.winsPrompt, label: Copy.winsLabel, text: $store.dailyReviewWinsDraft,
               minHeight: 40, id: "review.wins")
-          }
-          labeled(Copy.blockersLabel) {
+          case .blockers:
             editor(Copy.blockersPrompt, label: Copy.blockersLabel, text: $store.dailyReviewBlockersDraft,
               minHeight: 40, id: "review.blockers")
-          }
-          labeled(Copy.learningsLabel) {
+          case .learnings:
             editor(Copy.learningsPrompt, label: Copy.learningsLabel, text: $store.dailyReviewLearningsDraft,
               minHeight: 40, id: "review.learnings")
           }
         }
-        .padding(.vertical, LorvexDesign.Spacing.s)
-      } label: {
-        Text(Copy.moreFields).font(LorvexDesign.Typography.secondaryText)
-      }
-      .accessibilityIdentifier("reviews.daily.more")
-      .onChange(of: hasMoreText, initial: true) { _, populated in
-        if populated, expandedPrompts == nil { expandedPrompts = true }
+        // Keep a loaded field mounted while replacing its last character.
+        .onAppear { promptVisibility[prompt] = true }
       }
     }
+  }
+
+  private enum Prompt: String, CaseIterable {
+    case wins, blockers, learnings
+
+    var label: String {
+      switch self {
+      case .wins: Copy.winsLabel
+      case .blockers: Copy.blockersLabel
+      case .learnings: Copy.learningsLabel
+      }
+    }
+
+    var id: String { "review.\(rawValue)" }
+  }
+
+  private func draft(_ prompt: Prompt) -> String {
+    switch prompt {
+    case .wins: store.dailyReviewWinsDraft
+    case .blockers: store.dailyReviewBlockersDraft
+    case .learnings: store.dailyReviewLearningsDraft
+    }
+  }
+
+  private func isOpen(_ prompt: Prompt) -> Bool {
+    promptVisibility[prompt] ?? (draft(prompt).trimmedNilIfEmpty != nil)
+  }
+
+  private func promptButton(_ prompt: Prompt) -> some View {
+    let open = isOpen(prompt)
+    let filled = draft(prompt).trimmedNilIfEmpty != nil
+    return Button {
+      guard store.selectedReviewDate == date else { return }
+      readingSavedEntry = false
+      fieldToResume = open ? nil : prompt.id
+      promptVisibility[prompt] = !open
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        Image(systemName: open ? "chevron.down" : (filled ? "text.alignleft" : "plus"))
+          .imageScale(.small)
+          .frame(width: 14)
+        Text(prompt.label)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .font(LorvexDesign.Typography.secondaryText)
+      .frame(minHeight: 28)
+    }
+    .buttonStyle(WorkspaceToolbarButtonStyle(selected: open))
+    .accessibilityLabel(prompt.label)
+    .accessibilityAddTraits(open ? .isSelected : [])
+    .accessibilityIdentifier("\(prompt.id).toggle")
   }
 
   // The first local change owns the editor until Done, even after autosave.
@@ -397,23 +468,11 @@ struct DailyReviewForm: View {
     }
   }
 
-  private var hasMoreText: Bool {
-    [store.dailyReviewWinsDraft, store.dailyReviewBlockersDraft, store.dailyReviewLearningsDraft]
-      .contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-  }
-
   private func question(_ label: String) -> some View {
     Text(label)
       .font(LorvexDesign.Typography.primaryEmphasis)
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityAddTraits(.isHeader)
-  }
-
-  private func labeled(_ label: String, @ViewBuilder field: () -> some View) -> some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      Text(label).font(LorvexDesign.Typography.pageLabel)
-      field()
-    }
   }
 
   private func editor(

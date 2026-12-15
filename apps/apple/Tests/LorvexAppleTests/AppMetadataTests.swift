@@ -49,7 +49,7 @@ func appMetadataMatchesAppleDistributionIdentity() {
   #expect(AppMetadata.appGroupIdentifier == "group.com.lorvex.apple")
   #expect(AppMetadata.cloudKitContainerIdentifier == "iCloud.com.lorvex.apple")
   #expect(AppMetadata.marketingVersion == "1.0.7")
-  #expect(AppMetadata.buildVersion == "231")
+  #expect(AppMetadata.buildVersion == "232")
   // Derived, not a third literal: the marketing and build values are pinned
   // above, so a build bump must not require editing a duplicate of them here.
   #expect(

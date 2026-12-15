@@ -8,6 +8,10 @@ import LorvexCore
 /// app), not this framework's catalog. Every native localized lookup must pass
 /// `MobileL10n.bundle` explicitly so it reaches the module catalog.
 enum MobileL10n {
+    static var dismiss: String {
+        String(localized: "common.dismiss", defaultValue: "Dismiss", table: "Localizable", bundle: MobileL10n.bundle)
+    }
+
     /// Anchor for `Bundle(for:)` in the native Xcode framework build.
     private final class BundleAnchor {}
 

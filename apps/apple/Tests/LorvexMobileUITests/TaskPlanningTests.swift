@@ -133,10 +133,19 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["mobileCapture.confirm"].tap()
     XCTAssertTrue(app.buttons["capture.receipt.button"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.buttons["mobileTasks.newList"].isHittable)
+    let dismiss = app.buttons["capture.receipt.dismiss"]
+    XCTAssertTrue(dismiss.isHittable)
+    XCTAssertGreaterThanOrEqual(dismiss.frame.height, 44)
+    XCTAssertGreaterThanOrEqual(dismiss.frame.width, 44)
+    XCTAssertLessThan(dismiss.frame.maxY, app.buttons["Capture"].firstMatch.frame.minY)
+    attach(app, "Saved from list")
+    dismiss.tap()
+    XCTAssertTrue(app.buttons["capture.receipt.button"].waitForNonExistence(timeout: 2))
     reading.tap()
     let task = app.descendants(matching: .any).matching(NSPredicate(
       format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@", title)).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 10), app.debugDescription)
+    attach(app, "Reopened list")
   }
 
   @MainActor
@@ -204,6 +213,41 @@ final class TaskPlanningTests: XCTestCase {
     done.tap()
     XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 6))
     XCTAssertTrue(app.staticTexts["Book the dentist appointment"].waitForExistence(timeout: 6))
+  }
+
+  @MainActor
+  func testClearSaveConfirmationOverAllTasksAtLargeType() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-lorvexOpenURL", "lorvex://taskscope/all", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
+    app.launch()
+    let toolbar = app.navigationBars["All"]
+    XCTAssertTrue(toolbar.waitForExistence(timeout: 15))
+    app.buttons["Capture"].firstMatch.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    field.tap()
+    field.typeText("Check the illustrations in the paperback")
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    let dismiss = app.buttons["capture.receipt.dismiss"]
+    XCTAssertTrue(open.isHittable && dismiss.isHittable)
+    XCTAssertLessThanOrEqual(open.frame.maxX, dismiss.frame.minX)
+    XCTAssertLessThan(open.frame.maxY, app.buttons["Capture"].firstMatch.frame.minY)
+    let first = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")).firstMatch
+    let y = first.frame.midY
+    attach(app, "All tasks with large save confirmation")
+    open.swipeDown()
+    XCTAssertTrue(open.waitForNonExistence(timeout: 2))
+    XCTAssertTrue(toolbar.isHittable)
+    XCTAssertEqual(first.frame.midY, y, accuracy: 1)
+    attach(app, "All tasks after dismissing")
   }
 
   @MainActor

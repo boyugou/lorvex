@@ -140334,7 +140334,7 @@
         }
       }
     },
-    "today.schedule.suggestion.dismiss": {
+    "common.dismiss": {
       "extractionState": "manual",
       "localizations": {
         "ar": {

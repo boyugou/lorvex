@@ -28,17 +28,24 @@ public struct LorvexTaskSearchMatch: Equatable, Sendable {
   /// inside the source text.
   public let after: String
 
+  /// Keep the original tag for deduplication even when only a window of it fits.
+  fileprivate let sourceTag: String?
+
+  /// Task VoiceOver labels already include every tag, including the hidden ones.
+  public var additionalTaskDetail: String? { field == .tags ? nil : text }
+
   /// The excerpt as plain text.
   public var text: String { before + matched + after }
 
   /// The excerpt with the matched term in bold, ready for `Text`.
   public var attributedExcerpt: AttributedString {
-    var excerpt = AttributedString(before)
+    AttributedString(before) + attributedTermAndSuffix
+  }
+
+  var attributedTermAndSuffix: AttributedString {
     var term = AttributedString(matched)
     term.inlinePresentationIntent = .stronglyEmphasized
-    excerpt.append(term)
-    excerpt.append(AttributedString(after))
-    return excerpt
+    return term + AttributedString(after)
   }
 
   /// The longest source quoted whole.
@@ -60,11 +67,13 @@ public struct LorvexTaskSearchMatch: Equatable, Sendable {
     guard let range = text.localizedStandardRange(of: term) ?? text.rangeOfFoldedSearchTerm(term) else {
       return LorvexTaskSearchMatch(
         field: field, before: "", matched: "",
-        after: window(of: text, from: text.startIndex, to: text.startIndex).after)
+        after: window(of: text, from: text.startIndex, to: text.startIndex).after,
+        sourceTag: field == .tags ? source : nil)
     }
     let (before, after) = window(of: text, from: range.lowerBound, to: range.upperBound)
     return LorvexTaskSearchMatch(
-      field: field, before: before, matched: String(text[range]), after: after)
+      field: field, before: before, matched: String(text[range]), after: after,
+      sourceTag: field == .tags ? source : nil)
   }
 
   /// `markdown` without its marks, or `markdown` itself when removing them
@@ -100,6 +109,24 @@ public struct LorvexTaskSearchMatch: Equatable, Sendable {
 }
 
 extension LorvexTask {
+  /// Optional metadata drops from the trailing edge. Prefer a term that would
+  /// still need an explanation in a wide row. If only an optional tag explains
+  /// the match, promote it instead of assuming the metadata will fit.
+  public func rowSearchMatch(for query: String, tagLimit: Int) -> LorvexTaskSearchMatch? {
+    guard !query.isEmpty else { return nil }
+    return searchMatch(for: query, tagCount: tagLimit, promoteTag: true)
+  }
+
+  /// The promoted tag already has its own line. Keep the same sibling labels
+  /// and the allocation-free prefix on the normal scrolling path.
+  public func metadataTags(limit: Int, excluding match: LorvexTaskSearchMatch?) -> ArraySlice<String> {
+    let labels = tags.prefix(max(0, limit))
+    guard let tag = match?.sourceTag, let index = labels.firstIndex(of: tag) else { return labels }
+    var remaining = labels
+    remaining.remove(at: index)
+    return remaining
+  }
+
   /// The excerpt that explains why `query` finds this task, or `nil` when the
   /// title already shows every term, a tag the row shows explains the rest, or
   /// no field holds a term the title lacks.
@@ -111,10 +138,20 @@ extension LorvexTask {
   /// context, and the first field holding it supplies the text. Term matching
   /// is ``String/containsSearchTerm(_:)``, the comparison task search uses.
   public func searchMatch(for query: String, visibleTagCount: Int = 0) -> LorvexTaskSearchMatch? {
-    let visibleTags = tags.prefix(max(visibleTagCount, 0))
-    let hiddenTags = tags.dropFirst(max(visibleTagCount, 0))
-    for term in query.split(whereSeparator: \.isWhitespace).map(String.init)
-    where !title.containsSearchTerm(term) && !visibleTags.contains(where: { $0.containsSearchTerm(term) }) {
+    searchMatch(for: query, tagCount: visibleTagCount, promoteTag: false)
+  }
+
+  private func searchMatch(for query: String, tagCount: Int, promoteTag: Bool) -> LorvexTaskSearchMatch? {
+    let metadata = tags.prefix(max(tagCount, 0))
+    let hiddenTags = tags.dropFirst(metadata.count)
+    var fallback: (term: String, tag: String)?
+    for word in query.split(whereSeparator: \.isWhitespace) {
+      let term = String(word)
+      if title.containsSearchTerm(term) { continue }
+      if let tag = metadata.first(where: { $0.containsSearchTerm(term) }) {
+        if promoteTag && fallback == nil { fallback = (term, tag) }
+        continue
+      }
       if let match = LorvexTaskSearchMatch.excerpt(of: term, in: notes, field: .notes) { return match }
       for tag in hiddenTags {
         if let match = LorvexTaskSearchMatch.excerpt(of: term, in: tag, field: .tags) { return match }
@@ -125,6 +162,7 @@ extension LorvexTask {
         return match
       }
     }
-    return nil
+    guard let fallback else { return nil }
+    return LorvexTaskSearchMatch.excerpt(of: fallback.term, in: fallback.tag, field: .tags)
   }
 }

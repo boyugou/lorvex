@@ -202,6 +202,24 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testHomeSearchReadsEachTagOnceAfterChangingQuery() {
+    let app = launchTasksHome()
+    let field = startHomeSearch(app)
+    func checkResult(_ title: String, tag: String) {
+      field.typeText(tag)
+      let result = app.descendants(matching: .any).matching(NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH %@", title)).firstMatch
+      XCTAssertTrue(result.waitForExistence(timeout: 8))
+      XCTAssertTrue(result.label.contains("#" + tag))
+      XCTAssertEqual(result.label.components(separatedBy: tag).count, 2)
+      attach(app, "Tag match " + tag)
+    }
+    checkResult("Reply to the investor", tag: "urgent")
+    field.buttons.firstMatch.tap()
+    checkResult("Refactor the sync", tag: "engineering")
+  }
+
+  @MainActor
   func testHomeSearchIncludesDoneTasks() {
     let app = launchTasksHome()
     let field = startHomeSearch(app)

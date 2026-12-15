@@ -110,8 +110,7 @@ struct TasksTableWorkspaceView: View {
           task: task, layout: layout,
           isBlocked: !layout.showsStatus && store.isBlocked(task),
           listName: isListScoped || layout.showsList ? nil : task.listID.flatMap { listNames[$0] },
-          searchMatch: searchQuery.isEmpty
-            ? nil : task.searchMatch(for: searchQuery, visibleTagCount: LorvexTaskRow.visibleTagCount))
+          searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit))
       }
       .width(
         min: layout.showsDue ? TasksTableMetrics.titleColumn.min : 80,
@@ -261,7 +260,7 @@ private struct TaskTableTitleCell: View {
   let listName: String?
   /// Why the task is in the search results when its title does not show the
   /// searched word, quoted under the title as in list mode
-  /// (``LorvexTask/searchMatch(for:visibleTagCount:)``).
+  /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``).
   var searchMatch: LorvexTaskSearchMatch? = nil
 
   private var isInactive: Bool {
@@ -277,7 +276,7 @@ private struct TaskTableTitleCell: View {
     if layout.showsStatus, let listName { parts.append(listName) }
     if let plan = LorvexTaskRowPlan(task, timeZone: zone) { parts.append(plan.workOnly) }
     if let minutes = task.estimatedMinutes { parts.append(LorvexDurationFormat.minutes(minutes)) }
-    parts.append(contentsOf: task.tags.prefix(3))
+    parts.append(contentsOf: task.metadataTags(limit: LorvexTaskRow.tagLimit, excluding: searchMatch))
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
@@ -291,7 +290,7 @@ private struct TaskTableTitleCell: View {
     if let minutes = task.estimatedMinutes {
       parts.append(LorvexDurationFormat.minutes(minutes, style: .spoken))
     }
-    parts.append(contentsOf: task.tags.prefix(3).map { "#\($0)" })
+    parts.append(contentsOf: task.metadataTags(limit: LorvexTaskRow.tagLimit, excluding: searchMatch).map { "#\($0)" })
     return parts.isEmpty ? nil : parts.joined(separator: ", ")
   }
 

@@ -7,8 +7,8 @@ import SwiftUI
 /// Drawn in the quiet metadata face so it never competes with the title, on
 /// one line (up to three at accessibility text sizes, where a single line
 /// would show almost nothing). A host row that supplies its own VoiceOver
-/// label adds ``LorvexTaskSearchMatch/text`` to it; a row that does not reads
-/// the excerpt from this view.
+/// label adds ``LorvexTaskSearchMatch/additionalTaskDetail`` to it. Other
+/// rows read the full context from this view.
 public struct LorvexSearchExcerptLine: View {
   public let match: LorvexTaskSearchMatch
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -22,15 +22,38 @@ public struct LorvexSearchExcerptLine: View {
       Image(systemName: match.field.symbolName)
         .imageScale(.small)
         .accessibilityHidden(true)
-      Text(excerpt)
-        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+      if match.before.isEmpty || match.after.isEmpty || match.matched.isEmpty {
+        Text(userContent: excerpt)
+          .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+          .truncationMode(match.after.isEmpty ? .head : .tail)
+      } else if dynamicTypeSize.isAccessibilitySize {
+        // Keep a single reading order at large sizes, without wrapping the
+        // text on either side of the match into separate columns.
+        VStack(alignment: .leading, spacing: 0) {
+          Text(userContent: match.before).lineLimit(1).truncationMode(.head)
+          Text(userContent: highlighted(match.attributedTermAndSuffix)).lineLimit(2)
+        }
+      } else {
+        // Give the term first claim on the width. Only context can yield.
+        HStack(spacing: 0) {
+          Text(userContent: match.before).truncationMode(.head)
+          Text(userContent: match.matched)
+            .bold().foregroundStyle(Color.primary).layoutPriority(1)
+          Text(userContent: match.after)
+        }
+        .lineLimit(1)
+      }
     }
     .font(LorvexDesign.Typography.tertiaryText)
     .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: match.text))
   }
 
-  private var excerpt: AttributedString {
-    var excerpt = match.attributedExcerpt
+  private var excerpt: AttributedString { highlighted(match.attributedExcerpt) }
+
+  private func highlighted(_ text: AttributedString) -> AttributedString {
+    var excerpt = text
     for run in excerpt.runs where run.inlinePresentationIntent == .stronglyEmphasized {
       excerpt[run.range].foregroundColor = .primary
     }

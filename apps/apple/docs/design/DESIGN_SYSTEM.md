@@ -440,6 +440,13 @@ actions even at rest so hover and keyboard focus never change the measure.
 Keep focus color for the active editor. A resting writing surface uses an
 inset fill with an explicit edge on hover or with increased contrast.
 
+A search result should explain why it matched. A tag in optional metadata
+can disappear as soon as an inspector opens. When the match depends on
+that tag, show it once beneath the title with a tag symbol, keeping its
+siblings in the usual metadata. If a second term needs a note or assistant
+excerpt, give that excerpt the line. Trim context before cutting into the
+matched word. VoiceOver reads the full excerpt and each task tag once.
+
 Other row titles use `primaryText`, metadata uses `secondaryText` or `tertiaryText`,
 and card or section titles use `sectionHeader`. Fixed point sizes
 (`.system(size:)`) are reserved for glyphs that scale with a container (an icon

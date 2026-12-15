@@ -46,7 +46,7 @@ struct LorvexTaskRow: View {
   /// and blocked badges.
   var chips: [LorvexTaskRowChip] = []
   /// Why the task is in a search result when its title does not show the match
-  /// (``LorvexTask/searchMatch(for:visibleTagCount:)``), quoted under the
+  /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``), quoted under the
   /// title. `nil` outside a search and for a task whose title explains it.
   var searchMatch: LorvexTaskSearchMatch? = nil
   /// What a drag of this row carries, read when the drag starts. `nil` drags the
@@ -64,9 +64,8 @@ struct LorvexTaskRow: View {
   /// product's logical day builds.
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
-  /// The tags the metadata line shows. A search match in one of these needs no
-  /// excerpt, because the row already shows it.
-  static let visibleTagCount = 3
+  /// Maximum number of tags in optional metadata. Narrow rows may show none.
+  static let tagLimit = 3
 
   nonisolated static let completionTarget: CGFloat = 24
   static var titleInset: CGFloat { LorvexDesign.Spacing.s + completionTarget + LorvexDesign.Spacing.m }
@@ -213,7 +212,7 @@ struct LorvexTaskRow: View {
   /// row's order: the search excerpt, host chips, the blocked badge, the
   /// hand-off marker, the owning list, and the day a hidden task comes back.
   private var accessibilityDetails: [String] {
-    var details = [searchMatch?.text].compactMap { $0 }
+    var details = [searchMatch?.additionalTaskDetail].compactMap { $0 }
     details.append(contentsOf: chips.map(\.title))
     if isBlocked { details.append(TaskDisplayText.blocked) }
     if let delegation = LorvexTaskDelegationMarker(task: task) {
@@ -237,7 +236,7 @@ struct LorvexTaskRow: View {
     if timeLabel == nil, let minutes = task.estimatedMinutes {
       parts.append(LorvexDurationFormat.minutes(minutes))
     }
-    parts.append(contentsOf: task.tags.prefix(Self.visibleTagCount))
+    parts.append(contentsOf: task.metadataTags(limit: Self.tagLimit, excluding: searchMatch))
     return parts
   }
 
@@ -371,8 +370,7 @@ struct TaskRowItem: View {
       isBlocked: isBlocked,
       owningList: owningListLabel, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
       chips: chips,
-      searchMatch: searchQuery.isEmpty
-        ? nil : task.searchMatch(for: searchQuery, visibleTagCount: LorvexTaskRow.visibleTagCount),
+      searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit),
       dragPayload: dragPayload, dragCount: dragCount
     ) {
       Task { await store.toggleTaskCompletion(task, undoManager: undoManager) }

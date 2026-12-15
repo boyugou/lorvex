@@ -119,6 +119,32 @@ struct LorvexTaskSearchMatchTests {
     #expect(match.after == "et")
   }
 
+  @Test("A tag in optional metadata is promoted exactly once, including a folded match in a long tag")
+  func optionalTagMatch() throws {
+    let longTag = String(repeating: "spring-", count: 12) + "café"
+    let trip = task(title: "Choose a venue", tags: ["outdoors", longTag, "friends"])
+    for limit in [2, 3] {
+      let match = try #require(trip.rowSearchMatch(for: "cafe", tagLimit: limit))
+      #expect(match.field == .tags)
+      #expect(match.matched == "café")
+      #expect(match.text != longTag)
+      #expect(match.additionalTaskDetail == nil)
+      let siblings = limit == 2 ? ["outdoors"] : ["outdoors", "friends"]
+      #expect(Array(trip.metadataTags(limit: limit, excluding: match)) == siblings)
+      #expect(trip.metadataTags(limit: limit, excluding: nil) == trip.tags.prefix(limit))
+    }
+  }
+
+  @Test("A second term hidden in notes takes precedence over an optional tag")
+  func optionalTagAndNotes() throws {
+    let trip = task(title: "Choose a venue", notes: "Check capacity", tags: ["friends", "travel"])
+    let match = try #require(trip.rowSearchMatch(for: "friends capacity", tagLimit: 2))
+    #expect(match.additionalTaskDetail == "Check capacity")
+    #expect(Array(trip.metadataTags(limit: 2, excluding: match)) == trip.tags)
+    #expect(trip.rowSearchMatch(for: "", tagLimit: 2) == nil)
+    #expect(trip.rowSearchMatch(for: "venue", tagLimit: 2) == nil)
+  }
+
   @Test("a tag the row shows explains its term without an excerpt")
   func visibleTagNeedsNoExcerpt() {
     let errands = task(title: "Errands", notes: "Pick up the budget folder", tags: ["budget"])
@@ -230,7 +256,7 @@ struct LorvexTaskSearchMatchTests {
     #expect(source.contains("let searchQuery = store.trimmedSearchText"))
     #expect(
       source.contains(
-        "task.searchMatch(for: searchQuery, visibleTagCount: LorvexTaskRow.visibleTagCount)"))
+        "task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit)"))
     #expect(source.contains("if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }"))
   }
 }

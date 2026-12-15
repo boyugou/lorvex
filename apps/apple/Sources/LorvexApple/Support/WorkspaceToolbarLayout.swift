@@ -11,11 +11,10 @@ final class WorkspaceToolbarLayout {
   var calendarMode: Binding<CalendarPresentationMode>?
   var reviewMode: Binding<ReviewMode>?
   @ObservationIgnored var isRetired = false
-  var centerOffset: CGFloat = 0
   var interactionPadding: CGFloat = 0
   var navigationWidth: CGFloat?
+  @ObservationIgnored weak var context: WorkspaceToolbarContext?
   @ObservationIgnored weak var ownerWindow: NSWindow?
-  @ObservationIgnored var contentDidLayout: (@MainActor () -> Void)?
   /// The positions last measured with the inspector closed and at rest, the
   /// state every visit to the workspace starts in, since leaving a workspace
   /// clears what its inspector shows. Nil until measured so.
@@ -29,14 +28,13 @@ final class WorkspaceToolbarLayout {
   /// The toolbar's measured positions.
   var geometry: WorkspaceToolbarGeometry {
     WorkspaceToolbarGeometry(
-      centerOffset: centerOffset, interactionPadding: interactionPadding,
+      interactionPadding: interactionPadding,
       navigationWidth: navigationWidth)
   }
 
   /// Takes `geometry` as the toolbar's positions until they are measured again.
   func adopt(_ geometry: WorkspaceToolbarGeometry) {
     holdsAdoptedGeometry = true
-    if centerOffset != geometry.centerOffset { centerOffset = geometry.centerOffset }
     if interactionPadding != geometry.interactionPadding {
       interactionPadding = geometry.interactionPadding
     }
@@ -48,15 +46,13 @@ final class WorkspaceToolbarLayout {
     ownerWindow = nil
     calendarMode = nil
     reviewMode = nil
-    contentDidLayout = nil
+    context = nil
   }
 }
 
-/// Where a workspace's toolbar items stand: the mode control's visual
-/// correction and the room reserved around it, and the width left for the
-/// period navigation (nil until measured).
+/// Room reserved around the mode control and for period navigation.
+/// The visual offset belongs to the live toolbar item, never a prior visit.
 struct WorkspaceToolbarGeometry: Equatable {
-  var centerOffset: CGFloat
   var interactionPadding: CGFloat
   var navigationWidth: CGFloat?
 }
@@ -64,15 +60,9 @@ struct WorkspaceToolbarGeometry: Equatable {
 /// One active content owner per main window. Geometry remains in that owner's
 /// model; this registry publishes only owner changes to the stable window bar.
 ///
-/// Each visit to a workspace builds its toolbar layout anew, and the window
-/// measures its positions only after the toolbar has been laid out, so a
-/// layout that started from nothing would be drawn at default positions and
-/// then moved into place, visibly, on every visit. The registry keeps where
-/// each workspace's toolbar last settled in this window
-/// (``retire(_:)``), and a new layout starts from there
-/// (``prepare(_:)``); the measurement then corrects only what changed. The
-/// workspace's mode control, which the window shows for the active layout,
-/// is there from the workspace's first frame for the same reason.
+/// Size each visit from the window's current split and the localized
+/// control. Keep the last closed positions as a fallback while the window
+/// has no usable measurement.
 @MainActor
 @Observable
 final class WorkspaceToolbarContext {
@@ -81,15 +71,57 @@ final class WorkspaceToolbarContext {
   @ObservationIgnored let searchWidths = WorkspaceSearchWidthKeeper()
   @ObservationIgnored private var settledGeometry: [SidebarSelection: WorkspaceToolbarGeometry] = [:]
 
+  @ObservationIgnored weak var boundary: WorkspaceToolbarBoundary.BoundaryView?
+  /// Width taken by window controls left of the workspace with no sidebar.
+  @ObservationIgnored var leadingChrome: CGFloat?
+  @ObservationIgnored private var measuredWidths: [SidebarSelection: CGFloat] = [:]
+
+  /// Measure each localized control just once per window. Its labels reserve
+  /// their emphasized width regardless of the selected segment.
+  private func modeWidth(for workspace: SidebarSelection) -> CGFloat? {
+    if let width = measuredWidths[workspace] { return width }
+    let proposal = CGSize(width: 1000, height: 80)
+    let width: CGFloat
+    switch workspace {
+    case .calendar:
+      width = NSHostingController(rootView: CalendarModePicker(mode: .constant(.week)))
+        .sizeThatFits(in: proposal).width
+    case .reviews:
+      width = NSHostingController(rootView: ReviewModePicker(mode: .constant(.daily)))
+        .sizeThatFits(in: proposal).width
+    default: return nil
+    }
+    measuredWidths[workspace] = width
+    return width
+  }
+
+  func arrivalSizing(for workspace: SidebarSelection) -> WorkspaceToolbarSizing? {
+    guard let layout = boundary?.layoutState, let width = layout.detailAreaWidth,
+      let chrome = (layout.isSidebarVisible || layout.sidebarHiddenForInspector)
+        ? 0 : (boundary?.liveChromeWidth ?? leadingChrome),
+      width > chrome, let mode = modeWidth(for: workspace) else { return nil }
+    let available = width - chrome
+    let padding = min(WorkspaceToolbarSizing.paddingLimit(for: available),
+      LorvexDesign.Spacing.s + chrome / 2)
+    return WorkspaceToolbarSizing(workspaceWidth: available, controlWidth: mode,
+      padding: padding, leadingReserve: padding - LorvexDesign.Spacing.s)
+  }
+
   /// Makes `layout` the active one as its workspace appears, so the window
   /// shows its mode control in the workspace's first frame rather than once
   /// the layout's owner registers it (``WorkspaceToolbarOwner``), a main-queue
-  /// turn later. A layout whose toolbar has not been measured starts from
-  /// where this window's toolbar for its workspace last settled.
+  /// turn later. Use the same budget as the native search item.
   func prepare(_ layout: WorkspaceToolbarLayout) {
     guard !layout.isRetired else { return }
-    if layout.navigationWidth == nil, let geometry = settledGeometry[layout.workspace] {
-      layout.adopt(geometry)
+    layout.context = self
+    if layout.navigationWidth == nil {
+      if let sizing = arrivalSizing(for: layout.workspace) {
+        layout.adopt(WorkspaceToolbarGeometry(interactionPadding: sizing.padding,
+          navigationWidth: sizing.navigationWidth))
+        searchWidths.prepare(layout.workspace, width: sizing.searchLimit(for: layout.workspace))
+      } else if let geometry = settledGeometry[layout.workspace] {
+        layout.adopt(geometry)
+      }
     }
     if activeLayout !== layout { activeLayout = layout }
   }
@@ -107,5 +139,30 @@ final class WorkspaceToolbarContext {
   func layout(for workspace: SidebarSelection) -> WorkspaceToolbarLayout? {
     guard let activeLayout, activeLayout.workspace == workspace, !activeLayout.isRetired else { return nil }
     return activeLayout
+  }
+}
+
+/// Both halves of the toolbar reserve the same room for the mode control.
+/// Use this calculation before installation and throughout live resizing.
+struct WorkspaceToolbarSizing {
+  let workspaceWidth: CGFloat
+  let controlWidth: CGFloat
+  let padding: CGFloat
+  let leadingReserve: CGFloat
+
+  static func paddingLimit(for width: CGFloat) -> CGFloat { max(64, (width - 280) / 2) }
+
+  private var side: CGFloat { (workspaceWidth - controlWidth) / 2 - padding }
+
+  var navigationWidth: CGFloat {
+    max(0, side - leadingReserve - LorvexDesign.Spacing.m).rounded(.down)
+  }
+
+  func searchLimit(for workspace: SidebarSelection, measuredActions: CGFloat = 0) -> CGFloat {
+    // Calendar has two icon actions. Give each a stable slot even when
+    // AppKit initially reports only its image size.
+    let actions: CGFloat = workspace == .calendar ? 2 : 0
+    let reserve = max(measuredActions, actions * 40) + (actions + 2) * LorvexDesign.Spacing.s
+    return max(0, side - reserve).rounded(.down)
   }
 }

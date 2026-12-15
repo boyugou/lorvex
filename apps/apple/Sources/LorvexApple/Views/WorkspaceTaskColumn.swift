@@ -241,6 +241,51 @@ struct WorkspaceTaskColumn<Content: View>: View {
   }
 }
 
+extension EnvironmentValues {
+  @Entry var taskListHover: TaskListHover?
+}
+
+/// Only the row's backdrop and action strip observe this flag.
+@MainActor @Observable
+final class TaskRowHover {
+  var visible = false
+}
+
+/// A stationary pointer can cross many rows during a flick. Remember
+/// where it lands without repainting each row along the way. Keep this
+/// per scroll view and avoid publishing scroll phases to all its rows.
+@MainActor
+final class TaskListHover {
+  private weak var current: TaskRowHover?
+  private var moving = false
+
+  func update(_ row: TaskRowHover, inside: Bool) {
+    if inside {
+      guard current !== row else { return }
+      if !moving { current?.visible = false }
+      current = row
+      if !moving { row.visible = true }
+    } else if current === row {
+      current = nil
+      if !moving { row.visible = false }
+    }
+  }
+
+  func scrollPhaseChanged(_ phase: ScrollPhase) {
+    // Resting fingers alone shouldn't hide the row's actions.
+    let value = phase == .interacting || phase == .decelerating || phase == .animating
+    guard moving != value else { return }
+    moving = value
+    current?.visible = !value
+  }
+
+  func reset() {
+    current?.visible = false
+    current = nil
+    moving = false
+  }
+}
+
 /// Shared scroll/list skeleton for task-review result surfaces.
 ///
 /// Today, Tasks, Calendar's list mode, and list details
@@ -266,6 +311,7 @@ struct WorkspaceReviewList<Content: View>: View {
   var searchContext: TaskSearchPosition.Context? = nil
   @Environment(MainWindowLayout.self) private var mainLayout: MainWindowLayout?
   @State private var interruptedReveal = false
+  @State private var hover = TaskListHover()
   @State private var readingPosition = ScrollPosition()
   @ViewBuilder let content: () -> Content
 
@@ -286,13 +332,16 @@ struct WorkspaceReviewList<Content: View>: View {
           .padding(.bottom, bottomPadding)
         }
       }
+      .environment(\.taskListHover, hover)
       .scrollPosition($readingPosition)
       .modifier(TaskSearchPosition(search: searchContext, proxy: proxy, position: $readingPosition))
       .onScrollPhaseChange { _, phase in
+        hover.scrollPhaseChanged(phase)
         if phase == .interacting || phase == .tracking, mainLayout?.inspectorIsOpening == true {
           interruptedReveal = true
         }
       }
+      .onDisappear { hover.reset() }
       // Earlier titles can wrap as the inspector takes its column. Reveal
       // the selected row once at the settled width. A nil anchor leaves
       // an already visible row in place and moves a clipped one just enough.

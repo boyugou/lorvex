@@ -1338,18 +1338,23 @@ logged frame separately from the layout rect. On the development Mac the
 
 ### 2026-12-15 · Scrolling past the pointer on Mac
 
-In All Tasks, a stationary pointer crosses rows while the list scrolls.
-Keep the title, metadata and list name in place as the background lights
-up. Only the fill and any actions that appear on hover should read hover
-state. Reserve the action space even when the buttons are hidden.
+In All Tasks, a stationary pointer can cross many rows while the list
+scrolls. Keep the highlight when fingers rest on the trackpad. Once
+the list moves, hide the pointer highlight and hover-only actions until
+motion ends, including momentum and animated jumps. Highlight only the
+row the pointer lands on. Leaving the list clears that target. Selection,
+keyboard focus and the space reserved for actions stay in place.
 
 Profile a long list in SwiftUI Instruments. Move the pointer repeatedly
 across the same six rows without scrolling. Hover alone should cause no
 `LorvexTaskRow.body` updates. Then scroll down and back with the pointer
-over the list and again outside it. Check the batch selection affordance
-and the Start and Defer buttons on Today. The offscreen
-`LORVEX_SCROLL_BENCH=1` run of `TaskScrollBenchmarks` exercises scrolling
-without a pointer. Use it as a separate baseline.
+over the list and again outside it. With multiple tasks selected, check
+that the batch controls stay quiet during motion and respond on landing.
+Try a reversal before momentum ends and switch workspaces mid-scroll.
+Check the separate Start and Defer buttons on Today. `TaskListHoverTests`
+exercises the event sequence. The offscreen `LORVEX_SCROLL_BENCH=1` run
+of `TaskScrollBenchmarks` exercises scrolling without a pointer. Use it
+as a separate baseline.
 
 ### 2026-12-15 · Keep the reader’s place during refresh
 
@@ -1818,3 +1823,16 @@ directory records a failing text band as three 224 × 144, single-channel,
 `.after` at the next sample and `.later` after another 120 ms. The
 extra wait applies only after a failure. The original comparison still
 decides the test. The fixture contains only generated tasks.
+
+### 2026-12-15 · Returning from an empty search in the Mac task table
+
+Clearing a search should restore the same task, text wrapping and column
+edges. With scroll bars always visible, the table can regain 17 pt when
+the results fit in the window. Give that space to the title first.
+Spreading it across columns with different width limits can change the
+title's truncation point when the scroll bar returns.
+
+Run `LORVEX_TASK_CONTINUITY=1 bash script/verify_swift.sh --no-parallel --filter 'TaskSearchPositionTests|TaskTableLayoutTests'`.
+The search check compares all column widths and the rendered titles
+before and after an empty result. The resize check follows the selection
+and sort indicator while the window narrows and widens again.

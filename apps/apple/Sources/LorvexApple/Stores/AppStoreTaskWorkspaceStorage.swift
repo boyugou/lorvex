@@ -77,6 +77,9 @@ final class AppStoreTaskWorkspaceStorage {
   var completedNextOffset: Int?
   var cancelledNextOffset: Int?
   var somedayNextOffset: Int?
+  /// The depth requested in each lane, beyond its first page. A refresh
+  /// reads this many pages again for the same filter, using fresh cursors.
+  @ObservationIgnored var extraPages: [TaskWorkspaceSection: Int] = [:]
   var loadingMoreStatus: TaskWorkspaceSection?
   var isLoading = false
   /// Monotonic stamp bumped whenever a full load replaces the bucket arrays. An
@@ -118,6 +121,21 @@ final class AppStoreTaskWorkspaceStorage {
 }
 
 extension AppStoreTaskWorkspaceStorage {
+  /// Check only the lane being extended. A task can legitimately occur
+  /// in two distinct lanes, such as deferred and scheduled.
+  func overlaps(_ page: TaskWorkspacePage, in section: TaskWorkspaceSection) -> Bool {
+    let existing: [LorvexTask] = switch section {
+    case .open: openTasks
+    case .deferred: deferredTasks
+    case .scheduled: scheduledTasks
+    case .completed: completedTasks
+    case .cancelled: cancelledTasks
+    case .someday: somedayTasks
+    }
+    let incoming = Set(page.tasks.map(\.id))
+    return existing.contains { incoming.contains($0.id) }
+  }
+
   /// The sections in ``TaskWorkspaceSection`` order.
   var sections: [[LorvexTask]] {
     [openTasks, deferredTasks, scheduledTasks, completedTasks, cancelledTasks, somedayTasks]

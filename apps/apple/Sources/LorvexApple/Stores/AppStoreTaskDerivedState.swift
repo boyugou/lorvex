@@ -137,7 +137,7 @@ extension AppStore {
   /// task's own check (``heldUpTaskID``). One answer for every surface, so a
   /// task reads the same wherever it shows.
   func isBlocked(_ task: LorvexTask) -> Bool {
-    today.blockedTaskIDs.contains(task.id)
+    todayStorage.blockedTaskIDs.contains(task.id)
       || taskWorkspaceStorage.blockedTaskIDs.contains(task.id)
       || selectedListDetail?.blockedTaskIDs.contains(task.id) == true
       || calendarStorage.unplanned.blockedIDs.contains(task.id)

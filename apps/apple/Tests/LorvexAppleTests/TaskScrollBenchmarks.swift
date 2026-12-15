@@ -21,7 +21,7 @@ struct TaskScrollBenchmarks {
     await store.refresh()
     let list = try #require(store.orderedLists.first)
     let now = Date()
-    for (count, delta) in [(24, 28), (120, 28), (120, 108)] {
+    for (count, delta, publish) in [(24, 28, false), (120, 28, false), (120, 108, false), (120, 28, true), (120, 108, true)] {
       let tasks = (0..<count).map { index -> LorvexTask in
         let title = index.isMultiple(of: 4)
           ? String(repeating: "Review the checklist for tomorrow · 核对会议记录 ", count: 4)
@@ -29,6 +29,13 @@ struct TaskScrollBenchmarks {
         return LorvexTask(id: "row-\(index)", title: "\(title) \(index)", notes: "",
           priority: .p2, status: .open, dueDate: index.isMultiple(of: 3) ? nil : now,
           estimatedMinutes: 25, tags: ["planning", "draft"], listID: list.id)
+      }
+      // Stress a Today-only publication while scrolling. The task list,
+      // blocked set and times are unchanged. No network or database waits.
+      var snapshot = store.today
+      if publish {
+        snapshot.tasks = tasks
+        store.today = snapshot
       }
       let root = WorkspaceReviewList(taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace)) {
         TaskOpenRows(tasks: tasks, store: store, showsLoadMore: false)
@@ -49,15 +56,22 @@ struct TaskScrollBenchmarks {
       let steps = Int(min(distance / CGFloat(delta), 180))
       var samples: [Double] = []
       var work: [Double] = []
+      var updated: [Double] = []
       var last = CACurrentMediaTime()
       var furthest: CGFloat = 0
       for n in 1...(2 * steps) {
         let y = CGFloat(min(n, 2 * steps - n)) * CGFloat(delta)
         let begin = CACurrentMediaTime()
+        let isUpdate = publish && n.isMultiple(of: 4)
+        if isUpdate {
+          snapshot.briefing = "Update \(n)"
+          store.today = snapshot
+        }
         clip.scroll(to: CGPoint(x: 0, y: y))
         scroll.reflectScrolledClipView(clip)
         window.displayIfNeeded()
         work.append((CACurrentMediaTime() - begin) * 1000)
+        if isUpdate, let sample = work.last { updated.append(sample) }
         furthest = max(clip.bounds.minY, furthest)
         let delay = 1.0 / 120 - (CACurrentMediaTime() - last)
         if delay > 0 { try await Task.sleep(for: .seconds(delay)) }
@@ -74,6 +88,12 @@ struct TaskScrollBenchmarks {
       let p95 = String(format: "%.2f", work[work.count * 95 / 100])
       let slow = samples.filter { $0 > 16.67 }.count
       func ms(_ q: Double) -> String { String(format: "%.2f", samples[Int(Double(samples.count - 1) * q)]) }
+      if !updated.isEmpty {
+        updated.sort()
+        let mean = String(format: "%.2f", updated.reduce(0, +) / Double(updated.count))
+        let tail = String(format: "%.2f", updated[updated.count * 95 / 100])
+        print("[SCROLL-WRITE] delta=\(delta) updates=\(updated.count) mean=\(mean) p95=\(tail)")
+      }
       print("[SCROLL] rows=\(count) delta=\(delta) workMean=\(cost) work95=\(p95) steps=\(samples.count)"
         + " p50=\(ms(0.5)) p95=\(ms(0.95)) p99=\(ms(0.99)) max=\(ms(1)) over16=\(slow)")
     }

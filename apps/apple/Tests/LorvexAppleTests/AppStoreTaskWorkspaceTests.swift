@@ -268,6 +268,33 @@ func taskWorkspaceLoadsAdditionalCoreBackedSearchPages() async throws {
   #expect(store.taskWorkspaceDeferredTasks.map(\.id) == [deferred.id])
   #expect(store.taskWorkspaceScheduledTasks.map(\.id) == [hidden.id])
   #expect(!store.taskWorkspaceHasMore(status: .open))
+
+  let last = try #require(store.taskWorkspaceOpenTasks.last)
+  store.setTaskWorkspaceSelection([last.id])
+  await store.reloadTaskWorkspaceIfLoaded()
+  #expect(store.taskWorkspaceOpenTasks.count == 501)
+  #expect(store.taskWorkspaceSelectedTaskIDs.contains(last.id))
+  #expect(!store.taskWorkspaceHasMore(status: .open))
+
+  // Reread everything from the new snapshot. Holding onto the old tail
+  // duplicates a row when its predecessor leaves the first page.
+  let first = try #require(store.taskWorkspaceOpenTasks.first)
+  _ = try await core.completeTask(id: first.id)
+  await store.reloadTaskWorkspaceIfLoaded()
+  #expect(store.taskWorkspaceOpenTasks.count == 500)
+  #expect(Set(store.taskWorkspaceOpenTasks.map(\.id)) == Set(createdIDs).subtracting([first.id]))
+  #expect(store.taskWorkspaceSelectedTaskIDs.contains(last.id))
+  let added = try await core.createTask(title: "Paged Mac Workspace extra", notes: "paged-mac-token")
+  await store.reloadTaskWorkspaceIfLoaded()
+  #expect(store.taskWorkspaceOpenTasks.count == 501)
+  #expect(store.taskWorkspaceOpenTasks.contains { $0.id == added.id })
+
+  // A different search with the same matches still starts at page one.
+  store.searchText = "Paged Mac Workspace"
+  await store.loadTaskWorkspace()
+  #expect(store.taskWorkspaceOpenTasks.count == AppStore.taskWorkspacePageLimit)
+  #expect(store.taskWorkspaceHasMore(status: .open))
+  #expect(store.taskWorkspaceStorage.extraPages.isEmpty)
 }
 
 @MainActor

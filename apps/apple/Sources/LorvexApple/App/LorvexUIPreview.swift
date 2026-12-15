@@ -336,7 +336,7 @@
         // task landed in. Last among the task-bearing stops, since it adds a task.
         let writtenModel = QuickCaptureModel(store: store)
         writtenModel.text = "Renew the passport"
-        await writtenModel.submit()
+        await writtenModel.submit()?.value
         let written = makeQuickCaptureWindow(model: writtenModel, store: store, beside: window)
         written.showForTour()
         try? await Task.sleep(for: .seconds(2))

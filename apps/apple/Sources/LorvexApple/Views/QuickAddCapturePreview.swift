@@ -63,3 +63,35 @@ struct QuickAddCaptureOptions: View {
     }
   }
 }
+
+/// The inline row and floating window offer the same pointer action
+/// and keyboard cue. Return still belongs to the field for text composition.
+struct CaptureSubmitButton: View {
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Label(String(localized: "capture.add", defaultValue: "Add", table: "Localizable",
+        bundle: LorvexL10n.bundle), systemImage: "return")
+    }
+    .buttonStyle(LorvexWorkButtonStyle())
+    .fixedSize()
+  }
+}
+
+struct CaptureDraftMenu: View {
+  let lines: [InlineCaptureDraft.Line]
+  let resume: (InlineCaptureDraft.Line) -> Void
+
+  var body: some View {
+    Menu {
+      ForEach(lines) { line in
+        Button { resume(line) } label: { Text(verbatim: line.text) }
+      }
+    } label: {
+      Label(String(localized: "capture.unsent_drafts", defaultValue: "Unsent drafts",
+        table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "tray")
+    }
+    .fixedSize()
+  }
+}

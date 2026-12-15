@@ -22,13 +22,32 @@ final class QuickCaptureModel {
     case failed(message: String)
   }
 
-  /// The line being typed.
-  var keepsOriginalTitle = false
-  var text = "" {
-    didSet {
-      if text.isEmpty { keepsOriginalTitle = false }
-      if case .failed = phase, text != oldValue { phase = .editing }
+  private let draft = InlineCaptureDraft()
+  var unsent: [InlineCaptureDraft.Line] { draft.unsent }
+  var keepsOriginalTitle: Bool {
+    get { draft.keepsOriginalTitle }
+    set { draft.keepsOriginalTitle = newValue }
+  }
+
+  var text: String {
+    get { draft.title }
+    set {
+      guard draft.title != newValue else { return }
+      draft.title = newValue
+      continueEditing()
     }
+  }
+
+  func resume(_ line: InlineCaptureDraft.Line) {
+    draft.resume(line)
+    continueEditing()
+    requestFocus()
+  }
+
+  private func continueEditing() {
+    generation &+= 1
+    if showsProgress { showsProgress = false }
+    if phase != .editing { phase = .editing }
   }
 
   private(set) var phase = Phase.editing
@@ -38,17 +57,16 @@ final class QuickCaptureModel {
   /// request made while the window was still hidden may not take).
   private(set) var focusRequest = 0
 
-  /// Bumped whenever the window's state is reset, by a new presentation or by
-  /// Escape. A write still in flight from before the reset sees the change and
-  /// leaves the window alone.
-  private var generation = 0
+  /// A write can replace only its own empty field with a receipt or retry.
+  /// An edit, a second submission or a reopened panel retires that right.
+  @ObservationIgnored private var generation = 0
+  private(set) var showsProgress = false
 
   /// Asks the window to close once a capture's confirmation has been shown.
   var onFinish: (@MainActor () -> Void)?
 
   private let store: AppStore
   private let confirmationHold: Duration
-  private var isSubmitting = false
 
   /// `confirmationHold` is how long the confirmation shows before the window
   /// closes.
@@ -65,9 +83,7 @@ final class QuickCaptureModel {
   /// dismissed is still there.
   func prepare() {
     focusRequest &+= 1
-    generation &+= 1
-    phase = .editing
-    isSubmitting = false
+    continueEditing()
   }
 
   /// Asks the window's field for keyboard focus.
@@ -78,58 +94,50 @@ final class QuickCaptureModel {
   /// Escape: throws the draft away, since the user does not want the line, and
   /// asks the window to close.
   func cancel() {
-    generation &+= 1
-    isSubmitting = false
-    text = ""
-    phase = .editing
+    draft.title = ""
+    continueEditing()
     onFinish?()
   }
 
-  /// Writes the typed line as a task and shows where it landed. A blank line
-  /// does nothing, and a second Return while the write is under way is
-  /// ignored.
-  ///
-  /// A failure stays in the window, with the line, so the user can retry; the
-  /// store's own alert is not raised for it. A write that finishes after the
-  /// window was dismissed or presented again is still a created task (its
-  /// fan-out runs), but it leaves the new presentation's line and state alone,
-  /// and its failure is shown in the main window's alert instead of being
-  /// lost. The window's failure text is the capture's own error, never another
-  /// action's message waiting in that alert.
-  func submit() async {
-    guard !isSubmitting, phase == .editing || isFailed,
-      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    else { return }
-    isSubmitting = true
+  /// Take the line on the key event itself. Repeated Return sees an empty
+  /// field, while a second line can join the store's serialized write queue.
+  @discardableResult
+  func submit() -> Task<Void, Never>? {
+    guard let line = draft.takeForSubmission() else { return nil }
+    continueEditing()
     let owner = generation
-    let result = await store.commitCapture(text, keepOriginalTitle: keepsOriginalTitle)
-    if case .success? = result {
-      // The fan-out (Spotlight, reminders, badge, widget, one sync cycle) runs
-      // on its own time: the confirmation never waits for it.
+    return Task { await commit(line, owner: owner) }
+  }
+
+  private func commit(_ line: InlineCaptureDraft.Line, owner: Int) async {
+    // Skip the spinner entirely for a fast save. The field stays editable.
+    let progress = Task {
+      try? await Task.sleep(for: .milliseconds(250))
+      if !Task.isCancelled, owner == generation { showsProgress = true }
+    }
+    let result = await store.commitCapture(line.text, keepOriginalTitle: line.keepOriginal)
+    progress.cancel()
+    if owner == generation { showsProgress = false }
+    switch result {
+    case .success(let receipt):
       Task { await store.publishAfterTaskCreate() }
-    }
-    guard owner == generation else {
-      if case .failure(let error)? = result { await store.presentUserFacingError(error) }
-      return
-    }
-    guard case .success(let receipt)? = result else {
-      isSubmitting = false
-      if case .failure(let error)? = result {
+      guard owner == generation else { return }
+      phase = .captured(listName: receipt.listName)
+      try? await Task.sleep(for: confirmationHold)
+      guard owner == generation, unsent.isEmpty else { return }
+      onFinish?()
+    case .failure(let error):
+      draft.recover(line, restoringIfEmpty: owner == generation)
+      if owner == generation {
         phase = .failed(message: store.userFacingMessage(for: error))
         await store.logUserFacingFailure(error)
+      } else {
+        // The panel may already be closed. Keep the failed line available
+        // on its next visit as well as reporting the error.
+        await store.presentUserFacingError(error)
       }
-      return
+    case nil:
+      draft.recover(line, restoringIfEmpty: owner == generation)
     }
-    text = ""
-    phase = .captured(listName: receipt.listName)
-    try? await Task.sleep(for: confirmationHold)
-    guard owner == generation else { return }
-    isSubmitting = false
-    onFinish?()
-  }
-
-  private var isFailed: Bool {
-    if case .failed = phase { return true }
-    return false
   }
 }

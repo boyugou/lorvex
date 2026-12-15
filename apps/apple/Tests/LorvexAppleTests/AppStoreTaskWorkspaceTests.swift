@@ -99,6 +99,7 @@ func archivedWorkspaceKeepsItsIdentityAndCaptureDestinationWhileCatalogsLoad() a
   #expect(view.quickAddRow.draft === row.draft)
 
   #expect(await view.quickAddRow.submit("File the field report", false))
+  #expect(row.draft.receipt?.listName == store.taskWorkspaceList.map(store.taskListDisplayName))
   let detail = try await core.loadListDetail(id: list.id, limit: 10, offset: 0)
   #expect(detail.tasks.contains { $0.title == "File the field report" && $0.listID == list.id })
 

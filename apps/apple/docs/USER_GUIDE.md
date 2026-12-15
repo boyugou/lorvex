@@ -194,6 +194,10 @@ Click **Add** or press **Return** to save. You can type the next task
 immediately. Dates, lists, and other details appear beside the field
 as Lorvex recognizes them.
 
+On Mac, a checkmark briefly shows where the task went. Click it to open
+the task, even if you scheduled it for another day or sent it to another
+list. You can also keep typing. Starting the next task clears the checkmark.
+
 If a date or tag belongs in the title, choose **Keep title as typed** in the
 capture preview. For example, this saves “Watch The Day After Tomorrow” as
 the movie title. On Today the task still lands on today, and in a list it

@@ -55,7 +55,7 @@ struct MacQuickAddTests {
     let row = QuickAddRow(
       draft: draft, placeholder: "Add a task",
       focusToken: store.quickAddFocusToken, claimFocus: store.claimQuickAddFocus,
-      preview: store.quickAddPreview
+      openTask: store.inspectRelatedTask, preview: store.quickAddPreview
     ) { _, _ in true }
     let host = NSHostingView(rootView: row.environment(MainWindowLayout()))
     let panel = NSPanel(
@@ -98,7 +98,7 @@ struct MacQuickAddTests {
     let draft = InlineCaptureDraft()
     draft.title = title
     let row = QuickAddRow(
-      draft: draft, placeholder: "Add a task", edge: edge, preview: store.quickAddPreview
+      draft: draft, placeholder: "Add a task", edge: edge, openTask: store.inspectRelatedTask, preview: store.quickAddPreview
     ) { _, _ in true }
     let host = NSHostingView(rootView: row.frame(width: 392).fixedSize(horizontal: false, vertical: true))
     let window = NSWindow(

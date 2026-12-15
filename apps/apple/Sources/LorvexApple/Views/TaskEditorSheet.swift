@@ -1,9 +1,9 @@
 import LorvexCore
 import SwiftUI
 
-/// A task opened from a journal entry owns its editor. The main window and a
-/// separate Review window can both keep their original navigation and drafts.
-struct ReviewTaskSheet: View {
+/// A task opened from a journal or a detached list owns its editor.
+/// The presenting window keeps its navigation, selection and drafts.
+struct TaskEditorSheet: View {
   struct Selection: Identifiable {
     let id: LorvexTask.ID
     let store: AppStore
@@ -18,6 +18,7 @@ struct ReviewTaskSheet: View {
   }
 
   let selection: Selection
+  var identifier = "reviews.daily.taskDetail"
   @Environment(\.dismiss) private var dismiss
   @State private var loading = true
   @State private var closing = false
@@ -41,7 +42,7 @@ struct ReviewTaskSheet: View {
     }
     .frame(minWidth: 360, idealWidth: 470, maxWidth: .infinity,
       minHeight: 340, idealHeight: 580, maxHeight: .infinity)
-    .accessibilityIdentifier("reviews.daily.taskDetail")
+    .accessibilityIdentifier(identifier)
     .focusedSceneValue(\.lorvexTaskCommandContext,
       LorvexTaskCommandContext(store: store, selectionSurface: nil))
     .lorvexRecurringCancelDialog(store)

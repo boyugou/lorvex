@@ -13,6 +13,14 @@ import SwiftUI
 struct ListDetailPane: View {
   @Bindable var store: AppStore
 
+  @State private var editor: TaskEditorSheet.Selection?
+
+  /// This window has no inspector. Keep its selection and editing session
+  /// independent from any task already open in the main window.
+  private func openEditor(_ task: LorvexTask) {
+    editor = .init(id: task.id, from: store, undoManager: nil)
+  }
+
   private var selectedListTint: Color {
     Color(lorvexHex: store.selectedListDetail?.list.color) ?? .accentColor
   }
@@ -29,7 +37,7 @@ struct ListDetailPane: View {
             QuickAddRow(
               draft: store.inlineDraft(for: .list(detail.list.id)),
               placeholder: AppStore.quickAddPlaceholder(listName: detail.list.displayName),
-              preview: store.quickAddPreview
+              openTask: openEditor, preview: store.quickAddPreview
             ) { text, keep in
               await store.createInlineTask(text, destination: .list(detail.list.id), keepOriginalTitle: keep)
             }
@@ -44,7 +52,7 @@ struct ListDetailPane: View {
             let timeLabels = store.selectedListTasks.times(on: store.logicalTodayDateString)
               .mapValues { TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) }
             ForEach(store.selectedListTasks) { task in
-              ListDetailTaskResultRow(task: task, store: store, timeLabel: timeLabels[task.id])
+              ListDetailTaskResultRow(task: task, store: store, openEditor: openEditor, timeLabel: timeLabels[task.id])
                 .padding(.horizontal, LorvexDesign.Spacing.m)
             }
 
@@ -77,6 +85,11 @@ struct ListDetailPane: View {
     }
     .navigationTitle(store.selectedListDetail?.list.displayName ?? LorvexWindowID.detachedListTitle)
     .toolbar(removing: .title)
+    .sheet(item: $editor, onDismiss: {
+      Task { await store.loadSelectedListDetailForUI() }
+    }) { item in
+      TaskEditorSheet(selection: item, identifier: "listDetail.taskDetail")
+    }
     .userActivity(
       LorvexActivityType.openList,
       isActive: store.selectedListDetail != nil
@@ -195,6 +208,7 @@ private struct ListDetailSelectionActionMenu: View {
 private struct ListDetailTaskResultRow: View {
   let task: LorvexTask
   @Bindable var store: AppStore
+  let openEditor: (LorvexTask) -> Void
   /// When the task happens today, if it has a planned time today.
   var timeLabel: String? = nil
 
@@ -210,7 +224,10 @@ private struct ListDetailTaskResultRow: View {
       isBatchSelected: isBatchSelected,
       batchAccessibilityIdentifier: "listDetail.row.batchSelect.\(task.id)",
       toggleBatchSelection: { store.toggleSelectedListTaskBatchSelection(task.id) },
-      openTask: { store.selectOnlySelectedListTask(task.id) },
+      openTask: {
+        store.selectOnlySelectedListTask(task.id)
+        openEditor(task)
+      },
       isBlocked: store.isBlocked(task),
       timeLabel: timeLabel
     )

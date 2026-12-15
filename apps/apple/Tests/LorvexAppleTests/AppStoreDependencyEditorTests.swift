@@ -199,14 +199,14 @@ func openingADependencyShowsItAtOnceAndMovesTheTodayHighlight() async throws {
   store.selectOnlyTodayTask(rows[0].id)
 
   // A task Today shows takes the Today highlight with it.
-  store.openDependency(rows[1])
+  store.inspectRelatedTask(rows[1])
   #expect(store.selectedTaskID == rows[1].id)
   #expect(store.todaySelectedTaskIDs == [rows[1].id])
 
   // A task Today does not show resolves in the detail before its fuller
   // record loads, and leaves no Today row highlighted.
   let offToday = try await store.core.createTask(title: "Book the offsite venue", notes: "")
-  store.openDependency(offToday)
+  store.inspectRelatedTask(offToday)
   #expect(store.selectedTaskID == offToday.id)
   #expect(store.selectedTask?.id == offToday.id)
   #expect(store.todaySelectedTaskIDs.isEmpty)

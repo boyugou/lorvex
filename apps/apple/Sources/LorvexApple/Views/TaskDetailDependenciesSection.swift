@@ -72,7 +72,7 @@ private struct TaskDetailDependenciesPanel: View {
 
   private func open(_ task: LorvexTask) {
     dismiss()
-    store.openDependency(task)
+    store.inspectRelatedTask(task)
   }
 
   /// Completes or reopens a dependency, then re-reads the rows so its circle

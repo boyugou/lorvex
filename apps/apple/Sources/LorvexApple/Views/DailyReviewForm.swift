@@ -20,7 +20,7 @@ struct DailyReviewForm: View {
   @State private var habits: [LorvexHabit] = []
   @State private var calendar: CalendarTimelineSnapshot?
   @State private var tomorrow: LorvexAgendaDay?
-  @State private var inspectedTask: ReviewTaskSheet.Selection?
+  @State private var inspectedTask: TaskEditorSheet.Selection?
   @State private var planningTomorrow = false
   @State private var loadingTomorrow = true
   private typealias Copy = ReviewCalmCopy
@@ -79,7 +79,7 @@ struct DailyReviewForm: View {
         await store.loadDayReviewEvidence(date: date)
         if isReviewingToday { await loadTomorrow() }
       }
-    }) { item in ReviewTaskSheet(selection: item) }
+    }) { item in TaskEditorSheet(selection: item) }
     .sheet(isPresented: $planningTomorrow) {
       if let key = tomorrowKey {
         ReviewTomorrowPlanSheet(dayKey: key,

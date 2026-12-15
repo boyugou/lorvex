@@ -189,6 +189,10 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
         toggleBatchSelection()
       } else if flags.contains(.shift) {
         store.extendTaskSelection(on: selectionSurface, to: task.id)
+      } else if case .selectedList = selectionSurface {
+        // The detached list presents a sheet. A selected row does not
+        // mean its editor is still open after the sheet is dismissed.
+        openTask()
       } else {
         store.toggleTaskInspector(task.id, open: openTask)
       }

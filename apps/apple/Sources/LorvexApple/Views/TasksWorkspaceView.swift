@@ -115,7 +115,8 @@ struct TasksView: View {
         } else {
           WorkspaceReviewList(
             taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
-            previewIDs: fixedPreview ? visibleReviewQueueTasks.map(\.id) : nil
+            previewIDs: fixedPreview ? visibleReviewQueueTasks.map(\.id) : nil,
+            revealInspectorSelection: store.taskWorkspaceSelectionCount <= 1
           ) {
             TaskOpenRows(
               tasks: visibleReviewQueueTasks,

@@ -1776,3 +1776,20 @@ the busiest synchronous step and the longest test loop interval.
 `intervalWork` is the work during the longest interval, which may
 also include a late wake-up. The 120 Hz budget count measures steps
 over 8.33 ms. Use a presentation trace to count visible missed frames.
+
+### 2026-12-15 · Opening a task near the bottom of a Mac list
+
+Keep the selected task in view when the inspector takes space from
+the list. Earlier titles can grow to two lines and push that task
+entirely out of the viewport. Let the inspector finish opening, then
+reveal only as much as needed. Leave an already visible selection
+in place. Yield to a person scrolling during the slide. A batch, a
+separate list window or a later resize should never pull the reader
+back to the selection.
+
+Run `LORVEX_SCROLL_BENCH=1 bash script/verify_swift.sh --no-parallel --filter taskStaysInSight`.
+The offscreen test changes the workspace from 1150 to 766 pt with
+385 pt for the list. It measures the highlight in the rendered window
+for a folded and expanded queue, then checks a middle row, a scroll
+away and a resize. In the app, also try scrolling away while the
+inspector is still arriving and selecting several tasks at once.

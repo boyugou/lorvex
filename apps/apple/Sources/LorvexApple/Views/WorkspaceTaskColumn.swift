@@ -260,6 +260,11 @@ struct WorkspaceReviewList<Content: View>: View {
   /// headers while folded. Measure them together so the scroll thumb is
   /// stable. Keep the scroll container when switching to a long list.
   var previewIDs: [LorvexTask.ID]? = nil
+  /// Only a single selection in the main Tasks pane opens a task we
+  /// should follow. A batch can have a selection anchor far off screen.
+  var revealInspectorSelection = false
+  @Environment(MainWindowLayout.self) private var mainLayout: MainWindowLayout?
+  @State private var interruptedReveal = false
   @State private var readingPosition = ScrollPosition()
   @ViewBuilder let content: () -> Content
 
@@ -281,6 +286,22 @@ struct WorkspaceReviewList<Content: View>: View {
         }
       }
       .scrollPosition($readingPosition)
+      .onScrollPhaseChange { _, phase in
+        if phase == .interacting || phase == .tracking, mainLayout?.inspectorIsOpening == true {
+          interruptedReveal = true
+        }
+      }
+      // Earlier titles can wrap as the inspector takes its column. Reveal
+      // the selected row once at the settled width. A nil anchor leaves
+      // an already visible row in place and moves a clipped one just enough.
+      .onChange(of: mainLayout?.inspectorStandsOpen) { _, opened in
+        guard opened == true else { return }
+        defer { interruptedReveal = false }
+        guard revealInspectorSelection, !interruptedReveal, let taskNavigation,
+          let id = taskNavigation.selectedTaskID, taskNavigation.orderedTaskIDs.contains(id)
+        else { return }
+        proxy.scrollTo(id, anchor: nil)
+      }
       .modifier(WorkspaceTaskArrowKeyNavigationModifier(navigation: taskNavigation, proxy: proxy))
     }
   }

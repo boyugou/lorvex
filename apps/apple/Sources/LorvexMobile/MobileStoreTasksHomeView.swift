@@ -160,7 +160,7 @@ public struct MobileStoreTasksHomeView: View {
       Label(String(localized: "capture.capture_task.a11y", defaultValue: "Capture task",
         table: "Localizable", bundle: MobileL10n.bundle), systemImage: "plus")
     }
-    .disabled(!store.canStartListCapture)
+    .disabled(!store.canStartScopedCapture)
     .accessibilityIdentifier("mobileTasks.capture.\(list.id)")
   }
 

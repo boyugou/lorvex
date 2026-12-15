@@ -1,5 +1,7 @@
 import XCTest
 
+/// Run each scenario with a fresh simulator store. Both finish by
+/// relaunching into a day that now contains the task they planned.
 final class TodayTaskPickerTests: XCTestCase {
   @MainActor
   func testPlanFromEmptyTodayCancelUndoAndReopen() throws {
@@ -70,6 +72,48 @@ final class TodayTaskPickerTests: XCTestCase {
     let deadline = app.buttons["task.detail.row.due"]
     XCTAssertTrue(deadline.waitForExistence(timeout: 8))
     XCTAssertTrue(deadline.label.localizedCaseInsensitiveContains("tomorrow"), deadline.label)
+  }
+
+  @MainActor
+  func testNewTaskForTodayAndUndatedCapture() throws {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    let day = app.buttons["mobileCapture.day"]
+    let newTask = app.buttons["today.newTask"]
+    let capture = app.buttons["Capture"].firstMatch
+    capture.tap()
+    field.tap()
+    field.typeText("Unscheduled reading")
+    app.buttons["mobileCapture.confirm"].tap()
+    XCTAssertTrue(day.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(newTask.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["today.chooseTask"].waitForExistence(timeout: 8))
+    newTask.tap()
+    XCTAssertTrue(day.waitForExistence(timeout: 8))
+    XCTAssertEqual(day.value as? String, "Today")
+    app.buttons["mobileCapture.cancel"].tap()
+    XCTAssertTrue(day.waitForNonExistence(timeout: 8))
+    capture.tap()
+    XCTAssertTrue(day.waitForExistence(timeout: 8))
+    XCTAssertEqual(day.value as? String, "No Date")
+    app.buttons["mobileCapture.cancel"].tap()
+    XCTAssertTrue(day.waitForNonExistence(timeout: 8))
+
+    newTask.tap()
+    let title = "Write outline " + UUID().uuidString.prefix(5)
+    field.tap()
+    field.typeText(title)
+    attach(app, "Capture with Today selected")
+    app.buttons["mobileCapture.confirm"].tap()
+    let task = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertFalse(newTask.exists)
+    app.terminate()
+    app.launch()
+    XCTAssertTrue(task.waitForExistence(timeout: 10))
   }
 
   @MainActor

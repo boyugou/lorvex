@@ -41,14 +41,20 @@ extension MobileStore {
     isPresentingCapture = true
   }
 
-  /// A shortcut on a list row must never move an unfinished draft to
-  /// another list or fall back to Inbox if the list disappeared.
-  var canStartListCapture: Bool {
+  /// A Today or list shortcut never redirects an unfinished draft.
+  var canStartScopedCapture: Bool {
     !isPresentingCapture && !isCapturing && !captureDraft.hasContent
   }
 
+  func openCaptureForToday() {
+    guard canStartScopedCapture,
+      let day = PlannedDayBridge.storageDate(forLogicalDay: logicalTodayString) else { return }
+    captureDraft = MobileCaptureDraft(forToday: day)
+    isPresentingCapture = true
+  }
+
   func openCapture(in list: LorvexList) {
-    guard canStartListCapture,
+    guard canStartScopedCapture,
       let destination = lists?.lists.first(where: { $0.id == list.id && !$0.isArchived })
     else { return }
     captureDraft.defaultListID = destination.isInbox ? nil : destination.id

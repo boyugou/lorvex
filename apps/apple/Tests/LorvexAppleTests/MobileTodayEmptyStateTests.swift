@@ -95,3 +95,89 @@ func firstTaskOnEmptyTodayKeepsTitleAndPlan() async throws {
   await store.performUndoOffer()
   #expect(try await core.loadTask(id: last.id).plannedDate == later)
 }
+
+@MainActor
+struct MobileTodayEmptyStateTests {
+  @Test("A free day can start a task even when every open task is already scheduled")
+  func entryChoice() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    #expect(store.emptyDayEntry == .quiet)
+    await store.refresh()
+    #expect(store.emptyDayEntry == .firstTask)
+    let later = try store.captureStorageDate(daysFromLogicalToday: 4)
+    _ = try await core.createTask(.init(title: "Planned", plannedDate: later))
+    await store.refresh()
+    #expect(try await store.unplannedTodayCandidates().tasks.isEmpty)
+    #expect(store.emptyDayEntry == .plan)
+    store.isSetupCompleted = false
+    #expect(store.emptyDayEntry == .quiet)
+    store.isSetupCompleted = true
+    let task = try await core.createTask(title: "Finished", notes: "")
+    _ = try await core.completeTask(id: task.id)
+    await store.loadDoneTodayCount()
+    #expect(store.emptyDayEntry == .quiet)
+  }
+
+  @Test("An empty Today sheet can be swiped away without dating the next Inbox task")
+  func swipeAway() throws {
+    let store = MobileStore(core: try makeInMemoryCore(), todayString: { "2026-12-31" })
+    store.openCaptureForToday()
+    #expect(store.isPresentingCapture)
+    #expect(store.captureDraft.defaultPlannedDate == PlannedDayBridge.storageDate(forLogicalDay: "2026-12-31"))
+    #expect(!store.captureDraft.hasContent)
+    let closing = store.captureDraft
+    store.isPresentingCapture = false
+    #expect(store.closingCaptureDraft == closing)
+    #expect(store.captureDraft == MobileCaptureDraft())
+    store.openCaptureFromCurrentScope()
+    #expect(store.closingCaptureDraft == nil)
+    #expect(store.captureDraft.defaultPlannedDate == nil)
+    store.closeCaptureEmptyingDraft()
+
+    store.openCaptureForToday()
+    store.captureDraft.defaultPlannedDate = nil
+    #expect(try store.captureTaskDraft(line: "Read", notes: "").plannedDate == nil)
+    store.isPresentingCapture = false
+    #expect(store.captureDraft == MobileCaptureDraft())
+  }
+
+  @Test("The Today shortcut preserves an unfinished capture and protects edits to its date")
+  func preserveDraft() throws {
+    let store = MobileStore(core: try makeInMemoryCore())
+    store.captureDraft.notes = "Keep this note"
+    store.openCaptureForToday()
+    #expect(!store.isPresentingCapture)
+    #expect(store.captureDraft.notes == "Keep this note")
+    #expect(store.captureDraft.defaultPlannedDate == nil)
+
+    store.captureDraft.notes = ""
+    store.openCaptureForToday()
+    store.captureDraft.defaultPlannedDate = try store.captureStorageDate(daysFromLogicalToday: 2)
+    #expect(store.captureDraft.hasContent)
+    let edited = store.captureDraft
+    store.isPresentingCapture = false
+    store.openCaptureForToday()
+    #expect(store.captureDraft == edited)
+    #expect(!store.isPresentingCapture)
+  }
+
+  @Test("Today plans a new task without adding a deadline and respects explicit dates on other lines")
+  func saveForToday() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let today = try store.captureStorageDate(daysFromLogicalToday: 0)
+    let tomorrow = try store.captureStorageDate(daysFromLogicalToday: 1)
+    store.openCaptureForToday()
+    store.captureDraft.title = "Read\nCall tomorrow"
+    await store.submitCaptureDraft()
+    #expect(store.errorMessage == nil)
+    let rows = try await core.listTasks(
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+    let read = try #require(rows.first { $0.title == "Read" })
+    #expect(read.plannedDate == today && read.dueDate == nil)
+    #expect(rows.first { $0.title == "Call" }?.plannedDate == tomorrow)
+    #expect(store.captureDraft == MobileCaptureDraft())
+  }
+}

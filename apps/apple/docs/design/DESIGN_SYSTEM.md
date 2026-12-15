@@ -1584,6 +1584,19 @@ a 480 pt column beside it, and Today in a window of its own, move the
 schedule into the column as rows above the tasks without a time
 (`TodayPageLayout`).
 
+On iPhone and iPad a free day with work elsewhere offers **New Task for
+Today**. It opens Capture with the planner day selected. The user can
+clear it, choose another day or type a date on an individual line. The
+global plus still captures an undated task by default. **Choose Existing
+Task** appears below the primary action only when there is eligible work.
+The two targets keep separate actions so a late picker result never
+moves the primary button. Keep the inline first task form in an empty
+workspace and leave a finished day quiet.
+
+Check a free day with and without eligible work. Cancel or swipe away
+the untouched sheet and check that the plus still offers No Date. Save
+a task through Today and reopen the app to confirm its placement.
+
 After the briefing, the current task offers Start or Continue while the
 calendar permits work. Its next appointment opens the event independently
 of the task. The current task appears once, leading visual and keyboard

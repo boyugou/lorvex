@@ -101,8 +101,8 @@ extension AppStore {
   }
 
   /// Create a task from an inline quick-add line without leaving the surface
-  /// the user is typing in, so consecutive adds flow. No toast: the surface
-  /// visibly gains the row.
+  /// the user is typing in. Confirm inside the originating field because
+  /// the new row may belong to another day, list or folded section.
   ///
   /// The line is parsed first ("Call the caterer tomorrow 3pm 20 min
   /// #offsite"). `destination` is where the task lands when the line names no
@@ -124,11 +124,23 @@ extension AppStore {
   @discardableResult
   func createInlineTask(_ text: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool = false) async -> Bool {
     guard let trimmed = text.trimmedNilIfEmpty else { return false }
-    if case .failure(let error) = await commitSerialized(
-      trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle)
-    {
+    let draft = inlineDraft(for: destination)
+    let id = draft.beginCapture()
+    switch await commitSerialized(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle) {
+    case .failure(let error):
       await presentUserFacingError(error)
       return false
+    case .success(let task):
+      // A stale list catalog must never turn an explicit destination into Inbox.
+      let listName: String?
+      if let list = taskOwningList(task) {
+        listName = taskListDisplayName(list)
+      } else if task.listID == nil || task.listID == LorvexListNaming.inboxID {
+        listName = LorvexListNaming.localizedInboxName
+      } else {
+        listName = selectedListDetail?.list.id == task.listID ? selectedListDetail?.list.displayName : nil
+      }
+      draft.confirm(task, listName: listName, for: id)
     }
     feedbackProvider.playFeedback(.captureSubmitted)
     await publishAfterTaskCreate()

@@ -1332,6 +1332,27 @@ VoiceOver label should explain the match in its original spelling. On
 iPhone and iPad, check the same query in the Memory catalog. Clear the
 search and verify that the start of the note returns.
 
+### 2026-12-15 · Finding a task just added on Mac
+
+1. A task for tomorrow disappears from Today as soon as Return clears
+   the field. Filters, folded sections and an explicit list can hide a
+   successful save too. Use the shortcut’s space for a checkmark and
+   the actual destination. Keep focus and scroll position. The next
+   keystroke retires the confirmation. Local comparison images are under
+   `.build/form/quick-receipt/trial` at 304 and 610 pt.
+2. The list alone looked like a destination picker. Show the saved title
+   beside the list when both fit. Retain the full details in the help
+   text and speak the save confirmation. In dark appearance the extra
+   secondary tint made the list name hard to read. Use weight to separate
+   the title and destination at the same contrast. Compare `round2` and
+   `key` in the same folder. Set `LORVEX_RECEIPT_CAPTURES` to an output
+   directory when running `MacCaptureReceiptTests` to repeat the captures.
+
+Open the confirmation to inspect the task without clearing a filter or
+changing the active day. A separate list window has no inspector, so a row
+or a confirmation opens an editor sheet owned by that window. Close it
+and check both the changed row and the draft left in the main window.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

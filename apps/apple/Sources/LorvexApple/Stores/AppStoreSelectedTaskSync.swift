@@ -2,6 +2,17 @@ import Foundation
 import LorvexCore
 
 extension AppStore {
+  /// A dependency or a freshly captured task can be outside the visible
+  /// results. Open its inspector in place and only select rows that exist.
+  func inspectRelatedTask(_ task: LorvexTask) {
+    let id = task.id
+    if taskDetailStorage.loadedTasksByID[id] == nil { taskDetailStorage.loadedTasksByID[id] = task }
+    todayStorage.selectedTaskIDs = todayOrderedTasks.contains { $0.id == id } ? [id] : []
+    taskWorkspaceStorage.selectedTaskIDs = taskWorkspaceTask(id: id) == nil ? [] : [id]
+    selectedTaskID = id
+    inspectorDidOpen(.task(id))
+  }
+
   func selectTaskFromList(_ id: LorvexTask.ID?) {
     selectedTaskID = id
     if let id { inspectorDidOpen(.task(id)) }

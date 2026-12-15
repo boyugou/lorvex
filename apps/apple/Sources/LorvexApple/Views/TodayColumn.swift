@@ -319,7 +319,7 @@ struct TodayQuickAdd: View {
       edge: .bottom,
       focusToken: store.quickAddFocusToken,
       claimFocus: store.claimQuickAddFocus,
-      preview: store.quickAddPreview
+      openTask: store.inspectRelatedTask, preview: store.quickAddPreview
     ) { text, keep in
       await store.createInlineTask(text, destination: .today, keepOriginalTitle: keep)
     }

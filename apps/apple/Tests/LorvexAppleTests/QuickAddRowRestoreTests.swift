@@ -90,7 +90,7 @@ struct QuickAddRowRestoreTests {
     let store = AppStore(core: try await makeSeededInMemoryCore())
     func row(_ destination: InlineCaptureDestination) -> QuickAddRow {
       QuickAddRow(draft: store.inlineDraft(for: destination), placeholder: "Add a task",
-        preview: store.quickAddPreview) { _, _ in false }
+        openTask: store.inspectRelatedTask, preview: store.quickAddPreview) { _, _ in false }
     }
     func editableField(in view: NSView) -> NSTextField? {
       if let field = view as? NSTextField, field.isEditable { return field }
@@ -157,6 +157,7 @@ struct QuickAddRowRestoreTests {
     await first.value
     let returned = store.inlineDraft(for: destination)
     #expect(returned === draft)
+    #expect(returned.receipt == nil)
     returned.resume(try #require(returned.unsent.first))
     core.createTaskGate = nil
     core.createTaskError = nil
@@ -165,6 +166,7 @@ struct QuickAddRowRestoreTests {
     let tasks = try await core.preview.listTasks(status: "open", listID: list.id, priority: nil,
       text: nil, limit: 100, offset: 0)
     #expect(tasks.tasks.filter { $0.title == title }.count == 1)
+    #expect(returned.receipt?.task.title == title)
     #expect(returned.unsent.map(\.text) == ["Write the next line"])
     #expect(elsewhere.title == "Today's draft")
   }

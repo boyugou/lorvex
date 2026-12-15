@@ -1749,6 +1749,13 @@ Run the following modes separately with
 - Add `LORVEX_SCROLL_MOTION=1` to compare a band of text before and
   after each relative step in the preview and expanded queue. The
   image comparison adds work, so this run reports no timings.
+- Add `LORVEX_SCROLL_CLOCK=1` to advance on the main screen's display
+  callbacks. Leave the screen awake. Compare the mean of the first four
+  steps, the mean for the full run and its 95th percentile in ms. The
+  clock reports work that finished after the target time separately
+  from gaps longer than one and a half typical callback periods. Neither
+  counts visible dropped frames. The test checks travel in both directions
+  and uses the display as a clock for an offscreen window.
 - Add `LORVEX_SCROLL_DATES=1` to time a 120-task backlog with planned
   days and deadlines on the same and different days. Compare repeated
   runs on the same Mac. The test measures synchronous work in an
@@ -1808,6 +1815,12 @@ width to the longest prefix of estimates and tags that fits in full.
 Omit the gap when no label fits. Rows without a schedule give the
 labels the whole column. Keep the same arrangement on Today, in a
 list, in search results and in the calendar rail.
+
+The list icon occupies a 12 pt square even when the list name wraps
+under the title. A single emoji uses the fitted size of the Inbox icon
+directly. Check the Inbox, a flag, a joined emoji, a system symbol and
+a custom label when changing the task type scale. Larger sidebar icons
+keep their own sizes.
 
 `MacTaskMetadataTests` checks the drop and wrap thresholds. Run
 `LORVEX_SCROLL_BENCH=1 bash script/verify_swift.sh --no-parallel --filter taskRowCompletionHitTarget`

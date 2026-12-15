@@ -178,15 +178,19 @@ struct TaskScrollBenchmarks {
     let suite = "com.lorvex.tests.scroll.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
-    let store = AppStore(core: core, defaults: defaults)
+    let store = AppStore(core: core, widgetSnapshotPublisher: NoopWidgetSnapshotPublisher(), defaults: defaults)
     await store.refresh()
     let list = try #require(store.orderedLists.first)
     let now = Date()
     enum Surface: String { case list, search, lazyReference, preview, expanded, scheduled }
+    let displayClock = ProcessInfo.processInfo.environment["LORVEX_SCROLL_CLOCK"] == "1"
     let checkMotion = ProcessInfo.processInfo.environment["LORVEX_SCROLL_MOTION"] == "1"
     let datesOnly = ProcessInfo.processInfo.environment["LORVEX_SCROLL_DATES"] == "1"
     let searching = ProcessInfo.processInfo.environment["LORVEX_SCROLL_SEARCH"] == "1"
-    let runs: [(Surface, Int, Int, Bool)] = searching ? [
+    let runs: [(Surface, Int, Int, Bool)] = displayClock ? [
+      (.expanded, 120, 108, false), (.scheduled, 120, 108, false),
+      (.list, 120, 108, false), (.scheduled, 120, 28, false), (.preview, 120, 26, false),
+    ] : searching ? [
       (.list, 120, 28, false), (.search, 120, 28, false),
       (.search, 120, 108, false), (.list, 120, 108, false),
     ] : checkMotion ? [
@@ -270,6 +274,14 @@ struct TaskScrollBenchmarks {
       let distance = document.bounds.height - clip.bounds.height
       let minimum: CGFloat = folded ? 120 : 500
       try #require(distance > minimum)
+      if displayClock {
+        // Stop short of the last page so height estimates cannot end the flick.
+        let travel = folded ? distance * 0.8 : distance - height
+        let count = min(folded ? 9 : 100, Int(travel / CGFloat(delta)))
+        try #require(count >= 3)
+        try await TaskScrollCadence().measure(scroll, name: surface.rawValue, delta: delta, steps: count)
+        continue
+      }
       let steps = folded ? 14 : Int(min(distance / CGFloat(delta), 180))
       if checkMotion {
         // Never include rendering a bitmap in the timing distribution.

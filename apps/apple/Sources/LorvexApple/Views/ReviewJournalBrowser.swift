@@ -21,7 +21,7 @@ struct ReviewJournalBrowser: View {
   }
 
   private static var resultsTitle: String {
-    String(localized: "review.journal.results", defaultValue: "Search Results", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(localized: "common.search_results", defaultValue: "Search Results", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   var body: some View {

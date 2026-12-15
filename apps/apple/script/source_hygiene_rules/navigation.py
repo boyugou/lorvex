@@ -272,7 +272,7 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), '.onGeometryChange(for: TaskTableLayout.self)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), 'showsStatus = fits(TasksTableMetrics.statusColumn.min)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), 'showsPriority = fits(TasksTableMetrics.priorityColumn.min)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), 'Text(userContent: task.title)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), 'Text(taskTitle: task.title, matching: searchQuery)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), 'showsDue = fits(TasksTableMetrics.dueColumn.min)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), 'showsList = fits(TasksTableMetrics.listColumn.min)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksTableWorkspaceView.swift'), 'TaskTableLayout(width: proxy.size.width)'),

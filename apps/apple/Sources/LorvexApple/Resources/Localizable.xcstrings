@@ -190137,7 +190137,7 @@
         }
       }
     },
-    "review.journal.results": {
+    "common.search_results": {
       "extractionState": "manual",
       "localizations": {
         "ar": {

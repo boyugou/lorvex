@@ -153,7 +153,7 @@ struct TaskRowDropTarget: View {
       // never shows it.
       showsOwningList: store.taskWorkspaceListScopeID == nil,
       timeLabel: timeLabel,
-      searchQuery: store.trimmedSearchText
+      searchQuery: store.taskWorkspaceResultQuery ?? ""
     )
   }
 }

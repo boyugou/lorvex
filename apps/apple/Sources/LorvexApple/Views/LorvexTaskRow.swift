@@ -45,6 +45,7 @@ struct LorvexTaskRow: View {
   /// Host-supplied status chips shown under the title beside the in-progress
   /// and blocked badges.
   var chips: [LorvexTaskRowChip] = []
+  var searchQuery = ""
   /// Why the task is in a search result when its title does not show the match
   /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``), quoted under the
   /// title. `nil` outside a search and for a task whose title explains it.
@@ -88,7 +89,7 @@ struct LorvexTaskRow: View {
       timeAlreadyShown: timeLabel != nil)
     TaskReadingLayout {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-        Text(userContent: task.title)
+        Text(taskTitle: task.title, matching: searchQuery)
           .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryEmphasis)
           .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
           .strikethrough(isInactive, color: .secondary)
@@ -370,6 +371,7 @@ struct TaskRowItem: View {
       isBlocked: isBlocked,
       owningList: owningListLabel, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
       chips: chips,
+      searchQuery: searchQuery,
       searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit),
       dragPayload: dragPayload, dragCount: dragCount
     ) {
@@ -406,5 +408,25 @@ struct TaskMetadataLayout: Layout {
 
   private func remainder(of width: CGFloat?, after lead: CGFloat) -> ProposedViewSize {
     .init(width: width.map { max(0, $0 - lead - spacing) }, height: nil)
+  }
+}
+
+extension Text {
+  /// Titles already use an emphasized face. Mark the original characters
+  /// without changing the row's VoiceOver label or normal scrolling path.
+  init(taskTitle: String, matching query: String) {
+    guard !query.isEmpty else {
+      self.init(userContent: taskTitle)
+      return
+    }
+    self.init(userContent: Self.highlightedTaskTitle(taskTitle, matching: query))
+  }
+
+  static func highlightedTaskTitle(_ title: String, matching query: String) -> AttributedString {
+    var text = title.highlightingSearchTerms(query)
+    for run in text.runs where run.inlinePresentationIntent == .stronglyEmphasized {
+      text[run.range].backgroundColor = LorvexDesign.Palette.searchHighlight
+    }
+    return text
   }
 }

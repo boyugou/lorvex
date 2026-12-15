@@ -261,8 +261,12 @@ func taskWorkspaceLoadsAdditionalCoreBackedSearchPages() async throws {
 
   #expect(store.taskWorkspaceOpenTasks.count == 500)
   #expect(store.taskWorkspaceHasMore(status: .open))
+  #expect(TaskSearchCount(store)?.count == 502)
+  #expect(TaskSearchCount(store)?.hasMore == true)
 
   await store.loadMoreTaskWorkspace(status: .open)
+  #expect(TaskSearchCount(store)?.count == 503)
+  #expect(TaskSearchCount(store)?.hasMore == false)
 
   #expect(store.taskWorkspaceOpenTasks.count == 501)
   #expect(Set(store.taskWorkspaceOpenTasks.map(\.id)) == Set(createdIDs))

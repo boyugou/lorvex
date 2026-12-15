@@ -76,6 +76,7 @@ struct TasksView: View {
   var body: some View {
     VStack(spacing: 0) {
       TasksWorkspaceHeader(
+        store: store,
         title: headerTitle,
         subtitle: headerSubtitle,
         icon: headerIcon,

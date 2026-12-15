@@ -99,7 +99,7 @@ struct TasksTableWorkspaceView: View {
   }
 
   private func table(sortedTasks: [LorvexTask], listNames: [String: String]) -> some View {
-    let searchQuery = store.trimmedSearchText
+    let searchQuery = store.taskWorkspaceResultQuery ?? ""
     let isListScoped = store.taskWorkspaceListScopeID != nil
     return Table(of: LorvexTask.self, selection: selection, sortOrder: headerOrder(isListScoped: isListScoped)) {
       TableColumn(
@@ -110,6 +110,7 @@ struct TasksTableWorkspaceView: View {
           task: task, layout: layout,
           isBlocked: !layout.showsStatus && store.isBlocked(task),
           listName: isListScoped || layout.showsList ? nil : task.listID.flatMap { listNames[$0] },
+          searchQuery: searchQuery,
           searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit))
       }
       .width(
@@ -258,6 +259,7 @@ private struct TaskTableTitleCell: View {
   let layout: TaskTableLayout
   let isBlocked: Bool
   let listName: String?
+  let searchQuery: String
   /// Why the task is in the search results when its title does not show the
   /// searched word, quoted under the title as in list mode
   /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``).
@@ -296,7 +298,7 @@ private struct TaskTableTitleCell: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-      Text(userContent: task.title)
+      Text(taskTitle: task.title, matching: searchQuery)
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
         .strikethrough(isInactive, color: .secondary)

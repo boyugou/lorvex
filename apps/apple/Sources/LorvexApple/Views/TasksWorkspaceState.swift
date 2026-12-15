@@ -99,6 +99,7 @@ extension TasksView {
   }
 
   var tasksEmptyState: LorvexEmptyStateModel? {
+    if let loaded = store.taskWorkspaceResultQuery, loaded != store.trimmedSearchText { return nil }
     if store.hasActiveSearch {
       return LorvexEmptyStateModel(
         title: String(localized: "tasks.empty.search_title", defaultValue: "No Search Results", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -200,33 +201,8 @@ extension TasksView {
       && store.taskWorkspaceListScopeID == nil
   }
 
-  /// One line under the title saying what narrows the rows: the active search
-  /// and priority filter; otherwise the scoped list's description. All Tasks
-  /// itself, and a list without a description, show no line, since the title
-  /// already names the rows. The Queue/Audit mode is not named either (the
-  /// rows show it), and the first load shows its progress where the rows will
-  /// be (`TasksInitialLoadingState`).
+  // Keep a list's description in place while its search field changes.
   var headerSubtitle: String {
-    var parts: [String] = []
-    if store.hasActiveSearch {
-      parts.append(
-        String(
-          format: String(
-            localized: "tasks.header.searching",
-            defaultValue: "Searching “%@”",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          ),
-          store.searchText
-        )
-      )
-    }
-    if let priorityFilter = store.taskWorkspacePriorityFilter {
-      parts.append(priorityFilter.localizedPhrase)
-    }
-    if !parts.isEmpty {
-      return parts.joined(separator: " · ")
-    }
     return selectedListScope?.description.trimmedNilIfEmpty ?? ""
   }
 

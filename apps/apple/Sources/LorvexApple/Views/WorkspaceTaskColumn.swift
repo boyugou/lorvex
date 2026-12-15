@@ -401,11 +401,17 @@ private struct WorkspaceTaskRowFocusTarget: ViewModifier {
         .focused(focus.row, equals: id)
         // A distant destination can be created midway through a keyboard
         // jump. Only that row needs to track the moving viewport.
-        .onGeometryChange(for: Bool.self) { proxy in
-          guard requested, let viewport = proxy.bounds(of: .scrollView) else { return false }
-          return CGRect(origin: .zero, size: proxy.size).intersects(viewport)
-        } action: { visible in
-          if visible && requested { focus.row.wrappedValue = id }
+        .background {
+          if requested {
+            Color.clear
+              .allowsHitTesting(false)
+              .onGeometryChange(for: Bool.self) { proxy in
+                guard let viewport = proxy.bounds(of: .scrollView) else { return false }
+                return CGRect(origin: .zero, size: proxy.size).intersects(viewport)
+              } action: { visible in
+                if visible { focus.row.wrappedValue = id }
+              }
+          }
         }
     } else {
       content

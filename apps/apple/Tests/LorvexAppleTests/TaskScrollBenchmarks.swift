@@ -273,7 +273,19 @@ struct TaskScrollBenchmarks {
       let steps = folded ? 14 : Int(min(distance / CGFloat(delta), 180))
       if checkMotion {
         // Never include rendering a bitmap in the timing distribution.
-        try await checkTravel(host, scroll: scroll, delta: delta, steps: steps)
+        let forward = Array(repeating: delta, count: steps)
+        try await checkTravel(host, scroll: scroll, distances: forward, name: String(delta))
+        if surface == .expanded && delta == 108 {
+          // Reverse direction before the long list reaches its end, with
+          // both selection treatments and the trailing controls on screen.
+          let selection: Set = [tasks[1].id, tasks[3].id, tasks[9].id, tasks[13].id]
+          store.setTaskWorkspaceSelection(selection)
+          try await Task.sleep(for: .milliseconds(350))
+          let flick = [12, 37, 76, 104, 72, 32, 9, -15, -43, -94, 47, 83, 105, 76, 31, 4]
+          try await checkTravel(host, scroll: scroll, distances: flick, name: "batch")
+          #expect(store.taskWorkspaceSelectedTaskIDs == selection)
+          store.setTaskWorkspaceSelection([])
+        }
         continue
       }
       var timings: [ScrollStep] = []
@@ -370,7 +382,7 @@ struct TaskScrollBenchmarks {
   // Compare the same patch of text before and after each relative step.
   // A lazy list can revise its total height while keeping text perfectly
   // still relative to the gesture. The scrollbar is outside this patch.
-  private func checkTravel(_ host: NSView, scroll: NSScrollView, delta: Int, steps: Int) async throws {
+  private func checkTravel(_ host: NSView, scroll: NSScrollView, distances: [Int], name: String) async throws {
     let clip = scroll.contentView
     let band = CGRect(x: 54, y: 140, width: 224, height: 144)
     func pixels(_ origin: CGFloat) throws -> [UInt8] {
@@ -387,8 +399,9 @@ struct TaskScrollBenchmarks {
         Array(UnsafeBufferPointer(start: bytes, count: width * height))
       }
     }
-    for step in 0..<(2 * steps) {
-      let dy = CGFloat(step < steps ? delta : -delta)
+    let roundTrip = distances + distances.reversed().map { -$0 }
+    for (step, delta) in roundTrip.enumerated() {
+      let dy = CGFloat(delta)
       let before = try pixels(dy)
       try #require(before.contains { $0 < 128 } && before.contains { $0 > 128 }, "Empty title band")
       let y = max(0, clip.bounds.minY + dy)
@@ -402,7 +415,7 @@ struct TaskScrollBenchmarks {
       // Allow small antialiasing differences. A one-point displacement
       // changes the average by over 20 levels in the mixed title fixture.
       if difference >= before.count * 5, let dir = ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_ROW_CAPTURES"] {
-        let prefix = URL(fileURLWithPath: dir).appendingPathComponent("travel-\(delta)-\(step)")
+        let prefix = URL(fileURLWithPath: dir).appendingPathComponent("travel-\(name)-\(step)")
         try Data(before).write(to: prefix.appendingPathExtension("before"))
         try Data(after).write(to: prefix.appendingPathExtension("after"))
         try await Task.sleep(for: .milliseconds(120))

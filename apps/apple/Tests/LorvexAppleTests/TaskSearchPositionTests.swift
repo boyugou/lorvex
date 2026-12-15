@@ -69,6 +69,11 @@ struct TaskSearchPositionTests {
       let top = try await position("initial")
       let original = try await position("scrolled", to: mode == "folded" ? 110 : 2315, pause: 200)
       #expect(original > 60)
+      func columnWidths() throws -> [CGFloat] {
+        let table = try #require(area(host)?.documentView as? NSTableView)
+        return table.tableColumns.map(\.width)
+      }
+      let originalWidths = mode == "table" ? try columnWidths() : nil
       let initial = try titles("scrolled")
       store.searchText = "schedule"
       _ = try await position("typing", pause: 85)
@@ -97,6 +102,10 @@ struct TaskSearchPositionTests {
       #expect(store.taskWorkspaceResultQuery == "")
       let cleared = try titles("restored")
       #expect(initial == cleared)
+      if let originalWidths {
+        let restoredWidths = try columnWidths()
+        #expect(originalWidths == restoredWidths)
+      }
     }
   }
 }

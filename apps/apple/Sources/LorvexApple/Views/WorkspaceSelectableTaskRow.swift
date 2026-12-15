@@ -83,7 +83,8 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     self.supplement = supplement()
   }
 
-  @State private var isHovering = false
+  @Environment(\.taskListHover) private var listHover
+  @State private var hover = TaskRowHover()
   private var isSelected: Bool { store.selectedTaskID == task.id }
 
   /// More than one task is selected. A plain click selects the task it opens,
@@ -107,6 +108,14 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
       toggle: toggleBatchSelection)
   }
 
+  private func updateHover(_ inside: Bool) {
+    if let listHover {
+      listHover.update(hover, inside: inside)
+    } else {
+      hover.visible = inside
+    }
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       TaskRowItem(
@@ -122,7 +131,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
         // rows, so hover and keyboard focus never cover or move list names.
         .padding(.trailing, WorkspaceSelectableTaskRowMetrics.reservedWidth(today: showsTodayActions))
         .overlay(alignment: .topTrailing) {
-          TaskRowControls(showsActions: showsTodayActions || batchIsActive, isHovering: $isHovering) { isHovering in
+          TaskRowControls(showsActions: showsTodayActions || batchIsActive, hover: hover) { isHovering in
             // Trailing affordances are secondary. Keep them out of the leading scan
             // path so selected rows do not grow a noisy gutter beside the completion
             // circle. Start and defer sit left of batch-select and reveal on hover;
@@ -159,7 +168,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     .padding(style.padding)
     .background {
       TaskRowBackdrop(style: style, isSelected: isSelected, isBatchSelected: isBatchSelected,
-        isHovering: $isHovering)
+        hover: hover)
     }
     .contentShape(RoundedRectangle(cornerRadius: style.cornerRadius))
     // macOS multi-select conventions: ⌘-click toggles a row in/out of the
@@ -188,7 +197,8 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     // Full Keyboard Access: Tab reaches the row and Return or Space opens it.
     .lorvexKeyboardActivation(focusRingCornerRadius: style.cornerRadius, openTask)
     .workspaceTaskRowFocusTarget(task.id)
-    .onHover { isHovering = $0 }
+    .onHover(perform: updateHover)
+    .onDisappear { updateHover(false) }
     .contextMenu {
       WorkspaceTaskContextMenu(store: store, task: task, batchItem: batchMenuItem)
     }
@@ -203,7 +213,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
 /// the overlay so switching windows doesn't rebuild each task label.
 private struct TaskRowControls<Content: View>: View {
   let showsActions: Bool
-  @Binding var isHovering: Bool
+  let hover: TaskRowHover
   @ViewBuilder let content: (Bool) -> Content
 
   @Environment(\.accessibilityEnabled) private var accessibilityEnabled
@@ -215,7 +225,7 @@ private struct TaskRowControls<Content: View>: View {
     // again on return from System Settings and when focus reaches us.
     let _ = controlActiveState
     if showsActions || accessibilityEnabled || isFocused || NSApp?.isFullKeyboardAccessEnabled == true {
-      content(showsActions && isHovering)
+      content(showsActions && hover.visible)
     }
   }
 }
@@ -226,13 +236,13 @@ private struct TaskRowBackdrop: View {
   let style: WorkspaceTaskRowStyle
   let isSelected: Bool
   let isBatchSelected: Bool
-  @Binding var isHovering: Bool
+  let hover: TaskRowHover
 
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: style.cornerRadius)
-    if isSelected || isHovering || style == .featured {
+    if isSelected || hover.visible || style == .featured {
       shape.fill(isSelected ? LorvexDesign.Palette.selectionFill
-        : isHovering && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
+        : hover.visible && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
     }
     if isBatchSelected && !isSelected {
       shape.fill(.tint.opacity(0.035))

@@ -138,7 +138,14 @@ final class TaskTableViewport {
       weak var viewport: TaskTableViewport?
       override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil { viewport?.scroll = enclosingScrollView }
+        guard window != nil, let scroll = enclosingScrollView,
+          let table = scroll.documentView as? NSTableView else { return }
+        viewport?.scroll = scroll
+        // When the last search hit disappears, a legacy scrollbar
+        // gives its width back. Distributing that space across capped
+        // columns isn't reversible. Let the flexible title absorb it
+        // first, then use the other columns for larger window resizes.
+        table.columnAutoresizingStyle = .reverseSequentialColumnAutoresizingStyle
       }
     }
     func makeNSView(context: Context) -> Marker {

@@ -43,13 +43,6 @@ final class AppStoreTaskDetailStorage {
   /// for the task it belongs to, even across an inspector close and reopen.
   var newChecklistInputs: [LorvexTask.ID: String] = [:]
   @ObservationIgnored private(set) var session = UUID()
-  var taskDetailNewChecklistText: String {
-    get { taskDetailDraftTaskID.flatMap { newChecklistInputs[$0] } ?? "" }
-    set {
-      guard let id = taskDetailDraftTaskID else { return }
-      newChecklistInputs[id] = newValue.isEmpty ? nil : newValue
-    }
-  }
   var taskDetailChecklistDrafts: [TaskChecklistItem.ID: String] = [:]
   var taskDetailReminderDate = AppStoreTaskDetailStorage.defaultReminderDate()
   var taskDetailRecurrenceDraft = TaskRecurrenceEditorDraft()

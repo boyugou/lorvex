@@ -41,6 +41,26 @@ struct TaskDetailDraftBindingTests {
     }
   }
 
+  @Test("A checklist field can lead the draft, and a late Return stays with the previous row")
+  func checklistBeforeDraftLoads() async throws {
+    let fixture = try await Fixture()
+    defer { fixture.close() }
+    let store = fixture.store
+    let outgoing = fixture.view.newChecklistBinding(for: fixture.second)
+    outgoing.wrappedValue = "Pick up the cards"
+    store.selectedTaskID = fixture.first.id
+    let incoming = fixture.view.newChecklistBinding(for: fixture.first)
+    #expect(incoming.wrappedValue.isEmpty)
+    incoming.wrappedValue = "Write the invitations"
+    outgoing.wrappedValue = "Late write"
+    store.syncSelectedTaskDraft()
+    await store.addChecklistItem(to: fixture.second.id)
+    let saved = try await store.core.loadTask(id: fixture.second.id)
+    #expect(saved.checklistItems.map(\.text) == ["Pick up the cards"])
+    #expect(store.taskDetailNewChecklistText == "Write the invitations")
+    #expect(store.selectedTask?.checklistItems.isEmpty == true)
+  }
+
   @Test("A binding for the task the draft holds reads and writes the draft")
   func bindingForTheDraftsTask() async throws {
     let fixture = try await Fixture()

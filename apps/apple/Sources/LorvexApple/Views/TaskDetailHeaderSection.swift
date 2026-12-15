@@ -177,7 +177,12 @@ extension TaskDetailView {
   }
 
   func newChecklistBinding(for task: LorvexTask) -> Binding<String> {
-    draftBinding(\.taskDetailNewChecklistText, of: task, ownValue: "")
+    Binding {
+      store[checklistInput: task.id]
+    } set: { text in
+      guard store.selectedTaskID == task.id else { return }
+      store[checklistInput: task.id] = text
+    }
   }
 
   func taskTagsBinding(for task: LorvexTask) -> Binding<String> {

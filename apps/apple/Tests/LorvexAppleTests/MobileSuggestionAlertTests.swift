@@ -258,6 +258,32 @@
       #expect(f.recorder.sent.isEmpty)
     }
 
+    enum WhileWaiting: Sendable { case finish, revoke, cancel }
+
+    @Test(arguments: [WhileWaiting.finish, .revoke, .cancel])
+    func sheetDecisionWaitsForRefreshAndHonorsCancellation(_ interruption: WhileWaiting) async throws {
+      let f = try await fixture()
+      defer { f.mobile.disconnectSharedReview() }
+      await f.mobile.refreshSharedSuggestions()
+      let card = try #require(f.mobile.reviewCards.first)
+      await f.remote.hold()
+      let refresh = Task { await f.mobile.refreshSharedSuggestions() }
+      await f.remote.waitForRead()
+      let tap = Task { await f.mobile.reviewSuggestion(card, action: .decide(.accept)) }
+      for _ in 0..<1000 where f.mobile.reviewWaiters.isEmpty { await Task.yield() }
+      #expect(f.mobile.reviewWaiters.count == 1)
+      switch interruption {
+      case .finish: break
+      case .revoke: f.mobile.disconnectSharedReview()
+      case .cancel: tap.cancel()
+      }
+      await f.remote.release()
+      await refresh.value
+      #expect(await tap.value == (interruption == .finish ? .resolved : .stale))
+      #expect(f.mobile.reviewWaiters.isEmpty)
+      #expect(try await f.receiver.loadSearchIndexTasks().count == (interruption == .finish ? 1 : 0))
+    }
+
     @Test(arguments: [true, false])
     func actionDuringActivationWaitsAndRechecksTheSession(revoking: Bool) async throws {
       let f = try await fixture()

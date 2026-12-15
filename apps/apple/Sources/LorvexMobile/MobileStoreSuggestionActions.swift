@@ -31,6 +31,9 @@ extension MobileStore {
   func reviewSuggestion(_ card: TaskSuggestion, action: MobileSuggestionAction) async -> MobileSuggestionOutcome {
     #if DEBUG
       if let sharedReview {
+        // Keep the sheet busy while an activation or silent wake owns the
+        // session. Revalidate after waiting so an old tap cannot cross accounts.
+        guard await waitForReview(sharedReview) else { return .stale }
         let command: SharedSuggestionReview.Action
         switch action {
         case .decide(let decision): command = .decide(decision)

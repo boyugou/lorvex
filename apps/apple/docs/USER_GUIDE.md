@@ -3237,6 +3237,21 @@ task to a later day: it leaves Today and comes back on that day. Deferring a
 started task pauses it. The due date does not change, so a task that is past
 due still shows its date in red when it returns.
 
+### Working with your assistant
+
+A task marked **With assistant** keeps its place in the schedule. Today
+can still offer **Continue** on work you started yourself. Open the
+handed-off task to see any instructions and choose **Take Back** to
+remove the handoff. This leaves the task's status and notes unchanged.
+On Mac, **Defer** stays in the More menu during the handoff.
+
+When a task marked **Assistant replied** is the current task, choose
+**Open Details** to inspect it. Reading leaves it open. Assistant Context
+appears near the top of the detail when available. An assistant can return
+a task without changing these notes, so older context may still be there.
+
+### Schedule and tasks
+
 On iPhone or in a narrow iPad window, Today shows the current meeting or the
 next one with its time. Tap it to open the event, or tap **Schedule** for the
 full day. When only all-day events remain, Today shows the first one. A wide

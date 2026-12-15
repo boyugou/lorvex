@@ -142,10 +142,54 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertEqual(row.value as? String, "Completed", app.debugDescription)
   }
 
-  @MainActor func testFocusCardSeparatesAppointmentFromStart() {
+  @MainActor func testHandoffUsesTheTaskDetailInsteadOfStartingForTheAssistant() {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let waiting = app.buttons.matching(NSPredicate(
+      format: "label CONTAINS %@ AND label CONTAINS %@", "Refactor the sync layer", "With assistant")).firstMatch
+    XCTAssertTrue(waiting.waitForExistence(timeout: 20), app.debugDescription)
+    // Other work may already be started. Only this task must be absent.
+    let work = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'today.work.action.' AND value == %@", "Refactor the sync layer")).firstMatch
+    XCTAssertFalse(work.exists, app.debugDescription)
+    let snapshot = XCTAttachment(screenshot: app.screenshot())
+    snapshot.name = "With assistant"
+    snapshot.lifetime = .keepAlways
+    add(snapshot)
+    waiting.tap()
+    let takeBack = app.buttons["task.detail.takeBack"]
+    XCTAssertTrue(takeBack.waitForExistence(timeout: 8))
+    XCTAssertTrue(takeBack.isHittable)
+    XCTAssertGreaterThanOrEqual(takeBack.frame.height, 44)
+    takeBack.tap()
+    XCTAssertTrue(takeBack.waitForNonExistence(timeout: 8))
+    app.navigationBars["Task"].buttons["BackButton"].tap()
+    XCTAssertTrue(work.waitForExistence(timeout: 10))
+    XCTAssertEqual(work.label, "Start")
+    // Restore the seeded assignment for other scenarios in this installation.
+    restoreSeededHandoff(app)
+  }
+
+  @MainActor private func restoreSeededHandoff(_ app: XCUIApplication) {
+    let row = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH %@", "Refactor the sync layer")).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 8))
+    row.tap()
+    let hand = app.buttons["task.detail.handToAssistant"]
+    XCTAssertTrue(hand.waitForExistence(timeout: 8))
+    if !hand.isHittable { app.swipeUp() }
+    hand.tap()
+    XCTAssertTrue(app.buttons["task.detail.takeBack"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor func testFocusCardSeparatesAppointmentFromStart() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    // The planning review belongs to the person. The later block is delegated.
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let appointment = app.buttons["today.appointment"]

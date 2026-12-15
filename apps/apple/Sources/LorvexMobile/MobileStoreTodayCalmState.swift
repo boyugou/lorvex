@@ -86,7 +86,7 @@ extension MobileStore {
 
   func todayWorkCue(for page: LorvexCalmToday, at tick: Date) -> TodayWorkCue? {
     guard let agenda = todayAgenda, !agenda.truncated else { return nil }
-    return TodayWorkCue.resolve(lead: page.lead, blocked: snapshot.blockedTaskIDs,
+    return TodayWorkCue.resolve(page: page, blocked: snapshot.blockedTaskIDs,
       events: agenda.eventsOccurring(on: logicalTodayString), day: logicalTodayString,
       nowMinutes: todayMinutes(at: tick), now: todayInstant(at: tick))
   }

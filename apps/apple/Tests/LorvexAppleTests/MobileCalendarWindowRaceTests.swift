@@ -80,3 +80,37 @@ func refreshWithoutAnyCalendarLoadUsesTheTodayWindow() async throws {
   store.separateTodayTimeline = nil
   #expect(cue(at: morning) == nil)
 }
+
+@MainActor
+@Test func todayReplyOpensTheTaskWithoutStartingItOrConsumingItsHandoff() async throws {
+  let core = try makeInMemoryCore()
+  let morning = morningWallClock(in: .current)()
+  let store = MobileStore(core: core, now: { morning })
+  let day = try #require(try await core.loadToday().logicalDay)
+  let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
+  let task = try await core.createTask(TaskCreateDraft(title: "Check the agenda",
+    plannedDate: planned, plannedTime: 480..<600))
+  func cue() -> TodayWorkCue? {
+    store.todayWorkCue(for: store.calmToday(at: morning), at: morning)
+  }
+  await store.refresh()
+  let oldOffer = try #require(cue())
+  #expect(oldOffer.action == .start)
+  _ = try await core.delegateTask(id: task.id, request: task.title)
+  await store.refresh()
+  #expect(cue() == nil)
+  #expect(store.calmToday(at: morning).lead?.task.visibleHandoffRequest == nil)
+  await store.openTodayWork(oldOffer)
+  #expect(store.routePath.isEmpty)
+  _ = try await core.returnDelegatedTask(id: task.id, result: nil)
+  await store.refresh()
+  let reply = try #require(cue())
+  #expect(reply.action == .reviewReply)
+  await store.openTodayWork(oldOffer)
+  #expect(store.routePath.isEmpty)
+  await store.openTodayWork(reply)
+  #expect(store.routePath == [.task(task.id)])
+  let stored = try await core.loadTask(id: task.id)
+  #expect(stored.status == .open)
+  #expect(stored.delegation?.state == .returned)
+}

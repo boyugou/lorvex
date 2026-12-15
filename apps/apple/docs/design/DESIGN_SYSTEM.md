@@ -1137,6 +1137,24 @@ the keyboard up, a recurrence, and a long translated label. See Apple's
 [Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data.md)
 and [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md).
 
+### 2026-12-15 · Today and assistant handoffs
+
+The clock describes the schedule. The prominent action belongs to the
+person. Keep the original time block in the agenda when the assistant
+holds it, and choose the current personal action from the remaining work.
+Check the featured task by ID so it cannot appear twice or displace the
+wrong row. After a return, opening details preserves the task's status.
+
+On mobile, put the assistant's context before the property list on a
+returned task. The first pass stacked two handoff rows above the other
+actions. Keep the choices beside each other when they fit and let each
+wrap at larger sizes. On Mac, Take Back occupies the second header action.
+Start remains an explicit option in detail with secondary emphasis.
+
+Check the seeded phone at 10:00 and 11:20, then open the returned task.
+See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
+and [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md).
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

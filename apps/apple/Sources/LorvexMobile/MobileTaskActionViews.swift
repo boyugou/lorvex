@@ -159,37 +159,55 @@ struct MobileTaskActionSection: View {
   }
 }
 
-/// Hand to Assistant and Take Back under a task's detail, as plain rows of
-/// their own section after the detail: each only while the task offers
-/// it (``LorvexTaskDelegationAction/available(for:)``), and no section at all
-/// for a task that is not open work.
-struct MobileTaskDelegationSection: View {
+/// Keep both handoff choices with the assistant's context. A long translation
+/// or large text gives each its own line and the full width of the row.
+struct MobileTaskDelegationActions: View {
   let task: LorvexTask
   let isMutating: Bool
   let delegate: (LorvexTaskDelegationAction) async -> Void
 
   var body: some View {
     let actions = LorvexTaskDelegationAction.available(for: task)
-    if !actions.isEmpty {
-      Section {
-        ForEach(actions, id: \.self) { action in
-          Button {
-            Task { await delegate(action) }
-          } label: {
-            Label {
-              Text(MobileTaskActionCopy.delegationAction(action))
-                .foregroundStyle(Color.primary)
-            } icon: {
-              Image(systemName: action.systemImage)
+    if let first = actions.first {
+      Group {
+        if let second = actions.dropFirst().first {
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: LorvexDesign.Spacing.l) {
+              button(first)
+              button(second)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+              button(first)
+              button(second)
             }
           }
-          .mobileAccentRowStyle()
-          .disabled(isMutating)
-          .accessibilityIdentifier(
-            action == .handToAssistant ? "task.detail.handToAssistant" : "task.detail.takeBack")
+        } else {
+          button(first)
         }
       }
+      .font(.subheadline.weight(.medium))
+      .buttonStyle(.borderless)
+      .disabled(isMutating)
+      .listRowInsets(EdgeInsets(top: 0, leading: LorvexDesign.Spacing.m,
+        bottom: 0, trailing: LorvexDesign.Spacing.m))
     }
+  }
+
+  private func button(_ action: LorvexTaskDelegationAction) -> some View {
+    Button {
+      Task { await delegate(action) }
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        Image(systemName: action.systemImage).accessibilityHidden(true)
+        Text(MobileTaskActionCopy.delegationAction(action))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .accessibilityIdentifier(
+      action == .handToAssistant ? "task.detail.handToAssistant" : "task.detail.takeBack")
   }
 }
 

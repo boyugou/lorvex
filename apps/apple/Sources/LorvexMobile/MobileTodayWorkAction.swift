@@ -29,7 +29,7 @@ struct MobileTodayWorkAction: View {
       Button {
         Task { await store.openTodayWork(cue) }
       } label: {
-        Label(title, systemImage: "play.fill")
+        Label(title, systemImage: cue.action.systemImage)
       }
       .buttonStyle(LorvexWorkButtonStyle())
       .accessibilityValue(Text(userContent: item.task.title))
@@ -47,7 +47,9 @@ struct MobileTodayWorkAction: View {
   private var titleInset: CGFloat { circleWidth + LorvexDesign.Spacing.m }
 
   private var title: String {
-    if cue.action == .start {
+    if cue.action == .reviewReply {
+      MobileTodayCalmCopy.openDetails
+    } else if cue.action == .start {
       String(localized: "action.start", defaultValue: "Start", table: "Localizable", bundle: MobileL10n.bundle)
     } else {
       String(localized: "today.work.continue", defaultValue: "Continue", table: "Localizable", bundle: MobileL10n.bundle)

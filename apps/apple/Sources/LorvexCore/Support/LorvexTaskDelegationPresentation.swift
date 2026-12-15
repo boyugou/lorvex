@@ -38,6 +38,17 @@ public enum LorvexTaskDelegationMarker: Equatable, Sendable {
   }
 }
 
+extension LorvexTask {
+  /// Keep the original instruction separate from assistant-maintained notes.
+  /// A return can leave an older note in place, so it has no implied author date.
+  public var visibleHandoffRequest: String? {
+    guard LorvexTaskDelegationMarker(task: self) != nil,
+      let request = delegation?.request?.trimmingCharacters(in: .whitespacesAndNewlines),
+      !request.isEmpty, request != title else { return nil }
+    return request
+  }
+}
+
 /// What the person can do about a task's hand-off to the assistant, offered
 /// beside Complete and Defer in a task's menus.
 public enum LorvexTaskDelegationAction: Hashable, Sendable {

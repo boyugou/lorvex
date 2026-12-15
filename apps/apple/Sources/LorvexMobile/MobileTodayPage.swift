@@ -102,7 +102,11 @@ struct MobileTodayPage: View {
       }
 
       if portion != .brief {
-        if let item = featuredItem, let workCue {
+        // Resolve once. Looking up the featured task inside the filter
+        // would scan the day again for every row.
+        let featured = workCue?.featuredItem(in: page)
+        let rest = featured.map { top in page.items.filter { $0.id != top.id } } ?? page.items
+        if let item = featured, let workCue {
           Section {
             taskRow(item)
               .environment(\.lorvexFeaturedTask, true)
@@ -119,8 +123,8 @@ struct MobileTodayPage: View {
         if let catalog = store.habits, catalog.hasConfiguredRoutine, !dynamicTypeSize.isAccessibilitySize {
           habitsSection(catalog)
         }
-        if page.items.contains(where: { $0.id != featuredItem?.id }) {
-          taskSection
+        if !rest.isEmpty {
+          taskSection(rest)
         } else if page.items.isEmpty {
           emptyDaySection
         }
@@ -285,14 +289,9 @@ struct MobileTodayPage: View {
     return appointment
   }
 
-  private var featuredItem: LorvexCalmToday.Item? {
-    guard workCue?.bringsTaskToTop == true else { return nil }
-    return page.lead
-  }
-
-  private var taskSection: some View {
+  private func taskSection(_ items: [LorvexCalmToday.Item]) -> some View {
     Section {
-      ForEach(page.items.filter { $0.id != featuredItem?.id }) { item in
+      ForEach(items) { item in
         taskRow(item)
         if let workCue, workCue.taskID == item.id, case .reviewConflict(let event) = workCue.action {
           Label {

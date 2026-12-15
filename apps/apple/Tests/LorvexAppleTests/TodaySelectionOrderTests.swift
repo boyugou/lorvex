@@ -230,3 +230,46 @@ func todayKeepsTheInspectorOnAFinishedBlockOfTheDayRailWhileDoneIsFolded() async
   #expect(saved.time(on: day) == 600..<660)
   #expect(store.selectedTaskID == task.id)
 }
+
+@MainActor
+@Test func todayHandoffKeepsClockOrderButOffersOnlyPersonalWork() async throws {
+  let fixture = try await TodayFixture.make()
+  defer { fixture.tearDown() }
+  let (store, core) = (fixture.store, fixture.core)
+  let day = store.logicalTodayDateString
+  let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
+  let slot = try await core.createTask(TaskCreateDraft(title: "Prepare notes",
+    plannedDate: planned, plannedTime: 600..<660))
+  let own = try await core.createTask(TaskCreateDraft(title: "Choose a venue", plannedDate: planned))
+  _ = try await core.startTask(id: own.id)
+  await store.refresh()
+  await store.loadTodaySchedule()
+  let calendar = LorvexDateFormatters.gregorianCalendar(timeZone: store.logicalTimeZone)
+  let tick = try #require(calendar.date(bySettingHour: 10, minute: 5, second: 0, of: Date()))
+  let original = try #require(store.todayColumnContent(at: tick).workCue)
+  #expect(original.action == .start)
+  _ = try await core.delegateTask(id: slot.id, request: "  Summarize the meeting  ")
+  await store.refresh()
+  await store.loadTodaySchedule()
+  for placement in [TodaySchedulePlacement.inColumn, .besideColumn] {
+    let content = store.todayColumnContent(at: tick, placement: placement)
+    #expect(content.page.lead?.id == slot.id)
+    #expect(content.page.lead?.task.visibleHandoffRequest == "Summarize the meeting")
+    #expect(content.workCue?.action == .resume)
+    #expect(content.featured?.id == own.id)
+    let remainder = content.scheduleRowTasks.map(\.id) + content.listItems.map(\.id)
+    #expect(remainder == [slot.id])
+  }
+  await store.performTodayWorkAction(original, at: tick)
+  #expect(try await core.loadTask(id: slot.id).status == .open)
+
+  _ = try await core.returnDelegatedTask(id: slot.id, result: "Two venues are available.")
+  await store.refresh()
+  await store.loadTodaySchedule()
+  let reply = try #require(store.todayColumnContent(at: tick).workCue)
+  #expect(reply.action == .reviewReply)
+  await store.performTodayWorkAction(reply, at: tick)
+  #expect(store.selectedTaskID == slot.id)
+  #expect(try await core.loadTask(id: slot.id).status == .open)
+  #expect(try await core.loadTask(id: slot.id).delegation?.state == .returned)
+}

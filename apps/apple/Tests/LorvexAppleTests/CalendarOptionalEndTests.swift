@@ -8,6 +8,51 @@ import Testing
 @MainActor
 @Suite("Calendar editors preserve optional ends")
 struct CalendarOptionalEndTests {
+  @Test func durationChangesCanCrossMidnightAndBeRemoved() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let raw = try await core.createCalendarEvent(
+      title: "Call", startDate: "2026-04-01", endDate: nil, startTime: "23:45", endTime: nil,
+      allDay: false, location: nil, notes: nil)
+    let window = try await core.loadCalendarTimeline(from: "2026-04-01", to: "2026-04-01")
+    let event = try #require(window.events.first { $0.eventID == raw.eventID })
+    let store = MobileStore(core: core)
+    store.prepareCalendarDraft(for: event)
+    #expect(store.calendarDraft.timing.elapsedMinutes == nil)
+    store.calendarDraft.timing = try #require(store.calendarDraft.timing.withElapsedMinutes(30, storingFor: event))
+    #expect(store.calendarDraft.timing.elapsedMinutes == 30)
+    #expect(await store.updateCalendarEvent(event))
+    let saved = try #require(await core.getCalendarEvent(id: raw.eventID))
+    #expect(saved.startDate == "2026-04-01" && saved.startTime == "23:45")
+    #expect(saved.endDate == "2026-04-02" && saved.endTime == "00:15")
+    var timing = try #require(CalendarEventTiming(event: event, fallbackDay: Date()).withElapsedMinutes(30))
+    timing.removeEndTime()
+    #expect(timing.elapsedMinutes == nil && timing.endDate == nil)
+    timing.addEndTime()
+    #expect(timing.elapsedMinutes == 30)
+    timing.allDay = true
+    #expect(timing.withElapsedMinutes(60) == nil && timing.elapsedMinutes == nil)
+  }
+
+  @Test func pickedMinutesMeasureRealTimeWhenClocksSkipOrRepeat() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    for (month, day, length, endTime) in [(3, 8, 60, "03:30"), (11, 1, 90, "02:00")] {
+      let start = try #require(calendar.date(from: DateComponents(
+        year: 2026, month: month, day: day, hour: 1, minute: 30)))
+      let point = CalendarEventTiming(start: start, end: start, allDay: false, calendar: calendar)
+      #expect(point.elapsedMinutes == 0)
+      let timing = try #require(point.withElapsedMinutes(length))
+      #expect(timing.start == start && timing.endTime == endTime)
+      #expect(timing.elapsedMinutes == length && timing.clockOffsetNote != nil)
+      if month == 11 {
+        #expect(point.withElapsedMinutes(60) == nil)
+        var event = try #require(MobileCalendarDebugState.optionalEndExample())
+        event.timezone = "Etc/UTC"
+        #expect(point.withElapsedMinutes(60, storingFor: event)?.elapsedMinutes == 60)
+      }
+    }
+  }
+
   @Test(arguments: [false, true])
   func renamingAnExplicitPointPreservesItsEnd(mobile: Bool) async throws {
     let core = try await makeSeededInMemoryCore()

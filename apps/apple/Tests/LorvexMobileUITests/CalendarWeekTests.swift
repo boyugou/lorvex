@@ -99,6 +99,44 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertTrue((end.value as? String)?.contains("11:00") == true, String(describing: end.value))
   }
 
+  @MainActor func testDurationMenuRetimesAnEventWithoutMovingItsStart() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexOpenURL", "lorvex://sheet/eventdetail/with-end-edit",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let prefix = "mobileEditCalendarEvent."
+    let start = app.buttons[prefix + "start"]
+    let end = app.buttons[prefix + "end"]
+    let duration = app.buttons[prefix + "duration"]
+    XCTAssertTrue(duration.waitForExistence(timeout: 10))
+    XCTAssertEqual(start.frame.maxX, end.frame.maxX, accuracy: 1)
+    let originalStart = start.value as? String
+    XCTAssertTrue(originalStart?.contains("10:00") == true)
+    duration.tap()
+    let halfHour = app.buttons[prefix + "minutes.30"]
+    XCTAssertTrue(halfHour.waitForExistence(timeout: 5))
+    keepWeek(app, "Event lengths")
+    halfHour.tap()
+    let adjusted = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "value CONTAINS %@", "10:30"), object: end)
+    XCTAssertEqual(XCTWaiter.wait(for: [adjusted], timeout: 5), .completed)
+    XCTAssertEqual(start.value as? String, originalStart)
+    keepWeek(app, "Retimed event")
+    duration.tap()
+    app.buttons[prefix + "removeEndTime"].tap()
+    let add = app.buttons[prefix + "addEndTime"]
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    XCTAssertFalse(end.exists)
+    XCTAssertFalse(duration.exists)
+    add.tap()
+    XCTAssertTrue(end.waitForExistence(timeout: 5))
+    XCTAssertTrue((end.value as? String)?.contains("10:30") == true)
+  }
+
   @MainActor func testWeekNavigationControlsStayInPlace() {
     continueAfterFailure = false
     let app = launchWeek()

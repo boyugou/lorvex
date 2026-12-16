@@ -3946,9 +3946,15 @@ starts at that time, and a drag covers the time you dragged across.
 
 **Start** and **End** each have a day and, unless the event is all day, a
 time, so an event can run overnight, such as from 10 PM to 1 AM, or across
-several days. A timed event can also have no end: choose **Add end time** to
-give it one, or the clear button beside **End** to remove it. Changing the start
-moves an existing end with it, so the event keeps its length. Moving an event
+several days. On iPhone and iPad, tap the duration below **End** to choose a
+length from 15 minutes to two hours without moving the start. For any other
+length, edit **End** directly. The menu omits lengths that a repeated clock
+time would make ambiguous in the saved event.
+
+A timed event can also have no end. Choose **Remove end time** from the
+duration menu on iPhone or iPad, or use the clear button beside **End** on
+Mac. Choose **Add end time** to restore it. Changing the start moves an
+existing end with it, so the event keeps its length. Moving an event
 with no end keeps it that way. Picking an end time earlier than the start time
 ends the event the next day. To mark a single moment, such as doors opening
 at 9 AM, set both times to 9 AM on the same day. You can rename or move

@@ -1,4 +1,5 @@
 import Foundation
+import LorvexDomain
 
 /// When a calendar event happens, as the event forms hold it.
 ///
@@ -290,6 +291,33 @@ public struct CalendarEventTiming: Equatable, Sendable {
   public var timeZoneSummary: String {
     LorvexTimeZoneChoice(identifier: calendar.timeZone.identifier, now: start)?.summary
       ?? calendar.timeZone.identifier
+  }
+
+  /// A duration selected in minutes measures elapsed time even if the clocks
+  /// change. It replaces the entire end, including the day and UTC offset.
+  public var elapsedMinutes: Int? {
+    guard !allDay, hasEndTime, end >= start else { return nil }
+    return Int((end.timeIntervalSince(start) / 60).rounded())
+  }
+
+  /// A stored local clock resolves to the first reading of a repeated
+  /// minute. Offer a preset only if both endpoints will round-trip through
+  /// the event's own zone, which can differ from the displayed one.
+  public func withElapsedMinutes(
+    _ minutes: Int, storingFor event: CalendarTimelineEvent? = nil
+  ) -> Self? {
+    guard !allDay, minutes >= 0 else { return nil }
+    let storage = event.map { storing(for: $0).calendar } ?? calendar
+    func representable(_ date: Date) -> Bool {
+      let zone = storage.timeZone
+      guard CalendarWallClockSegment.isRepeatedClock(date, in: zone) else { return true }
+      let (day, minute) = Self.dayAndMinute(date, in: storage)
+      let first = Self.instant(on: day, minute: minute, in: storage)
+      return zone.secondsFromGMT(for: first) == zone.secondsFromGMT(for: date)
+    }
+    let newEnd = start.addingTimeInterval(TimeInterval(minutes) * 60)
+    guard representable(start), representable(newEnd) else { return nil }
+    return Self(start: start, end: newEnd, allDay: false, calendar: calendar)
   }
 
   /// An explicit timed end may equal the start for a point event. An all-day event's last day

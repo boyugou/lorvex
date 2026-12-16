@@ -12,68 +12,13 @@ struct MobileStoreEditCalendarEventSheet: View {
   /// Set when a save or a delete succeeds, so the sheet keeps its spinner and
   /// its disabled buttons while it slides away instead of offering them again.
   @State private var saved = false
-  @FocusState private var focusedField: Field?
-
-  private enum Field {
-    case title
-    case location
-    case notes
-  }
 
   var body: some View {
     NavigationStack {
       Form {
-        Section(
-          String(
-            localized: "calendar.section.event", defaultValue: "Event", table: "Localizable",
-            bundle: MobileL10n.bundle)
-        ) {
-          TextField(
-            String(
-              localized: "calendar.field.title", defaultValue: "Title", table: "Localizable",
-              bundle: MobileL10n.bundle), text: $store.calendarDraft.title, axis: .vertical
-          )
-          .lineLimit(1...)
-          .focused($focusedField, equals: .title)
-          .submitLabel(.next)
-          .onSubmit { focusedField = .location }
-          .accessibilityIdentifier("mobileEditCalendarEvent.title")
-          MobileCalendarEventTimingRows(
-            timing: $store.calendarDraft.timing, idPrefix: "mobileEditCalendarEvent")
-          TextField(
-            String(
-              localized: "calendar.field.location", defaultValue: "Location", table: "Localizable",
-              bundle: MobileL10n.bundle), text: $store.calendarDraft.location
-          )
-          .focused($focusedField, equals: .location)
-          .submitLabel(.next)
-          .onSubmit { focusedField = .notes }
-          .accessibilityIdentifier("mobileEditCalendarEvent.location")
-        }
-
-        if event.hasRecurrenceRow {
-          Section(MobileCalendarEventCopy.repeats) {
-            MobileCalendarRecurrenceSummary(event: event)
-          }
-        }
-
-        Section(
-          String(
-            localized: "calendar.section.notes", defaultValue: "Notes", table: "Localizable",
-            bundle: MobileL10n.bundle)
-        ) {
-          TextField(
-            String(
-              localized: "calendar.field.notes", defaultValue: "Notes", table: "Localizable",
-              bundle: MobileL10n.bundle), text: $store.calendarDraft.notes, axis: .vertical
-          )
-          .lineLimit(3...6)
-          .focused($focusedField, equals: .notes)
-          .submitLabel(.done)
-          .onSubmit { attemptSave() }
-          .accessibilityIdentifier("mobileEditCalendarEvent.notes")
-        }
-
+        MobileCalendarEventFields(
+          draft: $store.calendarDraft, idPrefix: "mobileEditCalendarEvent",
+          event: event, submit: attemptSave)
         // A block on the grid deletes from its context menu, but a tap lands
         // here, so the sheet carries its own Delete. Confirm-gated because
         // deletion is irreversible.

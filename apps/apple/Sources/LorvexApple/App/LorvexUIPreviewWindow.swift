@@ -26,6 +26,7 @@
     }
 
     static func includesWorkspace(_ selection: SidebarSelection) -> Bool {
+      if CommandLine.arguments.contains("-uiPreviewHabitsOnly") { return selection == .habits }
       if CommandLine.arguments.contains("-uiPreviewMemoryOnly") { return selection == .memory }
       return !CommandLine.arguments.contains("-uiPreviewCalendarOnly") || selection == .calendar
     }

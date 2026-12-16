@@ -292,7 +292,7 @@
           // The last round leaves each list scrolled to its bottom, so the
           // line after it shows whether the next list starts at its top.
           var scrolledFrom: Double?
-          if round == 3, let scrollView = taskScrollView(in: window, besides: table) {
+          if round == 3, let scrollView = workspaceScrollView(in: window, besides: table) {
             scrolledFrom = scrollToBottom(scrollView)
             await pause(0.2)
           }
@@ -308,7 +308,7 @@
             }
             try? await Task.sleep(for: .milliseconds(2))
           }
-          let offset = taskScrollView(in: window, besides: table).map(offsetFromTop)
+          let offset = workspaceScrollView(in: window, besides: table).map(offsetFromTop)
           emitProbeLine(
             "LISTPROBE|\(step)|shown_ms=\(shown.map { String(format: "%.1f", $0) } ?? "none")"
               + "|scrolled_from=\(scrolledFrom.map { String(format: "%.0f", $0) } ?? "-")"
@@ -322,13 +322,13 @@
       }
     }
 
-    /// The window's task list: its largest scroll view other than the
+    /// The window's workspace uses its largest scroll view other than the
     /// sidebar's.
     @MainActor
-    private static func taskScrollView(in window: NSWindow, besides sidebar: NSTableView) -> NSScrollView? {
+    static func workspaceScrollView(in window: NSWindow, besides sidebar: NSTableView? = nil) -> NSScrollView? {
       var found: [NSScrollView] = []
       func collect(_ view: NSView) {
-        if let scrollView = view as? NSScrollView, scrollView !== sidebar.enclosingScrollView,
+        if let scrollView = view as? NSScrollView, scrollView !== sidebar?.enclosingScrollView,
           !(scrollView.documentView is NSTableView)
         {
           found.append(scrollView)
@@ -350,7 +350,7 @@
     /// Scrolls `scrollView` to the bottom of its content and returns how far
     /// that is below its top.
     @MainActor
-    private static func scrollToBottom(_ scrollView: NSScrollView) -> Double {
+    static func scrollToBottom(_ scrollView: NSScrollView) -> Double {
       guard let document = scrollView.documentView else { return 0 }
       let travel = max(0, document.frame.height - scrollView.contentView.bounds.height)
       scrollView.contentView.scroll(to: NSPoint(x: 0, y: document.isFlipped ? travel : 0))

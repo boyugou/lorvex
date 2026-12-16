@@ -310,6 +310,25 @@ public enum HabitRhythmStrip {
     }
   }
 
+  /// Column dates for the same periods as the activity marks. A week
+  /// always begins on Monday, even if the device calendar starts on Sunday.
+  public static func periodStarts(
+    habit: LorvexHabit, today: Date, timeZone: TimeZone = .current
+  ) -> [Date] {
+    let calendar = habitCalendar(timeZone)
+    let granularity = granularity(forFrequencyType: habit.frequencyType)
+    return (0..<periodCount(granularity)).reversed().compactMap { ago in
+      switch granularity {
+      case .day: calendar.date(byAdding: .day, value: -ago, to: calendar.startOfDay(for: today))
+      case .week: weekStart(ago, today: today, calendar: calendar)
+      case .month:
+        calendar.dateInterval(of: .month, for: today).flatMap {
+          calendar.date(byAdding: .month, value: -ago, to: $0.start)
+        }
+      }
+    }
+  }
+
   /// Full period names for tooltips and VoiceOver, one per cell. The dates
   /// follow the same product time zone and ISO boundaries as the check-ins.
   public static func periodLabels(
@@ -324,13 +343,9 @@ public enum HabitRhythmStrip {
     month.timeZone = timeZone
     var week = Date.IntervalFormatStyle.interval.month(.abbreviated).day().year()
     week.timeZone = timeZone
-    return (0..<periodCount(granularity)).reversed().map { ago in
-      if granularity == .month {
-        return calendar.date(byAdding: .month, value: -ago, to: today)?.formatted(month) ?? ""
-      }
-      guard let start = weekStart(ago, today: today, calendar: calendar),
-        let sunday = calendar.date(byAdding: .day, value: 6, to: start)
-      else { return "" }
+    return periodStarts(habit: habit, today: today, timeZone: timeZone).map { start in
+      if granularity == .month { return start.formatted(month) }
+      guard let sunday = calendar.date(byAdding: .day, value: 6, to: start) else { return "" }
       return week.format(start..<sunday)
     }
   }

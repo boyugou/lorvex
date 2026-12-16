@@ -36,31 +36,45 @@ struct HabitsWorkspaceView: View {
       HabitsWorkspaceHeader(stats: HabitCatalogProgress(habits: habits))
       Divider()
 
-      LorvexScrollView {
-        WorkspaceDashboardLane {
-          // Group the board by cadence (Daily / Weekly / Monthly) once more than
-          // one cadence is present, so it scans by rhythm; a single-cadence board
-          // stays a flat grid with no redundant header.
-          if groups.count > 1 {
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
+      GeometryReader { area in
+        let width = min(area.size.width, WorkspaceDashboardLaneMetrics.maxWidth) - 2 * LorvexDesign.Spacing.l
+        LorvexScrollView {
+          WorkspaceDashboardLane {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
               ForEach(groups, id: \.bucket) { group in
-                VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-                  habitGroupHeader(group.bucket)
-                  habitGrid(group.habits)
+                let board = group.habits.first.flatMap {
+                  HabitBoardLayout(width: width, habit: $0, day: store.logicalTodayDateString)
+                }
+                Section {
+                  habitGrid(group.habits, board: board)
+                    .padding(.bottom, LorvexDesign.Spacing.m)
+                } header: {
+                  if let board {
+                    HStack {
+                      habitGroupHeader(group.bucket)
+                      Spacer(minLength: 0)
+                      HabitBoardDates(board: board)
+                    }
+                    .padding(.horizontal, LorvexDesign.Spacing.m)
+                    .padding(.vertical, LorvexDesign.Spacing.s)
+                    .background(LorvexDesign.Palette.groupedBackground)
+                  } else if groups.count > 1 {
+                    habitGroupHeader(group.bucket)
+                      .frame(maxWidth: .infinity, alignment: .leading)
+                      .padding(.vertical, LorvexDesign.Spacing.s)
+                      .background(LorvexDesign.Palette.groupedBackground)
+                  }
                 }
               }
             }
             .padding(.horizontal, LorvexDesign.Spacing.l)
-            .padding(.vertical, LorvexDesign.Spacing.m)
-          } else {
-            habitGrid(groups.first?.habits ?? [])
-              .padding(.horizontal, LorvexDesign.Spacing.l)
-              .padding(.vertical, LorvexDesign.Spacing.m)
+            .padding(.top, LorvexDesign.Spacing.sm)
           }
-        }
 
-        archivedSection
+          archivedSection
+        }
       }
+      .background(LorvexDesign.Palette.groupedBackground)
       .overlay {
         // Suppress the "No Habits" empty state while archived habits remain, so
         // the restore section below stays reachable when every habit is archived.
@@ -101,12 +115,8 @@ struct HabitsWorkspaceView: View {
   }
 
   @ViewBuilder
-  private func habitGrid(_ habits: [LorvexHabit]) -> some View {
-    LazyVGrid(
-      columns: [GridItem(.adaptive(minimum: 220, maximum: 320), spacing: LorvexDesign.Spacing.m)],
-      alignment: .leading,
-      spacing: LorvexDesign.Spacing.m
-    ) {
+  private func habitGrid(_ habits: [LorvexHabit], board: HabitBoardLayout?) -> some View {
+    LazyVStack(spacing: board == nil ? LorvexDesign.Spacing.m : 0) {
       ForEach(Array(habits.enumerated()), id: \.element.id) { position, habit in
         HabitMomentumCard(
           habit: habit,
@@ -128,8 +138,18 @@ struct HabitsWorkspaceView: View {
           canMoveDown: position < habits.count - 1,
           moveUp: { moveHabitWithinGroup(habit.id, by: -1) },
           moveDown: { moveHabitWithinGroup(habit.id, by: 1) },
-          historyStore: store
+          historyStore: store,
+          board: board
         )
+        if board != nil, position < habits.count - 1 {
+          Divider().padding(.horizontal, LorvexDesign.Spacing.m)
+        }
+      }
+    }
+    .background {
+      if board != nil {
+        RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
+          .fill(LorvexDesign.Palette.card)
       }
     }
   }

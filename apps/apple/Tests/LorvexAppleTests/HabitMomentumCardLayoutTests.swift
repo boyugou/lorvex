@@ -97,4 +97,62 @@ struct HabitMomentumCardLayoutTests {
       }
     }
   }
+
+  @Test("The board's columns follow the product day and ISO week through the new year")
+  func boardPeriods() throws {
+    var habit = card(streak: 2, target: 1, skipped: false).habit
+    for (frequency, count, first, last) in [
+      ("daily", 7, "2026-12-26", "2027-01-01"),
+      ("weekly", 8, "2026-11-09", "2026-12-28"),
+      ("times_per_week", 8, "2026-11-09", "2026-12-28"),
+      ("monthly", 6, "2026-08-01", "2027-01-01"),
+    ] {
+      habit.frequencyType = frequency
+      let board = try #require(HabitBoardLayout(width: 940, habit: habit, day: "2027-01-01"))
+      let dates = board.columns.map { LorvexDateFormatters.ymdUTC.string(from: $0.date) }
+      #expect(dates.count == count)
+      #expect(dates.first == first)
+      #expect(dates.last == last)
+      #expect(board.spoken.count == dates.count)
+      let cells = HabitRhythmStrip.cells(
+        completions: Set(dates.suffix(1)), habit: habit, today: board.today, timeZone: .gmt)
+      #expect(cells.count == board.columns.count)
+      #expect(cells.last?.isCurrent == true)
+      #expect(cells.dropLast().allSatisfy { !$0.isCurrent && !$0.filled })
+    }
+    let local = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let justAfterUTCNewYear = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2027-01-01"))
+    let dates = HabitRhythmStrip.periodStarts(habit: habit, today: justAfterUTCNewYear, timeZone: local)
+    let last = try #require(dates.last)
+    #expect(LorvexDateFormatters.ymdUTC.string(from: last) == "2026-12-01")
+  }
+
+  @Test("The longest habit fits with the history header at both board breakpoints")
+  func boardSizing() throws {
+    var row = card(streak: 9_999, target: 12, skipped: true)
+    #expect(HabitBoardLayout(width: 515, habit: row.habit, day: "2026-12-16") == nil)
+    for width: CGFloat in [516, 630, 789, 790, 1136] {
+      let board = try #require(HabitBoardLayout(width: width, habit: row.habit, day: "2026-12-16"))
+      row.board = board
+      #expect(board.historyWidth / CGFloat(board.columns.count) >= 24)
+      let renderer = ImageRenderer(content: VStack(spacing: 0) {
+        HabitBoardDates(board: board)
+        row
+      })
+      renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+      let image = try #require(renderer.nsImage)
+      #expect(image.size.width == width)
+      #expect(image.size.height > 74)
+    }
+  }
+
+  #if DEBUG
+    @Test("Offscreen accessibility frames leave their coordinate unknown without aborting the tour")
+    func missingFrame() {
+      #expect(MacAccessibilityTree.coordinate(.infinity) == "?")
+      #expect(MacAccessibilityTree.coordinate(.nan) == "?")
+      #expect(MacAccessibilityTree.coordinate(.greatestFiniteMagnitude) == "?")
+      #expect(MacAccessibilityTree.coordinate(-1.75) == "-1")
+    }
+  #endif
 }

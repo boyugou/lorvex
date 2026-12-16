@@ -84534,6 +84534,564 @@
           }
         }
       }
+    },
+    "handoff.delivery": {
+      "comment": "The assistant reads tasks on its own schedule. Lorvex does not wake it.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لمساعدك رؤية هذه المهمة في المرة القادمة التي يتحقق فيها من Lorvex."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার সহকারী পরের বার Lorvex দেখার সময় এই কাজটি দেখতে পাবে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Assistent sieht diese Aufgabe, wenn er das nächste Mal in Lorvex nachsieht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο βοηθός σας μπορεί να δει αυτή την εργασία την επόμενη φορά που θα ελέγξει το Lorvex."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your assistant can see this task the next time it checks Lorvex."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu asistente podrá ver esta tarea la próxima vez que consulte Lorvex."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دستیار شما دفعهٔ بعد که Lorvex را بررسی کند می‌تواند این کار را ببیند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre assistant pourra voir cette tâche la prochaine fois qu’il consultera Lorvex."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בפעם הבאה שהעוזר שלך יבדוק את Lorvex, הוא יוכל לראות את המשימה הזו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगली बार जब आपका सहायक Lorvex देखेगा, तो उसे यह काम दिखाई देगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asisten Anda dapat melihat tugas ini saat memeriksa Lorvex lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo assistente potrà vedere questa attività la prossima volta che consulterà Lorvex."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アシスタントが次にLorvexを確認すると、このタスクが表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어시스턴트가 다음에 Lorvex를 확인할 때 이 작업을 볼 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचा सहायक पुढच्या वेळी Lorvex तपासेल तेव्हा त्याला हे काम दिसेल."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembantu anda boleh melihat tugas ini apabila menyemak Lorvex lagi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je assistent kan deze taak zien zodra die weer in Lorvex kijkt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój asystent zobaczy to zadanie, gdy następnym razem sprawdzi Lorvex."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu assistente poderá ver esta tarefa na próxima vez que consultar o Lorvex."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistentul tău va putea vedea această sarcină data viitoare când verifică Lorvex."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш помощник увидит эту задачу, когда в следующий раз проверит Lorvex."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் உதவியாளர் அடுத்த முறை Lorvexஐப் பார்க்கும்போது இந்தப் பணியைக் காண முடியும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ సహాయకుడు తదుపరిసారి Lorvexని చూసినప్పుడు ఈ పని కనిపిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผู้ช่วยของคุณจะเห็นงานนี้เมื่อตรวจดู Lorvex ครั้งถัดไป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistanınız bir sonraki Lorvex kontrolünde bu görevi görebilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш помічник побачить це завдання, коли наступного разу перевірить Lorvex."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اگلی بار جب آپ کا معاون Lorvex دیکھے گا تو اسے یہ کام نظر آئے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trợ lý của bạn có thể thấy công việc này trong lần kiểm tra Lorvex tiếp theo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助理下次查看 Lorvex 时就能看到这项任务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助理下次查看 Lorvex 時就能看到這項任務。"
+          }
+        }
+      }
+    },
+    "handoff.instructions": {
+      "comment": "Optional instruction for a personal assistant taking over a task.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعليمات (اختيارية)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নির্দেশনা (ঐচ্ছিক)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anweisungen (optional)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οδηγίες (προαιρετικά)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instructions (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instrucciones (opcional)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دستورالعمل‌ها (اختیاری)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consignes (facultatif)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנחיות (לא חובה)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "निर्देश (वैकल्पिक)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petunjuk (opsional)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Istruzioni (facoltative)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指示（任意）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청 사항(선택 사항)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सूचना (ऐच्छिक)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arahan (pilihan)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instructies (optioneel)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instrukcje (opcjonalne)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instruções (opcional)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instrucțiuni (opțional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Указания (необязательно)"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வழிமுறைகள் (விருப்பத்தேர்வு)"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సూచనలు (ఐచ్ఛికం)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำแนะนำ (ไม่บังคับ)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talimatlar (isteğe bağlı)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вказівки (необов’язково)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہدایات (اختیاری)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hướng dẫn (không bắt buộc)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "给助理的说明（可选）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "給助理的說明（選填）"
+          }
+        }
+      }
+    },
+    "handoff.failed": {
+      "comment": "The instructions are still editable after a failed handoff.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تسليم المهمة. افتحها من جديد للتحقق من التغييرات."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কাজটি হস্তান্তর করা যায়নি। কোনো পরিবর্তন হয়েছে কি না দেখতে কাজটি আবার খুলুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufgabe konnte nicht übergeben werden. Öffne sie erneut, um nach Änderungen zu sehen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η ανάθεση απέτυχε. Ανοίξτε ξανά την εργασία για να ελέγξετε αν υπάρχουν αλλαγές."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t hand over this task. Reopen it to check for changes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo delegar la tarea. Vuelve a abrirla para ver si hay cambios."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واگذاری کار انجام نشد. برای بررسی تغییرات آن را دوباره باز کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de confier cette tâche. Rouvrez-la pour vérifier si elle a changé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להעביר את המשימה. יש לפתוח אותה מחדש כדי לבדוק אם חלו שינויים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "काम नहीं सौंपा जा सका। बदलाव देखने के लिए इसे फिर से खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas ini tidak dapat diserahkan. Buka kembali untuk memeriksa perubahan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile delegare questa attività. Riaprila per verificare se ci sono modifiche."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを引き渡せませんでした。開き直して変更がないか確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업을 넘길 수 없습니다. 작업을 다시 열어 변경 사항을 확인하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "काम सोपवता आले नाही. बदल तपासण्यासाठी ते पुन्हा उघडा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas ini tidak dapat diserahkan. Buka semula untuk menyemak perubahan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De taak kon niet worden overgedragen. Open de taak opnieuw om te kijken of er iets is gewijzigd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się przekazać zadania. Otwórz je ponownie, aby sprawdzić zmiany."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível delegar a tarefa. Abra-a novamente para verificar se houve alterações."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarcina nu a putut fi delegată. Redeschide-o pentru a verifica modificările."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось передать задачу. Откройте её снова, чтобы проверить изменения."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பணியை ஒப்படைக்க முடியவில்லை. மாற்றங்களைச் சரிபார்க்க மீண்டும் திறக்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పనిని అప్పగించలేకపోయాం. మార్పులను చూడటానికి దాన్ని మళ్లీ తెరవండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งต่องานไม่สำเร็จ เปิดงานอีกครั้งเพื่อตรวจสอบการเปลี่ยนแปลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev devredilemedi. Değişiklikleri kontrol etmek için görevi yeniden açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося передати завдання. Відкрийте його знову, щоб перевірити зміни."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کام نہیں سونپا جا سکا۔ تبدیلیاں دیکھنے کے لیے اسے دوبارہ کھولیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể giao việc này. Hãy mở lại để kiểm tra các thay đổi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能交给助理。请重新打开任务，查看是否有变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法交給助理。請重新開啟任務，查看是否有變更。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

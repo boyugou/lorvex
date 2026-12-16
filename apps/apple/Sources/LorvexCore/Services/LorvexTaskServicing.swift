@@ -271,6 +271,9 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// the same request writes nothing. Returns the updated task.
   func delegateTask(id: LorvexTask.ID, request: String?) async throws -> LorvexTask
 
+  /// Check the task and handoff seen when opening the editor inside the write.
+  func delegateReviewedTask(_ reviewed: LorvexTask, request: String?) async throws -> LorvexTask
+
   /// The assistant hands the task back. A non-empty `result` replaces the
   /// task's AI notes in the same transaction; nil leaves them as they are.
   /// Fails with a validation error when the task was not handed over. Returns

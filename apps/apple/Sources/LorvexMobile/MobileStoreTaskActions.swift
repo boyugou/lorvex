@@ -226,6 +226,16 @@ extension MobileStore {
       })
   }
 
+  func handOffReviewedTask(
+    _ task: LorvexTask, request: String?, onCommitted: @MainActor () -> Void
+  ) async -> Bool {
+    await mutateTaskReturningTask(id: task.id) {
+      let updated = try await core.delegateReviewedTask(task, request: request)
+      onCommitted()
+      return updated
+    }
+  }
+
   /// Hands task `id` to the person's assistant, or takes it back. The task's
   /// own title and notes are what the assistant is asked to do. Every loaded
   /// copy of the task takes the result; a refused write shows its error and

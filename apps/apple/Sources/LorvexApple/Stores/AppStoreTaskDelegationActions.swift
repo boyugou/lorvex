@@ -2,6 +2,18 @@ import Foundation
 import LorvexCore
 
 extension AppStore {
+  func handOffReviewedTask(
+    _ task: LorvexTask, request: String?, onCommitted: @MainActor () -> Void
+  ) async -> Bool {
+    guard let updated = await performCanonicalMutation({
+      try await core.delegateReviewedTask(task, request: request)
+    }) else { return false }
+    replaceTask(updated)
+    onCommitted()
+    await afterSelectedTaskMutation()
+    return true
+  }
+
   /// Hands the task `id` to the person's assistant, or takes it back, from a
   /// row's context menu or the inspector's More menu, without changing
   /// `selectedTaskID`. The task's own title and notes are what the assistant

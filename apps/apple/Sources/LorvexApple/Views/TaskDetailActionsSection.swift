@@ -164,9 +164,16 @@ extension TaskDetailView {
     let action = LorvexTaskDelegationAction.handToAssistant
     if LorvexTaskDelegationAction.available(for: task).contains(action) {
       Button {
-        Task { await store.performDelegationAction(action, taskID: task.id) }
+        Task {
+          await store.saveSelectedTaskDraftIfNeeded()
+          guard let current = store.selectedTask, current.id == task.id,
+            !store.taskDetailDraftHasChanges(for: current.id),
+            LorvexTaskDelegationAction.available(for: current).contains(action)
+          else { return }
+          handoffTask = current
+        }
       } label: {
-        Label(TaskDisplayText.delegationAction(action), systemImage: action.systemImage)
+        Label(TaskDisplayText.delegationAction(action) + "…", systemImage: action.systemImage)
       }
       .accessibilityIdentifier("task.detail.handToAssistant")
     }

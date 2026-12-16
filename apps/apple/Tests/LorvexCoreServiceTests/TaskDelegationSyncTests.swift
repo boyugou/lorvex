@@ -43,7 +43,8 @@ final class TaskDelegationSyncTests: XCTestCase {
     try ship(from: mac, to: phone)
 
     // Handed over on the phone.
-    _ = try await phone.delegateTask(id: task.id, request: "Find a morning slot")
+    let reviewed = try await phone.loadTask(id: task.id)
+    _ = try await phone.delegateReviewedTask(reviewed, request: "Find a morning slot")
     try ship(from: phone, to: mac)
     let onMac = try await mac.loadTask(id: task.id)
     XCTAssertEqual(onMac.delegation?.state, .assistant)
@@ -55,6 +56,17 @@ final class TaskDelegationSyncTests: XCTestCase {
     let onPhone = try await phone.loadTask(id: task.id)
     XCTAssertEqual(onPhone.delegation?.state, .returned)
     XCTAssertEqual(onPhone.aiNotes, "Tuesday 9:00 is free.")
+
+    // A composer opened before the round trip must not replace the reply.
+    do {
+      _ = try await phone.delegateReviewedTask(reviewed, request: "Book it")
+      XCTFail("An outdated handoff replaced the newer reply")
+    } catch LorvexCoreError.validation(let field, _) {
+      XCTAssertEqual(field, "id")
+    }
+    let preserved = try await phone.loadTask(id: task.id)
+    XCTAssertEqual(preserved.delegation, onPhone.delegation)
+    XCTAssertEqual(preserved.aiNotes, onPhone.aiNotes)
 
     // Taken back on the phone.
     _ = try await phone.clearTaskDelegation(id: task.id)

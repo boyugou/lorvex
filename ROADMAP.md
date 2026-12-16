@@ -651,10 +651,11 @@ person living with the app, and then a decision.
      `visibilityPriority` and `ToolbarOverflowMenu`, so a narrow window and
      Duo's vertical bar drop the less important items first.
 - Hand a task to the assistant (released in build 141). Not covered yet: the
-  Mac's table mode, the menu bar panel and the Watch show no marker; the
-  request can be set only through the assistant, since the apps have no field
-  for it; and the two sample replies in the preview data are English in every
-  language.
+  Mac's table mode, the menu bar panel and the Watch show no marker.
+  The two sample replies in the preview data are English in every language.
+  Task details now accept an optional instruction. Keep the row menu quick.
+  Revisit that split if someone hands a task over from a row by mistake
+  before they can specify the scope.
 - Undo an assistant's change. The tool shipped (`undo_ai_change`, 2026-10-13):
   an assistant takes back its own task update, deferral, or one-off event
   update from the `ai_changelog` snapshots. Undoing a deferral restores its

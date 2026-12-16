@@ -95,6 +95,40 @@ struct TaskDelegationStoreActionTests {
     #expect(try await core.loadTask(id: id).delegation?.state == .assistant)
   }
 
+  @Test("Mac: instructions travel separately from the task and its notes")
+  func macHandoffInstructions() async throws {
+    let (core, store, id) = try await macStore()
+    let reviewed = try await core.loadTask(id: id)
+    var commits = 0
+    let saved = await store.handOffReviewedTask(reviewed, request: "  Compare prices  ") { commits += 1 }
+    #expect(saved)
+    #expect(commits == 1)
+    #expect(store.selectedTask?.visibleHandoffRequest == "Compare prices")
+    #expect(try await core.loadTask(id: id).notes == reviewed.notes)
+    let stale = await store.handOffReviewedTask(reviewed, request: "Book it") { commits += 1 }
+    #expect(!stale)
+    #expect(commits == 1)
+    #expect(try await core.loadTask(id: id).delegation?.request == "Compare prices")
+  }
+
+  @Test("Mobile: a failed request stays editable and a follow-up keeps the reply")
+  func mobileHandoffInstructions() async throws {
+    let (core, store, id) = try await mobileStore()
+    _ = try await core.delegateTask(id: id, request: "Find a slot")
+    let reviewed = try await core.returnDelegatedTask(id: id, result: "Morning is free")
+    core.taskDelegationError = Self.refusal
+    var commits = 0
+    let failed = await store.handOffReviewedTask(reviewed, request: "Book it") { commits += 1 }
+    #expect(!failed)
+    #expect(commits == 0)
+    core.taskDelegationError = nil
+    let saved = await store.handOffReviewedTask(reviewed, request: "Book it") { commits += 1 }
+    #expect(saved)
+    #expect(commits == 1)
+    #expect(store.resolveTask(id)?.visibleHandoffRequest == "Book it")
+    #expect(store.resolveTask(id)?.aiNotes == "Morning is free")
+  }
+
   // MARK: iPhone and iPad
 
   /// A seeded mobile store with Today loaded, and an open task on it.

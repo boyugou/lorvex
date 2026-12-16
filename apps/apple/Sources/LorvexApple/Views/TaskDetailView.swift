@@ -8,6 +8,7 @@ struct TaskDetailView: View {
 
   @FocusState var titleFieldFocused: Bool
   @FocusState var newStepFocused: Bool
+  @State var handoffTask: LorvexTask?
   @State var editHistoryTask: LorvexTask?
 
   var body: some View {
@@ -41,6 +42,11 @@ struct TaskDetailView: View {
     // workspace (Today / Calendar / …). The standalone task-detail window (the
     // `.taskDetail` `Window` scene in `lorvexWorkspaceScenes`) supplies its own
     // static "Task Detail" title from the scene initializer, so this view adds none.
+    .sheet(item: $handoffTask) { reviewed in
+      TaskHandoffSheet(task: reviewed, action: TaskDisplayText.delegationAction(.handToAssistant)) { request, committed in
+        await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
+      }
+    }
     .sheet(item: $editHistoryTask) { task in
       AssistantTaskEdits(store: store, taskID: task.id)
     }

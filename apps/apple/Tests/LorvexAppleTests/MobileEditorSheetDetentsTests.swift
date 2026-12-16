@@ -7,6 +7,18 @@ import Testing
 
 @Suite("Mobile editor sheet detents")
 struct MobileEditorSheetDetentsTests {
+  @Test("A keyboard-first card keeps its height except at accessibility sizes")
+  func focusedCard() {
+    let card = MobileEditorSheetDetents.detents(
+      opensFullHeight: false, isAccessibilitySize: false, cardHeight: 310, textScale: 1,
+      allowsExpansion: false)
+    #expect(card == [.height(310)])
+    let accessible = MobileEditorSheetDetents.detents(
+      opensFullHeight: false, isAccessibilitySize: true, cardHeight: 310, textScale: 2,
+      allowsExpansion: false)
+    #expect(accessible == [.large])
+  }
+
   @Test("a sheet takes medium and large by default")
   func defaultsToMediumAndLarge() {
     let detents = MobileEditorSheetDetents.detents(

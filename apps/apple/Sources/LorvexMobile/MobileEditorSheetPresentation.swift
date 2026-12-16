@@ -94,3 +94,34 @@ private struct MobileEditorSheetPresentation: ViewModifier {
     }
   }
 }
+
+/// Read the draft at the moment of cancellation, even with the keyboard up.
+struct MobileDraftCancelButton: View {
+  let requiresConfirmation: () -> Bool
+  let discard: () -> Void
+  @State private var confirmsDiscard = false
+
+  var body: some View {
+    let cancel = String(localized: "common.cancel", defaultValue: "Cancel",
+      table: "Localizable", bundle: MobileL10n.bundle)
+    Button(cancel) {
+      if requiresConfirmation() { confirmsDiscard = true }
+      else { discard() }
+    }
+    .alert(
+      String(localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",
+        table: "Localizable", bundle: MobileL10n.bundle),
+      isPresented: $confirmsDiscard
+    ) {
+      Button(
+        String(localized: "capture.discard", defaultValue: "Discard",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        role: .destructive, action: discard)
+      Button(
+        String(localized: "common.keep_editing", defaultValue: "Keep Editing",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        role: .cancel
+      ) {}
+    }
+  }
+}

@@ -111,6 +111,28 @@ struct EditSheetDismissGuardTests {
     #expect(draft.hasUnsavedChanges())
   }
 
+  @Test("explicit Cancel protects writing but keeps a one-tap exit for picker changes")
+  func taskDraftCancel() throws {
+    let task = try fullyPopulatedTask()
+    var draft = MobileTaskEditDraft(task: task)
+    #expect(!draft.requiresDiscardConfirmation(pendingTag: ""))
+    draft.priority = .p1
+    draft.hasDueDate = false
+    #expect(draft.hasUnsavedChanges())
+    #expect(!draft.requiresDiscardConfirmation(pendingTag: "   "))
+    draft.title = "Revised plan"
+    #expect(draft.requiresDiscardConfirmation(pendingTag: ""))
+    draft.title = task.title
+    draft.notes = ""
+    #expect(draft.requiresDiscardConfirmation(pendingTag: ""))
+    draft.notes = task.notes
+    #expect(draft.requiresDiscardConfirmation(pendingTag: "demo"))
+    draft.tags.append("demo")
+    #expect(draft.requiresDiscardConfirmation(pendingTag: ""))
+    draft.tags = task.tags
+    #expect(!draft.requiresDiscardConfirmation(pendingTag: ""))
+  }
+
   // MARK: Recurrence editor
 
   @Test("the recurrence draft is dirty while it differs from the task's rule")

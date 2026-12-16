@@ -6,7 +6,6 @@ import SwiftUI
 /// native Cancel / Capture bar actions rather than occupying a primary tab.
 struct MobileStoreCaptureSheet: View {
   @Bindable var store: MobileStore
-  @State private var confirmsDiscard = false
   /// True when the presenting window is regular width, where the sheet shows as
   /// a card. The sheet's own size class reads compact there, so the presenter
   /// passes it in.
@@ -114,14 +113,9 @@ struct MobileStoreCaptureSheet: View {
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(
-              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-              bundle: MobileL10n.bundle)
-          ) {
-            if draft.wrappedValue.requiresDiscardConfirmation { confirmsDiscard = true }
-            else { discard() }
-          }
+          MobileDraftCancelButton(
+            requiresConfirmation: { draft.wrappedValue.requiresDiscardConfirmation },
+            discard: discard)
           .disabled(store.isCapturing)
           .accessibilityIdentifier("mobileCapture.cancel")
         }
@@ -150,23 +144,6 @@ struct MobileStoreCaptureSheet: View {
                 table: "Localizable", bundle: MobileL10n.bundle)
           )
           .accessibilityIdentifier("mobileCapture.confirm")
-        }
-      }
-      .alert(
-        String(
-          localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",
-          table: "Localizable", bundle: MobileL10n.bundle),
-        isPresented: $confirmsDiscard
-      ) {
-        Button(
-          String(
-            localized: "capture.discard", defaultValue: "Discard",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          role: .destructive, action: discard)
-        Button(role: .cancel) {} label: {
-          Text(String(
-            localized: "common.cancel", defaultValue: "Cancel",
-            table: "Localizable", bundle: MobileL10n.bundle))
         }
       }
     }

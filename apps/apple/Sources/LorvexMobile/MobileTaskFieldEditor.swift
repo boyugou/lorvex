@@ -79,7 +79,10 @@ struct MobileTaskFieldEditor: View {
       .mobileSheetTitle(MobileTaskFieldCopy.title(field))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(MobileTaskFieldCopy.cancel, action: cancel)
+          MobileDraftCancelButton(
+            requiresConfirmation: { draft.requiresDiscardConfirmation(pendingTag: pendingTag) },
+            discard: cancel)
+          .disabled(isSaving)
         }
         if field != .list {
           ToolbarItem(placement: .confirmationAction) {
@@ -90,7 +93,7 @@ struct MobileTaskFieldEditor: View {
         }
       }
     }
-    .interactiveDismissDisabled(draft.hasUnsavedChanges(pendingTag: pendingTag))
+    .interactiveDismissDisabled(isSaving || draft.hasUnsavedChanges(pendingTag: pendingTag))
     .mobileEditorSheetPresentation(opensFullHeight: field == .doOn || field == .due || field == .hideUntil)
   }
 
@@ -373,8 +376,5 @@ enum MobileTaskFieldCopy {
   }
   static var done: String {
     String(localized: "today.calm.schedule.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
-  }
-  static var cancel: String {
-    String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)
   }
 }

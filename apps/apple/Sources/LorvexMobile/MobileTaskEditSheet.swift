@@ -163,10 +163,10 @@ struct MobileTaskEditSheet: View {
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(
-              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-              bundle: MobileL10n.bundle), action: cancel)
+          MobileDraftCancelButton(
+            requiresConfirmation: { draft.requiresDiscardConfirmation(pendingTag: pendingTag) },
+            discard: cancel)
+          .disabled(isSaving || saved)
         }
         ToolbarItem(placement: .confirmationAction) {
           Button {
@@ -186,7 +186,7 @@ struct MobileTaskEditSheet: View {
         }
       }
     }
-    .interactiveDismissDisabled(draft.hasUnsavedChanges(pendingTag: pendingTag))
+    .interactiveDismissDisabled(isSaving || saved || draft.hasUnsavedChanges(pendingTag: pendingTag))
     // Task editor detents: large only because tags, dependencies, and notes need full-height editing.
     .mobileFullEditorSheetPresentation()
   }

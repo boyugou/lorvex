@@ -283,7 +283,7 @@
         "tab_app": "Application",
         "tab_site": "Site",
         "jump": "Aller à",
-        "v1_0_7_summary": "Sur Mac, changez de jour ou de liste sans ressaisir la tâche. Si l’assistant propose une heure, vous pouvez la modifier avant d’accepter.",
+        "v1_0_7_summary": "Sur Mac, choisissez les modifications de votre assistant à annuler dans une tâche. Gardez par exemple le nouveau titre et rétablissez l’heure initiale.",
         "v1_0_6_summary": "Ouvrez une adresse web depuis les notes d’une tâche, voyez d’abord les tâches planifiées dans chaque liste et, sur Mac, les tâches terminées restent un instant à leur place dans Aujourd’hui.",
         "v1_0_5_summary": "Sur Mac, vérifiez et modifiez les tâches proposées par votre assistant avant de les ajouter, même si elles se répètent chaque semaine.",
         "v1_0_4_summary": "Les titres d’événements sont plus lisibles dans la vue hebdomadaire sur iPhone, et les boutons de navigation du calendrier restent en place sur Mac.",

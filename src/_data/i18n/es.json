@@ -283,7 +283,7 @@
         "tab_app": "App",
         "tab_site": "Sitio",
         "jump": "Ir a",
-        "v1_0_7_summary": "En el Mac, cambia el día o la lista sin volver a escribir la tarea. Si el asistente propone una hora, puedes cambiarla antes de aceptar.",
+        "v1_0_7_summary": "En el Mac, elige qué cambios de tu asistente quieres deshacer en una tarea. Por ejemplo, conserva el título nuevo y recupera la hora original.",
         "v1_0_6_summary": "Abre una dirección web desde las notas de una tarea, mira primero las tareas programadas en cada lista y, en el Mac, las tareas completadas se quedan un momento en su sitio en Hoy.",
         "v1_0_5_summary": "En el Mac puedes revisar y editar las tareas que te propone tu asistente antes de añadirlas, incluso si se repiten cada semana.",
         "v1_0_4_summary": "Los títulos de eventos se leen mejor en la vista semanal del iPhone, y los botones de navegación del calendario se mantienen en su sitio en el Mac.",

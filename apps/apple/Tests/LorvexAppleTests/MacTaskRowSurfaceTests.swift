@@ -78,7 +78,7 @@ struct MacTaskRowSurfaceTests {
     store.today = snapshot
 
     // Compare the last row without including the disclosure header.
-    func rowPixels(backlog: Bool) throws -> Data {
+    func rowPixels(backlog: Bool) throws -> [UInt8] {
       let image = try bitmap(VStack(spacing: 0) {
         if backlog {
           TaskFoldSection(isExpanded: .constant(true), title: "Backlog",
@@ -90,23 +90,38 @@ struct MacTaskRowSurfaceTests {
       let full = try #require(image.cgImage)
       let band = CGRect(x: 48, y: full.height - 43, width: 280, height: 39)
       let crop = try #require(full.cropping(to: band))
-      return try #require(NSBitmapImageRep(cgImage: crop).representation(using: .png, properties: [:]))
+      var pixels = [UInt8](repeating: 0, count: crop.width * crop.height * 4)
+      try pixels.withUnsafeMutableBytes { buffer in
+        let context = try #require(CGContext(
+          data: buffer.baseAddress, width: crop.width, height: crop.height,
+          bitsPerComponent: 8, bytesPerRow: crop.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
+      }
+      return pixels
+    }
+
+    // Glyph antialiasing can round by one level between otherwise identical renders.
+    // Apply the same threshold to the positive and negative controls.
+    func changes(_ pixels: [UInt8], from reference: [UInt8]) throws -> Int {
+      try #require(pixels.count == reference.count)
+      return zip(pixels, reference).count { abs(Int($0.0) - Int($0.1)) > 1 }
     }
 
     let scheduled = try rowPixels(backlog: false)
-    #expect(try rowPixels(backlog: true) == scheduled)
+    #expect(try changes(rowPixels(backlog: true), from: scheduled) == 0)
     snapshot.logicalDay = "2030-03-16"
     store.today = snapshot
-    #expect(try rowPixels(backlog: true) == scheduled)
+    #expect(try changes(rowPixels(backlog: true), from: scheduled) == 0)
     snapshot.tasks[0].plannedTime = 660..<690
     store.today = snapshot
-    #expect(try rowPixels(backlog: false) == scheduled)
+    #expect(try changes(rowPixels(backlog: false), from: scheduled) == 0)
     task.plannedTime = 660..<690
     let rescheduled = try rowPixels(backlog: true)
-    #expect(rescheduled != scheduled)
-    #expect(try rowPixels(backlog: false) == rescheduled)
+    #expect(try changes(rescheduled, from: scheduled) > 0)
+    #expect(try changes(rowPixels(backlog: false), from: rescheduled) == 0)
     task.plannedTime = nil
-    #expect(try rowPixels(backlog: true) != rescheduled)
+    #expect(try changes(rowPixels(backlog: true), from: rescheduled) > 0)
   }
 
   @Test("Independent child controls regain focus effects inside a custom-ring row")

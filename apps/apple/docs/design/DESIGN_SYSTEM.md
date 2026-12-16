@@ -1594,6 +1594,23 @@ See the iPhone simulator attachments in `TaskPlanningTests` for
 `testChangingSearchDoesNotLeaveHiddenTasksSelected` and
 `testAllTasksHasAVisibleSearchControl`.
 
+### 2026-12-15 · Selecting habits and memories on iPhone and iPad
+
+A person could check a habit, search for another, then reset or delete both
+while seeing only one. Memory deletion had the same risk. Keep the search
+entry visible and apply the Tasks rule above. A changed query releases the
+batch. An edit or sync can also remove a match, so resolve the count and
+every action against the current results. An open detail on iPad is
+independent of these checkmarks.
+
+In selection mode the leading circle selects the row. Show a kept habit
+with a small check at the trailing edge. The normal tap-to-log ring
+returns on Done. Bring in actions with the first checkmark and retire
+them with the last. Use the same symbol-over-label layout as Tasks so
+Complete fits on a phone. Name the item before deletion, or show the
+count and up to three titles for a group. Keep the confirmation anchored
+to Delete. Exercise both catalogs in `CatalogBatchSearchTests`.
+
 ### 2026-12-15 · Opening Today on a phone
 
 At 10:00 a proposed deadline for a different day occupied a full card

@@ -8,9 +8,8 @@ import SwiftUI
 public struct MobileStoreMemoryView: View {
   @Bindable var store: MobileStore
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-  @State private var searchQuery = ""
+  @State private var batch = MobileCatalogSelection<MemoryEntry.ID>()
   @State private var isBatchSelecting = false
-  @State private var batchSelectedMemoryKeys = Set<MemoryEntry.ID>()
   /// The entry whose row is asking for a delete confirmation. Each row carries
   /// the dialog and presents it only while this holds that row's entry.
   @State private var entryPendingDeletion: MemoryEntry?
@@ -38,10 +37,8 @@ public struct MobileStoreMemoryView: View {
         // Tasks tab's checklist and read as a jump to Tasks.
         Text(batchSelectionTitle)
       }
-      // Never disable while batch selecting, or an emptied catalog would trap the
-      // user in selection mode with no way back out. Gate on the UNFILTERED set so
-      // a no-match search doesn't hide the entry point (mirrors the Lists screen).
-      .disabled(!isBatchSelecting && (store.memory == nil || allMemoryEntries.isEmpty))
+      // Done stays available even when the search has no matches.
+      .disabled(!isBatchSelecting && (store.memory == nil || memoryEntries.isEmpty))
       .lorvexToolbarHoverEffect()
       .accessibilityIdentifier("mobileMemory.batch.toggle")
 
@@ -67,14 +64,19 @@ public struct MobileStoreMemoryView: View {
       {
         store.selectMemoryEntry(nil)
       }
-      pruneBatchSelection()
+      if allMemoryEntries.isEmpty {
+        lorvexAnimated(LorvexDesign.Motion.standard) { isBatchSelecting = false }
+      }
+    }
+    .onChange(of: isBatchSelecting ? memoryEntries.map(\.id) : []) { _, matches in
+      batch.ids.formIntersection(matches)
     }
     .refreshable {
       await store.refresh()
       await store.loadMemorySnapshot()
     }
-    .searchable(
-      text: $searchQuery,
+    .mobileCatalogSearch(
+      text: $batch.text,
       prompt: String(
         localized: "memory.search.prompt", defaultValue: "Search memory", table: "Localizable",
         bundle: MobileL10n.bundle)
@@ -95,22 +97,25 @@ public struct MobileStoreMemoryView: View {
       }
     #endif
     .safeAreaInset(edge: .bottom) {
-      if isBatchSelecting {
+      if isBatchSelecting, !batch.ids.isEmpty {
+        let selected = batch.selected(in: memoryEntries)
+        let count = String(
+          localized: "memory.batch.selected_count", defaultValue: "\(selected.count) selected",
+          table: "Localizable", bundle: MobileL10n.bundle)
         MobileBatchActionBar(
-          selectedCount: batchSelectedMemoryKeys.count,
-          countText: String(
-            localized: "memory.batch.selected_count",
-            defaultValue: "\(batchSelectedMemoryKeys.count) selected",
-            table: "Localizable", bundle: MobileL10n.bundle),
+          selectedCount: selected.count,
+          countText: count,
           deleteLabel: String(
             localized: "common.delete", defaultValue: "Delete", table: "Localizable",
             bundle: MobileL10n.bundle),
-          confirmationTitle: MobileMemoryDeleteCopy.batchTitle,
-          confirmationMessage: MobileMemoryDeleteCopy.message,
-          canDelete: canDeleteSelectedMemory,
+          confirmationTitle: selected.count == 1
+            ? MobileMemoryDeleteCopy.title(for: selected[0]) : MobileMemoryDeleteCopy.batchTitle,
+          confirmationMessage: mobileBatchDeleteMessage(
+            MobileMemoryDeleteCopy.message, titles: selected.map(\.displayTitle), count: count),
+          canDelete: !selected.isEmpty,
           isBusy: store.isSavingMemory,
           accessibilityID: "mobileMemory.batch.bar",
-          clear: { batchSelectedMemoryKeys.removeAll() },
+          clear: { batch.ids.removeAll() },
           delete: { Task { await deleteSelectedMemory() } }
         )
         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -167,7 +172,7 @@ public struct MobileStoreMemoryView: View {
             table: "Localizable", bundle: MobileL10n.bundle),
           pointsAtToolbarAdd: true)
       } else if memoryEntries.isEmpty {
-        MobileEmptyState.search(text: searchQuery)
+        MobileEmptyState.search(text: batch.text)
       } else {
         ForEach(memoryEntries) { entry in
           catalogRow(for: entry)
@@ -208,10 +213,12 @@ public struct MobileStoreMemoryView: View {
   private func catalogRow(for entry: MemoryEntry) -> some View {
     if isBatchSelecting {
       Button {
-        toggleBatchSelection(for: entry.id)
+        batch.toggle(entry.id)
       } label: {
         batchSelectableRow(for: entry)
       }
+      .accessibilityAddTraits(batch.ids.contains(entry.id) ? .isSelected : [])
+      .accessibilityIdentifier("mobileMemory.selectable.\(entry.id)")
     } else if horizontalSizeClass == .regular {
       Button {
         store.selectMemoryEntry(entry.id)
@@ -225,16 +232,20 @@ public struct MobileStoreMemoryView: View {
     }
   }
 
-  private var placeholder: some View {
-    MobileEmptyState(
-      icon: "brain", title: String(
-        localized: "memory.detail.empty.title", defaultValue: "Select a Memory",
-        table: "Localizable", bundle: MobileL10n.bundle),
-      message: String(
-        localized: "memory.detail.empty.description",
-        defaultValue: "Choose a memory to read it.", table: "Localizable",
-        bundle: MobileL10n.bundle))
-    .detailPlaceholder()
+  @ViewBuilder private var placeholder: some View {
+    if isBatchSelecting || memoryEntries.isEmpty {
+      Color.clear.accessibilityHidden(true)
+    } else {
+      MobileEmptyState(
+        icon: "brain", title: String(
+          localized: "memory.detail.empty.title", defaultValue: "Select a Memory",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        message: String(
+          localized: "memory.detail.empty.description",
+          defaultValue: "Choose a memory to read it.", table: "Localizable",
+          bundle: MobileL10n.bundle))
+      .detailPlaceholder()
+    }
   }
 
   private var memorySelection: Binding<MemoryEntry.ID?> {
@@ -245,7 +256,7 @@ public struct MobileStoreMemoryView: View {
   }
 
   private var memoryEntries: [MemoryEntry] {
-    LorvexCatalogSearch.memory(allMemoryEntries, query: searchQuery)
+    LorvexCatalogSearch.memory(allMemoryEntries, query: batch.text)
   }
 
   private var allMemoryEntries: [MemoryEntry] {
@@ -254,14 +265,6 @@ public struct MobileStoreMemoryView: View {
 
   private var allMemoryKeys: [MemoryEntry.ID] {
     allMemoryEntries.map(\.id)
-  }
-
-  private var selectedMemoryEntries: [MemoryEntry] {
-    allMemoryEntries.filter { batchSelectedMemoryKeys.contains($0.id) }
-  }
-
-  private var canDeleteSelectedMemory: Bool {
-    !selectedMemoryEntries.isEmpty
   }
 
   private var batchSelectionTitle: String {
@@ -277,12 +280,12 @@ public struct MobileStoreMemoryView: View {
   private func batchSelectableRow(for entry: MemoryEntry) -> some View {
     MobileBatchSelectableRow(
       isBatchSelecting: isBatchSelecting,
-      isSelected: batchSelectedMemoryKeys.contains(entry.id),
+      isSelected: batch.ids.contains(entry.id),
       selectionLabel: String(
         localized: "memory.batch.select_memory", defaultValue: "Select memory",
         table: "Localizable", bundle: MobileL10n.bundle)
     ) {
-      MobileMemoryCatalogRow(entry: entry, query: searchQuery)
+      MobileMemoryCatalogRow(entry: entry, query: batch.text)
     }
   }
 
@@ -290,32 +293,14 @@ public struct MobileStoreMemoryView: View {
     lorvexAnimated(LorvexDesign.Motion.standard) {
       isBatchSelecting.toggle()
       if !isBatchSelecting {
-        batchSelectedMemoryKeys.removeAll()
-      }
-    }
-  }
-
-  private func toggleBatchSelection(for id: MemoryEntry.ID) {
-    if batchSelectedMemoryKeys.contains(id) {
-      batchSelectedMemoryKeys.remove(id)
-    } else {
-      batchSelectedMemoryKeys.insert(id)
-    }
-  }
-
-  private func pruneBatchSelection() {
-    let validKeys = Set(allMemoryKeys)
-    batchSelectedMemoryKeys.formIntersection(validKeys)
-    if allMemoryEntries.isEmpty {
-      lorvexAnimated(LorvexDesign.Motion.standard) {
-        isBatchSelecting = false
+        batch.ids.removeAll()
       }
     }
   }
 
   private func deleteSelectedMemory() async {
-    guard await store.deleteMemoryEntries(selectedMemoryEntries) else { return }
-    batchSelectedMemoryKeys.removeAll()
+    guard await store.deleteMemoryEntries(batch.selected(in: memoryEntries)) else { return }
+    batch.ids.removeAll()
     lorvexAnimated(LorvexDesign.Motion.standard) {
       isBatchSelecting = false
     }

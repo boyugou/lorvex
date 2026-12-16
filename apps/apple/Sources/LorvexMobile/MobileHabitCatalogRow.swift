@@ -8,7 +8,7 @@ import SwiftUI
 ///   select button and the trailing ring is a tappable complete/reset control,
 ///   laid out as sibling controls so the ring owns its own hit area while the
 ///   rest of the row selects the habit. This is the normal (non-batch) list.
-/// - Passive (closures nil): a plain summary + a read-only ring, for batch-select
+/// - Passive (closures nil): a summary with the period status, for batch-select
 ///   mode where the parent owns the whole-row tap.
 struct MobileHabitCatalogRow: View {
   let habit: LorvexHabit
@@ -42,16 +42,13 @@ struct MobileHabitCatalogRow: View {
       HStack(spacing: LorvexDesign.Spacing.m) {
         MobileHabitSummary(habit: habit)
         Spacer(minLength: LorvexDesign.Spacing.s)
-        MobileProgressRing(
-          value: habit.periodProgressValue,
-          tint: habit.isCompleteForPeriod ? LorvexDesign.Palette.done : habit.tileTint,
-          size: 32,
-          isComplete: habit.isCompleteForPeriod,
-          symbol: habit.isCompleteToday ? "checkmark" : nil,
-          isSkipped: habit.isSkipped,
-          segments: habit.periodProgress.required
-        )
-        .accessibilityHidden(true)
+        // Only the leading selection indicator should look tappable.
+        if habit.isCompleteForPeriod {
+          Image(systemName: "checkmark")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(LorvexDesign.Palette.done)
+            .accessibilityLabel(MobileHabitCheckInCopy.ringValue(for: habit, basis: .period))
+        }
       }
       .padding(.vertical, LorvexDesign.Spacing.xs)
       .accessibilityElement(children: .combine)

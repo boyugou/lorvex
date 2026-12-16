@@ -1,11 +1,84 @@
 import LorvexCore
 import SwiftUI
 
-/// Shared multi-select building blocks for the simple catalog workspaces
-/// (Lists / Memory / Habits): the bottom count-and-delete action bar, the
-/// leading selection circle, and the row wrapper that inserts the circle in
-/// batch mode. Each catalog supplies its own l10n strings and accessibility
-/// identifiers; the layout is one source of truth.
+/// A batch belongs to one search. Text and selection change together, so
+/// a hidden row cannot stay actionable until the next SwiftUI callback.
+struct MobileCatalogSelection<ID: Hashable> {
+  var text = "" {
+    didSet {
+      if text.trimmingCharacters(in: .whitespacesAndNewlines)
+        != oldValue.trimmingCharacters(in: .whitespacesAndNewlines)
+      {
+        ids.removeAll()
+      }
+    }
+  }
+  var ids = Set<ID>()
+
+  mutating func toggle(_ id: ID) {
+    if !ids.insert(id).inserted { ids.remove(id) }
+  }
+
+  /// A sync or an edit can change the matches without changing the query.
+  /// Resolve each action against those matches even before pruning runs.
+  func selected<Row: Identifiable>(in matches: [Row]) -> [Row] where Row.ID == ID {
+    matches.filter { ids.contains($0.id) }
+  }
+}
+
+extension View {
+  @ViewBuilder
+  func mobileCatalogSearch(text: Binding<String>, prompt: String) -> some View {
+    #if os(iOS)
+      if #available(iOS 26, *) {
+        searchable(text: text, prompt: prompt).searchToolbarBehavior(.minimize)
+      } else {
+        searchable(text: text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
+      }
+    #else
+      searchable(text: text, prompt: prompt)
+    #endif
+  }
+}
+
+/// Put the symbol above its label so “Complete” fits even in a four-action row.
+struct MobileBatchLabel: View {
+  let label: Text
+  let systemImage: String
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  /// The height every icon is centered in, so the labels beneath share one
+  /// baseline whatever each symbol's own height is.
+  @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 22
+
+  var body: some View {
+    VStack(spacing: LorvexDesign.Spacing.xxs) {
+      if dynamicTypeSize < .xxLarge {
+        Image(systemName: systemImage)
+          .font(.title3)
+          .frame(height: iconHeight)
+          .accessibilityHidden(true)
+      }
+      label
+        .font(.caption2.weight(.medium))
+        .allowsTightening(true)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .padding(.vertical, LorvexDesign.Spacing.xs)
+    .frame(maxWidth: .infinity, minHeight: 44)
+    .contentShape(Rectangle())
+  }
+}
+
+/// For one item the dialog title already names it. For a batch, show a
+/// bounded preview and the full count before deleting any history.
+func mobileBatchDeleteMessage(_ warning: String, titles: [String], count: String) -> String {
+  guard titles.count > 1 else { return warning }
+  let preview = titles.prefix(3).map { title in
+    title.count > 42 ? String(title.prefix(41)) + "…" : title
+  }.formatted(.list(type: .and))
+  return warning + "\n\n" + count + "\n" + preview + (titles.count > 3 ? "…" : "")
+}
 
 /// Bottom action bar for multi-select: a selected-count label, Clear, and a
 /// destructive Delete that asks first, with a confirmation that points at its

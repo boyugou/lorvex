@@ -11,9 +11,8 @@ public struct MobileStoreHabitsView: View {
   // Non-private so the row-action builders in MobileStoreHabitsView+RowActions
   // can drive them.
   @State var editingHabit: LorvexHabit?
-  @State private var searchQuery = ""
+  @State private var batch = MobileCatalogSelection<LorvexHabit.ID>()
   @State var isBatchSelecting = false
-  @State private var batchSelectedHabitIDs = Set<LorvexHabit.ID>()
   /// The habit whose row, in the catalog or the archived section, is asking to
   /// confirm its deletion.
   @State var confirmingDeleteHabit: LorvexHabit?
@@ -30,7 +29,7 @@ public struct MobileStoreHabitsView: View {
         compactBody
       }
     }
-    .navigationTitle(MobileDestination.habits.title)
+    .navigationTitle(batchTitle ?? MobileDestination.habits.title)
     .toolbar {
       Button {
         toggleBatchSelectionMode()
@@ -43,10 +42,8 @@ public struct MobileStoreHabitsView: View {
             : String(localized: "habits.batch.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle))
       }
       .tint(.primary)
-      // "Done" (batch mode) must never disable — it is the only way out; only
-      // "Select" is gated on there being habits to select (unfiltered, so a
-      // no-match search doesn't hide the entry point).
-      .disabled(store.habits == nil || (!isBatchSelecting && allActiveHabits.isEmpty))
+      // Done stays available even when the search has no matches.
+      .disabled(!isBatchSelecting && (store.habits == nil || activeHabits.isEmpty))
       .lorvexToolbarHoverEffect()
       .accessibilityIdentifier("mobileHabits.batch.toggle")
 
@@ -66,25 +63,25 @@ public struct MobileStoreHabitsView: View {
         await store.refresh()
       }
     }
-    // Keyed on the UNFILTERED set so it only fires when a habit is actually
-    // deleted/archived — not on every search keystroke, which would drop
-    // batch selections and clear the open habit just for being filtered out.
+    // A search narrows batch actions but keeps an open detail on iPad.
     .task(id: allActiveHabitIDs) {
       if let selectedHabitID = store.selectedHabitID,
         !allActiveHabits.contains(where: { $0.id == selectedHabitID })
       {
         store.selectHabit(nil)
       }
-      pruneBatchSelection()
       // A habit archived or restored on another device moves between the two
       // lists, so the archived one follows the active set.
       await store.loadArchivedHabits()
     }
+    .onChange(of: isBatchSelecting ? activeHabits.map(\.id) : []) { _, matches in
+      batch.ids.formIntersection(matches)
+    }
     .refreshable {
       await store.refresh()
     }
-    .searchable(
-      text: $searchQuery,
+    .mobileCatalogSearch(
+      text: $batch.text,
       prompt: String(localized: "habits.search.prompt", defaultValue: "Search habits", table: "Localizable", bundle: MobileL10n.bundle)
     )
     .sheet(isPresented: $isShowingCreateHabit) {
@@ -101,17 +98,17 @@ public struct MobileStoreHabitsView: View {
       )
     }
     .safeAreaInset(edge: .bottom) {
-      if isBatchSelecting {
+      if let batchTitle {
+        let selected = batch.selected(in: activeHabits)
         MobileHabitBatchActionBar(
-          selectedCount: batchSelectedHabitIDs.count,
-          canComplete: !incompleteBatchHabitIDs.isEmpty,
-          canReset: !completedBatchHabitIDs.isEmpty,
-          canDelete: !batchSelectedHabitIDs.isEmpty,
+          selected: selected, count: batchTitle,
+          canComplete: selected.contains(where: \.offersCompleteToday),
+          canReset: selected.contains(where: \.offersResetToday),
           isMutating: store.isMutatingHabit || store.isDeletingHabit,
           complete: { Task { await performBatchComplete() } },
           reset: { Task { await performBatchReset() } },
           delete: { Task { await performBatchDelete() } },
-          clear: { batchSelectedHabitIDs.removeAll() }
+          clear: { batch.ids.removeAll() }
         )
         .transition(.move(edge: .bottom).combined(with: .opacity))
       }
@@ -119,7 +116,7 @@ public struct MobileStoreHabitsView: View {
     #if DEBUG
       .onAppear {
         if let query = MobileSearchDebugState.takeInitialQuery(for: .habits) {
-          searchQuery = query
+          batch.text = query
         }
         if MobileSheetDebugState.take(.newHabit) { isShowingCreateHabit = true }
       }
@@ -147,7 +144,7 @@ public struct MobileStoreHabitsView: View {
             reset: { await store.uncompleteHabit($0) },
             toggleSkip: { await store.toggleHabitSkip($0) },
             move: move,
-            searchQuery: searchQuery,
+            searchQuery: batch.text,
             detailRoute: { .habit($0.id) }
           )
           archivedSection
@@ -190,7 +187,7 @@ public struct MobileStoreHabitsView: View {
             message: String(localized: "habits.empty.no_active.message", defaultValue: "Tap ＋ to start a habit you want to build.", table: "Localizable", bundle: MobileL10n.bundle),
             pointsAtToolbarAdd: true)
         } else if activeHabits.isEmpty {
-          MobileEmptyState.search(text: searchQuery)
+          MobileEmptyState.search(text: batch.text)
         } else {
           ForEach(activeHabits) { habit in
             habitCatalogRow(habit)
@@ -257,7 +254,7 @@ public struct MobileStoreHabitsView: View {
   private func habitCatalogRow(_ habit: LorvexHabit) -> some View {
     if isBatchSelecting {
       Button {
-        toggleBatchSelection(habit.id)
+        batch.toggle(habit.id)
       } label: {
         HStack(spacing: LorvexDesign.Spacing.m) {
           batchSelectionCheckbox(habit)
@@ -265,6 +262,8 @@ public struct MobileStoreHabitsView: View {
         }
       }
       .buttonStyle(.plain)
+      .accessibilityAddTraits(batch.ids.contains(habit.id) ? .isSelected : [])
+      .accessibilityIdentifier("mobileHabits.selectable.\(habit.id)")
     } else {
       MobileHabitCatalogRow(
         habit: habit,
@@ -277,7 +276,7 @@ public struct MobileStoreHabitsView: View {
   }
 
   private func batchSelectionCheckbox(_ habit: LorvexHabit) -> some View {
-    let isSelected = batchSelectedHabitIDs.contains(habit.id)
+    let isSelected = batch.ids.contains(habit.id)
     return MobileBatchSelectionIndicator(
       isSelected: isSelected,
       accessibilityLabel: isSelected
@@ -316,18 +315,22 @@ public struct MobileStoreHabitsView: View {
   /// The archived habits that match the search, below the active catalog.
   private var archivedSection: some View {
     MobileHabitArchivedSection(
-      habits: LorvexCatalogSearch.habits(store.archivedHabits, query: searchQuery),
+      habits: LorvexCatalogSearch.habits(store.archivedHabits, query: batch.text),
       isMutating: store.isMutatingHabit || store.isDeletingHabit,
       restore: { habit in Task { await store.setHabitArchived(habit, archived: false) } },
       pendingDelete: $confirmingDeleteHabit,
       delete: { habit in Task { await store.deleteHabit(habit) } })
   }
 
-  private var placeholder: some View {
-    MobileEmptyState(
-      icon: "repeat", title: String(localized: "habits.detail.empty.title", defaultValue: "Select a Habit", table: "Localizable", bundle: MobileL10n.bundle),
-      message: String(localized: "habits.detail.empty.description", defaultValue: "Choose a habit to see its progress.", table: "Localizable", bundle: MobileL10n.bundle))
-    .detailPlaceholder()
+  @ViewBuilder private var placeholder: some View {
+    if isBatchSelecting || activeHabits.isEmpty {
+      Color.clear.accessibilityHidden(true)
+    } else {
+      MobileEmptyState(
+        icon: "repeat", title: String(localized: "habits.detail.empty.title", defaultValue: "Select a Habit", table: "Localizable", bundle: MobileL10n.bundle),
+        message: String(localized: "habits.detail.empty.description", defaultValue: "Choose a habit to see its progress.", table: "Localizable", bundle: MobileL10n.bundle))
+      .detailPlaceholder()
+    }
   }
 
   private var habitSelection: Binding<LorvexHabit.ID?> {
@@ -342,7 +345,7 @@ public struct MobileStoreHabitsView: View {
   }
 
   private var activeHabits: [LorvexHabit] {
-    LorvexCatalogSearch.habits(allActiveHabits, query: searchQuery)
+    LorvexCatalogSearch.habits(allActiveHabits, query: batch.text)
   }
 
   private var allActiveHabitIDs: [LorvexHabit.ID] {
@@ -353,7 +356,7 @@ public struct MobileStoreHabitsView: View {
   /// the ones shown, so a move up or down there would be ambiguous and is not
   /// offered.
   private var isFilteringHabits: Bool {
-    LorvexCatalogSearch.isFiltering(searchQuery)
+    LorvexCatalogSearch.isFiltering(batch.text)
   }
 
   private func canMove(_ habit: LorvexHabit, _ direction: MobileReorderDirection) -> Bool {
@@ -365,62 +368,40 @@ public struct MobileStoreHabitsView: View {
     Task { await store.moveHabit(habit.id, direction) }
   }
 
-  // Batch actions operate on the full selection, not just the search-visible
-  // subset — the selection persists across a search used to find more habits.
-  private var incompleteBatchHabitIDs: [LorvexHabit.ID] {
-    allActiveHabits
-      .filter { batchSelectedHabitIDs.contains($0.id) }
-      .filter(\.offersCompleteToday)
-      .map(\.id)
-  }
-
-  private var completedBatchHabitIDs: [LorvexHabit.ID] {
-    allActiveHabits
-      .filter { batchSelectedHabitIDs.contains($0.id) }
-      .filter(\.offersResetToday)
-      .map(\.id)
+  private var batchTitle: String? {
+    guard isBatchSelecting, !batch.ids.isEmpty else { return nil }
+    let count = batch.selected(in: activeHabits).count
+    guard count > 0 else { return nil }
+    return String(
+      localized: "habits.batch.selected_count", defaultValue: "\(count) selected",
+      table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   private func toggleBatchSelectionMode() {
     lorvexAnimated(LorvexDesign.Motion.standard) {
       isBatchSelecting.toggle()
       if !isBatchSelecting {
-        batchSelectedHabitIDs.removeAll()
+        batch.ids.removeAll()
       }
     }
   }
 
-  private func toggleBatchSelection(_ habitID: LorvexHabit.ID) {
-    if batchSelectedHabitIDs.contains(habitID) {
-      batchSelectedHabitIDs.remove(habitID)
-    } else {
-      batchSelectedHabitIDs.insert(habitID)
-    }
-  }
-
-  private func pruneBatchSelection() {
-    // Intersect with the UNFILTERED set: a search must never drop a selection,
-    // only a genuinely removed/archived habit should.
-    let liveIDs = Set(allActiveHabits.map(\.id))
-    batchSelectedHabitIDs = batchSelectedHabitIDs.intersection(liveIDs)
-  }
-
   private func performBatchComplete() async {
-    let ids = incompleteBatchHabitIDs
+    let ids = batch.selected(in: activeHabits).filter(\.offersCompleteToday).map(\.id)
     guard await store.completeHabits(ids) else { return }
-    batchSelectedHabitIDs.subtract(ids)
+    batch.ids.subtract(ids)
   }
 
   private func performBatchReset() async {
-    let ids = completedBatchHabitIDs
+    let ids = batch.selected(in: activeHabits).filter(\.offersResetToday).map(\.id)
     guard await store.uncompleteHabits(ids) else { return }
-    batchSelectedHabitIDs.subtract(ids)
+    batch.ids.subtract(ids)
   }
 
   private func performBatchDelete() async {
-    let ids = Array(batchSelectedHabitIDs)
+    let ids = batch.selected(in: activeHabits).map(\.id)
     guard await store.deleteHabits(ids) else { return }
-    batchSelectedHabitIDs.removeAll()
+    batch.ids.removeAll()
     lorvexAnimated(LorvexDesign.Motion.standard) {
       isBatchSelecting = false
     }

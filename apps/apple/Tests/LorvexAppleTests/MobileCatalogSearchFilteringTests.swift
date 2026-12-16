@@ -4,6 +4,40 @@ import Testing
 
 @Suite("Mobile catalog search filtering")
 struct MobileCatalogSearchFilteringTests {
+  @Test("Changing or clearing a search immediately releases its batch, including a returning match")
+  func scopeChanges() {
+    var batch = MobileCatalogSelection<String>()
+    batch.text = "run"
+    batch.toggle("morning")
+    batch.text = " run "
+    #expect(batch.ids == ["morning"])
+    batch.text = "walk"
+    #expect(batch.ids.isEmpty)
+    batch.text = "run"
+    #expect(batch.ids.isEmpty)
+    batch.toggle("morning")
+    batch.text = ""
+    #expect(batch.ids.isEmpty)
+  }
+
+  @Test("Edits from another device can remove a match before a batch is pruned")
+  func matchesAfterEdit() {
+    var batch = MobileCatalogSelection<String>()
+    batch.text = "week"
+    let first = MemoryEntry(key: "reading", content: "Next week", updatedAt: "")
+    var second = MemoryEntry(key: "training", content: "This week", updatedAt: "")
+    batch.toggle(second.id)
+    batch.toggle(first.id)
+    func matches() -> [MemoryEntry] {
+      LorvexCatalogSearch.memory([first, second], query: batch.text)
+    }
+    #expect(batch.selected(in: matches()) == [first, second])
+    second.content = "Tomorrow"
+    #expect(batch.selected(in: matches()) == [first])
+    batch.toggle(first.id)
+    #expect(batch.selected(in: matches()).isEmpty)
+  }
+
   @Test("list search matches name description and AI notes")
   func listSearchMatchesRelevantFields() {
     let lists = [

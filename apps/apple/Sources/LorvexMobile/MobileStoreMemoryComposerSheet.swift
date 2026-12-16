@@ -1,8 +1,7 @@
 import LorvexCore
 import SwiftUI
 
-/// Sheet for drafting a new memory entry, raised by the Memory workspace's
-/// toolbar ＋. It edits the store's shared draft (`memoryKeyDraft` /
+/// Sheet for drafting a new memory entry, raised by the Memory workspace. It edits the store's shared draft (`memoryKeyDraft` /
 /// `memoryContentDraft`), which inbound sync reloads leave untouched, and saves
 /// through `MobileStore.saveMemoryDraft`. The sheet keeps showing the draft
 /// while it slides away; its presenter clears the draft once the sheet is gone,

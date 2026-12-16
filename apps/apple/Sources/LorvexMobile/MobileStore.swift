@@ -40,9 +40,8 @@ public final class MobileStore {
       if isPresentingCapture {
         captureReceipt = nil
         closingCaptureDraft = nil
-      } else if captureDraft.isEmptyTodayCapture {
-        // Interactive dismissal skips Cancel. Keep the date visible
-        // during dismissal without carrying it into the next capture.
+      } else if captureDraft.isEmptyTodayCapture || captureDraft.isUntouchedExample {
+        // Swiping away an offered day or example must not prefill the next capture.
         closingCaptureDraft = captureDraft
         captureDraft = MobileCaptureDraft()
       }
@@ -124,7 +123,7 @@ public final class MobileStore {
   /// on the full refresh and the habits reload of an inbound sync re-read them
   /// too, so a change made elsewhere reaches the restore section. Until then the
   /// list stays unread: the Habits screen reads it when it appears.
-  @ObservationIgnored var archivedHabitsAreLoaded = false
+  var archivedHabitsAreLoaded = false
   /// The milestone a completion just crossed, staged for the floating
   /// celebration overlay. Set by ``stageMilestoneCelebrationIfReached(habitID:)``
   /// on a crossing and cleared when the overlay dismisses (tap / auto-timeout).

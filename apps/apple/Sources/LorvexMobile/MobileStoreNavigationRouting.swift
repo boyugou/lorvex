@@ -46,6 +46,14 @@ extension MobileStore {
     !isPresentingCapture && !isCapturing && !captureDraft.hasContent
   }
 
+  /// The Tasks invitation can also reopen a draft. Never fill in example
+  /// text over notes, a retained list, or a date chosen in the sheet.
+  func openFirstTaskCapture() {
+    guard !isPresentingCapture, !isCapturing else { return }
+    if captureDraft == MobileCaptureDraft() { captureDraft = .example }
+    isPresentingCapture = true
+  }
+
   func openCaptureForToday() {
     guard canStartScopedCapture,
       let day = PlannedDayBridge.storageDate(forLogicalDay: logicalTodayString) else { return }

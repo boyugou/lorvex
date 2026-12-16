@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Full-screen Memory workspace for iPhone/iPad: every memory entry with
 /// search, batch selection, and delete. New entries are drafted in the New
-/// Memory sheet behind the toolbar ＋; existing ones open the editor sheet.
+/// Memory sheet; existing ones open the editor sheet.
 @MainActor
 public struct MobileStoreMemoryView: View {
   @Bindable var store: MobileStore
@@ -22,37 +22,23 @@ public struct MobileStoreMemoryView: View {
 
   public var body: some View {
     Group {
-      if horizontalSizeClass == .regular {
-        regularBody
+      if store.memory?.entries.isEmpty == true, !isBatchSelecting,
+        !LorvexCatalogSearch.isFiltering(batch.text)
+      {
+        MobileCatalogInvitation(
+          minutes: store.nowMinutesInProductDay ?? 720,
+          title: String(localized: "memory.empty.no_entries", defaultValue: "No Memory Entries",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          question: String(localized: "memory.empty.description",
+            defaultValue: "What should your assistant remember?", table: "Localizable", bundle: MobileL10n.bundle),
+          buttonTitle: newMemoryTitle, identifier: "mobileMemory.first.create"
+        ) { isComposingMemory = true }
+        .disabled(store.isSavingMemory)
       } else {
-        compactBody
+        catalog
       }
     }
     .navigationTitle(MobileDestination.memory.title)
-    .toolbar {
-      Button {
-        toggleBatchSelection()
-      } label: {
-        // Words, as Mail and Files write them: a glyph here would repeat the
-        // Tasks tab's checklist and read as a jump to Tasks.
-        Text(batchSelectionTitle)
-      }
-      // Done stays available even when the search has no matches.
-      .disabled(!isBatchSelecting && (store.memory == nil || memoryEntries.isEmpty))
-      .lorvexToolbarHoverEffect()
-      .accessibilityIdentifier("mobileMemory.batch.toggle")
-
-      if !isBatchSelecting {
-        Button {
-          isComposingMemory = true
-        } label: {
-          Label(newMemoryTitle, systemImage: "plus")
-        }
-        .lorvexToolbarHoverEffect()
-        .disabled(store.isSavingMemory)
-        .accessibilityIdentifier("mobileMemory.new")
-      }
-    }
     .task {
       if store.memory == nil {
         await store.loadMemorySnapshot()
@@ -75,12 +61,6 @@ public struct MobileStoreMemoryView: View {
       await store.refresh()
       await store.loadMemorySnapshot()
     }
-    .mobileCatalogSearch(
-      text: $batch.text,
-      prompt: String(
-        localized: "memory.search.prompt", defaultValue: "Search memory", table: "Localizable",
-        bundle: MobileL10n.bundle)
-    )
     .sheet(item: $editingEntry) { entry in
       MobileStoreMemoryEditorSheet(store: store, entry: entry)
     }
@@ -124,6 +104,46 @@ public struct MobileStoreMemoryView: View {
     .accessibilityIdentifier("mobileMemory.root")
   }
 
+  private var catalog: some View {
+    Group {
+      if horizontalSizeClass == .regular {
+        regularBody
+      } else {
+        compactBody
+      }
+    }
+    .toolbar {
+      Button {
+        toggleBatchSelection()
+      } label: {
+        // Words, as Mail and Files write them: a glyph here would repeat the
+        // Tasks tab's checklist and read as a jump to Tasks.
+        Text(batchSelectionTitle)
+      }
+      // Done stays available even when the search has no matches.
+      .disabled(!isBatchSelecting && (store.memory == nil || memoryEntries.isEmpty))
+      .lorvexToolbarHoverEffect()
+      .accessibilityIdentifier("mobileMemory.batch.toggle")
+
+      if !isBatchSelecting {
+        Button {
+          isComposingMemory = true
+        } label: {
+          Label(newMemoryTitle, systemImage: "plus")
+        }
+        .lorvexToolbarHoverEffect()
+        .disabled(store.isSavingMemory)
+        .accessibilityIdentifier("mobileMemory.new")
+      }
+    }
+    .mobileCatalogSearch(
+      text: $batch.text,
+      prompt: String(
+        localized: "memory.search.prompt", defaultValue: "Search memory", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    )
+  }
+
   @ViewBuilder
   private var compactBody: some View {
     regularList
@@ -157,20 +177,6 @@ public struct MobileStoreMemoryView: View {
     Section {
       if store.memory == nil {
         MobileSkeletonRows(count: 4)
-      } else if let memory = store.memory, memory.entries.isEmpty {
-        // Text only: the toolbar ＋ already owns "new memory", so the row points
-        // at it instead of repeating the action.
-        MobileEmptyState(
-          icon: "brain",
-          tint: LorvexDesign.Palette.Destination.memory,
-          title: String(
-            localized: "memory.empty.no_entries", defaultValue: "No Memory Entries",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          message: String(
-            localized: "memory.empty.message",
-            defaultValue: "Tap ＋ to save something your assistant should remember.",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          pointsAtToolbarAdd: true)
       } else if memoryEntries.isEmpty {
         MobileEmptyState.search(text: batch.text)
       } else {

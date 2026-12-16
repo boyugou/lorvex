@@ -41,62 +41,82 @@ struct MobileEmptyStateTests {
     #expect(try mobileSource("MobileCalendarSearchResults.swift").contains("MobileEmptyState.search(text:"))
   }
 
-  @Test("catalog empty states point at the toolbar ＋ instead of repeating it")
-  func catalogEmptyStatesDoNotRepeatToolbarAdd() throws {
-    for file in [
-      "MobileStoreTasksHomeView.swift",
-      "MobileStoreHabitsView.swift", "MobileStoreMemoryView.swift",
-    ] {
-      let source = try mobileSource(file)
-      #expect(!source.contains("ContentUnavailableView("), "\(file)")
-      #expect(!source.contains("actionTitle:"), "\(file)")
-      #expect(source.contains("MobileEmptyState"), "\(file)")
-    }
-  }
-
   @MainActor
-  @Test("a message that points at the toolbar ＋ draws that ＋, and only it, in the accent color")
-  func toolbarAddMessageAccentsOnlyThePlus() {
-    let message = "Tap ＋ to start a habit you want to build."
-    let accented = MobileEmptyState.accentingAddSymbol(in: message)
-    #expect(String(accented.characters) == message)
-    let runs = accented.runs.filter { $0.foregroundColor != nil }
-    #expect(runs.count == 1)
-    #expect(runs.first.map { String(accented[$0.range].characters) } == "＋")
-    #expect(runs.first?.foregroundColor == LorvexDesign.Palette.accent)
-    #expect(MobileEmptyState.accentingAddSymbol(in: "No plus here.").runs.allSatisfy { $0.foregroundColor == nil })
-  }
-
-  @MainActor
-  @Test("every shipped translation of the two toolbar-pointing messages holds exactly one ＋ to accent")
-  func toolbarPointingMessagesHoldOnePlusInEveryLanguage() throws {
-    let keys = ["habits.empty.no_active.message", "memory.empty.message"]
+  @Test("The example teaches a real day and duration in every mobile language")
+  func firstTaskExamples() throws {
     for language in AppLanguage.selectable.map(\.rawValue) {
-      let bundle = try #require(
-        MobileL10n.bundle.url(forResource: language, withExtension: "lproj")
-          .flatMap { Bundle(url: $0) },
-        "the Mobile bundle has no \(language).lproj")
-      for key in keys {
-        let message = bundle.localizedString(forKey: key, value: nil, table: "Localizable")
-        #expect(message != key, "\(language) has no \(key)")
-        let accented = MobileEmptyState.accentingAddSymbol(in: message)
-        #expect(String(accented.characters) == message, "\(language) \(key)")
-        let runs = accented.runs.filter { $0.foregroundColor != nil }
-        #expect(runs.count == 1, "\(language) \(key)")
-        #expect(
-          runs.first.map { String(accented[$0.range].characters) } == "＋", "\(language) \(key)")
-      }
+      let folder = try #require(MobileL10n.bundle.url(forResource: language, withExtension: "lproj"))
+      let bundle = try #require(Bundle(url: folder))
+      let line = bundle.localizedString(forKey: "tasks.empty.example", value: nil, table: "Localizable")
+      let reading = LorvexCaptureParser.parse(line, lists: [], todayWeekday: 3, languages: [language])
+      #expect(reading.plannedDayOffset == 1, "\(language): \(line)")
+      #expect(reading.estimatedMinutes == 20, "\(language): \(line)")
+      #expect(!reading.title.isEmpty && reading.title != line, "\(language): \(line)")
     }
   }
 
-  @Test("the Habits and Memory rows mark their ＋ as the toolbar's; the Tasks home row, whose ＋ is the tab bar's, does not")
-  func onlyToolbarPointingRowsAreMarked() throws {
-    for file in [
-      "MobileStoreHabitSection.swift", "MobileStoreHabitsView.swift", "MobileStoreMemoryView.swift",
-    ] {
-      #expect(try mobileSource(file).contains("pointsAtToolbarAdd: true"), "\(file)")
+  @MainActor
+  @Test("Trying an example does not save it or change the next capture")
+  func dismissExample() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    await store.refresh()
+    store.openFirstTaskCapture()
+    let offered = store.captureDraft
+    #expect(store.isPresentingCapture && offered.canSubmit && !offered.requiresDiscardConfirmation)
+    #expect(MobileCaptureDraft(title: offered.title).requiresDiscardConfirmation)
+    store.isPresentingCapture = false
+    #expect(store.closingCaptureDraft == offered)
+    store.openCaptureFromCurrentScope()
+    #expect(store.captureDraft == MobileCaptureDraft())
+    let rows = try await core.listTasks(
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+    #expect(rows.isEmpty)
+  }
+
+  @MainActor
+  @Test("First capture preserves a destination or notes and protects edited examples")
+  func protectExistingDraft() throws {
+    let store = MobileStore(core: try makeInMemoryCore())
+    var destination = MobileCaptureDraft()
+    destination.defaultListID = LorvexPreviewSeedID.appleNativeList
+    for draft in [destination, MobileCaptureDraft(notes: "Keep me"), MobileCaptureDraft(title: "Write")] {
+      store.captureDraft = draft
+      store.openFirstTaskCapture()
+      #expect(store.captureDraft == draft)
+      store.isPresentingCapture = false
     }
-    #expect(!(try mobileSource("MobileStoreTasksHomeView.swift")).contains("pointsAtToolbarAdd"))
+    var modified = MobileCaptureDraft.example
+    modified.defaultListID = destination.defaultListID
+    #expect(modified.requiresDiscardConfirmation)
+    modified = .example
+    modified.keepsOriginalTitle = true
+    #expect(modified.requiresDiscardConfirmation)
+    modified = .example
+    modified.title = ""
+    #expect(modified == MobileCaptureDraft())
+    modified.title = MobileCaptureDraft.example.title
+    #expect(modified.requiresDiscardConfirmation)
+    modified = .example
+    modified.notes = "Chapter three"
+    #expect(modified.requiresDiscardConfirmation)
+  }
+
+  @MainActor
+  @Test("Accepting the example goes through normal capture once")
+  func submitExample() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    await store.refresh()
+    store.openFirstTaskCapture()
+    let expected = store.captureParse(store.captureDraft.title)
+    store.openFirstTaskCapture()
+    await store.submitCaptureDraft()
+    let rows = try await core.listTasks(
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+    #expect(rows.map(\.title) == [expected.title])
+    #expect(rows.first?.estimatedMinutes == 20)
+    #expect(store.captureDraft == MobileCaptureDraft())
   }
 
   @Test("Scheduled and Priority name what they hold, apart from each other and from the Open lane")

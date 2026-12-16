@@ -20,7 +20,7 @@ struct MobileComposerSheetTests {
     let view = try mobileSource("MobileStoreMemoryView.swift")
     let composer = try mobileSource("MobileStoreMemoryComposerSheet.swift")
 
-    // The list is the catalog only; drafting moved behind the toolbar ＋.
+    // The list is the catalog only; both entry points share the same sheet.
     #expect(view.contains("MobileStoreMemoryComposerSheet(store: store)"))
     #expect(view.contains("\"mobileMemory.new\""))
     #expect(!view.contains("$store.memoryKeyDraft"))

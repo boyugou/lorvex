@@ -119,7 +119,7 @@ struct MobileStoreCaptureSheet: View {
               localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
               bundle: MobileL10n.bundle)
           ) {
-            if draft.wrappedValue.hasContent { confirmsDiscard = true }
+            if draft.wrappedValue.requiresDiscardConfirmation { confirmsDiscard = true }
             else { discard() }
           }
           .disabled(store.isCapturing)
@@ -170,7 +170,7 @@ struct MobileStoreCaptureSheet: View {
         }
       }
     }
-    .interactiveDismissDisabled(store.isCapturing || store.captureDraft.hasContent)
+    .interactiveDismissDisabled(store.isCapturing || store.captureDraft.requiresDiscardConfirmation)
     .mobileCompactEditorSheetPresentation(cardHeight: showsAsCard ? Self.cardHeight : nil)
   }
 }

@@ -32,6 +32,7 @@ public struct MobileStoreTasksHomeView: View {
   /// The grid's width, which decides how many cards share a row.
   @State private var gridWidth: CGFloat = 0
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   public init(store: MobileStore) {
     self.store = store
@@ -444,13 +445,37 @@ public struct MobileStoreTasksHomeView: View {
     .accessibilityIdentifier("mobileTasks.collection.\(collection.id)")
   }
 
-  /// Text only, like every empty state here: the tab bar's ＋ already owns
-  /// capture, so the row points at it instead of repeating the action.
   private var firstTaskInvitation: some View {
-    MobileEmptyState(
-      icon: MobileDestination.tasks.systemImage,
-      title: String(localized: "tasks.home.empty.title", defaultValue: "No Tasks Yet", table: "Localizable", bundle: MobileL10n.bundle),
-      message: String(localized: "tasks.home.empty.message", defaultValue: "Tap ＋ to capture your first task — or ask your assistant to add some.", table: "Localizable", bundle: MobileL10n.bundle))
+    let offersExample = store.captureDraft == MobileCaptureDraft()
+    let action = offersExample
+      ? String(localized: "tasks.empty.try_example", defaultValue: "Try This Example",
+        table: "Localizable", bundle: MobileL10n.bundle)
+      : String(localized: "capture.capture_task.a11y", defaultValue: "Capture task",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    let invitation = VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      Text(offersExample ? MobileCaptureDraft.example.title :
+        String(localized: "tasks.home.empty.title", defaultValue: "No Tasks Yet",
+          table: "Localizable", bundle: MobileL10n.bundle), serifVoice: .panelSentence)
+        .fixedSize(horizontal: false, vertical: true)
+      Label(action, systemImage: "square.and.pencil")
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .foregroundStyle(LorvexDesign.Palette.accent)
+    }
+    return Button(action: store.openFirstTaskCapture) {
+      HStack(spacing: LorvexDesign.Spacing.m) {
+        invitation
+        Spacer(minLength: 0)
+        if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
+          LorvexDayLandscape(minutes: store.nowMinutesInProductDay ?? 720)
+            .frame(width: 90, height: 34)
+            .accessibilityHidden(true)
+        }
+      }
+      .frame(minHeight: 44)
+      .padding(.vertical, LorvexDesign.Spacing.xs)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
     .accessibilityIdentifier("mobileTasks.firstTask")
   }
 

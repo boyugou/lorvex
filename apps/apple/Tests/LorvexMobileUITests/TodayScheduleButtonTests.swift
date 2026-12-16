@@ -1,6 +1,58 @@
 import XCTest
 
 final class TodayScheduleButtonTests: XCTestCase {
+  @MainActor func testAfternoonWorkPrecedesMorningRoutine() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let task = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(task.isHittable)
+    let routine = app.buttons["today.routine.disclosure"]
+    XCTAssertTrue(routine.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertLessThan(task.frame.maxY, routine.frame.minY)
+  }
+
+  @MainActor func testTodayOpensPendingSuggestions() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+      "Requires the dedicated suggestions fixture")
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
+      "-lorvexPreviewSuggestions", "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let suggestions = app.buttons["suggestions.open"].firstMatch
+    XCTAssertTrue(suggestions.waitForExistence(timeout: 20))
+    XCTAssertGreaterThanOrEqual(suggestions.frame.height, 44)
+    suggestions.tap()
+    XCTAssertTrue(app.buttons["suggestions.accept"].firstMatch.waitForExistence(timeout: 8))
+  }
+
+  @MainActor func testMorningRoutineStaysInReachForUndo() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "07:45",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let check = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'today.routine.check.' AND label CONTAINS 'Meditate'")).firstMatch
+    XCTAssertTrue(check.waitForExistence(timeout: 10), app.debugDescription)
+    let task = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertLessThan(check.frame.maxY, task.frame.minY)
+    let original = check.frame.minY
+    let done = NSPredicate(format: "value != nil AND value != ''")
+    check.tap()
+    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: done, object: check)], timeout: 6), .completed)
+    XCTAssertTrue(check.isHittable)
+    XCTAssertEqual(check.frame.minY, original, accuracy: 1)
+    check.tap()
+    let undone = XCTNSPredicateExpectation(predicate: NSCompoundPredicate(notPredicateWithSubpredicate: done), object: check)
+    XCTAssertEqual(XCTWaiter.wait(for: [undone], timeout: 6), .completed)
+  }
+
   @MainActor func testClosingAnEarlierEventReturnsToTheExpandedSchedule() {
     continueAfterFailure = false
     let app = openScheduleFromSeed()

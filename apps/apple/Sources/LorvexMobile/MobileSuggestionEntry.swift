@@ -1,6 +1,37 @@
 import LorvexCore
 import SwiftUI
 
+/// Today groups pending decisions with the briefing. Tasks keeps the full preview.
+struct MobileSuggestionLink: View {
+  let store: MobileStore
+  @Binding var selection: TaskSuggestion?
+
+  var body: some View {
+    let cards = store.reviewCards
+    if let first = cards.first {
+      Button { selection = first } label: {
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          Text(MobileSuggestionCopy.label)
+          Text(cards.count, format: .number).monospacedDigit()
+          Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+            .accessibilityHidden(true)
+        }
+        .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.borderless)
+      .accessibilityValue(Text(verbatim: first.title))
+      .accessibilityIdentifier("suggestions.open")
+      #if DEBUG
+        if let status = store.deliveryLabel(first) {
+          Text(status).font(.subheadline).foregroundStyle(.secondary)
+        }
+      #endif
+    }
+  }
+}
+
 struct MobileSuggestionEntry: View {
   let store: MobileStore
   private var cards: [TaskSuggestion] { store.reviewCards }

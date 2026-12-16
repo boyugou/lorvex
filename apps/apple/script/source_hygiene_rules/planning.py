@@ -473,7 +473,8 @@ RULES = [
     # of showing every habit: the open ones (`isListed(on:)`) on the Today
     # grid, the menu bar, the widgets and the watch, and the ones that counted
     # (`isReviewed(on:)`) in both day reviews.
-    ('contains', ('file', 'Sources/LorvexMobile/MobileTodayPage.swift'), '.listed(on: store.logicalTodayString)'),
+    ('contains', ('file', 'Sources/LorvexMobile/MobileTodayPage.swift'), '.unassignedHabits(on: store.logicalTodayString)'),
+    ('contains', ('file', 'Sources/LorvexCore/Models/HabitRoutines.swift'), '!assigned.contains($0.id) && $0.isListed(on: day)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/MenuBarStatusView.swift'), '.listed(on: store.logicalTodayDateString)'),
     ('contains', ('file', 'Sources/LorvexWidgetKitSupport/WidgetSnapshotProjector.swift'), '$0.isListed(on: todayYmd)'),
     ('contains', ('file', 'Sources/LorvexWatch/LorvexWatchStore.swift'), '$0.isListed(on: dateString)'),

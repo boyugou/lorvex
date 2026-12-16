@@ -8,6 +8,17 @@ import Testing
 struct HabitRoutineTests {
   let friday = "2026-11-20"
 
+  @Test("A custom late routine leads for two hours across midnight only with a known clock")
+  func routineWindow() {
+    var routines = HabitRoutines()
+    routines.evening = HabitRoutine(startMinutes: 1410)
+    #expect(!routines.isInWindow(.evening, at: nil))
+    #expect(!routines.isInWindow(.evening, at: 1409))
+    #expect(routines.isInWindow(.evening, at: 1410))
+    #expect(routines.isInWindow(.evening, at: 89))
+    #expect(!routines.isInWindow(.evening, at: 90))
+  }
+
   @Test(
     "Ordered membership and clock times follow habits to another device, even when the preference arrives first"
   )

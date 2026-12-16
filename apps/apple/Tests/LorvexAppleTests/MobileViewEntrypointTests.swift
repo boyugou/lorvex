@@ -290,14 +290,10 @@ func mobileTodayShowsHabitsAndEventsOnlyWhenLoaded() throws {
   let page = try mobileSourceFile("Sources/LorvexMobile/MobileTodayPage.swift")
   let schedule = try mobileSourceFile("Sources/LorvexMobile/MobileTodayScheduleSheet.swift")
 
-  // Today never fabricates empty arrays: habits render only when their data is
-  // loaded and, once the habits resting today are left out, non-empty, so a
-  // clear day reads as one calm composed state rather than a stack of empty
-  // sections.
-  #expect(!page.contains("store.habits?.habits ?? []"))
-  #expect(
-    page.contains(
-      "!catalog.habits.listed(on: store.logicalTodayString).isEmpty"))
+  // Keep configured routines available for editing even on a rest day.
+  // Otherwise the section needs a loaded catalog and at least one listed habit.
+  #expect(page.contains("catalog?.unassignedHabits(on: store.logicalTodayString)"))
+  #expect(page.contains("if let catalog, catalog.hasConfiguredRoutine || !habits.isEmpty"))
   // The schedule list draws today's events and timed tasks as one timeline
   // (events filtered to the logical day, not the raw multi-day window), and
   // its empty line only when that timeline has nothing to draw.

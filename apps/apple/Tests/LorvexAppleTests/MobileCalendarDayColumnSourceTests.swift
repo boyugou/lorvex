@@ -247,15 +247,3 @@ func mobileCalendarDayColumnBuildsNoViewPerHourAndNoSecondPass() throws {
   #expect(!source.contains("@State private var pageWidth"))
   #expect(!source.contains("onGeometryChange"))
 }
-
-@MainActor
-@Test
-func mobileCalendarDayColumnMapsATapToTheHourUnderIt() {
-  let hourHeight: CGFloat = 56
-  let cases: [(y: CGFloat, hour: Int)] = [
-    (-3, 0), (0, 0), (55.9, 0), (56, 1), (673, 12), (1343.5, 23), (1344, 23), (5000, 23),
-  ]
-  for (y, hour) in cases {
-    #expect(MobileCalendarDayColumn.hour(atY: y, hourHeight: hourHeight) == hour)
-  }
-}

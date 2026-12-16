@@ -74,6 +74,31 @@ final class CalendarWeekTests: XCTestCase {
     add(shot)
   }
 
+  @MainActor func testWeekTapInGapStartsAtQuarterHour() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
+      "-lorvexOpenURL", "lorvex://tab/calendar/week", "-calendar.week.prefersAgenda", "NO",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    // Use the seeded 09:00–09:30 block as a ruler. Three block heights below
+    // its center is 10:45, halfway between the tasks ending at 10:30 and
+    // starting at 11:00. This works at any scroll offset and row height.
+    let standup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Team standup")).firstMatch
+    XCTAssertTrue(standup.waitForExistence(timeout: 10))
+    XCTAssertTrue(standup.isHittable)
+    keepWeek(app, "TimedWeek")
+    standup.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 3.5)).tap()
+    let start = app.buttons["mobileCreateCalendarEvent.start"]
+    XCTAssertTrue(start.waitForExistence(timeout: 5))
+    keepWeek(app, "TappedGap")
+    XCTAssertTrue((start.value as? String)?.contains("10:45") == true, String(describing: start.value))
+    let end = app.buttons["mobileCreateCalendarEvent.end"]
+    XCTAssertTrue((end.value as? String)?.contains("11:00") == true, String(describing: end.value))
+  }
+
   @MainActor func testWeekNavigationControlsStayInPlace() {
     continueAfterFailure = false
     let app = launchWeek()

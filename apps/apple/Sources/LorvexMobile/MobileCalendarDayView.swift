@@ -373,8 +373,8 @@ public struct MobileCalendarDayView: View {
           await store.planTask(ref.id, on: day)
         }
       },
-      onTapEmpty: { day, minutes in
-        prepareCreate(at: day, minutes: minutes)
+      onTapEmpty: { day, window in
+        prepareCreate(at: day, window: window)
       },
       onReschedule: { event, targetDay, newStartMinute in
         Task { @MainActor in

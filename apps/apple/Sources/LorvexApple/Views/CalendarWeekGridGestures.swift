@@ -26,6 +26,11 @@ extension CalendarWeekGridView {
     return (raw / snapTo) * snapTo
   }
 
+  func createInGap(on day: CalendarGridDay, atY y: CGFloat) {
+    let window = CalendarGridMove.draftWindow(atY: y, hourHeight: hourHeight, day: day)
+    createAt(day.date, window.lowerBound, window.count)
+  }
+
   /// Drag-to-create gesture: press-and-drag on empty space sketches a
   /// translucent block; release commits a new event whose start is the
   /// earlier Y (snapped to 15 min) and duration is the drag span (snapped,
@@ -46,12 +51,11 @@ extension CalendarWeekGridView {
         // drag-created event. A 6 pt twitch on what the user intended as a
         // tap-to-create would otherwise silently make a 15-min event at the
         // wrong duration; below the threshold we fall through to the
-        // tap-to-create handler's behavior (60-min default at the hour).
+        // tap handler at the original press point.
         let dragHeight = bottomY - topY
         let snapRowHeight = hourHeight * CGFloat(Self.snapMinutes) / 60
         guard dragHeight >= snapRowHeight else {
-          let minutes = minuteOfDay(forY: topY)
-          createAt(day.date, (minutes / 60) * 60, 60)
+          createInGap(on: day, atY: value.startLocation.y)
           return
         }
         let rawStart = minuteOfDay(forY: topY)

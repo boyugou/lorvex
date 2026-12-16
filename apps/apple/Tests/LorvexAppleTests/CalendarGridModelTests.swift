@@ -449,3 +449,35 @@ func calendarGridModelPacksTimedTasksIntoTheSameLanesAsEvents() throws {
   #expect(saturdayColumn.isEmpty == false)
   #expect(days.flatMap(\.taskBlocks).map(\.task.id).contains("later") == false)
 }
+
+@Test
+func gridTapFitsAnEditableDraftBetweenTimedTasksAndEvents() throws {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = .gmt
+  let date = try #require(calendarGridYMD.date(from: "2026-06-19"))
+  let days = CalendarGridModel.buildDays(
+    rangeStart: date, dayCount: 1, calendar: calendar,
+    events: [
+      calendarGridEvent(
+        id: "call", title: "Call", startDate: "2026-06-19", startTime: "10:00", endTime: "10:32"),
+      calendarGridEvent(
+        id: "train", title: "Train", startDate: "2026-06-19", startTime: "11:40", endTime: "12:00"),
+    ],
+    tasks: [calendarGridTask(id: "brief", dueDate: nil, plannedDate: date, plannedTime: 660..<690)],
+    dayKeyFor: { calendarGridYMD.string(from: $0) })
+  let day = try #require(days.first)
+  for height: CGFloat in [48, 56, 64] {
+    func tap(_ minute: CGFloat) -> Range<Int> {
+      CalendarGridMove.draftWindow(atY: minute * height / 60, hourHeight: height, day: day)
+    }
+    #expect(tap(-1) == 0..<60)
+    #expect(tap(59) == 60..<120)
+    #expect(tap(9 * 60 + 43) == 585..<600)
+    #expect(tap(10 * 60 + 33) == 632..<660)
+    #expect(tap(10 * 60 + 45) == 645..<660)
+    #expect(tap(10 * 60 + 59) == 645..<660)
+    #expect(tap(11 * 60 + 35) == 690..<700)
+    #expect(tap(12 * 60) == 720..<780)
+    #expect(tap(24 * 60 + 1) == 1425..<1440)
+  }
+}

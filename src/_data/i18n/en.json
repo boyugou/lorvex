@@ -283,7 +283,7 @@
     "tab_app": "App",
     "tab_site": "Site",
     "jump": "Jump",
-    "v1_0_7_summary": "On Mac, pick tasks from different lists right in Today. If each has an estimate, you’ll see the total time before you add them together.",
+    "v1_0_7_summary": "On Mac, compare suggested times with your schedule before you accept them. See which tasks would move and which would lose their time slots.",
     "v1_0_6_summary": "Open a web address from a task's notes, see scheduled tasks first in every list, and on Mac, completed tasks stay in place on Today for a moment.",
     "v1_0_5_summary": "On Mac, review and edit a task your assistant suggests before adding it, even if it repeats every week.",
     "v1_0_4_summary": "Event titles are easier to read in the iPhone week view, and Calendar navigation stays in place on Mac.",

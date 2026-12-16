@@ -39,6 +39,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from mcp_stdio_smoke import is_sandboxed_binary
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 SCENARIOS = SCRIPT_DIR / "mcp_tool_choice_scenarios.json"
 APP_DIR = SCRIPT_DIR.parent
@@ -183,7 +185,7 @@ def _read_message(process: subprocess.Popen[str]) -> dict[str, Any]:
 
 def read_catalog(host: Path) -> tuple[str, list[dict[str, Any]]]:
     """The server instructions and every tool from `tools/list`, over stdio, against a disposable store."""
-    if ".app/" in str(host):
+    if ".app/" in str(host.resolve()) or is_sandboxed_binary(host.resolve()):
         sys.exit(
             "refusing to run a packaged (sandboxed) host: it would open the real App Group. "
             "Use the SwiftPM-built binary."

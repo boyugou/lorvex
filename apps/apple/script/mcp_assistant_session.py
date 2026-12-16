@@ -53,6 +53,8 @@ import zoneinfo
 from pathlib import Path
 from typing import Any
 
+from mcp_stdio_smoke import is_sandboxed_binary
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 APP_DIR = SCRIPT_DIR.parent
 SCHEMA_PATH = APP_DIR.parents[1] / "schema" / "schema.sql"
@@ -93,7 +95,7 @@ class Client:
     """A stdio MCP client for one store."""
 
     def __init__(self, host: Path, database: Path) -> None:
-        if ".app/" in str(host):
+        if ".app/" in str(host.resolve()) or is_sandboxed_binary(host.resolve()):
             sys.exit(
                 "refusing to run a packaged (sandboxed) host: it would open the real App Group. "
                 "Use the SwiftPM-built binary."
@@ -103,7 +105,7 @@ class Client:
         environment = {
             **os.environ,
             "NSUnbufferedIO": "YES",
-            "LORVEX_APPLE_DB_PATH": str(database),
+            "LORVEX_APPLE_DB_PATH": str(database.resolve()),
             "LORVEX_APPLE_SCHEMA_PATH": str(SCHEMA_PATH),
         }
         self.process = subprocess.Popen(
@@ -188,6 +190,7 @@ def summarize(rows: list[dict[str, Any]], argument_width: int = 150) -> str:
     calls = [row for row in rows if row["command"] == "call"]
     lines = [
         f"{len(rows)} commands, {len(calls)} tool calls, "
+        f"{sum(row.get('seconds', 0) for row in calls):.3f}s in tool calls, "
         f"{sum(1 for row in calls if row.get('isError'))} errors, "
         f"{sum(1 for row in calls if row.get('warnings'))} with warnings, "
         f"{sum(row.get('bytes', 0) for row in rows)} bytes received "
@@ -215,7 +218,7 @@ def seed(store: Store, host: Path) -> int:
     if store.directory.exists():
         sys.exit(f"{store.directory} already exists; seed into a new directory.")
     store.directory.mkdir(parents=True)
-    store.session.write_text(json.dumps({"host": str(host)}), encoding="utf-8")
+    store.session.write_text(json.dumps({"host": str(host.resolve())}), encoding="utf-8")
     zone = zoneinfo.ZoneInfo(SEED_ZONE)
     today = datetime.datetime.now(zone).date()
 
@@ -451,7 +454,7 @@ def copy_store(source: Store, target: Store) -> None:
     # SQLite's backup carries the write-ahead log's contents with it.
     with sqlite3.connect(source.database) as original, sqlite3.connect(target.database) as duplicate:
         original.backup(duplicate)
-    target.session.write_text(json.dumps({"host": str(host)}), encoding="utf-8")
+    target.session.write_text(json.dumps({"host": str(host.resolve())}), encoding="utf-8")
 
 
 def brief(store: Store, request_id: str) -> str:

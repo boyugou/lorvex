@@ -57,7 +57,10 @@ extension ToolRegistry {
             message: Self.errorMessage(for: error),
             toolName: params.name)
         }
-        return Self.delivering(result, for: params)
+        // Recheck even on replay. The cached mutation is historical but the
+        // app may have synced, stopped or recovered since that commit.
+        let advisory = result.isError == true ? nil : await coreBridge.syncAdvisory(for: params.name)
+        return Self.delivering(result, for: params, syncAdvisory: advisory)
       }
     }
   }
@@ -77,39 +80,18 @@ extension ToolRegistry {
     // arguments: fence tokens removed, enum values checked and canonical.
     let arguments = try ToolArgumentNormalization.normalize(
       params.arguments ?? [:], schema: definition.tool.inputSchema)
-    // A present wrong-typed key must reject, never silently run unkeyed: the
-    // caller believed the mutation was replay-protected. The length cap bounds
-    // the PK column and the checksummed argument payload.
-    let key: String?
-    if definition.participatesInIdempotency {
-      key = try StrictScalarArguments.optionalString(
-        arguments["idempotency_key"], field: "idempotency_key")
-      if let key, key.utf8.count > Self.maxIdempotencyKeyBytes {
-        throw ValidationError.tooLong(
-          field: "idempotency_key", max: Self.maxIdempotencyKeyBytes, actual: key.utf8.count)
-      }
-    } else {
-      key = nil
-    }
-    guard let key, !key.isEmpty else {
+    guard definition.participatesInIdempotency,
+      let key = try IdempotencyKeySchema.validate(params.arguments ?? [:], normalized: arguments)
+    else {
       return try await definition.call(on: self, arguments: arguments)
     }
 
     let checksum = IdempotencyCache.checksum(for: arguments)
-    // An unencodable payload yields an empty checksum, which is not a usable
-    // dedup identity: a second, *different* unencodable payload under the same
-    // key would checksum-match ("" == "") and wrongly replay the first result
-    // (Core Design Rule 5). Treat it as never-hit / never-store — run the write
-    // live exactly as an unkeyed call, consulting and populating neither the
-    // in-memory nor the durable idempotency cache.
     guard !checksum.isEmpty else {
-      return try await definition.call(on: self, arguments: arguments)
+      throw ValidationError.invalidFormat(
+        field: "idempotency_key", expected: "a checksummable request", actual: "invalid payload")
     }
-    // A durable backend is scoped to the current managed-store generation and
-    // remains the replay authority for every call. A process-cache hit cannot
-    // prove that the same generation is still active: factory reset or storage
-    // cutover may have replaced the database after the response was cached.
-    // Cache only the fallback configuration that has no durable backend at all.
+    // A process cache cannot verify the managed-store generation after a cutover.
     let usesProcessCache = mcpIdempotency == nil
     while true {
       if usesProcessCache {

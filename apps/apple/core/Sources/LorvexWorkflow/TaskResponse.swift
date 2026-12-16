@@ -260,6 +260,14 @@ public enum TaskResponse {
     map["checklist_items"] = enrichment.checklistItems.map { items in
       .array(items.map(checklistItemJSON))
     } ?? .null
+    // Dates survive completion for history. Only actionable work needs
+    // attention, including in a completion receipt returned to an assistant.
+    guard (map["status"] == .string("open") || map["status"] == .string("in_progress")),
+      map["archived_at"] == .null
+    else {
+      map["lateness_state"] = .null
+      return
+    }
     map["lateness_state"] = enrichment.lateness.map { state in
       .string(state.rawValue)
     } ?? .null

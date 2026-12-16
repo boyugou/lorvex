@@ -1,3 +1,4 @@
+import Foundation
 import LorvexCore
 import LorvexDomain
 import MCP
@@ -32,7 +33,12 @@ extension CoreBridgeClient {
     let lastError: Value =
       sync.lastError.map { Value.string(Diagnostics.redactDiagnosticText($0)) } ?? .null
     let deviceID: Value = sync.deviceID.map(Value.string) ?? .null
+    let running = appIsRunning()
+    let health = MCPSyncHealth.assess(sync, report: appReport, running: running, now: Date())
     return .object([
+      "sync_health": health.value,
+      "cloud_outstanding_count": .int(sync.cloudOutstandingCount),
+      "cloud_waiting_count": .int(sync.cloudWaitingCount),
       "sync_backend_kind_raw": .null,
       "sync_backend_kind": .string(backend),
       "sync_backend_kind_effective": .string(backend),
@@ -50,7 +56,7 @@ extension CoreBridgeClient {
       "device_id": deviceID,
       "reseed_required": .bool(sync.reseedRequired),
       "app_reported_sync": reported,
-      "app_running": appIsRunning().map(Value.bool) ?? .null,
+      "app_running": running.map(Value.bool) ?? .null,
     ])
   }
 

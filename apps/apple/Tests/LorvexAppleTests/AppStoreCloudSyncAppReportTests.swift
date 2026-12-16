@@ -18,6 +18,28 @@ struct AppStoreCloudSyncAppReportTests {
 
   @MainActor
   @Test
+  func failedFetchSupersedesSuccessUntilRecovery() async throws {
+    let core = try makeInMemoryCore()
+    let sync = TestCloudSync(store: core)
+    let store = AppStore(core: core, cloudSyncMode: .live, cloudSyncController: sync.controller)
+    await store.runCloudSyncCycle()
+    let first = try #require(try await core.loadCloudSyncAppReport())
+    #expect(first.state == "running")
+    #expect(first.lastCompletedPassAt != nil)
+    let engine = try #require(sync.engines.engines.last)
+    engine.onFetch = { throw URLError(.notConnectedToInternet) }
+    await store.runCloudSyncCycle()
+    let failed = try #require(try await core.loadCloudSyncAppReport())
+    #expect(failed.state == "failed")
+    #expect(failed.lastCompletedPassAt == first.lastCompletedPassAt)
+    engine.onFetch = nil
+    await store.runCloudSyncCycle()
+    #expect(try await core.loadCloudSyncAppReport()?.state == "running")
+    await sync.controller.stop()
+  }
+
+  @MainActor
+  @Test
   func aRefreshRecordsTheSyncModeAndState() async throws {
     let core = try await makeSeededInMemoryCore()
     let store = AppStore(core: core, cloudSyncMode: .off)

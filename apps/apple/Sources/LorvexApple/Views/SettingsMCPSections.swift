@@ -15,6 +15,7 @@ extension SettingsView {
         .accessibilityIdentifier("settings.assistantEdits")
       }
       SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
+      SettingsRemoteAccessSection(report: store.cloudSyncStatusReport, queue: store.runtimeDiagnostics?.sync)
       SettingsMCPConnectionPanel(setup: MCPClientSetup.current())
     }
   }

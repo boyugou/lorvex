@@ -76,7 +76,7 @@ extension AppStore {
     guard cloudSyncMode == .live, let cloudSyncController else { return }
     let state = await cloudSyncController.handleAccountChange()
     await applyCloudSyncControllerState(state)
-    if state == .running { await refresh() }
+    if state == .running { await refresh() } else { await reportCloudSyncToAssistant() }
   }
 
   /// Hands the reports of syncs the engine starts on its own (a push, the
@@ -223,6 +223,7 @@ extension AppStore {
       }.value
       guard let report else {
         await applyCloudSyncControllerState(await cloudSyncController.state)
+        await reportCloudSyncToAssistant()
         return
       }
       await handleCompletedCloudSyncReport(report)
@@ -230,6 +231,7 @@ extension AppStore {
       lastCloudSyncRemoteChangeErrorMessage = await cloudSyncUserFacingErrorMessage(
         for: error, source: "macos.cloud_sync.cycle")
       await applyCloudSyncControllerState(await cloudSyncController.state)
+      await reportCloudSyncToAssistant()
     }
   }
 

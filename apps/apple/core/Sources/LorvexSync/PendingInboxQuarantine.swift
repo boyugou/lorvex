@@ -19,8 +19,8 @@ extension PendingInboxDrain {
   /// Record `(entity_type, entity_id, version)` on the poison-envelope
   /// blocklist. First write wins (`ON CONFLICT DO NOTHING`) so the original
   /// `quarantined_at` is preserved under a redelivery storm. The per-cause
-  /// diagnostic string lives in the sibling `sync_conflict_log` row each
-  /// caller writes alongside this blocklist entry.
+  /// diagnostic stays in the conflict log for exhausted retries or in the
+  /// error log for a deterministic rejection on first delivery.
   static func recordQuarantine(
     _ db: Database, entityType: String, entityID: String, version: String
   ) throws {
@@ -32,6 +32,15 @@ extension PendingInboxDrain {
          ON CONFLICT(entity_type, entity_id, version) DO NOTHING
         """,
       arguments: [entityType, entityID, version])
+  }
+
+  /// A deterministic apply failure has no retry budget. Keep the same
+  /// identity-only marker as an exhausted inbox row. Call only after wire
+  /// validation and rollback of the failed envelope, inside the page write.
+  public static func quarantineRejectedEnvelope(_ db: Database, envelope: SyncEnvelope) throws {
+    try recordQuarantine(
+      db, entityType: envelope.entityType.asString, entityID: envelope.entityId,
+      version: envelope.version.description)
   }
 
   /// A valid terminal envelope for the same CloudKit record slot proves every

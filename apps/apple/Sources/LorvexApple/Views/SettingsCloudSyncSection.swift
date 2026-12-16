@@ -25,7 +25,9 @@ extension SettingsView {
           }
         }
     } footer: {
-      Text(settings.cloudSyncMode.localizedSettingsDetail)
+      if incomingWarning == nil {
+        Text(settings.cloudSyncMode.localizedSettingsDetail)
+      }
     }
 
     let statusReport = store.cloudSyncStatusReport
@@ -114,6 +116,11 @@ extension SettingsView {
     .accessibilityIdentifier("settings.cloudSync.resume")
   }
 
+  private var incomingWarning: String? {
+    guard store.cloudSyncStatusReport.isOperational else { return nil }
+    return store.runtimeDiagnostics?.sync.incomingChangeWarning
+  }
+
   /// The Status rows. A row is tinted only when something needs the user:
   /// an account that blocks sync, an upload that failed, a standing pause.
   /// With sync off the mode row would only repeat the picker above and the
@@ -139,9 +146,9 @@ extension SettingsView {
         id: "mode",
         title: CloudSyncMode.localizedSettingsStatusTitle,
         value: report.mode.localizedSettingsTitle,
-        detail: activityLabel ?? report.localizedSettingsSummary,
-        systemImage: report.isOperational ? "icloud.fill" : "icloud.slash",
-        level: report.isOperational ? .success : .neutral
+        detail: incomingWarning ?? activityLabel ?? report.localizedSettingsSummary,
+        systemImage: incomingWarning != nil ? "exclamationmark.icloud" : (report.isOperational ? "icloud.fill" : "icloud.slash"),
+        level: incomingWarning != nil ? .warning : (report.isOperational ? .success : .neutral)
       ),
       SettingsCloudSyncOverviewRow(
         id: "account",

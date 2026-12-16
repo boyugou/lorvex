@@ -61,11 +61,12 @@ extension MobileStore {
         return MobileCloudSyncCycleOutcome(lifecycle: .noData, report: nil)
       }
       recordCompletedCloudSyncPass(report)
-      if report.failedPushCount > 0 && !Self.cloudSyncCycleMadeDataAvailable(report) {
+      let madeDataAvailable = Self.cloudSyncCycleMadeDataAvailable(report)
+      if !madeDataAvailable, report.failedPushCount > 0 || report.inbound.undecodable > 0 {
         await refreshSyncStatus()
       }
       return MobileCloudSyncCycleOutcome(
-        lifecycle: Self.cloudSyncCycleMadeDataAvailable(report) ? .newData : .noData,
+        lifecycle: madeDataAvailable ? .newData : .noData,
         report: report)
     } catch {
       lastCloudSyncRemoteChangeErrorMessage = await cloudSyncUserFacingErrorMessage(
@@ -80,7 +81,7 @@ extension MobileStore {
     recordCompletedCloudSyncPass(report)
     lastCloudSyncCycleReport = report
     guard Self.cloudSyncCycleMadeDataAvailable(report) else {
-      if report.failedPushCount > 0 {
+      if report.failedPushCount > 0 || report.inbound.undecodable > 0 {
         let access = DatabaseSuspension.backgroundAccess
         await access?.begin()
         await refreshSyncStatus()

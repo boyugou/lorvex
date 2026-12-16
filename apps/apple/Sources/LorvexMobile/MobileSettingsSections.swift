@@ -123,7 +123,20 @@ struct MobileStoreSettingsCloudSyncSection: View {
           localized: "settings.section.cloud_sync", defaultValue: "Cloud Sync",
           table: "Localizable", bundle: MobileL10n.bundle))
     } footer: {
-      Text(modeDetail)
+      if store.mobileCloudSyncStatusReport.isOperational, let warning = store.syncStatus?.incomingChangeWarning {
+        Label {
+          Text(warning)
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+          Image(systemName: "exclamationmark.icloud")
+            .foregroundStyle(LorvexDesign.Palette.warning)
+        }
+        .font(LorvexDesign.Typography.secondaryText)
+        .accessibilityIdentifier("mobileSettings.sync.incomingWarning")
+      } else {
+        Text(modeDetail)
+      }
     }
   }
 

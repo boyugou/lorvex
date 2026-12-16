@@ -867,15 +867,11 @@ Each is traced to the code; none is reproduced on devices.
   zone (`docs/decisions/cksyncengine-transport.md`). Still owed: two-device
   proof on TestFlight builds, including the iOS sync pass that runs inside a
   background task before the database suspends, and silent-push wakes.
-- A record a device refuses outright as invalid is dropped, with a
-  diagnostics entry. Settings now reports a waiting state when this device
-  has parked or quarantined inbound versions, with counts in
-  `get_sync_status`. A record held back for a dropped record stays held back
-  until the dropped one is sent again. Build 174 fixed two causes in
-  repeating tasks and repairs the rows one of them left
-  ([release record](docs/releases/1.0.0-174.md)). Outright refusals still
-  lack a durable outstanding count. To weigh: check a task payload against
-  the inbound rules where it is queued, so the writing device learns at once.
+- Incoming changes with no trustworthy identity (transport decode errors
+  or rejected wire fields) are counted for the current pass only. Investigate
+  recovery if such a record is seen in practice. Never derive a durable
+  identity from rejected fields. For validated versions see
+  [inbound rejection and recovery](docs/design/SYNC_APPLY_SEMANTICS.md#rejected-versions).
 - A generated occurrence's link to the occurrence before it
   (`spawned_from`). The link is valid only while the earlier occurrence
   records the task as its next one in the same series. Build 174 holds that

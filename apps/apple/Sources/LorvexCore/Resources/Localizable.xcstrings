@@ -1,6 +1,192 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "sync.incoming.rejected": {
+      "comment": "Settings warning when a received record version was quarantined. Other changes can still sync.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تطبيق بعض تغييرات iCloud. إذا كان هناك شيء مفقود، فتحقق من الجهاز الذي أجريت عليه آخر تعديل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud-এর কিছু পরিবর্তন প্রয়োগ করা যায়নি। কিছু খুঁজে না পেলে যে ডিভাইসে শেষবার সম্পাদনা করেছিলেন সেখানে দেখুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige iCloud-Änderungen konnten nicht übernommen werden. Fehlt etwas? Sieh auf dem Gerät nach, auf dem du es zuletzt bearbeitet hast."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η εφαρμογή ορισμένων αλλαγών από το iCloud. Αν λείπει κάτι, ελέγξτε τη συσκευή όπου το επεξεργαστήκατε τελευταία φορά."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some iCloud changes couldn’t be applied. If something is missing, check the device where you last edited it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron aplicar algunos cambios de iCloud. Si falta algo, revisa el dispositivo en el que lo editaste por última vez."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برخی تغییرات iCloud اعمال نشدند. اگر چیزی را پیدا نمی‌کنید، دستگاهی را که آخرین بار در آن ویرایشش کردید بررسی کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certaines modifications iCloud n’ont pas pu être appliquées. S’il manque un élément, vérifiez l’appareil sur lequel vous l’avez modifié pour la dernière fois."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להחיל חלק מהשינויים מ‑iCloud. אם פריט חסר, כדאי לבדוק במכשיר שבו הוא נערך לאחרונה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud के कुछ बदलाव लागू नहीं हो सके। अगर कुछ नहीं मिल रहा है, तो उस डिवाइस पर देखें जहाँ आपने आखिरी बार उसमें बदलाव किया था।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beberapa perubahan dari iCloud tidak dapat diterapkan. Jika ada yang hilang, periksa perangkat tempat Anda terakhir mengeditnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile applicare alcune modifiche di iCloud. Se manca qualcosa, controlla il dispositivo su cui hai apportato le ultime modifiche."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud からの変更の一部を反映できませんでした。見当たらない項目がある場合は、最後に編集したデバイスで確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud의 일부 변경 사항을 적용할 수 없습니다. 누락된 항목이 있다면 마지막으로 편집한 기기에서 확인하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud मधील काही बदल लागू करता आले नाहीत. काही सापडत नसल्यास, तुम्ही शेवटचे संपादन केलेल्या डिव्हाइसवर तपासा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesetengah perubahan daripada iCloud tidak dapat digunakan. Jika ada yang hilang, semak peranti tempat anda terakhir mengeditnya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommige wijzigingen uit iCloud konden niet worden toegepast. Mis je iets? Kijk dan op het apparaat waarop je het laatst hebt bewerkt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zastosować części zmian z iCloud. Jeśli czegoś brakuje, sprawdź urządzenie, na którym wprowadzono ostatnie zmiany."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível aplicar algumas alterações do iCloud. Se algo estiver faltando, confira o dispositivo em que você fez a última edição."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unele modificări din iCloud nu au putut fi aplicate. Dacă lipsește ceva, verifică dispozitivul pe care ai făcut ultima modificare."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось применить часть изменений из iCloud. Если чего-то не хватает, проверьте устройство, на котором вы в последний раз редактировали этот объект."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud மாற்றங்களில் சிலவற்றைப் பயன்படுத்த முடியவில்லை. ஏதேனும் காணவில்லை என்றால், கடைசியாக அதைத் திருத்திய சாதனத்தில் பார்க்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloudలోని కొన్ని మార్పులను వర్తింపజేయలేకపోయాం. ఏదైనా కనిపించకపోతే, మీరు చివరిసారి దాన్ని సవరించిన పరికరంలో చూడండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถใช้การเปลี่ยนแปลงบางอย่างจาก iCloud ได้ หากมีรายการหายไป ให้ตรวจสอบอุปกรณ์ที่คุณแก้ไขรายการนั้นครั้งล่าสุด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazı iCloud değişiklikleri uygulanamadı. Eksik bir öğe varsa onu en son düzenlediğiniz aygıtı kontrol edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося застосувати деякі зміни з iCloud. Якщо чогось бракує, перевірте пристрій, на якому ви востаннє редагували цей елемент."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud کی کچھ تبدیلیاں لاگو نہیں ہو سکیں۔ اگر کوئی چیز نہیں مل رہی تو اس ڈیوائس پر دیکھیں جہاں آپ نے آخری بار اس میں ترمیم کی تھی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể áp dụng một số thay đổi từ iCloud. Nếu thiếu mục nào, hãy kiểm tra thiết bị bạn đã dùng để chỉnh sửa mục đó lần cuối."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分 iCloud 更改未能应用到这台设备。如果发现内容缺失，请在上次编辑它的设备上查看。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分 iCloud 更動未能套用到這部裝置。如果發現內容缺漏，請在上次編輯該項目的裝置上查看。"
+          }
+        }
+      }
+    },
     "suggestion.reminder.expired": {
       "comment": "Shown beside a reminder that must be corrected before accepting a task suggestion.",
       "extractionState": "manual",

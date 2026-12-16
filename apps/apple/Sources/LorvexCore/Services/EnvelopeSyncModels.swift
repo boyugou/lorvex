@@ -44,8 +44,9 @@ public struct InboundApplyReport: Sendable, Equatable {
   public var remapped: Int
   /// Entries replayed out of the pending inbox during the post-batch drain.
   public var drainReplayed: Int
-  /// Envelopes the transport could not decode into a valid ``SyncEnvelope`` and
-  /// dropped before reaching the engine.
+  /// Rejections in this pass, including transport decode failures, invalid
+  /// wire fields and deterministic apply failures. Only the last group has
+  /// a validated identity that can be tracked until a replacement arrives.
   public var undecodable: Int
   /// Well-formed records carrying a future/unknown `entity_type` that this build
   /// cannot model. Durably parked (not dropped) in the same transaction as the

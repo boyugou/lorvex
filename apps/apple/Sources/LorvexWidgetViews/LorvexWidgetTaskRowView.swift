@@ -211,7 +211,17 @@ struct WidgetTaskRowView: View {
   @LorvexDifferentiateWithoutColor private var differentiateWithoutColor
   @Environment(\.widgetRenderingMode) private var renderingMode
 
+  @ScaledMetric(relativeTo: WidgetType.rowTextStyle) private var height = widgetRowHeight
+
   var body: some View {
+    if row.delegation == .withAssistant {
+      rowContent
+    } else {
+      personalRow
+    }
+  }
+
+  private var personalRow: some View {
     // 12pt after a lead-width column is the lead block's ring-to-title gap.
     HStack(spacing: leadRingDiameter == nil ? 0 : LorvexDesign.Spacing.s) {
       WidgetActionButton(
@@ -246,16 +256,22 @@ struct WidgetTaskRowView: View {
     // the foreground to the accent, so a hierarchical level would resolve to
     // a shade of blue instead of the label colors.
     HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+      if row.delegation == .withAssistant {
+        WidgetDelegationGlyph(marker: .withAssistant)
+          .font(WidgetType.row)
+          .frame(width: leadRingDiameter ?? (height - LorvexDesign.Spacing.s), height: height,
+                 alignment: leadRingDiameter == nil ? .leading : .center)
+      }
       Text(row.title)
         .font(WidgetType.row)
         .foregroundStyle(Color.primary)
         .lineLimit(1)
         .privacySensitive()
       Spacer(minLength: 0)
-      if row.delegation != nil || row.metadata != nil {
+      if row.delegation == .assistantReplied || row.metadata != nil {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xxs) {
-          if let delegation = row.delegation {
-            WidgetDelegationGlyph(marker: delegation)
+          if row.delegation == .assistantReplied {
+            WidgetDelegationGlyph(marker: .assistantReplied)
           }
           if let metadata = row.metadata {
             Text(metadata)

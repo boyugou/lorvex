@@ -4,7 +4,8 @@ import Foundation
 ///
 /// A glance (a widget, the menu bar, the watch, Control Center) puts
 /// one task above the rest only when the day itself says it is the one that
-/// matters right now:
+/// matters right now. Assistant reservations stay in the list but are
+/// excluded from personal prompts by the caller's canLead predicate:
 ///
 /// 1. **Running:** a task whose saved time today contains the clock. When
 ///    several do, the earliest-starting one leads, and list order breaks a tie.
@@ -33,12 +34,13 @@ public enum TodayLead {
   /// no task leads. `time` gives a task's saved time today as minutes since
   /// midnight; `isStarted` says whether the user marked it started.
   public static func lead<Item>(
-    in tasks: [Item], nowMinutes: Int?, time: (Item) -> Range<Int>?,
+    in tasks: [Item], nowMinutes: Int?, canLead: (Item) -> Bool = { _ in true },
+    time: (Item) -> Range<Int>?,
     isStarted: (Item) -> Bool
   ) -> (index: Int, kind: Kind)? {
     if let nowMinutes {
       var running: (index: Int, start: Int)?
-      for (index, task) in tasks.enumerated() {
+      for (index, task) in tasks.enumerated() where canLead(task) {
         guard let range = time(task), range.contains(nowMinutes) else { continue }
         if running.map({ range.lowerBound < $0.start }) ?? true {
           running = (index, range.lowerBound)
@@ -46,12 +48,12 @@ public enum TodayLead {
       }
       if let running { return (running.index, .running) }
     }
-    if let started = tasks.firstIndex(where: isStarted) {
+    if let started = tasks.firstIndex(where: { canLead($0) && isStarted($0) }) {
       return (started, .started)
     }
     guard let nowMinutes else { return nil }
     var next: (index: Int, start: Int)?
-    for (index, task) in tasks.enumerated() {
+    for (index, task) in tasks.enumerated() where canLead(task) {
       guard let range = time(task), range.lowerBound > nowMinutes else { continue }
       if next.map({ range.lowerBound < $0.start }) ?? true {
         next = (index, range.lowerBound)
@@ -63,11 +65,12 @@ public enum TodayLead {
   /// `tasks` with the lead first, when one leads; the others keep Today's
   /// order.
   public static func ordered<Item>(
-    _ tasks: [Item], nowMinutes: Int?, time: (Item) -> Range<Int>?,
+    _ tasks: [Item], nowMinutes: Int?, canLead: (Item) -> Bool = { _ in true },
+    time: (Item) -> Range<Int>?,
     isStarted: (Item) -> Bool
   ) -> [Item] {
     guard
-      let index = lead(in: tasks, nowMinutes: nowMinutes, time: time, isStarted: isStarted)?
+      let index = lead(in: tasks, nowMinutes: nowMinutes, canLead: canLead, time: time, isStarted: isStarted)?
         .index,
       index > 0
     else { return tasks }

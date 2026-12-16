@@ -8,21 +8,23 @@ extension LorvexWatchStore {
   /// saved time). The rest keep Today's order.
   public func orderedTasks(at nowMinutes: Int) -> [LorvexTask] {
     TodayLead.ordered(
-      tasks, nowMinutes: nowMinutes, time: { savedTimes[$0.id] },
-      isStarted: { $0.status == .inProgress })
+      tasks, nowMinutes: nowMinutes, canLead: { $0.delegation?.state != .assistant },
+      time: { savedTimes[$0.id] }, isStarted: { $0.status == .inProgress })
   }
 
   /// The task Today leads with at `date`, or nil when no task leads.
   public func lead(at date: Date) -> LorvexTask? {
     TodayLead.lead(
-      in: tasks, nowMinutes: productMinutes(at: date), time: { savedTimes[$0.id] },
-      isStarted: { $0.status == .inProgress }
+      in: tasks, nowMinutes: productMinutes(at: date), canLead: { $0.delegation?.state != .assistant },
+      time: { savedTimes[$0.id] }, isStarted: { $0.status == .inProgress }
     ).map { tasks[$0.index] }
   }
 
   /// The task's saved time when it contains `nowMinutes`, else nil.
   public func runningTime(of task: LorvexTask, at nowMinutes: Int) -> Range<Int>? {
-    guard let time = savedTimes[task.id], time.contains(nowMinutes) else { return nil }
+    // The first row can still be a hand-off when nothing personal leads.
+    guard task.delegation?.state != .assistant,
+      let time = savedTimes[task.id], time.contains(nowMinutes) else { return nil }
     return time
   }
 

@@ -65,7 +65,8 @@ public struct WidgetTodayGlance: Equatable, Sendable {
         return time.upperBound > nowMinutes
           ? time.upperBound - max(time.lowerBound, nowMinutes) : nil
       }
-      guard let estimate = item.task.estimatedMinutes, estimate > 0 else { return nil }
+      guard item.task.delegationMarker != .withAssistant,
+        let estimate = item.task.estimatedMinutes, estimate > 0 else { return nil }
       return estimate
     }
     return minutes.isEmpty ? nil : minutes.reduce(0, +)
@@ -77,7 +78,8 @@ public struct WidgetTodayGlance: Equatable, Sendable {
     let items = tasks.filter(\.isActionable).map { Item(task: $0, time: time(of: $0)) }
     guard
       let lead = TodayLead.lead(
-        in: items, nowMinutes: nowMinutes, time: \.time, isStarted: \.task.isStarted)
+        in: items, nowMinutes: nowMinutes, canLead: { $0.task.delegationMarker != .withAssistant },
+        time: \.time, isStarted: \.task.isStarted)
     else {
       return WidgetTodayGlance(lead: nil, rest: items, nowMinutes: nowMinutes)
     }

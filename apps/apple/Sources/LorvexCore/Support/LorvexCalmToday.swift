@@ -143,10 +143,9 @@ public struct LorvexCalmToday: Equatable, Sendable {
   public func personalLead(nowMinutes: Int?) -> Item? {
     let candidate = lead
     guard candidate?.task.delegation?.state == .assistant else { return candidate }
-    let available = items.filter { $0.task.delegation?.state != .assistant }
     return TodayLead.lead(
-      in: available, nowMinutes: nowMinutes, time: \.time,
-      isStarted: { $0.task.status == .inProgress }).map { available[$0.index] }
+      in: items, nowMinutes: nowMinutes, canLead: { $0.task.delegation?.state != .assistant },
+      time: \.time, isStarted: { $0.task.status == .inProgress }).map { items[$0.index] }
   }
 
   public var facts: Facts {

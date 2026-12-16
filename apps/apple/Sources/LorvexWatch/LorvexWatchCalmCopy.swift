@@ -3,6 +3,17 @@ import LorvexCore
 
 /// The words of the watch pages.
 enum LorvexWatchCalmCopy {
+  static func delegation(_ marker: LorvexTaskDelegationMarker) -> String {
+    switch marker {
+    case .withAssistant:
+      String(localized: "task.delegation.with_assistant", defaultValue: "With assistant",
+             table: "Localizable", bundle: WatchL10n.bundle)
+    case .assistantReplied:
+      String(localized: "task.delegation.assistant_replied", defaultValue: "Assistant replied",
+             table: "Localizable", bundle: WatchL10n.bundle)
+    }
+  }
+
   static var todayTitle: String {
     String(localized: "watch.today.title", defaultValue: "Today", table: "Localizable", bundle: WatchL10n.bundle)
   }

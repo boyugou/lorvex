@@ -5,8 +5,8 @@ import SwiftUI
 ///
 /// When the lead task's saved time is running, the lead heads the page: its
 /// title, "Until" and the time its time ends, and its ring, which fills as the
-/// time passes and completes the task when tapped. Every other task is a row
-/// whose circle completes it. Tapping a task's title opens its actions (Start
+/// time passes and completes the task when tapped. A task held by the
+/// assistant keeps its time but moves quick actions into its sheet. Tapping a task's title opens its actions (Start
 /// or Pause, Tomorrow, Cancel); a row's swipes reach the ones the phone's do,
 /// leading Start or Pause and trailing Tomorrow. A task that waits on an
 /// unfinished one reads "Blocked" and offers no Start. An action that failed
@@ -107,6 +107,9 @@ struct LorvexWatchTodayPage: View {
             .multilineTextAlignment(.center)
             .lineLimit(3)
             .minimumScaleFactor(0.85)
+          if let handoff = ScheduleHandoff(task: task, label: LorvexWatchCalmCopy.delegation) {
+            handoff.caption
+          }
           Text(LorvexWatchCalmCopy.until(time.upperBound))
             .font(LorvexDesign.Typography.tertiaryText)
             .foregroundStyle(LorvexDesign.Palette.accent)
@@ -136,6 +139,7 @@ struct LorvexWatchTodayPage: View {
   private func rows(_ tasks: ArraySlice<LorvexTask>, nowMinutes: Int) -> some View {
     ForEach(tasks) { task in
       let isBlocked = store.blockedTaskIDs.contains(task.id)
+      let held = task.delegation?.state == .assistant
       LorvexWatchTaskRow(
         task: task,
         line: LorvexWatchTaskLine.make(
@@ -151,7 +155,7 @@ struct LorvexWatchTodayPage: View {
       .swipeActions(edge: .leading, allowsFullSwipe: true) {
         // A task that waits on an unfinished one has no Start: the phone
         // would refuse it. Its line says "Blocked".
-        if task.status == .inProgress || !isBlocked {
+        if !held && (task.status == .inProgress || !isBlocked) {
           Button {
             Task {
               if task.status == .inProgress {
@@ -174,15 +178,17 @@ struct LorvexWatchTodayPage: View {
         }
       }
       .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-        Button {
-          Task { await store.deferTaskToTomorrow(id: task.id) }
-        } label: {
-          Label(
-            String(localized: "watch.action.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: WatchL10n.bundle),
-            systemImage: "calendar.badge.clock")
+        if !held {
+          Button {
+            Task { await store.deferTaskToTomorrow(id: task.id) }
+          } label: {
+            Label(
+              String(localized: "watch.action.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: WatchL10n.bundle),
+              systemImage: "calendar.badge.clock")
+          }
+          .tint(LorvexDesign.Palette.neutral)
+          .disabled(!store.canMutateTasks)
         }
-        .tint(LorvexDesign.Palette.neutral)
-        .disabled(!store.canMutateTasks)
       }
     }
   }

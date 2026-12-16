@@ -303,7 +303,7 @@ struct WorkspaceReviewList<Content: View>: View {
   var taskNavigation: WorkspaceTaskArrowKeyNavigation? = nil
   /// The All Tasks preview has at most ten open tasks and three fold
   /// headers while folded. Measure them together so the scroll thumb is
-  /// stable. Keep the scroll container when switching to a long list.
+  /// stable. Expanded groups supply their own lazy stacks below it.
   var previewIDs: [LorvexTask.ID]? = nil
   /// Only a single selection in the main Tasks pane opens a task we
   /// should follow. A batch can have a selection anchor far off screen.

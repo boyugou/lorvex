@@ -15,7 +15,7 @@ import Testing
 @MainActor
 struct TaskScrollBenchmarks {
   @Test
-  func rememberedEmptyGroupsKeepTheMeasuredQueue() throws {
+  func onlyTheDefaultQueueKeepsATenRowPreview() throws {
     let store = AppStore(core: try makeInMemoryCore(), widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
     let rows = store.taskWorkspaceStorage
     let view = TasksView(store: store)
@@ -23,19 +23,18 @@ struct TaskScrollBenchmarks {
       LorvexTask(id: "row-\(index)", title: "Agenda", notes: "", priority: .p2, status: .open,
         dueDate: nil, estimatedMinutes: nil, tags: [])
     }
-    rows.openTasks = Array(tasks.dropLast())
-    #expect(view.canMeasurePreview(backlog: true, later: true, history: true))
     rows.openTasks = tasks
-    #expect(!view.canMeasurePreview(backlog: true, later: true, history: true))
-    #expect(view.canMeasurePreview(backlog: false, later: true, history: true))
-    for key in [\AppStoreTaskWorkspaceStorage.deferredTasks, \.scheduledTasks, \.somedayTasks,
-      \.completedTasks, \.cancelledTasks] {
-      rows[keyPath: key] = [tasks[0]]
-      #expect(!view.canMeasurePreview(backlog: false, later: true, history: true))
-      #expect(view.canMeasurePreview(backlog: false, later: false, history: false))
-      rows[keyPath: key] = []
-      #expect(view.canMeasurePreview(backlog: false, later: true, history: true))
-    }
+    #expect(view.usesReviewQueuePreview)
+    #expect(view.visibleReviewQueueTasks == Array(tasks.dropLast()))
+    #expect(view.visibleOpenBacklogTasks == Array(tasks.suffix(1)))
+    rows.openTasks.removeLast()
+    #expect(view.visibleReviewQueueTasks == rows.openTasks)
+    #expect(view.visibleOpenBacklogTasks.isEmpty)
+    rows.listScopeID = "studio"
+    rows.openTasks = tasks
+    #expect(!view.usesReviewQueuePreview)
+    #expect(view.visibleReviewQueueTasks == tasks)
+    #expect(view.visibleOpenBacklogTasks.isEmpty)
   }
 
   // Exercise the geometry independently of the opt-in AppKit run.
@@ -84,21 +83,22 @@ struct TaskScrollBenchmarks {
     let cases: [(name: String, offset: Int, scoped: Bool, count: Int)] = [
       ("preview", 166, false, 120), ("expanded", 2655, false, 120),
       ("nearFold", 92, false, 120),
+      ("eleven", 92, false, TasksView.reviewQueuePreviewLimit),
+      ("unfold", 350, false, 120),
       ("single", 2655, true, 120), ("short", 92, true, 9),
       ("boundary", 92, true, TasksView.reviewQueuePreviewLimit),
       ("animated", 166, false, 120), ("top", 0, false, 120),
     ]
     for (name, offset, whole, length) in cases {
-      let folded = !whole && name != "expanded" && name != "nearFold"
+      let expanded = ["expanded", "nearFold", "eleven"].contains(name)
       let animate = name == "animated" || name == "top"
       store.taskWorkspaceStorage.listScopeID = whole ? "test" : nil
       store.taskWorkspaceStorage.openTasks = Array(tasks.prefix(length))
-      let backlog = ScrollFoldState(expanded: !folded)
+      let backlog = ScrollFoldState(expanded: expanded)
       let root = ScrollFoldPage {
         let rows = store.taskWorkspaceStorage.openTasks
         let view = TasksView(store: store)
-        let measured = view.usesReviewQueuePreview && view.canMeasurePreview(
-          backlog: backlog.isOpen, later: false, history: false)
+        let measured = view.usesReviewQueuePreview
         let limit = whole ? rows.count : TasksView.reviewQueuePreviewLimit
         return WorkspaceReviewList(
           taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
@@ -125,8 +125,7 @@ struct TaskScrollBenchmarks {
       let scroll = try #require(findScroll(in: host))
       let clip = scroll.contentView
       if name == "animated" {
-        // Return from a lazy stack in the same scroll view. The preview
-        // must resume tracking the visible task after the fold closes.
+        // The preview still tracks visible tasks after the group closes.
         for open in [true, false] {
           withAnimation(LorvexDesign.Motion.quick) { backlog.isOpen = open }
           try await Task.sleep(for: .milliseconds(450))
@@ -166,6 +165,15 @@ struct TaskScrollBenchmarks {
       }
       let initial = try await capture("before")
       let before = clip.bounds.minY
+      if name == "unfold" {
+        for open in [true, false] {
+          withAnimation(LorvexDesign.Motion.quick) { backlog.isOpen = open }
+          let image = try await capture(open ? "expanded" : "folded")
+          #expect(image == initial, "Toggling Backlog should not move earlier tasks")
+          #expect(abs(clip.bounds.minY - before) < 1)
+        }
+        continue
+      }
       let added = LorvexTask(id: "added", title: "New priority", notes: "", priority: .p1,
         status: .open, dueDate: nil, estimatedMinutes: 20, tags: [])
       let animation = animate ? TaskRowChangeAnimation.animation : nil
@@ -180,7 +188,7 @@ struct TaskScrollBenchmarks {
       withAnimation(animation) { _ = store.taskWorkspaceStorage.openTasks.removeFirst() }
       let removed = try await capture("delete")
       #expect(initial == removed, "Reading position after deletion in \(name)")
-      if folded { #expect(abs(clip.bounds.minY - before) < 1) }
+      if !whole && !expanded { #expect(abs(clip.bounds.minY - before) < 1) }
     }
   }
 
@@ -247,7 +255,7 @@ struct TaskScrollBenchmarks {
       func page() -> some View {
         WorkspaceReviewList(
           taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
-          previewIDs: surface == .preview && !expanded.isOpen ? tasks.prefix(limit).map(\.id) : nil,
+          previewIDs: preview && surface != .lazyReference ? tasks.prefix(limit).map(\.id) : nil,
           searchContext: .init(query: store.taskWorkspaceResultQuery ?? "", typing: store.hasActiveSearch,
             includes: { id in tasks.contains { $0.id == id } })
         ) {

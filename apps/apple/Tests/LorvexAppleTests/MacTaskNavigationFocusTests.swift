@@ -15,19 +15,21 @@ private struct TaskNavigationFixture: View {
   let tasks: [LorvexTask]
   let store: AppStore
   let style: WorkspaceTaskRowStyle
-  let fixedPreview: Bool
+  let reviewQueue: Bool
   let activate: (LorvexTask.ID) -> Void
 
   var body: some View {
+    let limit = TasksView.reviewQueuePreviewLimit
+    let expanded = tasks.count > limit
     WorkspaceReviewList(taskNavigation: .init(
       orderedTaskIDs: tasks.map(\.id), selectedTaskID: store.selectedTaskID,
       selectOnly: { store.selectedTaskID = $0 }, extendSelection: { _ in }
-    ), previewIDs: fixedPreview ? tasks.map(\.id) : nil) {
-      if fixedPreview {
-        TaskOpenRows(tasks: tasks, store: store, showsLoadMore: false)
+    ), previewIDs: reviewQueue ? tasks.prefix(limit).map(\.id) : nil) {
+      if reviewQueue {
+        TaskOpenRows(tasks: Array(tasks.prefix(limit)), store: store, showsLoadMore: false)
         TaskFoldSection(
-          isExpanded: .constant(false), title: "Backlog",
-          tasks: [tasks[0]], pagedSections: [.open],
+          isExpanded: .constant(expanded), title: "Backlog",
+          tasks: expanded ? Array(tasks.dropFirst(limit)) : [tasks[0]], pagedSections: [.open],
           store: store, accessibilityIdentifier: "test.backlog")
       } else {
         sampleRows
@@ -62,23 +64,25 @@ private struct TaskNavigationFixture: View {
 func macTaskNavigationFocusFollowsSelection() async throws {
   try await checkTaskNavigation(style: .row)
   try await checkTaskNavigation(style: .featured)
-  try await checkTaskNavigation(style: .row, fixedPreview: true)
+  try await checkTaskNavigation(style: .row, reviewCount: TasksView.reviewQueuePreviewLimit)
+  try await checkTaskNavigation(style: .row, reviewCount: 60)
   try await checkSupplementClick()
   try await checkBatchControl()
 }
 
 @MainActor
-private func checkTaskNavigation(style: WorkspaceTaskRowStyle, fixedPreview: Bool = false) async throws {
+private func checkTaskNavigation(style: WorkspaceTaskRowStyle, reviewCount: Int? = nil) async throws {
   let core = try await makeSeededInMemoryCore()
   var tasks: [LorvexTask] = []
-  let count = fixedPreview ? TasksView.reviewQueuePreviewLimit : 20
+  let reviewQueue = reviewCount != nil
+  let count = reviewCount ?? 20
   for number in 1...count {
     tasks.append(try await core.createTask(title: "Task \(number)", notes: ""))
   }
   let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
     widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
   var activatedTaskID: LorvexTask.ID?
-  let host = NSHostingView(rootView: TaskNavigationFixture(tasks: tasks, store: store, style: style, fixedPreview: fixedPreview) {
+  let host = NSHostingView(rootView: TaskNavigationFixture(tasks: tasks, store: store, style: style, reviewQueue: reviewQueue) {
     activatedTaskID = $0
   })
   let window = TaskNavigationTestPanel(
@@ -102,10 +106,10 @@ private func checkTaskNavigation(style: WorkspaceTaskRowStyle, fixedPreview: Boo
   // The production rows write the batch selection on activation, while
   // the arrow handler in this fixture only writes the inspector selection.
   func activatedID() -> String? {
-    fixedPreview ? store.taskWorkspaceSelectedTaskIDs.first : activatedTaskID
+    reviewQueue ? store.taskWorkspaceSelectedTaskIDs.first : activatedTaskID
   }
   try #require(activatedID() == tasks[0].id)
-  let captureName = fixedPreview ? "preview" : "\(style)"
+  let captureName = reviewQueue ? (count > TasksView.reviewQueuePreviewLimit ? "expanded" : "preview") : "\(style)"
   try saveCapture(host, name: "\(captureName)-focused")
   let steps: [(key: String, code: UInt16, expected: Int)] = [
     ("\u{F701}", 125, 1), // Down

@@ -35,7 +35,7 @@ struct TaskOpenRows: View {
   @Environment(\.tracksTaskPreview) private var tracksTaskPreview
 
   // Anchor preferences are only consumed by the measured preview. Leave
-  // lazy rows to the scroll view, including the ten above an open Backlog.
+  // scoped lists and search results to the lazy stack.
   @ViewBuilder
   private func row(_ task: LorvexTask) -> some View {
     let target = TaskRowDropTarget(task: task, store: store)
@@ -72,10 +72,11 @@ struct TaskOpenRows: View {
 /// More appears while any of them has another page, and fetches the next page
 /// of each one that does.
 ///
-/// Like ``TaskOpenRows``, the body emits the fold row and the task rows
-/// themselves rather than a stack holding them, so an unfolded group of
-/// hundreds of rows builds only the rows on screen.
+/// Keep the first ten tasks in place when the person opens a section.
+/// In All Tasks each group virtualizes its own rows below the header.
+/// Search and scoped lists already have one lazy stack for the whole page.
 struct TaskFoldSection: View {
+  @Environment(\.tracksTaskPreview) private var tracksTaskPreview
   @Binding var isExpanded: Bool
   let title: String
   let tasks: [LorvexTask]
@@ -103,10 +104,10 @@ struct TaskFoldSection: View {
       .padding(.bottom, LorvexDesign.Spacing.xs)
 
       if isExpanded {
-        ForEach(tasks) { task in
-          TaskRowDropTarget(task: task, store: store)
-            .taskReadingRule(visible: task.id != tasks.last?.id)
-            .padding(.horizontal, LorvexDesign.Spacing.m)
+        if tracksTaskPreview {
+          LazyVStack(alignment: .leading, spacing: 0) { rows }
+        } else {
+          rows
         }
         if !sectionsWithMore.isEmpty {
           WorkspaceTaskLoadMoreButton(
@@ -120,6 +121,14 @@ struct TaskFoldSection: View {
           }
         }
       }
+    }
+  }
+
+  private var rows: some View {
+    ForEach(tasks) { task in
+      TaskRowDropTarget(task: task, store: store)
+        .taskReadingRule(visible: task.id != tasks.last?.id)
+        .padding(.horizontal, LorvexDesign.Spacing.m)
     }
   }
 }

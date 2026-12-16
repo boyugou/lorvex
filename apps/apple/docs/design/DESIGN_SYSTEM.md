@@ -2411,3 +2411,24 @@ request out of both texts. The person's own notes remain part of the task.
 Check the two choices with a returned sample task and the single action on
 an ordinary task. Revisit if the two scopes are hard to distinguish or
 someone needs to share a smaller part of the task.
+
+### 2026-12-16 · Finding an event from a phrase
+
+Two meetings can have the same name. In Calendar search, emphasize the
+matching words in the title and location. When a word is missing from
+both, show one short excerpt with the same type and field symbols as task
+search. Quote only the returned occurrence. A match on the title or place
+alone should never reveal a note. Keep the clock and date out of the
+highlighting. Give VoiceOver the excerpt once.
+
+Keep a result tied to its search and date range. On Mac, opening a result
+can refresh the timeline. Keep rows in place during that refresh. A read
+failure offers Try Again, and only a successful empty response offers
+spelling advice.
+
+Run captureCalendarSearchContexts with LORVEX_CALENDAR_MATCH_CAPTURES
+pointing to a scratch directory. The two Project meeting rows should
+explain different matches in light and dark appearance. On iPhone, run
+CalendarWeekTests.testSearchExplainsANoteMatchAndClearsItOnNewQuery.
+Revisit if a real result still requires opening several events to tell
+them apart, or a search shows content for a previous query.

@@ -62,7 +62,7 @@
           // The first match open in the inspector, its row selected.
           store.searchText = "s"
           try? await Task.sleep(for: .seconds(1.5))
-          if let event = await store.searchCalendarDays(matching: "s").first?.events.first {
+          if let event = try? await store.searchCalendarDays(matching: "s").first?.events.first {
             store.selectCalendarEvent(event)
             try? await Task.sleep(for: .seconds(1))
           }

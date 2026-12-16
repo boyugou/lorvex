@@ -1,8 +1,8 @@
 import Foundation
 
-/// Why a task is in a search result when its title does not show the match:
+/// Why a result appears when its title does not show the match:
 /// the text around the first search term that nothing visible on the row
-/// explains, taken from the task field that holds it.
+/// explains, taken from the field that holds it.
 ///
 /// Platform-neutral so the macOS row, the command palette, and the iOS row
 /// draw the same explanation. The excerpt is one line: whitespace runs and
@@ -11,11 +11,12 @@ import Foundation
 /// the match, on a word boundary where the text has words, with an ellipsis
 /// marking each cut end.
 public struct LorvexTaskSearchMatch: Equatable, Sendable {
-  /// The task field the excerpt comes from.
+  /// The field the excerpt comes from, including the person on an event.
   public enum Field: Equatable, Sendable {
     case notes
     case tags
     case assistantContext
+    case person
   }
 
   public let field: Field

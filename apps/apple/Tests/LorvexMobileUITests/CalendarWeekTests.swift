@@ -1,6 +1,40 @@
 import XCTest
 
 final class CalendarWeekTests: XCTestCase {
+  @MainActor func testSearchExplainsANoteMatchAndClearsItOnNewQuery() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://sheet/event/days",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let notes = app.descendants(matching: .any).matching(identifier: "mobileCreateCalendarEvent.notes").firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 35))
+    notes.tap()
+    notes.typeText("Meet at the orchard entrance")
+    let create = app.buttons["mobileCreateCalendarEvent.confirm"]
+    create.tap()
+    XCTAssertTrue(create.waitForNonExistence(timeout: 8))
+
+    let search = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'search'")).firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 8), app.debugDescription)
+    search.tap()
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    field.typeText("orchard")
+    let event = app.buttons.matching(NSPredicate(
+      format: "label CONTAINS 'Design conference' AND label CONTAINS 'orchard entrance'")).firstMatch
+    XCTAssertTrue(event.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(event.isHittable)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Note match in calendar"
+    shot.lifetime = .keepAlways
+    add(shot)
+    field.typeText("zzz")
+    XCTAssertTrue(event.waitForNonExistence(timeout: 5))
+  }
+
   @MainActor func testDenseWeekOpensUntimedTasksWithoutChangingTheWeek() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

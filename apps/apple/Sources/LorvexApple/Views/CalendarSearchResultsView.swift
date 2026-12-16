@@ -24,8 +24,26 @@ struct CalendarSearchResultsView: View {
   let edit: (CalendarTimelineEvent) -> Void
   let requestDelete: (CalendarTimelineEvent) -> Void
 
-  @State private var days: [CalendarSearchDay] = []
-  @State private var isLoading = true
+  @State private var response: CalendarSearchResponse<Scope, CalendarSearchDay>?
+  @State private var retry = 0
+
+  private struct Scope: Equatable {
+    let query: String
+    let duplicates: String
+    let today: String
+  }
+
+  private struct ReloadKey: Equatable {
+    let scope: Scope
+    let timeline: Int
+    let retry: Int
+  }
+
+  private var loadKey: ReloadKey {
+    let scope = Scope(query: store.trimmedSearchText, duplicates: store.calendarDuplicateGrouping.rawValue,
+      today: store.logicalTodayDateString)
+    return ReloadKey(scope: scope, timeline: store.calendarTimelineLoadToken, retry: retry)
+  }
 
   /// The widest the list grows, so a row's title and time stay a line apart
   /// in a wide window.
@@ -41,30 +59,45 @@ struct CalendarSearchResultsView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("calendar.searchResults")
-    .task(id: store.searchText + "\u{0}" + store.calendarDuplicateGrouping.rawValue) {
-      isLoading = true
-      guard await LorvexSearchDebounce.shouldSearch(store.searchText) else { return }
-      await reload()
-      // A newer query cancels this one without awaiting it; the flag then
-      // belongs to the newer query.
-      guard !Task.isCancelled else { return }
-      isLoading = false
-    }
-    .onChange(of: store.calendarTimelineLoadToken) {
-      Task { await reload() }
+    .task(id: loadKey) { [asked = loadKey] in
+      // Opening an inspector can reload the timeline. Leave this query's
+      // rows mounted so the list keeps its scroll position and selection.
+      if response?.current(for: asked.scope) == nil {
+        guard await LorvexSearchDebounce.shouldSearch(asked.scope.query) else { return }
+      }
+      do {
+        let days = try await store.searchCalendarDays(matching: asked.scope.query)
+        guard !Task.isCancelled, asked == loadKey else { return }
+        response = .init(key: asked.scope, days: days)
+      } catch {
+        guard !Task.isCancelled, asked == loadKey else { return }
+        response = .init(key: asked.scope, days: nil)
+        await store.presentUserFacingError(error)
+      }
     }
   }
 
   @ViewBuilder
   private var content: some View {
-    if !days.isEmpty {
-      results
-    } else if !isLoading {
-      LorvexEmptyStatePanel(model: emptyState)
+    switch response?.current(for: loadKey.scope) {
+    case nil:
+      ProgressView().controlSize(.small)
+    case .failed:
+      Button(String(localized: "common.try_again", defaultValue: "Try Again",
+        table: "Localizable", bundle: LorvexL10n.bundle)) {
+        response = nil
+        retry &+= 1
+      }
+    case .loaded(let days):
+      if days.isEmpty {
+        LorvexEmptyStatePanel(model: emptyState)
+      } else {
+        results(days)
+      }
     }
   }
 
-  private var results: some View {
+  private func results(_ days: [CalendarSearchDay]) -> some View {
     LorvexScrollView {
       LazyVStack(alignment: .leading, spacing: 0) {
         ForEach(days) { day in
@@ -107,6 +140,7 @@ struct CalendarSearchResultsView: View {
       isPast: day.key < store.logicalTodayDateString,
       isSelected: store.isCalendarEventSelected(event),
       identifier: "calendar.searchResults.event.\(event.id)",
+      searchQuery: store.trimmedSearchText,
       open: { reveal(event) }
     )
     .contextMenu {
@@ -164,15 +198,5 @@ struct CalendarSearchResultsView: View {
         store.searchText = ""
       }
     )
-  }
-
-  /// Reads the results for the current search text into `days`. A reply for
-  /// text the field has since moved past is dropped, so a slow search never
-  /// overwrites a newer one.
-  private func reload() async {
-    let asked = store.searchText
-    let found = await store.searchCalendarDays(matching: asked)
-    guard asked == store.searchText else { return }
-    days = found
   }
 }

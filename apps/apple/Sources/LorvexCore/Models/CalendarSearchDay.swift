@@ -106,3 +106,44 @@ extension CalendarTimelineEvent {
     return moved
   }
 }
+
+extension CalendarTimelineEvent {
+  /// Explain the first term missing from the visible title and place. Only
+  /// quote what this occurrence exposes, never another copy or the series.
+  public func searchExcerpt(for query: String) -> LorvexTaskSearchMatch? {
+    guard !query.isEmpty else { return nil }
+    for word in query.split(whereSeparator: \.isWhitespace) {
+      let term = String(word)
+      if title.containsSearchTerm(term) || location?.containsSearchTerm(term) == true { continue }
+      if let personName, let match = LorvexTaskSearchMatch.excerpt(of: term, in: personName, field: .person) {
+        return match
+      }
+      if let notes, let match = LorvexTaskSearchMatch.excerpt(of: term, in: notes, field: .notes) {
+        return match
+      }
+    }
+    return nil
+  }
+}
+
+/// Keep a response tied to the query and scope that produced it. Between
+/// a field change and the next task starting, even a single frame of old
+/// rows would show the wrong matches and expose the wrong edit actions.
+public struct CalendarSearchResponse<Key: Equatable, Day> {
+  public enum Outcome {
+    case loaded([Day])
+    case failed
+  }
+
+  private let key: Key
+  private let outcome: Outcome
+
+  public init(key: Key, days: [Day]?) {
+    self.key = key
+    self.outcome = days.map(Outcome.loaded) ?? .failed
+  }
+
+  public func current(for key: Key) -> Outcome? {
+    key == self.key ? outcome : nil
+  }
+}

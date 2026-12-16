@@ -3991,7 +3991,12 @@ To find an event, search the Calendar: on the Mac, press ⌘F or click the searc
 field in the toolbar; on iPhone and iPad, tap the search button in the
 **Calendar** tab. The search looks through every date, not only the days on
 screen, and matches the start of a word in an event's title, notes, or
-location. The matches list by day over the calendar: today and later days come
+location. Results emphasize matching words in the title and place. When a
+word matches only a note or a person's name, a short excerpt under the
+event shows where it matched. If the search fails, choose **Try Again**
+to keep the same query.
+
+The matches list by day over the calendar: today and later days come
 first, earliest first, and earlier days follow, most recent first, faded. A
 repeating event is listed once, on its next occurrence from today (on its
 first day when it has none left), and a Mac row says how it repeats. On the

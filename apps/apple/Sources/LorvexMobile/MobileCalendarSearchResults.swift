@@ -20,8 +20,7 @@ struct MobileCalendarSearchResults: View {
   @State private var searchRevision = 0
   private static let pastPageSize = 90
 
-  @State private var days: [MobileCalendarAgendaDay] = []
-  @State private var isLoading = true
+  @State private var response: CalendarSearchResponse<ReloadKey, MobileCalendarAgendaDay>?
   @State private var editingEvent: CalendarTimelineEvent?
 
   private var pastWindow: CalendarTimelineWindow? {
@@ -36,7 +35,7 @@ struct MobileCalendarSearchResults: View {
 
   private var loadKey: ReloadKey {
     ReloadKey(query: query, duplicates: store.calendarDuplicateGrouping.rawValue, window: pastWindow,
-      revision: searchRevision)
+      revision: searchRevision, today: store.logicalTodayString)
   }
 
   private struct ReloadKey: Equatable {
@@ -44,6 +43,7 @@ struct MobileCalendarSearchResults: View {
     let duplicates: String
     let window: CalendarTimelineWindow?
     let revision: Int
+    let today: String
   }
 
   var body: some View {
@@ -57,15 +57,18 @@ struct MobileCalendarSearchResults: View {
       .background(.background)
       .scrollDismissesKeyboard(.interactively)
       .accessibilityIdentifier("mobileCalendar.searchResults")
-      .task(id: loadKey) {
-        isLoading = true
-        days = []
-        guard await LorvexSearchDebounce.shouldSearch(query) else { return }
-        await reload()
-        // A newer query cancels this one without awaiting it; the flag then
-        // belongs to the newer query.
-        guard !Task.isCancelled else { return }
-        isLoading = false
+      .task(id: loadKey) { [asked = loadKey] in
+        guard await LorvexSearchDebounce.shouldSearch(asked.query) else { return }
+        do {
+          let days = try await store.searchCalendarAgenda(
+            matching: asked.query, calendar: calendar, pastWindow: asked.window)
+          guard !Task.isCancelled, asked == loadKey else { return }
+          response = .init(key: asked, days: days)
+        } catch {
+          guard !Task.isCancelled, asked == loadKey else { return }
+          response = .init(key: asked, days: nil)
+          await store.presentUserFacingError(error)
+        }
       }
       // An edit or delete from the list, or from the editor it opens, changes
       // what the query finds.
@@ -136,9 +139,18 @@ struct MobileCalendarSearchResults: View {
 
   @ViewBuilder
   private var content: some View {
-    if days.isEmpty {
+    switch response?.current(for: loadKey) {
+    case .loaded(let days) where !days.isEmpty:
+      MobileStoreCalendarAgenda(
+        store: store, days: days, searchQuery: query, calendar: calendar, placement: .under,
+        editEvent: { editingEvent = $0 })
+    case .failed:
+      Button(String(localized: "common.try_again", defaultValue: "Try Again",
+        table: "Localizable", bundle: MobileL10n.bundle)) { searchRevision &+= 1 }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    case .loaded, nil:
       List {
-        if isLoading {
+        if response?.current(for: loadKey) == nil {
           MobileSkeletonRows(count: 5)
         } else {
           MobileEmptyState.search(text: query)
@@ -146,20 +158,6 @@ struct MobileCalendarSearchResults: View {
         }
       }
       .listStyle(.plain)
-    } else {
-      MobileStoreCalendarAgenda(
-        store: store, days: days, calendar: calendar, placement: .under,
-        editEvent: { editingEvent = $0 })
     }
-  }
-
-  /// Reads the results for the current `query` into `days`. A reply for a
-  /// query the field has since moved past is dropped, so a slow search never
-  /// overwrites a newer one.
-  private func reload() async {
-    let asked = loadKey
-    let found = await store.searchCalendarAgenda(matching: asked.query, calendar: calendar, pastWindow: asked.window)
-    guard !Task.isCancelled, asked == loadKey else { return }
-    days = found
   }
 }

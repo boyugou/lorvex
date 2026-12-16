@@ -10,6 +10,7 @@ import SwiftUI
 struct MobileStoreCalendarAgenda: View {
   @Bindable var store: MobileStore
   let days: [MobileCalendarAgendaDay]
+  var searchQuery = ""
   let calendar: Calendar
   /// A day as `yyyy-MM-dd` listed even when it is free (see
   /// ``MobileCalendarAgendaPanel/pinnedDayKey``).
@@ -23,6 +24,7 @@ struct MobileStoreCalendarAgenda: View {
   var body: some View {
     MobileCalendarAgendaPanel(
       days: days,
+      searchQuery: searchQuery,
       todayKey: store.logicalTodayString,
       pinnedDayKey: pinnedDayKey,
       placement: placement,

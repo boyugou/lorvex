@@ -69,6 +69,7 @@ extension LorvexTaskSearchMatch.Field {
     case .notes: "note.text"
     case .tags: "tag"
     case .assistantContext: "sparkles"
+    case .person: "person"
     }
   }
 }

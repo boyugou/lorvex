@@ -63,12 +63,12 @@ func macCalendarSearchFindsEventsOutsideTheLoadedWindow() async throws {
     endTime: nil, allDay: true, location: nil, notes: nil)
   #expect(store.calendarTimeline == nil)
 
-  let days = await store.searchCalendarDays(matching: "  zeppelin ")
+  let days = try await store.searchCalendarDays(matching: "  zeppelin ")
 
   #expect(days.map(\.key) == [future, past])
-  #expect(await store.searchCalendarDays(matching: "hangar").count == 1)
-  #expect(await store.searchCalendarDays(matching: "   ").isEmpty)
-  #expect(await store.searchCalendarDays(matching: "quokka").isEmpty)
+  #expect(try await store.searchCalendarDays(matching: "hangar").count == 1)
+  #expect(try await store.searchCalendarDays(matching: "   ").isEmpty)
+  #expect(try await store.searchCalendarDays(matching: "quokka").isEmpty)
 }
 
 @MainActor
@@ -83,7 +83,7 @@ func calendarSearchResultOfASeriesOpensItsOccurrence() async throws {
     recurrence: TaskRecurrenceRule(freq: .daily), timezone: nil, url: nil, color: nil,
     eventType: nil, personName: nil, attendees: nil)
   let row = try #require(
-    await store.searchCalendarDays(matching: "zeppelin").first?.events.first)
+    try await store.searchCalendarDays(matching: "zeppelin").first?.events.first)
   // Search resolves the actual occurrence even before the grid loads it.
   #expect(row.eventID == series.id)
   #expect(row.occurrenceDate == today)
@@ -118,7 +118,7 @@ func calendarSearchResultOfAOneOffEventKeepsItsID() async throws {
     title: "Zeppelin inspection", startDate: today, endDate: nil, startTime: "10:00",
     endTime: "11:00", allDay: false, location: nil, notes: nil)
   let row = try #require(
-    await store.searchCalendarDays(matching: "zeppelin").first?.events.first)
+    try await store.searchCalendarDays(matching: "zeppelin").first?.events.first)
   try await store.refreshCalendarTimeline(ingestingEventKit: false)
 
   store.selectCalendarEvent(row)
@@ -207,7 +207,7 @@ func calendarSearchResultOfAnOldSeriesOpensTodaysOccurrence() async throws {
     recurrence: TaskRecurrenceRule(freq: .daily), timezone: nil, url: nil, color: nil,
     eventType: nil, personName: nil, attendees: nil)
 
-  let day = try #require(await store.searchCalendarDays(matching: "zeppelin").first)
+  let day = try #require(try await store.searchCalendarDays(matching: "zeppelin").first)
   #expect(day.key == today)
   let row = try #require(day.events.first)
   #expect(row.eventID == created.id)
@@ -311,7 +311,7 @@ func calendarWorkspaceSearchOverlaysTheGrid() throws {
     eventType: nil, personName: nil, attendees: nil)
   _ = try await core.deleteScopedCalendarEvent(
     eventID: master.eventID, occurrenceDate: today, scope: "this_only")
-  let days = await store.searchCalendarDays(matching: "Design review")
+  let days = try await store.searchCalendarDays(matching: "Design review")
   #expect(days.map(\.key) == [tomorrow])
   #expect(days.first?.events.first?.occurrenceDate == tomorrow)
 }
@@ -334,11 +334,119 @@ func calendarSearchRespectsTheReplacementTitle(_ replacementTitle: String) async
     updates: ScopedCalendarEventUpdates(title: replacementTitle))
 
   let matchingReplacement = replacementTitle == "Team design check-in"
-  let sharedResults = await store.searchCalendarDays(matching: "Team design").flatMap(\.events)
+  let sharedResults = try await store.searchCalendarDays(matching: "Team design").flatMap(\.events)
   #expect(sharedResults.map(\.title) == [matchingReplacement ? replacementTitle : master.title])
   #expect(sharedResults.map(\.startDate) == [matchingReplacement ? today : tomorrow])
 
-  let exactResults = await store.searchCalendarDays(matching: replacementTitle).flatMap(\.events)
+  let exactResults = try await store.searchCalendarDays(matching: replacementTitle).flatMap(\.events)
   #expect(exactResults.map(\.title) == [replacementTitle])
   #expect(exactResults.map(\.startDate) == [today])
+}
+
+@Test("Explain only the first hidden calendar match and preserve its spelling")
+func calendarSearchExplainsANoteOrPerson() throws {
+  var event = searchEvent(id: "date", title: "Planning", startDate: "2026-07-21")
+  event.location = "Café"
+  event.notes = "Planning in the café\n  Meet at the Łódź office.\n会议记录"
+  event.personName = "Renée"
+  #expect(event.searchExcerpt(for: "") == nil)
+  #expect(event.searchExcerpt(for: "plan Cafe") == nil)
+  #expect(event.searchExcerpt(for: "unrelated") == nil)
+  let note = try #require(event.searchExcerpt(for: "plan cafe lodz renee"))
+  #expect(note.field == .notes)
+  #expect(note.matched == "Łódź")
+  #expect(!note.text.contains("\n"))
+  let person = try #require(event.searchExcerpt(for: "plan renee"))
+  #expect(person.field == .person)
+  #expect(person.matched == "Renée")
+  #expect(event.searchExcerpt(for: "会议")?.matched == "会议")
+  event.notes = String(repeating: "Long note. ", count: 60) + "会议记录"
+  let end = try #require(event.searchExcerpt(for: "会议"))
+  #expect(end.text.first == "…" && end.matched == "会议")
+  #expect(end.text.count < 64)
+}
+
+@Test("While the next query or scope loads, hide both earlier results and earlier errors")
+func calendarSearchKeepsResultsWithTheirQuery() {
+  typealias Response = CalendarSearchResponse<String, String>
+  let results = Response(key: "design", days: ["Tuesday"])
+  let empty = Response(key: "other", days: [])
+  let failed = Response(key: "later", days: nil)
+  guard case .loaded(["Tuesday"]) = results.current(for: "design"),
+    case .loaded([]) = empty.current(for: "other"), case .failed = failed.current(for: "later")
+  else {
+    Issue.record("Lost results or reported a failed read as no matches")
+    return
+  }
+  #expect(results.current(for: "other") == nil)
+  #expect(empty.current(for: "later") == nil)
+  #expect(failed.current(for: "design") == nil)
+}
+
+@MainActor
+@Test("Two identically named events can be distinguished by their matching notes")
+func calendarSearchShowsWhichMeetingMatched() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let store = AppStore(core: core)
+  for (time, notes) in [("09:00", "Bring the orchard plan"), ("11:00", "Confirm catering")] {
+    _ = try await core.createCalendarEvent(
+      title: "Project meeting", startDate: store.logicalTodayDateString, endDate: nil,
+      startTime: time, endTime: nil, allDay: false, location: "Studio", notes: notes)
+  }
+  let events = try await store.searchCalendarDays(matching: "orchard").flatMap(\.events)
+  #expect(events.count == 1)
+  let found = try #require(events.first)
+  #expect(found.title == "Project meeting")
+  #expect(found.searchExcerpt(for: "orchard")?.text == "Bring the orchard plan")
+}
+
+#if os(macOS)
+import AppKit
+import SwiftUI
+
+@MainActor
+@Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_CALENDAR_MATCH_CAPTURES"] != nil))
+func captureCalendarSearchContexts() async throws {
+  let directory = try #require(ProcessInfo.processInfo.environment["LORVEX_CALENDAR_MATCH_CAPTURES"])
+  let core = try await makeSeededInMemoryCore()
+  let store = AppStore(core: core)
+  for (time, title, place, notes) in [
+    ("09:00", "Project meeting", "Main studio", "Meet at the orchard entrance by the north gate."),
+    ("11:00", "Project meeting", "Small studio", "Confirm the orchard delivery and ask about the harvest."),
+    ("13:00", "Orchard walk", "West entrance", "Keep this note hidden"),
+    ("15:00", "Interview", "Orchard Hall", "Keep this note hidden"),
+  ] {
+    _ = try await core.createCalendarEvent(
+      title: title, startDate: store.logicalTodayDateString, endDate: nil,
+      startTime: time, endTime: nil, allDay: false, location: place, notes: notes)
+  }
+  store.searchText = "orchard"
+  let host = NSHostingView(rootView: CalendarSearchResultsView(
+    store: store, calendar: .current, reveal: { _ in }, edit: { _ in }, requestDelete: { _ in }))
+  let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 526, height: 380),
+    styleMask: [.borderless], backing: .buffered, defer: false)
+  window.isReleasedWhenClosed = false
+  window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+  window.contentView = host
+  window.orderBack(nil)
+  defer { window.close() }
+  for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+    window.appearance = NSAppearance(named: appearance)
+    try await Task.sleep(for: .milliseconds(850))
+    host.layoutSubtreeIfNeeded()
+    let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    let png = try #require(bitmap.representation(using: .png, properties: [:]))
+    try png.write(to: URL(fileURLWithPath: directory).appending(path: "search-\(name).png"))
+  }
+}
+#endif
+
+@MainActor
+@Test("A failed event lookup must reach the retry state instead of an empty Mac calendar")
+func macCalendarSearchDoesNotHideReadFailure() async throws {
+  let store = AppStore(core: StubCoreService(preview: try await makeSeededInMemoryCore()))
+  await #expect(throws: LorvexCoreError.self) {
+    try await store.searchCalendarDays(matching: "meeting")
+  }
 }

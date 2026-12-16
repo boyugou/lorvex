@@ -341,7 +341,10 @@ upload. See [build 241](../../../docs/releases/1.0.7-241.md).
    automatic internal group in the same request can reject the whole
    batch with HTTP 422. For an [automatic internal group](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/),
    verify both membership and the internal state after processing. The
-   external group can be available first.
+   external group can be available first. If the internal group has
+   `hasAccessToAllBuilds`, recheck membership with a delayed read. Avoid
+   retrying the group write or uploading another build for this delay.
+   [Build 234](../../../docs/releases/1.0.7-234.md) took about 13 minutes.
 7. Delete the superseded packages in `dist/`.
 
 Failures and what they mean:
@@ -514,7 +517,7 @@ Check these at the start of a maintenance session. Dates are absolute.
 
 - **TestFlight builds expire 90 days after upload.** Apple lists March 16,
   2027 as the expiration date for the iOS and Mac
-  [build 242](../../../docs/releases/1.0.7-242.md). Allow two weeks
+  [build 243](../../../docs/releases/1.0.7-243.md). Allow two weeks
   for distribution and Beta App Review by uploading a fresh build by
   March 2 if testers still use TestFlight.
 - **Signing material.** The Apple Distribution and Mac installer certificates,

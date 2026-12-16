@@ -5,6 +5,7 @@ import SwiftUI
 struct MobileStoreReviewDayPage: View {
   @Bindable var store: MobileStore
   let openEvent: (CalendarTimelineEvent) -> Void
+  @Environment(\.dynamicTypeSize) private var typeSize
   @FocusState private var focusedField: Field?
   @State private var requestedField: Field?
   @State private var writingHeight: CGFloat?
@@ -208,7 +209,7 @@ struct MobileStoreReviewDayPage: View {
       } label: {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           Text(MobileTodayCalmCopy.dateLine(logicalDay: store.selectedReviewDate), serifVoice: .pageSentence)
-          Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+          Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Color.primary.opacity(0.72))
         }
         .frame(minHeight: 44, alignment: .leading)
       }
@@ -371,29 +372,30 @@ struct MobileStoreReviewDayPage: View {
   private func journalEditor(_ reader: ScrollViewProxy) -> some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       HStack {
-        Label(Copy.noteLabel, systemImage: "pencil.line")
-          .font(LorvexDesign.Typography.sectionHeader)
-          .accessibilityAddTraits(.isHeader)
-          .layoutPriority(1)
-        Spacer(minLength: LorvexDesign.Spacing.s)
-        if let entry = store.dailyReview, entry.date == store.selectedReviewDate,
-          entry.hasJournalContent, store.dailyReviewDraftMatchesLoaded
-        {
-          // A save must not push the editor down while the person is typing.
-          let saved = String(localized: "reviews.daily.saved", defaultValue: "Saved",
-            table: "Localizable", bundle: MobileL10n.bundle)
-          ViewThatFits(in: .horizontal) {
-            Label(saved, systemImage: "checkmark").fixedSize()
-            Image(systemName: "checkmark")
-          }
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(Color.primary.opacity(0.72))
-          .frame(minWidth: 28, minHeight: 28)
-          .accessibilityElement(children: .ignore)
-          .accessibilityAddTraits(.isStaticText)
-          .accessibilityLabel(saved)
-          .accessibilityIdentifier("review.daily.saved")
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          if !typeSize.isAccessibilitySize { Image(systemName: "pencil.line").accessibilityHidden(true) }
+          Text(Copy.noteLabel).fixedSize(horizontal: false, vertical: true)
         }
+        .font(LorvexDesign.Typography.sectionHeader)
+        .accessibilityAddTraits(.isHeader)
+        .layoutPriority(1)
+        Spacer(minLength: LorvexDesign.Spacing.s)
+        // Reserve the same space during edits, including at accessibility sizes.
+        let isSaved = store.dailyReview.map {
+          $0.date == store.selectedReviewDate && $0.hasJournalContent && store.dailyReviewDraftMatchesLoaded
+        } ?? false
+        let saved = String(localized: "reviews.daily.saved", defaultValue: "Saved",
+          table: "Localizable", bundle: MobileL10n.bundle)
+        HStack(spacing: LorvexDesign.Spacing.xs) {
+          if !typeSize.isAccessibilitySize { Image(systemName: "checkmark").accessibilityHidden(true) }
+          Text(saved)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("review.daily.saved")
+        }
+        .font(LorvexDesign.Typography.tertiaryText)
+        .foregroundStyle(Color.primary.opacity(0.72))
+        .opacity(isSaved ? 1 : 0)
+        .accessibilityHidden(!isSaved)
       }
       .frame(minHeight: 28)
       note(

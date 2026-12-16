@@ -1985,3 +1985,24 @@ when there is too little room for all its lines.
 
 The long-note test in ReviewRatingTests saves the full-screen captures
 as XCTest attachments. Inspect the cursor as well as the field bounds.
+
+### 2026-12-15 · Reading a saved entry on iPhone
+
+Keep the save confirmation in the note heading. Reserve its space while
+the draft changes and hide it from VoiceOver until the write matches the
+selected day. At accessibility sizes, give the space used by the pencil
+and checkmark to the two words. On iPhone Air, the first pass let the
+final letter of Saved wrap by itself at the largest text size. The second
+keeps Note and Saved on one line without reducing the text size.
+
+The calendar disclosure belongs with the day's other sections. Keep its
+name in the primary text color and group the number with the chevron.
+The number previously inherited a faint secondary tint from the control.
+On the same sample entry, the luminance range across the digit and its
+background went from about 1.6 to 7.0 in light appearance and 3.0 to 9.4
+in dark appearance. These are screenshot samples of that digit only.
+
+Use `ReviewCalendarTests` to open the agenda, inspect an event and move
+between days. In `ReviewRatingTests.testSaveChangeAndClearJournalRatings`,
+check that the confirmation grows with the text, stays above the editor
+and leaves the writing line in place when the keyboard is open.

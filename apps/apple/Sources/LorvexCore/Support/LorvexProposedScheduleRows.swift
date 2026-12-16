@@ -1,5 +1,38 @@
 import SwiftUI
 
+/// Keep the choice alongside the resulting time slots, only when it
+/// changes the plan. Switching previews never writes the schedule.
+public struct ScheduleTimeProtection: View {
+  private let proposal: DayTimesProposal
+  private let change: @MainActor @Sendable (Bool) -> Void
+
+  public init(_ proposal: DayTimesProposal, change: @escaping @MainActor @Sendable (Bool) -> Void) {
+    self.proposal = proposal
+    self.change = change
+  }
+
+  public var body: some View {
+    if proposal.canCompareKeepingTimes {
+      Toggle(isOn: Binding(get: { proposal.keepsScheduledTimes }, set: change)) {
+        Text(String(
+          localized: "schedule.keep_times", defaultValue: "Keep upcoming times",
+          table: "Localizable", bundle: CoreL10n.bundle))
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .toggleStyle(.switch)
+      #if os(macOS)
+      .controlSize(.small)
+      .frame(minHeight: 30)
+      #else
+      .frame(minHeight: 48)
+      #endif
+      .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
+      .accessibilityIdentifier("today.suggestion.keepTimes")
+    }
+  }
+}
+
 /// Suggested times drawn in the day timeline's columns, so a suggestion lines
 /// up with the day beneath it: each row is a start time, a marker, a title, and
 /// a length (``LorvexTimelineRow``). The placed tasks and the calendar events

@@ -396,6 +396,86 @@ struct DayScheduleCommitTests {
     #expect(try await preview.loadTask(id: second.id).plannedTime == second.time)
   }
 
+  @Test("Mac and mobile fill gaps before offering to move personal time", arguments: [false, true])
+  func keepAppointmentsByDefault(mobile: Bool) async throws {
+    let core = try makeInMemoryCore()
+    let day = try #require(try await core.loadToday().logicalDay)
+    let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+    let fixed = try await core.createTask(.init(
+      title: "Review with team", estimatedMinutes: 15, plannedDate: today, plannedTime: 900..<960))
+    let flexible = try await core.createTask(.init(title: "Read", estimatedMinutes: 30, plannedDate: today))
+    let mac = AppStore(core: core)
+    let phone = MobileStore(core: core, todayString: { day })
+    if mobile { await phone.suggestDayTimes() } else { await mac.suggestDayTimes() }
+    var draft = try #require(mobile ? phone.proposedDayTimes : mac.proposedDayTimes)
+    #expect(draft.keepsScheduledTimes && draft.canCompareKeepingTimes)
+    #expect(draft.placements.first { $0.id == fixed.id }?.time == 900..<960)
+    let read = try #require(draft.placements.first { $0.id == flexible.id })
+    #expect(!read.time.overlaps(900..<960))
+    let original = draft
+    draft.keepScheduledTimes(false)
+    #expect(draft.placements.first { $0.id == fixed.id }?.time != 900..<960)
+    #expect(try await core.loadTask(id: flexible.id).plannedTime == nil)
+    draft.keepScheduledTimes(true)
+    #expect(draft == original)
+    if mobile { await phone.useSuggestedDayTimes() } else { await mac.acceptSuggestedDayTimes(undoManager: nil) }
+    #expect(try await core.loadTask(id: fixed.id).plannedTime == 900..<960)
+    #expect(try await core.loadTask(id: flexible.id).plannedTime == read.time)
+  }
+
+  @Test("The morning catch-up uses a gap between saved blocks and never pins a missed task")
+  func keepUpcomingButReplanMissedTasks() async throws {
+    let core = try makeInMemoryCore() // 08:00
+    let date = try #require(try await core.loadToday().logicalDay)
+    let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: date))
+    let missed = try await core.createTask(.init(
+      title: "Notes", estimatedMinutes: 20, plannedDate: today, plannedTime: 420..<480))
+    func suggest() async throws -> DayTimesProposal {
+      try await core.proposeDayTimes(date: date, workingHoursStart: "08:00",
+        workingHoursEnd: "10:00", includeCalendarEvents: false)
+    }
+    let early = try await suggest()
+    #expect(!early.canCompareKeepingTimes)
+    let current = try await core.createTask(.init(title: "Class", plannedDate: today, plannedTime: 470..<500))
+    let reserved = try await core.createTask(.init(title: "Prep", plannedDate: today, plannedTime: 500..<515))
+    _ = try await core.delegateTask(id: reserved.id, request: nil)
+    let later = try await core.createTask(.init(title: "Meet", plannedDate: today, plannedTime: 535..<600))
+    var draft = try await suggest()
+    draft.keepScheduledTimes(true)
+    #expect(draft.hasSuggestedTimes && draft.keepsScheduledTimes)
+    #expect(draft.placements.map(\.id) == [current.id, reserved.id, missed.id, later.id])
+    #expect(draft.placements.map(\.time) == [470..<500, 500..<515, 515..<535, 535..<600])
+    let commit = try await core.commitDayTimes(.accept(draft))
+    let undo = try #require(commit.undo)
+    #expect(try await core.loadTask(id: missed.id).plannedTime == 515..<535)
+    _ = try await core.commitDayTimes(.restore(undo))
+    #expect(try await core.loadTask(id: missed.id).plannedTime == 420..<480)
+    #expect(try await core.loadTask(id: current.id).plannedTime == 470..<500)
+    #expect(try await core.loadTask(id: later.id).plannedTime == 535..<600)
+  }
+
+  @Test("A protected task spanning the entire window is context, never a change to accept")
+  func keepFullSchedule() async throws {
+    let core = try makeInMemoryCore()
+    let date = try #require(try await core.loadToday().logicalDay)
+    let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: date))
+    let fixed = try await core.createTask(.init(
+      title: "Afternoon class", estimatedMinutes: 15, plannedDate: today, plannedTime: 780..<960))
+    let separate = try await core.createTask(.init(title: "Read", estimatedMinutes: 30, plannedDate: today))
+    var draft = try await core.proposeDayTimes(date: date, workingHoursStart: "14:00",
+      workingHoursEnd: "15:00", includeCalendarEvents: false)
+    #expect(!draft.keepsScheduledTimes)
+    draft.keepScheduledTimes(true)
+    #expect(draft.placements.map(\.id) == [fixed.id])
+    #expect(draft.placements.first?.time == 780..<960)
+    #expect(draft.unscheduled.map(\.id) == [separate.id])
+    #expect(draft.placesNothing && !draft.hasSuggestedTimes && draft.losingTimes.isEmpty)
+    #expect(try await core.commitDayTimes(.accept(draft)).undo == nil)
+    draft.resolveRemainder()
+    draft.keepScheduledTimes(false)
+    #expect(!draft.canCompareKeepingTimes && draft.keepsScheduledTimes && draft.unscheduled.isEmpty)
+  }
+
   @Test("Clear Times and Undo respect the handoff at the moment of each edit")
   func personalScheduleClearing() async throws {
     let core = try await makeSeededInMemoryCore()

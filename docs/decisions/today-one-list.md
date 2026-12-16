@@ -146,6 +146,13 @@ hold it, so a short task can use a gap before a meeting that a longer task
 ahead of it did not fit. A timed task already under way keeps its place, a
 task without an estimate takes 30 minutes, a ten-minute break follows a task
 when it fits, and work whose time passed unfinished is placed again from now.
+When the day has both work to fit in and personal blocks still in progress
+or ahead, Today tries filling gaps around the full saved ranges first.
+Only show Keep upcoming times if the same snapshot yields a different
+flexible draft. A switch compares drafts locally. Resolving overflow ends
+the comparison so that tasks left out of a move cannot reappear in the
+other draft. A day with only timed tasks still supports replanning.
+
 The preview shows saved blocks with a clock and proposed changes with a
 dashed circle and emphasized time. A moved block includes its old range.
 If accepting would remove a time from an unplaced task, the preview names

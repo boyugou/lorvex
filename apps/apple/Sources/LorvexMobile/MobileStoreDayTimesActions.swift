@@ -25,7 +25,8 @@ extension MobileStore {
       await adoptToday(today)
       guard isCurrent() else { return }
       let date = logicalTodayString
-      let proposal = try await core.proposeDayTimes(date: date)
+      var proposal = try await core.proposeDayTimes(date: date)
+      proposal.keepScheduledTimes(true)
       guard isCurrent(), date == logicalTodayString else { return }
       if undoOffer?.isSchedule == true { dismissUndoOffer() }
       proposedDayTimes = proposal
@@ -76,7 +77,7 @@ extension MobileStore {
     if !proposal.hasSuggestedTimes || logicalTodayString != proposal.date {
       clearDayTimesProposal()
     } else {
-      proposedDayTimes?.unscheduled = []
+      proposedDayTimes?.resolveRemainder()
     }
   }
 

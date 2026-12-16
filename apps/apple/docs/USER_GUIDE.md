@@ -3412,6 +3412,13 @@ Meetings that already ended are left out. A task you are in the middle of
 keeps its place. Lorvex uses your day hours in Settings (09:00–18:00 after
 Mac setup, 08:00–23:00 when none are set).
 
+When you have both scheduled work and tasks to fit in, Today first looks
+for gaps around your existing times. For example, a 3–4 PM task keeps the
+full hour even if its estimate is only 20 minutes. An unfinished task whose
+time has passed can get a new slot. If rearranging the day would give a
+different result, turn off **Keep upcoming times** to compare. Switching
+previews saves nothing. Shortcuts and AI clients still use the flexible plan.
+
 **With assistant** means the task stays on your list while the assistant
 works on it. If you reserved a time, Lorvex keeps it and plans around it.
 Without a time, the task adds no work to your day and stays out of the

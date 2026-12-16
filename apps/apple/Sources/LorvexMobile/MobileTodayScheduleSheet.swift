@@ -318,6 +318,11 @@ struct MobileTodaySuggestedTimesRows: View {
   @State private var showsRemainder = false
 
   var body: some View {
+    ScheduleTimeProtection(proposal) { keep in
+      guard store.proposedDayTimes == proposal else { return }
+      store.proposedDayTimes?.keepScheduledTimes(keep)
+    }
+    .disabled(store.isSavingDayTimes)
     ScheduleTimeRemovals(proposal, label: MobileTodayCalmCopy.clearTimes)
     if !proposal.unscheduled.isEmpty {
       Group {

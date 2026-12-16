@@ -36,6 +36,10 @@ struct MobileSuggestionReview: View {
   @State private var busy = false
   @State private var leave: Leave?
   @State private var failure: String?
+  @State private var reminderCheck = Date()
+  private var reminders: SuggestionReminderReview {
+    SuggestionReminderReview(draft?.reminders ?? [], now: reminderCheck)
+  }
 
   init(store: MobileStore, card: TaskSuggestion, session: Binding<MobileSuggestionSession>) {
     _session = session
@@ -138,6 +142,9 @@ struct MobileSuggestionReview: View {
     #else
       .mobileSystemContentMargins()
     #endif
+    .task(id: draft?.reminders) {
+      await SuggestionReminderReview.observe(draft?.reminders ?? []) { reminderCheck = $0 }
+    }
     .lineLimit(nil)
     .interactiveDismissDisabled(busy || edits != nil)
     .alert(
@@ -192,7 +199,8 @@ struct MobileSuggestionReview: View {
           let binding = Binding(get: { selected.id == revision ? draft ?? displayed : displayed },
             set: { if selected.id == revision && editable && !busy { draft = $0 } })
           MobileSuggestionFields(proposal: binding, card: selected, lists: store.lists?.lists ?? [],
-            timeZone: store.logicalTimeZone, logicalDay: store.logicalTodayString, readOnly: !editable)
+            timeZone: store.logicalTimeZone, logicalDay: store.logicalTodayString, readOnly: !editable,
+            reminders: reminders)
         } else if case .deadline(let change) = selected.action {
           MobileSuggestionDeadline(card: selected, change: change, lists: store.lists?.lists ?? [])
         }
@@ -294,7 +302,8 @@ struct MobileSuggestionReview: View {
       }
       .buttonStyle(.borderedProminent)
       .controlSize(.large)
-      .disabled(draft?.draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true)
+      .disabled(draft?.draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true
+        || !reminders.problems.isEmpty)
       .accessibilityIdentifier("suggestions.accept")
     }
     .fixedSize(horizontal: false, vertical: true)

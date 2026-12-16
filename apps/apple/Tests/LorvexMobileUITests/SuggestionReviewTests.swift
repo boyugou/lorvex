@@ -241,6 +241,49 @@ final class SuggestionReviewTests: XCTestCase {
   }
 
   @MainActor
+  func testAdjustReminderBeforeAddingSuggestion() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+      "Requires the dedicated empty suggestions fixture")
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
+      "-lorvexPreviewSuggestionReview", "-lorvexOpenURL", "lorvex://tab/tasks",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let accept = app.buttons["suggestions.accept"].firstMatch
+    XCTAssertTrue(accept.waitForExistence(timeout: 30))
+    let reminder = app.buttons["suggestions.reminder"].firstMatch
+    for _ in 0..<3 where !reminder.isHittable { app.swipeUp() }
+    capture("Offered reminder")
+    XCTAssertTrue(reminder.isHittable)
+    let before = reminder.value as? String
+    reminder.tap()
+    let picker = app.datePickers.firstMatch
+    XCTAssertTrue(picker.waitForExistence(timeout: 5))
+    capture("Edit reminder")
+    let day = picker.buttons.matching(NSPredicate(format: "label CONTAINS 'January 5'")).firstMatch
+    XCTAssertTrue(day.waitForExistence(timeout: 4))
+    day.tap()
+    app.buttons["Done"].firstMatch.tap()
+    XCTAssertTrue(picker.waitForNonExistence(timeout: 5))
+    XCTAssertNotEqual(reminder.value as? String, before)
+    XCTAssertTrue((reminder.value as? String)?.contains("Jan 5") == true)
+    capture("Adjusted reminder")
+    accept.tap()
+    let saved = app.buttons["suggestions.saved"].firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 8))
+    saved.tap()
+    XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
+    app.swipeUp()
+    capture("Saved reminder")
+    let stored = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label CONTAINS 'Jan 5' OR label CONTAINS 'January 5'")).firstMatch
+    XCTAssertTrue(stored.waitForExistence(timeout: 5))
+  }
+
+  @MainActor
   func testOpeningAnAcceptedSuggestionProtectsTheNextEdit() throws {
     try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")

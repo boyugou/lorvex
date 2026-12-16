@@ -24,6 +24,7 @@ struct MobileSuggestionFields: View {
   let timeZone: TimeZone
   let logicalDay: String
   var readOnly = false
+  let reminders: SuggestionReminderReview
   @State private var editingTime = false
 
   var body: some View {
@@ -78,6 +79,7 @@ struct MobileSuggestionFields: View {
         date(.due, $proposal.draft.dueDate)
       }
       plan
+      reminderRows
       date(.hideUntil, $proposal.draft.availableFrom)
       if let minutes = proposal.draft.estimatedMinutes {
         LabeledContent { Text(LorvexDurationFormat.minutes(minutes)) } label: { field(.estimate) }
@@ -103,16 +105,6 @@ struct MobileSuggestionFields: View {
           .id(card.id)
       }
     }
-    if !proposal.reminders.isEmpty {
-      Section(Copy.reminders) {
-        ForEach(proposal.reminders, id: \.self) { instant in
-          removable(LorvexDateFormatters.dayAndClockTime(instant, timeZone: timeZone)) {
-            proposal.reminders.removeAll { $0 == instant }
-          }
-          .foregroundStyle(instant <= Date() ? LorvexDesign.Palette.overdue : Color.primary)
-        }
-      }
-    }
     if let tags = proposal.draft.tags, !tags.isEmpty {
       Section(Property.label(.tags)) {
         ForEach(tags, id: \.self) { tag in
@@ -134,6 +126,42 @@ struct MobileSuggestionFields: View {
       Section(Copy.notes) {
         if readOnly { Text(verbatim: proposal.draft.notes).textSelection(.enabled) }
         else { TextField(Copy.notes, text: $proposal.draft.notes, axis: .vertical) }
+      }
+    }
+  }
+
+  @ViewBuilder private var reminderRows: some View {
+    ForEach(Array(proposal.reminders.enumerated()), id: \.offset) { index, time in
+      let label = LorvexDateFormatters.dayAndClockTime(time, timeZone: timeZone)
+      if readOnly {
+        Label(label, systemImage: "bell")
+      } else {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          Label {
+            HStack(spacing: LorvexDesign.Spacing.xs) {
+              MobileDateTimeField(Property.reminder, selection: Binding(
+                get: { time },
+                set: { selected in
+                  guard proposal.reminders.indices.contains(index) else { return }
+                  proposal.reminders[index] = selected
+                }), displayedComponents: [.date, .hourAndMinute], inlineValue: true, showsTitle: false)
+                .environment(\.timeZone, timeZone)
+                .accessibilityIdentifier("suggestions.reminder")
+              remove(label) { proposal.reminders.remove(at: index) }
+            }
+          } icon: {
+            Image(systemName: "bell")
+          }
+          if let problem = reminders.problems[index] {
+            Label {
+              Text(problem.message)
+            } icon: {
+              Image(systemName: "exclamationmark.circle").foregroundStyle(LorvexDesign.Palette.overdue)
+            }
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+          }
+        }
       }
     }
   }

@@ -230,6 +230,10 @@ struct TaskSuggestionRow: View {
   @Binding var comparison: TaskSuggestionMatch?
   let decide: (TaskSuggestionDecision) -> Void
   @FocusState private var writingTitle: Bool
+  @State private var reminderCheck = Date()
+  private var reminders: SuggestionReminderReview {
+    SuggestionReminderReview(value.reminders, now: reminderCheck)
+  }
   private var value: TaskProposal { edit ?? original }
   private var editedProposal: Binding<TaskProposal> {
     Binding(get: { value }, set: { edit = $0 })
@@ -308,7 +312,8 @@ struct TaskSuggestionRow: View {
       }
       .font(LorvexDesign.Typography.secondaryText)
       if edit != nil {
-        TaskSuggestionEditor(proposal: editedProposal, original: original, card: card, lists: lists, zone: zone)
+        TaskSuggestionEditor(proposal: editedProposal, original: original, card: card, lists: lists, zone: zone,
+                             reminders: reminders)
         if let existing { comparisonRow(existing) }
         HStack {
           if existing != nil {
@@ -321,7 +326,7 @@ struct TaskSuggestionRow: View {
             .buttonStyle(WorkspaceToolbarButtonStyle())
           addButton
             .disabled(task.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || listName == nil
-              || value.reminders.contains { $0 <= Date() })
+              || !reminders.problems.isEmpty)
         }
       } else {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
@@ -336,7 +341,7 @@ struct TaskSuggestionRow: View {
         ForEach(value.reminders.indices, id: \.self) { i in
           let date = value.reminders[i]
           Label(LorvexDateFormatters.dayAndClockTime(date, timeZone: zone), systemImage: "bell")
-            .foregroundStyle(date <= Date() ? LorvexDesign.Palette.warning : .secondary)
+            .foregroundStyle(reminders.problems[i] != nil ? LorvexDesign.Palette.warning : .secondary)
         }
         if !value.checklist.isEmpty {
           HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
@@ -350,7 +355,7 @@ struct TaskSuggestionRow: View {
           .foregroundStyle(.secondary)
         }
         if let prior {
-          SuggestionRevisionDecision(changes: prior, lists: lists) { edit = $0 }
+          SuggestionRevisionDecision(changes: prior, lists: lists, zone: zone) { edit = $0 }
         } else if let existing {
           comparisonRow(existing)
           HStack {
@@ -362,6 +367,9 @@ struct TaskSuggestionRow: View {
           }
         }
       }
+    }
+    .task(id: value.reminders) {
+      await SuggestionReminderReview.observe(value.reminders) { reminderCheck = $0 }
     }
     .onChange(of: edit) { comparison = nil }
     .font(LorvexDesign.Typography.secondaryText)

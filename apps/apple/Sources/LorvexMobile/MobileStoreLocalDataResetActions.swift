@@ -107,7 +107,7 @@ extension MobileStore {
     await cloudSyncController?.forgetCachedRecordState()
     MobileSetupPreferences(defaults: defaults).resetToDefaults()
     calendarDuplicateGrouping = .strict
-    clearSelectionsForLocalDataReset()
+    clearNavigationForLocalDataReset()
     _ = await refresh()
     return nil
   }
@@ -121,10 +121,31 @@ extension MobileStore {
       await habitReminderScheduler.replaceScheduledHabitReminders(for: [])
   }
 
-  /// Forget what the UI had open. The refresh that follows reloads every surface
-  /// from the empty store, but a retained id would otherwise keep a detail view
-  /// pointed at a row that no longer exists.
-  private func clearSelectionsForLocalDataReset() {
+  /// A successful device erase invalidates all tabs, including the hidden ones.
+  /// Capture receipts carry task titles even after their rows have gone.
+  private func clearNavigationForLocalDataReset() {
+    selectedTab = .today
+    routePath = []
+    tasksRoutePath = []
+    calendarRoutePath = []
+    reviewRoutePath = []
+    calendarPendingDayKey = nil
+    isPresentingCapture = false
+    captureDraft = MobileCaptureDraft()
+    closingCaptureDraft = nil
+    captureReceipt = nil
+    memoryKeyDraft = ""
+    memoryContentDraft = ""
+    listDraft = MobileListDraft()
+    habitDraft = MobileHabitDraft()
+    calendarDraft = MobileCalendarDraft(now: now)
+    reviewDraftLoadToken &+= 1
+    reviewDraftDate = nil
+    selectedReviewDate = logicalTodayString
+    editingPastReviewDate = nil
+    focusedJournalDate = nil
+    dailyReview = nil
+    dailyReviewDraft = MobileDailyReviewDraft()
     selectedTaskID = nil
     selectedHabitID = nil
     selectedMemoryKey = nil

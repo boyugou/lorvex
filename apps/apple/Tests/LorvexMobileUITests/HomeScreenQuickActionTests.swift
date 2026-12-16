@@ -47,3 +47,28 @@ final class HomeScreenQuickActionTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 10))
   }
 }
+
+final class TabContinuityTests: XCTestCase {
+  @MainActor
+  func testCalendarLinkKeepsTheOpenTasksList() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://list/inbox",
+      "-lorvexOpenURLLater", "lorvex://open/calendar?day=2027-03-08",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let inbox = app.navigationBars["Inbox"]
+    XCTAssertTrue(app.buttons["mobileCalendar.toolbarCreate"].firstMatch.waitForExistence(timeout: 15))
+    let tasks = app.buttons["Tasks"].firstMatch
+    XCTAssertTrue(tasks.waitForExistence(timeout: 5))
+    tasks.tap()
+    let returned = inbox.waitForExistence(timeout: 5)
+    let image = XCTAttachment(screenshot: app.screenshot())
+    image.lifetime = .keepAlways
+    image.name = "Back in Tasks"
+    add(image)
+    XCTAssertTrue(returned)
+  }
+}

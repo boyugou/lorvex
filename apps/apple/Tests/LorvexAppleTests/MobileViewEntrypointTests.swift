@@ -273,9 +273,12 @@ func mobileNameAndTitleFieldsWrapInsteadOfTruncating() throws {
     ("MobileListSheetHeader", 2),
     ("MobileHabitSheetHeader", 2),
     ("MobileTaskEditSheet", 1),
-    ("MobileStoreCreateCalendarEventSheet", 2),
-    ("MobileStoreEditCalendarEventSheet", 2),
+    ("MobileCalendarEventFields", 2),
   ]
+  for sheet in ["MobileStoreCreateCalendarEventSheet", "MobileStoreEditCalendarEventSheet"] {
+    let source = try mobileSourceFile("Sources/LorvexMobile/\(sheet).swift")
+    #expect(source.contains("MobileCalendarEventFields("), "\(sheet) uses the wrapping event fields")
+  }
   for (name, count) in expectedAxes {
     let source = try mobileSourceFile("Sources/LorvexMobile/\(name).swift")
     let axes = source.components(separatedBy: "axis: .vertical").count - 1

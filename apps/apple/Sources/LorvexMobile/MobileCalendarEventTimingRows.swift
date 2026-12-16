@@ -11,10 +11,12 @@ import SwiftUI
 /// A timed event may instead have no end; add/clear controls keep that choice
 /// explicit without showing the proposed picker value as an actual end.
 struct MobileCalendarEventTimingRows: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Binding var timing: CalendarEventTiming
   /// The form's accessibility identifier prefix, such as
   /// `mobileEditCalendarEvent`.
   let idPrefix: String
+  let event: CalendarTimelineEvent?
 
   var body: some View {
     Toggle(
@@ -30,37 +32,22 @@ struct MobileCalendarEventTimingRows: View {
       selection: Binding(
         get: { timing.start },
         set: { timing.allDay ? timing.setStartDay($0) : timing.moveStart(to: $0) }),
-      displayedComponents: components
+      displayedComponents: components, inlineValue: true
     )
     .environment(\.timeZone, timing.calendar.timeZone)
     .accessibilityIdentifier("\(idPrefix).start")
     if timing.allDay || timing.hasEndTime {
-      HStack(spacing: LorvexDesign.Spacing.xs) {
-        MobileDateTimeField(
-          String(
-            localized: "calendar.field.end", defaultValue: "End", table: "Localizable",
-            bundle: MobileL10n.bundle),
-          selection: Binding(
-            get: { timing.end },
-            set: { timing.allDay ? timing.setEndDay($0) : timing.setEnd($0) }),
-          displayedComponents: components
-        )
-        .environment(\.timeZone, timing.calendar.timeZone)
-        .accessibilityIdentifier("\(idPrefix).end")
-        if !timing.allDay {
-          Button {
-            lorvexAnimated { timing.removeEndTime() }
-          } label: {
-            Image(systemName: "xmark.circle.fill")
-              .foregroundStyle(Color.secondary)
-              .frame(minWidth: 44, minHeight: 44)
-              .contentShape(Rectangle())
-          }
-          .buttonStyle(.borderless)
-          .accessibilityLabel(CalendarEventEditorCopy.removeEndTime)
-          .accessibilityIdentifier("\(idPrefix).removeEndTime")
-        }
-      }
+      MobileDateTimeField(
+        String(
+          localized: "calendar.field.end", defaultValue: "End", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        selection: Binding(
+          get: { timing.end },
+          set: { timing.allDay ? timing.setEndDay($0) : timing.setEnd($0) }),
+        displayedComponents: components, inlineValue: true
+      )
+      .environment(\.timeZone, timing.calendar.timeZone)
+      .accessibilityIdentifier("\(idPrefix).end")
     } else {
       Button(CalendarEventEditorCopy.addEndTime) {
         lorvexAnimated { timing.addEndTime() }
@@ -80,12 +67,16 @@ struct MobileCalendarEventTimingRows: View {
       .accessibilityIdentifier("\(idPrefix).timesInvalid")
     }
     if !timing.allDay {
-      LabeledContent(
-        String(localized: "settings.time_zone", defaultValue: "Time Zone",
-          table: "Localizable", bundle: MobileL10n.bundle),
-        value: timing.timeZoneSummary
-      )
-      .accessibilityIdentifier("\(idPrefix).timeZone")
+      let stacked = typeSize.isAccessibilitySize
+      let layout = stacked
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xs))
+        : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
+      layout {
+        if timing.hasEndTime { lengthMenu.layoutPriority(1) }
+        if !stacked && timing.hasEndTime { Spacer(minLength: 0) }
+        zone.multilineTextAlignment(stacked || !timing.hasEndTime ? .leading : .trailing)
+      }
+      .fixedSize(horizontal: false, vertical: true)
       if let note = timing.clockOffsetNote {
         Text(note)
           .font(LorvexDesign.Typography.secondaryText)
@@ -94,6 +85,54 @@ struct MobileCalendarEventTimingRows: View {
           .accessibilityIdentifier("\(idPrefix).clockOffsets")
       }
     }
+  }
+
+  private var zone: some View {
+    Text(timing.timeZoneSummary)
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
+      .accessibilityLabel(MobileCalendarEventCopy.timeZone)
+      .accessibilityValue(timing.timeZoneSummary)
+      .accessibilityIdentifier("\(idPrefix).timeZone")
+  }
+
+  private var lengthMenu: some View {
+    let length = timing.elapsedMinutes
+    let label = String(
+      localized: "task_detail.add.length", defaultValue: "How long", table: "Localizable",
+      bundle: MobileL10n.bundle)
+    return Menu {
+      ForEach([15, 30, 45, 60, 90, 120], id: \.self) { minutes in
+        if let adjusted = timing.withElapsedMinutes(minutes, storingFor: event) {
+          Button {
+            lorvexAnimated { timing = adjusted }
+          } label: {
+            let title = LorvexDurationFormat.hoursAndMinutes(minutes)
+            if length == minutes { Label(title, systemImage: "checkmark") }
+            else { Text(title) }
+          }
+          .accessibilityIdentifier("\(idPrefix).minutes.\(minutes)")
+        }
+      }
+      Divider()
+      Button(CalendarEventEditorCopy.removeEndTime, systemImage: "minus.circle") {
+        lorvexAnimated { timing.removeEndTime() }
+      }
+      .accessibilityIdentifier("\(idPrefix).removeEndTime")
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        Image(systemName: "timer")
+        Text(length.map { LorvexDurationFormat.hoursAndMinutes($0) } ?? label)
+        Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+      }
+      .font(.subheadline.weight(.medium))
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.borderless)
+    .accessibilityLabel(label)
+    .accessibilityValue(length.map { LorvexDurationFormat.hoursAndMinutes($0, style: .spoken) } ?? "")
+    .accessibilityIdentifier("\(idPrefix).duration")
   }
 
   /// A timed event picks a day and a clock time; an all-day event a day only.

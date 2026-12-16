@@ -50,10 +50,14 @@ extension LorvexSampleText {
       "ரத்துசெய்யப்பட்டது; மேசையில் லேப்டாப் திரையையே பயன்படுத்துவார்.",
     "Renew the car registration": "காரின் பதிவைப் புதுப்பித்தல்",
     "Reply to Maya about the catering quote": "கேட்டரிங் விலைப்புள்ளி பற்றி மாயாவுக்குப் பதிலளித்தல்",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "விலைப்புள்ளியை ஏற்று, வெள்ளிக்கிழமைக்குள் உணவுப் பட்டியலை உறுதிப்படுத்துமாறு மாயாவிடம் கேட்டு எழுதிய பதிலை வரைவுகளில் சேமித்துள்ளேன்.",
     "Review the Q3 budget draft": "மூன்றாம் காலாண்டு பட்ஜெட் வரைவை மதிப்பாய்வு செய்தல்",
     "Outline the board deck": "இயக்குநர் குழு விளக்கக்காட்சியின் வரைவுரையைத் தயாரித்தல்",
     "Draft the hiring plan": "ஆட்சேர்ப்புத் திட்டத்தை வரைதல்",
     "Reply to the investor update email": "முதலீட்டாளர் புதுப்பிப்பு மின்னஞ்சலுக்குப் பதிலளித்தல்",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "இந்தக் காலாண்டின் புள்ளிவிவரங்களுடன் பதிலை வரைவுகளில் சேமித்துள்ளேன். சரிபார்த்து அனுப்பலாம்.",
     "Review the Q3 planning doc": "மூன்றாம் காலாண்டு திட்டமிடல் ஆவணத்தை மதிப்பாய்வு செய்தல்",
     "Refactor the sync layer": "ஒத்திசைவு லேயரை ரீஃபேக்டர் செய்தல்",
     "Buy groceries for the week": "இந்த வாரத்துக்கான மளிகைப் பொருட்களை வாங்குதல்",

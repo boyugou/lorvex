@@ -50,10 +50,14 @@ extension LorvexSampleText {
       "Dibatalkan kerana cukup menggunakan skrin komputer riba di meja.",
     "Renew the car registration": "Perbaharui cukai jalan kereta",
     "Reply to Maya about the catering quote": "Balas Aisyah tentang sebut harga katering",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Saya simpan balasan dalam Draf. Dalam balasan itu, saya menerima sebut harga dan meminta Aisyah mengesahkan menu selewat-lewatnya hari Jumaat.",
     "Review the Q3 budget draft": "Semak draf bajet Q3",
     "Outline the board deck": "Sediakan kerangka pembentangan untuk lembaga pengarah",
     "Draft the hiring plan": "Susun rancangan pengambilan pekerja",
     "Reply to the investor update email": "Balas e-mel kemas kini untuk pelabur",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Balasan dengan angka suku tahun ini sudah disimpan dalam Draf. Anda boleh menyemak dan menghantarnya.",
     "Review the Q3 planning doc": "Semak dokumen perancangan Q3",
     "Refactor the sync layer": "Refaktor lapisan penyelarasan",
     "Buy groceries for the week": "Beli barangan runcit untuk seminggu",

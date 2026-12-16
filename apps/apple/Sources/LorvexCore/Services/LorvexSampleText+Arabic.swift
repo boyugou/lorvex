@@ -48,10 +48,14 @@ extension LorvexSampleText {
       "تم إلغاء الطلب لأن شاشة اللابتوب على المكتب تكفي.",
     "Renew the car registration": "تجديد ترخيص السيارة",
     "Reply to Maya about the catering quote": "الرد على مريم بشأن عرض سعر تقديم الطعام",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "حفظت الرد في المسودات. وافقت فيه على عرض السعر وطلبت من مريم تأكيد قائمة الطعام بحلول يوم الجمعة.",
     "Review the Q3 budget draft": "مراجعة مسودة ميزانية الربع الثالث",
     "Outline the board deck": "وضع هيكل العرض التقديمي لمجلس الإدارة",
     "Draft the hiring plan": "إعداد خطة التوظيف",
     "Reply to the investor update email": "الرد على رسالة تحديث المستثمرين",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "أدرجت أرقام هذا الربع في الرد وحفظته في المسودات. يمكنك مراجعته وإرساله.",
     "Review the Q3 planning doc": "مراجعة مستند تخطيط الربع الثالث",
     "Refactor the sync layer": "إعادة هيكلة طبقة المزامنة",
     "Buy groceries for the week": "شراء مواد البقالة للأسبوع",

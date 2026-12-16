@@ -43,10 +43,14 @@ extension LorvexSampleText {
     "Dropped in favour of using the laptop display on the desk.": "不买了，直接用桌上的笔记本屏幕。",
     "Renew the car registration": "办理车辆年检",
     "Reply to Maya about the catering quote": "回复周敏的餐饮报价",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "回信已存入草稿箱。信里接受了报价，并请周敏最晚在周五确认菜单。",
     "Review the Q3 budget draft": "审阅第三季度预算草案",
     "Outline the board deck": "列出董事会汇报提纲",
     "Draft the hiring plan": "起草招聘计划",
     "Reply to the investor update email": "回复投资人的进展邮件",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "已把本季度的数据写进回信，放在草稿箱里了。你可以核对后再发送。",
     "Review the Q3 planning doc": "审阅第三季度规划文档",
     "Refactor the sync layer": "重构同步层",
     "Buy groceries for the week": "采购这周的食材",

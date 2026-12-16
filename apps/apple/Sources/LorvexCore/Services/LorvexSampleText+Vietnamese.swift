@@ -49,10 +49,14 @@ extension LorvexSampleText {
       "Bỏ vì dùng màn hình laptop trên bàn là đủ.",
     "Renew the car registration": "Đi đăng kiểm xe ô tô",
     "Reply to Maya about the catering quote": "Trả lời Lan về báo giá dịch vụ ăn uống",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Tôi đã lưu thư trả lời vào mục Thư nháp. Trong thư, tôi đồng ý với báo giá và nhờ Lan xác nhận thực đơn chậm nhất vào thứ Sáu.",
     "Review the Q3 budget draft": "Xem lại bản nháp ngân sách Q3",
     "Outline the board deck": "Phác thảo bài thuyết trình cho hội đồng quản trị",
     "Draft the hiring plan": "Soạn kế hoạch tuyển dụng",
     "Reply to the investor update email": "Trả lời email cập nhật cho nhà đầu tư",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Tôi đã lưu thư trả lời kèm số liệu quý này vào mục Thư nháp. Bạn có thể kiểm tra rồi gửi.",
     "Review the Q3 planning doc": "Xem lại tài liệu kế hoạch Q3",
     "Refactor the sync layer": "Tái cấu trúc lớp đồng bộ hóa",
     "Buy groceries for the week": "Mua đồ tạp hóa cho cả tuần",

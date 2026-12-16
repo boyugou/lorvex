@@ -64,6 +64,16 @@
       #expect(Set(LorvexSampleText.tables.keys) == shipped)
     }
 
+    @Test("Both sample replies have translations even when all tables omit the same key")
+    func sampleReplies() {
+      let source = LorvexSampleText.english
+      for (language, _) in Self.orderedTables {
+        let text = LorvexSampleText(language: language)
+        #expect(!text.cateringReply.isEmpty && text.cateringReply != source.cateringReply, "\(language) catering")
+        #expect(!text.investorReply.isEmpty && text.investorReply != source.investorReply, "\(language) investor")
+      }
+    }
+
     @Test("every table has exactly the keys of the Simplified Chinese table")
     func tablesShareOneKeySet() {
       let reference = Set(LorvexSampleText.simplifiedChinese.keys)
@@ -127,7 +137,9 @@
       let tasks = try await core.listTasks(
         status: "all", listID: nil, priority: nil, text: nil, limit: 200, offset: 0
       ).tasks
-      #expect(!tasks.isEmpty)
+      let catering = try #require(tasks.first { $0.title.contains("周敏") })
+      let returned = try await core.loadTask(id: catering.id)
+      #expect(returned.aiNotes?.contains("周敏") == true)
       for task in tasks {
         #expect(Self.isChinese(task.title), "task title: \(task.title)")
         for tag in task.tags {
@@ -136,8 +148,11 @@
         if !task.notes.isEmpty {
           #expect(Self.isChinese(task.notes), "task notes: \(task.notes)")
         }
-        let checklist = try await core.loadTask(id: task.id).checklistItems
-        for item in checklist {
+        let detail = try await core.loadTask(id: task.id)
+        if let reply = detail.aiNotes {
+          #expect(Self.isChinese(reply), "assistant notes: \(reply)")
+        }
+        for item in detail.checklistItems {
           #expect(Self.isChinese(item.text), "checklist item: \(item.text)")
         }
       }

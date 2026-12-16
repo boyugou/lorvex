@@ -51,10 +51,14 @@ extension LorvexSampleText {
       "రద్దు చేసారు; డెస్క్ మీద ల్యాప్‌టాప్ స్క్రీన్‌నే వాడతారు.",
     "Renew the car registration": "కారు రిజిస్ట్రేషన్ రెన్యూవల్",
     "Reply to Maya about the catering quote": "క్యాటరింగ్ కోట్ గురించి మాయకు రిప్లై ఇవ్వడం",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "కొటేషన్‌ను అంగీకరిస్తూ, శుక్రవారంలోగా మెనూను ఖరారు చేయమని మాయను కోరుతూ రాసిన జవాబును డ్రాఫ్ట్‌లలో సేవ్ చేశాను.",
     "Review the Q3 budget draft": "మూడో త్రైమాసిక బడ్జెట్ డ్రాఫ్ట్‌ను సమీక్షించడం",
     "Outline the board deck": "బోర్డ్ ప్రజెంటేషన్ రూపురేఖలు రాయడం",
     "Draft the hiring plan": "నియామక ప్రణాళిక డ్రాఫ్ట్ చేయడం",
     "Reply to the investor update email": "ఇన్వెస్టర్ అప్‌డేట్ ఇమెయిల్‌కు రిప్లై ఇవ్వడం",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "ఈ త్రైమాసిక గణాంకాలతో జవాబును డ్రాఫ్ట్‌లలో సేవ్ చేశాను. మీరు సరిచూసి పంపవచ్చు.",
     "Review the Q3 planning doc": "మూడో త్రైమాసిక ప్లానింగ్ డాక్యుమెంట్‌ను సమీక్షించడం",
     "Refactor the sync layer": "సింక్ లేయర్‌ను రీఫ్యాక్టర్ చేయడం",
     "Buy groceries for the week": "ఈ వారానికి కిరాణా సరుకులు కొనడం",

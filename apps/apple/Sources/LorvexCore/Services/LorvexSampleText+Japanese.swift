@@ -43,10 +43,14 @@ extension LorvexSampleText {
     "Dropped in favour of using the laptop display on the desk.": "見送り。デスクではノートPCの画面を使うことにした。",
     "Renew the car registration": "車検の手続き",
     "Reply to Maya about the catering quote": "美咲さんにケータリングの見積もりを返信",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "見積もりを了承し、金曜日までにメニューを確定してほしいと美咲さんに伝える返信を下書きに保存しました。",
     "Review the Q3 budget draft": "第3四半期の予算案をチェック",
     "Outline the board deck": "取締役会資料の構成を作成",
     "Draft the hiring plan": "採用計画のドラフトを作成",
     "Reply to the investor update email": "投資家向けアップデートのメールに返信",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "今四半期の数字を入れた返信を下書きに保存しました。内容を確認してから送信してください。",
     "Review the Q3 planning doc": "第3四半期の計画書をレビュー",
     "Refactor the sync layer": "同期レイヤーをリファクタリング",
     "Buy groceries for the week": "1週間分の食料品を買い出し",

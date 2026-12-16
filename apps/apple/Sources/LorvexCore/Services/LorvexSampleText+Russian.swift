@@ -48,10 +48,14 @@ extension LorvexSampleText {
       "Отменено: хватит экрана ноутбука на столе.",
     "Renew the car registration": "Пройти техосмотр",
     "Reply to Maya about the catering quote": "Ответить Кате насчёт сметы на кейтеринг",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Ответ в черновиках. В нём согласие со сметой и просьба к Кате подтвердить меню до пятницы.",
     "Review the Q3 budget draft": "Проверить черновик бюджета на Q3",
     "Outline the board deck": "Набросать структуру презентации для совета директоров",
     "Draft the hiring plan": "Составить план найма",
     "Reply to the investor update email": "Ответить на письмо с обновлением для инвесторов",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Ответ с показателями за этот квартал в черновиках. Можно проверить его и отправить.",
     "Review the Q3 planning doc": "Просмотреть документ по планированию на Q3",
     "Refactor the sync layer": "Отрефакторить слой синхронизации",
     "Buy groceries for the week": "Купить продукты на неделю",

@@ -48,10 +48,14 @@ extension LorvexSampleText {
       "Odpuszczone: wystarczy ekran laptopa na biurku.",
     "Renew the car registration": "Zrobić przegląd techniczny auta",
     "Reply to Maya about the catering quote": "Odpisać Kasi w sprawie wyceny cateringu",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Odpowiedź jest w folderze Robocze. Zawiera akceptację wyceny i prośbę do Kasi o potwierdzenie menu do piątku.",
     "Review the Q3 budget draft": "Przejrzeć projekt budżetu na Q3",
     "Outline the board deck": "Rozpisać strukturę prezentacji dla zarządu",
     "Draft the hiring plan": "Opracować plan rekrutacji",
     "Reply to the investor update email": "Odpowiedzieć na e-mail z aktualizacją dla inwestorów",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Odpowiedź z wynikami za ten kwartał jest w folderze Robocze. Możesz ją sprawdzić i wysłać.",
     "Review the Q3 planning doc": "Przejrzeć dokument planistyczny na Q3",
     "Refactor the sync layer": "Zrefaktoryzować warstwę synchronizacji",
     "Buy groceries for the week": "Zrobić zakupy na cały tydzień",

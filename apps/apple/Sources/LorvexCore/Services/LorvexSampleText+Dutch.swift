@@ -48,10 +48,14 @@ extension LorvexSampleText {
       "Geschrapt ten gunste van het laptopscherm op het bureau.",
     "Renew the car registration": "APK voor de auto regelen",
     "Reply to Maya about the catering quote": "Sanne antwoorden over de offerte van de catering",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Het antwoord staat in Concepten. Ik heb de offerte geaccepteerd en Sanne gevraagd het menu uiterlijk vrijdag te bevestigen.",
     "Review the Q3 budget draft": "Conceptbudget voor Q3 nakijken",
     "Outline the board deck": "Presentatie voor het bestuur schetsen",
     "Draft the hiring plan": "Wervingsplan opstellen",
     "Reply to the investor update email": "De e-mail met de investeerdersupdate beantwoorden",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Het antwoord met de cijfers van dit kwartaal staat in Concepten. Je kunt het nakijken en versturen.",
     "Review the Q3 planning doc": "Q3-plan doornemen",
     "Refactor the sync layer": "Synclaag refactoren",
     "Buy groceries for the week": "Boodschappen voor de week doen",

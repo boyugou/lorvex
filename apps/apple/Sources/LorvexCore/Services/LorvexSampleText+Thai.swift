@@ -55,10 +55,14 @@ extension LorvexSampleText {
     "Renew the car registration": "ต่อทะเบียนรถยนต์",
     "Reply to Maya about the catering quote":
       "ตอบมายาเรื่องใบเสนอราคาอาหารจัดเลี้ยง",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "บันทึกคำตอบไว้ในฉบับร่างแล้ว เนื้อหาตอบรับใบเสนอราคาและขอให้มายายืนยันเมนูภายในวันศุกร์",
     "Review the Q3 budget draft": "ตรวจร่างงบประมาณไตรมาส 3",
     "Outline the board deck": "ร่างโครงสไลด์สำหรับคณะกรรมการ",
     "Draft the hiring plan": "ร่างแผนการรับสมัครพนักงาน",
     "Reply to the investor update email": "ตอบอีเมลอัปเดตนักลงทุน",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "บันทึกคำตอบพร้อมตัวเลขของไตรมาสนี้ไว้ในฉบับร่างแล้ว คุณตรวจทานแล้วส่งได้เลย",
     "Review the Q3 planning doc": "ตรวจเอกสารวางแผนไตรมาส 3",
     "Refactor the sync layer": "ปรับโครงสร้างเลเยอร์การเชื่อมข้อมูล",
     "Buy groceries for the week": "ซื้อของใช้และอาหารสำหรับสัปดาห์นี้",

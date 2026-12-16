@@ -55,10 +55,14 @@ extension LorvexSampleText {
     "Renew the car registration": "Ανανέωση ΚΤΕΟ αυτοκινήτου",
     "Reply to Maya about the catering quote":
       "Απάντηση στη Μάγια για την προσφορά του catering",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Η απάντηση είναι στα πρόχειρα. Δέχτηκα την προσφορά και ζήτησα από τη Μάγια να επιβεβαιώσει το μενού μέχρι την Παρασκευή.",
     "Review the Q3 budget draft": "Έλεγχος του προσχεδίου προϋπολογισμού για το Q3",
     "Outline the board deck": "Διάρθρωση της παρουσίασης για το διοικητικό συμβούλιο",
     "Draft the hiring plan": "Σύνταξη σχεδίου προσλήψεων",
     "Reply to the investor update email": "Απάντηση στο email ενημέρωσης επενδυτών",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Η απάντηση με τα στοιχεία του τριμήνου είναι στα πρόχειρα. Μπορείς να την ελέγξεις και να τη στείλεις.",
     "Review the Q3 planning doc": "Έλεγχος του εγγράφου σχεδιασμού για το Q3",
     "Refactor the sync layer": "Αναδόμηση του επιπέδου συγχρονισμού",
     "Buy groceries for the week": "Αγορά τροφίμων για την εβδομάδα",

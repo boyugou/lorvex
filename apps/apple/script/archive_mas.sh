@@ -150,7 +150,10 @@ package_mas() {
     if [[ -n "${MAS_WIDGET_PROVISIONING_PROFILE:-}" ]]; then
       export WIDGET_PROVISIONING_PROFILE="$MAS_WIDGET_PROVISIONING_PROFILE"
     fi
-    ./script/package_local.sh
+    # The installer runs as root. All users must be able to read the
+    # installed files, even if the caller keeps release logs private.
+    umask 022
+    LORVEX_MAS_STAGING=1 ./script/package_local.sh
   )
 
   # sign_app_bundle.sh's profile embedding is a soft-skip by design (the

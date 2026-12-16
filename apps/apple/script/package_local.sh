@@ -201,6 +201,11 @@ plutil -lint "$MCP_HELPER_INFO_PLIST" >/dev/null
 /usr/libexec/PlistBuddy -c "Print :LSBackgroundOnly" "$MCP_HELPER_INFO_PLIST" \
   | grep -qx "true"
 
+if [[ "${LORVEX_MAS_STAGING:-0}" == 1 ]]; then
+  # cp can preserve private SwiftPM cache modes and actool can produce
+  # owner-only icons. Normalize only the staged bundle before signing.
+  bash "$ROOT_DIR/script/check_bundle_access.sh" --prepare "$APP_BUNDLE"
+fi
 "$ROOT_DIR/script/sign_app_bundle.sh" "$APP_BUNDLE"
 codesign --verify --strict --verbose=2 "$WIDGET_APPEX"
 codesign --verify --strict --verbose=2 "$MCP_HELPER_APP"

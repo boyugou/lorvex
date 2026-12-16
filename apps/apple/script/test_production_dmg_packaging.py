@@ -419,6 +419,32 @@ class ProductionDMGScriptContractTests(unittest.TestCase):
                 self.assertEqual(path.stat().st_mode & 0o777, mode)
                 path.chmod(original)
 
+    def test_stapling_does_not_inherit_private_log_permissions(self) -> None:
+        source = PACKAGE_DMG.read_text()
+        staple = next(line for line in source.splitlines() if 'xcrun stapler staple "$STAGED_APP"' in line)
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "Example.app"
+            (app / "Contents/MacOS").mkdir(parents=True)
+            # Simulate the extra file written after signing, without contacting Apple.
+            subprocess.run(
+                ["bash", "-ec", """
+                umask 077
+                STAGED_APP=$1
+                xcrun() { touch "$3/Contents/CodeResources"; }
+                """ + staple + '\ntouch "$STAGED_APP/../private.log"', "test", str(app)],
+                check=True,
+            )
+            self.assertEqual((app / "Contents/CodeResources").stat().st_mode & 0o777, 0o644)
+            self.assertEqual((Path(tmp) / "private.log").stat().st_mode & 0o777, 0o600)
+
+    def test_store_normalizes_the_staging_copy_before_signing(self) -> None:
+        local = PACKAGE_DMG.with_name("package_local.sh").read_text()
+        mas = PACKAGE_DMG.with_name("archive_mas.sh").read_text()
+        self.assertIn("LORVEX_MAS_STAGING=1 ./script/package_local.sh", mas)
+        prepare = local.index('check_bundle_access.sh" --prepare "$APP_BUNDLE"')
+        self.assertLess(prepare, local.index('sign_app_bundle.sh" "$APP_BUNDLE"'))
+        self.assertLess(mas.index("./script/package_local.sh"), mas.index('bundle_unreadable_files "$APP_BUNDLE"'))
+
     def test_script_is_fail_closed_production_orchestration(self) -> None:
         source = PACKAGE_DMG.read_text(encoding="utf-8")
 

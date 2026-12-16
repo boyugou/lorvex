@@ -2,13 +2,17 @@ import Foundation
 import LorvexCore
 
 extension MobileStore {
-  public func toggleChecklistItem(_ item: TaskChecklistItem) async {
+  @discardableResult
+  public func toggleChecklistItem(_ item: TaskChecklistItem) async -> TaskChecklistItem? {
+    // Return the committed version. Sync may replace the visible item while
+    // the mutation publishes, and Today must not offer to undo that later edit.
+    var committed: TaskChecklistItem?
     await mutateTaskReturningTask(id: item.taskID) {
-      try await core.toggleTaskChecklistItem(
-        itemID: item.id,
-        completed: item.completedAt == nil
-      )
+      let task = try await core.toggleTaskChecklistItem(itemID: item.id, completed: item.completedAt == nil)
+      committed = task.checklistItems.first { $0.id == item.id }
+      return task
     }
+    return committed
   }
 
   public func addChecklistItem(taskID: LorvexTask.ID, text: String) async -> Bool {

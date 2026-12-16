@@ -12,13 +12,11 @@ struct MobileTodayWorkAction: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      if cue.action == .resume, let step = item.task.checklistItems.first(where: { $0.completedAt == nil }) {
-        Label {
-          Text(userContent: step.text).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-        } icon: {
-          Image(systemName: "checklist")
-        }
-        .accessibilityIdentifier("today.work.nextStep")
+      if cue.action == .resume, !item.task.checklistItems.isEmpty {
+        TodayChecklistStep(task: item.task, checklist: MobileTaskPropertyCopy.checklist,
+          undo: MobileUndoCopy.undo, change: store.changeTodayStep)
+          .id(item.id)
+          .disabled(store.taskIsMutating(item.id))
       }
       if showsCountdown, let next = cue.upcoming {
         let duration = LorvexDurationFormat.hoursAndMinutes(next.minutesAway)

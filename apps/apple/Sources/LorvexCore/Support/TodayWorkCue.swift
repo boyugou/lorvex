@@ -29,6 +29,19 @@ public struct TodayWorkCue: Equatable, Sendable {
   public let action: Action
   public let upcoming: UpcomingEvent?
 
+  /// Match the order in the editor, even when a sync delivered rows out of order.
+  public static func nextStep(in task: LorvexTask) -> TaskChecklistItem? {
+    task.checklistItems.lazy.filter { $0.completedAt == nil }.min { $0.position < $1.position }
+  }
+
+  /// A tap belongs to a specific step and version. A refresh may have already
+  /// advanced the checklist, changed its instructions, or handed off the task.
+  public func allowsStepChange(_ step: TaskChecklistItem, in task: LorvexTask) -> Bool {
+    guard action == .resume, taskID == step.taskID, task.id == taskID,
+      task.status == .inProgress, task.checklistItems.contains(step) else { return false }
+    return step.completedAt != nil || Self.nextStep(in: task) == step
+  }
+
   public var bringsTaskToTop: Bool {
     switch action {
     case .start, .resume, .reviewReply: true

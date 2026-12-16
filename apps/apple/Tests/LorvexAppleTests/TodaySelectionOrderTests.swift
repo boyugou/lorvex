@@ -172,6 +172,50 @@ func todayKeepsTheInspectorOnAFinishedBlockOfTheDayRailWhileDoneIsFolded() async
 }
 
 @MainActor
+@Test func todayChangesOnlyTheDisplayedStepAndKeepsOtherEdits() async throws {
+  let fixture = try await TodayFixture.make()
+  defer { fixture.tearDown() }
+  let (store, core) = (fixture.store, fixture.core)
+  let other = try await core.createTask(title: "Pack", notes: "")
+  let packing = try await core.addTaskChecklistItem(taskID: other.id, text: "Cable")
+  let cable = try #require(packing.checklistItems.first)
+  let task = try await core.createTask(title: "Publish", notes: "")
+  _ = try await core.addTaskChecklistItem(taskID: task.id, text: "Proofread")
+  let draft = try await core.addTaskChecklistItem(taskID: task.id, text: "Send")
+  _ = try await core.startTask(id: task.id)
+  await store.refresh()
+  await store.loadTodaySchedule()
+  store.selectOnlyTodayTask(other.id)
+  store.taskDetailChecklistDrafts[cable.id] = "Charging cable"
+  var reversed = draft
+  reversed.checklistItems.reverse()
+  let first = try #require(TodayWorkCue.nextStep(in: reversed))
+  let last = try #require(draft.checklistItems.last)
+  #expect(first.text == "Proofread")
+  #expect(await store.changeTodayStep(last) == nil)
+  #expect(await store.changeTodayStep(cable) == nil)
+  let checked = try #require(await store.changeTodayStep(first))
+  #expect(checked.completedAt != nil)
+  #expect(await store.changeTodayStep(first) == nil)
+  let current = try #require(store.todayColumnContent.featured?.task)
+  #expect(TodayWorkCue.nextStep(in: current)?.id == last.id)
+  let reopened = try #require(await store.changeTodayStep(checked))
+  #expect(reopened.completedAt == nil)
+  #expect(await store.changeTodayStep(checked) == nil)
+  _ = await store.changeTodayStep(reopened)
+  let finalStep = try #require(await store.changeTodayStep(last))
+  #expect(finalStep.completedAt != nil)
+  let saved = try await core.loadTask(id: task.id)
+  #expect(saved.status == .inProgress)
+  #expect(TodayWorkCue.nextStep(in: saved) == nil)
+  #expect(store.selectedTaskID == other.id)
+  #expect(store.taskDetailChecklistDrafts[cable.id] == "Charging cable")
+  _ = try await core.completeTask(id: task.id)
+  await store.refresh()
+  #expect(await store.changeTodayStep(finalStep) == nil)
+}
+
+@MainActor
 @Test func todayContinueOpensTheOneFeaturedRowAndKeepsItsWorkStarted() async throws {
   let fixture = try await TodayFixture.make()
   defer { fixture.tearDown() }

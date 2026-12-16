@@ -2275,3 +2275,25 @@ Revisit if someone mistakes which value will remain or cannot reach the
 action with long notes. See Apple's [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles.md)
 and [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo.md)
 guidance, consulted 2026-12-15.
+
+### 2026-12-16 · Finding Habits and Memory from Tasks
+
+With four sample lists on iPhone Air the tab bar covered Habits, and
+Memory was below the fold. Both destinations used to follow the entire
+list catalog, archived lists, and two history rows.
+
+1. Move the links next to the four smart collections. Four separate
+   capsules over two bare links looked like unrelated controls. At large
+   text sizes, the unscaled symbol column crowded the German labels.
+2. Use one group. Counts mark task filters and disclosure arrows mark the
+   two other workspaces. Give them the same scaled tiles and align each
+   column. Stack the workspace links when either name needs the width.
+   Keep both available before the first task exists.
+
+Checked the seeded and empty layouts on iPhone SE, large German text on
+iPhone Air and Simplified Chinese in dark mode on iPad. Local captures
+in `.build/hub282/` include `first.png`, `second.png`, `large2.png`,
+`small.png`, `empty.png` and `wide2.png`. Recheck if an entry moves below
+Inbox, if two targets overlap, or if a title clips. See Apple's
+[Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons).

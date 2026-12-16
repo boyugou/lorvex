@@ -24,10 +24,18 @@ Carry forward the stopping decision across builds and handoffs. Keep required
 verification and treat credible data loss, crashes and access barriers urgently.
 
 - **Task creation and editing** ([#136](https://github.com/boyugou/lorvex/issues/136#issuecomment-7755780737)).
-  With [build 237](docs/releases/1.0.7-237.md), check whether someone
-  reopens a saved task to fix another field or to verify a reminder after
-  changing a suggested start time. Use a [concrete example](https://github.com/boyugou/lorvex/issues/136#issuecomment-7757673819)
-  to choose the next change. Avoid more styling of this flow without one.
+  [Build 242](docs/releases/1.0.7-242.md) lets someone check an assistant’s
+  proposed reminder before accepting. The [mobile confirmation change](https://github.com/boyugou/lorvex/pull/306)
+  on main also shows saved work times and deadlines. In the next build
+  containing that change, watch for someone reopening a task to check
+  which time or reminder was saved. Record what the confirmation left
+  uncertain before changing it again. Opening a task to start work is
+  a successful outcome.
+- **Crowded days on Mac.** The date above a populated column opens
+  [the day’s agenda](apps/apple/docs/USER_GUIDE.md) without leaving the
+  grid. Keep the mixed task and event tests. Revisit the entry point if
+  someone still has to switch views to identify an overlapping item, or
+  cannot find or open an entry. Another sample week alone adds little.
 - **Evening review.** The daily planner and weekly journal now distinguish
   a task held by the assistant from a reply that needs reading. Keep the
   handoff and undo tests. Next, check in daily use whether someone has to

@@ -2297,3 +2297,22 @@ in `.build/hub282/` include `first.png`, `second.png`, `large2.png`,
 Inbox, if two targets overlap, or if a title clips. See Apple's
 [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
 and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons).
+
+### 2026-12-16 · Reading a crowded Mac calendar
+
+At 1260 pt with the planning rail open, three simultaneous blocks can
+leave only a few letters per title. Keep the time grid and its drag
+targets in place. Give a populated date a disclosure beside its number,
+without moving the number off its column. The compact 1000 pt Chinese
+week mixes dates with and without disclosures.
+
+Opening the date puts timed work first, then the all-day strip. A long
+title wraps above its own time. Use the calendar and checklist marks to
+distinguish rows, with a separate status for delegated work. A shared
+scrolling list keeps the date visible for a long day, including Month
+overflow. A read-only calendar row can open details like its visible block.
+
+To reproduce, use the Mac tour with `-uiPreviewCalendarOnly`, the stress
+seed and `-uiPreviewWindowSize 1260x760`. Compare calendar and calendar-rail.
+Set `LORVEX_STRIP_CAPTURES` to an existing output directory and filter the
+Swift tests to `dayAgendaMixes` for day, hidden and crowded captures.

@@ -242,64 +242,17 @@ struct CalendarMonthGridDayCell: View {
   /// on one day of an event that runs past midnight, or "All day"; a timed
   /// task's span. An untimed task has no time line.
   private var overflowPopover: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Text(
-        LorvexDateFormatters.string(
-          day.date, template: "EEEEMMMMd", timeZone: calendar.timeZone, position: .leading))
-        .font(LorvexDesign.Typography.primaryEmphasis)
-      ForEach(day.entries) { entry in
-        switch entry {
-        case .event(let event):
-          overflowRow(
-            title: event.title,
-            time: event.listTimeLabel(on: day.dayKey, range: TodayCalmCopy.timeRange(start:end:))
-              ?? TodayCalmCopy.allDay,
-            color: eventColor(event)
-          ) {
-            isOverflowPresented = false
-            onSelectEvent(event)
-          }
-        case .task(let task):
-          overflowRow(title: task.title, time: nil, color: LorvexDesign.Palette.accent) {
-            isOverflowPresented = false
-            onOpenTask(task)
-          }
-        case .timedTask(let task, let time):
-          overflowRow(
-            title: task.title, time: TodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound),
-            color: LorvexDesign.Palette.accent
-          ) {
-            isOverflowPresented = false
-            onOpenTask(task)
-          }
-        }
-      }
-    }
-    .padding(LorvexDesign.Spacing.m)
-    .frame(width: 260, alignment: .leading)
-  }
-
-  /// One popover row: a dot in the entry's color, its title, and `time` on a
-  /// second line, as the week grid's hidden-items popover lays a row out.
-  private func overflowRow(title: String, time: String?, color: Color, action: @escaping () -> Void) -> some View {
-    Button(action: action) {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        Circle().fill(color).frame(width: 8, height: 8)
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Text(userContent: title)
-            .font(LorvexDesign.Typography.secondaryText)
-            .lineLimit(1)
-          if let time {
-            Text(time)
-              .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(.secondary)
-          }
-        }
-        Spacer(minLength: 0)
-      }
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
+    CalendarDayAgenda(
+      date: dayAccessibilityLabel,
+      rows: day.entries.map { .init($0, day: day.dayKey) },
+      selectEvent: { event in
+        isOverflowPresented = false
+        onSelectEvent(event)
+      },
+      openTask: { task in
+        isOverflowPresented = false
+        onOpenTask(task)
+      })
   }
 
   private static var createEventTitle: String {

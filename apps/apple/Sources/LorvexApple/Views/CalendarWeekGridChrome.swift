@@ -22,7 +22,7 @@ extension CalendarWeekGridView {
         let isPast = loadDay?.isPast == true
         let today = isToday(day.date)
         let loadDescription = caption?.scopedSentence(isToday: today)
-        VStack(spacing: LorvexDesign.Spacing.xxs) {
+        let label = VStack(spacing: LorvexDesign.Spacing.xxs) {
           Text(LorvexDateFormatters.string(day.date, template: "EEE", timeZone: calendar.timeZone))
             .textCase(.uppercase)
             .font(LorvexDesign.Typography.tertiaryText)
@@ -37,12 +37,28 @@ extension CalendarWeekGridView {
                 Circle().fill(.tint.opacity(0.15))
               }
             }
+            .overlay(alignment: .trailing) {
+              if !day.isEmpty {
+                Image(systemName: "chevron.down")
+                  .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+                  .imageScale(.small)
+                  .foregroundStyle(.secondary)
+                  .offset(x: LorvexDesign.Spacing.m)
+                  .accessibilityHidden(true)
+              }
+            }
           CalendarWeekDayLoadLine(caption: caption, description: loadDescription, isPast: isPast)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityLabel([headerAccessibilityLabel(day.date), loadDescription].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(.isHeader)
+        if day.isEmpty {
+          label
+        } else {
+          CalendarAgendaHeader(day: day, date: headerAccessibilityLabel(day.date),
+            selectEvent: selectEvent, openTask: openTask, label: label)
+        }
       }
     }
     .padding(.vertical, CalendarWeekGridMetrics.headerVerticalPadding)
@@ -432,5 +448,45 @@ extension CalendarWeekGridView {
           bundle: LorvexL10n.bundle),
         base)
       : base
+  }
+}
+
+/// Keep hover and presentation local to the column. Changing weeks discards
+/// this header along with the date it belongs to.
+private struct CalendarAgendaHeader<Label: View>: View {
+  let day: CalendarGridDay
+  let date: String
+  let selectEvent: (CalendarTimelineEvent) -> Void
+  let openTask: (LorvexTask) -> Void
+  let label: Label
+  @State private var showsAgenda = false
+  @State private var hovered = false
+
+  var body: some View {
+    Button { showsAgenda.toggle() } label: {
+      label
+        .background(hovered || showsAgenda ? Color.secondary.opacity(0.10) : .clear,
+          in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .onHover { hovered = $0 }
+    .calendarPointingHandCursor()
+    .help(TodayCalmCopy.scheduleTitle)
+    .accessibilityHint(TodayCalmCopy.scheduleTitle)
+    .accessibilityIdentifier("calendar.schedule." + day.dayKey)
+    .popover(isPresented: $showsAgenda) {
+      CalendarDayAgenda(
+        date: date,
+        rows: CalendarDayAgenda.weekRows(day),
+        selectEvent: { event in
+          showsAgenda = false
+          selectEvent(event)
+        },
+        openTask: { task in
+          showsAgenda = false
+          openTask(task)
+        })
+    }
   }
 }

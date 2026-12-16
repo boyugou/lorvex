@@ -7,6 +7,21 @@
     import Security
   #endif
 
+  /// Both signed clients independently check the persisted result, including
+  /// the child records, after receiving the terminal decision.
+  public enum EditedProposalSample {
+    public static func verify(_ task: LorvexTask) throws {
+      let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
+      guard task.title == "Send studio notes", task.plannedDate == day, task.dueDate == day,
+        task.plannedTime == 900..<925,
+        task.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["WE"]),
+        task.checklistItems.map(\.text) == ["Check dates"],
+        task.reminders.map(\.reminderAt) == ["2038-01-06T14:45:00.000Z"]
+      else { throw ProposalCommitError.incomplete }
+      print("Verified the weekly series, new time, retained step and replacement reminder.")
+    }
+  }
+
   /// A second installation knows only a pairing UUID, never the source
   /// database or a CKRecord. Its data lives outside the App Group.
   public struct DevelopmentProposalReceiver: Sendable {

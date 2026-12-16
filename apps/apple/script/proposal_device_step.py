@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 
 
 BUNDLE = "com.lorvex.apple.proposalqa"
-STEPS = ("local", "reopen-local", "pair", "accept", "decline", "revoke")
+STEPS = ("local", "reopen-local", "pair", "accept", "decline", "edit", "reopen-edited", "revoke")
 
 
 def run(device: str, pairing: UUID, step: str) -> str:

@@ -49,6 +49,19 @@ targets:
       configs:
         Debug:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DEBUG LORVEX_PROPOSAL_QA
+  LorvexProposalPeerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/LorvexProposalPeerTests
+    dependencies:
+      - target: LorvexProposalReceiver
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lorvex.qa.peertest
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/LorvexProposalReceiver.app/LorvexProposalReceiver
+        BUNDLE_LOADER: $(TEST_HOST)
 schemes:
   LorvexProposalReceiver:
     build:
@@ -56,3 +69,6 @@ schemes:
         LorvexProposalReceiver: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets: [LorvexProposalPeerTests]

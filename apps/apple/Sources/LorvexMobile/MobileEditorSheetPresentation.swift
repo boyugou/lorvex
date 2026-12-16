@@ -13,8 +13,11 @@ extension View {
   /// and Tamil do. Pass the height in points the form needs at the default
   /// text size; the detent grows with Dynamic Type, and the system limits it
   /// to the room above the keyboard.
-  func mobileCompactEditorSheetPresentation(cardHeight: CGFloat? = nil) -> some View {
-    mobileEditorSheetPresentation(opensFullHeight: false, cardHeight: cardHeight)
+  /// For a single focused field, disable expansion so the keyboard cannot
+  /// promote the card to full height. Accessibility sizes still get the full sheet.
+  func mobileCompactEditorSheetPresentation(cardHeight: CGFloat? = nil, allowsExpansion: Bool = true) -> some View {
+    modifier(MobileEditorSheetPresentation(
+      opensFullHeight: false, cardHeight: cardHeight, allowsExpansion: allowsExpansion))
   }
 
   /// Large only, for deep editors whose content is navigational or
@@ -39,10 +42,13 @@ extension View {
 /// other sheet takes medium.
 enum MobileEditorSheetDetents {
   nonisolated static func detents(
-    opensFullHeight: Bool, isAccessibilitySize: Bool, cardHeight: CGFloat?, textScale: CGFloat
+    opensFullHeight: Bool, isAccessibilitySize: Bool, cardHeight: CGFloat?, textScale: CGFloat, allowsExpansion: Bool = true
   ) -> Set<PresentationDetent> {
     if opensFullHeight || isAccessibilitySize { return [.large] }
-    if let cardHeight { return [.height(cardHeight * textScale), .large] }
+    if let cardHeight {
+      let card = PresentationDetent.height(cardHeight * textScale)
+      return allowsExpansion ? [card, .large] : [card]
+    }
     return [.medium, .large]
   }
 }
@@ -63,6 +69,7 @@ enum MobileEditorSheetDetents {
 private struct MobileEditorSheetPresentation: ViewModifier {
   let opensFullHeight: Bool
   let cardHeight: CGFloat?
+  var allowsExpansion = true
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
@@ -72,7 +79,7 @@ private struct MobileEditorSheetPresentation: ViewModifier {
       .presentationDetents(
         MobileEditorSheetDetents.detents(
           opensFullHeight: opensFullHeight, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
-          cardHeight: cardHeight, textScale: textScale)
+          cardHeight: cardHeight, textScale: textScale, allowsExpansion: allowsExpansion)
       )
       .presentationDragIndicator(.visible)
     if opensFullHeight {

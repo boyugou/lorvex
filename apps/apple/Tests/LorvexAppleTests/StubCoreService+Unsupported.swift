@@ -389,6 +389,10 @@ extension StubCoreService {
     if let taskDelegationError { throw taskDelegationError }
     return try await preview.delegateTask(id: id, request: request)
   }
+  func delegateReviewedTask(_ reviewed: LorvexTask, request: String?) async throws -> LorvexTask {
+    if let taskDelegationError { throw taskDelegationError }
+    return try await preview.delegateReviewedTask(reviewed, request: request)
+  }
   func returnDelegatedTask(id: LorvexTask.ID, result: String?) async throws -> LorvexTask {
     try await preview.returnDelegatedTask(id: id, result: result)
   }

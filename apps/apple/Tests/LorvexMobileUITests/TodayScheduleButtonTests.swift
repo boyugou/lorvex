@@ -234,7 +234,82 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(hand.waitForExistence(timeout: 8))
     if !hand.isHittable { app.swipeUp() }
     hand.tap()
+    let confirm = app.buttons["handoff.confirm"]
+    XCTAssertTrue(confirm.waitForExistence(timeout: 6))
+    confirm.tap()
     XCTAssertTrue(app.buttons["task.detail.takeBack"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor func testHandoffAtAccessibilitySizeKeepsBothChoicesReachable() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexOpenURL", "lorvex://findtask/Reply%20to%20the%20investor%20update%20email",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let hand = app.buttons["task.detail.handToAssistant"]
+    XCTAssertTrue(hand.waitForExistence(timeout: 25), app.debugDescription)
+    if !hand.isHittable { app.swipeUp() }
+    hand.tap()
+    let cancel = app.buttons["handoff.cancel"]
+    XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+    let field = app.descendants(matching: .any)["handoff.instructions"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.tap()
+    field.typeText("Follow up")
+    let confirm = app.buttons["handoff.confirm"]
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Large handoff"
+    shot.lifetime = .keepAlways
+    add(shot)
+    XCTAssertTrue(confirm.isHittable)
+    XCTAssertTrue(cancel.isHittable)
+    XCTAssertFalse(confirm.frame.intersects(cancel.frame))
+    cancel.tap()
+    XCTAssertTrue(app.buttons["task.detail.takeBack"].waitForExistence(timeout: 5))
+  }
+
+  @MainActor func testCancelThenHandOffWithInstructionsAndTakeBack() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexOpenURL", "lorvex://findtask/Review%20the%20Q3%20planning%20doc",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let hand = app.buttons["task.detail.handToAssistant"]
+    XCTAssertTrue(hand.waitForExistence(timeout: 20), app.debugDescription)
+    for _ in 0..<3 where !hand.isHittable { app.swipeUp() }
+    hand.tap()
+    let cancel = app.buttons["handoff.cancel"]
+    XCTAssertTrue(cancel.waitForExistence(timeout: 8), app.debugDescription)
+    let field = app.descendants(matching: .any)["handoff.instructions"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 6))
+    field.tap()
+    field.typeText("Discard this")
+    cancel.tap()
+    XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(hand.isHittable)
+    hand.tap()
+    XCTAssertTrue(field.waitForExistence(timeout: 6))
+    field.tap()
+    let request = "List two options. Keep the original document unchanged."
+    field.typeText(request)
+    let confirm = app.buttons["handoff.confirm"]
+    XCTAssertTrue(confirm.isHittable)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Handoff instructions"
+    shot.lifetime = .keepAlways
+    add(shot)
+    confirm.tap()
+    let takeBack = app.buttons["task.detail.takeBack"]
+    XCTAssertTrue(takeBack.waitForExistence(timeout: 8), app.debugDescription)
+    if !takeBack.isHittable { app.swipeDown() }
+    let shown = app.staticTexts["task.detail.handoffRequest"]
+    XCTAssertTrue(shown.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertEqual(shown.label, request)
+    takeBack.tap()
+    XCTAssertTrue(shown.waitForNonExistence(timeout: 8))
   }
 
   @MainActor func testFocusCardSeparatesAppointmentFromStart() {

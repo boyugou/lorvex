@@ -2,6 +2,7 @@ import LorvexCore
 import SwiftUI
 
 struct MobileStoreTaskDetailView: View {
+  @State private var handoffTask: LorvexTask?
   @State private var editDraft: MobileTaskEditDraft?
   @State private var isEditingRecurrence = false
   /// The field being edited from its property row or the Add menu, with a
@@ -52,7 +53,13 @@ struct MobileStoreTaskDetailView: View {
       completeDependency: { dependency in _ = await store.completeTask(dependency.id) },
       isDependencyMutating: { store.taskIsMutating($0) },
       properties: MobileTaskProperties(task: task, listName: listName, logicalDay: store.logicalTodayString),
-      delegate: actions.delegate,
+      delegate: { action in
+        if action == .handToAssistant {
+          handoffTask = task
+        } else {
+          await actions.delegate(action)
+        }
+      },
       shareText: MobileShareText.task(task, listName: listName, logicalDay: store.logicalTodayString),
       editField: edit,
       // The page pops before the task leaves the lists, so it slides away
@@ -98,6 +105,12 @@ struct MobileStoreTaskDetailView: View {
           }
         }
       }
+    }
+    .sheet(item: $handoffTask) { reviewed in
+      TaskHandoffSheet(task: reviewed, action: MobileTaskActionCopy.delegationAction(.handToAssistant)) { request, committed in
+        await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
+      }
+      .mobileCompactEditorSheetPresentation(cardHeight: 310, allowsExpansion: false)
     }
     .sheet(isPresented: editSheetIsPresented) {
       if let draft = Binding(unwrapping: $editDraft) {

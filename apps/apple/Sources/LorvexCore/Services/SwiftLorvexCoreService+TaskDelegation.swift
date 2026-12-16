@@ -17,6 +17,16 @@ import LorvexWorkflow
 extension SwiftLorvexCoreService {
 
   public func delegateTask(id: LorvexTask.ID, request: String?) async throws -> LorvexTask {
+    try writeDelegation(id: id, request: request, reviewing: nil)
+  }
+
+  public func delegateReviewedTask(_ reviewed: LorvexTask, request: String?) async throws -> LorvexTask {
+    try writeDelegation(id: reviewed.id, request: request, reviewing: reviewed)
+  }
+
+  private func writeDelegation(id: LorvexTask.ID, request: String?, reviewing reviewed: LorvexTask?)
+    throws -> LorvexTask
+  {
     let request = try Self.preparedDelegationRequest(request)
     return try withWrite { db, hlc, deviceId in
       let taskId = TaskId(trusted: id)
@@ -26,6 +36,15 @@ extension SwiftLorvexCoreService {
         throw LorvexCoreError.validation(
           field: "id",
           message: "Only a task that is still open can be handed to the assistant.")
+      }
+      if let reviewed {
+        guard reviewed.title == task.title, reviewed.notes == task.notes,
+          reviewed.delegation == task.delegation, reviewed.aiNotes == task.aiNotes,
+          task.delegation?.state != .assistant
+        else {
+          throw LorvexCoreError.validation(
+            field: "id", message: "The task changed. Review it before handing it over.")
+        }
       }
       let assignee = TaskDelegationAssignee.assistant
       let existing = try TaskDelegationRepo.delegation(db, taskId: id, assignee: assignee)

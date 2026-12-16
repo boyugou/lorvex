@@ -326,6 +326,13 @@ never starts or calls it. The user hands a task over in the app, or says so in
 conversation ("you handle this", "find me a slot"), and the assistant records
 that with `delegate_task`, passing the user's words as `request`.
 
+In task details on Mac, iPhone and iPad, Hand to Assistant opens an
+optional instructions field. A follow-up starts blank and keeps the last
+reply in the assistant's notes. Confirming with no instructions, or
+choosing Hand to Assistant directly from a task row menu, leaves
+`request` empty. The assistant then relies on the task itself. Handing
+over a task records work for the next check. It does not launch a client.
+
 ```
 Reads:
 1. get_overview()                           →  stats.delegated_to_assistant_count: 1

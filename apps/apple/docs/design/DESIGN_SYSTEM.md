@@ -1185,6 +1185,27 @@ Check the seeded phone at 10:00 and 11:20, then open the returned task.
 See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
 and [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md).
 
+### 2026-12-15 · Giving an assistant a specific task
+
+A task title names the goal. Instructions can limit the work. Someone
+handing over "Book a table" may only want a shortlist, with no booking.
+The stores previously supplied an empty request even when the person
+needed to say this. Leave the row menu quick. In details, show the
+task and one optional multiline field. Make it clear that the assistant
+must check Lorvex before it sees the handoff.
+
+Keep the request separate from personal notes and the last reply.
+Start a follow-up with an empty field to avoid repeating the last order.
+Closing the editor without confirming writes nothing. If another device
+has already changed the handoff, keep the draft available to copy.
+The simulator's keyboard raised a two-height sheet to full screen,
+leaving most of the editor blank. Give the keyboard a single compact
+height. At accessibility sizes the editor scrolls at full height with
+both choices pinned below. See the Handoff instructions and Large
+handoff attachments in TodayScheduleButtonTests. The Mac sheet was
+rendered offscreen in both appearances. Keep the row shortcut unless
+a mistaken or underspecified handoff shows the need for another step.
+
 ### 2026-12-15 · Following a suggestion into a saved task on Mac
 
 1. The review of two studio suggestions took 520 pt, even though the

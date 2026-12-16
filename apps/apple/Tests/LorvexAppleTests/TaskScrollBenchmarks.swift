@@ -237,10 +237,13 @@ struct TaskScrollBenchmarks {
     let now = Date()
     enum Surface: String { case list, search, lazyReference, preview, expanded, scheduled }
     let displayClock = ProcessInfo.processInfo.environment["LORVEX_SCROLL_CLOCK"] == "1"
+    let timed = displayClock && ProcessInfo.processInfo.environment["LORVEX_SCROLL_TIMED"] == "1"
     let checkMotion = ProcessInfo.processInfo.environment["LORVEX_SCROLL_MOTION"] == "1"
     let datesOnly = ProcessInfo.processInfo.environment["LORVEX_SCROLL_DATES"] == "1"
     let searching = ProcessInfo.processInfo.environment["LORVEX_SCROLL_SEARCH"] == "1"
-    let runs: [(Surface, Int, Int, Bool)] = displayClock ? [
+    let runs: [(Surface, Int, Int, Bool)] = timed ? [
+      (.scheduled, 120, 108, false), (.scheduled, 120, 28, false),
+    ] : displayClock ? [
       (.expanded, 120, 108, false), (.scheduled, 120, 108, false),
       (.list, 120, 108, false), (.scheduled, 120, 28, false), (.preview, 120, 26, false),
     ] : searching ? [
@@ -262,17 +265,19 @@ struct TaskScrollBenchmarks {
         let title = index.isMultiple(of: 4)
           ? String(repeating: "Review the checklist for tomorrow · 核对会议记录 ", count: 4)
           : "Review proposal · 核对本周进度"
-        let plan = today.addingTimeInterval(Double(index % 14 - 5) * 86_400)
+        let offset = timed ? (index.isMultiple(of: 3) ? 2 : 0) : index % 14 - 5
+        let plan = today.addingTimeInterval(Double(offset) * 86_400)
         let due = plan.addingTimeInterval(Double(index % 4) * 86_400)
         return LorvexTask(id: "row-\(index)", title: "\(title) \(index)", notes: "",
           priority: .p2, status: .open, dueDate: scheduled ? due : (index.isMultiple(of: 3) ? nil : now),
-          plannedDate: scheduled ? plan : nil,
+          plannedDate: scheduled ? plan : nil, plannedTime: timed ? 540..<565 : nil,
           estimatedMinutes: 25, tags: ["planning", "draft"], listID: list.id)
       }
       // Stress a Today-only publication while scrolling. The task list,
       // blocked set and times are unchanged. No network or database waits.
       var snapshot = store.today
-      if publish {
+      if publish || timed {
+        if timed { snapshot.logicalDay = LorvexDateFormatters.ymdUTC.string(from: today) }
         snapshot.tasks = tasks
         store.today = snapshot
       }

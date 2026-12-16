@@ -251,9 +251,8 @@ public struct MobileStoreTasksView: View {
   }
 
   private func taskRows(_ tasks: [LorvexTask]) -> some View {
-    let timeLabels = store.todayTimeLabels
-    return ForEach(tasks) { task in
-      taskRow(task, timeLabel: timeLabels[task.id])
+    ForEach(tasks) { task in
+      taskRow(task)
         .id(task.id)
     }
   }
@@ -280,7 +279,7 @@ public struct MobileStoreTasksView: View {
   private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   @ViewBuilder
-  private func taskRow(_ task: LorvexTask, timeLabel: String?) -> some View {
+  private func taskRow(_ task: LorvexTask) -> some View {
     if horizontalSizeClass == .regular || isBatchSelecting {
       MobileTaskWorkspaceSelectableRow(
         task: task,
@@ -295,7 +294,6 @@ public struct MobileStoreTasksView: View {
         isBatchSelecting: isBatchSelecting,
         isBatchSelected: batchSelectedTaskIDs.contains(task.id),
         actions: store.rowActions(for: task.id) { await load() },
-        timeLabel: timeLabel,
         isBlocked: page.blockedTaskIDs.contains(task.id),
         searchQuery: trimmedQuery
       )
@@ -306,7 +304,6 @@ public struct MobileStoreTasksView: View {
         isBlocked: page.blockedTaskIDs.contains(task.id),
         isMutating: store.taskIsMutating(task.id),
         actions: store.rowActions(for: task.id) { await load() },
-        timeLabel: timeLabel,
         searchQuery: trimmedQuery
       )
     }

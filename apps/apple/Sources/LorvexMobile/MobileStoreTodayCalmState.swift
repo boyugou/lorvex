@@ -102,20 +102,6 @@ extension MobileStore {
     openTaskRouteOnCurrentStack(cue.taskID)
   }
 
-  /// Each of today's timed tasks' time range ("9:45 – 10:45 AM"), keyed by
-  /// task id, so a task list outside Today shows when a task happens with the
-  /// same words Today uses. Built from one ``calmToday`` read; a list reads it
-  /// once per render and looks rows up in it.
-  var todayTimeLabels: [LorvexTask.ID: String] {
-    var labels: [LorvexTask.ID: String] = [:]
-    for item in calmToday.items {
-      guard let time = item.time else { continue }
-      labels[item.id] = MobileTodayCalmCopy.timeRange(
-        start: time.lowerBound, end: time.upperBound)
-    }
-    return labels
-  }
-
   /// True once the lists have loaded and none holds an open task: an empty
   /// Today then means an empty app, not a free day with work waiting elsewhere.
   var hasNoOpenTasks: Bool {

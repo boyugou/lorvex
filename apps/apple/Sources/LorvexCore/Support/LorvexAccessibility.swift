@@ -39,7 +39,10 @@ public func taskAccessibilityLabel(
   // Reuse the same row's plan. When a heading supplied the day in
   // place of a visible plan, speech still names it on the task itself.
   let plan = visiblePlan ?? LorvexTaskRowPlan(task, timeZone: timeZone, timeAlreadyShown: timeLabel != nil)
-  if let plan { facts.append(plan.work) }
+  if let plan {
+    // Pause between a saved day and its time instead of reading a middle dot.
+    facts.append(task.plannedTime == nil ? plan.work : plan.work.replacingOccurrences(of: " · ", with: ", "))
+  }
   facts.append(contentsOf: details)
   if let minutes = task.estimatedMinutes {
     facts.append(LorvexDurationFormat.minutes(minutes, style: .spoken))

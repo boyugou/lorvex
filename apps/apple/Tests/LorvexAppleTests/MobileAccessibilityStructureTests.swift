@@ -107,25 +107,27 @@ struct MobileAccessibilityStructureTests {
   func selectableRowReadsAsItsTask() throws {
     let task = LorvexTask(
       id: "task-2", title: "Review the planning doc", notes: "Prepare the agenda for Friday",
-      priority: .p1, status: .open, dueDate: nil, plannedDate: nil, plannedTime: nil,
+      priority: .p1, status: .open, dueDate: nil,
+      plannedDate: PlannedDayBridge.storageDate(forLogicalDay: "2030-01-09"), plannedTime: 585..<630,
       estimatedMinutes: 45, tags: ["work"])
     let zone = try #require(TimeZone(secondsFromGMT: 0))
-    let time = "9:45 – 10:30 AM"
+    let time = lorvexClockRangeLabel(startMinutes: 585, endMinutes: 630)
     let match = try #require(task.mobileSearchMatch(for: "agenda"))
 
     let label = MobileTaskWorkspaceSelectableRow.spokenLabel(
-      for: task, timeLabel: time, isBlocked: true, searchMatch: match, timeZone: zone)
+      for: task, isBlocked: true, searchMatch: match, timeZone: zone)
 
     #expect(
       label
         == taskAccessibilityLabel(
-          task, timeLabel: time, details: [match.text, MobileTaskDisplayText.blocked], timeZone: zone))
+          task, details: [match.text, MobileTaskDisplayText.blocked], timeZone: zone))
     #expect(label.hasPrefix("Review the planning doc: "))
     // What the row's text alone would leave out or speak badly: the priority, the estimate,
     // the metadata's separators.
     #expect(label.contains(task.priority.localizedPhrase))
     #expect(label.contains(LorvexDurationFormat.minutes(45, style: .spoken)))
     #expect(label.contains(MobileTaskDisplayText.blocked))
+    #expect(label.components(separatedBy: time).count == 2)
     #expect(!label.contains("·"))
   }
 

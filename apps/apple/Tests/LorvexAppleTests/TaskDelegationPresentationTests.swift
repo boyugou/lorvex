@@ -108,7 +108,7 @@ struct TaskDelegationPresentationTests {
     #expect(MobileTaskRowContent.delegationDetails(for: Self.task(delegation: .assistant)) == ["With assistant"])
     #expect(MobileTaskRowContent.delegationDetails(for: Self.task(delegation: nil)).isEmpty)
     let label = MobileTaskWorkspaceSelectableRow.spokenLabel(
-      for: replied, timeLabel: nil, isBlocked: false, searchMatch: nil, timeZone: .gmt)
+      for: replied, isBlocked: false, searchMatch: nil, timeZone: .gmt)
     #expect(label.contains("Assistant replied"))
   }
 }

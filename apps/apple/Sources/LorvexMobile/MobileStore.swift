@@ -225,7 +225,9 @@ public final class MobileStore {
   public internal(set) var isDeletingHabit = false
   public var memoryKeyDraft: String
   public var memoryContentDraft: String
-  public internal(set) var memoryEditingKey: MemoryEntry.ID?
+  var memoryDraftOriginal: MemoryEntry?
+  var memoryDraftConflict: MemoryEditConflict?
+  public var memoryEditingKey: MemoryEntry.ID? { memoryDraftOriginal?.key }
   public internal(set) var isSavingMemory = false
   public internal(set) var selectedTaskID: LorvexTask.ID?
   public internal(set) var taskCache: [LorvexTask.ID: LorvexTask] = [:]
@@ -445,7 +447,7 @@ public final class MobileStore {
     self.selectedReviewDate = todayString()
     self.memoryKeyDraft = ""
     self.memoryContentDraft = ""
-    self.memoryEditingKey = nil
+    self.memoryDraftOriginal = nil
     self.selectedTab = selectedTab
     self.routePath = []
     self.todayString = todayString

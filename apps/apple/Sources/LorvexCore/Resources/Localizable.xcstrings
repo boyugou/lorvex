@@ -1,6 +1,564 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "memory.review.changed": {
+      "comment": "Introduce the other saved text while retaining a personal draft.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت هذه الذاكرة. إليك النص المحفوظ."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই স্মৃতিটি বদলেছে। সংরক্ষিত লেখাটি দেখুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Eintrag hat sich geändert. Hier ist der gespeicherte Text."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η μνήμη άλλαξε. Δες το αποθηκευμένο κείμενο."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This memory changed. Here’s the saved text."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta memoria ha cambiado. Este es el texto guardado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این حافظه تغییر کرده است. متن ذخیره‌شده را ببینید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette mémoire a changé. Voici le texte enregistré."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הזיכרון השתנה. זה הטקסט השמור."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह मेमोरी बदल गई है। सहेजा गया टेक्स्ट देखें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memori ini berubah. Berikut teks yang tersimpan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa memoria è cambiata. Ecco il testo salvato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメモリは変更されました。保存済みの内容を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 메모리가 변경되었습니다. 저장된 내용을 확인하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ही मेमरी बदलली आहे. सेव्ह केलेला मजकूर पहा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memori ini berubah. Berikut ialah teks yang disimpan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit geheugenitem is gewijzigd. Dit is de opgeslagen tekst."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten wpis się zmienił. Oto zapisany tekst."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta memória mudou. Veja o texto salvo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această memorie s-a schimbat. Iată textul salvat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись изменилась. Вот сохранённый текст."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்த நினைவகம் மாறியுள்ளது. சேமித்த உரையைப் பார்க்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ మెమరీ మారింది. సేవ్ చేసిన వచనాన్ని చూడండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ความจำนี้มีการเปลี่ยนแปลง นี่คือข้อความที่บันทึกไว้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bellek değişti. Kayıtlı metni inceleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей запис змінився. Ось збережений текст."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ میموری بدل گئی ہے۔ محفوظ متن دیکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ này đã thay đổi. Đây là nội dung đã lưu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条记忆有更新。以下是已保存的内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這則記憶有更新。以下是已儲存的內容。"
+          }
+        }
+      }
+    },
+    "memory.review.load": {
+      "comment": "Load the other saved text into the editor without changing the draft name.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام النص المحفوظ"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংরক্ষিত লেখা ব্যবহার করুন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherten Text übernehmen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρήση αποθηκευμένου κειμένου"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use saved text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar el texto guardado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استفاده از متن ذخیره‌شده"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser le texte enregistré"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שימוש בטקסט השמור"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजा गया टेक्स्ट इस्तेमाल करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan teks tersimpan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa il testo salvato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存済みの内容を使う"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장된 내용 사용"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेव्ह केलेला मजकूर वापरा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan teks yang disimpan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opgeslagen tekst gebruiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj zapisanego tekstu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar texto salvo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folosește textul salvat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать сохранённый текст"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சேமித்த உரையைப் பயன்படுத்து"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సేవ్ చేసిన వచనాన్ని వాడండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ข้อความที่บันทึกไว้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı metni kullan"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використати збережений текст"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ متن استعمال کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng nội dung đã lưu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用已保存的内容"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用已儲存的內容"
+          }
+        }
+      }
+    },
+    "memory.review.gone": {
+      "comment": "The original memory no longer exists under the edited name.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر اسم الأصل أو حُذف. يمكنك حفظ مسودتك كذاكرة جديدة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মূল স্মৃতির নাম বদলেছে বা সেটি মুছে ফেলা হয়েছে। খসড়াটি নতুন স্মৃতি হিসেবে সংরক্ষণ করতে পারেন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Original wurde umbenannt oder gelöscht. Du kannst den Entwurf als neuen Eintrag sichern."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το πρωτότυπο μετονομάστηκε ή διαγράφηκε. Μπορείς να αποθηκεύσεις το πρόχειρο ως νέα μνήμη."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original was renamed or deleted. You can save your draft as a new memory."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cambió el nombre del original o se eliminó. Puedes guardar tu borrador como una memoria nueva."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخهٔ اصلی تغییر نام یافته یا حذف شده است. می‌توانید پیش‌نویس را به‌عنوان حافظه‌ای جدید ذخیره کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’original a été renommé ou supprimé. Vous pouvez enregistrer votre brouillon comme nouvelle mémoire."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שם המקור השתנה או שהמקור נמחק. אפשר לשמור את הטיוטה כזיכרון חדש."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मूल मेमोरी का नाम बदल गया है या उसे हटा दिया गया है। आप ड्राफ़्ट को नई मेमोरी के रूप में सहेज सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memori asli telah diganti namanya atau dihapus. Anda dapat menyimpan draf sebagai memori baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’originale è stato rinominato o eliminato. Puoi salvare la bozza come nuova memoria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元のメモリは名前が変更されたか、削除されました。下書きは新しいメモリとして保存できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원본의 이름이 변경되었거나 원본이 삭제되었습니다. 초안을 새 메모리로 저장할 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मूळ मेमरीचे नाव बदलले आहे किंवा ती हटवली आहे. मसुदा नवीन मेमरी म्हणून सेव्ह करू शकता."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memori asal telah dinamakan semula atau dipadam. Anda boleh menyimpan draf sebagai memori baharu."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het origineel is hernoemd of verwijderd. Je kunt je concept als nieuw geheugenitem bewaren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniono nazwę oryginału lub go usunięto. Możesz zapisać wersję roboczą jako nowy wpis."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O original foi renomeado ou apagado. Você pode salvar o rascunho como uma nova memória."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originalul a fost redenumit sau șters. Poți salva ciorna ca memorie nouă."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходную запись переименовали или удалили. Черновик можно сохранить как новую запись."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அசல் பதிவின் பெயர் மாற்றப்பட்டது அல்லது அது நீக்கப்பட்டது. வரைவைப் புதிய நினைவகமாகச் சேமிக்கலாம்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అసలు మెమరీ పేరు మార్చారు లేదా దాన్ని తొలగించారు. డ్రాఫ్ట్‌ను కొత్త మెమరీగా సేవ్ చేయవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต้นฉบับถูกเปลี่ยนชื่อหรือลบไปแล้ว คุณบันทึกร่างเป็นความจำใหม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özgün kayıt yeniden adlandırıldı veya silindi. Taslağınızı yeni bir bellek olarak kaydedebilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Початковий запис перейменовано або видалено. Чернетку можна зберегти як новий запис."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اصل میموری کا نام بدل گیا ہے یا اسے حذف کر دیا گیا ہے۔ آپ مسودے کو نئی میموری کے طور پر محفوظ کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản gốc đã được đổi tên hoặc xóa. Bạn có thể lưu bản nháp thành một mục bộ nhớ mới."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原记忆已改名或删除。你可以将草稿另存为新记忆。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原記憶已改名或刪除。你可以將草稿另存為新記憶。"
+          }
+        }
+      }
+    },
     "schedule.keep_times": {
       "comment": "Switch in a draft day plan. Keep the time of ongoing and upcoming tasks. Missed tasks can be rescheduled.",
       "extractionState": "manual",

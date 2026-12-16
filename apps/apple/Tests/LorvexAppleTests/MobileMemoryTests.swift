@@ -75,7 +75,7 @@ func mobileStoreEditorSaveLeavesInlineNewMemoryDraftUntouched() async throws {
   store.memoryContentDraft = "book flights"
 
   let saved = await store.saveMemoryEntryEdit(
-    originalKey: existing.key, newKey: "new_laptop_renamed", content: "Edited via sheet.")
+    original: existing, newKey: "new_laptop_renamed", content: "Edited via sheet.") { _ in Issue.record("Unexpected edit conflict") }
   #expect(saved)
 
   // The inline new-entry draft survives untouched.
@@ -180,4 +180,28 @@ func coreCreateMemoryRefusesATakenKey() async throws {
   _ = try await core.upsertMemory(key: "packing_list", content: "Passport.")
   let stored = try await core.loadMemory().entries.first { $0.key == "packing_list" }
   #expect(stored?.content == "Passport.")
+}
+
+@MainActor
+@Test("A stale sheet never overwrites a newer memory or the separate new-entry draft")
+func mobileMemorySaveChecksWhatTheEditorActuallyOpened() async throws {
+  let core = try makeInMemoryCore()
+  let store = MobileStore(core: core)
+  let original = try await core.createMemory(key: "writing", content: "Use lists")
+  store.memoryContentDraft = "Unrelated"
+  let change = try await core.upsertMemory(key: "writing", content: "Use short paragraphs")
+  await store.loadMemorySnapshot()
+  var conflict: MemoryEditConflict?
+  let saved = await store.saveMemoryEntryEdit(original: original, newKey: "writing", content: "Use headings") {
+    conflict = $0
+  }
+  #expect(!saved && conflict?.current == change)
+  #expect(store.memoryContentDraft == "Unrelated")
+  #expect(try await core.loadMemory().entries == [change])
+  let confirmed = await store.saveMemoryEntryEdit(
+    original: change, newKey: "style", content: "Use headings and short paragraphs"
+  ) { _ in Issue.record("Unexpected second conflict") }
+  #expect(confirmed)
+  #expect(store.selectedMemoryKey == "style")
+  #expect(try await core.loadMemory().entries.map(\.content) == ["Use headings and short paragraphs"])
 }

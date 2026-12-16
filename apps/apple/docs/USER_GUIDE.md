@@ -4214,15 +4214,20 @@ Someday line. Dates are written out, so the text still reads right later.
 
 ### Memory
 
-Lorvex keeps a memory store — AI-managed notes, observations, and context
-snapshots the assistant remembers about you as a key→value store with last-write
-semantics. On macOS, open **Memory** from the sidebar's footer, beside
-Settings, or press **⌘6**. You can browse, search, write, and delete entries; edits
-are synced across your devices.
+Open **Memory** at the foot of the Mac sidebar (⌘6) or from **Tasks** on
+iPhone and iPad. These notes give your assistant context, like the hours you
+prefer for meetings. The title identifies the note. Changing it renames the
+same entry. With iCloud sync enabled, entries sync across your devices.
 
-On iPhone and iPad, Memory is its own row on the **Tasks** tab, below the
-lists. Use it to review recent context entries or write a compact key/content
-memory update through the same core path used by macOS and MCP tools.
+If a change arrives while you edit, Lorvex shows the saved text alongside
+your draft. **Use saved text** replaces the text in the editor and keeps any
+title you typed. **Keep my edits** lets you continue with your own words.
+You can copy parts from the saved version before choosing. Neither choice
+writes anything until you save. If the original was deleted or renamed, you
+can create a new entry from your draft.
+
+This comparison checks changes already on this device. Two devices editing
+offline still sync using the last write when they reconnect.
 
 ## MCP & AI Integration
 

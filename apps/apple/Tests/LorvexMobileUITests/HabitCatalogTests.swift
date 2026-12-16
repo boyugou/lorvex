@@ -36,6 +36,72 @@ final class HabitCatalogTests: XCTestCase {
 @MainActor
 final class CatalogBatchSearchTests: XCTestCase {
   func testHabitBatchFollowsSearch() { checkBatch(tab: "habits", prefix: "mobileHabits") }
+  func testMemoryReviewKeepsDraftUntilExplicitSave() {
+    checkMemoryReview(loadSaved: false)
+  }
+
+  func testMemoryReviewUsesSavedTextWithoutLosingRename() {
+    checkMemoryReview(loadSaved: true)
+  }
+
+  private func checkMemoryReview(loadSaved: Bool) {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://dest/memory",
+      "-lorvexStaleMemoryEditor", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    func element(_ id: String) -> XCUIElement {
+      app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+    let field = element("mobileMemory.editor.content")
+    let save = app.buttons["mobileMemory.editor.save"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 15))
+    XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: 3), app.debugDescription)
+    if loadSaved {
+      let title = element("mobileMemory.editor.key")
+      title.tap()
+      title.typeText("new_")
+    }
+    field.tap()
+    field.typeText(loadSaved ? "Leave time for lunch. " : "Keep Fridays free. ")
+    save.tap()
+    let keep = element("memory.review.keep")
+    XCTAssertTrue(keep.waitForExistence(timeout: 8))
+    XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: 3), app.debugDescription)
+    XCTAssertTrue(element("memory.review.load").exists)
+    if loadSaved {
+      element("memory.review.load").tap()
+      XCTAssertTrue(keep.waitForNonExistence(timeout: 5))
+      XCTAssertTrue((element("mobileMemory.editor.key").value as? String)?.contains("new_") == true)
+      let savedText = field.value as? String ?? ""
+      XCTAssertFalse(savedText.isEmpty)
+      XCTAssertFalse(savedText.contains("Leave time for lunch"))
+      XCTAssertTrue(save.isEnabled)
+      element("mobileMemory.editor.cancel").tap()
+      return
+    }
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Compare memory"
+    shot.lifetime = .keepAlways
+    add(shot)
+    // An earlier run on the same simulator may already have saved this
+    // exact text. Confirm the disabled no-op, then make a distinct edit.
+    let same = element("memory.review.content").label == (field.value as? String)
+    keep.tap()
+    XCTAssertTrue(keep.waitForNonExistence(timeout: 5))
+    XCTAssertTrue((field.value as? String)?.contains("Fridays") == true)
+    if same {
+      XCTAssertFalse(save.isEnabled)
+      field.tap()
+      field.typeText("Protect lunch. ")
+    }
+    XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+    save.tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+  }
+
   func testMemoryBatchFollowsSearch() { checkBatch(tab: "memory", prefix: "mobileMemory") }
 
   private func checkBatch(tab: String, prefix: String) {

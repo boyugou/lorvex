@@ -71,7 +71,12 @@ public struct MobileStoreMemoryView: View {
       .onAppear {
         // Dev/QA only: the `lorvex://memorycomposer` screenshot hook raises the
         // New Memory sheet so it can be captured without a tap.
-        if MobileMemoryDebugState.takePresentsComposerOnAppear() {
+        if CommandLine.arguments.contains("-lorvexSeedSampleData"),
+          CommandLine.arguments.contains("-lorvexStaleMemoryEditor")
+        {
+          // Same key as the seeded note, seen before a peer changed it.
+          editingEntry = MemoryEntry(key: "working_hours", content: "Focus in the morning.", updatedAt: "")
+        } else if MobileMemoryDebugState.takePresentsComposerOnAppear() {
           isComposingMemory = true
         }
       }

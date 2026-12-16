@@ -149,6 +149,7 @@ extension MobileStore {
     selectedTaskID = nil
     selectedHabitID = nil
     selectedMemoryKey = nil
-    memoryEditingKey = nil
+    memoryDraftOriginal = nil
+    memoryDraftConflict = nil
   }
 }

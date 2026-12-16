@@ -52,7 +52,9 @@ struct TaskScrollBenchmarks {
     let original = rows(["first", "second", "third", "fourth"])
     let inserted = rows(["long", "first", "second", "third"])
     func target(_ after: [Row], at offset: CGFloat = 90) -> CGFloat? {
-      PreviewReadingPosition.target(before: original, after: after, offset: offset)
+      PreviewReadingPosition.target(
+        before: .init(rows: original, backlogStart: nil),
+        after: .init(rows: after, backlogStart: nil), previousOffset: offset, offset: offset)
     }
     #expect(target(inserted) == 172)
     #expect(target(rows(["second", "third", "fourth"])) == 25)
@@ -66,6 +68,33 @@ struct TaskScrollBenchmarks {
     #expect(target(rows(["long", "first", "second"], width: 540)) == nil)
     #expect(target(rows(["long"])) == nil)
     #expect(target(original) == nil)
+  }
+
+  @Test
+  func expandedQueueAccountsForTheHeaderOnce() {
+    typealias Preview = PreviewReadingPosition.Preview
+    func snapshot(_ ids: [String]) -> Preview {
+      var y: CGFloat = 0
+      let rows = ids.map { id in
+        let frame = CGRect(x: 0, y: y, width: 650, height: id == "new" ? 82 : 65)
+        y = frame.maxY
+        return PreviewReadingPosition.Row(id: id, frame: frame)
+      }
+      return Preview(rows: rows, backlogStart: y + 33)
+    }
+    let original = snapshot(["a", "b", "c"])
+    let inserted = snapshot(["new", "a", "b"])
+    // At the disclosure the viewport still needs the whole 82 pt.
+    // Just inside the lazy stack it has already moved by 65 pt.
+    #expect(PreviewReadingPosition.target(
+      before: original, after: inserted, previousOffset: 220, offset: 220) == 302)
+    #expect(PreviewReadingPosition.target(
+      before: original, after: inserted, previousOffset: 246, offset: 311) == 328)
+    // The reverse can place us above the disclosure during layout.
+    #expect(PreviewReadingPosition.target(
+      before: inserted, after: original, previousOffset: 285, offset: 220) == 203)
+    #expect(PreviewReadingPosition.target(
+      before: original, after: snapshot(["short", "a", "b"]), previousOffset: 300, offset: 365) == nil)
   }
 
   @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_SCROLL_BENCH"] == "1"))
@@ -83,6 +112,8 @@ struct TaskScrollBenchmarks {
     let cases: [(name: String, offset: Int, scoped: Bool, count: Int)] = [
       ("preview", 166, false, 120), ("expanded", 2655, false, 120),
       ("nearFold", 92, false, 120),
+      ("atFold", 698, false, 120), ("pastFold", 739, false, 120),
+      ("longInsertion", 2655, false, 120),
       ("eleven", 92, false, TasksView.reviewQueuePreviewLimit),
       ("unfold", 350, false, 120),
       ("single", 2655, true, 120), ("short", 92, true, 9),
@@ -90,8 +121,9 @@ struct TaskScrollBenchmarks {
       ("animated", 166, false, 120), ("top", 0, false, 120),
     ]
     for (name, offset, whole, length) in cases {
-      let expanded = ["expanded", "nearFold", "eleven"].contains(name)
-      let animate = name == "animated" || name == "top"
+      let tall = name == "pastFold" || name == "longInsertion"
+      let expanded = tall || ["expanded", "nearFold", "eleven", "atFold"].contains(name)
+      let animate = tall || name == "animated" || name == "top"
       store.taskWorkspaceStorage.listScopeID = whole ? "test" : nil
       store.taskWorkspaceStorage.openTasks = Array(tasks.prefix(length))
       let backlog = ScrollFoldState(expanded: expanded)
@@ -174,7 +206,8 @@ struct TaskScrollBenchmarks {
         }
         continue
       }
-      let added = LorvexTask(id: "added", title: "New priority", notes: "", priority: .p1,
+      let title = tall ? String(repeating: "A long priority ", count: 14) : "New priority"
+      let added = LorvexTask(id: "added", title: title, notes: "", priority: .p1,
         status: .open, dueDate: nil, estimatedMinutes: 20, tags: [])
       let animation = animate ? TaskRowChangeAnimation.animation : nil
       withAnimation(animation) { store.taskWorkspaceStorage.openTasks.insert(added, at: 0) }
@@ -295,9 +328,9 @@ struct TaskScrollBenchmarks {
       let minimum: CGFloat = folded ? 120 : 500
       try #require(distance > minimum)
       if displayClock {
-        // Stop short of the last page so height estimates cannot end the flick.
-        let travel = folded ? distance * 0.8 : distance - height
-        let count = min(folded ? 9 : 100, Int(travel / CGFloat(delta)))
+        // Keep both midpoints fixed across layouts. Estimating travel
+        // from the stack height compared different tasks after a pause.
+        let count = folded ? min(9, Int(distance * 0.8 / CGFloat(delta))) : (delta == 108 ? 60 : 100)
         try #require(count >= 3)
         let pause = !folded && ProcessInfo.processInfo.environment["LORVEX_SCROLL_RESUME"] == "1"
         try await TaskScrollCadence().measure(scroll, name: surface.rawValue, delta: delta, steps: count, pauseMidway: pause)

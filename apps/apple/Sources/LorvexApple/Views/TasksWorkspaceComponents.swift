@@ -40,7 +40,9 @@ struct TaskOpenRows: View {
   private func row(_ task: LorvexTask) -> some View {
     let target = TaskRowDropTarget(task: task, store: store)
     if tracksTaskPreview {
-      target.anchorPreference(key: PreviewTaskBounds.self, value: .bounds) { [(task.id, $0)] }
+      target.anchorPreference(key: PreviewTaskBounds.self, value: .bounds) {
+        .init(rows: [(task.id, $0)])
+      }
     } else {
       target
     }
@@ -102,6 +104,12 @@ struct TaskFoldSection: View {
       .padding(.horizontal, WorkspaceTaskColumns.markerLeading)
       .padding(.top, LorvexDesign.Spacing.m)
       .padding(.bottom, LorvexDesign.Spacing.xs)
+      // Measure the actual start of lazy content, including header
+      // padding. There is no need to observe every task as it appears.
+      .anchorPreference(key: PreviewTaskBounds.self, value: .bounds) { bounds in
+        guard tracksTaskPreview, isExpanded, pagedSections == [.open], !tasks.isEmpty else { return .init() }
+        return .init(backlog: bounds)
+      }
 
       if isExpanded {
         if tracksTaskPreview {

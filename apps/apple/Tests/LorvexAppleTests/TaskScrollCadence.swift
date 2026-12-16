@@ -14,6 +14,7 @@ final class TaskScrollCadence: NSObject {
     let interval: Double
     let budget: Double
     let overran: Bool
+    let origin: CGFloat
     let travel: CGFloat
   }
 
@@ -73,7 +74,7 @@ final class TaskScrollCadence: NSObject {
         samples.append(Step(
           work: (end - start) * 1000, interval: (start - last) * 1000,
           budget: (link.targetTimestamp - link.timestamp) * 1000,
-          overran: end > link.targetTimestamp, travel: clip.bounds.minY - before))
+          overran: end > link.targetTimestamp, origin: before, travel: clip.bounds.minY - before))
         if pauses, samples.count == halfway || samples.count == steps + halfway {
           resumeAt = end + 0.6
         }
@@ -100,14 +101,18 @@ final class TaskScrollCadence: NSObject {
     let late = samples.filter { $0.interval > 1.5 * budget }.count
     let overruns = samples.filter(\.overran).count
     func ms(_ value: Double) -> String { String(format: "%.2f", value) }
-    if pauses {
-      for (phase, offset) in [("start", 0), ("resumeDown", halfway), ("reverse", steps), ("resumeUp", steps + halfway)] {
+    if steps >= 8 {
+      let phases = [
+        ("start", 0), (pauses ? "resumeDown" : "movingDown", halfway),
+        ("reverse", steps), (pauses ? "resumeUp" : "movingUp", steps + halfway),
+      ]
+      for (phase, offset) in phases {
         let group = samples[offset..<(offset + 4)]
         let sign: CGFloat = offset < steps ? 1 : -1
         try #require(group.allSatisfy { $0.travel * sign > 0 }, "No travel at \(phase) in \(name)")
         let mean = group.map(\.work).reduce(0, +) / Double(group.count)
         print("[SCROLL-START] surface=\(name) delta=\(delta) phase=\(phase)"
-          + " workMs=\(group.map { ms($0.work) }.joined(separator: ","))"
+          + " origin=\(samples[offset].origin) workMs=\(group.map { ms($0.work) }.joined(separator: ","))"
           + " mean4=\(ms(mean)) overTarget=\(group.filter(\.overran).count)")
       }
     }

@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import LorvexCore
 
 extension HabitsWorkspaceView {
@@ -41,5 +41,76 @@ enum HabitCadenceBucket: Int, CaseIterable, Hashable {
     case .monthly:
       String(localized: "habits.frequency.monthly", defaultValue: "Monthly", table: "Localizable", bundle: LorvexL10n.bundle)
     }
+  }
+}
+
+/// All rows in one cadence use precisely the same column widths and dates.
+/// At compact widths the marks move under the name, leaving room to read it.
+struct HabitBoardLayout {
+  let historyWidth: CGFloat
+  let progressWidth: CGFloat?
+  let today: Date
+  let columns: [Column]
+  let spoken: [String]
+
+  struct Column {
+    let date: Date
+    let top: String
+    let bottom: String
+  }
+
+  init?(width: CGFloat, habit: LorvexHabit, day: String) {
+    guard width >= 516, let anchor = LorvexDateFormatters.utcMidnight(ofDayKey: day) else { return nil }
+    today = anchor
+    historyWidth = min(448, floor(width * 0.46))
+    progressWidth = width >= 790 ? 148 : nil
+    spoken = HabitRhythmStrip.periodLabels(habit: habit, today: anchor, timeZone: .gmt)
+    let dates = HabitRhythmStrip.periodStarts(habit: habit, today: anchor, timeZone: .gmt)
+    let period = HabitRhythmStrip.granularity(forFrequencyType: habit.frequencyType)
+    var top = Date.FormatStyle()
+    var bottom = Date.FormatStyle()
+    switch period {
+    case .day:
+      top = top.weekday(width >= 760 ? .abbreviated : .narrow)
+      bottom = bottom.day()
+    case .week:
+      top = top.month(.abbreviated)
+      bottom = bottom.day()
+    case .month:
+      top = top.year()
+      bottom = bottom.month(.abbreviated)
+    }
+    top.timeZone = .gmt
+    bottom.timeZone = .gmt
+    top.calendar = Calendar(identifier: .gregorian)
+    bottom.calendar = top.calendar
+    columns = dates.map { Column(date: $0, top: $0.formatted(top), bottom: $0.formatted(bottom)) }
+  }
+}
+
+struct HabitBoardDates: View {
+  let board: HabitBoardLayout
+
+  var body: some View {
+    HStack(spacing: 0) {
+      ForEach(Array(board.columns.enumerated()), id: \.element.date) { index, column in
+        let current = index == board.columns.count - 1
+        VStack(spacing: LorvexDesign.Spacing.xxs) {
+          Text(verbatim: column.top)
+            .font(LorvexDesign.Typography.tertiaryText)
+            .foregroundStyle(current ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+          Text(verbatim: column.bottom)
+            .font(LorvexDesign.Typography.primaryEmphasis.monospacedDigit())
+            .foregroundStyle(current ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .frame(maxWidth: .infinity)
+        .help(index < board.spoken.count ? board.spoken[index] : "")
+      }
+    }
+    .frame(width: board.historyWidth)
+    // Each mark speaks the full date and status, even in a scrolled group.
+    .accessibilityHidden(true)
   }
 }

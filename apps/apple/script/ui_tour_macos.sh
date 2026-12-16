@@ -41,6 +41,8 @@
 # window frame, usable layout and live minimum at that stop.
 # -uiPreviewBehindDesktop keeps the tour behind the desktop during capture.
 # -uiPreviewScreenWidth 900 simulates the width policy of a portrait Mac.
+# -uiPreviewHabitsOnly limits a run to Habits and its inspectors. With stress
+# data it also captures habits-history at the bottom of the habit board.
 # -uiPreviewMemoryOnly shows Memory, a deep search match and an open editor.
 # -uiPreviewCalendarOnly limits a run to Calendar and its detail stops.
 # LORVEX_TOUR_LAST_STOP=<stop> ends the tour once that stop is captured, for a

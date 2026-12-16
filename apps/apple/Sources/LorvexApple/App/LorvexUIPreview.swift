@@ -169,27 +169,11 @@
             await emitCalendarStops(store: store)
           }
           if selection == .habits {
-            // The seeded habits' inspectors: the first is done today, the
-            // second still open.
-            let stops = ["habits-inspector", "habits-inspector-open"]
-            for (habit, stop) in zip(store.habits?.habits ?? [], stops) {
-              store.selectedHabitID = habit.id
-              try? await Task.sleep(for: .seconds(2.5))
-              await emitStop(stop)
-            }
-            if LorvexStressSeed.isRequested,
-              let long = store.habits?.habits.first(where: {
-                $0.name.hasPrefix(LorvexStressSeed.longHabitNamePrefix)
-              })
-            {
-              store.selectedHabitID = long.id
-              try? await Task.sleep(for: .seconds(2.5))
-              await emitStop("habits-inspector-long")
-            }
-            store.selectedHabitID = nil
+            await emitHabitStops(store: store)
           }
         }
         if CommandLine.arguments.contains("-uiPreviewCalendarOnly")
+          || CommandLine.arguments.contains("-uiPreviewHabitsOnly")
           || CommandLine.arguments.contains("-uiPreviewMemoryOnly")
         {
           emit("LORVEX_UI_PREVIEW_TOUR_DONE")

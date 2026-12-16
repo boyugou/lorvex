@@ -41,6 +41,13 @@
 
   /// The accessibility tree of one process, read through the `AXUIElement` API.
   enum MacAccessibilityTree {
+    /// Offscreen lazy elements can have no finite position yet. Preserve
+    /// the rest of the tree and distinguish unknown coordinates from zero.
+    static func coordinate(_ value: CGFloat) -> String {
+      guard let integer = Int(exactly: value.rounded(.towardZero)) else { return "?" }
+      return String(integer)
+    }
+
     /// The roles whose elements a person acts on, and so must carry a name.
     /// For these the value is state or typed content, never the name.
     private static let interactiveRoles: Set<String> = [
@@ -84,7 +91,7 @@
         let origin = point(values[kAXPositionAttribute]) ?? .zero
         let size = point(values[kAXSizeAttribute]) ?? .zero
         let title = text(values[kAXTitleAttribute])
-        lines.append("WINDOW title='\(title)' size=\(Int(size.x))x\(Int(size.y))")
+        lines.append("WINDOW title='\(title)' size=\(coordinate(size.x))x\(coordinate(size.y))")
         var counts = Counts()
         visit(window, depth: 0, origin: origin, counts: &counts, into: &lines)
         lines.append("SUMMARY elements=\(counts.elements) unnamed=\(counts.unnamed)")
@@ -167,7 +174,7 @@
       if flag(values[kAXSelectedAttribute]) == true { kind += " selected" }
       if flag(values[kAXEnabledAttribute]) == false { kind += " disabled" }
       let frame =
-        "[\(Int(position.x - origin.x)),\(Int(position.y - origin.y)) \(Int(size.x))x\(Int(size.y))]"
+        "[\(coordinate(position.x - origin.x)),\(coordinate(position.y - origin.y)) \(coordinate(size.x))x\(coordinate(size.y))]"
       let names =
         "label='\(label)' title='\(title)' value='\(value)' "
         + "valueDesc='\(text(values[kAXValueDescriptionAttribute]))' "

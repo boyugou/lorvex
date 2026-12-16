@@ -3470,22 +3470,27 @@ the window. Weekly quotas and monthly goals still use their own schedules.
 Open **Habits** from the sidebar or press ⌘5. The macOS workspace can create,
 edit, delete, complete, and reset habits against the shared Lorvex core.
 
-Each habit has a card. Click the ring to check in today. Click the name
-to open the inspector, or choose **Edit** from the card menu to rename it.
-The marks along the bottom show recent days, weeks, or months, depending
-on how often the habit repeats.
+Click a habit’s ring to check in today. Click the name to open the inspector,
+or choose **Edit** from the shortcut menu to rename it.
 
-To correct a check-in, click a weekday on a daily card. For any habit,
+Read down a date column to see which habits you kept. A check means you met
+the goal, a dash marks a skipped day, and a dot means the goal is still open.
+Daily habits show the last seven days, weekly habits the last eight weeks
+labelled by their Monday, and monthly habits the last six months. Hover over
+a mark for the full date or period. In a very narrow window, the history
+moves below the name.
+
+To correct a check-in, click the mark for a day in a daily habit’s row. For any habit,
 click a square in **History** in the inspector or choose **Edit** beside
 **History**. Use the date field or arrows to move between days. Selecting
 a date leaves the record untouched. Choose **Complete**, **Undo**, **Skip**,
 or **Undo Skip** to change it. For a habit you count several times a day,
 **+** and **−** adjust the count one step at a time. Changes save immediately.
 
-On a day you cannot do a habit, choose **Skip Today** from its card's context
+On a day you cannot do a habit, choose **Skip Today** from its context
 menu or from the inspector. A skipped day is neither done nor missed: it keeps
 a daily or weekly streak alive, it leaves the 30-day share, and no reminder
-fires that day. The card draws the ring as dots with a skip mark and says
+fires that day. The row draws the ring as dots with a skip mark and says
 "Skipped today". **Undo Skip** takes it back, and checking the habit in on a
 skipped day lifts the skip. A day that already has a check-in cannot be
 skipped. On a weekly habit kept on chosen weekdays, a skipped weekday also
@@ -4565,7 +4570,7 @@ Complete and Cancel (for a task that does not repeat) can be undone with ⌘Z,
 from the task's circle, from these shortcuts or the **Task** menu, or from a
 selection menu. Completing several selected tasks at once is one step to undo.
 
-A calendar event, a Memory entry, or a habit card that holds the keyboard focus
+A calendar event, a Memory entry, or a habit row that holds the keyboard focus
 (Tab reaches them with Full Keyboard Access) asks to delete itself on ⌫, with
 the same question as its context menu's Delete.
 

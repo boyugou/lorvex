@@ -191,7 +191,12 @@ final class ReviewRatingTests: XCTestCase {
     app.typeText(intro + String(repeating: "\nOne line.", count: 10))
     let menu = app.buttons["review.daily.fieldMenu"]
     XCTAssertTrue(menu.waitForExistence(timeout: 5))
+    let done = app.buttons["review.daily.keyboardDone"]
     captureWithKeyboard("Long entry with keyboard")
+    XCTAssertGreaterThanOrEqual(menu.frame.height, 44)
+    XCTAssertGreaterThanOrEqual(done.frame.height, 44)
+    XCTAssertLessThanOrEqual(summary.frame.maxY, menu.frame.minY - 4)
+    XCTAssertGreaterThanOrEqual(summary.frame.minY, app.segmentedControls["review.mode.picker"].frame.maxY)
     menu.tap()
     let learnings = app.buttons["review.daily.jump.learnings"]
     XCTAssertTrue(learnings.waitForExistence(timeout: 4), app.debugDescription)
@@ -223,6 +228,30 @@ final class ReviewRatingTests: XCTestCase {
     expectJournalText(field, contains: answer)
     expectJournalText(field, contains: secondAnswer)
     for name in unused { XCTAssertFalse(app.textFields["review.daily.\(name)"].exists) }
+
+    // Reopen an existing paragraph near the top. Its editor may already
+    // be at the line limit and will not grow when text is inserted.
+    summary.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.04)).tap()
+    XCTAssertTrue(menu.waitForExistence(timeout: 5))
+    let revision = String(UUID().uuidString.prefix(6))
+    app.typeText(revision)
+    expectJournalText(summary, contains: revision)
+    captureWithKeyboard("Editing the first line after relaunch")
+    XCTAssertLessThanOrEqual(summary.frame.maxY, menu.frame.minY - 4)
+    XCTAssertGreaterThanOrEqual(summary.frame.minY, app.segmentedControls["review.mode.picker"].frame.maxY)
+    // Drag down beside the text on a phone with a software keyboard.
+    // A hardware keyboard can leave an entire keyplane offscreen in the accessibility tree.
+    let keyboard = app.keyboards.firstMatch
+    if UIDevice.current.userInterfaceIdiom == .phone && keyboard.frame.intersects(app.frame) {
+      let origin = app.coordinate(withNormalizedOffset: .zero)
+      let start = origin.withOffset(CGVector(dx: 14, dy: menu.frame.minY - 60))
+      let end = origin.withOffset(CGVector(dx: 14, dy: app.frame.height - 4))
+      start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+    } else {
+      done.tap()
+    }
+    XCTAssertTrue(menu.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
   }
 
   @MainActor private func captureWithKeyboard(_ name: String) {

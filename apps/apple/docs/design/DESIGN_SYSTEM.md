@@ -1958,3 +1958,30 @@ Going back to a written answer must focus its existing editor.
 Run MobilePeriodPickerTests and the long-note and multiline cases in
 ReviewRatingTests. Capture the full simulator screen for keyboard
 controls, which can live outside the application window.
+
+### 2026-12-15 · Keeping the writing line in sight on iPhone
+
+On the daily Review page, give the prompt menu and Done their own row
+in the bottom safe area while an editor has focus. Keep the keyboard
+dismissible by dragging. The two tap targets are at least 44 pt high.
+Confine the page identifier to the scroll view so both controls retain
+their own accessibility identifiers.
+
+The editor can grow as the person writes, or the viewport can shrink
+around an existing entry. Reveal the active field by the smallest
+necessary distance in either case. Reserve a small gap below the text.
+Use the height of the scroll container, which already accounts for
+insets. Keep the chosen text size and let the field scroll internally
+when there is too little room for all its lines.
+
+- First pass on iPhone SE (3rd generation). After eleven lines the
+  keyboard covered the insertion point. Check the long-entry capture
+  and the move to Learnings with the software keyboard on screen.
+- Second pass on a saved note at its line limit. Check both ends of
+  the field against the toolbars after reopening the first paragraph.
+  Repeat at Accessibility Large. Subtracting insets twice left only
+  two lines of writing space in portrait. Using the container height
+  left about seven.
+
+The long-note test in ReviewRatingTests saves the full-screen captures
+as XCTest attachments. Inspect the cursor as well as the field bounds.

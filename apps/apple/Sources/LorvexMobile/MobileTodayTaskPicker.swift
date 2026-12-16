@@ -2,6 +2,19 @@ import LorvexCore
 import SwiftUI
 
 extension MobileStore {
+  func planningDetail(_ task: LorvexTask, blocked: Set<String>, day: String) -> String? {
+    let list = lists?.lists.first { $0.id == task.listID }?.displayName
+      ?? (task.listID == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
+    let deadline = task.dueDate.map {
+      LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: day, position: .inline))
+    }
+    let duration = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) }
+    let gate = blocked.contains(task.id) ? MobileTaskDisplayText.blocked : nil
+    let reply = LorvexTaskDelegationMarker(task: task).map(MobileTaskDisplayText.delegation)
+    let parts = [list, deadline, duration, gate, reply].compactMap { $0 }
+    return parts.isEmpty ? nil : parts.joined(separator: " · ")
+  }
+
   func unplannedTodayCandidates(text: String = "", offset: Int = 0, limit: Int = 40) async throws -> TaskPageResult {
     try await core.listTasks(query: .todayAdditions(text: text, offset: offset, limit: limit))
   }
@@ -217,7 +230,7 @@ struct MobileTodayTaskPicker: View {
         }
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           Text(verbatim: task.title).foregroundStyle(.primary)
-          if let detail = details(task) {
+          if let detail = store.planningDetail(task, blocked: blocked, day: day) {
             Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
           }
         }
@@ -276,19 +289,6 @@ struct MobileTodayTaskPicker: View {
         saving = false
       }
     }
-  }
-
-  private func details(_ task: LorvexTask) -> String? {
-    let list = store.lists?.lists.first { $0.id == task.listID }?.displayName
-      ?? (task.listID == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
-    let deadline = task.dueDate.map {
-      LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: day, position: .inline))
-    }
-    let duration = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) }
-    let gate = blocked.contains(task.id) ? MobileTaskDisplayText.blocked : nil
-    let reply = LorvexTaskDelegationMarker(task: task).map(MobileTaskDisplayText.delegation)
-    let parts = [list, deadline, duration, gate, reply].compactMap { $0 }
-    return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
   private func load(offset: Int) async {

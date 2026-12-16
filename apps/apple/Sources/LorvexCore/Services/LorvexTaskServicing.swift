@@ -100,6 +100,9 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// Adds eligible personal tasks to the current logical day in one write and returns the changes for guarded undo.
   func planUnscheduledTasks(ids: [String], on day: String) async throws -> [ReviewTaskChange]
 
+  /// Place a task that still matches the calendar picker. A stale choice writes nothing.
+  func planCalendarTask(_ reviewed: LorvexTask, on day: String, time: Range<Int>?) async throws -> ReviewTaskChange?
+
   /// Searches tasks using the core text index/fallback semantics. Supported
   /// statuses are `all`, `open`, `completed`, `cancelled`, and `someday`.
   func searchTasks(query: String, status: String, limit: Int, offset: Int) async throws

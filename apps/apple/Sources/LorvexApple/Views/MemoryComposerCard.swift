@@ -8,6 +8,7 @@ import SwiftUI
 /// through the same `LorvexMemoryServicing` upsert as every other memory write.
 struct MemoryComposerCard: View {
   @Bindable var store: AppStore
+  @FocusState private var keyFocused: Bool
   var cancelCreate: (() -> Void)?
   /// Dismiss only the composer whose contents were saved and cleared.
   var onSaved: (() -> Void)? = nil
@@ -50,6 +51,12 @@ struct MemoryComposerCard: View {
         .font(LorvexDesign.Typography.primaryEmphasis)
         .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
         .id(store.memoryDraftGeneration)
+        .focused($keyFocused)
+        .task(id: store.memoryDraftGeneration) {
+          if store.memoryEditingKey == nil && store.memoryKeyDraft.isEmpty && store.memoryContentDraft.isEmpty {
+            keyFocused = true
+          }
+        }
         .accessibilityLabel(keyLabel)
         .accessibilityIdentifier("memory.field.key")
 

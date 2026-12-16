@@ -4,8 +4,7 @@ import SwiftUI
 /// The macOS surface for AI memory: the key/content notes the assistant keeps
 /// about the user's preferences and context. The entries render as rows in a
 /// scroll view, like the other workspaces' catalogs, with hover and per-row
-/// context menus; the composer above them appears on demand (the toolbar's
-/// add button, or a row's Edit) to add or edit an entry. The window's toolbar
+/// context menus; the composer above them appears on demand (New Memory, or a row's Edit) to add or edit an entry. The window's toolbar
 /// search field (``WorkspaceView``) narrows the rows to the notes whose key or content match.
 /// Memory is AI-managed context that the app edits as the AI actor.
 struct MemoryWorkspaceView: View {
@@ -27,17 +26,16 @@ struct MemoryWorkspaceView: View {
     .background(LorvexDesign.Palette.card)
     .navigationTitle(String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle))
     .toolbar {
-      // Leading edge: the window's search field holds the trailing one.
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          openComposer(for: nil)
-        } label: {
-          Label(
-            String(localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle),
-            systemImage: "plus")
+      // Keep search on the trailing edge when the add action moves into the page.
+      if #available(macOS 26, *), isEmptyWorkspace {
+        ToolbarSpacer(.flexible)
+      }
+      if !isEmptyWorkspace {
+        ToolbarItem(placement: .primaryAction) {
+          Button(action: newMemory) { Label(newMemoryTitle, systemImage: "plus") }
+            .help(newMemoryTitle)
+            .accessibilityIdentifier("memory.toolbar.add")
         }
-        .help(String(localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle))
-        .accessibilityIdentifier("memory.toolbar.add")
       }
     }
     .lorvexOpenDestinationActivity(selection: .memory, isActive: store.selection == .memory)
@@ -162,17 +160,16 @@ struct MemoryWorkspaceView: View {
           .padding(.vertical, LorvexDesign.Spacing.s)
       }
       .frame(maxHeight: .infinity, alignment: .top)
-    } else if store.memoryEntries.isEmpty {
-      LorvexEmptyStatePanel(
-        title: String(localized: "memory.empty.title", defaultValue: "No Memory Entries", table: "Localizable", bundle: LorvexL10n.bundle),
-        message: String(
-          localized: "memory.empty.description",
-          defaultValue: "Click ＋ to save something your assistant should remember.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        systemImage: "brain",
-        tint: .accentColor
-      )
+    } else if isEmptyWorkspace {
+      if showsComposer {
+        Spacer(minLength: 0)
+      } else {
+        WorkspaceInvitation(
+          minutes: store.nowMinutesInProductDay ?? 720,
+          context: String(localized: "memory.empty.title", defaultValue: "No Memory Entries", table: "Localizable", bundle: LorvexL10n.bundle),
+          line: String(localized: "memory.empty.description", defaultValue: "What should your assistant remember?", table: "Localizable", bundle: LorvexL10n.bundle),
+          actionTitle: newMemoryTitle, symbol: "plus", identifier: "memory.empty.add", action: newMemory)
+      }
     } else if entries.isEmpty {
       LorvexEmptyStatePanel(
         title: String(localized: "memory.empty.search_title", defaultValue: "No Matching Memory Entries", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -233,6 +230,14 @@ struct MemoryWorkspaceView: View {
     }
     .accessibilityIdentifier("memory.list")
   }
+
+  var isEmptyWorkspace: Bool { store.memory != nil && store.memoryEntries.isEmpty }
+
+  private var newMemoryTitle: String {
+    String(localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  private func newMemory() { openComposer(for: nil) }
 
   private var showsComposer: Bool {
     store.memoryEditingKey != nil

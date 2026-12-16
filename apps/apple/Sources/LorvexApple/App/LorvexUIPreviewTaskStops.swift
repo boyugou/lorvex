@@ -54,6 +54,15 @@
     /// selected and no scope or search left behind.
     @MainActor
     static func emitTaskStops(store: AppStore) async {
+      if usesEmptyStore {
+        let view = TasksView(store: store)
+        if let destination = view.exampleDestination {
+          view.tryExample(in: destination)
+          try? await Task.sleep(for: .seconds(0.6))
+          await emitStop("tasks-example")
+          store.inlineDraft(for: destination).title = ""
+        }
+      }
       if let unplanned = store.taskWorkspaceOpenTasks.first(where: { $0.status.isActive && $0.plannedDate == nil }) {
         store.selectedTaskID = unplanned.id
         try? await Task.sleep(for: .seconds(2.5))

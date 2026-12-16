@@ -172,7 +172,6 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), '.frame(minWidth: 240, idealWidth: 360, maxWidth: 560, alignment: .leading)'),
     ('contains', ('join', ['Sources/LorvexApple/Views/TasksWorkspaceView.swift', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift']), 'LorvexEmptyStatePanel('),
     ('contains', ('join', ['Sources/LorvexApple/Views/TasksWorkspaceView.swift', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift']), 'var tasksEmptyState: LorvexEmptyStateModel?'),
-    ('contains', ('join', ['Sources/LorvexApple/Views/TasksWorkspaceView.swift', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift']), 'if allSectionsEmpty, let tasksEmptyState'),
     ('contains', ('join', ['Sources/LorvexApple/Views/TasksWorkspaceView.swift', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift']), 'LorvexEmptyStatePanel(model: tasksEmptyState)'),
     ('contains', ('join', ['Sources/LorvexApple/Views/TasksWorkspaceView.swift', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift']), 'LorvexEmptyStateAction('),
     ('contains', ('join', ['Sources/LorvexApple/Views/TasksWorkspaceView.swift', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift']), 'store.searchText = ""'),

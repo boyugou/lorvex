@@ -152,39 +152,32 @@ extension TasksView {
       )
     }
 
-    // The list's name is the page title and the sidebar leaves the list in
-    // one click, so the empty panel names neither: it points at the
-    // quick-add row above it, where a task for this list is typed.
-    if store.taskWorkspaceListScopeID != nil {
-      let tint = Color(lorvexHex: selectedListScope?.color) ?? .accentColor
-      let icon = LorvexSymbol.name(for: selectedListScope?.icon, fallback: "folder")
-      return LorvexEmptyStateModel(
-        title: String(localized: "tasks.empty.list_title", defaultValue: "No Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle),
-        message: String(
-          localized: "tasks.empty.list_description",
-          defaultValue: "Type a task in the field above to add it to this list.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ),
-        systemImage: icon,
-        tint: tint
-      )
-    }
+    return nil
+  }
 
-    guard !store.taskWorkspaceIsLoading else { return nil }
-    // No capture action: the quick-add row above the empty panel is where a
-    // task is typed, and ⌘N focuses it.
-    return LorvexEmptyStateModel(
-      title: String(localized: "tasks.empty.no_tasks_title", defaultValue: "No Tasks", table: "Localizable", bundle: LorvexL10n.bundle),
-      message: String(
-        localized: "tasks.empty.no_tasks_description",
-        defaultValue: "Type a task in the field above — or ask your assistant to add some.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ),
-      systemImage: "checklist",
-      tint: .accentColor
-    )
+  var captureDestination: InlineCaptureDestination {
+    store.taskWorkspaceListScopeID.map(InlineCaptureDestination.list) ?? .inbox
+  }
+
+  /// Never replace even a partially typed line. After the first submission
+  /// in this scope, do not flash the example while the new row is loading.
+  var exampleDestination: InlineCaptureDestination? {
+    guard allSectionsEmpty, !store.taskWorkspaceIsLoading, !store.hasActiveSearch,
+      store.taskWorkspaceResultQuery?.isEmpty != false,
+      isTableMode || store.taskWorkspacePriorityFilter == nil
+    else { return nil }
+    let draft = store.inlineDraft(for: captureDestination)
+    return draft.canTryExample ? captureDestination : nil
+  }
+
+  var exampleLine: String {
+    String(localized: "tasks.empty.example", defaultValue: "Read tomorrow 20 min", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  func tryExample(in destination: InlineCaptureDestination) {
+    guard store.selection == .tasks, exampleDestination == destination else { return }
+    store.inlineDraft(for: destination).title = exampleLine
+    store.requestQuickAddFocus()
   }
 
   var taskSelection: Binding<Set<LorvexTask.ID>> {

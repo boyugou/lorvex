@@ -40,7 +40,7 @@ struct TasksView: View {
   /// scope they land in the inbox. Capture stays in place so consecutive adds
   /// flow.
   var quickAddRow: QuickAddRow {
-    let destination = store.taskWorkspaceListScopeID.map(InlineCaptureDestination.list) ?? .inbox
+    let destination = captureDestination
     return QuickAddRow(
       draft: store.inlineDraft(for: destination),
       placeholder: AppStore.quickAddPlaceholder(listName: selectedListScope?.displayName),
@@ -58,6 +58,11 @@ struct TasksView: View {
       .padding(.top, LorvexDesign.Spacing.s)
   }
 
+  private var showsSuggestions: Bool {
+    suggestionSession.presented || (store.taskWorkspaceListScopeID == nil && !showsSearchResults
+      && (store.todayStorage.hasSuggestions || !suggestionSession.added.isEmpty))
+  }
+
   var body: some View {
     VStack(spacing: 0) {
       TasksWorkspaceHeader(
@@ -73,8 +78,7 @@ struct TasksView: View {
           .padding(.bottom, LorvexDesign.Spacing.s)
       }
 
-      if suggestionSession.presented || (store.taskWorkspaceListScopeID == nil && !showsSearchResults
-        && (store.todayStorage.hasSuggestions || !suggestionSession.added.isEmpty)) {
+      if showsSuggestions {
         WorkspaceReviewLane {
           TaskSuggestionsEntry(store: store, session: suggestionSession)
             .padding(.horizontal, LorvexDesign.Spacing.m)
@@ -144,8 +148,20 @@ struct TasksView: View {
       // start at the top and never animate into this one's.
       .id(store.taskWorkspaceListScopeID)
       .overlay {
-        if allSectionsEmpty, let tasksEmptyState {
-          LorvexEmptyStatePanel(model: tasksEmptyState)
+        if allSectionsEmpty {
+          if let tasksEmptyState {
+            LorvexEmptyStatePanel(model: tasksEmptyState)
+          } else if !showsSuggestions, let destination = exampleDestination {
+            WorkspaceInvitation(
+              minutes: store.nowMinutesInProductDay ?? 720,
+              context: store.taskWorkspaceListScopeID == nil
+                ? String(localized: "tasks.empty.no_tasks_title", defaultValue: "No Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+                : String(localized: "tasks.empty.list_title", defaultValue: "No Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle),
+              line: exampleLine,
+              actionTitle: String(localized: "tasks.empty.try_example", defaultValue: "Try This Example", table: "Localizable", bundle: LorvexL10n.bundle),
+              symbol: "pencil", identifier: "tasks.empty.tryExample"
+            ) { tryExample(in: destination) }
+          }
         }
       }
     }

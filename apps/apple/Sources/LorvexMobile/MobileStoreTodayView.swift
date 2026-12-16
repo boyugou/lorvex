@@ -89,6 +89,7 @@ struct MobileStoreTodayView: View {
         )
         .frame(width: MobileTodayLayout.scheduleWidth)
         .background(alignment: .top) { skyWash }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("today.schedulePane")
       }
     }

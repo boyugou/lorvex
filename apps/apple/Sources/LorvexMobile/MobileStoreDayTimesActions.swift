@@ -45,11 +45,12 @@ extension MobileStore {
     proposedDayTimes = nil
   }
 
-  /// Defer the suggestion's tasks that did not fit to tomorrow, so a full
-  /// day never ends in a dead-end "Won't fit" row. The rest of the
-  /// suggestion stays under review; with nothing placed, it closes.
-  public func moveUnscheduledSuggestionToTomorrow() async {
-    guard !isSavingDayTimes, let proposal = proposedDayTimes, !proposal.unscheduled.isEmpty else { return }
+  /// Resolve the entire remainder after confirmation. Unchecked tasks must
+  /// stay out of a later "Use These Times", which would clear their times.
+  public func moveUnscheduledSuggestionToTomorrow(from proposal: DayTimesProposal,
+    selectedIDs: Set<String>, onCommitted: @MainActor () -> Void = {}) async {
+    guard !isSavingDayTimes, let tomorrow = proposal.tomorrowKey, proposedDayTimes == proposal,
+      let subset = proposal.selectingRemainder(selectedIDs) else { return }
     isSavingDayTimes = true
     defer { isSavingDayTimes = false }
     do {
@@ -58,9 +59,17 @@ extension MobileStore {
       await presentUserFacingError(error)
       return
     }
-    let committed = await mutateTaskReturningToday(affectedIDs: proposal.unscheduled.map(\.id)) {
-      let result = try await core.deferUnscheduledTasks(in: proposal)
-      if !result.changedIDs.isEmpty { feedbackProvider.playFeedback(.taskDeferred) }
+    let committed = await mutateTaskReturningToday(affectedIDs: subset.unscheduled.map(\.id)) {
+      let result = try await core.deferUnscheduledTasks(in: subset)
+      if !result.planChanges.isEmpty {
+        offerPlanUndo(result.planChanges, message: MobileReviewCalmCopy.plannedFact(tomorrow, tomorrowKey: tomorrow),
+          isSchedule: true)
+        feedbackProvider.playFeedback(.taskDeferred)
+      }
+      onCommitted()
+      if let skipped = ReviewTaskChange.unmovedNotice(for: subset.remainderRows, changes: result.planChanges) {
+        errorMessage = skipped
+      }
       return result.snapshot
     }
     guard committed, proposedDayTimes == proposal else { return }

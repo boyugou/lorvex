@@ -12,7 +12,7 @@ public enum ReviewTaskDestination: Sendable {
 
 /// An in-memory undo record. Only the fields touched by the review action
 /// participate, so an unrelated edit to a title or a note survives undo.
-public struct ReviewTaskChange: Sendable {
+public struct ReviewTaskChange: Equatable, Sendable {
   public let id: String
   fileprivate struct State: Equatable, Sendable {
     let status: TaskStatus
@@ -27,7 +27,7 @@ public struct ReviewTaskChange: Sendable {
   }
   fileprivate let before: State
   fileprivate let after: State
-  fileprivate struct Reminder: Sendable {
+  fileprivate struct Reminder: Equatable, Sendable {
     let id: String
     let before: String
     let after: String
@@ -102,38 +102,53 @@ extension SwiftLorvexCoreService {
         {
           continue
         }
-        var reminders: [ReviewTaskChange.Reminder] = []
         switch destination {
         case .day(let key):
           guard before.plan.plannedDate != key,
             task.acceptsDeadline(row.scheduling.dueDate?.asString, movingTo: key) else { continue }
-          let original = try Self.pendingReviewReminders(db, id: task.id)
           _ = try self.applyLifecycleTransition(db, hlc: hlc, deviceId: deviceId, id: task.id,
             operation: "defer") { db, hlc, deviceId in
-            let result = try self.deferTaskInTransaction(db, hlc: hlc, deviceId: deviceId, id: task.id,
-              plannedDay: key, reason: nil)
-            guard result.updated else { return false }
-            if !result.shiftedReminderIds.isEmpty {
-              let shifted = try Self.pendingReviewReminders(db, id: task.id)
-              for rid in result.shiftedReminderIds {
-                if let old = original[rid], let new = shifted[rid] {
-                  reminders.append(.init(id: rid, before: old, after: new))
-                }
-              }
-            }
+            guard let change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: key)
+            else { return false }
+            changes.append(change)
             return true
           }
+          continue
         case .someday:
           _ = try self.markTaskSomedayInTx(db, hlc: hlc, deviceId: deviceId, id: task.id)
         }
         guard let updated = try TaskRepo.Read.getTask(db, taskId: id) else { continue }
         let after = try ReviewTaskChange.State(updated)
         if before != after {
-          changes.append(.init(id: task.id, before: before, after: after, reminders: reminders))
+          changes.append(.init(id: task.id, before: before, after: after, reminders: []))
         }
       }
       return changes
     }
+  }
+
+  /// Both Review and Suggested Times capture the inverse under the same
+  /// write lock as the deferral, including only reminders that actually moved.
+  func deferForPlan(_ db: Database, hlc: HlcSession, deviceId: String, row: TaskRow,
+    day: String) throws -> ReviewTaskChange? {
+    let id = row.core.id
+    let original = try Self.pendingReviewReminders(db, id: id)
+    let result = try deferTaskInTransaction(db, hlc: hlc, deviceId: deviceId, id: id,
+      plannedDay: day, reason: nil)
+    guard result.updated else { return nil }
+    guard let updated = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) else {
+      throw StoreError.notFound(entity: EntityName.task, id: id)
+    }
+    var reminders: [ReviewTaskChange.Reminder] = []
+    if !result.shiftedReminderIds.isEmpty {
+      let shifted = try Self.pendingReviewReminders(db, id: id)
+      for rid in result.shiftedReminderIds {
+        if let old = original[rid], let new = shifted[rid] {
+          reminders.append(.init(id: rid, before: old, after: new))
+        }
+      }
+    }
+    return .init(id: id, before: try .init(row), after: try .init(updated), reminders: reminders)
   }
 
   public func restoreReviewTasks(_ changes: [ReviewTaskChange], undo: Bool) async throws {

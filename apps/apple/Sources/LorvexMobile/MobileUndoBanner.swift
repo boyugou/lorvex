@@ -111,8 +111,15 @@ struct MobileActionBanner: View {
   }
 }
 
+/// While the schedule is visible, its confirmation belongs beside the
+/// schedule controls, in both the sheet and the wide Today layout.
+extension EnvironmentValues {
+  @Entry var scheduleUndoHost: Binding<UUID?> = .constant(nil)
+}
+
 /// Keeps both actions reachable when a capture follows an undoable change.
 private struct MobileActionBannerOverlay: ViewModifier {
+  @State private var scheduleHost: UUID?
   let receipt: MobileCaptureReceipt?
   let open: (MobileCaptureReceipt) -> Void
   let dismissReceipt: (MobileCaptureReceipt) -> Void
@@ -139,17 +146,12 @@ private struct MobileActionBannerOverlay: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .environment(\.scheduleUndoHost, $scheduleHost)
       .overlay(alignment: .bottom) {
         VStack(spacing: LorvexDesign.Spacing.s) {
-          if let offer {
+          if let offer, !offer.isSchedule || scheduleHost == nil {
             MobileActionBanner(message: offer.message, buttonTitle: MobileUndoCopy.undo, identifier: "mobile.undo", action: undo)
               .transition(bannerTransition)
-              .task(id: offer.id) {
-                AccessibilityNotification.Announcement(offer.message).post()
-                let timeout = voiceOverEnabled ? 12 : (offer.isSchedule ? 10 : 6)
-                guard (try? await Task.sleep(for: .seconds(timeout))) != nil else { return }
-                dismiss()
-              }
           }
           if let receipt {
             MobileActionBanner(
@@ -171,6 +173,14 @@ private struct MobileActionBannerOverlay: ViewModifier {
                 dismissReceipt(receipt)
               }
           }
+        }
+        // One timer and one announcement across sheet dismissal and resizing.
+        .task(id: offer?.id) {
+          guard let offer else { return }
+          AccessibilityNotification.Announcement(offer.message).post()
+          let timeout = voiceOverEnabled ? 12 : (offer.isSchedule ? 10 : 6)
+          guard (try? await Task.sleep(for: .seconds(timeout))) != nil else { return }
+          dismiss()
         }
         .reduceMotionAnimation(LorvexDesign.Motion.quick, value: receipt?.id)
         .padding(.horizontal)

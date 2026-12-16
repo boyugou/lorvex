@@ -224,6 +224,8 @@ public struct ReviewTaskSummary: Identifiable, Equatable, Sendable {
   public var dueDate: String?
   /// The day the task is planned for as `YYYY-MM-DD`, when it has one.
   public var plannedDate: String?
+  /// Existing time on a task being reconsidered in Today's planner.
+  public var plannedTime: Range<Int>?
   public var estimatedMinutes: Int?
 
   public init(

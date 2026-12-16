@@ -10,13 +10,13 @@ import SwiftUI
 /// which saves them and can be undone with ⌘Z, or dismiss them. Tasks that
 /// did not fit can be moved to tomorrow from a button under the panel.
 struct TodaySuggestedTimesSection: View {
+  let store: AppStore
   let proposal: DayTimesProposal
   /// The day's timeline, where an event finds its calendar's color.
   let dayRows: [LorvexTodayTimelineItem]
-  let accept: () -> Void
-  let dismiss: () -> Void
-  /// Defers the tasks that did not fit to tomorrow.
-  let moveUnscheduledToTomorrow: () -> Void
+  let undoManager: UndoManager?
+  @State private var planning = false
+  @State private var showsRemainder = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
@@ -50,63 +50,74 @@ struct TodaySuggestedTimesSection: View {
       // No inner inset: the rows carry the timeline's own padding, so their
       // time column lines up with the timeline's below the panel.
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        if !proposal.unscheduled.isEmpty, let tomorrow = proposal.tomorrowKey {
+          remainderHeader(tomorrow)
+          if !proposal.placements.isEmpty || showsRemainder { Divider() }
+        }
         LorvexProposedScheduleRows(
-          proposal: proposal, dayRows: dayRows, wontFitLabel: TodayCalmCopy.wontFit,
+          proposal: proposal, dayRows: dayRows, showsRemainder: showsRemainder,
           busyLabel: TodayCalmCopy.busy, handoffLabel: TaskDisplayText.delegation,
           durationLabel: { LorvexDurationFormat.minutes($0) })
       }
       .padding(.vertical, LorvexDesign.Spacing.xs)
       .lorvexInsetPanel(padding: 0)
-
-      // What did not fit has somewhere to go: tomorrow, one click away, under
-      // the rows that say what did not fit.
-      if !proposal.unscheduled.isEmpty {
-        HStack(spacing: 0) {
-          Button(action: moveUnscheduledToTomorrow) {
-            Text(TodayCalmCopy.moveUnscheduledHelp(proposal.unscheduled.count))
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          .accessibilityIdentifier("today.suggestion.moveToTomorrow")
-          Spacer(minLength: 0)
-        }
-        .controlSize(.small)
-        // Clear of the panel's edge, which the button otherwise appears to hang from.
-        .padding(.top, LorvexDesign.Spacing.xs)
-      }
     }
+    .onChange(of: proposal) { planning = false }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("today.suggestion")
+  }
+
+  private func remainderHeader(_ tomorrow: String) -> some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      Button { showsRemainder.toggle() } label: {
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          Image(systemName: showsRemainder ? "chevron.down" : "chevron.forward")
+            .imageScale(.small).foregroundStyle(.secondary).frame(width: 12)
+          Text(TodayCalmCopy.wontFit).font(LorvexDesign.Typography.primaryEmphasis)
+          Text(proposal.unscheduled.count, format: .number).foregroundStyle(.secondary)
+          Spacer(minLength: 0)
+        }
+        .frame(minHeight: 30)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .lorvexFoldState(isExpanded: showsRemainder)
+      .accessibilityIdentifier("today.suggestion.remainder")
+      Button { planning = true } label: {
+        Label(ReviewTomorrowPlanSheet.title, systemImage: "calendar.badge.plus")
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          .foregroundStyle(.tint)
+          .frame(minHeight: 30)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityIdentifier("today.suggestion.moveToTomorrow")
+      .sheet(isPresented: $planning) {
+        TodayTomorrowPlanSheet(store: store, dayKey: tomorrow, tasks: proposal.remainderRows,
+          suggestedIDs: proposal.suggestedMoveIDs) { chosen, committed in
+          await store.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(chosen.map(\.id)),
+            undoManager: undoManager, onCommitted: committed)
+        }
+      }
+    }
+    .padding(.horizontal, LorvexDesign.Spacing.l)
   }
 
   /// Dismiss, then Use These Times: the prominent button is the answer the
   /// suggestion asks for, and the one Return takes.
   private var answers: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
-      Button(TodayCalmCopy.dismissSuggestion, action: dismiss)
+      Button(TodayCalmCopy.dismissSuggestion, action: store.dismissSuggestedDayTimes)
         .accessibilityIdentifier("today.suggestion.dismiss")
       if proposal.hasSuggestedTimes {
-        Button(TodayCalmCopy.useSuggestion, action: accept)
-          .buttonStyle(.borderedProminent)
-          .keyboardShortcut(.defaultAction)
-          .accessibilityIdentifier("today.suggestion.use")
+        Button(TodayCalmCopy.useSuggestion) {
+          Task { await store.acceptSuggestedDayTimes(undoManager: undoManager) }
+        }
+        .buttonStyle(.borderedProminent)
+        .keyboardShortcut(.defaultAction)
+        .accessibilityIdentifier("today.suggestion.use")
       }
     }
     .controlSize(.small)
-  }
-}
-
-extension TodaySuggestedTimesSection {
-  /// The suggestion with its answers wired to `store`: Use These Times saves
-  /// the times and registers the undo, Dismiss discards the suggestion, and
-  /// Move to Tomorrow defers what did not fit.
-  init(
-    store: AppStore, proposal: DayTimesProposal, dayRows: [LorvexTodayTimelineItem],
-    undoManager: UndoManager?
-  ) {
-    self.init(
-      proposal: proposal, dayRows: dayRows,
-      accept: { Task { await store.acceptSuggestedDayTimes(undoManager: undoManager) } },
-      dismiss: { store.dismissSuggestedDayTimes() },
-      moveUnscheduledToTomorrow: { Task { await store.moveUnscheduledSuggestionToTomorrow() } })
   }
 }

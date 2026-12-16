@@ -16,6 +16,9 @@ struct MobileTodayScheduleList: View {
   /// The pane draws the "Schedule" label with the menu beside it; the sheet
   /// leaves both to its navigation bar.
   var showsHeader = true
+  @State private var planning = false
+  @Environment(\.scheduleUndoHost) private var undoHost
+  @State private var hostID = UUID()
   var openTask: (LorvexTask) -> Void = { _ in }
   var openEvent: (CalendarTimelineEvent) -> Void = { _ in }
 
@@ -28,7 +31,7 @@ struct MobileTodayScheduleList: View {
       List {
         Group {
           if let proposal = store.proposedDayTimes {
-            MobileTodaySuggestedTimesRows(store: store, proposal: proposal, dayRows: rows)
+            MobileTodaySuggestedTimesRows(store: store, proposal: proposal, dayRows: rows) { planning = true }
           } else if !unfinished.isEmpty {
             suggestTimes
           }
@@ -89,9 +92,12 @@ struct MobileTodayScheduleList: View {
           .padding(.horizontal, LorvexDesign.Spacing.m)
           .padding(.vertical, LorvexDesign.Spacing.s)
           .background(.regularMaterial)
-        } else if !showsHeader, let offer = store.undoOffer, offer.isSchedule {
-          // The phone's schedule covers the root banner. Mirror its action
-          // above the sheet edge, sharing the root's single expiry timer.
+        }
+      }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        if let offer = store.undoOffer, offer.isSchedule {
+          // Keep Undo clear of Use These Times even in the narrow iPad
+          // pane. The root owns the single expiry timer across dismissal.
           MobileActionBanner(
             message: offer.message, buttonTitle: MobileUndoCopy.undo,
             identifier: "today.schedule.undo", action: { Task { await store.performUndoOffer() } })
@@ -100,6 +106,20 @@ struct MobileTodayScheduleList: View {
         }
       }
       .reduceMotionAnimation(LorvexDesign.Motion.quick, value: store.proposedDayTimes)
+    }
+    .onAppear { undoHost.wrappedValue = hostID }
+    .onDisappear {
+      if undoHost.wrappedValue == hostID { undoHost.wrappedValue = nil }
+    }
+    .onChange(of: store.proposedDayTimes) { planning = false }
+    .sheet(isPresented: $planning) {
+      if let proposal = store.proposedDayTimes, let tomorrow = proposal.tomorrowKey {
+        MobileReviewTomorrowPlan(store: store, dayKey: tomorrow, tasks: proposal.remainderRows,
+          suggestedIDs: proposal.suggestedMoveIDs) { chosen, committed in
+          await store.moveUnscheduledSuggestionToTomorrow(from: proposal,
+            selectedIDs: Set(chosen.map(\.id)), onCommitted: committed)
+        }
+      }
     }
   }
 
@@ -279,6 +299,7 @@ struct MobileTodaySuggestedTimesRows: View {
   let store: MobileStore
   let proposal: DayTimesProposal
   let dayRows: [LorvexTodayTimelineItem]
+  let planTomorrow: () -> Void
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var showsRemainder = false
 
@@ -298,10 +319,8 @@ struct MobileTodaySuggestedTimesRows: View {
           ForEach(proposal.unscheduled) { task in
             remainderRow(task)
           }
-          Button {
-            Task { await store.moveUnscheduledSuggestionToTomorrow() }
-          } label: {
-            Text(MobileTodayCalmCopy.moveUnscheduledLabel(proposal.unscheduled.count))
+          Button(action: planTomorrow) {
+            Label(MobileReviewTomorrowPlan.title, systemImage: "calendar.badge.plus")
               .fixedSize(horizontal: false, vertical: true)
               .frame(minHeight: 44)
           }
@@ -315,7 +334,7 @@ struct MobileTodaySuggestedTimesRows: View {
     }
     if !proposal.placements.isEmpty {
       LorvexProposedScheduleRows(
-        proposal: remainingSchedule, dayRows: dayRows, wontFitLabel: nil,
+        proposal: remainingSchedule, dayRows: dayRows, showsRemainder: false,
         busyLabel: MobileTodayCalmCopy.busy, handoffLabel: MobileTaskDisplayText.delegation, expandedPreview: true,
         durationLabel: { LorvexDurationFormat.minutes($0) })
     }

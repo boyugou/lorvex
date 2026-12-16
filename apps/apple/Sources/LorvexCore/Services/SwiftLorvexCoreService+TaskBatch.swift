@@ -97,14 +97,19 @@ extension SwiftLorvexCoreService {
     }
     var seen = Set<LorvexTask.ID>()
     let ids = proposal.unscheduled.map(\.id).filter { seen.insert($0).inserted }
-    return try batchLifecycle(
+    var changes: [ReviewTaskChange] = []
+    var batch = try batchLifecycle(
       ids: ids, operation: "batch_defer",
       eligibleIDs: { db in proposal.unchangedTasks(in: try Self.loadTodaySnapshot(db)) }
     ) { db, hlc, deviceId, id in
-      let result = try self.deferTaskInTransaction(db, hlc: hlc, deviceId: deviceId, id: id,
-        plannedDay: tomorrow, reason: nil)
-      return result.updated ? .changed : .skipped
+      guard let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)),
+        let change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: tomorrow)
+      else { return .skipped }
+      changes.append(change)
+      return .changed
     }
+    batch.planChanges = changes
+    return batch
   }
 
   private enum BatchLifecycleMutationOutcome {

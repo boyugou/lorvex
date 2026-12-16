@@ -91,8 +91,8 @@ struct MobileReviewTomorrowPlan: View {
                   Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? LorvexDesign.Palette.Destination.review : Color.secondary)
                   let estimate = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) } ?? noEstimate
-                  let deadline = task.reviewDeadline(relativeTo: store.logicalTodayString)
-                  fact(task.title, [deadline, estimate].compactMap { $0 }.joined(separator: " · "))
+                  let detail = task.planningDetail(relativeTo: store.logicalTodayString)
+                  fact(task.title, [detail, estimate].compactMap { $0 }.joined(separator: " · "))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())

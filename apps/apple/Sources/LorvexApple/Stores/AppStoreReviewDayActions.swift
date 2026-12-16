@@ -92,7 +92,7 @@ extension AppStore {
     await afterSelectedTaskMutation()
   }
 
-  private func registerReviewUndo(_ changes: [ReviewTaskChange], undo: Bool, manager: UndoManager?) {
+  func registerReviewUndo(_ changes: [ReviewTaskChange], undo: Bool, manager: UndoManager?) {
     guard let manager else { return }
     manager.registerUndo(withTarget: self) { [weak manager] store in
       MainActor.assumeIsolated {

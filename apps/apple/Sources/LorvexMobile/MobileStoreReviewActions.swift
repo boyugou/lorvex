@@ -27,18 +27,22 @@ extension MobileStore {
         case .day(let key): MobileReviewCalmCopy.plannedFact(key, tomorrowKey: tomorrow)
         case .someday: LorvexTask.Status.someday.localizedName
         }
-        offerUndo(message) { [weak self] in
-          guard let self else { return }
-          _ = await self.mutateTaskReturningToday(affectedIDs: changes.map(\.id)) {
-            try await self.core.restoreReviewTasks(changes, undo: true)
-            return await self.todayAfterCommittedMutation(source: "review.plan.today")
-          }
-        }
+        offerPlanUndo(changes, message: message)
         feedbackProvider.playFeedback(.taskDeferred)
       }
       onCommitted()
       if let skipped = ReviewTaskChange.unmovedNotice(for: tasks, changes: changes) { errorMessage = skipped }
       return await todayAfterCommittedMutation(source: "review.plan.today")
+    }
+  }
+
+  func offerPlanUndo(_ changes: [ReviewTaskChange], message: String, isSchedule: Bool = false) {
+    offerUndo(message, isSchedule: isSchedule) { [weak self] in
+      guard let self else { return }
+      _ = await self.mutateTaskReturningToday(affectedIDs: changes.map(\.id)) {
+        try await self.core.restoreReviewTasks(changes, undo: true)
+        return await self.todayAfterCommittedMutation(source: "review.plan.today")
+      }
     }
   }
 

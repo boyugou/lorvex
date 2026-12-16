@@ -10,7 +10,7 @@ public struct MobileCaptureDraft: Equatable, Sendable {
     }
   }
   public var notes: String
-  var corrections = MobileCaptureCorrections()
+  var corrections = LorvexCaptureCorrections()
   /// The list selected in the sheet, or nil for Inbox. A list named in a
   /// parsed title applies to that line.
   var defaultListID: LorvexList.ID?

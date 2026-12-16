@@ -319,9 +319,9 @@ struct TodayQuickAdd: View {
       edge: .bottom,
       focusToken: store.quickAddFocusToken,
       claimFocus: store.claimQuickAddFocus,
-      openTask: store.inspectRelatedTask, preview: store.quickAddPreview
-    ) { text, keep in
-      await store.createInlineTask(text, destination: .today, keepOriginalTitle: keep)
+      openTask: store.inspectRelatedTask, store: store
+    ) { line in
+      await store.createInlineTask(line.text, destination: .today, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
     }
     .frame(maxWidth: TodayPageMetrics.columnMaxWidth)
   }

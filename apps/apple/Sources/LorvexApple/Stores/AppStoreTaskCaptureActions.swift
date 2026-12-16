@@ -40,8 +40,11 @@ extension AppStore {
   /// badge, widget, one sync cycle) runs after the confirmation; a slow cycle
   /// never holds the capture field.
   @discardableResult
-  func captureLine(_ line: String, keepOriginalTitle: Bool = false) async -> Bool {
-    switch await commitCapture(line, keepOriginalTitle: keepOriginalTitle) {
+  func captureLine(
+    _ line: String, keepOriginalTitle: Bool = false,
+    corrections: LorvexCaptureCorrections = .init()
+  ) async -> Bool {
+    switch await commitCapture(line, keepOriginalTitle: keepOriginalTitle, corrections: corrections) {
     case nil:
       return false
     case .failure(let error)?:
@@ -68,12 +71,15 @@ extension AppStore {
   /// nil for a blank line, and otherwise where the task landed or why the
   /// write failed. A failure is not presented: the caller shows it, in the
   /// shared alert or in a window of its own.
-  func commitCapture(_ line: String, keepOriginalTitle: Bool = false) async
+  func commitCapture(
+    _ line: String, keepOriginalTitle: Bool = false,
+    corrections: LorvexCaptureCorrections = .init()
+  ) async
     -> Result<CaptureReceipt, any Error>?
   {
     guard let trimmed = line.trimmedNilIfEmpty else { return nil }
     let result = await commitSerialized(
-      trimmed, destination: .inbox, keepOriginalTitle: keepOriginalTitle)
+      trimmed, destination: .inbox, keepOriginalTitle: keepOriginalTitle, corrections: corrections)
     return result.map { task in
       feedbackProvider.playFeedback(.captureSubmitted)
       return CaptureReceipt(listName: listDisplayName(task.listID))
@@ -122,11 +128,14 @@ extension AppStore {
   /// failed write (the error has already been presented), so the row can put
   /// the line back instead of losing it.
   @discardableResult
-  func createInlineTask(_ text: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool = false) async -> Bool {
+  func createInlineTask(
+    _ text: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool = false,
+    corrections: LorvexCaptureCorrections = .init()
+  ) async -> Bool {
     guard let trimmed = text.trimmedNilIfEmpty else { return false }
     let draft = inlineDraft(for: destination)
     let id = draft.beginCapture()
-    switch await commitSerialized(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle) {
+    switch await commitSerialized(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle, corrections: corrections) {
     case .failure(let error):
       await presentUserFacingError(error)
       return false
@@ -151,12 +160,13 @@ extension AppStore {
   /// typed back to back land in the order they were entered. Returns the
   /// created task, or why the write failed, which it does not present.
   private func commitSerialized(
-    _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool
+    _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool,
+    corrections: LorvexCaptureCorrections
   ) async -> Result<LorvexTask, any Error> {
     let previous = inlineCaptureCommitTail
     let commit = Task { @MainActor in
       await previous?.value
-      return await self.commitInlineTask(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle)
+      return await self.commitInlineTask(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle, corrections: corrections)
     }
     inlineCaptureCommitTail = Task { @MainActor in _ = await commit.value }
     return await commit.value
@@ -167,9 +177,11 @@ extension AppStore {
   /// reload after the write is best effort. Parsing happens here, after any
   /// earlier commit, so a `#list` naming a list created a moment ago resolves.
   private func commitInlineTask(
-    _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool
+    _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool,
+    corrections: LorvexCaptureCorrections
   ) async -> Result<LorvexTask, any Error> {
-    let parse = keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed)
+    let original = keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed)
+    let parse = corrections.resolved(original, logicalDay: logicalTodayDateString)
     let result: Result<LorvexTask, any Error>
     do {
       var draft = TaskCreateDraft(title: parse.title)
@@ -181,7 +193,7 @@ extension AppStore {
       if case .list(let listID) = destination, draft.listID == nil { draft.listID = listID }
       if let offset = parse.resolvedPlannedDayOffset {
         draft.plannedDate = try storageDate(daysFromLogicalToday: offset)
-      } else if destination == .today {
+      } else if destination == .today, original.resolvedPlannedDayOffset == nil {
         draft.plannedDate = try storageDate(daysFromLogicalToday: 0)
       }
       draft.plannedTime = parse.plannedTime

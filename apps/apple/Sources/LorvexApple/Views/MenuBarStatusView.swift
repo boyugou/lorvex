@@ -22,6 +22,7 @@ struct MenuBarStatusView: View {
   @FocusState private var quickAddFocused: Bool
   /// The menu-bar capture's own draft, so half-typed text here never bleeds
   /// into a capture field in the main window.
+  @State private var corrections = LorvexCaptureCorrections()
   @State private var keepsOriginalTitle = false
   @State private var captureSubmission = 0
   @State private var quickAddText: String
@@ -238,7 +239,7 @@ struct MenuBarStatusView: View {
   /// main window's quick-add rows. No notes field and no separate button — the
   /// lightest possible capture.
   private var quickAdd: some View {
-    let preview = store.quickAddPreview(quickAddText)
+    let reading = store.captureReading(quickAddText, corrections: corrections)
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "plus.circle.fill")
@@ -256,8 +257,9 @@ struct MenuBarStatusView: View {
         .focused($quickAddFocused)
         .onSubmit { submitQuickAdd() }
         .lorvexSingleLine($quickAddText)
-        .onChange(of: quickAddText.isEmpty) { _, empty in
-          if empty { keepsOriginalTitle = false }
+        .onChange(of: quickAddText) { _, text in
+          corrections.retainMatches(in: reading.original)
+          if text.isEmpty { keepsOriginalTitle = false }
         }
         .accessibilityIdentifier("menubar.quickAdd")
       }
@@ -265,13 +267,13 @@ struct MenuBarStatusView: View {
       .padding(.vertical, LorvexDesign.Spacing.sm)
       .background(.quaternary.opacity(0.5), in: Capsule())
 
-      if !preview.words.isEmpty || keepsOriginalTitle {
-        QuickAddCaptureOptions(preview: preview, keepsOriginalTitle: $keepsOriginalTitle)
+      if reading.hasDetails || keepsOriginalTitle {
+        QuickAddCaptureOptions(reading: reading, corrections: $corrections, keepsOriginalTitle: $keepsOriginalTitle)
           .padding(.horizontal, LorvexDesign.Spacing.s)
           .transition(.opacity)
       }
     }
-    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: preview.words.isEmpty)
+    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: reading.hasDetails)
   }
 
   /// Capture the typed line (like the command palette), then clear the field.
@@ -279,13 +281,16 @@ struct MenuBarStatusView: View {
     let line = quickAddText.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !line.isEmpty else { return }
     let keep = keepsOriginalTitle
+    let edits = corrections
+    corrections = .init()
     captureSubmission += 1
     let attempt = captureSubmission
     keepsOriginalTitle = false
     quickAddText = ""
     Task {
-      let created = await store.captureLine(line, keepOriginalTitle: keep)
+      let created = await store.captureLine(line, keepOriginalTitle: keep, corrections: edits)
       if !created, captureSubmission == attempt, quickAddText.isEmpty {
+        corrections = edits
         keepsOriginalTitle = keep
         quickAddText = line
       }

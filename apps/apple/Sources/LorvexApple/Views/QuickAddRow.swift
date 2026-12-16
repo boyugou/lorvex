@@ -33,8 +33,8 @@ struct QuickAddRow: View {
   var focusToken: Int? = nil
   var claimFocus: ((Int, InlineCaptureDraft) -> Bool)? = nil
   let openTask: (LorvexTask) -> Void
-  let preview: (String) -> LorvexCapturePreview
-  let submit: @MainActor (String, Bool) async -> Bool
+  let store: AppStore
+  let submit: @MainActor (InlineCaptureDraft.Line) async -> Bool
 
   @Environment(MainWindowLayout.self) private var mainLayout: MainWindowLayout?
   @FocusState private var isFocused: Bool
@@ -55,14 +55,14 @@ struct QuickAddRow: View {
   }
 
   var body: some View {
-    let current = preview(draft.title)
+    let current = store.captureReading(draft.title, corrections: draft.corrections)
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       // Details always grow toward the list, keeping the field under
       // the pointer as a date, list, or duration is recognized.
       if edge == .top { field }
-      if !current.words.isEmpty || draft.keepsOriginalTitle {
+      if current.hasDetails || draft.keepsOriginalTitle {
         QuickAddCaptureOptions(
-          preview: current, keepsOriginalTitle: $draft.keepsOriginalTitle,
+          reading: current, corrections: $draft.corrections, keepsOriginalTitle: $draft.keepsOriginalTitle,
           previewLimit: QuickAddRowMetrics.previewLimit)
           .padding(.leading, QuickAddRowMetrics.previewLeading)
           .transition(.opacity)
@@ -77,7 +77,7 @@ struct QuickAddRow: View {
       }
       if edge == .bottom { field }
     }
-    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: current.words.isEmpty)
+    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: current.hasDetails)
     // The panel's horizontal inset equals a task row's inner padding, so in a
     // lane of task rows the plus sits in their marker column and the typed
     // text starts on their title column.
@@ -97,6 +97,7 @@ struct QuickAddRow: View {
       awaitingCaret = false
     }
     .onChange(of: draft.title) { _, title in
+      draft.corrections.retainMatches(in: current.original)
       if case .selection(let range)? = selection?.indices, range.upperBound > title.endIndex {
         selection = TextSelection(insertionPoint: title.endIndex)
       }

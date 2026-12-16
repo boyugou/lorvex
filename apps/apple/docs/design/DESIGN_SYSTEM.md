@@ -2086,3 +2086,21 @@ Choosing the recognized value again restores automatic interpretation.
 A paste still uses the two controls as defaults for lines that omit a
 destination. Check the saved task using the receipt, then try a second
 entry to confirm it starts clean.
+
+### 2026-12-15 · Correcting a sentence on Mac
+
+In Capture, put the calendar and tray controls where the recognized day
+and list already appear. Align the title, controls and duration on one
+line when space allows. Let them wrap at smaller widths. Keep other
+facts as text. A cleared day stays reachable even if it was the only
+recognized word. Repeat schedules keep their first occurrence.
+
+The floating window closes when another window takes focus. Expand its
+month and shortcuts side by side under the entry instead. Escape closes
+the month first. In a workspace, use the existing date popover. Quick
+dates in both count from the planner's logical day.
+
+Check a typed day, a duration and a named list. Change the day, press
+Return and type again while the receipt is visible. Confirm the two
+stored tasks independently. Retry a failed line from Unsent drafts and
+check both destinations. See MacCaptureCorrectionTests.

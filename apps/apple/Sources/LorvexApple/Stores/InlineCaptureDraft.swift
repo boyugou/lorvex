@@ -10,6 +10,7 @@ final class InlineCaptureDraft {
     let id = UUID()
     let text: String
     let keepOriginal: Bool
+    let corrections: LorvexCaptureCorrections
   }
 
   struct Receipt {
@@ -17,9 +18,13 @@ final class InlineCaptureDraft {
     let listName: String?
   }
 
+  var corrections = LorvexCaptureCorrections()
   var title = "" {
     didSet {
-      if title.isEmpty { keepsOriginalTitle = false }
+      if title.isEmpty {
+        keepsOriginalTitle = false
+        corrections = .init()
+      }
       if oldValue != title { dismissReceipt() }
     }
   }
@@ -61,10 +66,10 @@ final class InlineCaptureDraft {
   /// Clear synchronously on Return. The write keeps this destination's
   /// draft alive even if the row is replaced while the database is busy.
   @discardableResult
-  func submit(using create: @escaping @MainActor (String, Bool) async -> Bool) -> Task<Void, Never>? {
+  func submit(using create: @escaping @MainActor (Line) async -> Bool) -> Task<Void, Never>? {
     guard let line = takeForSubmission() else { return nil }
     return Task {
-      if !(await create(line.text, line.keepOriginal)) { recover(line) }
+      if !(await create(line)) { recover(line) }
     }
   }
 
@@ -94,10 +99,13 @@ final class InlineCaptureDraft {
     edit(line)
   }
 
-  private var currentLine: Line { Line(text: title, keepOriginal: keepsOriginalTitle) }
+  private var currentLine: Line {
+    Line(text: title, keepOriginal: keepsOriginalTitle, corrections: corrections)
+  }
 
   private func edit(_ line: Line) {
     title = line.text
     keepsOriginalTitle = line.keepOriginal
+    corrections = line.corrections
   }
 }

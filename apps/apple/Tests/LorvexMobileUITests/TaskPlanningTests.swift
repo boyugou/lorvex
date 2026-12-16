@@ -55,7 +55,7 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
-  func testListHeaderAndVerticalScroll() {
+  func testWorkspaceLinksAndListHeaderBeforeInbox() {
     let app = launchTasksHome()
     let add = app.buttons["mobileTasks.newList"]
     let inbox = app.descendants(matching: .any).matching(identifier: "mobileTasks.list.inbox").firstMatch
@@ -77,16 +77,41 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(cancel.waitForExistence(timeout: 6), app.debugDescription)
     cancel.tap()
     XCTAssertTrue(add.waitForExistence(timeout: 6))
-    let memory = app.descendants(matching: .any).matching(identifier: "mobileTasks.memory").firstMatch
-    let original = inbox.frame.minY
-    if !memory.isHittable {
-      app.swipeUp()
-      XCTAssertTrue(memory.waitForExistence(timeout: 6))
-      XCTAssertTrue(!inbox.exists || inbox.frame.minY < original)
+    let memory = app.buttons["mobileTasks.memory"]
+    let habits = app.buttons["mobileTasks.habits"]
+    for link in [habits, memory] {
+      XCTAssertTrue(link.waitForExistence(timeout: 6))
+      XCTAssertTrue(link.isHittable)
+      XCTAssertGreaterThanOrEqual(link.frame.height, 44)
+      XCTAssertLessThanOrEqual(link.frame.maxY, inbox.frame.minY)
     }
-    XCTAssertTrue(memory.isHittable, app.debugDescription)
+    XCTAssertFalse(habits.frame.intersects(memory.frame))
     memory.tap()
     XCTAssertTrue(app.navigationBars["Memory"].waitForExistence(timeout: 8), app.debugDescription)
+  }
+
+  @MainActor
+  func testHabitsLinkOpensTheCatalog() {
+    let app = launchTasksHome()
+    let habits = app.buttons["mobileTasks.habits"]
+    XCTAssertTrue(habits.waitForExistence(timeout: 6))
+    habits.tap()
+    XCTAssertTrue(app.buttons["mobileHabits.batch.toggle"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor
+  func testListVerticalScrollReachesHistory() {
+    let app = launchTasksHome()
+    let inbox = app.buttons["mobileTasks.list.inbox"]
+    let history = app.buttons["mobileTasks.cancelled"]
+    XCTAssertTrue(inbox.waitForExistence(timeout: 10))
+    let original = inbox.frame.minY
+    if !history.isHittable {
+      app.swipeUp()
+      XCTAssertTrue(history.waitForExistence(timeout: 6))
+      XCTAssertTrue(!inbox.exists || inbox.frame.minY < original)
+    }
+    XCTAssertTrue(history.isHittable)
   }
 
   @MainActor

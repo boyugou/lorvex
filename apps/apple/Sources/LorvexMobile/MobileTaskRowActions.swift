@@ -161,9 +161,11 @@ private struct MobileTaskRowActionsModifier: ViewModifier {
   func body(content: Content) -> some View {
     content
       .swipeActions(edge: .leading, allowsFullSwipe: true) {
-        startOrPauseButton
-          .tint(LorvexDesign.Palette.accent)
-          .disabled(isMutating || isBatchSelecting)
+        if MobileTaskWorkShortcut.resolve(status: task.status, handoff: LorvexTaskDelegationMarker(task: task)) != nil {
+          startOrPauseButton
+            .tint(LorvexDesign.Palette.accent)
+            .disabled(isMutating || isBatchSelecting)
+        }
       }
       .swipeActions(edge: .trailing, allowsFullSwipe: true) {
         if isResolved {

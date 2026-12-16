@@ -2178,3 +2178,26 @@ Check a typed day, a duration and a named list. Change the day, press
 Return and type again while the receipt is visible. Confirm the two
 stored tasks independently. Retry a failed line from Unsent drafts and
 check both destinations. See MacCaptureCorrectionTests.
+
+### 2026-12-15 · Choosing the next action in mobile task details
+
+The detail screen offered Start on a task that Today correctly left
+with the assistant. The status, instructions and Take Back occupied
+separate rows. Keep the status and Take Back together. Show any request
+under its own label and distinguish it from assistant context. Returning
+a task can leave an earlier assistant note intact. Keep that note below
+the planning fields during a new handoff.
+
+For personal work on a phone use Today's Start button. Make Defer and
+Someday secondary. Let the text set the width. Remove secondary symbols
+before stacking the choices and give each action a separate line at
+accessibility sizes. On a wider screen, put Complete beside a short
+title and use quieter work controls. Never compete with a reply for
+attention. See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+and [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables).
+
+While waiting, omit Start from the detail and the full swipe. Deliberate
+parallel work is still possible through the task row menu. Keep Pause
+available for running work. Take Back restores the personal actions.
+Check these transitions with `TodayScheduleButtonTests` and test reminders,
+blocked work, large text and German labels with `StartedTaskChecklistTests`.

@@ -130,10 +130,11 @@ struct MobileRegularLayoutParityTests {
       #expect(try mobileSource(file).contains(".mobileAccentRowStyle()"), "\(file)")
     }
 
-    // Action strip captions need primary contrast at footnote size. Use
-    // accent for the symbol and keep both parts secondary when unavailable.
+    // The secondary actions share a single foreground across the icon and
+    // label. The work button has its own enabled and pressed states.
     let actions = try mobileSource("MobileTaskActionViews.swift")
-    #expect(actions.contains(".foregroundStyle(isEnabled ? LorvexDesign.Palette.accent : Color.secondary)"))
+    #expect(actions.contains(".modifier(ActionContrast())"))
+    #expect(actions.contains(".buttonStyle(LorvexWorkButtonStyle())"))
     #expect(actions.contains(".foregroundStyle(isEnabled ? Color.primary : Color.secondary)"))
     #expect(actions.contains(".buttonStyle(LorvexTileButtonStyle())"))
 

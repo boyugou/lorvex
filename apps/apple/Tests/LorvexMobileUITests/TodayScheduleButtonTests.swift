@@ -216,8 +216,13 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(takeBack.waitForExistence(timeout: 8))
     XCTAssertTrue(takeBack.isHittable)
     XCTAssertGreaterThanOrEqual(takeBack.frame.height, 44)
+    let start = app.buttons["task.detail.start"]
+    XCTAssertFalse(start.exists)
+    XCTAssertTrue(app.buttons["task.detail.defer"].isHittable)
     takeBack.tap()
     XCTAssertTrue(takeBack.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(start.waitForExistence(timeout: 5))
+    XCTAssertTrue(start.isHittable)
     app.navigationBars["Task"].buttons["BackButton"].tap()
     XCTAssertTrue(work.waitForExistence(timeout: 10))
     XCTAssertEqual(work.label, "Start")
@@ -308,6 +313,12 @@ final class TodayScheduleButtonTests: XCTestCase {
     let shown = app.staticTexts["task.detail.handoffRequest"]
     XCTAssertTrue(shown.waitForExistence(timeout: 5), app.debugDescription)
     XCTAssertEqual(shown.label, request)
+    XCTAssertTrue(app.staticTexts["Your request"].isHittable)
+    XCTAssertFalse(app.buttons["task.detail.start"].exists)
+    let submitted = XCTAttachment(screenshot: app.screenshot())
+    submitted.name = "Request with assistant"
+    submitted.lifetime = .keepAlways
+    add(submitted)
     takeBack.tap()
     XCTAssertTrue(shown.waitForNonExistence(timeout: 8))
   }

@@ -90,15 +90,20 @@ enum HabitDisplayText {
   static func ringProgress(_ progress: HabitPeriodProgress.Value, habit: LorvexHabit) -> String {
     if HabitPeriodProgress.isSetAside(habit) { return HabitSkipText.skippedToday }
     let period = HabitPeriodProgress.period(for: habit)
+    let checkedToday = period != .day && HabitRingAction.action(habit: habit) == .undoToday
     let status: String
-    if progress.isComplete {
+    if progress.isComplete && !checkedToday {
       status = periodDoneLabel(period)
-    } else if progress.required > 1 {
+    } else if progress.required > 1 || checkedToday {
       status = periodCountLabel(completed: progress.completed, required: progress.required, period: period)
     } else {
       status = periodNotYetLabel(period)
     }
-    return habit.isSkipped ? "\(status). \(HabitSkipText.skippedToday)" : status
+    // The same partial week can mean either Check In or Reset Today.
+    if checkedToday {
+      return "\(periodDoneLabel(.day)) · \(status)"
+    }
+    return habit.isSkipped ? "\(HabitSkipText.skippedToday) · \(status)" : status
   }
 
   // MARK: - Milestones

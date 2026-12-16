@@ -48,7 +48,14 @@ struct MobileHabitSummary: View {
     } else if !habit.isSkipped && habit.targetCount > 1 {
       parts.append(habit.todayProgressText)
     }
-    if let cue = habit.cue, !cue.isEmpty { parts.append(cue) }
+    if let cue = habit.cue, !cue.isEmpty {
+      // A day and a period already make a pair. Keep the cue intact
+      // rather than stranding a second separator at the line break.
+      if HabitPeriodProgress.period(for: habit) != .day, habit.isSkipped || habit.periodCheckIn == .uncomplete {
+        return parts.joined(separator: " · ") + "\n" + cue
+      }
+      parts.append(cue)
+    }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 }

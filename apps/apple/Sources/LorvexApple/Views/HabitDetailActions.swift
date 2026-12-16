@@ -98,7 +98,7 @@ struct HabitDetailActions: View {
   /// their own length, which the row's one-line layout measures.
   @ViewBuilder
   private func leading(wrapping: Bool) -> some View {
-    if habit.isSkipped {
+    if HabitPeriodProgress.isSetAside(habit) {
       skippedStanding(wrapping: wrapping)
     } else if isMultiCount {
       dayCountStepper
@@ -107,18 +107,20 @@ struct HabitDetailActions: View {
     }
   }
 
-  /// The period's standing in words, green with a check once the period's
-  /// plan is met.
+  /// The icon follows the ring so a check-in today never looks outstanding.
   private func standing(wrapping: Bool) -> some View {
     Label {
-      Text(standingText)
+      Text(HabitDisplayText.ringProgress(progress, habit: habit))
         .fixedSize(horizontal: !wrapping, vertical: true)
     } icon: {
-      Image(systemName: progress.isComplete ? "checkmark.circle.fill" : "circle.dashed")
+      if habit.isSkipped {
+        Image(systemName: LorvexHabitSkip.glyph)
+      } else {
+        Image(systemName: progress.isComplete || ringAction == .undoToday ? "checkmark.circle.fill" : "circle.dashed")
+      }
     }
     .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-    .foregroundStyle(
-      progress.isComplete ? AnyShapeStyle(LorvexDesign.Palette.done) : AnyShapeStyle(.secondary))
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
     .accessibilityIdentifier("habit.detail.standing")
   }
 
@@ -134,16 +136,6 @@ struct HabitDetailActions: View {
     .font(LorvexDesign.Typography.secondaryText.weight(.medium))
     .foregroundStyle(.secondary)
     .accessibilityIdentifier("habit.detail.skipped")
-  }
-
-  private var standingText: String {
-    let period = HabitPeriodProgress.period(for: habit)
-    if progress.isComplete { return HabitDisplayText.periodDoneLabel(period) }
-    if progress.required > 1 {
-      return HabitDisplayText.periodCountLabel(
-        completed: progress.completed, required: progress.required, period: period)
-    }
-    return HabitDisplayText.periodNotYetLabel(period)
   }
 
   /// The day's count between a remove-one and an add-one button, on the same

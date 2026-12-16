@@ -28,6 +28,19 @@ struct LorvexHabitPaletteTests {
         for: habit(id: "fd707b37-023e-4a40-a378-58c8bdd85a3c", color: nil)) == .cyan)
   }
 
+  @Test("Only low contrast rings shift toward the label in each appearance")
+  func ringContrast() {
+    for scheme in [ColorScheme.light, .dark] {
+      var environment = EnvironmentValues()
+      environment.colorScheme = scheme
+      let matching: Color = scheme == .light ? .white : .black
+      let readable: Color = scheme == .light ? .black : .white
+      let stroke = LorvexHabitPalette.ringInk(matching, scheme: scheme).resolve(in: environment)
+      #expect(scheme == .light ? stroke.red < 0.6 : stroke.red > 0.4)
+      #expect(LorvexHabitPalette.ringInk(readable, scheme: scheme) == readable)
+    }
+  }
+
   @Test("the fallback hues never include green, the done color")
   func fallbackHuesExcludeGreen() {
     #expect(!LorvexDesign.Palette.identityHues.contains(.green))

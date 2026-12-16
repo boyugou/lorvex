@@ -67,20 +67,22 @@ enum MobileHabitCheckInCopy {
   static func periodValue(for habit: LorvexHabit) -> String {
     let period = HabitPeriodProgress.period(for: habit)
     let progress = habit.periodProgress
-    if progress.isComplete { return periodDone(period) }
-    switch period {
+    let checkedToday = period != .day && habit.periodCheckIn == .uncomplete
+    if progress.isComplete && !checkedToday { return periodDone(period) }
+    let count = switch period {
     case .day:
-      return habit.todayProgressText
+      habit.todayProgressText
     case .week:
-      return String(
+      String(
         localized: "habits.period.count.week",
         defaultValue: "\(progress.completed) of \(progress.required) this week",
         table: "Localizable", bundle: MobileL10n.bundle)
     case .month:
-      return String(
+      String(
         localized: "habits.period.count.month",
         defaultValue: "\(progress.completed) of \(progress.required) this month",
         table: "Localizable", bundle: MobileL10n.bundle)
     }
+    return checkedToday ? "\(periodDone(.day)) · \(count)" : count
   }
 }

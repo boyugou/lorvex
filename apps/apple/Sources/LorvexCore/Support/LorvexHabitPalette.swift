@@ -9,6 +9,20 @@ import SwiftUI
 /// Views that show today's state swap in ``LorvexDesign/Palette/done`` once
 /// the habit is finished; the identity color is everything else about it.
 public enum LorvexHabitPalette {
+  /// The fill must stand apart from the neutral track, even for a white
+  /// habit on a light card or a black one on a dark card.
+  public static func ringInk(_ tint: Color, scheme: ColorScheme) -> Color {
+    var environment = EnvironmentValues()
+    environment.colorScheme = scheme
+    let color = tint.resolve(in: environment)
+    let luminance = Double(color.linearRed * 0.2126 + color.linearGreen * 0.7152 + color.linearBlue * 0.0722)
+    // Keep readable hues intact. Nudge only the lightest or darkest
+    // strokes toward the label color, with the most help at the extremes.
+    let amount = scheme == .dark ? (0.24 - luminance) / 0.24 : (luminance - 0.24) / 0.76
+    guard amount > 0 else { return tint }
+    return tint.mix(with: .primary, by: 0.56 * min(amount, 1))
+  }
+
   public static func baseColor(for habit: LorvexHabit) -> Color {
     baseColor(id: habit.id, color: habit.color)
   }

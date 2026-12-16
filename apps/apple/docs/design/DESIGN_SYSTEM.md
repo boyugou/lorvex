@@ -257,6 +257,17 @@ Rules that follow from the table:
   continuous arc, and so is a ring that stands for a week or a month, which
   counts days.
 
+- The Habits board distinguishes checking in today from meeting a weekly
+  goal. A partial ring with a check means today is already recorded. Clicking
+  it undoes today. The same arc without a check offers a check-in. A full
+  ring with no action is a status on Mac. Show today's check-in alongside
+  the period count so the two readings survive a custom color or VoiceOver.
+  Keep the Mac history strips aligned at the foot of the cards.
+  Checked December 16, 2026 with two sample habits at one of three days,
+  one logged today and the other yesterday. Mac card previews in light and
+  dark, a compact inspector and the iPhone simulator showed both states.
+  Local captures are under `.build/ux241/` (before, ink, compact and ink-phone).
+
 - On the Mac habit board, the ring shows the current goal. The history
   strip keeps the habit's identity color when the ring turns green. A bar
   marks a met period, a dashed edge marks a skipped day, and the weekday

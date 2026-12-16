@@ -51,6 +51,26 @@ struct HabitMomentumCardLayoutTests {
     #expect(skipped.height > multi.height)
   }
 
+  @Test("One day this week shows a check only when clicking would undo today")
+  func weeklyRingCenter() throws {
+    func center(action: HabitRingAction, completed: Int) throws -> Data {
+      let ring = HabitProgressRing(
+        completed: completed, target: 3, tint: .blue, icon: "book", diameter: 38, checkIn: action
+      ) {}
+      let renderer = ImageRenderer(content: ring)
+      renderer.scale = 2
+      let image = try #require(renderer.cgImage)
+      // Ignore the arc, which should still differ between 1/3 and 3/3.
+      let glyph = try #require(image.cropping(to: CGRect(x: 18, y: 18, width: 40, height: 40)))
+      return try #require(NSBitmapImageRep(cgImage: glyph).representation(using: .png, properties: [:]))
+    }
+    let today = try center(action: .undoToday, completed: 1)
+    let earlier = try center(action: .checkIn, completed: 1)
+    let goal = try center(action: .undoToday, completed: 3)
+    #expect(today != earlier)
+    #expect(today == goal)
+  }
+
   @Test("The weekday remains visible when a habit color matches the page")
   func weekdayInk() throws {
     for scheme in [ColorScheme.light, .dark] {

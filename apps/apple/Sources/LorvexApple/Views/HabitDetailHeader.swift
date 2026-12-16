@@ -146,6 +146,7 @@ struct HabitDetailHeader: View {
       diameter: 34,
       isSkipped: habit.isSkipped,
       segments: habit.ringSegments,
+      checkIn: ringAction,
       action: ringTapped
     )
     .padding(.top, LorvexDesign.Spacing.xxs)

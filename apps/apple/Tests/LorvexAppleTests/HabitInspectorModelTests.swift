@@ -303,6 +303,28 @@ struct HabitRingActionTests {
     #expect(HabitRingAction.action(habit: weekly) == .undoToday)
   }
 
+  @Test("Identical weekly totals distinguish today's check-in from an earlier day")
+  func weeklyActionAndReading() {
+    func reading(_ habit: LorvexHabit) -> String {
+      HabitDisplayText.ringProgress(HabitPeriodProgress.current(habit: habit), habit: habit)
+    }
+    var swim = Fixture.habit(frequencyType: "times_per_week", perPeriodTarget: 3, periodMetDays: 1)
+    #expect(HabitRingAction.action(habit: swim) == .checkIn)
+    #expect(reading(swim) == "1 of 3 this week")
+    swim.isSkipped = true
+    #expect(reading(swim) == "Skipped today · 1 of 3 this week")
+    swim.isSkipped = false
+    swim.completionsToday = 1
+    #expect(HabitRingAction.action(habit: swim) == .undoToday)
+    #expect(reading(swim) == "Done today · 1 of 3 this week")
+    swim.periodMetDays = 3
+    #expect(reading(swim) == "Done today · 3 of 3 this week")
+    swim.completionsToday = 0
+    #expect(HabitRingAction.action(habit: swim) == .none)
+    #expect(reading(swim) == "Done this week")
+    #expect(reading(Fixture.habit(targetCount: 3, completionsToday: 1)) == "1 of 3 today")
+  }
+
   @Test("Each action has its own card identifier")
   func identifiers() {
     let ids = [HabitRingAction.addOne, .checkIn, .undoToday, .none].map(\.cardIdentifier)

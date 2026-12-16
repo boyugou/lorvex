@@ -19,7 +19,7 @@ public enum TaskAiNotes {
   /// Sanitize, trim, collapse visually-empty notes to nil, and enforce the
   /// canonical length limit before any task `ai_notes` write.
   public static func prepareAiNotes(_ notes: String) throws -> String? {
-    let sanitized = UnicodeHygiene.sanitizeUserText(notes)
+    let sanitized = UnicodeHygiene.sanitizeMultilineText(notes)
     let trimmed = sanitized.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, !ValidationText.isVisuallyEmpty(trimmed) else { return nil }
     switch ValidationText.validateStringLength(

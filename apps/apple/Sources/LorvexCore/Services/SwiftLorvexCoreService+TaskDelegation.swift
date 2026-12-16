@@ -199,7 +199,7 @@ extension SwiftLorvexCoreService {
   /// left, refused when longer than the table allows.
   static func preparedDelegationRequest(_ request: String?) throws -> String? {
     guard let request else { return nil }
-    let trimmed = UnicodeHygiene.sanitizeUserText(request)
+    let trimmed = UnicodeHygiene.sanitizeMultilineText(request)
       .trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, !ValidationText.isVisuallyEmpty(trimmed) else { return nil }
     // The table's CHECK counts code points, as SQLite's `length` does, so the

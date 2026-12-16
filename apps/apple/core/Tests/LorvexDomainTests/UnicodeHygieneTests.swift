@@ -28,10 +28,20 @@ final class UnicodeHygieneTests: XCTestCase {
 
   func testSingleLineStillSanitizesAndIsIdempotent() {
     XCTAssertEqual(oneLine("ad\u{200B}min\nx"), "admin x")
-    XCTAssertEqual(oneLine("pay\u{2028}rent"), "payrent", "a line separator is stripped before folding")
+    XCTAssertEqual(oneLine("pay\u{2028}rent"), "pay rent")
     XCTAssertEqual(oneLine("e\u{0301}\nx"), "\u{00E9} x", "text is normalized to NFC")
     let once = oneLine(" a \n b\tc ")
     XCTAssertEqual(oneLine(once), once)
+  }
+
+  func testPastedBreaksInProseKeepParagraphsWithoutAllowingControlCharacters() {
+    let input = "e\u{0301}\u{2028}\u{2029}中\u{202E}文\r\n\t👩‍💻\u{85}"
+    let prose = UnicodeHygiene.sanitizeMultilineText(input)
+    XCTAssertEqual(prose, "é\n\n中文\r\n\t👩‍💻")
+    XCTAssertEqual(sanitize(prose), prose)
+    XCTAssertTrue(UnicodeHygiene.containsStrippedCodepoint("\u{2028}"))
+    XCTAssertEqual(oneLine(" \u{2028}\u{2029} "), "")
+    XCTAssertEqual(oneLine("1\u{2029}2"), "1 2")
   }
 
   func testStripsRTLOverride() {

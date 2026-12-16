@@ -123,10 +123,11 @@ private func normalizeHabitName(_ value: String) throws -> String {
 }
 
 private func normalizeOptionalHabitText(
-  _ value: String?, field: String, max: Int
+  _ value: String?, field: String, max: Int,
+  sanitize: (String) -> String = UnicodeHygiene.sanitizeMultilineText
 ) throws -> String? {
   guard let value else { return nil }
-  let sanitized = UnicodeHygiene.sanitizeUserText(value)
+  let sanitized = sanitize(value)
   let trimmed = sanitized.trimmingCharacters(in: .whitespacesAndNewlines)
   if trimmed.isEmpty { return nil }
   if case let .failure(e) = ValidationText.validateStringLength(
@@ -183,7 +184,8 @@ private func normalizeOptionalPatchIcon(
 
 private func normalizeOptionalHabitColor(_ value: String?) throws -> String? {
   let color = try normalizeOptionalHabitText(
-    value, field: "color", max: ValidationLimits.maxShortTextLength)
+    value, field: "color", max: ValidationLimits.maxShortTextLength,
+    sanitize: UnicodeHygiene.sanitizeUserText)
   if let color {
     if case let .failure(e) = ValidationFormat.validateHexColorField(color, field: "color") {
       throw e

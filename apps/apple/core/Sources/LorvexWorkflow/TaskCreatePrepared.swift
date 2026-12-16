@@ -99,9 +99,9 @@ public enum TaskCreatePrepared {
     }
 
     let title = UnicodeHygiene.sanitizeSingleLineText(input.title)
-    let body = bodyRaw.map(UnicodeHygiene.sanitizeUserText)
-    let aiNotes = aiNotesRaw.map(UnicodeHygiene.sanitizeUserText)
-    let rawInput = rawInputRaw.map(UnicodeHygiene.sanitizeUserText)
+    let body = bodyRaw.map(UnicodeHygiene.sanitizeMultilineText)
+    let aiNotes = aiNotesRaw.map(UnicodeHygiene.sanitizeMultilineText)
+    let rawInput = rawInputRaw.map(UnicodeHygiene.sanitizeMultilineText)
     let tags = input.tags?.map(UnicodeHygiene.sanitizeUserText)
 
     if title.trimmingCharacters(in: .whitespaces).isEmpty

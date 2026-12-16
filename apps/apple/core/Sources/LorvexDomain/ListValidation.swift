@@ -1,9 +1,8 @@
 /// Input hygiene for list write fields, shared by every list write path
 /// (create / update / import / set-ai-notes).
 ///
-/// Free-text fields (`name`, `description`, `ai_notes`) are run through
-/// ``UnicodeHygiene/sanitizeUserText(_:)`` (strip bidi / zero-width / control
-/// codepoints, then NFC) and length-capped, matching the task/calendar write
+/// Names fold breaks to spaces. Descriptions and AI notes retain newlines.
+/// All three are sanitized, NFC-normalized and length-capped like the task
 /// paths. `color` and `icon` are validated as machine tokens (hex color / SF
 /// Symbol name or single emoji) so they stay safe to return UNFENCED and to
 /// replicate across the sync boundary.
@@ -34,7 +33,7 @@ public enum ListValidation {
     _ raw: String?, field: String, max: Int, escapedBudget: Int
   ) throws -> String? {
     guard let raw else { return nil }
-    let trimmed = UnicodeHygiene.sanitizeUserText(raw)
+    let trimmed = UnicodeHygiene.sanitizeMultilineText(raw)
       .trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.isEmpty { return nil }
     if case let .failure(e) = ValidationText.validateStringLength(

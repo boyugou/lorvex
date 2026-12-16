@@ -180,7 +180,7 @@ public enum CalendarNormalization {
     _ value: String?, field: String, max: Int, escapedBudget: Int? = nil
   ) throws -> String? {
     guard let value else { return nil }
-    let normalized = UnicodeHygiene.sanitizeUserText(value)
+    let normalized = UnicodeHygiene.sanitizeMultilineText(value)
     try validateLength(normalized, field: field, max: max)
     if let escapedBudget,
       case let .failure(e) = PayloadByteBudget.validateEscapedBudget(
@@ -198,7 +198,7 @@ public enum CalendarNormalization {
     case .unset: return .unset
     case .clear: return .clear
     case .set(let raw):
-      let normalized = UnicodeHygiene.sanitizeUserText(raw)
+      let normalized = UnicodeHygiene.sanitizeMultilineText(raw)
       try validateLength(normalized, field: field, max: max)
       if let escapedBudget,
         case let .failure(e) = PayloadByteBudget.validateEscapedBudget(

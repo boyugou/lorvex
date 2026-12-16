@@ -65,9 +65,21 @@ public enum UnicodeHygiene {
   /// joiners and tag characters outside the places described on
   /// ``UnicodeHygiene``, then normalize to NFC. Applied at every write
   /// boundary accepting free text authored by a human or model. Preserves
-  /// tab/LF/CR for multi-line bodies. Idempotent.
+  /// tab/LF/CR. For prose, use the single-line or multiline variant below.
   public static func sanitizeUserText(_ input: String) -> String {
-    var text = String(keptScalars(input)).precomposedStringWithCanonicalMapping
+    sanitize(input, preserveBreaks: false)
+  }
+
+  /// Treat pasted Unicode line and paragraph separators as LF in prose.
+  /// The raw separators never reach storage. Keys and tokens retain the
+  /// stricter stripping behavior of sanitizeUserText.
+  public static func sanitizeMultilineText(_ input: String) -> String {
+    sanitize(input, preserveBreaks: true)
+  }
+
+  private static func sanitize(_ input: String, preserveBreaks: Bool) -> String {
+    var text = String(keptScalars(input, preserveBreaks: preserveBreaks))
+      .precomposedStringWithCanonicalMapping
     // Normalization reorders combining marks, which can move a mark between a virama and the
     // joiner that was kept beside it, so the joiner no longer belongs in the text as
     // normalized. Judge again until nothing changes, which is what makes a second pass a
@@ -83,7 +95,7 @@ public enum UnicodeHygiene {
   }
 
   /// Sanitize user-supplied text for a field that draws on one line, such as a
-  /// task title or a list, habit, or event name: ``sanitizeUserText(_:)``, then
+  /// task title or a list, habit, or event name: ``sanitizeMultilineText(_:)``, then
   /// each run of line breaks and tabs, with the spaces around it, becomes one
   /// space, and the ends are trimmed. A multi-line paste or an assistant's
   /// multi-line argument then reads as one line everywhere the field is shown,
@@ -104,7 +116,7 @@ public enum UnicodeHygiene {
       run.removeAll()
       runHoldsBreak = false
     }
-    for scalar in sanitizeUserText(input).unicodeScalars {
+    for scalar in sanitizeMultilineText(input).unicodeScalars {
       switch scalar {
       case "\n", "\r", "\t":
         run.append(scalar)
@@ -157,7 +169,9 @@ public enum UnicodeHygiene {
   /// The scalars of `input` that ``sanitizeUserText(_:)`` keeps. A joiner is
   /// judged by its neighbors as written, so removing a stripped neighbor never
   /// licenses it on a second pass.
-  private static func keptScalars(_ input: String) -> String.UnicodeScalarView {
+  private static func keptScalars(
+    _ input: String, preserveBreaks: Bool = false
+  ) -> String.UnicodeScalarView {
     let scalars = Array(input.unicodeScalars)
     var kept = String.UnicodeScalarView()
     var index = 0
@@ -171,7 +185,9 @@ public enum UnicodeHygiene {
       let strips =
         isDisallowedCodepoint(scalar) || isTagCharacter(scalar)
         || (isJoiner(scalar) && !joinerBelongs(scalars, at: index))
-      if !strips {
+      if preserveBreaks && (scalar == "\u{2028}" || scalar == "\u{2029}") {
+        kept.append("\n")
+      } else if !strips {
         kept.append(scalar)
       }
       index += 1

@@ -3316,9 +3316,17 @@ the reason, destination list and timing. **No Date** keeps it off Today.
 For example, uncheck a weekly repeat to take the first occurrence just once.
 You can change the list, edit the title, remove reminders or clear an
 unwanted date. **Add** saves your changes. If you close with unsaved
-edits, Lorvex asks before discarding them. **Dismiss** removes a suggestion. Leaving one alone keeps it for up
-to 30 days. It adds no work or reminders while you decide. Only tasks you
-add can sync with iCloud.
+edits, Lorvex asks before discarding them.
+
+On Mac, **Dismiss** crosses out a suggestion. If a similar task exists,
+**Keep existing** does the same. Choose **Undo** beside a title to bring
+it back. **Cancel** at the top or Esc clears all the marks. Tasks you
+already added stay saved. To remove the marked suggestions, choose
+**Dismiss** with the count at the top. If the assistant replaces a
+suggestion before you confirm, the new version stays available for review.
+
+A suggestion can wait up to 30 days. It adds no work or reminders while
+you decide. Only tasks you add can sync with iCloud.
 
 For an existing task, the assistant can suggest a new due date. The
 comparison shows the current and proposed deadlines and any work block

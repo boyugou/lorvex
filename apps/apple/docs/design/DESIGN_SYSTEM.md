@@ -2316,3 +2316,25 @@ To reproduce, use the Mac tour with `-uiPreviewCalendarOnly`, the stress
 seed and `-uiPreviewWindowSize 1260x760`. Compare calendar and calendar-rail.
 Set `LORVEX_STRIP_CAPTURES` to an existing output directory and filter the
 Swift tests to `dayAgendaMixes` for day, hidden and crowded captures.
+
+### 2026-12-16 · Marking suggestions on Mac
+
+1. In the two-offer sheet, Dismiss sat beside Add and permanently
+   removed an offer. A mistake on the last card closed the sheet.
+   Keep each marked title in place with a minus sign, a strike and an
+   Undo button. Only the counted action in the header commits the marks.
+   Cancel clears marks without undoing a task that has already been added.
+   A revised card needs a fresh decision. Never mark by title.
+2. In the first capture the counted action made the header two points
+   taller than Done. Reserve the same height in both states. Allow the
+   actions a second line in languages where one row would truncate them.
+   The schedule preview and the assistant queue use the same verb for
+   discarding a suggestion. Distinguish that action from closing a view.
+
+Run MacSuggestionJourneyTests with LORVEX_REVIEW_CAPTURES set to a
+scratch directory. Compare offers, marked-1 and marked-2 in both
+appearances. Revisit this interaction if someone mistakes a mark for
+a completed dismissal or loses a draft by undoing one. See Apple's
+[Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)
+and [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+guidance, checked December 16, 2026.

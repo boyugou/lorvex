@@ -7,6 +7,9 @@ import Testing
 func unsupportedStubCoreOperation() -> LorvexCoreError { .unsupportedOperation("stub") }
 
 extension StubCoreService {
+  func dismissTaskSuggestions(ids: Set<String>) async throws {
+    try await preview.dismissTaskSuggestions(ids: ids)
+  }
   func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async throws -> LorvexTask? {
     try await preview.resolveTaskSuggestion(id: id, decision: decision)
   }

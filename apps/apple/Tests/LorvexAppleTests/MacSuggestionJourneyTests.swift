@@ -24,6 +24,37 @@ struct MacSuggestionJourneyTests {
     return store
   }
 
+  @Test("Dismissing a batch preserves a newer suggestion and never applies a deadline")
+  func dismissExactVersions() async throws {
+    let core = try makeInMemoryCore()
+    let task = try await core.createTask(title: "File the studio report", notes: "")
+    _ = try await core.proposeDeadlineForMcp(taskID: task.id, expected: nil, proposed: "2038-01-06",
+      reason: "Office closes early", reference: "report")
+    let receipt = try await core.proposeTaskForMcp(draft: .init(title: "Reserve the room"),
+      reason: "Workshop on Wednesday", reference: "room")
+    let token = try #require(receipt)
+    _ = try await core.proposeTaskForMcp(draft: .init(title: "Check the seating chart"),
+      reason: "The headcount changed", reference: "seating")
+    let store = AppStore(core: core)
+    await store.refresh()
+    let original = store.today.suggestions
+    try #require(original.count == 3)
+    let old = try #require(original.first { $0.title == "Reserve the room" })
+    _ = try await core.proposeTaskForMcp(draft: .init(title: old.title, estimatedMinutes: 30),
+      reason: "The date changed", reference: "room", replacing: token)
+    let ids = Set(original.map(\.id))
+    #expect(await store.dismissTaskSuggestions(ids: ids))
+    let current = try #require(store.today.suggestions.first)
+    #expect(current.reviewID == old.reviewID && current.id != old.id)
+    #expect(current.proposal?.draft.estimatedMinutes == 30)
+    #expect(store.today.suggestions.count == 1)
+    #expect(await store.dismissTaskSuggestions(ids: ids))
+    let saved = try await core.loadToday()
+    #expect(saved.suggestions == [current])
+    let unchanged = try await core.loadTask(id: task.id)
+    #expect(unchanged.dueDate == nil)
+  }
+
   @Test("An edited weekly offer leads to its own task and leaves the other offer alone")
   func editedOffer() async throws {
     let store = try await sample()
@@ -81,6 +112,59 @@ struct MacSuggestionJourneyTests {
         windowNumber: panel.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
       panel.sendEvent(event)
     }
+  }
+
+  @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_REVIEW_CAPTURES"] != nil))
+  func undoLastDismissal() async throws {
+    let store = try await sample()
+    let card = try #require(store.today.suggestions.first { $0.proposal?.draft.recurrence == nil })
+    let other = try #require(store.today.suggestions.first { $0.id != card.id })
+    _ = await store.resolveTaskSuggestion(id: other.id, decision: .dismiss)
+    let session = SuggestionReviewSession()
+    session.begin()
+    let host = NSHostingView(rootView: DelayedReview(store: store, session: session))
+    let panel = SuggestionTestPanel(
+      contentRect: NSRect(origin: CGPoint(x: -19000, y: -19000), size: host.fittingSize),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    panel.contentView = host
+    panel.orderBack(nil)
+    defer { panel.orderOut(nil); panel.contentView = nil }
+
+    // As in acceptFromReview, drive the rendered panel directly. No system
+    // accessibility permission or global pointer input is required.
+    func settle() async throws -> CGFloat {
+      try await Task.sleep(for: .milliseconds(240))
+      panel.setContentSize(host.fittingSize)
+      host.layoutSubtreeIfNeeded()
+      return host.bounds.height
+    }
+    func press(trailing: CGFloat, top: CGFloat) throws {
+      let x = host.userInterfaceLayoutDirection == .rightToLeft ? trailing : host.bounds.width - trailing
+      try click(CGPoint(x: x, y: host.bounds.height - top), in: panel)
+    }
+    let expanded = try await settle()
+    try press(trailing: 155, top: 92)
+    let marked = try await settle()
+    try #require(marked < expanded - 20)
+    try press(trailing: 78, top: 85)
+    #expect(abs(try await settle() - expanded) <= 1)
+    try press(trailing: 155, top: 92)
+    try #require(abs(try await settle() - marked) <= 1)
+    try press(trailing: 172, top: 28)
+    #expect(abs(try await settle() - expanded) <= 1)
+    try press(trailing: 155, top: 92)
+    try #require(abs(try await settle() - marked) <= 1)
+    let before = try await store.core.loadToday()
+    #expect(before.suggestions == [card])
+    try press(trailing: 78, top: 28)
+    for _ in 0..<80 {
+      if store.today.suggestions.isEmpty { break }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    #expect(store.today.suggestions.isEmpty)
+    let after = try await store.core.loadToday()
+    #expect(after.suggestions.isEmpty)
+    #expect(session.added.isEmpty)
   }
 
   @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_REVIEW_CAPTURES"] != nil))
@@ -166,14 +250,21 @@ struct MacSuggestionJourneyTests {
     let store = try await sample()
     let session = SuggestionReviewSession()
     let view = TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
-      day: store.today.logicalDay, timezone: store.today.timezone, session: session, resolve: store.resolveTaskSuggestion)
+      day: store.today.logicalDay, timezone: store.today.timezone, session: session, commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion)
     try await capture(view.suggestionSheetSize(), name: "offers")
+    for count in 1...2 {
+      let marked = TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
+        day: store.today.logicalDay, timezone: store.today.timezone, session: session,
+        commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion,
+        marked: Set(store.today.suggestions.prefix(count).map(\.id)))
+      try await capture(marked.suggestionSheetSize(), name: "marked-\(count)")
+    }
     let card = try #require(store.today.suggestions.first { $0.proposal?.draft.recurrence != nil })
     let proposal = try #require(card.proposal)
     let edit = SuggestionDraftEdit(version: card.id, original: proposal, value: proposal)
     let editor = TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
       day: store.today.logicalDay, timezone: store.today.timezone, session: session,
-      resolve: store.resolveTaskSuggestion, edits: [card.reviewID: edit])
+      commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion, edits: [card.reviewID: edit])
     try await capture(editor.suggestionSheetSize(), name: "editor")
     var moved = proposal
     moved.draft.plannedDate = moved.draft.dueDate
@@ -182,7 +273,7 @@ struct MacSuggestionJourneyTests {
     let changed = SuggestionDraftEdit(version: card.id, original: proposal, value: moved)
     let reminder = TaskSuggestionsReview(cards: [card], lists: store.orderedLists,
       day: store.today.logicalDay, timezone: "UTC", session: session,
-      resolve: store.resolveTaskSuggestion, edits: [card.reviewID: changed])
+      commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion, edits: [card.reviewID: changed])
     try await capture(reminder.suggestionSheetSize(), name: "reminder")
     let task = try await store.core.createTask(title: "Book the studio", notes: "")
     session.record(task)
@@ -231,7 +322,8 @@ private struct DelayedReview: View {
 
   var body: some View {
     TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
-      day: store.today.logicalDay, timezone: store.today.timezone, session: session
+      day: store.today.logicalDay, timezone: store.today.timezone, session: session,
+      commitDismissals: store.dismissTaskSuggestions
     ) { id, decision in
       let outcome = await store.resolveTaskSuggestion(id: id, decision: decision)
       try? await Task.sleep(for: .milliseconds(700))

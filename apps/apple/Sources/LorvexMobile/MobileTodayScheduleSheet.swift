@@ -18,8 +18,6 @@ struct MobileTodayScheduleList: View {
   var showsHeader = true
   @State private var planning = false
   @State private var comparing = false
-  @Environment(\.scheduleUndoHost) private var undoHost
-  @State private var hostID = UUID()
   var openTask: (LorvexTask) -> Void = { _ in }
   var openEvent: (CalendarTimelineEvent) -> Void = { _ in }
 
@@ -108,22 +106,8 @@ struct MobileTodayScheduleList: View {
           .background(.regularMaterial)
         }
       }
-      .safeAreaInset(edge: .bottom, spacing: 0) {
-        if let offer = store.undoOffer, offer.isSchedule {
-          // Keep Undo clear of Use These Times even in the narrow iPad
-          // pane. The root owns the single expiry timer across dismissal.
-          MobileActionBanner(
-            message: offer.message, buttonTitle: MobileUndoCopy.undo,
-            identifier: "today.schedule.undo", action: { Task { await store.performUndoOffer() } })
-            .padding(.horizontal, LorvexDesign.Spacing.m)
-            .padding(.vertical, LorvexDesign.Spacing.s)
-        }
-      }
+      .modifier(MobileScheduleUndo(store: store, isSheet: !showsHeader))
       .reduceMotionAnimation(LorvexDesign.Motion.quick, value: store.proposedDayTimes)
-    }
-    .onAppear { undoHost.wrappedValue = hostID }
-    .onDisappear {
-      if undoHost.wrappedValue == hostID { undoHost.wrappedValue = nil }
     }
     .onChange(of: store.proposedDayTimes) { planning = false }
     .onChange(of: store.proposedDayTimes?.date) { comparing = false }
@@ -246,23 +230,46 @@ struct MobileTodayScheduleMenu: View {
   }
 }
 
-/// ``MobileTodayScheduleList`` as a sheet, opened from Today's Schedule button on
-/// iPhone. Event details open above its list, so closing one leaves the
-/// schedule in place. Task details still open on Today's navigation stack.
+/// The root owns expiry. A modal covers its Undo button, including when a
+/// task is completed inside the sheet. A standing pane only hosts schedule actions.
+private struct MobileScheduleUndo: ViewModifier {
+  let store: MobileStore
+  let isSheet: Bool
+  @State private var id = UUID()
+  @Environment(\.scheduleUndoHost) private var undoHost
+
+  func body(content: Content) -> some View {
+    let host = MobileScheduleUndoHost(id: id, isSheet: isSheet)
+    content
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        if let offer = store.undoOffer, host.presents(offer) {
+          MobileActionBanner(
+            message: offer.message, buttonTitle: MobileUndoCopy.undo,
+            identifier: "today.schedule.undo", action: { Task { await store.performUndoOffer() } })
+            .padding(.horizontal, LorvexDesign.Spacing.m)
+            .padding(.vertical, LorvexDesign.Spacing.s)
+        }
+      }
+      .onAppear { undoHost.wrappedValue = host }
+      .onDisappear {
+        if undoHost.wrappedValue?.id == id { undoHost.wrappedValue = nil }
+      }
+  }
+}
+
+/// Keep the schedule and any comparison alive while inspecting an event or task.
+/// Dismissing this sheet discards an unconfirmed draft.
 struct MobileTodayScheduleSheet: View {
   @Bindable var store: MobileStore
-  var openTask: (LorvexTask) -> Void = { _ in }
+  @State private var path: [MobileRoute] = []
   @State private var inspectedEvent: CalendarTimelineEvent?
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    NavigationStack {
+    NavigationStack(path: $path) {
       MobileTodayScheduleList(
         store: store, showsHeader: false,
-        openTask: { task in
-          dismiss()
-          openTask(task)
-        },
+        openTask: { task in path.append(.task(task.id)) },
         openEvent: { event in
           if event.editable { store.prepareCalendarDraft(for: event) }
           inspectedEvent = event
@@ -285,8 +292,13 @@ struct MobileTodayScheduleSheet: View {
           }
         }
       }
+      .navigationDestination(for: MobileRoute.self) { route in
+        MobileStoreRouteView(route: route, store: store)
+          .modifier(MobileScheduleUndo(store: store, isSheet: true))
+      }
     }
-    .mobileEditorSheetPresentation(opensFullHeight: store.proposedDayTimes != nil)
+    .mobileEditorSheetPresentation(
+      opensFullHeight: store.proposedDayTimes != nil, expandsForNavigation: !path.isEmpty)
     .sheet(item: $inspectedEvent) { event in
       MobileStoreCalendarEventSheet(event: event, store: store, isPresented: Binding(
         get: { true }, set: { if !$0 { inspectedEvent = nil } }))

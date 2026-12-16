@@ -211,9 +211,7 @@ private struct MobileTodayPageChrome: ViewModifier {
         )
       }
       .sheet(isPresented: $isShowingSchedule, onDismiss: { store.dismissSuggestedDayTimes() }) {
-        MobileTodayScheduleSheet(
-          store: store,
-          openTask: { task in store.routePath.append(.task(task.id)) })
+        MobileTodayScheduleSheet(store: store)
       }
       .sheet(item: $editingCalendarEvent) { event in
         MobileStoreCalendarEventSheet(

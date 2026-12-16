@@ -2338,3 +2338,21 @@ a completed dismissal or loses a draft by undoing one. See Apple's
 [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo)
 and [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
 guidance, checked December 16, 2026.
+
+### 2026-12-16 · Returning from a task in Schedule
+
+On iPhone, opening a meeting kept the schedule in place. Opening a task
+dismissed the sheet and discarded the plan under comparison. Keep task
+navigation inside the sheet. Expand for the editor without replacing the
+list underneath. Back returns to the same expanded sections and draft.
+Closing Schedule still discards unapplied times.
+
+Keep Undo reachable on the visible screen. In a wide iPad pane, keep
+schedule actions beside the schedule and other actions with the main
+navigation. Use one expiry timer across transitions.
+
+Check the task and event return paths in TodayScheduleButtonTests. Switch
+off Keep upcoming times, expand Current Schedule, inspect a task and go
+back. The selected preview and Use These Times should still be available.
+See Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+guidance, checked December 16, 2026.

@@ -67,6 +67,10 @@ extension ReviewTaskChange {
   public static func unmovedNotice(for selection: [ReviewTaskSummary], changes: [ReviewTaskChange]) -> String? {
     let moved = Set(changes.map(\.id))
     let skipped = selection.filter { !moved.contains($0.id) }.map(\.title)
+    return unmovedNotice(titles: skipped)
+  }
+
+  public static func unmovedNotice(titles skipped: [String]) -> String? {
     guard !skipped.isEmpty else { return nil }
     let titles = skipped.formatted(.list(type: .and))
     return String(localized: "review.plan.not_moved", defaultValue: "Not moved: \(titles)",

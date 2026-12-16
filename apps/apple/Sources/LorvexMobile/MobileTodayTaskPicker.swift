@@ -8,23 +8,69 @@ extension MobileStore {
       plannedPresence: "absent", limit: limit, offset: offset))
   }
 
-  func addExistingTaskToToday(_ task: LorvexTask, on day: String) async -> Bool {
-    guard day == logicalTodayString else { return false }
+  func addExistingTasksToToday(_ tasks: [LorvexTask], on day: String) async -> Bool {
+    guard day == logicalTodayString, !tasks.isEmpty else { return false }
+    let ids = stableUniqueTaskIDs(tasks.map(\.id))
     var changed = false
-    _ = await mutateTaskReturningToday(id: task.id) {
-      if let change = try await core.planUnscheduledTask(id: task.id, on: day) {
+    _ = await mutateTaskReturningToday(affectedIDs: ids) {
+      let changes = try await core.planUnscheduledTasks(ids: ids, on: day)
+      let moved = Set(changes.map(\.id))
+      if !changes.isEmpty {
         changed = true
-        offerUndo("\(task.title) · \(MobileTab.today.title)") { [weak self] in
+        let name = changes.count == 1 ? tasks.first(where: { moved.contains($0.id) })?.title : nil
+        let message = name.map { "\($0) · \(MobileTab.today.title)" }
+          ?? MobileUndoCopy.moved(count: changes.count, listName: MobileTab.today.title)
+        offerUndo(message) { [weak self] in
           guard let self else { return }
-          _ = await self.mutateTaskReturningToday(id: task.id) {
-            try await self.core.restoreReviewTasks([change], undo: true)
+          _ = await self.mutateTaskReturningToday(affectedIDs: changes.map(\.id)) {
+            try await self.core.restoreReviewTasks(changes, undo: true)
             return await self.todayAfterCommittedMutation(source: "ios.today.plan.undo.reconcile")
           }
         }
       }
+      if let notice = ReviewTaskChange.unmovedNotice(titles: tasks.filter { !moved.contains($0.id) }.map(\.title)) {
+        errorMessage = notice
+      }
       return await todayAfterCommittedMutation(source: "ios.today.plan.reconcile")
     }
     return changed
+  }
+}
+
+/// Keep the same two day-specific actions available after the first task.
+/// Global Capture remains undated.
+struct MobileTodayPlanMenu: View {
+  let store: MobileStore
+  let openPicker: () -> Void
+  @State private var hasCandidates = false
+
+  static var newTask: String {
+    String(localized: "today.new_task", defaultValue: "New Task for Today", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  static var choose: String {
+    String(localized: "today.choose_existing", defaultValue: "Choose Existing Task", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  static func count(_ count: Int) -> String {
+    String(localized: "tasks.batch.title.count", defaultValue: "\(count) selected", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  var body: some View {
+    Menu {
+      Button(Self.newTask, systemImage: "plus", action: store.openCaptureForToday)
+        .disabled(!store.canStartScopedCapture)
+      Button(Self.choose, systemImage: "checklist", action: openPicker)
+        .disabled(!hasCandidates)
+    } label: {
+      Text(String(localized: "today.plan", defaultValue: "Plan", table: "Localizable", bundle: MobileL10n.bundle))
+    }
+    .accessibilityIdentifier("today.plan.menu")
+    .task(id: store.taskWorkspaceRevision) {
+      if let page = try? await store.unplannedTodayCandidates(limit: 1), !Task.isCancelled {
+        hasCandidates = !page.tasks.isEmpty
+      }
+    }
   }
 }
 
@@ -39,8 +85,7 @@ struct MobileTodayPlanActions: View {
   var body: some View {
     VStack(spacing: LorvexDesign.Spacing.xs) {
       Button(action: store.openCaptureForToday) {
-        let title = String(localized: "today.new_task", defaultValue: "New Task for Today",
-          table: "Localizable", bundle: MobileL10n.bundle)
+        let title = MobileTodayPlanMenu.newTask
         if typeSize.isAccessibilitySize {
           Text(verbatim: title)
         } else {
@@ -53,8 +98,7 @@ struct MobileTodayPlanActions: View {
 
       if hasCandidates {
         Button(action: openPicker) {
-          Text(String(localized: "today.choose_existing", defaultValue: "Choose Existing Task",
-            table: "Localizable", bundle: MobileL10n.bundle))
+          Text(MobileTodayPlanMenu.choose)
             .font(.subheadline.weight(.medium))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -79,7 +123,10 @@ struct MobileTodayTaskPicker: View {
   let store: MobileStore
   let day: String
   @Environment(\.dismiss) private var dismiss
-  @State private var text = ""
+  @State private var batch = MobileCatalogSelection<LorvexTask.ID>()
+  @State private var selecting = false
+  private var text: String { batch.text }
+  private var selected: [LorvexTask] { batch.selected(in: tasks) }
   @State private var tasks: [LorvexTask] = []
   @State private var nextOffset: Int?
   @State private var loading = true
@@ -100,28 +147,7 @@ struct MobileTodayTaskPicker: View {
     NavigationStack {
       List {
         ForEach(tasks) { task in
-          Button {
-            guard !saving else { return }
-            saving = true
-            Task {
-              if await store.addExistingTaskToToday(task, on: day) {
-                dismiss()
-              } else {
-                saving = false
-              }
-            }
-          } label: {
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-              Text(verbatim: task.title).foregroundStyle(.primary)
-              if let detail = details(task) {
-                Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
-              }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-          }
-          .disabled(saving)
-          .accessibilityIdentifier("today.chooseTask.row.\(task.id)")
+          pickerRow(task)
         }
         if let nextOffset {
           Button(MobileTodayCalmCopy.briefingMore) { Task { await load(offset: nextOffset) } }
@@ -133,12 +159,26 @@ struct MobileTodayTaskPicker: View {
           if loading { ProgressView() } else { MobileEmptyState.search(text: text) }
         }
       }
-      .searchable(text: $text)
+      .safeAreaInset(edge: .bottom) {
+        if selecting, !selected.isEmpty { addSelection(selected) }
+      }
+      .searchable(text: $batch.text, prompt: String(
+        localized: "tasks.search.prompt", defaultValue: "Search tasks", table: "Localizable", bundle: MobileL10n.bundle))
       .mobileSheetTitle(String(localized: "today.plan_for_today", defaultValue: "Plan for Today",
         table: "Localizable", bundle: MobileL10n.bundle))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(MobileTodayCalmCopy.cancel) { dismiss() }
+          Button(MobileTodayCalmCopy.cancel) { dismiss() }.disabled(saving)
+        }
+        if selecting || tasks.count > 1 || nextOffset != nil {
+          ToolbarItem(placement: .confirmationAction) {
+            Button(selectionCommand) {
+              if batch.ids.isEmpty { selecting.toggle() }
+              batch.ids.removeAll()
+            }
+            .accessibilityIdentifier("today.chooseTask.select")
+            .disabled(saving)
+          }
         }
       }
       .task(id: Search(text: text, revision: store.taskWorkspaceRevision, saving: saving)) {
@@ -148,14 +188,106 @@ struct MobileTodayTaskPicker: View {
       .onChange(of: store.logicalTodayString) { dismiss() }
     }
     .mobileCompactEditorSheetPresentation()
+    .interactiveDismissDisabled(saving)
+  }
+
+  private var selectionCommand: String {
+    if !batch.ids.isEmpty {
+      return String(localized: "common.clear", defaultValue: "Clear", table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    return selecting
+      ? String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
+      : String(localized: "tasks.batch.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  private func pickerRow(_ task: LorvexTask) -> some View {
+    let checked = batch.ids.contains(task.id)
+    return Button {
+      if selecting {
+        batch.toggle(task.id)
+      } else {
+        save([task])
+      }
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.m) {
+        if selecting {
+          Image(systemName: checked ? "checkmark.circle.fill" : "circle")
+            .font(.title2)
+            .foregroundStyle(checked ? Color.accentColor : Color.secondary)
+            .accessibilityHidden(true)
+        }
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          Text(verbatim: task.title).foregroundStyle(.primary)
+          if let detail = details(task) {
+            Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary)
+          }
+        }
+        Spacer(minLength: 0)
+        if !selecting {
+          Image(systemName: "plus")
+            .foregroundStyle(Color.accentColor)
+            .accessibilityHidden(true)
+        }
+      }
+      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .disabled(saving)
+    .accessibilityAddTraits(checked ? .isSelected : [])
+    .accessibilityIdentifier("today.chooseTask.row.\(task.id)")
+  }
+
+  private func addSelection(_ chosen: [LorvexTask]) -> some View {
+    let estimates = chosen.compactMap(\.estimatedMinutes)
+    let count = MobileTodayPlanMenu.count(chosen.count)
+    let summary = estimates.count == chosen.count
+      ? count + " · " + LorvexDurationFormat.hoursAndMinutes(estimates.reduce(0, +)) : count
+    return HStack(spacing: LorvexDesign.Spacing.m) {
+      Text(verbatim: summary)
+        .font(.subheadline.weight(.medium))
+        .monospacedDigit()
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+      Button {
+        save(chosen)
+      } label: {
+        if saving {
+          ProgressView()
+        } else {
+          Text(String(localized: "common.add", defaultValue: "Add", table: "Localizable", bundle: MobileL10n.bundle))
+        }
+      }
+      .buttonStyle(LorvexWorkButtonStyle())
+      .accessibilityIdentifier("today.chooseTask.add")
+      .disabled(saving || loading)
+    }
+    .padding(.horizontal)
+    .padding(.vertical, LorvexDesign.Spacing.s)
+    .background(.bar)
+  }
+
+  private func save(_ chosen: [LorvexTask]) {
+    guard !saving, !chosen.isEmpty else { return }
+    saving = true
+    Task {
+      if await store.addExistingTasksToToday(chosen, on: day) {
+        dismiss()
+      } else {
+        saving = false
+      }
+    }
   }
 
   private func details(_ task: LorvexTask) -> String? {
     let list = store.lists?.lists.first { $0.id == task.listID }?.displayName
       ?? (task.listID == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
-    guard let due = task.dueDate else { return list }
-    let deadline = LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: due, logicalDay: day, position: .inline))
-    return [list, deadline].compactMap { $0 }.joined(separator: " · ")
+    let deadline = task.dueDate.map {
+      LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: day, position: .inline))
+    }
+    let duration = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) }
+    let parts = [list, deadline, duration].compactMap { $0 }
+    return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
   private func load(offset: Int) async {
@@ -171,6 +303,7 @@ struct MobileTodayTaskPicker: View {
       guard !Task.isCancelled, query == text, revision == store.taskWorkspaceRevision else { return }
       let existing = Set(tasks.map(\.id))
       tasks.append(contentsOf: page.tasks.filter { !existing.contains($0.id) })
+      if offset == 0 { batch.ids.formIntersection(tasks.map(\.id)) }
       nextOffset = page.nextOffset
       loading = false
       if tasks.isEmpty && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { dismiss() }

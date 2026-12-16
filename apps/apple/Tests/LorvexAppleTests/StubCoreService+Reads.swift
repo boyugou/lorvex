@@ -52,8 +52,8 @@ extension StubCoreService {
     await loadDailyReviewGate?()
     return review
   }
-  func planUnscheduledTask(id: String, on day: String) async throws -> ReviewTaskChange? {
-    try await preview.planUnscheduledTask(id: id, on: day)
+  func planUnscheduledTasks(ids: [String], on day: String) async throws -> [ReviewTaskChange] {
+    try await preview.planUnscheduledTasks(ids: ids, on: day)
   }
 
   func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,

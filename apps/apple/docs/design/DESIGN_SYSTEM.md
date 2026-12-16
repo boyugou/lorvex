@@ -1698,6 +1698,21 @@ The two targets keep separate actions so a late picker result never
 moves the primary button. Keep the inline first task form in an empty
 workspace and leave a finished day quiet.
 
+Once a task occupies Today, the top bar keeps **Plan** beside Settings.
+Use it to add another dated task or bring in work from other lists.
+A finished day keeps the same menu without another prompt in the page.
+The global Capture action keeps its independent, undated draft.
+
+A tap on a candidate plans it immediately. **Select** switches to
+checkmarks for planning several together. Keep the task title primary
+and show its list, deadline and estimate below. Count the choices at the
+bottom and show a total only when every selected task has an estimate.
+Changing the search releases the selection. **Clear** removes the checks.
+Cancel leaves the plan unchanged. Save checks eligibility in one write.
+The Undo banner covers precisely the changes that committed and yields
+to later scheduling edits. Exercise the flow from first launch in
+`TodayTaskPickerTests.testKeepPlanningAfterTheFirstTaskAndUndoTogether`.
+
 Check a free day with and without eligible work. Cancel or swipe away
 the untouched sheet and check that the plus still offers No Date. Save
 a task through Today and reopen the app to confirm its placement.

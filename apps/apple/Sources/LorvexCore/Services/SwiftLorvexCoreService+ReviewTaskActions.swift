@@ -36,24 +36,32 @@ public struct ReviewTaskChange: Sendable {
 }
 
 extension SwiftLorvexCoreService {
-  public func planUnscheduledTask(id: String, on day: String) async throws -> ReviewTaskChange? {
+  public func planUnscheduledTasks(ids: [String], on day: String) async throws -> [ReviewTaskChange] {
     _ = try LorvexDate.parse(day).get()
-    return try withWrite { db, hlc, deviceId -> ReviewTaskChange? in
-      let taskID = TaskId(trusted: id)
-      guard let row = try TaskRepo.Read.getTask(db, taskId: taskID),
-        row.lifecycle.archivedAt == nil, row.scheduling.plannedDate == nil else { return nil }
-      let before = try ReviewTaskChange.State(row)
-      guard before.status.isActionable else { return nil }
+    guard !ids.isEmpty else { return [] }
+    return try withWrite { db, hlc, deviceId in
+      // Resolve the whole choice under one lock. Another device can have
+      // assigned a day or completed a task since this picker was opened.
       let visible = TaskReadBuckets.availableVisibilityPredicate(taskAlias: "tasks", datePlaceholder: "?")
-      guard try Bool.fetchOne(db, sql: "SELECT \(visible) FROM tasks WHERE id = ?", arguments: [day, day, id]) == true
-      else { return nil }
+      var changes: [ReviewTaskChange] = []
+      var seen = Set<String>()
+      for id in ids where seen.insert(id).inserted {
+        let taskID = TaskId(trusted: id)
+        guard let row = try TaskRepo.Read.getTask(db, taskId: taskID),
+          row.lifecycle.archivedAt == nil, row.scheduling.plannedDate == nil else { continue }
+        let before = try ReviewTaskChange.State(row)
+        guard before.status.isActionable,
+          try Bool.fetchOne(db, sql: "SELECT \(visible) FROM tasks WHERE id = ?", arguments: [day, day, id]) == true
+        else { continue }
 
-      _ = try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId,
-        input: TaskUpdateInput(id: id, plannedDate: .set(day)))
-      guard let updated = try TaskRepo.Read.getTask(db, taskId: taskID) else {
-        throw StoreError.notFound(entity: EntityName.task, id: id)
+        _ = try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId,
+          input: TaskUpdateInput(id: id, plannedDate: .set(day)))
+        guard let updated = try TaskRepo.Read.getTask(db, taskId: taskID) else {
+          throw StoreError.notFound(entity: EntityName.task, id: id)
+        }
+        changes.append(ReviewTaskChange(id: id, before: before, after: try .init(updated), reminders: []))
       }
-      return ReviewTaskChange(id: id, before: before, after: try .init(updated), reminders: [])
+      return changes
     }
   }
 

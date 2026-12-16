@@ -131,6 +131,11 @@ struct MobileTodayPage: View {
     .reduceMotionAnimation(LorvexDesign.Motion.standard, value: page)
     .sensoryFeedback(.success, trigger: store.doneTodayCount)
     .toolbar {
+      if portion != .tasks, store.isSetupCompleted, !page.items.isEmpty || !store.doneTodayTasks.isEmpty {
+        ToolbarItem(placement: .primaryAction) {
+          MobileTodayPlanMenu(store: store, openPicker: chooseTask)
+        }
+      }
       if portion != .tasks, let openSchedule {
         ToolbarItem(placement: .navigation) {
           Button(action: openSchedule) {

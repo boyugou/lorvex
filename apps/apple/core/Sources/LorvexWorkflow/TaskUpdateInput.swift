@@ -134,19 +134,17 @@ public struct TaskUpdateInput: Sendable {
   ]
 }
 
-/// Free-text Unicode sanitizer for an update patch: every free-text
-/// scalar runs through ``UnicodeHygiene/sanitizeUserText(_:)`` (the title
-/// through ``UnicodeHygiene/sanitizeSingleLineText(_:)``, since it draws on one
-/// line); the tag set-fields apply the same sanitizer to each element.
+/// Fold title breaks to spaces and preserve prose breaks as newlines.
+/// Tags keep the same sanitization as on creation.
 ///
 /// Operates in-place so orchestrator call sites read the sanitized
 /// patch directly.
 public enum TaskUpdateSanitize {
   public static func sanitizeInput(_ patch: inout TaskUpdateInput) {
     patch.title = patch.title.map(UnicodeHygiene.sanitizeSingleLineText)
-    patch.body = patch.body.map(UnicodeHygiene.sanitizeUserText)
-    patch.rawInput = patch.rawInput.map(UnicodeHygiene.sanitizeUserText)
-    patch.aiNotes = patch.aiNotes.map(UnicodeHygiene.sanitizeUserText)
+    patch.body = patch.body.map(UnicodeHygiene.sanitizeMultilineText)
+    patch.rawInput = patch.rawInput.map(UnicodeHygiene.sanitizeMultilineText)
+    patch.aiNotes = patch.aiNotes.map(UnicodeHygiene.sanitizeMultilineText)
     patch.tagsSet = sanitizeVec(patch.tagsSet)
     patch.tagsAdd = sanitizeVec(patch.tagsAdd)
     patch.tagsRemove = sanitizeVec(patch.tagsRemove)

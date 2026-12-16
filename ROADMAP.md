@@ -843,11 +843,6 @@ noticed.
   domains set to another language and list the failures, then choose between
   a script that pins the runner's language and assertions that read their
   expected text from the catalog.
-- Pasted line and paragraph separators. The core removes U+2028 and U+2029
-  from text it stores, so text pasted with either loses those line breaks on
-  the next save. The Mac editor's own Control-Return inserts a newline.
-  First step: decide whether the sanitizer should turn the two separators
-  into newlines in multi-line fields instead of removing them.
 
 ## Sync and data
 

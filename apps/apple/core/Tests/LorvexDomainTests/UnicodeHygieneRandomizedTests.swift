@@ -86,7 +86,13 @@ final class UnicodeHygieneRandomizedTests: XCTestCase {
       let once = UnicodeHygiene.sanitizeUserText(input)
       let twice = UnicodeHygiene.sanitizeUserText(once)
       if once != twice {
-        failures.append("multi-line \(scalars(input)) → \(scalars(once)) → \(scalars(twice))")
+        failures.append("generic \(scalars(input)) → \(scalars(once)) → \(scalars(twice))")
+      }
+      let prose = UnicodeHygiene.sanitizeMultilineText(input)
+      if UnicodeHygiene.sanitizeMultilineText(prose) != prose
+        || UnicodeHygiene.sanitizeUserText(prose) != prose
+      {
+        failures.append("prose \(scalars(input)) → \(scalars(prose))")
       }
       let line = UnicodeHygiene.sanitizeSingleLineText(input)
       let lineAgain = UnicodeHygiene.sanitizeSingleLineText(line)

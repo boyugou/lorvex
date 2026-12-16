@@ -35,6 +35,38 @@ final class SwiftLorvexCoreServiceSingleLineTitleTests: XCTestCase {
     XCTAssertEqual(updated.title, "Call the bank")
   }
 
+  func testPastedSeparatorsSurviveTaskSaveAndReload() async throws {
+    let service = try makeService()
+    let task = try await service.createTask(
+      title: "Room 4\u{2028}20 guests", notes: "Agenda\u{2029}\u{2028}讨论")
+    let first = try await service.loadTask(id: task.id)
+    XCTAssertEqual(first.title, "Room 4 20 guests")
+    XCTAssertEqual(first.notes, "Agenda\n\n讨论")
+
+    _ = try await service.updateTask(
+      id: task.id, title: "Room 5 \u{2029}\t 30 guests", notes: "One\u{2028}Two\u{2029}Three",
+      priority: .p3, estimatedMinutes: nil, dueDate: nil, plannedDate: nil, availableFrom: nil,
+      tags: [], dependsOn: [])
+    let edited = try await service.loadTask(id: task.id)
+    XCTAssertEqual(edited.title, "Room 5 30 guests")
+    XCTAssertEqual(edited.notes, "One\nTwo\nThree")
+  }
+
+  func testPastedParagraphsSurviveDailyReviewSaveAndReload() async throws {
+    let service = try makeService()
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd"
+    let date = formatter.string(from: Date())
+    _ = try await service.upsertDailyReviewPreservingLinks(
+      date: date, summary: "Morning\u{2029}Evening", mood: nil, energyLevel: nil,
+      wins: "First\u{2028}Second", blockers: nil, learnings: nil)
+    let review = try await service.loadDailyReview(date: date)
+    XCTAssertEqual(review?.summary, "Morning\nEvening")
+    XCTAssertEqual(review?.wins, "First\nSecond")
+    XCTAssertNil(review?.blockers)
+  }
+
   func testTaskUpdateSanitizesTheFreeTextItStores() async throws {
     // The update path used to store a title and a note exactly as given.
     let service = try makeService()
@@ -79,10 +111,11 @@ final class SwiftLorvexCoreServiceSingleLineTitleTests: XCTestCase {
   func testCalendarEventTitleFoldsLineBreaks() async throws {
     let service = try makeService()
     let event = try await service.createCalendarEvent(
-      title: "Team\nstandup", startDate: "2026-06-01", endDate: nil, startTime: "09:00",
-      endTime: "09:30", allDay: false, location: nil, notes: nil, recurrence: nil,
+      title: "Team\nstandup\u{2029}2", startDate: "2026-06-01", endDate: nil, startTime: "09:00",
+      endTime: "09:30", allDay: false, location: nil, notes: "Plan\u{2028}Discuss", recurrence: nil,
       timezone: "America/Los_Angeles", url: nil, color: nil, eventType: nil, personName: nil,
       attendees: nil)
-    XCTAssertEqual(event.title, "Team standup")
+    XCTAssertEqual(event.title, "Team standup 2")
+    XCTAssertEqual(event.notes, "Plan\nDiscuss")
   }
 }

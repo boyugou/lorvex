@@ -92,7 +92,7 @@ public enum TaskChecklist {
   public static func addTaskChecklistItem(
     _ db: Database, hlc: HlcSession, input: AddInput
   ) throws -> MutationResult {
-    let text = UnicodeHygiene.sanitizeUserText(input.text)
+    let text = UnicodeHygiene.sanitizeMultilineText(input.text)
     do { try validateTaskChecklistItemText(text) } catch let e as ValidationError {
       throw StoreError.validation(e.description)
     }
@@ -171,7 +171,7 @@ public enum TaskChecklist {
   public static func updateTaskChecklistItem(
     _ db: Database, hlc: HlcSession, input: UpdateInput
   ) throws -> MutationResult {
-    let text = UnicodeHygiene.sanitizeUserText(input.text)
+    let text = UnicodeHygiene.sanitizeMultilineText(input.text)
     do { try validateTaskChecklistItemText(text) } catch let e as ValidationError {
       throw StoreError.validation(e.description)
     }

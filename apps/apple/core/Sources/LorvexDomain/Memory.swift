@@ -43,7 +43,7 @@ public enum Memory {
   /// clean and within the cap the sync-apply boundary would otherwise silently
   /// truncate — keeping the writer's row identical to what peers receive.
   public static func normalizeContent(_ content: String) throws -> String {
-    let sanitized = UnicodeHygiene.sanitizeUserText(content)
+    let sanitized = UnicodeHygiene.sanitizeMultilineText(content)
     let bytes = sanitized.utf8.count
     if bytes > maxMemoryContentLength {
       throw ValidationError.tooLong(

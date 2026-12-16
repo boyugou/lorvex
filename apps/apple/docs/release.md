@@ -344,6 +344,14 @@ Failures and what they mean:
   Connect → Business → Agreements if needed. Allow a few minutes for acceptance
   to propagate, then retry API access and only the package validation and
   upload steps; the signed packages do not need rebuilding.
+- `422 ENTITY_UNPROCESSABLE.SUBMISSION_LIMIT_REACHED` during Beta App
+  Review means the [six submissions in 24 hours](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
+  limit was reached. When shipping multiple batches, check recent beta
+  submission times before promising external availability. Combine small
+  changes into a later build if testing can wait. For an existing upload,
+  keep the previous build available. Once a slot opens, confirm the target
+  is still current and ready, then retry only its beta submission. Check
+  the external state separately from group membership.
 - `422 ENTITY_UNPROCESSABLE.ANOTHER_BUILD_IN_REVIEW` when submitting a build
   for Beta App Review: another build of the same version and platform is
   still waiting for or in that review, and only one may be. Submit the new
@@ -498,7 +506,7 @@ Check these at the start of a maintenance session. Dates are absolute.
 
 - **TestFlight builds expire 90 days after upload.** Apple lists March 15,
   2027 as the expiration date for the iOS and Mac
-  [build 237](../../../docs/releases/1.0.7-237.md). Allow two weeks
+  [build 238](../../../docs/releases/1.0.7-238.md). Allow two weeks
   for distribution and Beta App Review by uploading a fresh build by
   March 1 if testers still use TestFlight.
 - **Signing material.** The Apple Distribution and Mac installer certificates,

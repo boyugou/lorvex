@@ -110,6 +110,9 @@
       Task { @MainActor in
         try? await Task.sleep(for: .seconds(2))
         simulatedScreenWidth = screenLimit(CommandLine.arguments)
+        if CommandLine.arguments.contains("-uiPreviewTodayChoices") {
+          await seedTodayChoices(store: store)
+        }
         let window = makeTourWindow(store: store, settings: settings)
         if CommandLine.arguments.contains("-uiPreviewResponse") {
           window.order(.below, relativeTo: 0)

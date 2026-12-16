@@ -2,6 +2,18 @@
   import LorvexCore
 
   extension LorvexUIPreview {
+    /// Sample work outside Today so both the closed and expanded picker
+    /// can be checked without touching a personal workspace.
+    @MainActor
+    static func seedTodayChoices(store: AppStore) async {
+      let day = store.logicalTodayDateString
+      for (index, entry) in [("Check the venue shortlist", 20), ("Send the invitation", 10), ("Order lunch", 15)].enumerated() {
+        _ = try? await store.core.createTask(.init(title: entry.0, estimatedMinutes: entry.1,
+          dueDate: PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: index + 1)))
+      }
+      await store.refresh()
+    }
+
     /// The complete featured card and the ordinary task row in their selected
     /// states, then the first task row just completed: held in place, done,
     /// before it moves to Done. The completed task is reopened afterwards, so

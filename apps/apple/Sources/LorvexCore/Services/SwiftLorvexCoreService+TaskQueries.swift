@@ -165,6 +165,7 @@ extension SwiftLorvexCoreService {
         limit: UInt32(clampedLimit),
         offset: UInt32(clampedOffset))
       query.excludesDeferred = request.excludesDeferred
+      if request.addingToToday { query.addingToToday = try WorkflowTimezone.todayYmdForConn(db) }
       let result = try TaskRepo.Read.listTasks(db, query: query)
       let tasks = try Self.enrich(db, rows: result.rows)
       return Self.pageResult(

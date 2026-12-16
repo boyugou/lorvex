@@ -3,9 +3,7 @@ import SwiftUI
 
 extension MobileStore {
   func unplannedTodayCandidates(text: String = "", offset: Int = 0, limit: Int = 40) async throws -> TaskPageResult {
-    try await core.listTasks(query: TaskListQueryRequest(
-      status: LorvexTask.Status.actionableFilter, text: text, availability: "visible",
-      plannedPresence: "absent", limit: limit, offset: offset))
+    try await core.listTasks(query: .todayAdditions(text: text, offset: offset, limit: limit))
   }
 
   func addExistingTasksToToday(_ tasks: [LorvexTask], on day: String) async -> Bool {
@@ -128,6 +126,7 @@ struct MobileTodayTaskPicker: View {
   private var text: String { batch.text }
   private var selected: [LorvexTask] { batch.selected(in: tasks) }
   @State private var tasks: [LorvexTask] = []
+  @State private var blocked = Set<LorvexTask.ID>()
   @State private var nextOffset: Int?
   @State private var loading = true
   /// True while a chosen task is being added, and for good once it was: the
@@ -286,7 +285,9 @@ struct MobileTodayTaskPicker: View {
       LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: day, position: .inline))
     }
     let duration = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) }
-    let parts = [list, deadline, duration].compactMap { $0 }
+    let gate = blocked.contains(task.id) ? MobileTaskDisplayText.blocked : nil
+    let reply = LorvexTaskDelegationMarker(task: task).map(MobileTaskDisplayText.delegation)
+    let parts = [list, deadline, duration, gate, reply].compactMap { $0 }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
@@ -301,6 +302,9 @@ struct MobileTodayTaskPicker: View {
     do {
       let page = try await store.unplannedTodayCandidates(text: query, offset: offset)
       guard !Task.isCancelled, query == text, revision == store.taskWorkspaceRevision else { return }
+      let blockedIDs = await store.blockedTaskIDs(in: page.tasks)
+      guard !Task.isCancelled, query == text, revision == store.taskWorkspaceRevision else { return }
+      blocked = offset == 0 ? blockedIDs : blocked.union(blockedIDs)
       let existing = Set(tasks.map(\.id))
       tasks.append(contentsOf: page.tasks.filter { !existing.contains($0.id) })
       if offset == 0 { batch.ids.formIntersection(tasks.map(\.id)) }

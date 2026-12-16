@@ -42,17 +42,15 @@ extension SwiftLorvexCoreService {
     return try withWrite { db, hlc, deviceId in
       // Resolve the whole choice under one lock. Another device can have
       // assigned a day or completed a task since this picker was opened.
-      let visible = TaskReadBuckets.availableVisibilityPredicate(taskAlias: "tasks", datePlaceholder: "?")
+      guard try WorkflowTimezone.todayYmdForConn(db) == day else { return [] }
+      let eligible = "SELECT 1 FROM tasks WHERE id = ? AND " + TaskReadBuckets.todayAdditionPredicate
       var changes: [ReviewTaskChange] = []
       var seen = Set<String>()
       for id in ids where seen.insert(id).inserted {
         let taskID = TaskId(trusted: id)
-        guard let row = try TaskRepo.Read.getTask(db, taskId: taskID),
-          row.lifecycle.archivedAt == nil, row.scheduling.plannedDate == nil else { continue }
+        guard try Bool.fetchOne(db, sql: eligible, arguments: [id, day, day]) == true,
+          let row = try TaskRepo.Read.getTask(db, taskId: taskID) else { continue }
         let before = try ReviewTaskChange.State(row)
-        guard before.status.isActionable,
-          try Bool.fetchOne(db, sql: "SELECT \(visible) FROM tasks WHERE id = ?", arguments: [day, day, id]) == true
-        else { continue }
 
         _ = try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId,
           input: TaskUpdateInput(id: id, plannedDate: .set(day)))

@@ -168,6 +168,8 @@ extension TaskRepo {
     /// set; otherwise no `available_from` visibility predicate is emitted.
     public var availability: TaskAvailabilityFilter
     public var excludesDeferred = false
+    /// If provided, only personal candidates for adding to this logical day.
+    public var addingToToday: String?
     /// Canonical `YYYY-MM-DD` reference for ``availability``. `nil` disables the
     /// visibility predicate (the lane is never silently truncated).
     public var today: String?
@@ -314,6 +316,11 @@ extension TaskRepo.Read {
       }
     }
 
+    if let day = query.addingToToday {
+      out += " AND " + TaskReadBuckets.todayAdditionPredicate
+      values.append(day)
+      values.append(day)
+    }
     if query.excludesDeferred {
       out += " AND defer_count = 0"
     }

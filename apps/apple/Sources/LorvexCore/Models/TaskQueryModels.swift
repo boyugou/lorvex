@@ -88,6 +88,13 @@ public struct TaskListQueryRequest: Equatable, Sendable {
   /// hide-until day. Started and overdue tasks remain in the visible set.
   public var availability: String?
   public var excludesDeferred = false
+  var addingToToday = false
+
+  public static func todayAdditions(text: String = "", offset: Int = 0, limit: Int = 40) -> Self {
+    var request = Self(status: "open", text: text, limit: limit, offset: offset)
+    request.addingToToday = true
+    return request
+  }
   public var requiresScheduledDate: Bool
   public var scheduledFrom: String?
   public var scheduledTo: String?

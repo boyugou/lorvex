@@ -33,6 +33,7 @@ struct MobileHabitCompletionRing: View {
   var basis: LorvexHabitCheckIn.Basis = .day
   let complete: () async -> Void
   let reset: () async -> Void
+  @Environment(\.colorScheme) private var scheme
   /// Drives the tap feedback: the ring springs up and settles back as the
   /// completion lands and the fill animates to its new value.
   @State private var pulse = false
@@ -52,11 +53,16 @@ struct MobileHabitCompletionRing: View {
   /// basis.
   private var checkIn: LorvexHabitCheckIn { LorvexHabitCheckIn.action(for: habit, basis: basis) }
 
+  private var ringTint: Color {
+    if isComplete { return LorvexDesign.Palette.done }
+    return LorvexHabitPalette.ringInk(habit.tileTint, scheme: scheme)
+  }
+
   var body: some View {
     Button(action: trigger) {
       MobileProgressRing(
         value: fraction,
-        tint: isComplete ? LorvexDesign.Palette.done : habit.tileTint,
+        tint: ringTint,
         size: size,
         isComplete: isComplete,
         symbol: showsSymbol ? habit.tileSymbol : (habit.isCompleteToday ? "checkmark" : nil),

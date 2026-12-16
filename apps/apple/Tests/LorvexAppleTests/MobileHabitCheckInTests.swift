@@ -83,6 +83,21 @@ struct MobileHabitCheckInTests {
     #expect(value(Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 1, isSkipped: true)) == "Skipped today")
   }
 
+  @Test("A partial week shows whether the ring will undo a check-in today")
+  func weeklyCheckInToday() {
+    let today = Self.habit(freq: "times_per_week", perPeriodTarget: 3, today: 1, met: 1)
+    let earlier = Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 1)
+    #expect(today.periodCheckIn == .uncomplete)
+    #expect(earlier.periodCheckIn == .complete)
+    #expect(MobileHabitCheckInCopy.ringValue(for: today, basis: .period) == "Done today · 1 of 3 this week")
+    #expect(MobileHabitSummary.caption(for: today) == "Done today · 1 of 3 this week")
+    #expect(MobileHabitSummary.caption(for: earlier) == "1 of 3 this week")
+    var withCue = today
+    withCue.cue = "After breakfast"
+    #expect(MobileHabitSummary.caption(for: withCue) == "Done today · 1 of 3 this week\nAfter breakfast")
+    #expect(MobileHabitCheckInCopy.ringValue(for: today, basis: .day) == "1/1 today")
+  }
+
   @Test("On the day basis the ring's value stays today's count")
   func ringValueOnTheDayBasis() {
     let met = Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 3)

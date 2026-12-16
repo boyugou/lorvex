@@ -7,7 +7,8 @@ import SwiftUI
 @MainActor
 struct MobileStoreMemoryEditorSheet: View {
   @Bindable var store: MobileStore
-  let entry: MemoryEntry
+  @State private var original: MemoryEntry?
+  @State private var conflict: MemoryEditConflict?
   @Environment(\.dismiss) private var dismiss
   @State private var key: String
   @State private var content: String
@@ -20,7 +21,7 @@ struct MobileStoreMemoryEditorSheet: View {
 
   init(store: MobileStore, entry: MemoryEntry) {
     self.store = store
-    self.entry = entry
+    _original = State(initialValue: entry)
     _key = State(initialValue: entry.key)
     _content = State(initialValue: entry.content)
   }
@@ -28,23 +29,32 @@ struct MobileStoreMemoryEditorSheet: View {
   private var canSave: Bool {
     !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      && !store.isSavingMemory
+      && !store.isSavingMemory && conflict == nil && hasChanges
   }
 
   var body: some View {
     NavigationStack {
       Form {
-        Section(
-          String(
-            localized: "memory.section.edit", defaultValue: "Edit Memory",
-            table: "Localizable", bundle: MobileL10n.bundle)
-        ) {
+        if let conflict {
+          Section {
+            MemoryEditComparison(conflict, keep: String(
+              localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+              table: "Localizable", bundle: MobileL10n.bundle)
+            ) { load in
+              if load, let entry = conflict.current { content = entry.content }
+              original = conflict.current
+              self.conflict = nil
+            }
+          }
+        }
+        Section {
           TextField(
             String(
-              localized: "memory.field.key", defaultValue: "Key", table: "Localizable",
+              localized: "memory.field.key", defaultValue: "Title", table: "Localizable",
               bundle: MobileL10n.bundle),
             text: $key
           )
+          .font(.body.weight(.semibold))
           .autocorrectionDisabled()
           .focused($focusedField, equals: .key)
           .submitLabel(.next)
@@ -53,7 +63,7 @@ struct MobileStoreMemoryEditorSheet: View {
 
           TextField(
             String(
-              localized: "memory.field.content", defaultValue: "Content", table: "Localizable",
+              localized: "memory.field.content", defaultValue: "What should the assistant remember?", table: "Localizable",
               bundle: MobileL10n.bundle),
             text: $content,
             axis: .vertical
@@ -65,8 +75,12 @@ struct MobileStoreMemoryEditorSheet: View {
           .accessibilityIdentifier("mobileMemory.editor.content")
         }
       }
+      .disabled(store.isSavingMemory)
       .mobileSheetTitle(
-        String(
+        original == nil
+          ? String(localized: "memory.new", defaultValue: "New Memory",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          : String(
           localized: "memory.section.edit", defaultValue: "Edit Memory",
           table: "Localizable", bundle: MobileL10n.bundle)
       )
@@ -101,13 +115,22 @@ struct MobileStoreMemoryEditorSheet: View {
         }
       }
     }
-    .interactiveDismissDisabled(entry.isEdited(key: key, content: content))
+    .interactiveDismissDisabled(hasChanges || store.isSavingMemory)
     .mobileCompactEditorSheetPresentation()
   }
 
+  private var hasChanges: Bool {
+    original?.isEdited(key: key, content: content) ?? true
+  }
+
   private func save() {
+    guard canSave else { return }
+    focusedField = nil
     Task {
-      if await store.saveMemoryEntryEdit(originalKey: entry.key, newKey: key, content: content) {
+      let saved = await store.saveMemoryEntryEdit(original: original, newKey: key, content: content) {
+        conflict = $0
+      }
+      if saved {
         dismiss()
       }
     }

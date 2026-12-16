@@ -87,7 +87,7 @@ extension MobileStore {
           // Keep the text the user was composing, but a remotely-deleted source
           // can no longer be renamed. Treat the preserved draft as a new entry.
           if let memoryEditingKey, !liveKeys.contains(memoryEditingKey) {
-            self.memoryEditingKey = nil
+            self.memoryDraftOriginal = nil
           }
         }
       case .diagnostics:

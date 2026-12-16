@@ -9,6 +9,58 @@ import Testing
 @MainActor
 @Suite("Memory composer after a save")
 struct AppStoreMemorySaveDraftTests {
+  @Test("An assistant edit between opening and saving leaves both texts intact", arguments: [false, true])
+  func competingEdit(rename: Bool) async throws {
+    let core = try makeInMemoryCore()
+    let first = try await core.createMemory(key: "seat", content: "Window")
+    let store = AppStore(core: core)
+    await store.loadMemory()
+    store.beginEditingMemory(first)
+    store.memoryContentDraft = "Aisle"
+    if rename { store.memoryKeyDraft = "cabin" }
+    let peer = try await core.upsertMemory(key: "seat", content: "Near the front")
+
+    #expect(await store.saveMemoryDraft() == false)
+    #expect(store.memoryContentDraft == "Aisle")
+    #expect(try await core.loadMemory().entries == [peer])
+    let conflict = try #require(store.memoryEditConflict)
+    #expect(conflict.current == peer && !store.canSaveMemoryDraft)
+    store.resolveMemoryConflict(conflict, loadSavedText: false)
+    let newer = try await core.upsertMemory(key: "seat", content: "Exit row")
+    #expect(await store.saveMemoryDraft() == false)
+    store.resolveMemoryConflict(conflict, loadSavedText: true)
+    #expect(store.memoryContentDraft == "Aisle")
+    let again = try #require(store.memoryEditConflict)
+    #expect(again.current == newer)
+    store.resolveMemoryConflict(again, loadSavedText: rename)
+    #expect(await store.saveMemoryDraft())
+    let saved = try #require(try await core.loadMemory().entries.first)
+    #expect(saved.key == (rename ? "cabin" : "seat"))
+    #expect(saved.content == (rename ? "Exit row" : "Aisle"))
+  }
+
+  @Test("A removed source requires a new entry and never replaces a reused key")
+  func deletedSource() async throws {
+    let core = try makeInMemoryCore()
+    let original = try await core.createMemory(key: "writing", content: "Lists")
+    let store = AppStore(core: core)
+    store.beginEditingMemory(original)
+    store.memoryContentDraft = "Use headings"
+    _ = try await core.deleteMemory(key: original.key)
+    #expect(await store.saveMemoryDraft() == false)
+    let missing = try #require(store.memoryEditConflict)
+    #expect(missing.current == nil)
+    #expect(try await core.loadMemory().entries.isEmpty)
+    store.resolveMemoryConflict(missing, loadSavedText: false)
+    let reused = try await core.createMemory(key: "writing", content: "Use paragraphs")
+    #expect(await store.saveMemoryDraft() == false)
+    #expect(try await core.loadMemory().entries == [reused])
+    #expect(store.memoryContentDraft == "Use headings")
+    store.memoryKeyDraft = "my writing"
+    #expect(await store.saveMemoryDraft())
+    #expect(try await core.loadMemory().entries.count == 2)
+  }
+
   @Test("The composer is reset after a save nobody typed over")
   func resetsWhenUntouched() async throws {
     let store = AppStore(core: StubCoreService(preview: try await makeSeededInMemoryCore()))

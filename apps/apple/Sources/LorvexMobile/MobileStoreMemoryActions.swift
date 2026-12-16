@@ -5,7 +5,7 @@ extension MobileStore {
   public var canSaveMemoryDraft: Bool {
     !memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && !memoryContentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      && !isSavingMemory
+      && !isSavingMemory && memoryDraftConflict == nil
   }
 
   public func loadMemorySnapshot() async {
@@ -17,13 +17,15 @@ extension MobileStore {
   }
 
   public func beginEditingMemory(_ entry: MemoryEntry) {
-    memoryEditingKey = entry.key
+    memoryDraftOriginal = entry
+    memoryDraftConflict = nil
     memoryKeyDraft = entry.key
     memoryContentDraft = entry.content
   }
 
   public func clearMemoryDraft() {
-    memoryEditingKey = nil
+    memoryDraftOriginal = nil
+    memoryDraftConflict = nil
     memoryKeyDraft = ""
     memoryContentDraft = ""
   }
@@ -34,66 +36,40 @@ extension MobileStore {
   @discardableResult
   public func saveMemoryDraft() async -> Bool {
     guard canSaveMemoryDraft else { return false }
-    isSavingMemory = true
-    defer { isSavingMemory = false }
-    let originalKey = memoryEditingKey
-    // Editing an entry under a new key is an atomic rename (one in-place record
-    // edit), not an upsert-new-then-delete-old pair that could leave both keys
-    // present on a crash between the two writes.
-    guard
-      let saved = await performCanonicalMutation({
-        if let originalKey,
-          originalKey != memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        {
-          try await core.renameMemory(
-            oldKey: originalKey, newKey: memoryKeyDraft, content: memoryContentDraft)
-        } else if originalKey == nil {
-          try await core.createMemory(key: memoryKeyDraft, content: memoryContentDraft)
-        } else {
-          try await core.upsertMemory(key: memoryKeyDraft, content: memoryContentDraft)
-        }
-      })
-    else { return false }
-    await reconcileAfterCommittedMutation(source: "ios.memory.save.reconcile") {
-      memory = try await core.loadMemory()
+    return await saveMemoryEntryEdit(
+      original: memoryDraftOriginal, newKey: memoryKeyDraft, content: memoryContentDraft
+    ) { conflict in
+      memoryDraftConflict = conflict
     }
-    adoptSavedMemoryEntry(saved, replacing: originalKey)
-    // Select the entry that was just saved. `loadMemory` returns entries
-    // ordered by key, so `entries.first` would jump the detail pane to the
-    // alphabetically-first entry instead of the one the user wrote.
-    selectedMemoryKey = saved.id
-    feedbackProvider.playFeedback(.contentSaved)
-    return true
   }
 
-  /// Save an edit made in the modal editor sheet, which owns its own draft rather
-  /// than the shared new-entry draft (`memoryKeyDraft`/`memoryContentDraft`).
-  /// Keeping the two separate means opening the editor for an existing entry never
-  /// clobbers text the user left half-typed in the New Memory sheet. Editing under
-  /// a new key is an atomic rename (one in-place record edit), not an
-  /// upsert-new-then-delete-old pair.
+  /// The modal editor passes its own original, independent of a new entry draft.
   @discardableResult
-  public func saveMemoryEntryEdit(originalKey: String, newKey: String, content: String) async -> Bool
-  {
+  public func saveMemoryEntryEdit(
+    original: MemoryEntry?, newKey: String, content: String,
+    onConflict: (MemoryEditConflict) -> Void
+  ) async -> Bool {
     let trimmedKey = newKey.trimmingCharacters(in: .whitespacesAndNewlines)
     let trimmedContent = content.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmedKey.isEmpty, !trimmedContent.isEmpty, !isSavingMemory else { return false }
     isSavingMemory = true
     defer { isSavingMemory = false }
-    guard
-      let saved = await performCanonicalMutation({
-        if originalKey != trimmedKey {
-          try await core.renameMemory(
-            oldKey: originalKey, newKey: trimmedKey, content: trimmedContent)
-        } else {
-          try await core.upsertMemory(key: trimmedKey, content: trimmedContent)
-        }
-      })
-    else { return false }
-    await reconcileAfterCommittedMutation(source: "ios.memory.edit.reconcile") {
+    guard let result = await performCanonicalMutation({
+      try await core.saveMemory(original: original, newKey: trimmedKey, content: trimmedContent)
+    }) else { return false }
+    let saved: MemoryEntry
+    switch result {
+    case .conflict(let conflict):
+      onConflict(conflict)
+      if let snapshot = try? await core.loadMemory() { memory = snapshot }
+      return false
+    case .saved(let entry):
+      saved = entry
+    }
+    await reconcileAfterCommittedMutation(source: original == nil ? "ios.memory.save.reconcile" : "ios.memory.edit.reconcile") {
       memory = try await core.loadMemory()
     }
-    adoptSavedMemoryEntry(saved, replacing: originalKey)
+    adoptSavedMemoryEntry(saved, replacing: original?.key)
     selectedMemoryKey = saved.id
     feedbackProvider.playFeedback(.contentSaved)
     return true

@@ -143,7 +143,7 @@ extension MobileStore {
           self.selectedMemoryKey = nil
         }
         if let memoryEditingKey, !liveKeys.contains(memoryEditingKey) {
-          self.memoryEditingKey = nil
+          self.memoryDraftOriginal = nil
         }
       }
       await reloadArchivedHabitsIfLoaded()

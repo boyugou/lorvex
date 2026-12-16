@@ -21,7 +21,25 @@ struct MemoryWorkspaceView: View {
       if showsComposer {
         composerRegion
       }
-      entriesArea
+      // During a conflict, the second copy is already in the composer.
+      // Reserve the available height for comparing it with the draft.
+      if let conflict = store.memoryEditConflict {
+        LorvexScrollView {
+          MemoryReadingLane {
+            MemoryEditComparison(conflict, keep: String(
+              localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+            ) { load in
+              store.resolveMemoryConflict(conflict, loadSavedText: load)
+            }
+            .disabled(store.isSavingMemory)
+            .padding(LorvexDesign.Spacing.l)
+          }
+          .padding(.horizontal, LorvexDesign.Spacing.l)
+        }
+      } else {
+        entriesArea
+      }
     }
     .background(LorvexDesign.Palette.card)
     .navigationTitle(String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle))
@@ -240,7 +258,7 @@ struct MemoryWorkspaceView: View {
   private func newMemory() { openComposer(for: nil) }
 
   private var showsComposer: Bool {
-    store.memoryEditingKey != nil
+    store.memoryEditingKey != nil || store.memoryEditConflict != nil
       || isComposerPresented
       || !store.memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       || !store.memoryContentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

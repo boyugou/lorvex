@@ -94,10 +94,31 @@ extension SwiftLorvexCoreService {
   public func renameMemory(oldKey: String, newKey: String, content: String?) async throws
     -> MemoryEntry
   {
+    let result = try replaceMemory(oldKey: oldKey, newKey: newKey, content: content, expected: nil)
+    guard case .saved(let entry) = result else {
+      throw LorvexCoreError.notFound(entity: .memory, id: oldKey)
+    }
+    return entry
+  }
+
+  public func editMemory(original: MemoryEntry, newKey: String, content: String) async throws -> MemoryEditResult {
+    try replaceMemory(oldKey: original.key, newKey: newKey, content: content, expected: original)
+  }
+
+  private func replaceMemory(
+    oldKey: String, newKey: String, content: String?, expected: MemoryEntry?
+  ) throws -> MemoryEditResult {
     let old = oldKey.trimmingCharacters(in: .whitespacesAndNewlines)
     let new = try Self.normalizedMemoryKey(newKey, field: "new_key")
     return try withWrite { db, hlc, deviceId in
-      guard try MemoryRepo.getMemoryEntry(db, key: old) != nil else {
+      let current = try MemoryRepo.getMemoryEntry(db, key: old).map {
+        SwiftLorvexMemoryDeserializers.memoryEntry(
+          key: $0.key, content: $0.content, updatedAt: $0.updatedAt.asString)
+      }
+      if let expected, current != expected {
+        return .conflict(.init(current: current))
+      }
+      guard current != nil else {
         throw LorvexCoreError.notFound(entity: .memory, id: old)
       }
       // Reject a rename onto a DIFFERENT existing memory: memory keys are distinct
@@ -141,8 +162,8 @@ extension SwiftLorvexCoreService {
           entityType: EntityName.memory, entityId: new,
           summary: renamed ? "Renamed memory '\(old)' to '\(new)'" : "Updated memory '\(new)'"),
         deviceId: deviceId)
-      return SwiftLorvexMemoryDeserializers.memoryEntry(
-        key: row.key, content: row.content, updatedAt: row.updatedAt.asString)
+      return .saved(SwiftLorvexMemoryDeserializers.memoryEntry(
+        key: row.key, content: row.content, updatedAt: row.updatedAt.asString))
     }
   }
 

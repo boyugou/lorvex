@@ -57974,192 +57974,6 @@
         }
       }
     },
-    "memory.composer.footer": {
-      "comment": "Footer under the New Memory sheet fields",
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المفتاح القصير هو اسم الإدخال، أما المحتوى فهو ما يتذكره مساعدك."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ছোট একটি কী মেমোরির নাম নির্ধারণ করে; বিষয়বস্তু হলো যা আপনার অ্যাসিস্ট্যান্ট মনে রাখে।"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein kurzer Schlüssel benennt den Eintrag; der Inhalt ist das, woran sich dein Assistent erinnert."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ένα σύντομο κλειδί ονομάζει την καταχώριση, ενώ το περιεχόμενο είναι όσα θυμάται ο βοηθός σας."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A short key names the memory; the content is what your assistant recalls."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una clave corta da nombre al recuerdo; el contenido es lo que recuerda tu asistente."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "یک کلید کوتاه نام حافظه را تعیین می‌کند؛ محتوا همان چیزی است که دستیارتان به یاد می‌آورد."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une clé courte nomme le souvenir ; le contenu est ce dont se souvient votre assistant."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מפתח קצר נותן שם לזיכרון; התוכן הוא מה שהעוזר שלך זוכר."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "छोटी कुंजी मेमोरी का नाम तय करती है; सामग्री वही है जो आपका असिस्टेंट याद रखता है।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunci singkat menamai memori; konten adalah yang diingat asisten."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una chiave breve dà un nome al ricordo; il contenuto è ciò che il tuo assistente ricorda."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "短いキーでメモリに名前を付けます。内容は、アシスタントが思い出す情報です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "짧은 키가 메모리의 이름이 되고, 내용은 어시스턴트가 기억해 두는 정보입니다."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "एक छोटी की मेमरीला नाव देते; मजकूर म्हणजे तुमचा सहाय्यक जे लक्षात ठेवतो ते."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunci ringkas menamakan memori; kandungan ialah apa yang diingati pembantu AI."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Een korte sleutel geeft het item een naam; de inhoud is wat je assistent onthoudt."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krótki klucz nazywa wpis, a treść jest tym, co pamięta twój asystent."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma chave curta dá nome à memória; o conteúdo é o que seu assistente lembra."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O cheie scurtă dă un nume înregistrării; conținutul este ceea ce reține asistentul."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Короткий ключ — это название записи, а содержимое — то, что помнит ваш ассистент."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ஒரு குறுகிய கீ இந்த நினைவகப் பதிவுக்குப் பெயரிடுகிறது; உங்கள் அசிஸ்டென்ட் நினைவில் வைத்திருப்பது உள்ளடக்கம்."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "చిన్న కీ ఈ మెమరీకి పేరు పెడుతుంది; మీ అసిస్టెంట్ గుర్తుంచుకునేది కంటెంట్."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "คีย์สั้นใช้ตั้งชื่อรายการหน่วยความจำ ส่วนเนื้อหาคือสิ่งที่ผู้ช่วยของคุณจดจำ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kısa bir anahtar bellek girdisini adlandırır; içerik, asistanınızın hatırladığı şeydir."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Короткий ключ — це назва запису, а вміст — те, що пам’ятає ваш асистент."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ایک مختصر کلید حافظے کا نام بتاتی ہے؛ مواد وہ ہے جو آپ کا اسسٹنٹ یاد رکھتا ہے۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khóa ngắn đặt tên cho mục ghi nhớ; nội dung là điều trợ lý ghi nhớ."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "键是这条记忆的简短名称；内容是助手会回忆起的信息。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "簡短的鍵是這則記憶的名稱，內容則是助理會回想起的資訊。"
-          }
-        }
-      }
-    },
     "memory.detail.empty.description": {
       "extractionState": "manual",
       "localizations": {
@@ -59093,181 +58907,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المحتوى"
+            "value": "ما الذي يجب أن يتذكره المساعد؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "বিষয়বস্তু"
+            "value": "অ্যাসিস্ট্যান্টের কী মনে রাখা উচিত?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inhalt"
+            "value": "Was soll sich der Assistent merken?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Περιεχόμενο"
+            "value": "Τι πρέπει να θυμάται ο βοηθός;"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Content"
+            "value": "What should the assistant remember?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contenido"
+            "value": "¿Qué debe recordar el asistente?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "محتوا"
+            "value": "دستیار چه چیزی را باید به خاطر بسپارد؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contenu"
+            "value": "Que doit retenir l’assistant ?"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "תוכן"
+            "value": "מה העוזר צריך לזכור?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "सामग्री"
+            "value": "असिस्टेंट को क्या याद रखना चाहिए?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konten"
+            "value": "Apa yang perlu diingat asisten?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contenuto"
+            "value": "Cosa deve ricordare l’assistente?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "内容"
+            "value": "アシスタントに何を覚えてもらいますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내용"
+            "value": "어시스턴트가 무엇을 기억해야 하나요?"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "मजकूर"
+            "value": "सहाय्यकाने काय लक्षात ठेवावे?"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kandungan"
+            "value": "Apakah yang perlu diingati pembantu AI?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inhoud"
+            "value": "Wat moet de assistent onthouden?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treść"
+            "value": "Co asystent ma zapamiętać?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conteúdo"
+            "value": "O que o assistente deve lembrar?"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conținut"
+            "value": "Ce ar trebui să rețină asistentul?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Содержимое"
+            "value": "Что должен помнить ассистент?"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "உள்ளடக்கம்"
+            "value": "அசிஸ்டென்ட் எதை நினைவில் வைத்திருக்க வேண்டும்?"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "కంటెంట్"
+            "value": "అసిస్టెంట్ ఏం గుర్తుంచుకోవాలి?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เนื้อหา"
+            "value": "ผู้ช่วยควรจดจำอะไร"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İçerik"
+            "value": "Asistan neyi hatırlamalı?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вміст"
+            "value": "Що має пам’ятати асистент?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "مواد"
+            "value": "اسسٹنٹ کو کیا یاد رکھنا چاہیے؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nội dung"
+            "value": "Trợ lý cần ghi nhớ điều gì?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "内容"
+            "value": "希望助手记住什么？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "內容"
+            "value": "希望助理記住什麼？"
           }
         }
       }
@@ -59278,181 +59092,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المفتاح"
+            "value": "العنوان"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কী"
+            "value": "শিরোনাম"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlüssel"
+            "value": "Titel"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Κλειδί"
+            "value": "Τίτλος"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key"
+            "value": "Title"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clave"
+            "value": "Título"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کلید"
+            "value": "عنوان"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé"
+            "value": "Titre"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מפתח"
+            "value": "כותרת"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुंजी"
+            "value": "शीर्षक"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci"
+            "value": "Judul"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiave"
+            "value": "Titolo"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キー"
+            "value": "タイトル"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "키"
+            "value": "제목"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "की"
+            "value": "शीर्षक"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci"
+            "value": "Tajuk"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sleutel"
+            "value": "Titel"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klucz"
+            "value": "Tytuł"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chave"
+            "value": "Título"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cheie"
+            "value": "Titlu"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ"
+            "value": "Название"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "கீ"
+            "value": "தலைப்பு"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "కీ"
+            "value": "టైటిల్"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์"
+            "value": "ชื่อเรื่อง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtar"
+            "value": "Başlık"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ"
+            "value": "Назва"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کلید"
+            "value": "عنوان"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa"
+            "value": "Tiêu đề"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "键"
+            "value": "标题"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "鍵"
+            "value": "標題"
           }
         }
       }

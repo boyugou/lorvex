@@ -21,8 +21,19 @@ extension AppStore {
 
   var isSavingMemory: Bool { memoryStorage.isSavingMemory }
 
-  /// The original key of the entry being edited, or `nil` when composing a new
-  /// entry. The composer reads this to show its edit banner and Cancel control.
+  var memoryEditConflict: MemoryEditConflict? { memoryStorage.conflict }
+
+  /// Choosing a version only prepares the editor. Save checks that version again.
+  func resolveMemoryConflict(_ conflict: MemoryEditConflict, loadSavedText: Bool) {
+    guard memoryEditConflict == conflict, !isSavingMemory else { return }
+    if loadSavedText, let saved = conflict.current {
+      memoryStorage.draftGeneration += 1
+      memoryContentDraft = saved.content
+    }
+    memoryStorage.originalEntry = conflict.current
+    memoryStorage.conflict = nil
+  }
+
   var memoryEditingKey: String? { memoryStorage.originalEntry?.key }
 
   /// Names the draft the composer holds, for the editor of its content: one
@@ -39,7 +50,7 @@ extension AppStore {
   var canSaveMemoryDraft: Bool {
     !memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && !memoryContentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      && !isSavingMemory && hasUnsavedMemoryChanges
+      && !isSavingMemory && hasUnsavedMemoryChanges && memoryEditConflict == nil
   }
 
   func loadMemory() async {
@@ -56,10 +67,13 @@ extension AppStore {
     guard let key = memoryEditingKey else { return }
     guard let refreshed = loaded.entries.first(where: { $0.key == key }) else {
       memoryStorage.originalEntry = nil
+      memoryStorage.conflict = .init(current: nil)
       return
     }
     if refreshed != memoryStorage.originalEntry, !hasUnsavedMemoryChanges {
       setMemoryDraft(from: refreshed)
+    } else {
+      memoryStorage.conflict = refreshed == memoryStorage.originalEntry ? nil : .init(current: refreshed)
     }
   }
 
@@ -76,6 +90,7 @@ extension AppStore {
 
   private func setMemoryDraft(from entry: MemoryEntry?) {
     memoryStorage.originalEntry = entry
+    memoryStorage.conflict = nil
     memoryKeyDraft = entry?.key ?? ""
     memoryContentDraft = entry?.content ?? ""
   }
@@ -104,28 +119,30 @@ extension AppStore {
       editing: memoryEditingKey
     )
     let originalKey = submitted.editing
-    // Editing an entry under a new key is a rename, not a second entry. Route it
-    // through the atomic core rename (one transaction, one in-place record edit)
-    // so a crash can't leave the old + new keys both present.
-    guard
-      let written = await performCanonicalMutation({
-        if let originalKey,
-          originalKey != submitted.key.trimmingCharacters(in: .whitespacesAndNewlines)
-        {
-          try await core.renameMemory(
-            oldKey: originalKey, newKey: submitted.key, content: submitted.content)
-        } else if originalKey == nil {
-          try await core.createMemory(key: submitted.key, content: submitted.content)
-        } else {
-          try await core.upsertMemory(key: submitted.key, content: submitted.content)
-        }
-      })
-    else { return false }
+    let generation = memoryDraftGeneration
+    let original = memoryStorage.originalEntry
+    guard let result = await performCanonicalMutation({
+      try await core.saveMemory(original: original, newKey: submitted.key, content: submitted.content)
+    }) else { return false }
+    let written: MemoryEntry
+    switch result {
+    case .conflict(let conflict):
+      if generation == memoryDraftGeneration {
+        memoryStorage.conflict = conflict
+        if let snapshot = try? await core.loadMemory() { memoryStorage.memory = snapshot }
+      }
+      return false
+    case .saved(let saved):
+      written = saved
+    }
     // If editing continues on the entry this save wrote, its next save must
     // update the key just written. Deferred so it reads the composer after
     // the draft below may have been cleared.
     defer {
-      if memoryEditingKey == originalKey, originalKey != nil || memoryKeyDraft == submitted.key {
+      if generation == memoryDraftGeneration, memoryEditingKey == originalKey,
+        originalKey != nil || memoryKeyDraft == submitted.key
+      {
+        memoryStorage.conflict = nil
         memoryStorage.originalEntry = written
       }
     }
@@ -138,7 +155,7 @@ extension AppStore {
       }
     }
     feedbackProvider.playFeedback(.contentSaved)
-    if memoryStorage.memoryKeyDraft == submitted.key,
+    if generation == memoryDraftGeneration, memoryStorage.memoryKeyDraft == submitted.key,
       memoryStorage.memoryContentDraft == submitted.content,
       memoryEditingKey == originalKey
     {

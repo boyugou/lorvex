@@ -1,5 +1,18 @@
 import Foundation
 
+/// A missing original means the note was renamed or removed. Saving it again
+/// requires a separate create, never an upsert of the old name.
+public struct MemoryEditConflict: Equatable, Sendable {
+  public let current: MemoryEntry?
+
+  public init(current: MemoryEntry?) { self.current = current }
+}
+
+public enum MemoryEditResult: Equatable, Sendable {
+  case saved(MemoryEntry)
+  case conflict(MemoryEditConflict)
+}
+
 public protocol LorvexMemoryServicing: Sendable {
   func loadMemory() async throws -> MemorySnapshot
 
@@ -17,11 +30,30 @@ public protocol LorvexMemoryServicing: Sendable {
   /// Rejects a rename onto a different existing key. Returns the renamed entry.
   func renameMemory(oldKey: String, newKey: String, content: String?) async throws -> MemoryEntry
 
+  /// Edit the same text that the person opened or last reviewed.
+  func editMemory(original: MemoryEntry, newKey: String, content: String) async throws -> MemoryEditResult
+
   /// Deletes a memory entry by key. Returns false when the key was already absent.
   func deleteMemory(key: String) async throws -> Bool
 }
 
 extension LorvexMemoryServicing {
+  /// Lightweight test doubles only. The shipping implementation checks the
+  /// source inside the same write transaction as the edit or rename.
+  public func editMemory(original: MemoryEntry, newKey: String, content: String) async throws -> MemoryEditResult {
+    let entry = try await loadMemory().entries.first { $0.key == original.key }
+    guard entry == original else { return .conflict(.init(current: entry)) }
+    if newKey.trimmingCharacters(in: .whitespacesAndNewlines) == original.key {
+      return .saved(try await upsertMemory(key: original.key, content: content))
+    }
+    return .saved(try await renameMemory(oldKey: original.key, newKey: newKey, content: content))
+  }
+
+  public func saveMemory(original: MemoryEntry?, newKey: String, content: String) async throws -> MemoryEditResult {
+    if let original { return try await editMemory(original: original, newKey: newKey, content: content) }
+    return .saved(try await createMemory(key: newKey, content: content))
+  }
+
   /// Non-atomic fallback create for conformers (test doubles) without a
   /// dedicated implementation: read the keys, then upsert. The production
   /// ``SwiftLorvexCoreService`` checks and writes in one transaction.

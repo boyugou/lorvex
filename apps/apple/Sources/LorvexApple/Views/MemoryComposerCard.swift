@@ -38,7 +38,7 @@ struct MemoryComposerCard: View {
           .accessibilityIdentifier("memory.composer.title")
         }
 
-        let keyLabel = String(localized: "memory.field.key", defaultValue: "Key", table: "Localizable", bundle: LorvexL10n.bundle)
+        let keyLabel = String(localized: "memory.field.key", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle)
         fieldLabel(keyLabel)
         TextField(
           String(
@@ -87,11 +87,11 @@ struct MemoryComposerCard: View {
           // placeholders alone left it unclear which one was still missing.
           if showsSaveRequirementHint {
             Label(
-              String(
-                localized: "memory.composer.requirement",
-                defaultValue: "A key and content are both required to save.",
-                table: "Localizable",
-                bundle: LorvexL10n.bundle),
+              store.memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? String(localized: "memory.field.key.example", defaultValue: "e.g. coffee order",
+                    table: "Localizable", bundle: LorvexL10n.bundle)
+                : String(localized: "memory.field.content", defaultValue: "What should the assistant remember?",
+                    table: "Localizable", bundle: LorvexL10n.bundle),
               systemImage: "info.circle"
             )
             .font(LorvexDesign.Typography.tertiaryText)

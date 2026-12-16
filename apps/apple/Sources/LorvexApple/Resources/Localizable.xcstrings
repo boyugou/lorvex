@@ -84304,191 +84304,6 @@
         }
       }
     },
-    "memory.composer.requirement": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يلزم إدخال المفتاح والمحتوى معًا للحفظ."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "সেভ করতে “কী” এবং বিষয়বস্তু, দুটিই দরকার।"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Sichern sind ein Schlüssel und ein Inhalt erforderlich."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Για την αποθήκευση απαιτούνται τόσο ένα κλειδί όσο και περιεχόμενο."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A key and content are both required to save."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para guardar se necesitan una clave y un contenido."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "برای ذخیره، هم کلید و هم محتوا لازم است."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une clé et un contenu sont nécessaires pour enregistrer."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "נדרשים גם מפתח וגם תוכן כדי לשמור."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सहेजने के लिए कुंजी और सामग्री दोनों ज़रूरी हैं।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunci dan konten wajib diisi untuk menyimpan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per salvare servono sia una chiave sia un contenuto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存するには、キーと内容の両方が必要です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장하려면 키와 내용이 모두 필요합니다."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "जतन करण्यासाठी ‘की’ आणि मजकूर, दोन्ही आवश्यक आहेत."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunci dan kandungan diperlukan untuk menyimpan."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voor het bewaren zijn een sleutel en inhoud vereist."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do zapisania potrzebny jest klucz i treść."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "É necessário informar uma chave e um conteúdo para salvar."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pentru a salva sunt necesare atât o cheie, cât și un conținut."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для сохранения нужны ключ и содержимое."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "சேமிக்க கீ மற்றும் உள்ளடக்கம் இரண்டும் தேவை."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సేవ్ చేయడానికి కీ మరియు కంటెంట్ రెండూ అవసరం."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ต้องมีทั้งคีย์และเนื้อหาจึงจะบันทึกได้"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaydetmek için hem bir anahtar hem de içerik gerekir."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для збереження потрібні ключ і вміст."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "محفوظ کرنے کے لیے کلید اور مواد دونوں ضروری ہیں۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cần có cả khóa và nội dung để lưu."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存需要同时填写键和内容。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "必須同時填寫鍵與內容才能儲存。"
-          }
-        }
-      }
-    },
     "memory.composer.title": {
       "extractionState": "manual",
       "localizations": {
@@ -86161,181 +85976,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المفتاح"
+            "value": "العنوان"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কী"
+            "value": "শিরোনাম"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlüssel"
+            "value": "Titel"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Κλειδί"
+            "value": "Τίτλος"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key"
+            "value": "Title"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clave"
+            "value": "Título"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کلید"
+            "value": "عنوان"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé"
+            "value": "Titre"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מפתח"
+            "value": "כותרת"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुंजी"
+            "value": "शीर्षक"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci"
+            "value": "Judul"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiave"
+            "value": "Titolo"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キー"
+            "value": "タイトル"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "키"
+            "value": "제목"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "की"
+            "value": "शीर्षक"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci"
+            "value": "Tajuk"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sleutel"
+            "value": "Titel"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klucz"
+            "value": "Tytuł"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chave"
+            "value": "Título"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cheie"
+            "value": "Titlu"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ"
+            "value": "Название"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "கீ"
+            "value": "தலைப்பு"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "కీ"
+            "value": "టైటిల్"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์"
+            "value": "ชื่อเรื่อง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtar"
+            "value": "Başlık"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ"
+            "value": "Назва"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کلید"
+            "value": "عنوان"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa"
+            "value": "Tiêu đề"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "键"
+            "value": "标题"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "鍵"
+            "value": "標題"
           }
         }
       }

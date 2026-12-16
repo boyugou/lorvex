@@ -24,13 +24,26 @@ struct MobileStoreMemoryComposerSheet: View {
   var body: some View {
     NavigationStack {
       Form {
+        if let conflict = store.memoryDraftConflict {
+          Section {
+            MemoryEditComparison(conflict, keep: String(
+              localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+              table: "Localizable", bundle: MobileL10n.bundle)
+            ) { load in
+              if load, let entry = conflict.current { store.memoryContentDraft = entry.content }
+              store.memoryDraftOriginal = conflict.current
+              store.memoryDraftConflict = nil
+            }
+          }
+        }
         Section {
           TextField(
             String(
-              localized: "memory.field.key", defaultValue: "Key", table: "Localizable",
+              localized: "memory.field.key", defaultValue: "Title", table: "Localizable",
               bundle: MobileL10n.bundle),
             text: $store.memoryKeyDraft
           )
+          .font(.body.weight(.semibold))
           .autocorrectionDisabled()
           .focused($focusedField, equals: .key)
           .submitLabel(.next)
@@ -39,7 +52,7 @@ struct MobileStoreMemoryComposerSheet: View {
 
           TextField(
             String(
-              localized: "memory.field.content", defaultValue: "Content", table: "Localizable",
+              localized: "memory.field.content", defaultValue: "What should the assistant remember?", table: "Localizable",
               bundle: MobileL10n.bundle),
             text: $store.memoryContentDraft,
             axis: .vertical
@@ -49,15 +62,9 @@ struct MobileStoreMemoryComposerSheet: View {
           .submitLabel(.done)
           .onSubmit { save() }
           .accessibilityIdentifier("mobileMemory.content")
-        } footer: {
-          Text(
-            String(
-              localized: "memory.composer.footer",
-              defaultValue:
-                "A short key names the memory; the content is what your assistant recalls.",
-              table: "Localizable", bundle: MobileL10n.bundle))
         }
       }
+      .disabled(store.isSavingMemory)
       .mobileSheetTitle(
         String(
           localized: "memory.new", defaultValue: "New Memory", table: "Localizable",

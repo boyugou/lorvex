@@ -590,8 +590,8 @@ private final class EntityWalk {
           counter += 1
           let rename = chance(2)
           _ = await store.saveMemoryEntryEdit(
-            originalKey: e.key, newKey: rename ? "key \(counter)" : e.key,
-            content: "edited \(counter)")
+            original: e, newKey: rename ? "key \(counter)" : e.key,
+            content: "edited \(counter)") { _ in }
         })
       steps.append(
         Step(weight: 2, name: "delete-memory \(memoryBrief(e))") { [self] in

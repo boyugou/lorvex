@@ -16,8 +16,8 @@ struct MacCaptureReceiptTests {
     let hash = list.name.filter { $0.isLetter || $0.isNumber }
     let draft = store.inlineDraft(for: .today)
     draft.title = "Pick up samples tomorrow #\(hash)"
-    let write = try #require(draft.submit { text, keep in
-      await store.createInlineTask(text, destination: .today, keepOriginalTitle: keep)
+    let write = try #require(draft.submit { line in
+      await store.createInlineTask(line.text, destination: .today, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
     })
     await write.value
     let receipt = try #require(draft.receipt)
@@ -93,8 +93,8 @@ struct MacCaptureReceiptTests {
       let draft = InlineCaptureDraft()
       let row = QuickAddRow(
         draft: draft, placeholder: "Add a task", openTask: store.inspectRelatedTask,
-        preview: store.quickAddPreview
-      ) { _, _ in true }
+        store: store
+      ) { _ in true }
       let content = row.frame(width: width).fixedSize(horizontal: false, vertical: true)
         .padding(12).background(Color(nsColor: .windowBackgroundColor))
       let host = NSHostingView(rootView: content)

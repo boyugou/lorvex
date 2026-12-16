@@ -98,7 +98,7 @@ func archivedWorkspaceKeepsItsIdentityAndCaptureDestinationWhileCatalogsLoad() a
   #expect(view.quickAddRow.placeholder == "Add a task to “Field notes”")
   #expect(view.quickAddRow.draft === row.draft)
 
-  #expect(await view.quickAddRow.submit("File the field report", false))
+  #expect(await view.quickAddRow.submit(.init(text: "File the field report", keepOriginal: false, corrections: .init())))
   #expect(row.draft.receipt?.listName == store.taskWorkspaceList.map(store.taskListDisplayName))
   let detail = try await core.loadListDetail(id: list.id, limit: 10, offset: 0)
   #expect(detail.tasks.contains { $0.title == "File the field report" && $0.listID == list.id })
@@ -107,7 +107,7 @@ func archivedWorkspaceKeepsItsIdentityAndCaptureDestinationWhileCatalogsLoad() a
   #expect(view.headerTitle == "All Tasks")
   #expect(store.workspaceSearchPrompt(for: .tasks) == "Search All Tasks")
   #expect(view.quickAddRow.draft === store.inlineDraft(for: .inbox))
-  #expect(await view.quickAddRow.submit("Pack the notebook", false))
+  #expect(await view.quickAddRow.submit(.init(text: "Pack the notebook", keepOriginal: false, corrections: .init())))
   let inbox = try await core.loadListDetail(id: LorvexListNaming.inboxID, limit: 100, offset: 0)
   #expect(inbox.tasks.contains { $0.title == "Pack the notebook" })
 }

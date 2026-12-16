@@ -37,9 +37,9 @@ struct ListDetailPane: View {
             QuickAddRow(
               draft: store.inlineDraft(for: .list(detail.list.id)),
               placeholder: AppStore.quickAddPlaceholder(listName: detail.list.displayName),
-              openTask: openEditor, preview: store.quickAddPreview
-            ) { text, keep in
-              await store.createInlineTask(text, destination: .list(detail.list.id), keepOriginalTitle: keep)
+              openTask: openEditor, store: store
+            ) { line in
+              await store.createInlineTask(line.text, destination: .list(detail.list.id), keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
             }
             .padding(.horizontal, LorvexDesign.Spacing.m)
             .padding(.vertical, LorvexDesign.Spacing.s)

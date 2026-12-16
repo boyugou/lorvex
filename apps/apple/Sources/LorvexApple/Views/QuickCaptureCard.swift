@@ -14,18 +14,19 @@ struct QuickCaptureCard: View {
   var onSizeChange: (CGSize) -> Void = { _ in }
 
   @FocusState private var fieldFocused: Bool
+  @State private var editingDay = false
   @State private var selection: TextSelection?
 
   var body: some View {
-    let preview = model.preview()
+    let reading = model.store.captureReading(model.text, corrections: model.corrections)
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       field
       if case .failed(let message) = model.phase, !message.isEmpty {
         failure(message)
-      } else if !preview.words.isEmpty || model.keepsOriginalTitle {
+      } else if reading.hasDetails || model.keepsOriginalTitle {
         QuickAddCaptureOptions(
-          preview: preview, keepsOriginalTitle: $model.keepsOriginalTitle,
-          previewLimit: QuickAddRowMetrics.previewLimit)
+          reading: reading, corrections: $model.corrections, keepsOriginalTitle: $model.keepsOriginalTitle,
+          previewLimit: QuickAddRowMetrics.previewLimit, embeddedDay: $editingDay)
           .padding(.leading, QuickCaptureMetrics.detailsLeading)
       }
       if !model.unsent.isEmpty {
@@ -44,12 +45,18 @@ struct QuickCaptureCard: View {
     }
     .padding(QuickCaptureMetrics.shadowMargin)
     .onGeometryChange(for: CGSize.self, of: { $0.size }, action: onSizeChange)
+    .onChange(of: model.text) {
+      editingDay = false
+      model.corrections.retainMatches(in: reading.original)
+    }
     .onChange(of: model.focusRequest) { focusField() }
     .onChange(of: fieldFocused) { _, focused in
       if focused { placeCaretAtEnd() }
     }
     .task { focusField() }
-    .onExitCommand { model.cancel() }
+    .onExitCommand {
+      if editingDay { editingDay = false } else { model.cancel() }
+    }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(QuickCaptureCopy.windowTitle)
   }

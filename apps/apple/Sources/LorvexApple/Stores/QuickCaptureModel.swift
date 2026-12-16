@@ -65,7 +65,7 @@ final class QuickCaptureModel {
   /// Asks the window to close once a capture's confirmation has been shown.
   var onFinish: (@MainActor () -> Void)?
 
-  private let store: AppStore
+  let store: AppStore
   private let confirmationHold: Duration
 
   /// `confirmationHold` is how long the confirmation shows before the window
@@ -77,7 +77,12 @@ final class QuickCaptureModel {
 
   /// What the capture will create from the typed line, for the preview under
   /// the field.
-  func preview() -> LorvexCapturePreview { store.quickAddPreview(text) }
+  var corrections: LorvexCaptureCorrections {
+    get { draft.corrections }
+    set { draft.corrections = newValue }
+  }
+
+  func preview() -> LorvexCapturePreview { store.captureReading(text, corrections: corrections).preview }
 
   /// Starts a presentation. A line left half-typed when the window was
   /// dismissed is still there.
@@ -115,7 +120,8 @@ final class QuickCaptureModel {
       try? await Task.sleep(for: .milliseconds(250))
       if !Task.isCancelled, owner == generation { showsProgress = true }
     }
-    let result = await store.commitCapture(line.text, keepOriginalTitle: line.keepOriginal)
+    let result = await store.commitCapture(
+      line.text, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
     progress.cancel()
     if owner == generation { showsProgress = false }
     switch result {

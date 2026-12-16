@@ -24,11 +24,13 @@ Carry forward the stopping decision across builds and handoffs. Keep required
 verification and treat credible data loss, crashes and access barriers urgently.
 
 - **Task creation and editing** ([#136](https://github.com/boyugou/lorvex/issues/136#issuecomment-7755780737)).
-  On iPhone and iPad, Capture now keeps the list and planned day editable
-  after recognition. The iPhone test follows a corrected day into the saved
-  task. Next, compare that edit with accepting an assistant proposal and
-  with Mac Quick Capture. Prioritize steps where someone must retype or
-  risks saving the wrong information.
+  Capture now lets people correct recognized days and lists on Mac, iPhone
+  and iPad. The assistant proposal editors also let people choose a different
+  day or list. The next gap is a wrong time. Try moving a proposed meeting
+  from 2 to 3 before accepting it. On both Mac and mobile the editor can
+  remove the time but cannot move it. Check whether a change preserves the
+  duration, deadline, recurrence and reminders through acceptance and an
+  assistant revision. Keep a saved task distinct from a pending suggestion.
 - **All Tasks scrolling** ([#235](https://github.com/boyugou/lorvex/issues/235#issuecomment-7755772701)).
   Position jumps have regression coverage. The December 15 comparison
   showed mixed results. Keep the tests. Defer more tuning until a visible

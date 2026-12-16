@@ -90,7 +90,7 @@ struct QuickAddRowRestoreTests {
     let store = AppStore(core: try await makeSeededInMemoryCore())
     func row(_ destination: InlineCaptureDestination) -> QuickAddRow {
       QuickAddRow(draft: store.inlineDraft(for: destination), placeholder: "Add a task",
-        openTask: store.inspectRelatedTask, preview: store.quickAddPreview) { _, _ in false }
+        openTask: store.inspectRelatedTask, store: store) { _ in false }
     }
     func editableField(in view: NSView) -> NSTextField? {
       if let field = view as? NSTextField, field.isEditable { return field }
@@ -145,8 +145,8 @@ struct QuickAddRowRestoreTests {
     let write = ReviewGate()
     core.createTaskGate = { await write.hold() }
     core.createTaskError = .validation(field: "title", message: "Temporary failure")
-    let create: @MainActor (String, Bool) async -> Bool = { text, keep in
-      await store.createInlineTask(text, destination: destination, keepOriginalTitle: keep)
+    let create: @MainActor (InlineCaptureDraft.Line) async -> Bool = { line in
+      await store.createInlineTask(line.text, destination: destination, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
     }
     let first = try #require(draft.submit(using: create))
     await write.waitUntilHeld()

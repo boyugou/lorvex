@@ -2071,3 +2071,18 @@ resumeDown and movingUp against resumeUp at matching origins. Fast
 steps travel 60 × 108 pt each way, with a midpoint of 3240 pt. Slow
 steps travel 100 × 28 pt each way, with a midpoint of 1400 pt. Check
 the origins in the log before comparing the first value of workMs.
+
+### 2026-12-15 · Correcting a sentence on iPhone and iPad
+
+Someone typing “Read tomorrow 20 min #Work” can change the day without
+retyping the sentence. Keep the list and day directly under the writing
+line as the words become recognizable. Show the resulting values there
+once. The disclosure holds other details and the cleaned title. When
+only the two controls have values, show the cleaned title directly.
+
+Choosing a different day leaves the deadline and clock alone. A clock
+needs a day. A repeating schedule determines its own first occurrence.
+Choosing the recognized value again restores automatic interpretation.
+A paste still uses the two controls as defaults for lines that omit a
+destination. Check the saved task using the receipt, then try a second
+entry to confirm it starts clean.

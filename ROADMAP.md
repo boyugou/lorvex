@@ -24,10 +24,11 @@ Carry forward the stopping decision across builds and handoffs. Keep required
 verification and treat credible data loss, crashes and access barriers urgently.
 
 - **Task creation and editing** ([#136](https://github.com/boyugou/lorvex/issues/136#issuecomment-7755780737)).
-  Try creating a task from a sentence, correcting one recognized field and
-  saving. Check the resulting task, then try the same edit on an assistant
-  proposal. Prioritize steps where someone must retype or risks saving the
-  wrong information.
+  On iPhone and iPad, Capture now keeps the list and planned day editable
+  after recognition. The iPhone test follows a corrected day into the saved
+  task. Next, compare that edit with accepting an assistant proposal and
+  with Mac Quick Capture. Prioritize steps where someone must retype or
+  risks saving the wrong information.
 - **All Tasks scrolling** ([#235](https://github.com/boyugou/lorvex/issues/235#issuecomment-7755772701)).
   Position jumps have regression coverage. The December 15 comparison
   showed mixed results. Keep the tests. Defer more tuning until a visible

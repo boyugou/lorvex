@@ -29,20 +29,20 @@ struct MobileStoreCaptureSheet: View {
     return $store.captureDraft
   }
 
-  private var listMenu: some View {
+  private func listMenu(line: LorvexCaptureParse?, selection: String?) -> some View {
     let lists = (store.lists?.lists ?? []).filter { !$0.isArchived && !$0.isInbox }
-    let current = lists.first { $0.id == draft.wrappedValue.defaultListID }
+    let current = lists.first { $0.id == selection }
     let inbox = LorvexListNaming.localizedInboxName
     let label = String(
       localized: "task_detail.picker.list", defaultValue: "List",
       table: "Localizable", bundle: MobileL10n.bundle)
     return Menu {
-      Button { draft.wrappedValue.defaultListID = nil } label: {
-        Label(inbox, systemImage: draft.wrappedValue.defaultListID == nil ? "checkmark" : "tray")
+      Button { draft.wrappedValue.chooseList(id: nil, name: inbox, for: line) } label: {
+        Label(inbox, systemImage: current == nil ? "checkmark" : "tray")
       }
       ForEach(lists) { list in
-        Button { draft.wrappedValue.defaultListID = list.id } label: {
-          if list.id == draft.wrappedValue.defaultListID {
+        Button { draft.wrappedValue.chooseList(id: list.id, name: list.displayName, for: line) } label: {
+          if list.id == selection {
             Label { Text(userContent: list.displayName) } icon: { Image(systemName: "checkmark") }
           } else {
             MobileListMenuLabel(list: list)
@@ -67,33 +67,43 @@ struct MobileStoreCaptureSheet: View {
     let lines = draft.wrappedValue.parsedTitles
     let line = lines.count == 1 && !draft.wrappedValue.keepsOriginalTitle
       ? lines.first.map(store.captureParse) : nil
-    let showDay = line?.acceptsCaptureDay ?? true
+    let today = store.logicalTodayString
+    let resolved = line.map { draft.wrappedValue.resolved($0, logicalDay: today) }
+    let showDay = line?.recurrence == nil
+    let day = Binding<Date?>(
+      get: {
+        guard let resolved else { return draft.wrappedValue.defaultPlannedDate }
+        return resolved.resolvedPlannedDayOffset.flatMap {
+          PlannedDayBridge.storageDate(forLogicalDay: today, addingDays: $0)
+        }
+      },
+      set: { draft.wrappedValue.chooseDay($0, for: line, logicalDay: today) })
     NavigationStack {
       ScrollView {
         MobileCaptureSections(
           draft: draft,
           isCapturing: store.isCapturing,
-          preview: line.map(store.capturePreview) ?? .empty,
+          preview: resolved.map { LorvexCapturePreview(parse: $0, logicalDay: today) } ?? .empty,
           lines: lines,
           previewLine: { store.batchPreview($0, draft: draft.wrappedValue) },
           showsDayPicker: showDay,
           destinations: {
-            if line?.listID == nil || showDay {
-              LorvexFlowLayout(spacing: LorvexDesign.Spacing.m,
-                lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
-                if line?.listID == nil { listMenu }
-                if showDay {
-                  MobileCaptureDayButton(
-                    selection: draft.defaultPlannedDate,
-                    logicalDay: store.logicalTodayString,
-                    hasTime: line?.startMinutes != nil)
-                }
+            LorvexFlowLayout(spacing: LorvexDesign.Spacing.m,
+              lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+              listMenu(line: line, selection: resolved?.listID ?? draft.wrappedValue.defaultListID)
+              if showDay {
+                MobileCaptureDayButton(selection: day, logicalDay: today,
+                  hasTime: line?.startMinutes != nil, replacesDay: line?.plannedDayOffset != nil)
               }
             }
           }
         ) {
           await store.submitCaptureDraft()
         }
+      }
+      .onChange(of: lines) {
+        guard !draft.wrappedValue.keepsOriginalTitle, draft.wrappedValue.corrections != .init() else { return }
+        draft.wrappedValue.corrections.retainMatches(in: line)
       }
       .scrollBounceBehavior(.basedOnSize)
       .scrollDismissesKeyboard(.interactively)

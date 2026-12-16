@@ -19,24 +19,14 @@ extension MobileStore {
     return date
   }
 
-  /// The sheet and the write use the same rule for each pasted line. An
-  /// explicit day or repeat schedule owns its day. A bare time can move
-  /// from its implicit today to the selected day without losing its time.
-  func plannedCapture(_ parsed: LorvexCaptureParse, day: Date?) -> LorvexCaptureParse {
-    guard parsed.acceptsCaptureDay, let day else { return parsed }
-    var result = parsed
-    result.plannedDayOffset = lorvexDayOffset(from: logicalTodayString, to: day)
-    return result
-  }
-
   /// The task a capture line creates. Recognized details become fields and
   /// leave the title; the typed line is kept as the raw input when it carried
   /// any. With no selected day or time, a plain line stays undated.
   func captureTaskDraft(line: String, notes: String, keepOriginalTitle: Bool = false) throws -> TaskCreateDraft {
     let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-    let parse = plannedCapture(
+    let parse = captureDraft.resolved(
       keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed),
-      day: captureDraft.defaultPlannedDate)
+      logicalDay: logicalTodayString)
     var draft = TaskCreateDraft(title: parse.title, notes: notes)
     draft.listID = parse.listID ?? captureDraft.defaultListID
     draft.priority = parse.priority ?? draft.priority
@@ -62,7 +52,7 @@ extension MobileStore {
 
   func capturePreview(_ line: LorvexCaptureParse) -> LorvexCapturePreview {
     LorvexCapturePreview(
-      parse: plannedCapture(line, day: captureDraft.defaultPlannedDate), logicalDay: logicalTodayString)
+      parse: captureDraft.resolved(line, logicalDay: logicalTodayString), logicalDay: logicalTodayString)
   }
 
   /// The same choices as the write, including fallback values on plain lines.
@@ -71,13 +61,9 @@ extension MobileStore {
     let parse = draft.keepsOriginalTitle ? LorvexCaptureParser.plainTitle(text) : captureParse(text)
     let list = lists?.lists.first { $0.id == draft.defaultListID && !$0.isArchived }
     return LorvexCapturePreview(
-      parse: plannedCapture(parse, day: draft.defaultPlannedDate), logicalDay: logicalTodayString,
+      parse: draft.resolved(parse, logicalDay: logicalTodayString), logicalDay: logicalTodayString,
       defaultListName: list?.displayName ?? LorvexListNaming.localizedInboxName)
   }
-}
-
-extension LorvexCaptureParse {
-  var acceptsCaptureDay: Bool { plannedDayOffset == nil && recurrence == nil }
 }
 
 /// Keep the sentence editable in one place. Show its interpretation at a
@@ -93,7 +79,7 @@ struct MobileCaptureSummary: View {
 
   private var isBatch: Bool { lines.count > 1 }
   private var details: [LorvexCapturePreview.Word] {
-    preview.words.filter { !showsDayPicker || $0.id != "when" }
+    preview.words.filter { $0.id != "list" && (!showsDayPicker || $0.id != "when") }
   }
 
   var body: some View {
@@ -131,6 +117,11 @@ struct MobileCaptureSummary: View {
         }
         .tint(Color.primary.opacity(0.65))
         .accessibilityIdentifier("mobileCapture.preview")
+      } else if !keepsOriginalTitle {
+        Text(preview.addsLine)
+          .font(.subheadline.weight(.medium))
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, LorvexDesign.Spacing.s)
       }
       literalOption
     }

@@ -21,12 +21,12 @@ struct MobileCaptureSections<Destinations: View>: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       titleField
         .frame(minHeight: 44, alignment: .topLeading)
-      if !preview.words.isEmpty || lines.count > 1 || draft.keepsOriginalTitle {
+      destinations()
+      if !preview.title.isEmpty || lines.count > 1 || draft.keepsOriginalTitle {
         MobileCaptureSummary(
           lines: lines, preview: preview, showsDayPicker: showsDayPicker,
           previewLine: previewLine, keepsOriginalTitle: $draft.keepsOriginalTitle)
       }
-      destinations()
       Divider()
       MobilePlainTextEditor(
         text: $draft.notes,

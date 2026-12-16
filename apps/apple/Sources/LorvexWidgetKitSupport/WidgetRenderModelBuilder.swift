@@ -61,6 +61,8 @@ public struct WidgetRenderModelBuilder: Sendable {
       }
     let briefing = snapshot.briefing?.trimmingCharacters(in: .whitespacesAndNewlines)
 
+    let backgroundURL = snapshot.scopeList.map { LorvexDeepLinkContract.listURL($0.id).absoluteString }
+      ?? Self.todayURLString
     return WidgetRenderModel(
       family: family,
       state: state,
@@ -76,8 +78,7 @@ public struct WidgetRenderModelBuilder: Sendable {
       eventRows: events,
       dayLeft: remainingCount > 0 ? Self.dayLeft(remainingCount) : nil,
       dayWork: remainingCount > 0 ? Self.dayWork(glance.workMinutes) : nil,
-      urlString: family == .accessoryInline
-        ? (lead?.urlString ?? Self.todayURLString) : Self.todayURLString
+      urlString: family == .accessoryInline ? (lead?.urlString ?? backgroundURL) : backgroundURL
     )
   }
 

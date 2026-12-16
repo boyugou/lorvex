@@ -3,6 +3,7 @@ import LorvexCore
 import LorvexWidgetKitSupport
 import Testing
 
+@testable import LorvexMobile
 @testable import LorvexWidgetExtension
 
 @Suite("Today widget configuration")
@@ -52,22 +53,73 @@ struct TodayWidgetConfigurationTests {
     #expect(Self.snapshot.scoped(toList: nil) == Self.snapshot)
   }
 
-  @Test("a widget configured with a list is titled with the list's name")
-  func listScopedWidgetIsTitledWithTheList() {
-    func headline(_ snapshot: WidgetSnapshot, _ family: WidgetFamilyKind) -> String {
-      let now = Date(timeIntervalSince1970: 1_780_142_400)  // 2026-05-30T12:00:00Z
-      return WidgetRenderModelBuilder().model(
-        entry: WidgetTimelineEntry(
-          date: now, state: .snapshot(snapshot, freshness: .fresh(ageSeconds: 0)),
-          refreshAfter: now.addingTimeInterval(1800)),
-        family: family, statusText: "Updated now"
-      ).headline
+  private func render(_ snapshot: WidgetSnapshot, _ family: WidgetFamilyKind) -> WidgetRenderModel {
+    let now = Date(timeIntervalSince1970: 1_780_142_400)
+    return WidgetRenderModelBuilder().model(
+      entry: WidgetTimelineEntry(
+        date: now, state: .snapshot(snapshot, freshness: .fresh(ageSeconds: 0)),
+        refreshAfter: now.addingTimeInterval(1800)),
+      family: family, statusText: "Updated now")
+  }
+
+  @Test("the widget opens the list it names and each row keeps its own task link")
+  func listScopedWidgetLinks() {
+    let work = Self.snapshot.scoped(toList: "work")
+    for family: WidgetFamilyKind in [
+      .systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryRectangular,
+      .accessoryCircular,
+    ] {
+      let model = render(work, family)
+      #expect(model.headline == "Work")
+      #expect(model.urlString == LorvexDeepLinkContract.listURL("work").absoluteString)
     }
-    #expect(headline(Self.snapshot.scoped(toList: "work"), .systemMedium) == "Work")
-    #expect(headline(Self.snapshot.scoped(toList: "work"), .systemSmall) == "Work")
-    #expect(headline(Self.snapshot, .systemMedium) == "Today")
-    // A list no longer in the snapshot leaves the widget titled "Today".
-    #expect(headline(Self.snapshot.scoped(toList: "gone"), .systemMedium) == "Today")
+    let row = render(work, .systemMedium).taskRows.first
+    #expect(row?.urlString == LorvexDeepLinkContract.taskURLString("work-task"))
+    for snapshot in [Self.snapshot, Self.snapshot.scoped(toList: "gone")] {
+      let model = render(snapshot, .systemMedium)
+      #expect(model.headline == "Today")
+      #expect(model.urlString == LorvexDeepLinkContract.destinationURLString(.today))
+    }
+  }
+
+  @Test("an inline lead opens the task while the larger widget background opens its list")
+  func listScopedLeadLinks() {
+    let id = "work / #1"
+    let snapshot = WidgetSnapshot(
+      generatedAt: Self.snapshot.generatedAt, timezone: "UTC",
+      stats: .init(todayCount: 1, overdueCount: 0, dueTodayCount: 0),
+      briefing: nil, tasks: [
+        .init(
+          id: "lead", title: "Write", status: "in_progress", dueDate: nil,
+          priority: 1, listID: id, estimatedMinutes: nil)
+      ], lists: [.init(id: id, name: "Writing", icon: nil)]
+    ).scoped(toList: id)
+    let task = LorvexDeepLinkContract.taskURLString("lead")
+    #expect(render(snapshot, .accessoryInline).urlString == task)
+    let medium = render(snapshot, .systemMedium)
+    #expect(medium.lead?.urlString == task)
+    #expect(medium.urlString == LorvexDeepLinkContract.listURL(id).absoluteString)
+  }
+
+  @MainActor
+  @Test("capture after opening an empty list widget saves to that list by default")
+  func captureFromEmptyListWidget() async throws {
+    let store = MobileStore(core: try await makeSeededInMemoryCore(), todayString: { "2026-05-23" })
+    await store.refresh()
+    let list = try #require(store.lists?.lists.first { !$0.isInbox && !$0.isArchived })
+    let snapshot = WidgetSnapshot(
+      generatedAt: Self.snapshot.generatedAt, timezone: "UTC",
+      stats: .init(todayCount: 0, overdueCount: 0, dueTodayCount: 0),
+      briefing: nil, tasks: [], lists: [.init(id: list.id, name: list.name, icon: nil)]
+    ).scoped(toList: list.id)
+    let model = render(snapshot, .systemSmall)
+    #expect(model.state == .empty)
+    let link = try #require(model.urlString)
+    store.openDeepLink(try #require(URL(string: link)))
+    #expect(store.selectedTab == .tasks)
+    #expect(store.tasksRoutePath == [.tasksScope(.list(list.id))])
+    store.openCaptureFromCurrentScope()
+    #expect(store.captureDraft.defaultListID == list.id)
   }
 
   @Test("a list without stored counts falls back to counting its tasks")

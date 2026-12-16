@@ -3641,7 +3641,8 @@ than normal after the task's title.
   a reminder to delete it, or tap a checklist item's circle to mark it
   complete. **More → Share** sends the task as plain text in your language: its
   title, its status unless it is open, the notes, one line per field with
-  days written as dates, the assistant context, and the checklist.
+  days written as dates, and the checklist. To include the assistant's
+  notes too, choose **Share with Assistant Context** in the same menu.
 - **Plans that miss a deadline:** When a task's When day falls after its Due
   day and that deadline is still ahead, the When row in Task Detail says so in
   orange ("Tomorrow · after the deadline") on the Mac, iPhone, and iPad, since
@@ -3854,7 +3855,14 @@ clipboard (⌘C does the same for the highlighted tasks, one after another), or 
 iPhone and iPad, open **More → Share** in the task's detail. The text is laid out the
 same on every device and written in your language: the title, the status
 unless the task is open, the notes, one line per field with days written as
-dates, the assistant context, and the checklist.
+dates, and the checklist.
+
+**Share** and **Copy as Text** leave out assistant notes, even after you
+mark a reply as read. To include those notes for one task, choose
+**Share with Assistant Context**. This option appears only on tasks with
+assistant notes. Neither share option includes your handoff instructions.
+Your own task notes, list name and tags are included, so check them before
+sending.
 
 ---
 

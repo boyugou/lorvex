@@ -32,8 +32,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   /// `editField`.
   let properties: MobileTaskProperties
   let delegate: (LorvexTaskDelegationAction) async -> Void
-  /// What the Share button sends (``MobileShareText/task(_:listName:logicalDay:)``).
-  let shareText: String
+  let listName: String?
   let editField: (MobileTaskField) -> Void
   let isMutating: Bool
   let cancel: () async -> Void
@@ -79,7 +78,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     isDependencyMutating: @escaping (LorvexTask.ID) -> Bool = { _ in false },
     properties: MobileTaskProperties,
     delegate: @escaping (LorvexTaskDelegationAction) async -> Void,
-    shareText: String,
+    listName: String?,
     editField: @escaping (MobileTaskField) -> Void,
     isMutating: Bool,
     cancel: @escaping () async -> Void,
@@ -102,7 +101,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     self.isDependencyMutating = isDependencyMutating
     self.properties = properties
     self.delegate = delegate
-    self.shareText = shareText
+    self.listName = listName
     self.editField = editField
     self.isMutating = isMutating
     self.cancel = cancel
@@ -353,7 +352,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
 
   private var moreMenu: some View {
     Menu {
-      shareButton
+      shareActions
       Divider()
       if task.status != .completed && task.status != .cancelled {
         Button(role: .destructive) {
@@ -388,12 +387,24 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     ) { Task { await deleteTask() } }
   }
 
-  private var shareButton: some View {
-    ShareLink(item: shareText) {
+  @ViewBuilder private var shareActions: some View {
+    ShareLink(item: MobileShareText.task(task, listName: listName, logicalDay: logicalDay)) {
       Label(
         String(
           localized: "common.share", defaultValue: "Share", table: "Localizable",
           bundle: MobileL10n.bundle), systemImage: "square.and.arrow.up")
+    }
+    .accessibilityIdentifier("task.detail.share")
+    if LorvexTaskShareText.hasAssistantContext(task) {
+      ShareLink(item: MobileShareText.task(
+        task, listName: listName, logicalDay: logicalDay, includingAssistantContext: true)) {
+        Label(
+          String(
+            localized: "task.share.with_context", defaultValue: "Share with Assistant Context",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "square.and.arrow.up")
+      }
+      .accessibilityIdentifier("task.detail.shareWithContext")
     }
   }
 

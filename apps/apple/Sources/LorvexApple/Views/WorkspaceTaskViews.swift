@@ -329,6 +329,16 @@ struct WorkspaceTaskContextMenu: View {
       )
     }
     .accessibilityIdentifier("task.share.\(task.id)")
+    if LorvexTaskShareText.hasAssistantContext(task) {
+      ShareLink(item: store.shareText(for: task, includingAssistantContext: true)) {
+        Label(
+          String(
+            localized: "task.share.with_context", defaultValue: "Share with Assistant Context",
+            table: "Localizable", bundle: LorvexL10n.bundle),
+          systemImage: "square.and.arrow.up")
+      }
+      .accessibilityIdentifier("task.shareWithContext.\(task.id)")
+    }
 
     Button(role: .destructive) {
       // Recurring tasks route to the shared occurrence-vs-series scope dialog

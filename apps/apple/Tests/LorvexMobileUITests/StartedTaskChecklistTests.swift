@@ -88,6 +88,34 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testTaskShareOffersAssistantContextSeparately() {
+    let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
+    XCTAssertTrue(app.buttons["task.detail.more"].waitForExistence(timeout: 35))
+    defer { app.terminate() }
+    app.buttons["task.detail.more"].tap()
+    let plain = app.buttons["Share"]
+    let withContext = app.buttons["Share with Assistant Context"]
+    XCTAssertTrue(plain.waitForExistence(timeout: 5))
+    XCTAssertTrue(withContext.waitForExistence(timeout: 5))
+    XCTAssertTrue(plain.isHittable && withContext.isHittable)
+    XCTAssertLessThanOrEqual(plain.frame.maxY, withContext.frame.minY)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Share choices"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  @MainActor
+  func testTaskShareWithoutAssistantContextHasOneChoice() {
+    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    XCTAssertTrue(app.buttons["task.detail.more"].waitForExistence(timeout: 35))
+    defer { app.terminate() }
+    app.buttons["task.detail.more"].tap()
+    XCTAssertTrue(app.buttons["Share"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["Share with Assistant Context"].exists)
+  }
+
+  @MainActor
   // Consumes the only seeded reply. Run on a disposable simulator so
   // reminder and handoff tests can continue to open an unread reply.
   func testReturnedTaskMarksReadWithoutCompletingIt() throws {

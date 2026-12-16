@@ -60,7 +60,7 @@ struct MobileStoreTaskDetailView: View {
           await actions.delegate(action, task)
         }
       },
-      shareText: MobileShareText.task(task, listName: listName, logicalDay: store.logicalTodayString),
+      listName: listName,
       editField: edit,
       // The page pops before the task leaves the lists, so it slides away
       // intact and its row then disappears from the list beneath it. A split's

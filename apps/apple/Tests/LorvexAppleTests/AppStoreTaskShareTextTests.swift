@@ -34,7 +34,12 @@ struct AppStoreTaskShareTextTests {
 
     #expect(text.hasPrefix("Ship the release\n\nCoordinate with QA.\n\n"))
     #expect(text.contains("How long: 45 min\nDue: Tue, Sep 29, 2026\nList: \(list.displayName)\nPriority: High\nTags: work"))
-    #expect(text.hasSuffix("Assistant Context\nBlocked on review.\n\nChecklist\n- [ ] Ask QA"))
+    #expect(text.hasSuffix("Checklist\n- [ ] Ask QA"))
+    #expect(!text.contains("Blocked on review"))
+    #expect(!text.contains("Assistant Context"))
+    #expect(store.shareText(for: [task, task]) == text + "\n\n---\n\n" + text)
+    let withContext = store.shareText(for: task, includingAssistantContext: true)
+    #expect(withContext.hasSuffix("Assistant Context\nBlocked on review.\n\nChecklist\n- [ ] Ask QA"))
   }
 
   @Test("A task with no list has no List line, and one with nothing set is its title alone")

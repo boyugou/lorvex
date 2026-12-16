@@ -192,7 +192,7 @@ struct MobileSuggestionReview: View {
           let binding = Binding(get: { selected.id == revision ? draft ?? displayed : displayed },
             set: { if selected.id == revision && editable && !busy { draft = $0 } })
           MobileSuggestionFields(proposal: binding, card: selected, lists: store.lists?.lists ?? [],
-            timeZone: store.logicalTimeZone, readOnly: !editable)
+            timeZone: store.logicalTimeZone, logicalDay: store.logicalTodayString, readOnly: !editable)
         } else if case .deadline(let change) = selected.action {
           MobileSuggestionDeadline(card: selected, change: change, lists: store.lists?.lists ?? [])
         }

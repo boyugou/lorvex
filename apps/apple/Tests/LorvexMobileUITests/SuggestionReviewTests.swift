@@ -195,14 +195,31 @@ final class SuggestionReviewTests: XCTestCase {
     let add = app.buttons["suggestions.accept"].firstMatch
     let decline = app.buttons["suggestions.dismiss"].firstMatch
     for _ in 0..<3 {
-      let weekly = app.staticTexts["Choose three highlights"].waitForExistence(timeout: 3)
-      if weekly { capture("Weekly suggestion") }
+      let time = app.buttons["suggestions.time"].firstMatch
+      let weekly = time.waitForExistence(timeout: 3)
+      if weekly {
+        capture("Weekly suggestion")
+        time.tap()
+        let remove = app.buttons["task.field.time.remove"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 4))
+        capture("Edit proposed time")
+        let start = app.datePickers["task.field.time.start"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 4))
+        start.tap()
+        let hour = app.pickerWheels.element(boundBy: 0)
+        XCTAssertTrue(hour.waitForExistence(timeout: 4))
+        hour.adjust(toPickerWheelValue: "3")
+        app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(hour.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(time.label.contains("3:00") && time.label.contains("3:25"), time.label)
+        capture("Rescheduled suggestion")
+      }
       let action = weekly ? add : decline
       for _ in 0..<4 where !action.isHittable { app.swipeUp() }
       XCTAssertTrue(action.isHittable)
       action.tap()
       if weekly {
-        XCTAssertTrue(app.staticTexts["Choose three highlights"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(time.waitForNonExistence(timeout: 5))
       }
     }
     XCTAssertTrue(decline.waitForNonExistence(timeout: 5))
@@ -213,6 +230,9 @@ final class SuggestionReviewTests: XCTestCase {
     receipt.tap()
     XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
     XCTAssertTrue(app.buttons["task.detail.add"].waitForExistence(timeout: 8))
+    let savedTime = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label CONTAINS '3:00' AND label CONTAINS '3:25'")).firstMatch
+    XCTAssertTrue(savedTime.waitForExistence(timeout: 4))
     capture("Saved recurring task")
     app.terminate()
     app.launch()

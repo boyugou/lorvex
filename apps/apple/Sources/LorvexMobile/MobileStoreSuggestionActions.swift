@@ -168,7 +168,7 @@ extension MobileStore {
       let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
       _ = try? await service.proposeTaskForMcp(
         draft: .init(title: "Prepare the weekly studio brief", estimatedMinutes: 25,
-          dueDate: day, recurrence: .init(freq: .weekly, byDay: ["WE"])),
+          dueDate: day, plannedDate: day, plannedTime: 840..<865, recurrence: .init(freq: .weekly, byDay: ["WE"])),
         checklist: ["Choose three highlights", "Include a link to the prototype"],
         reason: "The studio meets every Thursday. A short brief on Wednesday gives everyone time to read it.",
         reference: "sample-brief")

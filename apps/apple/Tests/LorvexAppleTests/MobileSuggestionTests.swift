@@ -47,13 +47,16 @@ struct MobileSuggestionTests {
     let core = try SwiftLorvexCoreService.inMemory()
     let store = MobileStore(core: core)
     let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
-    _ = try await core.proposeTaskForMcp(draft: .init(title: "Plan", dueDate: day,
+    _ = try await core.proposeTaskForMcp(draft: .init(title: "Plan", estimatedMinutes: 45, dueDate: day,
+      plannedDate: day, plannedTime: 840..<885,
       recurrence: .init(freq: .weekly, byDay: ["WE"])), checklist: ["Sketch", "Share"],
-      reason: "Workshop", reference: "workshop")
+      reminders: ["2038-01-06T13:50:00Z"], reason: "Workshop", reference: "workshop")
     store.snapshot.today = try await core.loadToday()
     let card = try #require(store.snapshot.today.suggestions.first)
     var proposal = try #require(card.proposal)
     proposal.draft.title = "Plan workshop"
+    let time = try #require(proposal.draft.plannedTime)
+    proposal.draft.plannedTime = LorvexTaskFieldChoices.time(time, movingStartTo: 900)
     proposal.checklist.removeLast()
     let result = await store.reviewSuggestion(card, action: .decide(.edited(proposal)))
     #expect(await store.resolveLocalSuggestion(card.id, decision: .accept) == .stale)
@@ -75,7 +78,11 @@ struct MobileSuggestionTests {
     #expect(store.captureReceipt == nil)
     #expect(session.receipt == nil && !session.openOnDismiss)
     #expect(saved.dueDate == day && saved.recurrence != nil)
-    #expect(try await core.loadTask(id: saved.id).checklistItems.map(\.text) == ["Sketch"])
+    let detail = try await core.loadTask(id: saved.id)
+    #expect(detail.checklistItems.map(\.text) == ["Sketch"])
+    #expect(detail.plannedDate == day && detail.plannedTime == 900..<945)
+    #expect(detail.estimatedMinutes == 45 && detail.recurrence?.byDay == ["WE"])
+    #expect(detail.reminders.map(\.reminderAt) == ["2038-01-06T13:50:00.000Z"])
   }
 
   @Test func changingDeadlinePreservesThePlan() async throws {

@@ -22,7 +22,9 @@ struct MobileSuggestionFields: View {
   let card: TaskSuggestion
   let lists: [LorvexList]
   let timeZone: TimeZone
+  let logicalDay: String
   var readOnly = false
+  @State private var editingTime = false
 
   var body: some View {
     Section {
@@ -75,12 +77,7 @@ struct MobileSuggestionFields: View {
       } else {
         date(.due, $proposal.draft.dueDate)
       }
-      date(.doOn, $proposal.draft.plannedDate)
-      if let time = proposal.draft.plannedTime {
-        removable(MobileTodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound)) {
-          proposal.draft.plannedTime = nil
-        }
-      }
+      plan
       date(.hideUntil, $proposal.draft.availableFrom)
       if let minutes = proposal.draft.estimatedMinutes {
         LabeledContent { Text(LorvexDurationFormat.minutes(minutes)) } label: { field(.estimate) }
@@ -145,6 +142,46 @@ struct MobileSuggestionFields: View {
     Label(Property.label(kind), systemImage: Property.systemImage(kind))
   }
 
+  @ViewBuilder private var plan: some View {
+    if readOnly {
+      date(.doOn, $proposal.draft.plannedDate)
+      if let time = proposal.draft.plannedTime {
+        Label(MobileTodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound), systemImage: "clock")
+      }
+    } else {
+      MobileCaptureDayButton(selection: Binding(
+        get: { proposal.draft.plannedDate },
+        set: { day in
+          proposal.draft.plannedDate = day
+          if day == nil {
+            proposal.draft.plannedTime = nil
+            editingTime = false
+          }
+        }), logicalDay: logicalDay, hasTime: false, replacesDay: true, formRow: true)
+      if let day = proposal.draft.plannedDate {
+        let rows = MobileTaskTimeRows(time: Binding(
+          get: { proposal.draft.plannedTime },
+          set: { time in
+            guard proposal.draft.plannedDate != nil else { return }
+            proposal.draft.plannedTime = time
+            editingTime = time != nil
+          }),
+          day: PlannedDayBridge.displayDate(forStorageDate: day), length: proposal.draft.estimatedMinutes)
+          .environment(\.lorvexProductTimeZone, timeZone)
+        if let time = proposal.draft.plannedTime {
+          DisclosureGroup(isExpanded: $editingTime) {
+            rows
+          } label: {
+            Label(MobileTodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound), systemImage: "clock")
+              .accessibilityIdentifier("suggestions.time")
+          }
+        } else {
+          rows
+        }
+      }
+    }
+  }
+
   @ViewBuilder
   private func date(_ kind: MobileTaskField, _ value: Binding<Date?>) -> some View {
     if readOnly, let displayed = value.wrappedValue {
@@ -158,7 +195,6 @@ struct MobileSuggestionFields: View {
           .environment(\.timeZone, .gmt)
         remove(Property.label(kind)) {
           value.wrappedValue = nil
-          if kind == .doOn { proposal.draft.plannedTime = nil }
         }
       }
     }

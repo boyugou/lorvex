@@ -149,7 +149,7 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
-  private func startHomeSearch(_ app: XCUIApplication) -> XCUIElement {
+  private func startTaskSearch(_ app: XCUIApplication) -> XCUIElement {
     let search = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "search")).firstMatch
     XCTAssertTrue(search.waitForExistence(timeout: 8))
     search.tap()
@@ -161,7 +161,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testHomeSearchOpensAnEmptyListAndShowsBothKindsOfResult() {
     let app = launchTasksHome()
-    let field = startHomeSearch(app)
+    let field = startTaskSearch(app)
     field.typeText("read")
     let reading = app.buttons.matching(NSPredicate(
       format: "identifier BEGINSWITH 'mobileTasks.search.list.' AND label CONTAINS 'Reading'")).firstMatch
@@ -187,7 +187,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testHomeSearchCanExpandAndCollapseListMatches() {
     let app = launchTasksHome()
-    let field = startHomeSearch(app)
+    let field = startTaskSearch(app)
     // Personal and Reading match by name, Work by its "Day job" description.
     field.typeText("a")
     let more = app.buttons["mobileTasks.search.moreLists"]
@@ -204,7 +204,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testHomeSearchReadsEachTagOnceAfterChangingQuery() {
     let app = launchTasksHome()
-    let field = startHomeSearch(app)
+    let field = startTaskSearch(app)
     func checkResult(_ title: String, tag: String) {
       field.typeText(tag)
       let result = app.descendants(matching: .any).matching(NSPredicate(
@@ -222,7 +222,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testHomeSearchIncludesDoneTasks() {
     let app = launchTasksHome()
-    let field = startHomeSearch(app)
+    let field = startTaskSearch(app)
     field.typeText("dentist")
     let done = app.descendants(matching: .any).matching(NSPredicate(
       format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'dentist'")).firstMatch
@@ -324,6 +324,34 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testChangingSearchDoesNotLeaveHiddenTasksSelected() {
+    let app = launchTasksHome()
+    app.buttons["mobileTasks.collection.All"].tap()
+    let select = app.buttons["mobileTasks.batch.toggle"]
+    XCTAssertTrue(select.waitForExistence(timeout: 8))
+    select.tap()
+    let row = app.descendants(matching: .any).matching(NSPredicate(
+      format: "identifier BEGINSWITH 'mobile.tasks.selectable.'")).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 8))
+    row.tap()
+    let complete = app.buttons["mobileTasks.batch.complete"]
+    XCTAssertTrue(complete.isEnabled)
+    let field = startTaskSearch(app)
+    field.typeText("nomatchxyz")
+    XCTAssertTrue(row.waitForNonExistence(timeout: 6))
+    attach(app, "Unmatched search in a populated collection")
+    XCTAssertFalse(complete.isEnabled)
+    XCTAssertFalse(app.buttons["mobileTasks.batch.defer"].isEnabled)
+    XCTAssertFalse(app.buttons["mobileTasks.batch.list"].isEnabled)
+    XCTAssertTrue(app.staticTexts["No Results for “nomatchxyz”"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.staticTexts["Select a Task"].exists)
+    XCTAssertFalse(app.staticTexts["No Open Tasks"].exists)
+    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10))
+    XCTAssertTrue(row.waitForExistence(timeout: 6))
+    XCTAssertFalse(row.isSelected || complete.isEnabled)
+  }
+
+  @MainActor
   func testAllTasksHasAVisibleSearchControl() {
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -334,16 +362,13 @@ final class TaskPlanningTests: XCTestCase {
     app.launch()
     let toolbar = app.navigationBars["All"]
     XCTAssertTrue(toolbar.waitForExistence(timeout: 12), app.debugDescription)
-    let search = toolbar.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "search")).firstMatch
-    XCTAssertTrue(search.isHittable, app.debugDescription)
-    search.tap()
-    let field = app.searchFields.firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    let field = startTaskSearch(app)
     field.typeText("sync layer")
     let result = app.descendants(matching: .any).matching(NSPredicate(
       format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
       "Refactor the sync layer")).firstMatch
     XCTAssertTrue(result.waitForExistence(timeout: 8))
+    attach(app, "A match inside All")
     let unrelated = app.staticTexts["Buy groceries for the week"]
     XCTAssertTrue(unrelated.waitForNonExistence(timeout: 8))
   }

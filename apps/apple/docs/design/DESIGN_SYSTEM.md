@@ -1552,6 +1552,27 @@ when completing a task. Run `TaskPlanningTests` for the title width,
 hit areas, batch actions, opening a selected task after leaving batch
 mode and keeping the first row still while clearing a save confirmation.
 
+### 2026-12-15 · Searching within a collection on iPhone
+
+On a populated list, an unmatched term showed “No Open Tasks” and
+an invitation to create one. The large title touched the screen edge.
+It still counted a hidden selection, with Complete, Tomorrow and List
+available below it.
+
+Keep the search field at the top. Name the collection above the matches.
+Show the number of results there, or the selection count once a person
+selects a match. Quote a missed query in the same search row as the Tasks
+home. Reserve the collection's empty message for unfiltered browsing.
+Offer a retry when a read fails. On iPad the right pane keeps its width
+and only prompts for a task when a row can actually open details.
+
+A selection belongs to one search. Changing or clearing the term clears
+the selection immediately, even before the search runs. Trimming spaces,
+paging and refreshing the same query keep selections that still belong.
+See the iPhone simulator attachments in `TaskPlanningTests` for
+`testChangingSearchDoesNotLeaveHiddenTasksSelected` and
+`testAllTasksHasAVisibleSearchControl`.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

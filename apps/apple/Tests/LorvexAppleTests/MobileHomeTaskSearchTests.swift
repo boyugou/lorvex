@@ -96,3 +96,57 @@ struct MobileHomeTaskSearchTests {
     #expect(search.request(for: key) == nil)
   }
 }
+
+@Suite("Search in a collection")
+struct MobileScopedTaskResultsTests {
+  typealias Key = MobileScopedTaskResults.Key
+  let work = Key(scope: .list("work"), query: "draft", revision: 1, order: .date)
+  let first = MobileTaskWorkspacePage(tasks: [], totalMatching: 4, nextOffset: 2, blockedTaskIDs: ["a"])
+
+  @Test("A new term drops hidden selections and rejects pending rows before the next search begins")
+  func changeSearch() {
+    var results = MobileScopedTaskResults()
+    results.text = "draft"
+    results.replace(with: first, for: work)
+    results.selection = ["a", "b"]
+    results.text = " draft "
+    #expect(results.selection == ["a", "b"])
+    #expect(results.canAppend(offset: 2, for: work))
+    results.text = "review"
+    #expect(results.selection.isEmpty)
+    #expect(results.page == .empty)
+    results.append(first, offset: 2, for: work)
+    results.replace(with: first, for: work)
+    #expect(results.loadedKey == nil)
+    #expect(results.page == .empty)
+    results.text = "draft"
+    #expect(!results.canAppend(offset: 2, for: work))
+  }
+
+  @Test("Same-search selections survive paging, refresh and failed reads")
+  func sameSearch() {
+    var results = MobileScopedTaskResults()
+    results.text = work.query
+    results.replace(with: first, for: work)
+    results.selection = ["a"]
+    let updated = Key(scope: work.scope, query: work.query, revision: 2, order: work.order)
+    #expect(!results.canAppend(offset: 2, for: updated))
+    #expect(!results.canAppend(offset: 3, for: work))
+    results.append(nil, offset: 2, for: work)
+    #expect(results.failed && results.page == first)
+    #expect(!results.canAppend(offset: 2, for: work))
+    results.replace(with: first, for: updated)
+    results.append(.init(tasks: [], totalMatching: 4, nextOffset: nil, blockedTaskIDs: ["c"]),
+      offset: 2, for: updated)
+    #expect(results.page.blockedTaskIDs == ["a", "c"])
+    #expect(!results.failed)
+    #expect(results.selection == ["a"])
+    results.text = ""
+    #expect(results.page == .empty && results.selection.isEmpty)
+    let browse = Key(scope: .all, query: "", revision: 2, order: .date)
+    results.replace(with: nil, for: browse)
+    #expect(results.failed && results.loadedKey == nil)
+    results.replace(with: .empty, for: browse)
+    #expect(!results.failed && results.loadedKey == browse)
+  }
+}

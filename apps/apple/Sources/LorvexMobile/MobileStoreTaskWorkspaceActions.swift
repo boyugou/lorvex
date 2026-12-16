@@ -8,7 +8,14 @@ extension MobileStore {
     limit: Int = 80,
     offset: Int = 0
   ) async -> MobileTaskWorkspacePage {
-    guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return .empty }
+    await readTaskWorkspacePage(scope: scope, query: query, limit: limit, offset: offset) ?? .empty
+  }
+
+  /// A failed read must not make a populated list look empty.
+  func readTaskWorkspacePage(
+    scope: MobileTasksScope, query: String, limit: Int = 80, offset: Int = 0
+  ) async -> MobileTaskWorkspacePage? {
+    guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return nil }
     do {
       let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
       let status = scope.baseStatus
@@ -33,9 +40,9 @@ extension MobileStore {
       return page
     } catch {
       // A view read can be interrupted as its scene becomes inactive.
-      guard !Task.isCancelled, !DatabaseSuspension.isSuspended, !(error is CancellationError) else { return .empty }
+      guard !Task.isCancelled, !DatabaseSuspension.isSuspended, !(error is CancellationError) else { return nil }
       await presentUserFacingError(error)
-      return .empty
+      return nil
     }
   }
 

@@ -15,11 +15,9 @@ public struct MobileStoreTasksView: View {
   @Environment(\.horizontalSizeClass) var horizontalSizeClass
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.scenePhase) var scenePhase
-  @State var query = ""
-  @State var page = MobileTaskWorkspacePage.empty
-  // The initial empty page has no result yet. Only show the empty state
-  // once a load actually returns an empty result.
-  @State var hasLoadedPage = false
+  @State var results = MobileScopedTaskResults()
+  var query: String { results.query }
+  var page: MobileTaskWorkspacePage { results.page }
   @State var isLoading = false
   @State var isLoadingMore = false
   /// A reload requested while a `loadMore` (or another `load`) was in flight,
@@ -37,7 +35,6 @@ public struct MobileStoreTasksView: View {
   /// touched stays where it is.
   @State var keyboardScrollTarget: LorvexTask.ID?
   @State var isBatchSelecting = false
-  @State var batchSelectedTaskIDs = Set<LorvexTask.ID>()
   @FocusState var isTaskListFocused: Bool
 
   public init(
@@ -68,7 +65,7 @@ public struct MobileStoreTasksView: View {
     #if os(iOS)
       // At accessibility sizes the large title clips a translated selection
       // count. Keep a stable inline title through both sides of Select.
-      .navigationBarTitleDisplayMode(typeSize.isAccessibilitySize ? .inline : .automatic)
+      .navigationBarTitleDisplayMode(typeSize.isAccessibilitySize || !query.isEmpty ? .inline : .automatic)
       .toolbar(isBatchSelecting ? .hidden : .visible, for: .tabBar)
     #endif
     .toolbar {
@@ -99,12 +96,12 @@ public struct MobileStoreTasksView: View {
     .modifier(
       MobileListScopeChrome(
         store: store, listID: scope.listID, isBatchSelecting: isBatchSelecting,
-        isSearching: !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
+        isSearching: !query.isEmpty))
     .refreshable {
       await store.refresh()
       await load()
     }
-    .mobileTaskSearch(text: $query)
+    .mobileTaskSearch(text: $results.text)
     .task(id: scenePhase == .active ? loadKey : nil) {
       guard scenePhase == .active else { return }
       guard await LorvexSearchDebounce.shouldSearch(query) else { return }
@@ -112,7 +109,7 @@ public struct MobileStoreTasksView: View {
       #if DEBUG
         if MobileStore.debugAutoBatchSelectTasks, !isBatchSelecting, !page.tasks.isEmpty {
           isBatchSelecting = true
-          batchSelectedTaskIDs = Set(page.tasks.prefix(2).map(\.id))
+          results.selection = Set(page.tasks.prefix(2).map(\.id))
         }
       #endif
     }
@@ -124,7 +121,7 @@ public struct MobileStoreTasksView: View {
         MobileTaskBatchActionBar(
           canCompleteOrDefer: !batchActionIDs(done: false).isEmpty,
           canReopen: !batchActionIDs(done: true).isEmpty,
-          canMove: !batchSelectedTaskIDs.isEmpty,
+          canMove: !results.selection.isEmpty,
           moveTargets: batchMoveTargets,
           isMutating: store.isMutatingTask,
           complete: { Task { await performBatchComplete() } },
@@ -141,13 +138,13 @@ public struct MobileStoreTasksView: View {
   /// Title shown while batch selecting — the live count stands in for the
   /// "Tasks" title (Photos/Mail idiom), keeping the count out of the action bar.
   private var batchSelectionTitle: String {
-    batchSelectedTaskIDs.isEmpty
+    results.selection.isEmpty
       ? String(
         localized: "tasks.batch.title.empty", defaultValue: "Select Tasks", table: "Localizable",
         bundle: MobileL10n.bundle)
       : String(
         localized: "tasks.batch.title.count",
-        defaultValue: "\(batchSelectedTaskIDs.count) selected",
+        defaultValue: "\(results.selection.count) selected",
         table: "Localizable", bundle: MobileL10n.bundle)
   }
 
@@ -169,15 +166,20 @@ public struct MobileStoreTasksView: View {
     } detail: { id in
       MobileStoreRouteView(route: .task(id), store: store)
     } placeholder: {
-      MobileEmptyState(
-        icon: "sidebar.right", title: String(
-          localized: "tasks.detail.empty.title", defaultValue: "Select a Task",
-          table: "Localizable", bundle: MobileL10n.bundle),
-        message: String(
-          localized: "tasks.detail.empty.message",
-          defaultValue: "Choose a task to see its details.",
-          table: "Localizable", bundle: MobileL10n.bundle))
-      .detailPlaceholder()
+      if page.tasks.isEmpty || isBatchSelecting {
+        // Keep the pane width stable. No row can open details in either state.
+        Color.clear.accessibilityHidden(true)
+      } else {
+        MobileEmptyState(
+          icon: "sidebar.right", title: String(
+            localized: "tasks.detail.empty.title", defaultValue: "Select a Task",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          message: String(
+            localized: "tasks.detail.empty.message",
+            defaultValue: "Choose a task to see its details.",
+            table: "Localizable", bundle: MobileL10n.bundle))
+        .detailPlaceholder()
+      }
     }
   }
 
@@ -188,15 +190,20 @@ public struct MobileStoreTasksView: View {
   private var taskList: some View {
     ScrollViewReader { proxy in
       List(selection: horizontalSizeClass == .regular ? regularSelection : $selectedTaskID) {
-        if scope == .scheduled, trimmedQuery.isEmpty, !page.tasks.isEmpty {
+        if scope == .scheduled, query.isEmpty, !page.tasks.isEmpty {
           scheduledSections
-          if page.nextOffset != nil {
+          if !results.failed, page.nextOffset != nil {
             Section { loadingMore }
           }
         } else {
           ungroupedSection
         }
+        if results.failed {
+          Button(String(localized: "common.try_again", defaultValue: "Try Again",
+            table: "Localizable", bundle: MobileL10n.bundle)) { Task { await load() } }
+        }
       }
+      .scrollDismissesKeyboard(.interactively)
       .focusable()
       .focused($isTaskListFocused)
       .onAppear(perform: seedTaskListFocusIfNeeded)
@@ -221,15 +228,34 @@ public struct MobileStoreTasksView: View {
 
   private var ungroupedSection: some View {
     Section {
-      if !hasLoadedPage {
-        MobileSkeletonRows(count: 5)
-      } else if page.tasks.isEmpty {
-        MobileStoreTaskEmptyState(store: store, title: scope.emptyTitle, message: scope.emptyMessage)
-      } else {
+      if !page.tasks.isEmpty {
         taskRows(page.tasks)
+      } else if !results.failed {
+        if results.loadedKey == nil {
+          MobileSkeletonRows(count: query.isEmpty ? 5 : 3)
+        } else if !query.isEmpty {
+          MobileEmptyState.search(text: query)
+        } else {
+          MobileStoreTaskEmptyState(store: store, title: scope.emptyTitle, message: scope.emptyMessage)
+        }
+      }
+    } header: {
+      if !query.isEmpty {
+        HStack {
+          Text(verbatim: scopeTitle)
+          Spacer(minLength: LorvexDesign.Spacing.s)
+          if isBatchSelecting && !results.selection.isEmpty {
+            Text(batchSelectionTitle)
+          } else if !page.tasks.isEmpty {
+            Text(page.totalMatching, format: .number).monospacedDigit()
+          }
+        }
+        .textCase(nil)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+        .accessibilityElement(children: .combine)
       }
     } footer: {
-      if page.nextOffset != nil { loadingMore }
+      if !results.failed, page.nextOffset != nil { loadingMore }
     }
   }
 
@@ -275,9 +301,6 @@ public struct MobileStoreTasksView: View {
       .onDisappear { isLoadedEndVisible = false }
   }
 
-  /// What the rows quote a match against: the search text, or empty outside a search.
-  private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
-
   @ViewBuilder
   private func taskRow(_ task: LorvexTask) -> some View {
     if horizontalSizeClass == .regular || isBatchSelecting {
@@ -292,10 +315,10 @@ public struct MobileStoreTasksView: View {
           }
         },
         isBatchSelecting: isBatchSelecting,
-        isBatchSelected: batchSelectedTaskIDs.contains(task.id),
+        isBatchSelected: results.selection.contains(task.id),
         actions: store.rowActions(for: task.id) { await load() },
         isBlocked: page.blockedTaskIDs.contains(task.id),
-        searchQuery: trimmedQuery
+        searchQuery: query
       )
       .tag(task.id)
     } else {
@@ -304,7 +327,7 @@ public struct MobileStoreTasksView: View {
         isBlocked: page.blockedTaskIDs.contains(task.id),
         isMutating: store.taskIsMutating(task.id),
         actions: store.rowActions(for: task.id) { await load() },
-        searchQuery: trimmedQuery
+        searchQuery: query
       )
     }
   }

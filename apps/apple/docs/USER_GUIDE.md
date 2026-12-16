@@ -276,7 +276,7 @@ characters you typed.
 | Date range | May 3-5, May 3 to 5, May 3 through 5, May 30 - June 2, 3-5 May, from May 3 to May 5, between May 3 and May 5 | 5月3日到5日, 5月3日至5日, 5月3日-5日, 5月3日到5月5日, 5月30日到6月2日, 从5月3日到5月5日, 3号到5号 |
 | Due day | by Friday, by next Friday, due tomorrow, by Oct 5 | 周五前, 明天之前, 10月5日前, 周五下午5点前 |
 | Time | 3pm, 3:30 pm, at 15:30, noon, at midnight; 3-4pm, 11am to 1pm, 15:00–16:30 | 下午3点, 晚上8点半, 晚上12点, 三点一刻, 9点20分, 15:30; 下午3点到5点, 下午3-5点 |
-| Repeat | every day, every weekday, every other week, every 3 days, every Monday, every Mon and Thu, every month, every year; daily, weekly, monthly, yearly at the end; until Dec 31 ends it | 每天, 每隔一天, 每3天, 每周, 每两周, 每周一, 每周一三五, 每个工作日, 每月, 每月5号, 每年, 每周一直到12月31日 |
+| Repeat | every day, every weekday, every other week, every 3 days, every Monday, every Mon and Thu, every month, every year; daily, weekly, monthly, yearly, annually at the end or before an end date; daily until Dec 31 | 每天, 每隔一天, 每3天, 每周, 每两周, 每周一, 每周一三五, 每个工作日, 每月, 每月5号, 每年, 每周一直到12月31日 |
 | Length | 20 min, 1.5h, 20m, 1h30m, half an hour | 30分钟, 2小时, 2个钟头, 半小时, 半个钟头, 一个半小时 |
 | Priority | !, !!, !!!, p1–p3, high priority, low priority, urgent (at the end, or "Urgent:" at the start) | 紧急 |
 | List or tag | #listname (a list when the name matches one, a tag otherwise) | #清单名 |
@@ -312,13 +312,24 @@ range ending in AM or PM is a time ("May 3-5pm"), and a weekday range
 to the 5th" stays in the title; Chinese reads a range of days of the month in
 号 ("3号到5号") and leaves "3日到5日" alone.
 
-A repeat ends on the day an "until" phrase names ("Water plants every Monday
-until Dec 31", 每周一浇花直到12月31日). That day is the repeat's last
-possible occurrence, and it neither plans the task nor makes it due. An
-"until" phrase on a line with no repeat, or naming a day before the repeat's
-first occurrence, stays in the title whole. Only English and Chinese read an
-end; in the other languages the day after the equivalent word is read as the
-due day.
+“Stretch daily until Jan 31” starts today and includes January 31.
+“Water plants every Monday until Dec 31” ends on the last Monday on or
+before December 31. You can also type 每周一浇花直到12月31日. An end before
+the first occurrence stays in the title.
+
+“Stretch daily from Dec 30 until Jan 2” and 从12月30日到1月2日每天拉伸
+both start on December 30 and end on January 2. A weekday repeat starts
+on the first matching day in that span. If there is no such day, the line
+stays a plain title. A dash keeps the dates of an individual occurrence.
+“Trip May 3–5 every week” plans the first trip for May 3, due May 5,
+and repeats it weekly.
+
+In Japanese, Korean, French, German, Italian, Spanish, Portuguese and
+Russian, a phrase that sets a deadline on a single task can set the last
+day of a repeat. Examples include 12月31日まで, 12월 31일까지, “jusqu’au 31
+décembre”, “bis zum 31. Dezember”, “fino al 31 dicembre”, “hasta el 31 de
+diciembre”, “até 31 de dezembro” and “до 31 декабря”. Check the repeat
+shown under the title before saving.
 
 A clock time written as a bound is a deadline, not a time to start, and it
 stays in the title with its words: "Submit report by 3pm", "Reply before
@@ -348,7 +359,8 @@ repeat moves with its time, so 每周五晚上12点 repeats on Saturdays at 00:0
 A repeating task is due on its first occurrence: the next of the weekdays or
 the day of the month it names (today counts), else the day you wrote, else
 today. "Weekly review" and other titles that open with a cadence word keep it;
-daily, weekly, monthly, and yearly repeat only at the end of the line.
+daily, weekly, monthly, yearly and annually work at the end of the line or
+before a recognized end date.
 
 When a line names two days, two times, or two lengths, the first one counts
 and the later one stays in the title: "明天准备周五的汇报" plans "准备周五的汇报"
@@ -469,7 +481,7 @@ mayo" is planned for May 20).
 A weekday alone is the coming one ("el lunes", "lunedì"), while the plural or
 the name after an article is a habit: "los lunes", "cada lunes", "il lunedì",
 "ogni lunedì", and "tutti i lunedì" repeat. A habit written with an article
-repeats only at the end of the line, so "los lunes de agosto" and "la riunione
+repeats at the end of the line or before an end date, so "los lunes de agosto" and "la riunione
 del lunedì" stay in the title, a weekday after "de" or "del" ("reunión de
 lunes") is never a day, and neither is a capitalized "Domingo" or "Domenica"
 in the middle of a line, which is a name. "Mañana" is tomorrow on its own,

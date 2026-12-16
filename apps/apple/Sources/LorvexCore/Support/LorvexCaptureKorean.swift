@@ -71,6 +71,7 @@ extension LorvexCaptureVocabulary {
         Repeat(rule: TaskRecurrenceRule(freq: .yearly))
       },
     ],
+    dueEndsRepeat: { $0.hasSuffix("까지") || $0.hasSuffix("까지는") },
     due: [Rule(pattern: koreanDuePattern, read: koreanDue)],
     when: [Rule(pattern: koreanWhenPattern, read: koreanWhen)])
 

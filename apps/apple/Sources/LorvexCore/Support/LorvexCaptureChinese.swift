@@ -68,7 +68,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: #"每(隔)?(\d{1,2}|[一两二三四五六七八九十]{1,2})?个?月(?:(\d{1,2})[日号])?"#, read: chineseMonthlyRepeat),
       Rule(pattern: #"每(隔)?(\d{1,2}|[一两二三四五六七八九十]{1,2})?个?(天|日|年)"#, read: chineseDailyRepeat),
     ],
-    repeatEnd: [Rule(pattern: #"(?:直到|一直到|截至|截止到?)(\#(chineseDayPattern))(?:为止|止)?"#, read: chineseDue)],
+    repeatEnd: [Rule(pattern: #"(?:直到|一直到|截至|截止到?)\s*(\#(chineseDayPattern))(?:\s*(?:为止|止))?"#, read: chineseDue)],
     due: [
       Rule(pattern: #"(\#(chineseDayPattern))(?:之前|前)"#, read: chineseDue),
       // The day before a deadline's clock ("周五下午5点前"): the day is the due
@@ -247,7 +247,9 @@ extension LorvexCaptureVocabulary {
     guard let startText = match.group(1) ?? match.group(3), let endText = match.group(2) ?? match.group(4),
       let start = chineseRangeDate(startText), let end = chineseRangeDate(endText)
     else { return nil }
-    return dayRangeReading(from: start, to: end, today: match.today)
+    let phrase = match.group(0) ?? ""
+    let limit = (phrase.hasPrefix("从") || phrase.hasPrefix("自")) && (phrase.contains("到") || phrase.contains("至"))
+    return dayRangeReading(from: start, to: end, today: match.today, boundsRepeat: limit)
   }
 
   /// A side of a date range: a date ("5月3日", "5月3号"), or a day alone ("5日",

@@ -105,6 +105,7 @@ extension LorvexCaptureVocabulary {
         Repeat(rule: TaskRecurrenceRule(freq: .yearly))
       },
     ],
+    dueEndsRepeat: { $0.hasPrefix("ate") },
     due: [
       // An article goes with a day it can precede ("até o dia 5", "até a
       // próxima semana"), never with a weekday's short form, which after one

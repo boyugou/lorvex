@@ -178,6 +178,21 @@ extension AppStore {
     return await toggleChecklistItem(step)
   }
 
+  /// An upcoming item opens for inspection only. A stale tap must never
+  /// open the task or event that took its place.
+  func openUpcomingWork(_ cue: TodayWorkCue, at now: Date = Date()) {
+    guard let target = cue.upcoming?.destination, let live = todayColumnContent(at: now).workCue,
+      live.taskID == cue.taskID, live.upcoming?.destination == target else { return }
+    switch target {
+    case .event(let id):
+      if let event = todayScheduleEvents.first(where: { $0.id == id && $0.occurrenceState != .cancelled }) {
+        toggleEventInspector(event)
+      }
+    case .task(let id):
+      selectOnlyTodayTask(id)
+    }
+  }
+
   /// Recheck the live task and the calendar before acting on a displayed cue.
   /// Continue and conflict inspection select the task without toggling its state.
   func performTodayWorkAction(_ cue: TodayWorkCue, at now: Date = Date()) async {

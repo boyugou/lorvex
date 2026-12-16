@@ -70,8 +70,29 @@ struct MobileTodayAppointmentRow: View {
   var minutesAway: Int?
   let open: (CalendarTimelineEvent) -> Void
 
+  var body: some View {
+    let event = appointment.event
+    MobileTodayAgendaLink(
+      title: event.title,
+      time: event.listTimeLabel(on: day, range: MobileTodayCalmCopy.timeRange) ?? event.timedSpanLabel,
+      phase: appointment.label, minutesAway: minutesAway, eventTint: LorvexDesign.Palette.eventTint(event.color)
+    ) { open(event) }
+    .accessibilityIdentifier("today.appointment")
+  }
+}
+
+/// A single destination below the current task. The appointment and task
+/// share a clock and a tap target, with different marks for the two kinds.
+struct MobileTodayAgendaLink: View {
+  let title: String
+  let time: String?
+  let phase: String
+  let minutesAway: Int?
+  let eventTint: Color?
+  let open: () -> Void
+
   private var timingLabel: String {
-    guard let minutesAway else { return appointment.label }
+    guard let minutesAway else { return phase }
     return MobileTodayAppointment.countdown(minutesAway: minutesAway)
   }
 
@@ -84,15 +105,19 @@ struct MobileTodayAppointmentRow: View {
   }
 
   var body: some View {
-    Button { open(appointment.event) } label: {
+    Button(action: open) {
       HStack(spacing: LorvexDesign.Spacing.m) {
-        Capsule()
-          .fill(LorvexDesign.Palette.eventTint(appointment.event.color))
-          .frame(width: 3)
-          .accessibilityHidden(true)
+        if let eventTint {
+          Capsule()
+            .fill(eventTint)
+            .frame(width: 3)
+            .accessibilityHidden(true)
+        } else {
+          Image(systemName: "checklist")
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
+        }
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          let time = appointment.event.listTimeLabel(on: day, range: MobileTodayCalmCopy.timeRange)
-            ?? appointment.event.timedSpanLabel
           ViewThatFits(in: .horizontal) {
             HStack(spacing: LorvexDesign.Spacing.s) {
               timing
@@ -108,7 +133,7 @@ struct MobileTodayAppointmentRow: View {
             }
           }
           .font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
-          Text(verbatim: appointment.event.title)
+          Text(verbatim: title)
             .font(LorvexDesign.Typography.primaryEmphasis)
         }
         Spacer(minLength: 0)
@@ -123,6 +148,5 @@ struct MobileTodayAppointmentRow: View {
     }
     .buttonStyle(.plain)
     .accessibilityElement(children: .combine)
-    .accessibilityIdentifier("today.appointment")
   }
 }

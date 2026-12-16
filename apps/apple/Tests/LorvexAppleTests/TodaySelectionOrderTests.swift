@@ -246,6 +246,29 @@ func todayKeepsTheInspectorOnAFinishedBlockOfTheDayRailWhileDoneIsFolded() async
 }
 
 @MainActor
+@Test func upcomingTaskOpensWithoutStartingAndRejectsOutdatedTaps() async throws {
+  let fixture = try await TodayFixture.make()
+  defer { fixture.tearDown() }
+  let (store, core) = (fixture.store, fixture.core)
+  let day = store.logicalTodayDateString
+  let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
+  let first = try await core.createTask(TaskCreateDraft(title: "Draft", plannedDate: planned, plannedTime: 600..<630))
+  let next = try await core.createTask(TaskCreateDraft(title: "Send", plannedDate: planned, plannedTime: 645..<680))
+  await store.refresh()
+  store.calendarTimeline = CalendarTimelineSnapshot(from: day, to: day, events: [], truncated: false, nextOffset: nil)
+  let calendar = LorvexDateFormatters.gregorianCalendar(timeZone: store.logicalTimeZone)
+  let morning = try #require(calendar.date(bySettingHour: 10, minute: 0, second: 0, of: Date()))
+  let cue = try #require(store.todayColumnContent(at: morning).workCue)
+  #expect(cue.upcoming?.destination == .task(next.id))
+  store.openUpcomingWork(cue, at: morning.addingTimeInterval(2700))
+  #expect(store.selectedTaskID == nil)
+  store.openUpcomingWork(cue, at: morning)
+  #expect(store.selectedTaskID == next.id)
+  #expect(try await core.loadTask(id: first.id).status == .open)
+  #expect(try await core.loadTask(id: next.id).status == .open)
+}
+
+@MainActor
 @Test func todayStartUsesTheSavedSlotAndRejectsAStaleOfferDuringAMeeting() async throws {
   let fixture = try await TodayFixture.make()
   defer { fixture.tearDown() }

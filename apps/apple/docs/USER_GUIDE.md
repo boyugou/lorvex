@@ -3366,9 +3366,14 @@ local log is kept. Restored task data follows your normal sync settings.
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started
 task shows its first unfinished checklist item and offers **Continue**, which
-opens its notes and checklist. The row shows
-the time until your next calendar event when one is scheduled. If a meeting
-occupies the current time, the task stays in the list. An overlapping
+opens its notes and checklist.
+
+On Mac, iPhone and iPad, the countdown shows your next scheduled task or
+calendar event. If they overlap, the event takes priority. Tasks waiting
+on a dependency or assigned to the assistant stay out of the countdown.
+Open the countdown to see details without starting the next task.
+
+If a meeting occupies the current time, the task stays in the list. An overlapping
 upcoming task names the conflicting event and offers **Open Details**.
 Starting work or continuing it keeps its planned time and deadline.
 

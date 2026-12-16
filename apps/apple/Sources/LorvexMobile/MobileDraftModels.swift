@@ -4,9 +4,13 @@ import LorvexCore
 public struct MobileCaptureDraft: Equatable, Sendable {
   public var keepsOriginalTitle = false
   public var title: String {
-    didSet { if title.isEmpty { keepsOriginalTitle = false } }
+    didSet {
+      if title.isEmpty { keepsOriginalTitle = false }
+      if corrections != .init(), parsedTitles.count != 1 { corrections = .init() }
+    }
   }
   public var notes: String
+  var corrections = MobileCaptureCorrections()
   /// The list selected in the sheet, or nil for Inbox. A list named in a
   /// parsed title applies to that line.
   var defaultListID: LorvexList.ID?

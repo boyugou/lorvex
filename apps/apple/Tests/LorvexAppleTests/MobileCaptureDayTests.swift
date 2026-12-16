@@ -102,3 +102,94 @@ struct MobileCaptureDayTests {
     #expect(draft.dueDate == (try store.captureStorageDate(daysFromLogicalToday: 1)))
   }
 }
+
+extension MobileCaptureDayTests {
+  @Test("Moving a typed day leaves the sentence, deadline, list and clock intact through the write")
+  func correctOneDay() async throws {
+    let core = try makeInMemoryCore()
+    let studio = try await core.createList(name: "Studio", description: nil)
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let input = "Review the outline tomorrow 3pm 20 min by Friday urgent #Studio #paper"
+    store.captureDraft = MobileCaptureDraft(title: input, notes: "Bring a copy")
+    let parsed = store.captureParse(input)
+    let today = try store.captureStorageDate(daysFromLogicalToday: 0)
+    let deadline = try store.captureStorageDate(daysFromLogicalToday: #require(parsed.dueDayOffset))
+    #expect(parsed.plannedDayOffset == 1 && parsed.listID == studio.id)
+    store.captureDraft.chooseDay(today, for: parsed, logicalDay: store.logicalTodayString)
+    store.captureDraft.chooseDay(nil, for: parsed, logicalDay: store.logicalTodayString)
+    let preview = store.capturePreview(input)
+    #expect(preview.words.first?.label == LorvexDayPhrase.phrase(
+      for: today, logicalDay: store.logicalTodayString, position: .leading))
+    #expect(store.captureDraft.title == input)
+    await store.submitCaptureDraft()
+    #expect(store.errorMessage == nil)
+    let rows = try await core.listTasks(
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+    let saved = try #require(rows.first { $0.rawInput == input })
+    #expect(saved.title == "Review the outline" && saved.title == preview.title)
+    #expect(saved.listID == studio.id && saved.plannedDate == today)
+    #expect(saved.dueDate == deadline)
+    #expect(saved.plannedTime == 900..<920)
+    #expect(saved.tags == ["paper"] && saved.priority == .p1)
+    #expect(saved.notes == "Bring a copy")
+    #expect(store.captureDraft == MobileCaptureDraft())
+  }
+
+  @Test("An explicit Inbox and No Date override Today and a list until the matching words change")
+  func correctDestinations() async throws {
+    let core = try makeInMemoryCore()
+    let studio = try await core.createList(name: "Studio", description: nil)
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let today = try store.captureStorageDate(daysFromLogicalToday: 0)
+    let input = "Print tomorrow #Studio"
+    let parsed = store.captureParse(input)
+    store.captureDraft = MobileCaptureDraft(forToday: today)
+    store.captureDraft.title = input
+    store.captureDraft.defaultListID = studio.id
+    store.captureDraft.chooseDay(nil, for: parsed, logicalDay: store.logicalTodayString)
+    store.captureDraft.chooseList(id: nil, name: LorvexListNaming.localizedInboxName, for: parsed)
+    #expect(store.capturePreview(input).words.map(\.label) == [LorvexListNaming.localizedInboxName])
+    let corrected = try store.captureTaskDraft(line: input, notes: "")
+    #expect(corrected.plannedDate == nil && corrected.listID == LorvexListNaming.inboxID)
+    let literal = try store.captureTaskDraft(line: input, notes: "", keepOriginalTitle: true)
+    #expect(literal.title == input && literal.plannedDate == today && literal.listID == studio.id)
+    let edit = "Print today #Studio"
+    store.captureDraft.title = edit
+    store.captureDraft.corrections.retainMatches(in: store.captureParse(edit))
+    let moved = try store.captureTaskDraft(line: edit, notes: "")
+    #expect(moved.plannedDate == today && moved.listID == LorvexListNaming.inboxID)
+    #expect(store.captureDraft.corrections.day == nil)
+    store.captureDraft.title = input + "\nPrint again"
+    #expect(store.captureDraft.corrections == .init())
+    #expect(try store.captureTaskDraft(line: input, notes: "").listID == studio.id)
+  }
+
+  @Test("Changing only the list keeps a recurring schedule and writes the chosen destination")
+  func fileRecurringTask() async throws {
+    let core = try makeInMemoryCore()
+    let studio = try await core.createList(name: "Studio", description: nil)
+    let home = try await core.createList(name: "House", description: nil)
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let input = "Water plants every Wednesday 9am #Studio"
+    let line = store.captureParse(input)
+    try #require(line.listID == studio.id && line.recurrence != nil)
+    store.captureDraft.title = input
+    store.captureDraft.chooseList(id: home.id, name: home.displayName, for: line)
+    store.captureDraft.chooseDay(nil, for: line, logicalDay: store.logicalTodayString)
+    let preview = store.capturePreview(input)
+    #expect(preview.words.first { $0.id == "list" }?.label == home.displayName)
+    #expect(store.captureDraft.corrections.day == nil)
+    await store.submitCaptureDraft()
+    let rows = try await core.listTasks(
+      status: "open", listID: home.id, priority: nil, text: nil, limit: 10, offset: 0).tasks
+    let saved = try #require(rows.first { $0.rawInput == input })
+    #expect(saved.title == preview.title && saved.listID == home.id)
+    #expect(saved.plannedTime == 540..<570)
+    // The core persists the implicit interval of one explicitly.
+    let weekly = TaskRecurrenceRule(freq: .weekly, interval: 1, byDay: ["WE"])
+    #expect(saved.recurrence == weekly)
+  }
+}

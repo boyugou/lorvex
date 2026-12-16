@@ -33,6 +33,7 @@ struct MobileCaptureDayButton: View {
   @Binding var selection: Date?
   let logicalDay: String
   let hasTime: Bool
+  let replacesDay: Bool
   @State private var editing = false
   @Environment(\.calendar) private var calendar
 
@@ -46,7 +47,7 @@ struct MobileCaptureDayButton: View {
 
   var body: some View {
     Button { editing = true } label: {
-      MobileCaptureOption(title: day == nil ? label : value, fallback: "calendar",
+      MobileCaptureOption(title: day == nil && !replacesDay ? label : value, fallback: "calendar",
         tint: day == nil ? .secondary : LorvexDesign.Palette.accent)
     }
     .buttonStyle(.plain)
@@ -103,6 +104,7 @@ struct MobileCaptureDayButton: View {
   }
 
   private func choose(_ date: Date?) {
+    guard date != nil || !hasTime else { return }
     selection = date
     editing = false
   }

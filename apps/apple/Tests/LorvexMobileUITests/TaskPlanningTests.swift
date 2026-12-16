@@ -499,13 +499,14 @@ final class TaskPlanningTests: XCTestCase {
     // The sample data loader skips nonempty stores. Inbox still exists
     // when a previous test has already saved a task without sample data.
     app.typeText(" #Inbox")
-    XCTAssertTrue(list.waitForNonExistence(timeout: 6))
+    XCTAssertTrue(list.isHittable)
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
     app.typeText(" tomorrow")
-    XCTAssertTrue(app.buttons["mobileCapture.day"].waitForNonExistence(timeout: 6))
+    XCTAssertEqual(app.buttons["mobileCapture.day"].value as? String, "Tomorrow")
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
     XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
     attach(app, "Typed details")
+    XCTAssertTrue(app.staticTexts["Adds “Read”"].exists)
     let literal = app.switches["capture.keepOriginalTitle"]
     XCTAssertTrue(literal.waitForExistence(timeout: 5))
     literal.tap()
@@ -515,9 +516,25 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
     // The whole label remains a target, including its trailing edge.
     literal.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap()
-    XCTAssertTrue(list.waitForNonExistence(timeout: 6))
-    XCTAssertTrue(app.buttons["mobileCapture.day"].waitForNonExistence(timeout: 6))
+    XCTAssertTrue(list.isHittable)
+    XCTAssertEqual(app.buttons["mobileCapture.day"].value as? String, "Tomorrow")
     XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
+    let day = app.buttons["mobileCapture.day"]
+    day.tap()
+    let today = app.buttons["mobileCapture.day.0"]
+    XCTAssertTrue(today.waitForExistence(timeout: 8))
+    today.tap()
+    XCTAssertTrue(today.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(day.value as? String, "Today")
+    XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
+    attach(app, "Corrected date")
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    open.tap()
+    let when = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(when.waitForExistence(timeout: 10))
+    XCTAssertTrue(when.label.localizedCaseInsensitiveContains("today"), when.label)
   }
 
   @MainActor

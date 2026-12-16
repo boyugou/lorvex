@@ -30,7 +30,7 @@ extension LorvexSystemIntentRunner {
   ) async throws -> DayTimesProposal {
     let resolvedDate = try await logicalDay(date, core: core)
     let proposal = try await core.proposeDayTimes(date: resolvedDate)
-    guard !proposal.placements.isEmpty else { return proposal }
+    guard proposal.hasSuggestedTimes else { return proposal }
     _ = try await core.saveDayTimes(date: proposal.date, times: proposal.times)
     return proposal
   }

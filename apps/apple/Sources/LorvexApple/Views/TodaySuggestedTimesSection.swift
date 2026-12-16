@@ -52,7 +52,8 @@ struct TodaySuggestedTimesSection: View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         LorvexProposedScheduleRows(
           proposal: proposal, dayRows: dayRows, wontFitLabel: TodayCalmCopy.wontFit,
-          busyLabel: TodayCalmCopy.busy, durationLabel: { LorvexDurationFormat.minutes($0) })
+          busyLabel: TodayCalmCopy.busy, handoffLabel: TaskDisplayText.delegation,
+          durationLabel: { LorvexDurationFormat.minutes($0) })
       }
       .padding(.vertical, LorvexDesign.Spacing.xs)
       .lorvexInsetPanel(padding: 0)
@@ -83,7 +84,7 @@ struct TodaySuggestedTimesSection: View {
     HStack(spacing: LorvexDesign.Spacing.s) {
       Button(TodayCalmCopy.dismissSuggestion, action: dismiss)
         .accessibilityIdentifier("today.suggestion.dismiss")
-      if !proposal.placements.isEmpty {
+      if proposal.hasSuggestedTimes {
         Button(TodayCalmCopy.useSuggestion, action: accept)
           .buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction)

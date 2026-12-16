@@ -68,7 +68,7 @@ struct MobileTodayScheduleList: View {
         }
       }
       .safeAreaInset(edge: .bottom, spacing: 0) {
-        if let proposal = store.proposedDayTimes, !proposal.placements.isEmpty {
+        if let proposal = store.proposedDayTimes, proposal.hasSuggestedTimes {
           Button {
             Task { await store.useSuggestedDayTimes() }
           } label: {
@@ -104,7 +104,7 @@ struct MobileTodayScheduleList: View {
   }
 
   private var unfinished: [LorvexTask] {
-    store.snapshot.today.tasks.filter(\.status.isActionable)
+    store.snapshot.today.tasks.filter { $0.status.isActionable && $0.delegation?.state != .assistant }
   }
 
   private var suggestTimes: some View {
@@ -316,7 +316,7 @@ struct MobileTodaySuggestedTimesRows: View {
     if !proposal.placements.isEmpty {
       LorvexProposedScheduleRows(
         proposal: remainingSchedule, dayRows: dayRows, wontFitLabel: nil,
-        busyLabel: MobileTodayCalmCopy.busy, expandedPreview: true,
+        busyLabel: MobileTodayCalmCopy.busy, handoffLabel: MobileTaskDisplayText.delegation, expandedPreview: true,
         durationLabel: { LorvexDurationFormat.minutes($0) })
     }
   }

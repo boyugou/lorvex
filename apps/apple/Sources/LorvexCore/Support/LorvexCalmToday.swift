@@ -51,6 +51,13 @@ public struct LorvexCalmToday: Equatable, Sendable {
     /// time that passed unfinished still needs its work, so it counts its
     /// estimate, else its length). Nil when the task has neither.
     func workMinutes(nowMinutes: Int?) -> Int? {
+      // A saved block still reserves time after a handoff. An estimate or
+      // a missed block no longer asks the person to make room for it.
+      if task.delegation?.state == .assistant {
+        guard let time else { return nil }
+        let start = max(time.lowerBound, nowMinutes ?? time.lowerBound)
+        return start < time.upperBound ? time.upperBound - start : nil
+      }
       let estimate = task.estimatedMinutes.flatMap { $0 > 0 ? $0 : nil }
       guard let time else { return estimate }
       guard let nowMinutes else { return time.count }
@@ -220,7 +227,7 @@ public struct LorvexCalmToday: Equatable, Sendable {
 
     let eligible = items.filter { item in
       let task = item.task
-      guard task.status != .inProgress, item.time == nil, (task.estimatedMinutes ?? 0) > 0 else { return false }
+      guard task.delegation?.state != .assistant, task.status != .inProgress, item.time == nil, (task.estimatedMinutes ?? 0) > 0 else { return false }
       return task.dueDate.map { LorvexDateFormatters.ymdUTC.string(from: $0) > logicalDay } ?? true
     }.map(\.task)
     var firstSuggested = eligible.endIndex

@@ -86,6 +86,7 @@ extension SwiftLorvexCoreService {
         guard before.status.isActionable else { continue }
         if fromToday {
           guard todayIDs.contains(task.id), before.status.rawValue == task.status, before.status != .inProgress,
+            try TaskDelegationRepo.delegation(db, taskId: task.id, assignee: TaskDelegationAssignee.assistant)?.state != .assistant,
             row.scheduling.plannedDate != source || row.scheduling.plannedTime == nil,
             row.scheduling.dueDate.map({ $0 > source }) ?? true,
             let estimate = task.estimatedMinutes, estimate > 0, row.scheduling.estimatedMinutes == Int64(estimate)

@@ -3390,6 +3390,13 @@ accept or dismiss it. A suggestion for today starts from the current time.
 Meetings that already ended are left out. A task you are in the middle of
 keeps its place. Lorvex uses your day hours in Settings (09:00–18:00 after
 Mac setup, 08:00–23:00 when none are set).
+
+**With assistant** means the task stays on your list while the assistant
+works on it. If you reserved a time, Lorvex keeps it and plans around it.
+Without a time, the task adds no work to your day and stays out of the
+suggestion to move extra work to tomorrow. After **Assistant replied** or
+**Take Back**, the planner includes the task again.
+
 Tasks are placed in Today's order, each at the
 earliest free time long enough for it, so a short task can fill the gap before
 a meeting that a longer one did not fit, and a ten-minute break follows each

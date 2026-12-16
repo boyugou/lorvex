@@ -154,7 +154,8 @@ public struct LorvexWeekLoad: Equatable, Sendable {
   ) -> Move? {
     guard case .overbooked(let key, let over, _) = headline else { return nil }
     let candidates = (openTasks[key] ?? []).filter { task in
-      (task.estimatedMinutes ?? 0) > 0 && task.status != .inProgress && task.time(on: key) == nil
+      task.delegation?.state != .assistant && (task.estimatedMinutes ?? 0) > 0
+        && task.status != .inProgress && task.time(on: key) == nil
         && (dueKey(task).map { $0 > key } ?? true)
     }
     let ordered = candidates.sorted { lhs, rhs in

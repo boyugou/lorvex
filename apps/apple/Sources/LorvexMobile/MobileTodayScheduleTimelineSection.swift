@@ -57,14 +57,15 @@ struct MobileTodayScheduleTimelineSection: View {
     switch item.kind {
     case .task(let task):
       let isDone = task.status == .completed
-      let isCurrent = !isDone && isRunning(item)
+      let handoff = ScheduleHandoff(task: task, label: MobileTaskDisplayText.delegation)
+      let isCurrent = !isDone && handoff?.marker != .withAssistant && isRunning(item)
       let isBlocked = store.snapshot.blockedTaskIDs.contains(task.id)
       LorvexTimelineRow(
         time: item.timeLabel, title: task.title,
         duration: duration(item, task: task),
         isCurrent: isCurrent,
         isQuiet: isDone || isBlocked,
-        isPast: item.isPast
+        isPast: item.isPast, handoff: handoff
       ) {
         Button {
           Task { await store.toggleTaskCompletion(task) }

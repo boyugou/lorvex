@@ -146,7 +146,8 @@ public enum DayScheduleProposal {
   /// its remaining minutes count as occupied. A task whose saved time on
   /// `date` is under way at `notBefore` keeps that time, and the other tasks
   /// are placed after it. Every other saved time is replaced by the suggestion.
-  /// When no working time remains, every task comes back unscheduled.
+  /// Work with the assistant keeps its saved block and is never proposed or
+  /// deferred. With no working time left, personal tasks come back unscheduled.
   public static func propose(
     _ db: Database,
     date: String,
@@ -199,7 +200,20 @@ public enum DayScheduleProposal {
       day == today
       ? try TaskRepo.Read.getTodayPoolTasks(db, today: day)
       : try TaskRepo.Read.getTasksOnDay(db, day: day)
-    let tasks = rows.map(Task.init(row:))
+    // Only plan work the person holds. Keep an assistant's explicit time
+    // in the result, even outside working hours, since saving the full day
+    // replaces its times. Never import an earlier day's reservation.
+    let handoffs = try TaskDelegationRepo.delegations(db, assignee: TaskDelegationAssignee.assistant)
+    var tasks: [Task] = []
+    var reservations: [Slot] = []
+    for row in rows {
+      let task = Task(row: row)
+      if handoffs[task.id]?.state != .assistant {
+        tasks.append(task)
+      } else if task.plannedDate?.asString == day, let time = task.plannedTime, !time.isEmpty {
+        reservations.append(Slot(task: task, start: time.lowerBound, end: time.upperBound))
+      }
+    }
 
     let blocking =
       includeCalendarEvents
@@ -251,6 +265,9 @@ public enum DayScheduleProposal {
     }
 
     var free = FreeTime(from: windowStart, until: endMinutes, occupied: occupancy)
+    for slot in reservations {
+      free.take(slot.task, from: slot.start, until: slot.end, addBreak: false)
+    }
     if let underWay {
       free.take(underWay.task, from: underWay.start, until: underWay.end)
     }
@@ -311,7 +328,7 @@ public enum DayScheduleProposal {
     /// range it overlaps. A break follows the task when the whole break fits
     /// before its range ends; otherwise the minutes left stay free, so a task
     /// that short can still use them.
-    mutating func take(_ task: Task, from start: Int64, until end: Int64) {
+    mutating func take(_ task: Task, from start: Int64, until end: Int64, addBreak: Bool = true) {
       slots.append(Slot(task: task, start: start, end: end))
       ranges = ranges.flatMap { range -> [Range<Int64>] in
         guard range.overlaps(start..<end) else { return [range] }
@@ -319,7 +336,7 @@ public enum DayScheduleProposal {
         if range.lowerBound < start { pieces.append(range.lowerBound..<start) }
         if end < range.upperBound {
           let afterBreak = end + DayScheduleProposal.breakMinutes
-          let resume = afterBreak <= range.upperBound ? afterBreak : end
+          let resume = addBreak && afterBreak <= range.upperBound ? afterBreak : end
           if resume < range.upperBound { pieces.append(resume..<range.upperBound) }
         }
         return pieces

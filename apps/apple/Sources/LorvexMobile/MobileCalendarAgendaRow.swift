@@ -171,6 +171,9 @@ struct MobileCalendarAgendaTaskRow: View {
           localized: "calendar.agenda.task.due", defaultValue: "Due", table: "Localizable",
           bundle: MobileL10n.bundle))
     }
+    if let marker = LorvexTaskDelegationMarker(task: task) {
+      facts.append(MobileTaskDisplayText.delegation(marker))
+    }
     if isBlocked { facts.append(MobileTaskDisplayText.blocked) }
     return facts.isEmpty ? nil : lorvexDotJoined(facts.map(lorvexUnbreakable))
   }

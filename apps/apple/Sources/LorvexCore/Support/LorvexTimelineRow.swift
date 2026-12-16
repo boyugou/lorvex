@@ -37,6 +37,7 @@ public struct LorvexTimelineRow<Marker: View>: View {
   /// duration would fall under 2:1.
   public var isPast: Bool
   public var isCombinedEvent: Bool
+  private let handoff: ScheduleHandoff?
   private let expandedPreview: Bool
   @ViewBuilder public var marker: () -> Marker
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -50,9 +51,11 @@ public struct LorvexTimelineRow<Marker: View>: View {
   public init(
     time: String, title: String, duration: String?, isCurrent: Bool, isQuiet: Bool,
     isPast: Bool = false, isCombinedEvent: Bool = false, expandedPreview: Bool = false,
+    handoff: ScheduleHandoff? = nil,
     @ViewBuilder marker: @escaping () -> Marker
   ) {
     self.time = time
+    self.handoff = handoff
     self.title = title
     self.duration = duration
     self.isCurrent = isCurrent
@@ -177,7 +180,18 @@ public struct LorvexTimelineRow<Marker: View>: View {
       .opacity(isPast ? LorvexDesign.Palette.pastMarkOpacity : 1)
   }
 
-  private var titleText: some View {
+  @ViewBuilder private var titleText: some View {
+    if let handoff {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        titleLine
+        handoff.caption
+      }
+    } else {
+      titleLine
+    }
+  }
+
+  private var titleLine: some View {
     HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
       Text(userContent: title)
         .font(isCurrent ? LorvexDesign.Typography.primaryEmphasis : LorvexDesign.Typography.primaryText)

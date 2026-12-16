@@ -8,6 +8,7 @@ import SwiftUI
 /// any of today's tasks has a time, the control is a split button whose menu
 /// holds Clear Times, which ⌘Z can undo.
 struct TodayScheduleToolbar: ToolbarContent {
+  let canSuggest: Bool
   let canClear: Bool
   /// The working window the suggestion fills, named in the tooltip.
   var workingHours: Range<Int>?
@@ -21,10 +22,15 @@ struct TodayScheduleToolbar: ToolbarContent {
 
     ToolbarItem(placement: .primaryAction) {
       Group {
-        if canClear {
+        if !canSuggest {
           Menu {
-            Button(TodayCalmCopy.clearTimes, systemImage: "xmark.circle", action: clear)
-              .accessibilityIdentifier("today.schedule.clear")
+            clearButton
+          } label: {
+            Label(TodayCalmCopy.scheduleTitle, systemImage: "calendar")
+          }
+        } else if canClear {
+          Menu {
+            clearButton
           } label: {
             label
           } primaryAction: {
@@ -34,7 +40,7 @@ struct TodayScheduleToolbar: ToolbarContent {
           Button(action: suggest) { label }
         }
       }
-      .help(TodayCalmCopy.suggestTimesHelp(workingHours: workingHours))
+      .help(canSuggest ? TodayCalmCopy.suggestTimesHelp(workingHours: workingHours) : TodayCalmCopy.scheduleTitle)
       // The split button's menu segment has no name of its own, so Clear
       // Times is also offered as an action of the control.
       .accessibilityActions {
@@ -42,8 +48,13 @@ struct TodayScheduleToolbar: ToolbarContent {
           Button(TodayCalmCopy.clearTimes, action: clear)
         }
       }
-      .accessibilityIdentifier("today.schedule.suggest")
+      .accessibilityIdentifier(canSuggest ? "today.schedule.suggest" : "today.schedule.menu")
     }
+  }
+
+  private var clearButton: some View {
+    Button(TodayCalmCopy.clearTimes, systemImage: "xmark.circle", action: clear)
+      .accessibilityIdentifier("today.schedule.clear")
   }
 
   private var label: some View {

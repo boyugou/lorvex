@@ -91,7 +91,7 @@ public struct ReviewTomorrowLoad {
     let estimates = selected.compactMap(\.estimatedMinutes)
     selectedMinutes = estimates.reduce(0, +)
     unknownCount = selected.count - estimates.count + agenda.tasks.filter {
-      $0.estimatedMinutes == nil && $0.time(on: agenda.key) == nil
+      $0.delegation?.state != .assistant && $0.estimatedMinutes == nil && $0.time(on: agenda.key) == nil
     }.count
   }
 }

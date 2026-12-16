@@ -98,6 +98,13 @@ public struct LorvexWatchComplicationView: View {
     }
   }
 
+  /// A reservation can run without asking the person to work on it.
+  /// State comes before the title so a narrow face never clips ownership.
+  private func taskLine(_ row: WidgetTaskRenderRow) -> String {
+    let detail = row.delegation.map(LorvexWatchCalmCopy.delegation) ?? row.metadata
+    return [detail, row.title].compactMap { $0 }.joined(separator: "  ")
+  }
+
   @ViewBuilder
   private var rectangularBody: some View {
     if model.state == .fallback {
@@ -118,15 +125,16 @@ public struct LorvexWatchComplicationView: View {
             .minimumScaleFactor(0.8)
             .privacySensitive()
         }
-        if let line = lead.line {
+        if let line = lead.delegation.map(LorvexWatchCalmCopy.delegation) ?? lead.line {
           Text(line)
+            .privacySensitive()
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
             .lineLimit(1)
         }
         if let next = model.taskRows.first {
-          Text([next.metadata, next.title].compactMap { $0 }.joined(separator: "  "))
+          Text(taskLine(next))
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
@@ -146,7 +154,7 @@ public struct LorvexWatchComplicationView: View {
             .minimumScaleFactor(0.8)
         }
         ForEach(model.taskRows) { row in
-          Text([row.metadata, row.title].compactMap { $0 }.joined(separator: "  "))
+          Text(taskLine(row))
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
@@ -176,7 +184,7 @@ public struct LorvexWatchComplicationView: View {
       // The fact first, the way the Calendar inline leads with its time, so a
       // long title truncates before the fact does.
       Label(
-        [lead.shortLine, lead.title].compactMap { $0 }.joined(separator: " · "),
+        [lead.delegation.map(LorvexWatchCalmCopy.delegation) ?? lead.shortLine, lead.title].compactMap { $0 }.joined(separator: " · "),
         systemImage: lead.isOverdue ? "exclamationmark.circle" : "circle"
       )
       .privacySensitive()

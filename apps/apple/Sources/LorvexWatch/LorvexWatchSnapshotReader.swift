@@ -78,7 +78,10 @@ public struct LorvexWatchSnapshotReader {
       dependsOn: [],
       checklistItems: [],
       reminders: [],
-      latenessState: nil
+      latenessState: nil,
+      delegation: task.delegationMarker.map { marker in
+        LorvexTaskDelegation(state: marker == .withAssistant ? .assistant : .returned)
+      }
     )
   }
 

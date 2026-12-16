@@ -70,6 +70,7 @@
         let bounded = min(max(minutes, 0), 23 * 60 + 59)
         return String(format: "%02d:%02d", bounded / 60, bounded % 60)
       }
+      let handoffs = CommandLine.arguments.contains("-lorvexUIPreviewHandoffs")
       let open = LorvexTask.Status.open.rawValue
       let started = LorvexTask.Status.inProgress.rawValue
       let yesterday = LorvexDateFormatters.ymdUTCAddingDays(logicalDay, days: -1)
@@ -86,10 +87,12 @@
           .init(
             id: "preview-checklist", title: text("Review the launch checklist"), status: started,
             dueDate: logicalDay, priority: 1, listID: nil, estimatedMinutes: 45,
-            scheduledStart: clock(nowMinutes - 20), scheduledEnd: clock(nowMinutes + 25)),
+            scheduledStart: clock(nowMinutes - 20), scheduledEnd: clock(nowMinutes + 25),
+            delegation: handoffs ? .withAssistant : nil),
           .init(
             id: "preview-agenda", title: text("Draft the team offsite agenda"), status: started,
-            dueDate: nil, priority: 2, listID: nil, estimatedMinutes: 30),
+            dueDate: nil, priority: 2, listID: nil, estimatedMinutes: 30,
+            delegation: handoffs ? .assistantReplied : nil),
           .init(
             id: "preview-passport", title: text("Renew passport"), status: open,
             dueDate: yesterday, priority: 1, listID: nil, estimatedMinutes: nil),

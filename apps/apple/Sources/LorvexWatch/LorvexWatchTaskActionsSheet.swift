@@ -21,10 +21,33 @@ struct LorvexWatchTaskActionsSheet: View {
     if let task = store.tasks.first(where: { $0.id == taskID }) {
       let isBlocked = store.blockedTaskIDs.contains(task.id)
       List {
-        Text(userContent: task.title)
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .lineLimit(4)
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+          Text(userContent: task.title)
+            .font(LorvexDesign.Typography.primaryEmphasis)
+            .lineLimit(4)
+          if let handoff = ScheduleHandoff(task: task, label: LorvexWatchCalmCopy.delegation) {
+            handoff.caption
+          }
+        }
+        .listRowBackground(Color.clear)
+        if task.delegation?.state == .assistant {
+          Button {
+            Task {
+              await store.completeTask(id: task.id)
+              dismiss()
+            }
+          } label: {
+            Label(
+              String(localized: "common.complete", defaultValue: "Complete",
+                     table: "Localizable", bundle: WatchL10n.bundle),
+              systemImage: "checkmark.circle")
+          }
+          .buttonStyle(.bordered)
+          .disabled(!store.canMutateTasks)
+          .accessibilityLabel(LorvexWatchCalmCopy.complete(task.title))
+          .accessibilityIdentifier("watch.task.actions.complete")
           .listRowBackground(Color.clear)
+        }
         LorvexWatchStartPauseButton(store: store, task: task, isBlocked: isBlocked) { dismiss() }
           .listRowBackground(Color.clear)
         LorvexWatchDeferButton(store: store, task: task) { dismiss() }

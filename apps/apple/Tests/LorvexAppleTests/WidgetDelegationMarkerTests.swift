@@ -3,6 +3,7 @@ import LorvexCore
 import Testing
 
 @testable import LorvexMobile
+@testable import LorvexWatch
 @testable import LorvexWidgetKitSupport
 
 /// A task handed to the assistant carries its hand-off marker onto the
@@ -47,7 +48,7 @@ struct WidgetDelegationMarkerTests {
     }
   }
 
-  @Test("a hand-off made in the database reaches the widget snapshot but not the watch")
+  @Test("a hand-off reaches the wrist without the instruction or reply body")
   func handOffReachesTheWidget() async throws {
     let clock = seedMorningWallClock()
     let core = try await makeSeededInMemoryCore(wallClock: clock)
@@ -65,20 +66,45 @@ struct WidgetDelegationMarkerTests {
       try await projected().tasks.first { $0.id == task.id }.map(\.delegationMarker)
     }
 
+    func watchTask() async throws -> LorvexTask {
+      let data = try WatchReplicaSnapshotProjector().encodedSnapshot(from: try await projected())
+      let replica = try JSONDecoder().decode(WidgetSnapshot.self, from: data)
+      let row = try #require(replica.tasks.first { $0.id == task.id })
+      let payload = String(decoding: data, as: UTF8.self)
+      #expect(!payload.contains("Private instruction"))
+      #expect(!payload.contains("Two options saved"))
+      return LorvexWatchSnapshotReader.task(from: row)
+    }
+
     #expect(try await marker() == .some(nil))
-    _ = try await core.delegateTask(id: task.id, request: nil)
+    _ = try await core.delegateTask(id: task.id, request: "Private instruction")
+    #expect(try await watchTask().delegation == .init(state: .assistant))
     #expect(try await marker() == .withAssistant)
     _ = try await core.returnDelegatedTask(id: task.id, result: "Two options saved in the notes.")
     #expect(try await marker() == .assistantReplied)
 
-    let replica = try JSONDecoder().decode(
-      WidgetSnapshot.self,
-      from: WatchReplicaSnapshotProjector().encodedSnapshot(from: try await projected()))
-    let onWatch = try #require(replica.tasks.first { $0.id == task.id })
-    #expect(onWatch.delegationMarker == nil, "the watch draws no marker, so its replica carries none")
-
+    #expect(try await watchTask().delegation == .init(state: .returned))
     _ = try await core.clearTaskDelegation(id: task.id)
+    #expect(try await watchTask().delegation == nil)
     #expect(try await marker() == .some(nil))
+  }
+
+  @Test("Assistant time remains reserved but never leads a personal glance")
+  func glanceHandoffs() throws {
+    let running = Self.todayTask("held", delegation: .withAssistant, start: "10:00", end: "11:00")
+    let pending = Self.todayTask("pending", delegation: .withAssistant, minutes: 30)
+    let personal = Self.todayTask("own", start: "11:00", end: "11:30")
+    let waiting = WidgetTodayGlance.build(tasks: [running, pending], nowMinutes: 630)
+    #expect(waiting.lead == nil)
+    #expect(waiting.remainingCount == 2)
+    #expect(waiting.workMinutes == 30)
+    #expect(WidgetTodayGlance.build(tasks: [running, pending], nowMinutes: 590).lead == nil)
+    let mixed = WidgetTodayGlance.build(tasks: [running, pending, personal], nowMinutes: 630)
+    #expect(mixed.lead?.id == personal.id)
+    #expect(mixed.leadKind == .next)
+    #expect(mixed.rest.map(\.id) == [running.id, pending.id])
+    #expect(mixed.workMinutes == 60)
+    #expect(!mixed.isLeadRunning)
   }
 
   @Test("a row reads Replied once the assistant handed the task back, unless its time runs")

@@ -64,8 +64,9 @@ struct WatchReplicaSnapshotProjector: Sendable {
         estimatedMinutes: task.estimatedMinutes,
         scheduledStart: time?.start,
         scheduledEnd: time?.end,
-        // The hand-off marker stays on the phone: the Watch draws none.
-        isBlocked: task.isBlocked)
+        isBlocked: task.isBlocked,
+        // Only ownership travels. Never include requests or reply bodies.
+        delegation: task.delegationMarker)
     }
     let habits = try source.habits.prefix(Self.maximumVisibleHabits).map { habit in
       try Self.requireCanonicalUUID(habit.id, field: "habits.id")

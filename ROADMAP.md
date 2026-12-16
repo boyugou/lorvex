@@ -650,9 +650,8 @@ person living with the app, and then a decision.
      a page's content, which VoiceOver then reads as tabs; toolbar
      `visibilityPriority` and `ToolbarOverflowMenu`, so a narrow window and
      Duo's vertical bar drop the less important items first.
-- Hand a task to the assistant (released in build 141). The Watch
-  still shows no hand-off marker.
-  The two sample replies in the preview data are English in every language.
+- Hand a task to the assistant (released in build 141). The two sample
+  replies in the preview data are English in every language.
   Task details now accept an optional instruction. Keep the row menu quick.
   Revisit that split if someone hands a task over from a row by mistake
   before they can specify the scope.

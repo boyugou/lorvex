@@ -35,7 +35,9 @@ struct LorvexWatchTaskLine: Equatable {
   ) -> LorvexWatchTaskLine? {
     if let time {
       return time.contains(nowMinutes)
-        ? LorvexWatchTaskLine(text: LorvexWatchCalmCopy.until(time.upperBound), tone: .running)
+        ? LorvexWatchTaskLine(
+          text: LorvexWatchCalmCopy.until(time.upperBound),
+          tone: task.delegation?.state == .assistant ? .plain : .running)
         : LorvexWatchTaskLine(text: lorvexClockTimeLabel(minutes: time.lowerBound), tone: .plain)
     }
     if let due = task.dueDate, let logicalDay,
@@ -46,6 +48,9 @@ struct LorvexWatchTaskLine: Equatable {
     if isBlocked {
       return LorvexWatchTaskLine(text: LorvexWatchCalmCopy.blocked, tone: .plain)
     }
+    // The hand-off caption already tells the person what needs attention.
+    // Keep time, overdue and blocked information, but avoid a second status.
+    if task.delegation != nil { return nil }
     if task.status == .inProgress {
       return LorvexWatchTaskLine(text: LorvexWatchCalmCopy.started, tone: .started)
     }

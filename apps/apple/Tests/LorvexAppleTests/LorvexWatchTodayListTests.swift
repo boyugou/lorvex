@@ -35,6 +35,36 @@ struct LorvexWatchTodayListTests {
     #expect(store.error == nil)
   }
 
+  @Test("A timed hand-off keeps its slot without becoming a personal ring, even when started")
+  func heldTaskDoesNotLead() async throws {
+    let now = Date(timeIntervalSince1970: 1_779_624_180)
+    let store = LorvexWatchStore(core: try await makeSeededInMemoryCore())
+    let minute = store.productMinutes(at: now)
+    var held = LorvexTask(
+      id: "held", title: "Proofread", notes: "", priority: .p1, status: .inProgress,
+      dueDate: nil, estimatedMinutes: nil, tags: [], delegation: .init(state: .assistant))
+    let returned = LorvexTask(
+      id: "returned", title: "Review", notes: "", priority: .p2, status: .open,
+      dueDate: nil, estimatedMinutes: nil, tags: [], delegation: .init(state: .returned))
+    store.savedTimes = [held.id: minute..<(minute + 25), returned.id: (minute + 30)..<(minute + 45)]
+    store.tasks = [held]
+    let reservation = LorvexWatchTaskLine.make(
+      task: held, time: store.savedTimes[held.id], nowMinutes: minute, logicalDay: nil)
+    #expect(reservation?.tone == .plain)
+    #expect(LorvexWatchTaskLine.make(
+      task: held, time: nil, nowMinutes: minute, logicalDay: nil) == nil)
+    #expect(store.lead(at: now) == nil)
+    #expect(store.runningTime(of: held, at: minute) == nil)
+    #expect(store.orderedTasks(at: minute).map(\.id) == ["held"])
+    store.tasks = [held, returned]
+    #expect(store.lead(at: now)?.id == returned.id)
+    #expect(store.orderedTasks(at: minute).map(\.id) == ["returned", "held"])
+    held.delegation = nil
+    store.tasks = [held, returned]
+    #expect(store.lead(at: now)?.id == held.id)
+    #expect(store.runningTime(of: held, at: minute) == store.savedTimes[held.id])
+  }
+
   @Test("snapshot backend keeps every actionable task in the phone's order")
   func snapshotBackendKeepsPhoneOrder() async throws {
     let snapshotURL = FileManager.default.temporaryDirectory

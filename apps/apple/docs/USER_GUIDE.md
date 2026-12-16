@@ -4326,10 +4326,15 @@ there.
 
 ### Watch App
 
-The `LorvexWatchApp` companion shows Today's list on Apple Watch, led by the
-task at its top with a ring while its saved time runs. The iPhone projects the
-bounded task, habit, briefing, and aggregate subset the Watch actually consumes
-into a versioned, workspace-fenced replica. WatchConnectivity carries that
+The Apple Watch app shows a progress ring while your scheduled task is
+under way. **With assistant** keeps its place in the schedule without taking
+over the ring. Tap that row to see its actions, including **Complete**.
+**Assistant replied** brings back the completion circle and swipe actions.
+Open the task on your iPhone or Mac to read the reply.
+
+The iPhone sends a limited set of tasks, habits and counts in a versioned
+replica tied to your workspace. It includes the hand-off state but leaves
+out your instructions, the reply and the daily briefing. WatchConnectivity carries that
 latest-state replica,
 and the Watch atomically stores it as `watch_replica_v1.json` in its own App
 Group container. The iPhone's fuller `widget_snapshot.json` remains local to

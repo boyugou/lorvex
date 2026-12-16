@@ -7,6 +7,35 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
     let id: LorvexTask.ID
     let title: String
     let listName: String?
+    let plannedDate: Date?
+    let plannedTime: Range<Int>?
+    let deadline: Date?
+
+    init(_ task: LorvexTask, listName: String?) {
+      id = task.id
+      title = task.title
+      self.listName = listName
+      plannedDate = task.plannedDate
+      plannedTime = task.plannedTime
+      deadline = task.dueDate
+    }
+
+    /// Keep the saved civil dates. The list can stay open past midnight.
+    func schedule(on day: String) -> String? {
+      var parts: [String] = []
+      let sharedDay = deadline == plannedDate
+      if let plannedDate {
+        let date = LorvexDayPhrase.phrase(for: plannedDate, logicalDay: day, position: sharedDay ? .inline : .leading)
+        parts.append(sharedDay ? LorvexTaskRowPlan.plannedAndDueLabel(date) : date)
+        if let plannedTime {
+          parts.append(lorvexClockRangeLabel(startMinutes: plannedTime.lowerBound, endMinutes: plannedTime.upperBound))
+        }
+      }
+      if let deadline, !sharedDay {
+        parts.append(LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: deadline, logicalDay: day, position: .inline)))
+      }
+      return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
   }
 
   public let id: LorvexTask.ID
@@ -23,7 +52,7 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
       let listID = task.listID ?? LorvexListNaming.inboxID
       let name = names[listID] ?? (listID == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
       if seen.insert(listID).inserted, let name { destinations.append(name) }
-      return Entry(id: task.id, title: task.title, listName: name)
+      return Entry(task, listName: name)
     }
     self.destinations = destinations
   }
@@ -41,7 +70,12 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
     return "\(Self.savedTasks) (\(entries.count.formatted()))"
   }
 
-  var detail: String? {
+  func detail(on day: String) -> String? {
+    guard entries.count == 1, let schedule = entries[0].schedule(on: day) else { return destinationLabel }
+    return [schedule, destinationLabel].compactMap { $0 }.joined(separator: " · ")
+  }
+
+  private var destinationLabel: String? {
     guard !destinations.isEmpty else { return nil }
     if destinations.count > 2 {
       return "\(MobileDestination.lists.title) (\(destinations.count.formatted()))"
@@ -53,22 +87,39 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
 
 struct MobileCapturedTasksView: View {
   let receipt: MobileCaptureReceipt
-  let open: (LorvexTask.ID) -> Void
+  let store: MobileStore
+
+  // Keep membership and order fixed, but reflect edits made after opening a row.
+  private func current(_ saved: MobileCaptureReceipt.Entry) -> MobileCaptureReceipt.Entry {
+    guard let task = store.resolveTask(saved.id) else { return saved }
+    let id = task.listID ?? LorvexListNaming.inboxID
+    let name = store.lists?.lists.first { $0.id == id }?.displayName
+      ?? (id == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
+    return .init(task, listName: name)
+  }
 
   var body: some View {
-    List(receipt.entries) { entry in
-      Button { open(entry.id) } label: {
+    List(receipt.entries) { saved in
+      let entry = current(saved)
+      Button { store.openTaskRouteOnCurrentStack(entry.id) } label: {
         HStack(spacing: LorvexDesign.Spacing.m) {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
             Text(userContent: entry.title)
               .font(LorvexDesign.Typography.primaryText)
+            if let schedule = entry.schedule(on: store.logicalTodayString) {
+              Text(verbatim: schedule)
+                .font(LorvexDesign.Typography.secondaryText)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
             if let name = entry.listName {
               Label { Text(userContent: name) } icon: { Image(systemName: "list.bullet") }
                 .font(LorvexDesign.Typography.secondaryText)
                 .foregroundStyle(.secondary)
             }
           }
-          Spacer()
+          Spacer(minLength: 0)
           Image(systemName: "chevron.forward")
             .font(LorvexDesign.Typography.secondaryText)
             .foregroundStyle(.tertiary)

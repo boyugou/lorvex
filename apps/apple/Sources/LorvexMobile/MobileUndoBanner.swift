@@ -121,6 +121,7 @@ extension EnvironmentValues {
 private struct MobileActionBannerOverlay: ViewModifier {
   @State private var scheduleHost: UUID?
   let receipt: MobileCaptureReceipt?
+  let day: @MainActor () -> String
   let open: (MobileCaptureReceipt) -> Void
   let dismissReceipt: (MobileCaptureReceipt) -> Void
   let offer: MobileUndoOffer?
@@ -155,7 +156,7 @@ private struct MobileActionBannerOverlay: ViewModifier {
           }
           if let receipt {
             MobileActionBanner(
-              message: receipt.title, detail: receipt.detail, buttonTitle: MobileCaptureReceipt.open,
+              message: receipt.title, detail: receipt.detail(on: day()), buttonTitle: MobileCaptureReceipt.open,
               identifier: "capture.receipt", action: { open(receipt) }, dismissReceipt: { dismissReceipt(receipt) })
               .transition(bannerTransition)
               // The receipt overlays a scrollable list. A downward swipe clears
@@ -191,11 +192,11 @@ private struct MobileActionBannerOverlay: ViewModifier {
 
 extension View {
   func lorvexMobileActionBanners(
-    receipt: MobileCaptureReceipt?, open: @escaping (MobileCaptureReceipt) -> Void,
+    receipt: MobileCaptureReceipt?, day: @escaping @MainActor () -> String, open: @escaping (MobileCaptureReceipt) -> Void,
     dismissReceipt: @escaping (MobileCaptureReceipt) -> Void, undoOffer: MobileUndoOffer?,
     undo: @escaping () -> Void, dismissUndo: @escaping () -> Void
   ) -> some View {
     modifier(MobileActionBannerOverlay(
-      receipt: receipt, open: open, dismissReceipt: dismissReceipt, offer: undoOffer, undo: undo, dismiss: dismissUndo))
+      receipt: receipt, day: day, open: open, dismissReceipt: dismissReceipt, offer: undoOffer, undo: undo, dismiss: dismissUndo))
   }
 }

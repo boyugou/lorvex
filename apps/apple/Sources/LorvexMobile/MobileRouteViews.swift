@@ -30,7 +30,7 @@ struct MobileStoreRouteView: View {
     Group {
       switch route {
       case .capturedTasks(let receipt):
-        MobileCapturedTasksView(receipt: receipt, open: store.openTaskRouteOnCurrentStack)
+        MobileCapturedTasksView(receipt: receipt, store: store)
           .belowTaskNavigationBar()
       case .task(let id):
         Group {

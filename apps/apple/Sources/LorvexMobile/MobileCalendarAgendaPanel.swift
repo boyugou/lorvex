@@ -25,6 +25,7 @@ struct MobileCalendarAgendaPanel: View {
 
   /// Every visible day, in order; the panel picks the ones it lists.
   let days: [MobileCalendarAgendaDay]
+  var searchQuery = ""
   /// The logical today as `yyyy-MM-dd`.
   let todayKey: String
   /// A day as `yyyy-MM-dd` listed even when it is free, like today: the day
@@ -134,7 +135,7 @@ struct MobileCalendarAgendaPanel: View {
       selectDay?(day.date)
       editEvent(event)
     } label: {
-      MobileCalendarAgendaRow(event: event, dayKey: dayKey, isPast: isPast)
+      MobileCalendarAgendaRow(event: event, dayKey: dayKey, isPast: isPast, searchQuery: searchQuery)
     }
     .buttonStyle(.plain)
     .lorvexRowHoverEffect()

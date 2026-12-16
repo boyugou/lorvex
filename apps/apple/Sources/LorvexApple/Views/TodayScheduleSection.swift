@@ -177,9 +177,11 @@ struct TodayEventRow: View {
   var isSelected = false
   /// The row's accessibility identifier; Today's schedule row by default.
   var identifier: String?
+  var searchQuery = ""
   var open: () -> Void = {}
 
   var body: some View {
+    let match = event.searchExcerpt(for: searchQuery)
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
       Capsule()
         .fill(LorvexDesign.Palette.eventTint(event.color))
@@ -188,7 +190,7 @@ struct TodayEventRow: View {
         .frame(width: 24, height: 24)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(userContent: event.title)
+        Text(userContent: event.title, matching: searchQuery)
           .font(LorvexDesign.Typography.primaryText)
           .foregroundStyle(isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
           .lineLimit(2)
@@ -202,11 +204,12 @@ struct TodayEventRow: View {
             !location.isEmpty
           {
             Text("·").foregroundStyle(.tertiary)
-            Text(location).lineLimit(1)
+            Text(userContent: location, matching: searchQuery).lineLimit(1)
           }
         }
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(.secondary)
+        if let match { LorvexSearchExcerptLine(match: match) }
       }
       Spacer(minLength: LorvexDesign.Spacing.s)
     }
@@ -224,7 +227,9 @@ struct TodayEventRow: View {
     .workspaceTaskRowFocusTarget(event.id)
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text(verbatim: calendarEventAccessibilityLabel(event)), isEnabled: !event.allDay)
+    .accessibilityLabel(
+      Text(verbatim: calendarEventAccessibilityLabel(event) + (match.map { ", " + $0.text } ?? "")),
+      isEnabled: !event.allDay)
     .accessibilityAddTraits(.isButton)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .accessibilityAction(.default, open)

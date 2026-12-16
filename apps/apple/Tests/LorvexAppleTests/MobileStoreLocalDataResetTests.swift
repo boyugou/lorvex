@@ -57,6 +57,14 @@ struct MobileStoreLocalDataResetTests {
 
     let store = try await makeStore(defaults: defaults, mode: .live)
 
+    store.selectedTab = .tasks
+    store.tasksRoutePath = [.workspace(.memory)]
+    store.routePath = [.workspace(.settings)]
+    store.calendarRoutePath = [.task("calendar-task")]
+    store.reviewRoutePath = [.task("review-task")]
+    store.captureDraft = MobileCaptureDraft(title: "Unfinished")
+    store.memoryContentDraft = "Draft"
+
     let failure = await MobileStore.$localDataResetDependencies.withValue(
       .init(databaseURL: url)
     ) {
@@ -64,6 +72,11 @@ struct MobileStoreLocalDataResetTests {
     }
 
     #expect(failure == nil, "the erase reports success")
+    #expect(store.selectedTab == .today)
+    #expect(store.routePath.isEmpty && store.tasksRoutePath.isEmpty)
+    #expect(store.calendarRoutePath.isEmpty && store.reviewRoutePath.isEmpty)
+    #expect(!store.captureDraft.hasContent)
+    #expect(store.memoryContentDraft.isEmpty)
     #expect(!preferences.setupCompleted, "the device returns to a pre-setup state")
     #expect(preferences.cloudSyncMode == .off, "sync is durably off after an erase")
     #expect(
@@ -108,6 +121,8 @@ struct MobileStoreLocalDataResetTests {
     MobileSetupPreferences(defaults: defaults).complete()
 
     let store = try await makeStore(defaults: defaults, mode: .live)
+    store.tasksRoutePath = [.workspace(.memory)]
+    store.captureDraft = MobileCaptureDraft(title: "Unfinished")
     // A path whose parent directory can never exist: the reset cannot take its
     // storage lock there, so the cutover throws and the pre-erase state must
     // come back rather than the store reporting a wipe that never happened.
@@ -120,6 +135,8 @@ struct MobileStoreLocalDataResetTests {
     }
 
     #expect(failure != nil, "a failed erase reports it rather than claiming success")
+    #expect(store.tasksRoutePath == [.workspace(.memory)])
+    #expect(store.captureDraft.title == "Unfinished")
     #expect(store.cloudSyncMode == .live, "the runtime sync mode is restored")
     #expect(
       MobileSetupPreferences(defaults: defaults).setupCompleted,

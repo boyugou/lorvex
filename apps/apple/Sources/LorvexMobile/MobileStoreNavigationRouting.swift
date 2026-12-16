@@ -78,17 +78,17 @@ extension MobileStore {
     }
   }
 
-  /// Lands on `target`: selects its tab and replaces every tab's stack, the
-  /// selected tab's with the target's screens and the others with their roots,
-  /// so a jump (deep link, Handoff, intent) never surfaces a stale pushed
-  /// screen. A task or habit on the path also becomes the selection, which a
-  /// regular-width workspace shows in its detail pane.
+  /// A link owns its destination stack, including a jump to that tab's root.
+  /// Keep other tabs where the user left them. The open list also determines
+  /// where Capture will save a task when they return.
   public func openNavigationTarget(_ target: MobileNavigationTarget) {
     selectedTab = target.selectedTab
-    routePath = target.selectedTab == .today ? target.path : []
-    calendarRoutePath = target.selectedTab == .calendar ? target.path : []
-    tasksRoutePath = target.selectedTab == .tasks ? target.path : []
-    reviewRoutePath = target.selectedTab == .review ? target.path : []
+    switch target.selectedTab {
+    case .today: routePath = target.path
+    case .tasks: tasksRoutePath = target.path
+    case .calendar: calendarRoutePath = target.path
+    case .review: reviewRoutePath = target.path
+    }
     for route in target.path {
       switch route {
       case .task(let id): selectedTaskID = id
@@ -111,20 +111,9 @@ extension MobileStore {
     case .review:
       openPrimaryShortcutTab(.review)
     case .habits, .memory:
-      openSecondaryWorkspace(destination, hostTab: .tasks)
+      openNavigationTarget(.init(selectedTab: .tasks, path: [.workspace(destination)]))
     case .settings:
-      openSecondaryWorkspace(destination, hostTab: .today)
-    }
-  }
-
-  private func openSecondaryWorkspace(_ destination: MobileDestination, hostTab: MobileTab) {
-    openPrimaryShortcutTab(hostTab)
-    let route = MobileRoute.workspace(destination)
-    switch hostTab {
-    case .today: routePath = [route]
-    case .tasks: tasksRoutePath = [route]
-    case .calendar: calendarRoutePath = [route]
-    case .review: reviewRoutePath = [route]
+      openNavigationTarget(.init(selectedTab: .today, path: [.workspace(destination)]))
     }
   }
 

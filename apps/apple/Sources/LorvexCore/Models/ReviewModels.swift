@@ -51,6 +51,14 @@ extension WeeklyReviewSnapshot {
   /// leaves out of ``completedThisWeek``.
   public var hiddenCompletedCount: Int { max(0, completedThisWeek - topCompleted.count) }
 
+  /// A historical week and a week straddling New Year need their years
+  /// even when the page is opened directly from a journal link.
+  public func journalRangeLabel(today: String, locale: Locale = .autoupdatingCurrent) -> String {
+    let thisYear = today.prefix(4)
+    let showsYear = windowTitle.components(separatedBy: " - ").contains { $0.prefix(4) != thisYear }
+    return windowRangeLabel(locale: locale, includesYear: showsYear)
+  }
+
   /// The window as a localized month-and-day range for a page's date line
   /// ("September 22 – 28", "September 29 – October 5"), read from the
   /// `"YYYY-MM-DD - YYYY-MM-DD"` form the core writes into `windowTitle`.
@@ -224,6 +232,7 @@ public struct ReviewTaskSummary: Identifiable, Equatable, Sendable {
   public var dueDate: String?
   /// The day the task is planned for as `YYYY-MM-DD`, when it has one.
   public var plannedDate: String?
+  public var handoff: LorvexTaskDelegationMarker?
   /// Existing time on a task being reconsidered in Today's planner.
   public var plannedTime: Range<Int>?
   public var estimatedMinutes: Int?
@@ -244,6 +253,7 @@ public struct ReviewTaskSummary: Identifiable, Equatable, Sendable {
 
 extension ReviewTaskSummary {
   public func canMoveToTomorrow(_ day: String) -> Bool {
+    guard handoff != .withAssistant else { return false }
     guard let plannedDate else { return true }
     return plannedDate < day
   }

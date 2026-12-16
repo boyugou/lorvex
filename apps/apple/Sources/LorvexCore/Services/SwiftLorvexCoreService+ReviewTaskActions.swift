@@ -110,6 +110,15 @@ extension SwiftLorvexCoreService {
     return try arrangeTasks(tasks, on: day, destination: .day(tomorrow), fromToday: true)
   }
 
+  /// A handoff or a reply may have arrived since the weekly prompt appeared.
+  public func parkReviewTaskInSomeday(id: LorvexTask.ID) async throws -> LorvexTask? {
+    try withWrite { db, hlc, deviceId in
+      guard try TaskDelegationRepo.delegation(db, taskId: id, assignee: TaskDelegationAssignee.assistant) == nil
+      else { return nil }
+      return try self.markTaskSomedayInTx(db, hlc: hlc, deviceId: deviceId, id: id)
+    }
+  }
+
   private func arrangeTasks(_ tasks: [ReviewTaskSummary], on day: String, destination: ReviewTaskDestination,
     fromToday: Bool) throws -> [ReviewTaskChange] {
     let source = try LorvexDate.parse(day).get()
@@ -126,10 +135,11 @@ extension SwiftLorvexCoreService {
           row.scheduling.plannedDate?.asString == task.plannedDate
         else { continue }
         let before = try ReviewTaskChange.State(row)
-        guard before.status.isActionable else { continue }
+        guard before.status.isActionable,
+          try TaskDelegationRepo.delegation(db, taskId: task.id, assignee: TaskDelegationAssignee.assistant)?.state != .assistant
+        else { continue }
         if fromToday {
           guard todayIDs.contains(task.id), before.status.rawValue == task.status, before.status != .inProgress,
-            try TaskDelegationRepo.delegation(db, taskId: task.id, assignee: TaskDelegationAssignee.assistant)?.state != .assistant,
             row.scheduling.plannedDate != source || row.scheduling.plannedTime == nil,
             row.scheduling.dueDate.map({ $0 > source }) ?? true,
             let estimate = task.estimatedMinutes, estimate > 0, row.scheduling.estimatedMinutes == Int64(estimate)
@@ -195,7 +205,9 @@ extension SwiftLorvexCoreService {
         let expected = undo ? change.after : change.before
         let target = undo ? change.before : change.after
         guard let row = try TaskRepo.Read.getTask(db, taskId: id), row.lifecycle.archivedAt == nil,
-          try ReviewTaskChange.State(row) == expected else { continue }
+          try ReviewTaskChange.State(row) == expected,
+          try TaskDelegationRepo.delegation(db, taskId: change.id, assignee: TaskDelegationAssignee.assistant)?.state != .assistant
+        else { continue }
         _ = try self.applyLifecycleTransition(db, hlc: hlc, deviceId: deviceId, id: change.id,
           operation: undo ? "undo_review_plan" : "redo_review_plan") { db, hlc, deviceId in
           let now = SyncTimestampFormat.syncTimestampNow()

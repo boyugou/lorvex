@@ -28,6 +28,11 @@ verification and treat credible data loss, crashes and access barriers urgently.
   reopens a saved task to fix another field or to verify a reminder after
   changing a suggested start time. Use a [concrete example](https://github.com/boyugou/lorvex/issues/136#issuecomment-7757673819)
   to choose the next change. Avoid more styling of this flow without one.
+- **Evening review.** The daily planner and weekly journal now distinguish
+  a task held by the assistant from a reply that needs reading. Keep the
+  handoff and undo tests. Next, check in daily use whether someone has to
+  reopen a task to tell what changed after planning tomorrow. Wait for a
+  concrete missed decision or layout regression before revisiting the header.
 - **All Tasks scrolling** ([#235](https://github.com/boyugou/lorvex/issues/235#issuecomment-7755772701)).
   Position jumps have regression coverage. The December 15 comparison
   showed mixed results. Keep the tests. Defer more tuning until a visible

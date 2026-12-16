@@ -290,12 +290,32 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  /// Read ownership in the same snapshot as the tasks. Only the marker
+  /// belongs in Review, never the request or the assistant's reply.
+  private static func markHandoffs(_ db: Database) throws -> (ReviewTaskSummary) -> ReviewTaskSummary {
+    let markers = try TaskDelegationRepo.delegations(db, assignee: TaskDelegationAssignee.assistant)
+      .mapValues { $0.state == .assistant ? LorvexTaskDelegationMarker.withAssistant : .assistantReplied }
+    return { task in
+      var summary = task
+      summary.handoff = markers[task.id]
+      return summary
+    }
+  }
+
+  private static func reviewWithHandoffs(_ snapshot: WeeklyReview.Snapshot, db: Database) throws -> WeeklyReviewSnapshot {
+    var review = SwiftLorvexReviewDeserializers.weeklyReview(snapshot)
+    let mark = try markHandoffs(db)
+    review.frequentlyDeferred = review.frequentlyDeferred.map(mark)
+    review.overdueTasks = review.overdueTasks.map(mark)
+    return review
+  }
+
   // MARK: - Weekly review
 
   public func loadWeeklyReview() async throws -> WeeklyReviewSnapshot {
     try read { db in
       let snapshot = try WeeklyReview.loadWeeklyReviewSnapshot(db, limits: Self.snapshotLimits)
-      return SwiftLorvexReviewDeserializers.weeklyReview(snapshot)
+      return try Self.reviewWithHandoffs(snapshot, db: db)
     }
   }
 
@@ -309,7 +329,7 @@ extension SwiftLorvexCoreService {
     return try read { db in
       let snapshot = try WeeklyReview.loadWeeklyReviewSnapshot(
         db, limits: Self.snapshotLimits, endingOn: anchor)
-      return SwiftLorvexReviewDeserializers.weeklyReview(snapshot)
+      return try Self.reviewWithHandoffs(snapshot, db: db)
     }
   }
 
@@ -363,14 +383,15 @@ extension SwiftLorvexCoreService {
     return try read { db in
       let summary = try DayReview.loadDaySummary(
         db, date: anchor, completedLimit: limit, dueOpenLimit: Self.dayDueOpenLimit)
+      let mark = try Self.markHandoffs(db)
       return DayReviewSummary(
         date: summary.date,
         completedCount: Int(summary.completedCount),
         topCompleted: summary.topCompleted.map(SwiftLorvexReviewDeserializers.taskSummary),
         createdCount: Int(summary.createdCount),
         dueOpenCount: Int(summary.dueOpenCount),
-        dueOpenTasks: summary.dueOpenTasks.map(SwiftLorvexReviewDeserializers.taskSummary),
-        unfinishedTasks: summary.unfinishedTasks.map(SwiftLorvexReviewDeserializers.taskSummary),
+        dueOpenTasks: summary.dueOpenTasks.map { mark(SwiftLorvexReviewDeserializers.taskSummary($0)) },
+        unfinishedTasks: summary.unfinishedTasks.map { mark(SwiftLorvexReviewDeserializers.taskSummary($0)) },
         habitsCompleted: Int(summary.habitsCompleted),
         habitsTotal: Int(summary.habitsTotal),
         eventCount: Int(summary.eventCount))

@@ -31,10 +31,11 @@ struct DailyReviewForm: View {
       let tomorrowWithPlans = tomorrowPreview
       // The writing column must have its final position before any of the
       // independent agenda or habit reads return.
-      let wide = geometry.size.width >= 860 && dynamicTypeSize < .xxLarge
+      let page = ReviewPageLayout(width: geometry.size.width, typeSize: dynamicTypeSize)
+      let wide = page.wide
       // The scroll bar can appear while writing. Let it use the trailing
       // page margin, without taking a line fragment away from the editor.
-      let pageWidth = max(0, min(wide ? 1020 : 660, geometry.size.width - 2 * LorvexDesign.Spacing.xl))
+      let pageWidth = page.width
       let margin = max(0, (geometry.size.width - pageWidth) / 2)
       let hasContext = wide || !habits.isEmpty || !dayEvents.isEmpty || tomorrowWithPlans != nil
       let layout = wide
@@ -68,7 +69,7 @@ struct DailyReviewForm: View {
                   agenda(day, label: Copy.tomorrowLabel, identifier: "reviews.daily.tomorrow")
                 }
               }
-              .frame(width: wide ? min(338, geometry.size.width * 0.31) : nil, alignment: .leading)
+              .frame(width: page.contextWidth, alignment: .leading)
               .frame(maxWidth: wide ? nil : .infinity, alignment: .leading)
             }
           }
@@ -100,12 +101,7 @@ struct DailyReviewForm: View {
       }
     }
     .onChange(of: tomorrowKey) { planningTomorrow = false }
-    .background(alignment: .top) {
-      LinearGradient(colors: [LorvexDesign.Palette.Destination.review.opacity(0.065), .clear],
-        startPoint: .top, endPoint: .bottom)
-        .frame(height: 250).ignoresSafeArea(edges: .top)
-    }
-    .background(.background)
+    .reviewPaper()
     .onChange(of: focusedField != nil) { _, focused in onEditorFocusChange(focused) }
     .task(id: store.dayReviewReadKey) {
       if let loaded = await store.loadReviewHabits(date: date), !Task.isCancelled { habits = loaded }
@@ -158,37 +154,17 @@ struct DailyReviewForm: View {
   }
 
   private var header: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      dateHeading
-        .fixedSize(horizontal: false, vertical: true)
-        .layoutPriority(1)
-      Color.clear.frame(maxWidth: .infinity)
-        .overlay { LorvexDayLandscape.night }
-    }
-    .fixedSize(horizontal: false, vertical: true)
-  }
-
-  private var dateHeading: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+    ReviewHeading(date: TodayCalmCopy.dateLine(logicalDay: date), identifier: "reviews.daily.date") {
       if let returnToWeek, let review = store.weeklyReview {
         Button(action: returnToWeek) {
-          Label(review.windowRangeLabel(), systemImage: "chevron.backward")
+          Label(review.journalRangeLabel(today: store.logicalTodayDateString), systemImage: "chevron.backward")
         }
         .buttonStyle(.link)
         .keyboardShortcut("[", modifiers: .command)
         .accessibilityIdentifier("reviews.daily.backToWeek")
       } else {
-        Label {
-          Text(String(localized: SidebarSelection.reviews.macOSLocalizedTitle))
-        } icon: {
-          Image(systemName: "book.pages").foregroundStyle(LorvexDesign.Palette.Destination.review)
-        }
-        .font(LorvexDesign.Typography.primaryEmphasis)
-        .foregroundStyle(.secondary)
+        ReviewHeadingLabel(String(localized: SidebarSelection.reviews.macOSLocalizedTitle))
       }
-      Text(TodayCalmCopy.dateLine(logicalDay: date), serifVoice: .pageSentence)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("reviews.daily.date")
     }
   }
 
@@ -211,6 +187,7 @@ struct DailyReviewForm: View {
   private var stillOpen: some View {
     if let summary = evidence, !summary.unfinishedTasks.isEmpty {
       LorvexReviewTaskList(
+        handoffLabel: TaskDisplayText.delegation,
         label: Copy.stillOpenLabel, tasks: summary.unfinishedTasks,
         hiddenCount: 0, previewLimit: 5,
         moreLine: Copy.moreCount, identifier: "reviews.daily.stillOpen",

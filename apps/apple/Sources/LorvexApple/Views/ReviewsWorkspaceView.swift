@@ -36,12 +36,8 @@ struct ReviewsWorkspaceView: View {
           // Keep the originating week mounted during a visit so its scroll
           // position, filter, and expanded task lists survive the round trip.
           if mode == .weekly || hasWeekOrigin {
-            VStack(spacing: 0) {
-              ReviewsWorkspaceHeader()
-              Divider()
-              WeeklyReviewPage(store: store) { day in
-                weekVisit = WeekVisit(day: day, week: weekEnding)
-              }
+            WeeklyReviewPage(store: store) { day in
+              weekVisit = WeekVisit(day: day, week: weekEnding)
             }
             .opacity(mode == .weekly ? 1 : 0)
             .accessibilityHidden(mode != .weekly)

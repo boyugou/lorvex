@@ -20,6 +20,15 @@ final class WeeklyReviewWindowLabelTests: XCTestCase {
     XCTAssertFalse(label.contains("2026"), label)
   }
 
+  func testJournalOrientsTheReaderAcrossYears() {
+    let week = snapshot(windowTitle: "2026-09-22 - 2026-09-28")
+    XCTAssertFalse(week.journalRangeLabel(today: "2026-12-01", locale: english).contains("2026"))
+    XCTAssertTrue(week.journalRangeLabel(today: "2027-01-02", locale: english).contains("2026"))
+    let range = snapshot(windowTitle: "2026-12-28 - 2027-01-03")
+      .journalRangeLabel(today: "2027-01-03", locale: english)
+    XCTAssertTrue(range.contains("2026") && range.contains("2027"), range)
+  }
+
   func testWindowCarriesItsYearWhenAsked() {
     let label = snapshot(windowTitle: "2026-09-22 - 2026-09-28").windowRangeLabel(
       locale: english, includesYear: true)

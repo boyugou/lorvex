@@ -364,7 +364,7 @@ extension MobileStore {
   @discardableResult
   func mutateTaskReturningTask(
     id taskID: LorvexTask.ID? = nil,
-    _ operation: () async throws -> LorvexTask
+    _ operation: () async throws -> LorvexTask?
   ) async -> Bool {
     guard beginTaskMutation(id: taskID) else { return false }
     var isEnded = false
@@ -377,7 +377,7 @@ extension MobileStore {
     let namedIDs = stableUniqueTaskIDs([taskID, selectedTaskID].compactMap { $0 })
     let placementsBefore = taskPlacements(of: namedIDs)
     do {
-      let updated = try await operation()
+      guard let updated = try await operation() else { return false }
       // The write is committed. A reload that fails must not report it as
       // failed: the caller would offer the change again and apply it twice.
       if let loaded = try? await core.loadToday() { await adoptToday(loaded) }

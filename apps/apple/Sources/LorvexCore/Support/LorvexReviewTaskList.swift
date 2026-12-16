@@ -68,6 +68,7 @@ public struct LorvexReviewTaskList: View {
   }
 
   private let label: String
+  private let handoffLabel: (LorvexTaskDelegationMarker) -> String
   private let tasks: [ReviewTaskSummary]
   private let previewLimit: Int?
   private let hiddenCount: Int
@@ -90,6 +91,7 @@ public struct LorvexReviewTaskList: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   public init(
+    handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
     label: String,
     tasks: [ReviewTaskSummary],
     hiddenCount: Int,
@@ -108,6 +110,7 @@ public struct LorvexReviewTaskList: View {
     self.moreLine = moreLine
     self.identifier = identifier
     self.detail = detail
+    self.handoffLabel = handoffLabel
     self.completion = completion
     self.deferral = deferral
     self.openTask = openTask
@@ -203,7 +206,9 @@ public struct LorvexReviewTaskList: View {
   }
 
   private func row(_ task: ReviewTaskSummary) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+    let completion = task.handoff == .withAssistant ? nil : self.completion
+    let deferral = task.handoff == .withAssistant ? nil : self.deferral
+    return HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
       if let completion {
         circle(task, completion: completion)
       }
@@ -347,15 +352,18 @@ public struct LorvexReviewTaskList: View {
   @ViewBuilder
   private func taskLabel(_ task: ReviewTaskSummary) -> some View {
     let fact = detail(task)
-    if dynamicTypeSize.isAccessibilitySize {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+      if dynamicTypeSize.isAccessibilitySize {
         title(task)
         if let fact { factText(fact) }
+      } else {
+        titleLine(task, fact: fact)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-    } else {
-      titleLine(task, fact: fact)
+      if let marker = task.handoff {
+        ScheduleHandoff(marker: marker, label: handoffLabel).caption
+      }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   /// The title with its fact, if any, at the trailing end of the line. On

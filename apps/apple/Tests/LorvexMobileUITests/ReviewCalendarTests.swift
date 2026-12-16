@@ -21,6 +21,8 @@ final class ReviewCalendarTests: XCTestCase {
     let todayEvent = event("Team standup", in: app)
     XCTAssertTrue(calendar.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertFalse(todayEvent.exists)
+    XCTAssertGreaterThanOrEqual(calendar.frame.height, 44)
+    XCTAssertTrue(calendar.label.contains("Calendar"))
     calendar.tap()
     XCTAssertTrue(todayEvent.waitForExistence(timeout: 5), app.debugDescription)
     XCTAssertGreaterThanOrEqual(todayEvent.frame.height, 44)

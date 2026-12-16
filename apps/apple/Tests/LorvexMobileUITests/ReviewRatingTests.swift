@@ -54,6 +54,9 @@ final class ReviewRatingTests: XCTestCase {
     XCTAssertTrue(editedNote.contains("Leave room for a walk."))
     let saved = app.descendants(matching: .any).matching(identifier: "review.daily.saved").firstMatch
     XCTAssertTrue(saved.waitForExistence(timeout: 8))
+    XCTAssertEqual(saved.label, "Saved")
+    let standardHeight = saved.frame.height
+    XCTAssertGreaterThan(standardHeight, 0)
     XCTAssertTrue(app.keyboards.firstMatch.exists)
     XCTAssertEqual(note.frame.minY, beforeSave, accuracy: 1)
     launchReview(app)
@@ -88,6 +91,9 @@ final class ReviewRatingTests: XCTestCase {
     launchReview(app)
     expectRating("Great", in: mood)
     expectRating("Select", in: energy)
+    XCTAssertTrue(saved.waitForExistence(timeout: 8))
+    XCTAssertGreaterThan(saved.frame.height, standardHeight)
+    XCTAssertLessThanOrEqual(saved.frame.maxY, note.frame.minY)
     XCTAssertGreaterThanOrEqual(energy.frame.minY, mood.frame.maxY)
     for _ in 0..<4 where !energy.isHittable { app.swipeUp() }
     capture(app, "Two controls at accessibility text size")

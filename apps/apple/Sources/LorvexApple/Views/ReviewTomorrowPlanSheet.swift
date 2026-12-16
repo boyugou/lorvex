@@ -80,8 +80,8 @@ struct ReviewTomorrowPlanSheet: View {
                 HStack(alignment: .firstTextBaseline) {
                   VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
                     Text(userContent: task.title).fixedSize(horizontal: false, vertical: true)
-                    if let deadline = task.reviewDeadline(relativeTo: today) {
-                      Text(deadline).font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
+                    if let detail = task.planningDetail(relativeTo: today) {
+                      Text(detail).font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
                     }
                   }
                   Spacer(minLength: 8)
@@ -239,5 +239,35 @@ struct ReviewTomorrowPlanSheet: View {
       Text(value).monospacedDigit().foregroundStyle(.secondary)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// Today can open the same picker from the workload forecast or a suggestion.
+/// Keep the agenda and its loading state local to each presentation.
+struct TodayTomorrowPlanSheet: View {
+  let store: AppStore
+  let dayKey: String
+  let tasks: [ReviewTaskSummary]
+  var todayRemaining: Int?
+  let suggestedIDs: Set<String>
+  let move: ReviewTomorrowSubmission.Move
+  @State private var tomorrowAgenda: LorvexAgendaDay?
+  @State private var loadingAgenda = true
+
+  var body: some View {
+    ReviewTomorrowPlanSheet(dayKey: dayKey, tasks: tasks,
+      agenda: tomorrowAgenda?.key == dayKey ? tomorrowAgenda : nil, loading: loadingAgenda,
+      workday: store.workdayWindow, todayRemaining: todayRemaining, suggestedIDs: suggestedIDs,
+      retry: loadOverflowAgenda, move: move)
+      .task(id: store.dayReviewReadKey) { await loadOverflowAgenda() }
+  }
+
+  private func loadOverflowAgenda() async {
+    loadingAgenda = true
+    await store.loadWorkdayWindow()
+    let day = await store.loadTomorrowAgenda()
+    guard !Task.isCancelled else { return }
+    tomorrowAgenda = day
+    loadingAgenda = false
   }
 }

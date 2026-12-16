@@ -251,13 +251,6 @@ enum MobileTodayCalmCopy {
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 
-  static func moveUnscheduledLabel(_ count: Int) -> String {
-    String(
-      localized: "today.suggestion.move_unscheduled.help",
-      defaultValue: "Move the \(count) tasks that don’t fit today to tomorrow",
-      table: "Localizable", bundle: MobileL10n.bundle)
-  }
-
   static var wontFit: String {
     String(
       localized: "today.schedule.wont_fit", defaultValue: "Won’t fit", table: "Localizable",

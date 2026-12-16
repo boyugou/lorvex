@@ -3410,9 +3410,14 @@ Today's schedule.
 
 **Use These Times** applies the preview. **Dismiss** discards the suggested
 times. If some tasks don't fit, expand **Won’t fit** on iPhone or iPad to see
-them. Moving those tasks to tomorrow is a separate action. It takes effect
-immediately, even if you dismiss the remaining suggestions. Tasks you have
-already rescheduled keep their new dates and times.
+them. Choose **Plan Tomorrow** to check tomorrow's schedule and select what
+to move. Tasks due today or earlier, tasks in progress and tasks with a set
+time start unchecked. Cancel to leave everything as it was.
+
+Once you confirm, only the selected tasks move. The rest keep their times,
+even if you then use the suggested times for other tasks. Dismissing the
+remaining suggestions doesn't undo the move. To reverse it, tap **Undo** on
+iPhone or iPad, or press ⌘Z on Mac.
 
 **Clear Times** removes the day's times and leaves the tasks on Today.
 On iPhone, close the preview to find this command in the Schedule menu.

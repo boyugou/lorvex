@@ -377,14 +377,6 @@ enum TodayCalmCopy {
   }
 
   /// The time column of a task the suggestion could not place.
-  /// The tooltip of the suggestion's Move to Tomorrow button.
-  static func moveUnscheduledHelp(_ count: Int) -> String {
-    String(
-      localized: "today.suggestion.move_unscheduled.help",
-      defaultValue: "Move the \(count) tasks that don’t fit today to tomorrow",
-      table: "Localizable", bundle: LorvexL10n.bundle)
-  }
-
   static var wontFit: String {
     String(
       localized: "today.schedule.wont_fit", defaultValue: "Won’t fit", table: "Localizable",

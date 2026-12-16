@@ -6,8 +6,8 @@ import SwiftUI
 /// the suggestion worked around interleave by start. A task leads with a
 /// dashed circle in the accent color: its time is suggested, not saved, so
 /// there is nothing to complete yet. An event leads with a thin bar in its
-/// calendar's color, found among `dayRows`, the day's timeline. The tasks the
-/// suggestion could not place follow, unless the caller omits `wontFitLabel` to group them separately.
+/// calendar's color, found among `dayRows`, the day's timeline. Expand the remainder to see
+/// tasks without a slot, with the estimate in place of the start time.
 ///
 /// The caller supplies every word, so each app keeps its own string table:
 /// `busyLabel` names an event the suggestion may only describe as busy time,
@@ -16,7 +16,7 @@ import SwiftUI
 public struct LorvexProposedScheduleRows: View {
   public var proposal: DayTimesProposal
   public var dayRows: [LorvexTodayTimelineItem]
-  public var wontFitLabel: String?
+  public var showsRemainder: Bool
   public var busyLabel: String
   private let handoffLabel: (LorvexTaskDelegationMarker) -> String
   private let expandedPreview: Bool
@@ -25,7 +25,7 @@ public struct LorvexProposedScheduleRows: View {
   public init(
     proposal: DayTimesProposal,
     dayRows: [LorvexTodayTimelineItem],
-    wontFitLabel: String?,
+    showsRemainder: Bool,
     busyLabel: String,
     handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
     expandedPreview: Bool = false,
@@ -33,7 +33,7 @@ public struct LorvexProposedScheduleRows: View {
   ) {
     self.proposal = proposal
     self.dayRows = dayRows
-    self.wontFitLabel = wontFitLabel
+    self.showsRemainder = showsRemainder
     self.busyLabel = busyLabel
     self.handoffLabel = handoffLabel
     self.expandedPreview = expandedPreview
@@ -61,6 +61,18 @@ public struct LorvexProposedScheduleRows: View {
   }
 
   public var body: some View {
+    if showsRemainder {
+      ForEach(proposal.unscheduled) { task in
+        LorvexTimelineRow(
+          time: task.estimatedMinutes.map(durationLabel) ?? "", title: task.title, duration: nil,
+          isCurrent: false, isQuiet: false, handoff: ScheduleHandoff(task: task, label: handoffLabel)
+        ) {
+          Image(systemName: "circle.dashed")
+            .foregroundStyle(.tertiary)
+        }
+        .accessibilityIdentifier("today.suggestion.wontFit")
+      }
+    }
     ForEach(Self.rows(of: proposal)) { row in
       switch row {
       case .task(let placement):
@@ -94,19 +106,7 @@ public struct LorvexProposedScheduleRows: View {
         }
       }
     }
-    if let wontFitLabel {
-      ForEach(proposal.unscheduled) { task in
-        LorvexTimelineRow(
-          time: wontFitLabel, title: task.title,
-          duration: task.estimatedMinutes.flatMap { $0 > 0 ? durationLabel($0) : nil },
-          isCurrent: false, isQuiet: false, handoff: ScheduleHandoff(task: task, label: handoffLabel)
-        ) {
-          Image(systemName: "circle.dashed")
-            .foregroundStyle(.tertiary)
-        }
-        .accessibilityIdentifier("today.suggestion.wontFit")
-      }
-    }
+
   }
 
   // The helpers below are pure, so they carry no main-actor isolation and

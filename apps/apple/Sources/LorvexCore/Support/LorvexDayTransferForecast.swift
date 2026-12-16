@@ -1,13 +1,52 @@
 import SwiftUI
 
+private extension ReviewTaskSummary {
+  init(planning task: LorvexTask) {
+    self.init(id: task.id, title: task.title, status: task.status.rawValue,
+      deferCount: task.deferCount, dueDate: task.dueDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
+      plannedDate: task.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
+      estimatedMinutes: task.estimatedMinutes)
+    plannedTime = task.plannedTime
+  }
+}
+
+extension ReviewTaskSummary {
+  public func planningDetail(relativeTo today: String) -> String? {
+    let active = status == LorvexTask.Status.inProgress.rawValue ? LorvexTask.Status.inProgress.localizedName : nil
+    let time = plannedDate == today ? plannedTime.map {
+      lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound)
+    } : nil
+    let facts = [reviewDeadline(relativeTo: today), active, time].compactMap { $0 }
+    return facts.isEmpty ? nil : facts.joined(separator: " · ")
+  }
+}
+
 extension LorvexCalmToday.Overbooked {
   public var planningRows: [ReviewTaskSummary] {
-    (candidates + alternatives).map { task in
-      ReviewTaskSummary(id: task.id, title: task.title, status: task.status.rawValue,
-        deferCount: task.deferCount, dueDate: task.dueDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
-        plannedDate: task.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
-        estimatedMinutes: task.estimatedMinutes)
-    }
+    (candidates + alternatives).map(ReviewTaskSummary.init(planning:))
+  }
+}
+
+extension DayTimesProposal {
+  public var tomorrowKey: String? { LorvexDateFormatters.ymdUTCAddingDays(date, days: 1) }
+
+  public var remainderRows: [ReviewTaskSummary] {
+    unscheduled.map(ReviewTaskSummary.init(planning:))
+  }
+
+  /// ReviewTomorrowSelection also excludes deadlines before the destination.
+  /// Pausing work or giving up a specific time needs an explicit choice.
+  public var suggestedMoveIDs: Set<String> {
+    Set(unscheduled.filter {
+      $0.status != .inProgress && $0.plannedTime == nil && $0.delegation?.state != .assistant
+    }.map(\.id))
+  }
+
+  public func selectingRemainder(_ ids: Set<String>) -> Self? {
+    var subset = self
+    subset.placements = []
+    subset.unscheduled.removeAll { !ids.contains($0.id) }
+    return subset.unscheduled.isEmpty ? nil : subset
   }
 }
 

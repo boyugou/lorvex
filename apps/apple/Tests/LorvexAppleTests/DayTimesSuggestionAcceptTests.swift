@@ -151,8 +151,8 @@ struct DayTimesSuggestionAcceptTests {
     core.todayOverride = next
 
     if moveRemainder {
-      await mac.moveUnscheduledSuggestionToTomorrow()
-      await phone.moveUnscheduledSuggestionToTomorrow()
+      await mac.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(proposal.unscheduled.map(\.id)))
+      await phone.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(proposal.unscheduled.map(\.id)))
     } else {
       await mac.acceptSuggestedDayTimes(undoManager: nil)
       await phone.useSuggestedDayTimes()
@@ -190,6 +190,91 @@ struct DayTimesSuggestionAcceptTests {
 @Suite("Moving the tasks that did not fit")
 struct DayTimesRemainderTests {
   @Test
+  func defaultSelectionProtectsDeadlinesActiveWorkAndFixedTimes() throws {
+    let day = "2026-12-31"
+    let date = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+    func task(_ id: String) -> LorvexTask {
+      LorvexTask(id: id, title: id, notes: "", priority: .p2, status: .open,
+        dueDate: nil, estimatedMinutes: nil, tags: [])
+    }
+    var due = task("due")
+    due.dueDate = date
+    var started = task("started")
+    started.status = .inProgress
+    var timed = task("timed")
+    timed.plannedTime = 900..<930
+    let offer = DayTimesProposal(date: day, workingHours: 540..<1020, availableMinutes: 0,
+      placements: [], unscheduled: [due, started, timed, task("flexible")])
+    let tomorrow = try #require(offer.tomorrowKey)
+    #expect(tomorrow == "2027-01-01")
+    let selection = ReviewTomorrowSelection(movingTo: tomorrow, tasks: offer.remainderRows,
+      suggestedIDs: offer.suggestedMoveIDs)
+    #expect(offer.remainderRows.filter { selection[$0] }.map(\.id) == ["flexible"])
+    #expect(offer.selectingRemainder(["unrelated"]) == nil)
+  }
+
+  @Test(arguments: [false, true])
+  func onlyConfirmedTasksMoveAndAcceptingTimesKeepsTheRest(mobile: Bool) async throws {
+    let core = try await makeSeededInMemoryCore()
+    let day = try #require(try await core.loadToday().logicalDay)
+    let tasks = try await core.loadToday().tasks.filter { $0.status.isActionable && $0.delegation?.state != .assistant }
+    try #require(tasks.count >= 3)
+    _ = try await core.saveDayTimes(date: day, times: [.init(taskID: tasks[0].id, time: 900..<930)])
+    let original = try await core.loadToday()
+    let kept = try await core.loadTask(id: tasks[0].id)
+    let moved = try await core.loadTask(id: tasks[1].id)
+    let placed = try await core.loadTask(id: tasks[2].id)
+    let proposal = DayTimesProposal(date: day, workingHours: 540..<1020, availableMinutes: 30,
+      placements: [.init(task: placed, time: 720..<750)], unscheduled: [kept, moved])
+    let phone = MobileStore(core: core, todayString: { day })
+    let mac = AppStore(core: core)
+    await phone.adoptToday(original)
+    mac.today = original
+    phone.proposedDayTimes = proposal
+    mac.proposedDayTimes = proposal
+    var stale = proposal
+    stale.unscheduled.reverse()
+    var commits = 0
+    let manager = UndoManager()
+    manager.groupsByEvent = false
+    for offer in [stale, proposal] {
+      let ids: Set<String> = [moved.id, placed.id]
+      if mobile {
+        await phone.moveUnscheduledSuggestionToTomorrow(from: offer, selectedIDs: ids) { commits += 1 }
+      } else {
+        manager.beginUndoGrouping()
+        await mac.moveUnscheduledSuggestionToTomorrow(from: offer, selectedIDs: ids, undoManager: manager) { commits += 1 }
+        manager.endUndoGrouping()
+      }
+      if offer == stale { #expect(commits == 0) }
+    }
+    #expect(commits == 1)
+    let remaining = try #require(mobile ? phone.proposedDayTimes : mac.proposedDayTimes)
+    #expect(remaining.unscheduled.isEmpty)
+    #expect(remaining.placements == proposal.placements)
+    #expect(try await core.loadTask(id: moved.id).plannedDate == PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: 1))
+    #expect(try await core.loadTask(id: placed.id).plannedDate == placed.plannedDate)
+    if mobile {
+      #expect(phone.undoOffer?.isSchedule == true)
+      await phone.performUndoOffer()
+      await phone.useSuggestedDayTimes()
+    } else {
+      try #require(manager.canUndo)
+      manager.undo()
+      for _ in 0..<80 {
+        if try await core.loadTask(id: moved.id).plannedDate == moved.plannedDate { break }
+        try await Task.sleep(for: .milliseconds(25))
+      }
+      await mac.acceptSuggestedDayTimes(undoManager: nil)
+    }
+    let restored = try await core.loadTask(id: moved.id)
+    #expect(restored.plannedDate == moved.plannedDate)
+    #expect(restored.deferCount == moved.deferCount)
+    #expect(try await core.loadTask(id: kept.id).plannedTime == 900..<930)
+    #expect(try await core.loadTask(id: placed.id).plannedTime == 720..<750)
+  }
+
+  @Test
   func failedMoveLeavesBothPreviewsAvailableForRetry() async throws {
     let preview = try await makeSeededInMemoryCore()
     let core = StubCoreService(preview: preview)
@@ -206,8 +291,8 @@ struct DayTimesRemainderTests {
     let phone = MobileStore(core: core, todayString: { day })
     await phone.adoptToday(original)
     phone.proposedDayTimes = proposal
-    await mac.moveUnscheduledSuggestionToTomorrow()
-    await phone.moveUnscheduledSuggestionToTomorrow()
+    await mac.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(proposal.unscheduled.map(\.id)))
+    await phone.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(proposal.unscheduled.map(\.id)))
     #expect(mac.proposedDayTimes == proposal)
     #expect(phone.proposedDayTimes == proposal)
     #expect(mac.errorMessage != nil)
@@ -260,16 +345,17 @@ struct DayTimesRemainderTests {
       let phone = MobileStore(core: core, todayString: { day })
       await phone.adoptToday(original)
       phone.proposedDayTimes = proposal
-      await phone.moveUnscheduledSuggestionToTomorrow()
+      await phone.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(proposal.unscheduled.map(\.id)))
       #expect(phone.proposedDayTimes == nil)
-      #expect(phone.errorMessage == nil)
+      #expect(phone.errorMessage == ReviewTaskChange.unmovedNotice(titles: [retimed.title]))
     } else {
       let mac = AppStore(core: core)
       mac.today = original
       mac.proposedDayTimes = proposal
-      await mac.moveUnscheduledSuggestionToTomorrow()
+      await mac.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(proposal.unscheduled.map(\.id)))
       #expect(mac.proposedDayTimes == nil)
       #expect(mac.errorMessage == nil)
+      #expect(mac.toastMessage == ReviewTaskChange.unmovedNotice(titles: [retimed.title]))
     }
     let kept = try await core.loadTask(id: retimed.id)
     #expect(kept.plannedTime == time)

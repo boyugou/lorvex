@@ -28,8 +28,6 @@ struct TodayColumn: View {
   let content: TodayColumnContent
   @State private var suggestionSession = SuggestionReviewSession()
   @State private var planningDay: String?
-  @State private var tomorrowAgenda: LorvexAgendaDay?
-  @State private var loadingAgenda = true
   @Environment(\.undoManager) private var undoManager
   @State private var showsFullBriefing = false
   /// Whether the three-line limit cuts the briefing at the column's current
@@ -102,28 +100,16 @@ struct TodayColumn: View {
     .sheet(isPresented: Binding(get: { planningDay != nil }, set: { if !$0 { planningDay = nil } })) {
       if let day = planningDay, let tomorrow = LorvexDateFormatters.ymdUTCAddingDays(day, days: 1),
         let load = page.overbooked {
-        ReviewTomorrowPlanSheet(dayKey: tomorrow, tasks: load.planningRows,
-          agenda: tomorrowAgenda?.key == tomorrow ? tomorrowAgenda : nil, loading: loadingAgenda,
-          workday: store.workdayWindow, todayRemaining: load.freeMinutes - load.workMinutes, suggestedIDs: Set(load.candidates.map(\.id)),
-          retry: { await loadOverflowAgenda() }) { chosen, committed in
+        TodayTomorrowPlanSheet(store: store, dayKey: tomorrow, tasks: load.planningRows,
+          todayRemaining: load.freeMinutes - load.workMinutes, suggestedIDs: Set(load.candidates.map(\.id))) { chosen, committed in
           await store.moveTodayOverflow(chosen, on: day, undoManager: undoManager, onCommitted: committed)
         }
-        .task(id: store.dayReviewReadKey) { await loadOverflowAgenda() }
       }
     }
     .onChange(of: store.logicalTodayDateString) { planningDay = nil }
     .onChange(of: page.overbooked?.candidates.isEmpty != false) { _, unavailable in
       if unavailable { planningDay = nil }
     }
-  }
-
-  private func loadOverflowAgenda() async {
-    loadingAgenda = true
-    await store.loadWorkdayWindow()
-    let day = await store.loadTomorrowAgenda()
-    guard !Task.isCancelled else { return }
-    tomorrowAgenda = day
-    loadingAgenda = false
   }
 
   private func routine(_ catalog: HabitCatalogSnapshot) -> some View {

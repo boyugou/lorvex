@@ -23,11 +23,12 @@ extension AppStore {
     lorvexAnimated(LorvexDesign.Motion.quick) { proposedDayTimes = nil }
   }
 
-  /// Defer the suggestion's tasks that did not fit to tomorrow, so a full
-  /// day never ends in a dead-end "Won't fit" row. The rest of the
-  /// suggestion stays under review; with nothing placed, it closes.
-  func moveUnscheduledSuggestionToTomorrow() async {
-    guard let proposal = proposedDayTimes, !proposal.unscheduled.isEmpty else { return }
+  /// Resolve the entire remainder after confirmation. Unchecked tasks must
+  /// stay out of a later "Use These Times", which would clear their times.
+  func moveUnscheduledSuggestionToTomorrow(from proposal: DayTimesProposal,
+    selectedIDs: Set<String>, undoManager: UndoManager? = nil, onCommitted: @MainActor () -> Void = {}) async {
+    guard proposedDayTimes == proposal,
+      let subset = proposal.selectingRemainder(selectedIDs) else { return }
     do {
       guard try await currentDay(for: proposal) != nil else { return }
     } catch {
@@ -35,9 +36,16 @@ extension AppStore {
       return
     }
     guard let result = await performCanonicalMutation({
-      try await core.deferUnscheduledTasks(in: proposal)
+      try await core.deferUnscheduledTasks(in: subset)
     }) else { return }
-    if !result.changedIDs.isEmpty { feedbackProvider.playFeedback(.taskDeferred) }
+    if !result.planChanges.isEmpty {
+      registerReviewUndo(result.planChanges, undo: true, manager: undoManager)
+      feedbackProvider.playFeedback(.taskDeferred)
+    }
+    onCommitted()
+    if let skipped = ReviewTaskChange.unmovedNotice(for: subset.remainderRows, changes: result.planChanges) {
+      toastMessage = skipped
+    }
     publishBatchToday(result.snapshot, taskCount: result.changedIDs.count)
     if proposedDayTimes == proposal {
       lorvexAnimated(LorvexDesign.Motion.quick) {

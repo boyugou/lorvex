@@ -102,6 +102,79 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(suggest.waitForExistence(timeout: 8))
   }
 
+  @MainActor func testPlanTomorrowFromSuggestedTimes() {
+    XCUIDevice.shared.orientation = .portrait
+    exercisePlanTomorrow()
+  }
+
+  @MainActor func testPlanTomorrowBesideTasks() throws {
+    try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+    XCUIDevice.shared.orientation = .landscapeLeft
+    defer { XCUIDevice.shared.orientation = .portrait }
+    exercisePlanTomorrow(besideTasks: true)
+  }
+
+  @MainActor private func exercisePlanTomorrow(besideTasks: Bool = false) {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexPreviewNow", "21:50", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    func capture(_ name: String) {
+      let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      shot.name = name
+      shot.lifetime = .keepAlways
+      add(shot)
+    }
+    let remainder = app.buttons["today.suggestion.remainder"]
+    XCTAssertTrue(remainder.waitForExistence(timeout: 15))
+    if besideTasks { XCTAssertGreaterThan(app.frame.width, app.frame.height) }
+    remainder.tap()
+    let plan = app.buttons["today.suggestion.moveToTomorrow"]
+    XCTAssertTrue(plan.waitForExistence(timeout: 5))
+    capture("Overflow")
+    plan.tap()
+    let forecast = app.staticTexts["review.plan.forecast"]
+    XCTAssertTrue(forecast.waitForExistence(timeout: 8))
+    let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'review.plan.task.'"))
+    let original = rows.allElementsBoundByIndex.map(\.identifier)
+    XCTAssertFalse(original.isEmpty)
+    let first = rows.firstMatch
+    let initial = first.isSelected
+    if first.label.localizedCaseInsensitiveContains("due today") { XCTAssertFalse(initial) }
+    first.tap()
+    XCTAssertNotEqual(first.isSelected, initial)
+    capture("Select tomorrow")
+    app.buttons["review.plan.cancel"].tap()
+    XCTAssertTrue(plan.waitForExistence(timeout: 5))
+    plan.tap()
+    XCTAssertTrue(forecast.waitForExistence(timeout: 8))
+    XCTAssertEqual(rows.allElementsBoundByIndex.map(\.identifier), original)
+    XCTAssertEqual(first.isSelected, initial)
+    for row in rows.allElementsBoundByIndex where row.isSelected { row.tap() }
+    let move = app.buttons["review.plan.move"]
+    XCTAssertFalse(move.isEnabled)
+    first.tap()
+    XCTAssertTrue(move.isEnabled)
+    capture("Confirm tomorrow")
+    move.tap()
+    let undo = app.buttons["today.schedule.undo.button"]
+    XCTAssertTrue(undo.waitForExistence(timeout: 6))
+    let duplicated = app.buttons["mobile.undo.button"].exists
+    capture("Schedule after move")
+    XCTAssertTrue(undo.isHittable)
+    let use = app.buttons["today.suggestion.use"]
+    let canAccept = use.exists && use.isHittable && !use.frame.intersects(undo.frame)
+    let stillPlanning = plan.exists
+    undo.tap()
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(duplicated)
+    XCTAssertFalse(stillPlanning)
+    XCTAssertTrue(canAccept, app.debugDescription)
+    XCTAssertTrue(use.isHittable)
+  }
+
   @MainActor func testSuggestedTimesKeepConfirmationReachableWhileInspectingOverflow() {
     continueAfterFailure = false
     let app = XCUIApplication()

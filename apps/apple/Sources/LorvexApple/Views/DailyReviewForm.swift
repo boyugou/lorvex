@@ -47,7 +47,7 @@ struct DailyReviewForm: View {
           layout {
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
               if isReadOnly {
-                DailyReviewReadOnlyView(review: store.dailyReview?.date == date ? store.dailyReview : nil)
+                DailyReviewReadOnlyView(review: storedEntry, actions: storedEntry.map(journalActions))
               } else {
                 journal
                 if readingEntry == nil { ratings }
@@ -273,6 +273,12 @@ struct DailyReviewForm: View {
     return entry
   }
 
+  private func journalActions(_ entry: DailyReviewEntry) -> DailyJournalActions {
+    DailyJournalActions(entry: entry, followUp: .init(logicalToday: store.logicalTodayDateString,
+      history: (store.core, store.taskDataGeneration, store.presentUserFacingError), create: store.createPlannedTask),
+      dayLabel: Copy.dayLabel, openTask: inspectTask)
+  }
+
   private var journal: some View {
     let entry = readingEntry
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
@@ -312,7 +318,8 @@ struct DailyReviewForm: View {
       .buttonBorderShape(.capsule)
       .frame(minHeight: 30)
       if let entry {
-        LorvexJournalEntryBody(review: entry, feeling: Copy.feelWord, energy: Copy.energyWord)
+        LorvexJournalEntryBody(review: entry, feeling: Copy.feelWord, energy: Copy.energyWord,
+          actions: journalActions(entry))
           .onAppear { readingSavedEntry = true }
       } else {
         journalFields

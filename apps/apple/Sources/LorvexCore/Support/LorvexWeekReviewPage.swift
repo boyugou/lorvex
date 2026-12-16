@@ -168,25 +168,10 @@ public struct LorvexWeekReviewPage: View {
   private let completedExpansion: LorvexReviewMovedList.Expansion?
   private let followUp: FollowUp?
   @State private var scope = WeekJournalScope.all
-  @State private var selectedBlocker: ReviewBlocker?
-  @State private var receipts: [JournalFollowUpTask] = []
-  @State private var historyResult: HistoryResult?
-  @State private var reloadCount = 0
+  @State private var links = JournalTaskLinks()
 
-  private struct FollowUpRead: Equatable {
-    let days: [String]
-    let revision: UInt64?
-    let reloadCount: Int
-  }
-
-  private enum HistoryResult: Equatable {
-    case loaded(FollowUpRead)
-    case failed(FollowUpRead)
-  }
-
-  private var followUpRead: FollowUpRead {
-    FollowUpRead(days: days.filter { $0.blockers.trimmedNilIfEmpty != nil }.map(\.date),
-      revision: followUp?.history?.revision, reloadCount: reloadCount)
+  private var followUpRead: JournalTaskLinks.Read {
+    links.read(entries: days, followUp: followUp)
   }
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
@@ -255,34 +240,9 @@ public struct LorvexWeekReviewPage: View {
     .frame(maxWidth: sideBySide ? 1080 : 640, alignment: .leading)
     .onChange(of: review.windowTitle) { scope = .all }
     #if os(iOS) || os(macOS)
-      .task(id: followUpRead) { await restoreFollowUps(followUpRead) }
-      .sheet(item: $selectedBlocker) { blocker in
-        if let followUp, let monday = ReviewBlocker.nextMonday(after: followUp.logicalToday) {
-          ReviewFollowUpSheet(blocker: blocker, dayLabel: words.dayLabel(blocker.day),
-            create: followUp.create, didCreate: { task in
-              let receipt = JournalFollowUpTask(id: task.id, title: task.title,
-                plannedDay: task.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
-                status: task.status, sourceDay: blocker.day, excerpt: blocker.text)
-              if !receipts.contains(where: { $0.id == task.id }) { receipts.append(receipt) }
-              reloadCount += 1
-            }, plannedDate: monday)
-        }
-      }
+      .modifier(JournalTaskPresenter(links: $links, read: followUpRead, followUp: followUp,
+        dayLabel: words.dayLabel, defaultDate: ReviewBlocker.nextMonday))
     #endif
-  }
-
-  private func restoreFollowUps(_ request: FollowUpRead) async {
-    guard let history = followUp?.history else { return }
-    do {
-      let tasks = try await history.core.loadJournalFollowUpTasks(days: request.days)
-      guard !Task.isCancelled, followUpRead == request else { return }
-      receipts = tasks
-      historyResult = .loaded(request)
-    } catch {
-      guard !Task.isCancelled, followUpRead == request else { return }
-      historyResult = .failed(request)
-      await history.onError(error)
-    }
   }
 
   private func header(sideBySide: Bool) -> some View {
@@ -341,13 +301,7 @@ public struct LorvexWeekReviewPage: View {
   @ViewBuilder
   private var retrospective: some View {
     let visibleDays = self.visibleDays
-    if historyResult == .failed(followUpRead) {
-      Button { reloadCount += 1 } label: {
-        Label(String(localized: "review.week.reload_tasks", defaultValue: "Reload linked tasks",
-          bundle: CoreL10n.bundle), systemImage: "arrow.clockwise")
-      }
-      .accessibilityIdentifier("review.followup.retry")
-    }
+    JournalTaskRetry(links: $links, read: followUpRead)
     if !days.isEmpty {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         ForEach(visibleDays, id: \.date) { entry in
@@ -521,29 +475,8 @@ public struct LorvexWeekReviewPage: View {
       ForEach(activeScope == .all || activeScope == .blockers ? ReviewBlocker.entries(in: entry) : []) { blocker in
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           excerpt(blocker.text, label: WeekJournalCopy.blockers)
-          let linked = receipts.filter { $0.sourceDay == blocker.day && $0.excerpt == blocker.text }
-          ForEach(linked) { receipt in
-            Button { openTask(receipt.id) } label: {
-              Label {
-                Text(userContent: [receipt.title, receipt.plannedDay.map(words.dayLabel)]
-                  .compactMap { $0 }.joined(separator: " · "))
-              } icon: { Image(systemName: receipt.status == .completed ? receipt.status.statusSymbolName : "arrow.up.forward.square") }
-              .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
-              .contentShape(Rectangle())
-            }
-            .accessibilityValue(receipt.status.localizedName)
-            .accessibilityHint(WeekJournalCopy.openTask)
-            .accessibilityIdentifier("review.followup.receipt")
-          }
-          if linked.isEmpty, let followUp, followUp.history == nil || historyResult == .loaded(followUpRead) {
-            Button { selectedBlocker = blocker } label: {
-              Label(WeekJournalCopy.plan, systemImage: "calendar.badge.plus")
-                .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
-                .contentShape(Rectangle())
-            }
-            .accessibilityValue(blocker.text)
-            .accessibilityIdentifier("review.followup.plan.\(entry.date).\(blocker.index)")
-          }
+          JournalTaskActions(links: $links, read: followUpRead, blockers: [blocker],
+            dayLabel: words.dayLabel, openTask: openTask)
         }
         .buttonStyle(.borderless)
         .font(.subheadline.weight(.medium))

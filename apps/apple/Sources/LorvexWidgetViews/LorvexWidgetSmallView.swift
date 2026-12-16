@@ -10,7 +10,7 @@ import WidgetKit
 /// follow. The ring and its line lead because the ring draws the task's time
 /// and the line names it. With tasks left but no lead, the widget's title,
 /// what is left of the day, and the top tasks with their circles. Tapping
-/// anywhere else opens Today through the entry view's `widgetURL`.
+/// anywhere else opens the configured list or Today through `widgetURL`.
 struct SmallSystemWidgetView: View {
   let model: WidgetRenderModel
 

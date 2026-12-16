@@ -139,7 +139,7 @@ extension SwiftLorvexCoreService {
     let date: String
     switch edit {
     case .accept(let proposal): date = proposal.date
-    case .clear(let day): date = day
+    case .clear(let review): date = review.date
     case .restore(let undo): date = undo.date
     }
     let day = try Self.canonicalDay(date)
@@ -179,17 +179,20 @@ extension SwiftLorvexCoreService {
       }
       // A task outside the reviewed set may have been added by another
       // writer. Never use its absence from the preview as a clear command.
-      for task in proposal.unscheduled where eligible.contains(task.id) && task.time(on: proposal.date) != nil {
+      for task in proposal.losingTimes where eligible.contains(task.id) {
         targets[task.id] = DayTimesPlan(date: proposal.date, time: nil)
       }
-    case .clear(let date):
-      for task in try timedTasks(db, from: date, through: date) where task.status.isActionable {
-        targets[task.id] = DayTimesPlan(date: date, time: nil)
+    case .clear(let review):
+      let current = DayTimesClear(today: try loadTodaySnapshot(db), date: review.date)
+      for (id, time) in review.times where current.times[id] == time {
+        targets[id] = DayTimesPlan(date: review.date, time: nil)
       }
     case .restore(let undo):
       let ids = Array(undo.after.keys)
       let live = try plannedStates(db, ids: ids)
-      for id in try unfinishedTaskIDs(db, among: ids) where live[id] == undo.after[id] {
+      let handoffs = try TaskDelegationRepo.delegations(db, assignee: TaskDelegationAssignee.assistant)
+      for id in try unfinishedTaskIDs(db, among: ids)
+      where live[id] == undo.after[id] && handoffs[id]?.state != .assistant {
         targets[id] = undo.before[id]
       }
     }

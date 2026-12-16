@@ -104,9 +104,10 @@ extension MobileStore {
     return updated
   }
 
-  public func clearDayTimes() async {
-    let date = logicalTodayString
-    await commitSchedule(.clear(date: date), date: date)
+  public func clearDayTimes(_ selection: DayTimesClear? = nil) async {
+    let review = selection ?? DayTimesClear(today: snapshot.today, date: logicalTodayString)
+    guard !review.times.isEmpty else { return }
+    await commitSchedule(.clear(review), date: review.date)
   }
 
   private func commitSchedule(_ edit: DayTimesEdit, date: String) async {

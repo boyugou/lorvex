@@ -17,6 +17,7 @@ struct MobileTodayScheduleList: View {
   /// leaves both to its navigation bar.
   var showsHeader = true
   @State private var planning = false
+  @State private var comparing = false
   @Environment(\.scheduleUndoHost) private var undoHost
   @State private var hostID = UUID()
   var openTask: (LorvexTask) -> Void = { _ in }
@@ -37,12 +38,25 @@ struct MobileTodayScheduleList: View {
           }
           if drawsRows {
             if store.proposedDayTimes != nil {
-              LorvexPageLabel(MobileTodayCalmCopy.currentScheduleTitle)
+              Button { comparing.toggle() } label: {
+                HStack {
+                  LorvexPageLabel(MobileTodayCalmCopy.currentScheduleTitle)
+                  Spacer()
+                  MobileFoldChevron(isExpanded: comparing)
+                }
                 .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
-                .padding(.top, LorvexDesign.Spacing.m)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+              }
+              .buttonStyle(.plain)
+              .lorvexFoldState(isExpanded: comparing)
+              .accessibilityIdentifier("today.suggestion.compare")
+              .listRowSeparator(.visible, edges: .top)
             }
-            MobileTodayScheduleTimelineSection(
-              store: store, items: rows, openTask: openTask, openEvent: openEvent)
+            if store.proposedDayTimes == nil || comparing {
+              MobileTodayScheduleTimelineSection(
+                store: store, items: rows, openTask: openTask, openEvent: openEvent)
+            }
           }
           if store.proposedDayTimes == nil, unfinished.isEmpty, !drawsRows {
             Text(MobileTodayCalmCopy.scheduleEmpty)
@@ -112,6 +126,7 @@ struct MobileTodayScheduleList: View {
       if undoHost.wrappedValue == hostID { undoHost.wrappedValue = nil }
     }
     .onChange(of: store.proposedDayTimes) { planning = false }
+    .onChange(of: store.proposedDayTimes?.date) { comparing = false }
     .sheet(isPresented: $planning) {
       if let proposal = store.proposedDayTimes, let tomorrow = proposal.tomorrowKey {
         MobileReviewTomorrowPlan(store: store, dayKey: tomorrow, tasks: proposal.remainderRows,
@@ -188,19 +203,18 @@ struct MobileTodayScheduleMenu: View {
   /// its own button; one in a list header, which draws only the glyph, sets it.
   var tapOutset: CGFloat = 0
   @State private var isConfirmingClear = false
-
-  private var unfinishedTasks: [LorvexTask] {
-    store.snapshot.today.tasks.filter(\.status.isActionable)
-  }
+  @State private var selectedTimes: DayTimesClear?
 
   private var isBusy: Bool {
     store.isSuggestingDayTimes || store.isSavingDayTimes
   }
 
   var body: some View {
-    if unfinishedTasks.contains(where: { $0.time(on: store.logicalTodayString) != nil }) {
+    let current = DayTimesClear(today: store.snapshot.today, date: store.logicalTodayString)
+    if !current.times.isEmpty {
       Menu {
         Button(role: .destructive) {
+          selectedTimes = current
           isConfirmingClear = true
         } label: {
           Label(MobileTodayCalmCopy.clearTimes, systemImage: "xmark.circle")
@@ -219,13 +233,13 @@ struct MobileTodayScheduleMenu: View {
       .accessibilityIdentifier("today.schedule.menu")
       .confirmationDialog(
         MobileTodayCalmCopy.clearTimesConfirmTitle, isPresented: $isConfirmingClear,
-        titleVisibility: .visible
-      ) {
+        titleVisibility: .visible, presenting: selectedTimes
+      ) { review in
         Button(MobileTodayCalmCopy.clearTimes, role: .destructive) {
-          Task { await store.clearDayTimes() }
+          Task { await store.clearDayTimes(review) }
         }
         Button(MobileTodayCalmCopy.cancel, role: .cancel) {}
-      } message: {
+      } message: { _ in
         Text(MobileTodayCalmCopy.clearTimesConfirmMessage)
       }
     }
@@ -304,6 +318,7 @@ struct MobileTodaySuggestedTimesRows: View {
   @State private var showsRemainder = false
 
   var body: some View {
+    ScheduleTimeRemovals(proposal, label: MobileTodayCalmCopy.clearTimes)
     if !proposal.unscheduled.isEmpty {
       Group {
         if proposal.placesNothing {
@@ -335,6 +350,7 @@ struct MobileTodaySuggestedTimesRows: View {
     if !proposal.placements.isEmpty {
       LorvexProposedScheduleRows(
         proposal: remainingSchedule, dayRows: dayRows, showsRemainder: false,
+        currentLabel: MobileTodayCalmCopy.currentScheduleTitle, suggestionLabel: MobileTodayCalmCopy.suggestionTitle,
         busyLabel: MobileTodayCalmCopy.busy, handoffLabel: MobileTaskDisplayText.delegation, expandedPreview: true,
         durationLabel: { LorvexDurationFormat.minutes($0) })
     }

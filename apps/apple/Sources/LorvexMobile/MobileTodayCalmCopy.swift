@@ -315,7 +315,7 @@ enum MobileTodayCalmCopy {
   static var clearTimesConfirmMessage: String {
     String(
       localized: "today.schedule.clear.confirm.message",
-      defaultValue: "Today’s unfinished tasks lose their times and stay on today.",
+      defaultValue: "Your unfinished tasks stay on Today without a time. Tasks with the assistant keep their times.",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 

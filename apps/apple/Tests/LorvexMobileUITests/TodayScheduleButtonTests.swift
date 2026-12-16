@@ -85,6 +85,17 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(reservation.label.contains("11:00"), reservation.label)
     let reply = proposed.matching(NSPredicate(format: "label CONTAINS %@", "Assistant replied")).firstMatch
     XCTAssertTrue(reply.exists)
+    XCTAssertTrue(reply.label.contains("Suggested Times"), reply.label)
+    XCTAssertTrue(reservation.label.contains("Current Schedule"), reservation.label)
+    let compare = app.buttons["today.suggestion.compare"]
+    XCTAssertTrue(compare.waitForExistence(timeout: 4))
+    let event = app.buttons.matching(NSPredicate(
+      format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Design review")).firstMatch
+    XCTAssertFalse(event.exists)
+    compare.tap()
+    XCTAssertTrue(event.waitForExistence(timeout: 5))
+    compare.tap()
+    XCTAssertTrue(event.waitForNonExistence(timeout: 5))
     XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
   }
 

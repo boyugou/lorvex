@@ -50,12 +50,14 @@ struct TodaySuggestedTimesSection: View {
       // No inner inset: the rows carry the timeline's own padding, so their
       // time column lines up with the timeline's below the panel.
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        ScheduleTimeRemovals(proposal, label: TodayCalmCopy.clearTimes)
         if !proposal.unscheduled.isEmpty, let tomorrow = proposal.tomorrowKey {
           remainderHeader(tomorrow)
           if !proposal.placements.isEmpty || showsRemainder { Divider() }
         }
         LorvexProposedScheduleRows(
           proposal: proposal, dayRows: dayRows, showsRemainder: showsRemainder,
+          currentLabel: TodayCalmCopy.currentScheduleTitle, suggestionLabel: TodayCalmCopy.suggestionTitle,
           busyLabel: TodayCalmCopy.busy, handoffLabel: TaskDisplayText.delegation,
           durationLabel: { LorvexDurationFormat.minutes($0) })
       }

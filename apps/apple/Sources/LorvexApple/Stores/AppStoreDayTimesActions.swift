@@ -85,7 +85,8 @@ extension AppStore {
 
   func clearDayTimes(undoManager: UndoManager?) async {
     await changeSchedule(
-      .clear(date: logicalTodayDateString), undoManager: undoManager, actionName: TodayCalmCopy.clearTimes)
+      .clear(DayTimesClear(today: today, date: logicalTodayDateString)),
+      undoManager: undoManager, actionName: TodayCalmCopy.clearTimes)
   }
 
   private func changeSchedule(_ edit: DayTimesEdit, undoManager: UndoManager?, actionName: String) async {

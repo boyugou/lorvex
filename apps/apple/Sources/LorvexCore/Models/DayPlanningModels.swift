@@ -95,6 +95,27 @@ public struct DayTimesProposal: Equatable, Sendable {
     placements.map { LorvexTaskTime(taskID: $0.task.id, time: $0.time) }
   }
 
+  /// The preview distinguishes a new block from a saved block and an edit.
+  /// An assistant reservation is context, never an instruction to move it.
+  public enum Change: Equatable, Sendable {
+    case added
+    case unchanged
+    case moved(from: Range<Int>)
+  }
+
+  public func change(for placement: Placement) -> Change {
+    guard placement.task.delegation?.state != .assistant else { return .unchanged }
+    guard let time = placement.task.time(on: date) else { return .added }
+    return time == placement.time ? .unchanged : .moved(from: time)
+  }
+
+  /// The existing times acceptance will remove if the tasks still match.
+  /// A proposal with no personal placements cannot be accepted.
+  public var losingTimes: [LorvexTask] {
+    guard hasSuggestedTimes else { return [] }
+    return unscheduled.filter { $0.status.isActionable && $0.delegation?.state != .assistant && $0.time(on: date) != nil }
+  }
+
   /// A fixed assistant reservation alone gives the person nothing to accept.
   public var hasSuggestedTimes: Bool {
     placements.contains { $0.task.delegation?.state != .assistant }
@@ -175,11 +196,27 @@ extension LorvexDayPlanningServicing {
   }
 }
 
+/// Freeze the personal blocks the person saw when they chose Clear Times.
+/// A time added or edited while the confirmation is open stays put.
+public struct DayTimesClear: Sendable {
+  public let date: String
+  public let times: [LorvexTask.ID: Range<Int>]
+
+  public init(today: TodaySnapshot, date: String) {
+    self.date = date
+    var times: [LorvexTask.ID: Range<Int>] = [:]
+    for task in today.tasks where task.status.isActionable && task.delegation?.state != .assistant {
+      if let time = task.time(on: date) { times[task.id] = time }
+    }
+    self.times = times
+  }
+}
+
 /// Native edits have a narrower scope than a whole-day replacement by an
 /// external client. An undo carries exactly the rows changed by one write.
 public enum DayTimesEdit: Sendable {
   case accept(DayTimesProposal)
-  case clear(date: String)
+  case clear(DayTimesClear)
   case restore(DayTimesUndo)
 }
 

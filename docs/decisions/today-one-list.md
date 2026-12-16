@@ -146,11 +146,22 @@ hold it, so a short task can use a gap before a meeting that a longer task
 ahead of it did not fit. A timed task already under way keeps its place, a
 task without an estimate takes 30 minutes, a ten-minute break follows a task
 when it fits, and work whose time passed unfinished is placed again from now.
-The user accepts or dismisses the suggestion; a day with no
-open tasks offers none. Accepting plans each timed task for the day, so a timed
-task is always on its day's list, and the day's other unfinished tasks lose
-their times but stay on the day. "Clear Times" removes the day's times and
-keeps every task on the day; on iPhone it asks for confirmation first.
+The preview shows saved blocks with a clock and proposed changes with a
+dashed circle and emphasized time. A moved block includes its old range.
+If accepting would remove a time from an unplaced task, the preview names
+the task and its old range even with the overflow list folded. On mobile,
+expand Current Schedule to compare against the original timeline.
+
+Accepting puts the reviewed work on today. Tasks that lose a time keep
+their day. A block held by the assistant still occupies its slot. Suggest
+Times, Clear Times and schedule undo leave that block alone. Clear Times
+only removes the personal times visible when the user chose it. On mobile
+that selection stays fixed during confirmation. Before writing, check the
+live day, ownership and ranges again so edits from another device survive.
+
+A mixed day with an active task, an assistant reservation and a new slot
+must make these three roles distinguishable before saving. Check those
+roles and the clear/undo path before revisiting the layout.
 
 The apps suggest times for today only. An assistant or a shortcut can ask for
 another day, and that suggestion holds the tasks planned for the day or, with

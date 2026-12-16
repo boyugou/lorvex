@@ -14,6 +14,27 @@ Apple core port has landed; its decision record is
 When an entry ships, delete it and record the build in `docs/releases/`. Keep
 a shipped entry only for the part of it that is still open.
 
+## Choosing the next change
+
+For open-ended work, check recent merges and the last decision on the issue
+before continuing. The long investigations below include historical measurements.
+Their length and position do not set priority. Compare the remaining user problem
+with another frequent workflow before investing in the same symptom again.
+Carry forward the stopping decision across builds and handoffs. Keep required
+verification and treat credible data loss, crashes and access barriers urgently.
+
+- **Task creation and editing** ([#136](https://github.com/boyugou/lorvex/issues/136#issuecomment-7755780737)).
+  Try creating a task from a sentence, correcting one recognized field and
+  saving. Check the resulting task, then try the same edit on an assistant
+  proposal. Prioritize steps where someone must retype or risks saving the
+  wrong information.
+- **All Tasks scrolling** ([#235](https://github.com/boyugou/lorvex/issues/235#issuecomment-7755772701)).
+  Position jumps have regression coverage. The December 15 comparison
+  showed mixed results. Keep the tests. Defer more tuning until a visible
+  hitch can be reproduced on hardware, a trace identifies a cause, or a
+  position test regresses. The open issue records uncertainty about real
+  gestures. A fresh synthetic timing run alone would not resolve it.
+
 ## Evaluate in daily use
 
 These shipped, and only use can say whether they are right. Each needs a

@@ -2,7 +2,8 @@
 
 This repo holds the Apple-native Lorvex app and the schema, CloudKit, and
 behavior-contract artifacts it owns. Read this first, then `apps/apple/CLAUDE.md`,
-the app's operating manual.
+the app's operating manual. For open-ended work or a handoff, read
+[Choosing the next change](ROADMAP.md#choosing-the-next-change) before picking an issue.
 
 ```
 apps/apple/      Apple-native, pure Swift.        → apps/apple/CLAUDE.md

@@ -17,7 +17,7 @@ extension MobileCalendarDayColumn {
     // The drawn end carries the model's minimum height; a floor here would
     // only run a short block under the one that starts right after it.
     let height = CGFloat(block.drawnEndMin - block.startMin) / 60 * hourHeight
-    let isTight = height < LorvexDesign.CalendarMetrics.tightBlockHeight
+    let isTight = compactTitleNeedsFullHeight(height)
     let isCompact = laneWidth < LorvexDesign.CalendarMetrics.compactLaneWidth
     let color = eventColor(block.event)
     let activeDrag = dragState?.eventID == block.event.id ? dragState : nil

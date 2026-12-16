@@ -33,7 +33,7 @@ struct MobileCalendarDayColumn: View {
   var onOpenOverlap: ((MobileCalendarWeekOverlap) -> Void)? = nil
   let onTapTask: (LorvexTask) -> Void
   let onDropTask: (LorvexTaskRef, Date) -> Void
-  let onTapEmpty: (Date, Int) -> Void
+  let onTapEmpty: (Date, Range<Int>) -> Void
   /// Drag-to-reschedule commit callback. Called with the event, the target
   /// day (one of the visible columns; same as the source day on 1-day or
   /// pure-vertical drags), and the new start-minute-of-day.
@@ -53,6 +53,13 @@ struct MobileCalendarDayColumn: View {
   var pageWidth: CGFloat = 0
 
   let hourHeight: CGFloat = 56
+
+  /// A quarter hour gives a compact title 14 points per line. Reserve all
+  /// of that space for its first three lines before adding vertical padding.
+  func compactTitleNeedsFullHeight(_ height: CGFloat) -> Bool {
+    height <= hourHeight * 0.75
+  }
+
   /// Widens with the footnote style of the hour labels, so "10 AM" and the
   /// all-day label stay on one line at every size the grid draws.
   /// Scales the hour gutter with the footnote style, as its labels scale.
@@ -193,7 +200,7 @@ struct MobileCalendarDayColumn: View {
       let layout = MobileCalendarWeekLayout(
         day: day, dayCount: dayCount, width: width, canOpen: onOpenOverlap != nil)
       ZStack(alignment: .topLeading) {
-        hourLines(tapping: day.date)
+        hourLines(tapping: day)
         if day.dayKey == productClock.logicalDay {
           // Under the blocks (their zIndex lifts them above it), which are
           // opaque, so the line runs through the free time and never across a
@@ -250,24 +257,18 @@ struct MobileCalendarDayColumn: View {
   /// ahead of the swipe that shows it, and a seven-day page would otherwise
   /// hold 168 of each. Not a `Canvas`: it draws the same lines but made the
   /// swipe that first shows its page measurably slower.
-  private func hourLines(tapping date: Date) -> some View {
+  private func hourLines(tapping day: CalendarGridDay) -> some View {
     MobileHourLinesShape(hourHeight: hourHeight, thickness: 1 / displayScale)
       .fill(.separator.opacity(0.5))
       .contentShape(Rectangle())
       .onTapGesture { point in
-        onTapEmpty(date, Self.hour(atY: point.y, hourHeight: hourHeight) * 60)
+        onTapEmpty(day.date, CalendarGridMove.draftWindow(atY: point.y, hourHeight: hourHeight, day: day))
       }
       // Tap-an-empty-hour to create is a pointer/touch shortcut only. Exposing
       // 24 blank slots per day as VoiceOver create-actions would bury the real
       // content (event blocks, now-line) in noise; the toolbar ＋ ("New Event")
       // is the accessible create path.
       .accessibilityHidden(true)
-  }
-
-  /// The hour whose row holds the point `y` below the top of a day column,
-  /// held to the day's 24 hours.
-  nonisolated static func hour(atY y: CGFloat, hourHeight: CGFloat) -> Int {
-    min(max(Int(y / hourHeight), 0), 23)
   }
 
   /// The now line across the column, centered on the product time of day. Drawn

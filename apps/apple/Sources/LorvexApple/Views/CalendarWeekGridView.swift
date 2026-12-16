@@ -339,15 +339,13 @@ struct CalendarWeekGridView: View {
 
         // Empty-slot interaction overlay sits BEHIND the event blocks in
         // z-order so blocks catch their own taps / drags first; empty-area
-        // hits fall through to this layer. Tap → create-at-hour with default
-        // 60-min duration; drag → create-with-custom-duration. Drag has
+        // hits fall through to this layer. A tap fits the draft into the gap. A drag
+        // creates a block with an explicit duration. Drag has
         // `minimumDistance: 6` so taps still fire the simple-create handler.
         Color.clear
           .contentShape(Rectangle())
           .onTapGesture { location in
-            let minutes = minuteOfDay(forY: location.y)
-            let hourSnapped = (minutes / 60) * 60
-            createAt(day.date, hourSnapped, 60)
+            createInGap(on: day, atY: location.y)
           }
           .gesture(createGesture(for: day, dayIndex: dayIndex))
 

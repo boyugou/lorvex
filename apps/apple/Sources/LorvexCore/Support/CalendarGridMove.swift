@@ -86,6 +86,29 @@ public enum CalendarGridMove {
     return Int(clamped / hourHeight * 60)
   }
 
+  /// A tap proposes up to an hour in the gap under the pointer. Use actual
+  /// times, including a task's planned time, never the extra height drawn to
+  /// keep short blocks legible. Only inspect the column when the tap lands.
+  public static func draftWindow(atY y: CGFloat, hourHeight: CGFloat, day: CalendarGridDay) -> Range<Int> {
+    let minute = max(0, min(24 * 60, y / hourHeight * 60))
+    let point = min(Int(minute), 24 * 60 - 1)
+    var lower = 0
+    var upper = 24 * 60
+    func boundGap(start: Int, end: Int) {
+      guard start < end else { return }
+      if end <= point { lower = max(lower, end) }
+      if start > point { upper = min(upper, start) }
+    }
+    for block in day.timedBlocks { boundGap(start: block.startMin, end: block.endMin) }
+    for task in day.taskBlocks { boundGap(start: task.startMin, end: task.endMin) }
+
+    // Near the next block, stay in the gap even when rounding would put
+    // the draft inside that block. Keep shorter gaps fully editable.
+    let nearest = Int((minute / CGFloat(snapMinutes)).rounded()) * snapMinutes
+    let start = max(lower, min(nearest, upper - snapMinutes))
+    return start..<min(start + 60, upper)
+  }
+
   /// The start of a block of `duration` minutes dropped with the pointer `y`
   /// points below the top of a day column: the minute under the pointer, cut
   /// down to a multiple of `snap`, and early enough that the block ends by

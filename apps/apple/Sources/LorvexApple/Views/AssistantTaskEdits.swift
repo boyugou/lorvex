@@ -116,11 +116,12 @@ struct AssistantTaskEdits: View {
         if let problem {
           Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
         } else if let preview, preview.id == entry.id {
-          AssistantEditComparison(edit: preview, result: result) {
+          AssistantEditComparison(edit: preview, result: result) { selection in
             guard !saving else { return }
             saving = true
-            Task { await restore(preview) }
+            Task { await restore(preview, fields: selection) }
           }
+          .id(preview.id)
         } else {
           ProgressView().controlSize(.small)
         }
@@ -128,11 +129,11 @@ struct AssistantTaskEdits: View {
     }
   }
 
-  private func restore(_ edit: AssistantTaskEdit) async {
+  private func restore(_ edit: AssistantTaskEdit, fields: Set<String>) async {
     defer { saving = false }
     do {
       guard !(store.selectedTaskID == edit.current.id && store.selectedTaskHasUnsavedEditorState),
-        let outcome = try await store.core.undoAssistantEdit(edit), !outcome.reverted.isEmpty
+        let outcome = try await store.core.undoAssistantEdit(edit, fields: fields), !outcome.reverted.isEmpty
       else { problem = AssistantEditCopy.stale; return }
       result = outcome
       entries = entries?.map { entry in

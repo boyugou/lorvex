@@ -28,8 +28,9 @@ extension SwiftLorvexCoreService {
 
   // MARK: - A task
 
-  private func undoTaskUpdate(
-    _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate
+  func undoTaskUpdate(
+    _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate,
+    selecting selection: Set<String>? = nil
   ) throws -> UndoAIChangeResult {
     let taskID = TaskId(trusted: change.entityID)
     guard try TaskRepo.Read.getTask(db, taskId: taskID) != nil else {
@@ -41,7 +42,8 @@ extension SwiftLorvexCoreService {
     }
 
     var input = TaskUpdateInput(id: change.entityID)
-    let (reverted, kept) = Self.putBack(Self.undoableTaskFields, change, now: now, into: &input)
+    let (reverted, kept) = Self.putBack(
+      Self.undoableTaskFields, change, now: now, selecting: selection, into: &input)
     guard !reverted.isEmpty else {
       return UndoAIChangeResult(
         task: try SwiftLorvexTaskDeserializers.task(current), reverted: [], kept: kept)
@@ -202,14 +204,14 @@ extension SwiftLorvexCoreService {
   /// set it into `input`. A field edited since is not touched; both lists carry wire names.
   private static func putBack<Input>(
     _ fields: [UndoableField<Input>], _ change: RecordedUpdate, now: [String: JSONValue],
-    into input: inout Input
+    selecting selection: Set<String>? = nil, into input: inout Input
   ) -> (reverted: [String], kept: [String]) {
     var reverted: [String] = []
     var kept: [String] = []
     for field in fields where field.moved(change.before, change.after) {
       // Only what the change set is put back: a field that holds something else now was
       // edited since, by a person or another assistant, and stays as it is.
-      if field.holds(now, matching: change.after) {
+      if selection?.contains(field.name) != false, field.holds(now, matching: change.after) {
         field.restore(change.before, &input)
         reverted.append(field.name)
       } else {

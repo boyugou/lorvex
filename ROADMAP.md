@@ -660,8 +660,9 @@ person living with the app, and then a decision.
   an assistant takes back its own task update, deferral, or one-off event
   update from the `ai_changelog` snapshots. Undoing a deferral restores its
   previous schedule, defer count and reason. It checks the paused status and
-  shifted reminders against later edits. Still open: an in-app Undo on a Settings
-  > Activity row (a new control needs strings in every shipped language),
+  shifted reminders against later edits. On Mac, Assistant Task Edits in
+  Settings or on a task handles individual task updates and deferrals.
+  Still open: in-app review of one-off event updates,
   rows of a batch (each batch row records the batch, not
   one task's snapshot), repeating events and series edits (their occurrence
   bookkeeping is not a field restore), and habits and lists. A record whose

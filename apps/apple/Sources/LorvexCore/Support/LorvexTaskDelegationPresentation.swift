@@ -93,27 +93,37 @@ extension LorvexTask {
 public enum LorvexTaskDelegationAction: Hashable, Sendable {
   /// Hand the task to the assistant, or hand a task it returned over again.
   case handToAssistant
-  /// Take the task back: remove its hand-off, whichever state it is in.
+  /// Stop waiting for the assistant.
   case takeBack
+  /// Acknowledge a reply without completing the task.
+  case markRead
 
-  /// The actions `task` offers, in menu order: Hand to Assistant for a task
-  /// that is the person's own or that the assistant handed back, and Take Back
-  /// for any task that is handed over. A task that is not open work (done,
-  /// cancelled, parked in Someday, or in the Trash) offers neither.
   public static func available(for task: LorvexTask) -> [Self] {
     guard task.status.isActionable, task.archivedAt == nil else { return [] }
     switch task.delegation?.state {
     case nil: return [.handToAssistant]
     case .assistant: return [.takeBack]
-    case .returned: return [.handToAssistant, .takeBack]
+    case .returned: return [.markRead, .handToAssistant]
     }
   }
 
-  /// The SF Symbol the action's menu item carries.
+  public var identifier: String {
+    switch self {
+    case .handToAssistant: "handToAssistant"
+    case .takeBack: "takeBack"
+    case .markRead: "markRead"
+    }
+  }
+
   public var systemImage: String {
     switch self {
     case .handToAssistant: LorvexTaskDelegationMarker.systemImage
     case .takeBack: "arrow.uturn.backward"
+    case .markRead: "envelope.open"
     }
+  }
+
+  public static var markReadTitle: String {
+    String(localized: "handoff.mark_read", defaultValue: "Mark as Read", bundle: CoreL10n.bundle)
   }
 }

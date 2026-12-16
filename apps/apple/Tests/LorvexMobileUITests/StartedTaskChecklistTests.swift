@@ -88,6 +88,29 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  // Consumes the only seeded reply. Run on a disposable simulator so
+  // reminder and handoff tests can continue to open an unread reply.
+  func testReturnedTaskMarksReadWithoutCompletingIt() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_READ_REPLY_FIXTURE"] == "1",
+      "Requires a fresh reply fixture")
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
+    let markRead = app.buttons["task.detail.markRead"]
+    XCTAssertTrue(markRead.waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertEqual(markRead.label, "Mark as Read")
+    markRead.tap()
+    XCTAssertTrue(markRead.waitForNonExistence(timeout: 8))
+    XCTAssertFalse(app.buttons["task.detail.takeBack"].exists)
+    XCTAssertTrue(app.buttons["task.detail.complete"].exists)
+    XCTAssertTrue(app.buttons["task.detail.start"].exists)
+    XCTAssertTrue(app.staticTexts["Assistant Context"].firstMatch.exists)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "After reading"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  @MainActor
   func testReturnedTaskKeepsReplyAndHandoffActionsAbovePlanningFields() {
     continueAfterFailure = false
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
@@ -95,13 +118,15 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 35), app.debugDescription)
     let context = app.staticTexts["Assistant Context"].firstMatch
     XCTAssertTrue(context.waitForExistence(timeout: 8), app.debugDescription)
-    let takeBack = app.buttons["task.detail.takeBack"]
+    let markRead = app.buttons["task.detail.markRead"]
     let delegate = app.buttons["task.detail.handToAssistant"]
-    XCTAssertTrue(takeBack.isHittable)
+    XCTAssertTrue(markRead.isHittable)
+    XCTAssertEqual(markRead.label, "Mark as Read")
+    XCTAssertFalse(app.buttons["task.detail.takeBack"].exists)
     XCTAssertTrue(delegate.isHittable)
-    XCTAssertGreaterThanOrEqual(takeBack.frame.height, 44)
-    XCTAssertLessThan(context.frame.maxY, takeBack.frame.minY)
-    XCTAssertLessThanOrEqual(takeBack.frame.maxY, app.buttons["task.detail.start"].frame.minY)
+    XCTAssertGreaterThanOrEqual(markRead.frame.height, 44)
+    XCTAssertLessThan(context.frame.maxY, markRead.frame.minY)
+    XCTAssertLessThanOrEqual(markRead.frame.maxY, app.buttons["task.detail.start"].frame.minY)
     let reply = XCTAttachment(screenshot: app.screenshot())
     reply.name = "Returned task"
     reply.lifetime = .keepAlways
@@ -116,20 +141,23 @@ final class StartedTaskChecklistTests: XCTestCase {
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email",
       textSize: "UICTContentSizeCategoryAccessibilityL")
     let delegate = app.buttons["task.detail.handToAssistant"]
-    let takeBack = app.buttons["task.detail.takeBack"]
-    XCTAssertTrue(delegate.waitForExistence(timeout: 35), app.debugDescription)
-    XCTAssertTrue(takeBack.waitForExistence(timeout: 8))
+    let markRead = app.buttons["task.detail.markRead"]
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 35), app.debugDescription)
     let bar = app.tabBars.firstMatch
-    if !takeBack.isHittable || (bar.exists && takeBack.frame.maxY > bar.frame.minY) {
-      app.swipeUp()
+    // On an SE the reply fills the viewport. Scroll the list before
+    // querying its next cell, which is created only as it approaches.
+    if !delegate.exists || !delegate.isHittable || (bar.exists && delegate.frame.maxY > bar.frame.minY) {
+      app.swipeUp(velocity: .slow)
     }
+    XCTAssertTrue(delegate.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(markRead.waitForExistence(timeout: 5))
     let reply = XCTAttachment(screenshot: app.screenshot())
     reply.name = "Large reply"
     reply.lifetime = .keepAlways
     add(reply)
     // A wider window can fit both labels on one line even at large sizes.
-    XCTAssertFalse(takeBack.frame.intersects(delegate.frame))
-    for choice in [delegate, takeBack] {
+    XCTAssertFalse(markRead.frame.intersects(delegate.frame))
+    for choice in [delegate, markRead] {
       XCTAssertTrue(choice.isHittable)
       XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
       XCTAssertTrue(app.frame.contains(choice.frame))

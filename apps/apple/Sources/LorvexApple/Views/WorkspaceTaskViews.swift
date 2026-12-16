@@ -227,12 +227,11 @@ struct WorkspaceTaskContextMenu: View {
     // cannot do rather than graying it out.
     ForEach(LorvexTaskDelegationAction.available(for: task), id: \.self) { action in
       Button {
-        Task { await store.performDelegationAction(action, taskID: task.id) }
+        Task { await store.performDelegationAction(action, reviewing: task) }
       } label: {
         Label(TaskDisplayText.delegationAction(action), systemImage: action.systemImage)
       }
-      .accessibilityIdentifier(
-        action == .handToAssistant ? "task.handToAssistant.\(task.id)" : "task.takeBack.\(task.id)")
+      .accessibilityIdentifier("task.\(action.identifier).\(task.id)")
     }
 
     if task.status == .someday {

@@ -44,7 +44,7 @@ final class TaskDelegationSyncTests: XCTestCase {
 
     // Handed over on the phone.
     let reviewed = try await phone.loadTask(id: task.id)
-    _ = try await phone.delegateReviewedTask(reviewed, request: "Find a morning slot")
+    let waiting = try await phone.delegateReviewedTask(reviewed, request: "Find a morning slot")
     try ship(from: phone, to: mac)
     let onMac = try await mac.loadTask(id: task.id)
     XCTAssertEqual(onMac.delegation?.state, .assistant)
@@ -68,13 +68,33 @@ final class TaskDelegationSyncTests: XCTestCase {
     XCTAssertEqual(preserved.delegation, onPhone.delegation)
     XCTAssertEqual(preserved.aiNotes, onPhone.aiNotes)
 
-    // Taken back on the phone.
-    _ = try await phone.clearTaskDelegation(id: task.id)
+    // A Take Back menu left open before sync cannot remove the new reply.
+    do {
+      _ = try await phone.performDelegationAction(.takeBack, reviewing: waiting)
+      XCTFail("An outdated menu cleared the reply")
+    } catch LorvexCoreError.validation(let field, _) {
+      XCTAssertEqual(field, "id")
+    }
+    // Even a second reply with the same request must be read first.
+    _ = try await mac.returnDelegatedTask(id: task.id, result: "Wednesday is free instead.")
+    try ship(from: mac, to: phone)
+    do {
+      _ = try await phone.performDelegationAction(.markRead, reviewing: onPhone)
+      XCTFail("An outdated menu cleared the revised reply")
+    } catch LorvexCoreError.validation(let field, _) {
+      XCTAssertEqual(field, "id")
+    }
+    let updated = try await phone.loadTask(id: task.id)
+    XCTAssertEqual(updated.delegation?.state, .returned)
+    XCTAssertEqual(updated.aiNotes, "Wednesday is free instead.")
+    _ = try await phone.performDelegationAction(.markRead, reviewing: updated)
     try ship(from: phone, to: mac)
     XCTAssertEqual(try delegationRows(mac), [])
     XCTAssertEqual(try delegationRows(phone), [])
     let cleared = try await mac.loadTask(id: task.id)
     XCTAssertNil(cleared.delegation)
+    XCTAssertEqual(cleared.status, .open)
+    XCTAssertEqual(cleared.aiNotes, "Wednesday is free instead.")
   }
 
   func testChangesMadeApartConverge() async throws {

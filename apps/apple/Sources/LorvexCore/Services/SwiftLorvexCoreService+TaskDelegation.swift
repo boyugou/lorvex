@@ -42,8 +42,7 @@ extension SwiftLorvexCoreService {
           reviewed.delegation == task.delegation, reviewed.aiNotes == task.aiNotes,
           task.delegation?.state != .assistant
         else {
-          throw LorvexCoreError.validation(
-            field: "id", message: "The task changed. Review it before handing it over.")
+          throw LorvexCoreError.handoffChanged
         }
       }
       let assignee = TaskDelegationAssignee.assistant
@@ -142,9 +141,26 @@ extension SwiftLorvexCoreService {
   }
 
   public func clearTaskDelegation(id: LorvexTask.ID) async throws -> LorvexTask {
+    try clearDelegation(id: id, reviewing: nil)
+  }
+
+  public func clearReviewedTaskDelegation(_ reviewed: LorvexTask) async throws -> LorvexTask {
+    try clearDelegation(id: reviewed.id, reviewing: reviewed)
+  }
+
+  private func clearDelegation(id: LorvexTask.ID, reviewing reviewed: LorvexTask?) throws -> LorvexTask {
     try withWrite { db, hlc, deviceId in
       let taskId = TaskId(trusted: id)
       let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: taskId)
+      if let reviewed {
+        // Check inside the same write as the delete. Schedule changes do not
+        // invalidate a reply, but another handoff or new assistant notes do.
+        let current = try SwiftLorvexTaskDeserializers.task(before)
+        guard current.status.isActionable, current.archivedAt == nil,
+          current.delegation != nil, current.delegation == reviewed.delegation,
+          current.aiNotes == reviewed.aiNotes, current.title == reviewed.title
+        else { throw LorvexCoreError.handoffChanged }
+      }
       let assignee = TaskDelegationAssignee.assistant
       guard
         let existing = try Row.fetchOne(
@@ -213,5 +229,12 @@ extension SwiftLorvexCoreService {
       )
     }
     return trimmed
+  }
+}
+
+extension LorvexCoreError {
+  static var handoffChanged: Self {
+    .validation(field: "id", message: String(localized: "handoff.changed",
+      defaultValue: "The task changed. Reopen it to check the latest handoff.", bundle: CoreL10n.bundle))
   }
 }

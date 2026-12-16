@@ -3268,9 +3268,16 @@ remove the handoff. This leaves the task's status and notes unchanged.
 On Mac, **Defer** stays in the More menu during the handoff.
 
 When a task marked **Assistant replied** is the current task, choose
-**Open Details** to inspect it. Reading leaves it open. Assistant Context
-appears near the top of the detail when available. An assistant can return
-a task without changing these notes, so older context may still be there.
+**Open Details** to inspect it. Opening a reply leaves it flagged.
+Choose **Mark as Read** to remove the reply badge and end this handoff,
+including its instructions. The task stays open and keeps its notes.
+Choose **Hand to Assistant** instead to ask a follow-up. These choices
+are also in the task row’s context menu.
+
+Assistant Context appears near the top of the detail when available.
+An assistant can return a task without changing these notes, so older
+context may still be there. If another device changed the handoff while
+the menu was open, reopen the task to check the latest reply.
 
 ### Schedule and tasks
 

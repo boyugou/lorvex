@@ -290,6 +290,9 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// A task that is not handed over is returned unchanged.
   func clearTaskDelegation(id: LorvexTask.ID) async throws -> LorvexTask
 
+  /// The UI can only end the handoff that was shown to the person.
+  func clearReviewedTaskDelegation(_ reviewed: LorvexTask) async throws -> LorvexTask
+
   /// How many open tasks, outside the Trash, are handed to the assistant in
   /// `state`.
   func delegatedTaskCount(state: LorvexTaskDelegation.State) async throws -> Int

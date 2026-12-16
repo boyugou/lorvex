@@ -8,7 +8,7 @@ import Testing
 /// (``LorvexTaskDelegationAction``): both only while the task is open work
 /// outside the Trash, the marker neutral while the assistant holds the task and
 /// in the accent once it replied, and Hand to Assistant offered again beside
-/// Take Back for a task the assistant handed back.
+/// Mark as Read for a task the assistant handed back.
 @Suite("Task hand-off presentation")
 struct TaskDelegationPresentationTests {
   private static func task(
@@ -77,11 +77,11 @@ struct TaskDelegationPresentationTests {
     #expect(LorvexTaskDelegationAction.available(for: Self.task(delegation: .assistant)) == [.takeBack])
   }
 
-  @Test("a task the assistant handed back offers Hand to Assistant again, then Take Back")
+  @Test("a returned task offers Mark as Read before a new handoff")
   func returnedTaskOffersBoth() {
     #expect(
       LorvexTaskDelegationAction.available(for: Self.task(delegation: .returned))
-        == [.handToAssistant, .takeBack])
+        == [.markRead, .handToAssistant])
   }
 
   @Test("a done, cancelled, parked, or trashed task offers neither action")
@@ -98,6 +98,7 @@ struct TaskDelegationPresentationTests {
   @Test("the actions carry the sparkles and the backward U-turn glyphs")
   func actionGlyphs() {
     #expect(LorvexTaskDelegationAction.handToAssistant.systemImage == "sparkles")
+    #expect(LorvexTaskDelegationAction.markRead.systemImage == "envelope.open")
     #expect(LorvexTaskDelegationAction.takeBack.systemImage == "arrow.uturn.backward")
   }
 

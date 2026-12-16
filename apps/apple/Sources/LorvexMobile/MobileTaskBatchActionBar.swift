@@ -27,9 +27,6 @@ struct MobileTaskBatchActionBar: View {
   /// sitting a quarter of the width apart.
   private static let maxActionsWidth: CGFloat = 560
 
-  /// The height every icon is centered in, so the labels beneath share one
-  /// baseline whatever each symbol's own height is.
-  @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 22
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
@@ -108,10 +105,10 @@ struct MobileTaskBatchActionBar: View {
         }
       }
     } label: {
-      actionLabel(
-        LocalizedStringResource(
+      MobileBatchLabel(
+        label: Text(LocalizedStringResource(
           "task_detail.picker.list", defaultValue: "List",
-          table: "Localizable", bundle: MobileL10n.bundle),
+          table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "folder"
       )
       .foregroundStyle(enabled ? LorvexDesign.Palette.taskMetadataTint(.accentColor) : Color.secondary)
@@ -129,30 +126,11 @@ struct MobileTaskBatchActionBar: View {
     action: @escaping () -> Void
   ) -> some View {
     Button(action: action) {
-      actionLabel(label, systemImage: systemImage)
+      MobileBatchLabel(label: Text(label), systemImage: systemImage)
     }
     .buttonStyle(.plain)
     .foregroundStyle(enabled && !isMutating ? LorvexDesign.Palette.taskMetadataTint(tint) : Color.secondary)
     .disabled(!enabled || isMutating)
     .accessibilityIdentifier("mobileTasks.batch.\(identifier)")
-  }
-
-  private func actionLabel(_ label: LocalizedStringResource, systemImage: String) -> some View {
-    VStack(spacing: LorvexDesign.Spacing.xxs) {
-      if dynamicTypeSize < .xxLarge {
-        Image(systemName: systemImage)
-          .font(.title3)
-          .frame(height: iconHeight)
-          .accessibilityHidden(true)
-      }
-      Text(label)
-        .font(.caption2.weight(.medium))
-        .allowsTightening(true)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-    .padding(.vertical, LorvexDesign.Spacing.xs)
-    .frame(maxWidth: .infinity, minHeight: 44)
-    .contentShape(Rectangle())
   }
 }

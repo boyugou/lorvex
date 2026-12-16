@@ -38,6 +38,30 @@ import Testing
   #expect(LorvexTaskRowPlan(task, now: now, timeZone: tokyo) == nil)
 }
 
+@Test func taskTimeTravelsWithItsWorkDayBeforeTheDeadline() throws {
+  let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2026-12-31"))
+  let tomorrow = today.addingTimeInterval(86400)
+  var task = LorvexTask(id: "plan", title: "Prepare slides", notes: "", priority: .p2,
+    status: .open, dueDate: tomorrow, plannedDate: today, estimatedMinutes: 25, tags: [])
+  task.plannedTime = 540..<585
+  let clock = lorvexClockRangeLabel(startMinutes: 540, endMinutes: 585)
+  for day in [today, today.addingTimeInterval(-86400), today.addingTimeInterval(172800)] {
+    task.plannedDate = day
+    let plan = try #require(LorvexTaskRowPlan(task, now: today, timeZone: .gmt))
+    let name = LorvexDayPhrase.phrase(for: day, logicalDay: "2026-12-31", position: .leading)
+    #expect(plan.rowWork == name + " · " + clock)
+    #expect(plan.deadline == LorvexTaskRowPlan.dueLabel(
+      LorvexDayPhrase.phrase(for: tomorrow, logicalDay: "2026-12-31", position: .inline)))
+    let speech = taskAccessibilityLabel(task, timeZone: .gmt, visiblePlan: plan)
+    #expect(speech.contains(plan.work.replacingOccurrences(of: " · ", with: ", ")))
+    #expect(speech.components(separatedBy: clock).count == 2)
+  }
+  task.plannedDate = tomorrow
+  let shared = try #require(LorvexTaskRowPlan(task, now: today, timeZone: .gmt))
+  #expect(shared.rowWork == shared.work && shared.rowWork.contains(clock))
+  #expect(shared.sharesDeadline && shared.deadline == nil)
+}
+
 @Test func reuseVisibleTaskPlanForSpeechWithoutLosingTheDayInToday() throws {
   let zone = try #require(TimeZone(identifier: "America/Los_Angeles"))
   let today = PlannedDayBridge.storageDate(forLocalInstant: Date(), timeZone: zone)

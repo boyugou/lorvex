@@ -4,7 +4,9 @@ import SwiftUI
 /// The planned work day and the independent deadline as they appear together
 /// in a task row. Only an explicit work date creates this line.
 public struct LorvexTaskRowPlan: Equatable, Sendable {
+  /// Full phrase for speech, even when the row can use a shorter label.
   public let work: String
+  public let rowWork: String
   public let deadline: String?
   public let sharesDeadline: Bool
   public let overdue: Bool
@@ -39,6 +41,15 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
         Self.dueLabel(LorvexDayPhrase.phrase(for: $0, storageToday: today, position: .inline))
       }
     }
+    // A time range already identifies a work appointment. Keep the date
+    // attached to it, before the independent deadline. A shared deadline
+    // still needs the explicit "planned and due" wording.
+    if let clock, !sharesDeadline {
+      let name = LorvexDayPhrase.phrase(for: planned, storageToday: today, position: .leading)
+      rowWork = name + " · " + clock
+    } else {
+      rowWork = work
+    }
     overdue = task.isOverdue(now: now, timeZone: timeZone)
     dueSoon = task.isDueSoon(now: now, timeZone: timeZone)
   }
@@ -60,12 +71,7 @@ public struct LorvexTaskRowPlanLine: View {
 
   public var body: some View {
     LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xxs) {
-      Text(plan.work)
-        .foregroundStyle(plan.sharesDeadline ? deadlineStyle : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
-        .fixedSize(horizontal: false, vertical: true)
-      if let deadline = plan.deadline {
-        Text(deadline).foregroundStyle(deadlineStyle).fixedSize(horizontal: false, vertical: true)
-      }
+      labels
     }
     #if os(macOS)
       .font(LorvexDesign.Typography.secondaryText)
@@ -73,6 +79,17 @@ public struct LorvexTaskRowPlanLine: View {
       .font(.footnote)
     #endif
     .accessibilityElement(children: .combine)
+  }
+
+  /// A row with its own wrapping layout can place the two facts directly
+  /// alongside the other labels, without measuring a nested flow.
+  @ViewBuilder public var labels: some View {
+    Text(plan.rowWork)
+      .foregroundStyle(plan.sharesDeadline ? deadlineStyle : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
+      .fixedSize(horizontal: false, vertical: true)
+    if let deadline = plan.deadline {
+      Text(deadline).foregroundStyle(deadlineStyle).fixedSize(horizontal: false, vertical: true)
+    }
   }
 
   private var deadlineStyle: AnyShapeStyle {

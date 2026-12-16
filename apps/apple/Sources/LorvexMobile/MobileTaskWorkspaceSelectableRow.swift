@@ -8,8 +8,6 @@ struct MobileTaskWorkspaceSelectableRow: View {
   let isBatchSelecting: Bool
   let isBatchSelected: Bool
   let actions: MobileTaskRowActions
-  /// See ``MobileTaskRowContent/timeLabel``.
-  var timeLabel: String? = nil
   /// See ``MobileTaskRowContent/isBlocked``. A blocked row offers no Start.
   var isBlocked = false
   /// The search the list is filtered by; empty outside a search. See
@@ -28,11 +26,11 @@ struct MobileTaskWorkspaceSelectableRow: View {
   /// badge, and the hand-off marker. Left to itself, VoiceOver would speak the
   /// metadata's "·" separators and leave out the priority and the estimate.
   nonisolated static func spokenLabel(
-    for task: LorvexTask, timeLabel: String?, isBlocked: Bool, searchMatch: LorvexTaskSearchMatch?,
+    for task: LorvexTask, isBlocked: Bool, searchMatch: LorvexTaskSearchMatch?,
     timeZone: TimeZone
   ) -> String {
     taskAccessibilityLabel(
-      task, timeLabel: timeLabel,
+      task,
       details: [searchMatch?.additionalTaskDetail].compactMap { $0 }
         + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
         + MobileTaskRowContent.delegationDetails(for: task),
@@ -41,7 +39,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
 
   private var spokenLabel: String {
     Self.spokenLabel(
-      for: task, timeLabel: timeLabel, isBlocked: isBlocked, searchMatch: searchMatch,
+      for: task, isBlocked: isBlocked, searchMatch: searchMatch,
       timeZone: productTimeZone)
   }
 
@@ -71,7 +69,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
           batchSelectionCheckbox
             .padding(.top, LorvexDesign.Spacing.xs)
           MobileTaskRowContent(
-            task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
+            task: task, isBlocked: isBlocked, showsLeadingCircle: false,
             searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay)
             .equatable()
         }
@@ -85,7 +83,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
         MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: actions.complete)
         Button(action: select) {
           MobileTaskRowContent(
-            task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
+            task: task, isBlocked: isBlocked, showsLeadingCircle: false,
             searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay)
             .equatable()
             .frame(maxWidth: .infinity, alignment: .leading)

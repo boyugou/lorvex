@@ -46,13 +46,8 @@ struct ListDetailPane: View {
           }
 
           WorkspaceReviewList(taskNavigation: store.arrowKeyTaskNavigation(on: .selectedList)) {
-            // Read from the list's own tasks, not the Today page: a detached
-            // list window never loads Today, and a task's time today is its
-            // planned time on that day either way.
-            let timeLabels = store.selectedListTasks.times(on: store.logicalTodayDateString)
-              .mapValues { TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) }
             ForEach(store.selectedListTasks) { task in
-              ListDetailTaskResultRow(task: task, store: store, openEditor: openEditor, timeLabel: timeLabels[task.id])
+              ListDetailTaskResultRow(task: task, store: store, openEditor: openEditor)
                 .padding(.horizontal, LorvexDesign.Spacing.m)
             }
 
@@ -209,8 +204,6 @@ private struct ListDetailTaskResultRow: View {
   let task: LorvexTask
   @Bindable var store: AppStore
   let openEditor: (LorvexTask) -> Void
-  /// When the task happens today, if it has a planned time today.
-  var timeLabel: String? = nil
 
   private var isBatchSelected: Bool {
     store.selectedListTaskIDs.contains(task.id)
@@ -228,8 +221,7 @@ private struct ListDetailTaskResultRow: View {
         store.selectOnlySelectedListTask(task.id)
         openEditor(task)
       },
-      isBlocked: store.isBlocked(task),
-      timeLabel: timeLabel
+      isBlocked: store.isBlocked(task)
     )
   }
 }

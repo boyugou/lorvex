@@ -159,7 +159,7 @@ func pruningTheTaskWorkspaceSelectionNotifiesOnlyOnALoss() async throws {
 }
 
 @MainActor
-@Test("A briefing change does not touch the tasks' blocked marks or time labels")
+@Test("A task row observes blocked marks but ignores Today briefing and time changes")
 func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
   let (store, cleanup) = try await makeStore()
   defer { cleanup() }
@@ -168,18 +168,19 @@ func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
   let task = try #require(snapshot.tasks.first)
   let mark = track { _ = store.isBlocked(task) }
   let row = TaskRowDropTarget(task: task, store: store)
-  let time = track { _ = row.timeLabel }
+  let body = track { _ = row.body }
   let suggestions = track { _ = store.todayStorage.hasSuggestions }
   snapshot.briefing = "A different briefing"
   store.today = snapshot
   #expect(!mark.fired)
-  #expect(!time.fired)
+  #expect(!body.fired)
   #expect(!suggestions.fired)
   snapshot.blockedTaskIDs.insert(task.id)
   store.today = snapshot
   #expect(mark.fired)
   #expect(store.isBlocked(task))
-  #expect(!time.fired)
+  #expect(body.fired)
+  let unchanged = track { _ = row.body }
 
   var timed = task
   timed.status = .open
@@ -188,22 +189,19 @@ func backgroundDayAdoptionLeavesTaskRowsAlone() async throws {
   snapshot.logicalDay = "2030-03-15"
   snapshot.tasks = [timed]
   store.today = snapshot
-  #expect(time.fired)
-  #expect(store.todayStorage.taskTimes == [task.id: 545..<610])
+  // A Today snapshot may arrive before the corresponding task page.
+  // Its clock must not be grafted onto an older row, or redraw other rows.
+  #expect(!unchanged.fired)
   let timedRow = TaskRowDropTarget(task: timed, store: store)
-  #expect(timedRow.timeLabel == TodayCalmCopy.timeRange(start: 545, end: 610))
-  let timedRead = track { _ = timedRow.timeLabel }
-  snapshot.tasks[0].title += " renamed"
+  let timedRead = track { _ = timedRow.body }
+  snapshot.tasks[0].plannedTime = 630..<720
   store.today = snapshot
-  #expect(!timedRead.fired)
   snapshot.logicalDay = "2030-03-16"
   store.today = snapshot
-  #expect(timedRead.fired)
-  #expect(timedRow.timeLabel == nil)
-  snapshot.logicalDay = "2030-03-15"
   snapshot.tasks[0].status = .completed
   store.today = snapshot
-  #expect(timedRow.timeLabel == nil)
+  #expect(!timedRead.fired)
+  #expect(!unchanged.fired)
   store.todayStorage.reset()
   #expect(!store.isBlocked(task))
 }

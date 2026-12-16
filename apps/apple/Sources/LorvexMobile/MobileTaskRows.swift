@@ -86,8 +86,8 @@ struct MobileTaskRowContent: View, Equatable {
   /// Hidden when a leading batch-selection checkbox takes the slot instead.
   var showsLeadingCircle: Bool = true
   /// The task's time today ("10:55 AM – 11:55 AM"), leading the metadata line.
-  /// Supplied by Today and by the task lists for today's timed tasks; `nil`
-  /// for a task with no time today.
+  /// Only Today supplies a live label. Other lists read the saved time
+  /// from the task together with its planned day.
   var timeLabel: String? = nil
   /// The time is running now, so `timeLabel` reads "Until 12:30 PM" and is
   /// drawn in the accent color.
@@ -202,13 +202,11 @@ struct MobileTaskRowContent: View, Equatable {
     .accessibilityElement(children: .combine)
   }
 
-  /// The estimate, then up to two tags: the calm part of the metadata. The due
-  /// date is rendered separately so it can carry its own overdue tint. A row
-  /// showing Today's time drops the estimate, since the time already says how
-  /// long the work takes.
+  /// Drop a redundant estimate when a saved range already gives its
+  /// duration. Keep a different estimate. Today owns its live time label.
   private var calmMetadata: [String] {
     var parts: [String] = []
-    if timeLabel == nil, let minutes = task.estimatedMinutes {
+    if timeLabel == nil, let minutes = task.estimatedMinutes, minutes != task.plannedTime?.count {
       parts.append(LorvexDurationFormat.minutes(minutes))
     }
     for tag in task.metadataTags(limit: Self.tagLimit, excluding: searchMatch) {

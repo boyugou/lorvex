@@ -36,8 +36,8 @@ struct LorvexTaskRow: View {
   /// important context. `nil` on single-list surfaces, where it is redundant.
   var owningList: TaskRowListLabel? = nil
   /// The task's time today ("2:00 – 3:00 PM"), leading the metadata line.
-  /// Supplied by Today and by the list surfaces for today's timed tasks;
-  /// `nil` for a task with no time today.
+  /// Only Today supplies a live label. Other lists read the saved time
+  /// from the task together with its planned day.
   var timeLabel: String? = nil
   /// The time is running now, so `timeLabel` reads "Until 12:30 PM" and is
   /// drawn in the accent color.
@@ -233,13 +233,11 @@ struct LorvexTaskRow: View {
 
   @Environment(\.lorvexTaskRowDay) private var rowDay
 
-  /// The estimate, then up to three tags: the calm part of the metadata that
-  /// uses the supporting text style. The due date is rendered separately so it can
-  /// carry its own (overdue) tint. A row showing Today's time drops the
-  /// estimate, since the time already says how long the work takes.
+  /// Drop a redundant estimate when a saved range already gives its
+  /// duration. Keep a different estimate. Today owns its live time label.
   private var calmMetadata: [String] {
     var parts: [String] = []
-    if timeLabel == nil, let minutes = task.estimatedMinutes {
+    if timeLabel == nil, let minutes = task.estimatedMinutes, minutes != task.plannedTime?.count {
       parts.append(LorvexDurationFormat.minutes(minutes))
     }
     parts.append(contentsOf: task.metadataTags(limit: Self.tagLimit, excluding: searchMatch))
@@ -263,7 +261,7 @@ struct LorvexTaskRow: View {
         if hasSchedule {
           LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs) {
             if let delegation { delegationMarker(delegation) }
-            if let plan { LorvexTaskRowPlanLine(plan) }
+            if let plan { LorvexTaskRowPlanLine(plan).labels }
             if let timeLabel {
               HStack(spacing: LorvexDesign.Spacing.xs) {
                 Image(systemName: "clock").accessibilityHidden(true)

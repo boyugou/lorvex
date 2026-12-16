@@ -440,6 +440,15 @@ actions even at rest so hover and keyboard focus never change the measure.
 Keep focus color for the active editor. A resting writing surface uses an
 inset fill with an explicit edge on hover or with increased contrast.
 
+**Timed tasks · December 15, 2026.** On Mac, iPhone and iPad, read a
+work day and its clock range as a unit before any separate deadline.
+“Today · 9:00–10:00 AM” followed by “Due tomorrow” keeps the range
+attached to the right day. Keep explicit wording for a day without a
+time and for a shared plan and deadline. Omit an estimate that matches
+the scheduled length in lists. Retain a different estimate when space
+allows. VoiceOver names the plan, range and estimate in full. Today
+can replace the range with a live countdown under its day heading.
+
 A search result should explain why it matched. A tag in optional metadata
 can disappear as soon as an inspector opens. When the match depends on
 that tag, show it once beneath the title with a tag symbol, keeping its
@@ -1749,6 +1758,11 @@ Keep the product day as a date when formatting both. Share the visible
 plan with the spoken label. On Today a heading can supply the day for
 sighted readers, but VoiceOver still needs the day on each task.
 
+Read times from the task in each result. Looking them up in a second
+Today snapshot can mix two revisions of a task. It also makes every
+visible row observe changes to unrelated appointments. Mac rows place
+the plan and deadline directly in the same wrapping layout.
+
 Run the following modes separately with
 `LORVEX_SCROLL_BENCH=1 bash script/verify_swift.sh --no-parallel --filter TaskScrollBenchmarks.scrollAllTasks`.
 
@@ -1762,6 +1776,9 @@ Run the following modes separately with
   from gaps longer than one and a half typical callback periods. Neither
   counts visible dropped frames. The test checks travel in both directions
   and uses the display as a clock for an offscreen window.
+- Add `LORVEX_SCROLL_TIMED=1` to the display clock run to isolate a
+  backlog of 120 timed tasks with independent deadlines. Eighty of them
+  are also scheduled for today. Compare short and long steps separately.
 - With the display clock active, also set `LORVEX_SCROLL_RESUME=1`
   to stop for 600 ms halfway down and halfway back up a long queue.
   The clock keeps ticking during the pause. Each `[SCROLL-START]`

@@ -145,12 +145,6 @@ struct TaskRowDropTarget: View {
   @Environment(\.measuringSearchOrigin) private var measuringSearchOrigin
   let task: LorvexTask
   @Bindable var store: AppStore
-  /// Both sides of the Backlog fold show the same time for a task.
-  /// Format only when a timed row is built, even in a very long list.
-  var timeLabel: String? {
-    guard task.status.isActionable, let time = store.todayStorage.taskTimes[task.id] else { return nil }
-    return TodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound)
-  }
 
   private var isBatchSelected: Bool {
     store.taskWorkspaceSelectedTaskIDs.contains(task.id)
@@ -171,7 +165,6 @@ struct TaskRowDropTarget: View {
       // already named in the header — the same reason a list's own detail pane
       // never shows it.
       showsOwningList: store.taskWorkspaceListScopeID == nil,
-      timeLabel: timeLabel,
       searchQuery: store.taskWorkspaceResultQuery ?? ""
     )
     .background {

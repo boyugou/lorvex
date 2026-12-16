@@ -97,9 +97,16 @@ struct MacTaskRowSurfaceTests {
     #expect(try rowPixels(backlog: true) == scheduled)
     snapshot.logicalDay = "2030-03-16"
     store.today = snapshot
-    let estimate = try rowPixels(backlog: true)
-    #expect(estimate != scheduled)
-    #expect(try rowPixels(backlog: false) == estimate)
+    #expect(try rowPixels(backlog: true) == scheduled)
+    snapshot.tasks[0].plannedTime = 660..<690
+    store.today = snapshot
+    #expect(try rowPixels(backlog: false) == scheduled)
+    task.plannedTime = 660..<690
+    let rescheduled = try rowPixels(backlog: true)
+    #expect(rescheduled != scheduled)
+    #expect(try rowPixels(backlog: false) == rescheduled)
+    task.plannedTime = nil
+    #expect(try rowPixels(backlog: true) != rescheduled)
   }
 
   @Test("Independent child controls regain focus effects inside a custom-ring row")

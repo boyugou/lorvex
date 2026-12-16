@@ -51,10 +51,14 @@ extension LorvexSampleText {
       "لغو شد؛ نمایشگر لپ‌تاپ روی میز کافی است.",
     "Renew the car registration": "تمدید بیمه خودرو",
     "Reply to Maya about the catering quote": "پاسخ به مینا درباره برآورد هزینه پذیرایی",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "پاسخ را در پیش‌نویس‌ها ذخیره کردم. در آن قیمت پیشنهادی را پذیرفتم و از مینا خواستم تا جمعه منو را تأیید کند.",
     "Review the Q3 budget draft": "بازبینی پیش‌نویس بودجه سه‌ماهه سوم",
     "Outline the board deck": "تهیه طرح کلی اسلایدهای هیئت مدیره",
     "Draft the hiring plan": "تهیه پیش‌نویس برنامه استخدام",
     "Reply to the investor update email": "پاسخ به ایمیل به‌روزرسانی سرمایه‌گذاران",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "پاسخ را همراه با آمار این سه‌ماهه در پیش‌نویس‌ها ذخیره کردم. می‌توانید آن را بررسی و ارسال کنید.",
     "Review the Q3 planning doc": "بازبینی سند برنامه‌ریزی سه‌ماهه سوم",
     "Refactor the sync layer": "بازآرایی لایه همگام‌سازی",
     "Buy groceries for the week": "خرید خواربار هفته",

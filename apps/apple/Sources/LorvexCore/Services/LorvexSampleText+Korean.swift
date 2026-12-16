@@ -45,10 +45,14 @@ extension LorvexSampleText {
     "Dropped in favour of using the laptop display on the desk.": "취소. 책상에서는 노트북 화면으로 충분함.",
     "Renew the car registration": "자동차 정기검사 받기",
     "Reply to Maya about the catering quote": "서연 님께 케이터링 견적 답장하기",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "견적을 수락하고 서연 님께 금요일까지 메뉴를 확정해 달라고 요청하는 답장을 임시보관함에 저장했어요.",
     "Review the Q3 budget draft": "3분기 예산안 초안 검토하기",
     "Outline the board deck": "이사회 발표 자료 개요 잡기",
     "Draft the hiring plan": "채용 계획 초안 작성하기",
     "Reply to the investor update email": "투자자 업데이트 메일에 회신하기",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "이번 분기 수치를 담은 답장을 임시보관함에 저장했어요. 내용을 확인한 후 보내세요.",
     "Review the Q3 planning doc": "3분기 기획 문서 검토하기",
     "Refactor the sync layer": "동기화 레이어 리팩터링하기",
     "Buy groceries for the week": "이번 주 장보기",

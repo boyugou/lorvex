@@ -247,9 +247,7 @@
         ) {
           _ = try? await core.returnDelegatedTask(
             id: created[0].id,
-            result: text(
-              "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send."
-            ))
+            result: text.investorReply)
         }
       }
       // Park one as Someday.

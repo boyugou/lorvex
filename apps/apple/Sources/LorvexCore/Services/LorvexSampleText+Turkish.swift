@@ -54,10 +54,14 @@ extension LorvexSampleText {
     "Renew the car registration": "Aracı muayeneye götür",
     "Reply to Maya about the catering quote":
       "Mina’ya yemek hizmeti teklifiyle ilgili yanıt ver",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Yanıtı Taslaklar’a kaydettim. Teklifi kabul ettim ve Mina’dan menüyü en geç cuma günü onaylamasını istedim.",
     "Review the Q3 budget draft": "Q3 bütçe taslağını gözden geçir",
     "Outline the board deck": "Yönetim kurulu sunumunun taslağını çıkar",
     "Draft the hiring plan": "İşe alım planını taslak olarak hazırla",
     "Reply to the investor update email": "Yatırımcı güncellemesi e-postasını yanıtla",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Bu çeyreğin rakamlarını içeren yanıtı Taslaklar’a kaydettim. Kontrol edip gönderebilirsin.",
     "Review the Q3 planning doc": "Q3 planlama belgesini gözden geçir",
     "Refactor the sync layer": "Eşzamanlama katmanını yeniden düzenle",
     "Buy groceries for the week": "Haftalık market alışverişini yap",

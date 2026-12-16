@@ -49,10 +49,14 @@ extension LorvexSampleText {
       "বাতিল; ডেস্কে ল্যাপটপের স্ক্রিনই ব্যবহার করা হবে।",
     "Renew the car registration": "গাড়ির বিমা নবায়ন করা",
     "Reply to Maya about the catering quote": "ক্যাটারিং কোটেশনের ব্যাপারে মায়াকে উত্তর দেওয়া",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "দর মেনে নিয়ে মায়াকে শুক্রবারের মধ্যে মেনু নিশ্চিত করতে বলেছি। উত্তরটি খসড়া ফোল্ডারে রেখেছি।",
     "Review the Q3 budget draft": "তৃতীয় ত্রৈমাসিকের বাজেটের খসড়া পর্যালোচনা করা",
     "Outline the board deck": "বোর্ড প্রেজেন্টেশনের রূপরেখা তৈরি করা",
     "Draft the hiring plan": "নিয়োগ পরিকল্পনার খসড়া তৈরি করা",
     "Reply to the investor update email": "বিনিয়োগকারীদের আপডেট ইমেলের উত্তর দেওয়া",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "এই ত্রৈমাসিকের পরিসংখ্যান দিয়ে উত্তরটি খসড়া ফোল্ডারে রেখেছি। দেখে পাঠিয়ে দিতে পারেন।",
     "Review the Q3 planning doc": "তৃতীয় ত্রৈমাসিকের প্ল্যানিং ডকুমেন্ট পর্যালোচনা করা",
     "Refactor the sync layer": "সিঙ্ক লেয়ার রিফ্যাক্টর করা",
     "Buy groceries for the week": "সপ্তাহের বাজার করা",

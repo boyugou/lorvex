@@ -50,10 +50,14 @@ extension LorvexSampleText {
       "रद्द केले; डेस्कवर लॅपटॉपची स्क्रीनच वापरणार.",
     "Renew the car registration": "गाडीच्या विम्याचे नूतनीकरण करणे",
     "Reply to Maya about the catering quote": "केटरिंगच्या कोटेशनबद्दल मायाला उत्तर देणे",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "उत्तर मसुद्यांमध्ये जतन केलं आहे. त्यात दर मान्य केले आहेत आणि मायाला शुक्रवारपर्यंत मेनू नक्की करायला सांगितलं आहे.",
     "Review the Q3 budget draft": "तिसऱ्या तिमाहीच्या बजेटच्या मसुद्याचा आढावा घेणे",
     "Outline the board deck": "बोर्ड सादरीकरणाची रूपरेषा तयार करणे",
     "Draft the hiring plan": "भरतीच्या योजनेचा मसुदा तयार करणे",
     "Reply to the investor update email": "गुंतवणूकदारांच्या अपडेट ईमेलला उत्तर देणे",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "या तिमाहीची आकडेवारी उत्तरात घालून ते मसुद्यांमध्ये जतन केलं आहे. तुम्ही ते तपासून पाठवू शकता.",
     "Review the Q3 planning doc": "तिसऱ्या तिमाहीच्या प्लॅनिंग डॉक्युमेंटचा आढावा घेणे",
     "Refactor the sync layer": "सिंक लेयर रीफॅक्टर करणे",
     "Buy groceries for the week": "आठवड्याचा किराणा खरेदी करणे",

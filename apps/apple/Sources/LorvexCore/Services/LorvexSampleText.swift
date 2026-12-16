@@ -44,6 +44,16 @@ public struct LorvexSampleText: Sendable {
   /// The identity: every string comes back as written.
   public static let english = LorvexSampleText(language: .en)
 
+  // Sample task replies are looked up before seeding. The reader always shows
+  // stored assistant content verbatim, including text in another language.
+  var cateringReply: String {
+    self("Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.")
+  }
+
+  public var investorReply: String {
+    self("Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.")
+  }
+
   /// `english` in ``language``, or `english` when there is no translation.
   /// A translation's ASCII digits come back in the locale's numbering
   /// system; `english` itself always comes back as written.

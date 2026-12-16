@@ -48,11 +48,15 @@ extension LorvexSampleText {
       "Scartato: userò lo schermo del portatile sulla scrivania.",
     "Renew the car registration": "Pagare il bollo auto",
     "Reply to Maya about the catering quote": "Rispondere a Giulia sul preventivo del catering",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Ho salvato la risposta nelle bozze. Ho accettato il preventivo e chiesto a Giulia di confermare il menu entro venerdì.",
     "Review the Q3 budget draft": "Rivedere la bozza del budget del Q3",
     "Outline the board deck": "Abbozzare la presentazione per il CdA",
     "Draft the hiring plan": "Stilare il piano di assunzioni",
     "Reply to the investor update email":
       "Rispondere all’email di aggiornamento per gli investitori",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Ho salvato nelle bozze la risposta con i dati del trimestre in corso. Puoi rileggerla e inviarla.",
     "Review the Q3 planning doc": "Rivedere il documento di pianificazione del Q3",
     "Refactor the sync layer": "Fare refactoring del livello di sincronizzazione",
     "Buy groceries for the week": "Fare la spesa per la settimana",

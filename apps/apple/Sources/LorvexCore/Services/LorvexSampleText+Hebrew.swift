@@ -50,10 +50,14 @@ extension LorvexSampleText {
       "בוטל; מסך המחשב הנייד על השולחן מספיק.",
     "Renew the car registration": "חידוש רישיון הרכב",
     "Reply to Maya about the catering quote": "מענה למאיה לגבי הצעת המחיר של הקייטרינג",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "שמרתי תשובה בטיוטות. בתשובה קיבלתי את הצעת המחיר וביקשתי ממאיה לאשר את התפריט עד יום שישי.",
     "Review the Q3 budget draft": "סקירת טיוטת התקציב לרבעון השלישי",
     "Outline the board deck": "הכנת מתווה למצגת הדירקטוריון",
     "Draft the hiring plan": "הכנת טיוטת תוכנית הגיוס",
     "Reply to the investor update email": "מענה לאימייל העדכון למשקיעים",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "שמרתי בטיוטות תשובה עם הנתונים של הרבעון הנוכחי. אפשר לעבור עליה ולשלוח אותה.",
     "Review the Q3 planning doc": "סקירת מסמך התכנון לרבעון השלישי",
     "Refactor the sync layer": "ריפקטורינג לשכבת הסנכרון",
     "Buy groceries for the week": "קניית מצרכים לשבוע",

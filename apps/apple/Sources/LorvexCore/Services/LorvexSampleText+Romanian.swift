@@ -49,10 +49,14 @@ extension LorvexSampleText {
       "Abandonat în favoarea ecranului laptopului de pe birou.",
     "Renew the car registration": "Fă ITP-ul mașinii",
     "Reply to Maya about the catering quote": "Răspunde-i Ioanei în legătură cu oferta de catering",
+    "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.":
+      "Am salvat răspunsul în Ciorne. Am acceptat oferta și i-am cerut Ioanei să confirme meniul până vineri.",
     "Review the Q3 budget draft": "Verifică proiectul de buget pentru Q3",
     "Outline the board deck": "Schițează prezentarea pentru consiliul de administrație",
     "Draft the hiring plan": "Redactează planul de recrutare",
     "Reply to the investor update email": "Răspunde la e-mailul cu actualizarea pentru investitori",
+    "Drafted a reply with this quarter's numbers. It's in your Drafts folder, ready for you to check and send.":
+      "Am salvat în Ciorne răspunsul cu cifrele din acest trimestru. Îl poți verifica și trimite.",
     "Review the Q3 planning doc": "Parcurge planul pentru Q3",
     "Refactor the sync layer": "Refactorizează sincronizarea",
     "Buy groceries for the week": "Fă cumpărăturile pentru săptămână",

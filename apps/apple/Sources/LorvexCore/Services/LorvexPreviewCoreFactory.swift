@@ -177,9 +177,7 @@ public enum LorvexPreviewCoreFactory {
       ) {
         _ = try await core.returnDelegatedTask(
           id: pool.catering,
-          result: text(
-            "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder."
-          ))
+          result: text.cateringReply)
       }
     }
 

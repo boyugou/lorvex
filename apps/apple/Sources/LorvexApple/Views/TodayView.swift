@@ -146,11 +146,8 @@ struct TodayView: View {
     store.today.tasks.contains { $0.status.isActionable && $0.delegation?.state != .assistant }
   }
 
-  /// Some unfinished task on today has a time, so there are times to clear.
   private var hasTimedTasks: Bool {
-    store.today.tasks.contains {
-      $0.status.isActionable && $0.time(on: store.logicalTodayDateString) != nil
-    }
+    !DayTimesClear(today: store.today, date: store.logicalTodayDateString).times.isEmpty
   }
 }
 

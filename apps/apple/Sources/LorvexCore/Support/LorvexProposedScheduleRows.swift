@@ -18,6 +18,8 @@ public struct LorvexProposedScheduleRows: View {
   public var dayRows: [LorvexTodayTimelineItem]
   public var showsRemainder: Bool
   public var busyLabel: String
+  private let currentLabel: String
+  private let suggestionLabel: String
   private let handoffLabel: (LorvexTaskDelegationMarker) -> String
   private let expandedPreview: Bool
   public var durationLabel: (Int) -> String
@@ -26,6 +28,7 @@ public struct LorvexProposedScheduleRows: View {
     proposal: DayTimesProposal,
     dayRows: [LorvexTodayTimelineItem],
     showsRemainder: Bool,
+    currentLabel: String, suggestionLabel: String,
     busyLabel: String,
     handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
     expandedPreview: Bool = false,
@@ -35,6 +38,8 @@ public struct LorvexProposedScheduleRows: View {
     self.dayRows = dayRows
     self.showsRemainder = showsRemainder
     self.busyLabel = busyLabel
+    self.currentLabel = currentLabel
+    self.suggestionLabel = suggestionLabel
     self.handoffLabel = handoffLabel
     self.expandedPreview = expandedPreview
     self.durationLabel = durationLabel
@@ -77,17 +82,21 @@ public struct LorvexProposedScheduleRows: View {
       switch row {
       case .task(let placement):
         let handoff = ScheduleHandoff(task: placement.task, label: handoffLabel)
+        let change = proposal.change(for: placement)
+        let saved = change == .unchanged
         LorvexTimelineRow(
           time: lorvexClockTimeLabel(minutes: placement.time.lowerBound),
           title: placement.task.title,
           duration: durationLabel(placement.time.count),
-          isCurrent: false, isQuiet: handoff?.marker == .withAssistant, expandedPreview: expandedPreview,
-          handoff: handoff
+          isCurrent: false, isQuiet: saved, expandedPreview: expandedPreview,
+          handoff: handoff, previousTime: previousTime(change), isSuggested: !saved
         ) {
-          if handoff?.marker == .withAssistant {
-            Image(systemName: "clock").foregroundStyle(.secondary).accessibilityHidden(true)
+          if saved {
+            Image(systemName: "clock").foregroundStyle(.secondary)
+              .accessibilityLabel(currentLabel)
           } else {
             Image(systemName: "circle.dashed").foregroundStyle(.tint)
+              .accessibilityLabel(suggestionLabel)
           }
         }
         .accessibilityIdentifier("today.suggestion.task")
@@ -107,6 +116,11 @@ public struct LorvexProposedScheduleRows: View {
       }
     }
 
+  }
+
+  private func previousTime(_ change: DayTimesProposal.Change) -> String? {
+    guard case .moved(let time) = change else { return nil }
+    return currentLabel + " · " + lorvexClockRangeLabel(startMinutes: time.lowerBound, endMinutes: time.upperBound)
   }
 
   // The helpers below are pure, so they carry no main-actor isolation and
@@ -140,5 +154,48 @@ public struct LorvexProposedScheduleRows: View {
       if isSameEvent { return timelineEvent.color }
     }
     return nil
+  }
+}
+
+/// Removing a saved time is part of accepting the proposal, even while
+/// the unplaced list is folded. Never hide those edits behind its toggle.
+public struct ScheduleTimeRemovals: View {
+  private let proposal: DayTimesProposal
+  private let label: String
+
+  public init(_ proposal: DayTimesProposal, label: String) {
+    self.proposal = proposal
+    self.label = label
+  }
+
+  public var body: some View {
+    let tasks = proposal.losingTimes
+    if !tasks.isEmpty {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        Label(label, systemImage: "minus.circle")
+          .font(LorvexDesign.Typography.pageLabel)
+        ForEach(tasks) { task in
+          if let time = task.time(on: proposal.date) {
+            let range = lorvexClockRangeLabel(startMinutes: time.lowerBound, endMinutes: time.upperBound)
+            ViewThatFits(in: .horizontal) {
+              HStack(alignment: .firstTextBaseline) {
+                Text(range).strikethrough().foregroundStyle(.secondary)
+                Text(userContent: task.title)
+              }
+              VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+                Text(range).strikethrough().foregroundStyle(.secondary)
+                Text(userContent: task.title)
+              }
+            }
+            .font(LorvexDesign.Typography.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      }
+      .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
+      .padding(.vertical, LorvexDesign.Spacing.s)
+      .accessibilityElement(children: .combine)
+      .accessibilityIdentifier("today.suggestion.removals")
+    }
   }
 }

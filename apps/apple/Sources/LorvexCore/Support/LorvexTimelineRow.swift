@@ -39,6 +39,8 @@ public struct LorvexTimelineRow<Marker: View>: View {
   public var isCombinedEvent: Bool
   private let handoff: ScheduleHandoff?
   private let expandedPreview: Bool
+  private let previousTime: String?
+  private let isSuggested: Bool
   @ViewBuilder public var marker: () -> Marker
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   /// ``LorvexDesign/TextColumn/clockTime`` scaled with the text, as in the now
@@ -51,11 +53,13 @@ public struct LorvexTimelineRow<Marker: View>: View {
   public init(
     time: String, title: String, duration: String?, isCurrent: Bool, isQuiet: Bool,
     isPast: Bool = false, isCombinedEvent: Bool = false, expandedPreview: Bool = false,
-    handoff: ScheduleHandoff? = nil,
+    handoff: ScheduleHandoff? = nil, previousTime: String? = nil, isSuggested: Bool = false,
     @ViewBuilder marker: @escaping () -> Marker
   ) {
     self.time = time
     self.handoff = handoff
+    self.previousTime = previousTime
+    self.isSuggested = isSuggested
     self.title = title
     self.duration = duration
     self.isCurrent = isCurrent
@@ -172,7 +176,8 @@ public struct LorvexTimelineRow<Marker: View>: View {
   private var timeText: some View {
     Text(time)
       .font(LorvexDesign.Typography.secondaryText.monospacedDigit())
-      .foregroundStyle(isCurrent ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(secondaryInk))
+      .fontWeight(isSuggested ? .semibold : nil)
+      .foregroundStyle(isCurrent || isSuggested ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(secondaryInk))
   }
 
   private var markerView: some View {
@@ -181,10 +186,17 @@ public struct LorvexTimelineRow<Marker: View>: View {
   }
 
   @ViewBuilder private var titleText: some View {
-    if let handoff {
+    if handoff != nil || previousTime != nil {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         titleLine
-        handoff.caption
+        if let previousTime {
+          Text(previousTime)
+            .font(LorvexDesign.Typography.tertiaryText.monospacedDigit())
+            .foregroundStyle(secondaryInk)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        if let handoff { handoff.caption }
       }
     } else {
       titleLine

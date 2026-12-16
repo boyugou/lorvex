@@ -396,6 +396,76 @@ struct DayScheduleCommitTests {
     #expect(try await preview.loadTask(id: second.id).plannedTime == second.time)
   }
 
+  @Test("Clear Times and Undo respect the handoff at the moment of each edit")
+  func personalScheduleClearing() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let day = try #require(try await core.loadToday().logicalDay)
+    let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+    let held = try await core.createTask(.init(title: "Compare quotes", plannedDate: today, plannedTime: 600..<630))
+    let mine = try await core.createTask(.init(title: "Book tickets", plannedDate: today, plannedTime: 640..<660))
+    let reply = try await core.createTask(.init(title: "Review draft", plannedDate: today, plannedTime: 670..<700))
+    _ = try await core.delegateTask(id: held.id, request: nil)
+    _ = try await core.delegateTask(id: reply.id, request: nil)
+    _ = try await core.returnDelegatedTask(id: reply.id, result: "Ready")
+    let reviewed = DayTimesClear(today: try await core.loadToday(), date: day)
+    #expect(reviewed.times[held.id] == nil)
+    #expect(reviewed.times[reply.id] == 670..<700)
+    let fresh = try await core.createTask(.init(title: "Just added", plannedDate: today, plannedTime: 750..<780))
+    let cleared = try await core.commitDayTimes(.clear(reviewed))
+    #expect(try await core.loadTask(id: fresh.id).plannedTime == 750..<780)
+    #expect(!cleared.clearedTasks.contains { $0.id == held.id })
+    #expect(try await core.loadTask(id: held.id).plannedTime == 600..<630)
+    #expect(try await core.loadTask(id: mine.id).plannedTime == nil)
+    #expect(try await core.loadTask(id: reply.id).plannedTime == nil)
+
+    _ = try await core.delegateTask(id: mine.id, request: nil)
+    let undo = try #require(cleared.undo)
+    _ = try await core.commitDayTimes(.restore(undo))
+    #expect(try await core.loadTask(id: mine.id).plannedTime == nil)
+    #expect(try await core.loadTask(id: reply.id).plannedTime == 670..<700)
+  }
+
+  @Test("The preview distinguishes saved, new and changed times and names only actual removals")
+  func scheduleChangePreview() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let day = try #require(try await core.loadToday().logicalDay)
+    let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+    let a = try await core.createTask(.init(title: "Lunch", plannedDate: today, plannedTime: 720..<750))
+    let b = try await core.createTask(.init(title: "Errand", plannedDate: today))
+    let c = try await core.createTask(.init(title: "Meeting prep", plannedDate: today, plannedTime: 820..<850))
+    let d = try await core.createTask(.init(title: "Walk", plannedDate: today, plannedTime: 890..<910))
+    var proposal = DayTimesProposal(date: day, workingHours: 540..<1020, availableMinutes: 480,
+      placements: [.init(task: a, time: 720..<750), .init(task: b, time: 750..<770),
+        .init(task: c, time: 820..<865)], unscheduled: [d])
+    #expect(proposal.placements.map(proposal.change) == [.unchanged, .added, .moved(from: 820..<850)])
+    #expect(proposal.losingTimes.map(\.id) == [d.id])
+    let receipt = try await core.commitDayTimes(.accept(proposal))
+    #expect(receipt.clearedTasks.map(\.id) == [d.id])
+    #expect(try await core.loadTask(id: a.id).plannedTime == 720..<750)
+    #expect(try await core.loadTask(id: c.id).plannedTime == 820..<865)
+    proposal.placements = []
+    #expect(proposal.losingTimes.isEmpty)
+  }
+
+  @Test("A confirmation cannot erase a new time or a newly delegated slot")
+  func staleScheduleClear() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let day = try #require(try await core.loadToday().logicalDay)
+    let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+    let changed = try await core.createTask(.init(title: "Call", plannedDate: today, plannedTime: 610..<640))
+    let held = try await core.createTask(.init(title: "Research", plannedDate: today, plannedTime: 660..<690))
+    let reviewed = DayTimesClear(today: try await core.loadToday(), date: day)
+    #expect(reviewed.times[held.id] != nil)
+    _ = try await core.saveDayTimes(date: day, times: [
+      .init(taskID: changed.id, time: 710..<735), .init(taskID: held.id, time: 660..<690)
+    ])
+    _ = try await core.delegateTask(id: held.id, request: nil)
+    let result = try await core.commitDayTimes(.clear(reviewed))
+    #expect(result.undo == nil)
+    #expect(try await core.loadTask(id: changed.id).plannedTime == 710..<735)
+    #expect(try await core.loadTask(id: held.id).plannedTime == 660..<690)
+  }
+
   @Test
   func undoRestoresOnlyTheTimesItClearedAndOffersRedo() async throws {
     let core = try await makeSeededInMemoryCore()

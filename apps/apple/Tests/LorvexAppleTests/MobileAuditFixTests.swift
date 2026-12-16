@@ -124,7 +124,9 @@ func mobileTodayScheduleListsEveryHoldOfTheDay() throws {
   // every event of the logical day, with no display cap and no link out to the
   // Calendar workspace standing in for the rest.
   #expect(scheduleSource.contains("let rows = store.todaySchedule"))
-  #expect(scheduleSource.contains("MobileTodayScheduleTimelineSection(\n              store: store, items: rows"))
+  // Ignore the indentation of the comparison disclosure. The simulator
+  // test also opens it and verifies that a later event is reachable.
+  #expect(scheduleSource.filter { !$0.isWhitespace }.contains("MobileTodayScheduleTimelineSection(store:store,items:rows"))
   #expect(!scheduleSource.contains("displayLimit"))
   #expect(!scheduleSource.contains("hiddenEventCount"))
   #expect(!scheduleSource.contains("openMoreDestination(.calendar)"))

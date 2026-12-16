@@ -142378,181 +142378,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تفقد مهام اليوم غير المنجزة أوقاتها وتبقى في اليوم."
+            "value": "تبقى مهامك غير المكتملة ضمن مهام اليوم بلا وقت محدد. وتحتفظ المهام المسندة إلى المساعد بأوقاتها."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আজকের অসম্পূর্ণ টাস্কগুলির সময় মুছে যাবে, তবে সেগুলি আজকের জন্যই থাকবে।"
+            "value": "আপনার অসমাপ্ত কাজগুলো সময় ছাড়াই আজকের তালিকায় থাকবে। সহকারীকে দেওয়া কাজের সময় বদলাবে না।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die unerledigten Aufgaben von heute verlieren ihre Uhrzeiten und bleiben für heute geplant."
+            "value": "Deine offenen Aufgaben bleiben ohne Uhrzeit in „Heute“. Aufgaben beim Assistenten behalten ihre Zeiten."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Οι ανολοκλήρωτες εργασίες της σημερινής ημέρας χάνουν την ώρα τους και παραμένουν στη σημερινή ημέρα."
+            "value": "Οι εκκρεμείς εργασίες σου παραμένουν στο «Σήμερα» χωρίς ώρα. Οι εργασίες του βοηθού διατηρούν τις ώρες τους."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today’s unfinished tasks lose their times and stay on today."
+            "value": "Your unfinished tasks stay on Today without a time. Tasks with the assistant keep their times."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las tareas pendientes de hoy pierden su hora y siguen en Hoy."
+            "value": "Tus tareas pendientes siguen en Hoy sin hora. Las que tiene el asistente conservan su horario."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کارهای تمام‌نشده امروز زمان‌هایشان را از دست می‌دهند و برای امروز باقی می‌مانند."
+            "value": "کارهای ناتمام شما بدون ساعت در «امروز» می‌مانند. زمان کارهایی که به دستیار سپرده‌اید تغییر نمی‌کند."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les tâches non terminées d’aujourd’hui perdent leur horaire et restent sur aujourd’hui."
+            "value": "Vos tâches en cours restent dans Aujourd’hui sans horaire. Celles confiées à l’assistant gardent leur horaire."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "למשימות היום שטרם הושלמו תוסר השעה, והן יישארו להיום."
+            "value": "המשימות שטרם סיימת יישארו ב״היום״ ללא שעה. השעות של משימות שבידי העוזר לא ישתנו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आज के अधूरे कार्यों के समय हट जाएँगे और वे आज पर ही रहेंगे।"
+            "value": "आपके अधूरे काम बिना समय के आज की सूची में रहेंगे। सहायक को दिए गए कामों का समय नहीं बदलेगा।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tugas hari ini yang belum selesai kehilangan waktunya dan tetap berada di hari ini."
+            "value": "Tugas Anda yang belum selesai tetap di Hari Ini tanpa waktu. Waktu tugas yang dipegang asisten tidak berubah."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le attività non completate di oggi perdono l’orario e restano su oggi."
+            "value": "Le tue attività da completare restano in Oggi senza orario. Quelle affidate all’assistente mantengono il loro orario."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日の未完了のタスクは時刻がクリアされ、今日のままになります。"
+            "value": "未完了のタスクは時刻を外して「今日」に残します。アシスタントに任せているタスクの時刻は変わりません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘의 미완료 할 일은 시간이 지워지고 오늘에 그대로 남습니다."
+            "value": "완료하지 않은 내 작업은 시간 없이 오늘 목록에 남습니다. 어시스턴트에게 맡긴 작업의 시간은 유지됩니다."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "आजच्या अपूर्ण कार्यांच्या वेळा काढून टाकल्या जातील; ती कार्ये आजसाठीच राहतील."
+            "value": "तुमची अपूर्ण कामे वेळेशिवाय आजच्या यादीत राहतील. सहाय्यकाकडे असलेल्या कामांच्या वेळा बदलणार नाहीत."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tugas hari ini yang belum selesai kehilangan masanya dan kekal pada hari ini."
+            "value": "Tugas anda yang belum selesai kekal dalam Hari Ini tanpa masa. Masa untuk tugas yang dipegang pembantu tidak berubah."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De onvoltooide taken van vandaag verliezen hun tijden en blijven voor vandaag gepland."
+            "value": "Je openstaande taken blijven zonder tijd in Vandaag. Taken bij de assistent behouden hun tijden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nieukończone zadania na dziś stracą godziny, ale zostaną na dzisiaj."
+            "value": "Twoje niedokończone zadania zostaną na liście Dzisiaj bez godzin. Zadania u asystenta zachowają swoje godziny."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As tarefas não concluídas de hoje perdem o horário e continuam em hoje."
+            "value": "Suas tarefas pendentes ficam em Hoje sem horário. As tarefas com o assistente mantêm seus horários."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sarcinile nefinalizate de astăzi își pierd orele și rămân planificate pentru astăzi."
+            "value": "Sarcinile tale neterminate rămân în Azi fără oră. Cele preluate de asistent își păstrează orele."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Невыполненные задачи на сегодня потеряют время, но останутся на сегодня."
+            "value": "Ваши незавершённые задачи останутся в разделе «Сегодня» без времени. У задач, переданных помощнику, время сохранится."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இன்றைய முடிக்கப்படாத பணிகள் தங்கள் நேரங்களை இழக்கும், ஆனால் இன்றைக்கே இருக்கும்."
+            "value": "முடிக்காத பணிகள் நேரம் இல்லாமல் இன்றைய பட்டியலில் இருக்கும். உதவியாளரிடம் உள்ள பணிகளின் நேரம் மாறாது."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈరోజు పూర్తి కాని టాస్క్‌లు తమ సమయాలను కోల్పోతాయి, కానీ ఈరోజే ఉంటాయి."
+            "value": "మీ అసంపూర్తి పనులు సమయం లేకుండా నేటి జాబితాలో ఉంటాయి. సహాయకుడి వద్ద ఉన్న పనుల సమయాలు మారవు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "งานที่ยังไม่เสร็จของวันนี้จะไม่มีเวลา แต่ยังอยู่ในวันนี้"
+            "value": "งานที่คุณยังทำไม่เสร็จจะอยู่ในวันนี้โดยไม่ระบุเวลา งานที่มอบให้ผู้ช่วยจะยังคงเวลาเดิม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bugünün bitmemiş görevleri saatlerini kaybeder ve bugünde kalır."
+            "value": "Bitirmediğiniz görevler Bugün listesinde saatsiz kalır. Asistandaki görevlerin saatleri değişmez."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Невиконані завдання на сьогодні втратять час, але залишаться на сьогодні."
+            "value": "Ваші незавершені завдання залишаться в списку «Сьогодні» без часу. Завдання, передані помічнику, збережуть свій час."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آج کے نامکمل کام اپنا وقت کھو دیتے ہیں اور آج ہی پر رہتے ہیں۔"
+            "value": "آپ کے نامکمل کام وقت کے بغیر آج کی فہرست میں رہیں گے۔ معاون کو دیے گئے کاموں کا وقت نہیں بدلے گا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các nhiệm vụ chưa hoàn thành hôm nay sẽ mất giờ và vẫn ở lại hôm nay."
+            "value": "Các công việc bạn chưa xong vẫn ở Hôm nay nhưng không có giờ. Các việc đang giao cho trợ lý vẫn giữ giờ cũ."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天未完成的任务会移除时间，但仍留在今天。"
+            "value": "只清除你尚未完成的任务的时段，任务仍留在「今天」。助手正在处理的任务保留原时段。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天尚未完成的任務會清除時間，但仍留在今天。"
+            "value": "只清除你尚未完成的任務時段，任務仍留在「今天」。助理正在處理的任務保留原時段。"
           }
         }
       }

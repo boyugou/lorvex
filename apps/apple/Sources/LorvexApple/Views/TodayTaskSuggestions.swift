@@ -44,7 +44,7 @@ struct TaskSuggestionsEntry: View {
         cards: store.today.suggestions,
         lists: (store.lists?.lists ?? []).filter { !$0.isArchived },
         day: store.today.logicalDay, timezone: store.today.timezone, session: session,
-        resolve: store.resolveTaskSuggestion
+        commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion
       )
       .suggestionSheetSize()
       .presentationSizing(.fitted)

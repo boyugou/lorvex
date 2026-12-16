@@ -205219,7 +205219,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schließen"
+            "value": "Verwerfen"
           }
         },
         "el": {
@@ -205255,7 +205255,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "סגירה"
+            "value": "דחייה"
           }
         },
         "hi": {
@@ -205267,7 +205267,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutup"
+            "value": "Abaikan"
           }
         },
         "it": {
@@ -205279,55 +205279,55 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "閉じる"
+            "value": "却下"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "닫기"
+            "value": "거절"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "डिस्मिस करा"
+            "value": "नकार द्या"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutup"
+            "value": "Abaikan"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sluit"
+            "value": "Negeren"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zamknij"
+            "value": "Odrzuć"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dispensar"
+            "value": "Descartar"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Închideți"
+            "value": "Ignoră"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрыть"
+            "value": "Отклонить"
           }
         },
         "ta": {
@@ -205351,13 +205351,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kapat"
+            "value": "Reddet"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрити"
+            "value": "Відхилити"
           }
         },
         "ur": {
@@ -205381,7 +205381,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關閉"
+            "value": "忽略"
           }
         }
       }

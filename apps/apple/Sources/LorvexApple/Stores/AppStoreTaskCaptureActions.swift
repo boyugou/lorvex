@@ -222,6 +222,20 @@ extension AppStore {
     return task
   }
 
+  func dismissTaskSuggestions(ids: Set<String>) async -> Bool {
+    do {
+      try await core.dismissTaskSuggestions(ids: ids)
+    } catch {
+      await presentUserFacingError(error)
+      return false
+    }
+    today.suggestions.removeAll { ids.contains($0.id) }
+    await reconcileAfterCommittedMutation(source: "macos.suggestion.dismiss") {
+      today = try await core.loadToday()
+    }
+    return true
+  }
+
   enum SuggestionOutcome { case added(LorvexTask), resolved, stale, failed, compare(TaskSuggestionMatch) }
 
   func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async -> SuggestionOutcome {

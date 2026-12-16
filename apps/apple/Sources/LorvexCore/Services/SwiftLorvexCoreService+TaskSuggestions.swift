@@ -234,6 +234,20 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  public func dismissTaskSuggestions(ids: Set<String>) async throws {
+    guard !ids.isEmpty else { return }
+    try withWrite { db, _, _ in
+      let day = try WorkflowTimezone.todayYmdForConn(db)
+      let cutoff = LorvexDateFormatters.ymdUTCAddingDays(day, days: -29) ?? day
+      // The queue holds at most twelve offers. Reuse the single-decision
+      // checks and suppression window inside one transaction. An assistant
+      // replacement gets a new id, even when the title stays the same.
+      for id in ids {
+        _ = try TaskSuggestionRepo.resolve(db, id: id, day: day, cutoff: cutoff, accept: false)
+      }
+    }
+  }
+
   public func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async throws -> LorvexTask? {
     try withWrite { db, hlc, deviceId in
       let day = try WorkflowTimezone.todayYmdForConn(db)

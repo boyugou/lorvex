@@ -152,6 +152,9 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// Returns the created task, or nil for Dismiss, expired or already handled suggestions.
   func resolveTaskSuggestion(id: String, decision: TaskSuggestionDecision) async throws -> LorvexTask?
 
+  /// Commit only the exact local revisions marked in one review pass.
+  func dismissTaskSuggestions(ids: Set<String>) async throws
+
   func createTask(title: String, notes: String) async throws -> LorvexTask
 
   func createTask(_ draft: TaskCreateDraft) async throws -> LorvexTask

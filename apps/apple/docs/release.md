@@ -279,6 +279,14 @@ it never silently falls back to another account. Legacy `APPLE_ID` plus
 `APPLE_PASSWORD` (or an exported `APPLE_APP_PASSWORD`) remains supported, with
 the password passed through an environment reference rather than command args.
 
+Before another batch on a busy release day, count the last 24 hours of
+Beta App Review submissions by platform. Use each submission's
+`submittedDate`. Upload times and skipped build numbers give the wrong
+window. If the [submission limit](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
+is full, group routine changes for the next opening. For urgent fixes or
+a requested internal rollout, keep the external retry separate from the
+upload. See [build 241](../../../docs/releases/1.0.7-241.md).
+
 1. Verify the tree: `script/verify_swift.sh` (build, catalog compile, and the
    full suite; add `--core` when `core/` changed) and
    `script/verify_static_gates.sh`. App Store Connect checks nothing beyond the
@@ -504,11 +512,11 @@ for every build would bury the ones people choose between.
 
 Check these at the start of a maintenance session. Dates are absolute.
 
-- **TestFlight builds expire 90 days after upload.** Apple lists March 15,
+- **TestFlight builds expire 90 days after upload.** Apple lists March 16,
   2027 as the expiration date for the iOS and Mac
-  [build 239](../../../docs/releases/1.0.7-239.md). Allow two weeks
+  [build 241](../../../docs/releases/1.0.7-241.md). Allow two weeks
   for distribution and Beta App Review by uploading a fresh build by
-  March 1 if testers still use TestFlight.
+  March 2 if testers still use TestFlight.
 - **Signing material.** The Apple Distribution and Mac installer certificates,
   and every iOS and Mac App Store profile that embeds them, expire on
   2027-07-23. The current Developer ID Application certificate expires on

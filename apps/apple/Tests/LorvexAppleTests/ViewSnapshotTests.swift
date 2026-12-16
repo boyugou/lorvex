@@ -184,6 +184,7 @@ struct ViewSnapshotTests {
 
     let data = renderSnapshot(
       LorvexWeekReviewPage(
+        handoffLabel: TaskDisplayText.delegation,
         dateLine: review.windowTitle, review: review, days: reviews, words: words,
         openDay: { _ in }, openTask: { _ in }, decide: { _ in }),
       size: CGSize(width: 640, height: 720)

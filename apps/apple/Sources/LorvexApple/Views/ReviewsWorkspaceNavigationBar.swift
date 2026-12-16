@@ -1,23 +1,6 @@
 import LorvexCore
 import SwiftUI
 
-/// The Reviews surface's in-content header: the workspace identity only. The
-/// date navigation and the Daily/Weekly scope toggle ride in the window toolbar
-/// (`ReviewsWorkspaceToolbar`), and the viewed date lives in that toolbar's
-/// chip, so the identity carries no subtitle.
-struct ReviewsWorkspaceHeader: View {
-  var body: some View {
-    WorkspacePlanHeaderChrome {
-      WorkspaceHeaderIdentity(
-        title: String(localized: SidebarSelection.reviews.macOSLocalizedTitle),
-        subtitle: "",
-        icon: SidebarSelection.reviews.systemImage,
-        accessibilityIdentifier: "reviews.header.identity"
-      )
-    }
-  }
-}
-
 /// The values the Reviews toolbar renders, read from the store once per render
 /// by the owning view so the toolbar content itself holds plain data.
 struct ReviewsNavigationState: Equatable {

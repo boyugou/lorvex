@@ -23,6 +23,7 @@ struct MobileStoreReviewWeekPage: View {
           periodNavigation
           if let review = store.snapshot.weeklyReview {
             LorvexWeekReviewPage(
+              handoffLabel: MobileTaskDisplayText.delegation,
               dateLine: nil,
               review: review,
               days: store.weekReviewDigest,

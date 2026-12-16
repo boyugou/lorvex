@@ -164,3 +164,58 @@ func retryTomorrowMove(onPhone: Bool) async throws {
   #expect(try await core.loadTask(id: task.id).plannedDate == to)
   #expect((onPhone ? phone.errorMessage : mac.errorMessage) == nil)
 }
+
+@Test("A hand-off made after opening Review keeps its time and stays out of tomorrow and Someday")
+func reviewHandoffReservation() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let day = seedToday()
+  let tomorrow = seedToday(addingDays: 1)
+  let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+  let personal = try await core.createTask(.init(title: "Packing", plannedDate: today))
+  let task = try await core.createTask(.init(title: "Compare routes", plannedDate: today, plannedTime: 600..<630))
+  let stale = try await core.loadDaySummary(date: day).unfinishedTasks.filter { [personal.id, task.id].contains($0.id) }
+  #expect(stale.count == 2)
+  _ = try await core.delegateTask(id: task.id, request: nil)
+  let live = try await core.loadDaySummary(date: day).unfinishedTasks
+  let held = try #require(live.first { $0.id == task.id })
+  #expect(!held.canMoveToTomorrow(tomorrow))
+  let moved = try await core.arrangeReviewTasks(stale, reviewedOn: day, destination: .day(tomorrow))
+  #expect(moved.map(\.id) == [personal.id])
+  // Undo uses the same plan across Review, Today and Calendar. A later
+  // handoff does not change that plan's dates, but still takes precedence.
+  _ = try await core.delegateTask(id: personal.id, request: nil)
+  try await core.restoreReviewTasks(moved, undo: true)
+  #expect(try await core.loadTask(id: personal.id).plannedDate == PlannedDayBridge.storageDate(forLogicalDay: tomorrow))
+  let parked = try await core.arrangeReviewTasks([held], reviewedOn: day, destination: .someday)
+  #expect(parked.isEmpty)
+  let remaining = try await core.loadTask(id: task.id)
+  #expect(remaining.plannedTime == 600..<630)
+  #expect(remaining.status == .open)
+  _ = try await core.returnDelegatedTask(id: task.id, result: "Done")
+  let replied = try await core.loadDaySummary(date: day).unfinishedTasks
+  #expect(replied.first { $0.id == task.id }?.canMoveToTomorrow(tomorrow) == true)
+}
+
+@Test("A repeatedly deferred task held by the assistant is evidence, never a Someday suggestion")
+func reviewHandoffDecision() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: seedToday()))
+  let task = try await core.createTask(.init(title: "Compare venues"))
+  for _ in 0..<3 {
+    _ = try await core.deferTask(id: task.id, until: today, reason: "not_today", note: nil)
+  }
+  let original = try await core.loadWeeklyReview()
+  #expect(LorvexWeekReviewSentence.decisionTask(original)?.id == task.id)
+  _ = try await core.delegateTask(id: task.id, request: nil)
+  let review = try await core.loadWeeklyReview()
+  #expect(review.frequentlyDeferred.first { $0.id == task.id }?.handoff == .withAssistant)
+  #expect(LorvexWeekReviewSentence.decisionTask(review)?.id != task.id)
+  #expect(try await core.parkReviewTaskInSomeday(id: task.id) == nil)
+  _ = try await core.returnDelegatedTask(id: task.id, result: "Two options ready")
+  let replied = try await core.getWeeklyReviewSnapshot(weekOf: seedToday())
+  #expect(replied.frequentlyDeferred.first { $0.id == task.id }?.handoff == .assistantReplied)
+  #expect(LorvexWeekReviewSentence.decisionTask(replied)?.id != task.id)
+  #expect(try await core.parkReviewTaskInSomeday(id: task.id) == nil)
+  _ = try await core.clearTaskDelegation(id: task.id)
+  #expect(try await core.parkReviewTaskInSomeday(id: task.id)?.status == .someday)
+}

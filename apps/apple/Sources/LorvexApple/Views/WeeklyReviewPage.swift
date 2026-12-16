@@ -25,7 +25,8 @@ struct WeeklyReviewPage: View {
         Group {
           if let review = store.weeklyReview {
             LorvexWeekReviewPage(
-              dateLine: review.windowRangeLabel(),
+              handoffLabel: TaskDisplayText.delegation,
+              dateLine: review.journalRangeLabel(today: store.logicalTodayDateString),
               review: review,
               days: store.weekReviewDigest,
               words: Self.words(review, logicalToday: store.logicalTodayDateString),
@@ -59,14 +60,14 @@ struct WeeklyReviewPage: View {
           }
         }
         .padding(.horizontal, LorvexDesign.Spacing.xl)
-        .padding(.vertical, LorvexDesign.Spacing.l)
+        .padding(.vertical, LorvexDesign.Spacing.xl)
         .frame(maxWidth: .infinity)
       }
     }
     .sheet(item: $inspectedTask, onDismiss: {
       Task { await store.reloadViewedWeekActivity() }
     }) { item in TaskEditorSheet(selection: item) }
-    .background(.background)
+    .reviewPaper()
     .accessibilityIdentifier("reviews.weekly")
     .task(id: store.weekReviewReadKey) {
       if let loaded = await store.loadWeekShape(), !Task.isCancelled { shape = loaded }

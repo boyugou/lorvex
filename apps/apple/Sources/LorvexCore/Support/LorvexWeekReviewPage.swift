@@ -28,7 +28,7 @@ public enum LorvexWeekReviewSentence {
   /// has been pushed at least ``decisionThreshold`` times and is still open.
   public static func decisionTask(_ review: WeeklyReviewSnapshot) -> ReviewTaskSummary? {
     review.frequentlyDeferred
-      .filter { $0.deferCount >= decisionThreshold && ($0.status == "open" || $0.status == "in_progress") }
+      .filter { $0.handoff == nil && $0.deferCount >= decisionThreshold && ($0.status == "open" || $0.status == "in_progress") }
       .max { $0.deferCount < $1.deferCount }
   }
 
@@ -129,6 +129,7 @@ public struct LorvexWeekReviewPage: View {
     }
   }
 
+  private let handoffLabel: (LorvexTaskDelegationMarker) -> String
   public var dateLine: String?
   public var review: WeeklyReviewSnapshot
   private let availableWidth: CGFloat
@@ -176,6 +177,7 @@ public struct LorvexWeekReviewPage: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
   public init(
+    handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
     dateLine: String?, review: WeeklyReviewSnapshot, days: [DailyReviewEntry], words: Words,
     availableWidth: CGFloat = 0, currentWeekEnding: String? = nil,
     openDay: @escaping (String) -> Void, openTask: @escaping (String) -> Void,
@@ -199,6 +201,7 @@ public struct LorvexWeekReviewPage: View {
     self.openDay = openDay
     self.openTask = openTask
     self.decide = decide
+    self.handoffLabel = handoffLabel
     self.completion = completion
     self.weekAhead = weekAhead
     self.openEvent = openEvent
@@ -211,13 +214,22 @@ public struct LorvexWeekReviewPage: View {
     let hasJournalOrCompletions = week != nil || !days.isEmpty || !review.topCompleted.isEmpty
     let hasPlans = words.decision != nil || !pastDue.isEmpty || !otherPushed.isEmpty
       || weekAhead?.days.contains { !$0.tasks.isEmpty || !$0.events.isEmpty } == true
+    #if os(macOS)
+    let page = ReviewPageLayout(width: availableWidth, typeSize: typeSize)
+    let sideBySide = page.wide && hasJournalOrCompletions
+    #else
     let sideBySide = availableWidth >= 920 && typeSize < .xxLarge && hasJournalOrCompletions && hasPlans
+    #endif
     let layout = sideBySide
       ? AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.xl))
       : AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xl))
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
       header(sideBySide: sideBySide)
+      #if os(macOS)
+      Divider()
+      #else
       if sideBySide { Divider() }
+      #endif
       layout {
         if hasJournalOrCompletions {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
@@ -231,13 +243,20 @@ public struct LorvexWeekReviewPage: View {
           }
           .frame(maxWidth: .infinity, alignment: .leading)
         }
-        if hasPlans || weekAhead != nil || words.somedayLine != nil {
+        if sideBySide || hasPlans || weekAhead != nil || words.somedayLine != nil {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xl) { planning }
             .frame(maxWidth: .infinity, alignment: .leading)
+            #if os(macOS)
+            .frame(width: sideBySide ? page.contextWidth : nil, alignment: .leading)
+            #endif
         }
       }
     }
+    #if os(macOS)
+    .frame(width: availableWidth > 0 ? page.width : nil, alignment: .leading)
+    #else
     .frame(maxWidth: sideBySide ? 1080 : 640, alignment: .leading)
+    #endif
     .onChange(of: review.windowTitle) { scope = .all }
     #if os(iOS) || os(macOS)
       .modifier(JournalTaskPresenter(links: $links, read: followUpRead, followUp: followUp,
@@ -245,6 +264,41 @@ public struct LorvexWeekReviewPage: View {
     #endif
   }
 
+  #if os(macOS)
+  private func header(sideBySide: Bool) -> some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+      ReviewHeading(date: dateLine ?? review.windowTitle, identifier: "review.week.date") {
+        HStack(spacing: LorvexDesign.Spacing.m) {
+          ReviewHeadingLabel(WeekJournalCopy.journal)
+            .accessibilityIdentifier("review.week.headline")
+          if days.count > 1 && scopes.count > 1 { scopeMenu }
+        }
+      }
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .firstTextBaseline) {
+          activity
+          Spacer(minLength: LorvexDesign.Spacing.m)
+          openToday
+        }
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          activity
+          openToday
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var activity: some View {
+    if days.isEmpty || LorvexWeekReviewSentence.parts(review) != [.quiet] {
+      Text(words.sentence)
+        .font(LorvexDesign.Typography.primaryText)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier("review.week.activity")
+    }
+  }
+  #else
   private func header(sideBySide: Bool) -> some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       if let dateLine {
@@ -283,13 +337,17 @@ public struct LorvexWeekReviewPage: View {
     }
   }
 
+  #endif
+
   @ViewBuilder
   private var openToday: some View {
     if let today = currentWeekEnding, !days.contains(where: { $0.date == today }) {
       Button { openDay(today) } label: {
         Label(String(localized: "review.week.open_today", defaultValue: "Open today’s journal",
           bundle: CoreL10n.bundle), systemImage: "square.and.pencil")
+          #if os(iOS)
           .frame(minHeight: 44)
+          #endif
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
@@ -332,6 +390,7 @@ public struct LorvexWeekReviewPage: View {
     }
     if !pastDue.isEmpty {
       LorvexReviewTaskList(
+        handoffLabel: handoffLabel,
         label: words.overdueLabel, tasks: pastDue,
         // The snapshot lists the earliest few; the sentence counts them all.
         hiddenCount: max(0, review.overdueOpen - review.overdueTasks.count),
@@ -340,6 +399,7 @@ public struct LorvexWeekReviewPage: View {
     }
     if !otherPushed.isEmpty {
       LorvexReviewTaskList(
+        handoffLabel: handoffLabel,
         label: words.pushedLabel, tasks: otherPushed, hiddenCount: 0,
         moreLine: words.moreLine, identifier: "review.week.pushed",
         detail: { words.pushedCount($0.deferCount) }, completion: completion,

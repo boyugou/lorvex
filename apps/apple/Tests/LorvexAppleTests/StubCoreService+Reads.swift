@@ -60,6 +60,10 @@ extension StubCoreService {
     try await preview.planUnscheduledTasks(ids: ids, on: day)
   }
 
+  func parkReviewTaskInSomeday(id: LorvexTask.ID) async throws -> LorvexTask? {
+    try await preview.parkReviewTaskInSomeday(id: id)
+  }
+
   func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
     destination: ReviewTaskDestination) async throws -> [ReviewTaskChange] {
     try await preview.arrangeReviewTasks(tasks, reviewedOn: day, destination: destination)

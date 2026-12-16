@@ -41,6 +41,7 @@
 # window frame, usable layout and live minimum at that stop.
 # -uiPreviewBehindDesktop keeps the tour behind the desktop during capture.
 # -uiPreviewScreenWidth 900 simulates the width policy of a portrait Mac.
+# -uiPreviewReviewsOnly captures the week, a linked entry, and today.
 # -uiPreviewHabitsOnly limits a run to Habits and its inspectors. With stress
 # data it also captures habits-history at the bottom of the habit board.
 # -uiPreviewMemoryOnly shows Memory, a deep search match and an open editor.

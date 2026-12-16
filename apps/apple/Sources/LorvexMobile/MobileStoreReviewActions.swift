@@ -293,7 +293,14 @@ extension MobileStore {
   /// Someday. The task mutation's review reload then drops it from the
   /// viewed week's pushed list.
   public func parkReviewTaskInSomeday(_ id: LorvexTask.ID) async {
-    await markTaskSomeday(id)
+    let parked = await mutateTaskReturningTask(id: id) {
+      try await core.parkReviewTaskInSomeday(id: id)
+    }
+    if parked {
+      feedbackProvider.playFeedback(.taskDeferred)
+    } else {
+      await reloadReviewEvidenceAfterTaskMutation()
+    }
   }
 
   /// True when the daily-review fields hold no unsaved edit: saving them would

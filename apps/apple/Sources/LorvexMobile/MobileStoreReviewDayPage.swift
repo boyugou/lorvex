@@ -318,6 +318,7 @@ struct MobileStoreReviewDayPage: View {
 
     if let summary = store.dayReviewEvidence, summary.date == store.selectedReviewDate, !summary.unfinishedTasks.isEmpty {
       LorvexReviewTaskList(
+        handoffLabel: MobileTaskDisplayText.delegation,
         label: Copy.stillOpenLabel, tasks: summary.unfinishedTasks,
         hiddenCount: 0, previewLimit: 5,
         moreLine: Copy.moreCount, identifier: "review.day.stillOpen",

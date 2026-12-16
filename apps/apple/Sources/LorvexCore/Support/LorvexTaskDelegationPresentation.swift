@@ -46,6 +46,10 @@ public struct ScheduleHandoff: Sendable {
 
   public init?(task: LorvexTask, label: (LorvexTaskDelegationMarker) -> String) {
     guard let marker = LorvexTaskDelegationMarker(task: task) else { return nil }
+    self.init(marker: marker, label: label)
+  }
+
+  public init(marker: LorvexTaskDelegationMarker, label: (LorvexTaskDelegationMarker) -> String) {
     self.marker = marker
     self.text = label(marker)
   }

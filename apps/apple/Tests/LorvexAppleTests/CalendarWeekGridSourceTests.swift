@@ -187,11 +187,9 @@ func calendarWeekGridOverflowBadgeOpensHiddenEventPopover() throws {
   #expect(source.contains("Button {"))
   #expect(source.contains("overflowPopoverDayID = day.id"))
   #expect(source.contains(".popover("))
-  #expect(source.contains("overflowPopover(blocks: hidden, taskBlocks: hiddenTasks)"))
-  #expect(source.contains("ForEach(blocks.sorted { $0.startMin < $1.startMin })"))
-  // A hidden-event row now opens the detail inspector (the 3-panel selection)
-  // rather than jumping straight to the edit sheet.
-  #expect(source.contains("selectEvent(block.event)"))
+  #expect(source.contains("CalendarDayAgenda.timedRows(day: day.dayKey, events: hidden, tasks: hiddenTasks)"))
+  #expect(source.contains("overflowPopoverDayID = nil\n            selectEvent(event)"))
+  #expect(source.contains("overflowPopoverDayID = nil\n            openTask(task)"))
   #expect(!source.contains(".allowsHitTesting(false)\n        .accessibilityLabel(\"\\(hidden.count) more events\")"))
 }
 

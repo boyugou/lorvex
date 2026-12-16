@@ -33,6 +33,91 @@
       }
     }
 
+    @Test func dayAgendaMixesOverlappingTasksAndEventsAndOpensReadOnlyCalendars() async throws {
+      let day = "2026-12-16"
+      let date = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+      let meeting = CalendarTimelineEvent(
+        id: "meeting", title: "Quarterly planning workshop with the community partners",
+        source: "external", editable: false, startDate: day, startTime: "10:00",
+        endDate: day, endTime: "11:00", allDay: false, location: nil, color: nil,
+        eventType: "event", timezone: nil, isRecurring: false)
+      let event = CalendarGridTimedBlock(
+        event: meeting, startMin: 600, endMin: 660, lane: 3, laneCount: 5, id: "workshop")
+      let task = LorvexTask(id: "first", title: "Draft the team offsite agenda", notes: "",
+        priority: .p2, status: .open, dueDate: nil, plannedDate: date, plannedTime: 585..<645,
+        estimatedMinutes: nil, tags: [])
+      let earlier = CalendarGridTaskBlock(
+        task: task, startMin: 585, endMin: 645, lane: 1, laneCount: 5, id: "draft")
+      var next = LorvexTask(id: "second", title: "Review the brief with the design team", notes: "",
+        priority: .p2, status: .open, dueDate: nil, plannedDate: date, plannedTime: 600..<690,
+        estimatedMinutes: nil, tags: [])
+      next.delegation = .init(state: .assistant)
+      let later = CalendarGridTaskBlock(
+        task: next, startMin: 600, endMin: 690, lane: 4, laneCount: 5, id: "review")
+      let note = LorvexTask(id: "note", title: "Reserve the meeting room", notes: "",
+        priority: .p2, status: .completed, dueDate: date, estimatedMinutes: nil, tags: [])
+      let column = CalendarGridDay(date: date, dayKey: day, timedBlocks: [event],
+        allDayEvents: [], scheduledTasks: [note], taskBlocks: [later, earlier])
+      let rows = CalendarDayAgenda.weekRows(column)
+      #expect(rows.map(\.id) == ["timed#first", "event#workshop", "timed#second", "task#note"])
+      #expect(rows.map(\.time) == [lorvexClockRangeLabel(startMinutes: 585, endMinutes: 645),
+        event.rangeLabel, lorvexClockRangeLabel(startMinutes: 600, endMinutes: 690), nil])
+      let hidden = CalendarDayAgenda.timedRows(day: day, events: [event], tasks: [later])
+      #expect(hidden.map(\.id) == ["event#workshop", "timed#second"])
+      var opened: [String] = []
+      func agenda(_ list: [CalendarDayAgenda.Row]) -> some View {
+        CalendarDayAgenda(date: "Wednesday, December 16, 2026", rows: list,
+          selectEvent: { opened.append($0.id) }, openTask: { opened.append($0.id) })
+      }
+      func height(_ list: [CalendarDayAgenda.Row]) -> CGFloat {
+        NSHostingController(rootView: agenda(list))
+          .sizeThatFits(in: CGSize(width: 332, height: 2_000)).height
+      }
+      var crowded = rows
+      for id in 1...30 {
+        let item = LorvexTask(id: "extra-\(id)", title: "Planning notes \(id)", notes: "",
+          priority: .p2, status: .open, dueDate: date, estimatedMinutes: nil, tags: [])
+        crowded.append(.init(.task(item), day: day))
+      }
+      #expect(height(hidden) < height(rows))
+      #expect(height(crowded) > height(rows) && height(crowded) < 440)
+      for (name, items) in [("day", rows), ("hidden", hidden), ("crowded", crowded)] {
+        let host = Host(rootView: agenda(items).background(Color(nsColor: .windowBackgroundColor)))
+        let window = NSWindow(
+          contentRect: NSRect(x: 0, y: 0, width: 332, height: height(items)),
+          styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+        window.contentView = host
+        window.appearance = NSAppearance(
+          named: ProcessInfo.processInfo.environment["LORVEX_STRIP_DARK"] == "1" ? .darkAqua : .aqua)
+        window.orderBack(nil)
+        defer { window.close() }
+        host.layoutSubtreeIfNeeded()
+        let scroll = try #require(scrollView(in: host))
+        let document = try #require(scroll.documentView)
+        if let path = ProcessInfo.processInfo.environment["LORVEX_STRIP_CAPTURES"] {
+          try capture(host, name, path)
+        }
+        if name == "crowded" {
+          #expect(document.bounds.height - scroll.contentView.bounds.height > 500)
+        }
+        guard name == "hidden" else { continue }
+        let rect = scroll.convert(scroll.bounds, to: nil)
+        for y in [rect.maxY - 20, rect.minY + 20] {
+          for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let click = try #require(NSEvent.mouseEvent(
+              with: type, location: CGPoint(x: rect.midX, y: y), modifierFlags: [],
+              timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+              context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+            window.sendEvent(click)
+            try await Task.sleep(for: .milliseconds(35))
+          }
+        }
+        #expect(opened == ["meeting", "second"])
+      }
+    }
+
     @Test func overflowFitsShortListsAndBoundsBusyDays() throws {
       let event = CalendarTimelineEvent(
         id: "event", title: "Community workshop", source: "local", editable: true,

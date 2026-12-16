@@ -3902,6 +3902,12 @@ The selected week stays visible. Swipe across the dates to change weeks or
 tap the month name again to see the full month. With accessibility text
 sizes, the calendar starts with a single week visible.
 
+On Mac, click a date with a chevron in Week or Day to read the whole day's
+schedule without leaving the grid. Timed tasks and meetings appear together in
+start order, followed by all-day items. Click a row to see its details, even
+for a read-only calendar. In a crowded time slot, **+N** lists the hidden
+items. In Month, **+N** shows the whole day.
+
 On the Mac, the week and day grids show a task planned for a day as a pill in
 the all-day row, or as a block at its time. Drag a pill onto a time in any
 column to give the task that time: the column marks where it will start, and

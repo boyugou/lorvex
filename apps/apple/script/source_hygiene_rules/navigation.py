@@ -142,14 +142,14 @@ RULES = [
     # --- macOSTaskWorkspaceIsOneFlatListOnTwoColumns ---
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'struct TaskOpenRows: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'struct TaskFoldSection: View'),
-    # Only the capped preview without extra visible rows can premeasure. Lists stay
-    # flat so even an expanded section has just one lazy stack.
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'usesReviewQueuePreview && canMeasurePreview('),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'backlog: showOpenBacklog, later: showLater, history: showHistory)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'backlog && visibleOpenTasks.count > Self.reviewQueuePreviewLimit'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'previewIDs: fixedPreview ? visibleReviewQueueTasks.map(\\.id) : nil'),
+    # Keep the ten-row overview mounted across disclosure changes.
+    # Expanded sections must virtualize their rows. Single lists and
+    # search already have a lazy parent and should use it directly.
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceView.swift'), 'previewIDs: usesReviewQueuePreview ? visibleReviewQueueTasks.map(\\.id) : nil'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'if tracksTaskPreview {'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'LazyVStack(alignment: .leading, spacing: 0) { rows }'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceState.swift'), 'visibleOpenTasks.prefix(Self.reviewQueuePreviewLimit)'),
-    ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'VStack('),
+    ('paired', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'VStack(', 'LazyVStack(', {}),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'accessibilityIdentifier: accessibilityIdentifier'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'WorkspaceTaskSectionHeader('),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceComponents.swift'), 'systemImage:'),

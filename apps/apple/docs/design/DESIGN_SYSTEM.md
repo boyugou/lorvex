@@ -1392,12 +1392,12 @@ has a known height throughout the first pass.
 After scrolling partway into All Tasks, a new task above the visible ones
 moved the text by a full row. In a 700 × 390 pt offscreen Mac window a
 65 pt insertion moved the reading area down 65 pt in the folded preview.
-The long list and expanded Backlog already held the text still, even when
-SwiftUI changed its height estimate. Leave that behavior to the lazy stack.
+Within a long section, let the lazy stack keep the text still as SwiftUI
+refines its height estimate.
 
-The folded preview uses the first surviving visible task and its actual
-change in vertical position. A scroll position bound to an ID alone did
-not hold the measured stack still. Correcting the offset alone worked on
+In the preview, track the first visible task that survives the update
+and measure how far it moved. A scroll position bound to an ID alone
+did not hold the measured stack still. Correcting the offset alone worked on
 instant updates but missed animated ones. Apply a change to the leading
 rows in one step so their movement and the offset correction coincide.
 An update further down the list can still animate. At the top show the
@@ -1715,7 +1715,7 @@ here.
 
 Base the scroll layout on the rows shown. A saved expansion for a group
 that has since emptied should cost nothing on a return visit. Keep the
-ten-row preview measured until an expanded group contributes actual tasks.
+ten-row preview measured and build each open group on demand below it.
 Leave the saved choice intact so the next task in that group appears.
 Test with Backlog open while crossing the tenth task, and with Later and
 History open while emptying and refilling each section.
@@ -1786,11 +1786,9 @@ that the hitch is gone.
 
 ### 2026-12-15 · Starting a fast scroll in All Tasks
 
-Keep row bounds local to the folded preview. When the person opens
-Backlog, the lazy stack handles reading position for the entire list,
-including the ten tasks above the fold. Single lists use the same lazy
-path. On returning to the folded preview, reattach the bounds before
-the next insertion or deletion. Exercise that transition in
+Keep row bounds local to the first ten tasks in the overview. The rows
+inside Backlog, Later and History use lazy layout. Single lists and search
+results use lazy layout from the start. Exercise the transition in
 `TaskScrollBenchmarks.readingPosition`.
 
 In the dates run above, compare 108 pt steps with and without a Today
@@ -2006,3 +2004,28 @@ Use `ReviewCalendarTests` to open the agenda, inspect an event and move
 between days. In `ReviewRatingTests.testSaveChangeAndClearJournalRatings`,
 check that the confirmation grows with the text, stays above the editor
 and leaves the writing line in place when the keyboard is open.
+
+### 2026-12-15 · Opening Backlog without losing the reading position
+
+In a 700 × 390 pt Mac window, opening Backlog replaced the stack and
+took the reader from 350 pt down the list to the top. With Backlog
+already open, adding an eleventh task above the visible rows moved
+their titles by 65 pt. Keep the same overview stack and headers alive.
+Only the rows of the expanded group need a lazy stack.
+
+Check both directions in `TaskScrollBenchmarks.readingPosition` with
+`LORVEX_SCROLL_BENCH=1`. Opening and closing kept the offset at 350 pt.
+On insertion it went from 92 to 157 pt and back on deletion. In both
+examples the strip of visible titles matched exactly. With search,
+a single list can round its fractional restoration anchor by one display
+pixel. Compare the entire strip there too, allowing that translation
+only when clearing the search.
+
+Four alternating pairs of optimized offscreen runs used 120 sample tasks
+and a 120 Hz clock. Average the first four 108 pt steps in expanded
+All Tasks. The median across runs fell from 9.00 to 5.47 ms. Estimated
+heights gave different travel distances, so compare pauses separately.
+At 28 pt per step over the same 200 steps with planned dates, median work
+on the first downward step after a 600 ms pause was 14.02 ms before and
+14.87 ms after. Keep tracking [#235](https://github.com/boyugou/lorvex/issues/235).
+These runs measure synchronous work, not presented frames.

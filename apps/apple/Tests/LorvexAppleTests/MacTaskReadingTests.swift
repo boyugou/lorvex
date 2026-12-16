@@ -117,7 +117,7 @@ private struct ReadingFixture: View {
     let limit = TasksView.reviewQueuePreviewLimit
     WorkspaceReviewList(
       taskNavigation: store.arrowKeyTaskNavigation(on: .taskWorkspace),
-      previewIDs: folded ? tasks.prefix(limit).map(\.id) : nil,
+      previewIDs: tasks.prefix(limit).map(\.id),
       revealInspectorSelection: true
     ) {
       TaskOpenRows(tasks: Array(tasks.prefix(limit)), store: store, showsLoadMore: false)

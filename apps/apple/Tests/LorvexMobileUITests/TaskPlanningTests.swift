@@ -530,6 +530,10 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["mobileCapture.confirm"].tap()
     let open = app.buttons["capture.receipt.button"]
     XCTAssertTrue(open.waitForExistence(timeout: 10))
+    let confirmation = app.staticTexts.matching(
+      NSPredicate(format: "label CONTAINS 'Tomorrow' AND label CONTAINS 'Inbox'")).firstMatch
+    XCTAssertTrue(confirmation.waitForExistence(timeout: 4), app.debugDescription)
+    attach(app, "Confirmed plan")
     open.tap()
     let when = app.buttons["task.detail.row.doOn"]
     XCTAssertTrue(when.waitForExistence(timeout: 10))
@@ -651,6 +655,47 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertNotEqual(title.value as? String, "Read the guide")
     XCTAssertNotEqual(notes.value as? String, "Bring a pencil")
     XCTAssertFalse(app.buttons["mobileCapture.confirm"].isEnabled)
+  }
+
+  @MainActor
+  func testSavedTasksWithTheSameTitleKeepTheirOwnTimes() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 15))
+    capture.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    app.typeText("Studio session today at 9:15am for 30 min\nStudio session tomorrow at 2:30pm for 45 min")
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    open.tap()
+    XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 10))
+    let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Studio session'"))
+    XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: 5), app.debugDescription)
+    attach(app, "Two studio sessions")
+    let first = rows.element(boundBy: 0)
+    let second = rows.element(boundBy: 1)
+    XCTAssertTrue(first.label.contains("Today") && first.label.contains("9:15"), first.label)
+    XCTAssertTrue(second.label.contains("Tomorrow") && second.label.contains("2:30"), second.label)
+    XCTAssertTrue(first.label.contains("Inbox") && second.label.contains("Inbox"))
+    second.tap()
+    let when = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(when.waitForExistence(timeout: 8))
+    XCTAssertTrue(when.label.contains("Tomorrow") && when.label.contains("2:30"), when.label)
+    when.tap()
+    app.buttons["task.field.day.0"].tap()
+    app.buttons["task.field.done"].tap()
+    XCTAssertTrue(when.waitForExistence(timeout: 8))
+    XCTAssertTrue(when.label.contains("Today"), when.label)
+    app.navigationBars.buttons["BackButton"].firstMatch.tap()
+    XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
+    XCTAssertTrue(second.label.contains("Today") && second.label.contains("2:30"), second.label)
+    XCTAssertTrue(first.label.contains("9:15"), first.label)
+    attach(app, "Sessions after editing")
   }
 
   @MainActor

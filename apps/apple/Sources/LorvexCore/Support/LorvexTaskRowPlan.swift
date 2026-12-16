@@ -32,7 +32,7 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
     let clock = slot.map { lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound) }
     workOnly = [plan, clock].compactMap { $0 }.joined(separator: " · ")
     if sharesDeadline {
-      let both = String(localized: "task.row.planned_and_due", defaultValue: "Planned and due \(day)", bundle: CoreL10n.bundle)
+      let both = Self.plannedAndDueLabel(day)
       work = [both, clock].compactMap { $0 }.joined(separator: " · ")
       deadline = nil
     } else {
@@ -52,6 +52,10 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
     }
     overdue = task.isOverdue(now: now, timeZone: timeZone)
     dueSoon = task.isDueSoon(now: now, timeZone: timeZone)
+  }
+
+  public static func plannedAndDueLabel(_ day: String) -> String {
+    String(localized: "task.row.planned_and_due", defaultValue: "Planned and due \(day)", bundle: CoreL10n.bundle)
   }
 
   public static func dueLabel(_ day: String) -> String {

@@ -224,10 +224,11 @@ the tasks. Blank lines are skipped.
 Turn on **Keep title as typed** to keep those words and use just your
 manual choices.
 
-On iPhone and iPad, a confirmation shows the saved task and its list. Tap
-**Open** to see its details on the current tab. After adding several lines,
-**Open** shows only the tasks from that capture, with each task's list. Tap a
-task to open it, or keep working on the page you were on.
+On iPhone and iPad, the confirmation includes the task’s list and any
+saved work date, time slot or deadline. Tap **Open** to see the task on the
+current tab. After adding several lines, **Open** shows just those tasks
+in the order you entered them. Check the schedule and list under each title.
+Tap a task to change it, then go back to see the updated schedule.
 
 ### From Any App (macOS)
 

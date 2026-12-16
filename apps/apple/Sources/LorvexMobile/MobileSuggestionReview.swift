@@ -265,7 +265,7 @@ struct MobileSuggestionReview: View {
           Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
             Text(verbatim: receipt.title).font(.subheadline.weight(.medium)).lineLimit(2)
-            if let detail = receipt.detail {
+            if let detail = receipt.detail(on: store.logicalTodayString) {
               Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
             }
           }

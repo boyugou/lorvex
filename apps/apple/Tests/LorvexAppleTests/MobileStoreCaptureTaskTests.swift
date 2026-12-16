@@ -470,6 +470,34 @@ func mobileCaptureCanSaveOriginalTitlesAcrossABatch() async throws {
   }
 }
 
+@Test func captureReceiptDistinguishesWorkTimesFromDeadlines() throws {
+  let day = "2026-12-31"
+  let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
+  let tomorrow = try #require(PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: 1))
+  var session = LorvexTask(id: "one", title: "Studio session", notes: "", priority: .p2,
+    status: .open, dueDate: tomorrow, plannedDate: today, plannedTime: 555..<585, estimatedMinutes: nil, tags: [])
+  let single = try #require(MobileCaptureReceipt(tasks: [session], lists: []))
+  let schedule = try #require(single.entries[0].schedule(on: day))
+  let work = LorvexDayPhrase.phrase(for: today, logicalDay: day, position: .leading)
+  let due = LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: tomorrow, logicalDay: day, position: .inline))
+  let slot = lorvexClockRangeLabel(startMinutes: 555, endMinutes: 585)
+  #expect(schedule == [work, slot, due].joined(separator: " · "))
+  let confirmation = try #require(single.detail(on: day))
+  #expect(confirmation.contains(schedule) && confirmation.contains(LorvexListNaming.localizedInboxName))
+  #expect(single.entries[0].schedule(on: "2027-01-01") != schedule)
+
+  session.plannedDate = tomorrow
+  let shared = MobileCaptureReceipt.Entry(session, listName: nil)
+  let both = LorvexTaskRowPlan.plannedAndDueLabel(
+    LorvexDayPhrase.phrase(for: tomorrow, logicalDay: day, position: .inline))
+  #expect(shared.schedule(on: day) == [both, slot].joined(separator: " · "))
+  session.plannedDate = nil
+  session.plannedTime = nil
+  #expect(MobileCaptureReceipt.Entry(session, listName: nil).schedule(on: day) == due)
+  session.dueDate = nil
+  #expect(MobileCaptureReceipt.Entry(session, listName: nil).schedule(on: day) == nil)
+}
+
 @MainActor
 @Test
 func captureReceiptOpensCommittedTasksOnTheCurrentTab() async throws {
@@ -484,6 +512,10 @@ func captureReceiptOpensCommittedTasksOnTheCurrentTab() async throws {
 
   let batch = try #require(store.captureReceipt)
   #expect(batch.entries.map(\.title) == ["Call the cinema", "Pick seats"])
+  let first = try await core.loadTask(id: batch.entries[0].id)
+  #expect(batch.entries[0].plannedDate == first.plannedDate)
+  #expect(batch.entries[0].schedule(on: store.logicalTodayString) != nil)
+  #expect(batch.entries[1].schedule(on: store.logicalTodayString) == nil)
   #expect(batch.destinations == [list.displayName, LorvexListNaming.localizedInboxName])
   #expect(store.calendarRoutePath.isEmpty)
   store.openCaptureReceipt(batch)

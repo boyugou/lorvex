@@ -61,6 +61,37 @@ func menuBarTodaySectionsSplitTheDay() {
   #expect(!sections.isEmpty)
 }
 
+@Test("A reserved assistant block stays on the clock while the menu leads with personal work")
+func menuBarKeepsHandedOffTimeAndPromotesTheNextPersonalTask() {
+  var reserved = Fixture.task("reserved")
+  reserved.delegation = .init(state: .assistant)
+  var reply = Fixture.task("reply")
+  reply.delegation = .init(state: .returned)
+  let page = Fixture.page([
+    .init(task: reserved, time: 600..<660, isRunning: true),
+    .init(task: reply, time: 680..<700),
+    .init(task: Fixture.task("later"), time: 740..<780),
+  ], leadID: reserved.id)
+  let sections = MenuBarTodaySections(
+    page: page, events: [], logicalDay: Fixture.day, nowMinutes: 620, isOverdue: { _ in false })
+  #expect(page.lead?.id == reserved.id)
+  #expect(sections.lead?.id == reply.id)
+  #expect(sections.schedule.map(\.id) == ["task:reserved", "task:later"])
+  #expect(sections.tasks.isEmpty && sections.overdue.isEmpty)
+}
+
+@Test("A started hand-off alone stays visible without a personal completion prompt")
+func menuBarKeepsAnUntimedHandoffWhenThereIsNoPersonalLead() {
+  var task = Fixture.task("waiting", status: .inProgress)
+  task.delegation = .init(state: .assistant)
+  let page = Fixture.page([.init(task: task)], leadID: task.id)
+  let sections = MenuBarTodaySections(
+    page: page, events: [], logicalDay: Fixture.day, nowMinutes: 620, isOverdue: { _ in false })
+  #expect(sections.lead == nil)
+  #expect(sections.tasks.map(\.id) == [task.id])
+  #expect(!sections.isEmpty)
+}
+
 @Test("a started lead without a time is not repeated under Tasks, and a day with only ended events is empty")
 func menuBarTodaySectionsLeaveTheLeadOutAndReadAnEmptyDay() {
   let started = MenuBarTodaySections(

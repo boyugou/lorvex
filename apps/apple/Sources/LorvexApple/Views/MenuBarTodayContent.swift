@@ -115,6 +115,9 @@ struct MenuBarTodayContent: View {
         .buttonStyle(.plain)
         .help(TodayCalmCopy.openDetails)
         .accessibilityIdentifier("menubar.lead.open")
+        if let handoff = ScheduleHandoff(task: task, label: TaskDisplayText.delegation) {
+          handoff.caption
+        }
         if let detail = TodayCalmCopy.leadDetail(item) {
           Text(detail)
             .font(LorvexDesign.Typography.tertiaryText)
@@ -131,8 +134,7 @@ struct MenuBarTodayContent: View {
 
   // MARK: - Rows
 
-  /// A task after the lead: its circle, which completes it, and its title,
-  /// which opens it, with its time when it has one.
+  /// The rest of the tasks share their actions and hand-off labels with Next 7 Days.
   private func taskRow(_ item: LorvexCalmToday.Item) -> some View {
     MenuBarTaskRow(
       task: item.task, time: item.time, identifier: "menubar.next",

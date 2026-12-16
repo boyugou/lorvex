@@ -3133,6 +3133,11 @@ you save, and a line that names no day stays undated. Under it, **Today** shows 
 the main window: an event of today opens beside Today, one of a later day on
 its day in the Calendar.
 
+The menu and Tasks table show **With assistant** or **Assistant replied**.
+A task the assistant holds keeps its time on the schedule.
+In the menu, click its sparkles or title to open the task. The completion
+circle returns when the assistant replies or you take the task back.
+
 ### From Home Screen Shortcuts (iOS/iPadOS)
 
 On iPhone and iPad, long-press the Lorvex icon and choose **Quick Capture** from

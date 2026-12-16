@@ -48,7 +48,8 @@ struct MenuBarTodaySections: Equatable {
     page: LorvexCalmToday, events: [CalendarTimelineEvent], logicalDay: String, nowMinutes: Int?,
     isOverdue: (LorvexTask) -> Bool
   ) {
-    lead = page.lead
+    let personal = page.personalLead(nowMinutes: nowMinutes)
+    lead = personal
     let itemsByID = Dictionary(page.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let times = itemsByID.compactMapValues(\.time)
     schedule = LorvexTodayTimeline.build(
@@ -57,7 +58,7 @@ struct MenuBarTodaySections: Equatable {
     ).compactMap { row -> Entry? in
       switch row.kind {
       case .task(let task):
-        guard task.id != page.leadID else { return nil }
+        guard task.id != personal?.id else { return nil }
         return itemsByID[task.id].map(Entry.task)
       case .event(let event):
         return row.isPast ? nil : .event(event)
@@ -65,7 +66,7 @@ struct MenuBarTodaySections: Equatable {
         return nil
       }
     }
-    let untimed = page.items.filter { $0.id != page.leadID && $0.time == nil }
+    let untimed = page.items.filter { $0.id != personal?.id && $0.time == nil }
     overdue = untimed.filter { isOverdue($0.task) }
     tasks = untimed.filter { !isOverdue($0.task) }
   }

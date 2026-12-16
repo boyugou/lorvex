@@ -167,7 +167,12 @@ struct TasksTableWorkspaceView: View {
           String(localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle),
           value: \.status
         ) { task in
-          TaskTableStatusCell(status: task.status, isBlocked: store.isBlocked(task))
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+            TaskTableStatusCell(status: task.status, isBlocked: store.isBlocked(task))
+            if let handoff = ScheduleHandoff(task: task, label: TaskDisplayText.delegation) {
+              handoff.caption
+            }
+          }
         }
         .width(
           min: TasksTableMetrics.statusColumn.min,
@@ -321,6 +326,9 @@ private struct TaskTableTitleCell: View {
       if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
       if !layout.showsStatus {
         compactDetails
+        if let handoff = ScheduleHandoff(task: task, label: TaskDisplayText.delegation) {
+          handoff.caption
+        }
       }
       if let secondaryText {
         Text(userContent: secondaryText)

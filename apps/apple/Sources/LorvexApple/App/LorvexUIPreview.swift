@@ -121,7 +121,8 @@
         }
         await settleTourWindow(window)
         emit("LORVEX_UI_PREVIEW_WINDOW=\(window.windowNumber)")
-        for selection in SidebarSelection.allCases where includesWorkspace(selection) {
+        let assistantOnly = CommandLine.arguments.contains("-uiPreviewAssistantOnly")
+        for selection in SidebarSelection.allCases where !assistantOnly && includesWorkspace(selection) {
           if selection == .reviews { store.mainReviewMode = .weekly }
           store.selection = selection
           store.selectedTaskID = nil
@@ -184,7 +185,7 @@
         // opens on once, from the preview defaults: each category gets a
         // fresh window, announced before its stop so the driver shoots it.
         store.selection = .today
-        for category in SettingsCategory.allCases {
+        for category in SettingsCategory.allCases where !assistantOnly || category == .mcpHost {
           previewDefaults.set(category.rawValue, forKey: settingsCategoryKey)
           let settingsWindow = makeSettingsWindow(store: store, settings: settings, beside: window)
           settingsWindow.showForTour()

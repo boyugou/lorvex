@@ -14,9 +14,13 @@ extension AppStore {
   func reportCloudSyncToAssistant() async {
     guard let reporter = core as? any CloudSyncAppReporting else { return }
     let state = await cloudSyncController?.state
+    // A fetch can fail without stopping the long-lived sync engine. Do not
+    // let its running state mask that failure behind an earlier success.
+    let failed = state == .running && lastCloudSyncRemoteChangeErrorMessage != nil
     let report = CloudSyncAppReport(
       mode: cloudSyncMode == .live ? "live" : "off",
-      state: Self.reportedCloudSyncState(state, mode: cloudSyncMode),
+      state: cloudSyncMode == .live && failed
+        ? "failed" : Self.reportedCloudSyncState(state, mode: cloudSyncMode),
       lastCompletedPassAt: lastCloudSyncRemoteChangeSucceededAt.map(Self.reportTimestamp),
       reportedAt: Self.reportTimestamp(now()))
     if let last = lastCloudSyncAppReport, last.report.reportsTheSame(as: report),

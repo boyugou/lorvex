@@ -50,6 +50,10 @@ it into your personal assistant. It can read, change and delete workspace
 data. Choose which actions require confirmation in the assistant itself.
 The connection does not start background monitoring.
 
+Open **Remote Access** to [connect from another device](setup/REMOTE_MCP.md)
+using phone control, OpenAI Secure MCP Tunnel or SSH over a private network.
+Keep the Mac awake and Lorvex running for iCloud sync.
+
 Open **Advanced** for manual setup. [Verify the connection](setup/ASSISTANT_MCP_SETUP.md#verification)
 before sharing sensitive information. To disconnect, remove the entry in
 your assistant and restart it.

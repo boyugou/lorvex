@@ -409,15 +409,25 @@ struct MCPIdempotencyEnforcementTests {
     #expect(readTitle?.contains(title) == false || readTitle?.contains(newTitle) == true)
   }
 
-  /// An unencodable payload (a non-finite `Double`) has no stable checksum
-  /// (`JSONEncoder` throws → `checksum` returns ""). Two *different* such payloads
-  /// under the same key must each run live, not checksum-match ("" == "") and
-  /// replay the first — the empty checksum is treated as never-hit/never-store.
-  /// The NaN rides an extra argument no handler decodes: the checksum covers the
-  /// RAW argument object at the dispatch layer, while a NaN in a declared field
-  /// like `notes` would now reject at strict scalar decoding before the
-  /// idempotency layer could ever see it.
-  @Test("empty-checksum payloads never replay across a shared idempotency key")
+  @Test("invalid retry parameters never reach a mutation")
+  func malformedKeys() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let bad: [Value] = [.null, .string(""), .string(" \t\n"), .string("⟦user⟧key⟦/user⟧")]
+    var examples = bad.map { ["idempotency_key": $0] }
+    examples += [
+      ["idempotencyKey": .string("a")], ["Idempotency-Key": .string("b")],
+      ["idempotency_key": .string("a"), "idempotencyKey": .string("b")],
+    ]
+    for var arguments in examples {
+      arguments["title"] = .string("Invalid retry")
+      let result = try await mcpRegistryCall(registry, tool: "create_task", arguments: arguments)
+      #expect(result.isError == true)
+      #expect(result.structuredContent?.objectValue?["code"]?.stringValue == "validation")
+    }
+    #expect(try await taskCount(registry, titled: "Invalid retry") == 0)
+  }
+
+  @Test("a keyed write fails closed if its arguments cannot be checksummed")
   func emptyChecksumPayloadsNeverReplay() async throws {
     let registry = try mcpInMemoryRegistry()
     let titleA = "IdemEmptyA-\(Int.random(in: 10000...99999))"
@@ -435,17 +445,10 @@ struct MCPIdempotencyEnforcementTests {
 
     let first = try await mcpRegistryCall(registry, tool: "create_task", arguments: argsA)
     let second = try await mcpRegistryCall(registry, tool: "create_task", arguments: argsB)
-    #expect(first.isError != true)
-    #expect(second.isError != true)
-
-    let firstID = first.structuredContent?.objectValue?["id"]?.stringValue
-    let secondID = second.structuredContent?.objectValue?["id"]?.stringValue
-    #expect(firstID != nil)
-    #expect(secondID != nil)
-    // OLD bug: the second call replayed the first (secondID == firstID) and B was
-    // never created.
-    #expect(firstID != secondID)
-    #expect(try await taskCount(registry, titled: titleB) == 1)
+    #expect(first.isError == true)
+    #expect(second.isError == true)
+    #expect(try await taskCount(registry, titled: titleA) == 0)
+    #expect(try await taskCount(registry, titled: titleB) == 0)
   }
 }
 
@@ -503,7 +506,10 @@ struct MCPDurableIdempotencyTests {
     if case .hit(let payload) = outcome {
       #expect(payload != McpIdempotencyDurablePayload.appliedWithoutResponse)
       let replay = IdempotencyCache.CachedResult.fromDurablePayload(payload)
-      #expect(replay.structuredContent as? Value == first.structuredContent)
+      // The durable receipt excludes the observation made at delivery time.
+      var receipt = try #require(first.structuredContent?.objectValue)
+      #expect(receipt.removeValue(forKey: "sync_advisory") != nil)
+      #expect(replay.structuredContent as? Value == Value.object(receipt))
     } else {
       Issue.record("Expected .hit, got \(outcome)")
     }

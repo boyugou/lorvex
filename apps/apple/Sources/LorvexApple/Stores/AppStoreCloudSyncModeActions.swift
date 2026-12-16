@@ -45,6 +45,9 @@ extension AppStore {
   func turnOffCloudSync() {
     cloudSyncMode = .off
     guard let cloudSyncController else { return }
-    Task { await cloudSyncController.stop() }
+    Task {
+      await cloudSyncController.stop()
+      await reportCloudSyncToAssistant()
+    }
   }
 }

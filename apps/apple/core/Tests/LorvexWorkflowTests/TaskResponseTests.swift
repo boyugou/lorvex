@@ -41,6 +41,23 @@ final class TaskResponseTests: XCTestCase {
       arguments: [id, title, status, listId, dueDate, plannedDate])
   }
 
+  func testOnlyActionableWorkCarriesLateness() throws {
+    let store = try WorkflowTestSupport.freshStore()
+    try store.writer.write { db in
+      for status in ["completed", "cancelled", "open", "in_progress"] {
+        try self.insertTask(db, id: status, dueDate: "2000-01-01")
+        try db.execute(
+          sql: "UPDATE tasks SET status = ?, completed_at = ? WHERE id = ?",
+          arguments: [status, status == "completed" ? "2026-01-02T12:00:00Z" : nil, status])
+        let task = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: status))
+        guard case .object(let map) = task else { return XCTFail("expected a task") }
+        let actionable = status == "open" || status == "in_progress"
+        XCTAssertEqual(map["lateness_state"], actionable ? .string("overdue_unhandled") : .null)
+        XCTAssertEqual(map["due_date"], .string("2000-01-01"))
+      }
+    }
+  }
+
   func testEncodedTaskRowCarriesEveryColumnAsAKey() throws {
     let store = try WorkflowTestSupport.freshStore()
     try store.writer.write { db in

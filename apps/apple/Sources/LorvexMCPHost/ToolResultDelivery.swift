@@ -15,11 +15,21 @@ extension ToolRegistry {
   /// which the MCP specification asks of a tool that returns structured
   /// content. A result whose structured payload is not an object carries the
   /// note as a text block instead.
-  static func delivering(_ result: CallTool.Result, for params: CallTool.Parameters)
+  static func delivering(_ result: CallTool.Result, for params: CallTool.Parameters,
+    syncAdvisory: Value? = nil
+  )
     -> CallTool.Result
   {
     var content = result.content
     var structured = result.structuredContent
+    if let syncAdvisory {
+      if case .object(var payload)? = structured {
+        payload["sync_advisory"] = syncAdvisory
+        structured = .object(payload)
+      } else if let json = serializedJSON(syncAdvisory) {
+        content.append(.text(text: "Mac sync status: \(json)", annotations: nil, _meta: nil))
+      }
+    }
     if let note = undeclaredArgumentsNote(for: params) {
       if case .object(var payload)? = structured {
         payload[warningsKey] = .array((payload[warningsKey]?.arrayValue ?? []) + [.string(note)])

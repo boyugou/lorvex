@@ -4,7 +4,7 @@ extension ListHabitToolCatalog {
   static let completeHabitTool = Tool(
     name: "complete_habit",
     title: "Complete Habit",
-    description: "Record one completion for a habit on a date (defaults to today). For habits with target_count > 1, call multiple times to reach the target. Returns the full updated habit, including completions_today reflecting the new count.",
+    description: "Record one completion for a habit on a date (defaults to today). For several units use adjust_habit_completion with the delta. Returns the full updated habit, including completions_today reflecting the new count.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

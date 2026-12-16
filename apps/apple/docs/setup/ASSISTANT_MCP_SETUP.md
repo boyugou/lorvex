@@ -18,6 +18,9 @@ start after updating. Set your tool policy in the client first. Then
 replace the old launch settings with the current setup prompt.
 Only use clients you trust. A client may send what it reads to an external service.
 
+For phone control, SSH over Tailscale and OpenAI Secure MCP Tunnel,
+see [Use Lorvex from another device](REMOTE_MCP.md).
+
 ## Quickest Setup
 
 **Claude Code: the Lorvex plugin**
@@ -293,7 +296,30 @@ A call that sends an argument the tool's input schema does not declare still run
 
 ## MCP & AI Integration
 
+### Sync status
+
+A successful write is a local result. Only the main app syncs. Use
+`get_sync_status` for `sync_health`, the latest app report and cloud queue
+counts. A `sync_advisory` on a tool result is a current workspace observation,
+including when the tool replays an earlier receipt. Check it before relying
+on local data for cross-device planning. It never confirms phone delivery.
+
+| State | What to do |
+| --- | --- |
+| `recent` | A pass completed within 20 minutes and the observed queue is clear. |
+| `pending` | Some uploads or incoming changes are waiting. Check the reason and open Lorvex if needed. |
+| `stale` | Open the Mac app to refresh before relying on other devices' edits. |
+| `local_only` | The Mac app reported sync off. Local changes are expected. |
+| `unavailable`, `error` | Check Cloud Sync settings on the Mac. |
+| `unknown` | No reliable observation. Verify before claiming freshness. |
+
 ### Write Retry and Idempotency
+
+Omit the key for a deliberate unprotected write. An explicit key must be a
+nonblank string of at most 256 UTF-8 bytes. Null, empty and marker-bearing
+keys and alternate spellings such as `idempotencyKey` are rejected.
+Inspect current state after an uncertain unkeyed call or an expired retry
+window. Never generate a new key just because a response was lost.
 
 Retryable write tools expose an optional `idempotency_key`. Generate a fresh opaque key for each intended mutation. If the assistant loses its session, times out, or sees a transient failure after sending the request, retry the same tool call with the exact same payload and the same key.
 

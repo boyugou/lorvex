@@ -139,7 +139,9 @@ and [`apps/apple/docs/release.md`](apps/apple/docs/release.md) for packaging.
 On Mac, **Settings → Assistant** prepares a full-access connection.
 Copy the setup prompt to your assistant. Manage individual tool approvals
 in that client. [Verify the connection](apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#verification)
-with a single preference read.
+with a single preference read. For [remote access](apps/apple/docs/setup/REMOTE_MCP.md),
+use your phone to control a connected Mac assistant, SSH over a private
+network, or OpenAI Secure MCP Tunnel.
 
 The Claude Code plugin sets up a full-access connection and adds skills for planning a day, capturing tasks, the weekly
 review, and tidying the assistant's memory

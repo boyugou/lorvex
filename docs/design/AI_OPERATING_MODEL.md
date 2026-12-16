@@ -508,6 +508,19 @@ and explicit about uncertainty.
 
 ## Error recovery
 
+### Uncertain delivery
+
+Generate a fresh `idempotency_key` for each intended write. On a lost
+response, retry the identical keyed request within the 24-hour window.
+If there was no key, the window elapsed or the service reports that the
+receipt is unavailable, inspect the affected records before acting again.
+Never change a key simply to work around a conflict.
+
+Report a successful write as saved on the Mac. Consult `sync_advisory`
+and, for cross-device planning, `get_sync_status`. If a change is
+pending or the Mac may have missed edits, say so. Never resubmit a
+successful write because it has yet to appear on a phone.
+
 ### A duplicate task
 
 ```

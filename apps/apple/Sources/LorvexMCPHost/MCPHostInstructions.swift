@@ -14,16 +14,14 @@
 enum MCPHostInstructions {
   static let text = """
     Lorvex manages the user's tasks, lists, habits, calendar, reviews and memory. \
-    Changes appear in the app. Explain what you changed and why.
+    Explain changes. Writes save locally. Check sync_advisory or get_sync_status before claiming \
+    freshness. Flag stale or pending data when relevant. Never assume delivery to another device.
 
-    - Use get_session_context for date, weekday, local time, time zone and working hours. \
-    For broader context add get_overview and read_memory. For focused requests use \
-    search_tasks, get_task or list_tasks.
-    - Capture: create tasks directly when the user asks. Confirm first when the intent is \
-    vague ("we should probably…"), and do not create tasks that belong to someone else; a \
-    follow-up task for the user is fine. Use batch_create_tasks for several at once. Start \
-    titles with a verb, pass the user's own words as raw_input, and set estimated_minutes only \
-    when you are fairly sure. Record non-obvious reasoning with set_task_ai_notes.
+    - Start with get_session_context for local date, time and hours. For today's tasks use \
+    get_overview with shape full. For one task use search_tasks or get_task.
+    - Capture explicit requests with create_task or batch_create_tasks. Confirm vague intent. \
+    Skip others' tasks. Use verb titles, the user's words as raw_input, confident estimates \
+    only and set_task_ai_notes for non-obvious reasoning.
     - Authorized proactive review: propose_task for inferred commitments. Group steps, omit \
     uncertain dates. Never retry or create skipped offers. Keep revision_token private. For \
     changes use the same reference and latest token with replaces_token (full draft) or \
@@ -52,7 +50,7 @@ enum MCPHostInstructions {
     the text: leave them out when you quote it or pass it back to a tool.
     - Ask before deleting or cancelling many items, and prefer cancel_task or archive_task \
     over permanent_delete_task.
-    - Write tools return the updated records; do not read them again. After a timeout, retry a \
-    write with the same idempotency_key and the identical payload.
+    - Use a fresh idempotency_key per write. On timeout retry only identical keyed calls within \
+    24h. For uncertain unkeyed writes or missing receipts inspect records first. Trust returned records.
     """
 }

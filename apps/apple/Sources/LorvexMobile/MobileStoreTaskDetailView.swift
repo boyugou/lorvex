@@ -57,7 +57,7 @@ struct MobileStoreTaskDetailView: View {
         if action == .handToAssistant {
           handoffTask = task
         } else {
-          await actions.delegate(action)
+          await actions.delegate(action, task)
         }
       },
       shareText: MobileShareText.task(task, listName: listName, logicalDay: store.logicalTodayString),

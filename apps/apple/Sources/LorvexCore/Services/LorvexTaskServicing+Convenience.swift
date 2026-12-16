@@ -6,6 +6,18 @@ import Foundation
 /// so a surface that edits, say, only the planned day never has to load the task
 /// and re-send the deadline / defer-until columns by hand.
 extension LorvexTaskServicing {
+  public func performDelegationAction(
+    _ action: LorvexTaskDelegationAction, reviewing task: LorvexTask
+  ) async throws -> LorvexTask {
+    guard LorvexTaskDelegationAction.available(for: task).contains(action) else {
+      throw LorvexCoreError.handoffChanged
+    }
+    switch action {
+    case .handToAssistant: return try await delegateReviewedTask(task, request: nil)
+    case .takeBack, .markRead: return try await clearReviewedTaskDelegation(task)
+    }
+  }
+
   /// The ids of the loaded `tasks` that are open or started and wait on an
   /// unfinished task (``blockedTaskIDs(among:)``): the rows a task list marks
   /// Blocked, offering no Start for an open one. The store is asked only

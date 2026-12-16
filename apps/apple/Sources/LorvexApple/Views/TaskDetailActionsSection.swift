@@ -37,16 +37,14 @@ extension TaskDetailView {
   @ViewBuilder
   private func remainingActions(task: LorvexTask) -> some View {
     // A handoff lives beside the status controls. Defer stays in More.
-    if LorvexTaskDelegationMarker(task: task) != nil {
+    if let action = LorvexTaskDelegationAction.available(for: task).first(where: { $0 != .handToAssistant }) {
       Button {
-        Task { await store.performDelegationAction(.takeBack, taskID: task.id) }
+        Task { await store.performDelegationAction(action, reviewing: task) }
       } label: {
-        InspectorActionChip(
-          systemImage: LorvexTaskDelegationAction.takeBack.systemImage,
-          title: TaskDisplayText.delegationAction(.takeBack))
+        InspectorActionChip(systemImage: action.systemImage, title: TaskDisplayText.delegationAction(action))
       }
       .buttonStyle(.plain)
-      .accessibilityIdentifier("task.detail.takeBack")
+      .accessibilityIdentifier("task.detail.\(action.identifier)")
     } else if !task.status.isResolved {
       deferButton
     }
@@ -157,7 +155,7 @@ extension TaskDetailView {
     }
   }
 
-  /// Take Back is already visible beside Start. Keep the less frequent
+  /// Take Back or Mark as Read is already visible beside Start. Keep the less frequent
   /// handoff action beside Complete in More.
   @ViewBuilder
   private func delegationMenuItems(task: LorvexTask) -> some View {

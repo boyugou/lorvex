@@ -355,7 +355,10 @@ Writes:
 **Key behaviors:**
 - The assistant never completes a task it was handed unless the task says it
   may. `return_task` leaves the task open; the user reads the result, then
-  completes the task, hands it over again, or takes it back.
+  completes the task, hands it over again, or chooses Mark as Read.
+  That last action ends the handoff and removes the request. The task
+  keeps its status and AI notes. Take Back is available only while the
+  assistant still holds the task.
 - A second wake finds the task already returned and does nothing:
   `list_tasks` with `delegation: "assistant"` no longer lists it, so no work is
   redone, and restating `return_task` with the same result changes nothing.

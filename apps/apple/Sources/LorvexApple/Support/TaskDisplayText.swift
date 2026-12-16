@@ -45,6 +45,7 @@ public enum TaskDisplayText {
       String(
         localized: "task.action.hand_to_assistant", defaultValue: "Hand to Assistant", table: "Localizable",
         bundle: LorvexL10n.bundle)
+    case .markRead: LorvexTaskDelegationAction.markReadTitle
     case .takeBack:
       String(
         localized: "task.action.take_back", defaultValue: "Take Back", table: "Localizable", bundle: LorvexL10n.bundle)

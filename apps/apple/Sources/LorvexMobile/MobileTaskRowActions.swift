@@ -18,8 +18,8 @@ struct MobileTaskRowActions {
   var lists: [LorvexList]
   /// Files the task into the list with the given id.
   var moveToList: (LorvexList.ID) async -> Void
-  /// Hands the task to the assistant, or takes it back.
-  var delegate: (LorvexTaskDelegationAction) async -> Void
+  /// Carry the task shown when the menu opened through to the write.
+  var delegate: (LorvexTaskDelegationAction, LorvexTask) async -> Void
 }
 
 /// The days a task can be deferred by from a row's context menu or the task
@@ -129,6 +129,7 @@ enum MobileTaskActionCopy {
       String(
         localized: "task.action.hand_to_assistant", defaultValue: "Hand to Assistant",
         table: "Localizable", bundle: MobileL10n.bundle)
+    case .markRead: LorvexTaskDelegationAction.markReadTitle
     case .takeBack:
       String(
         localized: "task.action.take_back", defaultValue: "Take Back", table: "Localizable",
@@ -140,7 +141,7 @@ enum MobileTaskActionCopy {
 /// The shared row actions (``MobileTaskRowActions``): Start or Pause on the
 /// leading swipe; Complete (the full swipe) and Defer to tomorrow on the
 /// trailing swipe; and a context menu with Complete, Start or Pause, a Defer
-/// menu of days, Hand to Assistant or Take Back while the task is open work
+/// menu of days, handoff actions while the task is open work
 /// (``LorvexTaskDelegationAction/available(for:)``), and a Move to List menu.
 /// A finished or cancelled task has nothing to complete,
 /// start, or defer, so its trailing swipe (the full swipe) and its context menu
@@ -213,13 +214,12 @@ private struct MobileTaskRowActionsModifier: ViewModifier {
 
             ForEach(LorvexTaskDelegationAction.available(for: task), id: \.self) { action in
               Button {
-                Task { await actions.delegate(action) }
+                Task { await actions.delegate(action, task) }
               } label: {
                 Label(MobileTaskActionCopy.delegationAction(action), systemImage: action.systemImage)
               }
               .disabled(isMutating)
-              .accessibilityIdentifier(
-                action == .handToAssistant ? "task.row.handToAssistant" : "task.row.takeBack")
+              .accessibilityIdentifier("task.row.\(action.identifier)")
             }
 
             moveToListMenu

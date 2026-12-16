@@ -1189,7 +1189,8 @@ wrong row. After a return, opening details preserves the task's status.
 On mobile, put the assistant's context before the property list on a
 returned task. The first pass stacked two handoff rows above the other
 actions. Keep the choices beside each other when they fit and let each
-wrap at larger sizes. On Mac, Take Back occupies the second header action.
+wrap at larger sizes. On Mac the second action is Take Back during the
+handoff and Mark as Read once the assistant replies.
 Start remains an explicit option in detail with secondary emphasis.
 
 Check the seeded phone at 10:00 and 11:20, then open the returned task.
@@ -2355,4 +2356,21 @@ Check the task and event return paths in TodayScheduleButtonTests. Switch
 off Keep upcoming times, expand Current Schedule, inspect a task and go
 back. The selected preview and Use These Times should still be available.
 See Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
+guidance, checked December 16, 2026.
+
+### 2026-12-16 · Reading a reply without finishing the task
+
+Take Back belongs to work still with the assistant. Once the assistant
+returns it, offer Mark as Read first and keep Hand to Assistant available.
+Opening a reply alone changes nothing. Use an open envelope to distinguish
+acknowledging the reply from completing the task. Keep the task open and
+its assistant notes intact. The handoff and its request end together.
+
+Bind each action to the task and handoff the person saw. A stale menu must
+not clear a newer request or reply. Test this after importing a competing
+change, and check the reply controls together at large text sizes.
+Run StartedTaskChecklistTests/testReturnedTaskMarksReadWithoutCompletingIt
+on a fresh simulator with TEST_RUNNER_LORVEX_READ_REPLY_FIXTURE=1.
+See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+and [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)
 guidance, checked December 16, 2026.

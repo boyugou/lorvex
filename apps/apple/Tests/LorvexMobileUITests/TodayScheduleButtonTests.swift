@@ -477,8 +477,9 @@ final class TodayScheduleButtonTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let hand = app.buttons["task.detail.handToAssistant"]
-    XCTAssertTrue(hand.waitForExistence(timeout: 25), app.debugDescription)
-    if !hand.isHittable { app.swipeUp() }
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 25), app.debugDescription)
+    if !hand.exists || !hand.isHittable { app.swipeUp(velocity: .slow) }
+    XCTAssertTrue(hand.waitForExistence(timeout: 5), app.debugDescription)
     hand.tap()
     let cancel = app.buttons["handoff.cancel"]
     XCTAssertTrue(cancel.waitForExistence(timeout: 8))
@@ -495,7 +496,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(cancel.isHittable)
     XCTAssertFalse(confirm.frame.intersects(cancel.frame))
     cancel.tap()
-    XCTAssertTrue(app.buttons["task.detail.takeBack"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["task.detail.markRead"].waitForExistence(timeout: 5))
   }
 
   @MainActor func testCancelThenHandOffWithInstructionsAndTakeBack() {

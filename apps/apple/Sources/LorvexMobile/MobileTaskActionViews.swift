@@ -221,7 +221,6 @@ struct MobileTaskDelegationActions: View {
       .frame(maxWidth: fillsRow ? .infinity : nil, minHeight: dynamicTypeSize.isAccessibilitySize ? 52 : 44, alignment: .leading)
       .contentShape(Rectangle())
     }
-    .accessibilityIdentifier(
-      action == .handToAssistant ? "task.detail.handToAssistant" : "task.detail.takeBack")
+    .accessibilityIdentifier("task.detail.\(action.identifier)")
   }
 }

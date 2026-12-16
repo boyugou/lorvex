@@ -190,6 +190,30 @@ would drop inbound records because the app happened to be backgrounded. Any new
 SQLite result code that means "try the identical envelope again later" belongs
 in this class, not in the `db` default.
 
+### Rejected versions
+
+When a known record passes wire validation but fails deterministic apply
+or cannot be encoded for the pending inbox, the receiver records its
+type, ID and version in `sync_quarantine_blocklist`. This uses the same
+identity as a version that exhausted retries. It retains no rejected
+payload in the marker. The page can still commit healthy changes. The
+marker is written after the rejected change rolls back and before the page
+commits, so a failed page cannot leave a warning behind.
+
+An empty sync pass, a duplicate delivery or an older version cannot
+resolve the marker. A terminal inbound result for the same record at
+the same or a newer version, or confirmation of a corresponding upload,
+clears it. The existing retention horizon and restore rules still apply.
+Quarantine can suppress parking the identical version again. A corrected
+write should always carry a fresh version.
+
+Settings warns while the device has quarantined versions and sync is
+running. `get_sync_status` exposes `inbound_quarantined_count` separately
+from queued uploads and deferred incoming versions. A dependency that
+has yet to arrive is ordinary waiting. Records rejected before wire
+validation count towards the pass's `undecodable` total only. Upgrading
+does not recreate markers for records discarded by previous builds.
+
 ## Permanent entity redirects
 
 An identity merge produces two independent facts:

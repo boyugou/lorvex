@@ -9,8 +9,19 @@ public struct SyncStatusSnapshot: Equatable, Sendable {
   public var cloudWaitingCount: Int
   /// Received record versions still parked for a dependency or a newer app.
   public var inboundDeferredCount: Int
-  /// Received record versions still on the pending inbox's quarantine list.
+  /// Incoming versions rejected on apply or after exhausting deferred retries.
   public var inboundQuarantinedCount: Int
+
+  /// Waiting for a dependency is routine. Only warn about versions the
+  /// app could not apply, without exposing their contents in Settings.
+  public var incomingChangeWarning: String? {
+    guard inboundQuarantinedCount > 0 else { return nil }
+    return String(
+      localized: "sync.incoming.rejected",
+      defaultValue: "Some iCloud changes couldn’t be applied. If something is missing, check the device where you last edited it.",
+      table: "Localizable", bundle: CoreL10n.bundle)
+  }
+
   /// `created_at` of the oldest still-pending outbox row (nil when none pending).
   public var oldestPendingAt: String?
   /// `created_at` of the newest still-pending outbox row (nil when none pending).

@@ -381,6 +381,10 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
             if Self.shouldAbortInboundBatch(for: applyError) {
               throw applyError
             }
+            // A successful fetch can advance past this record permanently.
+            // Keep the validated slot and version until a replacement lands.
+            // If recording that debt fails, roll back the page too.
+            try PendingInboxDrain.quarantineRejectedEnvelope(db, envelope: envelope)
             invalid += 1
             ErrorLog.appendBestEffort(
               db, source: "sync.apply.inbound_invalid",
@@ -457,9 +461,14 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
               try PendingInboxDrain.enqueueDeferred(db, envelope: envelope, reason: reason)
               deferred += 1
             } catch let enqueueError as EnqueueError {
-              // Deterministic single-record poison: drop/log the envelope so the
-              // CloudKit token can still advance. Transient DB errors are not
-              // `EnqueueError` and still abort the batch for retry.
+              // Only deterministic encoding failures belong in quarantine.
+              // Rethrow any storage failure so the page can be retried.
+              switch enqueueError {
+              case .malformedPayload, .canonicalization:
+                try PendingInboxDrain.quarantineRejectedEnvelope(db, envelope: envelope)
+              default:
+                throw enqueueError
+              }
               invalid += 1
               ErrorLog.appendBestEffort(
                 db, source: "sync.apply.inbound_invalid",

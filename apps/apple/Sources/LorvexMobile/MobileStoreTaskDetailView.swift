@@ -74,6 +74,7 @@ struct MobileStoreTaskDetailView: View {
     ) { isHeldUp in
       MobileTaskActionSection(
         task: task,
+        statusBesideTitle: presentation == .pane || showsStatusInContent,
         isMutating: isMutating,
         isHeldUp: isHeldUp,
         actions: actions,

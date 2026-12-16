@@ -115,6 +115,44 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testPlanningActionsKeepTheirNamesAndSeparateTargetsInLargeGermanText() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES",
+      "-lorvexOpenURL", "lorvex://sheet/capture/Plan%20lesen%20\(UUID().uuidString.prefix(5))",
+      "-AppleLanguages", "(de)", "-AppleLocale", "de_DE",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+    ]
+    app.launch()
+    // The previous scenario may have seeded a workspace in another language.
+    let save = app.buttons["mobileCapture.confirm"]
+    XCTAssertTrue(save.waitForExistence(timeout: 15), app.debugDescription)
+    save.tap()
+    let receipt = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(receipt.waitForExistence(timeout: 10))
+    receipt.tap()
+    let start = app.buttons["task.detail.start"]
+    XCTAssertTrue(start.waitForExistence(timeout: 8), app.debugDescription)
+    let controls = [start, app.buttons["task.detail.defer"], app.buttons["task.detail.moveToSomeday"]]
+    for button in controls {
+      XCTAssertTrue(button.isHittable)
+      XCTAssertFalse(button.label.isEmpty)
+      XCTAssertTrue(app.frame.contains(button.frame))
+      XCTAssertGreaterThanOrEqual(button.frame.height.rounded(), 44)
+    }
+    for (upper, lower) in zip(controls, controls.dropFirst()) {
+      XCTAssertLessThanOrEqual(upper.frame.maxY, lower.frame.minY)
+    }
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Large German actions"
+    shot.lifetime = .keepAlways
+    add(shot)
+    controls[1].tap()
+    XCTAssertTrue(app.buttons["Morgen"].waitForExistence(timeout: 5), app.debugDescription)
+  }
+
+  @MainActor
   private func checkReminderChoices(_ app: XCUIApplication) {
     let addDetail = app.buttons["task.detail.add"]
     let bar = app.tabBars.firstMatch

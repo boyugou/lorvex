@@ -74,7 +74,7 @@ final class CalendarWeekTests: XCTestCase {
     add(shot)
   }
 
-  @MainActor func testWeekTapInGapStartsAtQuarterHour() {
+  @MainActor private func openWeekGap() -> XCUIApplication {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = [
@@ -91,12 +91,48 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertTrue(standup.isHittable)
     keepWeek(app, "TimedWeek")
     standup.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 3.5)).tap()
+    return app
+  }
+
+  @MainActor func testWeekTapInGapStartsAtQuarterHour() {
+    let app = openWeekGap()
     let start = app.buttons["mobileCreateCalendarEvent.start"]
     XCTAssertTrue(start.waitForExistence(timeout: 5))
     keepWeek(app, "TappedGap")
     XCTAssertTrue((start.value as? String)?.contains("10:45") == true, String(describing: start.value))
     let end = app.buttons["mobileCreateCalendarEvent.end"]
     XCTAssertTrue((end.value as? String)?.contains("11:00") == true, String(describing: end.value))
+  }
+
+  @MainActor func testPlanTaskInGap() {
+    let app = openWeekGap()
+    let task = app.segmentedControls["calendar.create.kind"].buttons["Task"]
+    XCTAssertTrue(task.waitForExistence(timeout: 6))
+    task.tap()
+    let choice = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'calendar.plan.task.' AND label CONTAINS 'weekly timesheet'")).firstMatch
+    XCTAssertTrue(choice.waitForExistence(timeout: 6))
+    keepWeek(app, "ChooseTask")
+    choice.tap()
+    let change = app.buttons["calendar.plan.change"]
+    XCTAssertTrue(change.waitForExistence(timeout: 4))
+    change.tap()
+    XCTAssertTrue(choice.waitForExistence(timeout: 4))
+    choice.tap()
+    let plan = app.buttons["calendar.plan.confirm"]
+    XCTAssertTrue(plan.waitForExistence(timeout: 4))
+    XCTAssertTrue(plan.isEnabled)
+    keepWeek(app, "PlanTask")
+    plan.tap()
+    let undo = app.buttons["mobile.undo.button"]
+    XCTAssertTrue(undo.waitForExistence(timeout: 5))
+    let block = app.buttons.matching(NSPredicate(
+      format: "identifier == 'mobileCalendar.taskBlock' AND label CONTAINS 'weekly timesheet'")).firstMatch
+    XCTAssertTrue(block.waitForExistence(timeout: 3))
+    XCTAssertTrue(block.label.contains("10:45") && block.label.contains("11:00"), block.label)
+    keepWeek(app, "PlannedWeek")
+    undo.tap()
+    XCTAssertTrue(block.waitForNonExistence(timeout: 6))
   }
 
   @MainActor func testDurationMenuRetimesAnEventWithoutMovingItsStart() {

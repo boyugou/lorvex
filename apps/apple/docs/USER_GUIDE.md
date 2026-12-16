@@ -3939,6 +3939,15 @@ the event's details beside the grid. The palette likewise lists up to three
 habits whose name or cue holds the word, under **Habits**; choosing one opens it
 in the Habits workspace.
 
+### Scheduling an Existing Task on iPhone and iPad
+
+Tap a gap in Day or Week view and choose **Task**. Tasks already planned for
+that day without a time come first, followed by tasks with no planned date.
+Search or tap a task, check the start and end, then tap **Plan**. The task
+appears on the calendar. Tap **Undo** to restore its previous schedule.
+You can also choose **Task** from **New Event** or after pressing and
+holding a date in Month view.
+
 ### Creating and Editing Events
 
 On the Mac, click **+** (Create Event) in the Calendar toolbar, or click or

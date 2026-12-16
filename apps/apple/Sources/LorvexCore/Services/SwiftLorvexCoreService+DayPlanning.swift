@@ -397,7 +397,7 @@ extension SwiftLorvexCoreService {
   }
 }
 
-private extension DayTimesPlan {
+extension DayTimesPlan {
   func update(id: String) -> TaskUpdateInput {
     TaskUpdateInput(
       id: id, plannedDate: date.map { .set($0) } ?? .clear,

@@ -35,7 +35,44 @@ public struct ReviewTaskChange: Equatable, Sendable {
   fileprivate let reminders: [Reminder]
 }
 
+extension LorvexTask {
+  /// Calendar can fill an empty time, but cannot silently move another day's
+  /// work or take it back from an assistant.
+  public func canPlanInCalendar(on day: String, timed: Bool) -> Bool {
+    guard status.isActionable, archivedAt == nil, delegation?.state != .assistant,
+      plannedTime == nil, let date = PlannedDayBridge.storageDate(forLogicalDay: day),
+      availableFrom.map({ $0 <= date }) ?? true else { return false }
+    return plannedDate == nil || (timed && plannedDate == date)
+  }
+}
+
 extension SwiftLorvexCoreService {
+  public func planCalendarTask(_ reviewed: LorvexTask, on day: String,
+    time: Range<Int>?) async throws -> ReviewTaskChange? {
+    _ = try LorvexDate.parse(day).get()
+    if let time, time.isEmpty || time.lowerBound < 0 || time.upperBound > 1440 {
+      throw LorvexCoreError.validation(field: "time", message: "Invalid time range.")
+    }
+    return try withWrite { db, hlc, deviceId in
+      let id = TaskId(trusted: reviewed.id)
+      guard let row = try TaskRepo.Read.getTask(db, taskId: id) else { return nil }
+      let live = try Self.loadTaskMapped(db, id: reviewed.id)
+      guard live.canPlanInCalendar(on: day, timed: time != nil),
+        live.plannedDate == reviewed.plannedDate, live.plannedTime == reviewed.plannedTime,
+        live.title == reviewed.title, live.status == reviewed.status, live.listID == reviewed.listID,
+        live.dueDate == reviewed.dueDate, live.estimatedMinutes == reviewed.estimatedMinutes,
+        live.availableFrom == reviewed.availableFrom, live.delegation?.state == reviewed.delegation?.state
+      else { return nil }
+
+      let target = DayTimesPlan(date: day, time: time)
+      _ = try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId, input: target.update(id: reviewed.id))
+      guard let after = try TaskRepo.Read.getTask(db, taskId: id) else {
+        throw StoreError.notFound(entity: EntityName.task, id: reviewed.id)
+      }
+      return ReviewTaskChange(id: reviewed.id, before: try .init(row), after: try .init(after), reminders: [])
+    }
+  }
+
   public func planUnscheduledTasks(ids: [String], on day: String) async throws -> [ReviewTaskChange] {
     _ = try LorvexDate.parse(day).get()
     guard !ids.isEmpty else { return [] }

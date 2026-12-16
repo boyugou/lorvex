@@ -5,11 +5,17 @@ import SwiftUI
 /// folded All Tasks preview measures its ten rows up front, so a change
 /// above the viewport would otherwise move the task under the pointer.
 struct PreviewTaskBounds: PreferenceKey {
-  typealias Value = [(LorvexTask.ID, Anchor<CGRect>)]
-  static var defaultValue: Value { [] }
+  struct Value {
+    var rows: [(LorvexTask.ID, Anchor<CGRect>)] = []
+    var backlog: Anchor<CGRect>?
+  }
+
+  static var defaultValue: Value { .init() }
 
   static func reduce(value: inout Value, nextValue: () -> Value) {
-    value += nextValue()
+    let next = nextValue()
+    value.rows += next.rows
+    if let backlog = next.backlog { value.backlog = backlog }
   }
 }
 
@@ -23,20 +29,33 @@ struct PreviewReadingPosition: ViewModifier {
     let frame: CGRect
   }
 
+  struct Preview: Equatable {
+    let rows: [Row]
+    let backlogStart: CGFloat?
+  }
+
   let ids: [LorvexTask.ID]
   @Binding var position: ScrollPosition
 
   // Only the next change to the task order needs this information.
   // Publishing it as view state would update the stack on every row
   // boundary crossed by the trackpad.
-  @MainActor private final class ReadingPrefix {
+  private struct Leading: Equatable {
     var ids: ArraySlice<LorvexTask.ID> = []
+    var offset: CGFloat = 0
+  }
+
+  @MainActor private final class ReadingPrefix {
+    var last = Leading()
   }
 
   @State private var prefix = ReadingPrefix()
 
   func body(content: Content) -> some View {
-    let movesLeadingRows = !ids.starts(with: prefix.ids)
+    // Capture this before layout. By the time the frames change SwiftUI
+    // may have moved the scroll view to keep a lazy row in place.
+    let previousOffset = prefix.last.offset
+    let movesLeadingRows = !ids.starts(with: prefix.last.ids)
     content
       .environment(\.tracksTaskPreview, true)
       // When rows arrive above us, move the content and the viewport
@@ -46,19 +65,22 @@ struct PreviewReadingPosition: ViewModifier {
       }
       .backgroundPreferenceValue(PreviewTaskBounds.self) { anchors in
         GeometryReader { geometry in
-          let rows = anchors.map { Row(id: $0.0, frame: geometry[$0.1]) }
+          let rows = anchors.rows.map { Row(id: $0.0, frame: geometry[$0.1]) }
+          let preview = Preview(rows: rows, backlogStart: anchors.backlog.map { geometry[$0].maxY })
           Color.clear
-            .onGeometryChange(for: ArraySlice<LorvexTask.ID>.self) { proxy in
+            .onGeometryChange(for: Leading.self) { proxy in
               let offset = -proxy.frame(in: .scrollView).minY
-              guard offset > 0 else { return [] }
+              guard offset > 0 else { return Leading() }
               let count = rows.prefix { $0.frame.maxY <= offset }.count + 1
-              return ids.prefix(count)
+              return Leading(ids: ids.prefix(count), offset: preview.backlogStart == nil ? 0 : offset)
             } action: { leadingIDs in
-              prefix.ids = leadingIDs
+              prefix.last = leadingIDs
             }
-            .onChange(of: rows) { before, after in
+            .onChange(of: preview) { before, after in
               let offset = -geometry.frame(in: .scrollView).minY
-              if let target = Self.target(before: before, after: after, offset: offset) {
+              if let target = Self.target(
+                before: before, after: after, previousOffset: previousOffset, offset: offset
+              ) {
                 position.scrollTo(y: target)
               }
             }
@@ -68,21 +90,36 @@ struct PreviewReadingPosition: ViewModifier {
       }
   }
 
-  static func target(before: [Row], after: [Row], offset: CGFloat) -> CGFloat? {
-    // At the top the newest task belongs in view. Don't fight the
-    // window or inspector resizing, or follow a task moving in a sort.
-    guard offset > 0, let first = before.first(where: { $0.frame.maxY > offset }),
-      first.frame.width == after.first?.frame.width
-    else { return nil }
-    let oldIDs = before.map(\.id)
-    let newIDs = after.map(\.id)
+  static func target(
+    before: Preview, after: Preview, previousOffset: CGFloat, offset: CGFloat
+  ) -> CGFloat? {
+    // Leave a new task visible at the top. A change of column width
+    // belongs to the window or inspector, not a task insertion.
+    guard offset > 0, let first = before.rows.first,
+      first.frame.width == after.rows.first?.frame.width else { return nil }
+
+    if let old = before.backlogStart, let new = after.backlogStart, previousOffset > new {
+      // The lazy stack has already compensated for changes inside it.
+      // Only the change in height ABOVE it is missing, for example when
+      // a two-line task pushes a one-line task across the disclosure.
+      return old == new ? nil : max(0, offset + new - old)
+    }
+
+    let oldIDs = before.rows.map(\.id)
+    let newIDs = after.rows.map(\.id)
     guard oldIDs != newIDs, oldIDs.filter(newIDs.contains) == newIDs.filter(oldIDs.contains)
     else { return nil }
-    for row in before where row.frame.maxY > offset {
-      guard let kept = after.first(where: { $0.id == row.id }) else { continue }
-      let delta = kept.frame.minY - row.frame.minY
-      return abs(delta) < 0.5 ? nil : max(0, offset + delta)
+
+    let retained = before.rows.filter { newIDs.contains($0.id) }
+    var anchor = retained.first { $0.frame.maxY > offset }
+    if anchor == nil, before.backlogStart != nil, after.backlogStart != nil {
+      // The last preview row may have crossed the disclosure. While
+      // the header is still visible, the preceding row shares the
+      // displacement of the tasks that stayed below it.
+      anchor = retained.last
     }
-    return nil
+    guard let anchor, let kept = after.rows.first(where: { $0.id == anchor.id }) else { return nil }
+    let delta = kept.frame.minY - anchor.frame.minY
+    return abs(delta) < 0.5 ? nil : max(0, offset + delta)
   }
 }

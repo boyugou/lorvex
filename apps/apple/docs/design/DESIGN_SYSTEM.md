@@ -2029,3 +2029,28 @@ At 28 pt per step over the same 200 steps with planned dates, median work
 on the first downward step after a 600 ms pause was 14.02 ms before and
 14.87 ms after. Keep tracking [#235](https://github.com/boyugou/lorvex/issues/235).
 These runs measure synchronous work, not presented frames.
+
+### 2026-12-15 · Reading across the open Backlog disclosure
+
+In the Mac overview, scroll until the Backlog heading reaches the
+top of a short window. Insert a higher-priority task above the ten
+preview rows, then remove it. A task can change sides of the heading.
+Keep the titles that stayed in Backlog in place. Repeat just inside
+the lazy group and several pages down, alternating one- and two-line
+titles. Compare the text itself. An estimated offset can change even
+when the visible titles stay perfectly aligned.
+
+The disclosure ends where lazy content begins. If the reader was
+already past that new boundary, the lazy stack accounts for rows
+entering or leaving it. Add only the difference in the height above
+it. A two-line insertion of 82 pt can move a 65 pt row into Backlog,
+leaving 17 pt to account for. With the heading still in view, use
+the displacement of a surviving preview row. Check both paths in
+`TaskScrollBenchmarks.readingPosition`.
+
+For the display-clock test, run once with `LORVEX_SCROLL_RESUME=0`
+and again with `LORVEX_SCROLL_RESUME=1`. Compare movingDown against
+resumeDown and movingUp against resumeUp at matching origins. Fast
+steps travel 60 × 108 pt each way, with a midpoint of 3240 pt. Slow
+steps travel 100 × 28 pt each way, with a midpoint of 1400 pt. Check
+the origins in the log before comparing the first value of workMs.

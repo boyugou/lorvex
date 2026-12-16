@@ -55,13 +55,7 @@ public struct TodayWorkCue: Equatable, Sendable {
     page: LorvexCalmToday, blocked: Set<LorvexTask.ID>,
     events: [CalendarTimelineEvent], day: String, nowMinutes: Int?, now: Date? = nil
   ) -> Self? {
-    var candidate = page.lead
-    if candidate?.task.delegation?.state == .assistant {
-      let available = page.items.filter { $0.task.delegation?.state != .assistant }
-      candidate = TodayLead.lead(
-        in: available, nowMinutes: nowMinutes, time: \.time,
-        isStarted: { $0.task.status == .inProgress }).map { available[$0.index] }
-    }
+    let candidate = page.personalLead(nowMinutes: nowMinutes)
     return resolve(lead: candidate, blocked: blocked, events: events, day: day, nowMinutes: nowMinutes, now: now)
   }
 

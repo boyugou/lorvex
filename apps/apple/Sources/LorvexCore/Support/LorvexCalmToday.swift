@@ -138,6 +138,17 @@ public struct LorvexCalmToday: Equatable, Sendable {
   /// The lead task's item.
   public var lead: Item? { items.first { $0.id == leadID } }
 
+  /// A saved hand-off still holds its time on the calendar, but the task
+  /// someone can act on next may be different from the one on the clock.
+  public func personalLead(nowMinutes: Int?) -> Item? {
+    let candidate = lead
+    guard candidate?.task.delegation?.state == .assistant else { return candidate }
+    let available = items.filter { $0.task.delegation?.state != .assistant }
+    return TodayLead.lead(
+      in: available, nowMinutes: nowMinutes, time: \.time,
+      isStarted: { $0.task.status == .inProgress }).map { available[$0.index] }
+  }
+
   public var facts: Facts {
     if items.isEmpty && remainingMeetings == 0 {
       return doneToday > 0 ? .allDone(done: doneToday) : .empty

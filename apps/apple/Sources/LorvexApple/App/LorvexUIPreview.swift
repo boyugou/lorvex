@@ -421,8 +421,11 @@
         rootView: MenuBarStatusView(store: store, initialQuickAdd: typed)
           .defaultAppStorage(previewDefaults).lorvexClockLocale()
           .lorvexProductTimeZone(from: store))
-      hostingView.sizingOptions = []
+      // Measure before disabling constraints. Reversing these steps reports
+      // zero by zero on some systems, leaving no panel for the tour to capture.
       let size = hostingView.fittingSize
+      hostingView.sizingOptions = []
+      hostingView.setFrameSize(size)
       let screen = main.screen?.visibleFrame ?? main.frame
       let origin = NSPoint(
         x: screen.maxX - size.width - LorvexDesign.Spacing.l,

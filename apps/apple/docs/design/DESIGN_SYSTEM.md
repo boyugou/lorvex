@@ -2374,3 +2374,27 @@ on a fresh simulator with TEST_RUNNER_LORVEX_READ_REPLY_FIXTURE=1.
 See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 and [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)
 guidance, checked December 16, 2026.
+
+### 2026-12-16 · Adding the first step in the Mac inspector
+
+An empty checklist used three lines of explanation before the notes:
+a heading, a field prompt and a hint. Keep the entry field at the leading
+edge of the section, with the hint available on hover. Reveal the title,
+count and progress below that field with the first saved step. Put them on
+one line when possible and let longer titles wrap. Adding or removing the
+last step must not change the position or identity of the entry field.
+Keep the draft attached to its own task when selection changes.
+
+- Round one, 1050 × 700 pt, English light. Removing the empty heading
+  and moving the hint into help exposed a second cause of movement.
+  In a 320 × 590 pt hosted inspector, submitting the first item narrowed
+  the title from 220 to 203 pt and moved the entry by 12 pt.
+- Round two. Reserve the system scroller width when bars occupy space.
+  The empty and populated states share a leading edge. Overlay scrollers
+  leave the column at full width. Check the headless Mac tour stops
+  `tasks-inspector-unplanned`, `tasks-inspector` and
+  `tasks-inspector-assistant` in English light and Chinese dark.
+  The German overlay capture checks the longer labels. The hosted
+  `checklistEntryStaysPut` test sends Return and checks the editor,
+  title width and field position. Revisit if a different task length
+  causes a reflow while typing.

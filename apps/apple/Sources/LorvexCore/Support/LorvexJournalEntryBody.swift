@@ -8,7 +8,11 @@
     let feeling: (Int) -> String
     let energy: (Int) -> String
 
-    public init(review: DailyReviewEntry, feeling: @escaping (Int) -> String, energy: @escaping (Int) -> String) {
+    let actions: DailyJournalActions?
+
+    public init(review: DailyReviewEntry, feeling: @escaping (Int) -> String, energy: @escaping (Int) -> String,
+      actions: DailyJournalActions? = nil) {
+      self.actions = actions
       self.review = review
       self.feeling = feeling
       self.energy = energy
@@ -28,7 +32,12 @@
           written(String(localized: "review.calm.note", defaultValue: "Note", bundle: CoreL10n.bundle), review.summary)
         #endif
         written(WeekJournalCopy.wins, review.wins)
-        written(WeekJournalCopy.blockers, review.blockers)
+        if review.blockers.trimmedNilIfEmpty != nil {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+            written(WeekJournalCopy.blockers, review.blockers)
+            actions
+          }
+        }
         written(WeekJournalCopy.learnings, review.learnings)
         #if os(macOS)
           if review.mood != nil || review.energyLevel != nil {

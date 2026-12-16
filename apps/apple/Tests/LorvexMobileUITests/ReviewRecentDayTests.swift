@@ -2,6 +2,107 @@ import UIKit
 import XCTest
 
 final class ReviewRecentDayTests: XCTestCase {
+  @MainActor func testDailyBlockerReopensInBothPeriodsWithoutAnotherPlanButton() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    let marker = String(UUID().uuidString.prefix(5))
+    let blocker = app.textFields["review.daily.blockers"]
+    if !blocker.exists {
+      let add = app.buttons["review.daily.add.blockers"]
+      XCTAssertTrue(add.waitForExistence(timeout: 10))
+      add.tap()
+    }
+    blocker.tap()
+    blocker.typeText("Missing diagram for ticket " + marker + ". ")
+    let plan = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND value CONTAINS %@",
+      "review.followup.plan.", marker)).firstMatch
+    XCTAssertFalse(plan.exists)
+    app.buttons["review.daily.keyboardDone"].tap()
+    // A simulator may already have unresolved lines from another journal exercise.
+    if plan.waitForExistence(timeout: 4) {
+      XCTAssertGreaterThanOrEqual(plan.frame.height, 44)
+      capture("Daily action")
+      plan.tap()
+    } else {
+      let choose = app.buttons["review.followup.choose"]
+      XCTAssertTrue(choose.waitForExistence(timeout: 6), app.debugDescription)
+      choose.tap()
+      app.buttons.matching(NSPredicate(format: "label CONTAINS %@", marker)).firstMatch.tap()
+    }
+    let title = "Request diagram for " + marker
+    let field = app.textFields["review.followup.title"]
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    field.tap()
+    field.typeText(title)
+    capture("Plan tomorrow")
+    let save = app.buttons["review.followup.save"]
+    XCTAssertTrue(save.isHittable)
+    save.tap()
+    let task = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+      "review.followup.receipt", title)).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 10))
+    XCTAssertFalse(plan.exists)
+    capture("Saved followup")
+    app.buttons["Week"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["review.week.headline"].waitForExistence(timeout: 8))
+    XCTAssertTrue(task.waitForExistence(timeout: 10))
+    XCTAssertFalse(plan.exists)
+    app.terminate()
+    openReview(app)
+    XCTAssertTrue(blocker.waitForExistence(timeout: 8))
+    XCTAssertTrue(task.waitForExistence(timeout: 10))
+    XCTAssertFalse(plan.exists)
+    task.tap()
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+  }
+
+  @MainActor func testChooseOneDailyBlockerWithLargeText() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+    openReview(app)
+    let field = app.textFields["review.daily.blockers"]
+    if !field.exists {
+      let add = app.buttons["review.daily.add.blockers"]
+      XCTAssertTrue(add.waitForExistence(timeout: 10))
+      add.tap()
+    }
+    let marker = String(UUID().uuidString.prefix(5))
+    let first = "No key for " + marker
+    let second = "Missing pass " + marker
+    field.tap()
+    field.typeText("\n" + first + "\n" + second + "\n")
+    app.buttons["review.daily.keyboardDone"].tap()
+    let choose = app.buttons["review.followup.choose"]
+    XCTAssertTrue(choose.waitForExistence(timeout: 10), app.debugDescription)
+    if !choose.isHittable { app.swipeUp() }
+    choose.tap()
+    let choice = app.buttons[second].firstMatch
+    XCTAssertTrue(choice.waitForExistence(timeout: 6), app.debugDescription)
+    choice.tap()
+    let title = app.textFields["review.followup.title"]
+    XCTAssertTrue(title.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.staticTexts[second].firstMatch.exists)
+    let save = app.buttons["review.followup.save"]
+    XCTAssertFalse(save.isEnabled)
+    title.tap()
+    title.typeText("Call reception")
+    capture("Large type")
+    XCTAssertTrue(save.isHittable)
+    XCTAssertGreaterThanOrEqual(save.frame.height, 44)
+    let date = app.descendants(matching: .any).matching(identifier: "review.followup.date").firstMatch
+    XCTAssertTrue(date.exists, app.debugDescription)
+    let cancel = app.buttons["Cancel"].firstMatch
+    XCTAssertLessThanOrEqual(date.frame.maxY, min(cancel.frame.minY, save.frame.minY))
+    cancel.tap()
+    XCTAssertTrue(title.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(choose.waitForExistence(timeout: 8))
+  }
+
   @MainActor func testWeeklyBlockerReopensItsTaskAfterRelaunch() throws {
     continueAfterFailure = false
     let app = XCUIApplication()

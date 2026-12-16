@@ -291,7 +291,8 @@ struct MobileStoreReviewDayPage: View {
         MobileReviewRatings(mood: $store.dailyReviewDraft.mood, energy: $store.dailyReviewDraft.energy)
       }
     } else if let review = store.dailyReview, review.date == store.selectedReviewDate, review.hasJournalContent {
-      LorvexJournalEntryBody(review: review, feeling: Copy.feelWord, energy: Copy.energyWord)
+      LorvexJournalEntryBody(review: review, feeling: Copy.feelWord, energy: Copy.energyWord,
+        actions: journalActions(review))
     } else if store.reviewDraftDate == store.selectedReviewDate {
       Text(String(localized: "reviews.daily.readonly_empty", defaultValue: "No review was written on this day.",
         table: "Localizable", bundle: MobileL10n.bundle))
@@ -367,6 +368,12 @@ struct MobileStoreReviewDayPage: View {
         store.openTaskRouteOnCurrentStack(id)
       }
     }
+  }
+
+  private func journalActions(_ entry: DailyReviewEntry) -> DailyJournalActions {
+    DailyJournalActions(entry: entry, followUp: .init(logicalToday: store.logicalTodayString,
+      history: (store.core, store.taskWorkspaceRevision, store.presentUserFacingError), create: store.createPlannedTask),
+      dayLabel: Copy.dayLabel, openTask: { store.openTaskRouteOnCurrentStack($0) })
   }
 
   private func journalEditor(_ reader: ScrollViewProxy) -> some View {
@@ -472,6 +479,10 @@ struct MobileStoreReviewDayPage: View {
             .onAppear {
               if requestedField == section.field { focusedField = section.field }
             }
+          if section.field == .blockers, focusedField == nil, let entry = store.dailyReview,
+            entry.date == store.selectedReviewDate, store.dailyReviewDraftMatchesLoaded {
+            journalActions(entry)
+          }
         }
       }
       if !available.isEmpty {

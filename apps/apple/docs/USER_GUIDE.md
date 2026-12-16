@@ -4089,6 +4089,23 @@ devices and MCP tools. If a change to a different field has already reached
 this device while the editor is open, saving keeps it. For example, you can
 change the note and keep a newly saved energy rating.
 
+### Turn a blocker into a task
+
+In Daily Review, finish writing and choose **Plan a next step** under
+**Blockers**. If several lines need action, choose one. Give the task a
+title and check the planned date. Daily Review starts with tomorrow, even
+when you’re reading an older entry. You can change the date before you
+choose **Add a task**.
+
+The task goes into your default list. Its notes include the review date
+and only the line you chose. Open it from the day or week, or find it on
+the planned day in Calendar. A checkmark indicates a finished task.
+
+Lorvex matches the date and the exact text of the blocker. Identical lines
+on the same day share a link. To keep it, leave that line in the journal
+and keep the dated heading and excerpt at the top of the task notes.
+You can add your own notes below.
+
 ### Weekly Review
 
 Switch the review to **Weekly** (macOS toolbar) or **Week** (iPhone and iPad)
@@ -4102,15 +4119,9 @@ On a wide window, the journal and completed tasks sit alongside the decisions,
 overdue work and upcoming plans. With several days of entries, use the filter beside **Weekly journal** to read just the wins, blockers or
 learnings across the week.
 
-Beside a blocker, choose **Plan a next step**. Name the action and choose a
-planned date. The picker starts on the next Monday after today, including
-when you revisit an older week. **Add a task** creates a task in your default
-list. Its notes keep the date and the blocker you selected. Tap the new task
-beside the blocker to open it, or find it on the planned day in Calendar.
-When you revisit the week on Mac, each blocker shows its follow-up tasks with
-their current titles and planned dates. A checkmark marks a finished task.
-Keep the dated heading and quoted blocker at the top of the task notes to
-preserve the link. You can add your own notes below.
+You can also [turn a blocker into a task](#turn-a-blocker-into-a-task)
+from the week. Here the date starts on the next Monday after today. If
+you’ve already created a task for that line, select its title to open it.
 
 The rest of the page covers the week's activity.
 

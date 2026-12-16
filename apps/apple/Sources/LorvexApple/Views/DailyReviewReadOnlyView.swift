@@ -4,13 +4,14 @@ import SwiftUI
 /// A past entry shows only the writing and ratings recorded on that day.
 struct DailyReviewReadOnlyView: View {
   let review: DailyReviewEntry?
+  var actions: DailyJournalActions? = nil
 
   private typealias Copy = ReviewCalmCopy
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xl) {
       if let review, review.hasJournalContent {
-        LorvexJournalEntryBody(review: review, feeling: Copy.feelWord, energy: Copy.energyWord)
+        LorvexJournalEntryBody(review: review, feeling: Copy.feelWord, energy: Copy.energyWord, actions: actions)
         Label(
           String(localized: "reviews.daily.readonly_note", defaultValue: "Older reviews are read-only.", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "lock"

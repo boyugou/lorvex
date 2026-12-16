@@ -76,6 +76,36 @@ struct WeekJournalFollowUpTests {
     #expect(try await reader.loadJournalFollowUpTasks(days: [days[1]]).isEmpty)
   }
 
+  @Test("The daily action starts tomorrow even for an older reflection, includes just one line and respects linked tasks")
+  func dailyNextStep() async throws {
+    let core = try SwiftLorvexCoreService.inMemory()
+    let sourceDay = "2026-12-01"
+    let journal = try await core.importDailyReview(date: sourceDay, summary: "Private thought", mood: nil,
+      energyLevel: nil, wins: nil, blockers: "Need a room\nNeed a screen\nNeed a room", learnings: nil)
+    let history = try await core.getReviewHistory(from: sourceDay, to: sourceDay, limit: 1)
+    let blockers = ReviewBlocker.entries(in: try #require(history.first))
+    var links = JournalTaskLinks()
+    let request = JournalTaskLinks.Read(days: [sourceDay], revision: 1, reload: 0, enabled: true)
+    #expect(links.remaining(blockers, for: request).isEmpty)
+    links.loaded = request
+    #expect(links.remaining(blockers, for: request).map(\.text) == ["Need a room", "Need a screen"])
+    let tomorrow = try #require(ReviewBlocker.tomorrow(after: "2026-12-31"))
+    let draft = try #require(blockers[1].draft(title: "Find a projector", plannedDate: tomorrow))
+    let task = try await core.createTask(draft)
+    links.record(task, for: blockers[1])
+    let refresh = JournalTaskLinks.Read(days: [sourceDay], revision: 2, reload: links.reload, enabled: true)
+    #expect(links.remaining(blockers, for: refresh).isEmpty)
+    #expect(links.linked(to: blockers).map(\.id) == [task.id])
+    links.tasks = try await core.loadJournalFollowUpTasks(days: [sourceDay])
+    links.loaded = refresh
+    #expect(links.remaining(blockers, for: refresh).map(\.text) == ["Need a room"])
+    #expect(links.linked(to: blockers).first?.plannedDay == "2027-01-01")
+    #expect(task.notes.hasSuffix("\(sourceDay)\nNeed a screen"))
+    #expect(!task.notes.contains("Private thought"))
+    #expect(!task.notes.contains("Need a room"))
+    #expect(try await core.loadDailyReview(date: sourceDay) == journal)
+  }
+
   @Test("Next Monday is strictly ahead even on Monday, across DST and year boundaries",
     arguments: [("2026-11-01", "2026-11-02"), ("2026-11-02", "2026-11-09"),
       ("2026-12-31", "2027-01-04"), ("2026-03-07", "2026-03-09")])

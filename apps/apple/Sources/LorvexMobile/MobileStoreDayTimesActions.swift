@@ -64,7 +64,7 @@ extension MobileStore {
       return result.snapshot
     }
     guard committed, proposedDayTimes == proposal else { return }
-    if proposal.placements.isEmpty || logicalTodayString != proposal.date {
+    if !proposal.hasSuggestedTimes || logicalTodayString != proposal.date {
       clearDayTimesProposal()
     } else {
       proposedDayTimes?.unscheduled = []

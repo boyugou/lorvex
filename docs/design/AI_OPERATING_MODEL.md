@@ -364,6 +364,10 @@ Writes:
   user answers by handing it over again with a new request.
 - The result replaces the task's AI notes: what was done, and what the user
   still has to decide or do.
+- When proposing a schedule, leave untimed work held by the assistant
+  outside the person's plan. A saved time stays reserved. Keep the exact
+  slot in a whole-day save, including any part outside working hours.
+  A native preview skips writes for tasks whose handoff state changed.
 - The tasks handed back (`delegation: "returned"`, counted by
   `returned_by_assistant_count`) are the user's decisions; in a later
   conversation the assistant can remind the user of them.

@@ -126,10 +126,10 @@ RULES = [
     # --- macOSTodayWorkspaceUsesPlanHeaderControls ---
     ('contains', ('file', 'Sources/LorvexApple/Views/TodayControls.swift'), 'ToolbarSpacer(.flexible)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TodayView.swift'), 'TodayScheduleToolbar('),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TodayView.swift'), 'if hasOpenTasks {'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TodayView.swift'), 'if hasPersonalWork || hasTimedTasks {'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TodayControls.swift'), 'struct TodayScheduleToolbar: ToolbarContent'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TodayControls.swift'), 'ToolbarItem(placement: .primaryAction)'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TodayControls.swift'), '.accessibilityIdentifier("today.schedule.suggest")'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TodayControls.swift'), '.accessibilityIdentifier(canSuggest ? "today.schedule.suggest" : "today.schedule.menu")'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TodayControls.swift'), '.accessibilityIdentifier("today.schedule.clear")'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TodayControls.swift'), 'struct TodayScheduleControls: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TodayView.swift'), 'TimelineView(.everyMinute)'),

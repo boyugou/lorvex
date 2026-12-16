@@ -26,7 +26,8 @@ extension CalendarWeekGridView {
     // The drawn end carries the model's minimum; see `eventBlock`.
     let baseHeight = CGFloat(block.drawnEndMin - block.startMin) / 60 * hourHeight
     let color = LorvexDesign.Palette.accent
-    let isRunning = isRunningNow(block, on: day) && !block.isDone
+    let handoff = ScheduleHandoff(task: block.task, label: TaskDisplayText.delegation)
+    let isRunning = handoff?.marker != .withAssistant && isRunningNow(block, on: day) && !block.isDone
     let isSelected = store.selectedTaskID == block.task.id
     let active = rescheduleDraft?.blockID == block.id ? rescheduleDraft : nil
     let preview = CalendarBlockMovePreview(draft: active)
@@ -46,16 +47,18 @@ extension CalendarWeekGridView {
     // The grips start past the completion circle, so a click on its upper half
     // still completes the task rather than starting a resize.
     let gripInset = isCompact ? 0 : CalendarEventBlockMetrics.taskCircleInset
-    let label = blockAccessibilityLabel(
+    let baseLabel = blockAccessibilityLabel(
       calendarTimedTaskAccessibilityLabel(
         title: block.task.title, startMinutes: block.startMin, endMinutes: block.endMin),
       on: day, totalDays: totalDays)
 
+    let label = handoff.map { lorvexDotJoined([baseLabel, $0.text]) } ?? baseLabel
     let blockWidth = max(laneWidth - CalendarEventBlockMetrics.laneGap, 8)
     let compactTitleWidth = blockWidth - LorvexDesign.Spacing.xs - CalendarEventBlockMetrics.compactTrailingPadding
     return Group {
       if isCompact {
-        LorvexCalendarCompactBlockTitle(block.task.title, width: compactTitleWidth, isDone: block.isDone)
+        LorvexCalendarCompactBlockTitle(
+          block.task.title, width: compactTitleWidth, isDone: block.isDone, handoff: handoff)
           .padding(.vertical, isTight ? 0 : CalendarEventBlockMetrics.verticalPadding)
       } else {
         LorvexCalendarBlockText(
@@ -64,7 +67,7 @@ extension CalendarWeekGridView {
           range: lorvexClockRangeLabel(
             startMinutes: landed?.lowerBound ?? block.startMin,
             endMinutes: landed?.upperBound ?? block.endMin),
-          isDone: block.isDone,
+          isDone: block.isDone, handoff: handoff,
           verticalPadding: CalendarEventBlockMetrics.verticalPadding
         ) {
           taskCompletionCircle(for: block.task)

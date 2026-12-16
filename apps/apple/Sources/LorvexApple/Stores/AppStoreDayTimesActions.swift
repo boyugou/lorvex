@@ -41,7 +41,7 @@ extension AppStore {
     publishBatchToday(result.snapshot, taskCount: result.changedIDs.count)
     if proposedDayTimes == proposal {
       lorvexAnimated(LorvexDesign.Motion.quick) {
-        if proposal.placements.isEmpty || result.snapshot.logicalDay != proposal.date {
+        if !proposal.hasSuggestedTimes || result.snapshot.logicalDay != proposal.date {
           proposedDayTimes = nil
         } else {
           proposedDayTimes?.unscheduled = []

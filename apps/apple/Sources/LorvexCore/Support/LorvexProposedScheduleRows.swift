@@ -18,6 +18,7 @@ public struct LorvexProposedScheduleRows: View {
   public var dayRows: [LorvexTodayTimelineItem]
   public var wontFitLabel: String?
   public var busyLabel: String
+  private let handoffLabel: (LorvexTaskDelegationMarker) -> String
   private let expandedPreview: Bool
   public var durationLabel: (Int) -> String
 
@@ -26,6 +27,7 @@ public struct LorvexProposedScheduleRows: View {
     dayRows: [LorvexTodayTimelineItem],
     wontFitLabel: String?,
     busyLabel: String,
+    handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
     expandedPreview: Bool = false,
     durationLabel: @escaping (Int) -> String
   ) {
@@ -33,6 +35,7 @@ public struct LorvexProposedScheduleRows: View {
     self.dayRows = dayRows
     self.wontFitLabel = wontFitLabel
     self.busyLabel = busyLabel
+    self.handoffLabel = handoffLabel
     self.expandedPreview = expandedPreview
     self.durationLabel = durationLabel
   }
@@ -61,14 +64,19 @@ public struct LorvexProposedScheduleRows: View {
     ForEach(Self.rows(of: proposal)) { row in
       switch row {
       case .task(let placement):
+        let handoff = ScheduleHandoff(task: placement.task, label: handoffLabel)
         LorvexTimelineRow(
           time: lorvexClockTimeLabel(minutes: placement.time.lowerBound),
           title: placement.task.title,
           duration: durationLabel(placement.time.count),
-          isCurrent: false, isQuiet: false, expandedPreview: expandedPreview
+          isCurrent: false, isQuiet: handoff?.marker == .withAssistant, expandedPreview: expandedPreview,
+          handoff: handoff
         ) {
-          Image(systemName: "circle.dashed")
-            .foregroundStyle(.tint)
+          if handoff?.marker == .withAssistant {
+            Image(systemName: "clock").foregroundStyle(.secondary).accessibilityHidden(true)
+          } else {
+            Image(systemName: "circle.dashed").foregroundStyle(.tint)
+          }
         }
         .accessibilityIdentifier("today.suggestion.task")
       case .event(let event, _):
@@ -91,7 +99,7 @@ public struct LorvexProposedScheduleRows: View {
         LorvexTimelineRow(
           time: wontFitLabel, title: task.title,
           duration: task.estimatedMinutes.flatMap { $0 > 0 ? durationLabel($0) : nil },
-          isCurrent: false, isQuiet: false
+          isCurrent: false, isQuiet: false, handoff: ScheduleHandoff(task: task, label: handoffLabel)
         ) {
           Image(systemName: "circle.dashed")
             .foregroundStyle(.tertiary)

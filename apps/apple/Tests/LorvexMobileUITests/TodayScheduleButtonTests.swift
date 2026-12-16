@@ -71,6 +71,23 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(event.isHittable)
   }
 
+  @MainActor func testSuggestedScheduleDistinguishesSavedHandoffFromReply() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexPreviewNow", "10:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let proposed = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
+    let reservation = proposed.matching(NSPredicate(format: "label CONTAINS %@", "Refactor the sync layer")).firstMatch
+    XCTAssertTrue(reservation.waitForExistence(timeout: 12))
+    XCTAssertTrue(reservation.label.contains("With assistant"), reservation.label)
+    XCTAssertTrue(reservation.label.contains("11:00"), reservation.label)
+    let reply = proposed.matching(NSPredicate(format: "label CONTAINS %@", "Assistant replied")).firstMatch
+    XCTAssertTrue(reply.exists)
+    XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
+  }
+
   @MainActor func testSuggestTimesIsVisibleAndOpensAPreview() {
     continueAfterFailure = false
     let app = openScheduleFromSeed()

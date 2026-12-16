@@ -31,13 +31,15 @@ extension MobileCalendarDayColumn {
     let isTight = compactTitleNeedsFullHeight(height)
     let isCompact =
       laneWidth < LorvexDesign.CalendarMetrics.compactLaneWidth + Self.taskRingAllowance
-    let isRunning = isRunningNow(block, day) && !block.isDone
+    let handoff = ScheduleHandoff(task: block.task, label: MobileTaskDisplayText.delegation)
+    let isRunning = handoff?.marker != .withAssistant && isRunningNow(block, day) && !block.isDone
     let toggleLabel = MobileTaskActionCopy.completionToggle(isDone: block.isDone)
     let blockWidth = max(laneWidth - 2, 10)
     let compactTitleWidth = blockWidth - 2 * LorvexDesign.Spacing.xxs - LorvexDesign.Spacing.hairline
     return Group {
       if isCompact {
-        LorvexCalendarCompactBlockTitle(block.task.title, width: compactTitleWidth, isDone: block.isDone)
+        LorvexCalendarCompactBlockTitle(
+          block.task.title, width: compactTitleWidth, isDone: block.isDone, handoff: handoff)
           .padding(.leading, LorvexDesign.Spacing.hairline)
           .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
       } else {
@@ -45,7 +47,7 @@ extension MobileCalendarDayColumn {
           title: block.task.title,
           time: lorvexClockTimeLabel(minutes: block.startMin),
           range: lorvexClockRangeLabel(startMinutes: block.startMin, endMinutes: block.endMin),
-          isDone: block.isDone,
+          isDone: block.isDone, handoff: handoff,
           verticalPadding: 3,
           accessorySpacing: 2
         ) {
@@ -91,6 +93,7 @@ extension MobileCalendarDayColumn {
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isButton)
     .accessibilityLabel(taskBlockAccessibilityLabel(block, namingDayOf: dayCount > 1 ? day : nil))
+    .accessibilityValue(handoff?.text ?? "")
     .accessibilityAction { onTapTask(block.task) }
     .accessibilityAction(named: Text(toggleLabel)) { onToggleTask(block.task) }
     .accessibilitySortPriority(Self.accessibilitySortPriority(startMin: block.startMin))

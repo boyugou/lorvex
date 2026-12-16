@@ -318,3 +318,29 @@ struct TodayWorkCueTests {
       nowMinutes: 75, now: second0115) == nil)
   }
 }
+
+@Test("Held estimates never cause an overflow move, saved time still counts until it ends")
+func personalLoadKeepsOnlyReservedAssistantTime() throws {
+  var held = Fixture.task("Waiting", estimate: 240)
+  held.delegation = .init(state: .assistant)
+  var timed = Fixture.task("Reserved", time: 540..<600, estimate: 180)
+  timed.delegation = .init(state: .assistant)
+  let waiting = Fixture.page(tasks: [held, timed], now: 570, workingHours: 540..<630)
+  #expect(waiting.items.count == 2)
+  #expect(waiting.workMinutes == 30)
+  #expect(waiting.overbooked == nil)
+  #expect(Fixture.page(tasks: [held, timed], now: 600).workMinutes == nil)
+  var reply = Fixture.task("Review result", estimate: 120)
+  reply.delegation = .init(state: .returned)
+  let tasks = [reply, held, timed]
+  let page = Fixture.page(tasks: tasks, now: 570, workingHours: 540..<630)
+  let plan = try #require(page.overbooked)
+  #expect(plan.workMinutes == 150)
+  #expect(plan.planningRows.map(\.id) == [reply.id])
+  let week = LorvexWeekLoad.build(days: [
+    .init(key: Fixture.day, events: [], tasks: tasks),
+    .init(key: "2026-05-24", events: [], tasks: []),
+  ], todayKey: Fixture.day, workStart: 540, workEnd: 630, nowMinutes: 570)
+  #expect(week.days.first?.taskMinutes == page.workMinutes)
+  #expect(week.suggestion == nil)
+}

@@ -21,7 +21,7 @@ func suggestionAnswersKeepTheirOwnSpace() throws {
   let start = try #require(sheet.range(of: ".safeAreaInset(edge: .bottom"))
   let end = try #require(sheet[start.upperBound...].range(of: ".reduceMotionAnimation("))
   let inset = sheet[start.lowerBound..<end.lowerBound]
-  #expect(inset.contains("!proposal.placements.isEmpty"))
+  #expect(inset.contains("proposal.hasSuggestedTimes"))
   #expect(inset.contains("store.useSuggestedDayTimes()"))
   #expect(inset.contains(".fixedSize(horizontal: false, vertical: true)"))
   #expect(inset.contains(".frame(maxWidth: .infinity, minHeight: 44)"))

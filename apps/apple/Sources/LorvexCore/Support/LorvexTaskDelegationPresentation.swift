@@ -38,6 +38,41 @@ public enum LorvexTaskDelegationMarker: Equatable, Sendable {
   }
 }
 
+/// Carries the same status through the proposal, the saved schedule, and
+/// the calendar. Keep the full wording for accessibility even in narrow lanes.
+public struct ScheduleHandoff: Sendable {
+  public let marker: LorvexTaskDelegationMarker
+  public let text: String
+
+  public init?(task: LorvexTask, label: (LorvexTaskDelegationMarker) -> String) {
+    guard let marker = LorvexTaskDelegationMarker(task: task) else { return nil }
+    self.marker = marker
+    self.text = label(marker)
+  }
+
+  @MainActor public var caption: some View {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xxs) {
+      symbol
+      Text(text)
+    }
+    .font(LorvexDesign.Typography.tertiaryText)
+    .foregroundStyle(marker.tint)
+  }
+
+  @MainActor public var symbol: some View {
+    Image(systemName: marker.asksForAttention ? "text.bubble" : LorvexTaskDelegationMarker.systemImage)
+      .foregroundStyle(marker.tint)
+      .accessibilityHidden(true)
+  }
+
+  @MainActor public var calendarCaption: some View {
+    ViewThatFits(in: .horizontal) {
+      caption.lineLimit(1)
+      symbol.font(LorvexDesign.Typography.tertiaryText)
+    }
+  }
+}
+
 extension LorvexTask {
   /// Keep the original instruction separate from assistant-maintained notes.
   /// A return can leave an older note in place, so it has no implied author date.

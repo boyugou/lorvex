@@ -16,20 +16,36 @@ import Synchronization
 public struct LorvexCalendarCompactBlockTitle: View {
   private let title: String
   private let isDone: Bool
+  private let handoff: ScheduleHandoff?
   private let width: CGFloat
   /// ``LorvexDesign/CalendarMetrics/compactBlockText``'s size, scaled with
   /// the text.
   @ScaledMetric(relativeTo: .caption2) private var baseSize: CGFloat = 11
 
-  public init(_ title: String, width: CGFloat, isDone: Bool = false) {
+  public init(_ title: String, width: CGFloat, isDone: Bool = false, handoff: ScheduleHandoff? = nil) {
+    self.handoff = handoff
     self.title = title
     self.width = width
     self.isDone = isDone
   }
 
   public var body: some View {
+    if let handoff {
+      ViewThatFits(in: .vertical) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+          compactTitle
+          handoff.calendarCaption
+        }
+        compactTitle
+      }
+    } else {
+      compactTitle
+    }
+  }
+
+  private var compactTitle: some View {
     let fit = LorvexCalendarCompactTitleFit.presentation(title: title, size: baseSize, width: width)
-    Group {
+    return Group {
       if let text = fit.text {
         Text(userContent: text)
           .font(.system(size: fit.size, weight: LorvexDesign.CalendarMetrics.blockTitleWeight).width(.condensed))  // lorvex-design-token: allow

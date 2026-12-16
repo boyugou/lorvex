@@ -37,6 +37,7 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
   private let time: String?
   private let range: String?
   private let isDone: Bool
+  private let handoff: ScheduleHandoff?
   private let verticalPadding: CGFloat
   private let accessorySpacing: CGFloat
   private let accessory: Accessory
@@ -58,6 +59,7 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     time: String?,
     range: String? = nil,
     isDone: Bool = false,
+    handoff: ScheduleHandoff? = nil,
     verticalPadding: CGFloat = 2,
     accessorySpacing: CGFloat = 3,
     @ViewBuilder accessory: () -> Accessory
@@ -66,6 +68,7 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     self.time = time
     self.range = range
     self.isDone = isDone
+    self.handoff = handoff
     self.verticalPadding = verticalPadding
     self.accessorySpacing = accessorySpacing
     self.accessory = accessory()
@@ -74,6 +77,12 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
   public var body: some View {
     ViewThatFits(in: .vertical) {
       if let time {
+        if let handoff {
+          padded(VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+            stacked(titleLines: 2, time: time)
+            handoff.calendarCaption
+          })
+        }
         padded(stacked(titleLines: 2, time: time))
         padded(stacked(titleLines: 1, time: time))
       } else {

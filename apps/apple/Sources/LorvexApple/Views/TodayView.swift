@@ -39,9 +39,9 @@ struct TodayView: View {
     }
     .navigationTitle(String(localized: SidebarSelection.today.macOSLocalizedTitle))
     .toolbar {
-      if hasOpenTasks {
+      if hasPersonalWork || hasTimedTasks {
         TodayScheduleToolbar(
-          canClear: hasTimedTasks,
+          canSuggest: hasPersonalWork, canClear: hasTimedTasks,
           workingHours: store.workdayWindow,
           suggest: { Task { await store.suggestDayTimes() } },
           clear: { Task { await store.clearDayTimes(undoManager: undoManager) } }
@@ -142,8 +142,8 @@ struct TodayView: View {
   }
 
   /// Today holds unfinished tasks, so there is something to suggest times for.
-  private var hasOpenTasks: Bool {
-    store.today.tasks.contains { $0.status.isActionable }
+  private var hasPersonalWork: Bool {
+    store.today.tasks.contains { $0.status.isActionable && $0.delegation?.state != .assistant }
   }
 
   /// Some unfinished task on today has a time, so there are times to clear.

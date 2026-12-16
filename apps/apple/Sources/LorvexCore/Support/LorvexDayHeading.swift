@@ -73,7 +73,7 @@ public struct LorvexDayHeading: View {
 public struct LorvexDayLandscape: View {
   private let minutes: Int
 
-  fileprivate init(minutes: Int) { self.minutes = minutes }
+  public init(minutes: Int) { self.minutes = minutes }
 
   /// The evening journal shares Today's landscape at rest, including when
   /// the entry is read on a different morning.

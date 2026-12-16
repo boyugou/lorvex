@@ -51104,186 +51104,187 @@
       }
     },
     "habits.empty.no_habits_description": {
+      "comment": "Question above Create Habit when the board is empty.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقر ＋ لبدء عادة تريد بناءها."
+            "value": "ما الذي تود فعله بانتظام؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "যে অভ্যাস গড়ে তুলতে চান, তা শুরু করতে ＋ ক্লিক করুন।"
+            "value": "আপনি নিয়মিত কী করতে চান?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klicke auf ＋, um eine neue Gewohnheit aufzubauen."
+            "value": "Was möchtest du regelmäßig tun?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Κάντε κλικ στο ＋ για να ξεκινήσετε μια συνήθεια που θέλετε να αποκτήσετε."
+            "value": "Τι θα ήθελες να κάνεις τακτικά;"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click ＋ to start a habit you want to build."
+            "value": "What would you like to do regularly?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haz clic en ＋ para empezar un hábito que quieras formar."
+            "value": "¿Qué te gustaría hacer con regularidad?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای شروع عادتی که می‌خواهید بسازید، روی ＋ کلیک کنید."
+            "value": "دوست دارید چه کاری را مرتب انجام دهید؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez sur ＋ pour commencer une habitude à adopter."
+            "value": "Que souhaitez-vous faire régulièrement ?"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש ללחוץ על ＋ כדי להתחיל הרגל שרוצים לבנות."
+            "value": "מה היית רוצה לעשות באופן קבוע?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "जो आदत बनानी हो, उसे शुरू करने के लिए ＋ पर क्लिक करें।"
+            "value": "आप नियमित रूप से क्या करना चाहेंगे?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klik ＋ untuk memulai kebiasaan yang ingin dibangun."
+            "value": "Apa yang ingin Anda lakukan secara rutin?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fai clic su ＋ per iniziare un’abitudine che vuoi costruire."
+            "value": "Cosa vorresti fare regolarmente?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "＋をクリックして、身につけたい習慣を始めましょう。"
+            "value": "どんなことを習慣にしたいですか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "＋ 버튼을 클릭하여 만들고 싶은 습관을 시작하세요."
+            "value": "어떤 일을 꾸준히 하고 싶으세요?"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "तुम्हाला जी सवय लावायची आहे ती सुरू करण्यासाठी ＋ क्लिक करा."
+            "value": "तुम्हाला नियमितपणे काय करायचे आहे?"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klik ＋ untuk memulakan tabiat yang ingin dibina."
+            "value": "Apakah yang ingin anda lakukan secara tetap?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klik op ＋ om te beginnen met een gewoonte die je wilt opbouwen."
+            "value": "Wat wil je regelmatig doen?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kliknij ＋, aby zacząć budować nawyk."
+            "value": "Co chcesz robić regularnie?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clique em ＋ para começar um hábito que você quer criar."
+            "value": "O que você gostaria de fazer regularmente?"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faceți clic pe ＋ pentru a începe un obicei pe care doriți să-l formați."
+            "value": "Ce ai vrea să faci cu regularitate?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажмите ＋, чтобы начать формировать привычку."
+            "value": "Что вы хотите делать регулярно?"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "நீங்கள் உருவாக்க விரும்பும் பழக்கத்தைத் தொடங்க ＋ கிளிக் செய்யவும்."
+            "value": "எதைத் தொடர்ந்து செய்ய விரும்புகிறீர்கள்?"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "మీరు పెంపొందించుకోవాలనుకుంటున్న అలవాటును ప్రారంభించడానికి ＋ క్లిక్ చేయండి."
+            "value": "మీరు క్రమం తప్పకుండా ఏం చేయాలనుకుంటున్నారు?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คลิก ＋ เพื่อเริ่มสร้างนิสัยที่คุณต้องการ"
+            "value": "คุณอยากทำอะไรเป็นประจำ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edinmek istediğiniz bir alışkanlığa başlamak için ＋ düğmesini tıklayın."
+            "value": "Düzenli olarak ne yapmak istersiniz?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Натисніть ＋, щоб почати формувати звичку."
+            "value": "Що ви хочете робити регулярно?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "جو عادت بنانا چاہتے ہیں اسے شروع کرنے کے لیے ＋ پر کلک کریں۔"
+            "value": "آپ باقاعدگی سے کیا کرنا چاہیں گے؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bấm ＋ để bắt đầu một thói quen bạn muốn xây dựng."
+            "value": "Bạn muốn làm gì thường xuyên?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点按 ＋ 开始培养一个习惯。"
+            "value": "你想养成什么习惯？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按一下 ＋ 開始養成你想建立的習慣。"
+            "value": "你想養成什麼習慣？"
           }
         }
       }
@@ -85599,186 +85600,187 @@
       }
     },
     "memory.empty.description": {
+      "comment": "Question above New Memory before the first entry.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقر ＋ لحفظ ما تريد أن يتذكره مساعدك."
+            "value": "ماذا تريد من مساعدك أن يتذكر؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "অ্যাসিস্ট্যান্টকে যা মনে রাখাতে চান, তা সেভ করতে ＋ ক্লিক করুন।"
+            "value": "আপনার সহকারী কী মনে রাখবে?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klicke auf ＋, um etwas festzuhalten, das sich dein Assistent merken soll."
+            "value": "Was soll sich dein Assistent merken?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Κάντε κλικ στο ＋ για να αποθηκεύσετε κάτι που πρέπει να θυμάται ο βοηθός σας."
+            "value": "Τι θέλεις να θυμάται ο βοηθός σου;"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click ＋ to save something your assistant should remember."
+            "value": "What should your assistant remember?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haz clic en ＋ para guardar algo que tu asistente deba recordar."
+            "value": "¿Qué debería recordar tu asistente?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای ذخیره چیزی که دستیارتان باید به خاطر بسپارد، روی ＋ کلیک کنید."
+            "value": "دستیارتان چه چیزی را به خاطر بسپارد؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez sur ＋ pour enregistrer ce que votre assistant doit retenir."
+            "value": "Que doit retenir votre assistant ?"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש ללחוץ על ＋ כדי לשמור משהו שהעוזר שלך צריך לזכור."
+            "value": "מה העוזר שלך צריך לזכור?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "जो बात आपके असिस्टेंट को याद रखनी चाहिए, उसे सहेजने के लिए ＋ पर क्लिक करें।"
+            "value": "आपका सहायक क्या याद रखे?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klik ＋ untuk menyimpan sesuatu yang perlu diingat asisten."
+            "value": "Apa yang perlu diingat asisten Anda?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fai clic su ＋ per salvare qualcosa che il tuo assistente dovrebbe ricordare."
+            "value": "Cosa dovrebbe ricordare il tuo assistente?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "＋をクリックして、アシスタントに覚えてほしいことを保存します。"
+            "value": "アシスタントに何を覚えてほしいですか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "＋ 버튼을 클릭하여 어시스턴트가 기억해야 할 내용을 저장하세요."
+            "value": "어시스턴트가 무엇을 기억하면 좋을까요?"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "सहाय्यकाने लक्षात ठेवावे असे काही जतन करण्यासाठी ＋ क्लिक करा."
+            "value": "तुमच्या सहाय्यकाने काय लक्षात ठेवावे?"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klik ＋ untuk menyimpan sesuatu yang perlu diingati pembantu AI."
+            "value": "Apakah yang perlu diingati oleh pembantu anda?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klik op ＋ om iets te bewaren dat je assistent moet onthouden."
+            "value": "Wat moet je assistent onthouden?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kliknij ＋, aby zapisać coś, co asystent powinien zapamiętać."
+            "value": "Co ma zapamiętać Twój asystent?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clique em ＋ para salvar algo que seu assistente deve lembrar."
+            "value": "O que seu assistente deve lembrar?"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faceți clic pe ＋ pentru a salva ceva ce ar trebui să rețină asistentul."
+            "value": "Ce ar trebui să rețină asistentul tău?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажмите ＋, чтобы сохранить то, что ассистент должен помнить."
+            "value": "Что должен запомнить ваш ассистент?"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "உங்கள் அசிஸ்டென்ட் நினைவில் வைத்திருக்க வேண்டியதைச் சேமிக்க ＋ கிளிக் செய்யவும்."
+            "value": "உங்கள் உதவியாளர் எதை நினைவில் வைக்க வேண்டும்?"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "మీ అసిస్టెంట్ గుర్తుంచుకోవాల్సిన విషయాన్ని సేవ్ చేయడానికి ＋ క్లిక్ చేయండి."
+            "value": "మీ సహాయకుడు ఏం గుర్తుంచుకోవాలి?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คลิก ＋ เพื่อบันทึกสิ่งที่ผู้ช่วยของคุณควรจดจำ"
+            "value": "คุณอยากให้ผู้ช่วยจดจำอะไร"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asistanınızın hatırlaması gereken bir şeyi kaydetmek için ＋ düğmesini tıklayın."
+            "value": "Asistanınız neyi hatırlamalı?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Натисніть ＋, щоб зберегти те, що має пам’ятати асистент."
+            "value": "Що має запам’ятати ваш асистент?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کوئی ایسی بات محفوظ کرنے کے لیے ＋ پر کلک کریں جو آپ کے اسسٹنٹ کو یاد رکھنی چاہیے۔"
+            "value": "آپ کے معاون کو کیا یاد رکھنا چاہیے؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bấm ＋ để lưu điều trợ lý cần ghi nhớ."
+            "value": "Trợ lý cần ghi nhớ điều gì?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点按 ＋ 保存希望助手记住的内容。"
+            "value": "你想让助手记住什么？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按一下 ＋ 儲存希望助理記住的事情。"
+            "value": "你想讓助理記住什麼？"
           }
         }
       }
@@ -165281,188 +165283,188 @@
         }
       }
     },
-    "tasks.empty.list_description": {
-      "comment": "Empty state of a list scope in Tasks; points at the quick-add row above.",
+    "tasks.empty.example": {
+      "comment": "Editable task example. The parser must recognize tomorrow and a twenty-minute duration.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اكتب مهمة في الحقل أعلاه لإضافتها إلى هذه القائمة."
+            "value": "قراءة غدًا 20 دقيقة"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই তালিকায় যোগ করতে উপরের ফিল্ডে একটি টাস্ক লিখুন।"
+            "value": "বই পড়া আগামীকাল 20 মিনিট"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib oben im Feld eine Aufgabe ein, um sie zu dieser Liste hinzuzufügen."
+            "value": "Morgen 20 Minuten lesen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Πληκτρολογήστε μια εργασία στο πεδίο παραπάνω για να την προσθέσετε σε αυτή τη λίστα."
+            "value": "Διάβασμα αύριο 20 λεπτά"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Type a task in the field above to add it to this list."
+            "value": "Read tomorrow 20 min"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe una tarea en el campo de arriba para añadirla a esta lista."
+            "value": "Leer mañana 20 minutos"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای افزودن به این فهرست، یک کار را در کادر بالا بنویسید."
+            "value": "مطالعه فردا 20 دقیقه"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisissez une tâche dans le champ ci-dessus pour l’ajouter à cette liste."
+            "value": "Lire demain 20 minutes"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש להקליד משימה בשדה שלמעלה כדי להוסיף אותה לרשימה זו."
+            "value": "לקרוא מחר 20 דקות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस सूची में जोड़ने के लिए ऊपर के फ़ील्ड में कार्य लिखें।"
+            "value": "किताब पढ़ना कल 20 मिनट"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ketik tugas di kolom di atas untuk menambahkannya ke daftar ini."
+            "value": "Membaca besok 20 menit"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrivi un’attività nel campo qui sopra per aggiungerla a questa lista."
+            "value": "Leggere domani 20 minuti"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "上の入力欄にタスクを入力すると、このリストに追加されます。"
+            "value": "明日 20分 読書"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위 입력란에 할 일을 입력하면 이 목록에 추가됩니다."
+            "value": "내일 20분 독서"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या यादीत जोडण्यासाठी वरील फील्डमध्ये एक कार्य टाइप करा."
+            "value": "उद्या 20 मिनिटे वाचन"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taip tugas dalam medan di atas untuk menambahkannya ke senarai ini."
+            "value": "Membaca esok 20 minit"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Typ in het veld hierboven een taak om die aan deze lijst toe te voegen."
+            "value": "Morgen 20 minuten lezen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wpisz zadanie w polu powyżej, aby dodać je do tej listy."
+            "value": "Czytanie jutro 20 minut"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Digite uma tarefa no campo acima para adicioná-la a esta lista."
+            "value": "Ler amanhã 20 minutos"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduceți o sarcină în câmpul de mai sus pentru a o adăuga în această listă."
+            "value": "Citit mâine 20 de minute"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Введите задачу в поле выше, чтобы добавить её в этот список."
+            "value": "Читать завтра 20 минут"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தப் பட்டியலில் சேர்க்க, மேலே உள்ள புலத்தில் ஒரு பணியை டைப் செய்யவும்."
+            "value": "நாளை 20 நிமிடங்கள் படிக்க"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ జాబితాకు జోడించడానికి పైన ఉన్న ఫీల్డ్‌లో ఒక టాస్క్ టైప్ చేయండి."
+            "value": "రేపు 20 నిమిషాలు చదవడం"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "พิมพ์งานในช่องด้านบนเพื่อเพิ่มลงในลิสต์นี้"
+            "value": "อ่านหนังสือ พรุ่งนี้ 20 นาที"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu listeye eklemek için yukarıdaki alana bir görev yazın."
+            "value": "Yarın 20 dakika kitap oku"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Введіть завдання в полі вище, щоб додати його до цього списку."
+            "value": "Читати завтра 20 хвилин"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس فہرست میں شامل کرنے کے لیے اوپر والے فیلڈ میں کام ٹائپ کریں۔"
+            "value": "مطالعہ کل 20 منٹ"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhập một nhiệm vụ vào ô phía trên để thêm vào danh sách này."
+            "value": "Đọc sách ngày mai 20 phút"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在上方输入框里输入任务，就会加进这个列表。"
+            "value": "明天读书 20 分钟"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在上方欄位輸入任務，即可新增到此清單。"
+            "value": "明天讀書 20 分鐘"
           }
         }
       }
@@ -166022,187 +166024,188 @@
         }
       }
     },
-    "tasks.empty.no_tasks_description": {
+    "tasks.empty.try_example": {
+      "comment": "Copies the displayed example into Quick Add without saving it.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اكتب مهمة في الحقل أعلاه، أو اطلب من مساعدك إضافة بعضها."
+            "value": "جرّب هذا المثال"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "উপরের ফিল্ডে একটি টাস্ক লিখুন – অথবা আপনার অ্যাসিস্ট্যান্টকে কিছু যোগ করতে বলুন।"
+            "value": "উদাহরণটি চেষ্টা করুন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib oben im Feld eine Aufgabe ein – oder bitte deinen Assistenten, einige hinzuzufügen."
+            "value": "Beispiel ausprobieren"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Πληκτρολογήστε μια εργασία στο πεδίο παραπάνω ή ζητήστε από τον βοηθό σας να προσθέσει μερικές."
+            "value": "Δοκιμή παραδείγματος"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Type a task in the field above — or ask your assistant to add some."
+            "value": "Try This Example"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe una tarea en el campo de arriba o pide a tu asistente que añada algunas."
+            "value": "Probar este ejemplo"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "یک کار را در کادر بالا بنویسید — یا از دستیار خود بخواهید چند کار اضافه کند."
+            "value": "امتحان این نمونه"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisissez une tâche dans le champ ci-dessus, ou demandez à votre assistant d’en ajouter."
+            "value": "Essayer cet exemple"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש להקליד משימה בשדה שלמעלה — או לבקש מהעוזר שלך להוסיף כמה."
+            "value": "ניסיון עם הדוגמה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ऊपर के फ़ील्ड में कार्य लिखें, या अपने असिस्टेंट से कुछ जोड़ने को कहें।"
+            "value": "यह उदाहरण आज़माएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ketik tugas di kolom di atas – atau minta asisten untuk menambahkannya."
+            "value": "Coba contoh ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrivi un’attività nel campo qui sopra oppure chiedi al tuo assistente di aggiungerne."
+            "value": "Prova questo esempio"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "上の入力欄にタスクを入力するか、アシスタントに追加を頼んでください。"
+            "value": "この例を試す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위 입력란에 할 일을 입력하거나 어시스턴트에게 추가를 요청하세요."
+            "value": "이 예시 사용해 보기"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "वरील फील्डमध्ये एक कार्य टाइप करा – किंवा तुमच्या सहाय्यकाला काही जोडायला सांगा."
+            "value": "हे उदाहरण वापरून पहा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taip tugas dalam medan di atas – atau minta pembantu AI menambahnya."
+            "value": "Cuba contoh ini"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Typ een taak in het veld hierboven – of vraag je assistent om er een paar toe te voegen."
+            "value": "Probeer dit voorbeeld"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wpisz zadanie w polu powyżej — albo poproś asystenta o dodanie kilku."
+            "value": "Wypróbuj ten przykład"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Digite uma tarefa no campo acima ou peça ao seu assistente para adicionar algumas."
+            "value": "Testar este exemplo"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduceți o sarcină în câmpul de mai sus – sau cereți asistentului să adauge câteva."
+            "value": "Încearcă exemplul"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Введите задачу в поле выше — или попросите ассистента добавить несколько."
+            "value": "Попробовать пример"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "மேலே உள்ள புலத்தில் ஒரு பணியை டைப் செய்யவும் – அல்லது சிலவற்றைச் சேர்க்குமாறு உங்கள் அசிஸ்டென்ட்டிடம் கேட்கவும்."
+            "value": "இந்த உதாரணத்தை முயலவும்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "పైన ఉన్న ఫీల్డ్‌లో ఒక టాస్క్ టైప్ చేయండి – లేదా కొన్ని జోడించమని మీ అసిస్టెంట్‌ను అడగండి."
+            "value": "ఈ ఉదాహరణను ప్రయత్నించండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "พิมพ์งานในช่องด้านบน หรือให้ผู้ช่วยของคุณเพิ่มให้"
+            "value": "ลองใช้ตัวอย่างนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yukarıdaki alana bir görev yazın veya asistanınızdan birkaç görev eklemesini isteyin."
+            "value": "Bu örneği dene"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Введіть завдання в полі вище — або попросіть асистента додати кілька."
+            "value": "Спробувати приклад"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اوپر والے فیلڈ میں کام ٹائپ کریں — یا اپنے اسسٹنٹ سے کچھ شامل کرنے کو کہیں۔"
+            "value": "یہ مثال آزمائیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhập một nhiệm vụ vào ô phía trên – hoặc nhờ trợ lý thêm giúp."
+            "value": "Thử ví dụ này"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在上方输入任务，或让助手帮你添加。"
+            "value": "试填这个例子"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在上方欄位輸入任務，或請助理幫你新增。"
+            "value": "試填這個範例"
           }
         }
       }

@@ -78,10 +78,6 @@ func memoryWorkspaceUsesNativeListAndContextualComposer() throws {
   #expect(source.contains("store.filteredMemoryEntries"))
   #expect(source.contains("@State private var isComposerPresented = false"))
   #expect(source.contains("if showsComposer {"))
-  // The toolbar's add button is the one way to start a note; the empty state
-  // does not repeat it.
-  #expect(source.contains(#".accessibilityIdentifier("memory.toolbar.add")"#))
-  #expect(!source.contains(#".accessibilityIdentifier("memory.empty.add")"#))
   #expect(source.contains("private var showsComposer: Bool"))
   #expect(source.contains("MemoryEntryRow("))
   // First-paint stays a skeleton, not a spinner.

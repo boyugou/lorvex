@@ -9,25 +9,15 @@ struct HabitsWorkspaceView: View {
   // `HabitsWorkspaceArchivedSection.swift`, can drive the same confirmation.
   @State var archivedHabitPendingDeletion: LorvexHabit?
 
-  /// The board's empty state. It carries no create action: the toolbar's add
-  /// button is the one way to start a habit.
-  private var habitsEmptyState: LorvexEmptyStateModel? {
-    if store.habits?.habits.isEmpty == true {
-      return LorvexEmptyStateModel(
-        title: String(localized: "habits.empty.no_habits_title", defaultValue: "No Habits", table: "Localizable", bundle: LorvexL10n.bundle),
-        message: String(
-          localized: "habits.empty.no_habits_description",
-          defaultValue: "Click ＋ to start a habit you want to build.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ),
-        systemImage: "repeat.circle",
-        tint: .accentColor
-      )
-    }
-
-    return nil
+  var invitesFirstHabit: Bool {
+    store.habits?.habits.isEmpty == true && store.habitsStorage.archivedHabitsLoaded && store.archivedHabits.isEmpty
   }
+
+  private var createTitle: String {
+    String(localized: "habits.workspace.create_a11y", defaultValue: "Create Habit", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  private func newHabit() { habitSheet = HabitDraft() }
 
   var body: some View {
     let habits = store.orderedHabits
@@ -76,10 +66,12 @@ struct HabitsWorkspaceView: View {
       }
       .background(LorvexDesign.Palette.groupedBackground)
       .overlay {
-        // Suppress the "No Habits" empty state while archived habits remain, so
-        // the restore section below stays reachable when every habit is archived.
-        if let habitsEmptyState, store.archivedHabits.isEmpty {
-          LorvexEmptyStatePanel(model: habitsEmptyState)
+        if invitesFirstHabit {
+          WorkspaceInvitation(
+            minutes: store.nowMinutesInProductDay ?? 720,
+            context: String(localized: "habits.empty.no_habits_title", defaultValue: "No Habits", table: "Localizable", bundle: LorvexL10n.bundle),
+            line: String(localized: "habits.empty.no_habits_description", defaultValue: "What would you like to do regularly?", table: "Localizable", bundle: LorvexL10n.bundle),
+            actionTitle: createTitle, symbol: "plus", identifier: "habits.create", action: newHabit)
         }
       }
     }
@@ -89,16 +81,12 @@ struct HabitsWorkspaceView: View {
         ToolbarSpacer(.flexible)
       }
 
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          habitSheet = HabitDraft()
-        } label: {
-          Label(
-            String(localized: "habits.workspace.create_a11y", defaultValue: "Create Habit", table: "Localizable", bundle: LorvexL10n.bundle),
-            systemImage: "plus")
+      if !invitesFirstHabit {
+        ToolbarItem(placement: .primaryAction) {
+          Button(action: newHabit) { Label(createTitle, systemImage: "plus") }
+            .help(String(localized: "habits.workspace.create_help", defaultValue: "Create Habit", table: "Localizable", bundle: LorvexL10n.bundle))
+            .accessibilityIdentifier("habits.create")
         }
-        .help(String(localized: "habits.workspace.create_help", defaultValue: "Create Habit", table: "Localizable", bundle: LorvexL10n.bundle))
-        .accessibilityIdentifier("habits.create")
       }
     }
     .lorvexOpenDestinationActivity(selection: .habits, isActive: store.selection == .habits)

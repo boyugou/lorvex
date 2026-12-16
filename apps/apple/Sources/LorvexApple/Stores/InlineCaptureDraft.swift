@@ -63,6 +63,10 @@ final class InlineCaptureDraft {
   private(set) var unsent: [Line] = []
   private var latestSubmission: UUID?
 
+  var canTryExample: Bool {
+    title.isEmpty && unsent.isEmpty && latestSubmission == nil && receipt == nil
+  }
+
   /// Clear synchronously on Return. The write keeps this destination's
   /// draft alive even if the row is replaced while the database is busy.
   @discardableResult

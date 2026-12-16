@@ -113,6 +113,7 @@ extension LorvexCaptureVocabulary {
         Repeat(rule: TaskRecurrenceRule(freq: .yearly))
       },
     ],
+    dueEndsRepeat: { $0.hasPrefix("jusqu") },
     due: [
       Rule(
         pattern:

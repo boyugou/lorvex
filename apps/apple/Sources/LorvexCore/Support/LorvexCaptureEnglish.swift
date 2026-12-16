@@ -31,8 +31,8 @@ extension LorvexCaptureVocabulary {
   ///   date.
   /// - Repeat: every day, every weekday, every week, every other week, every
   ///   3 days, every month, every year, every Monday, every Mon and Thu,
-  ///   every other Friday, and daily / weekly / monthly / yearly at the end of
-  ///   the line ("Weekly review" stays a title).
+  ///   every other Friday, and daily / weekly / monthly / yearly / annually
+  ///   at the end or before an end date ("Weekly review" stays a title).
   /// - Repeat end: "until" or "till" before a day, on a line that names a
   ///   repeat ("every Monday until December 31"). The day is the repeat's last
   ///   possible occurrence and plans nothing; one before the repeat's first
@@ -253,7 +253,8 @@ extension LorvexCaptureVocabulary {
     case (_, nil): guard startText.first?.isLetter == true else { return nil }
     default: break
     }
-    return dayRangeReading(from: start, to: end, today: match.today)
+    let limit = ["until", "till", "through", "thru"].contains(match.group(3)?.lowercased() ?? "")
+    return dayRangeReading(from: start, to: end, today: match.today, boundsRepeat: limit)
   }
 
   /// A side of a date range: a date ("May 3", "3rd of May, 2027"), or a day
@@ -268,9 +269,8 @@ extension LorvexCaptureVocabulary {
 
   // MARK: - Repeat
 
-  /// "every other week", "every 3 days", "every Mon and Thu", or a cadence
-  /// adverb at the end of the line. Groups: 1 other, 2 count, 3 unit or
-  /// weekdays, 4 adverb.
+  /// A cadence adverb ends a fragment, including one immediately before
+  /// a valid repeat end. Groups: 1 other, 2 count, 3 unit or weekdays, 4 adverb.
   private static var englishRepeatPattern: String {
     let names = englishWeekdays.flatMap { $0 }.sorted { $0.count > $1.count }.joined(separator: "|")
     let days = "(?:\(names))(?:\\s*(?:,|and|&)\\s*(?:\(names)))*"

@@ -148,6 +148,7 @@ extension LorvexCaptureVocabulary {
         Repeat(rule: TaskRecurrenceRule(freq: .yearly))
       },
     ],
+    dueEndsRepeat: { $0.hasPrefix("hasta") },
     due: [
       Rule(pattern: spanishDuePattern, read: spanishDue),
       Rule(

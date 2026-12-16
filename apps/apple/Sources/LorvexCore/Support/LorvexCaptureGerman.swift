@@ -28,6 +28,7 @@ extension LorvexCaptureVocabulary {
       germanRule(germanNoonOrMidnightPattern, read: germanNoonOrMidnight),
     ],
     repeats: germanRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("bis") && $0.firstMatch(of: /^bis\s+spae?testens/) == nil },
     due: [germanRule(germanDuePattern, read: germanDue)],
     when: [germanRule(germanWhenPattern, read: germanWhen)],
     writesClockTimesWithH: true)

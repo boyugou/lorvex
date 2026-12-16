@@ -117,6 +117,7 @@ extension LorvexCaptureVocabulary {
         Repeat(rule: TaskRecurrenceRule(freq: .yearly))
       },
     ],
+    dueEndsRepeat: { $0.hasPrefix("до") },
     due: [Rule(pattern: russianDuePattern, read: russianDue)],
     when: [Rule(pattern: russianWhenPattern, read: russianWhen)])
 

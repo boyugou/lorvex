@@ -146,6 +146,7 @@ extension LorvexCaptureVocabulary {
         Repeat(rule: TaskRecurrenceRule(freq: .yearly))
       },
     ],
+    dueEndsRepeat: { $0.hasPrefix("fino") },
     due: [
       Rule(pattern: italianDuePattern, read: italianDue),
       Rule(

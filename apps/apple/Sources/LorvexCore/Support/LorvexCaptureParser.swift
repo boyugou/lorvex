@@ -28,12 +28,13 @@ import LorvexDomain
 ///    clock times and lengths, so a range's day numbers are not read as
 ///    hours or amounts ("de 3 a 5 de maio" is not 15:00 to 17:00), and before
 ///    the day rules, so none of them reads one end of a range. The range's
-///    first day is the planned day, its last the due day, and its whole
-///    text, connecting words included, is one phrase.
+///    first day is the planned day and its last the due day for one task.
+///    An explicit “until” can bound a series. The whole range is one phrase.
 /// 4. Priority, length, and clock time, so the day rules judge a weekday
 ///    against the title words alone.
 /// 5. Repeats, before days, so "every monday" and 每周一 are not read as one
-///    planned Monday, and 每月5号 not as one 5th.
+///    planned Monday, and 每月5号 not as one 5th. A valid end date can
+///    close a cadence phrase such as “daily” before the deadline rules run.
 /// 6. The due day, before the planned day, so "by friday" and "周五前" are not
 ///    read as planned days.
 /// 7. The planned day.
@@ -356,6 +357,7 @@ public enum LorvexCaptureParser {
         }
       }
     }
+    var span: Vocabulary.DayRange?
     // A date range takes both day slots, so it counts only while both are
     // free; one that names no days claims its text instead.
     for (index, vocabulary) in vocabularies.enumerated() {
@@ -366,6 +368,7 @@ public enum LorvexCaptureParser {
           else { return nil }
           switch reading {
           case .range(let days):
+            if days.boundsRepeat { span = days }
             result.plannedDayOffset = days.start
             result.dueDayOffset = days.end
             return .when
@@ -384,30 +387,74 @@ public enum LorvexCaptureParser {
       // A range's span is its length unless the line named one.
       if result.estimatedMinutes == nil { result.estimatedMinutes = time.length }
     }
-    read(\.repeats, as: .repeats, while: { result.recurrence == nil }) { cadence in
-      result.recurrence = cadence.rule
-      if !cadence.weekdays.isEmpty {
-        result.recurrenceStartOffset =
-          cadence.weekdays.map { Vocabulary.weekdayDelta($0, todayWeekday: todayWeekday) }.min()
-      } else if let monthDay = cadence.monthDay, let todayDate {
-        result.recurrenceStartOffset = Vocabulary.offset(to: .init(day: monthDay), from: todayDate)
-      }
+    var cadence: Vocabulary.Repeat?
+    func readCadence() {
+      read(\.repeats, as: .repeats, while: { cadence == nil }) { cadence = $0 }
     }
-    // The day a repeat ends on is read before the day rules, which would take
-    // its date for the day the task is planned, and applied after them, once
-    // the first occurrence is known.
+    readCadence()
+    // Reserve the end before day readers can mistake it for a deadline.
+    // Apply it once the first occurrence is known. A plain task still
+    // reads "bis Freitag" as due Friday.
     var repeatEnd: (offset: Int, range: NSRange)?
-    for (index, vocabulary) in vocabularies.enumerated() {
-      for rule in vocabulary.repeatEnd {
-        take(rule.expression, vocabulary: index) { match, source, offsets, _ in
-          guard result.recurrence != nil, repeatEnd == nil, let day = rule.read(context(match, source))
-          else { return nil }
-          repeatEnd = (day.offset, offsets)
-          return .repeats
+    if span == nil {
+      let original = cadence == nil ? fragments : []
+      for (index, vocabulary) in vocabularies.enumerated() {
+        func readEnd(_ rules: [Vocabulary.Rule<Vocabulary.Day>], when accepts: (String) -> Bool) {
+          for rule in rules where repeatEnd == nil {
+            take(rule.expression, vocabulary: index) { match, source, offsets, _ in
+              let candidate = context(match, source)
+              guard repeatEnd == nil, let phrase = candidate.group(0), accepts(phrase.lowercased()),
+                let day = rule.read(candidate)
+              else { return nil }
+              repeatEnd = (day.offset, offsets)
+              return .repeats
+            }
+          }
+        }
+        readEnd(vocabulary.repeatEnd) { _ in true }
+        if let accepts = vocabulary.dueEndsRepeat {
+          readEnd(vocabulary.due, when: accepts)
+        }
+      }
+      // "Daily" and its equivalents are also adjectives. Keep their normal
+      // end-of-fragment rule, but give them the boundary of a validated end
+      // date. If no cadence emerges, let ordinary day rules see the whole line.
+      if cadence == nil, repeatEnd != nil {
+        readCadence()
+        if cadence == nil {
+          fragments = original
+          found.removeLast()
+          repeatEnd = nil
         }
       }
     }
-    read(\.due, as: .due, while: { result.dueDayOffset == nil }) { result.dueDayOffset = $0.offset }
+    if let cadence {
+      result.recurrence = cadence.rule
+      let start = span?.start ?? 0
+      if !cadence.weekdays.isEmpty {
+        let weekday = (todayWeekday - 1 + start) % 7 + 1
+        result.recurrenceStartOffset =
+          cadence.weekdays.map { start + Vocabulary.weekdayDelta($0, todayWeekday: weekday) }.min()
+      } else if let monthDay = cadence.monthDay, let todayDate,
+        let first = Vocabulary.utcCalendar.date(byAdding: .day, value: start, to: todayDate)
+      {
+        result.recurrenceStartOffset = Vocabulary.offset(to: .init(day: monthDay), from: first).map { start + $0 }
+      }
+    }
+    // An explicit span can bound a series. The last day must not
+    // become its first deadline, and a named weekday must land inside it.
+    if let span, var rule = result.recurrence {
+      if cadence?.monthDay != nil, result.recurrenceStartOffset == nil { return plainTitle(text) }
+      let first = result.recurrenceStartOffset ?? span.start
+      guard first <= span.end, rule.count == nil, rule.until == nil, let todayDate,
+        let last = Vocabulary.utcCalendar.date(byAdding: .day, value: span.end, to: todayDate)
+      else { return plainTitle(text) }
+      result.plannedDayOffset = first
+      result.dueDayOffset = nil
+      rule.until = LorvexDateFormatters.ymdUTC.string(from: last)
+      result.recurrence = rule
+    }
+    read(\.due, as: .due, while: { span == nil && result.dueDayOffset == nil }) { result.dueDayOffset = $0.offset }
     read(\.when, as: .when, while: { result.plannedDayOffset == nil }) { day in
       if let weekday = day.weekday, var rule = result.recurrence,
         rule.freq == .weekly, rule.byDay == nil, rule.anchor == .schedule

@@ -68,6 +68,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: #"[1１一]週間おき(?:に)?"#) { _ in weekly(every: 2, on: []) },
       Rule(pattern: #"(\d{1,2})(日|週間?|[かヶカケ箇]月)(?:ごと|毎)(?:に)?"#, read: japaneseIntervalRepeat),
     ],
+    dueEndsRepeat: { $0.hasSuffix("まで") },
     due: [Rule(pattern: japaneseDuePattern, read: japaneseDue)],
     when: [Rule(pattern: japaneseWhenPattern, read: japaneseWhen)])
 

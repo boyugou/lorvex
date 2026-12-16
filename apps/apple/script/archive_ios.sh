@@ -281,6 +281,8 @@ seed_xcode_package_lock "$ROOT_DIR" "$PROJECT_PATH"
 # ---------------------------------------------------------------------------
 # Mode: archive (± export)
 # ---------------------------------------------------------------------------
+# Keep the archive and export independent of the calling logger's umask.
+if [[ "$EXPORT_METHOD" == "app-store-connect" ]]; then umask 022; fi
 ARCHIVE_PATH="$ARCHIVE_DIR/$SCHEME.xcarchive"
 mkdir -p "$ARCHIVE_DIR"
 

@@ -1573,6 +1573,26 @@ See the iPhone simulator attachments in `TaskPlanningTests` for
 `testChangingSearchDoesNotLeaveHiddenTasksSelected` and
 `testAllTasksHasAVisibleSearchControl`.
 
+### 2026-12-15 · Opening Today on a phone
+
+At 10:00 a proposed deadline for a different day occupied a full card
+before the task already on the clock. At 15:40 the morning routine
+still came before every task. At 07:45 that same routine was useful.
+
+Put a count and a link to pending decisions beside the briefing, with
+the full preview on Tasks. Keep a current task, its next appointment
+and the remaining work together. A routine can lead when it has steps
+on the day, the clock is in its two-hour window and no task has the
+primary action. Keep other habits below work. Keep the task pane in
+landscape and the list at accessibility sizes work-first.
+
+With the same sample day on a 390 pt iPhone simulator, all three
+afternoon task titles fit above the tab bar. Morning and evening still
+open on their steps. The last check-in and its undo stay in place.
+See the local captures in `.build/day264/{before,after,zh}` and
+`TodayScheduleButtonTests`. Revisit the order if someone misses a
+pending decision or has to scroll past unrelated work during a routine.
+
 ## 8. The calm page grammar
 
 Today, and the pages built after it, compose from a small grammar instead of

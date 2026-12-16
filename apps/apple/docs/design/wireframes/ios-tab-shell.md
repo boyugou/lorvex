@@ -66,40 +66,39 @@ tab's ＋.
 
 ```
 ┌──────────────────────────────────────────┐
-│                                     (⚙)   │ ← toolbar: Settings only; the principal
-│                                            │   slot is blank, so no "Today" title
-│                                            │   shows; Capture is the tab bar's ＋
-│ Friday, September 18                      │ ← date line, MobileTodayCalmCopy.dateLine
-│ 7 tasks left · about 3 hr of work ·       │ ← facts line, LorvexFactsLine(
-│ 2 meetings                   [Schedule]   │   MobileTodayCalmCopy.facts(page.facts))
-│ ✨ The intro comes first, it blocks       │ ← briefing card, only when the day has one;
-│    Friday's submission…      (Show more)  │   folds past four lines at the width
+│ [Schedule]                         (⚙)   │
+│ Friday, September 18                     │
+│ 7 tasks left · 2 meetings                │
+│ ✨ Finish the intro before lunch.        │
+│    Assistant suggestions 2 ›             │
 ├──────────────────────────────────────────┤
-│ About 6 hr of work, 4 hr free             │ ← overbookedWell, only when the day holds
-│ Moving "<task>" to tomorrow frees         │   more estimated work than free working
-│ about 2 hr.         [Move to Tomorrow]    │   time; names the least-urgent movable
-├──────────────────────────────────────────┤   tasks, or, when none can move on its
-│  ● <started task>  Until 3:00 PM          │   own, points at deferring or the
-│  ○ <task>  overdue · estimate · tags      │   assistant, with no button
-│  ○ <task>  9:00–9:30 AM                   │ ← taskSection, page.items: started tasks
-│  — or — sun arc + "No Open Tasks"         │   first, then priority and due date, no
-│                                            │   section headers or row chevrons
-├──────────────────────────────────────────┤   (emptyDaySection when the task list and
-│ Habits ›                                  │   today's done tasks are both empty)
-│   ◯       ◯       ◯                       │ ← habitsSection: a horizontally scrolling
-│  name    name    name                     │   strip, each habit a ring over its name;
-├──────────────────────────────────────────┤   one list row per habit at accessibility sizes
-│ Done  3                                ›  │ ← doneSection, folded by default; the
-└──────────────────────────────────────────┘   count shows beside the title while folded
+│ About 6 hr of work, 4 hr free            │
+│ Moving "<task>" to tomorrow frees        │
+│ about 2 hr.          [Move to Tomorrow]  │
+├──────────────────────────────────────────┤
+│  ○ <current task>  Until 11:00 AM        │
+│    [Start]                               │
+│  │ In 1 hr · 11:00 AM                    │
+│  │ Design review                       › │
+├──────────────────────────────────────────┤
+│  ○ <task>  overdue · estimate · tags     │
+│  ○ <task>  3:00–3:30 PM                  │
+├──────────────────────────────────────────┤
+│ Habits ›                                 │
+│ Morning routine 1/2 ›                (…) │
+│   ◯       ◯       ◯                      │
+│  name    name    name                    │
+├──────────────────────────────────────────┤
+│ Done  3                               ›  │
+└──────────────────────────────────────────┘
 ```
 
-"Habits" and "Done" are List section headers set in
-their natural case (`.textCase(nil)`) rather than the uppercase a plain
-section header gets. The chevron right after "Habits" is a static
-`chevron.right`, as is the one after "Schedule": each marks a label that opens
-a screen, the Habits workspace or the schedule sheet. Done ends in a
-`MobileFoldChevron`, which points right while the section is folded and down
-while it is open; tapping the header folds or unfolds the section in place.
+The example shows a phone with work on the clock. A pending decision
+opens review from the briefing, even on days without a written brief.
+Without a current task the next appointment stands on its own. A routine
+in its two-hour window can lead the tasks when no task has the primary
+action. The two-pane phone layout and accessibility sizes keep work first.
+The Habits header opens the workspace. Done folds in place.
 
 The first load shows `MobileInitialWorkspaceSkeleton` over the list while
 `store.isLoading` and the snapshot is still empty; later refreshes keep content
@@ -110,13 +109,14 @@ on screen and use pull-to-refresh.
 | Region | What it renders | Data source | View |
 |---|---|---|---|
 | Toolbar | The gear pushes `MobileRoute.workspace(.settings)` onto Today's stack, at every size class. The principal slot holds a blank, accessibility-hidden label, so no title sits above the date line; the "Today" navigation title names the back button once another screen is pushed. Capture is the tab bar's round ＋ on every tab | `store.routePath` | `MobileTodayPageChrome` |
-| Header | The date line, the facts line built by `MobileTodayCalmCopy.facts(_:workIsStated:)` (tasks left, then "about N of work" and "N meetings" when either applies, or one sentence on an empty or all-done day; the estimate is left out while the overbooked well below states it), and, when the day has one, the assistant's briefing card (a briefing longer than four lines at the page's width and text size opens on four with a Show more/less toggle; a shorter one has no toggle) | `store.snapshot.today`, `page.facts` | `MobileTodayPage.header` |
-| Schedule | A calendar button beside the day’s summary opens the schedule sheet when the day has tasks or events. It moves below the summary at accessibility text sizes. | `page.items`, `store.todayScheduleEvents` | `MobileTodayPage.scheduleButton` |
+| Header | The date line, the facts line built by `MobileTodayCalmCopy.facts(_:workIsStated:)` (tasks left, then "about N of work" and "N meetings" when either applies, or one sentence on an empty or all-done day; the estimate is left out while the overbooked well below states it), and, when the day has one, the assistant's briefing (long text folds at four lines or two at accessibility sizes with a Show more/less toggle; a shorter one has no toggle) | `store.snapshot.today`, `page.facts` | `MobileTodayPage.header` |
+| Assistant suggestions | A single link with the pending count opens the first decision. Tasks home also previews the title. | `store.reviewCards` | `MobileSuggestionLink` |
+| Schedule | The leading toolbar button opens the schedule sheet on layouts without a standing schedule pane. | `openSchedule` | `MobileTodayPage` |
 | Overbooked well | "About X of work, Y free" (for example "About 6 hr of work, 4 hr free"), or "About X of work and no free time left", with a Move to Tomorrow action whose message names the least-urgent movable tasks by title ("Moving “X” to tomorrow frees about Y."). With no movable task it shows the same title and "Defer what can wait, or ask your assistant to plan the day." without the button. Present only when the day holds more estimated work than free working time | `page.overbooked` | `LorvexDecisionWell` |
 | Task list | Every unfinished task on the day, started tasks first, then by priority and due date, no section headers, and no disclosure chevron at a row's end (`MobileTaskRow` hides it); a row shows a Started badge, an overdue due date in red, or a timed task's time | `page.items` (`LorvexCalmToday`) | `MobileActionTaskRow` |
-| Empty state | A sun arc plus a bounded "No Open Tasks" capture invitation, with no button of its own (the tab bar's ＋ captures), shown only when both the task list and today's done tasks are empty | `page`, `store.doneTodayTasks` | `MobileStoreTaskEmptyState` |
-| Habits | A horizontally scrolling row of active habits, each a ring over its name. At accessibility text sizes each habit becomes its own list row (ring, then the full name) instead of a strip column. The "Habits" header pushes the Habits workspace onto Today's own stack. Omitted entirely when there are no habits | `store.habits?.habits` | `MobileTodayPage.habitsSection`, `habitStrip`, `habitRing`, `habitName` |
-| Done | What is already done today, newest first, behind a folding header collapsed by default (`@AppStorage("today.done.collapsed")`); the header reads "Done", with the number of done tasks beside it while folded; a row's check reopens the task | `store.doneTodayTasks` | `MobileTodayDoneRow` |
+| Empty state | Inline first task entry or a plan for today. A free day without an appointment can show the sun arc. | `store.emptyDayEntry` | `emptyDaySection` |
+| Habits | A configured routine and a grid of other habits. At accessibility text sizes each habit gets its own row. Only the routine can move ahead of work. | `store.habits` | `workAndHabits`, `otherHabits` |
+| Done | What is already done today, newest first, behind a folding header open by default (`@AppStorage("today.done.collapsed")`); the header reads "Done", with the number of done tasks beside it while folded; a row's check reopens the task | `store.doneTodayTasks` | `MobileTodayDoneRow` |
 
 ## Tasks home (as built)
 

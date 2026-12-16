@@ -30,6 +30,12 @@ public struct HabitRoutines: Equatable, Sendable {
     return morningAge <= eveningAge ? .morning : .evening
   }
 
+  /// Independent of completion so a check-in never moves the routine away from undo.
+  public func isInWindow(_ period: HabitRoutinePeriod, at minutes: Int?) -> Bool {
+    guard let minutes else { return false }
+    return (minutes - self[period].startMinutes + 1440) % 1440 < 120
+  }
+
   /// A routine opens on its steps during the first two hours after its start.
   /// Later in the day, or once everything is checked or excused, one line
   /// leaves room for work and the calendar. The disclosure always overrides it.
@@ -38,8 +44,7 @@ public struct HabitRoutines: Equatable, Sendable {
   {
     guard rows.contains(where: { !$0.isSkipped && $0.completionsToday < max(1, $0.targetCount) })
     else { return false }
-    guard let minutes else { return true }
-    return (minutes - self[period].startMinutes + 1440) % 1440 < 120
+    return minutes == nil || isInWindow(period, at: minutes)
   }
 
   public func members(_ period: HabitRoutinePeriod, on day: String, habits: [LorvexHabit])

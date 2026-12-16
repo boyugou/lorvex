@@ -283,7 +283,7 @@
         "tab_app": "App",
         "tab_site": "Sitio",
         "jump": "Ir a",
-        "v1_0_7_summary": "En el Mac, Lorvex busca huecos para tus tareas sin mover las que ya tienes programadas. Compara la propuesta con un plan más flexible antes de hacer cambios.",
+        "v1_0_7_summary": "En el Mac, la búsqueda del calendario muestra el fragmento que coincide en las notas del evento. Al compartir una tarea, tú decides si incluyes las notas del asistente.",
         "v1_0_6_summary": "Abre una dirección web desde las notas de una tarea, mira primero las tareas programadas en cada lista y, en el Mac, las tareas completadas se quedan un momento en su sitio en Hoy.",
         "v1_0_5_summary": "En el Mac puedes revisar y editar las tareas que te propone tu asistente antes de añadirlas, incluso si se repiten cada semana.",
         "v1_0_4_summary": "Los títulos de eventos se leen mejor en la vista semanal del iPhone, y los botones de navegación del calendario se mantienen en su sitio en el Mac.",

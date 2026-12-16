@@ -283,7 +283,7 @@
         "tab_app": "Application",
         "tab_site": "Site",
         "jump": "Aller à",
-        "v1_0_7_summary": "Sur Mac, Lorvex propose des créneaux libres sans déplacer les tâches déjà prévues. Comparez cette proposition à un planning plus souple avant de modifier votre journée.",
+        "v1_0_7_summary": "Sur Mac, la recherche dans le calendrier affiche le passage correspondant dans les notes de l’événement. Quand vous partagez une tâche, vous choisissez d’y joindre ou non les notes de votre assistant.",
         "v1_0_6_summary": "Ouvrez une adresse web depuis les notes d’une tâche, voyez d’abord les tâches planifiées dans chaque liste et, sur Mac, les tâches terminées restent un instant à leur place dans Aujourd’hui.",
         "v1_0_5_summary": "Sur Mac, vérifiez et modifiez les tâches proposées par votre assistant avant de les ajouter, même si elles se répètent chaque semaine.",
         "v1_0_4_summary": "Les titres d’événements sont plus lisibles dans la vue hebdomadaire sur iPhone, et les boutons de navigation du calendrier restent en place sur Mac.",

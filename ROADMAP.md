@@ -24,11 +24,10 @@ Carry forward the stopping decision across builds and handoffs. Keep required
 verification and treat credible data loss, crashes and access barriers urgently.
 
 - **Task creation and editing** ([#136](https://github.com/boyugou/lorvex/issues/136#issuecomment-7755780737)).
-  A person can correct a recognized day or list in Capture and move the
-  time of a suggestion before accepting it. Take this batch through delivery
-  before more control polish. In daily use, check whether people reopen
-  the saved task to fix another field or to verify that a reminder still
-  fits the new time. Use a concrete example to choose the next change.
+  With [build 237](docs/releases/1.0.7-237.md), check whether someone
+  reopens a saved task to fix another field or to verify a reminder after
+  changing a suggested start time. Use a [concrete example](https://github.com/boyugou/lorvex/issues/136#issuecomment-7757673819)
+  to choose the next change. Avoid more styling of this flow without one.
 - **All Tasks scrolling** ([#235](https://github.com/boyugou/lorvex/issues/235#issuecomment-7755772701)).
   Position jumps have regression coverage. The December 15 comparison
   showed mixed results. Keep the tests. Defer more tuning until a visible

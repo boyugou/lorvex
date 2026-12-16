@@ -19,15 +19,27 @@ public struct TodayWorkCue: Equatable, Sendable {
     }
   }
 
-  public struct UpcomingEvent: Equatable, Sendable {
-    public let id: CalendarTimelineEvent.ID
+  public struct Upcoming: Equatable, Sendable {
+    public enum Destination: Equatable, Sendable {
+      case event(CalendarTimelineEvent.ID)
+      case task(LorvexTask.ID)
+    }
+
+    public var symbol: String {
+      switch destination {
+      case .event: "calendar"
+      case .task: "checklist"
+      }
+    }
+
+    public let destination: Destination
     public let title: String
     public let minutesAway: Int
   }
 
   public let taskID: LorvexTask.ID
   public let action: Action
-  public let upcoming: UpcomingEvent?
+  public let upcoming: Upcoming?
 
   /// Match the order in the editor, even when a sync delivered rows out of order.
   public static func nextStep(in task: LorvexTask) -> TaskChecklistItem? {
@@ -56,7 +68,8 @@ public struct TodayWorkCue: Equatable, Sendable {
     events: [CalendarTimelineEvent], day: String, nowMinutes: Int?, now: Date? = nil
   ) -> Self? {
     let candidate = page.personalLead(nowMinutes: nowMinutes)
-    return resolve(lead: candidate, blocked: blocked, events: events, day: day, nowMinutes: nowMinutes, now: now)
+    return resolve(lead: candidate, blocked: blocked, events: events, day: day,
+      nowMinutes: nowMinutes, now: now, schedule: page.items)
   }
 
   /// Select by the action's id. The clock's lead can be a different task.
@@ -67,7 +80,8 @@ public struct TodayWorkCue: Equatable, Sendable {
 
   public static func resolve(
     lead: LorvexCalmToday.Item?, blocked: Set<LorvexTask.ID>,
-    events: [CalendarTimelineEvent], day: String, nowMinutes: Int?, now: Date? = nil
+    events: [CalendarTimelineEvent], day: String, nowMinutes: Int?, now: Date? = nil,
+    schedule: [LorvexCalmToday.Item] = []
   ) -> Self? {
     guard let lead, let nowMinutes, lead.task.status.isActionable,
       lead.task.delegation?.state != .assistant else { return nil }
@@ -109,7 +123,29 @@ public struct TodayWorkCue: Equatable, Sendable {
     guard !occupied, isStarted || isCurrent else { return nil }
     let hasReply = lead.task.delegation?.state == .returned
     guard hasReply || isStarted || !blocked.contains(lead.id) else { return nil }
-    let upcoming = next.map { UpcomingEvent(id: $0.event.id, title: $0.event.title, minutesAway: Int(ceil($0.start - current))) }
+    // The next commitment can be a personal block before the meeting.
+    // Keep the meeting visible on a tie or if it interrupts that block.
+    var taskBlock: (start: Double, end: Double, item: LorvexCalmToday.Item)?
+    for item in schedule {
+      guard item.id != lead.id, let time = item.time, !time.isEmpty,
+        item.task.status.isActionable, item.task.delegation?.state != .assistant,
+        !blocked.contains(item.id) else { continue }
+      let start = clock.position(minute: time.lowerBound)
+      guard start > current, start < (taskBlock?.start ?? next?.start ?? .infinity) else { continue }
+      let end = clock.position(minute: time.upperBound)
+      guard end > start else { continue }
+      taskBlock = (start, end, item)
+    }
+    let upcoming: Upcoming?
+    if let taskBlock, taskBlock.end <= (next?.start ?? .infinity) {
+      upcoming = Upcoming(destination: .task(taskBlock.item.id), title: taskBlock.item.task.title,
+        minutesAway: Int(ceil(taskBlock.start - current)))
+    } else {
+      upcoming = next.map {
+        Upcoming(destination: .event($0.event.id), title: $0.event.title,
+          minutesAway: Int(ceil($0.start - current)))
+      }
+    }
     let action: Action = hasReply ? .reviewReply : (isStarted ? .resume : .start)
     return Self(taskID: lead.id, action: action, upcoming: upcoming)
   }

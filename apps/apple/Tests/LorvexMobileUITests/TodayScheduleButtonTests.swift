@@ -455,6 +455,48 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(shown.waitForNonExistence(timeout: 8))
   }
 
+  @MainActor func testUpcomingPersonalBlockOpensWithoutStartingAndYieldsToMeetingWhenDone() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let action = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.work.action.'")).firstMatch
+    XCTAssertTrue(action.waitForExistence(timeout: 20), app.debugDescription)
+    let currentID = action.identifier
+    let currentAction = action.label
+    let title = "Send the proposal"
+    app.buttons["Capture"].firstMatch.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 6))
+    field.tap()
+    field.typeText("\(title) today at 10:45am for 10 min")
+    app.buttons["mobileCapture.confirm"].tap()
+    let next = app.buttons["today.work.nextTask"]
+    XCTAssertTrue(next.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(next.label.contains(title), next.label)
+    XCTAssertTrue(next.label.contains("45"), next.label)
+    XCTAssertFalse(app.buttons["today.appointment"].exists)
+    XCTAssertGreaterThanOrEqual(next.frame.height, 44)
+    XCTAssertLessThanOrEqual(action.frame.maxY, next.frame.minY)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Next personal block"
+    shot.lifetime = .keepAlways
+    add(shot)
+    next.tap()
+    XCTAssertTrue(app.buttons["task.detail.row.doOn"].waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(app.buttons["Start"].firstMatch.exists, app.debugDescription)
+    app.navigationBars["Task"].buttons["BackButton"].tap()
+    XCTAssertTrue(next.waitForExistence(timeout: 8))
+    XCTAssertEqual(app.buttons[currentID].label, currentAction)
+    let complete = app.buttons["Complete \(title)"]
+    XCTAssertTrue(complete.waitForExistence(timeout: 8), app.debugDescription)
+    if !complete.isHittable { app.swipeUp() }
+    complete.tap()
+    XCTAssertTrue(next.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["today.appointment"].waitForExistence(timeout: 8))
+  }
+
   @MainActor func testFocusCardSeparatesAppointmentFromStart() {
     continueAfterFailure = false
     let app = XCUIApplication()

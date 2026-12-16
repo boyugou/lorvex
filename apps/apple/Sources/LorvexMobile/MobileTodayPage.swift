@@ -80,7 +80,8 @@ struct MobileTodayPage: View {
                 .padding(.vertical, LorvexDesign.Spacing.s)
                 .accessibilityIdentifier("today.strip")
             }
-            if openSchedule != nil, let appointment, joinedAppointment == nil {
+            if openSchedule != nil, let appointment, joinedAppointment == nil,
+              appointment.phase != .next || nextTask == nil {
               MobileTodayAppointmentRow(appointment: appointment, day: store.logicalTodayString, open: openEvent)
             }
             if let overbooked = page.overbooked {
@@ -107,10 +108,19 @@ struct MobileTodayPage: View {
             taskRow(item)
               .environment(\.lorvexFeaturedTask, true)
               .listRowSeparator(.hidden, edges: .bottom)
-            MobileTodayWorkAction(store: store, item: item, cue: workCue, showsCountdown: joinedAppointment == nil)
+            MobileTodayWorkAction(store: store, item: item, cue: workCue, showsCountdown: joinedAppointment == nil && nextTask == nil)
               .listRowInsets(EdgeInsets(top: 0, leading: LorvexDesign.Spacing.l,
                 bottom: LorvexDesign.Spacing.m, trailing: LorvexDesign.Spacing.l))
-            if let joinedAppointment, let next = workCue.upcoming {
+            if let task = nextTask, let time = task.time, let next = workCue.upcoming {
+              MobileTodayAgendaLink(
+                title: next.title,
+                time: MobileTodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound),
+                phase: "", minutesAway: next.minutesAway, eventTint: nil
+              ) {
+                store.openUpcomingTask(workCue)
+              }
+              .accessibilityIdentifier("today.work.nextTask")
+            } else if let joinedAppointment, let next = workCue.upcoming {
               MobileTodayAppointmentRow(appointment: joinedAppointment, day: store.logicalTodayString,
                 minutesAway: next.minutesAway, open: openEvent)
             }
@@ -272,12 +282,14 @@ struct MobileTodayPage: View {
 
   // MARK: The list
 
-  /// Today's list, started tasks first. A running time shows as the row's
-  /// "Until" chip in place of its time, since the end is the part that matters
-  /// while it runs.
+  private var nextTask: LorvexCalmToday.Item? {
+    guard case .task(let id) = workCue?.upcoming?.destination else { return nil }
+    return page.items.first { $0.id == id }
+  }
+
   private var joinedAppointment: MobileTodayAppointment? {
     guard portion == .whole, openSchedule != nil, let appointment, appointment.phase == .next,
-      appointment.event.id == workCue?.upcoming?.id else { return nil }
+      workCue?.upcoming?.destination == .event(appointment.event.id) else { return nil }
     return appointment
   }
 

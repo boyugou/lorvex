@@ -41,6 +41,27 @@ func refreshWithoutAnyCalendarLoadUsesTheTodayWindow() async throws {
 }
 
 @MainActor
+@Test func upcomingTaskOnMobileRechecksHandoffsBeforeOpening() async throws {
+  let core = try makeInMemoryCore()
+  let morning = morningWallClock(in: .current)()
+  let store = MobileStore(core: core, now: { morning })
+  let day = try #require(try await core.loadToday().logicalDay)
+  let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
+  _ = try await core.createTask(TaskCreateDraft(title: "Draft", plannedDate: planned, plannedTime: 480..<510))
+  let next = try await core.createTask(TaskCreateDraft(title: "Send", plannedDate: planned, plannedTime: 525..<550))
+  await store.refresh()
+  let cue = try #require(store.todayWorkCue(for: store.calmToday(at: morning), at: morning))
+  store.openUpcomingTask(cue)
+  #expect(store.routePath == [.task(next.id)])
+  #expect(try await core.loadTask(id: next.id).status == .open)
+  store.routePath = []
+  _ = try await core.delegateTask(id: next.id, request: next.title)
+  await store.refresh()
+  store.openUpcomingTask(cue)
+  #expect(store.routePath.isEmpty)
+}
+
+@MainActor
 @Test func todayWorkKeepsItsMeetingWhenBrowsingADistantWeekAndRechecksOnTap() async throws {
   let core = try makeInMemoryCore()
   let morning = morningWallClock(in: .current)()

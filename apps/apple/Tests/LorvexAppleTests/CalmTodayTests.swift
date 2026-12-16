@@ -228,6 +228,28 @@ func calmTodayBriefingIsTrimmedOrAbsent() {
 
 @Suite
 struct TodayWorkCueTests {
+  @Test func upcomingPersonalBlockYieldsToAnInterruptingMeeting() {
+    var handedOff = Fixture.task("assigned", time: 640..<650)
+    handedOff.delegation = .init(state: .assistant)
+    let tasks = [
+      Fixture.task("current", time: 585..<645), Fixture.task("later", time: 730..<760),
+      Fixture.task("completed", status: .completed, time: 619..<625), Fixture.task("untimed"),
+      Fixture.task("blocked", time: 630..<640), handedOff, Fixture.task("next", time: 655..<715),
+    ]
+    func cue(_ start: String? = nil) -> TodayWorkCue? {
+      let events = start.map { [Fixture.event("call", start: $0, end: "13:30")] } ?? []
+      return TodayWorkCue.resolve(page: Fixture.page(tasks: tasks, events: events, now: 610),
+        blocked: ["blocked"], events: events, day: Fixture.day, nowMinutes: 610)
+    }
+    #expect(cue()?.action == .start)
+    #expect(cue()?.upcoming?.destination == .task("next"))
+    #expect(cue("13:00")?.upcoming?.minutesAway == 45)
+    #expect(cue("11:55")?.upcoming?.destination == .task("next"))
+    #expect(cue("11:00")?.upcoming?.destination == .event("call"))
+    #expect(cue("10:55")?.upcoming?.destination == .event("call"))
+    #expect(cue("10:45")?.upcoming?.destination == .event("call"))
+  }
+
   private func cue(_ tasks: [LorvexTask], _ events: [CalendarTimelineEvent], at minute: Int?,
     blocked: Set<String> = []) -> TodayWorkCue? {
     TodayWorkCue.resolve(

@@ -100,6 +100,15 @@ extension MobileStore {
     return await toggleChecklistItem(step)
   }
 
+  func openUpcomingTask(_ cue: TodayWorkCue) {
+    let tick = now()
+    guard selectedTab == .today, routePath.isEmpty,
+      case .task(let id) = cue.upcoming?.destination, !taskIsMutating(id),
+      let live = todayWorkCue(for: calmToday(at: tick), at: tick),
+      live.taskID == cue.taskID, live.upcoming?.destination == .task(id) else { return }
+    openTaskRouteOnCurrentStack(id)
+  }
+
   func openTodayWork(_ cue: TodayWorkCue) async {
     let tick = now()
     guard selectedTab == .today, routePath.isEmpty, !taskIsMutating(cue.taskID),

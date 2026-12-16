@@ -42,13 +42,10 @@ struct TodayWorkActionLine: View {
   private func detailView(_ detail: String) -> some View {
     if let upcoming = cue.upcoming {
       Button {
-        // Resolve the occurrence again at click time in case the day changed.
-        if let event = store.todayScheduleEvents.first(where: { $0.id == upcoming.id && $0.occurrenceState != .cancelled }) {
-          store.toggleEventInspector(event)
-        }
+        store.openUpcomingWork(cue)
       } label: {
         HStack(spacing: LorvexDesign.Spacing.xs) {
-          Image(systemName: "calendar")
+          Image(systemName: upcoming.symbol)
           Text(verbatim: detail)
           Image(systemName: "chevron.forward").imageScale(.small)
         }

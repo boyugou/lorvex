@@ -175,6 +175,15 @@ struct MacSuggestionJourneyTests {
       day: store.today.logicalDay, timezone: store.today.timezone, session: session,
       resolve: store.resolveTaskSuggestion, edits: [card.reviewID: edit])
     try await capture(editor.suggestionSheetSize(), name: "editor")
+    var moved = proposal
+    moved.draft.plannedDate = moved.draft.dueDate
+    moved.draft.plannedTime = 900..<925
+    moved.reminders = [try #require(TaskReminderDateTime.instant(from: "2025-01-08T13:45:00Z"))]
+    let changed = SuggestionDraftEdit(version: card.id, original: proposal, value: moved)
+    let reminder = TaskSuggestionsReview(cards: [card], lists: store.orderedLists,
+      day: store.today.logicalDay, timezone: "UTC", session: session,
+      resolve: store.resolveTaskSuggestion, edits: [card.reviewID: changed])
+    try await capture(reminder.suggestionSheetSize(), name: "reminder")
     let task = try await store.core.createTask(title: "Book the studio", notes: "")
     session.record(task)
     try await capture(view.suggestionSheetSize(), name: "accepted")

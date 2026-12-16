@@ -107,6 +107,13 @@ which client made a change.
   reminders and past dates require review. People can remove a suggested
   repeat, fix a date or destination, or keep fewer steps before adding.
   Closing review leaves the original draft for later.
+- A reminder is a fixed instant. Moving a 2 PM task to 3 PM leaves its
+  1:45 PM alert alone. The person can change it to 2:45 PM in the same
+  review, using the workspace time zone. Flag an expired or repeated
+  time beside the control before accepting. Keep removal available.
+  If a revision arrives, show the removed and new times. Keeping edits
+  preserves the person's new alert and independent new alerts from the
+  revision. Check the combined list again before saving.
 - Confirmation is atomic. Two windows can create at most one task from
   one draft. A missing dependency cannot leave a partial task behind.
   The default list is resolved at offer time. A simple manual capture

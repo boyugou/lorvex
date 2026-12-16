@@ -6,6 +6,7 @@ import SwiftUI
 struct SuggestionRevisionDecision: View {
   let changes: SuggestionDraftEdit
   let lists: [LorvexList]
+  let zone: TimeZone
   let choose: (TaskProposal) -> Void
 
   private typealias Copy = TaskDetailSentenceCopy
@@ -81,7 +82,15 @@ struct SuggestionRevisionDecision: View {
     if mine.estimatedMinutes != old.estimatedMinutes { removals.append(Copy.addLength) }
     if mine.tags != old.tags { removals.append(Copy.addTag) }
     if mine.dependsOn != old.dependsOn { removals.append(Copy.addWaitsOn) }
-    if changes.value.reminders != changes.original.reminders { removals.append(Copy.addReminder) }
+    for change in changes.value.reminders.difference(from: changes.original.reminders) {
+      let sign: String
+      let date: Date
+      switch change {
+      case .insert(_, let instant, _): (sign, date) = ("+", instant)
+      case .remove(_, let instant, _): (sign, date) = ("−", instant)
+      }
+      summary.append(sign + " " + Copy.addReminder + " · " + LorvexDateFormatters.dayAndClockTime(date, timeZone: zone))
+    }
     if !removals.isEmpty { summary.append("− " + removals.joined(separator: " · ")) }
     for change in changes.value.checklist.difference(from: changes.original.checklist) {
       if case .remove(_, let title, _) = change { summary.append("− " + title) }

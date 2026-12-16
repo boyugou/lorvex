@@ -170,6 +170,7 @@ extension MobileStore {
         draft: .init(title: "Prepare the weekly studio brief", estimatedMinutes: 25,
           dueDate: day, plannedDate: day, plannedTime: 840..<865, recurrence: .init(freq: .weekly, byDay: ["WE"])),
         checklist: ["Choose three highlights", "Include a link to the prototype"],
+        reminders: ["2038-01-06T13:45:00-08:00"],
         reason: "The studio meets every Thursday. A short brief on Wednesday gives everyone time to read it.",
         reference: "sample-brief")
       _ = try? await service.proposeTaskForMcp(

@@ -198,6 +198,15 @@ public struct MobileTaskEditDraft: Equatable, Identifiable, Sendable {
     return patch != TaskUpdateDraft(id: id) || !Self.trimmed(pendingTag).isEmpty
   }
 
+  /// Explicit Cancel can abandon picker choices in one tap. Ask before
+  /// losing writing, including a tag on either side of pressing Return.
+  func requiresDiscardConfirmation(pendingTag: String) -> Bool {
+    Self.trimmed(title) != Self.trimmed(originalTitle)
+      || Self.trimmed(notes) != Self.trimmed(originalNotes)
+      || parsedTags.contains { !originalTags.contains($0) }
+      || !Self.trimmed(pendingTag).isEmpty
+  }
+
   private static func trimmed(_ text: String) -> String {
     text.trimmingCharacters(in: .whitespacesAndNewlines)
   }

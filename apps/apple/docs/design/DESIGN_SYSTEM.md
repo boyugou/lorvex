@@ -2432,3 +2432,18 @@ explain different matches in light and dark appearance. On iPhone, run
 CalendarWeekTests.testSearchExplainsANoteMatchAndClearsItOnNewQuery.
 Revisit if a real result still requires opening several events to tell
 them apart, or a search shows content for a previous query.
+
+### 2026-12-16 · Cancel while editing a task on iPhone or iPad
+
+A swipe down already protected a changed task, but a tap on Cancel
+could silently lose a paragraph. Use the same alert for Capture and
+task editing. Name the safe way back **Keep Editing**, so a second
+Cancel never has to mean its opposite. Keep the text in place.
+
+Ask on Cancel for a changed title or note and for a new tag, including
+one still in the entry field. Unchanged text and picker-only changes
+keep a one-tap exit. A swipe still protects all unsaved changes.
+
+Check both exits with the keyboard up in TaskPlanningTests, then reopen
+the task to verify its original notes. Keep the priority-only cancel
+test. Revisit if writing is lost or someone has to confirm a clean exit.

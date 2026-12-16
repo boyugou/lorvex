@@ -644,7 +644,7 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["mobileCapture.cancel"].tap()
     let confirmation = app.alerts["Discard unsaved changes?"]
     XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
-    confirmation.buttons["Cancel"].tap()
+    confirmation.buttons["Keep Editing"].tap()
     XCTAssertEqual(title.value as? String, "Read the guide")
     XCTAssertEqual(notes.value as? String, "Bring a pencil")
     app.buttons["mobileCapture.cancel"].tap()
@@ -743,6 +743,42 @@ final class TaskPlanningTests: XCTestCase {
       app.navigationBars.buttons["BackButton"].firstMatch.tap()
       XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
     }
+  }
+
+  @MainActor
+  func testCancelWhileWritingTaskNotesCanResumeOrDiscard() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexSeedSampleData", "-lorvexOpenURL",
+      "lorvex://findtask/Reply%20to%20the%20investor%20update%20email/edit",
+    ]
+    app.launch()
+    let notes = app.textViews["Notes"].firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 20))
+    let original = notes.value as? String
+    notes.tap()
+    app.typeText("Keep the project history")
+    let edited = notes.value as? String
+    XCTAssertTrue(edited?.contains("Keep the project history") == true)
+    app.buttons["Cancel"].tap()
+    let alert = app.alerts["Discard unsaved changes?"]
+    XCTAssertTrue(alert.waitForExistence(timeout: 5))
+    attach(app, "Cancel while writing task notes")
+    alert.buttons["Keep Editing"].tap()
+    XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+    XCTAssertEqual(notes.value as? String, edited)
+    app.buttons["Cancel"].tap()
+    alert.buttons["Discard"].tap()
+    XCTAssertTrue(notes.waitForNonExistence(timeout: 5))
+    let edit = app.buttons["Edit"]
+    XCTAssertTrue(edit.waitForExistence(timeout: 5))
+    edit.tap()
+    XCTAssertTrue(notes.waitForExistence(timeout: 5))
+    XCTAssertEqual(notes.value as? String, original)
+    app.buttons["Cancel"].tap()
+    XCTAssertTrue(notes.waitForNonExistence(timeout: 5))
   }
 
   @MainActor

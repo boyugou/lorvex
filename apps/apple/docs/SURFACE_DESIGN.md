@@ -144,7 +144,10 @@ day, works through Today's list, and drives keyboard-first workflows.
   order, takes the earliest free time that holds it, so a short task can fill
   a gap a longer one did not fit; a timed task already under way keeps its
   place, a task without an estimate takes 30 minutes, and a task whose time
-  passed unfinished is placed again. The suggestion waits in the column,
+  passed unfinished is placed again. When there is work to fit around
+  saved times, Today preserves upcoming blocks first and offers Keep
+  upcoming times only if turning it off changes the draft.
+  The suggestion waits in the column,
   above the task list beside the rail or above the in-column schedule, until
   accepted or dismissed. Once any task has a time,
   the control becomes a split button whose menu holds Clear Times, which
@@ -223,8 +226,9 @@ deep editing. Tab-first with `NavigationStack`.
   the same rule as on macOS (each task, in Today's order, takes the earliest
   free time that holds it; a timed task already under way keeps its place, an
   estimate-less task takes 30 minutes, and a task whose time passed
-  unfinished is placed again), and,
-  once a task has a time, Clear Times, which asks for confirmation and then
+  unfinished is placed again). Keep upcoming times compares the same two
+  drafts as on Mac. Once a task has a time, the menu also offers Clear
+  Times, which asks for confirmation and then
   removes the day's times without moving any task off the day. A suggestion
   waits above the schedule with its own Use and Dismiss controls. ✅
 - The calendar agenda's task rows state the day's time fact: the task's saved

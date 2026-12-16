@@ -47,7 +47,8 @@ extension SwiftLorvexCoreService {
         db, date: day, today: today, anchorTimezone: anchorTimezone, accessMode: accessMode,
         workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd,
         includeCalendarEvents: includesEvents,
-        notBefore: Self.proposalStartFloor(date: day, timezoneName: anchorTimezone, now: now))
+        notBefore: Self.proposalStartFloor(date: day, timezoneName: anchorTimezone, now: now),
+        compareKeepingTimes: true)
       var result = try Self.dayTimesProposal(db, proposal, sharesEventDetails: accessMode.includesDetails)
       result.eventKitCache = includesEvents
         ? try EventKitCacheObservations.coverage(
@@ -338,14 +339,17 @@ extension SwiftLorvexCoreService {
     let byID = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let workingStart = proposal.workingHours.start.minutesOfDay
     let workingEnd = max(proposal.workingHours.end.minutesOfDay, workingStart)
-    return DayTimesProposal(
+    func placements(_ slots: [DayScheduleProposal.Slot]) -> [DayTimesProposal.Placement] {
+      slots.compactMap { slot in
+        guard let task = byID[slot.task.id], slot.end > slot.start else { return nil }
+        return DayTimesProposal.Placement(task: task, time: Int(slot.start)..<Int(slot.end))
+      }
+    }
+    var result = DayTimesProposal(
       date: proposal.date.asString,
       workingHours: workingStart..<workingEnd,
       availableMinutes: Int(proposal.totalMinutesAvailable),
-      placements: proposal.slots.compactMap { slot in
-        guard let task = byID[slot.task.id], slot.end > slot.start else { return nil }
-        return DayTimesProposal.Placement(task: task, time: Int(slot.start)..<Int(slot.end))
-      },
+      placements: placements(proposal.slots),
       events: proposal.events.compactMap { event in
         guard event.end > event.start else { return nil }
         let source: DayTimesProposal.Event.Source =
@@ -357,6 +361,11 @@ extension SwiftLorvexCoreService {
           source: source)
       },
       unscheduled: proposal.unscheduled.compactMap { byID[$0.id] })
+    if let preserved = proposal.keepingTimes {
+      result.alternative = .init(
+        placements: placements(preserved.slots), unscheduled: preserved.unscheduled.compactMap { byID[$0.id] })
+    }
+    return result
   }
 
   // MARK: - Dates and times

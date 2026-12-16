@@ -58,6 +58,11 @@ public enum DayScheduleProposal {
     public var source: EventSource
   }
 
+  public struct Layout: Sendable, Equatable {
+    public var slots: [Slot]
+    public var unscheduled: [Task]
+  }
+
   public struct Proposal: Sendable, Equatable {
     public var date: LorvexDate
     public var workingHours: WorkingHours
@@ -69,6 +74,8 @@ public enum DayScheduleProposal {
     public var events: [Event]
     /// The tasks that did not fit, in the day's order.
     public var unscheduled: [Task]
+    /// Optional native preview using the very same tasks, clock and events.
+    public var keepingTimes: Layout? = nil
   }
 
   /// Minutes a task without an estimate or a saved time takes.
@@ -157,7 +164,8 @@ public enum DayScheduleProposal {
     workingHoursStart: String? = nil,
     workingHoursEnd: String? = nil,
     includeCalendarEvents: Bool = true,
-    notBefore: TimeOfDay? = nil
+    notBefore: TimeOfDay? = nil,
+    compareKeepingTimes: Bool = false
   ) throws -> Proposal {
     let parsedDate: LorvexDate
     switch LorvexDate.parse(date) {
@@ -264,7 +272,42 @@ public enum DayScheduleProposal {
       }
     }
 
-    var free = FreeTime(from: windowStart, until: endMinutes, occupied: occupancy)
+    let free = FreeTime(from: windowStart, until: endMinutes, occupied: occupancy)
+    let flexible = pack(tasks, around: reservations, underWay: underWay, freeTime: free)
+    var keepingTimes: Layout?
+    if compareKeepingTimes {
+      // Keep ongoing and upcoming blocks intact, even outside working hours.
+      // A missed block or a slot from another day is only a duration hint.
+      var fixed = reservations
+      var unplanned: [Task] = []
+      for task in tasks {
+        if task.plannedDate?.asString == day, let time = task.plannedTime, !time.isEmpty,
+          time.upperBound > (notBefore.map(timeOfDayToMinutes) ?? 0)
+        {
+          fixed.append(Slot(task: task, start: time.lowerBound, end: time.upperBound))
+        } else {
+          unplanned.append(task)
+        }
+      }
+      if !unplanned.isEmpty, fixed.count > reservations.count {
+        let preserved = pack(unplanned, around: fixed, underWay: nil, freeTime: free)
+        if preserved != flexible { keepingTimes = preserved }
+      }
+    }
+
+    return Proposal(
+      date: parsedDate,
+      workingHours: workingHours,
+      totalMinutesAvailable: endMinutes - windowStart - totalEventMinutes,
+      slots: flexible.slots, events: events, unscheduled: flexible.unscheduled,
+      keepingTimes: keepingTimes)
+  }
+
+  private static func pack(
+    _ tasks: [Task], around reservations: [Slot],
+    underWay: (task: Task, start: Int64, end: Int64)?, freeTime: FreeTime
+  ) -> Layout {
+    var free = freeTime
     for slot in reservations {
       free.take(slot.task, from: slot.start, until: slot.end, addBreak: false)
     }
@@ -287,13 +330,7 @@ public enum DayScheduleProposal {
       }
     }
 
-    return Proposal(
-      date: parsedDate,
-      workingHours: workingHours,
-      totalMinutesAvailable: endMinutes - windowStart - totalEventMinutes,
-      slots: free.slots.sorted { $0.start < $1.start },
-      events: events,
-      unscheduled: unscheduled)
+    return Layout(slots: free.slots.sorted { $0.start < $1.start }, unscheduled: unscheduled)
   }
 
   // MARK: - Free time

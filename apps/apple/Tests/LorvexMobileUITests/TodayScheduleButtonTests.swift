@@ -71,6 +71,37 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(event.isHittable)
   }
 
+  @MainActor func testKeepScheduledTimesSwitchComparesBothDrafts() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexPreviewNow", "08:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let keep = app.switches["today.suggestion.keepTimes"].firstMatch
+    XCTAssertTrue(keep.waitForExistence(timeout: 15), app.debugDescription)
+    let rows = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
+    let planning = rows.matching(NSPredicate(format: "label CONTAINS %@", "Review the Q3")).firstMatch
+    let moved = rows.matching(NSPredicate(
+      format: "label CONTAINS %@ AND label CONTAINS %@", "Review the Q3", "Suggested Times")).firstMatch
+    XCTAssertTrue(planning.label.contains("Current Schedule"), planning.label)
+    XCTAssertTrue(planning.label.contains("9:45"), planning.label)
+    func capture(_ name: String) {
+      let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      shot.name = name
+      shot.lifetime = .keepAlways
+      add(shot)
+    }
+    capture("Keep times")
+    keep.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    XCTAssertTrue(moved.waitForExistence(timeout: 4), planning.label)
+    capture("Replan")
+    keep.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    XCTAssertTrue(moved.waitForNonExistence(timeout: 4))
+    XCTAssertTrue(planning.label.contains("9:45"), planning.label)
+    XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
+  }
+
   @MainActor func testSuggestedScheduleDistinguishesSavedHandoffFromReply() {
     continueAfterFailure = false
     let app = XCUIApplication()

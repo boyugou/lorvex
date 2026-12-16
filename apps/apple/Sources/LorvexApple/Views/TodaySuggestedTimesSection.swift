@@ -20,15 +20,15 @@ struct TodaySuggestedTimesSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        WorkspaceTaskSectionHeader(
-          title: TodayCalmCopy.suggestionTitle,
-          systemImage: "calendar.badge.clock",
-          tint: .accentColor,
-          topSpacing: 0,
-          bottomSpacing: 0
-        )
-        answers
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: LorvexDesign.Spacing.m) {
+          title
+          answers
+        }
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+          title
+          answers
+        }
       }
       // Inset like the column's section labels; the panel and its buttons
       // share the briefing card's edges.
@@ -50,6 +50,10 @@ struct TodaySuggestedTimesSection: View {
       // No inner inset: the rows carry the timeline's own padding, so their
       // time column lines up with the timeline's below the panel.
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        ScheduleTimeProtection(proposal) { keep in
+          guard store.proposedDayTimes == proposal else { return }
+          store.proposedDayTimes?.keepScheduledTimes(keep)
+        }
         ScheduleTimeRemovals(proposal, label: TodayCalmCopy.clearTimes)
         if !proposal.unscheduled.isEmpty, let tomorrow = proposal.tomorrowKey {
           remainderHeader(tomorrow)
@@ -105,21 +109,29 @@ struct TodaySuggestedTimesSection: View {
     .padding(.horizontal, LorvexDesign.Spacing.l)
   }
 
+  private var title: some View {
+    WorkspaceTaskSectionHeader(
+      title: TodayCalmCopy.suggestionTitle, systemImage: "calendar.badge.clock",
+      tint: .accentColor, topSpacing: 0, bottomSpacing: 0)
+  }
+
   /// Dismiss, then Use These Times: the prominent button is the answer the
   /// suggestion asks for, and the one Return takes.
   private var answers: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
+    HStack(spacing: LorvexDesign.Spacing.m) {
       Button(TodayCalmCopy.dismissSuggestion, action: store.dismissSuggestedDayTimes)
+        .buttonStyle(.plain)
+        .frame(minHeight: 30)
         .accessibilityIdentifier("today.suggestion.dismiss")
       if proposal.hasSuggestedTimes {
         Button(TodayCalmCopy.useSuggestion) {
           Task { await store.acceptSuggestedDayTimes(undoManager: undoManager) }
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(LorvexWorkButtonStyle())
         .keyboardShortcut(.defaultAction)
         .accessibilityIdentifier("today.suggestion.use")
       }
     }
-    .controlSize(.small)
+    .fixedSize(horizontal: false, vertical: true)
   }
 }

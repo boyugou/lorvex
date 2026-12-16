@@ -13,7 +13,8 @@ extension AppStore {
       // product day changed.
       today = try await core.loadToday()
       let date = logicalTodayDateString
-      let proposal = try await core.proposeDayTimes(date: date)
+      var proposal = try await core.proposeDayTimes(date: date)
+      proposal.keepScheduledTimes(true)
       guard date == logicalTodayDateString else { return }
       lorvexAnimated(LorvexDesign.Motion.quick) { proposedDayTimes = proposal }
     }
@@ -52,7 +53,7 @@ extension AppStore {
         if !proposal.hasSuggestedTimes || result.snapshot.logicalDay != proposal.date {
           proposedDayTimes = nil
         } else {
-          proposedDayTimes?.unscheduled = []
+          proposedDayTimes?.resolveRemainder()
         }
       }
     }

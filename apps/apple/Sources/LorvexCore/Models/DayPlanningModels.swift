@@ -90,6 +90,32 @@ public struct DayTimesProposal: Equatable, Sendable {
     self.eventKitCache = eventKitCache
   }
 
+  struct Layout: Equatable, Sendable {
+    var placements: [Placement]
+    var unscheduled: [LorvexTask]
+  }
+
+  var alternative: Layout?
+  public private(set) var keepsScheduledTimes = false
+  public var canCompareKeepingTimes: Bool { alternative != nil }
+
+  /// Swap drafts from one snapshot. Neither draft changes the stored day.
+  /// System intents and the assistant continue to receive the flexible plan.
+  public mutating func keepScheduledTimes(_ keep: Bool) {
+    guard keepsScheduledTimes != keep, let next = alternative else { return }
+    alternative = Layout(placements: placements, unscheduled: unscheduled)
+    placements = next.placements
+    unscheduled = next.unscheduled
+    keepsScheduledTimes = keep
+  }
+
+  /// Once a person has made a separate decision about tomorrow, switching
+  /// drafts would silently put moved or explicitly excluded tasks back.
+  public mutating func resolveRemainder() {
+    alternative = nil
+    unscheduled = []
+  }
+
   /// The times saved when the user accepts.
   public var times: [LorvexTaskTime] {
     placements.map { LorvexTaskTime(taskID: $0.task.id, time: $0.time) }
@@ -118,7 +144,10 @@ public struct DayTimesProposal: Equatable, Sendable {
 
   /// A fixed assistant reservation alone gives the person nothing to accept.
   public var hasSuggestedTimes: Bool {
-    placements.contains { $0.task.delegation?.state != .assistant }
+    placements.contains { placement in
+      placement.task.delegation?.state != .assistant
+        && (!keepsScheduledTimes || change(for: placement) != .unchanged)
+    }
   }
 
   public var placesNothing: Bool { !hasSuggestedTimes && !unscheduled.isEmpty }

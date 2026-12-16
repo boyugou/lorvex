@@ -309,8 +309,56 @@ struct TodayColumn: View {
 /// reading position. The day rail gets its full height alongside this field.
 struct TodayQuickAdd: View {
   let store: AppStore
+  @State private var choosing = false
+  @State private var hasChoices = false
+
+  private struct Availability: Equatable {
+    let day: String
+    let revision: UInt64
+  }
 
   var body: some View {
+    VStack(spacing: LorvexDesign.Spacing.s) {
+      if choosing {
+        TodayTaskPicker(store: store, close: { choosing = false })
+          .transition(.opacity)
+      }
+      HStack(spacing: LorvexDesign.Spacing.m) {
+        capture
+        if !choosing && hasChoices {
+          Button { choosing = true } label: {
+            ViewThatFits(in: .horizontal) {
+              Label(CalendarPlanRailCopy.title, systemImage: "tray.full")
+                .fixedSize()
+              Image(systemName: "tray.full")
+            }
+            .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+            .frame(minWidth: 30, minHeight: 32)
+            .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .foregroundStyle(.secondary)
+          .help(CalendarPlanRailCopy.title)
+          .accessibilityLabel(CalendarPlanRailCopy.title)
+          .accessibilityIdentifier("today.plan.open")
+        }
+      }
+    }
+    .frame(maxWidth: TodayPageMetrics.columnMaxWidth)
+    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: choosing)
+    .onChange(of: store.logicalTodayDateString) { choosing = false }
+    .task(id: Availability(day: store.logicalTodayDateString, revision: store.taskDataGeneration)) {
+      let page = try? await store.core.listTasks(query: .todayAdditions(limit: 1))
+      guard !Task.isCancelled else { return }
+      hasChoices = page?.tasks.isEmpty != true
+      if !hasChoices { choosing = false }
+      #if DEBUG
+        if hasChoices, LorvexUIPreview.isActive && CommandLine.arguments.contains("-uiPreviewTodayChoices") { choosing = true }
+      #endif
+    }
+  }
+
+  private var capture: some View {
     QuickAddRow(
       draft: store.inlineDraft(for: .today),
       placeholder: String(
@@ -323,6 +371,6 @@ struct TodayQuickAdd: View {
     ) { line in
       await store.createInlineTask(line.text, destination: .today, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
     }
-    .frame(maxWidth: TodayPageMetrics.columnMaxWidth)
+    .frame(maxWidth: .infinity)
   }
 }

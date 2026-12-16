@@ -97,7 +97,7 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// task-context primitive for review/planning agents.
   func listTasks(query: TaskListQueryRequest) async throws -> TaskPageResult
 
-  /// Plans visible, still-unplanned tasks in one write and returns the changes for guarded undo.
+  /// Adds eligible personal tasks to the current logical day in one write and returns the changes for guarded undo.
   func planUnscheduledTasks(ids: [String], on day: String) async throws -> [ReviewTaskChange]
 
   /// Searches tasks using the core text index/fallback semantics. Supported

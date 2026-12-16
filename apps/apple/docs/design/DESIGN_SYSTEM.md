@@ -1713,6 +1713,18 @@ The Undo banner covers precisely the changes that committed and yields
 to later scheduling edits. Exercise the flow from first launch in
 `TodayTaskPickerTests.testKeepPlanningAfterTheFirstTaskAndUndoTogether`.
 
+On Mac, place **Unplanned Tasks** beside the Today entry field. Open the
+choices above it, keeping the schedule, the day and the original draft in
+place. A checkbox selects work without writing. Show the count and the
+known total before committing. Cancel discards the selection. Use the
+window's Undo and Redo for the group.
+
+On both platforms the picker only adds work that would join Today.
+A started task and a task due today or overdue are already on the day,
+even without a planned date. Leave those and tasks held by the assistant
+out of the choices. Check again at save, including the logical day.
+The Calendar rail still offers undated work for explicit time placement.
+
 Check a free day with and without eligible work. Cancel or swipe away
 the untouched sheet and check that the plus still offers No Date. Save
 a task through Today and reopen the app to confirm its placement.

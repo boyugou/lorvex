@@ -23,41 +23,22 @@ public struct MobileStoreHabitsView: View {
 
   public var body: some View {
     Group {
-      if horizontalSizeClass == .regular {
-        regularBody
+      if store.habits != nil, allActiveHabits.isEmpty, store.archivedHabitsAreLoaded,
+        store.archivedHabits.isEmpty, !isBatchSelecting, !isFilteringHabits
+      {
+        MobileCatalogInvitation(
+          minutes: store.nowMinutesInProductDay ?? 720,
+          title: String(localized: "habits.empty.no_active", defaultValue: "No Active Habits",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          question: String(localized: "habits.empty.no_habits_description",
+            defaultValue: "What would you like to do regularly?", table: "Localizable", bundle: MobileL10n.bundle),
+          buttonTitle: newHabitTitle, identifier: "mobileHabits.first.create"
+        ) { isShowingCreateHabit = true }
       } else {
-        compactBody
+        catalog
       }
     }
     .navigationTitle(batchTitle ?? MobileDestination.habits.title)
-    .toolbar {
-      Button {
-        toggleBatchSelectionMode()
-      } label: {
-        // Words, as Mail and Files write them: a glyph here would repeat the
-        // Tasks tab's checklist and read as a jump to Tasks.
-        Text(
-          isBatchSelecting
-            ? String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
-            : String(localized: "habits.batch.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle))
-      }
-      .tint(.primary)
-      // Done stays available even when the search has no matches.
-      .disabled(!isBatchSelecting && (store.habits == nil || activeHabits.isEmpty))
-      .lorvexToolbarHoverEffect()
-      .accessibilityIdentifier("mobileHabits.batch.toggle")
-
-      // Selection mode offers only its own actions, as on the Memory screen.
-      if !isBatchSelecting {
-        Button {
-          isShowingCreateHabit = true
-        } label: {
-          Label(String(localized: "habits.new", defaultValue: "New Habit", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "plus")
-        }
-        .lorvexToolbarHoverEffect()
-        .accessibilityIdentifier("mobileHabits.toolbarCreate")
-      }
-    }
     .task {
       if store.habits == nil {
         await store.refresh()
@@ -80,10 +61,6 @@ public struct MobileStoreHabitsView: View {
     .refreshable {
       await store.refresh()
     }
-    .mobileCatalogSearch(
-      text: $batch.text,
-      prompt: String(localized: "habits.search.prompt", defaultValue: "Search habits", table: "Localizable", bundle: MobileL10n.bundle)
-    )
     .sheet(isPresented: $isShowingCreateHabit) {
       MobileStoreCreateHabitSheet(store: store, isPresented: $isShowingCreateHabit)
     }
@@ -122,6 +99,52 @@ public struct MobileStoreHabitsView: View {
       }
     #endif
     .accessibilityIdentifier("mobileHabits.root")
+  }
+
+  private var newHabitTitle: String {
+    String(localized: "habits.new", defaultValue: "New Habit", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  private var catalog: some View {
+    Group {
+      if horizontalSizeClass == .regular {
+        regularBody
+      } else {
+        compactBody
+      }
+    }
+    .toolbar {
+      Button {
+        toggleBatchSelectionMode()
+      } label: {
+        // Words, as Mail and Files write them: a glyph here would repeat the
+        // Tasks tab's checklist and read as a jump to Tasks.
+        Text(
+          isBatchSelecting
+            ? String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
+            : String(localized: "habits.batch.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle))
+      }
+      .tint(.primary)
+      // Done stays available even when the search has no matches.
+      .disabled(!isBatchSelecting && (store.habits == nil || activeHabits.isEmpty))
+      .lorvexToolbarHoverEffect()
+      .accessibilityIdentifier("mobileHabits.batch.toggle")
+
+      // Selection mode offers only its own actions, as on the Memory screen.
+      if !isBatchSelecting {
+        Button {
+          isShowingCreateHabit = true
+        } label: {
+          Label(newHabitTitle, systemImage: "plus")
+        }
+        .lorvexToolbarHoverEffect()
+        .accessibilityIdentifier("mobileHabits.toolbarCreate")
+      }
+    }
+    .mobileCatalogSearch(
+      text: $batch.text,
+      prompt: String(localized: "habits.search.prompt", defaultValue: "Search habits", table: "Localizable", bundle: MobileL10n.bundle)
+    )
   }
 
   @ViewBuilder
@@ -183,9 +206,7 @@ public struct MobileStoreHabitsView: View {
         } else if allActiveHabits.isEmpty {
           MobileEmptyState(
             icon: "repeat",
-            title: String(localized: "habits.empty.no_active", defaultValue: "No Active Habits", table: "Localizable", bundle: MobileL10n.bundle),
-            message: String(localized: "habits.empty.no_active.message", defaultValue: "Tap ＋ to start a habit you want to build.", table: "Localizable", bundle: MobileL10n.bundle),
-            pointsAtToolbarAdd: true)
+            title: String(localized: "habits.empty.no_active", defaultValue: "No Active Habits", table: "Localizable", bundle: MobileL10n.bundle))
         } else if activeHabits.isEmpty {
           MobileEmptyState.search(text: batch.text)
         } else {

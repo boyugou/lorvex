@@ -31,6 +31,12 @@ verification and treat credible data loss, crashes and access barriers urgently.
   which time or reminder was saved. Record what the confirmation left
   uncertain before changing it again. Opening a task to start work is
   a successful outcome.
+- **Comparing times on iPhone.** Checking a timed task in Current Schedule
+  used to discard the draft. Keep the return and undo tests in
+  [TodayScheduleButtonTests](apps/apple/Tests/LorvexMobileUITests/TodayScheduleButtonTests.swift).
+  Revisit if a real comparison loses a choice or someone cannot find the
+  task they need to check. Closing Schedule still discards an unconfirmed
+  plan by design.
 - **Crowded days on Mac.** The date above a populated column opens
   [the day’s agenda](apps/apple/docs/USER_GUIDE.md) without leaving the
   grid. Keep the mixed task and event tests. Revisit the entry point if

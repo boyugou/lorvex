@@ -53,6 +53,63 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [undone], timeout: 6), .completed)
   }
 
+  @MainActor private func captureSchedule(_ name: String) {
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = name
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  @MainActor private func openEarlierTask(_ app: XCUIApplication) -> XCUIElement {
+    let earlier = app.buttons["today.schedule.earlier.toggle"]
+    XCTAssertTrue(earlier.waitForExistence(timeout: 8))
+    earlier.tap()
+    let task = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 6), app.debugDescription)
+    captureSchedule("Expanded")
+    task.coordinate(withNormalizedOffset: CGVector(dx: 0.56, dy: 0.5)).tap()
+    let back = app.navigationBars["Task"].buttons["BackButton"]
+    XCTAssertTrue(back.waitForExistence(timeout: 8), app.debugDescription)
+    captureSchedule("Inspect")
+    return back
+  }
+
+  @MainActor func testUndoTaskCompletionInsideSchedule() {
+    continueAfterFailure = false
+    let app = openScheduleFromSeed()
+    let back = openEarlierTask(app)
+    let complete = app.buttons["task.detail.complete"]
+    XCTAssertTrue(complete.waitForExistence(timeout: 5))
+    complete.tap()
+    let undo = app.buttons["today.schedule.undo.button"]
+    XCTAssertTrue(undo.waitForExistence(timeout: 5))
+    XCTAssertTrue(undo.isHittable)
+    XCTAssertFalse(app.buttons["mobile.undo.button"].exists)
+    captureSchedule("Undo in task")
+    undo.tap()
+    XCTAssertTrue(complete.waitForExistence(timeout: 5))
+    back.tap()
+    XCTAssertTrue(app.navigationBars["Schedule"].waitForExistence(timeout: 6))
+  }
+
+  @MainActor func testTaskReturnsToExpandedSchedule() {
+    continueAfterFailure = false
+    let app = openScheduleFromSeed()
+    let back = openEarlierTask(app)
+    back.tap()
+    let returned = app.navigationBars["Schedule"].waitForExistence(timeout: 6)
+    captureSchedule("Return")
+    XCTAssertTrue(returned)
+    let standup = app.buttons.matching(NSPredicate(
+      format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Team standup")).firstMatch
+    XCTAssertTrue(standup.isHittable)
+    let task = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")).firstMatch
+    XCTAssertTrue(task.isHittable)
+    XCTAssertTrue(app.buttons["today.schedule.done"].isHittable)
+  }
+
   @MainActor func testClosingAnEarlierEventReturnsToTheExpandedSchedule() {
     continueAfterFailure = false
     let app = openScheduleFromSeed()
@@ -99,6 +156,40 @@ final class TodayScheduleButtonTests: XCTestCase {
     keep.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
     XCTAssertTrue(moved.waitForNonExistence(timeout: 4))
     XCTAssertTrue(planning.label.contains("9:45"), planning.label)
+    XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
+  }
+
+  @MainActor func testCompareSurvivesTaskInspection() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexPreviewNow", "08:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let keep = app.switches["today.suggestion.keepTimes"].firstMatch
+    XCTAssertTrue(keep.waitForExistence(timeout: 15))
+    keep.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    let moved = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
+      .matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Review the Q3", "Suggested Times"))
+      .firstMatch
+    XCTAssertTrue(moved.waitForExistence(timeout: 5))
+    let draft = moved.label
+    let compare = app.buttons["today.suggestion.compare"]
+    compare.tap()
+    let task = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 6))
+    if !task.isHittable { compare.swipeUp() }
+    XCTAssertTrue(task.isHittable)
+    captureSchedule("Comparing")
+    task.coordinate(withNormalizedOffset: CGVector(dx: 0.56, dy: 0.5)).tap()
+    let back = app.navigationBars["Task"].buttons["BackButton"]
+    XCTAssertTrue(back.waitForExistence(timeout: 8))
+    back.tap()
+    XCTAssertTrue(app.buttons["today.suggestion.use"].waitForExistence(timeout: 6))
+    captureSchedule("Comparison restored")
+    XCTAssertTrue(task.isHittable)
+    XCTAssertEqual(moved.label, draft)
     XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
   }
 

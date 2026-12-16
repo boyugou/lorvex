@@ -113,13 +113,22 @@ struct MobileActionBanner: View {
 
 /// While the schedule is visible, its confirmation belongs beside the
 /// schedule controls, in both the sheet and the wide Today layout.
+struct MobileScheduleUndoHost {
+  let id: UUID
+  let isSheet: Bool
+
+  func presents(_ offer: MobileUndoOffer) -> Bool {
+    isSheet || offer.isSchedule
+  }
+}
+
 extension EnvironmentValues {
-  @Entry var scheduleUndoHost: Binding<UUID?> = .constant(nil)
+  @Entry var scheduleUndoHost: Binding<MobileScheduleUndoHost?> = .constant(nil)
 }
 
 /// Keeps both actions reachable when a capture follows an undoable change.
 private struct MobileActionBannerOverlay: ViewModifier {
-  @State private var scheduleHost: UUID?
+  @State private var scheduleHost: MobileScheduleUndoHost?
   let receipt: MobileCaptureReceipt?
   let day: @MainActor () -> String
   let open: (MobileCaptureReceipt) -> Void
@@ -150,7 +159,7 @@ private struct MobileActionBannerOverlay: ViewModifier {
       .environment(\.scheduleUndoHost, $scheduleHost)
       .overlay(alignment: .bottom) {
         VStack(spacing: LorvexDesign.Spacing.s) {
-          if let offer, !offer.isSchedule || scheduleHost == nil {
+          if let offer, scheduleHost?.presents(offer) != true {
             MobileActionBanner(message: offer.message, buttonTitle: MobileUndoCopy.undo, identifier: "mobile.undo", action: undo)
               .transition(bannerTransition)
           }

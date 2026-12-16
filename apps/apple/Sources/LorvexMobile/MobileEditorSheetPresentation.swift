@@ -29,9 +29,10 @@ extension View {
   /// The compact presentation, or the full one when `opensFullHeight` is true;
   /// for a sheet whose content decides which it needs.
   func mobileEditorSheetPresentation(
-    opensFullHeight: Bool, cardHeight: CGFloat? = nil
+    opensFullHeight: Bool, cardHeight: CGFloat? = nil, expandsForNavigation: Bool = false
   ) -> some View {
-    modifier(MobileEditorSheetPresentation(opensFullHeight: opensFullHeight, cardHeight: cardHeight))
+    modifier(MobileEditorSheetPresentation(
+      opensFullHeight: opensFullHeight, cardHeight: cardHeight, expandsForNavigation: expandsForNavigation))
   }
 }
 
@@ -70,6 +71,9 @@ private struct MobileEditorSheetPresentation: ViewModifier {
   let opensFullHeight: Bool
   let cardHeight: CGFloat?
   var allowsExpansion = true
+  // Change only the detents on push. Switching the background branch
+  // would recreate the navigation stack and reset its list on return.
+  var expandsForNavigation = false
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
@@ -78,7 +82,8 @@ private struct MobileEditorSheetPresentation: ViewModifier {
       .mobileSystemContentMargins()
       .presentationDetents(
         MobileEditorSheetDetents.detents(
-          opensFullHeight: opensFullHeight, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+          opensFullHeight: opensFullHeight || expandsForNavigation,
+          isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
           cardHeight: cardHeight, textScale: textScale, allowsExpansion: allowsExpansion)
       )
       .presentationDragIndicator(.visible)

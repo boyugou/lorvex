@@ -24,27 +24,27 @@ Carry forward the stopping decision across builds and handoffs. Keep required
 verification and treat credible data loss, crashes and access barriers urgently.
 
 - **Task creation and editing** ([#136](https://github.com/boyugou/lorvex/issues/136#issuecomment-7755780737)).
-  [Build 242](docs/releases/1.0.7-242.md) lets someone check an assistant’s
-  proposed reminder before accepting. The [mobile confirmation change](https://github.com/boyugou/lorvex/pull/306)
-  on main also shows saved work times and deadlines. In the next build
-  containing that change, watch for someone reopening a task to check
+  [Build 243](docs/releases/1.0.7-243.md) shows saved work times and
+  deadlines after mobile capture. A proposed reminder can be checked
+  before accepting. Watch for someone reopening a task to check
   which time or reminder was saved. Record what the confirmation left
   uncertain before changing it again. Opening a task to start work is
   a successful outcome.
-- **Comparing times on iPhone.** Checking a timed task in Current Schedule
-  used to discard the draft. Keep the return and undo tests in
+- **Comparing times on iPhone.** Since 243, checking a timed task in
+  Current Schedule preserves the draft. Keep the return and undo tests in
   [TodayScheduleButtonTests](apps/apple/Tests/LorvexMobileUITests/TodayScheduleButtonTests.swift).
   Revisit if a real comparison loses a choice or someone cannot find the
   task they need to check. Closing Schedule still discards an unconfirmed
   plan by design.
-- **Crowded days on Mac.** The date above a populated column opens
+- **Crowded days on Mac.** In 243, the date above a busy column opens
   [the day’s agenda](apps/apple/docs/USER_GUIDE.md) without leaving the
   grid. Keep the mixed task and event tests. Revisit the entry point if
   someone still has to switch views to identify an overlapping item, or
   cannot find or open an entry. Another sample week alone adds little.
 - **Evening review.** The daily planner and weekly journal now distinguish
-  a task held by the assistant from a reply that needs reading. Keep the
-  handoff and undo tests. Next, check in daily use whether someone has to
+  a task held by the assistant from a reply that needs reading. In 243,
+  marking a reply as read ends the handoff. Keep the handoff and undo
+  tests. Check in daily use whether someone has to
   reopen a task to tell what changed after planning tomorrow. Wait for a
   concrete missed decision or layout regression before revisiting the header.
 - **All Tasks scrolling** ([#235](https://github.com/boyugou/lorvex/issues/235#issuecomment-7755772701)).

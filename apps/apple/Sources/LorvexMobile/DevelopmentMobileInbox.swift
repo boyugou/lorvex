@@ -97,6 +97,28 @@
         try await pair(alerts: .off)
         guard mobile.reviewCards.isEmpty else { throw ProposalCommitError.changed }
         print("Mobile receiver verified an empty baseline.")
+      case "edit", "reopen-edited":
+        try await refresh()
+        if command == "edit" {
+          guard mobile.reviewCards.count == 1, let card = mobile.reviewCards.first,
+            var offer = card.proposal, offer.draft.title == "Prepare studio notes",
+            offer.draft.plannedTime == 840..<865, offer.checklist == ["Choose photographs", "Check dates"],
+            let before = TaskReminderDateTime.instant(from: "2038-01-06T13:45:00Z"),
+            offer.reminders == [before],
+            let after = TaskReminderDateTime.instant(from: "2038-01-06T14:45:00Z")
+          else { throw ProposalCommitError.incomplete }
+          offer.draft.title = "Send studio notes"
+          offer.draft.plannedTime = 900..<925
+          offer.checklist.removeFirst()
+          offer.reminders = [after]
+          guard case .resolved = await mobile.reviewSuggestion(card, action: .decide(.edited(offer)))
+          else { throw ProposalCommitError.incomplete }
+          try await refresh()
+        }
+        let tasks = try await receiver.store.loadSearchIndexTasks()
+        guard mobile.reviewCards.isEmpty, tasks.count == 1, let only = tasks.first,
+          try receiver.store.pendingOutbound().isEmpty else { throw ProposalCommitError.incomplete }
+        try EditedProposalSample.verify(await receiver.store.loadTask(id: only.id))
       case "accept", "decline":
         try await refresh()
         guard mobile.reviewCards.count == 1, let card = mobile.reviewCards.first,

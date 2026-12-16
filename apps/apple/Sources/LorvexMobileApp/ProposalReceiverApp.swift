@@ -15,6 +15,15 @@
     @State private var started = false
 
     init() {
+      // The hosted test constructs its own inbox. Do not reopen a manual
+      // pairing, including when running the test without a valid run ID.
+      let environment = ProcessInfo.processInfo.environment
+      if environment["XCTestConfigurationFilePath"] != nil || environment["LORVEX_QA_PAIR"] != nil
+        || environment["LORVEX_QA_STEP"] != nil {
+        inbox = nil
+        step = nil
+        return
+      }
       let args = CommandLine.arguments
       let key = "proposal-qa-run"
       let run: UUID?

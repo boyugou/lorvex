@@ -319,6 +319,70 @@ Abort a failed run by entering a different word at the Mac prompt and
 verify cleanup. Never work around a failed pairing by changing the
 installed app's identifier or enabling production access.
 
+### Editing a weekly offer across two signed apps
+
+Use the same signed Mac sender and isolated receiver as above. Add
+`--weekly-offer` to `--pair-shared-proposals` on the Mac. Run `pair` on the
+receiver, type `publish` on the Mac, then run `edit`, `reopen-edited` and
+`revoke` in separate receiver processes. Type `finish` on the Mac. Each
+receiver step uses the same pairing UUID. Do not send the weekly sample to
+the simple notification test. Its extra fields require review.
+
+The receiver changes a Wednesday series from 2:00–2:25 PM to 3:00–3:25 PM,
+changes its title, drops the first of two steps and explicitly moves a
+fixed reminder by an hour. The receiver checks the saved task before and
+after relaunch. The source checks it again after importing the decision.
+Both require one task, one reminder, one remaining step and an empty outbox.
+
+### Running the iOS receiver on Apple silicon
+
+This isolates iOS signing and access to the development container when a
+phone is unavailable. Use the **iOS** receiver, not the Mac build of the
+mobile module. Follow [Apple’s iOS on Mac guide](https://developer.apple.com/documentation/apple-silicon/running-your-ios-apps-in-macos).
+Generate the separate QA project as above. The QA iOS development profile
+must cover this Mac. Use the Mac destination ID that Xcode lists with
+the “Designed for [iPad,iPhone]” variant. Keep the team and IDs local.
+Confirm the signed receiver has Development iCloud, the expected container
+and no App Group before the first online step.
+
+```sh
+# In apps/apple, with dir as above. Use a fresh local DerivedData directory.
+peer_build() {
+  xcodebuild -project "$dir/LorvexAppleNative.xcodeproj" \
+    -scheme LorvexProposalReceiver -configuration Debug \
+    -destination "platform=macOS,id=$MAC_DESTINATION" \
+    -derivedDataPath "$QA_DERIVED" -parallel-testing-enabled NO \
+    -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+    DEVELOPMENT_TEAM="$TEAM" "$@"
+}
+peer_build build-for-testing
+codesign -d --entitlements - \
+  "$QA_DERIVED/Build/Products/Debug-iphoneos/LorvexProposalReceiver.app"
+peer_step() (
+  export TEST_RUNNER_LORVEX_QA_PAIR="$1" TEST_RUNNER_LORVEX_QA_STEP="$2"
+  peer_build test-without-building
+)
+sample=$(uuidgen)
+peer_step "$sample" local && peer_step "$sample" reopen-local
+```
+
+After the local checks, use `peer_step "$RUN" pair` and the online steps
+above with a fresh pairing from the Mac sender for each scenario. Check for
+a **passed** `PeerTests.testStep` and the expected operation in the log.
+A plain Test action without both inputs cannot exercise the receiver.
+The test suite lives only in the separate QA project. It never needs an
+upload, notification permission or a new container.
+
+On December 16, a development-signed iOS receiver running natively on the
+same Mac paired with the signed Mac app through three disposable private
+zones. Each initial pairing verified the zone and subscription.
+Accept imported exactly one task at the source. Decline
+created none. The edited weekly series passed both read-backs and the
+source checks. The receiver grants were revoked and the sender removed
+all three subscriptions and zones. This narrows the earlier permission
+failure to a condition not reproduced here. It does **not** establish
+physical phone access, cross-hardware delivery, APNs, or production readiness.
+
 ## Development experiment with independent stores
 
 The signed macOS Debug app accepts `--probe-shared-proposals` before its

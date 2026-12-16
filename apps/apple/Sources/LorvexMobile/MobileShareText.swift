@@ -10,7 +10,9 @@ import LorvexCore
 enum MobileShareText {
   /// The task as ``LorvexTaskShareText`` lays it out, worded from this
   /// module's catalog.
-  static func task(_ task: LorvexTask, listName: String?, logicalDay: String) -> String {
+  static func task(
+    _ task: LorvexTask, listName: String?, logicalDay: String, includingAssistantContext: Bool = false
+  ) -> String {
     LorvexTaskShareText.text(
       for: task, listName: listName, logicalDay: logicalDay,
       labels: LorvexTaskShareLabels(
@@ -18,7 +20,8 @@ enum MobileShareText {
         line: field,
         dayAtTime: { MobileTaskPropertyCopy.day($0, at: $1) },
         assistantContext: MobileTaskPropertyCopy.assistantContext,
-        checklist: MobileTaskPropertyCopy.checklist))
+        checklist: MobileTaskPropertyCopy.checklist),
+      includingAssistantContext: includingAssistantContext)
   }
 
   /// The calendar event as ``LorvexEventShareText`` lays it out, worded from

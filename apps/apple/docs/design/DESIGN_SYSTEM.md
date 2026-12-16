@@ -2398,3 +2398,16 @@ Keep the draft attached to its own task when selection changes.
   `checklistEntryStaysPut` test sends Return and checks the editor,
   title width and field position. Revisit if a different task length
   causes a reflow while typing.
+
+### 2026-12-16 · Sharing a task with assistant notes
+
+The person sharing a task from a list may never have seen its assistant
+notes. Those can survive Mark as Read or a later handoff. Keep Share and
+Mac Copy as Text (including a selection) independent of the assistant's
+state. Put **Share with Assistant Context** beside Share only when it
+adds content. The choice lasts for one share. Keep the original handoff
+request out of both texts. The person's own notes remain part of the task.
+
+Check the two choices with a returned sample task and the single action on
+an ordinary task. Revisit if the two scopes are hard to distinguish or
+someone needs to share a smaller part of the task.

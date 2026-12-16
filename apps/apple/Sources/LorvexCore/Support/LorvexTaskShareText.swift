@@ -44,11 +44,16 @@ public struct LorvexTaskShareLabels: Sendable {
 /// are written as dates rather than "tomorrow", since the text is read after
 /// the day it was shared on.
 public enum LorvexTaskShareText {
+  /// Offer an explicit second share action only when it would change the text.
+  public static func hasAssistantContext(_ task: LorvexTask) -> Bool {
+    nonBlank(task.aiNotes) != nil
+  }
+
   /// The task in the order its detail shows it: the title, the status when
   /// the task is not open, the notes, one "Label: value" line per set field,
-  /// the assistant context, and the checklist (`- [x]` for a finished item).
-  /// A blank notes or assistant context is left out, so an open task with
-  /// nothing set is its title alone.
+  /// and the checklist (`- [x]` for a finished item). A handoff request is
+  /// never exported. Assistant notes can outlive a handoff and may be out
+  /// of sight when sharing, so only include them on an explicit choice.
   ///
   /// - Parameters:
   ///   - listName: the task's list name, or `nil` when it has none.
@@ -56,7 +61,8 @@ public enum LorvexTaskShareText {
   ///     weekly repeat that names no weekday and decides whether a hide-until
   ///     day is still ahead.
   public static func text(
-    for task: LorvexTask, listName: String?, logicalDay: String, labels: LorvexTaskShareLabels
+    for task: LorvexTask, listName: String?, logicalDay: String, labels: LorvexTaskShareLabels,
+    includingAssistantContext: Bool = false
   ) -> String {
     var blocks: [String] = []
     blocks.append(
@@ -66,7 +72,7 @@ public enum LorvexTaskShareText {
     if !rows.isEmpty {
       blocks.append(rows.map { labels.line(labels.field($0.field), $0.value) }.joined(separator: "\n"))
     }
-    if let aiNotes = nonBlank(task.aiNotes) {
+    if includingAssistantContext, let aiNotes = nonBlank(task.aiNotes) {
       blocks.append("\(labels.assistantContext)\n\(aiNotes)")
     }
     if !task.checklistItems.isEmpty {

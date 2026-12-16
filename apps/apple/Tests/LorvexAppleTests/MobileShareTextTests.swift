@@ -23,7 +23,12 @@ struct MobileShareTextTests {
         TaskChecklistItem(id: "c2", taskID: "t", position: 1, text: "Ask QA", completedAt: nil),
         TaskChecklistItem(id: "c1", taskID: "t", position: 0, text: "Draft notes", completedAt: "2026-09-27"),
       ])
-    let text = MobileShareText.task(task, listName: "Work", logicalDay: "2026-09-28")
+    let plain = MobileShareText.task(task, listName: "Work", logicalDay: "2026-09-28")
+    #expect(!plain.contains("Blocked on review"))
+    #expect(!plain.contains("Assistant Context"))
+    let text = MobileShareText.task(
+      task, listName: "Work", logicalDay: "2026-09-28", includingAssistantContext: true)
+    #expect(plain == text.replacingOccurrences(of: "Assistant Context\nBlocked on review last week.\n\n", with: ""))
     #expect(
       text == """
         Ship the release

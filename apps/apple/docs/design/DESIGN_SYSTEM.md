@@ -2201,3 +2201,22 @@ parallel work is still possible through the task row menu. Keep Pause
 available for running work. Take Back restores the personal actions.
 Check these transitions with `TodayScheduleButtonTests` and test reminders,
 blocked work, large text and German labels with `StartedTaskChecklistTests`.
+
+### 2026-12-15 · Choosing what to undo on Mac
+
+1. One Undo button forced a choice between keeping a reschedule and
+   losing useful notes. Keep the historical comparison. Add checkboxes
+   for independent fields only when more than one can be restored. Count
+   selected fields on Undo. Keep the planned day and its times together.
+2. The first result still pointed from the earlier value to the assistant's
+   value. Show only the saved values after undo, with an outcome beside
+   each field. Reserve the lock for values protected from restoration.
+
+Checked offscreen with sample data in the 570 × 480 pt Mac sheet. Local
+captures in `assistant-field-undo/` include `selected.png`, `dark.png` and
+`result.png`. Unchecking the title and pressing Undo restored the notes
+and the cross-day time block, preserving a later priority correction.
+Revisit if someone mistakes which value will remain or cannot reach the
+action with long notes. See Apple's [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles.md)
+and [Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo.md)
+guidance, consulted 2026-12-15.

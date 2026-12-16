@@ -19,7 +19,7 @@ public protocol LorvexSystemServicing: Sendable {
   func loadSyncStatus() async throws -> SyncStatusSnapshot
 
   func previewAssistantEdit(id: String) async throws -> AssistantTaskEdit
-  func undoAssistantEdit(_ reviewed: AssistantTaskEdit) async throws -> UndoAIChangeResult?
+  func undoAssistantEdit(_ reviewed: AssistantTaskEdit, fields: Set<String>?) async throws -> UndoAIChangeResult?
 
   func loadAIChangelog(
     limit: Int?,

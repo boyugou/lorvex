@@ -95,6 +95,64 @@ final class UndoAIChangeTests: XCTestCase {
     XCTAssertEqual(changed.current.notes, "North")
   }
 
+  func testUndoSelectedFieldsKeepsUnselectedAndProtectedValues() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let task = try await service.createTask(title: "Talk", notes: "Original")
+    let day = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: "2027-01-06"))
+    _ = try await service.updateTask(.init(
+      id: task.id, plannedDate: .set(day), plannedTime: .set(540..<600)))
+    try await assistantUpdate(service, .init(
+      id: task.id, title: "Talk rehearsal", notes: "New deck", priority: .p1,
+      plannedDate: .set(day.addingTimeInterval(86_400)), plannedTime: .set(900..<960)))
+    let id = try latestUpdateID(service, task: task.id)
+    _ = try await service.updateTask(.init(id: task.id, priority: .p2))
+    let review = try await service.previewAssistantEdit(id: id)
+    XCTAssertTrue(review.allowsSelection)
+    XCTAssertEqual(review.restorable, ["title", "notes", "planned_date"])
+    let count = try changelogCount(service)
+    for selection: Set<String> in [[], ["title", "priority"], ["planned_start_time"], ["other"]] {
+      let invalid = try await service.undoAssistantEdit(review, fields: selection)
+      XCTAssertNil(invalid)
+    }
+    XCTAssertEqual(try changelogCount(service), count)
+
+    let result = try await service.undoAssistantEdit(review, fields: ["notes", "planned_date"])
+    let saved = try await service.loadTask(id: task.id)
+    XCTAssertEqual(result?.reverted, ["notes", "planned_date"])
+    XCTAssertEqual(result?.kept, ["title", "priority"])
+    XCTAssertEqual(saved.notes, "Original")
+    XCTAssertEqual(saved.plannedDate, day)
+    XCTAssertEqual(saved.plannedTime, 540..<600)
+    XCTAssertEqual(saved.title, "Talk rehearsal")
+    XCTAssertEqual(saved.priority, .p2)
+
+    let stale = try await service.undoAssistantEdit(review, fields: ["title"])
+    XCTAssertNil(stale)
+    let refreshed = try await service.previewAssistantEdit(id: id)
+    XCTAssertEqual(refreshed.restorable, ["title"])
+    XCTAssertFalse(refreshed.allowsSelection)
+    let remaining = try await service.undoAssistantEdit(refreshed)
+    XCTAssertEqual(remaining?.reverted, ["title"])
+    XCTAssertEqual(remaining?.task?.title, "Talk")
+  }
+
+  func testMissingOriginalDependencyDoesNotBlockIndependentRestore() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let prerequisite = try await service.createTask(title: "Draft", notes: "")
+    let task = try await service.createTask(title: "Publish", notes: "")
+    _ = try await service.updateTask(.init(id: task.id, dependsOn: [prerequisite.id]))
+    try await assistantUpdate(service, .init(id: task.id, title: "Send", dependsOn: []))
+    let id = try latestUpdateID(service, task: task.id)
+    _ = try await service.archiveTask(id: prerequisite.id)
+    try await service.deleteTask(id: prerequisite.id)
+    let preview = try await service.previewAssistantEdit(id: id)
+    XCTAssertEqual(preview.protected, ["depends_on"])
+    let undo = try await service.undoAssistantEdit(preview)
+    XCTAssertEqual(undo?.reverted, ["title"])
+    XCTAssertEqual(undo?.task?.dependsOn, [])
+    XCTAssertEqual(undo?.task?.title, "Publish")
+  }
+
   func testReviewNamesTheListButDoesNotPromiseToMoveItBack() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let list = try await service.createList(name: "Studio", description: nil)
@@ -143,6 +201,9 @@ final class UndoAIChangeTests: XCTestCase {
     let preview = try await service.previewAssistantEdit(id: id)
     XCTAssertTrue(preview.canUndo)
     XCTAssertEqual(Set(preview.fields), ["planned_date", "status", "reminders.\(reminder.id)"])
+    XCTAssertFalse(preview.allowsSelection)
+    let partial = try await service.undoAssistantEdit(preview, fields: ["planned_date"])
+    XCTAssertNil(partial)
     let undo = try await service.undoAssistantEdit(preview)
     let result = try XCTUnwrap(undo)
 

@@ -3327,7 +3327,11 @@ already includes all your edits, you can review it without choosing.
 If a task changed unexpectedly on Mac, open its **More** menu and choose
 **Assistant Task Edits**. The latest recorded edit opens first. For changes
 across tasks, open **Settings → Assistant → Assistant Task Edits**. Expand
-a row to compare **Before** with **Assistant**.
+a row to compare **Before** with **Assistant**. When several fields can
+be restored, clear the checkboxes for changes you want to keep. The
+number on **Undo** counts the fields you’ll restore. A planned day and
+its times count as one field. A deferral, including its history, is a
+single action.
 
 For example, an assistant moved Wednesday’s work to Thursday and changed
 its priority. You then set a different priority. **Undo** can put the work

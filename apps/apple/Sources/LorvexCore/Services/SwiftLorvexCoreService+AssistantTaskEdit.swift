@@ -17,12 +17,18 @@ public struct AssistantTaskEdit: Equatable, Sendable {
   fileprivate let version: String
   public let listNames: [String: String]
 
-  public var canUndo: Bool {
-    !fields.isEmpty && !fields.allSatisfy(protected.contains)
-  }
+  public let isDeferral: Bool
+
+  public var restorable: Set<String> { Set(fields).subtracting(protected) }
+  public var canUndo: Bool { !restorable.isEmpty }
+  public var allowsSelection: Bool { !isDeferral && restorable.count > 1 }
 }
 
 extension LorvexSystemServicing {
+  public func undoAssistantEdit(_ reviewed: AssistantTaskEdit) async throws -> UndoAIChangeResult? {
+    try await undoAssistantEdit(reviewed, fields: nil)
+  }
+
   /// Keep this an on-demand, bounded read. Load notes and other previous
   /// values only for the one row a person opens.
   public func recentAssistantTaskEdits(taskID: String?) async throws -> [AIChangelogEntry] {
@@ -52,11 +58,21 @@ extension SwiftLorvexCoreService {
 
   /// Recheck the exact preview under the write lock. A field that was
   /// protected at review time must not silently become eligible later.
-  public func undoAssistantEdit(_ reviewed: AssistantTaskEdit) async throws -> UndoAIChangeResult? {
-    try withWrite { db, hlc, deviceId in
+  public func undoAssistantEdit(
+    _ reviewed: AssistantTaskEdit, fields: Set<String>?
+  ) async throws -> UndoAIChangeResult? {
+    let selection = fields ?? reviewed.restorable
+    guard !selection.isEmpty, selection.isSubset(of: reviewed.restorable),
+      !reviewed.isDeferral || selection == reviewed.restorable
+    else { return nil }
+    return try withWrite { db, hlc, deviceId in
       let change = try Self.recordedUpdate(db, changelogID: reviewed.id)
       guard reviewed.canUndo, try Self.preview(db, id: reviewed.id, change: change) == reviewed
       else { return nil }
+      if change.kind == .task {
+        return try self.undoTaskUpdate(
+          db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
+      }
       return try self.applyUndo(db, hlc: hlc, deviceId: deviceId, change: change)
     }
   }
@@ -123,14 +139,14 @@ extension SwiftLorvexCoreService {
         titles[dependency] = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: dependency))?.core.title
       }
       if before.dependsOn.contains(where: { titles[$0] == nil }) {
-        // The original dependency no longer exists. Do not promise an undo.
-        protected = Set(fields)
+        // An unavailable dependency need not prevent restoring unrelated fields.
+        protected.insert("depends_on")
       }
     }
     if row.lifecycle.archivedAt != nil { protected = Set(fields) }
     return AssistantTaskEdit(
       id: id, before: before, after: after, current: current, fields: fields,
       protected: protected, dependencyTitles: titles, version: row.core.version,
-      listNames: lists)
+      listNames: lists, isDeferral: change.kind == .taskDeferral)
   }
 }

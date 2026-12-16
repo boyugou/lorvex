@@ -32,15 +32,14 @@ extension AppStore {
     }
   }
 
-  func toggleChecklistItem(_ item: TaskChecklistItem) async {
-    await perform {
-      let task = try await core.toggleTaskChecklistItem(
-        itemID: item.id,
-        completed: item.completedAt == nil
-      )
-      replaceTask(task)
-      syncSelectedTaskChecklistDrafts()
-    }
+  @discardableResult
+  func toggleChecklistItem(_ item: TaskChecklistItem) async -> TaskChecklistItem? {
+    guard let task = await performCanonicalMutation({
+      try await core.toggleTaskChecklistItem(itemID: item.id, completed: item.completedAt == nil)
+    }) else { return nil }
+    replaceTask(task)
+    if selectedTaskID == task.id { syncSelectedTaskChecklistDrafts() }
+    return task.checklistItems.first { $0.id == item.id }
   }
 
   /// Editing binding for one checklist item's inline field.

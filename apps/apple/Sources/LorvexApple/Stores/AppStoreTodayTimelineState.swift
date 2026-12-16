@@ -171,6 +171,13 @@ extension AppStore {
     LorvexProductDayClock.nowMinutes(on: logicalTodayDateString, in: logicalTimeZone)
   }
 
+  func changeTodayStep(_ step: TaskChecklistItem) async -> TaskChecklistItem? {
+    let content = todayColumnContent
+    guard let task = content.featured?.task, content.workCue?.allowsStepChange(step, in: task) == true
+    else { return nil }
+    return await toggleChecklistItem(step)
+  }
+
   /// Recheck the live task and the calendar before acting on a displayed cue.
   /// Continue and conflict inspection select the task without toggling its state.
   func performTodayWorkAction(_ cue: TodayWorkCue, at now: Date = Date()) async {

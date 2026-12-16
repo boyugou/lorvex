@@ -1,6 +1,45 @@
 import XCTest
 
 final class StartedTaskChecklistTests: XCTestCase {
+  /// Like the other sample-day scenarios, start on a fresh simulator.
+  @MainActor
+  func testTodayChecksOnlyOneStepAndCanUndoWithoutOpeningDetails() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexPreviewNow", "20:00", "-lorvexPreviewDayState", "checklist",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let step = app.buttons["today.work.nextStep"]
+    let undo = app.buttons["today.work.undoStep"]
+    let resume = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.work.action.'")).firstMatch
+    XCTAssertTrue(step.waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertTrue(step.label.contains("Confirm session topics"))
+    XCTAssertEqual(step.value as? String, "0/2")
+    XCTAssertGreaterThanOrEqual(step.frame.height, 44)
+    XCTAssertLessThanOrEqual(step.frame.maxY, resume.frame.minY)
+    step.doubleTap()
+    XCTAssertTrue(undo.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(step.label.contains("Share the draft"))
+    XCTAssertEqual(step.value as? String, "1/2")
+    XCTAssertFalse(step.frame.intersects(undo.frame))
+    XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+    XCTAssertEqual(resume.label, "Continue")
+    let proof = XCTAttachment(screenshot: app.screenshot())
+    proof.name = "Today step"
+    proof.lifetime = .keepAlways
+    add(proof)
+    undo.tap()
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(step.label.contains("Confirm session topics"))
+    XCTAssertEqual(step.value as? String, "0/2")
+    resume.tap()
+    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
+    let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm session topics'")).firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    XCTAssertEqual(first.value as? String, "Not Completed")
+  }
+
   @MainActor
   func testAddCompleteAndReopenTheFirstStepOfAStartedTask() {
     continueAfterFailure = false

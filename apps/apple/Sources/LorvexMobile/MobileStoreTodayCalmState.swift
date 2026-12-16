@@ -91,6 +91,15 @@ extension MobileStore {
       nowMinutes: todayMinutes(at: tick), now: todayInstant(at: tick))
   }
 
+  func changeTodayStep(_ step: TaskChecklistItem) async -> TaskChecklistItem? {
+    let tick = now()
+    let page = calmToday(at: tick)
+    guard selectedTab == .today, routePath.isEmpty, !taskIsMutating(step.taskID),
+      let cue = todayWorkCue(for: page, at: tick), let task = cue.featuredItem(in: page)?.task,
+      cue.allowsStepChange(step, in: task) else { return nil }
+    return await toggleChecklistItem(step)
+  }
+
   func openTodayWork(_ cue: TodayWorkCue) async {
     let tick = now()
     guard selectedTab == .today, routePath.isEmpty, !taskIsMutating(cue.taskID),

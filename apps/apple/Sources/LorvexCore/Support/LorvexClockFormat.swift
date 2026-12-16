@@ -79,3 +79,17 @@ extension View {
     modifier(LorvexClockLocaleModifier())
   }
 }
+
+extension Binding where Value == Date {
+  /// For hour-and-minute pickers displayed in GMT. A plan holds wall-clock
+  /// minutes, so a DST change on the device must not shift the displayed time.
+  @MainActor
+  public static func lorvexClock(minutes: Int, onSet: @escaping @MainActor (Int) -> Void) -> Binding<Date> {
+    Binding(
+      get: { clockReferenceDate(minutes) },
+      set: { date in
+        let parts = Calendar.current.dateComponents(in: .gmt, from: date)
+        onSet((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
+      })
+  }
+}

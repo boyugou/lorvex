@@ -47,6 +47,32 @@ struct SuggestionDraftEditTests {
     #expect(try await app.loadTask(id: saved.id).checklistItems.map(\.text) == ["Print", "Share"])
   }
 
+  @Test func movingTimeSurvivesARevisionWithoutFreezingOtherFields() async throws {
+    let core = try SwiftLorvexCoreService.inMemory()
+    let token = try await core.proposeTaskForMcp(
+      draft: .init(title: "Outline", plannedDate: wed, plannedTime: 840..<865),
+      reason: "Workshop", reference: "outline")
+    let first = try #require(try await core.loadToday().suggestions.first)
+    let original = try #require(first.proposal)
+    var edit = SuggestionDraftEdit(version: first.id, original: original, value: original)
+    let block = try #require(original.draft.plannedTime)
+    edit.value.draft.plannedTime = LorvexTaskFieldChoices.time(block, movingStartTo: 900)
+    let receipt: String = try #require(token)
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(title: "Final outline", dueDate: fri, plannedDate: fri, plannedTime: 600..<625),
+      checklist: ["Proofread"], reminders: ["2038-01-08T13:50:00Z"],
+      reason: "Rescheduled", reference: "outline", replacing: receipt)
+    let latest = try #require(try await core.loadToday().suggestions.first)
+    let merged = try #require(edit.recovery(for: latest))
+    #expect(try await core.loadSearchIndexTasks().isEmpty)
+    #expect(merged.value.draft.plannedTime == 900..<925 && merged.value.draft.plannedDate == fri)
+    #expect(merged.value.draft.title == "Final outline" && merged.value.draft.dueDate == fri)
+    #expect(merged.value.checklist == ["Proofread"] && merged.value.reminders.count == 1)
+    _ = try await core.resolveTaskSuggestion(id: latest.id, decision: .edited(merged.value))
+    let task = try #require(try await core.loadAgendaTasks(on: "2038-01-08").first)
+    #expect(task.plannedTime == 900..<925 && task.plannedDate == fri)
+  }
+
   @Test func revisionsKeepTheReviewButInvalidateEveryOldButton() async throws {
     let app = try SwiftLorvexCoreService.inMemory()
     let token = try await app.proposeTaskForMcp(

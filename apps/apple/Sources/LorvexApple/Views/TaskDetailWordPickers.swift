@@ -70,7 +70,7 @@ struct TaskDetailDayPicker: View {
       TaskDetailMonthCalendar(selection: selection, today: today) { onSet(calendar.startOfDay(for: $0)) }
       if selection != nil, let time {
         Divider()
-        timeRow(time)
+        TaskPlanTimeRow(time: time.value, newTime: time.newTime, onChange: time.onChange)
       }
       if selection != nil {
         Button(
@@ -109,14 +109,17 @@ struct TaskDetailDayPicker: View {
         bundle: LorvexL10n.bundle)
     }
   }
+}
 
-  /// The time on the chosen day: its start and end, with a way to remove it,
-  /// or one button that adds a time. Moving the start keeps the length, the
-  /// way a calendar event moves; an end at or before the start is pushed to
-  /// fifteen minutes after it.
-  @ViewBuilder
-  private func timeRow(_ field: TimeField) -> some View {
-    if let value = field.value {
+/// A plan is a range of wall-clock minutes, independent of the date and deadline.
+/// Task details and pending suggestions use the same start, end and clear actions.
+struct TaskPlanTimeRow: View {
+  let time: Range<Int>?
+  let newTime: Range<Int>
+  let onChange: (Range<Int>?) -> Void
+
+  var body: some View {
+    if let value = time {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "clock")
           .foregroundStyle(.secondary)
@@ -127,7 +130,7 @@ struct TaskDetailDayPicker: View {
             localized: "task_detail.picker.start_time", defaultValue: "Start Time",
             table: "Localizable", bundle: LorvexL10n.bundle)
         ) { start in
-          field.onChange(LorvexTaskFieldChoices.time(value, movingStartTo: start))
+          onChange(LorvexTaskFieldChoices.time(value, movingStartTo: start))
         }
         Text(verbatim: "–").foregroundStyle(.secondary)
         clockField(
@@ -136,11 +139,11 @@ struct TaskDetailDayPicker: View {
             localized: "task_detail.picker.end_time", defaultValue: "End Time",
             table: "Localizable", bundle: LorvexL10n.bundle)
         ) { end in
-          field.onChange(LorvexTaskFieldChoices.time(value, settingEndTo: end))
+          onChange(LorvexTaskFieldChoices.time(value, settingEndTo: end))
         }
         Spacer(minLength: 0)
         Button {
-          field.onChange(nil)
+          onChange(nil)
         } label: {
           Image(systemName: "xmark.circle.fill")
             .foregroundStyle(.tertiary)
@@ -152,7 +155,7 @@ struct TaskDetailDayPicker: View {
       }
     } else {
       Button {
-        field.onChange(field.newTime)
+        onChange(newTime)
       } label: {
         Label(
           String(
@@ -171,26 +174,16 @@ struct TaskDetailDayPicker: View {
       bundle: LorvexL10n.bundle)
   }
 
-  /// An hour-and-minute field for `minutes` since midnight on the chosen day.
   private func clockField(
-    minutes: Int, label: String, onSet: @escaping (Int) -> Void
+    minutes: Int, label: String, onSet: @escaping @MainActor (Int) -> Void
   ) -> some View {
-    let day = calendar.startOfDay(for: selection ?? .now)
     // native-picker-editor: Clock entry inside the time-block editor.
-    return DatePicker(
-      label,
-      selection: Binding(
-        get: {
-          calendar.date(
-            bySettingHour: (minutes / 60) % 24, minute: minutes % 60, second: 0, of: day) ?? day
-        },
-        set: { date in
-          let parts = calendar.dateComponents([.hour, .minute], from: date)
-          onSet((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
-        }),
+    DatePicker(
+      label, selection: .lorvexClock(minutes: minutes, onSet: onSet),
       displayedComponents: .hourAndMinute
     )
     .datePickerStyle(.field)
+    .environment(\.timeZone, .gmt)
     .labelsHidden()
     .fixedSize()
     // Popover content does not inherit the scene root's clock locale.

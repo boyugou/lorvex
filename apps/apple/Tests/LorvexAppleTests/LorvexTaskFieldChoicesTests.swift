@@ -1,5 +1,6 @@
 import Foundation
 import LorvexCore
+import SwiftUI
 import Testing
 
 /// The values the task-detail pickers offer on macOS and iPhone
@@ -7,6 +8,17 @@ import Testing
 /// moves and ends, and the length and day choices.
 @Suite("Task field choices")
 struct LorvexTaskFieldChoicesTests {
+  @MainActor @Test func clockPickerKeepsWallMinutesThroughMidnight() {
+    var edited = -1
+    let clock = Binding<Date>.lorvexClock(minutes: 1440) { edited = $0 }
+    #expect(clock.wrappedValue == Date(timeIntervalSinceReferenceDate: 0))
+    clock.wrappedValue = clock.wrappedValue.addingTimeInterval(150 * 60)
+    #expect(edited == 150)
+    clock.wrappedValue = clock.wrappedValue.addingTimeInterval(86400)
+    #expect(edited == 0)
+    #expect(LorvexTaskFieldChoices.time(1380..<1410, settingEndTo: edited) == 1380..<1440)
+  }
+
   @Test("the length stepper buttons speak their sign and the spoken duration")
   func lengthStepButtonsSpeakTheirSignAndDuration() {
     let english = Locale(identifier: "en_US")

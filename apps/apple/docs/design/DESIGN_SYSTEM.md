@@ -21,6 +21,18 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Adjusting a suggestion before accepting
+
+Show the proposed day and clock range together. Keep the deadline, the first
+occurrence of a series and any absolute reminders independent. On Mac the two
+clock fields fit on one line. On a phone or tablet show the range first, then
+expand it in place for Start and End. Adding a time opens those fields directly.
+Moving Start keeps the duration. Clearing the day also clears the clock range
+and leaves the day picker available. Only accepting creates a task.
+
+Checked December 15, 2026 against Apple's [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers.md)
+and [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md).
+
 ### Reviewing suggestions on iPhone and iPad
 
 - Keep the proposed title and the assistant's reason together. Let the

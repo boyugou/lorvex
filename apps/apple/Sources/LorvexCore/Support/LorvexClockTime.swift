@@ -19,7 +19,7 @@ public func lorvexClockTimeLabel(_ hourMinute: String) -> String {
 /// Minutes on a clock have no date or zone. Keep both ends on the same
 /// UTC day so a range never encounters a daylight-saving transition and
 /// drawing a grid needs no string parsing for numeric times.
-private func clockReferenceDate(_ minutes: Int) -> Date {
+func clockReferenceDate(_ minutes: Int) -> Date {
   let wrapped = ((minutes % 1440) + 1440) % 1440
   return Date(timeIntervalSinceReferenceDate: Double(wrapped * 60))
 }

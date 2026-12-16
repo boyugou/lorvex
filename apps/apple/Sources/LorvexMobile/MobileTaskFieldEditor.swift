@@ -222,8 +222,6 @@ struct MobileTaskTimeRows: View {
   /// How long a new time runs: the task's estimate when it has one.
   let length: Int?
 
-  private var calendar: Calendar { .autoupdatingCurrent }
-
   var body: some View {
     if let value = time {
       clockPicker(MobileTaskFieldCopy.startTime, minutes: value.lowerBound) { start in
@@ -255,23 +253,13 @@ struct MobileTaskTimeRows: View {
 
   /// An hour-and-minute picker for `minutes` since midnight on ``day``.
   private func clockPicker(
-    _ title: String, minutes: Int, onSet: @escaping (Int) -> Void
+    _ title: String, minutes: Int, onSet: @escaping @MainActor (Int) -> Void
   ) -> some View {
-    let midnight = calendar.startOfDay(for: day)
     // native-picker-editor: Minute-precision clock inside the time-block editor.
-    return DatePicker(
-      title,
-      selection: Binding(
-        get: {
-          calendar.date(
-            bySettingHour: (minutes / 60) % 24, minute: minutes % 60, second: 0, of: midnight)
-            ?? midnight
-        },
-        set: { date in
-          let parts = calendar.dateComponents([.hour, .minute], from: date)
-          onSet((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
-        }),
+    DatePicker(
+      title, selection: .lorvexClock(minutes: minutes, onSet: onSet),
       displayedComponents: .hourAndMinute)
+      .environment(\.timeZone, .gmt)
   }
 }
 

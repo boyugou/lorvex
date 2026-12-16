@@ -17,9 +17,20 @@ struct TaskSuggestionEditor: View {
       Grid(alignment: .leading, horizontalSpacing: LorvexDesign.Spacing.m, verticalSpacing: LorvexDesign.Spacing.xs) {
         GridRow {
           Text(Copy.addWhen).foregroundStyle(.secondary)
-          ViewThatFits(in: .horizontal) {
-            HStack(spacing: LorvexDesign.Spacing.s) { plan }.fixedSize()
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) { plan }
+          dateField(Copy.addWhen, $proposal.draft.plannedDate, isPlan: true)
+        }
+        if let day = proposal.draft.plannedDate {
+          GridRow {
+            Text(String(localized: "date_chip.time", defaultValue: "Time", table: "Localizable",
+                        bundle: LorvexL10n.bundle)).foregroundStyle(.secondary)
+            TaskPlanTimeRow(
+              time: proposal.draft.plannedTime,
+              newTime: LorvexTaskFieldChoices.newTime(
+                length: proposal.draft.estimatedMinutes, plannedDay: day, timeZone: zone)
+            ) { time in
+              if proposal.draft.plannedDate != nil { proposal.draft.plannedTime = time }
+            }
+            .fixedSize()
           }
         }
         GridRow {
@@ -119,15 +130,6 @@ struct TaskSuggestionEditor: View {
     .background(LorvexDesign.Palette.insetFill, in: Capsule())
     .contentShape(Capsule())
     .help(text)
-  }
-
-  @ViewBuilder private var plan: some View {
-    dateField(Copy.addWhen, $proposal.draft.plannedDate, isPlan: true)
-    if let time = proposal.draft.plannedTime {
-      removable(TodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound)) {
-        proposal.draft.plannedTime = nil
-      }
-    }
   }
 
   @ViewBuilder private var extras: some View {

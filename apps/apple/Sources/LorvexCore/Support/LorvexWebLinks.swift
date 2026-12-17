@@ -12,4 +12,9 @@ public enum LorvexWebLinks {
 
   /// The user-facing support and feedback/contact page.
   public static let supportURL = "https://lorvex.app/support/"
+
+  /// Use the interface language even when the default browser uses another one.
+  public static func assistantGuide(language: AppLanguage = .running) -> String {
+    "\(websiteURL)\(language.resolved.rawValue)/mcp/"
+  }
 }

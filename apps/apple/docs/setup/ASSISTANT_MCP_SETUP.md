@@ -1,5 +1,7 @@
 # Connecting Your AI Assistant to Lorvex
 
+[Start with the illustrated Mac setup guide](https://lorvex.app/mcp/#local)
+
 Lorvex uses [MCP (Model Context Protocol)](https://modelcontextprotocol.io) over **stdio** to connect with AI assistants. Your assistant launches the Lorvex MCP host locally — no daemon, no network port.
 
 On Mac, **Settings → Assistant** prepares a full-access prompt for a
@@ -19,7 +21,7 @@ replace the old launch settings with the current setup prompt.
 Only use clients you trust. A client may send what it reads to an external service.
 
 For phone control, SSH over Tailscale and OpenAI Secure MCP Tunnel,
-see [Use Lorvex from another device](REMOTE_MCP.md).
+see [the illustrated setup guide](https://lorvex.app/mcp/).
 
 ## Quickest Setup
 

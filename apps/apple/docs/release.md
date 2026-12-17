@@ -517,7 +517,7 @@ Check these at the start of a maintenance session. Dates are absolute.
 
 - **TestFlight builds expire 90 days after upload.** Apple lists March 16,
   2027 as the expiration date for the iOS and Mac
-  [build 244](../../../docs/releases/1.0.7-244.md). Allow two weeks
+  [build 245](../../../docs/releases/1.0.7-245.md). Allow two weeks
   for distribution and Beta App Review by uploading a fresh build by
   March 2 if testers still use TestFlight.
 - **Signing material.** The Apple Distribution and Mac installer certificates,

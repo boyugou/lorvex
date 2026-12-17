@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://lorvex.app/en/mcp/">
+<title>Lorvex · MCP setup</title>
+</head>
+<body>
+<script>
+(function () {
+      var LANGS = ['en', 'zh-Hans', 'zh-Hant', 'es', 'ar', 'he', 'hi', 'ur', 'mr', 'te', 'ta', 'pt-BR', 'fr', 'ja', 'ru', 'de', 'el', 'ko', 'id', 'tr', 'vi', 'th', 'it', 'pl', 'nl', 'bn', 'fa', 'ro', 'uk', 'ms'];
+      function matchLanguage(tag) {
+        try {
+          var locale = new Intl.Locale(String(tag).replace(/_/g, '-'));
+          if (locale.language === 'zh') {
+            return locale.maximize().script === 'Hant' ? 'zh-Hant' : 'zh-Hans';
+          }
+          if (locale.language === 'pt') return 'pt-BR';
+          if (LANGS.includes(locale.language)) return locale.language;
+        } catch (e) { /* Ignore an invalid preference and try the next one. */ }
+      }
+
+      function bestMatch() {
+        try {
+          var saved = matchLanguage(localStorage.getItem('lorvex-lang'));
+          if (saved) return saved;
+        } catch (e) {}
+        for (var tag of navigator.languages || [navigator.language]) {
+          var match = matchLanguage(tag);
+          if (match) return match;
+        }
+        return 'en';
+      }
+
+  location.replace('/' + bestMatch() + '/mcp/' + location.hash);
+})();
+</script>
+
+<a href="/en/mcp/" lang="en" dir="ltr">English</a>
+
+<a href="/zh-Hans/mcp/" lang="zh-Hans" dir="ltr">简体中文</a>
+
+<a href="/zh-Hant/mcp/" lang="zh-Hant" dir="ltr">繁體中文</a>
+
+<a href="/es/mcp/" lang="es" dir="ltr">Español</a>
+
+<a href="/ar/mcp/" lang="ar" dir="rtl">العربية</a>
+
+<a href="/he/mcp/" lang="he" dir="rtl">עברית</a>
+
+<a href="/hi/mcp/" lang="hi" dir="ltr">हिन्दी</a>
+
+<a href="/ur/mcp/" lang="ur" dir="rtl">اردو</a>
+
+<a href="/mr/mcp/" lang="mr" dir="ltr">मराठी</a>
+
+<a href="/te/mcp/" lang="te" dir="ltr">తెలుగు</a>
+
+<a href="/ta/mcp/" lang="ta" dir="ltr">தமிழ்</a>
+
+<a href="/pt-BR/mcp/" lang="pt-BR" dir="ltr">Português (Brasil)</a>
+
+<a href="/fr/mcp/" lang="fr" dir="ltr">Français</a>
+
+<a href="/ja/mcp/" lang="ja" dir="ltr">日本語</a>
+
+<a href="/ru/mcp/" lang="ru" dir="ltr">Русский</a>
+
+<a href="/de/mcp/" lang="de" dir="ltr">Deutsch</a>
+
+<a href="/el/mcp/" lang="el" dir="ltr">Ελληνικά</a>
+
+<a href="/ko/mcp/" lang="ko" dir="ltr">한국어</a>
+
+<a href="/id/mcp/" lang="id" dir="ltr">Bahasa Indonesia</a>
+
+<a href="/tr/mcp/" lang="tr" dir="ltr">Türkçe</a>
+
+<a href="/vi/mcp/" lang="vi" dir="ltr">Tiếng Việt</a>
+
+<a href="/th/mcp/" lang="th" dir="ltr">ไทย</a>
+
+<a href="/it/mcp/" lang="it" dir="ltr">Italiano</a>
+
+<a href="/pl/mcp/" lang="pl" dir="ltr">Polski</a>
+
+<a href="/nl/mcp/" lang="nl" dir="ltr">Nederlands</a>
+
+<a href="/bn/mcp/" lang="bn" dir="ltr">বাংলা</a>
+
+<a href="/fa/mcp/" lang="fa" dir="rtl">فارسی</a>
+
+<a href="/ro/mcp/" lang="ro" dir="ltr">Română</a>
+
+<a href="/uk/mcp/" lang="uk" dir="ltr">Українська</a>
+
+<a href="/ms/mcp/" lang="ms" dir="ltr">Bahasa Melayu</a>
+
+</body>
+</html>

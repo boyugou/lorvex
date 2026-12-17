@@ -8,7 +8,13 @@ import SwiftUI
 struct SettingsRemoteAccessSection: View {
   let report: CloudSyncStatusReport
   let queue: SyncStatusSnapshot?
-  @State private var useSSH = false
+  @State private var useSSH: Bool = {
+    #if DEBUG
+      LorvexUIPreview.isActive && CommandLine.arguments.contains("-uiPreviewRemoteSSH")
+    #else
+      false
+    #endif
+  }()
   @State private var alias = ""
   @State private var tunnelID = ""
   @State private var openForSync = false
@@ -26,7 +32,7 @@ struct SettingsRemoteAccessSection: View {
   }
 
   private var guide: String {
-    "https://github.com/boyugou/lorvex/blob/main/apps/apple/docs/setup/REMOTE_MCP.md"
+    LorvexWebLinks.assistantGuide()
   }
 
   var body: some View {
@@ -49,7 +55,8 @@ struct SettingsRemoteAccessSection: View {
   }
 
   @ViewBuilder private var remoteOptions: some View {
-    if let url = URL(string: guide), let phone = URL(string: guide + "#phone") {
+    let section = useSSH ? "#ssh-over-a-private-network" : "#openai-secure-mcp-tunnel"
+    if let url = URL(string: guide + section), let phone = URL(string: guide + "#phone") {
       LabeledContent {
         Link(String(localized: "settings.mcp.remote_guide", defaultValue: "Setup Guide",
           table: "Localizable", bundle: LorvexL10n.bundle), destination: url)

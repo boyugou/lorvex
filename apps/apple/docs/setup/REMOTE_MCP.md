@@ -1,5 +1,7 @@
 # Use Lorvex from another device
 
+**[Open the illustrated setup guide on lorvex.app](https://lorvex.app/mcp/)** · [Phone](https://lorvex.app/mcp/#phone) · [OpenAI Tunnel](https://lorvex.app/mcp/#openai-secure-mcp-tunnel) · [SSH](https://lorvex.app/mcp/#ssh-over-a-private-network)
+
 First [connect locally](ASSISTANT_MCP_SETUP.md#verification) and verify a read.
 On your Mac, open **Lorvex → Settings → Assistant → Remote Access**.
 
@@ -23,6 +25,8 @@ if you move the app or change the switch. An existing client session will not
 relaunch Lorvex if you quit it mid-session.
 
 ## Phone
+
+[Follow the illustrated phone instructions on lorvex.app](https://lorvex.app/mcp/#phone)
 
 Leave your assistant connected to Lorvex on the Mac. Enable
 [ChatGPT remote connections](https://learn.chatgpt.com/docs/remote-connections)

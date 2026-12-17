@@ -56,7 +56,7 @@ Requires a Mac with Apple silicon and macOS {minimum_macos} or later. The app is
 
 - **Sync:** this build syncs through your iCloud account with Lorvex on your iPhone, iPad, and other Macs.
 - **Updates:** this build does not update itself. New builds are posted on this releases page.
-- **AI assistant:** connect Claude or another MCP client from **Settings → Assistant**; see the [MCP setup guide](https://github.com/boyugou/lorvex/blob/main/apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md).
+- **AI assistant:** connect Claude or another MCP client from **Settings → Assistant**; see the [illustrated MCP setup guide](https://lorvex.app/mcp/).
 
 ## Verify the download
 

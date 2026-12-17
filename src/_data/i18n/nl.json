@@ -283,7 +283,7 @@
         "tab_app": "App",
         "tab_site": "Site",
         "jump": "Ga naar",
-        "v1_0_7_summary": "Op de Mac zie je bij het zoeken in de agenda de bijpassende passage uit de notities van een afspraak. Als je een taak deelt, kies je zelf of je de notities van je assistent meestuurt.",
+        "v1_0_7_summary": "Stel op je Mac externe toegang voor je assistent in via OpenAI Tunnel of SSH. Vraag of er nog wijzigingen met iCloud moeten worden gesynchroniseerd.",
         "v1_0_6_summary": "Open een webadres uit de notities van een taak, zie geplande taken eerst in elke lijst, en op de Mac blijven voltooide taken even op hun plek in Vandaag.",
         "v1_0_5_summary": "Op de Mac kun je taken die je assistent voorstelt controleren en bewerken voordat je ze toevoegt, ook als ze elke week terugkeren.",
         "v1_0_4_summary": "Titels van afspraken zijn beter leesbaar in de weekweergave op iPhone, en de navigatieknoppen in de agenda blijven op hun plek op Mac.",

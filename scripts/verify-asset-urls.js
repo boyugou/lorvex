@@ -24,6 +24,26 @@ function checkPage(filename, page) {
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"\s*\/>/g)];
   assert.deepEqual(links.map(match => match[1]), [publishedUrl(styles.filename(page))], filename);
   assert.ok(html.includes(`src="${switcher}"`), filename);
+  if (page === 'mcp') {
+    const code = filename.split('/')[0];
+    const guide = require('../src/_data/mcp.json')[code];
+    assert.ok(guide && html.includes(guide.lead), filename);
+    for (const key of Object.keys(require('../src/_data/mcp.json').en)) {
+      if (key !== 'check') assert.ok(guide[key], filename + ' missing ' + key);
+    }
+    assert.ok(html.includes(publishedUrl('mcp.js')), filename);
+    const language = code.startsWith('zh-') ? code : 'en';
+    for (const mode of ['tunnel', 'ssh']) {
+      for (const theme of ['light', 'dark']) {
+        assert.ok(html.includes(publishedUrl('mcp/' + language + '-' + mode + '-' + theme + '.png')), filename);
+      }
+    }
+    for (const id of ['local', 'phone', 'openai-secure-mcp-tunnel', 'ssh-over-a-private-network']) {
+      assert.ok(html.includes('href="#' + id + '" data-choice'), filename);
+      assert.ok(html.includes('id="' + id + '" data-route'), filename);
+    }
+    assert.equal(html.match(/get_sync_status/g)?.length, 4, filename);
+  }
   if (page === 'download') {
     for (const expected of [
       'src="' + publishedUrl('download.js') + '"',

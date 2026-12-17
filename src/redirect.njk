@@ -28,30 +28,7 @@ eleventyExcludeFromCollections: true
   </div>
   <script>
     (function () {
-      var LANGS = [{% for lang in languages %}'{{ lang.code }}'{{ ", " if not loop.last }}{% endfor %}];
-      function matchLanguage(tag) {
-        try {
-          var locale = new Intl.Locale(String(tag).replace(/_/g, '-'));
-          if (locale.language === 'zh') {
-            return locale.maximize().script === 'Hant' ? 'zh-Hant' : 'zh-Hans';
-          }
-          if (locale.language === 'pt') return 'pt-BR';
-          if (LANGS.includes(locale.language)) return locale.language;
-        } catch (e) { /* Ignore an invalid preference and try the next one. */ }
-      }
-
-      function bestMatch() {
-        try {
-          var saved = matchLanguage(localStorage.getItem('lorvex-lang'));
-          if (saved) return saved;
-        } catch (e) {}
-        for (var tag of navigator.languages || [navigator.language]) {
-          var match = matchLanguage(tag);
-          if (match) return match;
-        }
-        return 'en';
-      }
-
+      {% include "match-language.njk" %}
       var lang = bestMatch();
       try { localStorage.setItem('lorvex-lang', lang); } catch (e) {}
       location.replace('/' + lang + '/');

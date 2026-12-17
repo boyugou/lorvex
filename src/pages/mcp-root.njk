@@ -1,0 +1,26 @@
+---
+permalink: mcp/index.html
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://lorvex.app/en/mcp/">
+<title>Lorvex · MCP setup</title>
+</head>
+<body>
+<script>
+(function () {
+{% include "match-language.njk" %}
+  location.replace('/' + bestMatch() + '/mcp/' + location.hash);
+})();
+</script>
+{% for language in languages %}
+<a href="/{{ language.code }}/mcp/" lang="{{ language.code }}" dir="{{ language.dir }}">{{ language.name }}</a>
+{% endfor %}
+</body>
+</html>

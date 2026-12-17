@@ -25,6 +25,7 @@ pageId: changelog
         <h2 class="cl-title">{{ "download.direct_name" | t(lang.code) }}</h2>
         <p>{{ ("changelog.v" ~ (release.version | replace(".", "_")) ~ "_summary") | t(lang.code) }}</p>
         <div class="actions">
+          {% if release.version == "1.0.7" %}<a class="btn" href="/{{ lang.code }}/mcp/#openai-secure-mcp-tunnel">MCP · {{ guide[lang.code].guide }}</a>{% endif %}
           <a class="btn" href="{{ release.url }}">{{ "download.direct_notes_btn" | t(lang.code) }}</a>
         </div>
       </article>

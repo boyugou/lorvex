@@ -10,6 +10,7 @@ const pageStyles = {
   download: ['cards'],
   changelog: ['changelog'],
   support: ['cards', 'links'],
+  mcp: ['mcp'],
   privacy: [],
   not_found: [],
 };

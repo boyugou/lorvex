@@ -1,0 +1,137 @@
+---
+pagination:
+  data: languages
+  size: 1
+  alias: lang
+permalink: "{{ lang.code }}/mcp/index.html"
+pageId: mcp
+---
+{% extends "base.njk" %}
+{% set g = guide[lang.code] %}
+{% set tips = mcpHelp[lang.code] %}
+{% set c = mcp[lang.code] %}
+{% set metaTitle = g.title ~ " · MCP · Lorvex" %}
+{% set metaDescription = c.lead %}
+{% set hreflangSuffix = "mcp/" %}
+{% set locale = lang.code if lang.code in ["zh-Hans","zh-Hant"] else "en" %}
+{% set ids = ["local","phone","openai-secure-mcp-tunnel","ssh-over-a-private-network"] %}
+{% set titles = [c.onMac,c.fromPhone,c.cloud,c.computer] %}
+{% set labels = ["MCP · stdio","ChatGPT / Claude Code","OpenAI Tunnel","SSH · Tailscale"] %}
+{% set paths = ["M3 4h18v13H3z M8 21h8 M12 17v4","M7 2h10q1 0 1 1v18q0 1-1 1H7q-1 0-1-1V3q0-1 1-1 M11 19h2","M7 19a5 5 0 0 1-1-10 6.5 6.5 0 0 1 12.6 1A4.5 4.5 0 0 1 17 19z","M4 16V5h16v11 M1 19h22 M9 9l-2 2 2 2 M14 9l2 2-2 2"] %}
+{% macro icon(i) %}
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="{{ paths[i] }}"/></svg>
+{% endmacro %}
+{% macro snippet(text) %}
+<div class="mcp-snippet"><code dir="auto">{{ text | escape }}</code><button type="button" data-copy="{{ g.copy }}" data-copied="{{ g.copied }}" hidden aria-live="polite">{{ g.copy }}</button></div>
+{% endmacro %}
+{% block content %}
+<div class="mcp">
+  <header>
+    <a class="mcp-version" href="/{{ lang.code }}/download/">MCP &nbsp; / &nbsp; Mac · 1.0.7 (245)+ ↗</a>
+    <h1>{{ g.title }}</h1>
+    <p>{{ c.lead }}</p>
+  </header>
+  <nav class="mcp-choices" aria-label="{{ g.guide }}">
+    {% for id in ids %}{% set i = loop.index0 %}
+    <a href="#{{ id }}" data-choice>{{ icon(i) }}<span>{{ titles[i] }}<small dir="ltr">{{ labels[i] }}</small></span></a>
+    {% endfor %}
+  </nav>
+  {% for id in ids %}
+  {% set i = loop.index0 %}
+  {% set mode = "ssh" if i == 3 else "tunnel" %}
+  {% set shot = "mcp/" ~ locale ~ "-" ~ mode %}
+  {% set focus = [g.prompt, g.phone, g.tunnel, g.host][i] %}
+  <article id="{{ id }}" data-route tabindex="-1" aria-label="{{ titles[i] }}">
+    <figure>
+      <div class="mcp-flow" dir="ltr">
+        {{ icon(i) }} <i></i> <b>{{ ["MCP", "Mac", "OpenAI Tunnel", "SSH"][i] }}</b> <i></i>
+        <img src="{{ 'icon-192.png' | assetUrl }}" width="30" height="30" alt="Lorvex">
+      </div>
+      <a class="mcp-shot" href="{{ (shot ~ '-light.png') | assetUrl }}" target="_blank" rel="noopener">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="{{ (shot ~ '-dark.png') | assetUrl }}">
+          <img width="{{ 1720 if locale == 'zh-Hans' and mode == 'tunnel' else 1722 }}" height="1282" src="{{ (shot ~ '-light.png') | assetUrl }}" alt="Lorvex · {{ g.settings }} → {{ g.assistant }} → {{ focus }}">
+        </picture>
+        <span aria-hidden="true"></span>
+      </a>
+      <figcaption>Mac · {{ g.settings }} → {{ g.assistant }} → <strong>{{ focus }}</strong> ↗</figcaption>
+    </figure>
+    <div>
+      <h2>{{ [g.local, g.phone, "OpenAI Secure MCP Tunnel", "SSH · Tailscale"][i] }}</h2>
+      {% if tips %}<p class="mcp-intro">{{ tips.intro[i] }}</p>{% endif %}
+      <p class="mcp-warning">{{ g.blurb if i == 0 else g.warning }}</p>
+      {% if tips %}<p class="mcp-warning">{{ tips.before }}</p>{% endif %}
+      <ol class="mcp-steps">
+        {% if i == 0 %}
+        <li><h3>Lorvex → {{ g.settings }} → {{ g.assistant }}</h3>
+          <p>{{ g.prompt }} → {{ g.copy }}</p>
+        </li>
+        <li><h3>Claude Code · Codex · MCP</h3><p>{{ c.local }}</p>
+          <details><summary>{{ tips.alternate or g.advanced }} · {{ g.config }}</summary>
+            <p>Lorvex → {{ g.settings }} → {{ g.assistant }} → {{ g.advanced }} → {{ g.config }}</p>
+            {% if tips %}<p>{{ tips.merge }}</p><p>{{ tips.how }}</p>{% endif %}
+            <p>Codex · <code dir="ltr">~/.codex/config.toml</code></p>
+            <pre dir="ltr">[mcp_servers.lorvex]
+command = "/Applications/Lorvex.app/Contents/Helpers/LorvexMCPHost.app/Contents/MacOS/LorvexMCPHost"</pre>
+            <a href="https://github.com/boyugou/lorvex/blob/main/apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#manual-setup">Claude Desktop · JSON ↗</a>
+          </details>
+        </li>
+        {% elif i == 1 %}
+        <li><h3><a href="#local" data-choice>{{ g.local }} ↗</a></h3><p>{{ c.local }}</p></li>
+        <li><h3><a href="https://learn.chatgpt.com/docs/remote-connections">ChatGPT ↗</a></h3>
+          <p dir="ltr">Settings → Connections → Control this Mac or PC → Set up</p>
+          <p>{{ c.phone }}</p>
+          <a href="https://code.claude.com/docs/en/remote-control">Claude Code · <code>/remote-control</code> ↗</a>
+        </li>
+        {% elif i == 2 %}
+        <li><h3><a href="https://platform.openai.com/settings/organization/tunnels">OpenAI Platform → Tunnels ↗</a></h3>
+          <p>{{ c.create }}</p><a href="https://developers.openai.com/api/docs/guides/secure-mcp-tunnels">Tunnels · Read + Manage ↗</a>
+        </li>
+        <li><h3>Mac · Terminal</h3><p>{{ c.install }}</p>
+          {{ snippet("brew install openai/tools/tunnel-client") }}
+          <p dir="ltr"><code>CONTROL_PLANE_API_KEY</code><br>Tunnels · Read + Use</p>
+        </li>
+        <li><h3>Lorvex → {{ g.settings }} → {{ g.assistant }} → {{ g.remote }}</h3>
+          <p>OpenAI Tunnel → {{ g.tunnel }} → {{ g.commands }}</p><p>{{ c.tunnel }}</p>
+          {% if tips %}<p>{{ tips.runtime }}</p>{% endif %}
+          <details><summary>{{ tips.restart or g.check }} · <code>lorvex</code></summary>
+            {{ snippet("tunnel-client doctor --profile lorvex --explain &&\ntunnel-client run --profile lorvex") }}
+          </details>
+        </li>
+        <li><h3><a href="https://chatgpt.com/plugins">ChatGPT → Plugins ↗</a></h3>
+          <p dir="ltr">+ → Add custom MCP server → Connection → Tunnel → Create as a plugin</p><p>{{ c.plugin }}</p>
+        </li>
+        {% else %}
+        <li><h3><a href="https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac">Mac · Remote Login ↗</a></h3>
+          <p>{{ c.sshHost }}</p>{% if tips %}<p>{{ tips.force }}</p>{% endif %}<a href="https://github.com/boyugou/lorvex/blob/main/apps/apple/docs/setup/REMOTE_MCP.md#ssh-over-a-private-network">OpenSSH · <code>restrict,command=…</code> ↗</a>
+        </li>
+        <li><h3>{{ c.computer }} · <code dir="ltr">~/.ssh/config</code></h3><p>{{ c.alias }}</p>
+          <pre dir="ltr">Host lorvex-mac
+  HostName &lt;private-host&gt;
+  User &lt;mac-user&gt;
+  IdentityFile ~/.ssh/lorvex
+  IdentitiesOnly yes</pre>
+        </li>
+        <li><h3>Lorvex → {{ g.settings }} → {{ g.assistant }} → {{ g.remote }}</h3>
+          <p>SSH · Tailscale → {{ g.host }} <code>lorvex-mac</code> → {{ g.check }} → {{ g.commands }}</p>
+        </li>
+        <li><h3>{{ c.computer }} · {{ g.check }} → {{ g.config }}</h3><p>{{ c.test }}</p></li>
+        {% endif %}
+        <li><h3>{{ g.check }}</h3><p>{{ c.ask }}</p>
+          {{ snippet(c.check or mcp.en.check) }}
+          <p class="mcp-expected">{{ c.expected }}</p>
+        </li>
+      </ol>
+      {% if tips %}
+      <p>{{ tips.done }}</p>
+      <details><summary>{{ tips.help }}</summary><p>{{ tips.fix[i] }}</p></details>
+      {% endif %}
+      <details><summary>{{ c.disconnect }}</summary>
+        <p>{% if i == 2 %}<kbd>Control + C</kbd> · {% endif %}{{ c.stop }}</p>
+      </details>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ 'mcp.js' | assetUrl }}"></script>{% endblock %}

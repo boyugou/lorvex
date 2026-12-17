@@ -1,0 +1,71 @@
+{
+  "en": {
+    "before": "Start with Lorvex installed on the Mac. Your assistant may send the data it reads to its provider. Set tool approvals in the assistant before connecting.",
+    "intro": [
+      "Use this when your assistant runs on the same Mac. It starts Lorvex’s helper directly.",
+      "Keep using the assistant running on your Mac. Pair the phone with that assistant. No tunnel or API credentials are needed.",
+      "Use this when ChatGPT itself needs to call Lorvex. Your Mac makes the outbound connection. No public domain or port forwarding is needed.",
+      "Use this when your assistant runs on a second computer that can reach the Mac privately."
+    ],
+    "help": "If the check fails",
+    "fix": [
+      "Restart the client and open a new chat. If the tools are missing, copy the current configuration again, check the app path and remove duplicate Lorvex entries.",
+      "Make sure the paired Mac is online and awake. On the phone, select the Mac session with Lorvex connected. If the tools work but tasks don’t appear, check iCloud sync on both devices.",
+      "If the tunnel is missing, check that your workspace allows custom MCP servers, is linked to the tunnel and has Use permission. If the client stopped, set the runtime key again and run the two restart commands above. Avoid overwriting an existing profile.",
+      "Check the host fingerprint, dedicated key and app path. The Mac owner must be signed in. Shell startup messages on standard output can break the connection."
+    ],
+    "restart": "Restart an existing profile",
+    "runtime": "Use a restricted runtime key with just Read and Use. The first run creates the lorvex profile and starts the tunnel after the checks pass.",
+    "force": "For an unattended assistant, limit the key to the Lorvex helper with a forced command. A normal SSH key can grant shell access beyond Lorvex.",
+    "alternate": "Manual setup",
+    "merge": "Merge just the Lorvex entry into your client’s existing MCP settings. Keep other servers and approval rules. Use the app’s current executable path.",
+    "how": "Example for an installation in /Applications",
+    "done": "You can now ask what’s on your schedule today. Confirm that the selected connection is Lorvex before sharing private information."
+  },
+  "zh-Hans": {
+    "before": "先在 Mac 上安装 Lorvex。助手可能把读取的内容发送给服务商，连接前请在助手端设置哪些操作需要确认。",
+    "intro": [
+      "如果助手就在这台 Mac 上运行，选这项。它会直接启动 Lorvex 自带的工具。",
+      "让手机接管 Mac 上已有的助手会话。只需与助手配对，无需创建隧道或申请密钥。",
+      "让云端的 ChatGPT 直接调用 Lorvex。Mac 主动向外连接，无需域名，也不用开放公网端口。",
+      "助手运行在另一台电脑上，而且它可以通过私有网络访问这台 Mac 时，选这项。"
+    ],
+    "help": "测试失败怎么办？",
+    "fix": [
+      "重启助手并新建对话。如果还是找不到工具，重新复制当前配置，核对应用路径，并排除重复的 Lorvex 条目。",
+      "确认 Mac 在线且未休眠。手机上要选已经连到 Lorvex 的 Mac 会话。如果工具能用但手机上没出现任务，请分别检查两台设备的 iCloud 同步。",
+      "看不到隧道时，先确认工作区允许添加自定义 MCP 服务器，再核对工作区关联和 Use 权限。如果进程已退出，重新设置运行密钥，用上面的两条命令重启。不要直接覆盖已有配置。",
+      "核对主机指纹、专用密钥和应用路径。Mac 上的用户需要保持登录。终端启动时向标准输出打印的欢迎语也可能干扰连接。"
+    ],
+    "restart": "下次如何重新启动隧道？",
+    "runtime": "运行时只给密钥 Read 和 Use 两项隧道权限。首次执行命令会创建名为 lorvex 的配置，检查通过后自动启动隧道。",
+    "force": "无人值守的助手应使用强制命令，把密钥限制在 Lorvex 辅助程序上。普通 SSH 密钥可能让助手操作整台电脑。",
+    "alternate": "手动配置",
+    "merge": "在助手已有的 MCP 配置里只加入 Lorvex 一项，保留其他服务和审批设置。程序路径以 Mac 设置页复制的内容为准。",
+    "how": "以下示例适用于安装在 /Applications 的版本",
+    "done": "连通后，可以试着问「今天的日程里，哪段时间适合安排半小时阅读？」分享私人内容前，先确认助手选中了正确的连接。"
+  },
+  "zh-Hant": {
+    "before": "請先在 Mac 上安裝 Lorvex。助理可能將讀到的內容傳送給服務供應商，連線前請在助理端設定哪些操作需要確認。",
+    "intro": [
+      "助理就在這部 Mac 上執行時，選這項。它會直接啟動 Lorvex 隨附的工具。",
+      "從手機操作 Mac 上現有的助理工作階段。只需與助理配對，無須建立通道或申請密鑰。",
+      "讓雲端的 ChatGPT 直接呼叫 Lorvex。Mac 主動對外連線，無須網域，也不用開放公用連接埠。",
+      "助理在另一部電腦上執行，而且能透過私人網路連到這部 Mac 時，選這項。"
+    ],
+    "help": "測試失敗怎麼辦？",
+    "fix": [
+      "重新啟動助理並開啟新對話。若仍找不到工具，請重新拷貝設定、確認程式路徑並移除重複項目。",
+      "確認 Mac 在線且未睡眠。在手機上選擇已連接 Lorvex 的工作階段。若工具可用但手機上沒有任務，請確認兩部裝置的 iCloud 同步。",
+      "找不到通道時，請確認工作區允許自訂 MCP 伺服器，再核對工作區的關聯和 Use 權限。若程式已結束，重新設定執行密鑰並用上面的指令重新啟動。請勿覆蓋現有設定。",
+      "確認主機指紋、專用金鑰和程式路徑。Mac 使用者須保持登入。終端機啟動時寫入標準輸出的歡迎訊息可能干擾連線。"
+    ],
+    "restart": "下次如何重新啟動通道？",
+    "runtime": "執行時只給密鑰 Read 和 Use 兩項通道權限。首次執行會建立名為 lorvex 的設定，通過檢查後自動啟動通道。",
+    "force": "無人看管的助理應使用強制指令，將金鑰限制在 Lorvex 輔助程式。一般 SSH 金鑰可能讓助理操作整部電腦。",
+    "alternate": "手動設定",
+    "merge": "在助理現有的 MCP 設定中只加入 Lorvex，保留其他服務和核准設定。程式路徑以 Mac 設定頁拷貝的內容為準。",
+    "how": "以下範例適用於安裝在 /Applications 的版本",
+    "done": "連線後，可以試著問「今天的行程裡，哪段時間適合安排半小時閱讀？」分享私人內容前，請先確認助理選取了正確的連線。"
+  }
+}

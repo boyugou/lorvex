@@ -107,6 +107,7 @@
       {% else %}
       <a href="/{{ lang.code }}/">{{ "common.nav_home" | t(lang.code) }}</a>
       {% endif %}
+      <a href="/{{ lang.code }}/mcp/"{% if pageId == "mcp" %} class="current" aria-current="page"{% endif %}>MCP</a>
       {% if pageId == 'vision' %}
       <a href="/{{ lang.code }}/vision/" class="current" aria-current="page">{{ "common.nav_vision" | t(lang.code) }}</a>
       {% else %}
@@ -141,6 +142,7 @@
           <a href="/{{ lang.code }}/trust/">{{ "common.nav_trust" | t(lang.code) }}</a>
           <a href="/{{ lang.code }}/download/">{{ "common.nav_download" | t(lang.code) }}</a>
           <a href="/{{ lang.code }}/changelog/">{{ "common.nav_changelog" | t(lang.code) }}</a>
+          <a href="/{{ lang.code }}/mcp/">MCP · {{ guide[lang.code].guide }}</a>
           <a href="/{{ lang.code }}/support/">{{ publicCopy.common.support }}</a>
           <a href="/{{ lang.code }}/privacy/">{{ publicCopy.common.privacy }}</a>
           <a href="https://github.com/boyugou/lorvex">GitHub</a>

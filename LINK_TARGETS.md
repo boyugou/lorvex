@@ -19,6 +19,18 @@ release. Keep visible copy unchanged when only a URL target changes.
   listing, which includes the Apple Watch app (Download and Changelog).
   The URL leaves storefront selection to Apple.
 
+## Assistant setup
+
+- `https://lorvex.app/mcp/` selects a language and preserves the route fragment.
+  Keep `#local`, `#phone`, `#openai-secure-mcp-tunnel` and
+  `#ssh-over-a-private-network` stable for links in the Mac app.
+- [ChatGPT remote connections](https://learn.chatgpt.com/docs/remote-connections)
+  and [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)
+- [OpenAI tunnel requirements](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels),
+  [Platform tunnels](https://platform.openai.com/settings/organization/tunnels)
+  and [ChatGPT plugins](https://chatgpt.com/plugins)
+- [Mac Remote Login](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac)
+
 ## At release
 
 - The Mac App Store listing replaces the Mac card's Coming Soon button on the

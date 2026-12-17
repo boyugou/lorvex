@@ -8,6 +8,7 @@ function script(html) {
   return html.match(/<script>([\s\S]*?)<\/script>/)[1];
 }
 const root = script(fs.readFileSync('_site/index.html', 'utf8'));
+const setup = script(fs.readFileSync('_site/mcp/index.html', 'utf8'));
 for (const [saved, languages, expected] of [
   ['zh', ['en'], 'zh-Hans'], ['pt', ['en'], 'pt-BR'], ['zh-Hant', ['en'], 'zh-Hant'],
   [null, ['zh_HK'], 'zh-Hant'], [null, ['zh-Hans-TW'], 'zh-Hans'], [null, ['zh-TW-u-nu-hanidec'], 'zh-Hant'],
@@ -23,6 +24,12 @@ for (const [saved, languages, expected] of [
   });
   assert.equal(target, '/' + expected + '/', JSON.stringify([saved, languages]));
   assert.equal(preference, expected);
+  vm.runInNewContext(setup, {
+    navigator: { languages },
+    localStorage: { getItem: () => saved },
+    location: { hash: '#openai-secure-mcp-tunnel', replace: url => { target = url; } },
+  });
+  assert.equal(target, '/' + expected + '/mcp/#openai-secure-mcp-tunnel');
 }
 
 for (const [oldCode, newCode] of Object.entries({zh: 'zh-Hans', pt: 'pt-BR', ml: 'en'})) {

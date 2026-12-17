@@ -247,7 +247,7 @@ while IFS= read -r line; do
 done < <(node -e "const langs=require('./src/_data/languages.json'); for (const lang of langs) if (lang.dir === 'rtl') console.log(lang.code);")
 
 LANG_COUNT="${#LANG_CODES[@]}"
-PAGE_SUFFIXES=("" "vision" "trust" "download" "changelog" "support" "privacy")
+PAGE_SUFFIXES=("" "vision" "trust" "download" "changelog" "support" "privacy" "mcp")
 LEGACY_ROOT_FILES=(
   "index.html"
   "vision.html"
@@ -441,8 +441,10 @@ if rg -n -i '>[^<]*(placeholder|pending)[^<]*<' "$SITE_DIR" --glob '*.html' >"$p
 fi
 
 echo "verify-site: checking sensitive-token leakage..."
-blocked_pattern='geminigby|@gmail\.com|api[_-]?key|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{12,}'
-if rg -n -i "$blocked_pattern" "$SITE_DIR" public src >"$blocked_out"; then
+# The tunnel guide names one documented environment variable. Only its exact,
+# unassigned code label is public. Keep scanning the rest of the same line.
+blocked_pattern='geminigby|@gmail\.com|<code>CONTROL_PLANE_API_KEY</code>(*SKIP)(*F)|api[_-]?key|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{12,}'
+if rg --pcre2 -n -i "$blocked_pattern" "$SITE_DIR" public src >"$blocked_out"; then
   cat "$blocked_out"
   report_failure "blocked personal or secret-like tokens found"
 fi

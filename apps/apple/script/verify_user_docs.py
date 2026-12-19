@@ -153,18 +153,8 @@ CHECKS = {
             'Dispatch with `model: "gpt-5.5"`',
             '`reasoning_effort: "high"`',
         ],
-        "required": [
-            "Do not pin a model or reasoning setting in repository policy.",
-            "This repo does not try to preserve the Tauri/React UI",
-            "Never add Windows/Linux/Web/Tauri shims.",
-            "No third-party UI libraries.",
-            "No in-app AI runtime.",
-            "The MCP host (`LorvexMCPHost`) is the primary write interface.",
-            "SwiftUI/AppKit/SwiftPM",
-            "official Swift SDK",
-            "swiftlang/swift-markdown",
-            "No email addresses.",
-        ],
+        # Architecture checks use the package and source in verify_apple_strategy.
+        "required": [],
     },
     FEATURES: {
         "stale": [

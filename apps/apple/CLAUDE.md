@@ -1,89 +1,19 @@
 # CLAUDE.md — Lorvex Apple
 
-This app lives at `apps/apple` inside the Lorvex monorepo; start from the root
-`CLAUDE.md`. The Apple-native implementation is the canonical product surface
-for app behavior, workflow rules, sync semantics, and MCP tool contracts.
+Start with the [repository rules](../../CLAUDE.md). Run the commands below
+from `apps/apple`. The [architecture guide](docs/architecture/apple-native-architecture.md)
+explains the surfaces and service boundary. For the current target graph run
+`swift package dump-package`. The domain and storage package is in `core/`.
 
-This is the Apple-native Lorvex app: SwiftUI/AppKit/SwiftPM, targeting macOS,
-iOS, iPadOS, and watchOS, plus WidgetKit, App Intents,
-Shortcuts, Spotlight, CloudKit, and EventKit surfaces. The SQLite schema
-(`schema/`) and the `spec/` behavior contracts are the app's contracts; the
-archived Tauri implementation is historical context only.
-This repo does not try to preserve the Tauri/React UI; Apple surfaces should
-feel native to their platforms.
-
-**License:** Apache-2.0
-
----
-
-## Tech Stack
-
-- **Language/UI:** Swift 6, SwiftUI, AppKit (macOS)
-- **Build system:** SwiftPM (Package.swift, no Xcode project required for core
-  dev; XcodeGen generates the Xcode project for simulator/device builds)
-- **Toolchain:** Xcode 27.x (Swift 6.4) builds, tests, and releases the app.
-  Xcode 26.x compiles none of it: the Siri reminder actions use types the
-  version 27 SDKs declare, the Mac release staging in
-  `script/build_and_run.sh` passes `-const-gather-protocols-list`, which
-  earlier compilers reject, and Xcode 26.3's App Intents metadata processor
-  rejects the `bundle:` argument of an `AppShortcut`'s `shortTitle`. The
-  deployment targets are macOS 15, iOS/iPadOS 18, and watchOS 26. Pick a toolchain for a shell
-  with `DEVELOPER_DIR=<Xcode>/Contents/Developer` instead of changing the
-  system selection; `script/doctor.sh` checks the selection and the rest of the
-  machine
-- **MCP host:** `LorvexMCPHost` executable. It serves MCP over stdio with
-  its own JSON-RPC layer (`MCPServer`), speaking both the `initialize`
-  handshake protocol and MCP 2026-07-28, and uses the official Swift SDK
-  (`modelcontextprotocol/swift-sdk`) for the protocol's data types
-  (`../../docs/decisions/mcp-protocol-layer.md`)
-- **Markdown:** `swiftlang/swift-markdown` — never hand-write a parser
-- **Core:** `LorvexAppleCore` SwiftPM package (`core/`) — pure-Swift domain,
-  SQLite storage (GRDB), workflow, and sync (`LorvexDomain`, `LorvexStore`,
-  `LorvexWorkflow`, `LorvexSync`, `LorvexRuntime`). Surfaces talk to it through
-  `LorvexCoreServicing`, backed by `SwiftLorvexCoreService`
-- **No in-app AI runtime.** No Anthropic SDK. Lorvex is a task manager + MCP
-  server; intelligence comes from external MCP-capable clients.
-
-## Module Layout
-
-```
-Sources/
-├── LorvexCore/             # Shared models, protocol, factory — platform-neutral
-│   ├── Models/             # Domain types (LorvexTask, TodaySnapshot, …)
-│   └── Services/           # LorvexCoreServicing protocol + SwiftLorvexCoreService
-├── LorvexCloudSync/        # CloudKit transport: CloudSyncController (CKSyncEngine delegate), envelope records, pause state
-├── LorvexMarkdownUI/        # swift-markdown → SwiftUI rendering
-├── LorvexApple/            # macOS app shell (SwiftUI + AppKit)
-│   ├── App/                # Entry point, AppDelegate
-│   ├── Stores/             # AppStore + extensions (one concern per file)
-│   ├── Views/              # SwiftUI views (one workspace/component per file)
-│   └── Support/            # Commands, menus, routing, scheduling
-├── LorvexMobile/           # iOS/iPadOS surface (reuses LorvexCore)
-├── LorvexMobileApp/        # iOS @main entry
-├── LorvexMCPHost/          # MCP stdio server (LorvexMCPHost executable)
-│   ├── *ToolCatalog.swift  # Tool schema definitions
-│   ├── *ToolHandlers.swift # Tool implementation
-│   └── *ToolDefinitions.swift # Typed schema/handler/policy registry
-├── LorvexWatch/            # watchOS shared store + WatchConnectivity client
-├── LorvexWatchApp/         # watchOS @main entry
-├── LorvexWatchComplication/# watchOS complications (WidgetKit on watchOS)
-├── LorvexSystemIntents/    # Shared App Intents (Shortcuts, Siri, Spotlight)
-├── LorvexWidgetKitSupport/ # Shared widget snapshot/timeline infrastructure
-├── LorvexWidgetViews/      # Reusable SwiftUI widget views
-├── LorvexWidgetIntents/    # Interactive widget AppIntents
-├── LorvexWidgetExtension/  # WidgetKit TimelineProvider + container
-└── LorvexWidgetBundle/     # @main WidgetBundle entry (the widget extension's host)
-
-core/                       # LorvexAppleCore SwiftPM package (pure-Swift core)
-                            #   LorvexDomain · LorvexStore (GRDB/SQLite) ·
-                            #   LorvexWorkflow · LorvexSync · LorvexRuntime
-```
-
-`LorvexCore` depends on `core/` (path package). `SwiftLorvexCoreService` runs
-the package against an on-disk GRDB store; previews and tests run the same
-service over an in-memory GRDB store (`SwiftLorvexCoreService.inMemory()`,
-seeded via `LorvexPreviewCoreFactory`), so there is no parallel fake
-implementation to drift from production behavior.
+- Use Xcode 27.x for the SDKs, App Intents metadata and signing tools.
+  Set `DEVELOPER_DIR` for the shell. Run `script/doctor.sh` on a new machine.
+  SwiftPM covers Mac development. Device and simulator builds use XcodeGen.
+- Keep intelligence in external MCP clients. Use the existing Swift SDK
+  types and Lorvex's protocol layer ([decision](../../docs/decisions/mcp-protocol-layer.md)).
+  Use Swift Markdown for parsing. `script/verify_apple_strategy.py` checks
+  both libraries on the shipping targets.
+- For previews use `LorvexPreviewCoreFactory` with the in-memory service.
+  Exercise real workflow and storage code with sample data.
 
 Sync is multi-master: macOS and iOS each hold a full on-disk DB and sync
 peer-to-peer via CloudKit (HLC clocks + last-writer-wins), so no single device is
@@ -143,12 +73,7 @@ device.
     scripts and tests. Keep explanatory comments and cohesive units intact.
 11. **`LorvexCoreServicing` is the write contract.** Every mutation goes through
     the protocol. UI never writes to SQLite directly.
-12. **UI/UX quality over code minimalism — the bar is very high.** The final
-    quality bar for every surface is exacting across *all* dimensions:
-    interaction and gesture affordances, UX flow, page layout, visual elements,
-    and the fine visual details. Invest extra views, extra modifiers, extra
-    polish for better human experience. Code brevity is a virtue in backend
-    logic; in UI, the virtue is how it looks and feels.
+12. **Review the interaction as carefully as the layout.**
     - **Declutter ruthlessly.** Remove redundant or low-value affordances: no
       duplicate actions (e.g. a "capture" button when a global ＋ exists), no
       manual-refresh buttons (sync/pull-to-refresh handle it), no decorative
@@ -157,47 +82,14 @@ device.
     - **Make affordances match expectations.** A leading circle on a task row is
       a checkbox — tapping it must complete the task. Don't show data the user
       can't act on, or actions that belong on another surface.
-    - **Motion and feedback are part of the bar, not an afterthought.** State
-      changes should animate (`lorvexAnimated`, matched transitions, spring
-      easing), completion/selection should give crisp feedback (haptics via the
-      shared feedback provider, subtle scale/check animations), and nothing
-      should pop in/out abruptly. Loading, empty, and error states get the same
-      polish as the happy path. Every animation goes through the helpers in
-      `LorvexCore/Support/LorvexReduceMotion.swift` (`lorvexAnimated`,
-      `reduceMotionAnimation`, `reduceMotionFade`, `reduceMotionBounce`,
-      `reduceMotionPop`) so it honors Reduce Motion on every platform;
-      `verify_source_hygiene.py` rejects a raw `withAnimation(`,
-      `.animation(`, or `.symbolEffect(.bounce`.
-      Its timing is a `LorvexDesign.Motion` token, picked by the table in
-      `docs/design/DESIGN_SYSTEM.md` section 9; `verify_design_tokens.py`
-      rejects a literal curve.
-    - **Always visually QA headlessly** before considering a UI change done; the
-      screenshot is the proof. iOS: `script/ios_sim_build.sh`, then
-      `script/ios_sim_screenshots.sh <outdir> light today tasks …` boots the
-      simulator without Simulator.app and captures each deep-linked screen. Both
-      scripts use the named device on the newest iOS runtime and print which
-      one; `LORVEX_SIM_UDID` pins a device when several share a name.
-      macOS: `swift build -j 4 --product LorvexApple`, then
-      `script/ui_tour_macos.sh light <outdir>` captures every workspace through
-      the DEBUG `--ui-preview` tour without activating the app. watchOS:
-      `script/watch_sim_build.sh`, then
-      `script/watch_sim_screenshots.sh <outdir> today habits capture actions`
-      boots the watch simulator with its paired iPhone and captures each page
-      from the DEBUG `-lorvexUIPreview` sample day; run it on its own, since
-      the watch simulator misses launches on a loaded machine. Widgets:
-      `script/widget_gallery_macos.sh <outdir>` renders the Mac desktop
-      widgets at their desktop sizes in an offscreen window, light and dark;
-      the iOS widgets are the `widgets*` routes of `ios_sim_screenshots.sh`,
-      which pins the simulator to the default text size. Never open
-      Simulator.app, activate windows, or send keystrokes. Capture rounds are
-      slow, so batch several UI changes before each round and capture one
-      appearance only (light); run a single dark-mode sweep at the end of a
-      batch rather than per change. Review each capture
-      **critically**, not to confirm success: is this design actually perfect?
-      What are its obvious flaws, weak spots, or redundancies? Could it be better?
-      Treat every screen as not-yet-good-enough until you've tried to break it.
-13. **No email addresses.** All contact routes through the lorvex.app
-    support/privacy pages. Never introduce email contact references anywhere.
+    - Use the Reduce Motion helpers and the timing tokens in
+      [the design system](docs/design/DESIGN_SYSTEM.md). Check loading,
+      empty, error, focus and completion states alongside the happy path.
+    - Follow [headless visual review](docs/development/VERIFICATION.md#headless-visual-review)
+      for Mac, iPhone, iPad, Watch and widgets. Never open Simulator.app,
+      activate windows or send keystrokes. Batch light captures, inspect
+      each one critically and finish with a dark sweep.
+13. Use the [public contact and privacy rules](../../CLAUDE.md#repository-and-privacy).
 14. **Complete the authorized delivery cycle.** The owner's standing request
     (2026-11-16) includes committing and pushing each completed feature batch to
     GitHub, releasing the new iOS and macOS TestFlight builds, and confirming
@@ -311,107 +203,27 @@ implementation or fetching another file.
    even one unrelated to the change, gets a GitHub issue with what is known.
    A known problem never lives only in a PR's out-of-scope note or a chat.
 
-### Before Starting Work
+### Development and verification
 
-1. Read recent git log: `git log --oneline -20`
-2. Check the root `ROADMAP.md` for open work
-3. Do not run the test suite to establish a baseline; every commit on `main`
-   was verified before it landed.
-4. On a Mac you have not built on before, run `script/doctor.sh` (add
-   `--release` for the signing and upload credentials).
-
-### After Completing Work
-
-Run the full build and test suite once per batch of changes, and filtered
-tests while iterating on one area. Always build before reading results so
-they reflect the current tree, and delete superseded products (old capture
-directories, copied databases, app installs on unused simulators) so nothing
-stale is mistaken for current behavior.
-
-1. Run the cheap gates that cover what you touched:
-   `python3 script/verify_source_hygiene.py`, `verify_design_tokens.py`,
-   `verify_localization_catalog.py`, `verify_app_metadata.py`,
-   `verify_user_docs.py`. They finish in seconds. When a localized string's
-   interpolations change, also run `verify_localization_arguments.py`, which
-   checks each call's arguments against its catalog text through a separate
-   incremental macOS build. Before each release build, run
-   `script/verify_static_gates.sh`: it executes every static gate (the Python
-   gates, their unit tests, the schema embed check) in under a minute and
-   builds, tests, and launches nothing, so it is safe on a Mac that holds real
-   Lorvex data. It runs the region of `verify_all.sh` between the
-   `# --- static tier: begin ---` and `# --- static tier: end ---` markers, so
-   a new static gate added there is picked up by both scripts.
-2. Run `script/verify_swift.sh` from `apps/apple` once per batch: it builds
-   every target and test target (all must build cleanly), compiles the string
-   catalogs, and runs the full suite. The compile step matters under the
-   native SwiftPM build system (`--build-system native`), which copies the
-   catalogs raw: about thirty localization tests then fail. Swift Build, the
-   default in Xcode 27, compiles them itself. While iterating on one area use
-   `script/verify_swift.sh --filter <SuiteName>`. Add `--core` for the
-   `apps/apple/core` suite when `core/` changed. Tests use explicit injected
-   fakes or temporary stores; product runtime environment variables must not
-   select preview or in-memory storage.
-3. For UI changes, capture the affected screens headlessly (rule 12) and
-   review them.
-4. Run `./script/verify_all.sh` (every platform build, packaging, MCP smoke
-   checks) only before a release or when touching metadata, entitlements, or
-   packaging.
-5. Commit with a descriptive message
-
-### Verification Commands
-
-```bash
-# Build, compile the string catalogs, and test once per batch (4 jobs)
-script/verify_swift.sh
-
-# One suite while iterating
-script/verify_swift.sh --filter MobileHabitTests
-
-# The whole app suite, then the core package's (only when core/ changed)
-script/verify_swift.sh --core
-
-# Is this Mac ready to build, test, and release? Read-only; names the fix
-script/doctor.sh --release
-
-# Headless screenshots: iOS simulator, then the macOS preview tour
-script/ios_sim_build.sh && script/ios_sim_screenshots.sh /tmp/shots light today tasks
-swift build -j 4 --product LorvexApple && script/ui_tour_macos.sh light /tmp/shots
-script/watch_sim_build.sh && script/watch_sim_screenshots.sh /tmp/shots today habits
-script/widget_gallery_macos.sh /tmp/widgets
-
-# XCTest's accessibility audit of the iPhone screens: findings to judge beside
-# each screenshot, then the measured contrast of the contrast findings
-script/ios_sim_accessibility_audit.sh /tmp/audit light
-uv run script/ax_audit_contrast.py /tmp/audit/findings-light.txt /tmp/audit/light
-
-# Every static gate, no build or launch (before each push and release build)
-script/verify_static_gates.sh
-
-# TestFlight: bump the build number (eight files) and commit, then archive,
-# validate, save matched dSYMs beside the logs, and upload both channels, then poll
-script/bump_build.py
-script/release_testflight.sh upload /tmp/release
-script/release_testflight.sh poll <ios-delivery-id> <mac-delivery-id> /tmp/release
-
-# A heavy probe suite (each is off unless its variable is set)
-FUZZ_RUN=1 swift test -j 4 --filter ZZCaptureParserFuzzProbeTests
-
-# Full gate before a release
-./script/verify_all.sh
-
-# Build and run (macOS app)
-./script/build_and_run.sh --verify
-
-# MCP stdio smoke check
-python3 script/mcp_stdio_smoke.py
-```
-
-### Subagent Dispatch
-
-1. One bounded objective per subagent. Do not pin a model or reasoning setting
-   in repository policy.
-2. No opportunistic follow-on work inside a subagent — stop and return.
-3. Controller (this session) owns acceptance review.
+- Read recent changes and the relevant roadmap entry. Start with a targeted
+  reproduction. Skip a full baseline run on a verified commit.
+- During iteration run `script/verify_swift.sh --filter <SuiteName>`.
+  Use [the build and test guide](docs/development/VERIFICATION.md#builds-and-tests)
+  for platform builds, catalog compilation and device-only checks.
+- Run `script/verify_static_gates.sh` before pushing and before a release build.
+  It includes the script tests. For changed string interpolations also run
+  `script/verify_localization_arguments.py`.
+- Run `script/verify_swift.sh` once per batch. Add `--core` when `core/`
+  changed. Test with injected temporary stores. Keep preview and test
+  overrides out of production.
+- For UI work, inspect captures (rule 12). Remove superseded test products.
+  Review the diff and commit the verified change with a descriptive message.
+- Reserve `script/verify_all.sh` for releases, metadata, entitlements and
+  packaging on an isolated Mac. It launches the app against the managed store.
+  **On a Mac with real data, use only the static tier of that gate and
+  `script/package_dmg.sh --skip-runtime-verification` for a DMG.** The full
+  runtime check resets local data. Record any skipped verification.
+  See [release procedures](docs/release.md) before signing or distributing.
 
 ### Common Pitfalls
 
@@ -456,54 +268,13 @@ and every headless capture option.
   Default local builds use a no-op publisher to avoid repeated permission
   prompts.
 
-### When the listed work is done
+### Next steps and references
 
-Look at the product, not the code. Capture the surfaces (rule 12), find the
-one that serves a person's day worst, and make the change with the largest
-effect there. Do not cycle through audit passes to fill time: a pass that
-finds nothing worth a tester's notice is a reason to stop.
+For ongoing improvement, use [Choosing the next change](../../ROADMAP.md#choosing-the-next-change).
+Stop after completing a bounded request.
 
----
-
-## Key References
-
-- **Shared contracts:** `../../schema/schema.sql`,
-  `../../docs/design/SYNC_APPLY_SEMANTICS.md`, and current specs under
-  `../../spec/`.
-- **MCP specification:** https://modelcontextprotocol.io/specification/2026-07-28
-  (the schema is `schema/2026-07-28/schema.ts` in
-  `github.com/modelcontextprotocol/modelcontextprotocol`)
-- **MCP Swift SDK:** https://github.com/modelcontextprotocol/swift-sdk
-- **swift-markdown:** https://github.com/swiftlang/swift-markdown
-- **Build/verify:** `script/verify_all.sh`, `script/build_and_run.sh`
-- **New machine and releases:** `../../docs/development/NEW_MACHINE.md`
-  (local files a clone lacks, machine rules, TestFlight steps).
-- **Packaging:** `script/package_dmg.sh` (fail-closed Release, Developer ID,
-  profile-authorized, notarized arm64 DMG — the direct-distribution build;
-  Apple Silicon only; its default verification erases the Mac's Lorvex data,
-  so a Mac that holds real data passes `--skip-runtime-verification`),
-  `script/package_local.sh` (development/CI `.app`),
-  `script/archive_local.sh` (development/CI ZIP). Mac App Store packaging is a
-  separate `script/archive_mas.sh` channel, never the DMG input.
-- **App icon:** `Resources/AppIcon/LorvexAppIcon.icns`, regenerated from
-  `Resources/AppIcon/master_1024.png` via `script/generate_app_icon.sh`.
-- **XcodeGen project:** `script/verify_xcodegen_project.sh`
-
-### In-repo docs
-
-- `../../docs/vision/DESIGN_PHILOSOPHY.md` — Product philosophy and non-goals
-- `../../docs/design/AI_OPERATING_MODEL.md` — Assistant operating model: server instructions, plugin skills, tool design
-- `../../docs/design/CALENDAR_BEHAVIOR.md` — EventKit + recurrence rules
-- `../../docs/design/SORT_KEYS.md` — Canonical task ordering, per-view deviations
-- `../../docs/design/SYNC_APPLY_SEMANTICS.md` — Idempotency, checksum, HLC rules
-- `docs/setup/ASSISTANT_MCP_SETUP.md` — Wiring MCP clients to LorvexMCPHost
-- `docs/execution/CI_RELEASE_TRIGGER_POLICY.md` — Release tag/dispatch rules
-- `docs/reference/FEATURES.md` — Feature inventory and status
-- `docs/SURFACE_DESIGN.md` — Per-platform surface status (macOS, iOS,
-  iPadOS, watchOS, widgets, Spotlight,
-  Shortcuts, CloudKit, EventKit, notifications, packaging)
-- `docs/architecture/` — Module boundaries and cross-target dependencies
-- `docs/design/DESIGN_SYSTEM.md` — Color, surface, type, and component contract every surface composes from; `script/verify_design_tokens.py` enforces it
-- `docs/development/ENGINEERING_TRAPS.md` — Platform traps and data-flow facts, each with its rule
-- `docs/development/VERIFICATION.md` — Test quirks, probe suites, oracles, headless capture recipes
-- `docs/release.md` — Schema freeze, TestFlight, Mac App Store, and DMG release steps
+- [Project contracts and design decisions](../../docs/INDEX.md)
+- [Apple documentation index](README.md#documentation)
+- [MCP client setup](docs/setup/ASSISTANT_MCP_SETUP.md)
+- [Release triggers](docs/execution/CI_RELEASE_TRIGGER_POLICY.md)
+- [New machine](../../docs/development/NEW_MACHINE.md)

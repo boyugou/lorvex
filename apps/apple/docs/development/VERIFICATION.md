@@ -73,9 +73,11 @@ directory outside the repository.
   types; `#expect(try await …)` prints `<not evaluated>` on failure. A test
   using `UndoManager` sets `groupsByEvent = false` and groups explicitly. A
   test that would reach live EventKit injects `authorizationStatusProvider`.
-- `script/verify_static_gates.sh` runs every static gate (Python gates, their
-  unit tests, the schema embed check, the public-safety scan) in about 30
-  seconds, builds and launches nothing, and is the check before each push.
+- Before pushing, run `script/verify_static_gates.sh`. It inspects the evaluated
+  SwiftPM manifest and runs the MCP helper against a temporary database,
+  building the helper if needed. Run it separately from Swift tests to avoid
+  waiting for the same build directory. Reserve `script/verify_all.sh` for
+  an isolated machine because that also launches the app on its managed store.
 
 ## Probe suites
 

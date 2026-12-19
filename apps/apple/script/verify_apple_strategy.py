@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from release_strategy import APPLE_RELEASE_STRATEGY
@@ -80,14 +82,6 @@ EXPECTED_MCP_CLIENT_STRATEGY = {
     "mcp_host": APPLE_RELEASE_STRATEGY["mcp_host"],
     "mcp_sdk": APPLE_RELEASE_STRATEGY["mcp_sdk"],
 }
-
-
-def package_products(source: str) -> list[str]:
-    return re.findall(r'\.(?:executable|library)\s*\(\s*name:\s*"([^"]+)"', source)
-
-
-def package_targets(source: str) -> list[str]:
-    return re.findall(r'\.(?:executableTarget|target|testTarget)\s*\(\s*name:\s*"([^"]+)"', source)
 
 
 def _swift_lexical_projection(source: str, *, strip_literals: bool) -> str:
@@ -177,49 +171,58 @@ def _swift_lexical_projection(source: str, *, strip_literals: bool) -> str:
     return "".join(result)
 
 
-def package_target_declarations(source: str) -> list[tuple[str, str, str]]:
-    """Return target kind, name, and comment-free declaration body."""
-    skeleton = _swift_lexical_projection(source, strip_literals=True)
-    declarations: list[tuple[str, str, str]] = []
-    call_pattern = re.compile(r"\.(executableTarget|testTarget|target)\s*\(")
-
-    for match in call_pattern.finditer(skeleton):
-        opening = skeleton.find("(", match.start())
-        depth = 0
-        closing: int | None = None
-        for index in range(opening, len(skeleton)):
-            if skeleton[index] == "(":
-                depth += 1
-            elif skeleton[index] == ")":
-                depth -= 1
-                if depth == 0:
-                    closing = index
-                    break
-        if closing is None:
-            continue
-
-        body = _swift_lexical_projection(
-            source[opening + 1 : closing],
-            strip_literals=False,
+def load_package(directory: Path) -> dict:
+    """Evaluate the manifest without resolving dependencies or building the app."""
+    # Do not wait on or change the app build's SwiftPM workspace.
+    with tempfile.TemporaryDirectory() as scratch:
+        result = subprocess.run(
+            ["swift", "package", "--scratch-path", scratch, "dump-package"],
+            cwd=directory, text=True, capture_output=True, timeout=60, check=True,
         )
-        name_match = re.search(r'\bname\s*:\s*"([^"]+)"', body)
-        if name_match is not None:
-            declarations.append((match.group(1), name_match.group(1), body))
-
-    return declarations
+    return json.loads(result.stdout)
 
 
-def forbidden_cloud_sync_target_dependencies(package_source: str) -> list[str]:
-    """Find production targets that transitively violate CloudSync ownership."""
-    declarations = package_target_declarations(package_source)
-    declared_names = {name for _, name, _ in declarations}
-    dependency_names = declared_names | {"LorvexCloudSync"}
-    dependencies: dict[str, set[str]] = {}
-    for _, name, body in declarations:
-        dependencies[name] = {
-            candidate
-            for candidate in dependency_names
-            if re.search(rf'"{re.escape(candidate)}"', body)
+def required_product_failures(package: dict) -> list[str]:
+    """Check each shipping consumer, including the origin of its direct dependency."""
+    sources = {
+        source["identity"]: remote["urlString"].removesuffix(".git")
+        for dependency in package["dependencies"]
+        for source in dependency.get("sourceControl", [])
+        for remote in source["location"].get("remote", [])
+    }
+    targets = {target["name"]: target for target in package["targets"]}
+    failures = []
+    for name, product, repo, platforms in [
+        ("LorvexMCPHost", "MCP", "modelcontextprotocol/swift-sdk", {"macos"}),
+        ("LorvexMarkdownUI", "Markdown", "swiftlang/swift-markdown", {"macos", "ios"}),
+    ]:
+        identity = repo.split("/")[-1]
+        if sources.get(identity) != f"https://github.com/{repo}":
+            failures.append(f"Package.swift must use {repo} as the source of {product}")
+        target = targets.get(name)
+        missing = platforms.copy()
+        if target and target["type"] != "test":
+            for dependency in target["dependencies"]:
+                edge = dependency.get("product")
+                if not edge or edge[:2] != [product, identity]:
+                    continue
+                condition = edge[-1] or {}
+                if not condition.get("traits"):
+                    missing.difference_update(condition.get("platformNames") or platforms)
+        if missing:
+            failures.append(f"Package.swift: {name} needs {product} from {repo} on {sorted(missing)}")
+    return failures
+
+
+def forbidden_cloud_sync_target_dependencies(targets: list[dict]) -> list[str]:
+    """Follow local target edges, including SwiftPM's implicit by-name references."""
+    dependencies = {}
+    for target in targets:
+        dependencies[target["name"]] = {
+            edge[kind][0]
+            for edge in target["dependencies"]
+            for kind in ("target", "byName")
+            if kind in edge
         }
 
     def reaches_cloud_sync(name: str, visited: set[str]) -> bool:
@@ -234,8 +237,9 @@ def forbidden_cloud_sync_target_dependencies(package_source: str) -> list[str]:
         )
 
     forbidden: list[str] = []
-    for kind, name, _ in declarations:
-        if kind == "testTarget" or name in CLOUD_SYNC_OWNER_TARGETS:
+    for target in targets:
+        name = target["name"]
+        if target["type"] == "test" or name in CLOUD_SYNC_OWNER_TARGETS:
             continue
         if reaches_cloud_sync(name, set()):
             forbidden.append(name)
@@ -461,24 +465,28 @@ def main() -> int:
     failures: list[str] = []
     package_source = PACKAGE_PATH.read_text(encoding="utf-8")
 
-    if "https://github.com/modelcontextprotocol/swift-sdk.git" not in package_source:
-        failures.append("Package.swift does not depend on modelcontextprotocol/swift-sdk")
-    if '.product(name: "MCP", package: "swift-sdk")' not in package_source:
-        failures.append("Package.swift does not wire the MCP product from swift-sdk")
+    try:
+        package = load_package(PACKAGE_PATH.parent)
+    except subprocess.CalledProcessError as error:
+        print(f"SwiftPM rejected Package.swift: {error.stderr.strip()}", file=sys.stderr)
+        return 1
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
+        print(f"Cannot inspect Package.swift with swift package dump-package: {error}", file=sys.stderr)
+        return 1
+    failures.extend(required_product_failures(package))
+    package_source = _swift_lexical_projection(package_source, strip_literals=False)
     if "tauri" in package_source.lower():
         failures.append("Package.swift contains a Tauri reference; Apple edition must stay native Swift")
 
-    if ".macOS(" not in package_source:
-        failures.append("Package.swift does not declare macOS as a supported platform")
-    for platform in [".iOS(", ".watchOS("]:
-        if platform not in package_source:
-            failures.append(f"Package.swift does not declare {platform.removesuffix('(')} support")
+    declared = {item["platformName"] for item in package["platforms"]}
+    for platform in sorted({"macos", "ios", "watchos"} - declared):
+        failures.append(f"Package.swift does not declare {platform} support")
     for forbidden in [".linux", ".windows", "Windows", "Linux"]:
         if forbidden in package_source:
             failures.append(f"Package.swift contains forbidden non-Apple platform marker: {forbidden}")
 
-    products = set(package_products(package_source))
-    targets = set(package_targets(package_source))
+    products = {item["name"] for item in package["products"]}
+    targets = {item["name"] for item in package["targets"]}
     forbidden_products = forbidden_cli_surface_names(products)
     if forbidden_products:
         failures.append(f"Package.swift declares forbidden CLI product(s): {forbidden_products}")
@@ -495,12 +503,14 @@ def main() -> int:
         failures.append(
             f"Package.swift declares forbidden Rust MCP server fallback target(s): {forbidden_mcp_targets}"
         )
-    if "LorvexMCPHost" not in products:
-        failures.append("Package.swift does not declare the Swift-native LorvexMCPHost product")
-    if "LorvexMCPHost" not in targets:
-        failures.append("Package.swift does not declare the Swift-native LorvexMCPHost target")
+    if not any(
+        product["name"] == "LorvexMCPHost" and "executable" in product["type"]
+        and "LorvexMCPHost" in product["targets"]
+        for product in package["products"]
+    ):
+        failures.append("Package.swift must export LorvexMCPHost as its own executable")
 
-    cloud_sync_dependency_targets = forbidden_cloud_sync_target_dependencies(package_source)
+    cloud_sync_dependency_targets = forbidden_cloud_sync_target_dependencies(package["targets"])
     if cloud_sync_dependency_targets:
         failures.append(
             "non-app production target(s) depend on LorvexCloudSync; only the main app "

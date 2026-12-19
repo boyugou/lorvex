@@ -126,7 +126,8 @@ func mobileTodayScheduleListsEveryHoldOfTheDay() throws {
   #expect(scheduleSource.contains("let rows = store.todaySchedule"))
   // Ignore the indentation of the comparison disclosure. The simulator
   // test also opens it and verifies that a later event is reachable.
-  #expect(scheduleSource.filter { !$0.isWhitespace }.contains("MobileTodayScheduleTimelineSection(store:store,items:rows"))
+  #expect(
+    scheduleSource.filter { !$0.isWhitespace }.contains("MobileTodayScheduleTimelineSection(store:store,items:rows"))
   #expect(!scheduleSource.contains("displayLimit"))
   #expect(!scheduleSource.contains("hiddenEventCount"))
   #expect(!scheduleSource.contains("openMoreDestination(.calendar)"))

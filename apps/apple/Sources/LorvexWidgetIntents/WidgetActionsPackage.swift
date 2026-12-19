@@ -1,5 +1,5 @@
 #if os(iOS)
-import AppIntents
+  import AppIntents
 
-public struct WidgetActionsPackage: AppIntentsPackage {}
+  public struct WidgetActionsPackage: AppIntentsPackage {}
 #endif

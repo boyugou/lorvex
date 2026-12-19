@@ -7,8 +7,9 @@ extension AppStore {
   /// A draft of a new, untitled one-hour event from the next full hour, in
   /// the timeline's zone.
   func newCalendarEventDraft() -> CalendarEventDraft {
-    CalendarEventDraft(timing: .nextHourBlock(
-      after: now(), calendar: LorvexDateFormatters.gregorianCalendar(timeZone: logicalTimeZone)))
+    CalendarEventDraft(
+      timing: .nextHourBlock(
+        after: now(), calendar: LorvexDateFormatters.gregorianCalendar(timeZone: logicalTimeZone)))
   }
 
   /// A draft holding `event`, for its edit sheet.
@@ -281,8 +282,9 @@ extension AppStore {
   @discardableResult
   func deleteCalendarEvent(_ event: CalendarTimelineEvent) async -> Bool {
     guard event.editable, !event.supportsScopedMutation else { return false }
-    guard await performCanonicalMutation({ try await core.deleteCalendarEvent(id: event.eventID) })
-      != nil
+    guard
+      await performCanonicalMutation({ try await core.deleteCalendarEvent(id: event.eventID) })
+        != nil
     else { return false }
     if let coordinator = eventKitCoordinator {
       do {
@@ -381,7 +383,8 @@ extension AppStore {
   /// Reloads the last requested window, including navigation still in flight.
   /// Keeping its exact keys preserves both a single day and a wider month.
   func refreshCurrentCalendarTimeline(ingestingEventKit: Bool = true) async throws {
-    let window = calendarStorage.requestedWindow
+    let window =
+      calendarStorage.requestedWindow
       ?? calendarTimeline.map { CalendarTimelineWindow(from: $0.from, to: $0.to) }
     guard let window else {
       try await refreshCalendarTimeline(ingestingEventKit: ingestingEventKit)

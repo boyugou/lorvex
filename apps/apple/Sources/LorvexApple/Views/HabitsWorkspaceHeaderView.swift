@@ -14,7 +14,8 @@ struct HabitsWorkspaceHeader: View {
   var body: some View {
     WorkspaceDashboardHeaderChrome {
       WorkspaceHeaderIdentity(
-        title: String(localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle),
         subtitle: subtitle,
         icon: SidebarSelection.habits.systemImage,
         accessibilityIdentifier: "habits.header.identity",

@@ -200,7 +200,8 @@ extension LorvexCaptureVocabulary {
     let months = malayMonthNames
     let notADay =
       #"(?!\s+(?:cuti|raya|besar|kebangsaan|lahir|jadi|gaji|pertama|terakhir|bekerja|kerja|biasa|ini|itu|keluarga|sukan|guru|ibu|bapa|ulang|kecuali|selain|tanpa|\#(names))(?![\p{Latin}\p{M}]))"#
-    let notAWeek = #"(?!\s+(?:ke|pertama|kedua|ketiga|keempat|terakhir|depan|hadapan|ini|lepas|lalu)(?![\p{Latin}\p{M}]))"#
+    let notAWeek =
+      #"(?!\s+(?:ke|pertama|kedua|ketiga|keempat|terakhir|depan|hadapan|ini|lepas|lalu)(?![\p{Latin}\p{M}]))"#
     let notAMonth =
       #"(?!\s+(?:ke|pertama|terakhir|depan|hadapan|ini|lepas|lalu|ramadan|ramadhan|syawal|muharram|rejab|syaaban|zulhijjah|puasa|\#(months))(?![\p{Latin}\p{N}\p{M}]))"#
     return

@@ -36,12 +36,14 @@ enum LorvexRecurrenceConstraints {
     }
     var ordinals: NumberFormatter?
     func ordinal(_ value: Int) -> String {
-      let formatter = ordinals ?? {
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .ordinal
-        return formatter
-      }()
+      let formatter =
+        ordinals
+        ?? {
+          let formatter = NumberFormatter()
+          formatter.locale = locale
+          formatter.numberStyle = .ordinal
+          return formatter
+        }()
       ordinals = formatter
       return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }

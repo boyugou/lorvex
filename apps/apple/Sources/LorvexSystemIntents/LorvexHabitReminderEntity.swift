@@ -5,7 +5,9 @@ import LorvexCore
 /// name, with the reminder's clock time underneath, marked when it is off.
 struct LorvexHabitReminderEntity: AppEntity, Identifiable {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.entity.habit_reminder.type", defaultValue: "Lorvex Habit Reminder", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.entity.habit_reminder.type", defaultValue: "Lorvex Habit Reminder", table: "Localizable",
+      bundle: SystemL10n.bundle))
   static let defaultQuery = LorvexHabitReminderEntityQuery()
 
   var id: String

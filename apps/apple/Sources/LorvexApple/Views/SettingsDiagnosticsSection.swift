@@ -13,21 +13,33 @@ extension SettingsView {
     }
 
     if let diagnostics = store.runtimeDiagnostics {
-      Section(String(localized: "settings.diagnostics.overview_section", defaultValue: "Overview", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Section(
+        String(
+          localized: "settings.diagnostics.overview_section", defaultValue: "Overview", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         SettingsDiagnosticsPanel(
           rows: setupDiagnosticRows(diagnostics),
           accessibilityIdentifier: "settings.diagnostics.setupPanel"
         )
       }
 
-      Section(String(localized: "settings.diagnostics.apple_surfaces", defaultValue: "Apple Surfaces", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Section(
+        String(
+          localized: "settings.diagnostics.apple_surfaces", defaultValue: "Apple Surfaces", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         SettingsDiagnosticsPanel(
           rows: appleSurfaceDiagnosticRows,
           accessibilityIdentifier: "settings.diagnostics.appleSurfacesPanel"
         )
       }
     } else {
-      Section(String(localized: "settings.tab.diagnostics", defaultValue: "Diagnostics", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Section(
+        String(
+          localized: "settings.tab.diagnostics", defaultValue: "Diagnostics", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         noDiagnosticsPlaceholder
       }
     }
@@ -41,20 +53,24 @@ extension SettingsView {
     Section {
       Label {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Text(String(
-            localized: "settings.diagnostics.reseed_required.title",
-            defaultValue: "Full re-sync needed",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle))
-            .font(LorvexDesign.Typography.primaryEmphasis)
-          Text(String(
-            localized: "settings.diagnostics.reseed_required.message",
-            defaultValue: "Some records could not be synced and may need a full re-sync.",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle))
-            .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+          Text(
+            String(
+              localized: "settings.diagnostics.reseed_required.title",
+              defaultValue: "Full re-sync needed",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          )
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          Text(
+            String(
+              localized: "settings.diagnostics.reseed_required.message",
+              defaultValue: "Some records could not be synced and may need a full re-sync.",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          )
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
         }
       } icon: {
         Image(systemName: "exclamationmark.arrow.triangle.2.circlepath")
@@ -70,17 +86,25 @@ extension SettingsView {
     var rows = [
       SettingsDiagnosticsRow(
         id: "setup",
-        title: String(localized: "settings.diagnostics.setup", defaultValue: "Setup", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.setup", defaultValue: "Setup", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: diagnostics.setup.setupCompleted
-          ? String(localized: "settings.diagnostics.complete", defaultValue: "Complete", table: "Localizable", bundle: LorvexL10n.bundle)
-          : String(localized: "settings.diagnostics.needs_setup", defaultValue: "Needs setup", table: "Localizable", bundle: LorvexL10n.bundle),
+          ? String(
+            localized: "settings.diagnostics.complete", defaultValue: "Complete", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+          : String(
+            localized: "settings.diagnostics.needs_setup", defaultValue: "Needs setup", table: "Localizable",
+            bundle: LorvexL10n.bundle),
         detail: nil,
         systemImage: diagnostics.setup.setupCompleted ? "checkmark.seal.fill" : "exclamationmark.triangle.fill",
         level: diagnostics.setup.setupCompleted ? .success : .warning
       ),
       SettingsDiagnosticsRow(
         id: "lists",
-        title: String(localized: "settings.diagnostics.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.lists", defaultValue: "Lists", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: diagnostics.setup.listCount.formatted(),
         detail: nil,
         systemImage: "folder",
@@ -88,7 +112,9 @@ extension SettingsView {
       ),
       SettingsDiagnosticsRow(
         id: "tasks",
-        title: String(localized: "settings.diagnostics.tasks", defaultValue: "Tasks", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.tasks", defaultValue: "Tasks", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: diagnostics.setup.taskCount.formatted(),
         detail: nil,
         systemImage: "checklist",
@@ -97,14 +123,17 @@ extension SettingsView {
     ]
 
     if let defaultListID = diagnostics.setup.defaultListID {
-      rows.append(SettingsDiagnosticsRow(
-        id: "default-list",
-        title: String(localized: "settings.diagnostics.default_list", defaultValue: "Default List", table: "Localizable", bundle: LorvexL10n.bundle),
-        value: store.lists?.lists.first { $0.id == defaultListID }?.displayName ?? defaultListID,
-        detail: nil,
-        systemImage: "tray.full",
-        level: .neutral
-      ))
+      rows.append(
+        SettingsDiagnosticsRow(
+          id: "default-list",
+          title: String(
+            localized: "settings.diagnostics.default_list", defaultValue: "Default List", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          value: store.lists?.lists.first { $0.id == defaultListID }?.displayName ?? defaultListID,
+          detail: nil,
+          systemImage: "tray.full",
+          level: .neutral
+        ))
     }
 
     return rows
@@ -115,37 +144,49 @@ extension SettingsView {
     return [
       surfaceRow(
         id: "spotlight",
-        title: String(localized: "settings.diagnostics.spotlight", defaultValue: "Spotlight", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.spotlight", defaultValue: "Spotlight", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         status: surfaces.spotlight,
         systemImage: "magnifyingglass"
       ),
       surfaceRow(
         id: "task-reminders",
-        title: String(localized: "settings.diagnostics.task_reminders", defaultValue: "Task Reminders", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.task_reminders", defaultValue: "Task Reminders", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         status: surfaces.taskReminders,
         systemImage: "bell"
       ),
       surfaceRow(
         id: "habit-reminders",
-        title: String(localized: "settings.diagnostics.habit_reminders", defaultValue: "Habit Reminders", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.habit_reminders", defaultValue: "Habit Reminders", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         status: surfaces.habitReminders,
         systemImage: "bell.badge"
       ),
       surfaceRow(
         id: "calendar-import",
-        title: String(localized: "settings.diagnostics.calendar_import", defaultValue: "Calendar Import", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.calendar_import", defaultValue: "Calendar Import", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         status: surfaces.calendarImport,
         systemImage: "calendar.badge.clock"
       ),
       surfaceRow(
         id: "widget",
-        title: String(localized: "settings.diagnostics.widget_snapshot", defaultValue: "Widget Snapshot", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.widget_snapshot", defaultValue: "Widget Snapshot", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         status: surfaces.widget,
         systemImage: "rectangle.inset.filled"
       ),
       SettingsDiagnosticsRow(
         id: "widget-today",
-        title: String(localized: "settings.diagnostics.widget_today_tasks", defaultValue: "Widget Today Tasks", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.diagnostics.widget_today_tasks", defaultValue: "Widget Today Tasks",
+          table: "Localizable", bundle: LorvexL10n.bundle),
         value: surfaces.widgetTodayTaskCount.formatted(),
         detail: nil,
         systemImage: "sun.max",
@@ -171,7 +212,9 @@ extension SettingsView {
 
   private var noDiagnosticsPlaceholder: some View {
     LorvexEmptyStatePanel(
-      title: String(localized: "settings.diagnostics.no_diagnostics", defaultValue: "No Diagnostics", table: "Localizable", bundle: LorvexL10n.bundle),
+      title: String(
+        localized: "settings.diagnostics.no_diagnostics", defaultValue: "No Diagnostics", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       message: String(
         localized: "settings.diagnostics.no_diagnostics_description",
         defaultValue: "Lorvex hasn’t read its diagnostics yet.",
@@ -182,7 +225,9 @@ extension SettingsView {
       tint: .accentColor,
       chips: [
         LorvexEmptyStateChip(
-          title: String(localized: "settings.tab.diagnostics", defaultValue: "Diagnostics", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "settings.tab.diagnostics", defaultValue: "Diagnostics", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "waveform.path.ecg",
           tint: .accentColor
         )
@@ -192,7 +237,9 @@ extension SettingsView {
         Task { await store.loadRuntimeDiagnostics() }
       } label: {
         Label(
-          String(localized: "settings.runtime.refresh_diagnostics", defaultValue: "Refresh Diagnostics", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "settings.runtime.refresh_diagnostics", defaultValue: "Refresh Diagnostics",
+            table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "arrow.triangle.2.circlepath"
         )
       }
@@ -205,9 +252,14 @@ extension SettingsView {
   /// There is no refresh action: the diagnostics reload whenever this tab
   /// opens and on every app refresh.
   var aboutSection: some View {
-    Section(String(localized: "settings.section.about", defaultValue: "About", table: "Localizable", bundle: LorvexL10n.bundle)) {
+    Section(
+      String(
+        localized: "settings.section.about", defaultValue: "About", table: "Localizable", bundle: LorvexL10n.bundle)
+    ) {
       LabeledContent(
-        String(localized: "settings.runtime.version", defaultValue: "Version", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "settings.runtime.version", defaultValue: "Version", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: AppMetadata.displayVersion
       )
       .textSelection(.enabled)
@@ -226,16 +278,24 @@ extension SettingsView {
         } label: {
           SettingsCopyButtonTitle(copied: diagnosticsCopied)
         }
-        .accessibilityLabel(String(localized: "settings.diagnostics.copy", defaultValue: "Copy Diagnostics", table: "Localizable", bundle: LorvexL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "settings.diagnostics.copy", defaultValue: "Copy Diagnostics", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
         .accessibilityIdentifier("settings.diagnostics.copy")
       } label: {
         Label(
-          String(localized: "settings.diagnostics.summary", defaultValue: "Diagnostics Summary", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "settings.diagnostics.summary", defaultValue: "Diagnostics Summary", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "doc.on.doc")
       }
 
       SettingsSheetLinkRow(
-        title: String(localized: "settings.acknowledgments.open", defaultValue: "Acknowledgments", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.acknowledgments.open", defaultValue: "Acknowledgments", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "doc.text"
       ) {
         showingAcknowledgments = true
@@ -243,7 +303,9 @@ extension SettingsView {
       .accessibilityIdentifier("settings.acknowledgments.open")
 
       SettingsSheetLinkRow(
-        title: String(localized: "settings.privacy.open", defaultValue: "Privacy Policy", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.privacy.open", defaultValue: "Privacy Policy", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "hand.raised"
       ) {
         showingPrivacyPolicy = true

@@ -74,8 +74,10 @@ extension LorvexCaptureVocabulary {
 
   /// The month names that are whole words, as a pattern without groups.
   private static var germanFullMonths: String {
-    alternation(of: ["januar", "jänner", "februar", "märz", "april", "mai", "juni", "juli", "august", "september",
-      "oktober", "november", "dezember"])
+    alternation(of: [
+      "januar", "jänner", "februar", "märz", "april", "mai", "juni", "juli", "august", "september",
+      "oktober", "november", "dezember",
+    ])
   }
 
   /// The month abbreviations, as a pattern without groups. Several are names
@@ -426,10 +428,12 @@ extension LorvexCaptureVocabulary {
     if tokens.first.map({ germanWeekdayIndex($0) != nil }) == true, germanIsNameBefore(match) { return nil }
     let evening = isEvening || compoundEvening
     if tokens.contains("woche") {
-      return Day(offset: nextWeekOffset(weekday, todayWeekday: todayWeekday) + (isAfterNext ? 7 : 0), isEvening: evening)
+      return Day(
+        offset: nextWeekOffset(weekday, todayWeekday: todayWeekday) + (isAfterNext ? 7 : 0), isEvening: evening)
     }
     if isNext {
-      return Day(offset: nextWeekOffset(weekday, todayWeekday: todayWeekday) + (isAfterNext ? 7 : 0), isEvening: evening)
+      return Day(
+        offset: nextWeekOffset(weekday, todayWeekday: todayWeekday) + (isAfterNext ? 7 : 0), isEvening: evening)
     }
     if isThis { return Day(offset: weekdayDelta(weekday, todayWeekday: todayWeekday), isEvening: evening) }
     return Day(offset: comingWeekdayOffset(weekday, todayWeekday: todayWeekday), isEvening: evening)

@@ -263,7 +263,8 @@ struct MCPResponseFencingSweepTests {
           "due_date": "2026-05-30", "planned_date": "2026-05-30", "priority": 1,
         ]))
     _ = try await call(
-      "propose_task_deadline", [
+      "propose_task_deadline",
+      [
         "task_id": .string(data.task), "expected_due_date": "2026-05-30", "due_date": "2026-06-05",
         "reference": Self.text("deadlineReference"), "reason": Self.text("deadlineReason"),
       ])
@@ -324,8 +325,11 @@ struct MCPResponseFencingSweepTests {
         "learnings": Self.text("reviewLearnings"), "linked_task_ids": .array([.string(data.task)]),
       ])
     let proposal = try await call(
-      "propose_task", ["title": Self.text("suggestionTitle"), "reason": Self.text("suggestionReason"),
-        "reference": Self.text("suggestionReference")])
+      "propose_task",
+      [
+        "title": Self.text("suggestionTitle"), "reason": Self.text("suggestionReason"),
+        "reference": Self.text("suggestionReference"),
+      ])
     let receipt = try #require(proposal?.objectValue?["revision_token"])
     _ = try await call(
       "withdraw_task_proposal", ["reference": Self.text("suggestionReference"), "revision_token": receipt])

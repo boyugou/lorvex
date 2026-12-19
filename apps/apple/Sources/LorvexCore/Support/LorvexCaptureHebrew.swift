@@ -367,8 +367,9 @@ extension LorvexCaptureVocabulary {
   /// The character set of a pattern that opens at `start` (the index of its
   /// "["): whether it holds a Hebrew letter and whether a quantifier follows its
   /// closing bracket.
-  private static func hebrewSet(in scalars: [Unicode.Scalar], from start: Int) -> (holdsLetter: Bool, isQuantified: Bool)
-  {
+  private static func hebrewSet(in scalars: [Unicode.Scalar], from start: Int) -> (
+    holdsLetter: Bool, isQuantified: Bool
+  ) {
     var holdsLetter = false
     var isEscaped = false
     var end = start + 1
@@ -669,7 +670,9 @@ extension LorvexCaptureVocabulary {
       extra = last == hebrewTableKey("וחצי") ? 30 : 15
       tokens.removeLast()
     }
-    if tokens.count >= 2, tokens[tokens.count - 2] == hebrewTableKey("שעה"), tokens[tokens.count - 1] == hebrewTableKey("אחת") {
+    if tokens.count >= 2, tokens[tokens.count - 2] == hebrewTableKey("שעה"),
+      tokens[tokens.count - 1] == hebrewTableKey("אחת")
+    {
       tokens.removeLast()
     }
     guard let unit = tokens.last else { return nil }

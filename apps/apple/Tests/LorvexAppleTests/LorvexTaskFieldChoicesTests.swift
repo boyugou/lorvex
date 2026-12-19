@@ -42,7 +42,8 @@ struct LorvexTaskFieldChoicesTests {
     // Counting from the device's clock names the device's day, a day behind.
     #expect(day(try #require(LorvexTaskFieldChoices.date(for: .today, from: now, calendar: device))).day == 9)
     #expect(day(try #require(LorvexTaskFieldChoices.date(for: .today, from: plannerToday, calendar: device))).day == 10)
-    #expect(day(try #require(LorvexTaskFieldChoices.date(for: .tomorrow, from: plannerToday, calendar: device))).day == 11)
+    #expect(
+      day(try #require(LorvexTaskFieldChoices.date(for: .tomorrow, from: plannerToday, calendar: device))).day == 11)
     #expect(
       LorvexTaskFieldChoices.quickDays(from: plannerToday, calendar: device).map { day($0.date).day }
         == [10, 11, 12])
@@ -86,9 +87,11 @@ struct LorvexTaskFieldChoicesTests {
     let tenth = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2026-11-10"))
 
     // The same instant is 23:10 on the ninth in LA and 16:10 on the tenth in Tokyo.
-    #expect(LorvexTaskFieldChoices.newTime(length: 30, plannedDay: ninth, timeZone: losAngeles, now: instant) == 1410..<1440)
+    #expect(
+      LorvexTaskFieldChoices.newTime(length: 30, plannedDay: ninth, timeZone: losAngeles, now: instant) == 1410..<1440)
     #expect(LorvexTaskFieldChoices.newTime(length: 45, plannedDay: tenth, timeZone: tokyo, now: instant) == 990..<1035)
-    #expect(LorvexTaskFieldChoices.newTime(length: 45, plannedDay: tenth, timeZone: losAngeles, now: instant) == 540..<585)
+    #expect(
+      LorvexTaskFieldChoices.newTime(length: 45, plannedDay: tenth, timeZone: losAngeles, now: instant) == 540..<585)
     #expect(LorvexTaskFieldChoices.newTime(length: 45, plannedDay: ninth, timeZone: tokyo, now: instant) == 540..<585)
   }
 

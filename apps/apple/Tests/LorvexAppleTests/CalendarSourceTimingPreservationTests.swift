@@ -9,7 +9,9 @@ import Testing
 @Suite("Calendar detail edits preserve source clocks and missing endpoints")
 struct CalendarSourceTimingPreservationTests {
   @Test(arguments: [false, true], [.thisEvent, .thisAndFollowing, .allEvents] as [CalendarEventEditScope])
-  func editingAnOccurrenceCollapsedByASpringGapPreservesTheSeries(mobile: Bool, scope: CalendarEventEditScope) async throws {
+  func editingAnOccurrenceCollapsedByASpringGapPreservesTheSeries(mobile: Bool, scope: CalendarEventEditScope)
+    async throws
+  {
     let (core, before, occurrence) = try await fixture(openEnd: false, timedEnd: "03:00")
     let projection = try #require(occurrence.projection)
     #expect(projection.start == projection.end)
@@ -76,7 +78,8 @@ struct CalendarSourceTimingPreservationTests {
     #expect(after.allSatisfy { $0.sourceTiming?.startTime == "02:30" })
     for event in after {
       let slot = try #require(event.occurrenceDate)
-      let edited = scope == .allEvents || slot == "2026-03-08"
+      let edited =
+        scope == .allEvents || slot == "2026-03-08"
         || (scope == .thisAndFollowing && slot > "2026-03-08")
       #expect(event.sourceTiming?.endTime == (edited ? "04:00" : "03:30"))
     }
@@ -178,10 +181,11 @@ struct CalendarSourceTimingPreservationTests {
     let events = try await core.loadCalendarTimeline(from: "2026-03-07", to: "2026-03-10").events
       .filter { ["Original", "Renamed"].contains($0.title) }
     #expect(events.count == 4)
-    #expect(events.allSatisfy {
-      $0.startTime == "10:00" && $0.endTime == nil
-        && $0.location == "New room" && $0.notes == "Updated elsewhere"
-    })
+    #expect(
+      events.allSatisfy {
+        $0.startTime == "10:00" && $0.endTime == nil
+          && $0.location == "New room" && $0.notes == "Updated elsewhere"
+      })
   }
 
   private func fixture(openEnd: Bool, timedEnd: String = "03:30") async throws -> (

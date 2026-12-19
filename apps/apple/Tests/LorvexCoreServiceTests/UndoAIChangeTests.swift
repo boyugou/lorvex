@@ -54,9 +54,10 @@ final class UndoAIChangeTests: XCTestCase {
         id: taskID, until: until, reason: "blocked", note: "Waiting for feedback")
     }
     return try service.read { db in
-      try XCTUnwrap(String.fetchOne(
-        db, sql: "SELECT id FROM ai_changelog WHERE entity_id = ? AND operation = 'defer' ORDER BY id DESC LIMIT 1",
-        arguments: [taskID]))
+      try XCTUnwrap(
+        String.fetchOne(
+          db, sql: "SELECT id FROM ai_changelog WHERE entity_id = ? AND operation = 'defer' ORDER BY id DESC LIMIT 1",
+          arguments: [taskID]))
     }
   }
 
@@ -99,11 +100,14 @@ final class UndoAIChangeTests: XCTestCase {
     let service = try SwiftLorvexCoreService.inMemory()
     let task = try await service.createTask(title: "Talk", notes: "Original")
     let day = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: "2027-01-06"))
-    _ = try await service.updateTask(.init(
-      id: task.id, plannedDate: .set(day), plannedTime: .set(540..<600)))
-    try await assistantUpdate(service, .init(
-      id: task.id, title: "Talk rehearsal", notes: "New deck", priority: .p1,
-      plannedDate: .set(day.addingTimeInterval(86_400)), plannedTime: .set(900..<960)))
+    _ = try await service.updateTask(
+      .init(
+        id: task.id, plannedDate: .set(day), plannedTime: .set(540..<600)))
+    try await assistantUpdate(
+      service,
+      .init(
+        id: task.id, title: "Talk rehearsal", notes: "New deck", priority: .p1,
+        plannedDate: .set(day.addingTimeInterval(86_400)), plannedTime: .set(900..<960)))
     let id = try latestUpdateID(service, task: task.id)
     _ = try await service.updateTask(.init(id: task.id, priority: .p2))
     let review = try await service.previewAssistantEdit(id: id)
@@ -189,8 +193,9 @@ final class UndoAIChangeTests: XCTestCase {
     let created = try await service.createTask(title: "Read the report", notes: "")
     let day = try XCTUnwrap(ymd(Date().addingTimeInterval(86_400)))
     let oldDate = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: day))
-    _ = try await service.updateTask(.init(
-      id: created.id, plannedDate: .set(oldDate), plannedTime: .set(540..<600)))
+    _ = try await service.updateTask(
+      .init(
+        id: created.id, plannedDate: .set(oldDate), plannedTime: .set(540..<600)))
     let reminderAt = LorvexDateFormatters.iso8601.string(from: Date().addingTimeInterval(4 * 86_400))
     let withReminder = try await service.addTaskReminder(taskID: created.id, reminderAt: reminderAt)
     let reminder = try XCTUnwrap(withReminder.reminders.first)
@@ -234,8 +239,9 @@ final class UndoAIChangeTests: XCTestCase {
     let task = try await service.addTaskReminder(taskID: created.id, reminderAt: reminderAt)
     let reminder = try XCTUnwrap(task.reminders.first)
     let id = try await assistantDefer(service, taskID: task.id, until: oldDate.addingTimeInterval(3 * 86_400))
-    let updated = try await service.updateTask(.init(
-      id: task.id, plannedDate: .set(oldDate.addingTimeInterval(5 * 86_400))))
+    let updated = try await service.updateTask(
+      .init(
+        id: task.id, plannedDate: .set(oldDate.addingTimeInterval(5 * 86_400))))
 
     let preview = try await service.previewAssistantEdit(id: id)
     XCTAssertFalse(preview.canUndo)
@@ -254,10 +260,11 @@ final class UndoAIChangeTests: XCTestCase {
     let changeID = try await assistantDefer(
       service, taskID: created.id, until: Date().addingTimeInterval(3 * 86_400))
     try service.withWrite { db, _, _ in
-      try db.execute(sql: """
-        UPDATE ai_changelog SET after_json = json_remove(after_json, '$._defer.pause_version')
-        WHERE id = ?
-        """, arguments: [changeID])
+      try db.execute(
+        sql: """
+          UPDATE ai_changelog SET after_json = json_remove(after_json, '$._defer.pause_version')
+          WHERE id = ?
+          """, arguments: [changeID])
     }
 
     let result = try await service.undoAIChange(changelogID: changeID)

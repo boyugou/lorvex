@@ -51,7 +51,8 @@ func allDayFittingRowsLeaveTheTimeGridItsMinimum() throws {
   let pitch: CGFloat = 20
   let rows = try #require(
     CalendarAllDayRows.fittingRows(sharedHeight: 500, rowPitch: pitch, hourHeight: hour))
-  let strip = CGFloat(rows) * pitch - CalendarAllDayRows.spacing
+  let strip =
+    CGFloat(rows) * pitch - CalendarAllDayRows.spacing
     + 2 * CalendarWeekGridMetrics.allDayStripContentPadding + 1
   #expect(strip + 3 * hour <= 500)
   #expect(strip + pitch + 3 * hour > 500)

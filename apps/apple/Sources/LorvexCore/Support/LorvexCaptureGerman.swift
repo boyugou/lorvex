@@ -347,12 +347,14 @@ extension LorvexCaptureVocabulary {
   private static func germanWordLength(_ phrase: String) -> Int? {
     let key = germanKey(phrase).filter { !$0.isWhitespace }
     if let stem = ["minuten", "minute"].compactMap({ key.hasSuffix($0) ? String(key.dropLast($0.count)) : nil }).first {
-      return germanCounts[stem].flatMap { taskLength(minutes: $0) } ?? [
-        "funf": 5, "zehn": 10, "funfzehn": 15, "zwanzig": 20, "dreisig": 30, "vierzig": 40, "funfundvierzig": 45,
-        "sechzig": 60,
-      ][stem]
+      return germanCounts[stem].flatMap { taskLength(minutes: $0) }
+        ?? [
+          "funf": 5, "zehn": 10, "funfzehn": 15, "zwanzig": 20, "dreisig": 30, "vierzig": 40, "funfundvierzig": 45,
+          "sechzig": 60,
+        ][stem]
     }
-    guard let stem = ["stunden", "stunde"].compactMap({ key.hasSuffix($0) ? String(key.dropLast($0.count)) : nil }).first
+    guard
+      let stem = ["stunden", "stunde"].compactMap({ key.hasSuffix($0) ? String(key.dropLast($0.count)) : nil }).first
     else { return nil }
     switch stem {
     case "halbe", "einehalbe", "1/2": return 30

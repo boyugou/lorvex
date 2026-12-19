@@ -29,10 +29,12 @@ struct CalendarProductClockTests {
     let task = try await core.createTask(title: "Due before the next product day", notes: "")
     let due = try #require(PlannedDayBridge.storageDate(forLogicalDay: firstKey))
     let dueTask = try await core.updateTask(TaskUpdateDraft(id: task.id, dueDate: .set(due)))
-    let first = try #require(PlannedDayBridge.displayDate(
-      forLogicalDay: firstKey, timeZone: .current))
-    let second = try #require(PlannedDayBridge.displayDate(
-      forLogicalDay: secondKey, timeZone: .current))
+    let first = try #require(
+      PlannedDayBridge.displayDate(
+        forLogicalDay: firstKey, timeZone: .current))
+    let second = try #require(
+      PlannedDayBridge.displayDate(
+        forLogicalDay: secondKey, timeZone: .current))
     // Keep the view values alive through the preference change, like an open
     // grid: their clocks must read the new snapshot rather than an init cache.
     let macGrid = CalendarWeekGridView(

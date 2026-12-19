@@ -20,7 +20,8 @@ public func handleLorvexNotificationAction(
   snoozeTask: (LorvexTask.ID) async -> Void
 ) async {
   let task = response.notification.request.content.userInfo[LorvexNotificationRoute.taskIDUserInfoKey] as? String
-  await handleLorvexNotificationAction(actionID: response.actionIdentifier, taskID: task,
+  await handleLorvexNotificationAction(
+    actionID: response.actionIdentifier, taskID: task,
     completeTask: completeTask, deferTask: deferTask, snoozeTask: snoozeTask)
 }
 

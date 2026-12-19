@@ -98,7 +98,8 @@ func archivedWorkspaceKeepsItsIdentityAndCaptureDestinationWhileCatalogsLoad() a
   #expect(view.quickAddRow.placeholder == "Add a task to “Field notes”")
   #expect(view.quickAddRow.draft === row.draft)
 
-  #expect(await view.quickAddRow.submit(.init(text: "File the field report", keepOriginal: false, corrections: .init())))
+  #expect(
+    await view.quickAddRow.submit(.init(text: "File the field report", keepOriginal: false, corrections: .init())))
   #expect(row.draft.receipt?.listName == store.taskWorkspaceList.map(store.taskListDisplayName))
   let detail = try await core.loadListDetail(id: list.id, limit: 10, offset: 0)
   #expect(detail.tasks.contains { $0.title == "File the field report" && $0.listID == list.id })
@@ -254,8 +255,9 @@ func taskWorkspaceLoadsAdditionalCoreBackedSearchPages() async throws {
   let future = try #require(store.deferStorageDate(daysFromNow: 5))
   let deferred = try await core.createTask(title: "Paged Mac Workspace deferred", notes: "paged-mac-token")
   _ = try await core.deferTask(id: deferred.id, until: future)
-  let hidden = try await core.createTask(.init(
-    title: "Paged Mac Workspace hidden", notes: "paged-mac-token", availableFrom: future))
+  let hidden = try await core.createTask(
+    .init(
+      title: "Paged Mac Workspace hidden", notes: "paged-mac-token", availableFrom: future))
   store.searchText = "paged-mac-token"
   await store.loadTaskWorkspace()
 
@@ -352,9 +354,11 @@ func taskWorkspaceRowSelectionSeparatesOpenFromBatchSelection() async throws {
 @MainActor
 @Test
 func taskWorkspaceSelectionSupportsBatchDefer() async throws {
-  let store = AppStore(core: try await makeSeededInMemoryCore(), now: {
-    Date(timeIntervalSince1970: 1_779_494_400)
-  })
+  let store = AppStore(
+    core: try await makeSeededInMemoryCore(),
+    now: {
+      Date(timeIntervalSince1970: 1_779_494_400)
+    })
   await store.refresh()
   await store.loadTaskWorkspace()
 

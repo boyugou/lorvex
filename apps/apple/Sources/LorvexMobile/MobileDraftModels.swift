@@ -27,7 +27,8 @@ public struct MobileCaptureDraft: Equatable, Sendable {
   private var exampleTitle: String?
 
   static var example: Self {
-    let line = String(localized: "tasks.empty.example", defaultValue: "Read tomorrow 20 min",
+    let line = String(
+      localized: "tasks.empty.example", defaultValue: "Read tomorrow 20 min",
       table: "Localizable", bundle: MobileL10n.bundle)
     return Self(example: line)
   }

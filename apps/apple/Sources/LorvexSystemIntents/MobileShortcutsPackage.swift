@@ -1,5 +1,5 @@
 #if os(iOS)
-import AppIntents
+  import AppIntents
 
-public struct MobileShortcutsPackage: AppIntentsPackage {}
+  public struct MobileShortcutsPackage: AppIntentsPackage {}
 #endif

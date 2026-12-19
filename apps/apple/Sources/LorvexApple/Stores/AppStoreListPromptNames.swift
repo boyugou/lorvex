@@ -31,7 +31,9 @@ extension AppStore {
   /// The placeholder of the quick-add field inside the list named `listName`.
   nonisolated static func quickAddPlaceholder(listName: String?) -> String {
     guard let listName else {
-      return String(localized: "tasks.quick_add.placeholder", defaultValue: "Add a task", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "tasks.quick_add.placeholder", defaultValue: "Add a task", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
     return String(
       format: String(

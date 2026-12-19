@@ -221,7 +221,8 @@ enum CalendarSeriesCutoverCleanup {
         throw ApplyError.invalidPayload(
           "calendar_series_cutover \(id) has unknown state '\(stateRaw)'")
       }
-      let upper: String? = index + 1 < boundaries.count
+      let upper: String? =
+        index + 1 < boundaries.count
         ? boundaries[index + 1]["cutover_date"] : nil
       intervals[id] = SegmentInterval(
         lower: boundary["cutover_date"], upper: upper, active: state == .active)
@@ -263,7 +264,8 @@ enum CalendarSeriesCutoverCleanup {
     let existingVersion = try String.fetchOne(
       db, sql: "SELECT version FROM calendar_events WHERE id = ?",
       arguments: [decisionId])
-    let deathVersion = existingVersion.map { maximumVersion(barrierVersion, $0) }
+    let deathVersion =
+      existingVersion.map { maximumVersion(barrierVersion, $0) }
       ?? barrierVersion
     return normalized(
       try removeEventData(

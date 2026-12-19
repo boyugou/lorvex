@@ -20,7 +20,9 @@ struct ListsWorkspaceView: View {
   private var listsEmptyState: LorvexEmptyStateModel? {
     if store.lists?.lists.isEmpty == true {
       return LorvexEmptyStateModel(
-        title: String(localized: "lists.empty.no_lists_title", defaultValue: "No Lists", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "lists.empty.no_lists_title", defaultValue: "No Lists", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         message: String(
           localized: "lists.empty.no_lists_description",
           defaultValue: "Click ＋ to group related tasks into a list — or ask your assistant to.",
@@ -46,7 +48,9 @@ struct ListsWorkspaceView: View {
           )
         ],
         action: LorvexEmptyStateAction(
-          title: String(localized: "lists.empty.show_all", defaultValue: "Show All Lists", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "lists.empty.show_all", defaultValue: "Show All Lists", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "folder"
         ) {
           listScope = .all
@@ -65,7 +69,9 @@ struct ListsWorkspaceView: View {
 
       listOverview
     }
-    .navigationTitle(String(localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle))
+    .navigationTitle(
+      String(localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .toolbar {
       if #available(macOS 26, *) {
         ToolbarSpacer(.flexible)
@@ -76,10 +82,16 @@ struct ListsWorkspaceView: View {
           listSheet = ListDraft()
         } label: {
           Label(
-            String(localized: "lists.create.a11y", defaultValue: "Create List", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "lists.create.a11y", defaultValue: "Create List", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             systemImage: "plus")
         }
-        .help(String(localized: "lists.create.help", defaultValue: "Create List", table: "Localizable", bundle: LorvexL10n.bundle))
+        .help(
+          String(
+            localized: "lists.create.help", defaultValue: "Create List", table: "Localizable", bundle: LorvexL10n.bundle
+          )
+        )
         .accessibilityIdentifier("lists.create")
 
         ListsViewOptionsMenu(scope: $listScope)
@@ -181,7 +193,8 @@ private struct ListsWorkspaceHeader: View {
   var body: some View {
     WorkspacePlanHeaderChrome {
       WorkspaceHeaderIdentity(
-        title: String(localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle),
         subtitle: subtitle,
         icon: SidebarSelection.lists.systemImage,
         accessibilityIdentifier: "lists.header.identity",
@@ -195,7 +208,8 @@ private struct ListsViewOptionsMenu: View {
   @Binding var scope: ListsWorkspaceScope
 
   private var label: String {
-    String(localized: "lists.scope.picker", defaultValue: "Filter Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "lists.scope.picker", defaultValue: "Filter Lists", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   var body: some View {
@@ -208,8 +222,12 @@ private struct ListsViewOptionsMenu: View {
       .pickerStyle(.inline)
       .accessibilityIdentifier("lists.scope")
     } label: {
-      Label(String(localized: "lists.scope.menu", defaultValue: "View Options", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "slider.horizontal.3")
-        .labelStyle(.titleAndIcon)
+      Label(
+        String(
+          localized: "lists.scope.menu", defaultValue: "View Options", table: "Localizable", bundle: LorvexL10n.bundle),
+        systemImage: "slider.horizontal.3"
+      )
+      .labelStyle(.titleAndIcon)
     }
     .help(label)
     .accessibilityLabel(label)

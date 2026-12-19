@@ -58,8 +58,9 @@ struct MCPSyncHealthTests {
       mode: "live", state: "running", lastCompletedPassAt: nil, reportedAt: "2026-12-10T12:00:00Z")
     try await service.recordCloudSyncAppReport(report)
     let read = try await mcpRegistryCall(registry, tool: "get_overview")
-    #expect(read.structuredContent?.objectValue?["sync_advisory"]?.objectValue?["reason"]
-      == .string("app_not_running"))
+    #expect(
+      read.structuredContent?.objectValue?["sync_advisory"]?.objectValue?["reason"]
+        == .string("app_not_running"))
     let first = try await write()
     let health = try #require(first["sync_advisory"]?.objectValue)
     #expect(health["state"] == .string("pending"))

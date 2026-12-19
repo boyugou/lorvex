@@ -33,7 +33,9 @@ extension MobileStoreHabitsView {
       Task { await store.completeHabit(habit) }
     } label: {
       Label(
-        String(localized: "habits.detail.complete", defaultValue: "Complete Today", table: "Localizable", bundle: MobileL10n.bundle),
+        String(
+          localized: "habits.detail.complete", defaultValue: "Complete Today", table: "Localizable",
+          bundle: MobileL10n.bundle),
         systemImage: "checkmark.circle")
     }
     .tint(LorvexDesign.Palette.done)
@@ -45,7 +47,9 @@ extension MobileStoreHabitsView {
       Task { await store.uncompleteHabit(habit) }
     } label: {
       Label(
-        String(localized: "habits.detail.reset", defaultValue: "Reset Today", table: "Localizable", bundle: MobileL10n.bundle),
+        String(
+          localized: "habits.detail.reset", defaultValue: "Reset Today", table: "Localizable", bundle: MobileL10n.bundle
+        ),
         systemImage: "arrow.counterclockwise")
     }
     .tint(LorvexDesign.Palette.dueSoon)
@@ -77,7 +81,9 @@ extension MobileStoreHabitsView {
       store.prepareHabitDraft(for: habit)
       editingHabit = habit
     } label: {
-      Label(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "pencil")
+      Label(
+        String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
+        systemImage: "pencil")
     }
     .tint(.accentColor)
     .disabled(store.isMutatingHabit || store.isDeletingHabit || isBatchSelecting)
@@ -103,7 +109,9 @@ extension MobileStoreHabitsView {
     Button(role: .destructive) {
       confirmingDeleteHabit = habit
     } label: {
-      Label(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "trash")
+      Label(
+        String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle),
+        systemImage: "trash")
     }
     .disabled(store.isMutatingHabit || store.isDeletingHabit || isBatchSelecting)
     .accessibilityIdentifier("mobileHabits.delete.\(habit.id)")
@@ -116,7 +124,9 @@ extension MobileStoreHabitsView {
     Button {
       confirmingDeleteHabit = habit
     } label: {
-      Label(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "trash")
+      Label(
+        String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle),
+        systemImage: "trash")
     }
     .mobileDestructiveSwipeStyle()
     .disabled(store.isMutatingHabit || store.isDeletingHabit || isBatchSelecting)

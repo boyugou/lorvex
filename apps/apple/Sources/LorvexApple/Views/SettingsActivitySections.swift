@@ -4,7 +4,11 @@ import SwiftUI
 
 extension SettingsView {
   var logsSection: some View {
-    Section(String(localized: "settings.activity.recent_logs", defaultValue: "Recent Logs", table: "Localizable", bundle: LorvexL10n.bundle)) {
+    Section(
+      String(
+        localized: "settings.activity.recent_logs", defaultValue: "Recent Logs", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    ) {
       SettingsActivityFeed(
         count: store.runtimeDiagnostics?.recentLogs.entries.count ?? 0,
         accessibilityIdentifier: "settings.activity.logsToggle"
@@ -22,7 +26,9 @@ extension SettingsView {
         }
       } empty: {
         LorvexEmptyStatePanel(
-          title: String(localized: "settings.activity.no_recent_logs.title", defaultValue: "No recent logs", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "settings.activity.no_recent_logs.title", defaultValue: "No recent logs", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           message: String(
             localized: "settings.activity.no_recent_logs",
             defaultValue: "No recent logs loaded.",
@@ -121,7 +127,9 @@ struct SettingsChangelogSection: View {
         }
       } empty: {
         LorvexEmptyStatePanel(
-          title: String(localized: "settings.activity.no_changelog_entries.title", defaultValue: "No changelog entries", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "settings.activity.no_changelog_entries.title", defaultValue: "No changelog entries",
+            table: "Localizable", bundle: LorvexL10n.bundle),
           message: String(
             localized: "settings.activity.no_changelog_entries",
             defaultValue: "No changelog entries loaded.",
@@ -134,7 +142,10 @@ struct SettingsChangelogSection: View {
         )
       }
     } header: {
-      Text(String(localized: "settings.activity.ai_changelog", defaultValue: "AI Changelog", table: "Localizable", bundle: LorvexL10n.bundle))
+      Text(
+        String(
+          localized: "settings.activity.ai_changelog", defaultValue: "AI Changelog", table: "Localizable",
+          bundle: LorvexL10n.bundle))
     } footer: {
       Text(footnote)
     }
@@ -274,11 +285,15 @@ struct RuntimeEntryRow: View {
 
   private var displayTitle: String {
     title.isEmpty
-      ? String(localized: "settings.activity.untitled_event", defaultValue: "Untitled event", table: "Localizable", bundle: LorvexL10n.bundle)
+      ? String(
+        localized: "settings.activity.untitled_event", defaultValue: "Untitled event", table: "Localizable",
+        bundle: LorvexL10n.bundle)
       : title
   }
 
   private var accessibilityLabelFormat: String {
-    String(localized: "settings.activity.entry.a11y", defaultValue: "%@, %@", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "settings.activity.entry.a11y", defaultValue: "%@, %@", table: "Localizable", bundle: LorvexL10n.bundle
+    )
   }
 }

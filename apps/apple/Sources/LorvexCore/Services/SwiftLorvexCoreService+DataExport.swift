@@ -76,16 +76,17 @@ extension SwiftLorvexCoreService {
     cutovers: [ExportCalendarSeriesCutover],
     events: [ExportCalendarEvent]
   ) throws {
-    let orphanedSegmentMarker = try Int.fetchOne(
-      db,
-      sql: """
-        SELECT 1
-        FROM calendar_events event
-        LEFT JOIN calendar_series_cutovers cutover
-          ON cutover.id = event.series_cutover_id
-        WHERE event.series_cutover_id IS NOT NULL AND cutover.id IS NULL
-        LIMIT 1
-        """) != nil
+    let orphanedSegmentMarker =
+      try Int.fetchOne(
+        db,
+        sql: """
+          SELECT 1
+          FROM calendar_events event
+          LEFT JOIN calendar_series_cutovers cutover
+            ON cutover.id = event.series_cutover_id
+          WHERE event.series_cutover_id IS NOT NULL AND cutover.id IS NULL
+          LIMIT 1
+          """) != nil
     guard !orphanedSegmentMarker else {
       throw LorvexCoreError.validation(
         field: "calendarEvents",

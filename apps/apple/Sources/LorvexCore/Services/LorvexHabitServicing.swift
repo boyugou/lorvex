@@ -247,8 +247,7 @@ extension LorvexHabitServicing {
 
   /// Convenience for callers that don't set appearance: creates with the
   /// default icon and auto color, daily cadence.
-  public func createHabit(name: String, cue: String?, targetCount: Int) async throws -> LorvexHabit
-  {
+  public func createHabit(name: String, cue: String?, targetCount: Int) async throws -> LorvexHabit {
     try await createHabit(
       name: name, cue: cue, icon: nil, color: nil, targetCount: targetCount,
       cadence: .daily, milestoneTarget: nil)

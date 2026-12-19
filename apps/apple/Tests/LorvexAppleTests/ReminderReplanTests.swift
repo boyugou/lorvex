@@ -115,10 +115,14 @@ struct ReminderReplanTests {
     let timestamp = LorvexDateFormatters.iso8601.string(from: fireDate)
     let retainedTask = try await core.createTask(title: "Retained", notes: "")
     let refusedTask = try await core.createTask(title: "Refused", notes: "")
-    let retained = try #require(try await core.addTaskReminder(
-      taskID: retainedTask.id, reminderAt: timestamp).reminders.first)
-    let refused = try #require(try await core.addTaskReminder(
-      taskID: refusedTask.id, reminderAt: timestamp).reminders.first)
+    let retained = try #require(
+      try await core.addTaskReminder(
+        taskID: retainedTask.id, reminderAt: timestamp
+      ).reminders.first)
+    let refused = try #require(
+      try await core.addTaskReminder(
+        taskID: refusedTask.id, reminderAt: timestamp
+      ).reminders.first)
     try await core.replaceArmedTaskReminders(reminderIDs: [retained.id], asOf: now)
 
     var report = TaskReminderScheduleReport.failed(
@@ -229,12 +233,16 @@ struct ReminderReplanTests {
     _ = try await core.setPreference(key: "timezone", value: "America/Los_Angeles")
     let task = try await core.createTask(title: "Check the door", notes: "")
     let fireAt = LorvexDateFormatters.iso8601.string(from: now.addingTimeInterval(3_600))
-    let reminder = try #require(try await core.addTaskReminder(
-      taskID: task.id, reminderAt: fireAt).reminders.first)
+    let reminder = try #require(
+      try await core.addTaskReminder(
+        taskID: task.id, reminderAt: fireAt
+      ).reminders.first)
     let privateNotes = "Private notes on the lock screen"
     let keptTask = try await core.createTask(title: "Check the mail", notes: privateNotes)
-    let keptReminder = try #require(try await core.addTaskReminder(
-      taskID: keptTask.id, reminderAt: fireAt).reminders.first)
+    let keptReminder = try #require(
+      try await core.addTaskReminder(
+        taskID: keptTask.id, reminderAt: fireAt
+      ).reminders.first)
     _ = try await core.setPreference(key: PreferenceKeys.prefNotificationShowTaskNotes, value: "true")
     let scheduler = PausingTaskScheduler(now: now)
     let suiteName = "ReminderReplanTests.concurrent.\(UUID().uuidString)"
@@ -245,8 +253,7 @@ struct ReminderReplanTests {
     let flight = mobile ? phone.reminderReplanFlight : mac.reminderReplanFlight
 
     func replan() async {
-      if mobile { await phone.rescheduleReminders() }
-      else { await mac.rescheduleReminders() }
+      if mobile { await phone.rescheduleReminders() } else { await mac.rescheduleReminders() }
     }
 
     let first = Task { await replan() }
@@ -309,7 +316,9 @@ struct ReminderReplanTests {
       await ReminderReplan.run(
         core: appCore, taskScheduler: scheduler, habitScheduler: HabitSchedulerSpy(),
         setupCompleted: !pauseBeforeScheduling,
-        authorizationStatus: { await gate.hold(); return .authorized }, now: { now },
+        authorizationStatus: {
+          await gate.hold(); return .authorized
+        }, now: { now },
         diagnosticSource: Self.source)
     }
     await gate.waitUntilHeld()

@@ -52,8 +52,7 @@ extension LorvexTaskServicing {
   }
 
   /// Convenience overload for surfaces that batch-defer without a reason or note.
-  public func batchDeferTasks(ids: [LorvexTask.ID], until date: Date) async throws -> TodaySnapshot
-  {
+  public func batchDeferTasks(ids: [LorvexTask.ID], until date: Date) async throws -> TodaySnapshot {
     try await batchDeferTasks(ids: ids, until: date, reason: nil, note: nil).snapshot
   }
 

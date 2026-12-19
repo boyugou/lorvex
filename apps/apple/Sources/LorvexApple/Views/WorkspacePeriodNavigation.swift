@@ -43,14 +43,18 @@ struct WorkspacePeriodNavigation<DatePicker: View>: View {
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.xs) {
       HStack(spacing: LorvexDesign.Spacing.xxs) {
-        Button { step(-1) } label: {
+        Button {
+          step(-1)
+        } label: {
           arrow("chevron.backward", title: previousTitle)
         }
         .help(previousTitle)
         .accessibilityIdentifier("\(identifierPrefix).prev")
         .lorvexStepShortcut(.backward, isEnabled: shortcutsEnabled)
 
-        Button { step(1) } label: {
+        Button {
+          step(1)
+        } label: {
           arrow("chevron.forward", title: nextTitle)
         }
         .help(nextTitle)
@@ -74,9 +78,11 @@ struct WorkspacePeriodNavigation<DatePicker: View>: View {
       .accessibilityIdentifier(currentIdentifier)
       .disabled(isViewingCurrent)
 
-      datePicker(WorkspacePeriodNavigationMetrics.showsDateText(available: availableWidth)
-        ? .toolbarRange : .toolbarCompact)
-        .accessibilityIdentifier("\(identifierPrefix).datepicker")
+      datePicker(
+        WorkspacePeriodNavigationMetrics.showsDateText(available: availableWidth)
+          ? .toolbarRange : .toolbarCompact
+      )
+      .accessibilityIdentifier("\(identifierPrefix).datepicker")
     }
     .buttonStyle(WorkspaceToolbarButtonStyle())
     .frame(width: width, alignment: .leading)

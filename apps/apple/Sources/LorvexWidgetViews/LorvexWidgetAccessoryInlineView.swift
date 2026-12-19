@@ -40,8 +40,9 @@ struct AccessoryInlineWidgetView: View {
           defaultValue: "All clear",
           table: "Localizable",
           bundle: WidgetL10n.bundle),
-        systemImage: "checkmark.seal")
-        .lineLimit(1)
+        systemImage: "checkmark.seal"
+      )
+      .lineLimit(1)
     } else if let lead = model.lead {
       // The title is the user's private content, so the line is sensitive and
       // redacts when the device locks.

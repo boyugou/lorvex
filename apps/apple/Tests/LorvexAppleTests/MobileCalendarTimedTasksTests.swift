@@ -31,9 +31,11 @@ func mobileCalendarWindowLoadsTheTimedTasksInsideIt() async throws {
   // loaded window through lane packing and the mobile layout to its cell.
   let parser = LorvexDateFormatters.ymdUTC
   let start = try #require(parser.date(from: "2026-05-25"))
-  let day = try #require(CalendarGridModel.buildDays(
-    rangeStart: start, dayCount: 1, calendar: LorvexDateFormatters.gregorianCalendar(timeZone: .gmt),
-    events: [], tasks: store.calendarScheduledTasks, dayKeyFor: { parser.string(from: $0) }).first)
+  let day = try #require(
+    CalendarGridModel.buildDays(
+      rangeStart: start, dayCount: 1, calendar: LorvexDateFormatters.gregorianCalendar(timeZone: .gmt),
+      events: [], tasks: store.calendarScheduledTasks, dayKeyFor: { parser.string(from: $0) }
+    ).first)
   for count in [1, 7] {
     let layout = MobileCalendarWeekLayout(day: day, dayCount: count, width: count == 1 ? 320 : 45, canOpen: true)
     #expect(layout.tasks.map(\.task.id) == [inside.id])

@@ -71,7 +71,8 @@ struct MobileTaskProperties: Equatable {
       }
     }
     // A planned day after a deadline that has not passed yet says so.
-    let isAfterDeadline = task.status.isActive
+    let isAfterDeadline =
+      task.status.isActive
       && LorvexDayPhrase.isPlannedAfterDeadline(
         planned: task.plannedDate, due: task.dueDate, logicalDay: logicalDay)
     field(
@@ -80,9 +81,11 @@ struct MobileTaskProperties: Equatable {
         let day = LorvexDayPhrase.phrase(for: planned, logicalDay: logicalDay, position: .leading)
         let when = task.plannedTime.map { Copy.day(day, at: $0) } ?? day
         return isAfterDeadline ? LorvexDayPhrase.afterDeadline(when) : when
-      } ?? (task.status.isActive ? String(
-        localized: "task_detail.metadata.set_date", defaultValue: "Set Date", table: "Localizable",
-        bundle: MobileL10n.bundle) : nil),
+      }
+        ?? (task.status.isActive
+          ? String(
+            localized: "task_detail.metadata.set_date", defaultValue: "Set Date", table: "Localizable",
+            bundle: MobileL10n.bundle) : nil),
       tint: isAfterDeadline ? .soon : nil)
     field(.estimate, task.estimatedMinutes.flatMap { $0 > 0 ? LorvexDurationFormat.minutes($0) : nil })
     if let due = task.dueDate {
@@ -145,9 +148,13 @@ struct MobileTaskPropertiesSection: View {
   var body: some View {
     Section {
       ForEach(properties.rows) { row in
-        Button { edit(row.field) } label: { rowLabel(row) }
-          .buttonStyle(.plain)
-          .accessibilityIdentifier("task.detail.row.\(row.id)")
+        Button {
+          edit(row.field)
+        } label: {
+          rowLabel(row)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("task.detail.row.\(row.id)")
       }
       if !properties.additions.isEmpty || addChecklist != nil || addReminder != nil {
         addMenu
@@ -177,7 +184,9 @@ struct MobileTaskPropertiesSection: View {
         }
       }
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        HStack(spacing: LorvexDesign.Spacing.s) { icon; name }
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          icon; name
+        }
         value.fixedSize(horizontal: false, vertical: true)
       }
     }
@@ -233,15 +242,32 @@ struct MobileTaskPropertiesSection: View {
 enum MobileTaskPropertyCopy {
   static func label(_ field: MobileTaskField) -> String {
     switch field {
-    case .doOn: String(localized: "task_detail.add.when", defaultValue: "When", table: "Localizable", bundle: MobileL10n.bundle)
-    case .estimate: String(localized: "task_detail.add.length", defaultValue: "How long", table: "Localizable", bundle: MobileL10n.bundle)
-    case .due: String(localized: "task_detail.add.due", defaultValue: "Due", table: "Localizable", bundle: MobileL10n.bundle)
-    case .list: String(localized: "task_detail.add.list", defaultValue: "List", table: "Localizable", bundle: MobileL10n.bundle)
-    case .priority: String(localized: "task_detail.add.priority", defaultValue: "Priority", table: "Localizable", bundle: MobileL10n.bundle)
-    case .recurrence: String(localized: "task_detail.add.repeat", defaultValue: "Repeat", table: "Localizable", bundle: MobileL10n.bundle)
-    case .tags: String(localized: "task_detail.add.tag", defaultValue: "Tags", table: "Localizable", bundle: MobileL10n.bundle)
-    case .waitsOn: String(localized: "task_detail.add.waits_on", defaultValue: "Waits on", table: "Localizable", bundle: MobileL10n.bundle)
-    case .hideUntil: String(localized: "task_detail.add.hide_until", defaultValue: "Hide until", table: "Localizable", bundle: MobileL10n.bundle)
+    case .doOn:
+      String(localized: "task_detail.add.when", defaultValue: "When", table: "Localizable", bundle: MobileL10n.bundle)
+    case .estimate:
+      String(
+        localized: "task_detail.add.length", defaultValue: "How long", table: "Localizable", bundle: MobileL10n.bundle)
+    case .due:
+      String(localized: "task_detail.add.due", defaultValue: "Due", table: "Localizable", bundle: MobileL10n.bundle)
+    case .list:
+      String(localized: "task_detail.add.list", defaultValue: "List", table: "Localizable", bundle: MobileL10n.bundle)
+    case .priority:
+      String(
+        localized: "task_detail.add.priority", defaultValue: "Priority", table: "Localizable", bundle: MobileL10n.bundle
+      )
+    case .recurrence:
+      String(
+        localized: "task_detail.add.repeat", defaultValue: "Repeat", table: "Localizable", bundle: MobileL10n.bundle)
+    case .tags:
+      String(localized: "task_detail.add.tag", defaultValue: "Tags", table: "Localizable", bundle: MobileL10n.bundle)
+    case .waitsOn:
+      String(
+        localized: "task_detail.add.waits_on", defaultValue: "Waits on", table: "Localizable", bundle: MobileL10n.bundle
+      )
+    case .hideUntil:
+      String(
+        localized: "task_detail.add.hide_until", defaultValue: "Hide until", table: "Localizable",
+        bundle: MobileL10n.bundle)
     }
   }
 
@@ -261,10 +287,13 @@ enum MobileTaskPropertyCopy {
   }
 
   static var addDetail: String {
-    String(localized: "task_detail.add.menu", defaultValue: "Add Detail", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.add.menu", defaultValue: "Add Detail", table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var checklist: String {
-    String(localized: "task_detail.section.checklist", defaultValue: "Checklist", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.section.checklist", defaultValue: "Checklist", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var assistantContext: String {
     String(
@@ -272,7 +301,8 @@ enum MobileTaskPropertyCopy {
       bundle: MobileL10n.bundle)
   }
   static var reminder: String {
-    String(localized: "task_detail.add.reminder", defaultValue: "Reminder", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.add.reminder", defaultValue: "Reminder", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   /// A planned day with the task's time on it: "Today, 9:45 – 10:30 AM".

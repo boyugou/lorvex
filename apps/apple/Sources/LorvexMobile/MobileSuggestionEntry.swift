@@ -9,7 +9,9 @@ struct MobileSuggestionLink: View {
   var body: some View {
     let cards = store.reviewCards
     if let first = cards.first {
-      Button { selection = first } label: {
+      Button {
+        selection = first
+      } label: {
         HStack(spacing: LorvexDesign.Spacing.s) {
           Text(MobileSuggestionCopy.label)
           Text(cards.count, format: .number).monospacedDigit()
@@ -40,7 +42,9 @@ struct MobileSuggestionEntry: View {
   var body: some View {
     if let first = cards.first {
       Section {
-        Button { selection = first } label: {
+        Button {
+          selection = first
+        } label: {
           HStack(spacing: LorvexDesign.Spacing.m) {
             Image(systemName: "sparkles").foregroundStyle(.tint).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {

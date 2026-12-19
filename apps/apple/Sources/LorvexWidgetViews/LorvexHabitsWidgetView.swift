@@ -238,10 +238,11 @@ struct HabitTileView: View {
       nameFont: WidgetType.tile,
       nameLines: 1,
       segments: habit.target,
-      isSkipped: habit.isSkipped)
-      // A habit name is the user's content, and the widget shows on StandBy,
-      // visible on a locked device: redact the tile when the device locks.
-      .privacySensitive()
+      isSkipped: habit.isSkipped
+    )
+    // A habit name is the user's content, and the widget shows on StandBy,
+    // visible on a locked device: redact the tile when the device locks.
+    .privacySensitive()
   }
 
   var body: some View {
@@ -257,7 +258,8 @@ struct HabitTileView: View {
       .accessibilityLabel(
         String(
           localized: "widget.habits.complete.a11y", defaultValue: "Complete \(habit.name)",
-          table: "Localizable", bundle: WidgetL10n.bundle))
+          table: "Localizable", bundle: WidgetL10n.bundle)
+      )
       .accessibilityValue(habit.isSkipped ? HabitSkippedLabel.text : progressLabel)
     }
   }

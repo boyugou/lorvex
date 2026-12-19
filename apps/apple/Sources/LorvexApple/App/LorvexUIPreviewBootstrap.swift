@@ -14,7 +14,8 @@
     @MainActor
     static func makeUIPreviewStore() -> AppStore {
       if LorvexUIPreview.usesEmptyStore {
-        return AppStore(core: LorvexPreviewCoreFactory.makeUIPreviewEmptyBlocking(), defaults: LorvexUIPreview.previewDefaults)
+        return AppStore(
+          core: LorvexPreviewCoreFactory.makeUIPreviewEmptyBlocking(), defaults: LorvexUIPreview.previewDefaults)
       }
       let core = LorvexPreviewCoreFactory.makeUIPreviewSeededBlocking(
         todaySchedule: true,

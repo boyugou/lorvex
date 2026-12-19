@@ -135,12 +135,13 @@ final class ApplyKVAggregateTests: XCTestCase {
     let registry = EntityApplierRegistry(appliers: EntityApplierRegistry.defaultEntityAppliers())
     try withDB { db in
       let key = PreferenceKeys.prefAiChangelogRetentionPolicy
-      let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-        "key": .string(key),
-        "value": .string("off"),
-        "updated_at": .string("2026-04-01T00:00:00.000Z"),
-        "version": .string(self.vNew),
-      ]))
+      let payload = try SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "key": .string(key),
+          "value": .string("off"),
+          "updated_at": .string("2026-04-01T00:00:00.000Z"),
+          "version": .string(self.vNew),
+        ]))
       let envelope = SyncEnvelope(
         entityType: .preference, entityId: key, operation: .upsert,
         version: try Hlc.parse(self.vNew),

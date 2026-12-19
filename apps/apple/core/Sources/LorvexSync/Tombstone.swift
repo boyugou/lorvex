@@ -57,10 +57,11 @@ public enum Tombstone {
   public static func isTombstoned(
     _ db: Database, entityType: String, entityId: String
   ) throws -> Bool {
-    let count = try Int.fetchOne(
-      db,
-      sql: "SELECT COUNT(*) FROM sync_tombstones WHERE entity_type = ? AND entity_id = ?",
-      arguments: [entityType, entityId]) ?? 0
+    let count =
+      try Int.fetchOne(
+        db,
+        sql: "SELECT COUNT(*) FROM sync_tombstones WHERE entity_type = ? AND entity_id = ?",
+        arguments: [entityType, entityId]) ?? 0
     return count > 0
   }
 

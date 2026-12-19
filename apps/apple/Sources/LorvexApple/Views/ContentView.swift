@@ -40,12 +40,13 @@ struct ContentView: View {
         .background(
           WorkspaceToolbarBoundary(
             layout: layout, selection: store.selection, toolbarContext: toolbarContext,
-            currentSelection: { [weak store] in store?.selection })
-            .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY }) { workspaceTop = $0 }
-            .background(
-              InspectorSplitObserver(
-                layout: layout,
-                showsTask: { layout.inspectorShowsTask(selected: store.mainInspectorShowsTask) }))
+            currentSelection: { [weak store] in store?.selection }
+          )
+          .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY }) { workspaceTop = $0 }
+          .background(
+            InspectorSplitObserver(
+              layout: layout,
+              showsTask: { layout.inspectorShowsTask(selected: store.mainInspectorShowsTask) }))
         )
         .environment(settings)
         // Today reads the width right of the sidebar from the layout.

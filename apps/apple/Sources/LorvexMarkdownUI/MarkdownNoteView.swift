@@ -5,13 +5,13 @@ import SwiftUI
 /// catalog-less rendering module stays localized by whichever surface hosts it.
 /// Each format takes a single `%@` — the task item's source text.
 public struct MarkdownTaskItemAccessibilityLabels: Sendable, Equatable {
-    public let completedFormat: String
-    public let todoFormat: String
+  public let completedFormat: String
+  public let todoFormat: String
 
-    public init(completedFormat: String = "Completed: %@", todoFormat: String = "To do: %@") {
-        self.completedFormat = completedFormat
-        self.todoFormat = todoFormat
-    }
+  public init(completedFormat: String = "Completed: %@", todoFormat: String = "To do: %@") {
+    self.completedFormat = completedFormat
+    self.todoFormat = todoFormat
+  }
 }
 
 /// Renders a markdown string as native SwiftUI, the single rendered-markdown
@@ -30,99 +30,99 @@ public struct MarkdownTaskItemAccessibilityLabels: Sendable, Equatable {
 /// for other reasons, such as a detail view beside an editor, draws stable source
 /// through ``MarkdownSourceView``, which parses it only when it changes.
 public struct MarkdownNoteView: View {
-    let note: MarkdownNote
-    let taskItemAccessibility: MarkdownTaskItemAccessibilityLabels
+  let note: MarkdownNote
+  let taskItemAccessibility: MarkdownTaskItemAccessibilityLabels
 
-    /// Render an already-parsed note. Use this from re-rendering surfaces to keep
-    /// the swift-markdown parse off the render path.
-    public init(
-        note: MarkdownNote,
-        taskItemAccessibility: MarkdownTaskItemAccessibilityLabels = .init()
-    ) {
-        self.note = note
-        self.taskItemAccessibility = taskItemAccessibility
+  /// Render an already-parsed note. Use this from re-rendering surfaces to keep
+  /// the swift-markdown parse off the render path.
+  public init(
+    note: MarkdownNote,
+    taskItemAccessibility: MarkdownTaskItemAccessibilityLabels = .init()
+  ) {
+    self.note = note
+    self.taskItemAccessibility = taskItemAccessibility
+  }
+
+  public init(
+    _ source: String,
+    taskItemAccessibility: MarkdownTaskItemAccessibilityLabels = .init()
+  ) {
+    self.init(note: MarkdownNote(source), taskItemAccessibility: taskItemAccessibility)
+  }
+
+  public var body: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+      ForEach(Array(note.renderedBlocks.enumerated()), id: \.offset) { _, block in
+        blockView(block)
+      }
     }
+    .textSelection(.enabled)
+  }
 
-    public init(
-        _ source: String,
-        taskItemAccessibility: MarkdownTaskItemAccessibilityLabels = .init()
-    ) {
-        self.init(note: MarkdownNote(source), taskItemAccessibility: taskItemAccessibility)
-    }
-
-    public var body: some View {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-            ForEach(Array(note.renderedBlocks.enumerated()), id: \.offset) { _, block in
-                blockView(block)
-            }
+  @ViewBuilder
+  private func blockView(_ block: MarkdownNote.RenderedBlock) -> some View {
+    switch block {
+    case let .heading(level, text):
+      Text(userContent: text)
+        .font(headingFont(level: level))
+    case let .paragraph(text):
+      Text(userContent: text)
+        .fixedSize(horizontal: false, vertical: true)
+    case let .unorderedList(items):
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+        ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+            Image(systemName: "circle.fill")
+              .font(.caption2)
+              .minimumScaleFactor(0.8)
+              .foregroundStyle(.secondary)
+            Text(item)
+              .fixedSize(horizontal: false, vertical: true)
+          }
         }
-        .textSelection(.enabled)
-    }
-
-    @ViewBuilder
-    private func blockView(_ block: MarkdownNote.RenderedBlock) -> some View {
-        switch block {
-        case let .heading(level, text):
-            Text(userContent: text)
-                .font(headingFont(level: level))
-        case let .paragraph(text):
-            Text(userContent: text)
-                .fixedSize(horizontal: false, vertical: true)
-        case let .unorderedList(items):
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-                        Image(systemName: "circle.fill")
-                            .font(.caption2)
-                            .minimumScaleFactor(0.8)
-                            .foregroundStyle(.secondary)
-                        Text(item)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        case let .orderedList(start, items):
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-                ForEach(Array(items.enumerated()), id: \.offset) { offset, item in
-                    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-                        Text("\(start + offset).")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(minWidth: 18, alignment: .trailing)
-                        Text(item)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        case let .taskList(items):
-            taskListView(items)
-        case let .table(headers, rows):
-            tableView(headers: headers, rows: rows)
-        case let .code(language, text):
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-                if let language, !language.isEmpty {
-                    Text(language.uppercased())
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                Text(userContent: text)
-                    .font(.system(.body, design: .monospaced))
-                    .padding(LorvexDesign.Spacing.s)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
-            }
-        case let .quote(text):
-            Text(userContent: text)
-                .padding(.leading, LorvexDesign.Spacing.s)
-                .overlay(alignment: .leading) {
-                    Rectangle()
-                        .fill(.tertiary)
-                        .frame(width: 3)
-                }
-                .foregroundStyle(.secondary)
-        case .divider:
-            Divider()
+      }
+    case let .orderedList(start, items):
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+        ForEach(Array(items.enumerated()), id: \.offset) { offset, item in
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+            Text("\(start + offset).")
+              .font(.caption.monospacedDigit())
+              .foregroundStyle(.secondary)
+              .frame(minWidth: 18, alignment: .trailing)
+            Text(item)
+              .fixedSize(horizontal: false, vertical: true)
+          }
         }
+      }
+    case let .taskList(items):
+      taskListView(items)
+    case let .table(headers, rows):
+      tableView(headers: headers, rows: rows)
+    case let .code(language, text):
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+        if let language, !language.isEmpty {
+          Text(language.uppercased())
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+        }
+        Text(userContent: text)
+          .font(.system(.body, design: .monospaced))
+          .padding(LorvexDesign.Spacing.s)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
+      }
+    case let .quote(text):
+      Text(userContent: text)
+        .padding(.leading, LorvexDesign.Spacing.s)
+        .overlay(alignment: .leading) {
+          Rectangle()
+            .fill(.tertiary)
+            .frame(width: 3)
+        }
+        .foregroundStyle(.secondary)
+    case .divider:
+      Divider()
     }
+  }
 
 }

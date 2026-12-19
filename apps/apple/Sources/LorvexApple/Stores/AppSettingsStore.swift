@@ -124,7 +124,8 @@ final class AppSettingsStore {
       defaults.stringArray(forKey: Key.eventKitIncludedCalendarIDs))
     eventKitExcludedCalendarIDs = Self.loadedCalendarIDs(
       defaults.stringArray(forKey: Key.eventKitExcludedCalendarIDs))
-    badgeEnabled = defaults.object(forKey: Key.badgeEnabled) == nil
+    badgeEnabled =
+      defaults.object(forKey: Key.badgeEnabled) == nil
       ? true
       : defaults.bool(forKey: Key.badgeEnabled)
     appearance =

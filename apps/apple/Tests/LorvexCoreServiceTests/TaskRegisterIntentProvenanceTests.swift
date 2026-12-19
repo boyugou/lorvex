@@ -18,8 +18,9 @@ final class TaskRegisterIntentProvenanceTests: XCTestCase {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     let schemaSQL = try String(contentsOf: schemaURL, encoding: .utf8)
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   private func clearTaskOutbox(
@@ -353,13 +354,15 @@ final class TaskRegisterIntentProvenanceTests: XCTestCase {
       XCTAssertEqual(
         try Int.fetchOne(
           db,
-          sql: "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_reminder' AND entity_id = ? AND operation = 'upsert'",
+          sql:
+            "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_reminder' AND entity_id = ? AND operation = 'upsert'",
           arguments: [reminderID]),
         1)
       XCTAssertEqual(
         try Int.fetchOne(
           db,
-          sql: "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_dependency' AND entity_id = ? AND operation = 'delete'",
+          sql:
+            "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_dependency' AND entity_id = ? AND operation = 'delete'",
           arguments: ["\(dependent.id):\(successorID)"]),
         1)
     }
@@ -469,13 +472,15 @@ final class TaskRegisterIntentProvenanceTests: XCTestCase {
       XCTAssertEqual(
         try Int.fetchOne(
           db,
-          sql: "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_reminder' AND entity_id = ? AND operation = 'upsert'",
+          sql:
+            "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_reminder' AND entity_id = ? AND operation = 'upsert'",
           arguments: [reminderID]),
         1)
       XCTAssertEqual(
         try Int.fetchOne(
           db,
-          sql: "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_dependency' AND entity_id = ? AND operation = 'delete'",
+          sql:
+            "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'task_dependency' AND entity_id = ? AND operation = 'delete'",
           arguments: ["\(dependent.id):\(successorID)"]),
         1)
     }

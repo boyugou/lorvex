@@ -6,9 +6,11 @@ final class StartedTaskChecklistTests: XCTestCase {
   func testTodayChecksOnlyOneStepAndCanUndoWithoutOpeningDetails() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "20:00", "-lorvexPreviewDayState", "checklist",
-      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let step = app.buttons["today.work.nextStep"]
     let undo = app.buttons["today.work.undoStep"]
@@ -119,7 +121,8 @@ final class StartedTaskChecklistTests: XCTestCase {
   // Consumes the only seeded reply. Run on a disposable simulator so
   // reminder and handoff tests can continue to open an unread reply.
   func testReturnedTaskMarksReadWithoutCompletingIt() throws {
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_READ_REPLY_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_READ_REPLY_FIXTURE"] == "1",
       "Requires a fresh reply fixture")
     continueAfterFailure = false
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
@@ -166,7 +169,8 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testReturnedTaskKeepsBothChoicesDistinctAtAccessibilitySizes() {
     continueAfterFailure = false
-    let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email",
+    let app = openSample(
+      "lorvex://findtask/Reply%20to%20the%20investor%20update%20email",
       textSize: "UICTContentSizeCategoryAccessibilityL")
     let delegate = app.buttons["task.detail.handToAssistant"]
     let markRead = app.buttons["task.detail.markRead"]
@@ -281,8 +285,10 @@ final class StartedTaskChecklistTests: XCTestCase {
     let reason = app.staticTexts["task.detail.start.heldUpReason"]
     XCTAssertTrue(reason.waitForExistence(timeout: 10))
     XCTAssertFalse(start.isEnabled)
-    let prerequisite = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobile.task.complete.' AND label CONTAINS 'spring offsite'")).firstMatch
+    let prerequisite = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.task.complete.' AND label CONTAINS 'spring offsite'")
+    ).firstMatch
     XCTAssertTrue(prerequisite.waitForExistence(timeout: 8))
     XCTAssertTrue(prerequisite.isHittable)
     XCTAssertGreaterThanOrEqual(prerequisite.frame.minY, reason.frame.maxY)

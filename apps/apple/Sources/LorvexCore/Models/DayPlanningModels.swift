@@ -139,7 +139,9 @@ public struct DayTimesProposal: Equatable, Sendable {
   /// A proposal with no personal placements cannot be accepted.
   public var losingTimes: [LorvexTask] {
     guard hasSuggestedTimes else { return [] }
-    return unscheduled.filter { $0.status.isActionable && $0.delegation?.state != .assistant && $0.time(on: date) != nil }
+    return unscheduled.filter {
+      $0.status.isActionable && $0.delegation?.state != .assistant && $0.time(on: date) != nil
+    }
   }
 
   /// A fixed assistant reservation alone gives the person nothing to accept.
@@ -158,15 +160,16 @@ public struct DayTimesProposal: Equatable, Sendable {
   func unchangedTasks(in today: TodaySnapshot) -> Set<LorvexTask.ID> {
     guard today.logicalDay == date else { return [] }
     let live = Dictionary(today.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    return Set((placements.map(\.task) + unscheduled).compactMap { task in
-      guard let current = live[task.id], current.status.isActionable,
-        current.delegation?.state != .assistant, current.delegation?.state == task.delegation?.state,
-        current.status == task.status, current.plannedDate == task.plannedDate,
-        current.plannedTime == task.plannedTime, current.availableFrom == task.availableFrom,
-        current.dueDate == task.dueDate, current.estimatedMinutes == task.estimatedMinutes
-      else { return nil }
-      return task.id
-    })
+    return Set(
+      (placements.map(\.task) + unscheduled).compactMap { task in
+        guard let current = live[task.id], current.status.isActionable,
+          current.delegation?.state != .assistant, current.delegation?.state == task.delegation?.state,
+          current.status == task.status, current.plannedDate == task.plannedDate,
+          current.plannedTime == task.plannedTime, current.availableFrom == task.availableFrom,
+          current.dueDate == task.dueDate, current.estimatedMinutes == task.estimatedMinutes
+        else { return nil }
+        return task.id
+      })
   }
 
   /// The times to store when the suggestion is accepted, for the day as it

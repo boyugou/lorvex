@@ -28,12 +28,13 @@ public enum TaskCreateAdvice {
     default: estimateMinutes = 0
     }
     if status == StatusName.open && estimateMinutes <= 0 {
-      advice.append(.object([
-        "code": .string("missing_estimate"),
-        "severity": .string("medium"),
-        "message": .string(
-          "Add an estimate if you have a confident rough time cost."),
-      ]))
+      advice.append(
+        .object([
+          "code": .string("missing_estimate"),
+          "severity": .string("medium"),
+          "message": .string(
+            "Add an estimate if you have a confident rough time cost."),
+        ]))
     }
     let plannedDateMissing: Bool
     if case .string = fields["planned_date"] ?? .null {
@@ -42,12 +43,13 @@ public enum TaskCreateAdvice {
       plannedDateMissing = true
     }
     if status == StatusName.open && plannedDateMissing {
-      advice.append(.object([
-        "code": .string("missing_planned_date"),
-        "severity": .string("medium"),
-        "message": .string(
-          "Set a planned_date when you know which day you intend to work on this."),
-      ]))
+      advice.append(
+        .object([
+          "code": .string("missing_planned_date"),
+          "severity": .string("medium"),
+          "message": .string(
+            "Set a planned_date when you know which day you intend to work on this."),
+        ]))
     }
 
     // Likely-duplicate-title lookup: same lowercased title, different id,
@@ -72,21 +74,23 @@ public enum TaskCreateAdvice {
       let dupTitle: String = row[1]
       let dupStatus: String = row[2]
       let listId: String? = row[3]
-      duplicates.append(.object([
-        "id": .string(id),
-        "title": .string(dupTitle),
-        "status": .string(dupStatus),
-        "list_id": listId.map(JSONValue.string) ?? .null,
-      ]))
+      duplicates.append(
+        .object([
+          "id": .string(id),
+          "title": .string(dupTitle),
+          "status": .string(dupStatus),
+          "list_id": listId.map(JSONValue.string) ?? .null,
+        ]))
     }
     if !duplicates.isEmpty {
-      advice.append(.object([
-        "code": .string("likely_duplicate_title"),
-        "severity": .string("low"),
-        "message": .string(
-          "A task with the same title is already active."),
-        "related_tasks": .array(duplicates),
-      ]))
+      advice.append(
+        .object([
+          "code": .string("likely_duplicate_title"),
+          "severity": .string("low"),
+          "message": .string(
+            "A task with the same title is already active."),
+          "related_tasks": .array(duplicates),
+        ]))
     }
     return advice
   }

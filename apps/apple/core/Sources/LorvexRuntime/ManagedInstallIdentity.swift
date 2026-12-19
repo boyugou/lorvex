@@ -87,8 +87,9 @@ public enum ManagedInstallIdentity {
     } catch {
       throw LockError.lockUnavailable("the storage directory could not be created: \(error)")
     }
-    guard let lock = ManagedStorageLock.FileLock(
-      path: lockFilePath(forDatabase: databasePath))
+    guard
+      let lock = ManagedStorageLock.FileLock(
+        path: lockFilePath(forDatabase: databasePath))
     else {
       throw LockError.lockUnavailable("the lock file could not be created")
     }

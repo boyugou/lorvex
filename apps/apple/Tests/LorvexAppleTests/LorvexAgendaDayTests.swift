@@ -59,7 +59,8 @@ struct LorvexAgendaDayTests {
     #expect(days[1].events.map(\.title) == ["Offsite", "Overnight"])
   }
 
-  @Test("An event that began the day before leads the timed events; a day a longer event fills reads with the all-day ones")
+  @Test(
+    "An event that began the day before leads the timed events; a day a longer event fills reads with the all-day ones")
   func eventsOrderByTheirPlaceOnTheDay() {
     let redEye = Self.event("Red-eye", from: "2026-10-02", until: "2026-10-03", "22:30", "01:30")
     let trip = Self.event("Trip", from: "2026-10-02", until: "2026-10-04", "19:00", "09:00")
@@ -90,11 +91,15 @@ struct LorvexAgendaDayTests {
     let trip = Self.event("Trip", from: "2026-10-02", until: "2026-10-04", "19:00", "09:00")
     #expect(trip.listTimeLabel(on: "2026-10-03", range: range) == nil, "a day the trip fills reads as all day")
 
-    #expect(Self.event("Breakfast", from: "2026-10-03", "08:00", "09:00").listTimeLabel(on: "2026-10-03", range: range) == "480-540")
     #expect(
-      Self.event("Late", from: "2026-10-03", until: "2026-10-04", "21:00", "00:00").listTimeLabel(on: "2026-10-03", range: range)
+      Self.event("Breakfast", from: "2026-10-03", "08:00", "09:00").listTimeLabel(on: "2026-10-03", range: range)
+        == "480-540")
+    #expect(
+      Self.event("Late", from: "2026-10-03", until: "2026-10-04", "21:00", "00:00").listTimeLabel(
+        on: "2026-10-03", range: range)
         == "1260-1440", "an end at midnight is the end of the day")
-    #expect(Self.event("Holiday", from: "2026-10-03", allDay: true).listTimeLabel(on: "2026-10-03", range: range) == nil)
+    #expect(
+      Self.event("Holiday", from: "2026-10-03", allDay: true).listTimeLabel(on: "2026-10-03", range: range) == nil)
   }
 
   @Test("Timed tasks come first by start, finished tasks are left out")
@@ -128,10 +133,11 @@ struct LorvexAgendaDayTests {
         Self.task("Breakfast", on: key, time: 480..<510),
       ])
     let day = try #require(days.first)
-    #expect(day.reviewItems.map(\.id) == [
-      "event:Holiday", "event:Overnight", "task:Early work", "event:Breakfast", "task:Breakfast",
-      "task:After lunch", "event:Evening", "task:Untimed B", "task:Untimed A",
-    ])
+    #expect(
+      day.reviewItems.map(\.id) == [
+        "event:Holiday", "event:Overnight", "task:Early work", "event:Breakfast", "task:Breakfast",
+        "task:After lunch", "event:Evening", "task:Untimed B", "task:Untimed A",
+      ])
   }
 
   @Test("Tomorrow is named; later days are spelled out")

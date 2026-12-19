@@ -46,7 +46,8 @@ public enum LorvexDayPhrase {
     for date: Date, logicalDay: String, position: Position,
     locale: Locale = .autoupdatingCurrent
   ) -> String {
-    phrase(for: date, storageToday: LorvexDateFormatters.ymdUTC.date(from: logicalDay),
+    phrase(
+      for: date, storageToday: LorvexDateFormatters.ymdUTC.date(from: logicalDay),
       position: position, locale: locale)
   }
 
@@ -107,9 +108,10 @@ public enum LorvexDayPhrase {
     _ due: Date, plannedDay: Date?, logicalDay: String, countsLateness: Bool = true,
     locale: Locale = .autoupdatingCurrent
   ) -> String {
-    let isPlannedDay = plannedDay.map {
-      LorvexDateFormatters.ymdUTC.string(from: $0) == LorvexDateFormatters.ymdUTC.string(from: due)
-    } ?? false
+    let isPlannedDay =
+      plannedDay.map {
+        LorvexDateFormatters.ymdUTC.string(from: $0) == LorvexDateFormatters.ymdUTC.string(from: due)
+      } ?? false
     let day = isPlannedDay ? sameDay : phrase(for: due, logicalDay: logicalDay, position: .inline, locale: locale)
     guard countsLateness, let offset = lorvexDayOffset(from: logicalDay, to: due), offset < -1 else {
       return day
@@ -172,7 +174,8 @@ public enum LorvexDayPhrase {
   private static func yesterday(_ position: Position) -> String {
     switch position {
     case .leading:
-      String(localized: "day_phrase.yesterday", defaultValue: "Yesterday", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "day_phrase.yesterday", defaultValue: "Yesterday", table: "Localizable", bundle: CoreL10n.bundle)
     case .inline:
       String(
         localized: "day_phrase.yesterday.inline", defaultValue: "yesterday", table: "Localizable",

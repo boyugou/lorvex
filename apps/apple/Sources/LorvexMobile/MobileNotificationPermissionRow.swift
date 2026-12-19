@@ -67,13 +67,15 @@ struct MobileNotificationPermissionRow: View {
         String(
           localized: "permissions.open_settings", defaultValue: "Open Settings",
           table: "Localizable", bundle: MobileL10n.bundle),
-        destination: LorvexNotificationSettingsURL.settingsURL)
+        destination: LorvexNotificationSettingsURL.settingsURL
+      )
       .accessibilityIdentifier("mobileSettings.notificationPermission.openSettings")
     case .authorized, .provisional:
       Text(
         String(
           localized: "permissions.status.allowed", defaultValue: "Allowed",
-          table: "Localizable", bundle: MobileL10n.bundle))
+          table: "Localizable", bundle: MobileL10n.bundle)
+      )
       .foregroundStyle(.secondary)
     case .unknown:
       EmptyView()

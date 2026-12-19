@@ -72,7 +72,8 @@ struct ReminderNotificationSchedulerTests {
     let added = Self.request(Self.taskPrefix + "added")
     let refused = Self.request(Self.taskPrefix + "refused")
     let snooze = Self.request(Self.snoozeID)
-    let center = NotificationCenter([unchanged, obsolete, snooze].map(PendingRequest.init), refused: [refused.identifier])
+    let center = NotificationCenter(
+      [unchanged, obsolete, snooze].map(PendingRequest.init), refused: [refused.identifier])
 
     let reports = await center.scheduler.replace([
       .init(prefix: Self.taskPrefix, requests: [added, refused, unchanged])
@@ -99,7 +100,8 @@ struct ReminderNotificationSchedulerTests {
     ])
 
     #expect(reports == [.scheduled(2), .scheduled(1)])
-    #expect(await Set(center.pending.keys) == [task.identifier, newTask.identifier, habit.identifier, snooze.identifier])
+    #expect(
+      await Set(center.pending.keys) == [task.identifier, newTask.identifier, habit.identifier, snooze.identifier])
     #expect(await center.authorizationCalls == 1)
   }
 
@@ -111,10 +113,12 @@ struct ReminderNotificationSchedulerTests {
       [withNotes, oldTime].map(PendingRequest.init), refused: [withNotes.identifier, oldTime.identifier])
 
     let reports = await center.scheduler.replace([
-      .init(prefix: Self.taskPrefix, requests: [
-        Self.request(withNotes.identifier),
-        Self.request(oldTime.identifier, timeOffset: 900),
-      ])
+      .init(
+        prefix: Self.taskPrefix,
+        requests: [
+          Self.request(withNotes.identifier),
+          Self.request(oldTime.identifier, timeOffset: 900),
+        ])
     ])
 
     #expect(reports.first?.scheduledCount == 0)

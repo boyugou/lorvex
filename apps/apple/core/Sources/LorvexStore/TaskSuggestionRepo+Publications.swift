@@ -37,13 +37,15 @@ import GRDB
           guard let intent = row.publication, row.pending == nil,
             let id = UUID(uuidString: intent.id), identities.insert(id).inserted,
             UUID(uuidString: intent.revision) != nil, intent.created < intent.expires,
-            !intent.sharing.scope.isEmpty else {
+            !intent.sharing.scope.isEmpty
+          else {
             throw StoreError.validation("Invalid proposal receipt.")
           }
           // Disabled generations can still own outstanding withdrawals.
           if let card = intent.card {
             guard intent.sharing == grant, card.reviewID == intent.id, card.id == intent.revision,
-              card.payload != nil, card.targetID == nil else {
+              card.payload != nil, card.targetID == nil
+            else {
               throw StoreError.validation("Proposal ownership changed.")
             }
           }
@@ -119,7 +121,8 @@ import GRDB
         try saved.validate()
         let json = String(decoding: try JSONEncoder().encode(saved), as: UTF8.self)
         try db.execute(
-          sql: "INSERT INTO device_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+          sql:
+            "INSERT INTO device_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
           arguments: [journalKey, json])
       } else {
         try db.execute(sql: "DELETE FROM device_state WHERE key = ?", arguments: [journalKey])
@@ -150,7 +153,8 @@ import GRDB
         created < expires, let index = rows.firstIndex(where: { $0.pending == card }),
         rows[index].publication == nil, try self.sharing(db) == sharing
       else { throw StoreError.validation("Cannot route this suggestion.") }
-      rows[index].publication = Publication(sharing: sharing, id: card.reviewID, revision: card.id,
+      rows[index].publication = Publication(
+        sharing: sharing, id: card.reviewID, revision: card.id,
         created: created, expires: expires, card: card, published: false)
       rows[index].pending = nil
       try save(db, rows)
@@ -178,14 +182,17 @@ import GRDB
       _ db: Database, publication: Publication, terminalDay: String?, expired: Bool = false
     ) throws {
       var rows = try load(db)
-      guard let index = rows.firstIndex(where: {
-        $0.publication?.id == publication.id && $0.publication?.sharing == publication.sharing
-      }) else { throw StoreError.validation("The publication is no longer active.") }
+      guard
+        let index = rows.firstIndex(where: {
+          $0.publication?.id == publication.id && $0.publication?.sharing == publication.sharing
+        })
+      else { throw StoreError.validation("The publication is no longer active.") }
       if expired {
         // Expiry is not a user decision. Do not suppress a new suggestion
         // with the same reference for another month after cleanup.
         guard terminalDay != nil, publication.card == nil, publication.expires <= Date(),
-          rows[index].publication == publication else { throw StoreError.validation("Invalid expiry receipt.") }
+          rows[index].publication == publication
+        else { throw StoreError.validation("Invalid expiry receipt.") }
         rows.remove(at: index)
       } else if let terminalDay {
         rows[index].publication = nil
@@ -193,7 +200,8 @@ import GRDB
         rows[index].day = terminalDay
       } else {
         guard rows[index].publication?.revision == publication.revision,
-          rows[index].publication?.card != nil else {
+          rows[index].publication?.card != nil
+        else {
           throw StoreError.validation("The suggestion changed during publication.")
         }
         rows[index].publication?.published = true

@@ -4,7 +4,8 @@ enum ReviewToolCatalog {
   static let dailyReviewTool = Tool(
     name: "get_daily_review",
     title: "Get Daily Review",
-    description: "Read a daily review entry for a date (defaults to today). Returns the summary, mood/energy ratings, wins, blockers, learnings, and linked task/list ids. Returns {date, review}, with review null when no review exists for that date — use add_daily_review to create one.",
+    description:
+      "Read a daily review entry for a date (defaults to today). Returns the summary, mood/energy ratings, wins, blockers, learnings, and linked task/list ids. Returns {date, review}, with review null when no review exists for that date — use add_daily_review to create one.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -21,7 +22,8 @@ enum ReviewToolCatalog {
   static let amendDailyReviewTool = Tool(
     name: "amend_daily_review",
     title: "Amend Daily Review",
-    description: "Patch individual fields of an existing Lorvex daily review. Pass an empty string to clear a text field. Omitted fields and null text values preserve the stored values. Returns the updated review.",
+    description:
+      "Patch individual fields of an existing Lorvex daily review. Pass an empty string to clear a text field. Omitted fields and null text values preserve the stored values. Returns the updated review.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -60,7 +62,8 @@ enum ReviewToolCatalog {
   static let addDailyReviewTool = Tool(
     name: "add_daily_review",
     title: "Add Daily Review",
-    description: "Create or fully replace the daily review for a date (defaults to today). All fields are optional except summary. Use at the end of a day or session to record progress, mood, wins, blockers, and learnings. Prefer amend_daily_review when updating one field of an existing review without overwriting others, or to link specific tasks/lists to the review. Returns the saved review.",
+    description:
+      "Create or fully replace the daily review for a date (defaults to today). All fields are optional except summary. Use at the end of a day or session to record progress, mood, wins, blockers, and learnings. Prefer amend_daily_review when updating one field of an existing review without overwriting others, or to link specific tasks/lists to the review. Returns the saved review.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -88,12 +91,14 @@ enum ReviewToolCatalog {
         "linked_task_ids": .object([
           "type": .string("array"),
           "items": .object(["type": .string("string")]),
-          "description": .string("Task ids linked to this replacement review. Omit or pass [] to clear existing task links."),
+          "description": .string(
+            "Task ids linked to this replacement review. Omit or pass [] to clear existing task links."),
         ]),
         "linked_list_ids": .object([
           "type": .string("array"),
           "items": .object(["type": .string("string")]),
-          "description": .string("List ids linked to this replacement review. Omit or pass [] to clear existing list links."),
+          "description": .string(
+            "List ids linked to this replacement review. Omit or pass [] to clear existing list links."),
         ]),
       ]),
       "required": .array([.string("summary")]),

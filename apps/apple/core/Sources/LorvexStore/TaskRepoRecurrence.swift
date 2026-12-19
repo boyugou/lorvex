@@ -74,10 +74,11 @@ extension TaskRepo {
         sql: config.bumpVersionSQL,
         arguments: ["version": version, "now": now, "id": taskId.rawValue])
       if db.changesCount == 0 {
-        let exists = try Int.fetchOne(
-          db,
-          sql: "SELECT 1 FROM tasks WHERE id = ?1",
-          arguments: [taskId.rawValue]) != nil
+        let exists =
+          try Int.fetchOne(
+            db,
+            sql: "SELECT 1 FROM tasks WHERE id = ?1",
+            arguments: [taskId.rawValue]) != nil
         if exists {
           throw StoreError.staleVersion(entity: EntityName.task, id: taskId.asString)
         }

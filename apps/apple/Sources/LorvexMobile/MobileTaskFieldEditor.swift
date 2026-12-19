@@ -81,7 +81,8 @@ struct MobileTaskFieldEditor: View {
         ToolbarItem(placement: .cancellationAction) {
           MobileDraftCancelButton(
             requiresConfirmation: { draft.requiresDiscardConfirmation(pendingTag: pendingTag) },
-            discard: cancel)
+            discard: cancel
+          )
           .disabled(isSaving)
         }
         if field != .list {
@@ -114,7 +115,8 @@ struct MobileTaskFieldEditor: View {
       HStack(spacing: LorvexDesign.Spacing.s) {
         ForEach(quick, id: \.offset) { offset, day in
           let label =
-            offset == 0 ? MobileCaptureCopy.today
+            offset == 0
+            ? MobileCaptureCopy.today
             : offset == 1
               ? MobileCaptureCopy.tomorrow
               : day.formatted(Date.FormatStyle(capitalizationContext: .beginningOfSentence).weekday(.wide))
@@ -147,11 +149,13 @@ struct MobileTaskFieldEditor: View {
   @ViewBuilder
   private func monthCalendar(has: Binding<Bool>, date: Binding<Date>, calendar: Calendar) -> some View {
     #if os(iOS)
-      MobileOptionalDayGrid(title: MobileTaskFieldCopy.title(field),
-        selection: has.wrappedValue ? date.wrappedValue : nil, calendar: calendar) { day in
-          has.wrappedValue = day != nil
-          if let day { date.wrappedValue = day }
-        }
+      MobileOptionalDayGrid(
+        title: MobileTaskFieldCopy.title(field),
+        selection: has.wrappedValue ? date.wrappedValue : nil, calendar: calendar
+      ) { day in
+        has.wrappedValue = day != nil
+        if let day { date.wrappedValue = day }
+      }
     #else
       // native-picker-editor: Month grid in the desktop-hosted mobile field editor.
       DatePicker(
@@ -261,8 +265,9 @@ struct MobileTaskTimeRows: View {
     // native-picker-editor: Minute-precision clock inside the time-block editor.
     DatePicker(
       title, selection: .lorvexClock(minutes: minutes, onSet: onSet),
-      displayedComponents: .hourAndMinute)
-      .environment(\.timeZone, .gmt)
+      displayedComponents: .hourAndMinute
+    )
+    .environment(\.timeZone, .gmt)
   }
 }
 
@@ -281,10 +286,14 @@ struct MobileTaskLengthEditor: View {
   var body: some View {
     Section {
       HStack(spacing: LorvexDesign.Spacing.xl) {
-        Button { set(Choices.length(minutes, steppedBy: -Choices.lengthStep)) } label: { Image(systemName: "minus").frame(width: 32, height: 32) }
-          .buttonStyle(.bordered).buttonBorderShape(.circle)
-          .disabled(minutes <= 0)
-          .accessibilityLabel(Choices.lengthStepAccessibilityLabel(delta: -Choices.lengthStep))
+        Button {
+          set(Choices.length(minutes, steppedBy: -Choices.lengthStep))
+        } label: {
+          Image(systemName: "minus").frame(width: 32, height: 32)
+        }
+        .buttonStyle(.bordered).buttonBorderShape(.circle)
+        .disabled(minutes <= 0)
+        .accessibilityLabel(Choices.lengthStepAccessibilityLabel(delta: -Choices.lengthStep))
         ZStack {
           Circle().stroke(
             LorvexDesign.Palette.accent.opacity(LorvexDesign.Palette.trackOpacity(for: colorScheme)), lineWidth: 7)
@@ -300,10 +309,14 @@ struct MobileTaskLengthEditor: View {
         }
         .frame(width: 112, height: 112)
         .reduceMotionAnimation(LorvexDesign.Motion.quick, value: minutes)
-        Button { set(Choices.length(minutes, steppedBy: Choices.lengthStep)) } label: { Image(systemName: "plus").frame(width: 32, height: 32) }
-          .buttonStyle(.bordered).buttonBorderShape(.circle)
-          .disabled(minutes >= Choices.lengthMax)
-          .accessibilityLabel(Choices.lengthStepAccessibilityLabel(delta: Choices.lengthStep))
+        Button {
+          set(Choices.length(minutes, steppedBy: Choices.lengthStep))
+        } label: {
+          Image(systemName: "plus").frame(width: 32, height: 32)
+        }
+        .buttonStyle(.bordered).buttonBorderShape(.circle)
+        .disabled(minutes >= Choices.lengthMax)
+        .accessibilityLabel(Choices.lengthStepAccessibilityLabel(delta: Choices.lengthStep))
       }
       .frame(maxWidth: .infinity)
       .padding(.vertical, LorvexDesign.Spacing.s)
@@ -333,46 +346,83 @@ struct MobileTaskLengthEditor: View {
 enum MobileTaskFieldCopy {
   static func title(_ field: MobileTaskField) -> String {
     switch field {
-    case .doOn: String(localized: "task_detail.picker.when", defaultValue: "When", table: "Localizable", bundle: MobileL10n.bundle)
-    case .due: String(localized: "task_detail.picker.due", defaultValue: "Due", table: "Localizable", bundle: MobileL10n.bundle)
-    case .hideUntil: String(localized: "task_detail.picker.hide_until", defaultValue: "Hide Until", table: "Localizable", bundle: MobileL10n.bundle)
-    case .estimate: String(localized: "task_detail.picker.length", defaultValue: "How Long", table: "Localizable", bundle: MobileL10n.bundle)
-    case .priority: String(localized: "task_detail.picker.priority", defaultValue: "Priority", table: "Localizable", bundle: MobileL10n.bundle)
-    case .list: String(localized: "task_detail.picker.list", defaultValue: "List", table: "Localizable", bundle: MobileL10n.bundle)
-    case .tags: String(localized: "task_detail.picker.tags", defaultValue: "Tags", table: "Localizable", bundle: MobileL10n.bundle)
-    case .waitsOn: String(localized: "task_detail.waits_on", defaultValue: "Waits On", table: "Localizable", bundle: MobileL10n.bundle)
+    case .doOn:
+      String(
+        localized: "task_detail.picker.when", defaultValue: "When", table: "Localizable", bundle: MobileL10n.bundle)
+    case .due:
+      String(localized: "task_detail.picker.due", defaultValue: "Due", table: "Localizable", bundle: MobileL10n.bundle)
+    case .hideUntil:
+      String(
+        localized: "task_detail.picker.hide_until", defaultValue: "Hide Until", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    case .estimate:
+      String(
+        localized: "task_detail.picker.length", defaultValue: "How Long", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    case .priority:
+      String(
+        localized: "task_detail.picker.priority", defaultValue: "Priority", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    case .list:
+      String(
+        localized: "task_detail.picker.list", defaultValue: "List", table: "Localizable", bundle: MobileL10n.bundle)
+    case .tags:
+      String(
+        localized: "task_detail.picker.tags", defaultValue: "Tags", table: "Localizable", bundle: MobileL10n.bundle)
+    case .waitsOn:
+      String(
+        localized: "task_detail.waits_on", defaultValue: "Waits On", table: "Localizable", bundle: MobileL10n.bundle)
     case .recurrence: MobileTaskPropertyCopy.label(.recurrence)
     }
   }
   static var doOnHint: String {
-    String(localized: "task_detail.picker.when.hint", defaultValue: "The day you plan to work on it.", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.when.hint", defaultValue: "The day you plan to work on it.", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var dueHint: String {
-    String(localized: "task_detail.picker.due.hint", defaultValue: "The day it has to be finished by.", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.due.hint", defaultValue: "The day it has to be finished by.", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var waitsOnHint: String {
-    String(localized: "task_detail.picker.waits_on.hint", defaultValue: "Tasks that must be finished before this one.", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.waits_on.hint", defaultValue: "Tasks that must be finished before this one.",
+      table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var hideHint: String {
-    String(localized: "task_detail.picker.hide_until.hint", defaultValue: "Kept off your days until then.", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.hide_until.hint", defaultValue: "Kept off your days until then.",
+      table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var noDate: String {
-    String(localized: "task_detail.picker.no_date", defaultValue: "No Date", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.no_date", defaultValue: "No Date", table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var addTime: String {
-    String(localized: "task_detail.picker.add_time", defaultValue: "Add Time", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.add_time", defaultValue: "Add Time", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var removeTime: String {
-    String(localized: "task_detail.picker.remove_time", defaultValue: "Remove Time", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.remove_time", defaultValue: "Remove Time", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var startTime: String {
-    String(localized: "task_detail.picker.start_time", defaultValue: "Start Time", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.start_time", defaultValue: "Start Time", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var endTime: String {
-    String(localized: "task_detail.picker.end_time", defaultValue: "End Time", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.end_time", defaultValue: "End Time", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var noLength: String {
-    String(localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
   static var done: String {
     String(localized: "today.calm.schedule.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)

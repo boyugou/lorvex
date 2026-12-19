@@ -2,7 +2,8 @@ import SwiftUI
 
 private extension ReviewTaskSummary {
   init(planning task: LorvexTask) {
-    self.init(id: task.id, title: task.title, status: task.status.rawValue,
+    self.init(
+      id: task.id, title: task.title, status: task.status.rawValue,
       deferCount: task.deferCount, dueDate: task.dueDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
       plannedDate: task.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)),
       estimatedMinutes: task.estimatedMinutes)
@@ -13,9 +14,11 @@ private extension ReviewTaskSummary {
 extension ReviewTaskSummary {
   public func planningDetail(relativeTo today: String) -> String? {
     let active = status == LorvexTask.Status.inProgress.rawValue ? LorvexTask.Status.inProgress.localizedName : nil
-    let time = plannedDate == today ? plannedTime.map {
-      lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound)
-    } : nil
+    let time =
+      plannedDate == today
+      ? plannedTime.map {
+        lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound)
+      } : nil
     let facts = [reviewDeadline(relativeTo: today), active, time].compactMap { $0 }
     return facts.isEmpty ? nil : facts.joined(separator: " · ")
   }
@@ -37,9 +40,10 @@ extension DayTimesProposal {
   /// ReviewTomorrowSelection also excludes deadlines before the destination.
   /// Pausing work or giving up a specific time needs an explicit choice.
   public var suggestedMoveIDs: Set<String> {
-    Set(unscheduled.filter {
-      $0.status != .inProgress && $0.plannedTime == nil && $0.delegation?.state != .assistant
-    }.map(\.id))
+    Set(
+      unscheduled.filter {
+        $0.status != .inProgress && $0.plannedTime == nil && $0.delegation?.state != .assistant
+      }.map(\.id))
   }
 
   public func selectingRemainder(_ ids: Set<String>) -> Self? {
@@ -64,11 +68,14 @@ public struct LorvexDayTransferForecast: View {
 
   public var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      row(String(localized: "day_phrase.today", defaultValue: "Today", table: "Localizable", bundle: CoreL10n.bundle),
+      row(
+        String(localized: "day_phrase.today", defaultValue: "Today", table: "Localizable", bundle: CoreL10n.bundle),
         before: todayRemaining, after: todayRemaining + load.selectedMinutes)
       Divider()
       let remaining = window.count - load.plannedMinutes
-      row(String(localized: "day_phrase.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: CoreL10n.bundle),
+      row(
+        String(
+          localized: "day_phrase.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: CoreL10n.bundle),
         before: remaining + load.selectedMinutes, after: remaining)
     }
   }
@@ -104,7 +111,11 @@ public struct LorvexDayTransferForecast: View {
   private func balance(_ minutes: Int) -> String {
     let duration = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(abs(minutes)))
     return minutes < 0
-      ? String(localized: "calendar.week.load.over", defaultValue: "\(duration) over", table: "Localizable", bundle: CoreL10n.bundle)
-      : String(localized: "review.plan.available", defaultValue: "\(duration) free", table: "Localizable", bundle: CoreL10n.bundle)
+      ? String(
+        localized: "calendar.week.load.over", defaultValue: "\(duration) over", table: "Localizable",
+        bundle: CoreL10n.bundle)
+      : String(
+        localized: "review.plan.available", defaultValue: "\(duration) free", table: "Localizable",
+        bundle: CoreL10n.bundle)
   }
 }

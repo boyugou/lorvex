@@ -137,4 +137,3 @@ struct SystemToolTests {
     #expect(reported["last_completed_sync_at"]?.stringValue == "2026-11-10T08:00:00.000Z")
   }
 }
-

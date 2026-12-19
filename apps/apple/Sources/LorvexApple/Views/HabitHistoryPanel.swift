@@ -58,7 +58,9 @@ struct HabitHistoryPanel: View {
     self.detail = detail
     self.store = store
     _cache = State(
-      initialValue: Self.makeCache(habit: habit, detail: detail, todayKey: store.logicalTodayDateString, calendar: Self.calendar(store.logicalTimeZone)))
+      initialValue: Self.makeCache(
+        habit: habit, detail: detail, todayKey: store.logicalTodayDateString,
+        calendar: Self.calendar(store.logicalTimeZone)))
   }
 
   private var identity: Color { LorvexHabitPalette.baseColor(for: habit) }
@@ -68,7 +70,9 @@ struct HabitHistoryPanel: View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           Label(
-            String(localized: "habit_detail.history.title", defaultValue: "History", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "habit_detail.history.title", defaultValue: "History", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             systemImage: "calendar"
           )
           .labelStyle(.inspectorPanelTitle)
@@ -77,8 +81,10 @@ struct HabitHistoryPanel: View {
           .accessibilityAddTraits(.isHeader)
           Spacer(minLength: LorvexDesign.Spacing.s)
           if detail != nil {
-            Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle),
-              systemImage: "calendar.badge.clock") {
+            Button(
+              String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle),
+              systemImage: "calendar.badge.clock"
+            ) {
               editing = HabitHistorySelection(id: store.logicalTodayDateString)
             }
             .buttonStyle(.borderless)
@@ -90,9 +96,13 @@ struct HabitHistoryPanel: View {
           grid
           if habit.targetCount > 1 || hasSkippedDays { legend }
           if detail?.completions.completions.isEmpty == true {
-            Text(LocalizedStringResource("habit_detail.history.empty", defaultValue: "No check-ins yet", table: "Localizable", bundle: LorvexL10n.bundle))
-              .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(.secondary)
+            Text(
+              LocalizedStringResource(
+                "habit_detail.history.empty", defaultValue: "No check-ins yet", table: "Localizable",
+                bundle: LorvexL10n.bundle)
+            )
+            .font(LorvexDesign.Typography.tertiaryText)
+            .foregroundStyle(.secondary)
           }
         } else {
           placeholder
@@ -155,7 +165,10 @@ struct HabitHistoryPanel: View {
       in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
     )
     .accessibilityElement()
-    .accessibilityLabel(String(localized: "habits.heatmap.loading_a11y", defaultValue: "Loading habit history", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityLabel(
+      String(
+        localized: "habits.heatmap.loading_a11y", defaultValue: "Loading habit history", table: "Localizable",
+        bundle: LorvexL10n.bundle))
   }
 
   /// The weekday initials the column names, one per row from the grid's first
@@ -291,20 +304,26 @@ struct HabitHistoryPanel: View {
   private var legend: some View {
     HStack(spacing: LorvexDesign.Spacing.xs) {
       if habit.targetCount > 1 {
-        Text(LocalizedStringResource("habits.heatmap.legend.less", defaultValue: "Less", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          LocalizedStringResource(
+            "habits.heatmap.legend.less", defaultValue: "Less", table: "Localizable", bundle: LorvexL10n.bundle))
         ForEach(0...4, id: \.self) { level in
           RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
             .fill(Self.fill(forLevel: level))
             .frame(width: HabitHistoryGridLayout.minimumCell, height: HabitHistoryGridLayout.minimumCell)
         }
-        Text(LocalizedStringResource("habits.heatmap.legend.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          LocalizedStringResource(
+            "habits.heatmap.legend.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
       }
       if hasSkippedDays {
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
           .strokeBorder(Color.secondary.opacity(0.6), style: Self.skippedOutline)
           .frame(width: HabitHistoryGridLayout.minimumCell, height: HabitHistoryGridLayout.minimumCell)
           .padding(.leading, habit.targetCount > 1 ? LorvexDesign.Spacing.s : 0)
-        Text(LocalizedStringResource("habits.heatmap.legend.skipped", defaultValue: "Skipped", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          LocalizedStringResource(
+            "habits.heatmap.legend.skipped", defaultValue: "Skipped", table: "Localizable", bundle: LorvexL10n.bundle))
       }
     }
     .font(LorvexDesign.Typography.tertiaryText)
@@ -342,7 +361,9 @@ struct HabitHistoryPanel: View {
   }
 
   private func refreshCache() {
-    cache = Self.makeCache(habit: habit, detail: detail, todayKey: store.logicalTodayDateString, calendar: Self.calendar(store.logicalTimeZone))
+    cache = Self.makeCache(
+      habit: habit, detail: detail, todayKey: store.logicalTodayDateString,
+      calendar: Self.calendar(store.logicalTimeZone))
   }
 
   private static func makeCache(
@@ -384,12 +405,16 @@ struct HabitHistoryPanel: View {
   static func daySummary(_ day: String, count: Int, target: Int, skipped: Bool) -> String {
     if skipped {
       return String(
-        format: String(localized: "habit_detail.history.cell.skipped", defaultValue: "%@ · Skipped", table: "Localizable", bundle: LorvexL10n.bundle),
+        format: String(
+          localized: "habit_detail.history.cell.skipped", defaultValue: "%@ · Skipped", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         day)
     }
     if count <= 0 {
       return String(
-        format: String(localized: "habit_detail.history.cell.none", defaultValue: "%@ · No check-in", table: "Localizable", bundle: LorvexL10n.bundle),
+        format: String(
+          localized: "habit_detail.history.cell.none", defaultValue: "%@ · No check-in", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         day)
     }
     if target > 1 || count > 1 {
@@ -399,7 +424,9 @@ struct HabitHistoryPanel: View {
         table: "Localizable", bundle: LorvexL10n.bundle)
     }
     return String(
-      format: String(localized: "habit_detail.history.cell.done", defaultValue: "%@ · Done", table: "Localizable", bundle: LorvexL10n.bundle),
+      format: String(
+        localized: "habit_detail.history.cell.done", defaultValue: "%@ · Done", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       day)
   }
 

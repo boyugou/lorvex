@@ -90,7 +90,7 @@ struct LorvexWatchSnapshotReaderTests {
 
   @Test("reader returns fallback when snapshot file is missing")
   func readerFallbackMissingFile() {
-    let url = makeTempURL() // file never written
+    let url = makeTempURL()  // file never written
     let reader = LorvexWatchSnapshotReader(url: url)
     let (result, tasks) = reader.read(at: snapshotDate)
 

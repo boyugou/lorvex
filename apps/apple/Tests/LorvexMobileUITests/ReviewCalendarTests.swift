@@ -4,8 +4,10 @@ final class ReviewCalendarTests: XCTestCase {
   @MainActor func testJournalOpensEventsFromTheSelectedDay() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let review = app.buttons["Review"].firstMatch
     XCTAssertTrue(review.waitForExistence(timeout: 15))
@@ -55,14 +57,19 @@ final class ReviewCalendarTests: XCTestCase {
     XCTAssertTrue(previousEvent.waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertFalse(todayEvent.exists)
     XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "lorvex://review/2001-01-02")))
-    let historical = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
-      "review.day.date", "January 2")).firstMatch
+    let historical = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == %@ AND label CONTAINS %@",
+        "review.day.date", "January 2")
+    ).firstMatch
     XCTAssertTrue(historical.waitForExistence(timeout: 8))
     XCTAssertFalse(calendar.exists)
     app.buttons["review.day.returnToday"].tap()
     let restored = NSPredicate(format: "exists == true AND value CONTAINS %@", marker)
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: restored, object: note)],
-      timeout: 8), .completed)
+    XCTAssertEqual(
+      XCTWaiter.wait(
+        for: [XCTNSPredicateExpectation(predicate: restored, object: note)],
+        timeout: 8), .completed)
   }
 
   @MainActor private func event(_ title: String, in app: XCUIApplication) -> XCUIElement {

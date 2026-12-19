@@ -37,9 +37,11 @@ struct MobileStoreMemoryEditorSheet: View {
       Form {
         if let conflict {
           Section {
-            MemoryEditComparison(conflict, keep: String(
-              localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
-              table: "Localizable", bundle: MobileL10n.bundle)
+            MemoryEditComparison(
+              conflict,
+              keep: String(
+                localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+                table: "Localizable", bundle: MobileL10n.bundle)
             ) { load in
               if load, let entry = conflict.current { content = entry.content }
               original = conflict.current
@@ -63,7 +65,8 @@ struct MobileStoreMemoryEditorSheet: View {
 
           TextField(
             String(
-              localized: "memory.field.content", defaultValue: "What should the assistant remember?", table: "Localizable",
+              localized: "memory.field.content", defaultValue: "What should the assistant remember?",
+              table: "Localizable",
               bundle: MobileL10n.bundle),
             text: $content,
             axis: .vertical
@@ -78,11 +81,12 @@ struct MobileStoreMemoryEditorSheet: View {
       .disabled(store.isSavingMemory)
       .mobileSheetTitle(
         original == nil
-          ? String(localized: "memory.new", defaultValue: "New Memory",
-              table: "Localizable", bundle: MobileL10n.bundle)
+          ? String(
+            localized: "memory.new", defaultValue: "New Memory",
+            table: "Localizable", bundle: MobileL10n.bundle)
           : String(
-          localized: "memory.section.edit", defaultValue: "Edit Memory",
-          table: "Localizable", bundle: MobileL10n.bundle)
+            localized: "memory.section.edit", defaultValue: "Edit Memory",
+            table: "Localizable", bundle: MobileL10n.bundle)
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

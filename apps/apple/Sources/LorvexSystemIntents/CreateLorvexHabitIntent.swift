@@ -3,19 +3,27 @@ import LorvexCore
 
 struct CreateLorvexHabitIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.habit.create.title", defaultValue: "Create Lorvex Habit", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.habit.create.description", defaultValue: "Create a Lorvex habit from Shortcuts or Siri.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.habit.create.title", defaultValue: "Create Lorvex Habit", table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.habit.create.description", defaultValue: "Create a Lorvex habit from Shortcuts or Siri.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.name", defaultValue: "Name", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.habit.parameter.name", defaultValue: "Name", table: "Localizable", bundle: SystemL10n.bundle))
   var name: String
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.cue", defaultValue: "Cue", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.habit.parameter.cue", defaultValue: "Cue", table: "Localizable", bundle: SystemL10n.bundle))
   var cue: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.target_count", defaultValue: "Target Count", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.habit.parameter.target_count", defaultValue: "Target Count", table: "Localizable",
+      bundle: SystemL10n.bundle))
   var targetCount: Int?
 
   init() {

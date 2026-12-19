@@ -39,8 +39,10 @@ public struct CalendarWallClockSegment: Sendable, Equatable {
       let first = max(0, min(1440, Int(floor(minute(cursor)))))
       let last = max(0, min(1440, Int(ceil(minute(boundary)))))
       if first < last {
-        result.append(Self(start: cursor, end: boundary, startMinutes: first,
-          endMinutes: last, secondsFromGMT: offset))
+        result.append(
+          Self(
+            start: cursor, end: boundary, startMinutes: first,
+            endMinutes: last, secondsFromGMT: offset))
       }
       cursor = boundary
     }
@@ -52,7 +54,8 @@ public struct CalendarWallClockSegment: Sendable, Equatable {
   public static func isRepeatedClock(_ instant: Date, in zone: TimeZone) -> Bool {
     guard let transition = zone.nextDaylightSavingTimeTransition(after: instant.addingTimeInterval(-172_800))
     else { return false }
-    let change = zone.secondsFromGMT(for: transition.addingTimeInterval(-1))
+    let change =
+      zone.secondsFromGMT(for: transition.addingTimeInterval(-1))
       - zone.secondsFromGMT(for: transition)
     guard change > 0 else { return false }
     let distance = instant.timeIntervalSince(transition)

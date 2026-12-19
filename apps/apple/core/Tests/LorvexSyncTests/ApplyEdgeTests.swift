@@ -36,7 +36,8 @@ final class ApplyEdgeTests: XCTestCase {
 
   private func insertTag(_ db: Database, _ id: String) throws {
     try db.execute(
-      sql: "INSERT INTO tags (id, display_name, lookup_key, color, version, created_at, updated_at) VALUES (?, 'Tag', ?, NULL, ?, '', '')",
+      sql:
+        "INSERT INTO tags (id, display_name, lookup_key, color, version, created_at, updated_at) VALUES (?, 'Tag', ?, NULL, ?, '', '')",
       arguments: [id, id, zeroVersion])
   }
 

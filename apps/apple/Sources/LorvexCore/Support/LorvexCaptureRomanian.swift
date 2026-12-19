@@ -127,7 +127,8 @@ extension LorvexCaptureVocabulary {
   /// often, and a few everyday verbs. Any other word after the number makes it
   /// a count ("la 3 prieteni", "la 15 oameni"), so it stays in the title.
   private static let romanianWordsAfterDetail: Set<String> = [
-    "cu", "si", "sau", "dar", "apoi", "pentru", "la", "in", "pe", "de", "din", "spre", "catre", "dupa", "inainte", "fara",
+    "cu", "si", "sau", "dar", "apoi", "pentru", "la", "in", "pe", "de", "din", "spre", "catre", "dupa", "inainte",
+    "fara",
     "ca", "sa", "se", "nu", "eu", "tu", "el", "ea", "noi", "voi", "ei", "ele", "ma", "te", "ne", "va", "imi", "maine",
     "azi", "astazi", "diseara", "deseara", "poimaine", "luni", "marti", "miercuri", "joi", "vineri", "sambata",
     "duminica", "seara", "dimineata", "noaptea", "urgent", "important", "zilnic", "saptamanal", "lunar", "anual",

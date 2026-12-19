@@ -65,7 +65,9 @@ struct LorvexAppearancePicker: View {
           .font(LorvexDesign.Typography.secondaryText)
           .foregroundStyle(.secondary)
         TextField(
-          String(localized: "appearance.icon.search", defaultValue: "Search icons", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "appearance.icon.search", defaultValue: "Search icons", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           text: $iconQuery
         )
         .textFieldStyle(.plain)
@@ -107,14 +109,20 @@ struct LorvexAppearancePicker: View {
       }
       Spacer(minLength: LorvexDesign.Spacing.xs)
       ColorPicker(
-        String(localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         selection: customColorBinding,
         supportsOpacity: false
       )
       .labelsHidden()
       .controlSize(.small)
       .fixedSize()
-      .help(String(localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable", bundle: LorvexL10n.bundle))
+      .help(
+        String(
+          localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
       .accessibilityIdentifier("\(idPrefix).color.custom")
     }
   }
@@ -154,7 +162,9 @@ struct LorvexAppearancePicker: View {
     let isSelected = icon.map(LorvexIconCatalog.outlineName(of:)) == name.map(LorvexIconCatalog.outlineName(of:))
     let label =
       name.map { LorvexIconCatalog.name(for: $0) ?? $0 }
-      ?? String(localized: "appearance.icon.default", defaultValue: "Default icon", table: "Localizable", bundle: LorvexL10n.bundle)
+      ?? String(
+        localized: "appearance.icon.default", defaultValue: "Default icon", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     return Button {
       icon = name
     } label: {

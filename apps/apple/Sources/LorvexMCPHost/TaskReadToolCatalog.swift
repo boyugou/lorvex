@@ -88,7 +88,8 @@ extension TaskToolCatalog {
           "type": .string("string"),
           "enum": .array([.string("visible"), .string("hidden"), .string("all")]),
           "description": .string(
-            "Not-before (available_from) visibility for the open/actionable lanes: 'visible' hides tasks whose available_from is a future date (unless started or overdue), 'hidden' returns only those hidden not-yet-available tasks, 'all' applies no filter. Applies only to the open and actionable (open + in_progress) lanes; ignored for other status lanes. Defaults to 'all'."),
+            "Not-before (available_from) visibility for the open/actionable lanes: 'visible' hides tasks whose available_from is a future date (unless started or overdue), 'hidden' returns only those hidden not-yet-available tasks, 'all' applies no filter. Applies only to the open and actionable (open + in_progress) lanes; ignored for other status lanes. Defaults to 'all'."
+          ),
         ]),
         "scheduled_from": .object([
           "type": .string("string"),
@@ -174,7 +175,8 @@ extension TaskToolCatalog {
           "type": .string("string"),
           "enum": .array([.string("compact"), .string("full")]),
           "description": .string(
-            "Task row shape. compact is the default and omits null/empty heavy fields; full preserves the complete task row."),
+            "Task row shape. compact is the default and omits null/empty heavy fields; full preserves the complete task row."
+          ),
         ]),
         "include_nulls": .object([
           "type": .string("boolean"),
@@ -197,7 +199,8 @@ extension TaskToolCatalog {
             "enum": .array(TaskValueOptions.includeValues.map(Value.string)),
           ]),
           "description": .string(
-            "Additional field groups or field names to include with compact rows: notes, ai_notes, scheduling, lifecycle, tags, dependencies, checklist, reminders, recurrence, defer, lateness."),
+            "Additional field groups or field names to include with compact rows: notes, ai_notes, scheduling, lifecycle, tags, dependencies, checklist, reminders, recurrence, defer, lateness."
+          ),
         ]),
       ]),
     ]),

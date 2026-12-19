@@ -86,8 +86,10 @@ public struct DailyReviewDraftFields: Equatable, Sendable {
   /// A read can observe the old entry or the write already committed. In
   /// either case a running write's local changes belong in the comparison
   /// baseline, so undoing a field while it saves remains a new edit.
-  public func adopting(_ incoming: DailyReviewEntry?, replacing previous: DailyReviewEntry?,
-    on date: String, pending write: DailyReviewDraftWrite?) -> Self {
+  public func adopting(
+    _ incoming: DailyReviewEntry?, replacing previous: DailyReviewEntry?,
+    on date: String, pending write: DailyReviewDraftWrite?
+  ) -> Self {
     guard let write, write.date == date else {
       return rebased(from: .init(review: previous), onto: .init(review: incoming))
     }

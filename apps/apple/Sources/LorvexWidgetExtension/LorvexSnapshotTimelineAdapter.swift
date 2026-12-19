@@ -70,8 +70,10 @@ public struct LorvexSnapshotTimelineAdapter {
       localized: "widget.status.open_to_refresh", defaultValue: "Open Lorvex to refresh",
       table: "Localizable", bundle: WidgetSupportL10n.bundle)
     let retry = now.addingTimeInterval(TimeInterval(refreshPolicy.refreshIntervalSeconds(freshness: nil)))
-    return (WidgetTimelineEntry(
-      date: now, state: .fallback(.init(reason: .missingFile, detail: status)), refreshAfter: retry), status)
+    return (
+      WidgetTimelineEntry(
+        date: now, state: .fallback(.init(reason: .missingFile, detail: status)), refreshAfter: retry), status
+    )
   }
 
   public func snapshot() -> LorvexSnapshotEntry {

@@ -45,7 +45,8 @@ struct CreationSheetHeader<Subtitle: View>: View {
           .frame(width: CreationSheetHeaderMetrics.tileSize, height: CreationSheetHeaderMetrics.tileSize)
           .background(
             tint.opacity(0.14),
-            in: RoundedRectangle(cornerRadius: CreationSheetHeaderMetrics.tileCornerRadius, style: .continuous))
+            in: RoundedRectangle(cornerRadius: CreationSheetHeaderMetrics.tileCornerRadius, style: .continuous)
+          )
           .contentShape(RoundedRectangle(cornerRadius: CreationSheetHeaderMetrics.tileCornerRadius, style: .continuous))
           .overlay(alignment: .bottomTrailing) {
             // Says the tile is a control: it opens the icon and color choices.

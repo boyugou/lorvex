@@ -31,7 +31,8 @@ extension SwiftLorvexCoreService: LorvexWidgetSnapshotSourceServicing {
         .filter { $0.occurs(on: logicalDay) }
         .sortedForAgenda(on: logicalDay)
       let managedPath = self.openedManagedDatabasePathSnapshot()
-      let storageGeneration = managedPath
+      let storageGeneration =
+        managedPath
         .flatMap { ManagedStorageGeneration.read(forDatabase: $0) } ?? 0
 
       return WidgetSnapshotSource(

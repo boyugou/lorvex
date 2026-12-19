@@ -28,7 +28,8 @@ struct LorvexLinkedTextTests {
   @Test("Web, mail, and phone links are links, and other schemes are not")
   func schemes() {
     let attributed = LorvexLinkedText.attributed(
-      "Docs https://example.com/a, mail mailto:team@example.com, call tel:+15550100, file file:///etc/hosts, share smb://host/share")
+      "Docs https://example.com/a, mail mailto:team@example.com, call tel:+15550100, file file:///etc/hosts, share smb://host/share"
+    )
     let schemes = links(in: attributed).compactMap { $0.1.scheme }
     #expect(schemes == ["https", "mailto", "tel"])
   }
@@ -66,7 +67,8 @@ struct LorvexLinkedTextTests {
     """
   let marked = LorvexLinkedText.webAttributed(source)
   #expect(String(marked.characters) == source)
-  #expect(marked.runs.compactMap { $0.link?.absoluteString } == [
-    "https://example.org/paper?id=3#results", "http://example.org/next",
-  ])
+  #expect(
+    marked.runs.compactMap { $0.link?.absoluteString } == [
+      "https://example.org/paper?id=3#results", "http://example.org/next",
+    ])
 }

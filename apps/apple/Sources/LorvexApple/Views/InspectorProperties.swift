@@ -244,14 +244,16 @@ private struct InspectorPropertiesLayout: Layout {
     let (rows, additions) = split(subviews)
     let rowSizes = rows.map { $0.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) }
     var flowCache: Void = ()
-    let flowSize = additions.isEmpty
+    let flowSize =
+      additions.isEmpty
       ? .zero
       : flow.sizeThatFits(
         proposal: ProposedViewSize(width: proposal.width.map { max($0 - additionInset, 0) }, height: nil),
         subviews: additions, cache: &flowCache)
     let rowsHeight = rowSizes.reduce(0) { $0 + $1.height }
     let gap = rows.isEmpty || additions.isEmpty ? 0 : sectionSpacing
-    let width = proposal.width
+    let width =
+      proposal.width
       ?? max(rowSizes.map(\.width).max() ?? 0, additions.isEmpty ? 0 : flowSize.width + additionInset)
     return CGSize(width: width, height: rowsHeight + gap + flowSize.height)
   }
@@ -327,7 +329,8 @@ private struct InspectorPropertyRowLabel: View {
     .padding(.vertical, LorvexDesign.Spacing.sm)
     .background(
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
-        .fill(.quaternary.opacity(isActive ? 1 : isHovering ? 0.6 : 0)))
+        .fill(.quaternary.opacity(isActive ? 1 : isHovering ? 0.6 : 0))
+    )
     .contentShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous))
     .onHover { isHovering = $0 }
     .accessibilityElement(children: .combine)

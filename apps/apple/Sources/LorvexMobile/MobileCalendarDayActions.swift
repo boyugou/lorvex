@@ -69,9 +69,10 @@ extension MobileCalendarDayView {
   }
 
   func prepareCreate(at day: Date, window: Range<Int>) {
-    store.calendarDraft = MobileCalendarDraft(timing: .timed(
-      on: day, atMinute: window.lowerBound, minutes: window.count,
-      timeZone: store.logicalTimeZone, dayCalendar: calendar))
+    store.calendarDraft = MobileCalendarDraft(
+      timing: .timed(
+        on: day, atMinute: window.lowerBound, minutes: window.count,
+        timeZone: store.logicalTimeZone, dayCalendar: calendar))
     isShowingCreateEvent = true
   }
 

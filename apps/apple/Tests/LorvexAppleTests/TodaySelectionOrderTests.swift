@@ -275,13 +275,17 @@ func todayKeepsTheInspectorOnAFinishedBlockOfTheDayRailWhileDoneIsFolded() async
   let (store, core) = (fixture.store, fixture.core)
   let day = store.logicalTodayDateString
   let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
-  let task = try await core.createTask(TaskCreateDraft(title: "Edit outline",
-    plannedDate: planned, plannedTime: 600..<660))
+  let task = try await core.createTask(
+    TaskCreateDraft(
+      title: "Edit outline",
+      plannedDate: planned, plannedTime: 600..<660))
   await store.refresh()
-  let event = CalendarTimelineEvent(id: "call", title: "Call", source: "canonical", editable: true,
+  let event = CalendarTimelineEvent(
+    id: "call", title: "Call", source: "canonical", editable: true,
     startDate: day, startTime: "10:30", endDate: day, endTime: "11:00", allDay: false,
     location: nil, color: nil, eventType: "event", timezone: nil, isRecurring: false)
-  store.calendarTimeline = CalendarTimelineSnapshot(from: day, to: day, events: [event], truncated: false, nextOffset: nil)
+  store.calendarTimeline = CalendarTimelineSnapshot(
+    from: day, to: day, events: [event], truncated: false, nextOffset: nil)
   let calendar = LorvexDateFormatters.gregorianCalendar(timeZone: store.logicalTimeZone)
   let morning = try #require(calendar.date(bySettingHour: 10, minute: 0, second: 0, of: Date()))
   let meetingStart = morning.addingTimeInterval(1800)
@@ -305,8 +309,10 @@ func todayKeepsTheInspectorOnAFinishedBlockOfTheDayRailWhileDoneIsFolded() async
   let (store, core) = (fixture.store, fixture.core)
   let day = store.logicalTodayDateString
   let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
-  let slot = try await core.createTask(TaskCreateDraft(title: "Prepare notes",
-    plannedDate: planned, plannedTime: 600..<660))
+  let slot = try await core.createTask(
+    TaskCreateDraft(
+      title: "Prepare notes",
+      plannedDate: planned, plannedTime: 600..<660))
   let own = try await core.createTask(TaskCreateDraft(title: "Choose a venue", plannedDate: planned))
   _ = try await core.startTask(id: own.id)
   await store.refresh()

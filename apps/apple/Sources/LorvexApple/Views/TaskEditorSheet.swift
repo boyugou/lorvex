@@ -33,18 +33,28 @@ struct TaskEditorSheet: View {
         TaskDetailView(store: store)
       } else {
         HStack {
-          Button(String(localized: "common.try_again", defaultValue: "Try Again",
-            table: "Localizable", bundle: LorvexL10n.bundle)) { Task { await load() } }
-          Button(String(localized: "common.close", defaultValue: "Close",
-            table: "Localizable", bundle: LorvexL10n.bundle)) { closeEditor() }
+          Button(
+            String(
+              localized: "common.try_again", defaultValue: "Try Again",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+          ) { Task { await load() } }
+          Button(
+            String(
+              localized: "common.close", defaultValue: "Close",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+          ) { closeEditor() }
         }
       }
     }
-    .frame(minWidth: 360, idealWidth: 470, maxWidth: .infinity,
-      minHeight: 340, idealHeight: 580, maxHeight: .infinity)
+    .frame(
+      minWidth: 360, idealWidth: 470, maxWidth: .infinity,
+      minHeight: 340, idealHeight: 580, maxHeight: .infinity
+    )
     .accessibilityIdentifier(identifier)
-    .focusedSceneValue(\.lorvexTaskCommandContext,
-      LorvexTaskCommandContext(store: store, selectionSurface: nil))
+    .focusedSceneValue(
+      \.lorvexTaskCommandContext,
+      LorvexTaskCommandContext(store: store, selectionSurface: nil)
+    )
     .lorvexRecurringCancelDialog(store)
     .lorvexPermanentDeleteDialog(store)
     .lorvexErrorAlert(store)

@@ -171,7 +171,8 @@ struct CaptureParserArabicTests {
     expectLinesUnread(
       [
         // A weekday alone is a noun or a name.
-        "اجتماع الخميس", "صلاة الجمعة", "الجمعة العظيمة", "اجتماع الجمعة العظيمة", "خطبة الجمعة", "اجتماع الاثنين والخميس",
+        "اجتماع الخميس", "صلاة الجمعة", "الجمعة العظيمة", "اجتماع الجمعة العظيمة", "خطبة الجمعة",
+        "اجتماع الاثنين والخميس",
         "الخميس اجتماع", "اجتماع الأحد",
         // The past, and the night before a day.
         "اجتماع الخميس الماضي", "اجتماع يوم الخميس الماضي", "اجتماع الجمعة الماضية", "اجتماع ليلة الجمعة",
@@ -824,7 +825,9 @@ struct CaptureParserArabicTests {
 
   @Test("A title never gains a bidirectional control character")
   func noBidiControls() {
-    let controls: Set<UInt32> = [0x061C, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069]
+    let controls: Set<UInt32> = [
+      0x061C, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069,
+    ]
     for text in [
       "اتصل بأمي غداً الساعة 3 مساءً", "تقرير 5 مارس لمدة 20 دقيقة", "مراجعة كل اثنين وخميس", "اجتماع with Ahmed غداً",
       "اشتر حليب، غداً، أولوية عالية #قائمة",

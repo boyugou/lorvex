@@ -185,10 +185,11 @@ public enum DailyReviewOpsRepo {
     }
     let whereSQL = whereClauses.isEmpty ? "" : " WHERE " + whereClauses.joined(separator: " AND ")
 
-    let total = try Int64.fetchOne(
-      db,
-      sql: "SELECT COUNT(*) FROM daily_reviews\(whereSQL)",
-      arguments: StatementArguments(boundValues)) ?? 0
+    let total =
+      try Int64.fetchOne(
+        db,
+        sql: "SELECT COUNT(*) FROM daily_reviews\(whereSQL)",
+        arguments: StatementArguments(boundValues)) ?? 0
 
     let limit = Int64(query.limit)
     let offset = Int64(query.offset)

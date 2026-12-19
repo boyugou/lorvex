@@ -17,37 +17,45 @@ struct CalendarEventFormFields: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       DraftSheetPanel(accessibilityIdentifier: "\(idPrefix).eventFields") {
         DraftSheetField(
-          title: String(localized: "calendar.field.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "calendar.field.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "text.cursor"
         ) {
           TextField(
-            String(localized: "calendar.field.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "calendar.field.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle),
             text: $draft.title
           )
           .font(LorvexDesign.Typography.primaryText)
           .textFieldStyle(.plain)
           .focused($titleFocused)
-          .accessibilityLabel(String(
-            localized: "calendar.event_title.a11y",
-            defaultValue: "Event title",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          ))
+          .accessibilityLabel(
+            String(
+              localized: "calendar.event_title.a11y",
+              defaultValue: "Event title",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            )
+          )
           .accessibilityIdentifier("\(idPrefix).title")
         }
 
         DraftSheetControlRow(
-          title: String(localized: "calendar.field.all_day", defaultValue: "All Day", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "calendar.field.all_day", defaultValue: "All Day", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "sun.max"
         ) {
           Toggle("", isOn: $draft.timing.allDay)
             .labelsHidden()
-            .accessibilityLabel(String(
-              localized: "calendar.field.all_day",
-              defaultValue: "All Day",
-              table: "Localizable",
-              bundle: LorvexL10n.bundle
-            ))
+            .accessibilityLabel(
+              String(
+                localized: "calendar.field.all_day",
+                defaultValue: "All Day",
+                table: "Localizable",
+                bundle: LorvexL10n.bundle
+              )
+            )
             .accessibilityIdentifier("\(idPrefix).allDay")
         }
 
@@ -56,7 +64,8 @@ struct CalendarEventFormFields: View {
         // start keeps the event's length; an end time earlier than the start
         // runs the event into the next day (`CalendarEventTiming`).
         DraftSheetControlRow(
-          title: String(localized: "calendar.field.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "calendar.field.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "clock"
         ) {
           HStack(spacing: LorvexDesign.Spacing.xs) {
@@ -81,7 +90,8 @@ struct CalendarEventFormFields: View {
         }
 
         DraftSheetControlRow(
-          title: String(localized: "calendar.field.end", defaultValue: "End", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "calendar.field.end", defaultValue: "End", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "timer"
         ) {
           if draft.timing.allDay || draft.timing.hasEndTime {
@@ -141,7 +151,8 @@ struct CalendarEventFormFields: View {
 
         if !draft.timing.allDay {
           DraftSheetControlRow(
-            title: String(localized: "settings.time_zone", defaultValue: "Time Zone",
+            title: String(
+              localized: "settings.time_zone", defaultValue: "Time Zone",
               table: "Localizable", bundle: LorvexL10n.bundle),
             systemImage: "globe"
           ) {
@@ -160,21 +171,27 @@ struct CalendarEventFormFields: View {
         }
 
         DraftSheetField(
-          title: String(localized: "calendar.field.location", defaultValue: "Location", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "calendar.field.location", defaultValue: "Location", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "mappin.and.ellipse"
         ) {
           TextField(
-            String(localized: "calendar.field.location", defaultValue: "Location", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "calendar.field.location", defaultValue: "Location", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             text: $draft.location
           )
           .font(LorvexDesign.Typography.primaryText)
           .textFieldStyle(.plain)
-          .accessibilityLabel(String(
-            localized: "calendar.event_location.a11y",
-            defaultValue: "Event location",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          ))
+          .accessibilityLabel(
+            String(
+              localized: "calendar.event_location.a11y",
+              defaultValue: "Event location",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            )
+          )
           .accessibilityIdentifier("\(idPrefix).location")
         }
 
@@ -194,22 +211,27 @@ struct CalendarEventFormFields: View {
 
       DraftSheetPanel(accessibilityIdentifier: "\(idPrefix).notesFields") {
         DraftSheetField(
-          title: String(localized: "calendar.section.notes", defaultValue: "Notes", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "calendar.section.notes", defaultValue: "Notes", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "note.text"
         ) {
           LorvexPlainTextEditor(
             text: $draft.notes,
             documentID: idPrefix,
-            placeholder: String(localized: "calendar.section.notes", defaultValue: "Notes", table: "Localizable", bundle: LorvexL10n.bundle),
+            placeholder: String(
+              localized: "calendar.section.notes", defaultValue: "Notes", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             minHeight: 80,
             fontSize: 14
           )
-          .accessibilityLabel(String(
-            localized: "calendar.event_notes.a11y",
-            defaultValue: "Event notes",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          ))
+          .accessibilityLabel(
+            String(
+              localized: "calendar.event_notes.a11y",
+              defaultValue: "Event notes",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            )
+          )
           .accessibilityIdentifier("\(idPrefix).notes")
         }
       }
@@ -251,11 +273,14 @@ struct CalendarEventFormFields: View {
       localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
       table: "Localizable", bundle: LorvexL10n.bundle)
     return DraftSheetMenuRow(
-      title: String(localized: "calendar.event.field.calendar", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle),
+      title: String(
+        localized: "calendar.event.field.calendar", defaultValue: "Calendar", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       systemImage: "calendar",
       value: selected.map { writableCalendars.displayTitle(of: $0) }
         ?? (selectedID == nil ? defaultTitle : unavailableTitle),
-      dot: selectedID == nil ? LorvexDesign.Palette.accent : selected.flatMap { Color(lorvexHex: $0.colorHex) } ?? .secondary
+      dot: selectedID == nil
+        ? LorvexDesign.Palette.accent : selected.flatMap { Color(lorvexHex: $0.colorHex) } ?? .secondary
     ) {
       calendarOption(id: nil, title: defaultTitle, dot: LorvexDesign.Palette.accent)
       EventKitCalendarMenuGroups(calendars: writableCalendars) { calendar in
@@ -263,17 +288,21 @@ struct CalendarEventFormFields: View {
           id: calendar.id, title: calendar.title, dot: Color(lorvexHex: calendar.colorHex) ?? .secondary)
       }
     }
-    .accessibilityLabel(String(
-      localized: "calendar.event_calendar.a11y", defaultValue: "Event calendar",
-      table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityLabel(
+      String(
+        localized: "calendar.event_calendar.a11y", defaultValue: "Event calendar",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .accessibilityIdentifier("\(idPrefix).calendar")
   }
 
   private func calendarOption(id: String?, title: String, dot: Color) -> some View {
-    Toggle(isOn: Binding(
-      get: { draft.targetCalendarID == id },
-      set: { _ in draft.targetCalendarID = id }
-    )) {
+    Toggle(
+      isOn: Binding(
+        get: { draft.targetCalendarID == id },
+        set: { _ in draft.targetCalendarID = id }
+      )
+    ) {
       Label {
         Text(userContent: title)
       } icon: {

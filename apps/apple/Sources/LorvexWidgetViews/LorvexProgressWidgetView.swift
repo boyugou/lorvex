@@ -62,12 +62,14 @@ public struct ProgressWidgetView: View {
   }
 
   private var inlineView: some View {
-    Text(String(
-      localized: "widget.progress.inline",
-      defaultValue: "\(completedCount)/\(totalCount) tasks",
-      table: "Localizable",
-      bundle: WidgetL10n.bundle))
-      .lineLimit(1)
+    Text(
+      String(
+        localized: "widget.progress.inline",
+        defaultValue: "\(completedCount)/\(totalCount) tasks",
+        table: "Localizable",
+        bundle: WidgetL10n.bundle)
+    )
+    .lineLimit(1)
   }
 
   private var circularView: some View {

@@ -30,12 +30,13 @@ final class CalendarSeriesCutoverLateReferenceTests: XCTestCase {
 
   private func deletedCutover(_ date: String) throws -> SyncEnvelope {
     let id = cutoverID(date)
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "id": .string(id), "lineage_root_id": .string(rootID),
-      "cutover_date": .string(date), "state": .string("deleted"),
-      "created_at": .string(timestamp), "updated_at": .string(timestamp),
-      "version": .string(v1),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "id": .string(id), "lineage_root_id": .string(rootID),
+        "cutover_date": .string(date), "state": .string("deleted"),
+        "created_at": .string(timestamp), "updated_at": .string(timestamp),
+        "version": .string(v1),
+      ]))
     return try SyncTestSupport.completeEnvelope(
       entityType: .calendarSeriesCutover, entityId: id, operation: .upsert,
       version: parsed(v1), payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
@@ -43,18 +44,19 @@ final class CalendarSeriesCutoverLateReferenceTests: XCTestCase {
   }
 
   private func event(_ id: String, date: String) throws -> SyncEnvelope {
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "title": .string("Late private event"), "start_date": .string(date),
-      "start_time": .string("09:00"), "end_date": .string(date),
-      "end_time": .string("10:00"), "all_day": .bool(false),
-      "timezone": .string("UTC"), "event_type": .string("event"),
-      "series_cutover_id": .string(id), "series_id": .null,
-      "recurrence_instance_date": .null, "occurrence_state": .null,
-      "recurrence": .null, "recurrence_generation": .null,
-      "recurrence_topology_version": .string(v3), "content_version": .string(v3),
-      "created_at": .string(timestamp), "updated_at": .string(timestamp),
-      "version": .string(v3),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "title": .string("Late private event"), "start_date": .string(date),
+        "start_time": .string("09:00"), "end_date": .string(date),
+        "end_time": .string("10:00"), "all_day": .bool(false),
+        "timezone": .string("UTC"), "event_type": .string("event"),
+        "series_cutover_id": .string(id), "series_id": .null,
+        "recurrence_instance_date": .null, "occurrence_state": .null,
+        "recurrence": .null, "recurrence_generation": .null,
+        "recurrence_topology_version": .string(v3), "content_version": .string(v3),
+        "created_at": .string(timestamp), "updated_at": .string(timestamp),
+        "version": .string(v3),
+      ]))
     return try SyncTestSupport.completeEnvelope(
       entityType: .calendarEvent, entityId: id, operation: .upsert,
       version: parsed(v3), payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
@@ -63,11 +65,12 @@ final class CalendarSeriesCutoverLateReferenceTests: XCTestCase {
 
   private func edge(_ eventID: String) throws -> SyncEnvelope {
     let id = "\(taskID):\(eventID)"
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "task_id": .string(taskID), "calendar_event_id": .string(eventID),
-      "created_at": .string(timestamp), "updated_at": .string(timestamp),
-      "version": .string(v2),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "task_id": .string(taskID), "calendar_event_id": .string(eventID),
+        "created_at": .string(timestamp), "updated_at": .string(timestamp),
+        "version": .string(v2),
+      ]))
     return try SyncTestSupport.completeEnvelope(
       entityType: .taskCalendarEventLink, entityId: id, operation: .upsert,
       version: parsed(v2), payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,

@@ -127,4 +127,3 @@ func appStoreSuccessLeavesAnotherActionsErrorUp() async throws {
   #expect(try await core.loadTask(id: LorvexPreviewSeedID.venueTask).listID == LorvexPreviewSeedID.appleNativeList)
   #expect(store.errorMessage == "Couldn't save the list.")
 }
-

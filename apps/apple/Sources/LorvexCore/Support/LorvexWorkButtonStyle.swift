@@ -16,9 +16,9 @@ public struct LorvexWorkButtonStyle: ButtonStyle {
       .padding(.horizontal, LorvexDesign.Spacing.cardPadding)
       .padding(.vertical, LorvexDesign.Spacing.xs)
       #if os(macOS)
-      .frame(minHeight: 30)
+        .frame(minHeight: 30)
       #else
-      .frame(minHeight: 44)
+        .frame(minHeight: 44)
       #endif
       .background(Color.primary, in: Capsule())
       .contentShape(Capsule())

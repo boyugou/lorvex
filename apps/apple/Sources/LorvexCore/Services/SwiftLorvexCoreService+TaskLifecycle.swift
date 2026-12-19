@@ -278,8 +278,10 @@ extension SwiftLorvexCoreService {
     _ db: Database, hlc: HlcSession, deviceId: String, id: LorvexTask.ID, date: Date, reason: String?
   ) throws -> Bool {
     let planned = SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: date)
-    return try deferTaskInTransaction(db, hlc: hlc, deviceId: deviceId, id: id,
-      plannedDay: planned, reason: reason).updated
+    return try deferTaskInTransaction(
+      db, hlc: hlc, deviceId: deviceId, id: id,
+      plannedDay: planned, reason: reason
+    ).updated
   }
 
   /// Defer one task to `plannedDay` inside the caller's write transaction; the
@@ -291,15 +293,20 @@ extension SwiftLorvexCoreService {
   /// task off Today until that day. A started task moved to today or to an
   /// earlier day stays started, because it is on Today either way. The pause
   /// is the ordinary `in_progress → open` transition.
-  func deferTaskInTransaction(_ db: Database, hlc: HlcSession, deviceId: String,
-    id: String, plannedDay: String, reason: String?) throws -> TaskDeferral.DeferralResult {
-    let started = try String.fetchOne(
-      db, sql: "SELECT status FROM tasks WHERE id = ?", arguments: [id]) == StatusName.inProgress
+  func deferTaskInTransaction(
+    _ db: Database, hlc: HlcSession, deviceId: String,
+    id: String, plannedDay: String, reason: String?
+  ) throws -> TaskDeferral.DeferralResult {
+    let started =
+      try String.fetchOne(
+        db, sql: "SELECT status FROM tasks WHERE id = ?", arguments: [id]) == StatusName.inProgress
     let pauses = try started && plannedDay > WorkflowTimezone.todayYmdForConn(db)
     // `JSONValue` has a nil literal of its own, so the optional is spelled out.
-    let before: JSONValue? = pauses
-      ? .some(try OutboxEnqueue.readEntityPayloadSnapshot(
-        db, entityType: EntityName.task, entityId: id))
+    let before: JSONValue? =
+      pauses
+      ? .some(
+        try OutboxEnqueue.readEntityPayloadSnapshot(
+          db, entityType: EntityName.task, entityId: id))
       : .none
     let now = SyncTimestampFormat.syncTimestampNow()
     let result = try TaskDeferral.deferTask(

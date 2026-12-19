@@ -180,7 +180,7 @@ func mcpHelperProbeStripsInheritedDatabaseSelectionFromChildEnv() async throws {
   // (the shipping managed-store config). PATH/HOME survive from the real
   // inherited env so the helper's shell still runs.
   let inherited = ProcessInfo.processInfo.environment.merging([
-    "LORVEX_APPLE_DB_PATH": "/parent/leaked.sqlite",
+    "LORVEX_APPLE_DB_PATH": "/parent/leaked.sqlite"
   ]) { _, injected in injected }
 
   let status = await MCPHelperProbe.probe(
@@ -218,7 +218,7 @@ func mcpHelperProbeConfigDatabaseSelectionOverridesInherited() async throws {
   try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helper.path)
 
   let inherited = ProcessInfo.processInfo.environment.merging([
-    "LORVEX_APPLE_DB_PATH": "/parent/leaked.sqlite",
+    "LORVEX_APPLE_DB_PATH": "/parent/leaked.sqlite"
   ]) { _, injected in injected }
 
   let status = await MCPHelperProbe.probe(

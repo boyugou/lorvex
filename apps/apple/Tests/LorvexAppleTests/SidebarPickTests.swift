@@ -74,8 +74,10 @@ struct SidebarPickTests {
     await turnAfterCommit()
     #expect(pick.row(in: store) == .destination(.habits))
     #expect(writes.count == 0)
-    layout.workspaceSplitDidLayOut(.init(width: 1200, dividerThickness: 1, workspaceWidth: 699,
-      inspectorWidth: 500, inspectorEndWidth: 500), showsTask: true)
+    layout.workspaceSplitDidLayOut(
+      .init(
+        width: 1200, dividerThickness: 1, workspaceWidth: 699,
+        inspectorWidth: 500, inspectorEndWidth: 500), showsTask: true)
     #expect(try await waitUntil { pick.pending == nil })
     #expect(store.selection == .habits)
     #expect(store.selectedTaskID == nil)

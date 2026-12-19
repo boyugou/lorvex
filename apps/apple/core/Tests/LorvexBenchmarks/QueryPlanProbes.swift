@@ -37,49 +37,50 @@ enum QueryPlanProbes {
   /// query closures don't form shared mutable global state under Swift 6.
   static var probes: [Probe] {
     [
-    Probe(name: "load-today") { db in
-      _ = try TaskRepo.Read.getTodayTasks(db, predicate: .init(date: ymd), page: .default)
-    },
-    Probe(name: "upcoming (overview)") { db in
-      _ = try TaskRepo.Read.getUpcomingTasks(
-        db, predicate: .init(fromDate: ymd, days: 7), page: .default)
-    },
-    Probe(name: "open-by-priority (overview)") { db in
-      _ = try TaskRepo.Read.getOpenTasksByPriority(db, today: "2026-07-01", limit: 10)
-    },
-    Probe(name: "list-tasks-filtered") { db in
-      var q = TaskRepo.ListTasksQuery()
-      q.status = .open
-      q.tags = ["work0"]
-      q.text = "report"
-      _ = try TaskRepo.Read.listTasks(db, query: q)
-    },
-    Probe(name: "search-fts") { db in
-      _ = try TaskRepo.Search.searchTasksWithFallback(
-        db, predicate: SearchPredicate(query: "report"), page: .default)
-    },
-    Probe(name: "search-trigram (CJK)") { db in
-      _ = try TaskRepo.Search.searchTasksWithFallback(
-        db, predicate: SearchPredicate(query: "报告会"), page: .default)
-    },
-    Probe(name: "calendar-timeline-range") { db in
-      _ = try CalendarTimelineQueries.getCalendarTimeline(
-        db, from: "2026-05-20", to: "2026-06-03", accessMode: .fullDetails,
-        anchorTimezone: "UTC")
-    },
-    Probe(name: "dependency-graph") { db in
-      _ = try TaskRepo.DependencyGraph.getDependencyGraph(
-        db, params: .init(limitNodes: 5_000, limitEdges: 10_000))
-    },
+      Probe(name: "load-today") { db in
+        _ = try TaskRepo.Read.getTodayTasks(db, predicate: .init(date: ymd), page: .default)
+      },
+      Probe(name: "upcoming (overview)") { db in
+        _ = try TaskRepo.Read.getUpcomingTasks(
+          db, predicate: .init(fromDate: ymd, days: 7), page: .default)
+      },
+      Probe(name: "open-by-priority (overview)") { db in
+        _ = try TaskRepo.Read.getOpenTasksByPriority(db, today: "2026-07-01", limit: 10)
+      },
+      Probe(name: "list-tasks-filtered") { db in
+        var q = TaskRepo.ListTasksQuery()
+        q.status = .open
+        q.tags = ["work0"]
+        q.text = "report"
+        _ = try TaskRepo.Read.listTasks(db, query: q)
+      },
+      Probe(name: "search-fts") { db in
+        _ = try TaskRepo.Search.searchTasksWithFallback(
+          db, predicate: SearchPredicate(query: "report"), page: .default)
+      },
+      Probe(name: "search-trigram (CJK)") { db in
+        _ = try TaskRepo.Search.searchTasksWithFallback(
+          db, predicate: SearchPredicate(query: "报告会"), page: .default)
+      },
+      Probe(name: "calendar-timeline-range") { db in
+        _ = try CalendarTimelineQueries.getCalendarTimeline(
+          db, from: "2026-05-20", to: "2026-06-03", accessMode: .fullDetails,
+          anchorTimezone: "UTC")
+      },
+      Probe(name: "dependency-graph") { db in
+        _ = try TaskRepo.DependencyGraph.getDependencyGraph(
+          db, params: .init(limitNodes: 5_000, limitEdges: 10_000))
+      },
     ]
   }
 
   /// FTS5 emits internal shadow-table statements that aren't independently
   /// EXPLAIN-able; skip them rather than fail.
   private static func isFtsShadow(_ sql: String) -> Bool {
-    for marker in ["_fts_idx", "_fts_data", "_fts_docsize", "_trigram_idx", "_trigram_data",
-      "_trigram_docsize"]
-    {
+    for marker in [
+      "_fts_idx", "_fts_data", "_fts_docsize", "_trigram_idx", "_trigram_data",
+      "_trigram_docsize",
+    ] {
       if sql.contains(marker) { return true }
     }
     return false

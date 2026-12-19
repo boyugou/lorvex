@@ -161,9 +161,12 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         Section {
           taskNotes
         } header: {
-          Text(String(localized: "task_detail.notes.title", defaultValue: "Notes",
-            table: "Localizable", bundle: MobileL10n.bundle))
-            .foregroundStyle(Color.primary.opacity(0.72))
+          Text(
+            String(
+              localized: "task_detail.notes.title", defaultValue: "Notes",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .foregroundStyle(Color.primary.opacity(0.72))
         }
       }
       MobileTaskPropertiesSection(
@@ -174,7 +177,9 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         addReminder: showsReminders || addReminder == nil
           ? nil : { setComposingReminder(true) })
       if !leadsWithReply, let notes = assistantNotes {
-        Section { assistantText(notes) } header: {
+        Section {
+          assistantText(notes)
+        } header: {
           Text(MobileTaskPropertyCopy.assistantContext)
             .foregroundStyle(Color.primary.opacity(0.72))
         }
@@ -215,7 +220,8 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
             Text(
               String(
                 localized: "task_detail.section.reminders", defaultValue: "Reminders",
-                table: "Localizable", bundle: MobileL10n.bundle))
+                table: "Localizable", bundle: MobileL10n.bundle)
+            )
             .foregroundStyle(Color.primary.opacity(0.72))
             Spacer()
             if isComposingReminder {
@@ -308,17 +314,21 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
 
   private var checklistSection: some View {
     Section {
-      MobileTaskChecklistRows(task: task, isMutating: isMutating, toggle: toggleChecklistItem, remove: removeChecklistItem)
-        .id(task.id)
+      MobileTaskChecklistRows(
+        task: task, isMutating: isMutating, toggle: toggleChecklistItem, remove: removeChecklistItem
+      )
+      .id(task.id)
       if let addChecklistItem {
         if isComposingChecklistItem {
           MobileChecklistComposerRow(
             addChecklistItem: addChecklistItem,
-            dismiss: { setComposingChecklistItem(false) })
+            dismiss: { setComposingChecklistItem(false) }
+          )
           .id(MobileTaskComposerAnchor.checklist)
         } else {
           addRow(
-            String(localized: "checklist.add", defaultValue: "Add Checklist Item",
+            String(
+              localized: "checklist.add", defaultValue: "Add Checklist Item",
               table: "Localizable", bundle: MobileL10n.bundle),
             accessibilityIdentifier: "task.detail.checklist.add"
           ) { setComposingChecklistItem(true) }
@@ -339,7 +349,8 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   }
 
   private var paneControls: some View {
-    let layout = dynamicTypeSize.isAccessibilitySize
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
       : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
     return layout {
@@ -362,19 +373,24 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
             Task { await cancel() }
           }
         } label: {
-          Label(String(localized: "task_detail.actions.cancel_task", defaultValue: "Cancel Task",
-            table: "Localizable", bundle: MobileL10n.bundle), systemImage: "xmark.circle")
+          Label(
+            String(
+              localized: "task_detail.actions.cancel_task", defaultValue: "Cancel Task",
+              table: "Localizable", bundle: MobileL10n.bundle), systemImage: "xmark.circle")
         }
         .disabled(isMutating)
         .accessibilityIdentifier("task.detail.cancel")
       }
-      Button(role: .destructive) { isConfirmingDelete = true } label: {
+      Button(role: .destructive) {
+        isConfirmingDelete = true
+      } label: {
         Label(MobileTaskDeleteCopy.action, systemImage: "trash")
       }
       .disabled(isMutating)
       .accessibilityIdentifier("task.detail.delete")
     } label: {
-      Label(String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: MobileL10n.bundle),
+      Label(
+        String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: MobileL10n.bundle),
         systemImage: "ellipsis.circle")
     }
     .accessibilityIdentifier("task.detail.more")
@@ -396,8 +412,10 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     }
     .accessibilityIdentifier("task.detail.share")
     if LorvexTaskShareText.hasAssistantContext(task) {
-      ShareLink(item: MobileShareText.task(
-        task, listName: listName, logicalDay: logicalDay, includingAssistantContext: true)) {
+      ShareLink(
+        item: MobileShareText.task(
+          task, listName: listName, logicalDay: logicalDay, includingAssistantContext: true)
+      ) {
         Label(
           String(
             localized: "task.share.with_context", defaultValue: "Share with Assistant Context",
@@ -464,10 +482,13 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         }
         if let request = task.visibleHandoffRequest {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-            Text(String(localized: "task.delegation.your_request", defaultValue: "Your request",
-              table: "Localizable", bundle: MobileL10n.bundle))
-              .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
-              .foregroundStyle(.secondary)
+            Text(
+              String(
+                localized: "task.delegation.your_request", defaultValue: "Your request",
+                table: "Localizable", bundle: MobileL10n.bundle)
+            )
+            .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+            .foregroundStyle(.secondary)
             Text(userContent: request)
               .fixedSize(horizontal: false, vertical: true)
               .textSelection(.enabled)
@@ -503,7 +524,8 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   }
 
   private func assistantText(_ aiNotes: String) -> some View {
-    MarkdownSourceView(aiNotes,
+    MarkdownSourceView(
+      aiNotes,
       taskItemAccessibility: .init(
         completedFormat: String(
           localized: "markdown.task.completed_a11y", defaultValue: "Completed: %@",

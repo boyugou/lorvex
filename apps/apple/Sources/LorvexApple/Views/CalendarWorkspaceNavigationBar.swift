@@ -57,7 +57,8 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
     ) { style in
       LorvexDateChip(
         date: anchorDate,
-        placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
+        placeholder: String(
+          localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
         displayTextOverride: rangeTitle,
         style: style,
         onSet: { anchorDate = $0 }
@@ -92,10 +93,16 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
     ToolbarItem(id: "calendar.create", placement: .primaryAction) {
       Button(action: createEvent) {
         Label(
-          String(localized: "calendar.create_event", defaultValue: "Create Event", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "calendar.create_event", defaultValue: "Create Event", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "plus")
       }
-      .help(String(localized: "calendar.create_event", defaultValue: "Create Event", table: "Localizable", bundle: LorvexL10n.bundle))
+      .help(
+        String(
+          localized: "calendar.create_event", defaultValue: "Create Event", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
       .accessibilityIdentifier("calendar.create")
     }
   }
@@ -103,22 +110,32 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
   private var previousLabel: String {
     switch mode {
     case .day:
-      String(localized: "calendar.nav.previous_day", defaultValue: "Previous day", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.previous_day", defaultValue: "Previous day", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .week:
-      String(localized: "calendar.nav.previous_week", defaultValue: "Previous week", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.previous_week", defaultValue: "Previous week", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .month:
-      String(localized: "calendar.nav.previous_month", defaultValue: "Previous month", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.previous_month", defaultValue: "Previous month", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
   private var nextLabel: String {
     switch mode {
     case .day:
-      String(localized: "calendar.nav.next_day", defaultValue: "Next day", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.next_day", defaultValue: "Next day", table: "Localizable", bundle: LorvexL10n.bundle)
     case .week:
-      String(localized: "calendar.nav.next_week", defaultValue: "Next week", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.next_week", defaultValue: "Next week", table: "Localizable", bundle: LorvexL10n.bundle)
     case .month:
-      String(localized: "calendar.nav.next_month", defaultValue: "Next month", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.next_month", defaultValue: "Next month", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
@@ -129,8 +146,10 @@ struct CalendarModePicker: View {
   @Binding var mode: CalendarPresentationMode
 
   var body: some View {
-    WorkspaceModeControl(selection: $mode, options: CalendarPresentationMode.allCases,
-                         label: CalendarPresentationMode.pickerLabel, title: { $0.title })
-      .accessibilityIdentifier("calendar.viewmode")
+    WorkspaceModeControl(
+      selection: $mode, options: CalendarPresentationMode.allCases,
+      label: CalendarPresentationMode.pickerLabel, title: { $0.title }
+    )
+    .accessibilityIdentifier("calendar.viewmode")
   }
 }

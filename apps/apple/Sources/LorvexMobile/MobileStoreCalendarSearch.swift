@@ -24,7 +24,8 @@ extension MobileStore {
     let today = logicalTodayString
     let resolved = await core.resolveCalendarSearchSeries(events, todayKey: today)
     try Task.checkCancellation()
-    return MobileCalendarAgendaDay.searchResults(calendarDuplicateGrouping.events(resolved),
+    return MobileCalendarAgendaDay.searchResults(
+      calendarDuplicateGrouping.events(resolved),
       todayKey: today, calendar: calendar, projectSeries: false)
   }
 

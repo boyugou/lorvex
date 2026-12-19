@@ -19,8 +19,9 @@ struct MobileSettingsTimeZoneRow: View {
       picker
     } label: {
       LabeledContent(Copy.title) {
-        Text(LorvexTimeZoneChoice(identifier: store.logicalTimezoneName)?.summary
-          ?? store.logicalTimezoneName)
+        Text(
+          LorvexTimeZoneChoice(identifier: store.logicalTimezoneName)?.summary
+            ?? store.logicalTimezoneName)
       }
     }
     .disabled(selection.isSaving)

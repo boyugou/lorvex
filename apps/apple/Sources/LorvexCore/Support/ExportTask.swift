@@ -254,7 +254,8 @@ public struct ExportTask: Codable, Sendable {
     dependsOn = task.dependsOn.isEmpty ? nil : task.dependsOn
     listID = task.listID
     aiNotes = task.aiNotes
-    checklist = task.checklistItems.isEmpty
+    checklist =
+      task.checklistItems.isEmpty
       ? nil
       : task.checklistItems
         .sorted { $0.position < $1.position }

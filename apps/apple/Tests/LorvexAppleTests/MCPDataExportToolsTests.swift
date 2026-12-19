@@ -156,10 +156,11 @@ struct MCPDataExportToolsTests {
         "format": .string("json"),
       ])
 
-    let resourceItem = try #require(result.content.first { item in
-      if case .resource = item { return true }
-      return false
-    })
+    let resourceItem = try #require(
+      result.content.first { item in
+        if case .resource = item { return true }
+        return false
+      })
     guard case .resource(let resource, let annotations, _) = resourceItem else {
       Issue.record("Expected an embedded resource")
       return

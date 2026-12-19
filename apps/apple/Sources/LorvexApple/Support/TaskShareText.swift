@@ -51,19 +51,25 @@ extension AppStore {
     case .doOn:
       String(localized: "task_detail.add.when", defaultValue: "When", table: "Localizable", bundle: LorvexL10n.bundle)
     case .estimate:
-      String(localized: "task_detail.add.length", defaultValue: "How long", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "task_detail.add.length", defaultValue: "How long", table: "Localizable", bundle: LorvexL10n.bundle)
     case .due:
       String(localized: "task_detail.add.due", defaultValue: "Due", table: "Localizable", bundle: LorvexL10n.bundle)
     case .list:
       String(localized: "task_detail.add.list", defaultValue: "List", table: "Localizable", bundle: LorvexL10n.bundle)
     case .priority:
-      String(localized: "task_detail.add.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "task_detail.add.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle
+      )
     case .recurrence:
-      String(localized: "task_detail.add.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "task_detail.add.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle)
     case .tags:
       String(localized: "task_detail.add.tag", defaultValue: "Tags", table: "Localizable", bundle: LorvexL10n.bundle)
     case .hideUntil:
-      String(localized: "task_detail.add.hide_until", defaultValue: "Hide until", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "task_detail.add.hide_until", defaultValue: "Hide until", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 }

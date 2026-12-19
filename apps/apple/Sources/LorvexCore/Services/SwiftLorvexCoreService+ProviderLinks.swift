@@ -64,8 +64,7 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func getLinkedEventsForTask(taskID: LorvexTask.ID) async throws -> [CalendarTimelineEvent]
-  {
+  public func getLinkedEventsForTask(taskID: LorvexTask.ID) async throws -> [CalendarTimelineEvent] {
     try read { db in
       var events = try Self.linkedCanonicalEvents(db, taskID: taskID)
       // Honor the effective calendar AI-access tier (read in the same
@@ -85,8 +84,7 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func getLinkedTasksForEvent(eventID: CalendarTimelineEvent.ID) async throws -> [LorvexTask]
-  {
+  public func getLinkedTasksForEvent(eventID: CalendarTimelineEvent.ID) async throws -> [LorvexTask] {
     return try read { db in
       let taskIDs: [String]
       if try CalendarTimelineQueries.getStoredCalendarEvent(db, id: eventID) != nil {

@@ -5,23 +5,24 @@ import XCTest
 final class CalendarIcsTests: XCTestCase {
 
   private func sampleEvent() -> CalendarIcsEvent {
-    let res = CalendarIcsEvent.make(CalendarIcsEventFields(
-      id: "evt-1",
-      title: "Weekly planning",
-      description: "Review the week",
-      recurrence: nil,
-      recurrenceExceptions: nil,
-      startDate: try! LorvexDate.parse("2026-03-18").get(),
-      startTime: try! TimeOfDay.parse("09:30").get(),
-      endDate: nil,
-      endTime: try! TimeOfDay.parse("10:30").get(),
-      allDay: false,
-      location: "Desk",
-      timezone: nil,
-      createdAt: "2026-03-17T08:00:00Z",
-      updatedAt: "2026-03-18T08:30:00Z",
-      sequence: 0
-    ))
+    let res = CalendarIcsEvent.make(
+      CalendarIcsEventFields(
+        id: "evt-1",
+        title: "Weekly planning",
+        description: "Review the week",
+        recurrence: nil,
+        recurrenceExceptions: nil,
+        startDate: try! LorvexDate.parse("2026-03-18").get(),
+        startTime: try! TimeOfDay.parse("09:30").get(),
+        endDate: nil,
+        endTime: try! TimeOfDay.parse("10:30").get(),
+        allDay: false,
+        location: "Desk",
+        timezone: nil,
+        createdAt: "2026-03-17T08:00:00Z",
+        updatedAt: "2026-03-18T08:30:00Z",
+        sequence: 0
+      ))
     return try! res.get()
   }
 
@@ -167,7 +168,8 @@ final class CalendarIcsTests: XCTestCase {
   func test_recurrenceToRrule_daily() {
     var warnings: [CalendarIcsWarning] = []
     let r = try! recurrenceToRrule(
-      #"{"FREQ":"DAILY","INTERVAL":1}"#, isDateValue: true, warnings: &warnings).get()
+      #"{"FREQ":"DAILY","INTERVAL":1}"#, isDateValue: true, warnings: &warnings
+    ).get()
     XCTAssertEqual(r, "RRULE:FREQ=DAILY")
     XCTAssertTrue(warnings.isEmpty)
   }
@@ -191,7 +193,8 @@ final class CalendarIcsTests: XCTestCase {
       XCTFail("expected invalidRecurrenceRule")
       return
     }
-    XCTAssertTrue(msg.contains("MX") && msg.contains("MO/TU/WE/TH/FR/SA/SU"),
+    XCTAssertTrue(
+      msg.contains("MX") && msg.contains("MO/TU/WE/TH/FR/SA/SU"),
       "got: \(msg)")
   }
 
@@ -199,7 +202,8 @@ final class CalendarIcsTests: XCTestCase {
     var warnings: [CalendarIcsWarning] = []
     let r = try! recurrenceToRrule(
       #"{"FREQ":"WEEKLY","BYDAY":["MO","TU","WE","TH","FR","SA","SU"]}"#,
-      isDateValue: true, warnings: &warnings).get()
+      isDateValue: true, warnings: &warnings
+    ).get()
     XCTAssertEqual(r, "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU")
   }
 
@@ -220,10 +224,12 @@ final class CalendarIcsTests: XCTestCase {
   func test_recurrenceToRrule_untilMatchesDtstartValueType() {
     var warnings: [CalendarIcsWarning] = []
     let timed = try! recurrenceToRrule(
-      #"{"FREQ":"DAILY","UNTIL":"2026-06-30"}"#, isDateValue: false, warnings: &warnings).get()
+      #"{"FREQ":"DAILY","UNTIL":"2026-06-30"}"#, isDateValue: false, warnings: &warnings
+    ).get()
     XCTAssertEqual(timed, "RRULE:FREQ=DAILY;UNTIL=20260630T235959Z")
     let dateOnly = try! recurrenceToRrule(
-      #"{"FREQ":"DAILY","UNTIL":"2026-06-30"}"#, isDateValue: true, warnings: &warnings).get()
+      #"{"FREQ":"DAILY","UNTIL":"2026-06-30"}"#, isDateValue: true, warnings: &warnings
+    ).get()
     XCTAssertEqual(dateOnly, "RRULE:FREQ=DAILY;UNTIL=20260630")
   }
 
@@ -236,22 +242,23 @@ final class CalendarIcsTests: XCTestCase {
   }
 
   func test_exportCalendarIcs_allDayEventEmitsBareDateUntil() {
-    let res = CalendarIcsEvent.make(CalendarIcsEventFields(
-      id: "evt-allday",
-      title: "All-day planning",
-      description: nil,
-      recurrence: #"{"FREQ":"WEEKLY","UNTIL":"2026-06-30"}"#,
-      recurrenceExceptions: nil,
-      startDate: try! LorvexDate.parse("2026-03-18").get(),
-      startTime: nil,
-      endDate: nil,
-      endTime: nil,
-      allDay: true,
-      location: nil,
-      timezone: nil,
-      createdAt: "2026-03-17T08:00:00Z",
-      updatedAt: "2026-03-18T08:30:00Z",
-      sequence: 0))
+    let res = CalendarIcsEvent.make(
+      CalendarIcsEventFields(
+        id: "evt-allday",
+        title: "All-day planning",
+        description: nil,
+        recurrence: #"{"FREQ":"WEEKLY","UNTIL":"2026-06-30"}"#,
+        recurrenceExceptions: nil,
+        startDate: try! LorvexDate.parse("2026-03-18").get(),
+        startTime: nil,
+        endDate: nil,
+        endTime: nil,
+        allDay: true,
+        location: nil,
+        timezone: nil,
+        createdAt: "2026-03-17T08:00:00Z",
+        updatedAt: "2026-03-18T08:30:00Z",
+        sequence: 0))
     let event = try! res.get()
     let ics = try! exportCalendarIcs([event]).get()
     XCTAssertTrue(ics.contains("RRULE:FREQ=WEEKLY;UNTIL=20260630"), "got:\n\(ics)")
@@ -266,22 +273,23 @@ final class CalendarIcsTests: XCTestCase {
   /// converted to UTC (`20260801T065959Z`), which is ≥ the last occurrence's
   /// UTC instant (`20260801T030000Z` = 2026-07-31 20:00 PDT).
   func test_exportCalendarIcs_timedUntilKeepsFinalOccurrenceWestOfUtc() {
-    let res = CalendarIcsEvent.make(CalendarIcsEventFields(
-      id: "evt-west",
-      title: "Evening standup",
-      description: nil,
-      recurrence: #"{"FREQ":"DAILY","UNTIL":"2026-07-31"}"#,
-      recurrenceExceptions: nil,
-      startDate: try! LorvexDate.parse("2026-07-01").get(),
-      startTime: try! TimeOfDay.parse("20:00").get(),
-      endDate: nil,
-      endTime: nil,
-      allDay: false,
-      location: nil,
-      timezone: "America/Los_Angeles",
-      createdAt: "2026-06-30T08:00:00Z",
-      updatedAt: "2026-06-30T08:30:00Z",
-      sequence: 0))
+    let res = CalendarIcsEvent.make(
+      CalendarIcsEventFields(
+        id: "evt-west",
+        title: "Evening standup",
+        description: nil,
+        recurrence: #"{"FREQ":"DAILY","UNTIL":"2026-07-31"}"#,
+        recurrenceExceptions: nil,
+        startDate: try! LorvexDate.parse("2026-07-01").get(),
+        startTime: try! TimeOfDay.parse("20:00").get(),
+        endDate: nil,
+        endTime: nil,
+        allDay: false,
+        location: nil,
+        timezone: "America/Los_Angeles",
+        createdAt: "2026-06-30T08:00:00Z",
+        updatedAt: "2026-06-30T08:30:00Z",
+        sequence: 0))
     let event = try! res.get()
     let ics = try! exportCalendarIcs([event]).get()
     // Last occurrence: 2026-07-31 20:00 PDT == 20260801T030000Z (DTSTART time).
@@ -300,22 +308,23 @@ final class CalendarIcsTests: XCTestCase {
   /// so a blind `+1 day` cap that would add a phantom 2026-08-01 occurrence is
   /// avoided.
   func test_exportCalendarIcs_timedUntilNoPhantomOccurrenceEastOfUtc() {
-    let res = CalendarIcsEvent.make(CalendarIcsEventFields(
-      id: "evt-east",
-      title: "Evening standup",
-      description: nil,
-      recurrence: #"{"FREQ":"DAILY","UNTIL":"2026-07-31"}"#,
-      recurrenceExceptions: nil,
-      startDate: try! LorvexDate.parse("2026-07-01").get(),
-      startTime: try! TimeOfDay.parse("20:00").get(),
-      endDate: nil,
-      endTime: nil,
-      allDay: false,
-      location: nil,
-      timezone: "Asia/Tokyo",
-      createdAt: "2026-06-30T08:00:00Z",
-      updatedAt: "2026-06-30T08:30:00Z",
-      sequence: 0))
+    let res = CalendarIcsEvent.make(
+      CalendarIcsEventFields(
+        id: "evt-east",
+        title: "Evening standup",
+        description: nil,
+        recurrence: #"{"FREQ":"DAILY","UNTIL":"2026-07-31"}"#,
+        recurrenceExceptions: nil,
+        startDate: try! LorvexDate.parse("2026-07-01").get(),
+        startTime: try! TimeOfDay.parse("20:00").get(),
+        endDate: nil,
+        endTime: nil,
+        allDay: false,
+        location: nil,
+        timezone: "Asia/Tokyo",
+        createdAt: "2026-06-30T08:00:00Z",
+        updatedAt: "2026-06-30T08:30:00Z",
+        sequence: 0))
     let event = try! res.get()
     let ics = try! exportCalendarIcs([event]).get()
     XCTAssertTrue(ics.contains("DTSTART:20260701T110000Z"), "got:\n\(ics)")
@@ -341,7 +350,8 @@ final class CalendarIcsTests: XCTestCase {
     var warnings: [CalendarIcsWarning] = []
     let r = try! recurrenceToRrule(
       #"{"FREQ":"MONTHLY","BYDAY":["MO"],"BYSETPOS":[1],"WKST":"MO"}"#,
-      isDateValue: true, warnings: &warnings).get()!
+      isDateValue: true, warnings: &warnings
+    ).get()!
     XCTAssertTrue(r.contains("BYDAY=MO") && r.contains("BYSETPOS=1") && r.contains("WKST=MO"), r)
   }
 
@@ -359,7 +369,8 @@ final class CalendarIcsTests: XCTestCase {
   func test_recurrenceToRrule_emitsOrdinalByday() {
     var warnings: [CalendarIcsWarning] = []
     let r = try! recurrenceToRrule(
-      #"{"FREQ":"MONTHLY","BYDAY":["1MO","-1FR"]}"#, isDateValue: true, warnings: &warnings).get()!
+      #"{"FREQ":"MONTHLY","BYDAY":["1MO","-1FR"]}"#, isDateValue: true, warnings: &warnings
+    ).get()!
     XCTAssertTrue(r.contains("BYDAY=-1FR,1MO"), r)
   }
 
@@ -568,7 +579,8 @@ final class CalendarIcsTests: XCTestCase {
   // MARK: line folding
 
   func test_foldLine_multibyteUtf8NotCorrupted() {
-    let title = "\u{8FD9}\u{662F}\u{4E00}\u{4E2A}\u{975E}\u{5E38}\u{957F}\u{7684}\u{4E2D}\u{6587}\u{65E5}\u{5386}\u{4E8B}\u{4EF6}\u{6807}\u{9898}\u{9700}\u{8981}\u{8D85}\u{8FC7}\u{4E03}\u{5341}\u{4E94}"
+    let title =
+      "\u{8FD9}\u{662F}\u{4E00}\u{4E2A}\u{975E}\u{5E38}\u{957F}\u{7684}\u{4E2D}\u{6587}\u{65E5}\u{5386}\u{4E8B}\u{4EF6}\u{6807}\u{9898}\u{9700}\u{8981}\u{8D85}\u{8FC7}\u{4E03}\u{5341}\u{4E94}"
     let line = "SUMMARY:\(title)"
     let folded = foldLine(line)
     XCTAssertEqual(folded.replacingOccurrences(of: "\r\n ", with: ""), line)

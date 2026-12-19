@@ -19,7 +19,9 @@ struct MobileReviewJournalResults: View {
   var body: some View {
     List {
       ForEach(matches) { match in
-        Button { reading = match } label: {
+        Button {
+          reading = match
+        } label: {
           HStack(spacing: LorvexDesign.Spacing.s) {
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
               ViewThatFits(in: .horizontal) {
@@ -41,11 +43,17 @@ struct MobileReviewJournalResults: View {
       if loading {
         ProgressView().listRowSeparator(.hidden)
       } else if failed {
-        Button(String(localized: "common.try_again", defaultValue: "Try Again",
-          table: "Localizable", bundle: MobileL10n.bundle)) { attempt += 1 }
+        Button(
+          String(
+            localized: "common.try_again", defaultValue: "Try Again",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        ) { attempt += 1 }
       } else if let nextThrough {
-        Button(String(localized: "tasks.results.load_more", defaultValue: "Load More",
-          table: "Localizable", bundle: MobileL10n.bundle)) { through = nextThrough }
+        Button(
+          String(
+            localized: "tasks.results.load_more", defaultValue: "Load More",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        ) { through = nextThrough }
         .accessibilityIdentifier("review.search.more")
       } else if matches.isEmpty {
         MobileEmptyState.search(text: phrase).listRowSeparator(.hidden)
@@ -62,7 +70,8 @@ struct MobileReviewJournalResults: View {
         reading = nil
       } else if let previous, let index = matches.firstIndex(where: { $0.date == previous }) {
         if let entry = store.dailyReview, entry.date == previous,
-          let revised = ReviewJournalMatch.find(phrase, in: entry) {
+          let revised = ReviewJournalMatch.find(phrase, in: entry)
+        {
           matches[index] = revised
         } else {
           matches.remove(at: index)
@@ -141,16 +150,22 @@ private struct MobileJournalReader: View {
           Text(journalDate(date), serifVoice: .pageSentence)
             .accessibilityAddTraits(.isHeader)
           if let entry {
-            LorvexJournalEntryBody(review: entry, feeling: MobileReviewCalmCopy.feelWord,
+            LorvexJournalEntryBody(
+              review: entry, feeling: MobileReviewCalmCopy.feelWord,
               energy: MobileReviewCalmCopy.energyWord)
           } else if loading {
             ProgressView()
           } else if failed {
-            Button(String(localized: "common.try_again", defaultValue: "Try Again",
-              table: "Localizable", bundle: MobileL10n.bundle)) { attempt += 1 }
+            Button(
+              String(
+                localized: "common.try_again", defaultValue: "Try Again",
+                table: "Localizable", bundle: MobileL10n.bundle)
+            ) { attempt += 1 }
           } else {
-            Text(String(localized: "reviews.daily.readonly_empty", defaultValue: "No review was written on this day.",
-              table: "Localizable", bundle: MobileL10n.bundle))
+            Text(
+              String(
+                localized: "reviews.daily.readonly_empty", defaultValue: "No review was written on this day.",
+                table: "Localizable", bundle: MobileL10n.bundle))
           }
         }
         .frame(maxWidth: 640, alignment: .leading)
@@ -160,14 +175,20 @@ private struct MobileJournalReader: View {
       .mobileSheetTitle(MobileTab.review.title)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable",
-            bundle: MobileL10n.bundle)) { dismiss() }
+          Button(
+            String(
+              localized: "common.done", defaultValue: "Done", table: "Localizable",
+              bundle: MobileL10n.bundle)
+          ) { dismiss() }
           .accessibilityIdentifier("review.search.done")
         }
         if entry != nil, DailyReviewEntry.canEdit(on: date, today: store.logicalTodayString) {
           ToolbarItem(placement: .primaryAction) {
-            Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable",
-              bundle: MobileL10n.bundle)) { openingEditor = true }
+            Button(
+              String(
+                localized: "common.edit", defaultValue: "Edit", table: "Localizable",
+                bundle: MobileL10n.bundle)
+            ) { openingEditor = true }
             .disabled(openingEditor)
             .accessibilityIdentifier("review.search.edit")
           }

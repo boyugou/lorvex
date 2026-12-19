@@ -41,9 +41,10 @@ struct TaskValueOptions: Sendable, Equatable {
   static func from(arguments: [String: Value], defaultShape: Shape = .compact) throws
     -> TaskValueOptions
   {
-    let shape = Shape(
-      rawValue: try StrictScalarArguments.string(
-        arguments["shape"], field: "shape", default: defaultShape.rawValue))
+    let shape =
+      Shape(
+        rawValue: try StrictScalarArguments.string(
+          arguments["shape"], field: "shape", default: defaultShape.rawValue))
       ?? defaultShape
     let requestedFields = try StrictArgumentArray.optionalStrings(
       arguments["fields"], field: "fields")
@@ -145,7 +146,8 @@ struct TaskValueOptions: Sendable, Equatable {
   static let fieldNames: [String] = [
     "id", "title", "notes", "ai_notes", "raw_input", "priority", "priority_label",
     "status", "list_id", "estimated_minutes", "due_date", "planned_date",
-    "planned_start_time", "planned_end_time", "available_from", "recurrence", "recurrence_exceptions", "tags", "depends_on",
+    "planned_start_time", "planned_end_time", "available_from", "recurrence", "recurrence_exceptions", "tags",
+    "depends_on",
     "checklist_items", "reminders", "lateness_state", "defer_count",
     "last_defer_reason", "last_deferred_at", "created_at", "updated_at",
     "completed_at", "delegation",

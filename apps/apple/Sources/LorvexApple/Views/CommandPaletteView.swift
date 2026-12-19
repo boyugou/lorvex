@@ -94,12 +94,12 @@ struct CommandPaletteView: View {
         ),
         text: $query
       )
-        .textFieldStyle(.plain)
-        .font(LorvexDesign.Typography.primaryText)
-        .focused($fieldFocused)
-        .onSubmit(activateHighlighted)
-        .lorvexSingleLine($query)
-        .accessibilityIdentifier("commandPalette.field")
+      .textFieldStyle(.plain)
+      .font(LorvexDesign.Typography.primaryText)
+      .focused($fieldFocused)
+      .onSubmit(activateHighlighted)
+      .lorvexSingleLine($query)
+      .accessibilityIdentifier("commandPalette.field")
     }
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.m)
@@ -121,10 +121,14 @@ struct CommandPaletteView: View {
           }
           if flat.isEmpty {
             if searchError == nil {
-              Text(LocalizedStringResource("command_palette.empty.no_results", defaultValue: "No results", table: "Localizable", bundle: LorvexL10n.bundle))
-                .font(LorvexDesign.Typography.secondaryText)
-                .foregroundStyle(.secondary)
-                .padding(LorvexDesign.Spacing.m)
+              Text(
+                LocalizedStringResource(
+                  "command_palette.empty.no_results", defaultValue: "No results", table: "Localizable",
+                  bundle: LorvexL10n.bundle)
+              )
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+              .padding(LorvexDesign.Spacing.m)
             }
           } else {
             ForEach(resultGroups) { group in
@@ -149,8 +153,11 @@ struct CommandPaletteView: View {
         .foregroundStyle(LorvexDesign.Palette.warning)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(LocalizedStringResource("common.error", defaultValue: "Error", table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
+        Text(
+          LocalizedStringResource(
+            "common.error", defaultValue: "Error", table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
         Text(message)
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(.secondary)

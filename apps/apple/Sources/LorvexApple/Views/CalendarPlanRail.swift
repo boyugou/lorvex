@@ -36,9 +36,12 @@ struct CalendarPlanRail: View {
       .background(belowGrid ? AnyShapeStyle(.bar) : AnyShapeStyle(.clear))
       if belowGrid { Divider() }
       if store.calendarStorage.unplanned.readFailed {
-        Button(String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable",
-          bundle: LorvexL10n.bundle)) { Task { await store.reloadCalendarUnplannedTasksIfShown() } }
-          .padding(LorvexDesign.Spacing.m)
+        Button(
+          String(
+            localized: "common.try_again", defaultValue: "Try Again", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        ) { Task { await store.reloadCalendarUnplannedTasksIfShown() } }
+        .padding(LorvexDesign.Spacing.m)
       }
       if let tasks = store.calendarUnplannedTasks {
         if tasks.isEmpty {
@@ -102,18 +105,23 @@ struct CalendarPlanRail: View {
   private var searchField: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
       Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-      TextField(String(localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks",
-        table: "Localizable", bundle: LorvexL10n.bundle), text: $searchText)
-        .textFieldStyle(.plain)
-        .focused($searchFocused)
-        .accessibilityIdentifier("calendar.planRail.search")
+      TextField(
+        String(
+          localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks",
+          table: "Localizable", bundle: LorvexL10n.bundle), text: $searchText
+      )
+      .textFieldStyle(.plain)
+      .focused($searchFocused)
+      .accessibilityIdentifier("calendar.planRail.search")
       if !searchText.isEmpty {
         Button {
           searchText = ""
           searchFocused = true
         } label: {
-          Label(String(localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable",
-            bundle: LorvexL10n.bundle), systemImage: "xmark.circle.fill")
+          Label(
+            String(
+              localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable",
+              bundle: LorvexL10n.bundle), systemImage: "xmark.circle.fill")
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
@@ -170,11 +178,16 @@ struct CalendarPlanRail: View {
         .font(.title2)
         .foregroundStyle(.tertiary)
         .accessibilityHidden(true)
-      Text(phrase.isEmpty ? CalendarPlanRailCopy.empty : String(localized: "tasks.empty.no_matching_title",
-        defaultValue: "No Matching Tasks", table: "Localizable", bundle: LorvexL10n.bundle))
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
+      Text(
+        phrase.isEmpty
+          ? CalendarPlanRailCopy.empty
+          : String(
+            localized: "tasks.empty.no_matching_title",
+            defaultValue: "No Matching Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(.secondary)
+      .multilineTextAlignment(.center)
     }
     .padding(LorvexDesign.Spacing.l)
     .frame(maxWidth: .infinity, maxHeight: .infinity)

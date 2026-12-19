@@ -12,7 +12,7 @@ struct MobileStoreFactoryTests {
   func factoryForwardsRuntimeEnvironment() async throws {
     let service = try await makeSeededInMemoryCore()
     let environment = [
-      LorvexCoreRuntimeFactory.databasePathEnvironmentKey: "/tmp/mobile-runtime.db",
+      LorvexCoreRuntimeFactory.databasePathEnvironmentKey: "/tmp/mobile-runtime.db"
     ]
     // Inject ephemeral preferences so the factory resolves CloudSync to `.off`
     // (a real CKContainer traps in the unentitled test host) and the test does

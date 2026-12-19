@@ -2,15 +2,23 @@ import AppIntents
 
 struct UpdateLorvexChecklistItemIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.checklist.update.title", defaultValue: "Update Lorvex Checklist Item", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.checklist.update.description", defaultValue: "Update the text of a Lorvex checklist item.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.checklist.update.title", defaultValue: "Update Lorvex Checklist Item", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.checklist.update.description", defaultValue: "Update the text of a Lorvex checklist item.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.checklist_item", defaultValue: "Checklist Item", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.checklist_item", defaultValue: "Checklist Item", table: "Localizable",
+      bundle: SystemL10n.bundle))
   var item: LorvexChecklistItemEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.text", defaultValue: "Text", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.text", defaultValue: "Text", table: "Localizable", bundle: SystemL10n.bundle))
   var text: String
 
   init() {

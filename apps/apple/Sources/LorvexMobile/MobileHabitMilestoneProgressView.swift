@@ -65,7 +65,9 @@ struct MobileHabitMilestoneProgressView: View {
 
   private var accessibilityText: String {
     String(
-      format: String(localized: "habits.milestone.progress_a11y", defaultValue: "%1$@, next milestone: %2$@", table: "Localizable", bundle: MobileL10n.bundle),
+      format: String(
+        localized: "habits.milestone.progress_a11y", defaultValue: "%1$@, next milestone: %2$@", table: "Localizable",
+        bundle: MobileL10n.bundle),
       valueLabel, nextRungLabel)
   }
 
@@ -155,7 +157,9 @@ struct MobileHabitMilestoneProgressView: View {
 
   private var detailLabel: some View {
     Text(
-      String(localized: "habits.milestone.next_label", defaultValue: "Next milestone", table: "Localizable", bundle: MobileL10n.bundle)
+      String(
+        localized: "habits.milestone.next_label", defaultValue: "Next milestone", table: "Localizable",
+        bundle: MobileL10n.bundle)
     )
     .font(LorvexDesign.Typography.secondaryText.weight(.medium))
     .foregroundStyle(.primary)

@@ -1494,7 +1494,9 @@ struct CaptureParserTamilTests {
     }
   }
 
-  @Test("A zero-width joiner or non-joiner after a pulli, or before an ending glued to a digit, a Latin name, or a month, changes nothing")
+  @Test(
+    "A zero-width joiner or non-joiner after a pulli, or before an ending glued to a digit, a Latin name, or a month, changes nothing"
+  )
   func joiners() {
     for joiner in ["\u{200C}", "\u{200D}"] {
       let scalar = joiner.unicodeScalars.map { String($0.value, radix: 16) }.joined()
@@ -1853,7 +1855,8 @@ struct CaptureParserTamilTests {
           for day in ["5", "௫"] {
             let parsed = parse("அம்மாவை அழை \(day) \(name)")
             #expect(
-              parsed.plannedDayOffset == captureDayOffset(date), "\(identifier): \(day) \(name) is the 5th of month \(month)")
+              parsed.plannedDayOffset == captureDayOffset(date),
+              "\(identifier): \(day) \(name) is the 5th of month \(month)")
             #expect(parsed.title == "அம்மாவை அழை", "\(identifier): \(day) \(name): title")
           }
         }

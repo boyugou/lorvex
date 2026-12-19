@@ -120,7 +120,9 @@ struct WorkspaceTaskLoadMoreButton: View {
   var body: some View {
     Button(action: action) {
       Label(
-        String(localized: "tasks.results.load_more", defaultValue: "Load More", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "tasks.results.load_more", defaultValue: "Load More", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "arrow.down.circle"
       )
     }
@@ -173,16 +175,20 @@ struct WorkspaceTaskContextMenu: View {
         Task { await store.startTaskFromRow(task) }
       } label: {
         Label(
-          String(localized: "task.action.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "task.action.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "play.circle"
         )
       }
       .disabled(task.status != .open || store.startIsHeldUp(for: task))
     }
 
-    TaskDeferMenu(store: store, onDefer: { date in
-      Task { await store.deferTaskFromRow(task, until: date) }
-    }) {
+    TaskDeferMenu(
+      store: store,
+      onDefer: { date in
+        Task { await store.deferTaskFromRow(task, until: date) }
+      }
+    ) {
       Label(
         String(localized: "common.defer", defaultValue: "Defer", table: "Localizable", bundle: LorvexL10n.bundle),
         systemImage: "clock.arrow.circlepath"
@@ -190,11 +196,15 @@ struct WorkspaceTaskContextMenu: View {
     }
     .disabled(task.status.isResolved)
 
-    TaskSnoozeMenu(store: store, onSnooze: { date in
-      Task { await store.snoozeTask(id: task.id, until: date) }
-    }) {
+    TaskSnoozeMenu(
+      store: store,
+      onSnooze: { date in
+        Task { await store.snoozeTask(id: task.id, until: date) }
+      }
+    ) {
       Label(
-        String(localized: "task.snooze.title", defaultValue: "Snooze Until", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task.snooze.title", defaultValue: "Snooze Until", table: "Localizable", bundle: LorvexL10n.bundle),
         systemImage: "eye.slash"
       )
     }
@@ -240,7 +250,9 @@ struct WorkspaceTaskContextMenu: View {
         Task { await store.reopenSelectedTask() }
       } label: {
         Label(
-          String(localized: "task.action.move_to_open", defaultValue: "Move to Open", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "task.action.move_to_open", defaultValue: "Move to Open", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "arrow.up.circle"
         )
       }
@@ -250,7 +262,9 @@ struct WorkspaceTaskContextMenu: View {
         Task { await store.markSelectedTaskSomeday() }
       } label: {
         Label(
-          String(localized: "task.action.move_to_someday", defaultValue: "Move to Someday", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "task.action.move_to_someday", defaultValue: "Move to Someday", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "moon"
         )
       }
@@ -307,7 +321,9 @@ struct WorkspaceTaskContextMenu: View {
       openWindow(id: LorvexWindowID.stickyTaskGroupID, value: StickyTaskRef(taskID: task.id))
     } label: {
       Label(
-        String(localized: "task_detail.pin_sticky", defaultValue: "Pin as Sticky", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task_detail.pin_sticky", defaultValue: "Pin as Sticky", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "pin"
       )
     }
@@ -316,7 +332,9 @@ struct WorkspaceTaskContextMenu: View {
       store.copyShareText(of: task)
     } label: {
       Label(
-        String(localized: "task.action.copy_as_text", defaultValue: "Copy as Text", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task.action.copy_as_text", defaultValue: "Copy as Text", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "doc.on.doc"
       )
     }
@@ -357,7 +375,9 @@ struct WorkspaceTaskContextMenu: View {
       store.requestPermanentDelete(task)
     } label: {
       Label(
-        String(localized: "task.permanent_delete.action", defaultValue: "Delete Permanently…", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task.permanent_delete.action", defaultValue: "Delete Permanently…", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "trash"
       )
     }

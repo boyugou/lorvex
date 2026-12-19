@@ -26,9 +26,11 @@ struct MobileCalendarWeekOverlapTests {
 
   private func day(_ events: [CalendarTimelineEvent], tasks: [LorvexTask] = []) throws -> CalendarGridDay {
     let start = try #require(LorvexDateFormatters.ymdUTC.date(from: key))
-    return try #require(CalendarGridModel.buildDays(
-      rangeStart: start, dayCount: 1, calendar: LorvexDateFormatters.gregorianCalendar(timeZone: .gmt),
-      events: events, tasks: tasks, dayKeyFor: { _ in key }).first)
+    return try #require(
+      CalendarGridModel.buildDays(
+        rangeStart: start, dayCount: 1, calendar: LorvexDateFormatters.gregorianCalendar(timeZone: .gmt),
+        events: events, tasks: tasks, dayKeyFor: { _ in key }
+      ).first)
   }
 
   @Test("The long event keeps a short nested meeting and a later task together")

@@ -770,7 +770,9 @@ private final class SimulationRun {
           id: id, name: name, description: .unset, color: nil, icon: nil)
       }
     case 2:
-      guard let id = pick(ids(replica, "SELECT id FROM lists WHERE archived_at IS NULL AND id != 'inbox' ORDER BY name, id"))
+      guard
+        let id = pick(
+          ids(replica, "SELECT id FROM lists WHERE archived_at IS NULL AND id != 'inbox' ORDER BY name, id"))
       else { return }
       await attempt(replica, "archive list \(id.prefix(8))") { _ = try await service.archiveList(id: id) }
     case 3:

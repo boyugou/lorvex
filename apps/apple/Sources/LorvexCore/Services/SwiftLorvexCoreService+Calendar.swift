@@ -20,8 +20,7 @@ import LorvexWorkflow
 /// implemented in `SwiftLorvexCoreService+ProviderLinks`, operating on the
 /// `task_provider_event_links` + `provider_calendar_events` tables.
 extension SwiftLorvexCoreService {
-  public func getCalendarEvent(id: CalendarTimelineEvent.ID) async throws -> CalendarTimelineEvent?
-  {
+  public func getCalendarEvent(id: CalendarTimelineEvent.ID) async throws -> CalendarTimelineEvent? {
     try read { db in
       try CalendarTimelineQueries.getCalendarEvent(db, id: id)
         .map(SwiftLorvexCalendarDeserializers.event)

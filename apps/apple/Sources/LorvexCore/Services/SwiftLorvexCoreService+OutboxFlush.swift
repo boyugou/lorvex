@@ -63,7 +63,8 @@ extension SwiftLorvexCoreService {
       db, entityType: kind.asString, entityId: entityId)
     // Inference is correct for single-stamp create/full-snapshot paths. Task
     // mutations spanning multiple registers must supply their explicit union.
-    let registerIntent = explicitRegisterIntent
+    let registerIntent =
+      explicitRegisterIntent
       ?? EntityRegisterIntent.inferredLocalMutation(entityType: kind, from: payload)
     try OutboxEnqueue.enqueuePayloadUpsert(
       db, entityType: kind.asString, entityId: entityId, payload: payload,
@@ -234,7 +235,9 @@ extension SwiftLorvexCoreService {
   /// colon (entity ids are UUIDv7 / natural keys without embedded colons).
   static func splitCompositeId(_ id: String) -> (String, String) {
     guard let range = id.range(of: ":") else { return (id, "") }
-    return (String(id[id.startIndex..<range.lowerBound]),
-      String(id[range.upperBound...]))
+    return (
+      String(id[id.startIndex..<range.lowerBound]),
+      String(id[range.upperBound...])
+    )
   }
 }

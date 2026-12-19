@@ -43,15 +43,18 @@ struct LorvexProductDayClockTests {
     let shanghai = LorvexProductDayClock(logicalDay: "2026-10-02", timeZone: Self.shanghai)
     let losAngeles = LorvexProductDayClock(logicalDay: "2026-10-01", timeZone: Self.losAngeles)
     #expect(columns.filter { $0.dayKey == shanghai.logicalDay }.map(\.dayKey) == ["2026-10-02"])
-    #expect(CalendarGridModel.initialScrollAnchorHour(
-      for: columns, todayKey: shanghai.logicalDay, nowMinute: shanghai.nowMinutes(at: Self.instant)) == 0)
-    #expect(CalendarGridModel.initialScrollAnchorHour(
-      for: columns, todayKey: losAngeles.logicalDay, nowMinute: losAngeles.nowMinutes(at: Self.instant)) == 9)
+    #expect(
+      CalendarGridModel.initialScrollAnchorHour(
+        for: columns, todayKey: shanghai.logicalDay, nowMinute: shanghai.nowMinutes(at: Self.instant)) == 0)
+    #expect(
+      CalendarGridModel.initialScrollAnchorHour(
+        for: columns, todayKey: losAngeles.logicalDay, nowMinute: losAngeles.nowMinutes(at: Self.instant)) == 9)
     // A page that contains the device's today but not the product's today
     // uses its content anchor, never the device clock's current hour.
-    #expect(CalendarGridModel.initialScrollAnchorHour(
-      for: Array(columns.prefix(1)), todayKey: shanghai.logicalDay,
-      nowMinute: shanghai.nowMinutes(at: Self.instant)) == 8)
+    #expect(
+      CalendarGridModel.initialScrollAnchorHour(
+        for: Array(columns.prefix(1)), todayKey: shanghai.logicalDay,
+        nowMinute: shanghai.nowMinutes(at: Self.instant)) == 8)
   }
 
   @Test("The grid clock reads civil minutes across DST jumps and fractional offsets")

@@ -217,7 +217,9 @@ private func mutations(of text: String, rng: inout SplitMix64) -> [(String, Stri
   if runs > 0 {
     for big in bigNumbers.shuffled(using: &rng).prefix(7) {
       add("digits-all \(big.prefix(12))", replacingDigitRuns(text, with: big))
-      add("digits-one \(big.prefix(12))", replacingDigitRuns(text, with: big, onlyRun: Int.random(in: 0..<runs, using: &rng)))
+      add(
+        "digits-one \(big.prefix(12))",
+        replacingDigitRuns(text, with: big, onlyRun: Int.random(in: 0..<runs, using: &rng)))
     }
     add("decimal-big", replacingDigitRuns(text, with: String(repeating: "9", count: 25) + ".5"))
     add("decimal-big-comma", replacingDigitRuns(text, with: String(repeating: "9", count: 20) + ",5"))
@@ -253,7 +255,10 @@ private func mutations(of text: String, rng: inout SplitMix64) -> [(String, Stri
   add("noise-tail", text + (noise.randomElement(using: &rng) ?? ""))
   add("noise-head", (noise.randomElement(using: &rng) ?? "") + text)
   add("spaces", String(text.map { $0 == " " ? Character(spaceVariants.randomElement(using: &rng) ?? " ") : $0 }))
-  add("crlf", text.replacingOccurrences(of: " ", with: ["\r\n", "\n", "\r", "\u{2028}", "\u{0085}"].randomElement(using: &rng) ?? "\n"))
+  add(
+    "crlf",
+    text.replacingOccurrences(
+      of: " ", with: ["\r\n", "\n", "\r", "\u{2028}", "\u{0085}"].randomElement(using: &rng) ?? "\n"))
   add("hash-all", text.split(separator: " ").map { "#\($0)" }.joined(separator: " "))
   add("punct", text + [".", "!", "?", "。", "、", "،", "؟", "…", ")", "(", "\"", "”"].randomElement(using: &rng)!)
   return out
@@ -344,7 +349,6 @@ private func check(_ input: String, _ parsed: LorvexCaptureParse, findings: inou
   if parsed.title.utf16.count > single.utf16.count { findings.add("title-longer-than-input", input) }
 }
 
-
 /// The fields of a parse that a line's Unicode form must not change; text is compared precomposed.
 private func fingerprint(_ p: LorvexCaptureParse) -> String {
   [
@@ -416,7 +420,9 @@ struct ZZCaptureParserFuzzProbe {
             text, lists: lists, todayWeekday: 5, today: "2026-10-08", languages: languages)
         }
         if fingerprint(parse(seed.text)) != fingerprint(parse(decomposed)) {
-          findings.add("nfd-differs \(key)", "\(seed.text) || \(decomposed.unicodeScalars.map { String($0.value, radix: 16) }.joined(separator: " "))")
+          findings.add(
+            "nfd-differs \(key)",
+            "\(seed.text) || \(decomposed.unicodeScalars.map { String($0.value, radix: 16) }.joined(separator: " "))")
           nfdDiffByLanguage[key, default: 0] += 1
         }
       }
@@ -427,7 +433,9 @@ struct ZZCaptureParserFuzzProbe {
       for (_, mutated) in mutations(of: seed.text, rng: &rng).prefix(6) { run(mutated, languages: allLanguages) }
     }
 
-    var report = ["parses=\(findings.parses) seeds=\(seeds.count) maxOffset=\(findings.maxOffset) (\(findings.maxOffsetInput))"]
+    var report = [
+      "parses=\(findings.parses) seeds=\(seeds.count) maxOffset=\(findings.maxOffset) (\(findings.maxOffsetInput))"
+    ]
     for (kind, count) in findings.counts.sorted(by: { $0.key < $1.key }) {
       report.append("FINDING \(kind): \(count)")
       for example in findings.examples[kind] ?? [] { report.append("    \(example.debugDescription)") }
@@ -494,7 +502,9 @@ struct ZZCaptureParserShow {
       input, lists: lists, todayWeekday: 5, today: "2026-10-08", languages: languages)
     print("SHOW input=\(input.debugDescription)")
     print("SHOW title=\(parsed.title.debugDescription)")
-    print("SHOW planned=\(String(describing: parsed.plannedDayOffset)) due=\(String(describing: parsed.dueDayOffset)) estimate=\(String(describing: parsed.estimatedMinutes)) start=\(String(describing: parsed.startMinutes))")
+    print(
+      "SHOW planned=\(String(describing: parsed.plannedDayOffset)) due=\(String(describing: parsed.dueDayOffset)) estimate=\(String(describing: parsed.estimatedMinutes)) start=\(String(describing: parsed.startMinutes))"
+    )
     for phrase in parsed.phrases {
       print("SHOW phrase \(phrase.kind) \(phrase.text.debugDescription)")
     }

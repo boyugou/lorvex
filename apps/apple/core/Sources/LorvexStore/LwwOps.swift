@@ -80,10 +80,11 @@ public enum LwwOps {
       return db.changesCount
     }
     // Disambiguate stale-version vs absent row.
-    let exists = try Int64.fetchOne(
-      db,
-      sql: "SELECT 1 FROM \(table) WHERE \(idColumn) = ? LIMIT 1",
-      arguments: [id]) != nil
+    let exists =
+      try Int64.fetchOne(
+        db,
+        sql: "SELECT 1 FROM \(table) WHERE \(idColumn) = ? LIMIT 1",
+        arguments: [id]) != nil
     if exists {
       throw StoreError.staleVersion(entity: entity, id: id)
     }

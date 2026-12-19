@@ -35,11 +35,14 @@ enum HabitCadenceBucket: Int, CaseIterable, Hashable {
   var title: String {
     switch self {
     case .daily:
-      String(localized: "habits.frequency.daily", defaultValue: "Daily", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habits.frequency.daily", defaultValue: "Daily", table: "Localizable", bundle: LorvexL10n.bundle)
     case .weekly:
-      String(localized: "habits.frequency.weekly", defaultValue: "Weekly", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habits.frequency.weekly", defaultValue: "Weekly", table: "Localizable", bundle: LorvexL10n.bundle)
     case .monthly:
-      String(localized: "habits.frequency.monthly", defaultValue: "Monthly", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habits.frequency.monthly", defaultValue: "Monthly", table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 }

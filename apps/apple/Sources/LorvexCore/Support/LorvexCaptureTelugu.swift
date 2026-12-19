@@ -223,7 +223,8 @@ extension LorvexCaptureVocabulary {
   /// `hasPrefix("క")` does not match "కిలో".
   static func teluguBare(_ text: String) -> String {
     var result = String.UnicodeScalarView()
-    for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars where scalar != "\u{200C}" && scalar != "\u{200D}" {
+    for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars
+    where scalar != "\u{200C}" && scalar != "\u{200D}" {
       result.append(scalar)
     }
     return String(result)
@@ -603,7 +604,9 @@ extension LorvexCaptureVocabulary {
     case teluguCompactKey("గంటన్నర"): return 90
     default: break
     }
-    if ["సేపు", "పాటు", "పాటూ"].contains(where: { compact.unicodeScalars.reversed().starts(with: teluguKey($0).unicodeScalars.reversed()) }) {
+    if ["సేపు", "పాటు", "పాటూ"].contains(where: {
+      compact.unicodeScalars.reversed().starts(with: teluguKey($0).unicodeScalars.reversed())
+    }) {
       return 60
     }
     let hourUnit = compact.replacingOccurrences(of: #"(?:గంటలు|గంటల|గంట)$"#, with: "", options: .regularExpression)

@@ -57,7 +57,8 @@ final class TaskProposalSyncBoundaryTests: XCTestCase {
     func testSharedPublicationAndGrantStayOutOfOrdinaryTaskBackfill() async throws {
       let source = try SwiftLorvexCoreService.inMemory()
       let grant = try source.enableProposalSource(scope: "synthetic-proposal-zone")
-      let receipt = try await source.proposeTaskForMcp(draft: .init(title: "Visit rehearsal space"),
+      let receipt = try await source.proposeTaskForMcp(
+        draft: .init(title: "Visit rehearsal space"),
         reason: "Studio made an offer", reference: "private-venue")
       let token = try XCTUnwrap(receipt)
       let publication = try XCTUnwrap(source.publications(scope: grant.scope).first)
@@ -68,8 +69,10 @@ final class TaskProposalSyncBoundaryTests: XCTestCase {
       _ = try source.enqueueFullResyncBackfill()
       let outgoing = try source.pendingOutbound()
       XCTAssertFalse(outgoing.isEmpty)
-      let hidden = [grant.scope, grant.generation.uuidString, publication.id, token, "Visit rehearsal space",
-        "Studio made an offer", "private-venue", "task_suggestions_v1", "proposal_source_v1", "proposal_source_v2"]
+      let hidden = [
+        grant.scope, grant.generation.uuidString, publication.id, token, "Visit rehearsal space",
+        "Studio made an offer", "private-venue", "task_suggestions_v1", "proposal_source_v1", "proposal_source_v2",
+      ]
       for item in outgoing {
         for value in hidden {
           XCTAssertNotEqual(item.envelope.entityId, value)

@@ -3,11 +3,18 @@ import LorvexCore
 
 struct CancelLorvexTaskIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.cancel.title", defaultValue: "Cancel Lorvex Task Occurrence", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.cancel.description", defaultValue: "Cancel this Lorvex task occurrence from Shortcuts or Siri. Repeating tasks continue.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.cancel.title", defaultValue: "Cancel Lorvex Task Occurrence", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.cancel.description",
+      defaultValue: "Cancel this Lorvex task occurrence from Shortcuts or Siri. Repeating tasks continue.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
   var task: LorvexTaskEntity
 
   init() {

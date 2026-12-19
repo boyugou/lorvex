@@ -160,28 +160,34 @@ private struct MobileActionBannerOverlay: ViewModifier {
       .overlay(alignment: .bottom) {
         VStack(spacing: LorvexDesign.Spacing.s) {
           if let offer, scheduleHost?.presents(offer) != true {
-            MobileActionBanner(message: offer.message, buttonTitle: MobileUndoCopy.undo, identifier: "mobile.undo", action: undo)
-              .transition(bannerTransition)
+            MobileActionBanner(
+              message: offer.message, buttonTitle: MobileUndoCopy.undo, identifier: "mobile.undo", action: undo
+            )
+            .transition(bannerTransition)
           }
           if let receipt {
             MobileActionBanner(
               message: receipt.title, detail: receipt.detail(on: day()), buttonTitle: MobileCaptureReceipt.open,
-              identifier: "capture.receipt", action: { open(receipt) }, dismissReceipt: { dismissReceipt(receipt) })
-              .transition(bannerTransition)
-              // The receipt overlays a scrollable list. A downward swipe clears
-              // the obstruction without activating Open or a separate Undo.
-              .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { drag in
+              identifier: "capture.receipt", action: { open(receipt) }, dismissReceipt: { dismissReceipt(receipt) }
+            )
+            .transition(bannerTransition)
+            // The receipt overlays a scrollable list. A downward swipe clears
+            // the obstruction without activating Open or a separate Undo.
+            .simultaneousGesture(
+              DragGesture(minimumDistance: 12).onEnded { drag in
                 let delta = drag.translation
                 if delta.height > 32, delta.height > abs(delta.width) { dismissReceipt(receipt) }
-              })
-              .accessibilityAction(.escape) { dismissReceipt(receipt) }
-              .id(receipt.id)
-              .task(id: voiceOverEnabled) {
-                // Keep Open reachable while someone explores the screen with VoiceOver.
-                guard !voiceOverEnabled,
-                  (try? await Task.sleep(for: .seconds(8))) != nil else { return }
-                dismissReceipt(receipt)
               }
+            )
+            .accessibilityAction(.escape) { dismissReceipt(receipt) }
+            .id(receipt.id)
+            .task(id: voiceOverEnabled) {
+              // Keep Open reachable while someone explores the screen with VoiceOver.
+              guard !voiceOverEnabled,
+                (try? await Task.sleep(for: .seconds(8))) != nil
+              else { return }
+              dismissReceipt(receipt)
+            }
           }
         }
         // One timer and one announcement across sheet dismissal and resizing.
@@ -201,11 +207,14 @@ private struct MobileActionBannerOverlay: ViewModifier {
 
 extension View {
   func lorvexMobileActionBanners(
-    receipt: MobileCaptureReceipt?, day: @escaping @MainActor () -> String, open: @escaping (MobileCaptureReceipt) -> Void,
+    receipt: MobileCaptureReceipt?, day: @escaping @MainActor () -> String,
+    open: @escaping (MobileCaptureReceipt) -> Void,
     dismissReceipt: @escaping (MobileCaptureReceipt) -> Void, undoOffer: MobileUndoOffer?,
     undo: @escaping () -> Void, dismissUndo: @escaping () -> Void
   ) -> some View {
-    modifier(MobileActionBannerOverlay(
-      receipt: receipt, day: day, open: open, dismissReceipt: dismissReceipt, offer: undoOffer, undo: undo, dismiss: dismissUndo))
+    modifier(
+      MobileActionBannerOverlay(
+        receipt: receipt, day: day, open: open, dismissReceipt: dismissReceipt, offer: undoOffer, undo: undo,
+        dismiss: dismissUndo))
   }
 }

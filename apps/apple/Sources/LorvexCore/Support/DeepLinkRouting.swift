@@ -107,8 +107,9 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       let value = String(identifier.dropFirst(prefix.count))
       return value.isEmpty ? nil : value
     }
-    if id(after: "lorvex-calendar-event:") != nil { self = .destination(.calendar) }
-    else if let value = id(after: "lorvex-task:"), let validID = Self.validatedID(value) {
+    if id(after: "lorvex-calendar-event:") != nil {
+      self = .destination(.calendar)
+    } else if let value = id(after: "lorvex-task:"), let validID = Self.validatedID(value) {
       self = .task(validID)
     } else if let value = id(after: "lorvex-list:"), let validID = Self.validatedID(value) {
       self = .list(validID)
@@ -118,7 +119,9 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       let validDate = Self.validatedDay(value)
     {
       self = .review(date: validDate)
-    } else { return nil }
+    } else {
+      return nil
+    }
   }
 
   /// The Spotlight `CSSearchableItem.uniqueIdentifier` of the entity this

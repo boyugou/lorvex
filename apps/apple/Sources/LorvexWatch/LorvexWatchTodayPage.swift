@@ -167,10 +167,14 @@ struct LorvexWatchTodayPage: View {
           } label: {
             task.status == .inProgress
               ? Label(
-                String(localized: "watch.action.pause", defaultValue: "Pause", table: "Localizable", bundle: WatchL10n.bundle),
+                String(
+                  localized: "watch.action.pause", defaultValue: "Pause", table: "Localizable", bundle: WatchL10n.bundle
+                ),
                 systemImage: "pause.fill")
               : Label(
-                String(localized: "watch.action.start", defaultValue: "Start", table: "Localizable", bundle: WatchL10n.bundle),
+                String(
+                  localized: "watch.action.start", defaultValue: "Start", table: "Localizable", bundle: WatchL10n.bundle
+                ),
                 systemImage: "play.fill")
           }
           .tint(LorvexDesign.Palette.accent)
@@ -183,7 +187,9 @@ struct LorvexWatchTodayPage: View {
             Task { await store.deferTaskToTomorrow(id: task.id) }
           } label: {
             Label(
-              String(localized: "watch.action.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: WatchL10n.bundle),
+              String(
+                localized: "watch.action.tomorrow", defaultValue: "Tomorrow", table: "Localizable",
+                bundle: WatchL10n.bundle),
               systemImage: "calendar.badge.clock")
           }
           .tint(LorvexDesign.Palette.neutral)

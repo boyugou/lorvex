@@ -2,15 +2,24 @@ import AppIntents
 
 struct RemoveLorvexTaskRecurrenceExceptionIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.recurrence.exception.remove.title", defaultValue: "Remove Lorvex Recurrence Exception", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.recurrence.exception.remove.description", defaultValue: "Restore one skipped occurrence date for a recurring task.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.recurrence.exception.remove.title", defaultValue: "Remove Lorvex Recurrence Exception",
+    table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.recurrence.exception.remove.description",
+      defaultValue: "Restore one skipped occurrence date for a recurring task.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
   var task: LorvexTaskEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.exception_date", defaultValue: "Exception Date", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.task.parameter.exception_date", defaultValue: "Exception Date", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .date)
   var exceptionDate: Date
 

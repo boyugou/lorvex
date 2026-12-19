@@ -33,7 +33,8 @@ final class AggregateMergeVersionFloorTests: XCTestCase {
           """,
         arguments: [self.parentEarlier, self.ts, self.ts])
       for (id, name, version) in [
-        ("00000000-0000-7000-8000-000000000001", "Shared", self.parentEarlier), ("ffffffff-ffff-7fff-8fff-ffffffffffff", "shared", self.parentLater),
+        ("00000000-0000-7000-8000-000000000001", "Shared", self.parentEarlier),
+        ("ffffffff-ffff-7fff-8fff-ffffffffffff", "shared", self.parentLater),
       ] {
         try db.execute(
           sql: """
@@ -50,15 +51,25 @@ final class AggregateMergeVersionFloorTests: XCTestCase {
         arguments: [self.childFuture, self.ts])
 
       _ = try ApplyTagMerge.merger.mergeKnownDuplicate(
-        db, rows: [("00000000-0000-7000-8000-000000000001", self.parentEarlier), ("ffffffff-ffff-7fff-8fff-ffffffffffff", self.parentLater)],
+        db,
+        rows: [
+          ("00000000-0000-7000-8000-000000000001", self.parentEarlier),
+          ("ffffffff-ffff-7fff-8fff-ffffffffffff", self.parentLater),
+        ],
         triggeringVersion: self.parentLater, applyTs: self.ts)
 
       let edgeVersion = try String.fetchOne(
-        db, sql: "SELECT version FROM task_tags WHERE task_id = '00000000-0000-7000-8000-000000000002' AND tag_id = '00000000-0000-7000-8000-000000000001'")
-      let rootVersion = try String.fetchOne(db, sql: "SELECT version FROM tags WHERE id = '00000000-0000-7000-8000-000000000001'")
+        db,
+        sql:
+          "SELECT version FROM task_tags WHERE task_id = '00000000-0000-7000-8000-000000000002' AND tag_id = '00000000-0000-7000-8000-000000000001'"
+      )
+      let rootVersion = try String.fetchOne(
+        db, sql: "SELECT version FROM tags WHERE id = '00000000-0000-7000-8000-000000000001'")
       let tombstoneVersion = try String.fetchOne(
         db,
-        sql: "SELECT version FROM sync_tombstones WHERE entity_type = 'tag' AND entity_id = 'ffffffff-ffff-7fff-8fff-ffffffffffff'")
+        sql:
+          "SELECT version FROM sync_tombstones WHERE entity_type = 'tag' AND entity_id = 'ffffffff-ffff-7fff-8fff-ffffffffffff'"
+      )
       XCTAssertEqual(edgeVersion, self.childFuture)
       try self.assertDominates(rootVersion, self.parentLater)
       XCTAssertLessThan(
@@ -67,11 +78,15 @@ final class AggregateMergeVersionFloorTests: XCTestCase {
       XCTAssertEqual(rootVersion, tombstoneVersion)
 
       try ApplyTagMerge.merger.mergeDuplicate(
-        db, justUpsertedId: "00000000-0000-7000-8000-000000000001", whereClause: "lookup_key = ?", whereArgs: ["shared"],
+        db, justUpsertedId: "00000000-0000-7000-8000-000000000001", whereClause: "lookup_key = ?",
+        whereArgs: ["shared"],
         triggeringVersion: try XCTUnwrap(rootVersion), applyTs: self.ts)
       XCTAssertEqual(
         try String.fetchOne(
-          db, sql: "SELECT version FROM task_tags WHERE task_id = '00000000-0000-7000-8000-000000000002' AND tag_id = '00000000-0000-7000-8000-000000000001'"),
+          db,
+          sql:
+            "SELECT version FROM task_tags WHERE task_id = '00000000-0000-7000-8000-000000000002' AND tag_id = '00000000-0000-7000-8000-000000000001'"
+        ),
         edgeVersion)
     }
   }
@@ -79,7 +94,8 @@ final class AggregateMergeVersionFloorTests: XCTestCase {
   func testHabitMergeFloorsChildrenAndPreservesNewerPolicyContent() throws {
     try withDB { db in
       for (id, lookup, version) in [
-        ("00000000-0000-7000-8000-000000000001", "habit-a", self.parentEarlier), ("ffffffff-ffff-7fff-8fff-ffffffffffff", "habit-z", self.parentLater),
+        ("00000000-0000-7000-8000-000000000001", "habit-a", self.parentEarlier),
+        ("ffffffff-ffff-7fff-8fff-ffffffffffff", "habit-z", self.parentLater),
       ] {
         try db.execute(
           sql: """
@@ -109,10 +125,15 @@ final class AggregateMergeVersionFloorTests: XCTestCase {
         arguments: [self.parentEarlier, self.ts, self.ts, policyFuture, self.ts, self.ts])
 
       _ = try ApplyHabitMerge.mergeKnownDuplicateHabits(
-        db, rows: [("00000000-0000-7000-8000-000000000001", self.parentEarlier), ("ffffffff-ffff-7fff-8fff-ffffffffffff", self.parentLater)],
+        db,
+        rows: [
+          ("00000000-0000-7000-8000-000000000001", self.parentEarlier),
+          ("ffffffff-ffff-7fff-8fff-ffffffffffff", self.parentLater),
+        ],
         triggeringVersion: self.parentLater, applyTs: self.ts)
 
-      let rootVersion = try String.fetchOne(db, sql: "SELECT version FROM habits WHERE id = '00000000-0000-7000-8000-000000000001'")
+      let rootVersion = try String.fetchOne(
+        db, sql: "SELECT version FROM habits WHERE id = '00000000-0000-7000-8000-000000000001'")
       let completionVersion = try String.fetchOne(
         db,
         sql: """

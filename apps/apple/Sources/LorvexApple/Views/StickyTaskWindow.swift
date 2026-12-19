@@ -52,13 +52,17 @@ private struct StickyTaskWindowContent: View {
       } else {
         DetachedWindowLoadingView(
           systemImage: "note.text",
-          title: String(localized: "sticky.loading", defaultValue: "Sticky", table: "Localizable", bundle: LorvexL10n.bundle))
+          title: String(
+            localized: "sticky.loading", defaultValue: "Sticky", table: "Localizable", bundle: LorvexL10n.bundle))
       }
     }
-    .navigationTitle(windowStore?.selectedTask?.title ?? String(
-      localized: "sticky.window_title", defaultValue: "Sticky",
-      table: "Localizable",
-      bundle: LorvexL10n.bundle))
+    .navigationTitle(
+      windowStore?.selectedTask?.title
+        ?? String(
+          localized: "sticky.window_title", defaultValue: "Sticky",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle)
+    )
     .task(id: taskID) {
       let detachedStore = windowStore ?? store.makeDetachedWindowStore()
       windowStore = detachedStore
@@ -181,7 +185,9 @@ private struct StickyTaskView: View {
     LorvexPlainTextEditor(
       text: $store.taskDetailNotes,
       documentID: taskID,
-      placeholder: String(localized: "sticky.notes_placeholder", defaultValue: "Jot a note…", table: "Localizable", bundle: LorvexL10n.bundle),
+      placeholder: String(
+        localized: "sticky.notes_placeholder", defaultValue: "Jot a note…", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       minHeight: 60,
       fontSize: 12
     )
@@ -221,7 +227,9 @@ private struct StickyTaskView: View {
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
       TextField(
-        String(localized: "sticky.add_subitem", defaultValue: "Add sub-item", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "sticky.add_subitem", defaultValue: "Add sub-item", table: "Localizable", bundle: LorvexL10n.bundle
+        ),
         text: $store.taskDetailNewChecklistText
       )
       .textFieldStyle(.plain)
@@ -236,16 +244,22 @@ private struct StickyTaskView: View {
 
   private var hoverControls: some View {
     HStack(spacing: LorvexDesign.Spacing.xs) {
-      stickyControl("xmark", help: String(
-        localized: "sticky.close", defaultValue: "Close sticky",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle), id: "sticky.close") {
+      stickyControl(
+        "xmark",
+        help: String(
+          localized: "sticky.close", defaultValue: "Close sticky",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle), id: "sticky.close"
+      ) {
         dismissWindow(id: LorvexWindowID.stickyTaskGroupID, value: StickyTaskRef(taskID: taskID))
       }
-      stickyControl("arrow.up.forward.app", help: String(
-        localized: "sticky.open_in_app", defaultValue: "Open in Lorvex",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle), id: "sticky.openInApp") {
+      stickyControl(
+        "arrow.up.forward.app",
+        help: String(
+          localized: "sticky.open_in_app", defaultValue: "Open in Lorvex",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle), id: "sticky.openInApp"
+      ) {
         mainStore.selectedTaskID = taskID
         openWindow(.main)
         NSApp.activate()

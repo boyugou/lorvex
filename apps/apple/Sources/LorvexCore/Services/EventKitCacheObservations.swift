@@ -16,8 +16,9 @@ enum EventKitCacheObservations {
   }
 
   private static func snapshot(_ db: Database) throws -> Snapshot? {
-    guard let raw = try String.fetchOne(
-      db, sql: "SELECT value FROM device_state WHERE key = ?", arguments: [key])
+    guard
+      let raw = try String.fetchOne(
+        db, sql: "SELECT value FROM device_state WHERE key = ?", arguments: [key])
     else { return nil }
     return try? JSONDecoder().decode(Snapshot.self, from: Data(raw.utf8))
   }
@@ -45,17 +46,19 @@ enum EventKitCacheObservations {
   static func coverage(
     _ db: Database, from: String, to: String, timezone: String, includesProvider: Bool
   ) throws -> EventKitCacheCoverage {
-    guard includesProvider, try String.fetchOne(
-      db,
-      sql: """
-        SELECT availability_state FROM provider_scope_runtime_state
-        WHERE provider_kind = ? AND provider_scope = ?
-        """,
-      arguments: [ProviderKind.eventkit, SwiftLorvexCoreService.eventKitScope]
-    ) == AvailabilityState.enabled
+    guard includesProvider,
+      try String.fetchOne(
+        db,
+        sql: """
+          SELECT availability_state FROM provider_scope_runtime_state
+          WHERE provider_kind = ? AND provider_scope = ?
+          """,
+        arguments: [ProviderKind.eventkit, SwiftLorvexCoreService.eventKitScope]
+      ) == AvailabilityState.enabled
     else { return EventKitCacheCoverage(status: .unavailable) }
-    guard let request = PlannedDayBridge.instantRange(
-      fromLogicalDay: from, throughLogicalDay: to, timezoneName: timezone),
+    guard
+      let request = PlannedDayBridge.instantRange(
+        fromLogicalDay: from, throughLogicalDay: to, timezoneName: timezone),
       let snapshot = try snapshot(db)
     else { return EventKitCacheCoverage(status: .unknown) }
 

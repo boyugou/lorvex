@@ -27,23 +27,24 @@ enum SyncPayloadContractError: Error, Equatable, Sendable, CustomStringConvertib
 /// manifests. This is the single typed trust boundary shared by inbound Apply,
 /// final outbox enqueue, import writers, and contract tests.
 enum SyncPayloadContractRegistry {
-  private static let loadedContracts: Result<
-    [UInt32: SyncPayloadContractManifest], SyncPayloadContractError
-  > = {
-    do {
-      var contracts: [UInt32: SyncPayloadContractManifest] = [:]
-      for version in UInt32(1)...LorvexVersion.payloadSchemaVersion {
-        contracts[version] = try loadBundledContract(version: version)
+  private static let loadedContracts:
+    Result<
+      [UInt32: SyncPayloadContractManifest], SyncPayloadContractError
+    > = {
+      do {
+        var contracts: [UInt32: SyncPayloadContractManifest] = [:]
+        for version in UInt32(1)...LorvexVersion.payloadSchemaVersion {
+          contracts[version] = try loadBundledContract(version: version)
+        }
+        return .success(contracts)
+      } catch let error as SyncPayloadContractError {
+        return .failure(error)
+      } catch {
+        return .failure(
+          .invalidManifest(
+            version: LorvexVersion.payloadSchemaVersion, detail: String(describing: error)))
       }
-      return .success(contracts)
-    } catch let error as SyncPayloadContractError {
-      return .failure(error)
-    } catch {
-      return .failure(
-        .invalidManifest(
-          version: LorvexVersion.payloadSchemaVersion, detail: String(describing: error)))
-    }
-  }()
+    }()
 
   static func contract(version: UInt32) throws -> SyncPayloadContractManifest {
     let contracts = try loadedContracts.get()
@@ -68,7 +69,8 @@ enum SyncPayloadContractRegistry {
       return ["payload_schema_version 0 is unsupported; versions start at 1"]
     }
     let isFuture = envelope.payloadSchemaVersion > LorvexVersion.payloadSchemaVersion
-    let contractVersion = isFuture
+    let contractVersion =
+      isFuture
       ? LorvexVersion.payloadSchemaVersion : envelope.payloadSchemaVersion
     let contract = try contract(version: contractVersion)
     return violations(
@@ -316,8 +318,10 @@ enum SyncPayloadContractRegistry {
   ) -> [String] {
     func mismatch(_ field: String, _ expected: String) -> [String] {
       guard case .string(let actual)? = object[field], actual != expected else { return [] }
-      return ["\(envelope.entityType.asString) payload.\(field) must equal entity_id component "
-        + "\(expected)"]
+      return [
+        "\(envelope.entityType.asString) payload.\(field) must equal entity_id component "
+          + "\(expected)"
+      ]
     }
 
     switch envelope.entityType {

@@ -119,7 +119,8 @@ extension AppStore {
   /// dots that stay with the name before them, so a row that wraps breaks
   /// after a dot and never starts a line with one. Nil without a tag.
   var taskDetailTagsSummary: String? {
-    let tags = taskDetailTagsText
+    let tags =
+      taskDetailTagsText
       .split(separator: ",")
       .map { $0.trimmingCharacters(in: .whitespaces) }
       .filter { !$0.isEmpty }

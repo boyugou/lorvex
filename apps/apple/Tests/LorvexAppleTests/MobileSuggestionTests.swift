@@ -8,12 +8,14 @@ struct MobileSuggestionTests {
   @Test func revisedWhileOpenCannotBeAcceptedThroughOldButton() async throws {
     let core = try SwiftLorvexCoreService.inMemory()
     let store = MobileStore(core: core)
-    let token = try await core.proposeTaskForMcp(draft: .init(title: "Order prints"),
+    let token = try await core.proposeTaskForMcp(
+      draft: .init(title: "Order prints"),
       reason: "Gallery", reference: "prints")
     store.snapshot.today = try await core.loadToday()
     let first = try #require(store.snapshot.today.suggestions.first)
     let receipt: String = try #require(token)
-    _ = try await core.proposeTaskForMcp(draft: .init(title: "Order proofs"),
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(title: "Order proofs"),
       reason: "Gallery", reference: "prints", replacing: receipt)
     #expect(await store.resolveLocalSuggestion(first.id, decision: .accept) == .stale)
     let current = try #require(store.snapshot.today.suggestions.first)
@@ -26,7 +28,8 @@ struct MobileSuggestionTests {
   @Test func aFailedDecisionCarriesItsOwnMessageNotAnotherActionsAlert() async throws {
     let core = try SwiftLorvexCoreService.inMemory()
     let store = MobileStore(core: core)
-    _ = try await core.proposeTaskForMcp(draft: .init(title: "Order prints"),
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(title: "Order prints"),
       reason: "Gallery", reference: "prints")
     store.snapshot.today = try await core.loadToday()
     let card = try #require(store.snapshot.today.suggestions.first)
@@ -47,9 +50,11 @@ struct MobileSuggestionTests {
     let core = try SwiftLorvexCoreService.inMemory()
     let store = MobileStore(core: core)
     let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
-    _ = try await core.proposeTaskForMcp(draft: .init(title: "Plan", estimatedMinutes: 45, dueDate: day,
-      plannedDate: day, plannedTime: 840..<885,
-      recurrence: .init(freq: .weekly, byDay: ["WE"])), checklist: ["Sketch", "Share"],
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(
+        title: "Plan", estimatedMinutes: 45, dueDate: day,
+        plannedDate: day, plannedTime: 840..<885,
+        recurrence: .init(freq: .weekly, byDay: ["WE"])), checklist: ["Sketch", "Share"],
       reminders: ["2038-01-06T13:50:00Z"], reason: "Workshop", reference: "workshop")
     store.snapshot.today = try await core.loadToday()
     let card = try #require(store.snapshot.today.suggestions.first)
@@ -90,7 +95,8 @@ struct MobileSuggestionTests {
     let store = MobileStore(core: core)
     let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
     let task = try await core.createTask(.init(title: "Print", plannedDate: day, plannedTime: 480..<500))
-    _ = try await core.proposeDeadlineForMcp(taskID: task.id, expected: nil, proposed: "2038-01-08",
+    _ = try await core.proposeDeadlineForMcp(
+      taskID: task.id, expected: nil, proposed: "2038-01-08",
       reason: "Workshop", reference: "dates")
     store.snapshot.today = try await core.loadToday()
     let card = try #require(store.snapshot.today.suggestions.first)
@@ -104,7 +110,8 @@ struct MobileSuggestionTests {
   @Test func lateCollisionRequiresComparison() async throws {
     let core = try SwiftLorvexCoreService.inMemory()
     let store = MobileStore(core: core)
-    _ = try await core.proposeTaskForMcp(draft: .init(title: "Get paper", dueDate: LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-08")),
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(title: "Get paper", dueDate: LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-08")),
       reason: "Workshop", reference: "paper")
     store.snapshot.today = try await core.loadToday()
     let card = try #require(store.snapshot.today.suggestions.first)
@@ -114,8 +121,11 @@ struct MobileSuggestionTests {
       return
     }
     #expect(store.snapshot.today.suggestions.count == 1)
-    guard case .added(let task) = await store.resolveLocalSuggestion(card.id,
-      decision: .addSeparately(nil, confirming: match)) else {
+    guard
+      case .added(let task) = await store.resolveLocalSuggestion(
+        card.id,
+        decision: .addSeparately(nil, confirming: match))
+    else {
       Issue.record("Missing separate task")
       return
     }

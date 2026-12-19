@@ -72,7 +72,8 @@ final class ExplainQueryPlanCITests: XCTestCase {
     let regressions = rows.filter {
       $0.hasFullTableScan && !acceptedLargeScans.contains($0.query)
     }
-    let report = regressions
+    let report =
+      regressions
       .map { "  - \($0.query): \($0.plan)\n      SQL: \($0.sql.prefix(120))" }
       .joined(separator: "\n")
     XCTAssertTrue(

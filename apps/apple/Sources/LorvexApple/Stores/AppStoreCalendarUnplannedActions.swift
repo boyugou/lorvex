@@ -64,7 +64,8 @@ extension AppStore {
     rail.readFailed = false
     defer { if generation == rail.generation { rail.isLoading = false } }
 
-    var query = TaskListQueryRequest(status: LorvexTask.Status.actionableFilter, text: rail.phrase,
+    var query = TaskListQueryRequest(
+      status: LorvexTask.Status.actionableFilter, text: rail.phrase,
       availability: "visible", plannedPresence: "absent", limit: rail.limit)
     var tasks: [LorvexTask] = []
     var seen = Set<LorvexTask.ID>()

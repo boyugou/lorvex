@@ -117,7 +117,8 @@ enum BenchmarkSeeder {
         let body: String? = rng.bool(0.4) ? "Details about \(noun) number \(i) and follow-up." : nil
         let aiNotes: String? = rng.bool(0.2) ? "AI summary: \(noun) priority context \(i)." : nil
         let estimated: Int? = rng.bool(0.5) ? (rng.int(8) + 1) * 15 : nil
-        let archived: String? = (status != "completed" && rng.bool(0.05))
+        let archived: String? =
+          (status != "completed" && rng.bool(0.05))
           ? timestampOffset(rng.int(20)) : nil
         let deferCount = rng.bool(0.15) ? rng.int(4) : 0
         let deferReason: String? = deferCount > 0 ? rng.pick(deferReasons) : nil

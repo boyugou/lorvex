@@ -29,10 +29,14 @@ enum LorvexWindowID: String, CaseIterable {
     ]
 
   static var detachedListTitle: String {
-    String(localized: "window.title.detached_list", defaultValue: "Lorvex List", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "window.title.detached_list", defaultValue: "Lorvex List", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
   static var stickyTaskTitle: String {
-    String(localized: "window.title.sticky_task", defaultValue: "Lorvex Sticky", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "window.title.sticky_task", defaultValue: "Lorvex Sticky", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
   /// Explicit `WindowGroup` id so opening a sticky is unambiguous next to the
   /// detached-task group, which also keys on a task identifier.
@@ -41,13 +45,24 @@ enum LorvexWindowID: String, CaseIterable {
   var title: String {
     switch self {
     case .main: "Lorvex"  // brand name — not localized
-    case .today: String(localized: "sidebar.item.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .tasks: String(localized: "sidebar.item.tasks", defaultValue: "All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .calendar: String(localized: "sidebar.item.calendar", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .lists: String(localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .habits: String(localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .reviews: String(localized: "sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .taskDetail: String(localized: "window.title.task_detail", defaultValue: "Task Detail", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .today:
+      String(localized: "sidebar.item.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .tasks:
+      String(
+        localized: "sidebar.item.tasks", defaultValue: "All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .calendar:
+      String(
+        localized: "sidebar.item.calendar", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .lists:
+      String(localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .habits:
+      String(localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .reviews:
+      String(localized: "sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .taskDetail:
+      String(
+        localized: "window.title.task_detail", defaultValue: "Task Detail", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
@@ -57,7 +72,9 @@ enum LorvexWindowID: String, CaseIterable {
       title
     default:
       String(
-        format: String(localized: "window.menu.title_format", defaultValue: "%@ Window", table: "Localizable", bundle: LorvexL10n.bundle),
+        format: String(
+          localized: "window.menu.title_format", defaultValue: "%@ Window", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         title
       )
     }
@@ -82,11 +99,11 @@ enum LorvexWindowID: String, CaseIterable {
   /// window of its own.
   var keyboardShortcut: KeyEquivalent? {
     switch self {
-    case .today:    "1"
+    case .today: "1"
     case .calendar: "2"
-    case .tasks:    "3"
-    case .reviews:  "4"
-    case .habits:   "5"
+    case .tasks: "3"
+    case .reviews: "4"
+    case .habits: "5"
     default: nil
     }
   }

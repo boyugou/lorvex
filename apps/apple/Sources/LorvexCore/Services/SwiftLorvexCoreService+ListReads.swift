@@ -119,17 +119,19 @@ extension SwiftLorvexCoreService {
     // `open` counts the actionable working set (open + in_progress) so a started
     // task keeps counting as active work — matching the list-detail task list
     // and the sidebar `open_count`. `completed` / `cancelled` stay exact.
-    let openCount = try Int64.fetchOne(
-      db,
-      sql: "SELECT COUNT(*) FROM tasks WHERE list_id = ? "
-        + "AND status IN (\(StatusName.actionableStatusSqlList)) AND archived_at IS NULL",
-      arguments: [id]) ?? 0
+    let openCount =
+      try Int64.fetchOne(
+        db,
+        sql: "SELECT COUNT(*) FROM tasks WHERE list_id = ? "
+          + "AND status IN (\(StatusName.actionableStatusSqlList)) AND archived_at IS NULL",
+        arguments: [id]) ?? 0
     let completedCount = try Self.countTasks(db, listID: id, status: "completed")
     let cancelledCount = try Self.countTasks(db, listID: id, status: "cancelled")
-    let totalCount = try Int64.fetchOne(
-      db,
-      sql: "SELECT COUNT(*) FROM tasks WHERE list_id = ? AND archived_at IS NULL",
-      arguments: [id]) ?? 0
+    let totalCount =
+      try Int64.fetchOne(
+        db,
+        sql: "SELECT COUNT(*) FROM tasks WHERE list_id = ? AND archived_at IS NULL",
+        arguments: [id]) ?? 0
     return (
       open: Int(openCount),
       completed: Int(completedCount),

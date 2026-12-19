@@ -39,8 +39,9 @@ public enum TaskUpdateRecurrence {
     into effects: inout TaskUpdateSyncEffects
   ) throws {
     let cancelled = Set(disable.cancelledSuccessorIds)
-    effects.taskUpsertIds.append(contentsOf:
-      disable.taskUpsertIds.filter { !cancelled.contains($0) })
+    effects.taskUpsertIds.append(
+      contentsOf:
+        disable.taskUpsertIds.filter { !cancelled.contains($0) })
     effects.rerootedSuccessorIds.append(contentsOf: disable.rerootedSuccessorIds)
     effects.reminderUpsertIds.append(contentsOf: disable.reminderUpsertIds)
     effects.affectedDependentIds.append(contentsOf: disable.affectedDependentIds)

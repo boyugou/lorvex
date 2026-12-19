@@ -237,7 +237,8 @@
         // notes hold, where the task rows quote them, a word that tasks, a
         // habit, and events share, and a capture line with details, where the
         // capture row names the task and its details.
-        let jumpQuery = Self.tourList(in: store)
+        let jumpQuery =
+          Self.tourList(in: store)
           .map { String($0.displayName.prefix(4)) } ?? "Hab"
         for (stop, query) in [
           ("palette-jump", jumpQuery), ("palette-search", "offsite"), ("palette-notes", "team"),
@@ -301,17 +302,31 @@
         // a seeded list; a habit is edited in its inspector.
         var sheetStops: [(String, AnyView)] = []
         let closed = Binding.constant(false)
-        sheetStops.append(("sheet-createList", AnyView(CreateListSheet(store: store, draft: ListDraft(), isPresented: closed))))
+        sheetStops.append(
+          ("sheet-createList", AnyView(CreateListSheet(store: store, draft: ListDraft(), isPresented: closed))))
         if let list = Self.tourList(in: store) {
-          sheetStops.append(("sheet-editList", AnyView(EditListSheet(store: store, draft: ListDraft(editing: list), isPresented: closed))))
+          sheetStops.append(
+            (
+              "sheet-editList",
+              AnyView(EditListSheet(store: store, draft: ListDraft(editing: list), isPresented: closed))
+            ))
         }
-        sheetStops.append(("sheet-createHabit", AnyView(CreateHabitSheet(store: store, draft: HabitDraft(), isPresented: closed))))
-        sheetStops.append(("sheet-createEvent", AnyView(
-          CalendarEventSheet(store: store, draft: store.newCalendarEventDraft(), dismiss: {}))))
+        sheetStops.append(
+          ("sheet-createHabit", AnyView(CreateHabitSheet(store: store, draft: HabitDraft(), isPresented: closed))))
+        sheetStops.append(
+          (
+            "sheet-createEvent",
+            AnyView(
+              CalendarEventSheet(store: store, draft: store.newCalendarEventDraft(), dismiss: {}))
+          ))
         if let event = store.calendarTimeline?.events.first(where: { $0.editable && !$0.allDay }) {
-          sheetStops.append(("sheet-editEvent", AnyView(
-            CalendarEventSheet(
-              store: store, draft: store.calendarEventDraft(editing: event), dismiss: {}))))
+          sheetStops.append(
+            (
+              "sheet-editEvent",
+              AnyView(
+                CalendarEventSheet(
+                  store: store, draft: store.calendarEventDraft(editing: event), dismiss: {}))
+            ))
         }
         for (stop, sheet) in sheetStops {
           let sheetWindow = makeSheetWindow(sheet, beside: window)
@@ -677,7 +692,8 @@
     @MainActor
     private static func makeSheetWindow(_ sheet: AnyView, beside main: NSWindow) -> NSWindow {
       let hostingView = NSHostingView(
-        rootView: sheet
+        rootView:
+          sheet
           .background(.windowBackground)
           .defaultAppStorage(previewDefaults))
       let size = hostingView.fittingSize

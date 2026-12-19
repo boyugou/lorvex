@@ -39,10 +39,13 @@ public struct LorvexWatchStoreFactory {
   }
 
   public static func defaultSnapshotURL(appGroupID: String) -> URL? {
-    guard let containerURL = FileManager.default.containerURL(
-      forSecurityApplicationGroupIdentifier: appGroupID
-    ) else { return nil }
-    return containerURL
+    guard
+      let containerURL = FileManager.default.containerURL(
+        forSecurityApplicationGroupIdentifier: appGroupID
+      )
+    else { return nil }
+    return
+      containerURL
       .appendingPathComponent("Lorvex", isDirectory: true)
       .appendingPathComponent(LorvexWatchReplicaStore.defaultReplicaFileName)
   }

@@ -2,15 +2,23 @@ import AppIntents
 
 struct AddLorvexTaskReminderIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.reminder.add.title", defaultValue: "Add Lorvex Task Reminder", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.reminder.add.description", defaultValue: "Add a reminder to a Lorvex task.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.reminder.add.title", defaultValue: "Add Lorvex Task Reminder", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.reminder.add.description", defaultValue: "Add a reminder to a Lorvex task.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
   var task: LorvexTaskEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.reminder_time", defaultValue: "Reminder Time", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.task.parameter.reminder_time", defaultValue: "Reminder Time", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .dateTime)
   var reminderAt: Date
 

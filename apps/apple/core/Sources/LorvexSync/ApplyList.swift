@@ -120,8 +120,9 @@ enum ApplyList {
     if let incomingPosition = try ApplyJSON.optionalInt64(val, "position", entity: "list") {
       position = incomingPosition
     } else {
-      position = try Int64.fetchOne(
-        db, sql: "SELECT position FROM lists WHERE id = ?", arguments: [entityId]) ?? 0
+      position =
+        try Int64.fetchOne(
+          db, sql: "SELECT position FROM lists WHERE id = ?", arguments: [entityId]) ?? 0
     }
 
     let sql = LwwUpsertSpec(
@@ -167,8 +168,9 @@ enum ApplyList {
     // if corruption or a partial restore removed its local row.
     let rowExists: Int64
     do {
-      rowExists = try Int64.fetchOne(
-        db, sql: "SELECT EXISTS(SELECT 1 FROM lists WHERE id = ?)", arguments: [entityId]) ?? 0
+      rowExists =
+        try Int64.fetchOne(
+          db, sql: "SELECT EXISTS(SELECT 1 FROM lists WHERE id = ?)", arguments: [entityId]) ?? 0
     } catch { throw ApplyError.lift(error) }
     if rowExists == 0 {
       return .applied

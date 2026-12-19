@@ -111,8 +111,9 @@ struct CalendarRepeatTimeZoneTests {
     let (core, store, event, edit) = try await fixture()
     let create: CalendarEventDraft
     if fromGrid {
-      let day = try #require(PlannedDayBridge.displayDate(
-        forLogicalDay: "2026-11-01", timeZone: .current))
+      let day = try #require(
+        PlannedDayBridge.displayDate(
+          forLogicalDay: "2026-11-01", timeZone: .current))
       create = store.newCalendarEventDraft(date: day, minutes: 9 * 60, dayCalendar: .current)
     } else {
       create = store.newCalendarEventDraft()
@@ -147,8 +148,10 @@ struct CalendarRepeatTimeZoneTests {
     draft.timing.allDay = true
     let allDay = draft.recurrenceTiming
     #expect(allDay.startDate == "2026-11-01")
-    #expect(CalendarEventRepeatField.ruleFor(
-      frequency: .weekly, from: nil, referenceTiming: allDay).byDay == ["SU"])
+    #expect(
+      CalendarEventRepeatField.ruleFor(
+        frequency: .weekly, from: nil, referenceTiming: allDay
+      ).byDay == ["SU"])
     draft.timing.allDay = false
     #expect(draft.recurrenceTiming.startDate == "2026-10-31")
 
@@ -167,9 +170,13 @@ struct CalendarRepeatTimeZoneTests {
     let instant = try #require(ISO8601DateFormatter().date(from: "2026-10-31T18:30:00Z"))
     let timing = CalendarEventTiming.timed(startingAt: instant, calendar: calendar)
     #expect(timing.startDate == "2026-11-01")
-    #expect(CalendarEventRepeatField.ruleFor(
-      frequency: .weekly, from: nil, referenceTiming: timing).byDay == ["SU"])
-    #expect(CalendarEventRepeatField.ruleFor(
-      frequency: .monthly, from: nil, referenceTiming: timing).byMonthDay == [1])
+    #expect(
+      CalendarEventRepeatField.ruleFor(
+        frequency: .weekly, from: nil, referenceTiming: timing
+      ).byDay == ["SU"])
+    #expect(
+      CalendarEventRepeatField.ruleFor(
+        frequency: .monthly, from: nil, referenceTiming: timing
+      ).byMonthDay == [1])
   }
 }

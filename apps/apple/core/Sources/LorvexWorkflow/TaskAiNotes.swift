@@ -58,9 +58,10 @@ public enum TaskAiNotes {
         + "WHERE id = ? AND ? > version",
       arguments: [notes, version, version, now, taskId.rawValue, version])
     if db.changesCount == 0 {
-      let exists = try Row.fetchOne(
-        db, sql: "SELECT 1 FROM tasks WHERE id = ?",
-        arguments: [taskId.rawValue]) != nil
+      let exists =
+        try Row.fetchOne(
+          db, sql: "SELECT 1 FROM tasks WHERE id = ?",
+          arguments: [taskId.rawValue]) != nil
       if exists {
         throw StoreError.staleVersion(entity: EntityName.task, id: taskId.asString)
       } else {

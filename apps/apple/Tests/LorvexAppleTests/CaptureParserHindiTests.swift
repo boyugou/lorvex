@@ -261,7 +261,8 @@ struct CaptureParserHindiTests {
     }
   }
 
-  @Test("A month needs its day before it, and a date in digits, the Hindi calendar, or a day the month lacks is no date")
+  @Test(
+    "A month needs its day before it, and a date in digits, the Hindi calendar, or a day the month lacks is no date")
   func unreadDates() {
     expectLinesUnread(
       [

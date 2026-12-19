@@ -51,7 +51,8 @@ public enum TaskCreateDateParse {
     }
 
     if let parsed =
-      parseFlexibleDate(value: trimmed, zone: timezone) ?? parseFlexibleDate(
+      parseFlexibleDate(value: trimmed, zone: timezone)
+      ?? parseFlexibleDate(
         value: trimmed, zone: TimeZone.current)
     {
       return parsed

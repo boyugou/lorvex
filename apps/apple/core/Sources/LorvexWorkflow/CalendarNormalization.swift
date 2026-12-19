@@ -149,9 +149,10 @@ public enum CalendarNormalization {
     let dst = try checkCalendarEventDST(
       startDate: effective.startDate, startTime: effective.startTime,
       timezone: effective.timezone, allDay: effective.allDay,
-      preservingStart: inheritedStart ?? CalendarInheritedStart(
-        date: existing.startDate, time: existing.startTime,
-        timezone: existing.timezone, allDay: existing.allDay))
+      preservingStart: inheritedStart
+        ?? CalendarInheritedStart(
+          date: existing.startDate, time: existing.startTime,
+          timezone: existing.timezone, allDay: existing.allDay))
 
     return NormalizedCalendarUpdate(
       title: title, recurrence: recurrence, timezone: timezone,
@@ -343,7 +344,8 @@ public enum CalendarNormalization {
     }
     guard codes.contains(startCode) else {
       throw CalendarEventOpError.validation(
-        "recurrence.BYDAY must include start_date's weekday (\(startCode)); got \(codes.sorted().joined(separator: ","))")
+        "recurrence.BYDAY must include start_date's weekday (\(startCode)); got \(codes.sorted().joined(separator: ","))"
+      )
     }
   }
 
@@ -517,8 +519,9 @@ public enum CalendarNormalization {
       return .ambiguous(
         wallClock: "\(startDate) \(startTime)", timezone: tzName)
     case .skipped:
-      if preservingStart == CalendarInheritedStart(
-        date: startDate, time: startTime, timezone: timezone, allDay: allDay)
+      if preservingStart
+        == CalendarInheritedStart(
+          date: startDate, time: startTime, timezone: timezone, allDay: allDay)
       {
         return .ok
       }

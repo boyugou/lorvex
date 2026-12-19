@@ -16,8 +16,11 @@ final class ReviewRecentDayTests: XCTestCase {
     }
     blocker.tap()
     blocker.typeText("Missing diagram for ticket " + marker + ". ")
-    let plan = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND value CONTAINS %@",
-      "review.followup.plan.", marker)).firstMatch
+    let plan = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH %@ AND value CONTAINS %@",
+        "review.followup.plan.", marker)
+    ).firstMatch
     XCTAssertFalse(plan.exists)
     app.buttons["review.daily.keyboardDone"].tap()
     // A simulator may already have unresolved lines from another journal exercise.
@@ -40,8 +43,11 @@ final class ReviewRecentDayTests: XCTestCase {
     let save = app.buttons["review.followup.save"]
     XCTAssertTrue(save.isHittable)
     save.tap()
-    let task = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
-      "review.followup.receipt", title)).firstMatch
+    let task = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == %@ AND label CONTAINS %@",
+        "review.followup.receipt", title)
+    ).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 10))
     XCTAssertFalse(plan.exists)
     capture("Saved followup")
@@ -62,8 +68,10 @@ final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testChooseOneDailyBlockerWithLargeText() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+    ]
     openReview(app)
     let field = app.textFields["review.daily.blockers"]
     if !field.exists {
@@ -119,8 +127,11 @@ final class ReviewRecentDayTests: XCTestCase {
     blocker.typeText("Need the drawings " + marker)
     let week = app.buttons["Week"].firstMatch
     week.tap()
-    let plan = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND value CONTAINS %@",
-      "review.followup.plan.", marker)).firstMatch
+    let plan = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH %@ AND value CONTAINS %@",
+        "review.followup.plan.", marker)
+    ).firstMatch
     XCTAssertTrue(plan.waitForExistence(timeout: 10))
     plan.tap()
     let title = "Request drawings " + marker
@@ -129,8 +140,11 @@ final class ReviewRecentDayTests: XCTestCase {
     field.tap()
     field.typeText(title)
     app.buttons["review.followup.save"].tap()
-    let task = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
-      "review.followup.receipt", title)).firstMatch
+    let task = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == %@ AND label CONTAINS %@",
+        "review.followup.receipt", title)
+    ).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 10))
     app.terminate()
     openReview(app)
@@ -181,8 +195,11 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertFalse((note.value as? String)?.contains(yesterdaysNote) == true)
 
     app.buttons["Week"].firstMatch.tap()
-    let savedRow = app.buttons.matching(NSPredicate(format:
-      "identifier BEGINSWITH %@ AND value CONTAINS %@", "review.week.day.", yesterdaysNote)).firstMatch
+    let savedRow = app.buttons.matching(
+      NSPredicate(
+        format:
+          "identifier BEGINSWITH %@ AND value CONTAINS %@", "review.week.day.", yesterdaysNote)
+    ).firstMatch
     XCTAssertTrue(savedRow.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertTrue((savedRow.value as? String)?.contains(word) == true)
     XCTAssertTrue((savedRow.value as? String)?.contains("Energy \(level) of 5") == true)
@@ -217,8 +234,10 @@ final class ReviewRecentDayTests: XCTestCase {
     header.tap()
     app.buttons["review.day.browse"].tap()
 
-    let otherDay = app.buttons.matching(NSPredicate(
-      format: "label CONTAINS %@ OR value CONTAINS %@", "March 10", "March 10")).firstMatch
+    let otherDay = app.buttons.matching(
+      NSPredicate(
+        format: "label CONTAINS %@ OR value CONTAINS %@", "March 10", "March 10")
+    ).firstMatch
     XCTAssertTrue(otherDay.waitForExistence(timeout: 5), app.debugDescription)
     otherDay.tap()
     app.navigationBars["Date"].buttons["Done"].tap()
@@ -264,7 +283,8 @@ final class ReviewRecentDayTests: XCTestCase {
     let header = app.buttons["review.day.date"]
     XCTAssertTrue(header.waitForExistence(timeout: 8))
     let hasDate = NSPredicate(format: "label CONTAINS %@", "January 2")
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hasDate, object: header)], timeout: 8), .completed)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hasDate, object: header)], timeout: 8), .completed)
     let empty = app.descendants(matching: .any)["review.day.empty"].firstMatch
     XCTAssertTrue(empty.exists)
     app.buttons["review.search.open"].tap()
@@ -284,15 +304,18 @@ final class ReviewRecentDayTests: XCTestCase {
     app.open(try XCTUnwrap(URL(string: "lorvex://review/2001-03-07")))
     let header = app.buttons["review.day.date"]
     let hasDate = NSPredicate(format: "exists == true AND label CONTAINS %@", "March 7")
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hasDate, object: header)], timeout: 8), .completed)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hasDate, object: header)], timeout: 8), .completed)
     XCTAssertTrue(app.buttons["review.day.returnToday"].exists)
   }
 
   @MainActor func testWeekJournalOpensRatingOnlyDay() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     XCUIDevice.shared.orientation = .portrait
     openReview(app)
     app.buttons["Week"].firstMatch.tap()
@@ -317,8 +340,10 @@ final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testWeekJournalAndPlansFollowWindowWidth() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
     defer { XCUIDevice.shared.orientation = .portrait }
     openReview(app)
@@ -346,11 +371,14 @@ final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testOpenFinishedTaskFromDayAndWeek() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     openReview(app)
     for scope in ["day", "week"] {
       if scope == "week" { app.buttons["Week"].firstMatch.tap() }
-      let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.\(scope).moved.")).firstMatch
+      let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.\(scope).moved."))
+        .firstMatch
       XCTAssertTrue(row.waitForExistence(timeout: 10))
       for _ in 0..<8 where !row.isHittable { app.swipeUp() }
       capture("Finished tasks in the \(scope) review")
@@ -368,21 +396,26 @@ final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testExpandAndCollapseCompletedTasksFromDayAndWeek() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     openReview(app)
     for scope in ["day", "week"] {
       if scope == "week" { app.buttons["Week"].firstMatch.tap() }
       let prefix = "review.\(scope).moved."
       let disclosure = app.buttons[prefix + "more"]
-      let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND identifier != %@", prefix, prefix + "more"))
+      let rows = app.buttons.matching(
+        NSPredicate(format: "identifier BEGINSWITH %@ AND identifier != %@", prefix, prefix + "more"))
       for _ in 0..<12 where !disclosure.isHittable { app.swipeUp() }
       XCTAssertTrue(disclosure.isHittable)
       let countLabel = disclosure.label
       let preview = Set(rows.allElementsBoundByIndex.map(\.identifier))
       disclosure.tap()
       let expanded = NSPredicate(format: "label == %@", "Show less")
-      XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: expanded, object: disclosure)], timeout: 8), .completed)
+      XCTAssertEqual(
+        XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: expanded, object: disclosure)], timeout: 8),
+        .completed)
       for _ in 0..<8 where !disclosure.isHittable { app.swipeUp() }
       let extra = try XCTUnwrap(rows.allElementsBoundByIndex.last { !preview.contains($0.identifier) && $0.isHittable })
       let extraID = extra.identifier
@@ -402,19 +435,27 @@ final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testWeekAheadExpandsOneDayAndInterleavesScheduledTasks() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     openReview(app)
     app.buttons["Week"].firstMatch.tap()
 
-    let more = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND identifier ENDSWITH %@",
-      "review.week.ahead.", ".more")).firstMatch
+    let more = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH %@ AND identifier ENDSWITH %@",
+        "review.week.ahead.", ".more")
+    ).firstMatch
     for _ in 0..<16 where !more.isHittable { app.swipeUp() }
     XCTAssertTrue(more.isHittable)
     let day = app.buttons[more.identifier]
     let countLabel = day.label
-    let task = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
-      "review.week.ahead.", "Overlap A: draft the announcement")).firstMatch
+    let task = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+        "review.week.ahead.", "Overlap A: draft the announcement")
+    ).firstMatch
     XCTAssertFalse(task.exists)
     day.tap()
     XCTAssertTrue(task.waitForExistence(timeout: 5))
@@ -472,9 +513,11 @@ final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testWeeklyJournalAtAccessibilitySize() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     openReview(app)
     app.buttons["Week"].firstMatch.tap()
     let toggle = app.buttons["review.week.disclose"]
@@ -497,7 +540,9 @@ final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testWeekChartOpensTheSelectedDayIncludingZeroCompletions() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     openReview(app)
     let week = app.buttons["Week"].firstMatch
     week.tap()
@@ -541,7 +586,8 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor private func expectText(_ field: XCUIElement, contains text: String) {
     let match = NSPredicate(format: "exists == true AND value CONTAINS %@", text)
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: match, object: field)], timeout: 8), .completed)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: match, object: field)], timeout: 8), .completed)
   }
 
   @MainActor private func capture(_ name: String) {

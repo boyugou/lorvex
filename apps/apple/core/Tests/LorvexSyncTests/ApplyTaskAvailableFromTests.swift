@@ -107,7 +107,8 @@ final class ApplyTaskAvailableFromTests: XCTestCase {
       guard case .object(let obj) = snapshot else {
         return XCTFail("expected object payload")
       }
-      XCTAssertEqual(obj["available_from"], .string("2026-06-20"),
+      XCTAssertEqual(
+        obj["available_from"], .string("2026-06-20"),
         "generic pragma reader must round-trip available_from outbound")
     }
   }

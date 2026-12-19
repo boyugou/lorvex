@@ -259,12 +259,13 @@ struct MCPOnDiskCoreBridgeTests {
       arguments: ["limit": .int(20)])
     #expect(changelog.isError != true)
     let entries = try #require(changelog.structuredContent?.objectValue?["entries"]?.arrayValue)
-    #expect(entries.contains { entry in
-      let object = entry.objectValue
-      return object?["entity_type"]?.stringValue == "task"
-        && object?["operation"]?.stringValue == "upsert"
-        && object?["summary"]?.stringValue?.contains("On-disk MCP bridge task") == true
-    })
+    #expect(
+      entries.contains { entry in
+        let object = entry.objectValue
+        return object?["entity_type"]?.stringValue == "task"
+          && object?["operation"]?.stringValue == "upsert"
+          && object?["summary"]?.stringValue?.contains("On-disk MCP bridge task") == true
+      })
   }
 
   @Test("update_task preserves fields the caller omits and rejects malformed dates")
@@ -565,18 +566,20 @@ struct MCPOnDiskCoreBridgeTests {
       tool: "get_ai_changelog",
       arguments: ["limit": .int(20)])
     let entries = try #require(changelog.structuredContent?.objectValue?["entries"]?.arrayValue)
-    #expect(entries.contains { entry in
-      let object = entry.objectValue
-      return object?["entity_type"]?.stringValue == "list"
-        && object?["operation"]?.stringValue == "upsert"
-        && object?["summary"]?.stringValue?.contains("On-disk planning") == true
-    })
-    #expect(entries.contains { entry in
-      let object = entry.objectValue
-      return object?["entity_type"]?.stringValue == "list"
-        && object?["operation"]?.stringValue == "delete"
-        && object?["entity_id"]?.stringValue == listID
-    })
+    #expect(
+      entries.contains { entry in
+        let object = entry.objectValue
+        return object?["entity_type"]?.stringValue == "list"
+          && object?["operation"]?.stringValue == "upsert"
+          && object?["summary"]?.stringValue?.contains("On-disk planning") == true
+      })
+    #expect(
+      entries.contains { entry in
+        let object = entry.objectValue
+        return object?["entity_type"]?.stringValue == "list"
+          && object?["operation"]?.stringValue == "delete"
+          && object?["entity_id"]?.stringValue == listID
+      })
   }
 
   @Test("MCP tag writes persist through the on-disk Swift core bridge")
@@ -655,11 +658,12 @@ struct MCPOnDiskCoreBridgeTests {
       ])
     #expect(changelog.isError != true)
     let entries = try #require(changelog.structuredContent?.objectValue?["entries"]?.arrayValue)
-    #expect(entries.contains { entry in
-      let object = entry.objectValue
-      return object?["summary"]?.stringValue?
-        .contains("Renamed tag 'swift-core' to 'swift-core-renamed'") == true
-    })
+    #expect(
+      entries.contains { entry in
+        let object = entry.objectValue
+        return object?["summary"]?.stringValue?
+          .contains("Renamed tag 'swift-core' to 'swift-core-renamed'") == true
+      })
   }
 
   @Test("archive_task unlocks permanent_delete_task through the on-disk MCP bridge")

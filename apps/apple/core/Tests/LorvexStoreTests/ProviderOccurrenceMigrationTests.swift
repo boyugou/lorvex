@@ -48,7 +48,8 @@ final class ProviderOccurrenceMigrationTests: XCTestCase {
       XCTAssertNil(
         try String.fetchOne(db, sql: "SELECT occurrence_instants FROM provider_calendar_events"))
       XCTAssertEqual(try String.fetchOne(db, sql: "SELECT start_time FROM provider_calendar_events"), "09:00")
-      XCTAssertEqual(try String.fetchOne(db, sql: "SELECT source_tzid FROM provider_calendar_events"), "America/New_York")
+      XCTAssertEqual(
+        try String.fetchOne(db, sql: "SELECT source_tzid FROM provider_calendar_events"), "America/New_York")
       XCTAssertEqual(try String.fetchOne(db, sql: "SELECT provider_event_key FROM provider_calendar_events"), "legacy")
     }
     try upgraded.writer.close()
@@ -61,9 +62,11 @@ final class ProviderOccurrenceMigrationTests: XCTestCase {
       XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM tasks"), 1)
       XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM task_provider_event_links"), 1)
       XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM provider_calendar_events"), 0)
-      XCTAssertTrue(try CalendarTimelineQueries.getCalendarTimeline(
-        db, from: "2026-11-01", to: "2026-11-01",
-        accessMode: .fullDetails, anchorTimezone: "UTC").isEmpty)
+      XCTAssertTrue(
+        try CalendarTimelineQueries.getCalendarTimeline(
+          db, from: "2026-11-01", to: "2026-11-01",
+          accessMode: .fullDetails, anchorTimezone: "UTC"
+        ).isEmpty)
     }
     try reopened.writer.close()
   }

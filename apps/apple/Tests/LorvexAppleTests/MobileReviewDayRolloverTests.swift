@@ -127,7 +127,8 @@ func mobileRolloverKeepsTheDraftEditableWhenSavingFails(todayOnly: Bool) async t
   let db = try makeInMemoryCore()
   _ = try await db.setPreference(key: "timezone", value: earlierProductZone)
   let originalDay = try #require(try await db.loadToday().logicalDay)
-  _ = try await db.upsertDailyReviewPreservingLinks(date: originalDay, summary: "", mood: 2,
+  _ = try await db.upsertDailyReviewPreservingLinks(
+    date: originalDay, summary: "", mood: 2,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   let core = StubCoreService(preview: db)
   let store = MobileStore(core: core)
@@ -154,7 +155,8 @@ func mobileRolloverKeepsTheDraftEditableWhenSavingFails(todayOnly: Bool) async t
   core.loadTodayError = .unsupportedOperation("read unavailable")
   await store.refresh()
   core.loadTodayError = nil
-  _ = try await db.upsertDailyReviewPreservingLinks(date: first, summary: "", mood: 4,
+  _ = try await db.upsertDailyReviewPreservingLinks(
+    date: first, summary: "", mood: 4,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   await store.refresh()
   core.upsertDailyReviewError = nil

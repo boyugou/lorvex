@@ -151,7 +151,8 @@ struct MobileStoreDataExportSection: View {
       Text(
         String(
           localized: "settings.calendar_export.footer",
-          defaultValue: "Your events from today through the next 30 days, as an .ics file other calendar apps can import.",
+          defaultValue:
+            "Your events from today through the next 30 days, as an .ics file other calendar apps can import.",
           table: "Localizable", bundle: MobileL10n.bundle))
     }
   }

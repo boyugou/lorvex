@@ -3,11 +3,16 @@ import LorvexCore
 
 struct ReadLorvexMemoryIntent: LorvexLocalAuthIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.memory.read.title", defaultValue: "Read Lorvex Memory", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.memory.read.description", defaultValue: "Read a Lorvex memory entry by key from Shortcuts or Siri.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.memory.read.title", defaultValue: "Read Lorvex Memory", table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.memory.read.description", defaultValue: "Read a Lorvex memory entry by key from Shortcuts or Siri.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.memory.parameter.memory", defaultValue: "Memory", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.memory.parameter.memory", defaultValue: "Memory", table: "Localizable", bundle: SystemL10n.bundle))
   var memory: LorvexMemoryEntity
 
   init() {

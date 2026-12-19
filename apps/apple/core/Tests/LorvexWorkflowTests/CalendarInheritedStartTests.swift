@@ -19,7 +19,7 @@ final class CalendarInheritedStartTests: XCTestCase {
       CalendarInheritedStart(date: "2026-03-07", time: "02:30", timezone: "America/New_York", allDay: false),
       CalendarInheritedStart(date: "2026-03-08", time: "02:00", timezone: "America/New_York", allDay: false),
       CalendarInheritedStart(date: "2026-03-08", time: "02:30", timezone: "America/Chicago", allDay: false),
-      CalendarInheritedStart(date: "2026-03-08", time: "02:30", timezone: "America/New_York", allDay: true)
+      CalendarInheritedStart(date: "2026-03-08", time: "02:30", timezone: "America/New_York", allDay: true),
     ] {
       XCTAssertThrowsError(try CalendarNormalization.normalizeCalendarCreate(input, inheritedStart: mismatched))
     }
@@ -36,9 +36,11 @@ final class CalendarInheritedStartTests: XCTestCase {
       CalendarUpdateInput(endTime: .set("04:00")), existing: existing)
     XCTAssertEqual(end.effective.startTime, "02:30")
     XCTAssertEqual(end.effective.endTime, "04:00")
-    XCTAssertThrowsError(try CalendarNormalization.normalizeCalendarUpdate(
-      CalendarUpdateInput(startTime: .set("02:45")), existing: existing))
-    XCTAssertThrowsError(try CalendarNormalization.normalizeCalendarUpdate(
-      CalendarUpdateInput(timezone: .set("America/Chicago")), existing: existing))
+    XCTAssertThrowsError(
+      try CalendarNormalization.normalizeCalendarUpdate(
+        CalendarUpdateInput(startTime: .set("02:45")), existing: existing))
+    XCTAssertThrowsError(
+      try CalendarNormalization.normalizeCalendarUpdate(
+        CalendarUpdateInput(timezone: .set("America/Chicago")), existing: existing))
   }
 }

@@ -25,10 +25,15 @@ struct MobileStoreEditHabitSheet: View {
           frequencyType: store.habitDraft.frequencyType,
           idPrefix: "mobileEditHabit")
       }
-      .mobileSheetTitle(String(localized: "sheet.edit_habit", defaultValue: "Edit Habit", table: "Localizable", bundle: MobileL10n.bundle))
+      .mobileSheetTitle(
+        String(
+          localized: "sheet.edit_habit", defaultValue: "Edit Habit", table: "Localizable", bundle: MobileL10n.bundle)
+      )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)) {
+          Button(
+            String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)
+          ) {
             isPresented = false
           }
           .accessibilityIdentifier("mobileEditHabit.cancel")
@@ -41,7 +46,8 @@ struct MobileStoreEditHabitSheet: View {
             if store.isUpdatingHabit || saved {
               ProgressView().tint(.white)
             } else {
-              Text(String(localized: "common.save", defaultValue: "Save", table: "Localizable", bundle: MobileL10n.bundle))
+              Text(
+                String(localized: "common.save", defaultValue: "Save", table: "Localizable", bundle: MobileL10n.bundle))
             }
           }
           .mobileProminentToolbarButtonStyle()

@@ -29,8 +29,12 @@ struct HabitCheckInBasisTests {
 
   @Test("A habit kept once a week is checked in until earlier days meet the week, then left alone")
   func timesPerWeekPeriodBasis() {
-    #expect(LorvexHabitCheckIn.action(for: Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 1), basis: .period) == .complete)
-    #expect(LorvexHabitCheckIn.action(for: Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 3), basis: .period) == Self.none)
+    #expect(
+      LorvexHabitCheckIn.action(for: Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 1), basis: .period)
+        == .complete)
+    #expect(
+      LorvexHabitCheckIn.action(for: Self.habit(freq: "times_per_week", perPeriodTarget: 3, met: 3), basis: .period)
+        == Self.none)
   }
 
   @Test("A check-in made today is cleared by the next one, whether or not it met the week")
@@ -62,8 +66,12 @@ struct HabitCheckInBasisTests {
   @Test("A habit counted several times a day adds one until the day is met, on both bases")
   func multiCountIsTheSameOnBothBases() {
     for basis in [LorvexHabitCheckIn.Basis.day, .period] {
-      #expect(LorvexHabitCheckIn.action(for: Self.habit(freq: "weekly", weekdays: [0], target: 3, today: 1), basis: basis) == .addOne)
-      #expect(LorvexHabitCheckIn.action(for: Self.habit(freq: "weekly", weekdays: [0], target: 3, today: 3), basis: basis) == Self.none)
+      #expect(
+        LorvexHabitCheckIn.action(for: Self.habit(freq: "weekly", weekdays: [0], target: 3, today: 1), basis: basis)
+          == .addOne)
+      #expect(
+        LorvexHabitCheckIn.action(for: Self.habit(freq: "weekly", weekdays: [0], target: 3, today: 3), basis: basis)
+          == Self.none)
     }
   }
 

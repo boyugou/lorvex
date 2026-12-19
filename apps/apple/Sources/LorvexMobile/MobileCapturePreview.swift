@@ -128,14 +128,19 @@ struct MobileCaptureSummary: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-    .background(LorvexDesign.Palette.card, in: RoundedRectangle(
-      cornerRadius: LorvexDesign.Radius.m + LorvexDesign.Spacing.xs, style: .continuous))
+    .background(
+      LorvexDesign.Palette.card,
+      in: RoundedRectangle(
+        cornerRadius: LorvexDesign.Radius.m + LorvexDesign.Spacing.xs, style: .continuous)
+    )
     .onChange(of: isBatch) { expanded = false }
     .onChange(of: keepsOriginalTitle) { expanded = false }
   }
 
   private var literalOption: some View {
-    Button { keepsOriginalTitle.toggle() } label: {
+    Button {
+      keepsOriginalTitle.toggle()
+    } label: {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: keepsOriginalTitle ? "checkmark.circle.fill" : "circle")
           .font(.body)

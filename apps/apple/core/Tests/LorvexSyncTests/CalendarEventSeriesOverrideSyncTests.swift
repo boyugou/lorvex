@@ -56,8 +56,9 @@ final class CalendarEventSeriesOverrideSyncTests: XCTestCase {
     let store = try SyncTestSupport.freshStore()
     try store.writer.write { db in
       try self.insertDecision(db)
-      guard case .object(let object)? = try PayloadBuild.buildAggregatePayload(
-        db, entityType: EntityName.calendarEvent, entityId: self.decisionId)
+      guard
+        case .object(let object)? = try PayloadBuild.buildAggregatePayload(
+          db, entityType: EntityName.calendarEvent, entityId: self.decisionId)
       else { return XCTFail("expected payload object") }
       XCTAssertEqual(object["series_id"], .string(self.seriesId))
       XCTAssertEqual(object["recurrence_instance_date"], .string(self.instanceDate))

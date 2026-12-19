@@ -27,8 +27,10 @@ struct MobileHomeTaskSearch {
     var names: [LorvexList] = []
     var details: [LorvexList] = []
     for list in lists where !list.isArchived {
-      if list.displayName.compare(query, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
-        locale: .current) == .orderedSame {
+      if list.displayName.compare(
+        query, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+        locale: .current) == .orderedSame
+      {
         exact.append(list)
       } else if LorvexCatalogSearch.matches(query, fields: list.matchNames) {
         names.append(list)

@@ -96,7 +96,8 @@ extension TaskRepo {
       endpoints.sort()
 
       let placeholders = Sql.sqlInPlaceholders(endpoints.count, 0)
-      let archiveCondition = allowArchivedPrerequisites
+      let archiveCondition =
+        allowArchivedPrerequisites
         ? "AND (archived_at IS NULL OR id <> ?)"
         : "AND archived_at IS NULL"
       let endpointArguments = allowArchivedPrerequisites ? endpoints + [taskId.rawValue] : endpoints

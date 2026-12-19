@@ -114,7 +114,8 @@ extension CoreBridgeClient {
     // The window is the days after today: today's and overdue tasks belong
     // to the Today list, which other reads return.
     let start = LorvexDateFormatters.ymdUTCAddingDays(logicalDay, days: 1) ?? logicalDay
-    let end = LorvexDateFormatters.ymdUTCAddingDays(logicalDay, days: max(days, 1))
+    let end =
+      LorvexDateFormatters.ymdUTCAddingDays(logicalDay, days: max(days, 1))
       ?? logicalDay
     return (start, end)
   }

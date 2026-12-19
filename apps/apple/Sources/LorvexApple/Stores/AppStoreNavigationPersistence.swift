@@ -20,8 +20,11 @@ extension AppStore {
     // dismissal. Its geometry timer may still be running, but a cleared
     // selection and an absent pane have no constraints left to detach.
     if !isMainInspectorOpen,
-      layout.inspectorRestsClosed || (layout.inspectorIsLeaving && layout.readWorkspaceSplit?()?.layout.inspectorWidth == nil)
-    { return false }
+      layout.inspectorRestsClosed
+        || (layout.inspectorIsLeaving && layout.readWorkspaceSplit?()?.layout.inspectorWidth == nil)
+    {
+      return false
+    }
     if layout.inspectorIsLeaving || (!layout.inspectorStandsOpen && !layout.inspectorRestsClosed) { return true }
     guard let ended = layout.slideEndedAt else { return false }
     return ended.duration(to: .now) < MainWindowLayout.inspectorCheckInterval * 2
@@ -41,8 +44,7 @@ extension AppStore {
         request == taskWorkspaceStorage.listSwitchRequest, !Task.isCancelled
       {
         if !inspectorTransitionPending { return true }
-        do { try await Task.sleep(for: MainWindowLayout.inspectorCheckInterval) }
-        catch { return false }
+        do { try await Task.sleep(for: MainWindowLayout.inspectorCheckInterval) } catch { return false }
       }
       return false
     }

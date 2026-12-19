@@ -26,15 +26,18 @@ struct TaskReadingLayout: Layout {
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
     guard let text = subviews.first else { return .zero }
-    let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+    let width =
+      proposal.width.flatMap { $0.isFinite ? $0 : nil }
       ?? (text.sizeThatFits(.unspecified).width
         + (subviews.count > 1 ? Self.contextWidth + LorvexDesign.Spacing.l : 0))
     let columns = Columns(width: width, hasContext: subviews.count > 1)
     let height = text.sizeThatFits(.init(width: columns.reading, height: nil)).height
     guard subviews.count > 1 else { return CGSize(width: width, height: height) }
     let listHeight = subviews[1].sizeThatFits(.init(width: columns.context, height: nil)).height
-    return CGSize(width: width, height: columns.stacked
-      ? height + LorvexDesign.Spacing.xs + listHeight : max(height, listHeight))
+    return CGSize(
+      width: width,
+      height: columns.stacked
+        ? height + LorvexDesign.Spacing.xs + listHeight : max(height, listHeight))
   }
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
@@ -42,10 +45,12 @@ struct TaskReadingLayout: Layout {
     let columns = Columns(width: bounds.width, hasContext: subviews.count > 1)
     text.place(at: bounds.origin, proposal: .init(width: columns.reading, height: nil))
     guard subviews.count > 1 else { return }
-    let point = columns.stacked
+    let point =
+      columns.stacked
       ? CGPoint(x: bounds.minX, y: bounds.maxY)
       : CGPoint(x: bounds.maxX - columns.context, y: bounds.minY)
-    subviews[1].place(at: point, anchor: columns.stacked ? .bottomLeading : .topLeading,
+    subviews[1].place(
+      at: point, anchor: columns.stacked ? .bottomLeading : .topLeading,
       proposal: .init(width: columns.context, height: nil))
   }
 }

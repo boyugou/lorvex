@@ -40,14 +40,14 @@ public enum UnicodeHygiene {
     }
     switch v {
     case 0x202A...0x202E,  // bidi overrides / isolates
-         0x2066...0x2069,
-         0x200E, 0x200F,   // LRM / RLM
-         0x061C,           // Arabic Letter Mark
-         0x200B,           // ZWSP
-         0xFEFF,           // BOM / ZWNBSP
-         0x2060...0x2064,  // word-joiner + invisible operators
-         0x180E,           // Mongolian Vowel Separator
-         0x2028, 0x2029:   // line / paragraph separators
+      0x2066...0x2069,
+      0x200E, 0x200F,  // LRM / RLM
+      0x061C,  // Arabic Letter Mark
+      0x200B,  // ZWSP
+      0xFEFF,  // BOM / ZWNBSP
+      0x2060...0x2064,  // word-joiner + invisible operators
+      0x180E,  // Mongolian Vowel Separator
+      0x2028, 0x2029:  // line / paragraph separators
       return true
     default:
       return false
@@ -250,17 +250,17 @@ public enum UnicodeHygiene {
     }
     switch c.value {
     case 0x0600...0x077F,  // Arabic, Syriac, Arabic Supplement
-         0x07C0...0x07FF,  // N'Ko
-         0x0840...0x08FF,  // Mandaic, Syriac Supplement, Arabic Extended-B and -A
-         0x1800...0x18AF,  // Mongolian
-         0xA840...0xA87F,  // Phags-pa
-         0xFB50...0xFDFF, 0xFE70...0xFEFF,  // Arabic presentation forms
-         0x10AC0...0x10AFF,  // Manichaean
-         0x10B80...0x10BAF,  // Psalter Pahlavi
-         0x10D00...0x10D3F,  // Hanifi Rohingya
-         0x10EC0...0x10EFF,  // Arabic Extended-C
-         0x10F30...0x10FDF,  // Sogdian, Old Uyghur, Chorasmian
-         0x1E900...0x1E95F:  // Adlam
+      0x07C0...0x07FF,  // N'Ko
+      0x0840...0x08FF,  // Mandaic, Syriac Supplement, Arabic Extended-B and -A
+      0x1800...0x18AF,  // Mongolian
+      0xA840...0xA87F,  // Phags-pa
+      0xFB50...0xFDFF, 0xFE70...0xFEFF,  // Arabic presentation forms
+      0x10AC0...0x10AFF,  // Manichaean
+      0x10B80...0x10BAF,  // Psalter Pahlavi
+      0x10D00...0x10D3F,  // Hanifi Rohingya
+      0x10EC0...0x10EFF,  // Arabic Extended-C
+      0x10F30...0x10FDF,  // Sogdian, Old Uyghur, Chorasmian
+      0x1E900...0x1E95F:  // Adlam
       return true
     default:
       return false

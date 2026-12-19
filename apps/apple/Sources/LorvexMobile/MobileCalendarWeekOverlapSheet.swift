@@ -45,13 +45,18 @@ struct MobileCalendarWeekOverlapSheet: View {
       }
       .listStyle(.plain)
       .contentMargins(.top, LorvexDesign.Spacing.xs, for: .scrollContent)
-      .mobileSheetTitle(LorvexDateFormatters.string(
-        group.date, template: "EEEEMMMd", timeZone: calendar.timeZone))
+      .mobileSheetTitle(
+        LorvexDateFormatters.string(
+          group.date, template: "EEEEMMMd", timeZone: calendar.timeZone)
+      )
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
-          Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable",
-            bundle: MobileL10n.bundle)) { dismiss() }
-            .accessibilityIdentifier("mobileCalendar.conflicts.done")
+          Button(
+            String(
+              localized: "common.done", defaultValue: "Done", table: "Localizable",
+              bundle: MobileL10n.bundle)
+          ) { dismiss() }
+          .accessibilityIdentifier("mobileCalendar.conflicts.done")
         }
       }
       .onChange(of: entries.isEmpty, initial: true) { _, empty in

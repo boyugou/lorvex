@@ -11,7 +11,8 @@ import Testing
 struct ReviewAutosaveCompositionTests {
   private func note(in view: NSView) -> NSTextView? {
     if let editor = view as? NSTextView,
-      editor.accessibilityPlaceholderValue() == ReviewCalmCopy.notePrompt {
+      editor.accessibilityPlaceholderValue() == ReviewCalmCopy.notePrompt
+    {
       return editor
     }
     for child in view.subviews {
@@ -30,7 +31,8 @@ struct ReviewAutosaveCompositionTests {
     // a run that starves the main actor waits longer instead of failing.
     for _ in 0..<1_500 {
       if try await core.loadDailyReview(date: store.dailyReviewEditorDate)?.summary == summary,
-        store.dailyReviewDraftMatchesLoaded {
+        store.dailyReviewDraftMatchesLoaded
+      {
         host.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(20))
         host.layoutSubtreeIfNeeded()
@@ -63,7 +65,8 @@ struct ReviewAutosaveCompositionTests {
     // Use the production view's 1.2-second debounce and the real in-memory
     // database write, rather than directly calling the store's save method.
     editor.insertText("已写内容", replacementRange: NSRange(location: 0, length: 0))
-    editor.setMarkedText("zhongwen", selectedRange: NSRange(location: 8, length: 0),
+    editor.setMarkedText(
+      "zhongwen", selectedRange: NSRange(location: 8, length: 0),
       replacementRange: NSRange(location: editor.string.utf16.count, length: 0))
     let markedRange = editor.markedRange()
     let selection = editor.selectedRange()

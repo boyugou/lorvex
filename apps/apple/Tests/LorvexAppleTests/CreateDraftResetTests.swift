@@ -66,10 +66,12 @@ func mobileStoreBeginCreateHabitDraftResetsToDefaults() async throws {
 @Test
 func mobileStoreBeginCreateCalendarDraftClearsEditedTitle() async throws {
   let calendar = CalendarEventTiming.deviceCalendar
-  let now = try #require(calendar.date(
-    from: DateComponents(year: 2026, month: 5, day: 23, hour: 10, minute: 20)))
-  let nextHour = try #require(calendar.date(
-    from: DateComponents(year: 2026, month: 5, day: 23, hour: 11, minute: 0)))
+  let now = try #require(
+    calendar.date(
+      from: DateComponents(year: 2026, month: 5, day: 23, hour: 10, minute: 20)))
+  let nextHour = try #require(
+    calendar.date(
+      from: DateComponents(year: 2026, month: 5, day: 23, hour: 11, minute: 0)))
   let store = MobileStore(core: try await makeSeededInMemoryCore(), todayString: { "2026-05-23" }, now: { now })
   store.calendarDraft.title = "Edited event"
   store.calendarDraft.location = "Office"

@@ -383,7 +383,9 @@ final class SyncPayloadEvolutionRuntimeContractTests: XCTestCase {
     if allowingTaskReemit,
       case .repairRequired(.propagateTaskRollover(let targets, _)) = result,
       targets == [.taskUpsert(taskId: envelope.entityId, registerIntent: [])]
-    { return }
+    {
+      return
+    }
     throw ProbeError.failure("\(context) did not apply: \(result)")
   }
 

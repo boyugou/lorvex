@@ -39,7 +39,9 @@ final class FirstCatalogActionTests: XCTestCase {
     let app = open("tab/tasks")
     let example = app.buttons["mobileTasks.firstTask"].firstMatch
     XCTAssertTrue(example.waitForExistence(timeout: 15))
-    XCTAssertTrue(example.label.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").contains("Read tomorrow 20 min"), example.label)
+    XCTAssertTrue(
+      example.label.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").contains("Read tomorrow 20 min"),
+      example.label)
     example.tap()
     let add = app.buttons["mobileCapture.confirm"].firstMatch
     XCTAssertTrue(add.waitForExistence(timeout: 8))

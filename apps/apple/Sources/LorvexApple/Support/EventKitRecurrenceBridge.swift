@@ -6,7 +6,7 @@ enum EventKitRecurrenceBridge {
   static func json(from rule: EKRecurrenceRule?) -> String? {
     guard let rule else { return nil }
     var object: [String: Any] = [
-      "FREQ": frequencyString(rule.frequency),
+      "FREQ": frequencyString(rule.frequency)
     ]
     if rule.interval > 1 {
       object["INTERVAL"] = rule.interval

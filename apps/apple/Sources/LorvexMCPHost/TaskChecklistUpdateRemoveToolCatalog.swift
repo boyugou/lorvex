@@ -30,7 +30,7 @@ extension TaskChecklistToolCatalog {
       "type": .string("object"),
       "properties": .object([
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
-        "item_id": .object(["type": .string("string")])
+        "item_id": .object(["type": .string("string")]),
       ]),
       "required": .array([.string("item_id")]),
     ]),

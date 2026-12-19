@@ -42,9 +42,12 @@ struct DatabaseRecoveryExportTests {
     let zip = try #require(export?.url)
     #expect(zip.lastPathComponent == "lorvex-database-recovery-20261004-102000-001.zip")
     let members = try unzip(zip, into: folder.appendingPathComponent("extracted", isDirectory: true))
-    #expect(members == Dictionary(uniqueKeysWithValues: selectedFiles.map {
-      ("lorvex.sqlite" + $0.key, $0.value)
-    }))
+    #expect(
+      members
+        == Dictionary(
+          uniqueKeysWithValues: selectedFiles.map {
+            ("lorvex.sqlite" + $0.key, $0.value)
+          }))
     #expect(try Data(contentsOf: database) == current)
     for (suffix, data) in selectedFiles {
       #expect(try Data(contentsOf: folder.appendingPathComponent(selectedName + suffix)) == data)
@@ -73,8 +76,9 @@ struct DatabaseRecoveryExportTests {
     try process.run()
     process.waitUntilExit()
     try #require(process.terminationStatus == 0)
-    let walker = try #require(fm.enumerator(
-      at: target, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles]))
+    let walker = try #require(
+      fm.enumerator(
+        at: target, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles]))
     var files: [String: Data] = [:]
     for case let url as URL in walker {
       guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }

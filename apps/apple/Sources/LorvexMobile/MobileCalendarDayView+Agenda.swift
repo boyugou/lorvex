@@ -5,23 +5,25 @@ extension MobileCalendarDayView {
   var weekAgenda: some View {
     let days = agendaDays(dayCount: 7, from: visibleDate)
     let focus = Self.keyFormatter.string(from: modeSwitchDay)
-    let loaded = store.calendarTimeline.map { window in
-      days.first.map { $0.key >= window.from } == true
-        && days.last.map { $0.key <= window.to } == true
-    } ?? false
+    let loaded =
+      store.calendarTimeline.map { window in
+        days.first.map { $0.key >= window.from } == true
+          && days.last.map { $0.key <= window.to } == true
+      } ?? false
     return ScrollViewReader { reader in
       MobileStoreCalendarAgenda(
         store: store, days: days, calendar: calendar, pinnedDayKey: focus, placement: .under,
         selectDay: { day in weekDayIndex = Self.dayIndexInWeek(of: day, calendar: calendar) },
-        editEvent: { editingEvent = $0 })
-        .onChange(of: loaded, initial: true) { _, ready in
-          // Start at the day carried from the grid or the previous mode.
-          // Keep earlier days in the list so they can still be reached.
-          if ready { reader.scrollTo(focus, anchor: .top) }
-        }
-        .onChange(of: agendaJumpCount) { _, _ in
-          if loaded { reader.scrollTo(focus, anchor: .top) }
-        }
+        editEvent: { editingEvent = $0 }
+      )
+      .onChange(of: loaded, initial: true) { _, ready in
+        // Start at the day carried from the grid or the previous mode.
+        // Keep earlier days in the list so they can still be reached.
+        if ready { reader.scrollTo(focus, anchor: .top) }
+      }
+      .onChange(of: agendaJumpCount) { _, _ in
+        if loaded { reader.scrollTo(focus, anchor: .top) }
+      }
     }
     .id(visibleDate)
   }

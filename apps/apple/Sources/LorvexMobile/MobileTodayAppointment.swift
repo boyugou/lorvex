@@ -40,13 +40,16 @@ struct MobileTodayAppointment: Equatable {
   var label: String {
     switch phase {
     case .now:
-      String(localized: "today.schedule.row_now.a11y", defaultValue: "Now",
+      String(
+        localized: "today.schedule.row_now.a11y", defaultValue: "Now",
         table: "Localizable", bundle: MobileL10n.bundle)
     case .next:
-      String(localized: "today.appointment.up_next", defaultValue: "Up next",
+      String(
+        localized: "today.appointment.up_next", defaultValue: "Up next",
         table: "Localizable", bundle: MobileL10n.bundle)
     case .allDay:
-      String(localized: "calendar.all_day_short", defaultValue: "All day",
+      String(
+        localized: "calendar.all_day_short", defaultValue: "All day",
         table: "Localizable", bundle: MobileL10n.bundle)
     }
   }
@@ -143,7 +146,10 @@ struct MobileTodayAgendaLink: View {
       }
       .fixedSize(horizontal: false, vertical: true)
       .padding(minutesAway == nil ? LorvexDesign.Spacing.m : 0)
-      .background(minutesAway == nil ? LorvexDesign.Palette.card : Color.clear, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+      .background(
+        minutesAway == nil ? LorvexDesign.Palette.card : Color.clear,
+        in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card)
+      )
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)

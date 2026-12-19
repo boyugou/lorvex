@@ -11,8 +11,9 @@ struct MCPEventKitCacheCoverageTests {
   private let springForward = "2030-03-10"
 
   private func logicalWindow(_ from: String, _ to: String) throws -> DateInterval {
-    let range = try #require(PlannedDayBridge.instantRange(
-      fromLogicalDay: from, throughLogicalDay: to, timezoneName: zone))
+    let range = try #require(
+      PlannedDayBridge.instantRange(
+        fromLogicalDay: from, throughLogicalDay: to, timezoneName: zone))
     return DateInterval(start: range.start, end: range.endExclusive)
   }
 
@@ -48,10 +49,13 @@ struct MCPEventKitCacheCoverageTests {
     let loaded = try await timeline()
     let covered = try cache(loaded)
     #expect(covered["status"]?.stringValue == "partial")
-    #expect(covered["observed"]?.arrayValue == [
-      .object(["start_at": .string("2030-03-09T08:00:00.000Z"),
-               "end_before": .string("2030-03-11T07:00:00.000Z")])
-    ])
+    #expect(
+      covered["observed"]?.arrayValue == [
+        .object([
+          "start_at": .string("2030-03-09T08:00:00.000Z"),
+          "end_before": .string("2030-03-11T07:00:00.000Z"),
+        ])
+      ])
     #expect(loaded.structuredContent?.objectValue?["events"]?.arrayValue?.isEmpty == true)
     #expect(mcpTextContent(loaded).contains("incomplete cached Apple Calendar coverage"))
 

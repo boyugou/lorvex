@@ -48,9 +48,10 @@ struct SetupWizardSheet: View {
     switch wizardState.currentStep {
     case .welcome:
       LorvexScrollView {
-        LorvexTodayTaskForm(welcome: .init(
-          context: TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString),
-          assistant: (Self.connectAssistantTitle, connectAssistant), sync: advance, skip: finish)
+        LorvexTodayTaskForm(
+          welcome: .init(
+            context: TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString),
+            assistant: (Self.connectAssistantTitle, connectAssistant), sync: advance, skip: finish)
         ) { title in
           try await store.addTaskForToday(title)
           store.selection = .today
@@ -72,7 +73,10 @@ struct SetupWizardSheet: View {
     HStack(spacing: LorvexDesign.Spacing.s) {
       ForEach(SetupWizardStep.allCases, id: \.self) { step in
         Circle()
-          .fill(step.rawValue <= wizardState.currentStep.rawValue ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.3)))
+          .fill(
+            step.rawValue <= wizardState.currentStep.rawValue
+              ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.3))
+          )
           .frame(width: 8, height: 8)
           .reduceMotionAnimation(LorvexDesign.Motion.page, value: wizardState.currentStep)
       }
@@ -80,7 +84,8 @@ struct SetupWizardSheet: View {
   }
 
   static var connectAssistantTitle: String {
-    String(localized: "setup.done.connect_assistant", defaultValue: "Connect an Assistant…",
+    String(
+      localized: "setup.done.connect_assistant", defaultValue: "Connect an Assistant…",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 

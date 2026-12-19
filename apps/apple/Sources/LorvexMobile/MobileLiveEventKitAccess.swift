@@ -108,11 +108,14 @@
           if var fetched = Self.fetchedEvent(from: event) {
             let components = EventKitProviderIdentity.components(fetched.key)
             if let components {
-              let calendars = Set(store.calendarItems(withExternalIdentifier: components.base)
-                .compactMap { $0.calendar?.calendarIdentifier })
+              let calendars = Set(
+                store.calendarItems(withExternalIdentifier: components.base)
+                  .compactMap { $0.calendar?.calendarIdentifier })
               if event.calendarItemExternalIdentifier?.isEmpty != false
                 || (calendars.count == 1 && calendars.first == components.calendarID)
-              { fetched.legacyKey = components.base + components.suffix }
+              {
+                fetched.legacyKey = components.base + components.suffix
+              }
             }
             events.append(fetched)
           }
@@ -160,7 +163,9 @@
           return ProviderCalendarOrigin(
             calendarID: calendar.calendarIdentifier,
             calendarTitle: calendar.title.isEmpty
-              ? String(localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable", bundle: MobileL10n.bundle) : calendar.title,
+              ? String(
+                localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable",
+                bundle: MobileL10n.bundle) : calendar.title,
             accountTitle: calendar.source?.title, contentSignature: signature)
         }
       )
@@ -235,10 +240,12 @@
       } else {
         base = event.eventIdentifier ?? event.calendarItemIdentifier
       }
-      let key = event.calendar.flatMap { calendar in
-        calendar.calendarIdentifier.isEmpty ? nil
-          : EventKitProviderIdentity.key(base: base, calendarID: calendar.calendarIdentifier)
-      } ?? base
+      let key =
+        event.calendar.flatMap { calendar in
+          calendar.calendarIdentifier.isEmpty
+            ? nil
+            : EventKitProviderIdentity.key(base: base, calendarID: calendar.calendarIdentifier)
+        } ?? base
       guard event.hasRecurrenceRules else { return key }
       if let startTime {
         return "\(key):\(startDate)T\(startTime)"

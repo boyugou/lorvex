@@ -72,13 +72,15 @@ public struct MobileSetupWizard: View {
       content
         .navigationTitle(stepTitle)
         #if !os(macOS)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(step == .welcome ? .hidden : .visible, for: .navigationBar)
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbarVisibility(step == .welcome ? .hidden : .visible, for: .navigationBar)
         #endif
         .toolbar {
           ToolbarItem(placement: .confirmationAction) {
             if step != .done && step != .welcome {
-              Button(String(localized: "setup.skip", defaultValue: "Skip", table: "Localizable", bundle: MobileL10n.bundle)) { finish() }
+              Button(
+                String(localized: "setup.skip", defaultValue: "Skip", table: "Localizable", bundle: MobileL10n.bundle)
+              ) { finish() }
             }
           }
         }
@@ -100,10 +102,16 @@ public struct MobileSetupWizard: View {
 
   private var stepTitle: String {
     switch step {
-    case .welcome: String(localized: "setup.step.welcome", defaultValue: "Welcome", table: "Localizable", bundle: MobileL10n.bundle)
-    case .cloudSync: String(localized: "setup.step.sync", defaultValue: "iCloud Sync", table: "Localizable", bundle: MobileL10n.bundle)
-    case .notifications: String(localized: "setup.step.notifications", defaultValue: "Notifications", table: "Localizable", bundle: MobileL10n.bundle)
-    case .done: String(localized: "setup.step.ready", defaultValue: "Ready", table: "Localizable", bundle: MobileL10n.bundle)
+    case .welcome:
+      String(localized: "setup.step.welcome", defaultValue: "Welcome", table: "Localizable", bundle: MobileL10n.bundle)
+    case .cloudSync:
+      String(localized: "setup.step.sync", defaultValue: "iCloud Sync", table: "Localizable", bundle: MobileL10n.bundle)
+    case .notifications:
+      String(
+        localized: "setup.step.notifications", defaultValue: "Notifications", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    case .done:
+      String(localized: "setup.step.ready", defaultValue: "Ready", table: "Localizable", bundle: MobileL10n.bundle)
     }
   }
 
@@ -111,9 +119,10 @@ public struct MobileSetupWizard: View {
 
   private var mobileWelcome: some View {
     ScrollView {
-      LorvexTodayTaskForm(welcome: .init(
-        context: LorvexProductMetadata.mobileAppDisplayName,
-        sync: advance, skip: finish)
+      LorvexTodayTaskForm(
+        welcome: .init(
+          context: LorvexProductMetadata.mobileAppDisplayName,
+          sync: advance, skip: finish)
       ) { title in
         try await store.addTaskForToday(title)
         store.selectedTab = .today
@@ -130,24 +139,46 @@ public struct MobileSetupWizard: View {
     setupPage(
       systemImage: "icloud",
       iconTint: .accentColor,
-      title: Text(String(localized: "setup.sync.title", defaultValue: "Sync with iCloud", table: "Localizable", bundle: MobileL10n.bundle))
+      title: Text(
+        String(
+          localized: "setup.sync.title", defaultValue: "Sync with iCloud", table: "Localizable",
+          bundle: MobileL10n.bundle))
     ) {
       featureRow(
         systemImage: "laptopcomputer.and.iphone",
-        title: String(localized: "setup.sync.devices.title", defaultValue: "The same on every device", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.sync.devices.detail", defaultValue: "Your tasks, lists, and habits stay in step on iPhone, iPad, and Mac.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.sync.devices.title", defaultValue: "The same on every device", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.sync.devices.detail",
+          defaultValue: "Your tasks, lists, and habits stay in step on iPhone, iPad, and Mac.", table: "Localizable",
+          bundle: MobileL10n.bundle))
       featureRow(
         systemImage: "lock.icloud",
-        title: String(localized: "setup.sync.private.title", defaultValue: "Private to you", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.sync.private.detail", defaultValue: "Stored encrypted in your own iCloud account. Lorvex has no server of its own.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.sync.private.title", defaultValue: "Private to you", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.sync.private.detail",
+          defaultValue: "Stored encrypted in your own iCloud account. Lorvex has no server of its own.",
+          table: "Localizable", bundle: MobileL10n.bundle))
       featureRow(
         systemImage: "switch.2",
-        title: String(localized: "setup.sync.off.title", defaultValue: "Off whenever you like", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.sync.off.detail", defaultValue: "Turn syncing off anytime in Settings. Your data stays on this device.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.sync.off.title", defaultValue: "Off whenever you like", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.sync.off.detail",
+          defaultValue: "Turn syncing off anytime in Settings. Your data stays on this device.", table: "Localizable",
+          bundle: MobileL10n.bundle))
     }
     .setupFooter {
       actionStack {
-        primaryButton(String(localized: "setup.sync.turn_on", defaultValue: "Turn On iCloud Sync", table: "Localizable", bundle: MobileL10n.bundle)) {
+        primaryButton(
+          String(
+            localized: "setup.sync.turn_on", defaultValue: "Turn On iCloud Sync", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        ) {
           turnOnCloudSync()
           finish()
         }
@@ -170,20 +201,38 @@ public struct MobileSetupWizard: View {
     setupPage(
       systemImage: "bell.badge",
       iconTint: .accentColor,
-      title: Text(String(localized: "setup.notifications.title", defaultValue: "Get Task Reminders", table: "Localizable", bundle: MobileL10n.bundle))
+      title: Text(
+        String(
+          localized: "setup.notifications.title", defaultValue: "Get Task Reminders", table: "Localizable",
+          bundle: MobileL10n.bundle))
     ) {
       featureRow(
         systemImage: "clock",
-        title: String(localized: "setup.notifications.due.title", defaultValue: "Reminders on time", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.notifications.due.detail", defaultValue: "Lorvex notifies you when a task’s reminder is due.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.notifications.due.title", defaultValue: "Reminders on time", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.notifications.due.detail",
+          defaultValue: "Lorvex notifies you when a task’s reminder is due.", table: "Localizable",
+          bundle: MobileL10n.bundle))
       featureRow(
         systemImage: "hand.tap",
-        title: String(localized: "setup.notifications.act.title", defaultValue: "Act from the notification", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.notifications.act.detail", defaultValue: "Complete the task, snooze it for an hour, or defer it to tomorrow right from the notification.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.notifications.act.title", defaultValue: "Act from the notification", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.notifications.act.detail",
+          defaultValue:
+            "Complete the task, snooze it for an hour, or defer it to tomorrow right from the notification.",
+          table: "Localizable", bundle: MobileL10n.bundle))
       featureRow(
         systemImage: "gearshape",
-        title: String(localized: "setup.notifications.change.title", defaultValue: "Yours to change", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.notifications.change.detail", defaultValue: "You can change this anytime in Settings.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.notifications.change.title", defaultValue: "Yours to change", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.notifications.change.detail", defaultValue: "You can change this anytime in Settings.",
+          table: "Localizable", bundle: MobileL10n.bundle))
       notificationsAnswer
         .frame(maxWidth: .infinity)
     }
@@ -198,14 +247,18 @@ public struct MobileSetupWizard: View {
     switch permissionsViewModel.notificationsStatus {
     case .authorized, .provisional:
       Label(
-        String(localized: "setup.notifications.on", defaultValue: "Notifications are on.", table: "Localizable", bundle: MobileL10n.bundle),
+        String(
+          localized: "setup.notifications.on", defaultValue: "Notifications are on.", table: "Localizable",
+          bundle: MobileL10n.bundle),
         systemImage: "checkmark.circle.fill"
       )
       .font(LorvexDesign.Typography.secondaryText.weight(.medium))
       .foregroundStyle(LorvexDesign.Palette.success)
     case .denied:
       Label(
-        String(localized: "setup.notifications.off", defaultValue: "Notifications are off for Lorvex.", table: "Localizable", bundle: MobileL10n.bundle),
+        String(
+          localized: "setup.notifications.off", defaultValue: "Notifications are off for Lorvex.", table: "Localizable",
+          bundle: MobileL10n.bundle),
         systemImage: "bell.slash"
       )
       .font(LorvexDesign.Typography.secondaryText.weight(.medium))
@@ -220,7 +273,11 @@ public struct MobileSetupWizard: View {
     switch permissionsViewModel.notificationsStatus {
     case .notDetermined, .unknown:
       actionStack {
-        primaryButton(String(localized: "setup.notifications.allow", defaultValue: "Allow Notifications", table: "Localizable", bundle: MobileL10n.bundle)) {
+        primaryButton(
+          String(
+            localized: "setup.notifications.allow", defaultValue: "Allow Notifications", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        ) {
           Task { await requestNotifications() }
         }
         .accessibilityIdentifier("setup.notifications.allow")
@@ -234,7 +291,11 @@ public struct MobileSetupWizard: View {
       actionStack {
         continueButton
       } secondary: {
-        secondaryButton(String(localized: "permissions.open_settings", defaultValue: "Open Settings", table: "Localizable", bundle: MobileL10n.bundle)) {
+        secondaryButton(
+          String(
+            localized: "permissions.open_settings", defaultValue: "Open Settings", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        ) {
           openURL(LorvexNotificationSettingsURL.settingsURL)
         }
       }
@@ -245,20 +306,37 @@ public struct MobileSetupWizard: View {
     setupPage(
       systemImage: "checkmark.seal.fill",
       iconTint: LorvexDesign.Palette.success,
-      title: Text(String(localized: "setup.done.title", defaultValue: "You’re ready.", table: "Localizable", bundle: MobileL10n.bundle))
+      title: Text(
+        String(
+          localized: "setup.done.title", defaultValue: "You’re ready.", table: "Localizable", bundle: MobileL10n.bundle)
+      )
     ) {
       featureRow(
         systemImage: "plus.circle",
-        title: String(localized: "setup.done.capture.title", defaultValue: "Capture it yourself", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.done.capture.detail", defaultValue: "Tap ＋ on any tab to add a task.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.done.capture.title", defaultValue: "Capture it yourself", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.done.capture.detail", defaultValue: "Tap ＋ on any tab to add a task.", table: "Localizable",
+          bundle: MobileL10n.bundle))
       featureRow(
         systemImage: "sparkles",
-        title: String(localized: "setup.done.assistant.title", defaultValue: "Or let your assistant add it", table: "Localizable", bundle: MobileL10n.bundle),
-        detail: String(localized: "setup.done.assistant.detail", defaultValue: "Connect Claude or another assistant in Lorvex’s settings on your Mac, and it adds tasks and plans your day with you.", table: "Localizable", bundle: MobileL10n.bundle))
+        title: String(
+          localized: "setup.done.assistant.title", defaultValue: "Or let your assistant add it", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        detail: String(
+          localized: "setup.done.assistant.detail",
+          defaultValue:
+            "Connect Claude or another assistant in Lorvex’s settings on your Mac, and it adds tasks and plans your day with you.",
+          table: "Localizable", bundle: MobileL10n.bundle))
     }
     .setupFooter {
       actionStack {
-        primaryButton(String(localized: "setup.get_started", defaultValue: "Get Started", table: "Localizable", bundle: MobileL10n.bundle)) {
+        primaryButton(
+          String(
+            localized: "setup.get_started", defaultValue: "Get Started", table: "Localizable", bundle: MobileL10n.bundle
+          )
+        ) {
           preferences.complete()
           onComplete()
           dismiss()
@@ -407,7 +485,9 @@ public struct MobileSetupWizard: View {
   }
 
   private var continueButton: some View {
-    primaryButton(String(localized: "setup.continue", defaultValue: "Continue", table: "Localizable", bundle: MobileL10n.bundle), action: advance)
+    primaryButton(
+      String(localized: "setup.continue", defaultValue: "Continue", table: "Localizable", bundle: MobileL10n.bundle),
+      action: advance)
   }
 
   private var notNowLabel: String {

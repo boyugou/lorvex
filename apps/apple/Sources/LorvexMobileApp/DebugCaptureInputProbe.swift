@@ -87,8 +87,10 @@
       for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
         center.addObserver(self, selector: #selector(beganEditing), name: name, object: nil)
       }
-      center.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-      center.addObserver(self, selector: #selector(keyboardShown), name: UIResponder.keyboardDidShowNotification, object: nil)
+      center.addObserver(
+        self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
+      center.addObserver(
+        self, selector: #selector(keyboardShown), name: UIResponder.keyboardDidShowNotification, object: nil)
       defer { center.removeObserver(self) }
 
       let start = CACurrentMediaTime()
@@ -123,7 +125,8 @@
         "round=\(round)", "input_ms=\(milliseconds(acceptedAt))",
         "editing_ms=\(milliseconds(editingBeganAt))", "keyboard_will_show_ms=\(milliseconds(keyboardWillShowAt))",
         "keyboard_shown_ms=\(milliseconds(keyboardShownAt))",
-        "sheet_in_window_ms=\(milliseconds(sheetInWindowAt))", "presentation_end_ms=\(milliseconds(presentationEndedAt))",
+        "sheet_in_window_ms=\(milliseconds(sheetInWindowAt))",
+        "presentation_end_ms=\(milliseconds(presentationEndedAt))",
         opening,
       ].joined(separator: "|")
     }

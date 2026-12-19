@@ -36,7 +36,9 @@ struct MobileTodayScheduleList: View {
           }
           if drawsRows {
             if store.proposedDayTimes != nil {
-              Button { comparing.toggle() } label: {
+              Button {
+                comparing.toggle()
+              } label: {
                 HStack {
                   LorvexPageLabel(MobileTodayCalmCopy.currentScheduleTitle)
                   Spacer()
@@ -113,9 +115,12 @@ struct MobileTodayScheduleList: View {
     .onChange(of: store.proposedDayTimes?.date) { comparing = false }
     .sheet(isPresented: $planning) {
       if let proposal = store.proposedDayTimes, let tomorrow = proposal.tomorrowKey {
-        MobileReviewTomorrowPlan(store: store, dayKey: tomorrow, tasks: proposal.remainderRows,
-          suggestedIDs: proposal.suggestedMoveIDs) { chosen, committed in
-          await store.moveUnscheduledSuggestionToTomorrow(from: proposal,
+        MobileReviewTomorrowPlan(
+          store: store, dayKey: tomorrow, tasks: proposal.remainderRows,
+          suggestedIDs: proposal.suggestedMoveIDs
+        ) { chosen, committed in
+          await store.moveUnscheduledSuggestionToTomorrow(
+            from: proposal,
             selectedIDs: Set(chosen.map(\.id)), onCommitted: committed)
         }
       }
@@ -134,10 +139,12 @@ struct MobileTodayScheduleList: View {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           Image(systemName: "calendar.badge.clock")
             .accessibilityHidden(true)
-          Text(store.isSuggestingDayTimes
-            ? MobileTodayCalmCopy.suggestingTimes : MobileTodayCalmCopy.suggestTimes)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+          Text(
+            store.isSuggestingDayTimes
+              ? MobileTodayCalmCopy.suggestingTimes : MobileTodayCalmCopy.suggestTimes
+          )
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.tint)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -245,9 +252,10 @@ private struct MobileScheduleUndo: ViewModifier {
         if let offer = store.undoOffer, host.presents(offer) {
           MobileActionBanner(
             message: offer.message, buttonTitle: MobileUndoCopy.undo,
-            identifier: "today.schedule.undo", action: { Task { await store.performUndoOffer() } })
-            .padding(.horizontal, LorvexDesign.Spacing.m)
-            .padding(.vertical, LorvexDesign.Spacing.s)
+            identifier: "today.schedule.undo", action: { Task { await store.performUndoOffer() } }
+          )
+          .padding(.horizontal, LorvexDesign.Spacing.m)
+          .padding(.vertical, LorvexDesign.Spacing.s)
         }
       }
       .onAppear { undoHost.wrappedValue = host }
@@ -275,8 +283,10 @@ struct MobileTodayScheduleSheet: View {
           inspectedEvent = event
         }
       )
-      .mobileSheetTitle(store.proposedDayTimes == nil
-        ? MobileTodayCalmCopy.scheduleTitle : MobileTodayCalmCopy.suggestionTitle)
+      .mobileSheetTitle(
+        store.proposedDayTimes == nil
+          ? MobileTodayCalmCopy.scheduleTitle : MobileTodayCalmCopy.suggestionTitle
+      )
       .toolbar {
         if store.proposedDayTimes != nil {
           ToolbarItem(placement: .cancellationAction) {
@@ -298,10 +308,13 @@ struct MobileTodayScheduleSheet: View {
       }
     }
     .mobileEditorSheetPresentation(
-      opensFullHeight: store.proposedDayTimes != nil, expandsForNavigation: !path.isEmpty)
+      opensFullHeight: store.proposedDayTimes != nil, expandsForNavigation: !path.isEmpty
+    )
     .sheet(item: $inspectedEvent) { event in
-      MobileStoreCalendarEventSheet(event: event, store: store, isPresented: Binding(
-        get: { true }, set: { if !$0 { inspectedEvent = nil } }))
+      MobileStoreCalendarEventSheet(
+        event: event, store: store,
+        isPresented: Binding(
+          get: { true }, set: { if !$0 { inspectedEvent = nil } }))
     }
   }
 }
@@ -405,7 +418,8 @@ struct MobileTodaySuggestedTimesRows: View {
   }
 
   private func remainderRow(_ task: LorvexTask) -> some View {
-    let layout = dynamicTypeSize.isAccessibilitySize
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xxs))
       : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s))
     return layout {

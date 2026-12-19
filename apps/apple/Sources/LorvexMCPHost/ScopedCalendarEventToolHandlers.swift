@@ -61,7 +61,8 @@ extension ToolRegistry {
         } ?? .null,
         "noop": .bool(result.noop),
       ])
-      return successResult(text: "Edited calendar event '\(eventID)' (\(scope)).",
+      return successResult(
+        text: "Edited calendar event '\(eventID)' (\(scope)).",
         value: SecurityFencing.fenceValue(raw))
     } catch {
       return Self.errorResult(
@@ -96,7 +97,8 @@ extension ToolRegistry {
         "previous": result.event.map { CoreBridgeClient.calendarEventValue(from: $0) } ?? .null,
         "noop": .bool(result.noop),
       ])
-      return successResult(text: "Deleted calendar event '\(eventID)' (\(scope)).",
+      return successResult(
+        text: "Deleted calendar event '\(eventID)' (\(scope)).",
         value: SecurityFencing.fenceValue(raw))
     } catch {
       return Self.errorResult(

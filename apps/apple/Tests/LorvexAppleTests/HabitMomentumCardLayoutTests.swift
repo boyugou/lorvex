@@ -77,10 +77,11 @@ struct HabitMomentumCardLayoutTests {
       let background: Color = scheme == .light ? .white : .black
       for filled in [false, true] {
         let mark = HabitRhythmMark(
-          cell: .init(filled: filled, isCurrent: true), label: "W", identity: background)
-          .frame(width: 24)
-          .background(background)
-          .environment(\.colorScheme, scheme)
+          cell: .init(filled: filled, isCurrent: true), label: "W", identity: background
+        )
+        .frame(width: 24)
+        .background(background)
+        .environment(\.colorScheme, scheme)
         let renderer = ImageRenderer(content: mark)
         renderer.scale = 2
         let pixels = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
@@ -135,10 +136,11 @@ struct HabitMomentumCardLayoutTests {
       let board = try #require(HabitBoardLayout(width: width, habit: row.habit, day: "2026-12-16"))
       row.board = board
       #expect(board.historyWidth / CGFloat(board.columns.count) >= 24)
-      let renderer = ImageRenderer(content: VStack(spacing: 0) {
-        HabitBoardDates(board: board)
-        row
-      })
+      let renderer = ImageRenderer(
+        content: VStack(spacing: 0) {
+          HabitBoardDates(board: board)
+          row
+        })
       renderer.proposedSize = ProposedViewSize(width: width, height: nil)
       let image = try #require(renderer.nsImage)
       #expect(image.size.width == width)

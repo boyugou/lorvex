@@ -82,12 +82,13 @@ final class CalendarTimelineQueriesTests: XCTestCase {
   }
 
   private func pointEventItem(endTime: TimeOfDay?) -> CalendarTimelineItem {
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .canonical, editable: true, id: "evt-1", title: "Point event",
-      startDate: ymd("2026-04-26"), startTime: hm("09:00"), endDate: ymd("2026-04-26"),
-      endTime: endTime, allDay: false, location: nil, color: nil, eventType: "appointment",
-      personName: nil, timezone: nil, providerKind: nil, providerScope: nil,
-      isRecurring: false, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .canonical, editable: true, id: "evt-1", title: "Point event",
+        startDate: ymd("2026-04-26"), startTime: hm("09:00"), endDate: ymd("2026-04-26"),
+        endTime: endTime, allDay: false, location: nil, color: nil, eventType: "appointment",
+        personName: nil, timezone: nil, providerKind: nil, providerScope: nil,
+        isRecurring: false, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
     else { fatalError("fixture") }
     return item
   }
@@ -101,12 +102,13 @@ final class CalendarTimelineQueriesTests: XCTestCase {
 
   func testBlockingRangeKeepsEventWithExplicitEndTime() throws {
     let queryDate = try CalendarRecurrence.parseYmd("2026-04-26")
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .canonical, editable: true, id: "evt-2", title: "Real meeting",
-      startDate: ymd("2026-04-26"), startTime: hm("10:00"), endDate: ymd("2026-04-26"),
-      endTime: hm("11:30"), allDay: false, location: nil, color: nil, eventType: "appointment",
-      personName: nil, timezone: nil, providerKind: nil, providerScope: nil,
-      isRecurring: false, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .canonical, editable: true, id: "evt-2", title: "Real meeting",
+        startDate: ymd("2026-04-26"), startTime: hm("10:00"), endDate: ymd("2026-04-26"),
+        endTime: hm("11:30"), allDay: false, location: nil, color: nil, eventType: "appointment",
+        personName: nil, timezone: nil, providerKind: nil, providerScope: nil,
+        isRecurring: false, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
     else { return XCTFail("fixture") }
     let range = CalendarTimelineQueries.timelineItemToBlockingRange(item, queryDate, [])
     XCTAssertEqual(range?.startMinutes, 600)
@@ -326,7 +328,8 @@ final class CalendarTimelineQueriesTests: XCTestCase {
       XCTAssertFalse(exported.contains { [staleId, orphanId, outsideGridId].contains($0.id) })
       XCTAssertEqual(
         try CalendarTimelineQueries.listCalendarEventRowsForNativeExport(
-          db, limit: 2, offset: 1).map(\.id),
+          db, limit: 2, offset: 1
+        ).map(\.id),
         Array(exported.dropFirst().prefix(2)).map(\.id))
     }
   }
@@ -552,7 +555,8 @@ final class CalendarTimelineQueriesTests: XCTestCase {
         ).isEmpty)
       XCTAssertFalse(
         try CalendarTimelineQueries.listCalendarEventRowsForNativeExport(
-          db, limit: 100, offset: 0).contains { $0.id == deletedTailId })
+          db, limit: 100, offset: 0
+        ).contains { $0.id == deletedTailId })
       XCTAssertFalse(
         try CalendarTimelineQueries.listCalendarEvents(
           db, from: "2026-08-20", to: "2026-08-21", limit: 100, offset: 0
@@ -671,12 +675,13 @@ final class CalendarTimelineQueriesTests: XCTestCase {
   /// 9999-12-30 recurs daily: the 9999-12-31 occurrence's end date is
   /// 10000-01-01, which previously crashed `expandRowForRange`.
   func testFarFutureRecurrenceStopsAtParseBoundaryWithoutCrashing() throws {
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .canonical, editable: true, id: "evt-far-future", title: "End of days",
-      startDate: ymd("9999-12-30"), startTime: nil, endDate: ymd("9999-12-31"),
-      endTime: nil, allDay: true, location: nil, color: nil, eventType: "event",
-      personName: nil, timezone: "UTC", providerKind: nil, providerScope: nil,
-      isRecurring: true, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .canonical, editable: true, id: "evt-far-future", title: "End of days",
+        startDate: ymd("9999-12-30"), startTime: nil, endDate: ymd("9999-12-31"),
+        endTime: nil, allDay: true, location: nil, color: nil, eventType: "event",
+        personName: nil, timezone: "UTC", providerKind: nil, providerScope: nil,
+        isRecurring: true, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
     else { return XCTFail("fixture") }
 
     let row = CalendarTimeline.RawCalendarRow(
@@ -822,12 +827,13 @@ final class CalendarTimelineQueriesTests: XCTestCase {
   /// `{"FREQ":"DAILY","COUNT":3}` from Jan 1, queried Jan 1..Jan 10, must yield
   /// Jan 1/2/3 — not a phantom Jan 4 (the COUNT+1)th step.
   func testTimedCountBoundedSeriesDoesNotRenderPhantomOccurrence() throws {
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .canonical, editable: true, id: "evt-count-3", title: "Standup",
-      startDate: ymd("2026-01-01"), startTime: hm("09:00"), endDate: ymd("2026-01-01"),
-      endTime: nil, allDay: false, location: nil, color: nil, eventType: "event",
-      personName: nil, timezone: "America/New_York", providerKind: nil, providerScope: nil,
-      isRecurring: true, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .canonical, editable: true, id: "evt-count-3", title: "Standup",
+        startDate: ymd("2026-01-01"), startTime: hm("09:00"), endDate: ymd("2026-01-01"),
+        endTime: nil, allDay: false, location: nil, color: nil, eventType: "event",
+        personName: nil, timezone: "America/New_York", providerKind: nil, providerScope: nil,
+        isRecurring: true, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
     else { return XCTFail("fixture") }
 
     let row = CalendarTimeline.RawCalendarRow(
@@ -852,12 +858,13 @@ final class CalendarTimelineQueriesTests: XCTestCase {
   /// Mar 8; queried across the whole month it must yield Mar 7/8/9 — not a
   /// phantom Mar 10 (the COUNT+1)th step.
   func testTimedCountBoundedSeriesClampsAcrossDstBoundary() throws {
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .canonical, editable: true, id: "evt-count-dst", title: "Standup",
-      startDate: ymd("2026-03-07"), startTime: hm("09:00"), endDate: ymd("2026-03-07"),
-      endTime: nil, allDay: false, location: nil, color: nil, eventType: "event",
-      personName: nil, timezone: "America/New_York", providerKind: nil, providerScope: nil,
-      isRecurring: true, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .canonical, editable: true, id: "evt-count-dst", title: "Standup",
+        startDate: ymd("2026-03-07"), startTime: hm("09:00"), endDate: ymd("2026-03-07"),
+        endTime: nil, allDay: false, location: nil, color: nil, eventType: "event",
+        personName: nil, timezone: "America/New_York", providerKind: nil, providerScope: nil,
+        isRecurring: true, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
     else { return XCTFail("fixture") }
 
     let row = CalendarTimeline.RawCalendarRow(

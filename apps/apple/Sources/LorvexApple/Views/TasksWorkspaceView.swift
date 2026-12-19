@@ -48,7 +48,8 @@ struct TasksView: View {
       claimFocus: store.claimQuickAddFocus,
       openTask: store.inspectRelatedTask, store: store
     ) { line in
-      await store.createInlineTask(line.text, destination: destination, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
+      await store.createInlineTask(
+        line.text, destination: destination, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
     }
   }
 
@@ -59,8 +60,9 @@ struct TasksView: View {
   }
 
   private var showsSuggestions: Bool {
-    suggestionSession.presented || (store.taskWorkspaceListScopeID == nil && !showsSearchResults
-      && (store.todayStorage.hasSuggestions || !suggestionSession.added.isEmpty))
+    suggestionSession.presented
+      || (store.taskWorkspaceListScopeID == nil && !showsSearchResults
+        && (store.todayStorage.hasSuggestions || !suggestionSession.added.isEmpty))
   }
 
   var body: some View {
@@ -118,7 +120,9 @@ struct TasksView: View {
             if usesReviewQueuePreview {
               TaskFoldSection(
                 isExpanded: $showOpenBacklog,
-                title: String(localized: "tasks.section.backlog", defaultValue: "Backlog", table: "Localizable", bundle: LorvexL10n.bundle),
+                title: String(
+                  localized: "tasks.section.backlog", defaultValue: "Backlog", table: "Localizable",
+                  bundle: LorvexL10n.bundle),
                 tasks: visibleOpenBacklogTasks,
                 pagedSections: [.open],
                 store: store,
@@ -126,14 +130,18 @@ struct TasksView: View {
             }
             TaskFoldSection(
               isExpanded: laterExpansion,
-              title: String(localized: "tasks.section.later", defaultValue: "Later", table: "Localizable", bundle: LorvexL10n.bundle),
+              title: String(
+                localized: "tasks.section.later", defaultValue: "Later", table: "Localizable", bundle: LorvexL10n.bundle
+              ),
               tasks: visibleLaterTasks,
               pagedSections: [.deferred, .scheduled, .someday],
               store: store,
               accessibilityIdentifier: "tasks.later.disclosure")
             TaskFoldSection(
               isExpanded: historyExpansion,
-              title: String(localized: "tasks.section.history", defaultValue: "History", table: "Localizable", bundle: LorvexL10n.bundle),
+              title: String(
+                localized: "tasks.section.history", defaultValue: "History", table: "Localizable",
+                bundle: LorvexL10n.bundle),
               tasks: visibleHistoryTaskPool,
               pagedSections: [.completed, .cancelled],
               store: store,
@@ -155,10 +163,16 @@ struct TasksView: View {
             WorkspaceInvitation(
               minutes: store.nowMinutesInProductDay ?? 720,
               context: store.taskWorkspaceListScopeID == nil
-                ? String(localized: "tasks.empty.no_tasks_title", defaultValue: "No Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
-                : String(localized: "tasks.empty.list_title", defaultValue: "No Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle),
+                ? String(
+                  localized: "tasks.empty.no_tasks_title", defaultValue: "No Tasks", table: "Localizable",
+                  bundle: LorvexL10n.bundle)
+                : String(
+                  localized: "tasks.empty.list_title", defaultValue: "No Tasks in This List", table: "Localizable",
+                  bundle: LorvexL10n.bundle),
               line: exampleLine,
-              actionTitle: String(localized: "tasks.empty.try_example", defaultValue: "Try This Example", table: "Localizable", bundle: LorvexL10n.bundle),
+              actionTitle: String(
+                localized: "tasks.empty.try_example", defaultValue: "Try This Example", table: "Localizable",
+                bundle: LorvexL10n.bundle),
               symbol: "pencil", identifier: "tasks.empty.tryExample"
             ) { tryExample(in: destination) }
           }
@@ -198,7 +212,8 @@ struct TasksView: View {
         }
         TasksReviewOptionsMenu(
           isTableMode: $isTableMode,
-          listOrder: store.taskWorkspaceListScopeID != nil && !store.hasActiveSearch ? $store.taskWorkspaceListOrder : nil,
+          listOrder: store.taskWorkspaceListScopeID != nil && !store.hasActiveSearch
+            ? $store.taskWorkspaceListOrder : nil,
           priorityFilter: $store.taskWorkspacePriorityFilter,
           sortOrder: $tableSortOrder, listNames: store.taskListNamesByID,
           isListScoped: store.taskWorkspaceListScopeID != nil)

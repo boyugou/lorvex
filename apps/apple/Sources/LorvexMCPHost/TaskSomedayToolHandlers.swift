@@ -7,7 +7,8 @@ extension ToolRegistry {
   /// fencing posture of the sibling lifecycle write tools.
   func setTaskSomedayResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let id: String
-    switch requiredTrimmedString("id", from: arguments, message: "A task id is required.", toolName: "set_task_someday") {
+    switch requiredTrimmedString("id", from: arguments, message: "A task id is required.", toolName: "set_task_someday")
+    {
     case .value(let value): id = value
     case .error(let result): return result
     }

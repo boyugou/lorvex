@@ -72,7 +72,8 @@ struct MobileTodayScheduleTimelineSection: View {
         } label: {
           Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
             .foregroundStyle(
-              isDone ? AnyShapeStyle(LorvexDesign.Palette.done) : AnyShapeStyle(.secondary))
+              isDone ? AnyShapeStyle(LorvexDesign.Palette.done) : AnyShapeStyle(.secondary)
+            )
             .padding(Self.completionTapOutset)
             .contentShape(Rectangle())
         }
@@ -87,7 +88,8 @@ struct MobileTodayScheduleTimelineSection: View {
       // the circle, the tint, and a quiet title show; the default action
       // opens the task; the circle's completion is a named action.
       .accessibilityValue(
-        Self.accessibilityState(isDone: isDone, isCurrent: isCurrent, isBlocked: isBlocked))
+        Self.accessibilityState(isDone: isDone, isCurrent: isCurrent, isBlocked: isBlocked)
+      )
       .accessibilityAddTraits(.isButton)
       .accessibilityAction { openTask(task) }
       .accessibilityAction(named: Text(MobileTaskActionCopy.completionToggle(isDone: isDone))) {

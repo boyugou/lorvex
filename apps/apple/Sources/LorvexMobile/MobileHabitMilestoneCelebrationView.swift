@@ -39,9 +39,13 @@ struct MobileHabitMilestoneCelebrationCard: View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       badge
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(String(localized: "habits.milestone.celebration.title", defaultValue: "Milestone reached!", table: "Localizable", bundle: MobileL10n.bundle))
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .foregroundStyle(.primary)
+        Text(
+          String(
+            localized: "habits.milestone.celebration.title", defaultValue: "Milestone reached!", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .foregroundStyle(.primary)
         Text(subtitle)
           .font(LorvexDesign.Typography.secondaryText)
           .foregroundStyle(.secondary)
@@ -97,7 +101,8 @@ private struct MobileHabitMilestoneCelebrationOverlay: ViewModifier {
               reduceMotion
                 ? .opacity
                 : .scale(scale: 0.85).combined(with: .opacity)
-                  .combined(with: .move(edge: .top)))
+                  .combined(with: .move(edge: .top))
+            )
             .onTapGesture(perform: dismiss)
             .task(id: celebration.id) {
               // Only auto-dismiss on a genuine timeout. `try?` would swallow a

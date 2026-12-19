@@ -22,7 +22,10 @@ private struct TaskDetailRecurrencePanel: View {
           Text(frequency.localizedDisplayName).tag(frequency)
         }
       } label: {
-        Text(String(localized: "task_detail.recurrence.frequency", defaultValue: "Frequency", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          String(
+            localized: "task_detail.recurrence.frequency", defaultValue: "Frequency", table: "Localizable",
+            bundle: LorvexL10n.bundle))
       }
       .labelsHidden()
       .fixedSize()
@@ -53,7 +56,10 @@ private struct TaskDetailRecurrencePanel: View {
             Text(anchor.localizedDisplayName).tag(anchor)
           }
         } label: {
-          Text(String(localized: "task_detail.recurrence.mode", defaultValue: "Repeats", table: "Localizable", bundle: LorvexL10n.bundle))
+          Text(
+            String(
+              localized: "task_detail.recurrence.mode", defaultValue: "Repeats", table: "Localizable",
+              bundle: LorvexL10n.bundle))
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -96,9 +102,10 @@ private struct TaskDetailRecurrencePanel: View {
         return Set(shown.compactMap { TaskRecurrenceWeekday.allCases.firstIndex(of: $0) })
       },
       set: { indices in
-        store.taskDetailRecurrenceDraft.weeklyDays = Set(indices.compactMap { index in
-          TaskRecurrenceWeekday.allCases.indices.contains(index) ? TaskRecurrenceWeekday.allCases[index] : nil
-        })
+        store.taskDetailRecurrenceDraft.weeklyDays = Set(
+          indices.compactMap { index in
+            TaskRecurrenceWeekday.allCases.indices.contains(index) ? TaskRecurrenceWeekday.allCases[index] : nil
+          })
       }
     )
   }

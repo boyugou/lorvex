@@ -296,7 +296,11 @@ actor FakeEventKitAccess: EventKitAccessing {
     writeRecurrences.append(recurrence)
     writeNotesPatches.append(notesPatch)
     writeTargets.append(target)
-    let key = existingKey ?? { nextKey += 1; return "ek-key-\(nextKey)" }()
+    let key =
+      existingKey
+      ?? {
+        nextKey += 1; return "ek-key-\(nextKey)"
+      }()
     return EventKitWriteResult(providerEventKey: key)
   }
 

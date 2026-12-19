@@ -95,7 +95,8 @@ func widgetStaleStateDoesNotUseOverlayBadge() throws {
     .deletingLastPathComponent()
     .deletingLastPathComponent()
     .deletingLastPathComponent()
-  let sourceRoot = root
+  let sourceRoot =
+    root
     .appendingPathComponent("Sources")
     .appendingPathComponent("LorvexWidgetExtension")
   let swiftFiles = try FileManager.default.contentsOfDirectory(
@@ -226,8 +227,9 @@ func widgetProvidersSelectGalleryPreviewWithoutReadingAppGroupState() throws {
   #expect(raw.snapshot?.habits.count == 4)
 
   // The non-preview path still reports missing App Group state honestly.
-  #expect(LorvexSnapshotTimelineProvider(configuration: configuration)
-    .makeSnapshotEntry(isPreview: false).snapshot == nil)
+  #expect(
+    LorvexSnapshotTimelineProvider(configuration: configuration)
+      .makeSnapshotEntry(isPreview: false).snapshot == nil)
 }
 
 @Test
@@ -450,7 +452,8 @@ private func widgetExtensionSourceFile(_ filename: String) throws -> String {
     .deletingLastPathComponent()
     .deletingLastPathComponent()
     .deletingLastPathComponent()
-  let url = root
+  let url =
+    root
     .appendingPathComponent("Sources")
     .appendingPathComponent("LorvexWidgetExtension")
     .appendingPathComponent(filename)

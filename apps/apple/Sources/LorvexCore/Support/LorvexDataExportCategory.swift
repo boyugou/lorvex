@@ -26,25 +26,40 @@ public enum LorvexDataExportCategory: String, CaseIterable, Identifiable, Sendab
   public var localizedDisplayName: String {
     switch self {
     case .tasks:
-      String(localized: "data_export.category.tasks", defaultValue: "Tasks", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.tasks", defaultValue: "Tasks", table: "Localizable", bundle: CoreL10n.bundle)
     case .lists:
-      String(localized: "data_export.category.lists", defaultValue: "Lists", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.lists", defaultValue: "Lists", table: "Localizable", bundle: CoreL10n.bundle)
     case .tags:
-      String(localized: "data_export.category.tags", defaultValue: "Tags", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.tags", defaultValue: "Tags", table: "Localizable", bundle: CoreL10n.bundle)
     case .habits:
-      String(localized: "data_export.category.habits", defaultValue: "Habits", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.habits", defaultValue: "Habits", table: "Localizable", bundle: CoreL10n.bundle)
     case .calendarEvents:
-      String(localized: "data_export.category.calendar_events", defaultValue: "Calendar Events", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.calendar_events", defaultValue: "Calendar Events", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .dailyReviews:
-      String(localized: "data_export.category.daily_reviews", defaultValue: "Daily Reviews", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.daily_reviews", defaultValue: "Daily Reviews", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .dailyBriefings:
-      String(localized: "data_export.category.daily_briefings", defaultValue: "Daily Briefings", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.daily_briefings", defaultValue: "Daily Briefings", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .taskCalendarEventLinks:
-      String(localized: "data_export.category.task_calendar_event_links", defaultValue: "Task–Event Links", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.task_calendar_event_links", defaultValue: "Task–Event Links",
+        table: "Localizable", bundle: CoreL10n.bundle)
     case .memory:
-      String(localized: "data_export.category.memory", defaultValue: "Memory", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.memory", defaultValue: "Memory", table: "Localizable", bundle: CoreL10n.bundle)
     case .preferences:
-      String(localized: "data_export.category.preferences", defaultValue: "Preferences", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_export.category.preferences", defaultValue: "Preferences", table: "Localizable",
+        bundle: CoreL10n.bundle)
     }
   }
 }
@@ -71,13 +86,21 @@ extension LorvexDataExportCategory {
     public var localizedName: String {
       switch self {
       case .planning:
-        String(localized: "data_export.group.planning", defaultValue: "Planning", table: "Localizable", bundle: CoreL10n.bundle)
+        String(
+          localized: "data_export.group.planning", defaultValue: "Planning", table: "Localizable",
+          bundle: CoreL10n.bundle)
       case .calendar:
-        String(localized: "data_export.group.calendar", defaultValue: "Calendar", table: "Localizable", bundle: CoreL10n.bundle)
+        String(
+          localized: "data_export.group.calendar", defaultValue: "Calendar", table: "Localizable",
+          bundle: CoreL10n.bundle)
       case .reflection:
-        String(localized: "data_export.group.reflection", defaultValue: "Reviews & Assistant", table: "Localizable", bundle: CoreL10n.bundle)
+        String(
+          localized: "data_export.group.reflection", defaultValue: "Reviews & Assistant", table: "Localizable",
+          bundle: CoreL10n.bundle)
       case .settings:
-        String(localized: "data_export.group.settings", defaultValue: "Settings", table: "Localizable", bundle: CoreL10n.bundle)
+        String(
+          localized: "data_export.group.settings", defaultValue: "Settings", table: "Localizable",
+          bundle: CoreL10n.bundle)
       }
     }
   }

@@ -5,7 +5,8 @@ extension AppStore {
   /// Keep a single request for the surface the dispatcher navigated to.
   /// A delayed mount or a later return to this page must not replay it.
   func requestQuickAddFocus() {
-    pendingQuickAddFocus = selection == .today
+    pendingQuickAddFocus =
+      selection == .today
       ? .today : taskWorkspaceListScopeID.map(InlineCaptureDestination.list) ?? .inbox
     quickAddFocusToken &+= 1
   }
@@ -135,7 +136,9 @@ extension AppStore {
     guard let trimmed = text.trimmedNilIfEmpty else { return false }
     let draft = inlineDraft(for: destination)
     let id = draft.beginCapture()
-    switch await commitSerialized(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle, corrections: corrections) {
+    switch await commitSerialized(
+      trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle, corrections: corrections)
+    {
     case .failure(let error):
       await presentUserFacingError(error)
       return false
@@ -166,7 +169,8 @@ extension AppStore {
     let previous = inlineCaptureCommitTail
     let commit = Task { @MainActor in
       await previous?.value
-      return await self.commitInlineTask(trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle, corrections: corrections)
+      return await self.commitInlineTask(
+        trimmed, destination: destination, keepOriginalTitle: keepOriginalTitle, corrections: corrections)
     }
     inlineCaptureCommitTail = Task { @MainActor in _ = await commit.value }
     return await commit.value
@@ -210,7 +214,8 @@ extension AppStore {
   }
 
   func addTaskForToday(_ title: String) async throws {
-    _ = try await createPlannedTask(TaskCreateDraft(title: title, plannedDate: try storageDate(daysFromLogicalToday: 0)))
+    _ = try await createPlannedTask(
+      TaskCreateDraft(title: title, plannedDate: try storageDate(daysFromLogicalToday: 0)))
   }
 
   func createPlannedTask(_ draft: TaskCreateDraft) async throws -> LorvexTask {

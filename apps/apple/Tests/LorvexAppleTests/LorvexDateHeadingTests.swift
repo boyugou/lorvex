@@ -140,7 +140,10 @@ struct LorvexDateHeadingTests {
     let sites: [(path: String, needle: String)] = [
       ("Sources/LorvexMobile/MobileTodayCalmCopy.swift", "lorvexDayLine(logicalDay: logicalDay, position: .leading)"),
       ("Sources/LorvexApple/Views/TodayCalmCopy.swift", "lorvexDayLine(logicalDay: logicalDay, position: .leading)"),
-      ("Sources/LorvexApple/Views/TodayCalmCopy.swift", "lorvexShortDayLine(logicalDay: logicalDay, position: .leading)"),
+      (
+        "Sources/LorvexApple/Views/TodayCalmCopy.swift",
+        "lorvexShortDayLine(logicalDay: logicalDay, position: .leading)"
+      ),
       ("Sources/LorvexApple/Views/MenuBarAgendaList.swift", "lorvexDayLine(logicalDay: key, position: .leading)"),
       ("Sources/LorvexApple/Views/TaskDetailMonthCalendar.swift", "capitalizationContext: .beginningOfSentence"),
       ("Sources/LorvexMobile/MobileTaskFieldEditor.swift", "capitalizationContext: .beginningOfSentence"),

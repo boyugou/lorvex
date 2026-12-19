@@ -79,19 +79,24 @@
         if tooLong || failed {
           Label(
             tooLong
-              ? String(localized: "error.reason.text_too_long",
-                       defaultValue: "This text is too long. Shorten it and try again.", bundle: CoreL10n.bundle)
-              : String(localized: "handoff.failed",
-                       defaultValue: "Couldn’t hand over this task. Reopen it to check for changes.",
-                       bundle: CoreL10n.bundle),
+              ? String(
+                localized: "error.reason.text_too_long",
+                defaultValue: "This text is too long. Shorten it and try again.", bundle: CoreL10n.bundle)
+              : String(
+                localized: "handoff.failed",
+                defaultValue: "Couldn’t hand over this task. Reopen it to check for changes.",
+                bundle: CoreL10n.bundle),
             systemImage: "exclamationmark.circle"
           ).font(LorvexDesign.Typography.secondaryText)
         }
-        Text(String(localized: "handoff.delivery",
-          defaultValue: "Your assistant can see this task the next time it checks Lorvex.", bundle: CoreL10n.bundle))
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
+        Text(
+          String(
+            localized: "handoff.delivery",
+            defaultValue: "Your assistant can see this task the next time it checks Lorvex.", bundle: CoreL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }

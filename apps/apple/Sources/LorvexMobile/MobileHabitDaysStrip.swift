@@ -36,10 +36,13 @@ struct MobileHabitDaysStrip: View {
     } label: {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "calendar")
-        Text(selected.isToday
-          ? String(localized: "habits.detail.today", defaultValue: "Today", table: "Localizable", bundle: MobileL10n.bundle)
-          : LorvexDateFormatters.string(selected.date, template: "EEEMMMd", timeZone: .gmt))
-          .fixedSize(horizontal: false, vertical: true)
+        Text(
+          selected.isToday
+            ? String(
+              localized: "habits.detail.today", defaultValue: "Today", table: "Localizable", bundle: MobileL10n.bundle)
+            : LorvexDateFormatters.string(selected.date, template: "EEEMMMd", timeZone: .gmt)
+        )
+        .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 0)
         Image(systemName: "chevron.up.chevron.down").imageScale(.small)
       }
@@ -111,7 +114,8 @@ extension MobileHabitDay {
 
   var reading: String {
     if skipped {
-      return String(localized: "habits.detail.heatmap.legend.skipped", defaultValue: "Skipped",
+      return String(
+        localized: "habits.detail.heatmap.legend.skipped", defaultValue: "Skipped",
         table: "Localizable", bundle: MobileL10n.bundle)
     }
     return "\(count.formatted()) / \(target.formatted())"

@@ -114,7 +114,8 @@ struct CalendarWorkspaceView: View {
     ZStack(alignment: .topLeading) {
       if showsPlanRail {
         // Keep the rail mounted while inspecting an event to preserve search and scroll.
-        CalendarPlanRail(store: store, openTask: { store.selectTaskFromList($0.id) }, isVisible: railVisible, belowGrid: planBelow)
+        CalendarPlanRail(
+          store: store, openTask: { store.selectTaskFromList($0.id) }, isVisible: railVisible, belowGrid: planBelow)
       }
       if let event {
         CalendarEventInspector(

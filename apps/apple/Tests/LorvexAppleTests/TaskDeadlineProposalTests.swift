@@ -114,8 +114,9 @@ struct TaskDeadlineProposalTests {
 
   @Test func neverReanchorARecurringTaskOrReviveADismissal() async throws {
     let app = try SwiftLorvexCoreService.inMemory()
-    let series = try await app.createTask(TaskCreateDraft(
-      title: "Check supplies", dueDate: try date("2038-01-06"), recurrence: .init(freq: .weekly, byDay: ["WE"])))
+    let series = try await app.createTask(
+      TaskCreateDraft(
+        title: "Check supplies", dueDate: try date("2038-01-06"), recurrence: .init(freq: .weekly, byDay: ["WE"])))
     let skipped = try await app.proposeDeadlineForMcp(
       taskID: series.id, expected: "2038-01-06", proposed: "2038-01-07", reason: "New hours", reference: "series")
     #expect(skipped == nil)

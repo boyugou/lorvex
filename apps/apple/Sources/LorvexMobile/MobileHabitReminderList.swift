@@ -33,9 +33,13 @@ struct MobileHabitReminderList: View {
     if !policies.isEmpty || isInteractive {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         if !policies.isEmpty {
-          Label(String(localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "bell")
-            .font(LorvexDesign.Typography.sectionHeader)
-            .accessibilityAddTraits(.isHeader)
+          Label(
+            String(
+              localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable",
+              bundle: MobileL10n.bundle), systemImage: "bell"
+          )
+          .font(LorvexDesign.Typography.sectionHeader)
+          .accessibilityAddTraits(.isHeader)
         }
 
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
@@ -51,19 +55,26 @@ struct MobileHabitReminderList: View {
               // target to 44pt, and the negative padding outside the button
               // gives the card that height back.
               Label(
-                String(localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable", bundle: MobileL10n.bundle),
-                systemImage: policies.isEmpty ? "bell.badge" : "plus.circle.fill")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, Self.addTapPadding)
-                .contentShape(Rectangle())
+                String(
+                  localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable",
+                  bundle: MobileL10n.bundle),
+                systemImage: policies.isEmpty ? "bell.badge" : "plus.circle.fill"
+              )
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(.vertical, Self.addTapPadding)
+              .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .padding(.vertical, -Self.addTapPadding)
             .tint(LorvexDesign.Palette.accent.mix(with: .primary, by: 0.32))
             .disabled(isMutating)
-            .accessibilityValue(policies.isEmpty
-              ? String(localized: "habits.reminders.empty", defaultValue: "No reminders yet.", table: "Localizable", bundle: MobileL10n.bundle)
-              : "")
+            .accessibilityValue(
+              policies.isEmpty
+                ? String(
+                  localized: "habits.reminders.empty", defaultValue: "No reminders yet.", table: "Localizable",
+                  bundle: MobileL10n.bundle)
+                : ""
+            )
             .accessibilityIdentifier("mobileHabits.detail.reminders.add")
           }
         }
@@ -132,21 +143,29 @@ struct MobileHabitReminderList: View {
         timeSheet = MobileHabitReminderTimeContext(policy: policy, time: policy.reminderTime)
       } label: {
         Label(
-          String(localized: "habits.reminders.change_time", defaultValue: "Change Time", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "clock")
+          String(
+            localized: "habits.reminders.change_time", defaultValue: "Change Time", table: "Localizable",
+            bundle: MobileL10n.bundle), systemImage: "clock")
       }
       Button {
         Task { await toggleReminder?(policy) }
       } label: {
         Label(
           policy.enabled
-            ? String(localized: "habits.reminders.disable", defaultValue: "Disable", table: "Localizable", bundle: MobileL10n.bundle)
-            : String(localized: "habits.reminders.enable", defaultValue: "Enable", table: "Localizable", bundle: MobileL10n.bundle),
+            ? String(
+              localized: "habits.reminders.disable", defaultValue: "Disable", table: "Localizable",
+              bundle: MobileL10n.bundle)
+            : String(
+              localized: "habits.reminders.enable", defaultValue: "Enable", table: "Localizable",
+              bundle: MobileL10n.bundle),
           systemImage: policy.enabled ? "bell.slash" : "bell")
       }
       Button(role: .destructive) {
         Task { await removeReminder?(policy) }
       } label: {
-        Label(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "trash")
+        Label(
+          String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "trash")
       }
     } label: {
       // A plain color, not the hierarchical `.secondary` style: a menu's label
@@ -156,7 +175,10 @@ struct MobileHabitReminderList: View {
         .foregroundStyle(Color.secondary)
         .padding(Self.menuTapOutset)
         .contentShape(Rectangle())
-        .accessibilityLabel(String(localized: "habits.reminders.options", defaultValue: "Reminder options", table: "Localizable", bundle: MobileL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "habits.reminders.options", defaultValue: "Reminder options", table: "Localizable",
+            bundle: MobileL10n.bundle))
     }
     .padding(-Self.menuTapOutset)
     .disabled(isMutating)
@@ -195,7 +217,8 @@ struct MobileHabitReminderTimeSheet: View {
       Form {
         // native-picker-editor: this sheet edits just the reminder time.
         DatePicker(
-          String(localized: "habits.reminders.time", defaultValue: "Time", table: "Localizable", bundle: MobileL10n.bundle),
+          String(
+            localized: "habits.reminders.time", defaultValue: "Time", table: "Localizable", bundle: MobileL10n.bundle),
           selection: $date,
           displayedComponents: .hourAndMinute
         )
@@ -207,12 +230,18 @@ struct MobileHabitReminderTimeSheet: View {
       }
       .mobileSheetTitle(
         isNew
-          ? String(localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable", bundle: MobileL10n.bundle)
-          : String(localized: "habits.reminders.change_time", defaultValue: "Change Time", table: "Localizable", bundle: MobileL10n.bundle)
+          ? String(
+            localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable",
+            bundle: MobileL10n.bundle)
+          : String(
+            localized: "habits.reminders.change_time", defaultValue: "Change Time", table: "Localizable",
+            bundle: MobileL10n.bundle)
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)) { dismiss() }
+          Button(
+            String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)
+          ) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
           Button {
@@ -226,7 +255,8 @@ struct MobileHabitReminderTimeSheet: View {
             if isSaving {
               ProgressView().tint(.white)
             } else {
-              Text(String(localized: "common.save", defaultValue: "Save", table: "Localizable", bundle: MobileL10n.bundle))
+              Text(
+                String(localized: "common.save", defaultValue: "Save", table: "Localizable", bundle: MobileL10n.bundle))
             }
           }
           .mobileProminentToolbarButtonStyle()

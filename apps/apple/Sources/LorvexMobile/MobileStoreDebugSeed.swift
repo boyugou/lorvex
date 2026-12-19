@@ -614,12 +614,15 @@
         case "eventdetail":
           let variant = url.pathComponents.last
           let advanced = variant == "advanced" || variant == "advanced-edit"
-          let recurrenceExample = advanced || variant == "timezone" || variant == "timezone-edit"
+          let recurrenceExample =
+            advanced || variant == "timezone" || variant == "timezone-edit"
             ? MobileCalendarDebugState.recurrenceZoneExample(
               editable: variant == "timezone-edit" || variant == "advanced-edit", advanced: advanced) : nil
-          let clockExample = variant == "fold" || variant == "fold-edit"
+          let clockExample =
+            variant == "fold" || variant == "fold-edit"
             ? MobileCalendarDebugState.clockFoldExample(editable: variant == "fold-edit") : recurrenceExample
-          let zoneExample = variant == "optional-end-edit" || variant == "with-end-edit"
+          let zoneExample =
+            variant == "optional-end-edit" || variant == "with-end-edit"
             ? MobileCalendarDebugState.optionalEndExample(hasEndTime: variant == "with-end-edit") : clockExample
           if let zoneExample, zoneExample.editable { prepareCalendarDraft(for: zoneExample) }
           let combined = variant == "combined" ? MobileCalendarDebugState.combinedEventExample() : nil

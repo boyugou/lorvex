@@ -13,7 +13,8 @@ struct MobileTaskMetadataLayoutTests {
   }
 
   @Test func assistantAndTimeGetSeparateLinesBeforeTheTimeTruncates() throws {
-    let facts = MobileTaskMetadataLine(delegation: .withAssistant,
+    let facts = MobileTaskMetadataLine(
+      delegation: .withAssistant,
       timeLabel: "Until 12:30 PM", timeIsRunning: true, dueLabel: nil,
       isOverdue: false, repeats: false, calmLabels: [])
     let wide = try measure(facts, width: 500)
@@ -23,10 +24,12 @@ struct MobileTaskMetadataLayoutTests {
   }
 
   @Test func deadlineOutranksOptionalTags() throws {
-    let facts = MobileTaskMetadataLine(timeLabel: "10:55 AM – 11:55 AM",
+    let facts = MobileTaskMetadataLine(
+      timeLabel: "10:55 AM – 11:55 AM",
       dueLabel: "Due tomorrow", isOverdue: false, isDueSoon: true,
       repeats: true, calmLabels: [])
-    let tagged = MobileTaskMetadataLine(timeLabel: facts.timeLabel, dueLabel: facts.dueLabel,
+    let tagged = MobileTaskMetadataLine(
+      timeLabel: facts.timeLabel, dueLabel: facts.dueLabel,
       isOverdue: false, isDueSoon: true, repeats: true,
       calmLabels: ["extra long label for the project", "work"])
     let wide = try measure(facts, width: 500)

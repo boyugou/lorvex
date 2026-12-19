@@ -194,7 +194,7 @@ struct UserFacingErrorTests {
     // moved no user-facing wording.
     let message =
       "A tag named 'errands' already exists. Re-tag those tasks onto it "
-        + "instead of renaming 'chores' into it."
+      + "instead of renaming 'chores' into it."
     let typed = UserFacingError.classify(LorvexCoreError.conflict(message: message))
     let stringPath = UserFacingError.classify(LorvexCoreError.unsupportedOperation(message))
     #expect(typed == stringPath)

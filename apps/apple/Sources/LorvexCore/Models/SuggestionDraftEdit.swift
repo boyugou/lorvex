@@ -49,7 +49,8 @@ public struct SuggestionDraftEdit: Equatable, Sendable {
     // These controls only support removals. Preserve newly proposed
     // items and never resurrect a step or reminder the update removed.
     if mine.tags != before.tags, update.draft.tags != nil {
-      result.draft.tags = Self.removingDeleted(from: update.draft.tags ?? [], old: before.tags ?? [], kept: mine.tags ?? [])
+      result.draft.tags = Self.removingDeleted(
+        from: update.draft.tags ?? [], old: before.tags ?? [], kept: mine.tags ?? [])
     }
     if mine.dependsOn != before.dependsOn, update.draft.dependsOn != nil {
       result.draft.dependsOn = Self.removingDeleted(
@@ -88,14 +89,17 @@ public struct SuggestionReminderReview: Equatable, Sendable {
     public var message: String {
       switch self {
       case .expired:
-        String(localized: "suggestion.reminder.expired", defaultValue: "Choose a future time or remove this reminder.",
-               table: "Localizable", bundle: CoreL10n.bundle)
+        String(
+          localized: "suggestion.reminder.expired", defaultValue: "Choose a future time or remove this reminder.",
+          table: "Localizable", bundle: CoreL10n.bundle)
       case .duplicate:
-        String(localized: "suggestion.reminder.duplicate", defaultValue: "Another reminder is set for this time.",
-               table: "Localizable", bundle: CoreL10n.bundle)
+        String(
+          localized: "suggestion.reminder.duplicate", defaultValue: "Another reminder is set for this time.",
+          table: "Localizable", bundle: CoreL10n.bundle)
       case .limit:
-        String(localized: "suggestion.reminder.limit", defaultValue: "Keep up to 50 reminders.",
-               table: "Localizable", bundle: CoreL10n.bundle)
+        String(
+          localized: "suggestion.reminder.limit", defaultValue: "Keep up to 50 reminders.",
+          table: "Localizable", bundle: CoreL10n.bundle)
       }
     }
   }
@@ -117,10 +121,15 @@ public struct SuggestionReminderReview: Equatable, Sendable {
   public init(_ times: [Date], now: Date) {
     var seen = Set<Date>()
     for (index, time) in times.enumerated() {
-      if index >= 50 { problems[index] = .limit }
-      else if time <= now { problems[index] = .expired }
-      else if !seen.insert(time).inserted { problems[index] = .duplicate }
-      else { nextExpiry = min(nextExpiry ?? time, time) }
+      if index >= 50 {
+        problems[index] = .limit
+      } else if time <= now {
+        problems[index] = .expired
+      } else if !seen.insert(time).inserted {
+        problems[index] = .duplicate
+      } else {
+        nextExpiry = min(nextExpiry ?? time, time)
+      }
     }
   }
 }

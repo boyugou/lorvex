@@ -417,7 +417,8 @@ extension LorvexCaptureVocabulary {
   /// "5 de outubro", "dia 5 de outubro", "1º de outubro de 2027", or "dia 5".
   private static var portugueseDatePattern: String {
     let months = portugueseMonths.joined(separator: "|")
-    return "(?:dia\\s+)?\\d{1,2}[º°o]?\\s+(?:de\\s+)?(?:\(months))(?:\\s+(?:de\\s+)?\\d{4})?|dia\\s+\\d{1,2}(?![\\p{N}:h])"
+    return
+      "(?:dia\\s+)?\\d{1,2}[º°o]?\\s+(?:de\\s+)?(?:\(months))(?:\\s+(?:de\\s+)?\\d{4})?|dia\\s+\\d{1,2}(?![\\p{N}:h])"
   }
 
   private static func portugueseWhen(_ match: Match) -> Day? {

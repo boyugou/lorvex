@@ -121,9 +121,11 @@ extension AppStore {
     let originalKey = submitted.editing
     let generation = memoryDraftGeneration
     let original = memoryStorage.originalEntry
-    guard let result = await performCanonicalMutation({
-      try await core.saveMemory(original: original, newKey: submitted.key, content: submitted.content)
-    }) else { return false }
+    guard
+      let result = await performCanonicalMutation({
+        try await core.saveMemory(original: original, newKey: submitted.key, content: submitted.content)
+      })
+    else { return false }
     let written: MemoryEntry
     switch result {
     case .conflict(let conflict):

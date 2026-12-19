@@ -17,11 +17,13 @@ extension LorvexTask {
   /// to plain substring behavior; an empty/all-whitespace query matches every task.
   /// Task and catalog search therefore behave identically for the user.
   public func matchesSearch(_ query: String) -> Bool {
-    LorvexCatalogSearch.matches(query, fields: [
-      title,
-      notes,
-      aiNotes,
-      tags.joined(separator: " "),
-    ])
+    LorvexCatalogSearch.matches(
+      query,
+      fields: [
+        title,
+        notes,
+        aiNotes,
+        tags.joined(separator: " "),
+      ])
   }
 }

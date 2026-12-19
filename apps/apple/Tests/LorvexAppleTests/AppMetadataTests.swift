@@ -132,8 +132,9 @@ func publicContactURLsPointAtLorvexAppNotGitHub() {
 @Test
 func assistantGuideUsesTheAppLanguage() {
   for language in AppLanguage.selectable {
-    #expect(LorvexWebLinks.assistantGuide(language: language)
-      == "https://lorvex.app/\(language.rawValue)/mcp/")
+    #expect(
+      LorvexWebLinks.assistantGuide(language: language)
+        == "https://lorvex.app/\(language.rawValue)/mcp/")
   }
   #expect(!LorvexWebLinks.assistantGuide(language: .system).contains("/system/"))
 }

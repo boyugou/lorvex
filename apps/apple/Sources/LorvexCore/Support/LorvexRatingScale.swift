@@ -42,8 +42,10 @@ public struct LorvexRatingScale: View {
       }
     }
     .padding(compact && illustration == nil ? LorvexDesign.Spacing.xs : 0)
-    .background(compact && illustration == nil ? LorvexDesign.Palette.insetFill : .clear,
-      in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
+    .background(
+      compact && illustration == nil ? LorvexDesign.Palette.insetFill : .clear,
+      in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m)
+    )
     .sensoryFeedback(.selection, trigger: value)
     .onChange(of: isEnabled) { _, enabled in
       if !enabled { hoveredLevel = nil }
@@ -56,7 +58,8 @@ public struct LorvexRatingScale: View {
     } label: {
       Group {
         if let illustration {
-          let layout = stacked
+          let layout =
+            stacked
             ? AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
             : AnyLayout(VStackLayout(spacing: LorvexDesign.Spacing.xs))
           layout {
@@ -107,13 +110,13 @@ public struct LorvexRatingScale: View {
       .contentShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
     }
     .buttonStyle(
-      RatingButtonStyle(selected: value == level, hovered: isEnabled && hoveredLevel == level, compact: compact))
+      RatingButtonStyle(selected: value == level, hovered: isEnabled && hoveredLevel == level, compact: compact)
+    )
     .disabled(!isEnabled)
     #if os(macOS) || os(iOS)
       .onHover { inside in
         lorvexAnimated(LorvexDesign.Motion.fade) {
-          if inside && isEnabled { hoveredLevel = level }
-          else if hoveredLevel == level { hoveredLevel = nil }
+          if inside && isEnabled { hoveredLevel = level } else if hoveredLevel == level { hoveredLevel = nil }
         }
       }
     #endif
@@ -153,7 +156,8 @@ private struct RatingButtonStyle: ButtonStyle {
       .overlay {
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.m)
           .strokeBorder(
-            selected || hovered ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(compact ? Color.clear : Color.secondary),
+            selected || hovered
+              ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(compact ? Color.clear : Color.secondary),
             lineWidth: selected ? 1.5 : 0.5)
       }
       .opacity(configuration.isPressed ? 0.7 : 1)
@@ -192,14 +196,16 @@ private struct RatingChoicesLayout: Layout {
     if illustrated {
       columns = width >= min(idealWidth, 76) * 5 + 4 * spacing ? 5 : 1
     } else {
-      columns = [5, 3, 2, 1].first {
-        idealWidth * CGFloat($0) + spacing * CGFloat($0 - 1) <= width
-      } ?? 1
+      columns =
+        [5, 3, 2, 1].first {
+          idealWidth * CGFloat($0) + spacing * CGFloat($0 - 1) <= width
+        } ?? 1
     }
     let cellWidth = max(0, (width - spacing * CGFloat(columns - 1)) / CGFloat(columns))
-    let cellHeight = subviews.map {
-      $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height
-    }.max() ?? 0
+    let cellHeight =
+      subviews.map {
+        $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height
+      }.max() ?? 0
     let rows = (subviews.count + columns - 1) / columns
     return Metrics(
       size: CGSize(width: width, height: CGFloat(rows) * cellHeight + CGFloat(max(0, rows - 1)) * spacing),

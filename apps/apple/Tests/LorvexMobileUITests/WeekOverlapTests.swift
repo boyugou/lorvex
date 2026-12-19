@@ -16,7 +16,8 @@ final class WeekOverlapTests: XCTestCase {
     let week = header.label
     let freeze = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Platform migration")).firstMatch
     try XCTSkipUnless(freeze.waitForExistence(timeout: 8), "Run WeekOverlapTests with an empty sample store")
-    let group = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "mobileCalendar.overlap.")).firstMatch
+    let group = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "mobileCalendar.overlap."))
+      .firstMatch
     let loaded = group.waitForExistence(timeout: 6)
     keep(app, "Week conflicts")
     XCTAssertTrue(loaded)
@@ -38,7 +39,8 @@ final class WeekOverlapTests: XCTestCase {
     XCTAssertEqual(header.label, week)
     XCTAssertEqual(group.frame.midY, originalY, accuracy: 1)
     group.tap()
-    let toggle = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "mobileCalendar.week.toggle.")).firstMatch
+    let toggle = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "mobileCalendar.week.toggle."))
+      .firstMatch
     XCTAssertTrue(toggle.waitForExistence(timeout: 8))
     let before = toggle.label
     toggle.tap()

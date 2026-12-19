@@ -56,7 +56,8 @@ enum DatabaseQuarantine {
   private static func archiveURL(
     named name: String, for url: URL, allowsReplacement: Bool = false
   ) throws -> URL {
-    let matchesPrefix = name.hasPrefix(backupPrefix(for: url))
+    let matchesPrefix =
+      name.hasPrefix(backupPrefix(for: url))
       || (allowsReplacement && name.hasPrefix(backupPrefix(for: url, isReplacement: true)))
     guard matchesPrefix,
       name.hasSuffix(".bak"),

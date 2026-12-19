@@ -50,7 +50,8 @@ extension SwiftLorvexCoreService {
         notBefore: Self.proposalStartFloor(date: day, timezoneName: anchorTimezone, now: now),
         compareKeepingTimes: true)
       var result = try Self.dayTimesProposal(db, proposal, sharesEventDetails: accessMode.includesDetails)
-      result.eventKitCache = includesEvents
+      result.eventKitCache =
+        includesEvents
         ? try EventKitCacheObservations.coverage(
           db, from: day, to: day, timezone: anchorTimezone, includesProvider: accessMode.includesProvider)
         : EventKitCacheCoverage(status: .excluded)
@@ -173,7 +174,8 @@ extension SwiftLorvexCoreService {
       let eligible = proposal.unchangedTasks(in: try loadTodaySnapshot(db))
       for placement in proposal.placements where eligible.contains(placement.id) {
         guard targets[placement.id] == nil, placement.time.lowerBound >= 0,
-          placement.time.upperBound <= 1440, !placement.time.isEmpty else {
+          placement.time.upperBound <= 1440, !placement.time.isEmpty
+        else {
           throw LorvexCoreError.validation(field: "times", message: "Invalid or repeated suggested time.")
         }
         targets[placement.id] = DayTimesPlan(date: proposal.date, time: placement.time)

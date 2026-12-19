@@ -50,16 +50,16 @@ extension View {
 }
 
 #if os(iOS)
-extension LorvexSensoryFeedback {
-  fileprivate var swiftUIFeedback: SensoryFeedback {
-    switch self {
-    case .success:
-      return .success
-    case .selection:
-      return .selection
-    case .impact(weight: .medium):
-      return .impact(weight: .medium)
+  extension LorvexSensoryFeedback {
+    fileprivate var swiftUIFeedback: SensoryFeedback {
+      switch self {
+      case .success:
+        return .success
+      case .selection:
+        return .selection
+      case .impact(weight: .medium):
+        return .impact(weight: .medium)
+      }
     }
   }
-}
 #endif

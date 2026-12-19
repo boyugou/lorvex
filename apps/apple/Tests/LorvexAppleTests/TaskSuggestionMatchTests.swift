@@ -91,8 +91,9 @@ struct TaskSuggestionMatchTests {
 
   @Test func distinctTimesAndDueDatesAreVisibleBeforeAChoice() async throws {
     let app = try SwiftLorvexCoreService.inMemory()
-    _ = try await app.createTask(TaskCreateDraft(
-      title: "Handoff", plannedDate: wednesday, plannedTime: 540..<570))
+    _ = try await app.createTask(
+      TaskCreateDraft(
+        title: "Handoff", plannedDate: wednesday, plannedTime: 540..<570))
     let late = TaskCreateDraft(title: "Handoff", plannedDate: wednesday, plannedTime: 960..<990)
     _ = try await app.proposeTaskForMcp(draft: late, reason: "PM shift", reference: "pm")
     _ = try await app.proposeTaskForMcp(

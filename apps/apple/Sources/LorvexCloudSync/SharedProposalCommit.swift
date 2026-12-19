@@ -59,7 +59,9 @@
       case .added(let task, let keys):
         guard UUID(uuidString: task) != nil, keys.count <= ProposalChange.maxEntities,
           Set(keys).count == keys.count, keys.first == Self.taskKey(task),
-          keys.allSatisfy({ $0.utf8.count == 64 && $0.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) } })
+          keys.allSatisfy({
+            $0.utf8.count == 64 && $0.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
+          })
         else { throw ProposalCommitError.invalidRecord }
       case .dismissed, .withdrawn: break
       }
@@ -93,7 +95,8 @@
       if let prior {
         guard case .pending = prior.record.state, prior.record.id == record.id,
           prior.record.revision != record.revision, prior.record.created == record.created,
-          prior.record.expires == record.expires else { throw ProposalCommitError.changed }
+          prior.record.expires == record.expires
+        else { throw ProposalCommitError.changed }
       }
       return Self(expected: prior, record: record, entities: [])
     }
@@ -196,7 +199,8 @@
         return current
       }
       guard let saved = try await zone.fetch(change.record.id),
-        saved.record.revision == change.record.revision else { throw ProposalCommitError.changed }
+        saved.record.revision == change.record.revision
+      else { throw ProposalCommitError.changed }
       if case .pending = saved.record.state, saved.record != change.record { throw ProposalCommitError.changed }
       return saved
     }
@@ -204,9 +208,11 @@
     func validatedBatch(for state: ProposalRecord.State) async throws -> [SyncEnvelope] {
       guard case .added(_, let keys) = state else { return [] }
       let entities = try await zone.fetchEntities(keys)
-      guard entities.map({
-        CloudSyncEnvelopeRecord.recordName(entityType: $0.entityType.asString, entityId: $0.entityId)
-      }) == keys else { throw ProposalCommitError.incomplete }
+      guard
+        entities.map({
+          CloudSyncEnvelopeRecord.recordName(entityType: $0.entityType.asString, entityId: $0.entityId)
+        }) == keys
+      else { throw ProposalCommitError.incomplete }
       return entities
     }
 

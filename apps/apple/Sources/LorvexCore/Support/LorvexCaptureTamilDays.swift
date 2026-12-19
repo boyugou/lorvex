@@ -11,15 +11,16 @@ extension LorvexCaptureVocabulary {
   /// ("திங்கட்கிழமை", "திங்கள்கிழமை"), `dative` the bare name with its dative,
   /// `onThe` the bare name with "அன்று" glued to it, and `abbreviation` the
   /// short form the system writes with a period ("திங்.").
-  private static let tamilWeekdayRows: [(name: String, stems: String, dative: String, onThe: String, abbreviation: String)] = [
-    ("ஞாயிறு", "ஞாயிற்று|ஞாயிறு", "ஞாயிற்றுக்கு|ஞாயிறுக்கு", "ஞாயிறன்று|ஞாயிற்றன்று", #"ஞாயி\."#),
-    ("திங்கள்", "திங்கள்|திங்கட்", "திங்களுக்கு", "திங்களன்று", #"திங்\."#),
-    ("செவ்வாய்", "செவ்வாய்", "செவ்வாய்க்கு", "செவ்வாயன்று", #"செவ்\."#),
-    ("புதன்", "புதன்", "புதனுக்கு", "புதனன்று", #"புத\."#),
-    ("வியாழன்", "வியாழன்|வியாழ", "வியாழனுக்கு", "வியாழனன்று", #"வியா\."#),
-    ("வெள்ளி", "வெள்ளி", "வெள்ளிக்கு", "வெள்ளியன்று", #"வெள்\."#),
-    ("சனி", "சனி", "சனிக்கு", "சனியன்று", ""),
-  ]
+  private static let tamilWeekdayRows:
+    [(name: String, stems: String, dative: String, onThe: String, abbreviation: String)] = [
+      ("ஞாயிறு", "ஞாயிற்று|ஞாயிறு", "ஞாயிற்றுக்கு|ஞாயிறுக்கு", "ஞாயிறன்று|ஞாயிற்றன்று", #"ஞாயி\."#),
+      ("திங்கள்", "திங்கள்|திங்கட்", "திங்களுக்கு", "திங்களன்று", #"திங்\."#),
+      ("செவ்வாய்", "செவ்வாய்", "செவ்வாய்க்கு", "செவ்வாயன்று", #"செவ்\."#),
+      ("புதன்", "புதன்", "புதனுக்கு", "புதனன்று", #"புத\."#),
+      ("வியாழன்", "வியாழன்|வியாழ", "வியாழனுக்கு", "வியாழனன்று", #"வியா\."#),
+      ("வெள்ளி", "வெள்ளி", "வெள்ளிக்கு", "வெள்ளியன்று", #"வெள்\."#),
+      ("சனி", "சனி", "சனிக்கு", "சனியன்று", ""),
+    ]
 
   /// The first letters that tell each weekday's words apart, as keys, with the
   /// weekday (0 = Sunday): every form of a name, with any ending, starts with
@@ -325,7 +326,8 @@ extension LorvexCaptureVocabulary {
   /// "-ீர்கள்"), and the third ("-ஆன்", "-ஆள்", "-ஆர்", "-ஆர்கள்", "-அது",
   /// "-அன", "-அனர்"), which a past stem takes in place of its pulli.
   private static let tamilPastEndings = [
-    "\u{0BC7}ன்", "\u{0BCB}ம்", "\u{0BBE}ய்", "\u{0BBE}ன்", "\u{0BBE}ள்", "\u{0BBE}ர்", "\u{0BBE}ர்கள்", "\u{0BC0}ர்கள்", "\u{0BC0}ர்",
+    "\u{0BC7}ன்", "\u{0BCB}ம்", "\u{0BBE}ய்", "\u{0BBE}ன்", "\u{0BBE}ள்", "\u{0BBE}ர்", "\u{0BBE}ர்கள்", "\u{0BC0}ர்கள்",
+    "\u{0BC0}ர்",
     "து", "ன", "னர்",
   ]
 

@@ -75,8 +75,9 @@ public enum EntityRedirect {
         """)
     {
       let candidate = try record(from: row)
-      guard self.wireEntityId(
-        sourceType: candidate.sourceType, sourceId: candidate.sourceId) == wireEntityId
+      guard
+        self.wireEntityId(
+          sourceType: candidate.sourceType, sourceId: candidate.sourceId) == wireEntityId
       else { continue }
       guard match == nil else {
         throw ApplyError.invalidPayload(

@@ -139,7 +139,8 @@ struct WidgetSnapshotDayRolloverTests {
         })
       #expect(await rollover.rollOverIfExpired(snapshotURL: url))
 
-      let retry = WidgetTimelineProviderSupport(configuration: configuration, now: { first.refreshAfter }).timelineEntry()
+      let retry = WidgetTimelineProviderSupport(configuration: configuration, now: { first.refreshAfter })
+        .timelineEntry()
       guard case .snapshot(let today, _) = retry.state else {
         Issue.record("Expected the retry to publish the rebuilt day")
         return

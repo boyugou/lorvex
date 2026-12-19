@@ -3,7 +3,9 @@ import LorvexCore
 
 struct LorvexCalendarEventEntity: AppEntity, Identifiable {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.entity.calendar_event.type", defaultValue: "Lorvex Calendar Event", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.entity.calendar_event.type", defaultValue: "Lorvex Calendar Event", table: "Localizable",
+      bundle: SystemL10n.bundle))
   static let defaultQuery = LorvexCalendarEventEntityQuery()
 
   /// Stable canonical event or recurring-segment address. App Entities outlive

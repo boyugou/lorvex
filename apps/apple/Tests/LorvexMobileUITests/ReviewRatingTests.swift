@@ -127,7 +127,8 @@ final class ReviewRatingTests: XCTestCase {
     // offers to start an entry; a day with even a single rating has its own row.
     let start = app.buttons["review.week.openToday"]
     let week = app.buttons["Week"].firstMatch
-    let hasOtherContent = (note.value as? String).map { !$0.isEmpty && $0 != note.placeholderValue } == true
+    let hasOtherContent =
+      (note.value as? String).map { !$0.isEmpty && $0 != note.placeholderValue } == true
       || app.textFields["review.daily.blockers"].exists || app.textFields["review.daily.learnings"].exists
       || (app.buttons["review.daily.mood"].value as? String) != "Select"
       || (app.buttons["review.daily.energy"].value as? String) != "Select"
@@ -270,7 +271,8 @@ final class ReviewRatingTests: XCTestCase {
 
   @MainActor private func expectJournalText(_ field: XCUIElement, contains text: String) {
     let predicate = NSPredicate(format: "exists == true AND value CONTAINS %@", text)
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: field)], timeout: 6), .completed)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: field)], timeout: 6), .completed)
   }
 
   @MainActor func testFinishMultilineJournalWithoutLeavingReview() throws {
@@ -300,7 +302,8 @@ final class ReviewRatingTests: XCTestCase {
     // Triple-tap the text itself to select the paragraph on the software keyboard.
     field.tap(withNumberOfTaps: 3, numberOfTouches: 1)
     app.typeText(XCUIKeyboardKey.delete.rawValue)
-    XCTAssertTrue((field.value as? String ?? "").isEmpty || field.value as? String == field.placeholderValue,
+    XCTAssertTrue(
+      (field.value as? String ?? "").isEmpty || field.value as? String == field.placeholderValue,
       field.debugDescription)
   }
 
@@ -337,7 +340,8 @@ final class ReviewRatingTests: XCTestCase {
   @MainActor
   private func expectRating(_ word: String, in menu: XCUIElement) {
     let match = NSPredicate(format: "exists == true AND value CONTAINS %@", word)
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: match, object: menu)], timeout: 8),
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: match, object: menu)], timeout: 8),
       .completed, menu.debugDescription)
   }
 

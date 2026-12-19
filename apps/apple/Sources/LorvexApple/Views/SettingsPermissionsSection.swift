@@ -17,12 +17,14 @@ struct SettingsPermissionsSection: View {
   @State private var showTaskNotesInNotifications = false
 
   var body: some View {
-    Section(String(
-      localized: "settings.permissions.status_section",
-      defaultValue: "Access",
-      table: "Localizable",
-      bundle: LorvexL10n.bundle
-    )) {
+    Section(
+      String(
+        localized: "settings.permissions.status_section",
+        defaultValue: "Access",
+        table: "Localizable",
+        bundle: LorvexL10n.bundle
+      )
+    ) {
       PermissionStatusRow(
         id: "notifications",
         label: String(
@@ -66,40 +68,45 @@ struct SettingsPermissionsSection: View {
     // explanation is the footer directly under it.
     Section {
       Toggle(isOn: badgeBinding) {
-        Text(LocalizedStringResource(
-          "settings.permissions.badge_due_tasks",
-          defaultValue: "Badge app icon with due-task count",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+        Text(
+          LocalizedStringResource(
+            "settings.permissions.badge_due_tasks",
+            defaultValue: "Badge app icon with due-task count",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
       }
       .accessibilityIdentifier("macSettings.badgeEnabled")
     } footer: {
-      Text(LocalizedStringResource(
-        "settings.permissions.badge_footer",
-        defaultValue: "Shows the number of overdue and due-today open tasks on the Dock icon.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.permissions.badge_footer",
+          defaultValue: "Shows the number of overdue and due-today open tasks on the Dock icon.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
 
     Section {
       Toggle(isOn: showTaskNotesBinding) {
-        Text(LocalizedStringResource(
-          "settings.permissions.show_task_notes",
-          defaultValue: "Show task notes in notifications",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+        Text(
+          LocalizedStringResource(
+            "settings.permissions.show_task_notes",
+            defaultValue: "Show task notes in notifications",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
       }
       .accessibilityIdentifier("macSettings.showTaskNotesInNotifications")
     } footer: {
-      Text(LocalizedStringResource(
-        "settings.permissions.show_task_notes_footer",
-        defaultValue: "When off, reminders show only the task title — never your notes — on the lock screen and banners.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.permissions.show_task_notes_footer",
+          defaultValue:
+            "When off, reminders show only the task title — never your notes — on the lock screen and banners.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
     .task { showTaskNotesInNotifications = await store.loadShowTaskNotesInNotificationsPreference() }
   }
@@ -113,8 +120,9 @@ struct SettingsPermissionsSection: View {
   /// result is authoritative for the decision just made, so apply it directly
   /// after `refresh()` rather than trusting the stale status read.
   private func requestNotificationsAccess() async {
-    let granted = (try? await UNUserNotificationCenter.current()
-      .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+    let granted =
+      (try? await UNUserNotificationCenter.current()
+        .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     await refresh()
     if granted { notificationsStatus = .authorized }
   }
@@ -174,7 +182,8 @@ extension SettingsPermissionsSection {
 
     #if canImport(EventKit)
       calendarStatus = Self.resolve(
-        read: latched(Self.map(EKEventStore.authorizationStatus(for: .event)),
+        read: latched(
+          Self.map(EKEventStore.authorizationStatus(for: .event)),
           key: EventKitAccessLatch.calendarKey),
         current: calendarStatus)
     #endif
@@ -272,7 +281,9 @@ private struct PermissionStatusRow: View {
         if isRequesting {
           ProgressView().controlSize(.small)
         } else {
-          Text(LocalizedStringResource("setup.permissions.allow", defaultValue: "Allow", table: "Localizable", bundle: LorvexL10n.bundle))
+          Text(
+            LocalizedStringResource(
+              "setup.permissions.allow", defaultValue: "Allow", table: "Localizable", bundle: LorvexL10n.bundle))
         }
       }
       .buttonStyle(.borderedProminent)
@@ -282,10 +293,12 @@ private struct PermissionStatusRow: View {
     } else if status == .denied || status == .writeOnly {
       if let settingsURL {
         Link(
-          String(localized: "settings.permissions.open_settings", defaultValue: "Open Settings", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "settings.permissions.open_settings", defaultValue: "Open Settings", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           destination: settingsURL
         )
-          .font(LorvexDesign.Typography.secondaryText)
+        .font(LorvexDesign.Typography.secondaryText)
       }
     }
   }
@@ -295,18 +308,26 @@ extension PermissionRowStatus {
   fileprivate var displayTitle: String {
     switch self {
     case .unknown:
-      return String(localized: "settings.permissions.status.unknown", defaultValue: "Unknown", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.permissions.status.unknown", defaultValue: "Unknown", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .notDetermined:
-      return String(localized: "settings.permissions.status.not_set", defaultValue: "Not Set", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.permissions.status.not_set", defaultValue: "Not Set", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .authorized:
-      return String(localized: "settings.permissions.status.allowed", defaultValue: "Allowed", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.permissions.status.allowed", defaultValue: "Allowed", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .writeOnly:
       return String(
         localized: "settings.permissions.status.write_only", defaultValue: "Add Only — reads blocked",
         table: "Localizable",
         bundle: LorvexL10n.bundle)
     case .denied:
-      return String(localized: "settings.permissions.status.denied", defaultValue: "Denied", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.permissions.status.denied", defaultValue: "Denied", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 

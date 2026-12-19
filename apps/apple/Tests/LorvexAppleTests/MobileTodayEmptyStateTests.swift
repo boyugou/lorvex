@@ -204,7 +204,8 @@ struct MobileTodayEmptyStateTests {
     await store.submitCaptureDraft()
     #expect(store.errorMessage == nil)
     let rows = try await core.listTasks(
-      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0
+    ).tasks
     let read = try #require(rows.first { $0.title == "Read" })
     #expect(read.plannedDate == today && read.dueDate == nil)
     #expect(rows.first { $0.title == "Call" }?.plannedDate == tomorrow)

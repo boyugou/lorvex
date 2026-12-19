@@ -5,7 +5,8 @@ extension LorvexSystemIntentRunner {
   /// A line break is an LF, a CR LF, or a lone CR; a CR LF pair is one
   /// `Character` that `== "\n"` misses, so the split asks `isNewline`.
   public static func parsedTaskTitleList(_ value: String) throws -> [String] {
-    let titles = value
+    let titles =
+      value
       .split(whereSeparator: { $0 == "," || $0.isNewline })
       .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
       .filter { !$0.isEmpty }

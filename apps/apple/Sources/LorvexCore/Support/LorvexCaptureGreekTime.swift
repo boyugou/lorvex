@@ -67,7 +67,8 @@ extension LorvexCaptureVocabulary {
     case .noon: return partOfDayTime(hour: hour, minute: minute, part: .day)
     case .afternoon: return partOfDayTime(hour: hour, minute: minute, part: .evening)
     case .evening:
-      return hour == 12 ? ClockTime(minutes: minute, isAfterMidnight: true)
+      return hour == 12
+        ? ClockTime(minutes: minute, isAfterMidnight: true)
         : partOfDayTime(hour: hour, minute: minute, part: .evening)
     case .night: return partOfDayTime(hour: hour, minute: minute, part: .night)
     }

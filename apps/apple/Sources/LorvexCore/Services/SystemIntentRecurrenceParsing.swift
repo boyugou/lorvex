@@ -5,7 +5,8 @@ extension LorvexSystemIntentRunner {
   /// upper-cased; nil or an empty list means the rule names no weekdays.
   public static func validatedRecurrenceWeekdays(_ codes: [String]?) throws -> [String]? {
     guard let codes else { return nil }
-    let days = codes
+    let days =
+      codes
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() }
       .filter { !$0.isEmpty }
     guard !days.isEmpty else { return nil }

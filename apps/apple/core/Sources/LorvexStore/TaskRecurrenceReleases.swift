@@ -36,9 +36,11 @@ public enum TaskRecurrenceReleases {
 
   public static func encode(_ releases: [String: Hlc]) throws -> String? {
     guard !releases.isEmpty else { return nil }
-    return try canonicalizeJSON(.array(releases.sorted { $0.key < $1.key }.map { id, stamp in
-      .object(["successor_id": .string(id), "authorized_through": .string(stamp.description)])
-    }))
+    return try canonicalizeJSON(
+      .array(
+        releases.sorted { $0.key < $1.key }.map { id, stamp in
+          .object(["successor_id": .string(id), "authorized_through": .string(stamp.description)])
+        }))
   }
 
   public static func hasReleases(in payload: JSONValue) -> Bool {

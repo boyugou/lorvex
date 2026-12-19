@@ -498,7 +498,8 @@ private struct WorkspaceTaskArrowKeyNavigationModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     let focus = WorkspaceTaskRowFocus(row: $focusedRowID, pendingRowID: pendingFocusID)
-    return content
+    return
+      content
       .environment(\.workspaceTaskRowFocus, navigation == nil ? nil : focus)
       .onMoveCommand { direction in
         guard let navigation else { return }

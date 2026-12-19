@@ -20,8 +20,11 @@
     }
 
     fileprivate static func load(_ db: Database) throws -> Self? {
-      guard let raw = try String.fetchOne(db, sql: "SELECT value FROM device_state WHERE key = ?",
-        arguments: [key]) else { return nil }
+      guard
+        let raw = try String.fetchOne(
+          db, sql: "SELECT value FROM device_state WHERE key = ?",
+          arguments: [key])
+      else { return nil }
       let binding = try JSONDecoder().decode(Self.self, from: Data(raw.utf8))
       guard binding.workspace == (try SyncCheckpoints.get(db, key: SyncCheckpoints.keyDatabaseInstanceId))
       else { throw ProposalCheckpointError.changed }
@@ -40,10 +43,12 @@
           guard current.scope == scope, current.alerts == alerts else { throw ProposalCheckpointError.changed }
           return current
         }
-        let receiver = try ProposalReceiver(scope: scope, generation: UUID(), alerts: alerts,
+        let receiver = try ProposalReceiver(
+          scope: scope, generation: UUID(), alerts: alerts,
           workspace: SyncCheckpoints.getOrCreateDatabaseInstanceId(db))
         let value = String(decoding: try JSONEncoder().encode(receiver), as: UTF8.self)
-        try db.execute(sql: "INSERT INTO device_state (key, value) VALUES (?, ?)",
+        try db.execute(
+          sql: "INSERT INTO device_state (key, value) VALUES (?, ?)",
           arguments: [ProposalReceiver.key, value])
         return receiver
       }
@@ -57,7 +62,8 @@
       try withStoreCutoverImmediateTransaction { db in
         guard try ProposalReceiver.load(db) == receiver else { throw ProposalCheckpointError.changed }
         let prefix = try ProposalCheckpoint.keys(receiver.decisionScope)
-        try db.execute(sql: "DELETE FROM device_state WHERE key = ? OR key GLOB ?",
+        try db.execute(
+          sql: "DELETE FROM device_state WHERE key = ? OR key GLOB ?",
           arguments: [ProposalReceiver.key, prefix + "*"])
       }
     }
@@ -88,7 +94,8 @@
     fileprivate func replace(in db: Database, with next: Self?) throws {
       if let next {
         guard key == next.key else { throw ProposalCheckpointError.invalid }
-        try db.execute(sql: "UPDATE device_state SET value = ? WHERE key = ? AND value = ?",
+        try db.execute(
+          sql: "UPDATE device_state SET value = ? WHERE key = ? AND value = ?",
           arguments: [next.value, key, value])
       } else {
         try db.execute(sql: "DELETE FROM device_state WHERE key = ? AND value = ?", arguments: [key, value])
@@ -102,10 +109,13 @@
     }
 
     fileprivate func insert(in db: Database) throws {
-      let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM device_state WHERE key GLOB ?",
-        arguments: [Self.prefix + "*"]) ?? 0
+      let count =
+        try Int.fetchOne(
+          db, sql: "SELECT COUNT(*) FROM device_state WHERE key GLOB ?",
+          arguments: [Self.prefix + "*"]) ?? 0
       guard count < 64 else { throw ProposalCheckpointError.full }
-      try db.execute(sql: "INSERT INTO device_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
+      try db.execute(
+        sql: "INSERT INTO device_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
         arguments: [key, value])
       guard db.changesCount == 1 else { throw ProposalCheckpointError.changed }
     }
@@ -115,8 +125,10 @@
     public func checkpointIDs(scope: String) throws -> [UUID] {
       let prefix = try ProposalCheckpoint.keys(scope)
       return try read { db in
-        try String.fetchAll(db, sql: "SELECT key FROM device_state WHERE key GLOB ? ORDER BY key",
-          arguments: [prefix + "*"]).map { key in
+        try String.fetchAll(
+          db, sql: "SELECT key FROM device_state WHERE key GLOB ? ORDER BY key",
+          arguments: [prefix + "*"]
+        ).map { key in
           guard let id = UUID(uuidString: String(key.dropFirst(prefix.count))) else {
             throw ProposalCheckpointError.invalid
           }
@@ -128,8 +140,11 @@
     public func checkpoint(scope: String, id: UUID) throws -> ProposalCheckpoint? {
       let key = try ProposalCheckpoint.keys(scope) + id.uuidString.lowercased()
       return try read { db in
-        guard let value = try String.fetchOne(db, sql: "SELECT value FROM device_state WHERE key = ?",
-          arguments: [key]) else { return nil }
+        guard
+          let value = try String.fetchOne(
+            db, sql: "SELECT value FROM device_state WHERE key = ?",
+            arguments: [key])
+        else { return nil }
         return try ProposalCheckpoint(scope: scope, id: id, value: value)
       }
     }

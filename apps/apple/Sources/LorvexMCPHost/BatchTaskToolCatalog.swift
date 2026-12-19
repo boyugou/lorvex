@@ -46,17 +46,20 @@ enum BatchTaskToolCatalog {
                 "planned_start_time": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "Optional HH:MM (24-hour) start of the task's time on its planned_date. Pass with planned_end_time; needs planned_date."),
+                    "Optional HH:MM (24-hour) start of the task's time on its planned_date. Pass with planned_end_time; needs planned_date."
+                  ),
                 ]),
                 "planned_end_time": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "Optional HH:MM (24-hour) end of the task's time, after the start; 24:00 is the midnight that ends the day. Pass with planned_start_time."),
+                    "Optional HH:MM (24-hour) end of the task's time, after the start; 24:00 is the midnight that ends the day. Pass with planned_start_time."
+                  ),
                 ]),
                 "available_from": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "Optional YYYY-MM-DD not-before date. Hidden from day surfaces until then, unless started or overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."),
+                    "Optional YYYY-MM-DD not-before date. Hidden from day surfaces until then, unless started or overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."
+                  ),
                 ]),
                 "list_id": .object(["type": .string("string")]),
                 "tags": .object([
@@ -72,12 +75,14 @@ enum BatchTaskToolCatalog {
                   "type": .string("array"),
                   "items": .object(["type": .string("string")]),
                   "description": .string(
-                    "Optional ordered initial checklist item texts, each appended as a checklist step in array order through the same validated path add_task_checklist_item uses. Capped at 200 items; each item must be non-empty and at most 1000 characters."),
+                    "Optional ordered initial checklist item texts, each appended as a checklist step in array order through the same validated path add_task_checklist_item uses. Capped at 200 items; each item must be non-empty and at most 1000 characters."
+                  ),
                 ]),
                 "original_id": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "Restore this task at a caller-supplied id (id-preserving re-create) instead of minting a new one. Omit for an ordinary new task."),
+                    "Restore this task at a caller-supplied id (id-preserving re-create) instead of minting a new one. Omit for an ordinary new task."
+                  ),
                 ]),
                 "status": .object([
                   "type": .string("string"),
@@ -96,7 +101,8 @@ enum BatchTaskToolCatalog {
                 "completed_at": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "Historical completion timestamp (ISO-8601) to preserve when re-creating a completed task. Needs status completed."),
+                    "Historical completion timestamp (ISO-8601) to preserve when re-creating a completed task. Needs status completed."
+                  ),
                 ]),
               ]),
               "required": .array([.string("title")]),
@@ -136,7 +142,8 @@ enum BatchTaskToolCatalog {
                 "id": .object(["type": .string("string")]),
                 "list_id": .object([
                   "type": .string("string"),
-                  "description": .string("Destination list ID for this task. Omit to keep its list; use inbox to return it to the Inbox."),
+                  "description": .string(
+                    "Destination list ID for this task. Omit to keep its list; use inbox to return it to the Inbox."),
                 ]),
                 "title": .object(["type": .string("string")]),
                 "notes": .object(["type": .string("string")]),
@@ -157,22 +164,26 @@ enum BatchTaskToolCatalog {
                 "planned_date": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "YYYY-MM-DD planned work date, or null to clear. Independent of due_date. A new planned_date without a time clears the task's time."),
+                    "YYYY-MM-DD planned work date, or null to clear. Independent of due_date. A new planned_date without a time clears the task's time."
+                  ),
                 ]),
                 "planned_start_time": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "HH:MM (24-hour) start of the task's time on its planned day, or null to clear the time. Pass with planned_end_time. Needs a planned_date, set in the same update or already stored."),
+                    "HH:MM (24-hour) start of the task's time on its planned day, or null to clear the time. Pass with planned_end_time. Needs a planned_date, set in the same update or already stored."
+                  ),
                 ]),
                 "planned_end_time": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "HH:MM (24-hour) end of the task's time, after the start (24:00 is the midnight that ends the day), or null together with planned_start_time to clear the time."),
+                    "HH:MM (24-hour) end of the task's time, after the start (24:00 is the midnight that ends the day), or null together with planned_start_time to clear the time."
+                  ),
                 ]),
                 "available_from": .object([
                   "type": .string("string"),
                   "description": .string(
-                    "YYYY-MM-DD not-before date, or null to clear. Hidden from day surfaces until then, unless started or overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."),
+                    "YYYY-MM-DD not-before date, or null to clear. Hidden from day surfaces until then, unless started or overdue. Rolls forward with recurrence (each occurrence keeps the same day-offset from its occurrence date). Not defer_task — this does not move the planned day or count as a deferral."
+                  ),
                 ]),
                 "tags": .object([
                   "type": .string("array"),

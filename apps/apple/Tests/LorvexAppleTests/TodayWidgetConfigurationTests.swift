@@ -88,7 +88,8 @@ struct TodayWidgetConfigurationTests {
     let snapshot = WidgetSnapshot(
       generatedAt: Self.snapshot.generatedAt, timezone: "UTC",
       stats: .init(todayCount: 1, overdueCount: 0, dueTodayCount: 0),
-      briefing: nil, tasks: [
+      briefing: nil,
+      tasks: [
         .init(
           id: "lead", title: "Write", status: "in_progress", dueDate: nil,
           priority: 1, listID: id, estimatedMinutes: nil)

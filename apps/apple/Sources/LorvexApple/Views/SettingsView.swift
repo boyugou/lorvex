@@ -59,7 +59,9 @@ struct SettingsView: View {
       if LorvexUIPreview.toursWorkspaces,
         let raw = LorvexUIPreview.previewDefaults.string(forKey: LorvexUIPreview.settingsCategoryKey),
         SettingsCategory(rawValue: raw) != nil
-      { return raw }
+      {
+        return raw
+      }
     #endif
     return SettingsCategory.general.rawValue
   }
@@ -177,17 +179,21 @@ struct SettingsView: View {
           resumeSyncInProgress = false
         }
       }
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {
+      Button(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {
         pendingCloudSyncResumeRequest = nil
       }
     } message: {
-      Text(LocalizedStringResource(
-        "settings.cloud_sync.resume.confirm.message",
-        defaultValue:
-          "Lorvex will upload the data stored on this Mac to the currently signed-in iCloud account and resume syncing.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.cloud_sync.resume.confirm.message",
+          defaultValue:
+            "Lorvex will upload the data stored on this Mac to the currently signed-in iCloud account and resume syncing.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
     .sheet(isPresented: $showCloudDeleteConfirmation) {
       SettingsDestructiveConfirmationSheet(

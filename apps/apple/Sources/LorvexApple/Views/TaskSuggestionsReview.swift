@@ -45,8 +45,9 @@ struct TaskSuggestionsReview: View {
     VStack(spacing: 0) {
       SuggestionReviewHeader(
         total: displayed.count, count: pending.count, saving: busy && showProgress,
-        close: { requestClose() }, cancel: { marked.removeAll() }, commit: dismissMarked)
-        .disabled(busy)
+        close: { requestClose() }, cancel: { marked.removeAll() }, commit: dismissMarked
+      )
+      .disabled(busy)
       Divider()
       if !busy && staleIDs.isEmpty && (staleTitle != nil || (cards.isEmpty && !resolved)) {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
@@ -79,15 +80,20 @@ struct TaskSuggestionsReview: View {
                     }
                     .textSelection(.enabled)
                     Spacer()
-                    Button(String(localized: "common.close", defaultValue: "Close", table: "Localizable",
-                                  bundle: LorvexL10n.bundle)) {
+                    Button(
+                      String(
+                        localized: "common.close", defaultValue: "Close", table: "Localizable",
+                        bundle: LorvexL10n.bundle)
+                    ) {
                       edits[id] = nil
                       stale = nil
                       if cards.isEmpty && !hasChanges { dismiss() }
                     }
                   }
                   .padding(LorvexDesign.Spacing.m)
-                  .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+                  .background(
+                    LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card)
+                  )
                   .padding(.top, LorvexDesign.Spacing.m)
                 }
               }
@@ -112,7 +118,10 @@ struct TaskSuggestionsReview: View {
           // Reserve the legacy scroller's gutter during ideal-size
           // measurement too. Otherwise wrapping one more line can make
           // an otherwise short sheet scroll by just that line.
-          .frame(maxWidth: SuggestionReviewSession.sheetWidth - 2 * LorvexDesign.Spacing.l - SuggestionReviewSession.gutter, alignment: .leading)
+          .frame(
+            maxWidth: SuggestionReviewSession.sheetWidth - 2 * LorvexDesign.Spacing.l - SuggestionReviewSession.gutter,
+            alignment: .leading
+          )
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.horizontal, LorvexDesign.Spacing.l)
         }
@@ -146,13 +155,20 @@ struct TaskSuggestionsReview: View {
     }
     .interactiveDismissDisabled(busy || hasChanges || !pending.isEmpty)
     .alert(
-      String(localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?",
-             table: "Localizable", bundle: LorvexL10n.bundle), isPresented: $confirmsDiscard
+      String(
+        localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?",
+        table: "Localizable", bundle: LorvexL10n.bundle), isPresented: $confirmsDiscard
     ) {
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-                    bundle: LorvexL10n.bundle), role: .cancel) { requestedTask = nil }
-      Button(String(localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable",
-                    bundle: LorvexL10n.bundle), role: .destructive) { finish() }
+      Button(
+        String(
+          localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
+          bundle: LorvexL10n.bundle), role: .cancel
+      ) { requestedTask = nil }
+      Button(
+        String(
+          localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable",
+          bundle: LorvexL10n.bundle), role: .destructive
+      ) { finish() }
     }
     .onChange(of: !busy && resolved && cards.isEmpty && !hasChanges && staleTitle == nil) { _, finished in
       if finished { dismiss() }
@@ -270,7 +286,8 @@ struct TaskSuggestionRow: View {
     guard task.title == initial.title, task.listID == initial.listID,
       task.plannedDate == initial.plannedDate, task.plannedTime == initial.plannedTime,
       task.dueDate == initial.dueDate,
-      task.recurrence == initial.recurrence else { return nil }
+      task.recurrence == initial.recurrence
+    else { return nil }
     return card.match
   }
 
@@ -295,20 +312,26 @@ struct TaskSuggestionRow: View {
       HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           if edit != nil {
-            TextField(String(localized: "tasks.column.title", defaultValue: "Title", table: "Localizable",
-                             bundle: LorvexL10n.bundle), text: editedProposal.draft.title, axis: .vertical)
-              .textFieldStyle(.plain)
-              .font(LorvexDesign.Typography.detailTitle)
-              .focused($writingTitle)
-              .padding(LorvexDesign.Spacing.s)
-              .workspaceWritingSurface(focused: writingTitle)
+            TextField(
+              String(
+                localized: "tasks.column.title", defaultValue: "Title", table: "Localizable",
+                bundle: LorvexL10n.bundle), text: editedProposal.draft.title, axis: .vertical
+            )
+            .textFieldStyle(.plain)
+            .font(LorvexDesign.Typography.detailTitle)
+            .focused($writingTitle)
+            .padding(LorvexDesign.Spacing.s)
+            .workspaceWritingSurface(focused: writingTitle)
           } else {
             Text(userContent: card.title).font(LorvexDesign.Typography.primaryEmphasis)
           }
           if edit == nil && !needsReview && prior == nil {
-            let label = String(localized: "common.edit", defaultValue: "Edit", table: "Localizable",
-                               bundle: LorvexL10n.bundle)
-            Button { edit = original } label: {
+            let label = String(
+              localized: "common.edit", defaultValue: "Edit", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+            Button {
+              edit = original
+            } label: {
               InspectorActionChip(systemImage: "pencil", title: nil).fixedSize()
             }
             .buttonStyle(.plain).accessibilityLabel(label).help(label)
@@ -336,8 +359,9 @@ struct TaskSuggestionRow: View {
       }
       .font(LorvexDesign.Typography.secondaryText)
       if edit != nil {
-        TaskSuggestionEditor(proposal: editedProposal, original: original, card: card, lists: lists, zone: zone,
-                             reminders: reminders)
+        TaskSuggestionEditor(
+          proposal: editedProposal, original: original, card: card, lists: lists, zone: zone,
+          reminders: reminders)
         if let existing { comparisonRow(existing) }
         HStack {
           if existing != nil {
@@ -345,12 +369,16 @@ struct TaskSuggestionRow: View {
               .buttonStyle(.plain).foregroundStyle(.secondary)
           }
           Spacer()
-          Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-                        bundle: LorvexL10n.bundle)) { edit = nil }
-            .buttonStyle(WorkspaceToolbarButtonStyle())
+          Button(
+            String(
+              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          ) { edit = nil }
+          .buttonStyle(WorkspaceToolbarButtonStyle())
           addButton
-            .disabled(task.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || listName == nil
-              || !reminders.problems.isEmpty)
+            .disabled(
+              task.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || listName == nil
+                || !reminders.problems.isEmpty)
         }
       } else {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
@@ -408,11 +436,15 @@ struct TaskSuggestionRow: View {
   }
 
   private var reviewButton: some View {
-    Button { edit = original } label: {
+    Button {
+      edit = original
+    } label: {
       InspectorActionChip(
         systemImage: "pencil",
-        title: String(localized: "today.task_suggestions.review", defaultValue: "Review", table: "Localizable",
-                      bundle: LorvexL10n.bundle)).fixedSize()
+        title: String(
+          localized: "today.task_suggestions.review", defaultValue: "Review", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ).fixedSize()
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("today.suggestions.review")
@@ -426,16 +458,22 @@ struct TaskSuggestionRow: View {
         decide(edit.map(TaskSuggestionDecision.edited) ?? .accept)
       }
     } label: {
-      InspectorActionChip(systemImage: "plus", title: existing == nil ? TodayCalmCopy.addTask : SuggestionMatchCopy.separate,
-                          isPrimary: edit != nil).fixedSize()
+      InspectorActionChip(
+        systemImage: "plus", title: existing == nil ? TodayCalmCopy.addTask : SuggestionMatchCopy.separate,
+        isPrimary: edit != nil
+      ).fixedSize()
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("today.suggestions.add")
   }
 
   private var metadata: String {
-    var parts = [listName ?? String(localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
-                                    table: "Localizable", bundle: LorvexL10n.bundle)]
+    var parts = [
+      listName
+        ?? String(
+          localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+    ]
     if let planned = task.plannedDate {
       parts.append(LorvexDateFormatters.string(planned, template: "yMMMd", timeZone: .gmt))
       if let time = task.plannedTime {
@@ -443,10 +481,13 @@ struct TaskSuggestionRow: View {
       }
     }
     if let due = task.dueDate, task.recurrence == nil || task.plannedDate != due {
-      parts.append(TaskDetailSentenceCopy.addDue + " " + LorvexDateFormatters.string(due, template: "yMMMd", timeZone: .gmt))
+      parts.append(
+        TaskDetailSentenceCopy.addDue + " " + LorvexDateFormatters.string(due, template: "yMMMd", timeZone: .gmt))
     } else if task.plannedDate == nil {
-      parts.append(String(localized: "task_detail.picker.no_date", defaultValue: "No Date", table: "Localizable",
-                          bundle: LorvexL10n.bundle))
+      parts.append(
+        String(
+          localized: "task_detail.picker.no_date", defaultValue: "No Date", table: "Localizable",
+          bundle: LorvexL10n.bundle))
     }
     if let minutes = task.estimatedMinutes { parts.append(LorvexDurationFormat.minutes(minutes)) }
     if task.priority != .p2 { parts.append(task.priority.localizedPhrase) }

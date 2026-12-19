@@ -40,7 +40,8 @@ struct CalendarSearchResultsView: View {
   }
 
   private var loadKey: ReloadKey {
-    let scope = Scope(query: store.trimmedSearchText, duplicates: store.calendarDuplicateGrouping.rawValue,
+    let scope = Scope(
+      query: store.trimmedSearchText, duplicates: store.calendarDuplicateGrouping.rawValue,
       today: store.logicalTodayDateString)
     return ReloadKey(scope: scope, timeline: store.calendarTimelineLoadToken, retry: retry)
   }
@@ -83,8 +84,11 @@ struct CalendarSearchResultsView: View {
     case nil:
       ProgressView().controlSize(.small)
     case .failed:
-      Button(String(localized: "common.try_again", defaultValue: "Try Again",
-        table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Button(
+        String(
+          localized: "common.try_again", defaultValue: "Try Again",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      ) {
         response = nil
         retry &+= 1
       }

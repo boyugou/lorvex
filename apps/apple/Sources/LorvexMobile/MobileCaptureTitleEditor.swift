@@ -71,7 +71,8 @@
       view.accessibilityIdentifier = "mobileCapture.title"
       view.delegate = context.coordinator
       for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
-        NotificationCenter.default.addObserver(view, selector: #selector(TitleView.editorBegan(_:)), name: name, object: nil)
+        NotificationCenter.default.addObserver(
+          view, selector: #selector(TitleView.editorBegan(_:)), name: name, object: nil)
       }
       return view
     }

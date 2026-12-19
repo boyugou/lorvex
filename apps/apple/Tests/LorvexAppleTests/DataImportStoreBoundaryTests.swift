@@ -42,7 +42,8 @@ private func emptyDataImport() -> (
 ) {
   (
     LorvexImportPlan(entries: []),
-    LorvexDataImporter.DecodedImport(payload: LorvexDataExportPayload()))
+    LorvexDataImporter.DecodedImport(payload: LorvexDataExportPayload())
+  )
 }
 
 @MainActor

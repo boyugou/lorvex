@@ -155,13 +155,15 @@
     /// A task with long markdown notes and a 25-row checklist, nine rows done.
     private func seedStressChecklistTask(launchList: LorvexList?, notes: String) async {
       guard
-        let task = await stressSeed("checklist task", {
-          try await core.createTask(
-            .init(
-              title: "Write the launch checklist and walk the on-call rotation through it",
-              notes: notes, listID: launchList?.id, priority: .p1, estimatedMinutes: 90,
-              dueDate: days.date(2), plannedDate: days.date(0), tags: ["work", "launch"]))
-        })
+        let task = await stressSeed(
+          "checklist task",
+          {
+            try await core.createTask(
+              .init(
+                title: "Write the launch checklist and walk the on-call rotation through it",
+                notes: notes, listID: launchList?.id, priority: .p1, estimatedMinutes: 90,
+                dueDate: days.date(2), plannedDate: days.date(0), tags: ["work", "launch"]))
+          })
       else { return }
       let items = [
         "Confirm the feature flags are off by default",
@@ -179,16 +181,21 @@
       ]
       var latest = task
       for item in items {
-        if let updated = await stressSeed("checklist item", {
-          try await core.addTaskChecklistItem(taskID: task.id, text: item)
-        }) {
+        if let updated = await stressSeed(
+          "checklist item",
+          {
+            try await core.addTaskChecklistItem(taskID: task.id, text: item)
+          })
+        {
           latest = updated
         }
       }
       for item in latest.checklistItems.prefix(9) {
-        _ = await stressSeed("checklist toggle", {
-          try await core.toggleTaskChecklistItem(itemID: item.id, completed: true)
-        })
+        _ = await stressSeed(
+          "checklist toggle",
+          {
+            try await core.toggleTaskChecklistItem(itemID: item.id, completed: true)
+          })
       }
     }
 
@@ -200,10 +207,13 @@
         "Security review of the new sync endpoint",
         "Support macros translated into all fifteen supported languages before the launch date",
       ] {
-        if let blocker = await stressSeed("blocker", {
-          try await core.createTask(
-            .init(title: title, listID: launchList?.id, priority: .p2, dueDate: days.date(3)))
-        }) {
+        if let blocker = await stressSeed(
+          "blocker",
+          {
+            try await core.createTask(
+              .init(title: title, listID: launchList?.id, priority: .p2, dueDate: days.date(3)))
+          })
+        {
           blockers.append(blocker.id)
         }
       }
@@ -236,22 +246,28 @@
         _ = await stressSeed("filler \(index)") { try await core.createTask(draft) }
       }
       for index in 1...5 {
-        if let done = await stressSeed("done task", {
-          try await core.createTask(
-            .init(
-              title:
-                "Wrap up the \(topics[index]) and send the summary to everyone who attended",
-              priority: .p3))
-        }) {
+        if let done = await stressSeed(
+          "done task",
+          {
+            try await core.createTask(
+              .init(
+                title:
+                  "Wrap up the \(topics[index]) and send the summary to everyone who attended",
+                priority: .p3))
+          })
+        {
           _ = await stressSeed("complete", { try await core.completeTask(id: done.id) })
         }
       }
       for title in [
         "Learn to sail", "Write the book", "Plan the trip across the whole of South America",
       ] {
-        if let someday = await stressSeed("someday task", {
-          try await core.createTask(.init(title: title, priority: .p3))
-        }) {
+        if let someday = await stressSeed(
+          "someday task",
+          {
+            try await core.createTask(.init(title: title, priority: .p3))
+          })
+        {
           _ = await stressSeed("park", { try await core.markTaskSomeday(id: someday.id) })
         }
       }
@@ -350,11 +366,13 @@
       for (index, spec) in habits.enumerated() {
         let (name, cue, icon, color, cadence) = spec
         guard
-          let habit = await stressSeed("habit \(name.prefix(24))", {
-            try await core.createHabit(
-              name: name, cue: cue, icon: icon, color: color, targetCount: 1, cadence: cadence,
-              milestoneTarget: nil)
-          })
+          let habit = await stressSeed(
+            "habit \(name.prefix(24))",
+            {
+              try await core.createHabit(
+                name: name, cue: cue, icon: icon, color: color, targetCount: 1, cadence: cadence,
+                milestoneTarget: nil)
+            })
         else { continue }
         let skipped = skippedOffsets[index] ?? []
         // A broken streak on the first habit; recent runs on the daily others.

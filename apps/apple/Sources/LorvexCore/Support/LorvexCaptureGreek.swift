@@ -381,7 +381,9 @@ extension LorvexCaptureVocabulary {
     {
       return taskLength(minutes: hours * 60 + minutes)
     }
-    if let found = key.wholeMatch(of: /(.+?) (?:ωρα|ωρεσ) και μισ(?:η|ο)/), let count = greekCount(String(found.output.1)) {
+    if let found = key.wholeMatch(of: /(.+?) (?:ωρα|ωρεσ) και μισ(?:η|ο)/),
+      let count = greekCount(String(found.output.1))
+    {
       return taskLength(minutes: count * 60 + 30)
     }
     if let found = key.wholeMatch(of: /(.+) (?:ωρα|ωρεσ)/), let count = greekCount(String(found.output.1)) {

@@ -39,7 +39,8 @@ extension AppStore {
   /// The daily-review editor's fields as they stand now.
   var dailyReviewDraftValues: DailyReviewDraftValues {
     get {
-      DailyReviewDraftValues(summary: dailyReviewSummaryDraft, wins: dailyReviewWinsDraft,
+      DailyReviewDraftValues(
+        summary: dailyReviewSummaryDraft, wins: dailyReviewWinsDraft,
         blockers: dailyReviewBlockersDraft, learnings: dailyReviewLearningsDraft,
         mood: dailyReviewMood, energy: dailyReviewEnergy)
     }

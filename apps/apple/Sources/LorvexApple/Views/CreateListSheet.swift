@@ -10,13 +10,20 @@ struct CreateListSheet: View {
   @Binding var isPresented: Bool
 
   var body: some View {
-    CreationSheetLayout(title: String(localized: "lists.sheet.create.title", defaultValue: "New List", table: "Localizable", bundle: LorvexL10n.bundle)) {
+    CreationSheetLayout(
+      title: String(
+        localized: "lists.sheet.create.title", defaultValue: "New List", table: "Localizable", bundle: LorvexL10n.bundle
+      )
+    ) {
       ListSheetHeader(draft: draft, idPrefix: "createList")
     } footer: {
       DraftSheetFooter(
         idPrefix: "createList",
-        confirmTitle: String(localized: "lists.sheet.create.confirm", defaultValue: "Create", table: "Localizable", bundle: LorvexL10n.bundle),
-        confirmAccessibilityLabel: String(localized: "lists.create.a11y", defaultValue: "Create List", table: "Localizable", bundle: LorvexL10n.bundle),
+        confirmTitle: String(
+          localized: "lists.sheet.create.confirm", defaultValue: "Create", table: "Localizable",
+          bundle: LorvexL10n.bundle),
+        confirmAccessibilityLabel: String(
+          localized: "lists.create.a11y", defaultValue: "Create List", table: "Localizable", bundle: LorvexL10n.bundle),
         isConfirmDisabled: draft.saveState.isSubmitted || draft.trimmedName.isEmpty,
         cancel: { isPresented = false }
       ) {

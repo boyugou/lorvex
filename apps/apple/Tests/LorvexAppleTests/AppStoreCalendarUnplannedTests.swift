@@ -166,7 +166,8 @@ func aStartedTaskWithNoPlannedDayIsListedToo() async throws {
 func railSearchFindsNotesBeyondTheFirstPageAndKeepsPlanningInScope() async throws {
   let db = try makeInMemoryCore()
   let store = AppStore(core: db)
-  let target = try await db.createTask(TaskCreateDraft(title: "Call the supplier", notes: "Atlas shipment", priority: .p3))
+  let target = try await db.createTask(
+    TaskCreateDraft(title: "Call the supplier", notes: "Atlas shipment", priority: .p3))
   for index in 0..<AppStore.calendarUnplannedLimit {
     _ = try await db.createTask(TaskCreateDraft(title: "Call \(index)", priority: .p1))
   }

@@ -6,11 +6,13 @@ enum LorvexWatchCalmCopy {
   static func delegation(_ marker: LorvexTaskDelegationMarker) -> String {
     switch marker {
     case .withAssistant:
-      String(localized: "task.delegation.with_assistant", defaultValue: "With assistant",
-             table: "Localizable", bundle: WatchL10n.bundle)
+      String(
+        localized: "task.delegation.with_assistant", defaultValue: "With assistant",
+        table: "Localizable", bundle: WatchL10n.bundle)
     case .assistantReplied:
-      String(localized: "task.delegation.assistant_replied", defaultValue: "Assistant replied",
-             table: "Localizable", bundle: WatchL10n.bundle)
+      String(
+        localized: "task.delegation.assistant_replied", defaultValue: "Assistant replied",
+        table: "Localizable", bundle: WatchL10n.bundle)
     }
   }
 
@@ -21,14 +23,16 @@ enum LorvexWatchCalmCopy {
   /// "Until 10:45 AM" while a task's saved time runs.
   static func until(_ minutes: Int) -> String {
     String(
-      format: String(localized: "watch.calm.until", defaultValue: "Until %@", table: "Localizable", bundle: WatchL10n.bundle),
+      format: String(
+        localized: "watch.calm.until", defaultValue: "Until %@", table: "Localizable", bundle: WatchL10n.bundle),
       lorvexClockTimeLabel(minutes: minutes))
   }
 
   /// The list's footer once the phone's copy has aged: "Synced 3h ago".
   static func synced(_ age: String) -> String {
     String(
-      format: String(localized: "watch.status.synced_at", defaultValue: "Synced %@", table: "Localizable", bundle: WatchL10n.bundle),
+      format: String(
+        localized: "watch.status.synced_at", defaultValue: "Synced %@", table: "Localizable", bundle: WatchL10n.bundle),
       age)
   }
 
@@ -134,7 +138,8 @@ enum LorvexWatchCalmCopy {
 
   /// The empty Today page's headline, the same words the widgets use.
   static var allClear: String {
-    String(localized: "watch.today.all_clear", defaultValue: "All clear", table: "Localizable", bundle: WatchL10n.bundle)
+    String(
+      localized: "watch.today.all_clear", defaultValue: "All clear", table: "Localizable", bundle: WatchL10n.bundle)
   }
 
   /// The empty Today page's second line: how many tasks got done today, or

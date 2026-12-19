@@ -26,9 +26,11 @@ struct MobileStoreMemoryComposerSheet: View {
       Form {
         if let conflict = store.memoryDraftConflict {
           Section {
-            MemoryEditComparison(conflict, keep: String(
-              localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
-              table: "Localizable", bundle: MobileL10n.bundle)
+            MemoryEditComparison(
+              conflict,
+              keep: String(
+                localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+                table: "Localizable", bundle: MobileL10n.bundle)
             ) { load in
               if load, let entry = conflict.current { store.memoryContentDraft = entry.content }
               store.memoryDraftOriginal = conflict.current
@@ -52,7 +54,8 @@ struct MobileStoreMemoryComposerSheet: View {
 
           TextField(
             String(
-              localized: "memory.field.content", defaultValue: "What should the assistant remember?", table: "Localizable",
+              localized: "memory.field.content", defaultValue: "What should the assistant remember?",
+              table: "Localizable",
               bundle: MobileL10n.bundle),
             text: $store.memoryContentDraft,
             axis: .vertical

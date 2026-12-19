@@ -13,9 +13,13 @@ enum HabitReminderMode: CaseIterable {
   var title: String {
     switch self {
     case .specific:
-      String(localized: "habits.reminders.mode.specific", defaultValue: "Specific times", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habits.reminders.mode.specific", defaultValue: "Specific times", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .window:
-      String(localized: "habits.reminders.mode.window", defaultValue: "Throughout the day", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habits.reminders.mode.window", defaultValue: "Throughout the day", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 }
@@ -167,13 +171,19 @@ struct HabitReminderWindowSection: View {
           .accessibilityHidden(true)
         HabitReminderClockField(
           date: $windowStart,
-          label: String(localized: "habits.reminders.window.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle))
-          .accessibilityIdentifier("habit.reminders.window.start")
+          label: String(
+            localized: "habits.reminders.window.start", defaultValue: "Start", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .accessibilityIdentifier("habit.reminders.window.start")
         Text(verbatim: "–").foregroundStyle(.secondary)
         HabitReminderClockField(
           date: $windowEnd,
-          label: String(localized: "habits.reminders.window.end", defaultValue: "End", table: "Localizable", bundle: LorvexL10n.bundle))
-          .accessibilityIdentifier("habit.reminders.window.end")
+          label: String(
+            localized: "habits.reminders.window.end", defaultValue: "End", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .accessibilityIdentifier("habit.reminders.window.end")
       }
       .font(LorvexDesign.Typography.primaryText)
 
@@ -188,7 +198,9 @@ struct HabitReminderWindowSection: View {
         Task { await store.setHabitReminderTimes(habitID: habit.id, times: times) }
       } label: {
         Label(
-          String(localized: "habits.reminders.window.apply", defaultValue: "Set These Reminders", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habits.reminders.window.apply", defaultValue: "Set These Reminders", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "bell.badge")
       }
       .buttonStyle(.bordered)

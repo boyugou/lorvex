@@ -23,16 +23,16 @@ extension View {
         LorvexKeyboardFocusRing(cornerRadius: focusRingCornerRadius)
       }
     }
-      .focusable(true)
-      .focusEffectDisabled(focusRingCornerRadius != nil)
-      .onKeyPress(.return) {
-        InspectorClickGate.pressingKey(action)
-        return .handled
-      }
-      .onKeyPress(.space) {
-        InspectorClickGate.pressingKey(action)
-        return .handled
-      }
+    .focusable(true)
+    .focusEffectDisabled(focusRingCornerRadius != nil)
+    .onKeyPress(.return) {
+      InspectorClickGate.pressingKey(action)
+      return .handled
+    }
+    .onKeyPress(.space) {
+      InspectorClickGate.pressingKey(action)
+      return .handled
+    }
   }
 
   /// Runs `action` when Delete or Forward Delete is pressed while the view

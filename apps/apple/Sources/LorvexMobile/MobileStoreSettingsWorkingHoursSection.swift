@@ -31,7 +31,7 @@ struct MobileStoreSettingsWorkingHoursSection: View {
         String(
           localized: "settings.working_hours.start", defaultValue: "Start", table: "Localizable",
           bundle: MobileL10n.bundle),
-        selection: $start, in: Date.distantPast ... end.addingTimeInterval(-Self.minimumWindow),
+        selection: $start, in: Date.distantPast...end.addingTimeInterval(-Self.minimumWindow),
         displayedComponents: .hourAndMinute
       )
       .accessibilityIdentifier("settings.workingHours.start")
@@ -40,7 +40,7 @@ struct MobileStoreSettingsWorkingHoursSection: View {
         String(
           localized: "settings.working_hours.end", defaultValue: "End", table: "Localizable",
           bundle: MobileL10n.bundle),
-        selection: $end, in: start.addingTimeInterval(Self.minimumWindow) ... Date.distantFuture,
+        selection: $end, in: start.addingTimeInterval(Self.minimumWindow)...Date.distantFuture,
         displayedComponents: .hourAndMinute
       )
       .accessibilityIdentifier("settings.workingHours.end")
@@ -53,7 +53,8 @@ struct MobileStoreSettingsWorkingHoursSection: View {
       Text(
         String(
           localized: "settings.working_hours.caption",
-          defaultValue: "Lorvex plans your tasks into these hours. It judges how full a day is against them, and suggested times stay inside them.",
+          defaultValue:
+            "Lorvex plans your tasks into these hours. It judges how full a day is against them, and suggested times stay inside them.",
           table: "Localizable", bundle: MobileL10n.bundle))
     }
     .task {

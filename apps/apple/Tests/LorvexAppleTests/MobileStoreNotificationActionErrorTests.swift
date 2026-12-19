@@ -18,11 +18,13 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct MobileStoreNotificationActionErrorTests {
-  @Test("shows a posted failure's own sentence, never the core's English", arguments: [
-    TaskLifecycleError.finishedTaskTransition(
-      taskId: "0192f3a1-7c4b-7def-9abc-1234567890ab", from: .cancelled, to: .completed) as any Error,
-    LorvexCoreError.taskNotFound as any Error,
-  ])
+  @Test(
+    "shows a posted failure's own sentence, never the core's English",
+    arguments: [
+      TaskLifecycleError.finishedTaskTransition(
+        taskId: "0192f3a1-7c4b-7def-9abc-1234567890ab", from: .cancelled, to: .completed) as any Error,
+      LorvexCoreError.taskNotFound as any Error,
+    ])
   func surfacesNotificationActionError(failure: any Error) async throws {
     let store = MobileStore(core: try await makeSeededInMemoryCore())
     let observer = Task { await store.observeNotificationActionErrors() }

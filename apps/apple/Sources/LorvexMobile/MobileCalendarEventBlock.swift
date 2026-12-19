@@ -40,7 +40,8 @@ extension MobileCalendarDayColumn {
     .frame(width: blockWidth, height: height, alignment: .topLeading)
     .clipped()
     .lorvexOpaqueTintBackground(
-      color.opacity(0.22), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+      color.opacity(0.22), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+    )
     .overlay(alignment: .leading) {
       Rectangle().fill(color).frame(width: railWidth).clipShape(
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))

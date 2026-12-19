@@ -135,11 +135,13 @@ final class OutboxCoalesceTests: XCTestCase {
       try Outbox.enqueueCoalesced(db, envNewer)
       let envOlder = env("task", entityId, "1711234567890_0000_ffffffffffffffff")
       try Outbox.enqueueCoalesced(db, envOlder)
-      var stored = try String.fetchOne(db, sql: "SELECT version FROM sync_outbox WHERE entity_id = ? AND synced_at IS NULL", arguments: [entityId])
+      var stored = try String.fetchOne(
+        db, sql: "SELECT version FROM sync_outbox WHERE entity_id = ? AND synced_at IS NULL", arguments: [entityId])
       XCTAssertEqual(stored, "1711234567899_0000_a1b2c3d4a1b2c3d4")
       let envNewest = env("task", entityId, "1711234567999_0000_0000000000000000")
       try Outbox.enqueueCoalesced(db, envNewest)
-      stored = try String.fetchOne(db, sql: "SELECT version FROM sync_outbox WHERE entity_id = ? AND synced_at IS NULL", arguments: [entityId])
+      stored = try String.fetchOne(
+        db, sql: "SELECT version FROM sync_outbox WHERE entity_id = ? AND synced_at IS NULL", arguments: [entityId])
       XCTAssertEqual(stored, "1711234567999_0000_0000000000000000")
     }
   }
@@ -154,18 +156,19 @@ final class OutboxCoalesceTests: XCTestCase {
 
       // AFTER-DELETE trigger re-injects a phantom row matching the partial
       // UNIQUE index, forcing the body's INSERT to collide on every attempt.
-      try db.execute(sql: """
-        CREATE TEMP TRIGGER h7_force_unique
-        AFTER DELETE ON sync_outbox
-        WHEN OLD.synced_at IS NULL
-        BEGIN
-           INSERT INTO sync_outbox
-               (entity_type, entity_id, operation, version,
-                payload_schema_version, payload, device_id, created_at)
-           VALUES (OLD.entity_type, OLD.entity_id, OLD.operation, OLD.version,
-                   OLD.payload_schema_version, OLD.payload, OLD.device_id, OLD.created_at);
-        END;
-        """)
+      try db.execute(
+        sql: """
+          CREATE TEMP TRIGGER h7_force_unique
+          AFTER DELETE ON sync_outbox
+          WHEN OLD.synced_at IS NULL
+          BEGIN
+             INSERT INTO sync_outbox
+                 (entity_type, entity_id, operation, version,
+                  payload_schema_version, payload, device_id, created_at)
+             VALUES (OLD.entity_type, OLD.entity_id, OLD.operation, OLD.version,
+                     OLD.payload_schema_version, OLD.payload, OLD.device_id, OLD.created_at);
+          END;
+          """)
 
       let envNew = env("task", entityId, vNew)
       XCTAssertThrowsError(try Outbox.enqueueCoalesced(db, envNew))
@@ -193,8 +196,9 @@ final class OutboxCoalesceTests: XCTestCase {
       try Outbox.enqueueCoalesced(db, env("task", entityId, "1711234567890_0000_a1b2c3d4a1b2c3d4"))
       try Outbox.enqueueCoalesced(db, deleteEnv("task", entityId, "1811234567890_0000_b1b2c3d4b1b2c3d4"))
       try Outbox.enqueueCoalesced(db, env("task", entityId, "1911234567890_0000_c1b2c3d4c1b2c3d4"))
-      let droppedCount = try Int.fetchOne(
-        db, sql: "SELECT COUNT(*) FROM ai_changelog WHERE operation = 'sync.outbox.coalesced_delete_dropped'") ?? 0
+      let droppedCount =
+        try Int.fetchOne(
+          db, sql: "SELECT COUNT(*) FROM ai_changelog WHERE operation = 'sync.outbox.coalesced_delete_dropped'") ?? 0
       XCTAssertGreaterThanOrEqual(droppedCount, 1)
     }
   }
@@ -238,8 +242,9 @@ final class OutboxCoalesceTests: XCTestCase {
       let entityId = "01966a3f-7c8b-7d4e-8f3a-000000002193"
       try Outbox.enqueueCoalesced(db, env("task", entityId, "1711234567890_0000_a1b2c3d4a1b2c3d4"))
       try Outbox.enqueueCoalesced(db, env("task", entityId, "1811234567890_0000_b1b2c3d4b1b2c3d4"))
-      let droppedCount = try Int.fetchOne(
-        db, sql: "SELECT COUNT(*) FROM ai_changelog WHERE operation = 'sync.outbox.coalesced_delete_dropped'") ?? 0
+      let droppedCount =
+        try Int.fetchOne(
+          db, sql: "SELECT COUNT(*) FROM ai_changelog WHERE operation = 'sync.outbox.coalesced_delete_dropped'") ?? 0
       XCTAssertEqual(droppedCount, 0)
     }
   }

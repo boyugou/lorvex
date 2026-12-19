@@ -60,7 +60,8 @@ struct TaskSuggestionTests {
       ("New phrasing", "loan-a"), ("return the projector", "loan-b"),
       ("Call the shop", "call"), ("Buy batteries", "buy"), ("Extra", "overflow"),
     ].enumerated() {
-      let offered = try await reopened.proposeTaskForMcp(draft: TaskCreateDraft(title: pair.0), reason: "Due soon", reference: pair.1)
+      let offered = try await reopened.proposeTaskForMcp(
+        draft: TaskCreateDraft(title: pair.0), reason: "Due soon", reference: pair.1)
       #expect((offered != nil) == (index >= 2))
     }
   }
@@ -87,7 +88,8 @@ struct TaskSuggestionTests {
     #expect(duplicate == nil)
     let final = try await app.loadToday()
     #expect(final.suggestions.isEmpty && final.tasks.isEmpty)
-    let repeatOffer = try await app.proposeTaskForMcp(draft: TaskCreateDraft(title: "Buy film"), reason: "For the shoot", reference: "film")
+    let repeatOffer = try await app.proposeTaskForMcp(
+      draft: TaskCreateDraft(title: "Buy film"), reason: "For the shoot", reference: "film")
     #expect(repeatOffer != nil)
   }
 

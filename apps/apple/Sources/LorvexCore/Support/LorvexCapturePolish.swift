@@ -607,7 +607,9 @@ extension LorvexCaptureVocabulary {
     let tokens = words.split(separator: " ").map(String.init)
     let isEvening = words.hasSuffix("wieczorem") || words.hasSuffix("w nocy")
     if tokens.first == "za" {
-      guard let relative = words.wholeMatch(of: /za (?:(\w+) )?(dzien|dni|tydzien|tygodnie|tygodni)/) else { return nil }
+      guard let relative = words.wholeMatch(of: /za (?:(\w+) )?(dzien|dni|tydzien|tygodnie|tygodni)/) else {
+        return nil
+      }
       var count = 1
       if let countText = relative.output.1 {
         guard let value = number(countText) ?? polishCounts[String(countText)] else { return nil }

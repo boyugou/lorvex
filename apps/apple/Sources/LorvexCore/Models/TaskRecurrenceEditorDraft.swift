@@ -164,8 +164,9 @@ public struct TaskRecurrenceEditorDraft: Equatable, Sendable {
 
     guard let originalRule else {
       let proposed = Self.newRule(
-        frequency: frequency, interval: interval, anchor: anchor, weekdays: weeklyDays)
-        .editorCanonicalized
+        frequency: frequency, interval: interval, anchor: anchor, weekdays: weeklyDays
+      )
+      .editorCanonicalized
       if let liveRule {
         if proposed.isSemanticallyEquivalent(to: liveRule) { return .none }
         throw TaskRecurrenceEditorError.concurrentChange

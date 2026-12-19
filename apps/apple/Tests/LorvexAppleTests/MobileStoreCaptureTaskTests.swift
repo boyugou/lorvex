@@ -462,7 +462,8 @@ func mobileCaptureCanSaveOriginalTitlesAcrossABatch() async throws {
   #expect(store.captureDraft == MobileCaptureDraft())
 
   let rows = try await core.listTasks(
-    status: "open", listID: nil, priority: nil, text: nil, limit: 100, offset: 0).tasks
+    status: "open", listID: nil, priority: nil, text: nil, limit: 100, offset: 0
+  ).tasks
   for title in titles {
     let task = try #require(rows.first { $0.title == title })
     #expect(task.plannedDate == nil && task.dueDate == nil && task.plannedTime == nil)
@@ -474,7 +475,8 @@ func mobileCaptureCanSaveOriginalTitlesAcrossABatch() async throws {
   let day = "2026-12-31"
   let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
   let tomorrow = try #require(PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: 1))
-  var session = LorvexTask(id: "one", title: "Studio session", notes: "", priority: .p2,
+  var session = LorvexTask(
+    id: "one", title: "Studio session", notes: "", priority: .p2,
     status: .open, dueDate: tomorrow, plannedDate: today, plannedTime: 555..<585, estimatedMinutes: nil, tags: [])
   let single = try #require(MobileCaptureReceipt(tasks: [session], lists: []))
   let schedule = try #require(single.entries[0].schedule(on: day))

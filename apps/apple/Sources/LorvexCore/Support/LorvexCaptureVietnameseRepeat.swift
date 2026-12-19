@@ -46,7 +46,8 @@ extension LorvexCaptureVocabulary {
     let working = vietnameseWord("ngày làm việc")
     let notFollowed =
       #"(?!\s+(?:\#(vietnameseAlternation(["với", "cùng", "cho", "tại", "ở", "trên", "dưới", "tiếp theo", "kế tiếp", "đầu tiên", "cuối cùng", "trước", "sau", "gần nhất", "này", "đó"]))|\#(vietnameseRepeatException)\#(vietnameseEnd)|\d))"#
-    let weekdays = #"(?<!(?:\#(vietnameseAlternation(["tất cả", "mọi", "mỗi"], gap: #"\s{1,3}"#))\s{1,3}))(?:\#(vietnameseWord("vào"))\s+)?\#(vietnameseWord("các"))\s+\#(vietnameseWord("ngày trong tuần"))"#
+    let weekdays =
+      #"(?<!(?:\#(vietnameseAlternation(["tất cả", "mọi", "mỗi"], gap: #"\s{1,3}"#))\s{1,3}))(?:\#(vietnameseWord("vào"))\s+)?\#(vietnameseWord("các"))\s+\#(vietnameseWord("ngày trong tuần"))"#
     return
       #"\#(vietnameseStart)(?:(?:\#(vietnameseWord("vào"))\s+)?(?:\#(vietnameseRepeatEvery)|\#(vietnameseWord("các")))\s+\#(working)\#(notFollowed)|\#(vietnameseWord("vào"))\s+\#(working)\#(notFollowed)|\#(weekdays))\#(vietnameseEnd)"#
   }()
@@ -65,7 +66,8 @@ extension LorvexCaptureVocabulary {
   private static var vietnameseMonthDayRepeatPattern: String {
     let ngay = vietnameseWord("ngày")
     let month = #"\#(vietnameseRepeatEvery)\s+\#(vietnameseWord("tháng"))"#
-    let notMore = #"(?![\p{N}%]|[.,:]\p{N})(?!\s*(?:[-–—/,&]|(?:\#(vietnameseAlternation(["đến", "và", "hoặc"]))|\#(vietnameseWord("tới", strict: true)))\s)\s*(?:\#(ngay)\s+)?\d)"#
+    let notMore =
+      #"(?![\p{N}%]|[.,:]\p{N})(?!\s*(?:[-–—/,&]|(?:\#(vietnameseAlternation(["đến", "và", "hoặc"]))|\#(vietnameseWord("tới", strict: true)))\s)\s*(?:\#(ngay)\s+)?\d)"#
     return
       #"\#(vietnameseStart)(?:\#(month)\s*,?\s*(?:\#(vietnameseWord("vào"))\s+)?\#(ngay)\s+(\d{1,2})\#(notMore)|(?:\#(vietnameseWord("vào"))\s+)?\#(ngay)\s+(\d{1,2})\#(notMore)\s+(?:\#(vietnameseWord("của"))\s+)?\#(month))\#(vietnameseEnd)"#
   }
@@ -130,7 +132,8 @@ extension LorvexCaptureVocabulary {
     let part = #"(?:\#(vietnameseBuoi)\#(vietnameseDayParts)\s+)?"#
     let partAfter = #"(?:\s+\#(vietnameseBuoi)\#(vietnameseDayParts))?"#
     let cadence = #"(?:\s+\#(vietnameseRepeatEvery)\s+\#(week))?"#
-    let opening = #"\#(lead)(?:\#(vietnameseWord("các"))\s+)?\#(part)(\#(vietnameseRepeatList))\#(partAfter)\#(cadence)"#
+    let opening =
+      #"\#(lead)(?:\#(vietnameseWord("các"))\s+)?\#(part)(\#(vietnameseRepeatList))\#(partAfter)\#(cadence)"#
     let closing =
       #"(?:(?:\#(vao)\s+)?\#(vietnameseWord("các"))\s+)?(\#(vietnameseRepeatList))\s+\#(vietnameseRepeatEvery)\s+\#(week)"#
     return #"\#(vietnameseStart)(?:\#(opening)|\#(closing))\#(vietnameseEnd)"#

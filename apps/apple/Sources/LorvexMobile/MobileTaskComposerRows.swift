@@ -40,7 +40,8 @@ struct MobileChecklistComposerRow: View {
         Label(
           String(
             localized: "common.add", defaultValue: "Add", table: "Localizable",
-            bundle: MobileL10n.bundle), systemImage: "plus.circle.fill")
+            bundle: MobileL10n.bundle), systemImage: "plus.circle.fill"
+        )
         .padding(composerAddTapOutset)
         .contentShape(Rectangle())
       }
@@ -193,7 +194,8 @@ struct MobileReminderComposerRow: View {
         Label(
           String(
             localized: "reminder.add", defaultValue: "Add Reminder", table: "Localizable",
-            bundle: MobileL10n.bundle), systemImage: "plus.circle.fill")
+            bundle: MobileL10n.bundle), systemImage: "plus.circle.fill"
+        )
         .padding(composerAddTapOutset)
         .contentShape(Rectangle())
       }

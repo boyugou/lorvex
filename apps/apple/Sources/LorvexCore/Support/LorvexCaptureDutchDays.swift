@@ -418,7 +418,9 @@ extension LorvexCaptureVocabulary {
     if tokens.contains("week") || tokens.contains("volgende") {
       return Day(offset: nextWeekOffset(weekday, todayWeekday: todayWeekday), isEvening: evening)
     }
-    if tokens.contains("deze") { return Day(offset: weekdayDelta(weekday, todayWeekday: todayWeekday), isEvening: evening) }
+    if tokens.contains("deze") {
+      return Day(offset: weekdayDelta(weekday, todayWeekday: todayWeekday), isEvening: evening)
+    }
     return Day(offset: comingWeekdayOffset(weekday, todayWeekday: todayWeekday), isEvening: evening)
   }
 

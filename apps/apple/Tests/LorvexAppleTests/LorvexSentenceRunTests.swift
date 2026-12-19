@@ -46,10 +46,11 @@ func sentenceRunsBreakAnEnglishSentenceOnlyAtSpaces() {
   // after a value word, never after plain text ("priority."); a connector's
   // leading space stays at the end of the run before it, and a space inside a
   // connector (", due ") is a break too.
-  #expect(rendered(runs) == [
-    "[Today]_", "for ", "[90 min]^, ", "due ", "[Tomorrow]^. ", "In ", "[Offsite 2026]^, ", "[high]_",
-    "priority. ",
-  ])
+  #expect(
+    rendered(runs) == [
+      "[Today]_", "for ", "[90 min]^, ", "due ", "[Tomorrow]^. ", "In ", "[Offsite 2026]^, ", "[high]_",
+      "priority. ",
+    ])
   let ids = runs.flatMap { $0.pieces.map(\.id) }
   #expect(Set(ids).count == ids.count)
   #expect(runs.map(\.id).first == "word.Today")
@@ -62,9 +63,10 @@ func sentenceRunsKeepAChineseSuffixAndFullWidthPunctuationWithTheirWord() {
     .text(id: "period.time", "。"), .text(id: "in", "位于 "), .word("Offsite 2026"), .text(id: "comma", "，"),
     .word("高"), .text(id: "suffix", "优先级"), .text(id: "period.list", "。"),
   ]
-  #expect(rendered(LorvexSentenceRun.runs(tokens)) == [
-    "[今天]^，用时 ", "[90 分钟]^，截止 ", "[明天]^。", "位于 ", "[Offsite 2026]^，", "[高]优先级。",
-  ])
+  #expect(
+    rendered(LorvexSentenceRun.runs(tokens)) == [
+      "[今天]^，用时 ", "[90 分钟]^，截止 ", "[明天]^。", "位于 ", "[Offsite 2026]^，", "[高]优先级。",
+    ])
 }
 
 @Test

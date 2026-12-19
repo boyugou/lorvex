@@ -273,7 +273,8 @@ extension LorvexCaptureVocabulary {
     #"\#(cyrillicStart)(?:по\s+(?:будням|будним\s+дням|рабочим\s+дням)|в\s+(?:будни|будние\s+дни|рабочие\s+дни)|каждый\s+(?:будний|рабочий)\s+день|с\s+понедельника\s+по\s+пятницу)\#(cyrillicEnd)"#
 
   /// "по выходным", "каждые выходные".
-  private static let russianWeekendPattern = #"\#(cyrillicStart)(?:по\s+выходным|кажд(?:ые|ую)\s+выходные)\#(cyrillicEnd)"#
+  private static let russianWeekendPattern =
+    #"\#(cyrillicStart)(?:по\s+выходным|кажд(?:ые|ую)\s+выходные)\#(cyrillicEnd)"#
 
   /// "5-го числа каждого месяца", "каждого 5-го числа", "каждый месяц 5-го
   /// числа". Groups 1 to 3: the day of the month in each form.
@@ -422,7 +423,8 @@ extension LorvexCaptureVocabulary {
       russianDatePattern,
       #"(?:(?:этот|эта|эту|это|этой|этого|этому|следующий|следующая|следующую|следующее|следующей|следующего|следующему)\s+)?(?:\#(russianWeekdayForms([0, 1, 2, 3])))"#,
     ]
-    return #"\#(cyrillicStart)(?:(?:до|к|ко|не\s+позднее|не\s+позже)\s+|(?:срок(?:\s+сдачи)?|крайний\s+срок|дедлайн)(?:\s*:\s*|\s+)(?:(?:до|к|ко|в|во)\s+)?)(\#(alternatives.joined(separator: "|")))\#(cyrillicEnd)"#
+    return
+      #"\#(cyrillicStart)(?:(?:до|к|ко|не\s+позднее|не\s+позже)\s+|(?:срок(?:\s+сдачи)?|крайний\s+срок|дедлайн)(?:\s*:\s*|\s+)(?:(?:до|к|ко|в|во)\s+)?)(\#(alternatives.joined(separator: "|")))\#(cyrillicEnd)"#
   }
 
   private static func russianWhen(_ match: Match) -> Day? {

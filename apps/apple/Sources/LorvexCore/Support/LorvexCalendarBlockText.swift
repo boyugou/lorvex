@@ -78,10 +78,11 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     ViewThatFits(in: .vertical) {
       if let time {
         if let handoff {
-          padded(VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-            stacked(titleLines: 2, time: time)
-            handoff.calendarCaption
-          })
+          padded(
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+              stacked(titleLines: 2, time: time)
+              handoff.calendarCaption
+            })
         }
         padded(stacked(titleLines: 2, time: time))
         padded(stacked(titleLines: 1, time: time))

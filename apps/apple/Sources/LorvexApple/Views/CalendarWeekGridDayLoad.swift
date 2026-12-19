@@ -100,7 +100,8 @@ enum CalendarWeekDayLoadCaption: Equatable {
     case .busy(let minutes, let free):
       return String(
         localized: "calendar.week.load.sentence",
-        defaultValue: "\(LorvexDurationFormat.hoursAndMinutes(minutes)) planned, \(LorvexDurationFormat.hoursAndMinutes(free)) free",
+        defaultValue:
+          "\(LorvexDurationFormat.hoursAndMinutes(minutes)) planned, \(LorvexDurationFormat.hoursAndMinutes(free)) free",
         table: "Localizable", bundle: LorvexL10n.bundle)
     case .over(let minutes):
       return String(
@@ -111,10 +112,13 @@ enum CalendarWeekDayLoadCaption: Equatable {
   }
 
   func scopedSentence(isToday: Bool) -> String {
-    let scope = isToday
-      ? String(localized: "calendar.week.load.remaining_hours", defaultValue: "Remaining day hours",
+    let scope =
+      isToday
+      ? String(
+        localized: "calendar.week.load.remaining_hours", defaultValue: "Remaining day hours",
         table: "Localizable", bundle: LorvexL10n.bundle)
-      : String(localized: "settings.working_hours.title", defaultValue: "Day Hours",
+      : String(
+        localized: "settings.working_hours.title", defaultValue: "Day Hours",
         table: "Localizable", bundle: LorvexL10n.bundle)
     return "\(scope), \(sentence)"
   }

@@ -45,11 +45,19 @@ private struct LorvexLineClamp: ViewModifier {
           content
             .lineLimit(lines)
             .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { clampedHeight = $0 }
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.height
+            } action: {
+              clampedHeight = $0
+            }
           content
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.height
+            } action: {
+              fullHeight = $0
+            }
         }
         .hidden()
         .accessibilityHidden(true)

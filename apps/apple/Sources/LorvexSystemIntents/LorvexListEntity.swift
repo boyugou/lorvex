@@ -3,7 +3,8 @@ import LorvexCore
 
 struct LorvexListEntity: AppEntity, Identifiable {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.entity.list.type", defaultValue: "Lorvex List", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.entity.list.type", defaultValue: "Lorvex List", table: "Localizable", bundle: SystemL10n.bundle))
   static let defaultQuery = LorvexListEntityQuery()
 
   var id: LorvexList.ID

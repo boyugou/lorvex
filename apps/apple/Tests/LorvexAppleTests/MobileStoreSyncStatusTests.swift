@@ -133,15 +133,17 @@ func mobileCloudActivityTracksRejectedAndConfirmedUploadsWhileSettingsIsOpen() a
   for _ in 0..<3 {
     try core.recordOutboundFailure(outboxId: row.outboxId, error: "test rejection", kind: .perRecord)
   }
-  await store.handleEngineCloudSyncReport(.init(
-    pushedRecordCount: 0, failedPushCount: 1, fetchedRecordCount: 0, inbound: .init()))
+  await store.handleEngineCloudSyncReport(
+    .init(
+      pushedRecordCount: 0, failedPushCount: 1, fetchedRecordCount: 0, inbound: .init()))
   #expect(store.cloudSyncActivityState == .waiting)
   #expect(store.mobileCloudSyncStatusReport.pendingCount == 1)
   #expect(store.mobileCloudSyncStatusReport.lastPushAt == nil)
 
   try core.markOutboundSynced(outboxIds: [row.outboxId])
-  await store.handleEngineCloudSyncReport(.init(
-    pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0, inbound: .init()))
+  await store.handleEngineCloudSyncReport(
+    .init(
+      pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0, inbound: .init()))
   #expect(store.cloudSyncActivityState == .upToDate)
   #expect(store.mobileCloudSyncStatusReport.pendingCount == 0)
   #expect(store.syncPendingRowCount == 0)

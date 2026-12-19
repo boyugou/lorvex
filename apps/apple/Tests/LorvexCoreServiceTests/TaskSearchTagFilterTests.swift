@@ -18,7 +18,8 @@ final class TaskSearchTagFilterTests: XCTestCase {
     try store.writer.write { db in
       for (id, name) in [("t-a", "alpha"), ("t-b", "beta")] {
         try db.execute(
-          sql: "INSERT INTO tags (id, display_name, lookup_key, version, created_at, updated_at) VALUES (?, ?, ?, ?, '2026-04-01T00:00:00.000Z', '2026-04-01T00:00:00.000Z')",
+          sql:
+            "INSERT INTO tags (id, display_name, lookup_key, version, created_at, updated_at) VALUES (?, ?, ?, ?, '2026-04-01T00:00:00.000Z', '2026-04-01T00:00:00.000Z')",
           arguments: [id, name, name, version])
       }
       for (index, title) in ["Quarterly report", "Report review"].enumerated() {
@@ -31,7 +32,8 @@ final class TaskSearchTagFilterTests: XCTestCase {
       // task-0 carries both tags, task-1 only the first.
       for (task, tag) in [("task-0", "t-a"), ("task-0", "t-b"), ("task-1", "t-a")] {
         try db.execute(
-          sql: "INSERT INTO task_tags (task_id, tag_id, created_at, version) VALUES (?, ?, '2026-04-01T00:00:00.000Z', ?)",
+          sql:
+            "INSERT INTO task_tags (task_id, tag_id, created_at, version) VALUES (?, ?, '2026-04-01T00:00:00.000Z', ?)",
           arguments: [task, tag, version])
       }
     }

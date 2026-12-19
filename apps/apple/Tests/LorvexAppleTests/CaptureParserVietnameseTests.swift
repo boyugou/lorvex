@@ -27,7 +27,11 @@ private func strokeless(_ text: String) -> String {
 
 /// `text` as a keyboard with no Vietnamese input writes it: no vowel mark, no tone mark, and "d" for "đ".
 private func toneless(_ text: String) -> String {
-  strokeless(String(text.decomposedStringWithCanonicalMapping.unicodeScalars.filter { $0.properties.generalCategory != .nonspacingMark }))
+  strokeless(
+    String(
+      text.decomposedStringWithCanonicalMapping.unicodeScalars.filter {
+        $0.properties.generalCategory != .nonspacingMark
+      }))
 }
 
 /// `text` with every mark typed as a combining character after its letter.
@@ -70,7 +74,9 @@ private struct Reading: Equatable {
 struct CaptureParserVietnameseTests {
   // MARK: - Days
 
-  @Test("Days: hôm nay, ngày mai, ngày kia, a part of the day with nay or mai, a number of days or weeks, next week, and the weekend")
+  @Test(
+    "Days: hôm nay, ngày mai, ngày kia, a part of the day with nay or mai, a number of days or weeks, next week, and the weekend"
+  )
   func days() {
     let line = parse("Họp nhóm ngày mai")
     #expect(line.plannedDayOffset == 1)
@@ -314,7 +320,8 @@ struct CaptureParserVietnameseTests {
     #expect(concert.title == "Xem hòa nhạc")
   }
 
-  @Test("Numbers that are no date, a past year, a day the month does not have, and the lunar calendar stay in the title")
+  @Test(
+    "Numbers that are no date, a past year, a day the month does not have, and the lunar calendar stay in the title")
   func notDates() {
     expectLinesUnread(
       [
@@ -322,7 +329,8 @@ struct CaptureParserVietnameseTests {
         "Khám bệnh 15/10", "Khám 5/3", "Hết hạn 31/12", "Uống 1/2 viên", "Điểm 3/5", "Báo cáo tháng 10",
         "Báo cáo tháng 10 năm 2026", "Họp mỗi tháng 10",
         // A day the month does not have, and a year that is past.
-        "Khám bệnh 30 tháng 2", "Khám bệnh ngày 31 tháng 2", "Khám bệnh ngày 31/4/2027", "Khám bệnh 15 tháng 10 năm 2025",
+        "Khám bệnh 30 tháng 2", "Khám bệnh ngày 31 tháng 2", "Khám bệnh ngày 31/4/2027",
+        "Khám bệnh 15 tháng 10 năm 2025",
         // A count of days, chapters, versions, rooms, scores, percentages, prices, and phone numbers.
         "Họp 5 tháng 3 ngày", "Nghỉ phép 2 ngày", "Chương 1.5", "Phiên bản 2.3.4", "Phòng 15.10", "Tỷ số 3-1",
         "Giảm giá 15%", "Giá 15.500", "iOS 17.4", "Q3 2026", "Điện thoại 090 123 4567", "Trang 15-10",
@@ -597,7 +605,8 @@ struct CaptureParserVietnameseTests {
     #expect(room.estimatedMinutes == nil)
     #expect(room.title == "Họp phòng 3")
     // An approximate hour, an hour spelled as a word with no lead, and an hour that is no hour stay in the title.
-    expectLinesUnread(["Họp khoảng 3 giờ", "Họp một giờ", "Giờ làm việc", "Giờ cao điểm", "Giờ học tiếng Anh"], languages: ["vi"])
+    expectLinesUnread(
+      ["Họp khoảng 3 giờ", "Họp một giờ", "Giờ làm việc", "Giờ cao điểm", "Giờ học tiếng Anh"], languages: ["vi"])
   }
 
   @Test("A part of the day beside an hour decides it: sáng, trưa, chiều, tối, đêm, and a meal")
@@ -626,7 +635,8 @@ struct CaptureParserVietnameseTests {
     expectLinesUnread(
       [
         "Ăn sáng", "Ăn tối", "Ăn trưa với Nam", "Bữa tối gia đình", "Đặt khách sạn 2 đêm", "Gói 3 ngày 2 đêm",
-        "Ở lại 7 đêm", "Chợ đêm", "Chào buổi sáng", "Sáng tạo nội dung", "Chiều cao", "Tối ưu hóa", "Tối ưu hóa mã nguồn",
+        "Ở lại 7 đêm", "Chợ đêm", "Chào buổi sáng", "Sáng tạo nội dung", "Chiều cao", "Tối ưu hóa",
+        "Tối ưu hóa mã nguồn",
       ], languages: ["vi"])
   }
 
@@ -696,7 +706,8 @@ struct CaptureParserVietnameseTests {
       ("Họp từ 14h30 đến 16h", 14 * 60 + 30, 90), ("Họp từ 9 giờ đến 11 giờ sáng", 9 * 60, 120),
       ("Họp từ 7 giờ đến 9 giờ tối", 19 * 60, 120), ("Họp từ 9 giờ sáng đến 5 giờ chiều", 9 * 60, 480),
       ("Họp từ 8 giờ đến 10 giờ sáng", 8 * 60, 120), ("Họp 9h-11h", 9 * 60, 120), ("Họp 9:00-11:00", 9 * 60, 120),
-      ("Họp 09:00 - 11:00", 9 * 60, 120), ("Họp 14h-16h30", 14 * 60, 150), ("Họp giữa 3 giờ và 5 giờ chiều", 15 * 60, 120),
+      ("Họp 09:00 - 11:00", 9 * 60, 120), ("Họp 14h-16h30", 14 * 60, 150),
+      ("Họp giữa 3 giờ và 5 giờ chiều", 15 * 60, 120),
       ("Họp từ 3 giờ chiều đến 5 giờ chiều", 15 * 60, 120), ("Họp từ 9 giờ 30 đến 11 giờ sáng", 9 * 60 + 30, 90),
       ("Họp 3-4 giờ chiều", 15 * 60, 60), ("Họp từ 15:30 đến 17:00", 15 * 60 + 30, 90),
       ("Họp từ 10 giờ sáng đến 12 giờ trưa", 10 * 60, 120),
@@ -764,7 +775,8 @@ struct CaptureParserVietnameseTests {
     #expect(line.title == "Họp")
   }
 
-  @Test("A bare number of giờ is a clock hour and tiếng is a length; a moment, a bound, a rate, and a range are no length")
+  @Test(
+    "A bare number of giờ is a clock hour and tiếng is a length; a moment, a bound, a rate, and a range are no length")
   func hoursAndLengths() {
     let hour = parse("Chạy bộ 1 giờ")
     #expect(hour.startMinutes == 13 * 60)
@@ -799,7 +811,9 @@ struct CaptureParserVietnameseTests {
     #expect(parse("Học tiếng Anh mỗi ngày").recurrence == daily)
   }
 
-  @Test("An hour past 12 with minutes is a clock time; up to 12 it is a length, and an opener only a length has keeps it one")
+  @Test(
+    "An hour past 12 with minutes is a clock time; up to 12 it is a length, and an opener only a length has keeps it one"
+  )
   func hoursPastTwelveWithMinutes() {
     let times: [(text: String, minutes: Int)] = [
       ("Họp 15 giờ 30 phút", 15 * 60 + 30), ("Họp 13 giờ 5 phút", 13 * 60 + 5), ("Họp 20 giờ 15 phút", 20 * 60 + 15),
@@ -885,7 +899,8 @@ struct CaptureParserVietnameseTests {
     for (text, rule, minutes, length) in [
       ("Tập gym mỗi ngày lúc 7 giờ sáng", daily, 7 * 60, nil), ("Tập gym mỗi sáng lúc 7 giờ", daily, 7 * 60, nil),
       ("Tập gym mỗi sáng 6h30", daily, 6 * 60 + 30, nil), ("Tập gym mỗi tối 8 giờ", daily, 20 * 60, nil),
-      ("Tập gym mỗi tối lúc 8 giờ mất 30 phút", daily, 20 * 60, 30), ("Tập gym hàng ngày 8 giờ tối", daily, 20 * 60, nil),
+      ("Tập gym mỗi tối lúc 8 giờ mất 30 phút", daily, 20 * 60, 30),
+      ("Tập gym hàng ngày 8 giờ tối", daily, 20 * 60, nil),
       ("Tập gym mỗi sáng 30 phút", daily, nil, 30), ("Tập gym mỗi ngày 30 phút", daily, nil, 30),
     ] as [(String, TaskRecurrenceRule, Int?, Int?)] {
       let parsed = parse(text)
@@ -922,7 +937,8 @@ struct CaptureParserVietnameseTests {
       ("Tập gym mỗi thứ 3 và thứ 5", ["TU", "TH"]), ("Tập gym mỗi thứ Hai & thứ Năm", ["MO", "TH"]),
       ("Tập gym mỗi thứ Bảy", ["SA"]), ("Tập gym mỗi Chủ nhật", ["SU"]),
       ("Tập gym mỗi thứ Bảy và Chủ nhật", ["SU", "SA"]), ("Tập gym các thứ Ba và thứ Năm", ["TU", "TH"]),
-      ("Tập gym thứ Hai và thứ Năm hằng tuần", ["MO", "TH"]), ("Tập gym mỗi thứ Hai và thứ Tư hằng tuần", ["MO", "WE"]),
+      ("Tập gym thứ Hai và thứ Năm hằng tuần", ["MO", "TH"]),
+      ("Tập gym mỗi thứ Hai và thứ Tư hằng tuần", ["MO", "WE"]),
       ("Tập gym mỗi thứ Hai đến thứ Năm", ["MO", "TU", "WE", "TH"]),
       ("Tập gym mỗi thứ Hai - thứ Năm", ["MO", "TU", "WE", "TH"]),
       ("Tập gym mỗi thứ Sáu đến Chủ nhật", ["SU", "FR", "SA"]),
@@ -942,7 +958,9 @@ struct CaptureParserVietnameseTests {
     #expect(parse("Tập gym mỗi thứ Hai, thứ Tư và thứ Sáu").recurrenceStartOffset == 1)
     #expect(parse("Tập gym mỗi thứ Ba và thứ Năm").recurrenceStartOffset == 0)
     #expect(parse("Tập gym mỗi thứ Bảy và Chủ nhật").recurrenceStartOffset == 4)
-    for text in ["Tập gym mỗi cuối tuần", "Tập gym hàng cuối tuần", "Tập gym các cuối tuần", "Tập gym vào các cuối tuần"] {
+    for text in [
+      "Tập gym mỗi cuối tuần", "Tập gym hàng cuối tuần", "Tập gym các cuối tuần", "Tập gym vào các cuối tuần",
+    ] {
       let parsed = parse(text)
       #expect(parsed.recurrence == weekend, "\(text)")
       #expect(parsed.recurrenceStartOffset == 4, "\(text): start")
@@ -1352,7 +1370,8 @@ struct CaptureParserVietnameseTests {
       ("NỘP BÀI ĐẾN THỨ SÁU", "NỘP BÀI", { $0.dueDayOffset == 3 }),
       ("HỌP 2 GIỜ ĐỒNG HỒ", "HỌP", { $0.estimatedMinutes == 120 }),
       ("HỌP NỬA ĐÊM", "HỌP", { $0.plannedDayOffset == 1 && $0.startMinutes == 0 }),
-      ("Họp Đêm Nay", "Họp", { $0.plannedDayOffset == 0 }), ("Họp Thứ Sáu Tuần Sau", "Họp", { $0.plannedDayOffset == 10 }),
+      ("Họp Đêm Nay", "Họp", { $0.plannedDayOffset == 0 }),
+      ("Họp Thứ Sáu Tuần Sau", "Họp", { $0.plannedDayOffset == 10 }),
       ("HOP NGAY MAI", "HOP", { $0.plannedDayOffset == 1 }), ("HOP THU SAU", "HOP", { $0.plannedDayOffset == 3 }),
       ("NOP BAI TRUOC THU SAU", "NOP BAI", { $0.dueDayOffset == 3 }),
     ] as [(String, String, (LorvexCaptureParse) -> Bool)] {
@@ -1443,7 +1462,9 @@ struct CaptureParserVietnameseTests {
 
   @Test("Beside Indonesian or Malay, each language keeps its own words")
   func besideIndonesianAndMalay() {
-    for languages in [["vi", "id"], ["id", "vi"], ["vi", "ms"], ["ms", "vi"], ["vi", "id", "ms"], ["ms", "id", "vi"]] {
+    for languages in [
+      ["vi", "id"], ["id", "vi"], ["vi", "ms"], ["ms", "vi"], ["vi", "id", "ms"], ["ms", "id", "vi"],
+    ] {
       // Vietnamese's own words.
       let vietnamese = parse("Họp ngày mai lúc 3 giờ chiều", languages: languages)
       #expect(vietnamese.plannedDayOffset == 1, "\(languages)")
@@ -1543,7 +1564,9 @@ struct CaptureParserVietnameseTests {
       #expect(parse("Appeler maman demain à 15h", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Họp ngày mai", languages: languages).plannedDayOffset == 1, "\(languages)")
       #expect(parse("Dentiste après-demain", languages: languages).plannedDayOffset == 2, "\(languages)")
-      #expect(parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)")
+      #expect(
+        parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)"
+      )
       #expect(parse("Tập gym mỗi thứ Hai", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Réunion tous les lundis à 9h", languages: languages).recurrence == monday, "\(languages)")
     }
@@ -1575,7 +1598,9 @@ struct CaptureParserVietnameseTests {
         "Mesyuarat esok", "Laporan prioritas tinggi", "Rapat 30 menit",
       ], languages: ["vi"])
     // Vietnamese words are not read for a reader of another language.
-    for languages in [["fr"], ["es"], ["pl"], ["it"], ["pt"], ["he"], ["ru"], ["de"], ["nl"], ["ro"], ["ar"], ["id"], ["ms"]] {
+    for languages in [
+      ["fr"], ["es"], ["pl"], ["it"], ["pt"], ["he"], ["ru"], ["de"], ["nl"], ["ro"], ["ar"], ["id"], ["ms"],
+    ] {
       let parsed = parse("Họp ngày mai", languages: languages)
       #expect(parsed.plannedDayOffset == nil, "\(languages)")
       #expect(parsed.title == "Họp ngày mai", "\(languages): title")
@@ -1590,7 +1615,8 @@ struct CaptureParserVietnameseTests {
   @Test("Long lines of repeated tokens read in bounded time", .timeLimit(.minutes(5)))
   func longLines() {
     let tokens = [
-      "Họp ngày mai ", "họp ", "3 giờ ", "mỗi thứ Hai, ", "thứ Hai và thứ Tư và ", "ngày 5 ", "1,5 giờ ", "1", "từ 3 giờ đến ",
+      "Họp ngày mai ", "họp ", "3 giờ ", "mỗi thứ Hai, ", "thứ Hai và thứ Tư và ", "ngày 5 ", "1,5 giờ ", "1",
+      "từ 3 giờ đến ",
       "chiều ", "mai ", "tối ", "ngày ", "tháng ", "15/10 ", "15 tháng 10 ", "e\u{0302}\u{0301}", "a", "trước ", "đến ",
       "hạn ", "lúc ", "mỗi ", "thứ ", "tuần ", "sau ", "giờ ", "phút ", "tiếng ", "một ", "2 tiếng 30 phút ",
       "3 giờ kém 15 ", "Họp 3pm ", "quan trọng ", "ưu tiên ", "khẩn ", "cách ", "các ngày ", "ngày làm việc ",

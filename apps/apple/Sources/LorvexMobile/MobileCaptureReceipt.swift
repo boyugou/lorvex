@@ -32,7 +32,8 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
         }
       }
       if let deadline, !sharedDay {
-        parts.append(LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: deadline, logicalDay: day, position: .inline)))
+        parts.append(
+          LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: deadline, logicalDay: day, position: .inline)))
       }
       return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -58,7 +59,8 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
   }
 
   static var savedTasks: String {
-    String(localized: "capture.receipt.tasks", defaultValue: "Saved tasks", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "capture.receipt.tasks", defaultValue: "Saved tasks", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   static var open: String {
@@ -81,7 +83,9 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
       return "\(MobileDestination.lists.title) (\(destinations.count.formatted()))"
     }
     let names = destinations.formatted(.list(type: .and))
-    return String(localized: "capture.receipt.saved_to", defaultValue: "Saved to \(names)", table: "Localizable", bundle: MobileL10n.bundle)
+    return String(
+      localized: "capture.receipt.saved_to", defaultValue: "Saved to \(names)", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
 }
 
@@ -93,7 +97,8 @@ struct MobileCapturedTasksView: View {
   private func current(_ saved: MobileCaptureReceipt.Entry) -> MobileCaptureReceipt.Entry {
     guard let task = store.resolveTask(saved.id) else { return saved }
     let id = task.listID ?? LorvexListNaming.inboxID
-    let name = store.lists?.lists.first { $0.id == id }?.displayName
+    let name =
+      store.lists?.lists.first { $0.id == id }?.displayName
       ?? (id == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
     return .init(task, listName: name)
   }
@@ -101,7 +106,9 @@ struct MobileCapturedTasksView: View {
   var body: some View {
     List(receipt.entries) { saved in
       let entry = current(saved)
-      Button { store.openTaskRouteOnCurrentStack(entry.id) } label: {
+      Button {
+        store.openTaskRouteOnCurrentStack(entry.id)
+      } label: {
         HStack(spacing: LorvexDesign.Spacing.m) {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
             Text(userContent: entry.title)
@@ -114,9 +121,13 @@ struct MobileCapturedTasksView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             if let name = entry.listName {
-              Label { Text(userContent: name) } icon: { Image(systemName: "list.bullet") }
-                .font(LorvexDesign.Typography.secondaryText)
-                .foregroundStyle(.secondary)
+              Label {
+                Text(userContent: name)
+              } icon: {
+                Image(systemName: "list.bullet")
+              }
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
             }
           }
           Spacer(minLength: 0)

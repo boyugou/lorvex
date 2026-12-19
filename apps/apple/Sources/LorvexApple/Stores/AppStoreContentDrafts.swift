@@ -150,7 +150,9 @@ extension AppStore {
     let entryBeforeRead = dailyReview
     do {
       let loaded = try await core.loadDailyReview(date: date)
-      guard !Task.isCancelled, dailyReviewStorage.pendingDay?.request == request, selectedReviewDate == sourceDay else { return false }
+      guard !Task.isCancelled, dailyReviewStorage.pendingDay?.request == request, selectedReviewDate == sourceDay else {
+        return false
+      }
       if date == sourceDay {
         // A peer update or an autosave may have advanced this entry during the read.
         if DailyReviewEntry.canAdoptRead(loaded, over: dailyReview, startedFrom: entryBeforeRead) {
@@ -236,7 +238,8 @@ extension AppStore {
   func adoptLoadedDailyReview(_ loaded: DailyReviewEntry?, readFor date: String) {
     guard dailyReviewEditorDate == date else { return }
     let latest = loaded?.preferringNewerVersion(dailyReview)
-    dailyReviewDraftValues = dailyReviewDraftValues.adopting(latest, replacing: dailyReview, on: date,
+    dailyReviewDraftValues = dailyReviewDraftValues.adopting(
+      latest, replacing: dailyReview, on: date,
       pending: dailyReviewStorage.pendingSave?.edit)
     dailyReview = latest
   }

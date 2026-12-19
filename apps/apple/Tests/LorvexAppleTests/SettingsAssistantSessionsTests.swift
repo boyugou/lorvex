@@ -22,18 +22,20 @@
     let reader = Reader()
     let (reads, observed) = AsyncStream<Read>.makeStream()
     defer { observed.finish() }
-    let host = NSHostingView(rootView: Form {
-      SettingsAssistantSessionsSection {
-        if await reader.unavailable {
-          observed.yield(.failed)
-          throw CocoaError(.fileReadUnknown)
+    let host = NSHostingView(
+      rootView: Form {
+        SettingsAssistantSessionsSection {
+          if await reader.unavailable {
+            observed.yield(.failed)
+            throw CocoaError(.fileReadUnknown)
+          }
+          let sessions = try await core.loadAssistantSessions()
+          observed.yield(.loaded(sessions.map(\.clientName)))
+          return sessions
         }
-        let sessions = try await core.loadAssistantSessions()
-        observed.yield(.loaded(sessions.map(\.clientName)))
-        return sessions
-      }
-    }.formStyle(.grouped))
-    let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: 640, height: 300),
+      }.formStyle(.grouped))
+    let window = NSWindow(
+      contentRect: NSRect(x: -20_000, y: -20_000, width: 640, height: 300),
       styleMask: [.borderless], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }

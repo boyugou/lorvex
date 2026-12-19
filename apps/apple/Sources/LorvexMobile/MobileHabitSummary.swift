@@ -24,7 +24,9 @@ struct MobileHabitSummary: View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: habit.name)
           .font(.body.weight(.medium))
-          .foregroundStyle(habit.isSkipped ? AnyShapeStyle(LorvexDesign.Palette.taskMetadata) : AnyShapeStyle(.foreground))
+          .foregroundStyle(
+            habit.isSkipped ? AnyShapeStyle(LorvexDesign.Palette.taskMetadata) : AnyShapeStyle(.foreground)
+          )
           .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
         if let caption = Self.caption(for: habit) {
           Text(caption)

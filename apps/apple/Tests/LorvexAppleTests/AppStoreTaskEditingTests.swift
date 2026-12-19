@@ -875,4 +875,3 @@ func aFailedChecklistAddDoesNotReplaceTheNextItemBeingTyped() async throws {
   await store.addChecklistItemToSelectedTask()
   #expect(store.taskDetailNewChecklistText == "Third item")
 }
-

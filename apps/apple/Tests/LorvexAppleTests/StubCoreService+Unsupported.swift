@@ -426,8 +426,7 @@ extension StubCoreService {
     tags: [String], dependsOn: [LorvexTask.ID]
   ) async throws -> LorvexTask { throw unsupportedStubCoreOperation() }
 
-  func setTaskRecurrence(taskID: LorvexTask.ID, rule: TaskRecurrenceRule) async throws -> LorvexTask
-  {
+  func setTaskRecurrence(taskID: LorvexTask.ID, rule: TaskRecurrenceRule) async throws -> LorvexTask {
     setTaskRecurrenceCallCount += 1
     return try await preview.setTaskRecurrence(taskID: taskID, rule: rule)
   }
@@ -487,8 +486,7 @@ extension StubCoreService {
   func getUpcomingTasks(daysAhead: Int, limit: Int) async throws -> [LorvexTask] {
     throw unsupportedStubCoreOperation()
   }
-  func getUpcomingTaskPage(daysAhead: Int, limit: Int, offset: Int) async throws -> TaskPageResult
-  {
+  func getUpcomingTaskPage(daysAhead: Int, limit: Int, offset: Int) async throws -> TaskPageResult {
     throw unsupportedStubCoreOperation()
   }
   func getDueTaskReminders(asOf: String?, limit: Int) async throws -> [TaskReminderWithTask] {
@@ -500,8 +498,9 @@ extension StubCoreService {
   func replaceArmedTaskReminders(reminderIDs: [String], asOf: Date) async throws {
     try await preview.replaceArmedTaskReminders(reminderIDs: reminderIDs, asOf: asOf)
   }
-  func getUpcomingTaskReminders(hoursAhead: Int, limit: Int) async throws -> [TaskReminderWithTask]
-  { throw unsupportedStubCoreOperation() }
+  func getUpcomingTaskReminders(hoursAhead: Int, limit: Int) async throws -> [TaskReminderWithTask] {
+    throw unsupportedStubCoreOperation()
+  }
 
   func amendDailyReview(date: String, patch: DailyReviewPatch) async throws -> DailyReviewEntry {
     try await preview.amendDailyReview(date: date, patch: patch)

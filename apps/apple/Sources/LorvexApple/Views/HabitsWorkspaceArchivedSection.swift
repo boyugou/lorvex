@@ -11,7 +11,9 @@ extension HabitsWorkspaceView {
       WorkspaceDashboardLane {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
           Label(
-            String(localized: "habits.archived.section", defaultValue: "Archived", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "habits.archived.section", defaultValue: "Archived", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             systemImage: "archivebox"
           )
           .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
@@ -45,14 +47,22 @@ extension HabitsWorkspaceView {
         presenting: archivedHabitPendingDeletion
       ) { habit in
         Button(
-          String(localized: "habits.row.delete_confirm.delete", defaultValue: "Delete Habit", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habits.row.delete_confirm.delete", defaultValue: "Delete Habit", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           role: .destructive
         ) {
           Task { await store.deleteHabit(habit) }
         }
-        Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+        Button(
+          String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+          role: .cancel
+        ) {}
       } message: { _ in
-        Text(LocalizedStringResource("habits.row.delete_confirm.message", defaultValue: "This removes its completion history.", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          LocalizedStringResource(
+            "habits.row.delete_confirm.message", defaultValue: "This removes its completion history.",
+            table: "Localizable", bundle: LorvexL10n.bundle))
       }
     }
   }
@@ -66,7 +76,10 @@ extension HabitsWorkspaceView {
         .font(LorvexDesign.Typography.primaryText)
         .lineLimit(1)
       Spacer(minLength: LorvexDesign.Spacing.m)
-      Button(String(localized: "habits.row.restore", defaultValue: "Restore", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Button(
+        String(
+          localized: "habits.row.restore", defaultValue: "Restore", table: "Localizable", bundle: LorvexL10n.bundle)
+      ) {
         Task { await store.setHabitArchived(habit, archived: false) }
       }
       .buttonStyle(.bordered)
@@ -77,7 +90,8 @@ extension HabitsWorkspaceView {
       }
       .buttonStyle(.borderless)
       .help(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(
+        String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle))
     }
     .padding(.vertical, LorvexDesign.Spacing.xs)
     .accessibilityElement(children: .combine)

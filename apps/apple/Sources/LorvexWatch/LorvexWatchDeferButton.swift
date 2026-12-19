@@ -22,7 +22,8 @@ struct LorvexWatchDeferButton: View {
       }
     } label: {
       Label(
-        String(localized: "watch.action.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: WatchL10n.bundle),
+        String(
+          localized: "watch.action.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: WatchL10n.bundle),
         systemImage: "calendar.badge.clock"
       )
       .font(.headline)
@@ -35,12 +36,14 @@ struct LorvexWatchDeferButton: View {
     .accessibilityLabel(
       String(
         localized: "watch.action.defer.a11y", defaultValue: "Defer until tomorrow",
-        table: "Localizable", bundle: WatchL10n.bundle))
+        table: "Localizable", bundle: WatchL10n.bundle)
+    )
     .accessibilityHint(
       String(
         format: String(
           localized: "watch.action.defer.hint", defaultValue: "Defers %@ until tomorrow",
-          table: "Localizable", bundle: WatchL10n.bundle), task.title))
+          table: "Localizable", bundle: WatchL10n.bundle), task.title)
+    )
     .accessibilityIdentifier("watch.task.actions.tomorrow")
   }
 }

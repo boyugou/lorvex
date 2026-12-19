@@ -19,19 +19,29 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
   var title: String {
     switch self {
     case .general:
-      String(localized: "settings.tab.general", defaultValue: "General", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.tab.general", defaultValue: "General", table: "Localizable", bundle: LorvexL10n.bundle)
     case .permissions:
-      String(localized: "settings.tab.permissions", defaultValue: "Permissions", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.tab.permissions", defaultValue: "Permissions", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .calendar:
-      String(localized: "settings.tab.calendar_reminders", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.tab.calendar_reminders", defaultValue: "Calendar", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .cloudSync:
-      String(localized: "settings.tab.cloud_sync", defaultValue: "Cloud Sync", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.tab.cloud_sync", defaultValue: "Cloud Sync", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .mcpHost:
-      String(localized: "settings.tab.mcp_host", defaultValue: "Assistant", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.tab.mcp_host", defaultValue: "Assistant", table: "Localizable", bundle: LorvexL10n.bundle)
     case .data:
       String(localized: "settings.tab.data", defaultValue: "Data", table: "Localizable", bundle: LorvexL10n.bundle)
     case .diagnostics:
-      String(localized: "settings.tab.diagnostics", defaultValue: "Diagnostics", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.tab.diagnostics", defaultValue: "Diagnostics", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
@@ -93,7 +103,9 @@ struct SettingsSidebar: View {
       ideal: SettingsLayoutMetrics.sidebarIdealWidth,
       max: SettingsLayoutMetrics.sidebarMaxWidth
     )
-    .navigationTitle(String(localized: "settings.title", defaultValue: "Settings", table: "Localizable", bundle: LorvexL10n.bundle))
+    .navigationTitle(
+      String(localized: "settings.title", defaultValue: "Settings", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .accessibilityIdentifier("settings.sidebar")
   }
 }
@@ -222,7 +234,8 @@ struct SettingsCopyButtonTitle: View {
   let copied: Bool
 
   var body: some View {
-    let copiedTitle = String(localized: "common.copied", defaultValue: "Copied", table: "Localizable", bundle: LorvexL10n.bundle)
+    let copiedTitle = String(
+      localized: "common.copied", defaultValue: "Copied", table: "Localizable", bundle: LorvexL10n.bundle)
     ZStack {
       Text(title).hidden()
       Text(copiedTitle).hidden()
@@ -241,7 +254,8 @@ struct SettingsCopyButtonTitle: View {
 /// `accessibilityIdentifier` (`settings.<region>.advancedToggle`).
 struct SettingsAdvancedDisclosureButton: View {
   @Binding var isExpanded: Bool
-  var title = LocalizedStringResource("settings.advanced", defaultValue: "Advanced", table: "Localizable", bundle: LorvexL10n.bundle)
+  var title = LocalizedStringResource(
+    "settings.advanced", defaultValue: "Advanced", table: "Localizable", bundle: LorvexL10n.bundle)
   let accessibilityIdentifier: String
 
   var body: some View {
@@ -261,10 +275,11 @@ struct SettingsAdvancedDisclosureButton: View {
     .accessibilityIdentifier(accessibilityIdentifier)
     .accessibilityAddTraits(.isHeader)
     .lorvexFoldState(isExpanded: isExpanded)
-    .accessibilityHint(String(
-      localized: "settings.advanced.a11y_hint",
-      defaultValue: "Shows or hides more detail.",
-      table: "Localizable",
-      bundle: LorvexL10n.bundle))
+    .accessibilityHint(
+      String(
+        localized: "settings.advanced.a11y_hint",
+        defaultValue: "Shows or hides more detail.",
+        table: "Localizable",
+        bundle: LorvexL10n.bundle))
   }
 }

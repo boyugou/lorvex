@@ -925,10 +925,12 @@ private final class AppEntityWalk {
             })
         }
         if let tasks = store.dayReviewEvidence?.unfinishedTasks, !tasks.isEmpty,
-          let tomorrow = LorvexDateFormatters.ymdUTCAddingDays(store.logicalTodayDateString, days: 1) {
+          let tomorrow = LorvexDateFormatters.ymdUTCAddingDays(store.logicalTodayDateString, days: 1)
+        {
           steps.append(
             Step(weight: 6, name: "review-move-to-tomorrow \(tasks.count)") { [self] in
-              await store.arrangeReviewTasks(tasks, reviewedOn: store.selectedReviewDate,
+              await store.arrangeReviewTasks(
+                tasks, reviewedOn: store.selectedReviewDate,
                 destination: .day(tomorrow), undoManager: nil)
             })
         }
@@ -1088,7 +1090,10 @@ private final class AppEntityWalk {
       for habit in await coreHabits() {
         guard let fresh = try? await core.getHabitStats(id: habit.id) else { continue }
         if store.habitStats(for: habit.id) != fresh {
-          fail("habit-stats-stale", "\(habit.id.prefix(6)) store \(String(describing: store.habitStats(for: habit.id)?.totalCompletions)) core \(fresh.totalCompletions)")
+          fail(
+            "habit-stats-stale",
+            "\(habit.id.prefix(6)) store \(String(describing: store.habitStats(for: habit.id)?.totalCompletions)) core \(fresh.totalCompletions)"
+          )
         }
       }
       if let selected = store.selectedHabitID,

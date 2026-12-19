@@ -30,7 +30,8 @@ extension CalendarWeekGridView {
           Text(LorvexDateFormatters.dayNumber(day.date, timeZone: calendar.timeZone))
             .font(LorvexDesign.Typography.primaryEmphasis)
             .foregroundStyle(
-              today ? AnyShapeStyle(.tint) : isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+              today ? AnyShapeStyle(.tint) : isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)
+            )
             .frame(width: CalendarWeekGridMetrics.dayNumberSize, height: CalendarWeekGridMetrics.dayNumberSize)
             .background {
               if today {
@@ -51,12 +52,15 @@ extension CalendarWeekGridView {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([headerAccessibilityLabel(day.date), loadDescription].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(
+          [headerAccessibilityLabel(day.date), loadDescription].compactMap { $0 }.joined(separator: ", ")
+        )
         .accessibilityAddTraits(.isHeader)
         if day.isEmpty {
           label
         } else {
-          CalendarAgendaHeader(day: day, date: headerAccessibilityLabel(day.date),
+          CalendarAgendaHeader(
+            day: day, date: headerAccessibilityLabel(day.date),
             selectEvent: selectEvent, openTask: openTask, label: label)
         }
       }
@@ -142,7 +146,10 @@ extension CalendarWeekGridView {
         allDayMeasured(rowPitch: pitch)
       }
     }
-    .padding(.vertical, hasContent ? CalendarWeekGridMetrics.allDayStripContentPadding : CalendarWeekGridMetrics.allDayStripEmptyPadding)
+    .padding(
+      .vertical,
+      hasContent ? CalendarWeekGridMetrics.allDayStripContentPadding : CalendarWeekGridMetrics.allDayStripEmptyPadding
+    )
     .frame(minHeight: CalendarWeekGridMetrics.allDayStripMinHeight)
     // Size to content so the strip never competes with the scrollable grid for
     // slack height (see the header note).
@@ -202,7 +209,8 @@ extension CalendarWeekGridView {
       events: day.allDayEvents.count, tasks: day.scheduledTasks.count, cap: cap)
     return (
       Array(day.allDayEvents.prefix(shown.events)), Array(day.scheduledTasks.prefix(shown.tasks)),
-      Array(day.allDayEvents.dropFirst(shown.events)), Array(day.scheduledTasks.dropFirst(shown.tasks)))
+      Array(day.allDayEvents.dropFirst(shown.events)), Array(day.scheduledTasks.dropFirst(shown.tasks))
+    )
   }
 
   /// An event's pill: its title, followed by its start on the day a timed
@@ -269,8 +277,11 @@ extension CalendarWeekGridView {
     .accessibilityLabel(calendarAllDayTaskAccessibilityLabel(task.title))
     .accessibilityValue(
       isOverdue
-        ? String(localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable", bundle: LorvexL10n.bundle)
-        : "")
+        ? String(
+          localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+        : ""
+    )
     .accessibilityAction { openTask(task) }
     .accessibilityAction(named: taskCompletionLabel(isDone: isDone)) { toggleCompletion(of: task) }
   }
@@ -296,7 +307,8 @@ extension CalendarWeekGridView {
     .accessibilityLabel(
       String(
         localized: "calendar.all_day.more.a11y", defaultValue: "\(count) more all-day items",
-        table: "Localizable", bundle: LorvexL10n.bundle))
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .accessibilityIdentifier("calendar.allDay.overflow")
     .popover(
       isPresented: Binding(
@@ -324,7 +336,8 @@ extension CalendarWeekGridView {
   @ViewBuilder
   func taskContextMenu(for task: LorvexTask, isDone: Bool, from day: Date) -> some View {
     Button(
-      String(localized: "calendar.task.open", defaultValue: "Open Task", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "calendar.task.open", defaultValue: "Open Task", table: "Localizable", bundle: LorvexL10n.bundle),
       systemImage: "arrow.up.forward.square"
     ) { openTask(task) }
     if !isDone {
@@ -463,10 +476,14 @@ private struct CalendarAgendaHeader<Label: View>: View {
   @State private var hovered = false
 
   var body: some View {
-    Button { showsAgenda.toggle() } label: {
+    Button {
+      showsAgenda.toggle()
+    } label: {
       label
-        .background(hovered || showsAgenda ? Color.secondary.opacity(0.10) : .clear,
-          in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+        .background(
+          hovered || showsAgenda ? Color.secondary.opacity(0.10) : .clear,
+          in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+        )
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)

@@ -142,8 +142,10 @@ public struct ImportSummaryLine: Identifiable, Equatable, Sendable {
       case .wholeCategory, .named(_, nil): label = issue.category.localizedDisplayName
       }
       let lacking = LorvexImportIssue.Part.allCases.filter { parts[index]?.contains($0) == true }
-      return issueLine(label, lacking.map(\.localizedName).formatted(
-        .list(type: .and).locale(LorvexClockFormat.displayLocale)))
+      return issueLine(
+        label,
+        lacking.map(\.localizedName).formatted(
+          .list(type: .and).locale(LorvexClockFormat.displayLocale)))
     }
   }
 
@@ -224,21 +226,36 @@ extension LorvexImportIssue.Part {
   public var localizedName: String {
     switch self {
     case .plannedTime:
-      String(localized: "data_import.issue.part.planned_time", defaultValue: "planned time", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.planned_time", defaultValue: "planned time", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .list:
-      String(localized: "data_import.issue.part.list", defaultValue: "list", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.list", defaultValue: "list", table: "Localizable", bundle: CoreL10n.bundle)
     case .checklist:
-      String(localized: "data_import.issue.part.checklist", defaultValue: "checklist", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.checklist", defaultValue: "checklist", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .reminders:
-      String(localized: "data_import.issue.part.reminders", defaultValue: "reminders", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.reminders", defaultValue: "reminders", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .recurrence:
-      String(localized: "data_import.issue.part.recurrence", defaultValue: "repeat rule", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.recurrence", defaultValue: "repeat rule", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .dependencies:
-      String(localized: "data_import.issue.part.dependencies", defaultValue: "dependencies", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.dependencies", defaultValue: "dependencies", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .status:
-      String(localized: "data_import.issue.part.status", defaultValue: "status", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.status", defaultValue: "status", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .history:
-      String(localized: "data_import.issue.part.history", defaultValue: "history", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "data_import.issue.part.history", defaultValue: "history", table: "Localizable",
+        bundle: CoreL10n.bundle)
     }
   }
 }

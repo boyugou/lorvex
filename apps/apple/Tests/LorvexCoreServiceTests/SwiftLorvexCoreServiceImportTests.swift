@@ -677,7 +677,8 @@ final class SwiftLorvexCoreServiceImportTests: XCTestCase {
 
     XCTAssertTrue(summary.issues.isEmpty, "Habit completion import should not error: \(summary.issues)")
     let completions = try await service.getHabitCompletions(
-      id: id, from: nil, to: nil, limit: 10).completions
+      id: id, from: nil, to: nil, limit: 10
+    ).completions
     let restored = try XCTUnwrap(completions.first)
     XCTAssertEqual(restored.completedDate, "2026-06-01")
     XCTAssertEqual(restored.value, 2)
@@ -831,8 +832,7 @@ final class SwiftLorvexCoreServiceImportTests: XCTestCase {
         occurrenceState: "cancelled", recurrenceGeneration: generation)
     }
     let payload = LorvexDataExportPayload(
-      calendarEvents:
-        [
+      calendarEvents: [
         ExportCalendarEvent(
           id: masterID, title: "Weekly sync", startDate: "2026-06-03", startTime: "09:00",
           endDate: "2026-06-03", endTime: "10:00", allDay: false,

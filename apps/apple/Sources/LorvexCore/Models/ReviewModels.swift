@@ -262,7 +262,8 @@ extension ReviewTaskSummary {
   public func reviewDeadline(relativeTo today: String) -> String? {
     guard let dueDate, let date = PlannedDayBridge.storageDate(forLogicalDay: dueDate) else { return nil }
     let day = LorvexDayPhrase.phrase(for: date, logicalDay: today, position: .inline)
-    return String(localized: "a11y.task.due_format", defaultValue: "due \(day)",
+    return String(
+      localized: "a11y.task.due_format", defaultValue: "due \(day)",
       table: "Localizable", bundle: CoreL10n.bundle)
   }
 }

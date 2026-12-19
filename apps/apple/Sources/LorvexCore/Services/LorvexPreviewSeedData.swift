@@ -45,7 +45,8 @@ enum LorvexPreviewSeedData {
   static let memory = MemorySnapshot(entries: [
     MemoryEntry(
       key: "notes_for_ai",
-      content: "The user is weighing a couple of UI frameworks for a personal side project — keep any tech suggestions framework-neutral.",
+      content:
+        "The user is weighing a couple of UI frameworks for a personal side project — keep any tech suggestions framework-neutral.",
       updatedAt: "2026-05-22T00:00:00Z"
     ),
     MemoryEntry(

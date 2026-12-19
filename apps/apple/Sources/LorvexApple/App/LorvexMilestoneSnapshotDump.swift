@@ -88,15 +88,18 @@
           .font(.title3.weight(.semibold))
         HStack(alignment: .top, spacing: 16) {
           card(meditation, stats(id: "med", streak: 13, completions: recentISODays(7)))
-          card(walk, stats(id: "walk", streak: 4, completions: recentISODays(24).filter { !recentISODays(7).contains($0) }))
+          card(
+            walk, stats(id: "walk", streak: 4, completions: recentISODays(24).filter { !recentISODays(7).contains($0) })
+          )
         }
         HStack(alignment: .top, spacing: 16) {
           card(read, stats(id: "read", streak: 5, completions: recentISODays(5)))
           VStack(alignment: .leading, spacing: 8) {
             Text("Inspector detail").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
             HabitProgressPanel(
-              habit: walk, stats: stats(id: "walk", streak: 4, completions: recentISODays(24)))
-              .frame(width: 320)
+              habit: walk, stats: stats(id: "walk", streak: 4, completions: recentISODays(24))
+            )
+            .frame(width: 320)
           }
         }
       }
@@ -119,13 +122,16 @@
         systemImage: "flag.checkered"
       ) {
         HStack(spacing: LorvexDesign.Spacing.s) {
-          Text(value ?? String(
-            localized: "habits.sheet.field.milestone_goal_placeholder", defaultValue: "Optional number",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle))
-            .font(LorvexDesign.Typography.primaryText)
-            .foregroundStyle(value == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
-            .frame(maxWidth: 120, alignment: .leading)
+          Text(
+            value
+              ?? String(
+                localized: "habits.sheet.field.milestone_goal_placeholder", defaultValue: "Optional number",
+                table: "Localizable",
+                bundle: LorvexL10n.bundle)
+          )
+          .font(LorvexDesign.Typography.primaryText)
+          .foregroundStyle(value == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
+          .frame(maxWidth: 120, alignment: .leading)
           if value != nil {
             Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
           }

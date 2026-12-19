@@ -43,7 +43,8 @@
     /// Never repopulate a missing previously acknowledged server record.
     func refresh(_ original: SourcePublication) async throws -> ProposalSnapshot {
       guard original.sharing.scope == commit.zone.scope else { throw ProposalCommitError.accountChanged }
-      let item = original.card != nil && original.expires <= Date()
+      let item =
+        original.card != nil && original.expires <= Date()
         ? try store.retireExpiredPublication(original) : original
       try checkCurrent(item)
       let desired = try ProposalRecord(publication: item)
@@ -77,7 +78,8 @@
         if !item.published { try store.markPublished(item) }
       } else {
         let batch = try await commit.validatedBatch(for: result.record.state)
-        try store.finishPublication(item, applying: batch,
+        try store.finishPublication(
+          item, applying: batch,
           expired: item.card == nil && result.record.state == .withdrawn && item.expires <= Date())
       }
       return result
@@ -89,7 +91,8 @@
       try snapshot.record.validate()
       guard snapshot.scope == commit.zone.scope, snapshot.record.id == desired.id,
         snapshot.record.created == desired.created, snapshot.record.expires == desired.expires,
-        !snapshot.tag.isEmpty else { throw ProposalCommitError.invalidRecord }
+        !snapshot.tag.isEmpty
+      else { throw ProposalCommitError.invalidRecord }
       if !allowExpiredPending, case .pending = snapshot.record.state, snapshot.record.expires <= Date() {
         throw ProposalCommitError.expired
       }
@@ -99,7 +102,8 @@
     /// A local resolve call cannot see this card, even during a network loss.
     func enqueue(_ choice: ProposalChange.Choice, reviewing view: ProposalSnapshot) throws -> ProposalDecisionQueue {
       guard let source = try publications().first(where: { $0.id == view.record.id.uuidString.lowercased() }),
-        source.published, try ProposalRecord(publication: source) == view.record else {
+        source.published, try ProposalRecord(publication: source) == view.record
+      else {
         throw ProposalCommitError.changed
       }
       try checkCurrent(source)

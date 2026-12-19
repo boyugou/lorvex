@@ -54,10 +54,16 @@ struct MobileCalendarWeekTaskButton: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(MobileCalendarBlockLabel.appendingDay(
-      MobileCalendarWeekTasks.countLabel(tasks.count), of: day.date, calendar: calendar))
-    .accessibilityValue(done ? String(localized: "task.row.completed.a11y", defaultValue: "Completed",
-      table: "Localizable", bundle: MobileL10n.bundle) : "")
+    .accessibilityLabel(
+      MobileCalendarBlockLabel.appendingDay(
+        MobileCalendarWeekTasks.countLabel(tasks.count), of: day.date, calendar: calendar)
+    )
+    .accessibilityValue(
+      done
+        ? String(
+          localized: "task.row.completed.a11y", defaultValue: "Completed",
+          table: "Localizable", bundle: MobileL10n.bundle) : ""
+    )
     .accessibilityIdentifier("mobileCalendar.week.tasks.\(day.dayKey)")
   }
 }
@@ -86,13 +92,18 @@ struct MobileCalendarWeekTaskSheet: View {
       }
       .listStyle(.plain)
       .contentMargins(.top, LorvexDesign.Spacing.xs, for: .scrollContent)
-      .mobileSheetTitle(LorvexDateFormatters.string(
-        day.date, template: "EEEEMMMd", timeZone: calendar.timeZone))
+      .mobileSheetTitle(
+        LorvexDateFormatters.string(
+          day.date, template: "EEEEMMMd", timeZone: calendar.timeZone)
+      )
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
-          Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable",
-            bundle: MobileL10n.bundle)) { dismiss() }
-            .accessibilityIdentifier("mobileCalendar.week.tasks.done")
+          Button(
+            String(
+              localized: "common.done", defaultValue: "Done", table: "Localizable",
+              bundle: MobileL10n.bundle)
+          ) { dismiss() }
+          .accessibilityIdentifier("mobileCalendar.week.tasks.done")
         }
       }
       .onChange(of: tasks.isEmpty) { _, empty in
@@ -129,7 +140,9 @@ struct MobileCalendarWeekTaskRow: View {
       .accessibilityLabel("\(action), \(task.title)")
       .accessibilityIdentifier("mobileCalendar.week.toggle.\(task.id)")
 
-      Button { open(task) } label: {
+      Button {
+        open(task)
+      } label: {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           Text(userContent: task.title)
             .font(LorvexDesign.Typography.primaryEmphasis)

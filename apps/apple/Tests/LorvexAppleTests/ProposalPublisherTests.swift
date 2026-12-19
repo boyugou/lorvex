@@ -9,7 +9,8 @@
       _ source: SwiftLorvexCoreService, _ title: String = "Print the guide",
       reference: String = "proof", replacing: String? = nil
     ) async throws -> String {
-      let token = try await source.proposeTaskForMcp(draft: .init(title: title),
+      let token = try await source.proposeTaskForMcp(
+        draft: .init(title: title),
         checklist: ["Check colors"], reason: "The printer is ready", reference: reference, replacing: replacing)
       return try #require(token)
     }

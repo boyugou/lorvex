@@ -26,8 +26,7 @@ struct PayloadEvolutionCollisionContext: Sendable {
 struct PayloadEvolutionCollisionAdapter: Sendable {
   let entityType: EntityKind
   let coveredFields: Set<String>
-  let preserveFields:
-    @Sendable (_ db: Database, _ context: PayloadEvolutionCollisionContext) throws -> Void
+  let preserveFields: @Sendable (_ db: Database, _ context: PayloadEvolutionCollisionContext) throws -> Void
 }
 
 enum PayloadEvolutionCollisionAdapterRegistry {

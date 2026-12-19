@@ -59,7 +59,8 @@ final class VersionStampTests: XCTestCase {
     try store.writer.write { db in
       XCTAssertThrowsError(
         try VersionStamp.stampEntityVersion(
-          db, entityType: EdgeName.taskTag, entityId: "not-a-composite-id", version: "0000000000001_0000_0000000000000001")
+          db, entityType: EdgeName.taskTag, entityId: "not-a-composite-id",
+          version: "0000000000001_0000_0000000000000001")
       ) { error in
         guard case VersionStamp.VersionStampError.invalidCompositeEntityId = error else {
           return XCTFail("expected invalidCompositeEntityId, got \(error)")
@@ -89,7 +90,8 @@ final class VersionStampTests: XCTestCase {
     try store.writer.write { db in
       XCTAssertThrowsError(
         try VersionStamp.stampEntityVersion(
-          db, entityType: EdgeName.taskTag, entityId: "task-missing:tag-missing", version: "0000000000001_0000_0000000000000001")
+          db, entityType: EdgeName.taskTag, entityId: "task-missing:tag-missing",
+          version: "0000000000001_0000_0000000000000001")
       ) { error in
         guard case VersionStamp.VersionStampError.entityNotFound(let t, _) = error else {
           return XCTFail("expected entityNotFound, got \(error)")

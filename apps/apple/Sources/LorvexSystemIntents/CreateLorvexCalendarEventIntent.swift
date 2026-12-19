@@ -3,39 +3,55 @@ import LorvexCore
 
 struct CreateLorvexCalendarEventIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.calendar.create.title", defaultValue: "Create Lorvex Calendar Event", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.calendar.create.description", defaultValue: "Create a Lorvex calendar event from Shortcuts or Siri.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.calendar.create.title", defaultValue: "Create Lorvex Calendar Event", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.calendar.create.description", defaultValue: "Create a Lorvex calendar event from Shortcuts or Siri.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.title", defaultValue: "Title", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.title", defaultValue: "Title", table: "Localizable", bundle: SystemL10n.bundle))
   var title: String
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.start_date", defaultValue: "Start Date", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.parameter.date.today_when_blank.description", defaultValue: "Leave blank for today.", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.start_date", defaultValue: "Start Date", table: "Localizable",
+      bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.parameter.date.today_when_blank.description", defaultValue: "Leave blank for today.",
+      table: "Localizable", bundle: SystemL10n.bundle),
     kind: .date)
   var startDate: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.start_time", defaultValue: "Start Time", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.start_time", defaultValue: "Start Time", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .time)
   var startTime: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.end_time", defaultValue: "End Time", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.end_time", defaultValue: "End Time", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .time)
   var endTime: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.all_day", defaultValue: "All Day", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.calendar.parameter.all_day", defaultValue: "All Day", table: "Localizable", bundle: SystemL10n.bundle))
   var allDay: Bool
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.location", defaultValue: "Location", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.calendar.parameter.location", defaultValue: "Location", table: "Localizable", bundle: SystemL10n.bundle))
   var location: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.notes", defaultValue: "Notes", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.notes", defaultValue: "Notes", table: "Localizable", bundle: SystemL10n.bundle))
   var notes: String?
 
   init() {

@@ -44,7 +44,9 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Capture a task in \(.applicationName)",
           "Add a task to \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.capture.short_title", defaultValue: "Capture Task", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.capture.short_title", defaultValue: "Capture Task", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "plus"
       ),
       AppShortcut(
@@ -53,7 +55,9 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Open \(.applicationName)",
           "Open today in \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.open.short_title", defaultValue: "Open Lorvex", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.open.short_title", defaultValue: "Open Lorvex", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "sun.max"
       ),
       AppShortcut(
@@ -62,7 +66,9 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Read overview in \(.applicationName)",
           "Show Lorvex overview in \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.overview.short_title", defaultValue: "Overview", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.overview.short_title", defaultValue: "Overview", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "rectangle.3.group"
       ),
       AppShortcut(
@@ -71,7 +77,9 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Complete a task in \(.applicationName)",
           "Mark a task done in \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.complete.short_title", defaultValue: "Complete Task", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.complete.short_title", defaultValue: "Complete Task", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "checkmark.circle"
       ),
       AppShortcut(
@@ -80,7 +88,9 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Defer a task in \(.applicationName)",
           "Schedule a task for tomorrow in \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.defer.short_title", defaultValue: "Defer Task", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.defer.short_title", defaultValue: "Defer Task", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "calendar.badge.clock"
       ),
       AppShortcut(
@@ -89,19 +99,25 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Plan a task for today in \(.applicationName)",
           "Move a task to today in \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.plan_today.short_title", defaultValue: "Plan for Today", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.plan_today.short_title", defaultValue: "Plan for Today", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "sun.max.circle"
       ),
       AppShortcut(
         intent: ListLorvexTasksIntent(),
         phrases: ["List tasks in \(.applicationName)"],
-        shortTitle: LocalizedStringResource("system.shortcut.list.short_title", defaultValue: "List Tasks", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.list.short_title", defaultValue: "List Tasks", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "list.bullet.rectangle"
       ),
       AppShortcut(
         intent: SearchLorvexTasksIntent(),
         phrases: ["Search tasks in \(.applicationName)"],
-        shortTitle: LocalizedStringResource("system.shortcut.search.short_title", defaultValue: "Search Tasks", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.search.short_title", defaultValue: "Search Tasks", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "text.magnifyingglass"
       ),
       AppShortcut(
@@ -110,7 +126,9 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Create habit in \(.applicationName)",
           "Add habit in \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.create_habit.short_title", defaultValue: "Create Habit", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.create_habit.short_title", defaultValue: "Create Habit", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "repeat.circle"
       ),
       AppShortcut(
@@ -119,7 +137,9 @@ struct LorvexShortcutsProvider: AppShortcutsProvider {
           "Read weekly review in \(.applicationName)",
           "Show weekly review in \(.applicationName)",
         ],
-        shortTitle: LocalizedStringResource("system.shortcut.weekly_review.short_title", defaultValue: "Weekly Review", table: "Localizable", bundle: SystemL10n.bundle),
+        shortTitle: LocalizedStringResource(
+          "system.shortcut.weekly_review.short_title", defaultValue: "Weekly Review", table: "Localizable",
+          bundle: SystemL10n.bundle),
         systemImageName: "calendar.badge.checkmark"
       ),
     ]

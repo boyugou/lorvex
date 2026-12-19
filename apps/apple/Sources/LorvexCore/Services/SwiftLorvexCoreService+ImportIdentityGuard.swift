@@ -43,16 +43,18 @@ extension SwiftLorvexCoreService {
     }
     let tombstoned = try Tombstone.isTombstoned(
       db, entityType: entityType, entityId: entityID)
-    let shadowed = try PayloadShadow.getShadow(
-      db, entityType: entityType, entityID: entityID) != nil
-    let pending = try Int.fetchOne(
-      db,
-      sql: """
-        SELECT 1 FROM sync_outbox
-        WHERE entity_type = ? AND entity_id = ? AND synced_at IS NULL
-        LIMIT 1
-        """,
-      arguments: [entityType, entityID]) != nil
+    let shadowed =
+      try PayloadShadow.getShadow(
+        db, entityType: entityType, entityID: entityID) != nil
+    let pending =
+      try Int.fetchOne(
+        db,
+        sql: """
+          SELECT 1 FROM sync_outbox
+          WHERE entity_type = ? AND entity_id = ? AND synced_at IS NULL
+          LIMIT 1
+          """,
+        arguments: [entityType, entityID]) != nil
     guard !tombstoned, !shadowed, !pending else {
       throw LorvexCoreError.conflict(
         message: "The backup reuses a deleted or unresolved \(field).")

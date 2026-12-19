@@ -4,25 +4,35 @@ import LorvexCore
 
 struct CompleteLorvexSetupIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.setup.complete.title", defaultValue: "Complete Lorvex Setup", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.setup.complete.description", defaultValue: "Mark Lorvex setup complete with optional defaults.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.setup.complete.title", defaultValue: "Complete Lorvex Setup", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.setup.complete.description", defaultValue: "Mark Lorvex setup complete with optional defaults.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.setup.parameter.day_start", defaultValue: "Day Hours Start", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.setup.parameter.day_start", defaultValue: "Day Hours Start", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .time)
   var dayStart: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.setup.parameter.day_end", defaultValue: "Day Hours End", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.setup.parameter.day_end", defaultValue: "Day Hours End", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .time)
   var dayEnd: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
   var defaultList: LorvexListEntity?
 
   @Parameter(
-    title: LocalizedStringResource("system.setup.parameter.timezone", defaultValue: "Timezone", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.setup.parameter.timezone", defaultValue: "Timezone", table: "Localizable", bundle: SystemL10n.bundle),
     optionsProvider: LorvexTimeZoneOptionsProvider())
   var timezone: String?
 

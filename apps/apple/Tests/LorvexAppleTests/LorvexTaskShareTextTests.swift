@@ -44,27 +44,28 @@ struct LorvexTaskShareTextTests {
         TaskChecklistItem(id: "c1", taskID: "t", position: 0, text: "Draft notes", completedAt: "2026-09-27"),
       ])
     #expect(
-      LorvexTaskShareText.text(for: task, listName: "Work", logicalDay: "2026-09-28", labels: Self.labels,
+      LorvexTaskShareText.text(
+        for: task, listName: "Work", logicalDay: "2026-09-28", labels: Self.labels,
         includingAssistantContext: true) == """
-        Ship the release
-        In Progress
+          Ship the release
+          In Progress
 
-        Coordinate with QA.
+          Coordinate with QA.
 
-        When: Mon, Sep 28, 2026
-        How long: 45 min
-        Due: Tue, Sep 29, 2026
-        List: Work
-        Priority: High
-        Tags: work · release
+          When: Mon, Sep 28, 2026
+          How long: 45 min
+          Due: Tue, Sep 29, 2026
+          List: Work
+          Priority: High
+          Tags: work · release
 
-        Assistant Context
-        Blocked on review last week.
+          Assistant Context
+          Blocked on review last week.
 
-        Checklist
-        - [x] Draft notes
-        - [ ] Ask QA
-        """)
+          Checklist
+          - [x] Draft notes
+          - [ ] Ask QA
+          """)
   }
 
   @Test("Sharing never sends handoff instructions and requires a fresh choice for assistant notes")
@@ -75,7 +76,8 @@ struct LorvexTaskShareTextTests {
     for state in [LorvexTaskDelegation.State.assistant, .returned, nil] {
       task.delegation = state.map { LorvexTaskDelegation(state: $0, request: "Private request") }
       #expect(LorvexTaskShareText.hasAssistantContext(task))
-      let full = LorvexTaskShareText.text(for: task, listName: nil, logicalDay: "2026-09-28",
+      let full = LorvexTaskShareText.text(
+        for: task, listName: nil, logicalDay: "2026-09-28",
         labels: Self.labels, includingAssistantContext: true)
       #expect(full == "Check the quote\n\nSend by Friday\n\nAssistant Context\nInternal budget")
       #expect(Self.text(task) == "Check the quote\n\nSend by Friday")
@@ -83,8 +85,10 @@ struct LorvexTaskShareTextTests {
     for blank in ["  \n ", "", nil] {
       task.aiNotes = blank
       #expect(!LorvexTaskShareText.hasAssistantContext(task))
-      #expect(LorvexTaskShareText.text(for: task, listName: nil, logicalDay: "2026-09-28",
-        labels: Self.labels, includingAssistantContext: true) == Self.text(task))
+      #expect(
+        LorvexTaskShareText.text(
+          for: task, listName: nil, logicalDay: "2026-09-28",
+          labels: Self.labels, includingAssistantContext: true) == Self.text(task))
     }
   }
 

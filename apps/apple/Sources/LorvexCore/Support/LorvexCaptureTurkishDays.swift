@@ -343,7 +343,7 @@ extension LorvexCaptureVocabulary {
       : turkishWeekdayPhrase
     let dates =
       ([turkishMonthDate(suffix: ""), turkishNumericDate(suffix: ""), turkishSlashDate(suffix: "")]
-        + (afterLead ? [turkishLooseDate(suffix: "")] : [])).joined(separator: "|")
+      + (afterLead ? [turkishLooseDate(suffix: "")] : [])).joined(separator: "|")
     let alternatives = [
       #"\#(turkishWeekdayBeforeDate)(?:\#(dates))"#,
       #"(?:onumuzdeki|gelecek)\s+hafta\s+(?:\#(names))(?:\s+gunu)?(?:\s+(?:\#(part)))?"#,
@@ -453,7 +453,9 @@ extension LorvexCaptureVocabulary {
       guard let today = match.today, let days = offset(to: found.date, from: today) else { return nil }
       return Day(offset: days)
     }
-    if let relative = words.wholeMatch(of: /(.+) (gun|hafta) sonra/), let count = turkishCount(String(relative.output.1)) {
+    if let relative = words.wholeMatch(of: /(.+) (gun|hafta) sonra/),
+      let count = turkishCount(String(relative.output.1))
+    {
       return Day(offset: relative.output.2 == "hafta" ? count * 7 : count)
     }
     let todayWeekday = match.todayWeekday

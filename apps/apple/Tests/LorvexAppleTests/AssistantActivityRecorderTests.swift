@@ -37,10 +37,11 @@ struct AssistantActivityRecorderTests {
     let service = try SwiftLorvexCoreService.inMemory()
     let recorder = AssistantActivityRecorder(service: service, now: { Self.start })
     try service.withLocalMaintenanceWrite { db in
-      try db.execute(sql: """
-        CREATE TRIGGER fail_test_session BEFORE INSERT ON device_state
-        BEGIN SELECT RAISE(ABORT, 'test storage failure'); END
-        """)
+      try db.execute(
+        sql: """
+          CREATE TRIGGER fail_test_session BEFORE INSERT ON device_state
+          BEGIN SELECT RAISE(ABORT, 'test storage failure'); END
+          """)
     }
     await recorder.clientDidInitialize(name: "test-client", title: nil, version: nil)
     #expect(try await service.loadAssistantSessions().isEmpty)

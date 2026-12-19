@@ -13,7 +13,8 @@ extension SwiftLorvexCoreService {
       // and fixed 86,400-second arithmetic is not civil-day arithmetic at DST.
       let logicalToday = try WorkflowTimezone.todayYmdForConn(db)
       let resolvedFrom = from ?? logicalToday
-      let resolvedTo = to
+      let resolvedTo =
+        to
         ?? LorvexDateFormatters.ymdUTCAddingDays(logicalToday, days: 30)
         ?? logicalToday
       if case .failure(let error) = validateExportRange(from: resolvedFrom, to: resolvedTo) {
@@ -43,7 +44,8 @@ extension SwiftLorvexCoreService {
         }
       }
 
-      var decisionsByMasterID = try CalendarTimelineQueries
+      var decisionsByMasterID =
+        try CalendarTimelineQueries
         .listActiveCalendarOccurrenceDecisions(
           db, seriesIds: Array(mastersByID.keys))
       var componentRows = standaloneRows
@@ -70,7 +72,7 @@ extension SwiftLorvexCoreService {
 
         if let seriesID = row.seriesId {
           guard row.occurrenceState == .replacement,
-                let occurrenceDate = row.recurrenceInstanceDate
+            let occurrenceDate = row.recurrenceInstanceDate
           else {
             continue
           }

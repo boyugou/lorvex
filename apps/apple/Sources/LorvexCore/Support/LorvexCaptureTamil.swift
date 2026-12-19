@@ -279,7 +279,8 @@ extension LorvexCaptureVocabulary {
   /// so `hasPrefix("க")` does not match "குறைவு".
   static func tamilBare(_ text: String) -> String {
     var result = String.UnicodeScalarView()
-    for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars where scalar != "\u{200C}" && scalar != "\u{200D}" {
+    for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars
+    where scalar != "\u{200C}" && scalar != "\u{200D}" {
       result.append(scalar)
     }
     return String(result)

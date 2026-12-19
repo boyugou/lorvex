@@ -14,18 +14,20 @@ public struct ScheduleTimeProtection: View {
   public var body: some View {
     if proposal.canCompareKeepingTimes {
       Toggle(isOn: Binding(get: { proposal.keepsScheduledTimes }, set: change)) {
-        Text(String(
-          localized: "schedule.keep_times", defaultValue: "Keep upcoming times",
-          table: "Localizable", bundle: CoreL10n.bundle))
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .fixedSize(horizontal: false, vertical: true)
+        Text(
+          String(
+            localized: "schedule.keep_times", defaultValue: "Keep upcoming times",
+            table: "Localizable", bundle: CoreL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .fixedSize(horizontal: false, vertical: true)
       }
       .toggleStyle(.switch)
       #if os(macOS)
-      .controlSize(.small)
-      .frame(minHeight: 30)
+        .controlSize(.small)
+        .frame(minHeight: 30)
       #else
-      .frame(minHeight: 48)
+        .frame(minHeight: 48)
       #endif
       .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
       .accessibilityIdentifier("today.suggestion.keepTimes")

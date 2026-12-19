@@ -84,10 +84,12 @@ final class WorkspaceToolbarContext {
     let width: CGFloat
     switch workspace {
     case .calendar:
-      width = NSHostingController(rootView: CalendarModePicker(mode: .constant(.week)))
+      width =
+        NSHostingController(rootView: CalendarModePicker(mode: .constant(.week)))
         .sizeThatFits(in: proposal).width
     case .reviews:
-      width = NSHostingController(rootView: ReviewModePicker(mode: .constant(.daily)))
+      width =
+        NSHostingController(rootView: ReviewModePicker(mode: .constant(.daily)))
         .sizeThatFits(in: proposal).width
     default: return nil
     }
@@ -105,12 +107,15 @@ final class WorkspaceToolbarContext {
     guard let layout = boundary?.layoutState, let width = layout.detailAreaWidth,
       let chrome = (layout.isSidebarVisible || layout.sidebarHiddenForInspector)
         ? 0 : (boundary?.liveChromeWidth ?? leadingChrome),
-      width > chrome, let mode = modeWidth(for: workspace) else { return nil }
+      width > chrome, let mode = modeWidth(for: workspace)
+    else { return nil }
     let reserve = WorkspaceToolbarSizing.chromeReservation(chrome)
     let available = width - reserve
-    let padding = min(WorkspaceToolbarSizing.paddingLimit(for: available),
+    let padding = min(
+      WorkspaceToolbarSizing.paddingLimit(for: available),
       LorvexDesign.Spacing.s + reserve / 2)
-    return WorkspaceToolbarSizing(workspaceWidth: available, controlWidth: mode,
+    return WorkspaceToolbarSizing(
+      workspaceWidth: available, controlWidth: mode,
       padding: padding, leadingReserve: padding - LorvexDesign.Spacing.s)
   }
 
@@ -123,8 +128,10 @@ final class WorkspaceToolbarContext {
     layout.context = self
     if layout.navigationWidth == nil {
       if let sizing = arrivalSizing(for: layout.workspace) {
-        layout.adopt(WorkspaceToolbarGeometry(interactionPadding: sizing.padding,
-          navigationWidth: sizing.navigationWidth))
+        layout.adopt(
+          WorkspaceToolbarGeometry(
+            interactionPadding: sizing.padding,
+            navigationWidth: sizing.navigationWidth))
         searchWidths.prepare(layout.workspace, width: sizing.searchLimit(for: layout.workspace))
       } else if let geometry = settledGeometry[layout.workspace] {
         layout.adopt(geometry)

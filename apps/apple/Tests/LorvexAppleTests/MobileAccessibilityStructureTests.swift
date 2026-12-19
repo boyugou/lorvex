@@ -219,7 +219,9 @@ struct MobileAccessibilityStructureTests {
   @Test("decorative glyphs are not read")
   func decorativeGlyphsAreHidden() throws {
     let moved = try Self.source("Sources/LorvexCore/Support/LorvexReviewMovedList.swift")
-    #expect(Self.follows(".accessibilityHidden(true)", "Image(systemName: \"checkmark.circle.fill\")", in: moved, within: 300))
+    #expect(
+      Self.follows(".accessibilityHidden(true)", "Image(systemName: \"checkmark.circle.fill\")", in: moved, within: 300)
+    )
     let habit = try Self.source("Sources/LorvexMobile/MobileHabitDetailPanel.swift")
     #expect(Self.follows(".accessibilityHidden(true)", "Image(systemName: \"sparkles\")", in: habit, within: 200))
   }
@@ -261,7 +263,9 @@ struct MobileAccessibilityStructureTests {
   @Test("the facts line is static text and the review's section action has a full-size tap target")
   func factsLineAndSectionAction() throws {
     let facts = try Self.source("Sources/LorvexCore/Support/LorvexFactsLine.swift")
-    #expect(Self.follows(".accessibilityAddTraits(.isStaticText)", ".accessibilityElement(children: .ignore)", in: facts, within: 100))
+    #expect(
+      Self.follows(
+        ".accessibilityAddTraits(.isStaticText)", ".accessibilityElement(children: .ignore)", in: facts, within: 100))
     let list = try Self.source("Sources/LorvexCore/Support/LorvexReviewTaskList.swift")
     #expect(list.contains(".padding(.vertical, -Self.actionTapPadding)"))
     #expect(list.contains("actionTapPadding: CGFloat = 13"))
@@ -273,7 +277,8 @@ struct MobileAccessibilityStructureTests {
   func capturePreviewLineWrapsAtAccessibilitySizes() throws {
     let preview = try Self.source("Sources/LorvexMobile/MobileCapturePreview.swift")
     for label in ["Text(preview.addsLine)", "Text(userContent: result.title)", "Text(userContent: word.label)"] {
-      #expect(Self.follows(".fixedSize(horizontal: false, vertical: true)", label, in: preview, within: 200), "\(label)")
+      #expect(
+        Self.follows(".fixedSize(horizontal: false, vertical: true)", label, in: preview, within: 200), "\(label)")
     }
     #expect(!preview.contains(".lineLimit("))
     #expect(Self.follows("Toggle(", ".accessibilityRepresentation", in: preview, within: 100))

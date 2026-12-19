@@ -3,7 +3,8 @@ import LorvexCore
 
 extension MobileStore {
   func addTaskForToday(_ title: String) async throws {
-    _ = try await createPlannedTask(TaskCreateDraft(title: title, plannedDate: try captureStorageDate(daysFromLogicalToday: 0)))
+    _ = try await createPlannedTask(
+      TaskCreateDraft(title: title, plannedDate: try captureStorageDate(daysFromLogicalToday: 0)))
   }
 
   func createPlannedTask(_ draft: TaskCreateDraft) async throws -> LorvexTask {
@@ -19,17 +20,19 @@ extension MobileStore {
   func refreshAfterTaskCreation() async {
     invalidateTaskViews()
     invalidateReviewReads()
-    await taskCreationSurfacesFlight.run(body: {
-      if let today = try? await self.core.loadToday() { await self.adoptToday(today) }
-      await self.reloadTaskListsAndCalendar()
-      await self.reloadReviewEvidenceAfterTaskMutation()
-    }, afterDrain: {
-      Task {
-        await self.publishMobileSyncSurfaces()
-        await self.rescheduleReminders()
-        await self.updateBadge()
-      }
-    })
+    await taskCreationSurfacesFlight.run(
+      body: {
+        if let today = try? await self.core.loadToday() { await self.adoptToday(today) }
+        await self.reloadTaskListsAndCalendar()
+        await self.reloadReviewEvidenceAfterTaskMutation()
+      },
+      afterDrain: {
+        Task {
+          await self.publishMobileSyncSurfaces()
+          await self.rescheduleReminders()
+          await self.updateBadge()
+        }
+      })
   }
 
   @discardableResult
@@ -222,7 +225,8 @@ extension MobileStore {
       },
       delegate: { action, reviewed in
         guard reviewed.id == id, await self.performDelegationAction(action, reviewing: reviewed),
-          let afterSuccess else { return }
+          let afterSuccess
+        else { return }
         await afterSuccess()
       })
   }

@@ -49,7 +49,8 @@ func watchReplicaValidatesTimes() {
 
 @Test("a snapshot task without time fields still decodes")
 func todayTaskDecodesWithoutTimes() throws {
-  let json = #"{"id":"a","title":"t","status":"open","due_date":null,"priority":1,"list_id":null,"estimated_minutes":30}"#
+  let json =
+    #"{"id":"a","title":"t","status":"open","due_date":null,"priority":1,"list_id":null,"estimated_minutes":30}"#
   let task = try JSONDecoder().decode(WidgetSnapshot.TodayTask.self, from: Data(json.utf8))
   #expect(task.scheduledStart == nil)
   #expect(task.scheduledEnd == nil)

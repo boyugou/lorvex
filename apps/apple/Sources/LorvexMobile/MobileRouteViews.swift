@@ -67,9 +67,11 @@ struct MobileStoreRouteView: View {
             }
           } else if failedRouteTaskIDs.contains(id) {
             MobileEmptyState(
-              icon: "questionmark.circle", title: String(
+              icon: "questionmark.circle",
+              title: String(
                 localized: "route.task_not_found", defaultValue: "Task Not Found",
-                table: "Localizable", bundle: MobileL10n.bundle))
+                table: "Localizable", bundle: MobileL10n.bundle)
+            )
             .detailPlaceholder()
           } else {
             List {
@@ -139,9 +141,11 @@ struct MobileStoreRouteView: View {
             // Shown only after an authoritative reload confirmed the habit is
             // absent — never as a first guess against a not-yet-loaded list.
             MobileEmptyState(
-              icon: "questionmark.circle", title: String(
+              icon: "questionmark.circle",
+              title: String(
                 localized: "route.habit_not_found", defaultValue: "Habit Not Found",
-                table: "Localizable", bundle: MobileL10n.bundle))
+                table: "Localizable", bundle: MobileL10n.bundle)
+            )
             .detailPlaceholder()
           } else {
             // The list hasn't loaded yet, or a reload is confirming the target:
@@ -176,9 +180,11 @@ struct MobileStoreRouteView: View {
           // The loaded catalog has no such list: it was deleted elsewhere, or a
           // stale link named it. Say so rather than show an empty task list.
           MobileEmptyState(
-            icon: "questionmark.circle", title: String(
+            icon: "questionmark.circle",
+            title: String(
               localized: "route.list_not_found", defaultValue: "List Not Found",
-              table: "Localizable", bundle: MobileL10n.bundle))
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
           .detailPlaceholder()
         } else {
           MobileStoreTasksView(

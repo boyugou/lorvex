@@ -15,9 +15,12 @@ struct SuggestionRevisionDecision: View {
     let details = lines
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        Label(String(localized: "suggestion.revision.edits", defaultValue: "Your edits",
-                     table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "pencil")
-          .fontWeight(.medium)
+        Label(
+          String(
+            localized: "suggestion.revision.edits", defaultValue: "Your edits",
+            table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "pencil"
+        )
+        .fontWeight(.medium)
         ForEach(details.indices, id: \.self) { i in
           Text(userContent: details[i]).textSelection(.enabled)
         }
@@ -36,15 +39,22 @@ struct SuggestionRevisionDecision: View {
   }
 
   @ViewBuilder private var actions: some View {
-    Button(String(localized: "suggestion.revision.latest", defaultValue: "Use update only",
-                  table: "Localizable", bundle: LorvexL10n.bundle)) { choose(changes.original) }
-      .buttonStyle(WorkspaceToolbarButtonStyle())
-      .accessibilityIdentifier("today.suggestions.latest")
-    Button { choose(changes.value) } label: {
+    Button(
+      String(
+        localized: "suggestion.revision.latest", defaultValue: "Use update only",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    ) { choose(changes.original) }
+    .buttonStyle(WorkspaceToolbarButtonStyle())
+    .accessibilityIdentifier("today.suggestions.latest")
+    Button {
+      choose(changes.value)
+    } label: {
       InspectorActionChip(
         systemImage: "pencil",
-        title: String(localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
-                      table: "Localizable", bundle: LorvexL10n.bundle)).fixedSize()
+        title: String(
+          localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      ).fixedSize()
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("today.suggestions.carry")
@@ -60,8 +70,9 @@ struct SuggestionRevisionDecision: View {
     }
     if mine.title != old.title { summary.append(mine.title.isEmpty ? "—" : mine.title) }
     if mine.notes != old.notes {
-      let label = String(localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
-                         bundle: LorvexL10n.bundle)
+      let label = String(
+        localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
+        bundle: LorvexL10n.bundle)
       summary.append(label + " · " + (mine.notes.isEmpty ? "—" : mine.notes))
     }
     if mine.listID != old.listID {
@@ -75,8 +86,10 @@ struct SuggestionRevisionDecision: View {
     if mine.dueDate != old.dueDate { summary.append(Copy.addDue + " · " + day(mine.dueDate)) }
     if mine.availableFrom != old.availableFrom { summary.append(Copy.addHideUntil + " · " + day(mine.availableFrom)) }
     if mine.recurrence != old.recurrence {
-      summary.append(String(localized: "suggestion.match.once", defaultValue: "One-time task",
-                            table: "Localizable", bundle: LorvexL10n.bundle))
+      summary.append(
+        String(
+          localized: "suggestion.match.once", defaultValue: "One-time task",
+          table: "Localizable", bundle: LorvexL10n.bundle))
     }
     var removals: [String] = []
     if mine.estimatedMinutes != old.estimatedMinutes { removals.append(Copy.addLength) }

@@ -79,7 +79,9 @@ struct MobileSuggestionReview: View {
         HStack(spacing: 0) {
           if wide {
             List(cards) { card in
-              Button { request(.switchTo(card)) } label: {
+              Button {
+                request(.switchTo(card))
+              } label: {
                 VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
                   Text(verbatim: card.title).font(.headline)
                   #if DEBUG
@@ -108,7 +110,9 @@ struct MobileSuggestionReview: View {
                 ToolbarItem(placement: .primaryAction) {
                   Menu {
                     ForEach(cards) { card in
-                      Button { request(.switchTo(card)) } label: {
+                      Button {
+                        request(.switchTo(card))
+                      } label: {
                         if card.id == selected.id {
                           Label(card.title, systemImage: "checkmark")
                         } else {
@@ -148,7 +152,8 @@ struct MobileSuggestionReview: View {
     .lineLimit(nil)
     .interactiveDismissDisabled(busy || edits != nil)
     .alert(
-      String(localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",
+      String(
+        localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",
         table: "Localizable", bundle: MobileL10n.bundle),
       isPresented: Binding(get: { leave != nil }, set: { if !$0 { leave = nil } }),
       presenting: leave
@@ -170,9 +175,12 @@ struct MobileSuggestionReview: View {
         }
         #if DEBUG
           if current && phase != .ready {
-            MobileDecisionStatus(phase: phase,
-              dismissing: store.sharedReviewItems.first { $0.card.id == selected.id }?.dismissing == true, submit: submit)
-              .id("status")
+            MobileDecisionStatus(
+              phase: phase,
+              dismissing: store.sharedReviewItems.first { $0.card.id == selected.id }?.dismissing == true,
+              submit: submit
+            )
+            .id("status")
           }
         #endif
         if let notice {
@@ -196,9 +204,11 @@ struct MobileSuggestionReview: View {
         }
         if let displayed = draft {
           let revision = selected.id
-          let binding = Binding(get: { selected.id == revision ? draft ?? displayed : displayed },
+          let binding = Binding(
+            get: { selected.id == revision ? draft ?? displayed : displayed },
             set: { if selected.id == revision && editable && !busy { draft = $0 } })
-          MobileSuggestionFields(proposal: binding, card: selected, lists: store.lists?.lists ?? [],
+          MobileSuggestionFields(
+            proposal: binding, card: selected, lists: store.lists?.lists ?? [],
             timeZone: store.logicalTimeZone, logicalDay: store.logicalTodayString, readOnly: !editable,
             reminders: reminders)
         } else if case .deadline(let change) = selected.action {
@@ -241,8 +251,9 @@ struct MobileSuggestionReview: View {
             if let next = cards.first { select(next) } else { dismiss() }
           case .addedElsewhere, .dismissedElsewhere, .withdrawn:
             if let latest { select(latest) }
-            notice = result == .addedElsewhere ? Copy.addedElsewhere :
-              result == .dismissedElsewhere ? Copy.dismissedElsewhere : Copy.withdrawn
+            notice =
+              result == .addedElsewhere
+              ? Copy.addedElsewhere : result == .dismissedElsewhere ? Copy.dismissedElsewhere : Copy.withdrawn
           default: break
           }
         }
@@ -260,7 +271,9 @@ struct MobileSuggestionReview: View {
 
   private func savedTasks(_ receipt: MobileCaptureReceipt) -> some View {
     Section {
-      Button { request(.openSaved) } label: {
+      Button {
+        request(.openSaved)
+      } label: {
         HStack(spacing: LorvexDesign.Spacing.s) {
           Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
@@ -283,10 +296,14 @@ struct MobileSuggestionReview: View {
 
   private var actions: some View {
     let stacked = size.isAccessibilitySize
-    let layout = stacked ? AnyLayout(VStackLayout(spacing: LorvexDesign.Spacing.s))
+    let layout =
+      stacked
+      ? AnyLayout(VStackLayout(spacing: LorvexDesign.Spacing.s))
       : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.m))
     return layout {
-      Button { request(.decline) } label: {
+      Button {
+        request(.decline)
+      } label: {
         Text(comparison == nil ? Copy.dismiss : Copy.keep)
           .frame(minWidth: 88, maxWidth: draft == nil && !stacked ? nil : .infinity, minHeight: 44)
           .contentShape(Rectangle())
@@ -294,7 +311,9 @@ struct MobileSuggestionReview: View {
       .buttonStyle(.borderless)
       .foregroundStyle(.primary)
       .accessibilityIdentifier("suggestions.dismiss")
-      Button { submit(.decide(decision)) } label: {
+      Button {
+        submit(.decide(decision))
+      } label: {
         HStack {
           if busy { ProgressView() }
           Text(actionTitle).frame(maxWidth: .infinity)
@@ -302,8 +321,10 @@ struct MobileSuggestionReview: View {
       }
       .buttonStyle(.borderedProminent)
       .controlSize(.large)
-      .disabled(draft?.draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true
-        || !reminders.problems.isEmpty)
+      .disabled(
+        draft?.draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true
+          || !reminders.problems.isEmpty
+      )
       .accessibilityIdentifier("suggestions.accept")
     }
     .fixedSize(horizontal: false, vertical: true)
@@ -365,19 +386,26 @@ struct MobileSuggestionReview: View {
         }
       #if DEBUG
         case .updated:
-          if case .cancel = action, let latest { select(latest, recovered: draft) }
-          else if let next = latest ?? cards.first { select(next) } else { dismiss() }
+          if case .cancel = action, let latest {
+            select(latest, recovered: draft)
+          } else if let next = latest ?? cards.first {
+            select(next)
+          } else {
+            dismiss()
+          }
         case .waiting:
           if let latest { select(latest) }
         case .addedElsewhere, .dismissedElsewhere, .withdrawn:
           if let latest { select(latest) }
-          notice = outcome == .addedElsewhere ? Copy.addedElsewhere :
-            outcome == .dismissedElsewhere ? Copy.dismissedElsewhere : Copy.withdrawn
+          notice =
+            outcome == .addedElsewhere
+            ? Copy.addedElsewhere : outcome == .dismissedElsewhere ? Copy.dismissedElsewhere : Copy.withdrawn
       #endif
       case .stale:
         if current { failure = Copy.stale }
         #if DEBUG
-          if let latest, store.sharedReviewItems.contains(where: { $0.card.id == latest.id && $0.phase == .savedEdits }) {
+          if let latest, store.sharedReviewItems.contains(where: { $0.card.id == latest.id && $0.phase == .savedEdits })
+          {
             select(latest)
           }
         #endif

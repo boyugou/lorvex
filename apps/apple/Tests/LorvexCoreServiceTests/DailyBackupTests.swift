@@ -101,10 +101,11 @@ final class DailyBackupTests: XCTestCase {
     _ = try await core.setTaskRecurrence(taskID: first.id, rule: .init(freq: .daily))
     _ = try await core.completeTask(id: first.id)
     let (second, lifecycleVersion) = try core.read { db in
-      let row = try XCTUnwrap(try Row.fetchOne(
-        db,
-        sql: "SELECT recurrence_successor_id, lifecycle_version FROM tasks WHERE id = ?",
-        arguments: [first.id]))
+      let row = try XCTUnwrap(
+        try Row.fetchOne(
+          db,
+          sql: "SELECT recurrence_successor_id, lifecycle_version FROM tasks WHERE id = ?",
+          arguments: [first.id]))
       return (row[0] as String, row[1] as String)
     }
     _ = try await core.writeDailyBackupIfDue(day: "2026-11-22", appVersion: nil, now: Date())
@@ -133,8 +134,9 @@ final class DailyBackupTests: XCTestCase {
   func testAWrittenBackupPrunesOlderOnesByTheKeepRule() async throws {
     let core = try makeCore()
     _ = try await core.createTask(title: "Keep me", notes: "")
-    guard case .written(let seed) = try await core.writeDailyBackupIfDue(
-      day: "2026-10-01", appVersion: nil, now: Date())
+    guard
+      case .written(let seed) = try await core.writeDailyBackupIfDue(
+        day: "2026-10-01", appVersion: nil, now: Date())
     else { return XCTFail("seed backup") }
     let folder = seed.url.deletingLastPathComponent()
     let following = (1..<60).compactMap {
@@ -226,8 +228,9 @@ final class DailyBackupTests: XCTestCase {
   func testUnfinishedAndFarFutureFilesAreRemoved() async throws {
     let core = try makeCore()
     _ = try await core.createTask(title: "Keep me", notes: "")
-    guard case .written(let seed) = try await core.writeDailyBackupIfDue(
-      day: "2026-11-20", appVersion: nil, now: Date())
+    guard
+      case .written(let seed) = try await core.writeDailyBackupIfDue(
+        day: "2026-11-20", appVersion: nil, now: Date())
     else { return XCTFail("seed backup") }
     XCTAssertNotNil(seed.takenAt)
     XCTAssertNotNil(try core.dailyBackups().first?.takenAt)
@@ -297,10 +300,11 @@ final class DailyBackupTests: XCTestCase {
     let prerequisite = try await core.createTask(title: "Get the door code", notes: "")
     let day = "2026-11-23"
     let date = try XCTUnwrap(LorvexDateFormatters.ymdUTC.date(from: day))
-    let task = try await core.createTask(TaskCreateDraft(
-      title: "Book the studio", notes: "Keep the booking reference", listID: list.id,
-      priority: .p1, estimatedMinutes: 20, dueDate: date, plannedDate: date, plannedTime: 600..<620,
-      tags: ["Music"], dependsOn: [prerequisite.id]))
+    let task = try await core.createTask(
+      TaskCreateDraft(
+        title: "Book the studio", notes: "Keep the booking reference", listID: list.id,
+        priority: .p1, estimatedMinutes: 20, dueDate: date, plannedDate: date, plannedTime: 600..<620,
+        tags: ["Music"], dependsOn: [prerequisite.id]))
     let checklist = try await core.addTaskChecklistItem(taskID: task.id, text: "Check availability")
     let item = try XCTUnwrap(checklist.checklistItems.first)
     _ = try await core.toggleTaskChecklistItem(itemID: item.id, completed: true)

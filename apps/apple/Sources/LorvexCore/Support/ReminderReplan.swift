@@ -95,7 +95,9 @@ public enum ReminderReplan {
           core: core, taskScheduler: taskScheduler, habitScheduler: habitScheduler,
           setupCompleted: setupCompleted, authorizationStatus: authorizationStatus,
           now: now, diagnosticSource: diagnosticSource)
-        { return outcome }
+        {
+          return outcome
+        }
       }
       throw LorvexCoreError.unsupportedOperation("The workspace changed while scheduling reminders.")
     } catch {
@@ -183,9 +185,10 @@ public enum ReminderReplan {
     if let workspace, let revision {
       // The receipt check and write share a transaction. A stale pass cannot
       // clear receipts from a newer pass while it re-plans the OS requests.
-      guard try workspace.recordReminderPlan(
-        taskIDs: armedReminderIDs, habitArmedThrough: armedThroughByPolicyID,
-        asOf: now(), revision: revision)
+      guard
+        try workspace.recordReminderPlan(
+          taskIDs: armedReminderIDs, habitArmedThrough: armedThroughByPolicyID,
+          asOf: now(), revision: revision)
       else { return nil }
     } else {
       try? await core.replaceArmedTaskReminders(reminderIDs: armedReminderIDs, asOf: now())

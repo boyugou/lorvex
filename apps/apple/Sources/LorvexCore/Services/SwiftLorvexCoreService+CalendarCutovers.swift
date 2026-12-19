@@ -185,8 +185,9 @@ extension SwiftLorvexCoreService {
             skipped += 1
             continue
           }
-          let masterExists = try Int.fetchOne(
-            db, sql: "SELECT 1 FROM calendar_events WHERE id = ?", arguments: [seriesID]) != nil
+          let masterExists =
+            try Int.fetchOne(
+              db, sql: "SELECT 1 FROM calendar_events WHERE id = ?", arguments: [seriesID]) != nil
           if !masterExists {
             skipped += 1
             continue

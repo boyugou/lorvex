@@ -76,10 +76,12 @@ public enum WatchCommandLedger {
   public static func terminalSequences(
     _ db: Database, workspaceInstanceID: String, limit: Int
   ) throws -> [String: Int64]? {
-    let rows = try Row.fetchAll(db, sql: """
-      SELECT source_install_id, last_terminal_sequence FROM local_watch_command_streams
-      WHERE workspace_instance_id = ? LIMIT ?
-      """, arguments: [workspaceInstanceID, limit + 1])
+    let rows = try Row.fetchAll(
+      db,
+      sql: """
+        SELECT source_install_id, last_terminal_sequence FROM local_watch_command_streams
+        WHERE workspace_instance_id = ? LIMIT ?
+        """, arguments: [workspaceInstanceID, limit + 1])
     guard rows.count <= limit else { return nil }
     return Dictionary(uniqueKeysWithValues: rows.map { ($0[0] as String, $0[1] as Int64) })
   }
@@ -88,8 +90,9 @@ public enum WatchCommandLedger {
   public static func currentWorkspaceInstanceID(_ db: Database) throws -> String {
     let raw = try SyncCheckpoints.getOrCreateDatabaseInstanceId(db)
     let canonical = raw.lowercased()
-    guard case .success(let parsed) = EntityID.parseIDWithSentinel(
-      canonical, field: "workspace_instance_id", sentinel: nil), parsed == canonical
+    guard
+      case .success(let parsed) = EntityID.parseIDWithSentinel(
+        canonical, field: "workspace_instance_id", sentinel: nil), parsed == canonical
     else { throw WatchCommandLedgerError.invalidDatabaseInstanceID }
     return canonical
   }
@@ -240,14 +243,15 @@ public enum WatchCommandLedger {
     _ db: Database,
     command: WatchCommandLedgerCommand
   ) throws -> StoredReceipt? {
-    guard let row = try Row.fetchOne(
-      db,
-      sql: """
-        SELECT command_id, payload_checksum, outcome, code, message
-        FROM local_watch_command_receipts
-        WHERE source_install_id = ? AND workspace_instance_id = ? AND sequence = ?
-        """,
-      arguments: [command.sourceInstallID, command.workspaceInstanceID, command.sequence])
+    guard
+      let row = try Row.fetchOne(
+        db,
+        sql: """
+          SELECT command_id, payload_checksum, outcome, code, message
+          FROM local_watch_command_receipts
+          WHERE source_install_id = ? AND workspace_instance_id = ? AND sequence = ?
+          """,
+        arguments: [command.sourceInstallID, command.workspaceInstanceID, command.sequence])
     else { return nil }
     guard let outcome = WatchCommandTerminalOutcome(rawValue: row["outcome"]) else {
       throw WatchCommandLedgerError.invalidTerminalReceipt

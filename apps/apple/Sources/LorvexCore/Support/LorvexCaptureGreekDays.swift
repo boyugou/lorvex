@@ -238,7 +238,8 @@ extension LorvexCaptureVocabulary {
   private static func greekRangeDate(_ text: String) -> ExplicitDate? {
     let key = greekPhrase(text)
     if let found = greekExplicitDate(key), !found.isNumeric { return found.date }
-    guard let day = key.firstMatch(of: /(\d{1,2})(?:ησ|η)?$/), let value = number(day.output.1), (1...31).contains(value)
+    guard let day = key.firstMatch(of: /(\d{1,2})(?:ησ|η)?$/), let value = number(day.output.1),
+      (1...31).contains(value)
     else { return nil }
     return ExplicitDate(day: value)
   }

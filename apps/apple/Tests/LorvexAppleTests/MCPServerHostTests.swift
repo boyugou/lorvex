@@ -41,8 +41,9 @@ struct MCPServerHostTests {
         #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_overview","arguments":{}}}"#,
       ])
     let initialized = try result(sent.response(id: 0))
-    #expect((initialized["serverInfo"] as? [String: Any])?["name"] as? String
-      == LorvexProductMetadata.mcpServerName)
+    #expect(
+      (initialized["serverInfo"] as? [String: Any])?["name"] as? String
+        == LorvexProductMetadata.mcpServerName)
     let tools = try #require(try result(sent.response(id: 1))["tools"] as? [[String: Any]])
     #expect(initialized["instructions"] as? String == MCPHostInstructions.text)
     #expect(tools.count == ToolRegistry.listTools().count)
@@ -77,8 +78,9 @@ struct MCPServerHostTests {
         #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"_meta":\#(meta),"name":"get_overview","arguments":{}}}"#,
       ])
     #expect(try result(sent.response(id: 0))["instructions"] as? String == MCPHostInstructions.text)
-    #expect((try result(sent.response(id: 1))["tools"] as? [Any])?.count
-      == ToolRegistry.listTools().count)
+    #expect(
+      (try result(sent.response(id: 1))["tools"] as? [Any])?.count
+        == ToolRegistry.listTools().count)
     let overview = try result(sent.response(id: 2))
     #expect(overview["resultType"] as? String == "complete")
     #expect(overview["structuredContent"] is [String: Any])
@@ -89,7 +91,9 @@ struct MCPServerHostTests {
     let server = try await makeServer()
     let created = await MCPServerHarness.run(
       server,
-      [#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"data:,hello"}}}"#])
+      [
+        #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_task","arguments":{"title":"data:,hello"}}}"#
+      ])
     let task = try #require(try result(created.response(id: 1))["structuredContent"] as? [String: Any])
     #expect((task["title"] as? String)?.contains("data:,hello") == true, "\(task)")
     let id = try #require(task["id"] as? String)

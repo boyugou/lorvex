@@ -198,12 +198,13 @@ extension CoreBridgeClient {
     let format = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
     return .object([
       "status": .string(coverage.status.rawValue),
-      "observed": .array(coverage.observed.map { window in
-        .object([
-          "start_at": .string(window.start.formatted(format)),
-          "end_before": .string(window.end.formatted(format)),
-        ])
-      }),
+      "observed": .array(
+        coverage.observed.map { window in
+          .object([
+            "start_at": .string(window.start.formatted(format)),
+            "end_before": .string(window.end.formatted(format)),
+          ])
+        }),
     ])
   }
 

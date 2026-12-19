@@ -8,9 +8,12 @@ struct TasksInitialLoadingState: View {
     HStack(spacing: LorvexDesign.Spacing.s) {
       ProgressView()
         .controlSize(.small)
-      Text(LocalizedStringResource("tasks.loading.title", defaultValue: "Loading Tasks", table: "Localizable", bundle: LorvexL10n.bundle))
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
+      Text(
+        LocalizedStringResource(
+          "tasks.loading.title", defaultValue: "Loading Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(.secondary)
       Spacer(minLength: 0)
     }
     .padding(.horizontal, LorvexDesign.Spacing.l)

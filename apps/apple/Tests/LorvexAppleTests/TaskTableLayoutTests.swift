@@ -53,7 +53,9 @@ struct TaskTableLayoutTests {
           table.numberOfRows == tasks.count, table.selectedRowIndexes == IndexSet([1, 3]),
           table.frame.width <= table.visibleRect.width + 1,
           table.sortDescriptors.first?.ascending == (count >= 3 ? false : nil)
-        { break }
+        {
+          break
+        }
         try await Task.sleep(for: .milliseconds(10))
       }
       let table = try #require(nativeTable(host))

@@ -50,35 +50,40 @@ final class TimeTests: XCTestCase {
   }
 
   func testParseRequiredTimezonePreferenceAcceptsCanonical() {
-    guard case let .success(v) = Timezone.parseRequiredTimezonePreference(
-      "\"America/Los_Angeles\"", key: "timezone")
+    guard
+      case let .success(v) = Timezone.parseRequiredTimezonePreference(
+        "\"America/Los_Angeles\"", key: "timezone")
     else { return XCTFail() }
     XCTAssertEqual(v, "America/Los_Angeles")
   }
 
   func testParseRequiredTimezonePreferenceRejectsNonJsonOrInvalid() {
-    guard case let .failure(malformed) = Timezone.parseRequiredTimezonePreference(
-      "America/Los_Angeles", key: "timezone")
+    guard
+      case let .failure(malformed) = Timezone.parseRequiredTimezonePreference(
+        "America/Los_Angeles", key: "timezone")
     else { return XCTFail() }
     XCTAssertTrue(malformed.description.contains("canonical JSON timezone string"))
 
-    guard case let .failure(invalid) = Timezone.parseRequiredTimezonePreference(
-      "\"Not/AZone\"", key: "timezone")
+    guard
+      case let .failure(invalid) = Timezone.parseRequiredTimezonePreference(
+        "\"Not/AZone\"", key: "timezone")
     else { return XCTFail() }
     XCTAssertTrue(invalid.description.contains("unknown timezone"))
   }
 
   func testResolveAnchoredTimezonePrefersActive() {
-    guard case let .success(v) = Timezone.resolveAnchoredTimezoneName(
-      activeTimezone: "America/Los_Angeles",
-      systemTimezoneLookup: .failure(TimezoneResolutionError("lookup should not be needed")))
+    guard
+      case let .success(v) = Timezone.resolveAnchoredTimezoneName(
+        activeTimezone: "America/Los_Angeles",
+        systemTimezoneLookup: .failure(TimezoneResolutionError("lookup should not be needed")))
     else { return XCTFail() }
     XCTAssertEqual(v, "America/Los_Angeles")
   }
 
   func testResolveAnchoredTimezoneUsesSystemWhenActiveMissing() {
-    guard case let .success(v) = Timezone.resolveAnchoredTimezoneName(
-      activeTimezone: nil, systemTimezoneLookup: .success("America/New_York"))
+    guard
+      case let .success(v) = Timezone.resolveAnchoredTimezoneName(
+        activeTimezone: nil, systemTimezoneLookup: .success("America/New_York"))
     else { return XCTFail() }
     XCTAssertEqual(v, "America/New_York")
   }
@@ -86,9 +91,11 @@ final class TimeTests: XCTestCase {
   func testFixedSystemOffsetsAnchorTheDayWithoutBecomingSharedPreferences() throws {
     let now = utc(2026, 3, 8, 20, 0, 0)
     let west = try Timezone.resolveAnchoredTimezoneName(
-      activeTimezone: nil, systemTimezoneLookup: .success("Etc/GMT+12")).get()
+      activeTimezone: nil, systemTimezoneLookup: .success("Etc/GMT+12")
+    ).get()
     let east = try Timezone.resolveAnchoredTimezoneName(
-      activeTimezone: nil, systemTimezoneLookup: .success("GMT+0530")).get()
+      activeTimezone: nil, systemTimezoneLookup: .success("GMT+0530")
+    ).get()
     XCTAssertNil(Timezone.normalizeProductTimezoneName(west))
     XCTAssertNil(Timezone.normalizeProductTimezoneName(east))
     XCTAssertEqual(Timezone.todayYmdForTimezoneName(now: now, timezoneName: west, systemFallback: .gmt), "2026-03-08")
@@ -98,16 +105,18 @@ final class TimeTests: XCTestCase {
   }
 
   func testResolveAnchoredTimezoneRejectsLookupFailure() {
-    guard case let .failure(e) = Timezone.resolveAnchoredTimezoneName(
-      activeTimezone: nil,
-      systemTimezoneLookup: .failure(TimezoneResolutionError("timezone lookup failed")))
+    guard
+      case let .failure(e) = Timezone.resolveAnchoredTimezoneName(
+        activeTimezone: nil,
+        systemTimezoneLookup: .failure(TimezoneResolutionError("timezone lookup failed")))
     else { return XCTFail() }
     XCTAssertTrue(e.description.contains("resolvable system timezone"))
   }
 
   func testResolveAnchoredTimezoneRejectsInvalidSystemTimezone() {
-    guard case let .failure(e) = Timezone.resolveAnchoredTimezoneName(
-      activeTimezone: nil, systemTimezoneLookup: .success("Mars/Phobos"))
+    guard
+      case let .failure(e) = Timezone.resolveAnchoredTimezoneName(
+        activeTimezone: nil, systemTimezoneLookup: .success("Mars/Phobos"))
     else { return XCTFail() }
     XCTAssertTrue(e.description.contains("valid system timezone"))
   }

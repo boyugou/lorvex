@@ -54,43 +54,45 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
     plannedTime: (date: String, start: Int64, end: Int64)? = nil
   ) -> SyncEnvelope {
     let version = try! Hlc.parse("1711234567890_0000_a1b2c3d4a1b2c3d4")
-    let payload = (try? SyncCanonicalize.canonicalizeJSON(.object([
-      "ai_notes": .null,
-      "archive_version": .string(version.description),
-      "archived_at": .null,
-      "available_from": .null,
-      "body": .null,
-      "canonical_occurrence_date": .null,
-      "completed_at": .null,
-      "content_version": .string(version.description),
-      "defer_count": .int(0),
-      "due_date": .null,
-      "estimated_minutes": .null,
-      "id": .string(id),
-      "last_defer_reason": .null,
-      "last_deferred_at": .null,
-      "lifecycle_version": .string(version.description),
-      "title": .string(title),
-      "status": .string("open"),
-      "list_id": .string(listId),
-      "planned_date": plannedTime.map { .string($0.date) } ?? .null,
-      "planned_end_minutes": plannedTime.map { .int($0.end) } ?? .null,
-      "planned_start_minutes": plannedTime.map { .int($0.start) } ?? .null,
-      "priority": .null,
-      "raw_input": .null,
-      "recurrence": .null,
-      "recurrence_exceptions": .null,
-      "recurrence_group_id": .null,
-      "recurrence_instance_key": .null,
-      "recurrence_rollover_state": .string("none"),
-      "recurrence_successor_id": .null,
-      "schedule_version": .string(version.description),
-      "spawned_from": .null,
-      "spawned_from_version": .null,
-      "created_at": .string("2026-04-01T00:00:00.000Z"),
-      "updated_at": .string("2026-04-01T00:00:00.000Z"),
-      "version": .string(version.description),
-    ]))) ?? "{}"
+    let payload =
+      (try? SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "ai_notes": .null,
+          "archive_version": .string(version.description),
+          "archived_at": .null,
+          "available_from": .null,
+          "body": .null,
+          "canonical_occurrence_date": .null,
+          "completed_at": .null,
+          "content_version": .string(version.description),
+          "defer_count": .int(0),
+          "due_date": .null,
+          "estimated_minutes": .null,
+          "id": .string(id),
+          "last_defer_reason": .null,
+          "last_deferred_at": .null,
+          "lifecycle_version": .string(version.description),
+          "title": .string(title),
+          "status": .string("open"),
+          "list_id": .string(listId),
+          "planned_date": plannedTime.map { .string($0.date) } ?? .null,
+          "planned_end_minutes": plannedTime.map { .int($0.end) } ?? .null,
+          "planned_start_minutes": plannedTime.map { .int($0.start) } ?? .null,
+          "priority": .null,
+          "raw_input": .null,
+          "recurrence": .null,
+          "recurrence_exceptions": .null,
+          "recurrence_group_id": .null,
+          "recurrence_instance_key": .null,
+          "recurrence_rollover_state": .string("none"),
+          "recurrence_successor_id": .null,
+          "schedule_version": .string(version.description),
+          "spawned_from": .null,
+          "spawned_from_version": .null,
+          "created_at": .string("2026-04-01T00:00:00.000Z"),
+          "updated_at": .string("2026-04-01T00:00:00.000Z"),
+          "version": .string(version.description),
+        ]))) ?? "{}"
     return SyncEnvelope(
       entityType: .task,
       entityId: id,
@@ -140,34 +142,35 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
     contentVersion: Hlc, topologyVersion: Hlc, rowVersion: Hlc,
     deviceId: String
   ) throws -> SyncEnvelope {
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "all_day": .bool(false),
-      "attendees": .null,
-      "color": .null,
-      "content_version": .string(contentVersion.description),
-      "created_at": .string("2026-07-15T00:00:00.000Z"),
-      "description": .null,
-      "end_date": .string(startDate),
-      "end_time": .string("10:00"),
-      "event_type": .string("event"),
-      "id": .string(id),
-      "location": .null,
-      "occurrence_state": .null,
-      "person_name": .null,
-      "recurrence": .null,
-      "recurrence_generation": .null,
-      "recurrence_instance_date": .null,
-      "recurrence_topology_version": .string(topologyVersion.description),
-      "series_cutover_id": .null,
-      "series_id": .null,
-      "start_date": .string(startDate),
-      "start_time": .string("09:00"),
-      "timezone": .string("America/Los_Angeles"),
-      "title": .string(title),
-      "updated_at": .string("2026-07-15T00:00:00.000Z"),
-      "url": .null,
-      "version": .string(rowVersion.description),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "all_day": .bool(false),
+        "attendees": .null,
+        "color": .null,
+        "content_version": .string(contentVersion.description),
+        "created_at": .string("2026-07-15T00:00:00.000Z"),
+        "description": .null,
+        "end_date": .string(startDate),
+        "end_time": .string("10:00"),
+        "event_type": .string("event"),
+        "id": .string(id),
+        "location": .null,
+        "occurrence_state": .null,
+        "person_name": .null,
+        "recurrence": .null,
+        "recurrence_generation": .null,
+        "recurrence_instance_date": .null,
+        "recurrence_topology_version": .string(topologyVersion.description),
+        "series_cutover_id": .null,
+        "series_id": .null,
+        "start_date": .string(startDate),
+        "start_time": .string("09:00"),
+        "timezone": .string("America/Los_Angeles"),
+        "title": .string(title),
+        "updated_at": .string("2026-07-15T00:00:00.000Z"),
+        "url": .null,
+        "version": .string(rowVersion.description),
+      ]))
     return SyncEnvelope(
       entityType: .calendarEvent, entityId: id, operation: .upsert,
       version: rowVersion,
@@ -182,15 +185,16 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
   ) throws -> SyncEnvelope {
     let id = CalendarSeriesCutoverID.make(
       lineageRootId: lineageRootId, cutoverDate: date)
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "created_at": .string("2026-07-15T00:00:00.000Z"),
-      "cutover_date": .string(date),
-      "id": .string(id),
-      "lineage_root_id": .string(lineageRootId),
-      "state": .string(state.rawValue),
-      "updated_at": .string("2026-07-15T00:00:00.000Z"),
-      "version": .string(version.description),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "created_at": .string("2026-07-15T00:00:00.000Z"),
+        "cutover_date": .string(date),
+        "id": .string(id),
+        "lineage_root_id": .string(lineageRootId),
+        "state": .string(state.rawValue),
+        "updated_at": .string("2026-07-15T00:00:00.000Z"),
+        "version": .string(version.description),
+      ]))
     return SyncEnvelope(
       entityType: .calendarSeriesCutover, entityId: id, operation: .upsert,
       version: version, payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
@@ -203,12 +207,13 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
   ) throws -> SyncEnvelope {
     let wireId = EntityRedirect.wireEntityId(
       sourceType: sourceType, sourceId: sourceId)
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "source_id": .string(sourceId),
-      "source_type": .string(sourceType.asString),
-      "target_id": .string(targetId),
-      "version": .string(version.description),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "source_id": .string(sourceId),
+        "source_type": .string(sourceType.asString),
+        "target_id": .string(targetId),
+        "version": .string(version.description),
+      ]))
     return SyncEnvelope(
       entityType: .entityRedirect, entityId: wireId, operation: .upsert,
       version: version, payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
@@ -817,11 +822,12 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
     localObject["title"] = .string("Local future content")
     localObject["content_version"] = .string(localVersion.description)
     localObject["version"] = .string(localVersion.description)
-    let local = try forwardCompatibleClient(SyncEnvelope(
-      entityType: .task, entityId: taskId, operation: .upsert,
-      version: localVersion, payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
-      payload: try SyncCanonicalize.canonicalizeJSON(.object(localObject)),
-      deviceId: "future-local-device"))
+    let local = try forwardCompatibleClient(
+      SyncEnvelope(
+        entityType: .task, entityId: taskId, operation: .upsert,
+        version: localVersion, payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
+        payload: try SyncCanonicalize.canonicalizeJSON(.object(localObject)),
+        deviceId: "future-local-device"))
     serverObject["due_date"] = .string("2026-08-21")
     serverObject["schedule_version"] = .string(serverVersion.description)
     serverObject["version"] = .string(serverVersion.description)
@@ -873,10 +879,11 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
     let base = try Hlc.parse("1711234567900_0000_c1c2d3e4c1c2d3e4")
     let topologyVersion = try Hlc.parse("1711234567950_0000_b1c2d3e4b1c2d3e4")
     let contentVersion = try Hlc.parse("1711234567990_0000_a1b2c3d4a1b2c3d4")
-    let local = try forwardCompatibleClient(calendarBaseEnvelope(
-      id: eventId, title: "Local future content", startDate: "2026-07-20",
-      contentVersion: contentVersion, topologyVersion: base,
-      rowVersion: contentVersion, deviceId: "future-local-device"))
+    let local = try forwardCompatibleClient(
+      calendarBaseEnvelope(
+        id: eventId, title: "Local future content", startDate: "2026-07-20",
+        contentVersion: contentVersion, topologyVersion: base,
+        rowVersion: contentVersion, deviceId: "future-local-device"))
     let server = try calendarBaseEnvelope(
       id: eventId, title: "Stale server content", startDate: "2026-08-20",
       contentVersion: base, topologyVersion: topologyVersion,
@@ -976,9 +983,10 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
     let lineageRootId = "01966a3f-7c8b-7d4e-8f3a-00000000ca42"
     let serverVersion = try Hlc.parse("1711234567950_0000_b1c2d3e4b1c2d3e4")
     let localVersion = try Hlc.parse("1711234567990_0000_a1b2c3d4a1b2c3d4")
-    let local = try forwardCompatibleClient(calendarCutoverEnvelope(
-      lineageRootId: lineageRootId, date: "2026-08-24", state: .active,
-      version: localVersion, deviceId: "future-local-device"))
+    let local = try forwardCompatibleClient(
+      calendarCutoverEnvelope(
+        lineageRootId: lineageRootId, date: "2026-08-24", state: .active,
+        version: localVersion, deviceId: "future-local-device"))
     let server = try calendarCutoverEnvelope(
       lineageRootId: lineageRootId, date: "2026-08-24", state: .deleted,
       version: serverVersion, deviceId: "current-server-device")
@@ -1118,11 +1126,12 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
       OutboundReconciliationRequest(collisions: [
         OutboundCollisionRecord(
           outboxId: old.outboxId,
-          kind: .entityRedirectDelete(serverEnvelope: SyncEnvelope(
-            entityType: .entityRedirect, entityId: local.entityId, operation: .delete,
-            version: serverDeleteVersion,
-            payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
-            payload: "{}", deviceId: "invalid-delete-device")))
+          kind: .entityRedirectDelete(
+            serverEnvelope: SyncEnvelope(
+              entityType: .entityRedirect, entityId: local.entityId, operation: .delete,
+              version: serverDeleteVersion,
+              payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
+              payload: "{}", deviceId: "invalid-delete-device")))
       ]))
 
     let successor = try XCTUnwrap(
@@ -2479,7 +2488,8 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
     _ service: SwiftLorvexCoreService, id: String, listId: String,
     version suppliedVersion: Hlc? = nil
   ) throws -> Hlc {
-    let futureVersion = try suppliedVersion
+    let futureVersion =
+      try suppliedVersion
       ?? Hlc.parse("9999913599990_0000_ffffffffffffffff")
     let payload =
       (try? SyncCanonicalize.canonicalizeJSON(
@@ -3319,14 +3329,15 @@ final class SwiftLorvexCoreServiceEnvelopeSyncTests: XCTestCase {
   private func habitUpsertEnvelope(
     id: String, version: String, archived: Bool, name: String = "gym"
   ) throws -> SyncEnvelope {
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "name": .string(name),
-      "frequency_type": .string("daily"),
-      "target_count": .int(1),
-      "archived": .bool(archived),
-      "created_at": .string("2026-04-01T00:00:00.000Z"),
-      "updated_at": .string("2026-04-01T00:00:00.000Z"),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "name": .string(name),
+        "frequency_type": .string("daily"),
+        "target_count": .int(1),
+        "archived": .bool(archived),
+        "created_at": .string("2026-04-01T00:00:00.000Z"),
+        "updated_at": .string("2026-04-01T00:00:00.000Z"),
+      ]))
     return try CurrentSyncEnvelopeTestSupport.complete(
       SyncEnvelope(
         entityType: .habit, entityId: id, operation: .upsert, version: try Hlc.parse(version),

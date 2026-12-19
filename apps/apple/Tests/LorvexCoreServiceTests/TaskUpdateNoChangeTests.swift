@@ -6,7 +6,9 @@ import XCTest
 /// A task update whose every value is already the task's own writes nothing: no
 /// new version, no sync upsert, no changelog row. A real change writes one of each.
 final class TaskUpdateNoChangeTests: XCTestCase {
-  private func counts(_ service: SwiftLorvexCoreService, taskID: String) throws -> (changelog: Int, outbox: Int, version: String) {
+  private func counts(_ service: SwiftLorvexCoreService, taskID: String) throws -> (
+    changelog: Int, outbox: Int, version: String
+  ) {
     try service.read { db in
       (
         try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ai_changelog WHERE entity_id = ?", arguments: [taskID]) ?? -1,

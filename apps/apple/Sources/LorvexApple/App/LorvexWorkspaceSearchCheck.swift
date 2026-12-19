@@ -44,9 +44,11 @@
     private static func key(_ characters: String, code: UInt16, modifiers: NSEvent.ModifierFlags, in window: NSWindow)
       throws -> NSEvent
     {
-      guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
-        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-        characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)
+      guard
+        let event = NSEvent.keyEvent(
+          with: .keyDown, location: .zero, modifierFlags: modifiers,
+          timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+          characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)
       else { throw Failure("Could not create key event.") }
       return event
     }
@@ -81,7 +83,9 @@
         store.navigateToWorkspace(page)
         try await Task.sleep(for: .milliseconds(350))
         let find = try key("f", code: 3, modifiers: .command, in: window)
-        guard NSApp.mainMenu?.performKeyEquivalent(with: find) == true else { throw Failure("Find command unavailable.") }
+        guard NSApp.mainMenu?.performKeyEquivalent(with: find) == true else {
+          throw Failure("Find command unavailable.")
+        }
         let target = page
         try await wait("Find did not focus \(target.rawValue).") {
           let fields = searchFields(in: window)

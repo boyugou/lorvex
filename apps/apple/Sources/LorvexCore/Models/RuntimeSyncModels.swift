@@ -18,7 +18,8 @@ public struct SyncStatusSnapshot: Equatable, Sendable {
     guard inboundQuarantinedCount > 0 else { return nil }
     return String(
       localized: "sync.incoming.rejected",
-      defaultValue: "Some iCloud changes couldn’t be applied. If something is missing, check the device where you last edited it.",
+      defaultValue:
+        "Some iCloud changes couldn’t be applied. If something is missing, check the device where you last edited it.",
       table: "Localizable", bundle: CoreL10n.bundle)
   }
 

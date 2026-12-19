@@ -21,14 +21,16 @@ struct LorvexWatchErrorNote: View {
       Button {
         Task { await store.requestReplicaAndRefresh() }
       } label: {
-        Label(String(
-          localized: "watch.error.retry", defaultValue: "Retry",
-          table: "Localizable", bundle: WatchL10n.bundle), systemImage: "arrow.clockwise")
+        Label(
+          String(
+            localized: "watch.error.retry", defaultValue: "Retry",
+            table: "Localizable", bundle: WatchL10n.bundle), systemImage: "arrow.clockwise")
       }
       .controlSize(.small)
-      .accessibilityHint(String(
-        localized: "watch.error.retry.hint", defaultValue: "Reloads Today from the snapshot or paired iPhone",
-        table: "Localizable", bundle: WatchL10n.bundle))
+      .accessibilityHint(
+        String(
+          localized: "watch.error.retry.hint", defaultValue: "Reloads Today from the snapshot or paired iPhone",
+          table: "Localizable", bundle: WatchL10n.bundle))
     }
     .accessibilityElement(children: .contain)
   }
@@ -47,7 +49,9 @@ struct LorvexWatchErrorNote: View {
   /// Short headline for the error banner.
   private var errorTitle: String {
     if store.needsReplica {
-      return String(localized: "watch.sync.waiting.title", defaultValue: "Waiting for iPhone", table: "Localizable", bundle: WatchL10n.bundle)
+      return String(
+        localized: "watch.sync.waiting.title", defaultValue: "Waiting for iPhone", table: "Localizable",
+        bundle: WatchL10n.bundle)
     }
     return errorIsSnapshotUnavailable
       ? String(
@@ -65,7 +69,9 @@ struct LorvexWatchErrorNote: View {
   /// What the user can do about it — a remedy, not a raw error string.
   private var errorRemedy: String {
     if store.needsReplica {
-      return String(localized: "watch.sync.waiting.detail", defaultValue: "Open Lorvex on your iPhone to sync today’s list.", table: "Localizable", bundle: WatchL10n.bundle)
+      return String(
+        localized: "watch.sync.waiting.detail", defaultValue: "Open Lorvex on your iPhone to sync today’s list.",
+        table: "Localizable", bundle: WatchL10n.bundle)
     }
     return errorIsSnapshotUnavailable
       ? String(

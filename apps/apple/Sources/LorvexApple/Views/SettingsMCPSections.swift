@@ -9,7 +9,9 @@ extension SettingsView {
     Group {
       SettingsAssistantConnectSection()
       Section {
-        Button { showingAssistantEdits = true } label: {
+        Button {
+          showingAssistantEdits = true
+        } label: {
           Label(AssistantEditCopy.title, systemImage: "clock.arrow.circlepath")
         }
         .accessibilityIdentifier("settings.assistantEdits")
@@ -48,26 +50,34 @@ struct SettingsAssistantConnectSection: View {
           SettingsCopyButtonTitle(copied: copied)
         }
         .buttonStyle(.borderedProminent)
-        .accessibilityLabel(String(localized: "settings.mcp.copy_prompt", defaultValue: "Copy Setup Prompt", table: "Localizable", bundle: LorvexL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "settings.mcp.copy_prompt", defaultValue: "Copy Setup Prompt", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
         .accessibilityIdentifier("settings.mcp.copyPrompt")
       } label: {
         Label(
-          String(localized: "settings.mcp.setup_prompt", defaultValue: "Setup Prompt", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "settings.mcp.setup_prompt", defaultValue: "Setup Prompt", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "sparkles")
       }
     } header: {
-      Text(String(
-        localized: "settings.mcp.connect_section", defaultValue: "Connect an Assistant",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle))
+      Text(
+        String(
+          localized: "settings.mcp.connect_section", defaultValue: "Connect an Assistant",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle))
     } footer: {
-      Text(LocalizedStringResource(
-        "settings.mcp.connect_blurb",
-        defaultValue:
-          "Paste the prompt into your assistant. It can read, change and delete Lorvex data. Manage tool approvals in your assistant.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.mcp.connect_blurb",
+          defaultValue:
+            "Paste the prompt into your assistant. It can read, change and delete Lorvex data. Manage tool approvals in your assistant.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
     .task {
       let status = await Self.currentStatus()
@@ -110,34 +120,44 @@ struct SettingsAssistantSessionsSection: View {
   var body: some View {
     // The load hangs off the section, which always draws its header: rows only
     // exist once the load has finished.
-    Section(String(
-      localized: "settings.mcp.sessions_section", defaultValue: "Assistants on This Mac",
-      table: "Localizable", bundle: LorvexL10n.bundle)) {
+    Section(
+      String(
+        localized: "settings.mcp.sessions_section", defaultValue: "Assistants on This Mac",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    ) {
       if let loadError {
         LabeledContent {
-          Button(String(localized: "common.try_again", defaultValue: "Try Again",
-            table: "Localizable", bundle: LorvexL10n.bundle)) { refreshRevision += 1 }
+          Button(
+            String(
+              localized: "common.try_again", defaultValue: "Try Again",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+          ) { refreshRevision += 1 }
         } label: {
           Text(verbatim: loadError)
         }
         .accessibilityIdentifier("settings.mcp.sessionsError")
       }
       if let sessions, sessions.isEmpty, loadError == nil {
-        Text(LocalizedStringResource(
-          "settings.mcp.sessions_empty",
-          defaultValue: "No assistant has used Lorvex on this Mac yet.",
-          table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
-          .accessibilityIdentifier("settings.mcp.sessionsEmpty")
+        Text(
+          LocalizedStringResource(
+            "settings.mcp.sessions_empty",
+            defaultValue: "No assistant has used Lorvex on this Mac yet.",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.tertiaryText)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("settings.mcp.sessionsEmpty")
       } else if let sessions {
         ForEach(sessions) { session in
           LabeledContent(session.displayName) {
             Text(lastUsed(session))
               .foregroundStyle(.secondary)
           }
-          .help(Text(verbatim: [session.clientName, session.clientVersion].compactMap { $0 }
-            .joined(separator: " ")))
+          .help(
+            Text(
+              verbatim: [session.clientName, session.clientVersion].compactMap { $0 }
+                .joined(separator: " "))
+          )
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Text(verbatim: session.displayName))
           .accessibilityValue(Text(verbatim: lastUsed(session)))
@@ -198,7 +218,9 @@ private struct SettingsMCPConnectionPanel: View {
               copy(setup.commandPath, kind: "command")
             } label: {
               SettingsCopyButtonTitle(
-                title: String(localized: "settings.mcp.copy_command", defaultValue: "Copy Command Path", table: "Localizable", bundle: LorvexL10n.bundle),
+                title: String(
+                  localized: "settings.mcp.copy_command", defaultValue: "Copy Command Path", table: "Localizable",
+                  bundle: LorvexL10n.bundle),
                 copied: copiedKind == "command")
             }
             .accessibilityIdentifier("settings.mcp.copyCommand")
@@ -207,13 +229,18 @@ private struct SettingsMCPConnectionPanel: View {
               copy(setup.jsonSnippet, kind: "config")
             } label: {
               SettingsCopyButtonTitle(
-                title: String(localized: "settings.mcp.copy_config", defaultValue: "Copy Config", table: "Localizable", bundle: LorvexL10n.bundle),
+                title: String(
+                  localized: "settings.mcp.copy_config", defaultValue: "Copy Config", table: "Localizable",
+                  bundle: LorvexL10n.bundle),
                 copied: copiedKind == "config")
             }
             .accessibilityIdentifier("settings.mcp.copyConfig")
           }
         } label: {
-          Text(LocalizedStringResource("settings.mcp.manual_label", defaultValue: "Manual Setup", table: "Localizable", bundle: LorvexL10n.bundle))
+          Text(
+            LocalizedStringResource(
+              "settings.mcp.manual_label", defaultValue: "Manual Setup", table: "Localizable", bundle: LorvexL10n.bundle
+            ))
         }
 
         Text(setup.jsonSnippet)
@@ -254,7 +281,9 @@ private struct SettingsMCPHelperProblemRow: View {
     case .ready:
       return nil
     case .helperMissing:
-      title = LocalizedStringResource("settings.mcp.helper_missing_title", defaultValue: "Assistant helper missing", table: "Localizable", bundle: LorvexL10n.bundle)
+      title = LocalizedStringResource(
+        "settings.mcp.helper_missing_title", defaultValue: "Assistant helper missing", table: "Localizable",
+        bundle: LorvexL10n.bundle)
       detail = LocalizedStringResource(
         "settings.mcp.helper_missing_detail",
         defaultValue:
@@ -263,7 +292,9 @@ private struct SettingsMCPHelperProblemRow: View {
         bundle: LorvexL10n.bundle
       )
     case .helperNotExecutable:
-      title = LocalizedStringResource("settings.mcp.helper_blocked_title", defaultValue: "Assistant helper can’t run", table: "Localizable", bundle: LorvexL10n.bundle)
+      title = LocalizedStringResource(
+        "settings.mcp.helper_blocked_title", defaultValue: "Assistant helper can’t run", table: "Localizable",
+        bundle: LorvexL10n.bundle)
       detail = LocalizedStringResource(
         "settings.mcp.helper_blocked_detail",
         defaultValue:
@@ -272,7 +303,9 @@ private struct SettingsMCPHelperProblemRow: View {
         bundle: LorvexL10n.bundle
       )
     case .runtimeFailed:
-      title = LocalizedStringResource("settings.mcp.helper_runtime_failed_title", defaultValue: "Assistant helper self-check failed", table: "Localizable", bundle: LorvexL10n.bundle)
+      title = LocalizedStringResource(
+        "settings.mcp.helper_runtime_failed_title", defaultValue: "Assistant helper self-check failed",
+        table: "Localizable", bundle: LorvexL10n.bundle)
       detail = LocalizedStringResource(
         "settings.mcp.helper_runtime_failed_detail",
         defaultValue:

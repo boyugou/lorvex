@@ -25,14 +25,17 @@ struct TaskSnoozeMenu<MenuLabel: View>: View {
         snoozeBy(daysFromNow: 1)
       } label: {
         Label(
-          String(localized: "date_chip.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "date_chip.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "sun.max")
       }
       Button {
         snoozeBy(daysFromNow: 7)
       } label: {
         Label(
-          String(localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle
+          ),
           systemImage: "calendar.badge.clock")
       }
       Divider()
@@ -43,7 +46,9 @@ struct TaskSnoozeMenu<MenuLabel: View>: View {
         showsCustom = true
       } label: {
         Label(
-          String(localized: "task.snooze.custom", defaultValue: "Custom Date…", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "task.snooze.custom", defaultValue: "Custom Date…", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "calendar")
       }
       .accessibilityIdentifier("task.snooze.custom")
@@ -57,9 +62,12 @@ struct TaskSnoozeMenu<MenuLabel: View>: View {
 
   private var customSnoozePopover: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Text(LocalizedStringResource("task.snooze.until", defaultValue: "Snooze until", table: "Localizable", bundle: LorvexL10n.bundle))
-        .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-        .foregroundStyle(.secondary)
+      Text(
+        LocalizedStringResource(
+          "task.snooze.until", defaultValue: "Snooze until", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
+      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+      .foregroundStyle(.secondary)
       LorvexDateChip(
         date: customDate,
         placeholder: String(
@@ -69,8 +77,9 @@ struct TaskSnoozeMenu<MenuLabel: View>: View {
       ) { selected in
         customDate = selected
         showsCustom = false
-        onSnooze(PlannedDayBridge.storageDate(
-          forLocalInstant: selected, timeZone: store.logicalTimeZone))
+        onSnooze(
+          PlannedDayBridge.storageDate(
+            forLocalInstant: selected, timeZone: store.logicalTimeZone))
       }
       .environment(\.timeZone, store.logicalTimeZone)
       .accessibilityIdentifier("task.snooze.custom.chip")

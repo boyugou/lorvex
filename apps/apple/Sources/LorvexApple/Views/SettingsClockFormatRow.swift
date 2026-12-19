@@ -30,11 +30,17 @@ struct SettingsClockFormatRow: View {
       Self.sampleTime, locale: choice.applied(to: .current))
     switch choice {
     case .system:
-      return String(localized: "settings.clock.system", defaultValue: "System (\(sample))", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.clock.system", defaultValue: "System (\(sample))", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .twelveHour:
-      return String(localized: "settings.clock.twelve_hour", defaultValue: "12-Hour (\(sample))", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.clock.twelve_hour", defaultValue: "12-Hour (\(sample))", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .twentyFourHour:
-      return String(localized: "settings.clock.twenty_four_hour", defaultValue: "24-Hour (\(sample))", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.clock.twenty_four_hour", defaultValue: "24-Hour (\(sample))", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 

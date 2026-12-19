@@ -32,12 +32,15 @@ public struct LorvexWatchSnapshotReader {
     fileManager: FileManager = .default,
     calendar: Calendar = .autoupdatingCurrent
   ) -> LorvexWatchSnapshotReader? {
-    guard let containerURL = fileManager.containerURL(
-      forSecurityApplicationGroupIdentifier: appGroupID
-    ) else {
+    guard
+      let containerURL = fileManager.containerURL(
+        forSecurityApplicationGroupIdentifier: appGroupID
+      )
+    else {
       return nil
     }
-    let snapshotURL = containerURL
+    let snapshotURL =
+      containerURL
       .appendingPathComponent("Lorvex", isDirectory: true)
       .appendingPathComponent(LorvexWatchReplicaStore.defaultReplicaFileName)
     return LorvexWatchSnapshotReader(url: snapshotURL, calendar: calendar)

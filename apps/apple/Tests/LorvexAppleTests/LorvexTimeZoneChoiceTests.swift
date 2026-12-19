@@ -139,8 +139,9 @@ struct LorvexTimeZoneChoiceTests {
   }
 
   @Test func searchFindsDisplayedOffsetsAndFullWidthCityNames() throws {
-    let choice = try #require(LorvexTimeZoneChoice(
-      identifier: "Asia/Kolkata", now: winter, locale: Locale(identifier: "en_US")))
+    let choice = try #require(
+      LorvexTimeZoneChoice(
+        identifier: "Asia/Kolkata", now: winter, locale: Locale(identifier: "en_US")))
     #expect(choice.matches("GMT+5:30"))
     #expect(!choice.matches("GMT-5:30"))
     #expect(choice.matches("Ｋｏｌｋａｔａ"))

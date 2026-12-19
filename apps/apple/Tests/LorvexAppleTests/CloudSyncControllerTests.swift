@@ -997,7 +997,8 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     let h = try await Harness()
     _ = await h.controller.start()
     let other = CKRecordZone.ID(zoneName: "LorvexGeneration-e1-1", ownerName: CKCurrentUserDefaultName)
-    let record = CKRecord(recordType: CloudSyncEnvelopeRecord.recordType, recordID: .init(recordName: "x", zoneID: other))
+    let record = CKRecord(
+      recordType: CloudSyncEnvelopeRecord.recordType, recordID: .init(recordName: "x", zoneID: other))
     await h.controller.handleFetchedRecords([record])
     #expect(await h.controller.takePendingReport() == .empty)
   }
@@ -1242,8 +1243,9 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
 
     #expect(try await h.core.loadTask(id: task.id).title == "Keep my offline draft")
     #expect(try h.core.unsyncedOutboundRecordNames().contains(name))
-    #expect(await h.fields.systemFields(
-      accountIdentifier: "account-a", zoneName: lorvexZone.zoneName, recordName: name) == nil)
+    #expect(
+      await h.fields.systemFields(
+        accountIdentifier: "account-a", zoneName: lorvexZone.zoneName, recordName: name) == nil)
     let retry = try #require(await h.batch().first { $0.recordID.recordName == name })
     await h.controller.handleSentRecords(saved: [], failed: [(retry, conflict(client: retry, server: server))])
     let repaired = try #require(await h.batch().first { $0.recordID.recordName == name })
@@ -1454,8 +1456,11 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     _ = await h.controller.start()
     let records = await h.batch()
     let sent = try #require(records.first { (try? envelope(of: $0).entityId) == task.id })
-    let server = serverAlreadyHasEdit ? sent : try serverRecord(
-      from: envelope(of: sent), title: "Previous title", offsetMs: -10)
+    let server =
+      serverAlreadyHasEdit
+      ? sent
+      : try serverRecord(
+        from: envelope(of: sent), title: "Previous title", offsetMs: -10)
     let itemError = conflict(client: sent, server: server)
     let firstSend = OnceFlag()
     let engine = try h.engine
@@ -1505,9 +1510,13 @@ private final class GatedAccountStatusChecker: CloudKitAccountStatusChecking, @u
     let sibling = CKRecord.ID(recordName: "another-record", zoneID: lorvexZone)
     let engine = try h.engine
     engine.onSend = {
-      throw CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [
-        sent.recordID: CKError(.serverRecordChanged), sibling: CKError(.quotaExceeded),
-      ]])
+      throw CKError(
+        .partialFailure,
+        userInfo: [
+          CKPartialErrorsByItemIDKey: [
+            sent.recordID: CKError(.serverRecordChanged), sibling: CKError(.quotaExceeded),
+          ]
+        ])
     }
 
     await #expect(throws: CKError.self) { _ = try await h.controller.syncNow() }

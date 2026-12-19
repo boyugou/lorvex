@@ -33,7 +33,8 @@ struct AppStoreTaskShareTextTests {
     let text = store.shareText(for: task)
 
     #expect(text.hasPrefix("Ship the release\n\nCoordinate with QA.\n\n"))
-    #expect(text.contains("How long: 45 min\nDue: Tue, Sep 29, 2026\nList: \(list.displayName)\nPriority: High\nTags: work"))
+    #expect(
+      text.contains("How long: 45 min\nDue: Tue, Sep 29, 2026\nList: \(list.displayName)\nPriority: High\nTags: work"))
     #expect(text.hasSuffix("Checklist\n- [ ] Ask QA"))
     #expect(!text.contains("Blocked on review"))
     #expect(!text.contains("Assistant Context"))

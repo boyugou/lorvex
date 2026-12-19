@@ -121,7 +121,8 @@ final class ZZTwoWritersContentionProbeTests: XCTestCase {
     let integrity = try app.read { try String.fetchOne($0, sql: "PRAGMA integrity_check") }
     if integrity != "ok" { findings.add("integrity_check: \(integrity ?? "nil")") }
 
-    print("CONTENTION summary rounds=\(rounds) seconds=\(String(format: "%.1f", seconds)) findings=\(findings.all.count)")
+    print(
+      "CONTENTION summary rounds=\(rounds) seconds=\(String(format: "%.1f", seconds)) findings=\(findings.all.count)")
     XCTAssertTrue(findings.all.isEmpty, findings.all.prefix(5).joined(separator: "\n"))
   }
 }

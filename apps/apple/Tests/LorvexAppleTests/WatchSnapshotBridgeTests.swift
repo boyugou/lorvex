@@ -308,8 +308,7 @@ private final class FixedContainerFileManager: FileManager, @unchecked Sendable 
     super.init()
   }
 
-  override func containerURL(forSecurityApplicationGroupIdentifier groupIdentifier: String) -> URL?
-  {
+  override func containerURL(forSecurityApplicationGroupIdentifier groupIdentifier: String) -> URL? {
     fixedContainerURL
   }
 }

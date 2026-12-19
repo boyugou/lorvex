@@ -20,18 +20,18 @@ public struct LorvexDayHeading: View {
 
   public var body: some View {
     #if os(iOS)
-    // The workload often fills a phone's entire width, even for a short date.
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-      withLandscape { dateText }
-      workload
-    }
-    #else
-    withLandscape {
+      // The workload often fills a phone's entire width, even for a short date.
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-        dateText
+        withLandscape { dateText }
         workload
       }
-    }
+    #else
+      withLandscape {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+          dateText
+          workload
+        }
+      }
     #endif
   }
 
@@ -103,7 +103,8 @@ public struct LorvexDayLandscape: View {
         for (x, y) in [(39, 23), (50, 16)] {
           var bird = Path()
           bird.move(to: CGPoint(x: x, y: y))
-          bird.addRelativeArc(center: CGPoint(x: x, y: y + 5), radius: 5,
+          bird.addRelativeArc(
+            center: CGPoint(x: x, y: y + 5), radius: 5,
             startAngle: .degrees(-90), delta: .degrees(63))
           bird.addQuadCurve(to: CGPoint(x: x + 10, y: y - 1), control: CGPoint(x: x + 6, y: y - 1))
           context.stroke(bird, with: .color(ink), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
@@ -117,12 +118,21 @@ public struct LorvexDayLandscape: View {
         path.closeSubpath()
         context.fill(path, with: .color(ink.opacity(opacity)))
       }
-      ridge([.init(x: 20, y: 47), .init(x: 69, y: 29), .init(x: 95, y: 41),
-        .init(x: 136, y: 22), .init(x: 174, y: 47)], opacity: 0.22)
-      ridge([.init(x: 6, y: 47), .init(x: 45, y: 33), .init(x: 60, y: 38),
-        .init(x: 75, y: 36), .init(x: 112, y: 47)], opacity: 0.49)
-      ridge([.init(x: 100, y: 47), .init(x: 135, y: 35), .init(x: 145, y: 36),
-        .init(x: 157, y: 31), .init(x: 179, y: 47)], opacity: 0.77)
+      ridge(
+        [
+          .init(x: 20, y: 47), .init(x: 69, y: 29), .init(x: 95, y: 41),
+          .init(x: 136, y: 22), .init(x: 174, y: 47),
+        ], opacity: 0.22)
+      ridge(
+        [
+          .init(x: 6, y: 47), .init(x: 45, y: 33), .init(x: 60, y: 38),
+          .init(x: 75, y: 36), .init(x: 112, y: 47),
+        ], opacity: 0.49)
+      ridge(
+        [
+          .init(x: 100, y: 47), .init(x: 135, y: 35), .init(x: 145, y: 36),
+          .init(x: 157, y: 31), .init(x: 179, y: 47),
+        ], opacity: 0.77)
       for (i, length) in [31, 19, 9].enumerated() {
         let rect = CGRect(x: x - CGFloat(length) / 2, y: CGFloat(50 + i * 5), width: CGFloat(length), height: 2)
         context.fill(Path(ellipseIn: rect), with: .color(sun.opacity(0.83)))

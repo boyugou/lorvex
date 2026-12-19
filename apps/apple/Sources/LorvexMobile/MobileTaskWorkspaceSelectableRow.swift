@@ -45,13 +45,14 @@ struct MobileTaskWorkspaceSelectableRow: View {
 
   var body: some View {
     rowBody
-    .draggable(LorvexTaskRef(id: task.id, title: task.title))
-    .lorvexRowHoverEffect()
-    .taskRowActions(
-      task: task, actions: actions, isMutating: isMutating, isBatchSelecting: isBatchSelecting,
-      isHeldUp: isBlocked)
-    .accessibilityAddTraits(isBatchSelected ? [.isSelected] : [])
-    .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
+      .draggable(LorvexTaskRef(id: task.id, title: task.title))
+      .lorvexRowHoverEffect()
+      .taskRowActions(
+        task: task, actions: actions, isMutating: isMutating, isBatchSelecting: isBatchSelecting,
+        isHeldUp: isBlocked
+      )
+      .accessibilityAddTraits(isBatchSelected ? [.isSelected] : [])
+      .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
   }
 
   /// Two layouts sharing the same row chrome:
@@ -70,8 +71,9 @@ struct MobileTaskWorkspaceSelectableRow: View {
             .padding(.top, LorvexDesign.Spacing.xs)
           MobileTaskRowContent(
             task: task, isBlocked: isBlocked, showsLeadingCircle: false,
-            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay)
-            .equatable()
+            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay
+          )
+          .equatable()
         }
         .contentShape(Rectangle())
       }
@@ -84,10 +86,11 @@ struct MobileTaskWorkspaceSelectableRow: View {
         Button(action: select) {
           MobileTaskRowContent(
             task: task, isBlocked: isBlocked, showsLeadingCircle: false,
-            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay)
-            .equatable()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay
+          )
+          .equatable()
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(spokenLabel)

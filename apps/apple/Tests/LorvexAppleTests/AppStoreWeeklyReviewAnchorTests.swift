@@ -102,7 +102,8 @@ func journalNavigationUsesLatestWeek() async throws {
   let today = store.logicalTodayDateString
   let previous = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -7))
   let target = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -14))
-  _ = try await core.preview.importDailyReview(date: target, summary: "Packing list", mood: nil,
+  _ = try await core.preview.importDailyReview(
+    date: target, summary: "Packing list", mood: nil,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   let gate = ReviewGate()
   core.weeklySnapshotReadGate = { anchor in if anchor == previous { await gate.hold() } }

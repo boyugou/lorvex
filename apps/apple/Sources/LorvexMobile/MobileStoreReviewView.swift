@@ -46,7 +46,8 @@ public struct MobileStoreReviewView: View {
   @FocusState private var searchFocused: Bool
 
   private var searchPrompt: String {
-    String(localized: "review.journal.search", defaultValue: "Search Journal",
+    String(
+      localized: "review.journal.search", defaultValue: "Search Journal",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 
@@ -79,10 +80,12 @@ public struct MobileStoreReviewView: View {
       }
     }
     .background(alignment: .top) {
-      LinearGradient(colors: [LorvexDesign.Palette.Destination.review.opacity(0.10), .clear],
-        startPoint: .top, endPoint: .bottom)
-        .frame(height: 320)
-        .ignoresSafeArea(edges: .top)
+      LinearGradient(
+        colors: [LorvexDesign.Palette.Destination.review.opacity(0.10), .clear],
+        startPoint: .top, endPoint: .bottom
+      )
+      .frame(height: 320)
+      .ignoresSafeArea(edges: .top)
     }
     .background(LorvexDesign.Palette.groupedBackground)
     .safeAreaInset(edge: .top, alignment: .leading, spacing: 0) {
@@ -90,14 +93,18 @@ public struct MobileStoreReviewView: View {
         Button {
           Task {
             guard await store.finishDailyReviewEdits(), editingMatch == day,
-              store.selectedReviewDate == day else { return }
+              store.selectedReviewDate == day
+            else { return }
             editingMatch = nil
           }
         } label: {
-          Label(String(localized: "review.journal.results", defaultValue: "Search Results",
-            table: "Localizable", bundle: MobileL10n.bundle), systemImage: "chevron.backward")
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+          Label(
+            String(
+              localized: "review.journal.results", defaultValue: "Search Results",
+              table: "Localizable", bundle: MobileL10n.bundle), systemImage: "chevron.backward"
+          )
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
         }
         .labelStyle(.titleAndIcon)
         .buttonStyle(.borderless)
@@ -138,7 +145,8 @@ public struct MobileStoreReviewView: View {
       if mode != .daily, editingMatch != nil { closeSearch() }
     }
     .sheet(item: $inspectedEvent) { event in
-      MobileStoreCalendarEventSheet(event: event, store: store,
+      MobileStoreCalendarEventSheet(
+        event: event, store: store,
         isPresented: Binding(get: { true }, set: { if !$0 { inspectedEvent = nil } }))
     }
     .navigationTitle(MobileTab.review.title)
@@ -184,12 +192,16 @@ public struct MobileStoreReviewView: View {
       ToolbarItem(placement: .automatic) {
         if searchPresented && editingMatch == nil {
           Button(action: closeSearch) {
-            Label(String(localized: "common.done", defaultValue: "Done",
-              table: "Localizable", bundle: MobileL10n.bundle), systemImage: "xmark")
+            Label(
+              String(
+                localized: "common.done", defaultValue: "Done",
+                table: "Localizable", bundle: MobileL10n.bundle), systemImage: "xmark")
           }
           .accessibilityIdentifier("review.search.close")
         } else if !searchPresented {
-          Button { searchPresented = true } label: {
+          Button {
+            searchPresented = true
+          } label: {
             Label(searchPrompt, systemImage: "magnifyingglass")
           }
           .keyboardShortcut("f", modifiers: .command)
@@ -267,8 +279,11 @@ public struct MobileStoreReviewView: View {
             .frame(minWidth: 36, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "common.clear_search", defaultValue: "Clear Search",
-          table: "Localizable", bundle: MobileL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "common.clear_search", defaultValue: "Clear Search",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        )
         .accessibilityIdentifier("review.search.clear")
       }
     }

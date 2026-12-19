@@ -115,8 +115,9 @@ enum ApplyHabit {
     if let incomingPosition = try ApplyJSON.optionalInt64(val, "position", entity: "habit") {
       position = incomingPosition
     } else {
-      position = try Int64.fetchOne(
-        db, sql: "SELECT position FROM habits WHERE id = ?", arguments: [entityId]) ?? 0
+      position =
+        try Int64.fetchOne(
+          db, sql: "SELECT position FROM habits WHERE id = ?", arguments: [entityId]) ?? 0
     }
 
     // The base-row column set is the descriptor's plain columns (owned keys minus

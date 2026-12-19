@@ -37,13 +37,15 @@ struct HabitWeekdayPanel: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("habit.detail.weekdays.insight")
         } else {
-          Text(LocalizedStringResource(
-            "habit_detail.weekdays.empty",
-            defaultValue: "Your weekly pattern shows here after two weeks of check-ins.",
-            table: "Localizable", bundle: LorvexL10n.bundle))
-            .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+          Text(
+            LocalizedStringResource(
+              "habit_detail.weekdays.empty",
+              defaultValue: "Your weekly pattern shows here after two weeks of check-ins.",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+          )
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
         }
       }
     }
@@ -89,7 +91,9 @@ struct HabitWeekdayPanel: View {
   }
 
   private static var title: String {
-    String(localized: "habit_detail.weekdays.title", defaultValue: "By Weekday", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "habit_detail.weekdays.title", defaultValue: "By Weekday", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 
   private static let titleSymbol = "chart.bar.xaxis"
@@ -103,7 +107,8 @@ struct HabitWeekdayPanel: View {
           Text(Self.narrowSymbol(day.weekday))
             .font(LorvexDesign.Typography.tertiaryText)
             .foregroundStyle(
-              rhythm.strongestDays.contains(day.weekday) ? AnyShapeStyle(identity) : AnyShapeStyle(.secondary))
+              rhythm.strongestDays.contains(day.weekday) ? AnyShapeStyle(identity) : AnyShapeStyle(.secondary)
+            )
             .lineLimit(1)
         }
         .frame(maxWidth: .infinity)
@@ -161,7 +166,9 @@ struct HabitWeekdayPanel: View {
         table: "Localizable", bundle: LorvexL10n.bundle)
     }
     return String(
-      format: String(localized: "habit_detail.weekdays.window.since", defaultValue: "Since %@", table: "Localizable", bundle: LorvexL10n.bundle),
+      format: String(
+        localized: "habit_detail.weekdays.window.since", defaultValue: "Since %@", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       start.formatted(.dateTime.month(.abbreviated).day()))
   }
 
@@ -189,7 +196,9 @@ struct HabitWeekdayPanel: View {
           table: "Localizable", bundle: LorvexL10n.bundle),
         weakest)
     case (nil, nil):
-      String(localized: "habit_detail.weekdays.even", defaultValue: "About even across the week.", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habit_detail.weekdays.even", defaultValue: "About even across the week.", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
@@ -211,7 +220,9 @@ struct HabitWeekdayPanel: View {
   private func helpText(for day: HabitWeekdayRhythm.Day) -> String {
     guard let share = day.share else {
       return String(
-        format: String(localized: "habit_detail.weekdays.unscheduled", defaultValue: "%@ · Not planned", table: "Localizable", bundle: LorvexL10n.bundle),
+        format: String(
+          localized: "habit_detail.weekdays.unscheduled", defaultValue: "%@ · Not planned", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         Self.fullSymbol(day.weekday))
     }
     let weekday = Self.fullSymbol(day.weekday)

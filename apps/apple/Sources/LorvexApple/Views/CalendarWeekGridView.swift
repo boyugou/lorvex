@@ -208,7 +208,8 @@ struct CalendarWeekGridView: View {
       // Measured as one, so the all-day strip knows how many rows leave the
       // time grid its minimum.
       VStack(spacing: 0) {
-        if !hidesEmptyAllDayStrip || columns.contains(where: { !$0.allDayEvents.isEmpty || !$0.scheduledTasks.isEmpty }) {
+        if !hidesEmptyAllDayStrip || columns.contains(where: { !$0.allDayEvents.isEmpty || !$0.scheduledTasks.isEmpty })
+        {
           allDayStrip(columns, cap: cap)
           allDayDivider(columns, cap: cap)
         }
@@ -290,7 +291,9 @@ struct CalendarWeekGridView: View {
           }
         }
       }
-      .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.height
+      } action: { height in
         allDayMeasured(sharedHeight: height)
       }
     }
@@ -367,10 +370,10 @@ struct CalendarWeekGridView: View {
               )
             if max(bounds.bottom - bounds.top, 4) > 18 {
               Text(lorvexClockRangeLabel(startMinutes: startMin, endMinutes: startMin + span))
-              .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
-              .foregroundStyle(.tint)
-              .padding(.horizontal, LorvexDesign.Spacing.xs)
-              .padding(.vertical, LorvexDesign.Spacing.hairline)
+                .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+                .foregroundStyle(.tint)
+                .padding(.horizontal, LorvexDesign.Spacing.xs)
+                .padding(.vertical, LorvexDesign.Spacing.hairline)
             }
           }
           .frame(height: max(bounds.bottom - bounds.top, 4))
@@ -480,7 +483,8 @@ struct CalendarWeekGridView: View {
         String(
           localized: "calendar.overflow.more_events.a11y",
           defaultValue: "\(hidden.count + hiddenTasks.count) more events",
-          table: "Localizable", bundle: LorvexL10n.bundle))
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .popover(
         isPresented: Binding(
           get: { overflowPopoverDayID == day.id },

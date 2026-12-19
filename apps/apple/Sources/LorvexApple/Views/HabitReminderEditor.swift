@@ -38,7 +38,9 @@ struct HabitReminderEditor: View {
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       InspectorEditorHeader(
-        title: String(localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         hint: HabitReminderHint.text(for: habit, mode: mode))
 
       if isMultiCount {
@@ -47,7 +49,10 @@ struct HabitReminderEditor: View {
             Text(value.title).tag(value)
           }
         } label: {
-          Text(String(localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable", bundle: LorvexL10n.bundle))
+          Text(
+            String(
+              localized: "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable",
+              bundle: LorvexL10n.bundle))
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -111,7 +116,10 @@ struct HabitReminderEditor: View {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "plus.circle.fill")
           .frame(width: HabitReminderTimeRow.iconWidth)
-        Text(String(localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          String(
+            localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable",
+            bundle: LorvexL10n.bundle))
       }
       .foregroundStyle(LorvexDesign.Palette.accent)
       .contentShape(Rectangle())
@@ -168,19 +176,31 @@ private struct HabitReminderTimeRow: View {
         .accessibilityHidden(true)
       HabitReminderClockField(
         date: $date,
-        label: String(localized: "habit_detail.reminder.time", defaultValue: "Reminder Time", table: "Localizable", bundle: LorvexL10n.bundle))
+        label: String(
+          localized: "habit_detail.reminder.time", defaultValue: "Reminder Time", table: "Localizable",
+          bundle: LorvexL10n.bundle))
       Spacer(minLength: 0)
       if !policy.enabled {
-        Button(String(localized: "habit_detail.reminder.turn_on", defaultValue: "Turn On", table: "Localizable", bundle: LorvexL10n.bundle), action: turnOn)
-          .buttonStyle(.borderless)
-          .accessibilityLabel(String(
-            format: String(localized: "habits.reminders.reenable", defaultValue: "Enable reminder at %@", table: "Localizable", bundle: LorvexL10n.bundle),
-            timeLabel))
-          .accessibilityIdentifier("habit.reminders.turnOn")
+        Button(
+          String(
+            localized: "habit_detail.reminder.turn_on", defaultValue: "Turn On", table: "Localizable",
+            bundle: LorvexL10n.bundle), action: turnOn
+        )
+        .buttonStyle(.borderless)
+        .accessibilityLabel(
+          String(
+            format: String(
+              localized: "habits.reminders.reenable", defaultValue: "Enable reminder at %@", table: "Localizable",
+              bundle: LorvexL10n.bundle),
+            timeLabel)
+        )
+        .accessibilityIdentifier("habit.reminders.turnOn")
       }
       LorvexIconButton(
         systemImage: "xmark",
-        label: String(localized: "habits.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable", bundle: LorvexL10n.bundle),
+        label: String(
+          localized: "habits.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         accessibilityIdentifier: "habit.reminders.remove",
         action: remove)
     }

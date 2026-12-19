@@ -85,7 +85,8 @@ extension SwiftLorvexCoreService {
       ids: ids, operation: "batch_defer",
       deferDetail: DeferChangelogDetail(structuredReason: reason, note: note)
     ) { db, hlc, deviceId, id in
-      let result = try self.deferTaskInTransaction(db, hlc: hlc, deviceId: deviceId, id: id,
+      let result = try self.deferTaskInTransaction(
+        db, hlc: hlc, deviceId: deviceId, id: id,
         plannedDay: planned, reason: reason)
       return result.updated ? .changed : .skipped
     }
@@ -227,7 +228,7 @@ extension SwiftLorvexCoreService {
             try self.createTaskRecordInTx(db, hlc: hlc, deviceId: deviceId, spec: spec)
           }
           outcomes.append(.created(task: task, advice: []))
-        } catch where Self.isWriteFunnelControlFlow(error) {
+        } catch  where Self.isWriteFunnelControlFlow(error) {
           // Not a per-row failure: the whole transaction is stale/refused and
           // `withWrite` owns the cutover/LWW retry. The same errors were
           // previously raised inside each row's own private transaction,

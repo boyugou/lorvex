@@ -213,8 +213,10 @@ func widgetSnapshotProjectorListsTheActionableTasksInTodaysOrder() {
       makeProjectorTask(
         id: "started-1", title: "Started task", priority: .p3, status: .inProgress, dueDate: nil,
         estimatedMinutes: nil),
-      makeProjectorTask(id: "open-1", title: "Open task", priority: .p1, status: .open, dueDate: nil, estimatedMinutes: 20),
-      makeProjectorTask(id: "done-1", title: "Done task", priority: .p2, status: .completed, dueDate: nil, estimatedMinutes: nil),
+      makeProjectorTask(
+        id: "open-1", title: "Open task", priority: .p1, status: .open, dueDate: nil, estimatedMinutes: 20),
+      makeProjectorTask(
+        id: "done-1", title: "Done task", priority: .p2, status: .completed, dueDate: nil, estimatedMinutes: nil),
     ],
     localChangeSequence: 1
   )

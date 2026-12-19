@@ -58,11 +58,25 @@ struct ListCatalogRow: View {
       // Empty lists delete outright; a list still holding tasks can't be
       // deleted (delete hard-blocks), so the forward action is to archive it.
       if list.totalCount == 0 {
-        Button(String(localized: "list_row.delete.confirm", defaultValue: "Delete List", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive, action: delete)
-        Button(String(localized: "list_row.delete.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+        Button(
+          String(
+            localized: "list_row.delete.confirm", defaultValue: "Delete List", table: "Localizable",
+            bundle: LorvexL10n.bundle), role: .destructive, action: delete)
+        Button(
+          String(
+            localized: "list_row.delete.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle),
+          role: .cancel
+        ) {}
       } else {
-        Button(String(localized: "list_row.archive.confirm", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle), action: archive)
-        Button(String(localized: "list_row.delete.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+        Button(
+          String(
+            localized: "list_row.archive.confirm", defaultValue: "Archive List", table: "Localizable",
+            bundle: LorvexL10n.bundle), action: archive)
+        Button(
+          String(
+            localized: "list_row.delete.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle),
+          role: .cancel
+        ) {}
       }
     } message: {
       Text(deleteDialogMessage)
@@ -97,7 +111,9 @@ struct ListCatalogRow: View {
   }
 
   private func moreText(_ count: Int) -> String {
-    String(localized: "list_row.more_open", defaultValue: "\(count) more open", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "list_row.more_open", defaultValue: "\(count) more open", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 
   private var header: some View {
@@ -168,17 +184,31 @@ struct ListCatalogRow: View {
       .contentShape(Rectangle())
       .onTapGesture(perform: select)
       .lorvexKeyboardActivation(select)
-      .help(String(localized: "list_row.open_scope.help", defaultValue: "Open Tasks in This List", table: "Localizable", bundle: LorvexL10n.bundle))
+      .help(
+        String(
+          localized: "list_row.open_scope.help", defaultValue: "Open Tasks in This List", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(list.spokenSummary)
       .accessibilityHint(list.description ?? "")
       .accessibilityAddTraits(.isButton)
       .accessibilityAction { select() }
       .accessibilityActions {
-        Button(String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), action: edit)
+        Button(
+          String(
+            localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle),
+          action: edit)
         if !list.isInbox {
-          Button(String(localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle), action: archive)
-          Button(String(localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle)) {
+          Button(
+            String(
+              localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable",
+              bundle: LorvexL10n.bundle), action: archive)
+          Button(
+            String(
+              localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          ) {
             isShowingDeleteConfirmation = true
           }
         }
@@ -187,7 +217,9 @@ struct ListCatalogRow: View {
   }
 
   private var actionsMenu: some View {
-    Menu { listCommands } label: {
+    Menu {
+      listCommands
+    } label: {
       Image(systemName: "ellipsis")
         .font(LorvexDesign.Typography.primaryEmphasis)
         .foregroundStyle(.secondary)
@@ -199,38 +231,78 @@ struct ListCatalogRow: View {
     .menuIndicator(.hidden)
     .fixedSize()
     .help(String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
-    .accessibilityLabel(String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityLabel(
+      String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .accessibilityValue(Text(verbatim: list.displayName))
     .accessibilityIdentifier("list.actions.\(list.id)")
   }
 
   @ViewBuilder
   private var listCommands: some View {
-    Button(String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "pencil", action: edit)
-      .help(String(localized: "list_row.edit.help", defaultValue: "Edit list", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(format: String(localized: "list_row.edit.a11y", defaultValue: "Edit %@", table: "Localizable", bundle: LorvexL10n.bundle), list.displayName))
-      .accessibilityIdentifier("list.action.edit")
-    Button(String(localized: "list_row.open_new_window", defaultValue: "Open in New Window", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "macwindow.on.rectangle") {
+    Button(
+      String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle),
+      systemImage: "pencil", action: edit
+    )
+    .help(
+      String(
+        localized: "list_row.edit.help", defaultValue: "Edit list", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
+    .accessibilityLabel(
+      String(
+        format: String(
+          localized: "list_row.edit.a11y", defaultValue: "Edit %@", table: "Localizable", bundle: LorvexL10n.bundle),
+        list.displayName)
+    )
+    .accessibilityIdentifier("list.action.edit")
+    Button(
+      String(
+        localized: "list_row.open_new_window", defaultValue: "Open in New Window", table: "Localizable",
+        bundle: LorvexL10n.bundle), systemImage: "macwindow.on.rectangle"
+    ) {
       openWindow(value: list.id)
     }
     Divider()
-    Button(String(localized: "list_row.move_up", defaultValue: "Move Up", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.up") {
+    Button(
+      String(localized: "list_row.move_up", defaultValue: "Move Up", table: "Localizable", bundle: LorvexL10n.bundle),
+      systemImage: "chevron.up"
+    ) {
       moveUp()
     }
     .disabled(!canMoveUp)
 
-    Button(String(localized: "list_row.move_down", defaultValue: "Move Down", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.down") {
+    Button(
+      String(
+        localized: "list_row.move_down", defaultValue: "Move Down", table: "Localizable", bundle: LorvexL10n.bundle),
+      systemImage: "chevron.down"
+    ) {
       moveDown()
     }
     .disabled(!canMoveDown)
     if !list.isInbox {
       Divider()
-      Button(String(localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "archivebox", action: archive)
-      Button(String(localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "trash", role: .destructive) {
+      Button(
+        String(
+          localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable",
+          bundle: LorvexL10n.bundle), systemImage: "archivebox", action: archive)
+      Button(
+        String(
+          localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle),
+        systemImage: "trash", role: .destructive
+      ) {
         isShowingDeleteConfirmation = true
       }
-      .help(String(localized: "list_row.delete.help", defaultValue: "Delete list", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(format: String(localized: "list_row.delete.a11y", defaultValue: "Delete %@", table: "Localizable", bundle: LorvexL10n.bundle), list.displayName))
+      .help(
+        String(
+          localized: "list_row.delete.help", defaultValue: "Delete list", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
+      .accessibilityLabel(
+        String(
+          format: String(
+            localized: "list_row.delete.a11y", defaultValue: "Delete %@", table: "Localizable",
+            bundle: LorvexL10n.bundle), list.displayName)
+      )
       .accessibilityIdentifier("list.action.delete")
     }
   }
@@ -239,7 +311,8 @@ struct ListCatalogRow: View {
   /// list that holds no task at all.
   private var countSummaryText: String {
     guard list.totalCount > 0 else {
-      return String(localized: "list_row.no_tasks", defaultValue: "No tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "list_row.no_tasks", defaultValue: "No tasks", table: "Localizable", bundle: LorvexL10n.bundle)
     }
     return String(
       localized: "list_row.counts",
@@ -250,12 +323,16 @@ struct ListCatalogRow: View {
   private var deleteDialogTitle: String {
     if list.totalCount == 0 {
       return String(
-        format: String(localized: "list_row.delete.title", defaultValue: "Delete list “%@”?", table: "Localizable", bundle: LorvexL10n.bundle),
+        format: String(
+          localized: "list_row.delete.title", defaultValue: "Delete list “%@”?", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         list.displayName
       )
     }
     return String(
-      format: String(localized: "list_row.archive.title", defaultValue: "Archive list “%@”?", table: "Localizable", bundle: LorvexL10n.bundle),
+      format: String(
+        localized: "list_row.archive.title", defaultValue: "Archive list “%@”?", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       list.displayName
     )
   }
@@ -271,7 +348,8 @@ struct ListCatalogRow: View {
     }
     return String(
       localized: "list_row.archive.nonempty_count_message",
-      defaultValue: "“\(list.displayName)” can’t be deleted while it still holds \(list.totalCount) tasks. Archive it instead to retire it while keeping its tasks and history. You can unarchive it later.",
+      defaultValue:
+        "“\(list.displayName)” can’t be deleted while it still holds \(list.totalCount) tasks. Archive it instead to retire it while keeping its tasks and history. You can unarchive it later.",
       table: "Localizable",
       bundle: LorvexL10n.bundle)
   }

@@ -17,7 +17,8 @@
         push.containerIdentifier == LorvexProductMetadata.cloudKitContainerIdentifier,
         push.databaseScope == .private, let id = push.subscriptionID,
         id.hasPrefix(Self.prefix), id.utf8.count == Self.prefix.utf8.count + 64,
-        id.dropFirst(Self.prefix.count).allSatisfy(\.isHexDigit) else { return nil }
+        id.dropFirst(Self.prefix.count).allSatisfy(\.isHexDigit)
+      else { return nil }
       subscription = id
     }
 

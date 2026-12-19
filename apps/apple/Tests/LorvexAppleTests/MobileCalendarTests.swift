@@ -523,7 +523,8 @@ func reviewAgendaTracksEventEdits() async throws {
   let today = try #require(try await core.loadToday().logicalDay)
   let store = MobileStore(core: core, todayString: { today })
   let tomorrow = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: 1))
-  _ = try await core.createCalendarEvent(title: "Rehearsal", startDate: tomorrow, endDate: nil,
+  _ = try await core.createCalendarEvent(
+    title: "Rehearsal", startDate: tomorrow, endDate: nil,
     startTime: "11:00", endTime: "12:00", allDay: false, location: nil, notes: nil)
   let event = try #require(await store.loadTomorrowAgenda()?.events.first)
   let dayRead = store.dayReviewReadKey

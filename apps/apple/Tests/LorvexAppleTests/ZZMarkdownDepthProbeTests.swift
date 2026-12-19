@@ -15,7 +15,8 @@ func zzMarkdownDepthProbe() {
   guard let kind = env["PROBE_KIND"], let n = env["PROBE_N"].flatMap(Int.init) else { return }
   if kind == "spawn" {
     // Per-call cost of the deep-stack thread hop, with empty work and with a typical note.
-    let typical = "## Plan\n\nShip **native** detail rendering with _care_.\n\n- Parse notes\n- Render SwiftUI\n- Check `code`\n\n> Keep MCP semantics intact.\n"
+    let typical =
+      "## Plan\n\nShip **native** detail rendering with _care_.\n\n- Parse notes\n- Render SwiftUI\n- Check `code`\n\n> Keep MCP semantics intact.\n"
     let t0 = Date()
     for _ in 0..<n { _ = MarkdownDeepStack.run { 1 } }
     let hop = Date().timeIntervalSince(t0) / Double(n)
@@ -37,7 +38,9 @@ func zzMarkdownDepthProbe() {
   let start = Date()
   if env["PROBE_STAGE"] == "parse" {
     let document = Document(parsing: source)
-    print("PROBE kind=\(kind) n=\(n) stage=parse children=\(document.childCount) seconds=\(Date().timeIntervalSince(start))")
+    print(
+      "PROBE kind=\(kind) n=\(n) stage=parse children=\(document.childCount) seconds=\(Date().timeIntervalSince(start))"
+    )
     return
   }
   let note = MarkdownNote(source)

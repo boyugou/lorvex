@@ -107,8 +107,7 @@ final class ApplySchemaHardeningTests: XCTestCase {
       ]))
   }
 
-  private func applyPolicy(_ db: Database, id: String, habitId: String, reminderTime: String) throws
-  {
+  private func applyPolicy(_ db: Database, id: String, habitId: String, reminderTime: String) throws {
     try ApplyChild.applyHabitReminderPolicyUpsert(
       db, entityId: id, payload: policyPayload(habitId: habitId, reminderTime: reminderTime),
       version: vMid, tieBreak: .rejectEqual, applyTs: "2026-04-01T00:00:00Z")

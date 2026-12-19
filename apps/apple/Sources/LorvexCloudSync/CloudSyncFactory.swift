@@ -88,11 +88,13 @@ public enum CloudSyncFactory {
     appName: String,
     containerIdentifier: String = LorvexProductMetadata.cloudKitContainerIdentifier
   ) -> URL {
-    let base = FileManager.default.urls(
-      for: .applicationSupportDirectory,
-      in: .userDomainMask
-    ).first ?? FileManager.default.temporaryDirectory
-    return base
+    let base =
+      FileManager.default.urls(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask
+      ).first ?? FileManager.default.temporaryDirectory
+    return
+      base
       .appendingPathComponent(appName, isDirectory: true)
       .appendingPathComponent("CloudSyncState", isDirectory: true)
       .appendingPathComponent(

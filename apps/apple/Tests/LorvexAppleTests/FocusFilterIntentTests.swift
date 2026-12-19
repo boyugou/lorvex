@@ -58,15 +58,19 @@ func focusFilterHasDedicatedExtensionWiring() throws {
   #expect(project.contains("- LorvexFocusFilterIntent.swift"))
   #expect(project.contains("- target: LorvexFocusFilterExtension"))
 
-  let infoData = try Data(contentsOf: URL(fileURLWithPath:
-    "Config/LorvexFocusFilterExtension-Info.plist"))
+  let infoData = try Data(
+    contentsOf: URL(
+      fileURLWithPath:
+        "Config/LorvexFocusFilterExtension-Info.plist"))
   let info = try #require(
     PropertyListSerialization.propertyList(from: infoData, format: nil) as? [String: Any])
   let attributes = try #require(info["EXAppExtensionAttributes"] as? [String: Any])
   #expect(attributes["EXExtensionPointIdentifier"] as? String == "com.apple.appintents-extension")
 
-  let entitlementsData = try Data(contentsOf: URL(fileURLWithPath:
-    "Config/LorvexFocusFilterExtension.entitlements"))
+  let entitlementsData = try Data(
+    contentsOf: URL(
+      fileURLWithPath:
+        "Config/LorvexFocusFilterExtension.entitlements"))
   let entitlements = try #require(
     PropertyListSerialization.propertyList(from: entitlementsData, format: nil)
       as? [String: Any])

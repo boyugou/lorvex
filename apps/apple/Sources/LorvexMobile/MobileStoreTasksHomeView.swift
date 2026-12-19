@@ -130,7 +130,8 @@ public struct MobileStoreTasksHomeView: View {
       }
       .task(id: store.reviewCards.first?.id) {
         if !previewOpened, CommandLine.arguments.contains("-lorvexPreviewSuggestionReview"),
-          let first = store.reviewCards.first {
+          let first = store.reviewCards.first
+        {
           previewOpened = true
           if CommandLine.arguments.contains("-lorvexPreviewDeadline") {
             suggestion = store.reviewCards.first { $0.proposal == nil } ?? first
@@ -159,8 +160,10 @@ public struct MobileStoreTasksHomeView: View {
     Button {
       store.openCapture(in: list)
     } label: {
-      Label(String(localized: "capture.capture_task.a11y", defaultValue: "Capture task",
-        table: "Localizable", bundle: MobileL10n.bundle), systemImage: "plus")
+      Label(
+        String(
+          localized: "capture.capture_task.a11y", defaultValue: "Capture task",
+          table: "Localizable", bundle: MobileL10n.bundle), systemImage: "plus")
     }
     .disabled(!store.canStartScopedCapture)
     .accessibilityIdentifier("mobileTasks.capture.\(list.id)")
@@ -171,8 +174,10 @@ public struct MobileStoreTasksHomeView: View {
       store.prepareListDraft(for: list)
       editingList = list
     } label: {
-      Label(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable",
-        bundle: MobileL10n.bundle), systemImage: "pencil")
+      Label(
+        String(
+          localized: "common.edit", defaultValue: "Edit", table: "Localizable",
+          bundle: MobileL10n.bundle), systemImage: "pencil")
     }
   }
 
@@ -189,7 +194,9 @@ public struct MobileStoreTasksHomeView: View {
     Button(role: role) {
       Task { await store.deleteList(list) }
     } label: {
-      Label(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "trash")
+      Label(
+        String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle),
+        systemImage: "trash")
     }
     .disabled(store.isDeletingList)
   }
@@ -233,8 +240,13 @@ public struct MobileStoreTasksHomeView: View {
           // at it instead of repeating the action.
           MobileEmptyState(
             icon: "folder",
-            title: String(localized: "lists.empty.no_lists", defaultValue: "No Lists", table: "Localizable", bundle: MobileL10n.bundle),
-            message: String(localized: "tasks.lists.empty.message", defaultValue: "Tap ＋ to group related tasks into a list — or ask your assistant to.", table: "Localizable", bundle: MobileL10n.bundle))
+            title: String(
+              localized: "lists.empty.no_lists", defaultValue: "No Lists", table: "Localizable",
+              bundle: MobileL10n.bundle),
+            message: String(
+              localized: "tasks.lists.empty.message",
+              defaultValue: "Tap ＋ to group related tasks into a list — or ask your assistant to.",
+              table: "Localizable", bundle: MobileL10n.bundle))
         } else {
           ForEach(userLists) { list in
             NavigationLink(value: MobileRoute.tasksScope(.list(list.id))) {
@@ -275,21 +287,26 @@ public struct MobileStoreTasksHomeView: View {
             }
             .mobileReorderActions(
               canMoveUp: canMove(list, .up), canMoveDown: canMove(list, .down),
-              moveUp: { move(list, .up) }, moveDown: { move(list, .down) })
+              moveUp: { move(list, .up) }, moveDown: { move(list, .down) }
+            )
             .accessibilityIdentifier("mobileTasks.list.\(list.id)")
           }
         }
       } header: {
         HStack(spacing: LorvexDesign.Spacing.s) {
-          Text(String(localized: "destination.lists", defaultValue: "Lists", table: "Localizable", bundle: MobileL10n.bundle))
-            .font(LorvexDesign.Typography.pageLabel)
-            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-            .layoutPriority(1)
+          Text(
+            String(
+              localized: "destination.lists", defaultValue: "Lists", table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .font(LorvexDesign.Typography.pageLabel)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          .layoutPriority(1)
           Spacer(minLength: 0)
           Button {
             isShowingCreateList = true
           } label: {
-            let title = String(localized: "lists.new", defaultValue: "New List", table: "Localizable", bundle: MobileL10n.bundle)
+            let title = String(
+              localized: "lists.new", defaultValue: "New List", table: "Localizable", bundle: MobileL10n.bundle)
             ViewThatFits(in: .horizontal) {
               Label(title, systemImage: "plus").fixedSize()
               Image(systemName: "plus.circle")
@@ -321,7 +338,9 @@ public struct MobileStoreTasksHomeView: View {
         // every destination states its size.
         NavigationLink(value: MobileRoute.tasksScope(.completed)) {
           MobileNavigationRow(
-            title: String(localized: "tasks.scope.completed", defaultValue: "Completed", table: "Localizable", bundle: MobileL10n.bundle),
+            title: String(
+              localized: "tasks.scope.completed", defaultValue: "Completed", table: "Localizable",
+              bundle: MobileL10n.bundle),
             systemImage: "checkmark",
             tint: LorvexDesign.Palette.done,
             count: smartCounts[String(describing: MobileTasksScope.completed)])
@@ -330,7 +349,9 @@ public struct MobileStoreTasksHomeView: View {
 
         NavigationLink(value: MobileRoute.tasksScope(.cancelled)) {
           MobileNavigationRow(
-            title: String(localized: "tasks.scope.cancelled", defaultValue: "Cancelled", table: "Localizable", bundle: MobileL10n.bundle),
+            title: String(
+              localized: "tasks.scope.cancelled", defaultValue: "Cancelled", table: "Localizable",
+              bundle: MobileL10n.bundle),
             systemImage: "xmark",
             tint: LorvexDesign.Palette.cancelled,
             count: smartCounts[String(describing: MobileTasksScope.cancelled)])
@@ -351,14 +372,20 @@ public struct MobileStoreTasksHomeView: View {
 
   private func workspaceButtons(columns: Int) -> some View {
     CollectionGrid(columns: columns) {
-      workspaceButton(.habits, title: String(
-        localized: "tasksHome.habits", defaultValue: "Habits", table: "Localizable",
-        bundle: MobileL10n.bundle))
-        .accessibilityIdentifier("mobileTasks.habits")
-      workspaceButton(.memory, title: String(
-        localized: "tasksHome.memory", defaultValue: "Memory", table: "Localizable",
-        bundle: MobileL10n.bundle))
-        .accessibilityIdentifier("mobileTasks.memory")
+      workspaceButton(
+        .habits,
+        title: String(
+          localized: "tasksHome.habits", defaultValue: "Habits", table: "Localizable",
+          bundle: MobileL10n.bundle)
+      )
+      .accessibilityIdentifier("mobileTasks.habits")
+      workspaceButton(
+        .memory,
+        title: String(
+          localized: "tasksHome.memory", defaultValue: "Memory", table: "Localizable",
+          bundle: MobileL10n.bundle)
+      )
+      .accessibilityIdentifier("mobileTasks.memory")
     }
   }
 
@@ -416,7 +443,11 @@ public struct MobileStoreTasksHomeView: View {
       collectionCards(inline: false)
     }
     .padding(.vertical, LorvexDesign.Spacing.sm)
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: {
+      gridWidth = $0
+    }
   }
 
   private func collectionCards(inline: Bool) -> some View {
@@ -447,16 +478,23 @@ public struct MobileStoreTasksHomeView: View {
 
   private var firstTaskInvitation: some View {
     let offersExample = store.captureDraft == MobileCaptureDraft()
-    let action = offersExample
-      ? String(localized: "tasks.empty.try_example", defaultValue: "Try This Example",
+    let action =
+      offersExample
+      ? String(
+        localized: "tasks.empty.try_example", defaultValue: "Try This Example",
         table: "Localizable", bundle: MobileL10n.bundle)
-      : String(localized: "capture.capture_task.a11y", defaultValue: "Capture task",
+      : String(
+        localized: "capture.capture_task.a11y", defaultValue: "Capture task",
         table: "Localizable", bundle: MobileL10n.bundle)
     let invitation = VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      Text(offersExample ? MobileCaptureDraft.example.title :
-        String(localized: "tasks.home.empty.title", defaultValue: "No Tasks Yet",
-          table: "Localizable", bundle: MobileL10n.bundle), serifVoice: .panelSentence)
-        .fixedSize(horizontal: false, vertical: true)
+      Text(
+        offersExample
+          ? MobileCaptureDraft.example.title
+          : String(
+            localized: "tasks.home.empty.title", defaultValue: "No Tasks Yet",
+            table: "Localizable", bundle: MobileL10n.bundle), serifVoice: .panelSentence
+      )
+      .fixedSize(horizontal: false, vertical: true)
       Label(action, systemImage: "square.and.pencil")
         .font(LorvexDesign.Typography.primaryEmphasis)
         .foregroundStyle(LorvexDesign.Palette.accent)
@@ -550,8 +588,11 @@ public struct MobileStoreTasksHomeView: View {
         }
       }
       if search.failed(for: searchKey) {
-        Button(String(localized: "common.try_again", defaultValue: "Try Again",
-          table: "Localizable", bundle: MobileL10n.bundle)) { search.retry() }
+        Button(
+          String(
+            localized: "common.try_again", defaultValue: "Try Again",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        ) { search.retry() }
       } else if search.request(for: searchKey) != nil {
         if page == nil && lists.isEmpty {
           MobileSkeletonRows(count: 3)
@@ -559,9 +600,12 @@ public struct MobileStoreTasksHomeView: View {
           ProgressView().frame(maxWidth: .infinity)
         }
       } else if page?.nextOffset != nil {
-        Button(String(localized: "tasks.results.load_more", defaultValue: "Load More",
-          table: "Localizable", bundle: MobileL10n.bundle)) { search.loadMore() }
-          .accessibilityIdentifier("mobileTasks.search.moreTasks")
+        Button(
+          String(
+            localized: "tasks.results.load_more", defaultValue: "Load More",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        ) { search.loadMore() }
+        .accessibilityIdentifier("mobileTasks.search.moreTasks")
       } else if lists.isEmpty && page?.tasks.isEmpty == true && store.lists != nil {
         MobileEmptyState.search(text: trimmedQuery)
       }
@@ -613,9 +657,11 @@ private struct CollectionGrid: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard !subviews.isEmpty else { return .zero }
     let rows = (subviews.count + columns - 1) / columns
-    let width = proposal.width ?? CGFloat(columns) * (subviews.map {
-      $0.sizeThatFits(.unspecified).width
-    }.max() ?? 0)
+    let width =
+      proposal.width ?? CGFloat(columns)
+      * (subviews.map {
+        $0.sizeThatFits(.unspecified).width
+      }.max() ?? 0)
     let cellWidth = width / CGFloat(columns)
     let height = subviews.map { $0.sizeThatFits(.init(width: cellWidth, height: nil)).height }.max() ?? 0
     return CGSize(width: width, height: CGFloat(rows) * height)
@@ -663,7 +709,9 @@ struct MobileTaskCollectionCard: View {
         }
       } else {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-          HStack { icon; Spacer(); number }
+          HStack {
+            icon; Spacer(); number
+          }
           title.fixedSize(horizontal: false, vertical: true)
         }
       }

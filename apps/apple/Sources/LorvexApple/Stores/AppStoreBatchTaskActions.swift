@@ -192,7 +192,9 @@ extension AppStore {
       pendingRecurringBatchCancel = staged
       return
     }
-    let ids = pending?.taskIDs ?? selectedTasks
+    let ids =
+      pending?.taskIDs
+      ?? selectedTasks
       .filter { $0.status.isActive }
       .map(\.id)
     guard !ids.isEmpty else { return }

@@ -323,7 +323,8 @@ extension LorvexCaptureVocabulary {
     let hasMinutes = minute != 0 || behind != 0 || separator != nil
     // SA and CH are the system's AM and PM, written after minutes or a lead.
     if ownPart == .am || ownPart == .pm, !(hasLead || hasMinutes) { return nil }
-    let linePart = ownPart == nil && !startsWithZero(hourText) && (1...12).contains(hour) ? vietnameseLinePart(beside: match) : nil
+    let linePart =
+      ownPart == nil && !startsWithZero(hourText) && (1...12).contains(hour) ? vietnameseLinePart(beside: match) : nil
     let part = ownPart ?? linePart
     // An hour with no "giờ" or "h" ("3 rưỡi", "15:30") and an hour spelled as a word are a clock only
     // where the line says so: a lead or a part of the day.
@@ -404,12 +405,14 @@ extension LorvexCaptureVocabulary {
   /// bare hour, maybe before a part of the day.
   private static func vietnameseTimeRangeBody(capturing: Bool) -> String {
     func group(_ pattern: String) -> String { capturing ? "(\(pattern))" : "(?:\(pattern))" }
-    let unit = #"\s*\#(group("\(vietnameseWord("giờ"))|h"))(?:\s+\#(group(vietnameseWord("rưỡi")))|\s*\#(group(#"\d{1,2}"#)))?"#
+    let unit =
+      #"\s*\#(group("\(vietnameseWord("giờ"))|h"))(?:\s+\#(group(vietnameseWord("rưỡi")))|\s*\#(group(#"\d{1,2}"#)))?"#
     let colon = #"\#(group("[.:]"))\#(group(#"\d{2}"#))"#
     let side = #"(?<![\p{N}:.,/])\#(group(#"\d{1,2}"#))(?:\#(unit)|\#(colon))?\#(group(vietnamesePartAfterHour))?"#
     let lead = #"(?:\#(vietnameseWord("lúc"))\s+)?"#
     // "Tới" is read only with its mark: "toi" is also "tối" ("7 giờ tối 9 giờ").
-    let words = "\(vietnameseAlternation(["đến", "cho đến", "và"]))|\(vietnameseAlternation(["tới", "cho tới"], strict: true))"
+    let words =
+      "\(vietnameseAlternation(["đến", "cho đến", "và"]))|\(vietnameseAlternation(["tới", "cho tới"], strict: true))"
     let joiner = #"(?:\s+\#(group(words))\s+|\s*\#(group("[-–—]"))\s*)"#
     return
       #"(?:\#(group(vietnameseAlternation(["từ", "giữa"])))\s+)?\#(lead)\#(side)\#(joiner)\#(lead)\#(side)"#
@@ -492,7 +495,9 @@ extension LorvexCaptureVocabulary {
     }
     // SA and CH on a side with no minutes ("5 CH") need the colon or a unit.
     for side in [start, end] {
-      if let kind = side.part.flatMap(vietnamesePartOfDay), kind == .am || kind == .pm, !(side.hasSeparator || side.hasUnit) {
+      if let kind = side.part.flatMap(vietnamesePartOfDay), kind == .am || kind == .pm,
+        !(side.hasSeparator || side.hasUnit)
+      {
         return nil
       }
     }

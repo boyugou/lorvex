@@ -369,13 +369,15 @@ extension TaskRepo.Read {
       case .all:
         break
       case .visible:
-        out += " AND "
+        out +=
+          " AND "
           + TaskReadBuckets.availableVisibilityPredicate(
             taskAlias: "tasks", datePlaceholder: "?")
         values.append(today)
         values.append(today)
       case .hidden:
-        out += " AND "
+        out +=
+          " AND "
           + TaskReadBuckets.hiddenScheduledPredicate(
             taskAlias: "tasks", datePlaceholder: "?")
         values.append(today)

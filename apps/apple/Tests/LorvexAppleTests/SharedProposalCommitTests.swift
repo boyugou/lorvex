@@ -29,7 +29,8 @@
     func fetch(_ id: UUID) throws -> ProposalSnapshot? {
       if disconnected { throw Fault.disconnectAfterSave }
       guard let record = records[CloudKitProposalZone.key(id)] else { return nil }
-      return try ProposalSnapshot(record: CloudKitProposalZone.decode(record, in: zone), tag: String(generation), scope: scope)
+      return try ProposalSnapshot(
+        record: CloudKitProposalZone.decode(record, in: zone), tag: String(generation), scope: scope)
     }
 
     func saveAtomically(_ change: ProposalChange) throws {
@@ -80,11 +81,13 @@
     private func sample() async throws -> (ProposalRecord, TaskSuggestion) {
       let publisher = try SwiftLorvexCoreService.inMemory()
       let first = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
-      let draft = TaskCreateDraft(title: "Review the gallery proof", notes: "Bring a pencil",
+      let draft = TaskCreateDraft(
+        title: "Review the gallery proof", notes: "Bring a pencil",
         estimatedMinutes: 25, dueDate: first, plannedDate: first, plannedTime: 480..<505,
         rawInput: "not part of the shared offer", recurrence: .init(freq: .weekly, byDay: ["WE"]))
       let created = Date()
-      _ = try await publisher.proposeTaskForMcp(draft: draft, checklist: ["Check colors", "Call the studio"],
+      _ = try await publisher.proposeTaskForMcp(
+        draft: draft, checklist: ["Check colors", "Call the studio"],
         reminders: ["2038-01-06T15:50:00Z"], reason: "The studio meets on Thursdays", reference: "private-reference")
       let snapshot = try await publisher.loadToday()
       let card = try #require(snapshot.suggestions.first)
@@ -254,7 +257,8 @@
       let encoded = String(decoding: data, as: UTF8.self)
       #expect(!encoded.contains("secret capture") && !encoded.contains("rawInput"))
       let phone = try SwiftLorvexCoreService.inMemory()
-      let change = try ProposalChange.decide(.add(), reviewing: .init(record: record, tag: "1", scope: "test"), in: phone)
+      let change = try ProposalChange.decide(
+        .add(), reviewing: .init(record: record, tag: "1", scope: "test"), in: phone)
       let updated = try CloudKitProposalZone.records(for: change, updating: wire, in: zone)
       let terminal = try #require(updated.first)
       let saved = try CloudKitProposalZone.decode(terminal, in: zone)

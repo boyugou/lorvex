@@ -34,7 +34,8 @@ func expectDateRanges(
     let text = "\(line.title) \(line.range)"
     let parsed = LorvexCaptureParser.parse(
       text, lists: [], todayWeekday: 3, today: "2026-09-22", languages: languages)
-    #expect(parsed.plannedDayOffset == captureDayOffset(line.start), "\(text): planned day", sourceLocation: sourceLocation)
+    #expect(
+      parsed.plannedDayOffset == captureDayOffset(line.start), "\(text): planned day", sourceLocation: sourceLocation)
     #expect(parsed.dueDayOffset == captureDayOffset(line.end), "\(text): due day", sourceLocation: sourceLocation)
     #expect(parsed.title == line.title, "\(text): title", sourceLocation: sourceLocation)
     #expect(parsed.phrases.map(\.text) == [line.range], "\(text): phrase", sourceLocation: sourceLocation)
@@ -257,7 +258,10 @@ struct CaptureParserDateRangeTests {
       [("Sprint", "12-20 May", "2027-05-12", "2027-05-20"), ("Trip", "from 12 - 20 May", "2027-05-12", "2027-05-20")],
       languages: ["en"])
     expectDateRanges(
-      [("Vacances", "12-20 mai", "2027-05-12", "2027-05-20"), ("Vacances", "du 12 - 20 mai", "2027-05-12", "2027-05-20")],
+      [
+        ("Vacances", "12-20 mai", "2027-05-12", "2027-05-20"),
+        ("Vacances", "du 12 - 20 mai", "2027-05-12", "2027-05-20"),
+      ],
       languages: ["fr"])
     expectDateRanges([("Viagem", "de 12 - 20 de maio", "2027-05-12", "2027-05-20")], languages: ["pt"])
     expectDateRanges([("Viaje", "del 12 - 20 de mayo", "2027-05-12", "2027-05-20")], languages: ["es"])
@@ -266,10 +270,15 @@ struct CaptureParserDateRangeTests {
       [("Поездка", "12-20 мая", "2027-05-12", "2027-05-20"), ("Поездка", "с 12 - 20 мая", "2027-05-12", "2027-05-20")],
       languages: ["ru"])
     expectDateRanges(
-      [("Поїздка", "12-20 травня", "2027-05-12", "2027-05-20"), ("Поїздка", "з 12 - 20 травня", "2027-05-12", "2027-05-20")],
+      [
+        ("Поїздка", "12-20 травня", "2027-05-12", "2027-05-20"),
+        ("Поїздка", "з 12 - 20 травня", "2027-05-12", "2027-05-20"),
+      ],
       languages: ["uk"])
     expectDateRanges(
-      [("Wyjazd", "12-20 maja", "2027-05-12", "2027-05-20"), ("Wyjazd", "od 12 - 20 maja", "2027-05-12", "2027-05-20")],
+      [
+        ("Wyjazd", "12-20 maja", "2027-05-12", "2027-05-20"), ("Wyjazd", "od 12 - 20 maja", "2027-05-12", "2027-05-20"),
+      ],
       languages: ["pl"])
   }
 

@@ -179,8 +179,7 @@ public enum FutureRecordHold {
     guard envelope.version >= heldFloor else { return }
 
     let localWinner: Hlc?
-    if case .skipped(_, let winner) = outcome, let winner, winner > envelope.version
-    {
+    if case .skipped(_, let winner) = outcome, let winner, winner > envelope.version {
       localWinner = winner
     } else {
       localWinner = nil

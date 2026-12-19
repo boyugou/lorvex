@@ -7,8 +7,10 @@ public enum ReviewCompletedPeriod: Hashable, Sendable {
 
 public protocol LorvexReviewServicing: Sendable {
   /// Recheck the reviewed day and the task's displayed plan inside one write transaction.
-  func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
-    destination: ReviewTaskDestination) async throws -> [ReviewTaskChange]
+  func arrangeReviewTasks(
+    _ tasks: [ReviewTaskSummary], reviewedOn day: String,
+    destination: ReviewTaskDestination
+  ) async throws -> [ReviewTaskChange]
 
   /// Moves a confirmed Today selection after rechecking the day, visibility, estimate and schedule.
   func moveTodayOverflow(_ tasks: [ReviewTaskSummary], on day: String) async throws -> [ReviewTaskChange]

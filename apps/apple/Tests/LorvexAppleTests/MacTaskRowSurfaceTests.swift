@@ -22,7 +22,8 @@ struct MacTaskRowSurfaceTests {
   func selectionIncludesAction(isFeatured: Bool) async throws {
     let core = try makeInMemoryCore()
     let task = try await core.createTask(title: "Write a draft", notes: "")
-    let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
+    let store = AppStore(
+      core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
       widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
     let cue = TodayWorkCue(taskID: task.id, action: .start, upcoming: nil)
     func row() -> some View {
@@ -52,10 +53,11 @@ struct MacTaskRowSurfaceTests {
       WorkspaceSelectableTaskRow(
         task: task, store: store, selectionSurface: .today, isBatchSelected: selected,
         batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {}, openTask: {},
-        style: .featured) {
-          Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
-        }
-        .tint(LorvexDesign.Palette.accent)
+        style: .featured
+      ) {
+        Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
+      }
+      .tint(LorvexDesign.Palette.accent)
     }
     let idle = try bitmap(row(selected: false))
     let batch = try bitmap(row(selected: true))
@@ -79,23 +81,26 @@ struct MacTaskRowSurfaceTests {
 
     // Compare the last row without including the disclosure header.
     func rowPixels(backlog: Bool) throws -> [UInt8] {
-      let image = try bitmap(VStack(spacing: 0) {
-        if backlog {
-          TaskFoldSection(isExpanded: .constant(true), title: "Backlog",
-            tasks: [task], pagedSections: [.open], store: store, accessibilityIdentifier: "test.backlog")
-        } else {
-          TaskOpenRows(tasks: [task], store: store, showsLoadMore: false)
-        }
-      })
+      let image = try bitmap(
+        VStack(spacing: 0) {
+          if backlog {
+            TaskFoldSection(
+              isExpanded: .constant(true), title: "Backlog",
+              tasks: [task], pagedSections: [.open], store: store, accessibilityIdentifier: "test.backlog")
+          } else {
+            TaskOpenRows(tasks: [task], store: store, showsLoadMore: false)
+          }
+        })
       let full = try #require(image.cgImage)
       let band = CGRect(x: 48, y: full.height - 43, width: 280, height: 39)
       let crop = try #require(full.cropping(to: band))
       var pixels = [UInt8](repeating: 0, count: crop.width * crop.height * 4)
       try pixels.withUnsafeMutableBytes { buffer in
-        let context = try #require(CGContext(
-          data: buffer.baseAddress, width: crop.width, height: crop.height,
-          bitsPerComponent: 8, bytesPerRow: crop.width * 4, space: CGColorSpaceCreateDeviceRGB(),
-          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try #require(
+          CGContext(
+            data: buffer.baseAddress, width: crop.width, height: crop.height,
+            bitsPerComponent: 8, bytesPerRow: crop.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
       }
       return pixels
@@ -132,9 +137,10 @@ struct MacTaskRowSurfaceTests {
     var permitsFocusEffect: Bool?
     let row = WorkspaceSelectableTaskRow(
       task: task, store: store, selectionSurface: .today, isBatchSelected: false,
-      batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {}, openTask: {}) {
-        FocusEffectProbe { permitsFocusEffect = $0 }
-      }
+      batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {}, openTask: {}
+    ) {
+      FocusEffectProbe { permitsFocusEffect = $0 }
+    }
     _ = try bitmap(row)
     #expect(permitsFocusEffect == true)
   }

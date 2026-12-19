@@ -127,10 +127,12 @@ private struct WeekAheadDay: View {
         Button {
           lorvexAnimated(LorvexDesign.Motion.quick) { expanded.toggle() }
         } label: {
-          Label(expanded ? ReviewPlanCopy.less : words.moreLine(items.count - previewCount),
-            systemImage: expanded ? "chevron.up" : "chevron.down")
-            .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
-            .contentShape(Rectangle())
+          Label(
+            expanded ? ReviewPlanCopy.less : words.moreLine(items.count - previewCount),
+            systemImage: expanded ? "chevron.up" : "chevron.down"
+          )
+          .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
+          .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .accessibilityValue(words.dayLabel(key))
@@ -168,7 +170,8 @@ private struct WeekAheadDay: View {
   @ViewBuilder
   private func eventRow(_ event: CalendarTimelineEvent, dayKey: String) -> some View {
     let id = "\(identifier).\(dayKey).event.\(event.id)"
-    let row = LorvexReviewAheadRow(mark: .event(LorvexDesign.Palette.eventTint(event.color)),
+    let row = LorvexReviewAheadRow(
+      mark: .event(LorvexDesign.Palette.eventTint(event.color)),
       title: event.title, time: eventTime(event, dayKey: dayKey))
     if let openEvent {
       ReviewAheadButton(id: id, action: { openEvent(event) }) { row }
@@ -191,7 +194,8 @@ private struct WeekAheadDay: View {
 
   private func taskRow(_ task: LorvexTask, dayKey: String) -> some View {
     ReviewAheadButton(id: "\(identifier).\(task.id)", action: { openTask(task.id) }) {
-      LorvexReviewAheadRow(mark: .task, title: task.title,
+      LorvexReviewAheadRow(
+        mark: .task, title: task.title,
         time: task.time(on: dayKey).map { words.timeRange($0.lowerBound, nil) })
     }
   }

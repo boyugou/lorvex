@@ -45,8 +45,9 @@ struct MobileHabitBatchActionBar: View {
   @ViewBuilder private var progress: some View {
     Button(action: complete) {
       MobileBatchLabel(
-        label: Text(LocalizedStringResource(
-          "habits.batch.complete", defaultValue: "Complete", table: "Localizable", bundle: MobileL10n.bundle)),
+        label: Text(
+          LocalizedStringResource(
+            "habits.batch.complete", defaultValue: "Complete", table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "checkmark.circle.fill")
     }
     .foregroundStyle(canComplete ? LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.done) : Color.secondary)
@@ -54,8 +55,9 @@ struct MobileHabitBatchActionBar: View {
 
     Button(action: reset) {
       MobileBatchLabel(
-        label: Text(LocalizedStringResource(
-          "habits.batch.reset", defaultValue: "Reset", table: "Localizable", bundle: MobileL10n.bundle)),
+        label: Text(
+          LocalizedStringResource(
+            "habits.batch.reset", defaultValue: "Reset", table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "arrow.counterclockwise")
     }
     .foregroundStyle(canReset ? LorvexDesign.Palette.taskMetadataTint(.accentColor) : Color.secondary)
@@ -65,16 +67,18 @@ struct MobileHabitBatchActionBar: View {
   @ViewBuilder private var selection: some View {
     Button(action: clear) {
       MobileBatchLabel(
-        label: Text(LocalizedStringResource(
-          "common.clear", defaultValue: "Clear", table: "Localizable", bundle: MobileL10n.bundle)),
+        label: Text(
+          LocalizedStringResource(
+            "common.clear", defaultValue: "Clear", table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "xmark.circle")
     }
     Button(role: .destructive) {
       isConfirmingDelete = true
     } label: {
       MobileBatchLabel(
-        label: Text(LocalizedStringResource(
-          "habits.batch.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle)),
+        label: Text(
+          LocalizedStringResource(
+            "habits.batch.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "trash")
     }
     .foregroundStyle(LorvexDesign.Palette.destructive)

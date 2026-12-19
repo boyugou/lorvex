@@ -238,68 +238,72 @@ enum CurrentSyncEnvelopeTestSupport {
   ) {
     switch entityType {
     case .task:
-      object.merge([
-        "ai_notes": .null,
-        "archived_at": .null,
-        "available_from": .null,
-        "body": .null,
-        "canonical_occurrence_date": .null,
-        "completed_at": .null,
-        "defer_count": .int(0),
-        "due_date": .null,
-        "estimated_minutes": .null,
-        "last_defer_reason": .null,
-        "last_deferred_at": .null,
-        "planned_date": .null,
-        "planned_end_minutes": .null,
-        "planned_start_minutes": .null,
-        "priority": .null,
-        "raw_input": .null,
-        "recurrence": .null,
-        "recurrence_exceptions": .null,
-        "recurrence_group_id": .null,
-        "recurrence_instance_key": .null,
-        "spawned_from": .null,
-        "status": .string("open"),
-      ], uniquingKeysWith: { _, neutral in neutral })
+      object.merge(
+        [
+          "ai_notes": .null,
+          "archived_at": .null,
+          "available_from": .null,
+          "body": .null,
+          "canonical_occurrence_date": .null,
+          "completed_at": .null,
+          "defer_count": .int(0),
+          "due_date": .null,
+          "estimated_minutes": .null,
+          "last_defer_reason": .null,
+          "last_deferred_at": .null,
+          "planned_date": .null,
+          "planned_end_minutes": .null,
+          "planned_start_minutes": .null,
+          "priority": .null,
+          "raw_input": .null,
+          "recurrence": .null,
+          "recurrence_exceptions": .null,
+          "recurrence_group_id": .null,
+          "recurrence_instance_key": .null,
+          "spawned_from": .null,
+          "status": .string("open"),
+        ], uniquingKeysWith: { _, neutral in neutral })
     case .calendarEvent:
-      object.merge([
-        "attendees": .null,
-        "color": .null,
-        "description": .null,
-        "end_date": .null,
-        "end_time": .null,
-        "location": .null,
-        "occurrence_state": .null,
-        "person_name": .null,
-        "recurrence": .null,
-        "recurrence_generation": .null,
-        "recurrence_instance_date": .null,
-        "series_cutover_id": .null,
-        "series_id": .null,
-        "url": .null,
-      ], uniquingKeysWith: { _, neutral in neutral })
+      object.merge(
+        [
+          "attendees": .null,
+          "color": .null,
+          "description": .null,
+          "end_date": .null,
+          "end_time": .null,
+          "location": .null,
+          "occurrence_state": .null,
+          "person_name": .null,
+          "recurrence": .null,
+          "recurrence_generation": .null,
+          "recurrence_instance_date": .null,
+          "series_cutover_id": .null,
+          "series_id": .null,
+          "url": .null,
+        ], uniquingKeysWith: { _, neutral in neutral })
     case .list:
-      object.merge([
-        "ai_notes": .null,
-        "archived_at": .null,
-        "color": .null,
-        "description": .null,
-        "icon": .null,
-        "position": .int(0),
-      ], uniquingKeysWith: { _, neutral in neutral })
+      object.merge(
+        [
+          "ai_notes": .null,
+          "archived_at": .null,
+          "color": .null,
+          "description": .null,
+          "icon": .null,
+          "position": .int(0),
+        ], uniquingKeysWith: { _, neutral in neutral })
     case .habit:
-      object.merge([
-        "archived": .bool(false),
-        "color": .null,
-        "cue": .null,
-        "day_of_month": .null,
-        "icon": .null,
-        "milestone_target": .null,
-        "per_period_target": .int(1),
-        "position": .int(0),
-        "weekdays": .array([]),
-      ], uniquingKeysWith: { _, neutral in neutral })
+      object.merge(
+        [
+          "archived": .bool(false),
+          "color": .null,
+          "cue": .null,
+          "day_of_month": .null,
+          "icon": .null,
+          "milestone_target": .null,
+          "per_period_target": .int(1),
+          "position": .int(0),
+          "weekdays": .array([]),
+        ], uniquingKeysWith: { _, neutral in neutral })
     case .tag:
       object["color"] = .null
     case .taskChecklistItem:

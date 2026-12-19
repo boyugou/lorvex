@@ -95,10 +95,12 @@ extension MobileStore {
     let category = String(describing: classification.category)
     #if DEBUG
       userFacingErrorLog.error(
-        "\(source, privacy: .public) failed [\(category, privacy: .public)]: \(classification.technicalDetail, privacy: .public)")
+        "\(source, privacy: .public) failed [\(category, privacy: .public)]: \(classification.technicalDetail, privacy: .public)"
+      )
     #else
       userFacingErrorLog.error(
-        "\(source, privacy: .public) failed [\(category, privacy: .public)]: \(classification.technicalDetail, privacy: .private)")
+        "\(source, privacy: .public) failed [\(category, privacy: .public)]: \(classification.technicalDetail, privacy: .private)"
+      )
     #endif
   }
 

@@ -2,15 +2,20 @@ import AppIntents
 
 struct OpenLorvexTaskIntent: LorvexUnauthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.open.title", defaultValue: "Open Lorvex Task", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.open.description", defaultValue: "Open Lorvex to a specific task.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.open.title", defaultValue: "Open Lorvex Task", table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.open.description", defaultValue: "Open Lorvex to a specific task.", table: "Localizable",
+      bundle: SystemL10n.bundle))
   static let openAppWhenRun = true
 
   @available(macOS 26.0, iOS 26.0, watchOS 26.0, tvOS 26.0, *)
   static var supportedModes: IntentModes { .foreground }
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
   var task: LorvexTaskEntity
 
   init() {

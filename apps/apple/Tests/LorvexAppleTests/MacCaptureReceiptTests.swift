@@ -16,9 +16,11 @@ struct MacCaptureReceiptTests {
     let hash = list.name.filter { $0.isLetter || $0.isNumber }
     let draft = store.inlineDraft(for: .today)
     draft.title = "Pick up samples tomorrow #\(hash)"
-    let write = try #require(draft.submit { line in
-      await store.createInlineTask(line.text, destination: .today, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
-    })
+    let write = try #require(
+      draft.submit { line in
+        await store.createInlineTask(
+          line.text, destination: .today, keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
+      })
     await write.value
     let receipt = try #require(draft.receipt)
     #expect(receipt.task.title == "Pick up samples")
@@ -162,9 +164,11 @@ struct MacCaptureReceiptTests {
     defer { panel.orderOut(nil); panel.contentView = nil }
     try await Task.sleep(for: .milliseconds(350))
     let field = try #require(editor(in: host))
-    let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-      timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
-      characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
+    let key = try #require(
+      NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [],
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+        characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
     try #require(field.currentEditor() != nil)
     let initial = store.selectedTaskID
     panel.sendEvent(key)
@@ -184,9 +188,10 @@ struct MacCaptureReceiptTests {
     let x = host.userInterfaceLayoutDirection == .rightToLeft ? 30 : host.bounds.maxX - 30
     let point = host.convert(CGPoint(x: x, y: host.bounds.midY), to: nil)
     for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-      let event = try #require(NSEvent.mouseEvent(
-        with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-        windowNumber: panel.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+      let event = try #require(
+        NSEvent.mouseEvent(
+          with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+          windowNumber: panel.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
       panel.sendEvent(event)
     }
     try await Task.sleep(for: .milliseconds(150))

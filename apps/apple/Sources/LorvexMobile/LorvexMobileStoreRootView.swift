@@ -22,122 +22,124 @@ public struct LorvexMobileStoreRootView: View {
 
   public var body: some View {
     tabBarBody
-    // A crossing staged by a habit completion floats a celebratory badge above
-    // the whole shell, wherever the completion was logged (Today, the Habits
-    // workspace, a habit's detail).
-    .lorvexMobileMilestoneCelebration(store.milestoneCelebration) {
-      lorvexAnimated(LorvexDesign.Motion.standard) { store.milestoneCelebration = nil }
-    }
-    .lorvexMobileActionBanners(
-      receipt: captureSheetVisible ? nil : store.captureReceipt, day: { store.logicalTodayString },
-      open: store.openCaptureReceipt,
-      dismissReceipt: { receipt in
-        if store.captureReceipt?.id == receipt.id { store.captureReceipt = nil }
-      },
-      undoOffer: store.undoOffer,
-      undo: { Task { await store.performUndoOffer() } },
-      dismissUndo: { store.dismissUndoOffer() })
-    .preferredColorScheme(AppAppearance(rawValue: appearanceRaw)?.colorScheme ?? nil)
-    .lorvexClockLocale()
-    // Task rows count their due days in the synced product zone.
-    .environment(\.lorvexProductTimeZone, store.logicalTimeZone)
-    // Surface mutation failures (capture/complete/calendar/etc.) — the store
-    // sets `errorMessage` but without this the failure was invisible.
-    .alert(
-      String(
-        localized: "error.title", defaultValue: "Something went wrong", table: "Localizable",
-        bundle: MobileL10n.bundle),
-      isPresented: Binding(
-        get: { store.errorMessage != nil },
-        set: { if !$0 { store.errorMessage = nil } }
-      )
-    ) {
-      Button(
-        String(
-          localized: "common.ok", defaultValue: "OK", table: "Localizable",
-          bundle: MobileL10n.bundle), role: .cancel
-      ) { store.errorMessage = nil }
-    } message: {
-      if let message = store.errorMessage {
-        Text(message)
+      // A crossing staged by a habit completion floats a celebratory badge above
+      // the whole shell, wherever the completion was logged (Today, the Habits
+      // workspace, a habit's detail).
+      .lorvexMobileMilestoneCelebration(store.milestoneCelebration) {
+        lorvexAnimated(LorvexDesign.Motion.standard) { store.milestoneCelebration = nil }
       }
-    }
-    // A one-time notice that a corrupt/incompatible database was set aside on
-    // open and a fresh one created — so the user isn't left silently staring at
-    // an empty app wondering where their data went.
-    .alert(
-      String(
-        localized: "database.recovery.title", defaultValue: "Previous data set aside",
-        table: "Localizable", bundle: MobileL10n.bundle),
-      isPresented: Binding(
-        get: { store.databaseRecoveryMessage != nil },
-        set: { if !$0 { store.dismissDatabaseRecoveryNotice() } }
-      )
-    ) {
-      Button(
-        String(
-          localized: "common.ok", defaultValue: "OK", table: "Localizable",
-          bundle: MobileL10n.bundle), role: .cancel
-      ) {
-        store.dismissDatabaseRecoveryNotice()
-      }
-    } message: {
-      if let message = store.databaseRecoveryMessage {
-        Text(message)
-      }
-    }
-    .task {
-      // Start the app-lifetime CloudKit observers (push refresh + account
-      // change) once. The store outlives this view, so they keep running.
-      store.startLifetimeObserversIfNeeded()
-      // A launch the system makes in the background (a push, a background task)
-      // builds this view too. Its database work is refused while the process is
-      // suspended, and the scene turning active refreshes once the user is here.
-      if store.snapshot.today == .empty, !DatabaseSuspension.isSuspended {
-        await store.refresh()
-      }
-    }
-    .task {
-      if !setupPreferences.setupCompleted {
-        showSetupWizard = true
-      }
-    }
-    .sheet(isPresented: $showSetupWizard) {
-      MobileSetupWizard(
-        store: store,
-        defaults: setupPreferences.defaults,
-        turnOnCloudSync: {
-          // The request is made before the task starts, as the Settings
-          // toggle makes it, so a cloud-data deletion that lands first
-          // supersedes it.
-          let request = store.makeCloudSyncModeRequest(.live)
-          Task { await store.setCloudSyncModeFromSettings(request) }
+      .lorvexMobileActionBanners(
+        receipt: captureSheetVisible ? nil : store.captureReceipt, day: { store.logicalTodayString },
+        open: store.openCaptureReceipt,
+        dismissReceipt: { receipt in
+          if store.captureReceipt?.id == receipt.id { store.captureReceipt = nil }
         },
-        onComplete: {
-          // `store.isSetupCompleted` gates the background reminder re-plan's
-          // authorization request (see `MobileStore.rescheduleReminders`);
-          // flip it and re-plan immediately so any reminder withheld during
-          // onboarding arms right away instead of waiting for the next
-          // unrelated refresh.
-          store.isSetupCompleted = true
-          Task { await store.rescheduleReminders() }
-        })
-      .interactiveDismissDisabled(true)
-    }
-    .sheet(
-      isPresented: $store.isPresentingCapture,
-      onDismiss: {
-        captureSheetVisible = false
-        store.closingCaptureDraft = nil
+        undoOffer: store.undoOffer,
+        undo: { Task { await store.performUndoOffer() } },
+        dismissUndo: { store.dismissUndoOffer() }
+      )
+      .preferredColorScheme(AppAppearance(rawValue: appearanceRaw)?.colorScheme ?? nil)
+      .lorvexClockLocale()
+      // Task rows count their due days in the synced product zone.
+      .environment(\.lorvexProductTimeZone, store.logicalTimeZone)
+      // Surface mutation failures (capture/complete/calendar/etc.) — the store
+      // sets `errorMessage` but without this the failure was invisible.
+      .alert(
+        String(
+          localized: "error.title", defaultValue: "Something went wrong", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        isPresented: Binding(
+          get: { store.errorMessage != nil },
+          set: { if !$0 { store.errorMessage = nil } }
+        )
+      ) {
+        Button(
+          String(
+            localized: "common.ok", defaultValue: "OK", table: "Localizable",
+            bundle: MobileL10n.bundle), role: .cancel
+        ) { store.errorMessage = nil }
+      } message: {
+        if let message = store.errorMessage {
+          Text(message)
+        }
       }
-    ) {
-      MobileStoreCaptureSheet(store: store, showsAsCard: horizontalSizeClass == .regular)
-        .onAppear { captureSheetVisible = true }
-    }
-    // Last, so the sheets presented from this view (capture, setup) inherit the
-    // accent as the sheets inside the tabs do; without it their Cancel button
-    // draws in the label color while every other sheet's draws in the accent.
-    .tint(.accentColor)
+      // A one-time notice that a corrupt/incompatible database was set aside on
+      // open and a fresh one created — so the user isn't left silently staring at
+      // an empty app wondering where their data went.
+      .alert(
+        String(
+          localized: "database.recovery.title", defaultValue: "Previous data set aside",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        isPresented: Binding(
+          get: { store.databaseRecoveryMessage != nil },
+          set: { if !$0 { store.dismissDatabaseRecoveryNotice() } }
+        )
+      ) {
+        Button(
+          String(
+            localized: "common.ok", defaultValue: "OK", table: "Localizable",
+            bundle: MobileL10n.bundle), role: .cancel
+        ) {
+          store.dismissDatabaseRecoveryNotice()
+        }
+      } message: {
+        if let message = store.databaseRecoveryMessage {
+          Text(message)
+        }
+      }
+      .task {
+        // Start the app-lifetime CloudKit observers (push refresh + account
+        // change) once. The store outlives this view, so they keep running.
+        store.startLifetimeObserversIfNeeded()
+        // A launch the system makes in the background (a push, a background task)
+        // builds this view too. Its database work is refused while the process is
+        // suspended, and the scene turning active refreshes once the user is here.
+        if store.snapshot.today == .empty, !DatabaseSuspension.isSuspended {
+          await store.refresh()
+        }
+      }
+      .task {
+        if !setupPreferences.setupCompleted {
+          showSetupWizard = true
+        }
+      }
+      .sheet(isPresented: $showSetupWizard) {
+        MobileSetupWizard(
+          store: store,
+          defaults: setupPreferences.defaults,
+          turnOnCloudSync: {
+            // The request is made before the task starts, as the Settings
+            // toggle makes it, so a cloud-data deletion that lands first
+            // supersedes it.
+            let request = store.makeCloudSyncModeRequest(.live)
+            Task { await store.setCloudSyncModeFromSettings(request) }
+          },
+          onComplete: {
+            // `store.isSetupCompleted` gates the background reminder re-plan's
+            // authorization request (see `MobileStore.rescheduleReminders`);
+            // flip it and re-plan immediately so any reminder withheld during
+            // onboarding arms right away instead of waiting for the next
+            // unrelated refresh.
+            store.isSetupCompleted = true
+            Task { await store.rescheduleReminders() }
+          }
+        )
+        .interactiveDismissDisabled(true)
+      }
+      .sheet(
+        isPresented: $store.isPresentingCapture,
+        onDismiss: {
+          captureSheetVisible = false
+          store.closingCaptureDraft = nil
+        }
+      ) {
+        MobileStoreCaptureSheet(store: store, showsAsCard: horizontalSizeClass == .regular)
+          .onAppear { captureSheetVisible = true }
+      }
+      // Last, so the sheets presented from this view (capture, setup) inherit the
+      // accent as the sheets inside the tabs do; without it their Cancel button
+      // draws in the label color while every other sheet's draws in the accent.
+      .tint(.accentColor)
   }
 
   /// The tab bar's selection: one of the store's tabs, or the round + that

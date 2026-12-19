@@ -64,29 +64,53 @@ struct HabitDetailActions: View {
     .accessibilityIdentifier("habit.detail.actions")
     .confirmationDialog(
       String(
-        format: String(localized: "habits.row.delete_confirm.title", defaultValue: "Delete habit “%@”?", table: "Localizable", bundle: LorvexL10n.bundle),
+        format: String(
+          localized: "habits.row.delete_confirm.title", defaultValue: "Delete habit “%@”?", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         habit.name),
       isPresented: $isConfirmingDelete,
       titleVisibility: .visible
     ) {
-      Button(String(localized: "habits.row.delete_confirm.delete", defaultValue: "Delete Habit", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive) {
+      Button(
+        String(
+          localized: "habits.row.delete_confirm.delete", defaultValue: "Delete Habit", table: "Localizable",
+          bundle: LorvexL10n.bundle), role: .destructive
+      ) {
         Task { await store.deleteHabit(habit) }
       }
-      Button(String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+      Button(
+        String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {}
     } message: {
-      Text(LocalizedStringResource("habits.row.delete_confirm.message", defaultValue: "This removes its completion history.", table: "Localizable", bundle: LorvexL10n.bundle))
+      Text(
+        LocalizedStringResource(
+          "habits.row.delete_confirm.message", defaultValue: "This removes its completion history.",
+          table: "Localizable", bundle: LorvexL10n.bundle))
     }
     .confirmationDialog(
-      String(localized: "habits.row.reset_confirm.title", defaultValue: "Reset today’s progress?", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "habits.row.reset_confirm.title", defaultValue: "Reset today’s progress?", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       isPresented: $isConfirmingReset,
       titleVisibility: .visible
     ) {
-      Button(String(localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive) {
+      Button(
+        String(
+          localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable",
+          bundle: LorvexL10n.bundle), role: .destructive
+      ) {
         Task { await store.uncompleteHabit(habit) }
       }
-      Button(String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+      Button(
+        String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {}
     } message: {
-      Text(LocalizedStringResource("habits.row.reset_confirm.message", defaultValue: "This clears today’s check-ins for this habit.", table: "Localizable", bundle: LorvexL10n.bundle))
+      Text(
+        LocalizedStringResource(
+          "habits.row.reset_confirm.message", defaultValue: "This clears today’s check-ins for this habit.",
+          table: "Localizable", bundle: LorvexL10n.bundle))
     }
   }
 
@@ -144,7 +168,9 @@ struct HabitDetailActions: View {
     HStack(spacing: 0) {
       stepButton(
         systemImage: "minus",
-        label: String(localized: "habits.row.decrement", defaultValue: "Remove one", table: "Localizable", bundle: LorvexL10n.bundle),
+        label: String(
+          localized: "habits.row.decrement", defaultValue: "Remove one", table: "Localizable", bundle: LorvexL10n.bundle
+        ),
         identifier: "habit.detail.decrement",
         isDisabled: habit.completionsToday <= 0
       ) { Task { await store.adjustHabitCompletion(habit, delta: -1) } }
@@ -159,7 +185,8 @@ struct HabitDetailActions: View {
       .accessibilityIdentifier("habit.detail.dayCount")
       stepButton(
         systemImage: "plus",
-        label: String(localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle),
+        label: String(
+          localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle),
         identifier: "habit.detail.increment",
         isDisabled: progress.isComplete
       ) { Task { await store.adjustHabitCompletion(habit, delta: 1) } }
@@ -216,7 +243,9 @@ struct HabitDetailActions: View {
         Task { @MainActor in isChoosingAppearance = true }
       } label: {
         Label(
-          String(localized: "habit_detail.menu.appearance", defaultValue: "Icon and Color…", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habit_detail.menu.appearance", defaultValue: "Icon and Color…", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "paintpalette")
       }
       .accessibilityIdentifier("habit.detail.appearance")
@@ -225,7 +254,9 @@ struct HabitDetailActions: View {
         Task { await store.setHabitArchived(habit, archived: true) }
       } label: {
         Label(
-          String(localized: "habit_detail.menu.archive", defaultValue: "Archive Habit", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habit_detail.menu.archive", defaultValue: "Archive Habit", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "archivebox")
       }
       .accessibilityIdentifier("habit.detail.archive")
@@ -233,7 +264,9 @@ struct HabitDetailActions: View {
         isConfirmingDelete = true
       } label: {
         Label(
-          String(localized: "habit_detail.menu.delete", defaultValue: "Delete Habit…", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habit_detail.menu.delete", defaultValue: "Delete Habit…", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "trash")
       }
       .accessibilityIdentifier("habit.detail.delete")
@@ -245,7 +278,9 @@ struct HabitDetailActions: View {
     .menuIndicator(.hidden)
     .fixedSize(horizontal: true, vertical: false)
     .help(String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
-    .accessibilityLabel(String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityLabel(
+      String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .accessibilityIdentifier("habit.detail.more")
   }
 
@@ -260,7 +295,9 @@ struct HabitDetailActions: View {
         Task { await store.adjustHabitCompletion(habit, delta: 1) }
       } label: {
         Label(
-          String(localized: "habit_detail.menu.add_one", defaultValue: "Add One", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habit_detail.menu.add_one", defaultValue: "Add One", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "plus")
       }
       .disabled(progress.isComplete)
@@ -268,7 +305,9 @@ struct HabitDetailActions: View {
         Task { await store.adjustHabitCompletion(habit, delta: -1) }
       } label: {
         Label(
-          String(localized: "habit_detail.menu.remove_one", defaultValue: "Remove One", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habit_detail.menu.remove_one", defaultValue: "Remove One", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "minus")
       }
       .disabled(habit.completionsToday <= 0)
@@ -280,7 +319,9 @@ struct HabitDetailActions: View {
         }
       } label: {
         Label(
-          String(localized: "habits.row.reset_today.title_case", defaultValue: "Reset Today", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habits.row.reset_today.title_case", defaultValue: "Reset Today", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "arrow.counterclockwise")
       }
       .disabled(habit.completionsToday <= 0)
@@ -289,7 +330,9 @@ struct HabitDetailActions: View {
         Task { await store.uncompleteHabit(habit) }
       } label: {
         Label(
-          String(localized: "habits.row.reset_today.title_case", defaultValue: "Reset Today", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habits.row.reset_today.title_case", defaultValue: "Reset Today", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "arrow.counterclockwise")
       }
     } else {
@@ -297,7 +340,9 @@ struct HabitDetailActions: View {
         Task { await store.completeHabit(habit) }
       } label: {
         Label(
-          String(localized: "habits.row.complete_today.title_case", defaultValue: "Complete Today", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habits.row.complete_today.title_case", defaultValue: "Complete Today", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "checkmark.circle")
       }
       .disabled(ringAction == .none)

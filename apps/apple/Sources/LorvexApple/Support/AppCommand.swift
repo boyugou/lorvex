@@ -10,7 +10,8 @@ enum AppCommand: String, CaseIterable, Identifiable {
   var title: String {
     switch self {
     case .newTask:
-      String(localized: "app.commands.new_task", defaultValue: "New Task", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "app.commands.new_task", defaultValue: "New Task", table: "Localizable", bundle: LorvexL10n.bundle)
     case .quickCapture:
       String(
         localized: "app.commands.quick_capture", defaultValue: "Quick Capture", table: "Localizable",

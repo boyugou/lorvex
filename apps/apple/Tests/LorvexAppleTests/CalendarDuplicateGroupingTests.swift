@@ -43,7 +43,8 @@ struct CalendarDuplicateGroupingTests {
     #expect(copies.map(\.id) == [a.id, b.id])
     #expect(secondDay.groupingDuplicates(.off).reviewItems.count == 2)
 
-    store.calendarTimeline = .init(from: a.startDate, to: secondDay.key, events: [a, b], truncated: false, nextOffset: nil)
+    store.calendarTimeline = .init(
+      from: a.startDate, to: secondDay.key, events: [a, b], truncated: false, nextOffset: nil)
     let chosen = try #require(copies.last)
     store.showEventInCalendar(chosen, onDayKey: secondDay.key)
     #expect(store.selection == .calendar)

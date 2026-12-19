@@ -188,7 +188,8 @@ struct MobileStoreSettingsCloudSyncSection: View {
             String(
               localized: "settings.cloud_sync.last_sync", defaultValue: "Last Sync",
               table: "Localizable", bundle: MobileL10n.bundle),
-            value: LorvexDateFormatters.relative(min(date, clock.date), to: clock.date,
+            value: LorvexDateFormatters.relative(
+              min(date, clock.date), to: clock.date,
               unitsStyle: .abbreviated, dateTimeStyle: .named))
         }
         .accessibilityIdentifier("mobileSettings.syncLastSuccess")
@@ -330,7 +331,8 @@ struct MobileStoreSettingsCloudSyncSection: View {
       }
       .mobileDestructiveRowStyle()
       .disabled(
-        deleteCloudInProgress || store.isSettingCloudSyncMode || store.isDataImportRunning)
+        deleteCloudInProgress || store.isSettingCloudSyncMode || store.isDataImportRunning
+      )
       .overlay(alignment: .trailing) {
         if deleteCloudInProgress { ProgressView() }
       }

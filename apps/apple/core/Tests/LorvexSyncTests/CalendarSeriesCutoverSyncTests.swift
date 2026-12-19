@@ -41,15 +41,16 @@ final class CalendarSeriesCutoverSyncTests: XCTestCase {
   ) throws -> SyncEnvelope {
     let lineageRootID = rootID ?? self.rootID
     let id = cutoverID(date, rootID: lineageRootID)
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "id": .string(id),
-      "lineage_root_id": .string(lineageRootID),
-      "cutover_date": .string(date),
-      "state": .string(state.rawValue),
-      "version": .string(version),
-      "created_at": .string(createdAt ?? timestamp),
-      "updated_at": .string(updatedAt ?? timestamp),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "id": .string(id),
+        "lineage_root_id": .string(lineageRootID),
+        "cutover_date": .string(date),
+        "state": .string(state.rawValue),
+        "version": .string(version),
+        "created_at": .string(createdAt ?? timestamp),
+        "updated_at": .string(updatedAt ?? timestamp),
+      ]))
     return try SyncTestSupport.completeEnvelope(
       entityType: .calendarSeriesCutover, entityId: id, operation: .upsert,
       version: parsed(version), payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
@@ -109,26 +110,27 @@ final class CalendarSeriesCutoverSyncTests: XCTestCase {
     let id = CalendarOccurrenceDecisionID.make(
       seriesId: ownerID, recurrenceGeneration: generation,
       recurrenceInstanceDate: occurrenceDate)
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "title": .string(title),
-      "start_date": .string(occurrenceDate),
-      "start_time": .string("11:00"),
-      "end_date": .string(occurrenceDate),
-      "end_time": .string("12:00"),
-      "all_day": .bool(false),
-      "timezone": .string("UTC"),
-      "event_type": .string("event"),
-      "series_cutover_id": .null,
-      "series_id": .string(ownerID),
-      "recurrence_instance_date": .string(occurrenceDate),
-      "occurrence_state": .string(CalendarOccurrenceState.replacement.rawValue),
-      "recurrence": .null,
-      "recurrence_generation": .string(generation),
-      "recurrence_topology_version": .null,
-      "content_version": .null,
-      "created_at": .string(timestamp),
-      "updated_at": .string(timestamp),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "title": .string(title),
+        "start_date": .string(occurrenceDate),
+        "start_time": .string("11:00"),
+        "end_date": .string(occurrenceDate),
+        "end_time": .string("12:00"),
+        "all_day": .bool(false),
+        "timezone": .string("UTC"),
+        "event_type": .string("event"),
+        "series_cutover_id": .null,
+        "series_id": .string(ownerID),
+        "recurrence_instance_date": .string(occurrenceDate),
+        "occurrence_state": .string(CalendarOccurrenceState.replacement.rawValue),
+        "recurrence": .null,
+        "recurrence_generation": .string(generation),
+        "recurrence_topology_version": .null,
+        "content_version": .null,
+        "created_at": .string(timestamp),
+        "updated_at": .string(timestamp),
+      ]))
     return try SyncTestSupport.completeEnvelope(
       entityType: .calendarEvent, entityId: id, operation: .upsert,
       version: parsed(version), payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
@@ -175,8 +177,9 @@ final class CalendarSeriesCutoverSyncTests: XCTestCase {
   private func cleanupObligation(_ result: ApplyResult) throws
     -> (targets: [CalendarCleanupRepairTarget], floor: Hlc)
   {
-    guard case .repairRequired(
-      .propagateCalendarCleanup(let targets, let floor)) = result
+    guard
+      case .repairRequired(
+        .propagateCalendarCleanup(let targets, let floor)) = result
     else {
       throw NSError(
         domain: "CalendarSeriesCutoverSyncTests", code: 1,
@@ -285,8 +288,9 @@ final class CalendarSeriesCutoverSyncTests: XCTestCase {
         try apply(db, cutoverEnvelope(date: "2026-08-11", state: .active, version: v1)),
         .applied)
       let result = try apply(db, cutoverDelete(date: "2026-08-11", version: v3))
-      guard case .repairRequired(
-        .reassertCalendarSeriesCutover(let id, let floor)) = result
+      guard
+        case .repairRequired(
+          .reassertCalendarSeriesCutover(let id, let floor)) = result
       else { return XCTFail("existing boundary must surface typed reassert repair") }
       XCTAssertEqual(id, cutoverID("2026-08-11"))
       XCTAssertEqual(floor.description, v3)
@@ -305,11 +309,12 @@ final class CalendarSeriesCutoverSyncTests: XCTestCase {
     let absentStore = try SyncTestSupport.freshStore()
     try absentStore.writer.write { db in
       XCTAssertThrowsError(
-        try apply(db, cutoverDelete(date: "2026-08-11", version: v3))) { error in
-          guard case ApplyError.invalidPayload = error else {
-            return XCTFail("absent invalid Delete must be invalidPayload, got \(error)")
-          }
+        try apply(db, cutoverDelete(date: "2026-08-11", version: v3))
+      ) { error in
+        guard case ApplyError.invalidPayload = error else {
+          return XCTFail("absent invalid Delete must be invalidPayload, got \(error)")
         }
+      }
     }
   }
 
@@ -364,8 +369,9 @@ final class CalendarSeriesCutoverSyncTests: XCTestCase {
       let segment = try baseEventEnvelope(
         id: id, startDate: date, version: v1,
         marker: id, recurring: false)
-      guard case .deferred(.missingDependency(let kind, let dependencyID)) =
-        try apply(db, segment)
+      guard
+        case .deferred(.missingDependency(let kind, let dependencyID)) =
+          try apply(db, segment)
       else { return XCTFail("segment must wait for its durable cutover") }
       XCTAssertEqual(kind, .calendarSeriesCutover)
       XCTAssertEqual(dependencyID, id)

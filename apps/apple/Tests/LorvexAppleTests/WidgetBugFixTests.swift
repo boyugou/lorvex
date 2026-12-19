@@ -17,7 +17,7 @@ func widgetSnapshotProjectorComputesCompletedTodayCount() {
   // completed yesterday (should not count).
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-  let now = Date(timeIntervalSince1970: 1_779_465_600) // 2026-05-22T16:00:00Z
+  let now = Date(timeIntervalSince1970: 1_779_465_600)  // 2026-05-22T16:00:00Z
 
   let yesterday = now.addingTimeInterval(-24 * 60 * 60)
 

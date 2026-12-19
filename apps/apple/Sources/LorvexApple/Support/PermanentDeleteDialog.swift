@@ -37,20 +37,27 @@ private struct PermanentDeleteDialogModifier: ViewModifier {
       presenting: store.pendingPermanentDeleteTask
     ) { _ in
       Button(
-        String(localized: "task.permanent_delete.confirm", defaultValue: "Delete Permanently", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task.permanent_delete.confirm", defaultValue: "Delete Permanently", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         role: .destructive
       ) {
         Task { await store.confirmPermanentDelete() }
       }
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {
+      Button(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {
         store.pendingPermanentDeleteTask = nil
       }
     } message: { _ in
-      Text(LocalizedStringResource(
-        "task.permanent_delete.message",
-        defaultValue: "The task and its checklist items, reminders, and links are deleted and can’t be restored. A copy of its last state stays in the activity log until retention removes it, and iCloud keeps an encrypted copy until you delete Lorvex’s iCloud data.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle))
+      Text(
+        LocalizedStringResource(
+          "task.permanent_delete.message",
+          defaultValue:
+            "The task and its checklist items, reminders, and links are deleted and can’t be restored. A copy of its last state stays in the activity log until retention removes it, and iCloud keeps an encrypted copy until you delete Lorvex’s iCloud data.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle))
     }
   }
 }

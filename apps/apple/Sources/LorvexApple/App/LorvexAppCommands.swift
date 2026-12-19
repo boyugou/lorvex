@@ -19,10 +19,10 @@ struct LorvexAppCommands: Commands {
           format: String(
             localized:
               "app.commands.about",
-              defaultValue: "About %@",
-              table: "Localizable",
-              bundle: LorvexL10n.bundle
-            ),
+            defaultValue: "About %@",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ),
           AppMetadata.appDisplayName
         )
       ) {
@@ -43,10 +43,10 @@ struct LorvexAppCommands: Commands {
             format: String(
               localized:
                 "app.commands.website",
-                defaultValue: "%@ Website",
-                table: "Localizable",
-                bundle: LorvexL10n.bundle
-              ),
+              defaultValue: "%@ Website",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            ),
             AppMetadata.appDisplayName
           ),
           destination: websiteURL
@@ -58,10 +58,10 @@ struct LorvexAppCommands: Commands {
             format: String(
               localized:
                 "app.commands.support",
-                defaultValue: "%@ Support",
-                table: "Localizable",
-                bundle: LorvexL10n.bundle
-              ),
+              defaultValue: "%@ Support",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            ),
             AppMetadata.appDisplayName
           ),
           destination: supportURL
@@ -73,10 +73,12 @@ struct LorvexAppCommands: Commands {
     // as an `.ics` file. macOS otherwise had no entry point for the built
     // `exportCalendarICS` action (iOS, MCP, and the App Intent do).
     CommandGroup(after: .importExport) {
-      Button(String(
-        localized: "calendar.export_ics.action", defaultValue: "Export Calendar…",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle)) {
+      Button(
+        String(
+          localized: "calendar.export_ics.action", defaultValue: "Export Calendar…",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         Task { await store.exportCalendarICSToFile() }
       }
     }
@@ -92,7 +94,9 @@ struct LorvexAppCommands: Commands {
     // Find in the Edit menu, where macOS users look for it. The app adds no
     // text-editing command set, so this group is otherwise empty.
     CommandGroup(replacing: .textEditing) {
-      Button(String(localized: "app.commands.find", defaultValue: "Find…", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Button(
+        String(localized: "app.commands.find", defaultValue: "Find…", table: "Localizable", bundle: LorvexL10n.bundle)
+      ) {
         if let findInDetachedReview {
           findInDetachedReview()
         } else {
@@ -119,7 +123,11 @@ struct LorvexAppCommands: Commands {
       }
       .keyboardShortcut(AppCommand.quickCapture.keyboardShortcut)
 
-      Button(String(localized: "app.commands.command_palette", defaultValue: "Command Palette", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Button(
+        String(
+          localized: "app.commands.command_palette", defaultValue: "Command Palette", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         store.showCommandPalette.toggle()
         // Only surface the main window when opening the palette; toggling it off
         // must not yank focus back from whatever window the user is in.

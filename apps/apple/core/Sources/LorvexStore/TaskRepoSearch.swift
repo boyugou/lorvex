@@ -333,20 +333,20 @@ extension TaskRepo {
 
       let sql =
         foldedTexts
-        + """
-        SELECT \(TaskRepo.taskColumnsQualified("t")), ( \
-            (CASE WHEN f.title = ?1 THEN 100 ELSE 0 END) \
-            + (CASE WHEN f.title LIKE '%' || ?2 || '%' ESCAPE '\\' THEN 50 ELSE 0 END) \
-            + (CASE WHEN \(titleHasEveryToken.joined(separator: " AND ")) THEN 25 ELSE 0 END) \
-            + (CASE WHEN f.body LIKE '%' || ?2 || '%' ESCAPE '\\' THEN 10 ELSE 0 END) \
-            + (CASE WHEN f.notes LIKE '%' || ?2 || '%' ESCAPE '\\' THEN 5 ELSE 0 END) \
-        ) AS match_score \
-        \(fromClause) \
-        ORDER BY CASE WHEN t.status IN (\(StatusName.actionableStatusSqlList)) THEN 0 \
-        WHEN t.status = '\(StatusName.someday)' THEN 1 ELSE 2 END, \
-        match_score DESC, \(TaskRepo.taskOrderByQualified("t")) \
-        LIMIT ?\(limitIdx) OFFSET ?\(offsetIdx)
-        """
+          + """
+          SELECT \(TaskRepo.taskColumnsQualified("t")), ( \
+              (CASE WHEN f.title = ?1 THEN 100 ELSE 0 END) \
+              + (CASE WHEN f.title LIKE '%' || ?2 || '%' ESCAPE '\\' THEN 50 ELSE 0 END) \
+              + (CASE WHEN \(titleHasEveryToken.joined(separator: " AND ")) THEN 25 ELSE 0 END) \
+              + (CASE WHEN f.body LIKE '%' || ?2 || '%' ESCAPE '\\' THEN 10 ELSE 0 END) \
+              + (CASE WHEN f.notes LIKE '%' || ?2 || '%' ESCAPE '\\' THEN 5 ELSE 0 END) \
+          ) AS match_score \
+          \(fromClause) \
+          ORDER BY CASE WHEN t.status IN (\(StatusName.actionableStatusSqlList)) THEN 0 \
+          WHEN t.status = '\(StatusName.someday)' THEN 1 ELSE 2 END, \
+          match_score DESC, \(TaskRepo.taskOrderByQualified("t")) \
+          LIMIT ?\(limitIdx) OFFSET ?\(offsetIdx)
+          """
       let rows = try Row.fetchAll(db, sql: sql, arguments: StatementArguments(args))
       return Result(rows: try rows.map(TaskRepo.rowToTaskRow), totalMatching: totalMatching)
     }
@@ -387,8 +387,9 @@ extension TaskRepo {
       }
       if let day = pred.visibleOn {
         args.append(day)
-        conditions.append(TaskReadBuckets.availableVisibilityPredicate(
-          taskAlias: "t", datePlaceholder: "?\(args.count)"))
+        conditions.append(
+          TaskReadBuckets.availableVisibilityPredicate(
+            taskAlias: "t", datePlaceholder: "?\(args.count)"))
       }
       if pred.requiresScheduledDate {
         conditions.append("COALESCE(t.planned_date, t.due_date) IS NOT NULL")

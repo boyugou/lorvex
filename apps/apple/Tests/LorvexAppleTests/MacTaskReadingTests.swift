@@ -17,7 +17,8 @@ func taskStaysInSight() async throws {
   await store.refresh()
   let list = try #require(store.orderedLists.first)
   let tasks = (0..<120).map { index in
-    LorvexTask(id: "row-\(index)",
+    LorvexTask(
+      id: "row-\(index)",
       title: "\(index) · Review the proposed program for the conference and send comments to the planning team",
       notes: "", priority: .p2, status: .open, dueDate: nil,
       estimatedMinutes: 25, tags: ["planning", "draft"], listID: list.id)
@@ -28,9 +29,11 @@ func taskStaysInSight() async throws {
     let layout = MainWindowLayout()
     layout.windowWidth = 1382
     layout.windowDidAppear(inspectorOpen: false)
-    let host = NSHostingView(rootView: ReadingFixture(store: store, tasks: tasks, folded: folded)
-      .environment(layout).defaultAppStorage(defaults).accentColor(.blue).background(.white))
-    let window = NSPanel(contentRect: NSRect(x: -20000, y: -20000, width: 1150, height: 385),
+    let host = NSHostingView(
+      rootView: ReadingFixture(store: store, tasks: tasks, folded: folded)
+        .environment(layout).defaultAppStorage(defaults).accentColor(.blue).background(.white))
+    let window = NSPanel(
+      contentRect: NSRect(x: -20000, y: -20000, width: 1150, height: 385),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     window.appearance = NSAppearance(named: .aqua)
     window.contentView = host
@@ -63,10 +66,11 @@ func taskStaysInSight() async throws {
       }
       window.setContentSize(CGSize(width: width, height: 385))
       window.displayIfNeeded()
-      layout.workspaceSplitDidLayOut(.init(
-        width: 1150, dividerThickness: 1, workspaceWidth: CGFloat(width),
-        inspectorWidth: open ? 383 : nil, inspectorEndWidth: open ? 383 : nil
-      ), showsTask: true)
+      layout.workspaceSplitDidLayOut(
+        .init(
+          width: 1150, dividerThickness: 1, workspaceWidth: CGFloat(width),
+          inspectorWidth: open ? 383 : nil, inspectorEndWidth: open ? 383 : nil
+        ), showsTask: true)
       #expect(!layout.inspectorIsOpening)
       #expect(layout.inspectorStandsOpen == open)
       try await Task.sleep(for: .milliseconds(350))
@@ -121,7 +125,8 @@ private struct ReadingFixture: View {
       revealInspectorSelection: true
     ) {
       TaskOpenRows(tasks: Array(tasks.prefix(limit)), store: store, showsLoadMore: false)
-      TaskFoldSection(isExpanded: .constant(!folded), title: "Backlog",
+      TaskFoldSection(
+        isExpanded: .constant(!folded), title: "Backlog",
         tasks: Array(tasks.dropFirst(limit)), pagedSections: [.open], store: store,
         accessibilityIdentifier: "test.backlog")
     }

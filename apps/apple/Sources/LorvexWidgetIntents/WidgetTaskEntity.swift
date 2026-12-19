@@ -9,7 +9,8 @@ import LorvexWidgetKitSupport
 /// at perform time.
 public struct WidgetTaskEntity: AppEntity, Identifiable {
   public static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("widget.intent.entity.task", defaultValue: "Task", table: "Localizable", bundle: WidgetSupportL10n.bundle))
+    name: LocalizedStringResource(
+      "widget.intent.entity.task", defaultValue: "Task", table: "Localizable", bundle: WidgetSupportL10n.bundle))
   public static let defaultQuery = WidgetTaskEntityQuery()
 
   public var id: String

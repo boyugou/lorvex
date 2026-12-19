@@ -61,7 +61,8 @@ extension AppStore {
 
   func taskListDisplayName(_ list: LorvexList) -> String {
     guard list.archivedAt != nil else { return list.displayName }
-    let archived = String(localized: "sidebar.section.archived_lists", defaultValue: "Archived",
+    let archived = String(
+      localized: "sidebar.section.archived_lists", defaultValue: "Archived",
       table: "Localizable", bundle: LorvexL10n.bundle)
     return "\(list.displayName) · \(archived)"
   }

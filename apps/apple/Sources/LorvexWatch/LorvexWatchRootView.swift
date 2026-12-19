@@ -58,9 +58,11 @@ public struct LorvexWatchRootView: View {
           guard scenePhase == .active else { return }
           Task { await store.refreshTodayIfNeeded(onReconnect: true) }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .NSSystemClockDidChange)
-          .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
-          .receive(on: RunLoop.main)) { _ in
+        .onReceive(
+          NotificationCenter.default.publisher(for: .NSSystemClockDidChange)
+            .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
+            .receive(on: RunLoop.main)
+        ) { _ in
           guard scenePhase == .active else { return }
           clockRevision &+= 1
           Task { await store.refreshTodayIfNeeded() }
@@ -87,9 +89,10 @@ public struct LorvexWatchRootView: View {
         Task { await store.undoCompletion(id: offer.id) }
       } label: {
         Label {
-          Text(String(
-            localized: "watch.completion.undo", defaultValue: "Undo", table: "Localizable",
-            bundle: WatchL10n.bundle))
+          Text(
+            String(
+              localized: "watch.completion.undo", defaultValue: "Undo", table: "Localizable",
+              bundle: WatchL10n.bundle))
         } icon: {
           Image(systemName: "arrow.uturn.backward")
         }
@@ -152,9 +155,10 @@ public struct LorvexWatchRootView: View {
         Task { await store.requestReplicaAndRefresh() }
       } label: {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Label(String(
-            localized: "watch.status.refresh", defaultValue: "Refresh",
-            table: "Localizable", bundle: WatchL10n.bundle), systemImage: "arrow.clockwise")
+          Label(
+            String(
+              localized: "watch.status.refresh", defaultValue: "Refresh",
+              table: "Localizable", bundle: WatchL10n.bundle), systemImage: "arrow.clockwise")
           Text(store.snapshotStatusText)
             .font(LorvexDesign.Typography.tertiaryText)
             .foregroundStyle(.secondary)
@@ -169,9 +173,11 @@ public struct LorvexWatchRootView: View {
         .font(LorvexDesign.Typography.tertiaryText)
         .foregroundStyle(.secondary)
         .listRowBackground(Color.clear)
-        .accessibilityLabel(String(
-          localized: "watch.status.a11y", defaultValue: "Watch data status",
-          table: "Localizable", bundle: WatchL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "watch.status.a11y", defaultValue: "Watch data status",
+            table: "Localizable", bundle: WatchL10n.bundle)
+        )
         .accessibilityValue(store.snapshotStatusText)
     }
   }

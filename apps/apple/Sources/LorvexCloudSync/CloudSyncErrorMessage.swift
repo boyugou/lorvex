@@ -6,7 +6,8 @@ public enum CloudSyncErrorMessage {
   /// The original error is retained by the caller in local diagnostics.
   public static func message(for error: any Error, fallback: String) -> String {
     if let cloudError = error as? CKError,
-      cloudError.code == .networkUnavailable || cloudError.code == .networkFailure {
+      cloudError.code == .networkUnavailable || cloudError.code == .networkFailure
+    {
       return UserFacingError.Copy.cloudConnection
     }
     let nsError = error as NSError

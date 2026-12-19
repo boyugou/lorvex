@@ -8,9 +8,10 @@ import Testing
 @Suite("Search result legibility")
 struct SearchResultSurfaceTests {
   private func pixels<V: View>(_ view: V, width: CGFloat, name: String, dark: Bool = false) throws -> Data {
-    let renderer = ImageRenderer(content: view.frame(width: width, alignment: .leading)
-      .padding(8).background(dark ? Color.black : Color.white)
-      .environment(\.colorScheme, dark ? .dark : .light))
+    let renderer = ImageRenderer(
+      content: view.frame(width: width, alignment: .leading)
+        .padding(8).background(dark ? Color.black : Color.white)
+        .environment(\.colorScheme, dark ? .dark : .light))
     renderer.scale = 2
     let image = try #require(renderer.cgImage)
     if let folder = ProcessInfo.processInfo.environment["LORVEX_SEARCH_CAPTURES"] {
@@ -41,7 +42,8 @@ struct SearchResultSurfaceTests {
   @Test("The middle term stays visible between two long fragments", arguments: [false, true])
   func middleTerm(accessibility: Bool) throws {
     func quote(_ term: String) throws -> Data {
-      let task = LorvexTask(id: "t", title: "Review options",
+      let task = LorvexTask(
+        id: "t", title: "Review options",
         notes: "After the morning briefing check \(term) and call the venue.",
         priority: .p2, status: .open, dueDate: nil, estimatedMinutes: nil, tags: [])
       let match = try #require(task.searchMatch(for: term))
@@ -57,7 +59,8 @@ struct SearchResultSurfaceTests {
   @Test("Two notes that differ only at a late match draw different pixels")
   func lateTerm() throws {
     func quote(_ term: String, width: CGFloat) throws -> Data {
-      let task = LorvexTask(id: "t", title: "列出备选方案",
+      let task = LorvexTask(
+        id: "t", title: "列出备选方案",
         notes: "等各小组完成第一轮走访之后，我们需要一起讨论下个月的安排，重点确认" + term,
         priority: .p2, status: .open, dueDate: nil, estimatedMinutes: nil, tags: [])
       let match = try #require(task.searchMatch(for: term))

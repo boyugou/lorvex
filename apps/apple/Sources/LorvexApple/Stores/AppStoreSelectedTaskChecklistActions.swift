@@ -34,9 +34,11 @@ extension AppStore {
 
   @discardableResult
   func toggleChecklistItem(_ item: TaskChecklistItem) async -> TaskChecklistItem? {
-    guard let task = await performCanonicalMutation({
-      try await core.toggleTaskChecklistItem(itemID: item.id, completed: item.completedAt == nil)
-    }) else { return nil }
+    guard
+      let task = await performCanonicalMutation({
+        try await core.toggleTaskChecklistItem(itemID: item.id, completed: item.completedAt == nil)
+      })
+    else { return nil }
     replaceTask(task)
     if selectedTaskID == task.id { syncSelectedTaskChecklistDrafts() }
     return task.checklistItems.first { $0.id == item.id }

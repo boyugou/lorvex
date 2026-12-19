@@ -56,7 +56,8 @@ extension MobileStore {
 
   func openCaptureForToday() {
     guard canStartScopedCapture,
-      let day = PlannedDayBridge.storageDate(forLogicalDay: logicalTodayString) else { return }
+      let day = PlannedDayBridge.storageDate(forLogicalDay: logicalTodayString)
+    else { return }
     captureDraft = MobileCaptureDraft(forToday: day)
     isPresentingCapture = true
   }

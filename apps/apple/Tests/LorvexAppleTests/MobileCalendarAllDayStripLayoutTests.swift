@@ -22,7 +22,11 @@
       let reading = Reading()
       let hosting = NSHostingView(
         rootView: VStack(spacing: 0) {
-          content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { reading.height = $0 }
+          content.onGeometryChange(for: CGFloat.self) {
+            $0.size.height
+          } action: {
+            reading.height = $0
+          }
           ScrollView { Color.clear.frame(height: 1_500) }
         }
         .frame(width: 402, height: offered))
@@ -174,8 +178,13 @@
     private func laidOutHeight(_ content: some View, offered: CGFloat) -> CGFloat {
       let reading = Reading()
       let hosting = NSHostingView(
-        rootView: content
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { reading.height = $0 }
+        rootView:
+          content
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.height
+          } action: {
+            reading.height = $0
+          }
           .frame(width: 200, height: offered, alignment: .top))
       let size = NSSize(width: 200, height: offered)
       let window = NSWindow(

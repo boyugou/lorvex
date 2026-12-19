@@ -16,8 +16,9 @@ extension View {
   /// For a single focused field, disable expansion so the keyboard cannot
   /// promote the card to full height. Accessibility sizes still get the full sheet.
   func mobileCompactEditorSheetPresentation(cardHeight: CGFloat? = nil, allowsExpansion: Bool = true) -> some View {
-    modifier(MobileEditorSheetPresentation(
-      opensFullHeight: false, cardHeight: cardHeight, allowsExpansion: allowsExpansion))
+    modifier(
+      MobileEditorSheetPresentation(
+        opensFullHeight: false, cardHeight: cardHeight, allowsExpansion: allowsExpansion))
   }
 
   /// Large only, for deep editors whose content is navigational or
@@ -31,8 +32,9 @@ extension View {
   func mobileEditorSheetPresentation(
     opensFullHeight: Bool, cardHeight: CGFloat? = nil, expandsForNavigation: Bool = false
   ) -> some View {
-    modifier(MobileEditorSheetPresentation(
-      opensFullHeight: opensFullHeight, cardHeight: cardHeight, expandsForNavigation: expandsForNavigation))
+    modifier(
+      MobileEditorSheetPresentation(
+        opensFullHeight: opensFullHeight, cardHeight: cardHeight, expandsForNavigation: expandsForNavigation))
   }
 }
 
@@ -43,7 +45,8 @@ extension View {
 /// other sheet takes medium.
 enum MobileEditorSheetDetents {
   nonisolated static func detents(
-    opensFullHeight: Bool, isAccessibilitySize: Bool, cardHeight: CGFloat?, textScale: CGFloat, allowsExpansion: Bool = true
+    opensFullHeight: Bool, isAccessibilitySize: Bool, cardHeight: CGFloat?, textScale: CGFloat,
+    allowsExpansion: Bool = true
   ) -> Set<PresentationDetent> {
     if opensFullHeight || isAccessibilitySize { return [.large] }
     if let cardHeight {
@@ -78,7 +81,8 @@ private struct MobileEditorSheetPresentation: ViewModifier {
   @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
   func body(content: Content) -> some View {
-    let sheet = content
+    let sheet =
+      content
       .mobileSystemContentMargins()
       .presentationDetents(
         MobileEditorSheetDetents.detents(
@@ -102,23 +106,26 @@ struct MobileDraftCancelButton: View {
   @State private var confirmsDiscard = false
 
   var body: some View {
-    let cancel = String(localized: "common.cancel", defaultValue: "Cancel",
+    let cancel = String(
+      localized: "common.cancel", defaultValue: "Cancel",
       table: "Localizable", bundle: MobileL10n.bundle)
     Button(cancel) {
-      if requiresConfirmation() { confirmsDiscard = true }
-      else { discard() }
+      if requiresConfirmation() { confirmsDiscard = true } else { discard() }
     }
     .alert(
-      String(localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",
+      String(
+        localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",
         table: "Localizable", bundle: MobileL10n.bundle),
       isPresented: $confirmsDiscard
     ) {
       Button(
-        String(localized: "capture.discard", defaultValue: "Discard",
+        String(
+          localized: "capture.discard", defaultValue: "Discard",
           table: "Localizable", bundle: MobileL10n.bundle),
         role: .destructive, action: discard)
       Button(
-        String(localized: "common.keep_editing", defaultValue: "Keep Editing",
+        String(
+          localized: "common.keep_editing", defaultValue: "Keep Editing",
           table: "Localizable", bundle: MobileL10n.bundle),
         role: .cancel
       ) {}

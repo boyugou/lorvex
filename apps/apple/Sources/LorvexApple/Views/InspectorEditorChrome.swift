@@ -38,7 +38,8 @@ struct InspectorEditorPill: View {
         .padding(.horizontal, LorvexDesign.Spacing.s)
         .padding(.vertical, LorvexDesign.Spacing.xs)
         .background(
-          Capsule().fill(isOn ? LorvexDesign.Palette.selectionFill : LorvexDesign.Palette.insetFill))
+          Capsule().fill(isOn ? LorvexDesign.Palette.selectionFill : LorvexDesign.Palette.insetFill)
+        )
         .contentShape(Capsule())
     }
     .buttonStyle(.plain)

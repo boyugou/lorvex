@@ -70,4 +70,3 @@ final class ListDraft: Identifiable {
   /// The name as it is saved: without leading or trailing whitespace.
   var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 }
-

@@ -67,11 +67,12 @@ func menuBarKeepsHandedOffTimeAndPromotesTheNextPersonalTask() {
   reserved.delegation = .init(state: .assistant)
   var reply = Fixture.task("reply")
   reply.delegation = .init(state: .returned)
-  let page = Fixture.page([
-    .init(task: reserved, time: 600..<660, isRunning: true),
-    .init(task: reply, time: 680..<700),
-    .init(task: Fixture.task("later"), time: 740..<780),
-  ], leadID: reserved.id)
+  let page = Fixture.page(
+    [
+      .init(task: reserved, time: 600..<660, isRunning: true),
+      .init(task: reply, time: 680..<700),
+      .init(task: Fixture.task("later"), time: 740..<780),
+    ], leadID: reserved.id)
   let sections = MenuBarTodaySections(
     page: page, events: [], logicalDay: Fixture.day, nowMinutes: 620, isOverdue: { _ in false })
   #expect(page.lead?.id == reserved.id)

@@ -19,7 +19,8 @@ extension AppStore {
     let today = logicalTodayDateString
     let resolved = await core.resolveCalendarSearchSeries(events, todayKey: today)
     try Task.checkCancellation()
-    return CalendarSearchDay.days(for: calendarDuplicateGrouping.events(resolved),
+    return CalendarSearchDay.days(
+      for: calendarDuplicateGrouping.events(resolved),
       todayKey: today, projectSeries: false)
   }
 }

@@ -30,11 +30,13 @@
 
     public init(run: UUID) throws {
       self.run = run
-      let root = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask,
+      let root = try FileManager.default.url(
+        for: .cachesDirectory, in: .userDomainMask,
         appropriateFor: nil, create: true)
       let directory = root.appendingPathComponent("ProposalQA").appendingPathComponent(run.uuidString)
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      store = SwiftLorvexCoreService(databasePath: directory.appendingPathComponent("inbox.sqlite").path,
+      store = SwiftLorvexCoreService(
+        databasePath: directory.appendingPathComponent("inbox.sqlite").path,
         writeInitiatorDefault: SwiftLorvexCoreService.ChangelogInitiator.user)
     }
 
@@ -68,8 +70,10 @@
     private static func resolve(run: UUID, expected: String?) async throws -> CloudKitProposalZone {
       #if os(macOS)
         guard let task = SecTaskCreateFromSelf(nil),
-          SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-environment" as CFString,
-            nil) as? String == "Development" else { throw ProposalCommitError.unsupported }
+          SecTaskCopyValueForEntitlement(
+            task, "com.apple.developer.icloud-container-environment" as CFString,
+            nil) as? String == "Development"
+        else { throw ProposalCommitError.unsupported }
       #endif
       let identity = CloudKitUserRecordAccountIdentifier()
       guard let account = await identity.currentAccountIdentifier() else { throw ProposalCommitError.accountChanged }

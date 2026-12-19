@@ -35,9 +35,13 @@ enum HabitRingAction: Equatable {
     case .addOne:
       String(localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle)
     case .checkIn:
-      String(localized: "habits.row.complete_today", defaultValue: "Complete today", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habits.row.complete_today", defaultValue: "Complete today", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .undoToday:
-      String(localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .none:
       HabitDisplayText.periodDoneLabel(HabitPeriodProgress.period(for: habit))
     }

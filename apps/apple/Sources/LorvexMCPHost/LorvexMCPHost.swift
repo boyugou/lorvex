@@ -17,7 +17,8 @@ struct LorvexMCPHost {
     }
     // Unsupported launch settings must never silently grant more access.
     guard CommandLine.arguments.count == 1, environment["LORVEX_MCP_ACCESS"] == nil else {
-      let message = "Lorvex exposes all tools. Set tool permissions in your assistant, then reconnect without arguments or LORVEX_MCP_ACCESS.\n"
+      let message =
+        "Lorvex exposes all tools. Set tool permissions in your assistant, then reconnect without arguments or LORVEX_MCP_ACCESS.\n"
       FileHandle.standardError.write(Data(message.utf8))
       exit(EXIT_FAILURE)
     }

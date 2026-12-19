@@ -33,8 +33,11 @@ struct InspectorActionChip: View {
     .padding(.vertical, LorvexDesign.Spacing.xs)
     .frame(minWidth: 28, minHeight: 28, maxHeight: .infinity)
     .background {
-      Capsule().fill(isPrimary ? Color.primary : isActive
-        ? LorvexDesign.Palette.selectionFill : LorvexDesign.Palette.insetFill)
+      Capsule().fill(
+        isPrimary
+          ? Color.primary
+          : isActive
+            ? LorvexDesign.Palette.selectionFill : LorvexDesign.Palette.insetFill)
       if hovering && isEnabled {
         Capsule().fill(LorvexDesign.Palette.hoverFill)
       }

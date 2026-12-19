@@ -55,7 +55,10 @@ func calendarWeekGridDaySeparatorsDoNotConsumeColumnWidth() throws {
   #expect(source.contains("Draw the column separator as a trailing overlay"))
   #expect(source.contains(".overlay(alignment: .trailing)"))
   #expect(source.contains(".frame(width: 1)"))
-  #expect(!source.contains("ForEach(Array(columns.enumerated()), id: \\.element.id) { index, day in\n              dayColumn(day, dayIndex: index, totalDays: columns.count)\n              Divider()"))
+  #expect(
+    !source.contains(
+      "ForEach(Array(columns.enumerated()), id: \\.element.id) { index, day in\n              dayColumn(day, dayIndex: index, totalDays: columns.count)\n              Divider()"
+    ))
 }
 
 @Test

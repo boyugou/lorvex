@@ -33,7 +33,8 @@ extension SwiftLorvexCoreService {
       link.calendarEventID, field: "calendar event id")
     return try linkTaskCalendarEventInWrite(
       taskID: taskID, requestedEventID: requestedEventID,
-      createdAt: link.createdAt, updatedAt: link.updatedAt).existsAfter
+      createdAt: link.createdAt, updatedAt: link.updatedAt
+    ).existsAfter
   }
 
   public func linkTaskToCalendarEventForMcp(
@@ -44,7 +45,8 @@ extension SwiftLorvexCoreService {
       calendarEventID, field: "calendar event id")
     return try linkTaskCalendarEventInWrite(
       taskID: taskID, requestedEventID: requestedEventID,
-      createdAt: nil, updatedAt: nil).receipt
+      createdAt: nil, updatedAt: nil
+    ).receipt
   }
 
   private func linkTaskCalendarEventInWrite(
@@ -66,7 +68,8 @@ extension SwiftLorvexCoreService {
           arguments: [taskID, eventID]) != nil
       guard !alreadyLinked else {
         return (
-          McpTaskCalendarEventLinkReceipt(calendarEventID: eventID, changed: false), true)
+          McpTaskCalendarEventLinkReceipt(calendarEventID: eventID, changed: false), true
+        )
       }
       // Under an import-context restore, refuse to resurrect a link the user
       // unlinked after the backup (its `{taskID}:{eventID}` edge is tombstoned).
@@ -76,7 +79,8 @@ extension SwiftLorvexCoreService {
           db, entityType: EdgeName.taskCalendarEventLink, entityId: "\(taskID):\(eventID)")
       {
         return (
-          McpTaskCalendarEventLinkReceipt(calendarEventID: eventID, changed: false), false)
+          McpTaskCalendarEventLinkReceipt(calendarEventID: eventID, changed: false), false
+        )
       }
       try db.execute(
         sql: """
@@ -126,7 +130,8 @@ extension SwiftLorvexCoreService {
     let requestedEventID = try Self.requiredTaskCalendarEventLinkText(
       calendarEventID, field: "calendar event id")
     return try unlinkTaskCalendarEventInWrite(
-      taskID: taskID, requestedEventID: requestedEventID).changed
+      taskID: taskID, requestedEventID: requestedEventID
+    ).changed
   }
 
   public func unlinkTaskFromCalendarEventForMcp(

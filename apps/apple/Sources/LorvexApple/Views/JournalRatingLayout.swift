@@ -28,7 +28,8 @@ struct JournalRatingLayout: Layout {
 
     func place(_ view: LayoutSubview, at x: CGFloat, _ y: CGFloat, width: CGFloat, height: CGFloat) {
       guard let origin else { return }
-      view.place(at: CGPoint(x: origin.x + x, y: origin.y + y), anchor: .topLeading,
+      view.place(
+        at: CGPoint(x: origin.x + x, y: origin.y + y), anchor: .topLeading,
         proposal: ProposedViewSize(width: width, height: height))
     }
 
@@ -39,9 +40,11 @@ struct JournalRatingLayout: Layout {
       let questionHeight = question.sizeThatFits(.init(width: labelWidth, height: nil)).height
       let scaleHeight = scale.sizeThatFits(.init(width: width - inset, height: nil)).height
       let height = stacked ? questionHeight + rowGap + scaleHeight : max(questionHeight, scaleHeight)
-      place(question, at: 0, top + (stacked ? 0 : (height - questionHeight) / 2),
+      place(
+        question, at: 0, top + (stacked ? 0 : (height - questionHeight) / 2),
         width: labelWidth, height: questionHeight)
-      place(scale, at: inset, top + (stacked ? questionHeight + rowGap : (height - scaleHeight) / 2),
+      place(
+        scale, at: inset, top + (stacked ? questionHeight + rowGap : (height - scaleHeight) / 2),
         width: width - inset, height: scaleHeight)
       return top + height
     }

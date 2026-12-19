@@ -48,11 +48,12 @@ final class ApplyCorruptLocalVersionTests: XCTestCase {
           arguments: [listId, Self.corruptLexHighVersion])
       }
 
-      let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-        "name": .string("fresh-name"),
-        "created_at": .string("2026-04-19T08:00:00.000Z"),
-        "updated_at": .string("2026-04-19T09:00:00.000Z"),
-      ]))
+      let payload = try SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "name": .string("fresh-name"),
+          "created_at": .string("2026-04-19T08:00:00.000Z"),
+          "updated_at": .string("2026-04-19T09:00:00.000Z"),
+        ]))
       let envelope = try SyncTestSupport.completeEnvelope(
         entityType: .list, entityId: listId, operation: .upsert,
         version: try Hlc.parse(Self.canonicalVersion),
@@ -93,13 +94,14 @@ final class ApplyCorruptLocalVersionTests: XCTestCase {
           ])
       }
 
-      let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-        "title": .string("fresh-title"),
-        "status": .string("open"),
-        "list_id": .string("inbox"),
-        "created_at": .string("2026-04-19T08:00:00.000Z"),
-        "updated_at": .string("2026-04-19T09:00:00.000Z"),
-      ]))
+      let payload = try SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "title": .string("fresh-title"),
+          "status": .string("open"),
+          "list_id": .string("inbox"),
+          "created_at": .string("2026-04-19T08:00:00.000Z"),
+          "updated_at": .string("2026-04-19T09:00:00.000Z"),
+        ]))
       let envelope = try SyncTestSupport.completeEnvelope(
         entityType: .task, entityId: taskId, operation: .upsert,
         version: try Hlc.parse(Self.canonicalVersion),
@@ -138,13 +140,14 @@ final class ApplyCorruptLocalVersionTests: XCTestCase {
           ])
       }
 
-      let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-        "title": .string("fresh-title"), "start_date": .string("2026-04-19"),
-        "start_time": .string("09:00"), "all_day": .bool(false),
-        "event_type": .string("event"),
-        "created_at": .string("2026-04-19T08:00:00.000Z"),
-        "updated_at": .string("2026-04-19T09:00:00.000Z"),
-      ]))
+      let payload = try SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "title": .string("fresh-title"), "start_date": .string("2026-04-19"),
+          "start_time": .string("09:00"), "all_day": .bool(false),
+          "event_type": .string("event"),
+          "created_at": .string("2026-04-19T08:00:00.000Z"),
+          "updated_at": .string("2026-04-19T09:00:00.000Z"),
+        ]))
       let envelope = try SyncTestSupport.completeEnvelope(
         entityType: .calendarEvent, entityId: eventId, operation: .upsert,
         version: try Hlc.parse(Self.canonicalVersion),
@@ -186,13 +189,14 @@ final class ApplyCorruptLocalVersionTests: XCTestCase {
           """,
         arguments: [taskId, newerLocal, newerLocal, newerLocal, newerLocal, newerLocal])
 
-      let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-        "title": .string("stale-remote-title"),
-        "status": .string("open"),
-        "list_id": .string("inbox"),
-        "created_at": .string("2026-04-19T08:00:00.000Z"),
-        "updated_at": .string("2026-04-19T07:00:00.000Z"),
-      ]))
+      let payload = try SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "title": .string("stale-remote-title"),
+          "status": .string("open"),
+          "list_id": .string("inbox"),
+          "created_at": .string("2026-04-19T08:00:00.000Z"),
+          "updated_at": .string("2026-04-19T07:00:00.000Z"),
+        ]))
       let envelope = try SyncTestSupport.completeEnvelope(
         entityType: .task, entityId: taskId, operation: .upsert,
         version: try Hlc.parse(olderIncoming),

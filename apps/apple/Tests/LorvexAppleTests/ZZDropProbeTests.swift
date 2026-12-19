@@ -26,7 +26,9 @@
       }
 
       var draggingDestinationWindow: NSWindow? { Self.calls.append("draggingDestinationWindow"); return window }
-      var draggingSourceOperationMask: NSDragOperation { Self.calls.append("draggingSourceOperationMask"); return [.copy, .move, .generic] }
+      var draggingSourceOperationMask: NSDragOperation {
+        Self.calls.append("draggingSourceOperationMask"); return [.copy, .move, .generic]
+      }
       var draggingLocation: NSPoint { Self.calls.append("draggingLocation"); return location }
       var draggedImageLocation: NSPoint { Self.calls.append("draggedImageLocation"); return location }
       var draggedImage: NSImage? { Self.calls.append("draggedImage"); return nil }
@@ -35,7 +37,9 @@
       var draggingSequenceNumber: Int { Self.calls.append("draggingSequenceNumber"); return 1 }
       var draggingFormation: NSDraggingFormation = .default
       var animatesToDestination: Bool = false
-      var numberOfValidItemsForDrop: Int = 1 { didSet { Self.calls.append("set numberOfValidItemsForDrop=\(numberOfValidItemsForDrop)") } }
+      var numberOfValidItemsForDrop: Int = 1 {
+        didSet { Self.calls.append("set numberOfValidItemsForDrop=\(numberOfValidItemsForDrop)") }
+      }
       var springLoadingHighlight: NSSpringLoadingHighlight { Self.calls.append("springLoadingHighlight"); return .none }
       func slideDraggedImage(to screenPoint: NSPoint) { Self.calls.append("slideDraggedImage") }
       func enumerateDraggingItems(
@@ -43,7 +47,9 @@
         classes classArray: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any] = [:],
         using block: @escaping (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void
       ) {
-        Self.calls.append("enumerateDraggingItems classes=\(classArray) options=\(enumOpts.rawValue) searchOptions=\(searchOptions.keys.map(\.rawValue))")
+        Self.calls.append(
+          "enumerateDraggingItems classes=\(classArray) options=\(enumOpts.rawValue) searchOptions=\(searchOptions.keys.map(\.rawValue))"
+        )
         var stop = ObjCBool(false)
         for (index, item) in (pasteboard.pasteboardItems ?? []).enumerated() {
           block(NSDraggingItem(pasteboardWriter: item), index, &stop)
@@ -191,7 +197,8 @@
       }
       report.append("== venue task list after drops: \(movedList ?? "nil") errorMessage=\(store.errorMessage ?? "nil")")
       report.append("== sidebar lists: \(store.orderedLists.map { "\($0.id)=\($0.displayName)" })")
-      report.append("== dragging-info calls (\(FakeDraggingInfo.calls.count)): \(FakeDraggingInfo.calls.joined(separator: " | "))")
+      report.append(
+        "== dragging-info calls (\(FakeDraggingInfo.calls.count)): \(FakeDraggingInfo.calls.joined(separator: " | "))")
 
       try report.joined(separator: "\n").write(
         toFile: scratch + "/drop-probe.txt", atomically: true, encoding: .utf8)
@@ -307,7 +314,9 @@
         for sub in view.subviews { gather(sub) }
       }
       gather(hosting)
-      report.append("destinations: \(destinations.map { "\($0.convert($0.bounds, to: nil)) \($0.registeredDraggedTypes.map(\.rawValue))" })")
+      report.append(
+        "destinations: \(destinations.map { "\($0.convert($0.bounds, to: nil)) \($0.registeredDraggedTypes.map(\.rawValue))" })"
+      )
 
       func drop(typeIdentifier: String, payload: Data, label: String) async throws {
         let board = NSPasteboard(name: NSPasteboard.Name("lorvex.zzprobe.\(UUID().uuidString)"))
@@ -340,7 +349,8 @@
       let declaredType = ProbeDeclaredRef.type
       report.append(
         "declared type facts: declared=\(declaredType.isDeclared) dynamic=\(declaredType.isDynamic)"
-          + " conformsToData=\(declaredType.conforms(to: .data)) supertypes=\(declaredType.supertypes.map(\.identifier).sorted())")
+          + " conformsToData=\(declaredType.conforms(to: .data)) supertypes=\(declaredType.supertypes.map(\.identifier).sorted())"
+      )
       try await drop(
         typeIdentifier: declaredType.identifier, payload: json, label: "declared")
       report.append("hits after declared drop: custom=\(hits.custom) system=\(hits.system) declared=\(hits.declared)")
@@ -373,7 +383,9 @@
         let view = VStack(alignment: .leading, spacing: 16) {
           TaskDragPreview(title: "面签材料", count: 1).fixedSize()
           TaskDragPreview(title: "Book the offsite venue", count: 3).fixedSize()
-          TaskDragPreview(title: "A very long task title that has to be cut off before it runs across the window", count: 12).fixedSize()
+          TaskDragPreview(
+            title: "A very long task title that has to be cut off before it runs across the window", count: 12
+          ).fixedSize()
         }
         .padding(24)
         .background(Color(nsColor: .underPageBackgroundColor))

@@ -102,7 +102,9 @@ extension TasksView {
     if let loaded = store.taskWorkspaceResultQuery, loaded != store.trimmedSearchText { return nil }
     if store.hasActiveSearch {
       return LorvexEmptyStateModel(
-        title: String(localized: "tasks.empty.search_title", defaultValue: "No Search Results", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "tasks.empty.search_title", defaultValue: "No Search Results", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         message: String(
           localized: "tasks.empty.search_description",
           defaultValue: "No tasks match your search. Try different words or clear the search.",
@@ -112,7 +114,9 @@ extension TasksView {
         systemImage: "magnifyingglass",
         tint: .secondary,
         action: LorvexEmptyStateAction(
-          title: String(localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "xmark.circle"
         ) {
           store.searchText = ""
@@ -122,7 +126,9 @@ extension TasksView {
 
     if !isTableMode, let priorityFilter = store.taskWorkspacePriorityFilter {
       return LorvexEmptyStateModel(
-        title: String(localized: "tasks.empty.no_matching_title", defaultValue: "No Matching Tasks", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "tasks.empty.no_matching_title", defaultValue: "No Matching Tasks", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         message: String(
           localized: "tasks.empty.no_matching_description",
           defaultValue: "No tasks match the selected priority filter.",
@@ -171,7 +177,9 @@ extension TasksView {
   }
 
   var exampleLine: String {
-    String(localized: "tasks.empty.example", defaultValue: "Read tomorrow 20 min", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "tasks.empty.example", defaultValue: "Read tomorrow 20 min", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 
   func tryExample(in destination: InlineCaptureDestination) {
@@ -208,9 +216,11 @@ extension TasksView {
   var headerTitle: String {
     if let selectedListScope { return selectedListScope.displayName }
     if store.taskWorkspaceListScopeID != nil {
-      return String(localized: "tasks.column.list", defaultValue: "List", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "tasks.column.list", defaultValue: "List", table: "Localizable", bundle: LorvexL10n.bundle)
     }
-    return String(localized: "sidebar.item.tasks", defaultValue: "All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+    return String(
+      localized: "sidebar.item.tasks", defaultValue: "All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   /// The scoped list's own icon — an SF Symbol name or an emoji, "folder" when

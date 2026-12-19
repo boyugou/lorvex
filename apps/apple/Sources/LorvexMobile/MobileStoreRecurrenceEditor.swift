@@ -87,8 +87,9 @@ struct MobileStoreRecurrenceEditor: View {
               MobileWeekdayPicker(
                 selection: weekdaySelection,
                 idPrefix: "task-recurrence",
-                allowsEmpty: true)
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                allowsEmpty: true
+              )
+              .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
             }
           }
         }
@@ -162,15 +163,17 @@ struct MobileStoreRecurrenceEditor: View {
   private var weekdaySelection: Binding<Set<Int>> {
     Binding(
       get: {
-        Set(store.taskDetailRecurrenceDraft.shownWeeklyDays(anchorDay: anchorDay).compactMap {
-          TaskRecurrenceWeekday.allCases.firstIndex(of: $0)
-        })
+        Set(
+          store.taskDetailRecurrenceDraft.shownWeeklyDays(anchorDay: anchorDay).compactMap {
+            TaskRecurrenceWeekday.allCases.firstIndex(of: $0)
+          })
       },
       set: { indices in
-        store.taskDetailRecurrenceDraft.weeklyDays = Set(indices.compactMap { index in
-          TaskRecurrenceWeekday.allCases.indices.contains(index)
-            ? TaskRecurrenceWeekday.allCases[index] : nil
-        })
+        store.taskDetailRecurrenceDraft.weeklyDays = Set(
+          indices.compactMap { index in
+            TaskRecurrenceWeekday.allCases.indices.contains(index)
+              ? TaskRecurrenceWeekday.allCases[index] : nil
+          })
       })
   }
 }

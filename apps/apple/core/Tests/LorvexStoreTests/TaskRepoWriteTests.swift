@@ -74,7 +74,6 @@ final class TaskRepoWriteTests: XCTestCase {
     }
   }
 
-
   // MARK: - Update
 
   func testUpdateTitleOnly() throws {
@@ -92,11 +91,12 @@ final class TaskRepoWriteTests: XCTestCase {
       patch.beforeStatus = .open
       try TaskRepo.Write.applyTaskUpdate(db, patch: patch)
 
-      let row = try XCTUnwrap(try Row.fetchOne(
-        db,
-        sql:
-          "SELECT title, content_version, schedule_version, lifecycle_version, archive_version "
-          + "FROM tasks WHERE id = 't3'"))
+      let row = try XCTUnwrap(
+        try Row.fetchOne(
+          db,
+          sql:
+            "SELECT title, content_version, schedule_version, lifecycle_version, archive_version "
+            + "FROM tasks WHERE id = 't3'"))
       XCTAssertEqual(row[0] as String, "Updated")
       XCTAssertEqual(row[1] as String, "0000000000002_0000_0000000000000002")
       XCTAssertEqual(row[2] as String, "0000000000001_0000_0000000000000001")
@@ -120,11 +120,12 @@ final class TaskRepoWriteTests: XCTestCase {
       patch.beforeStatus = .open
       try TaskRepo.Write.applyTaskUpdate(db, patch: patch)
 
-      let row = try XCTUnwrap(try Row.fetchOne(
-        db,
-        sql:
-          "SELECT completed_at, content_version, schedule_version, lifecycle_version, archive_version "
-          + "FROM tasks WHERE id = 't4'"))
+      let row = try XCTUnwrap(
+        try Row.fetchOne(
+          db,
+          sql:
+            "SELECT completed_at, content_version, schedule_version, lifecycle_version, archive_version "
+            + "FROM tasks WHERE id = 't4'"))
       XCTAssertEqual(row[0] as String?, "2026-03-27T10:00:00Z")
       XCTAssertEqual(row[1] as String, "0000000000001_0000_0000000000000001")
       XCTAssertEqual(row[2] as String, "0000000000002_0000_0000000000000002")

@@ -1,6 +1,6 @@
 import Foundation
 #if os(macOS)
-import Security
+  import Security
 #endif
 
 /// Detects whether the current process is confined to an App Sandbox
@@ -52,20 +52,20 @@ public enum AppSandboxEnvironment {
   /// authoritative signal — fall back to the environment variable."
   public static func signedSandboxEntitlement() -> Bool? {
     #if os(macOS)
-    guard let task = SecTaskCreateFromSelf(nil),
-      let value = SecTaskCopyValueForEntitlement(task, sandboxEntitlementKey as CFString, nil)
-    else {
+      guard let task = SecTaskCreateFromSelf(nil),
+        let value = SecTaskCopyValueForEntitlement(task, sandboxEntitlementKey as CFString, nil)
+      else {
+        return nil
+      }
+      if let boolValue = value as? Bool {
+        return boolValue
+      }
+      if let number = value as? NSNumber {
+        return number.boolValue
+      }
       return nil
-    }
-    if let boolValue = value as? Bool {
-      return boolValue
-    }
-    if let number = value as? NSNumber {
-      return number.boolValue
-    }
-    return nil
     #else
-    return nil
+      return nil
     #endif
   }
 
@@ -104,9 +104,9 @@ public enum AppSandboxEnvironment {
 
   private static var platformRequiresSandbox: Bool {
     #if os(iOS) || os(watchOS) || os(tvOS)
-    return true
+      return true
     #else
-    return false
+      return false
     #endif
   }
 }

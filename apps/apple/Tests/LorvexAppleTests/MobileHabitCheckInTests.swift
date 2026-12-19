@@ -130,11 +130,12 @@ struct MobileHabitCheckInTests {
     var archived = Self.habit(today: 1)
     archived.archived = true
     let habits = [monthly, partial, met, dailyCount, archived, Self.habit(isSkipped: true)]
-    #expect(HabitCatalogProgress(habits: habits).buckets == [
-      .init(period: .day, completed: 0, total: 1),
-      .init(period: .week, completed: 1, total: 2),
-      .init(period: .month, completed: 1, total: 1),
-    ])
+    #expect(
+      HabitCatalogProgress(habits: habits).buckets == [
+        .init(period: .day, completed: 0, total: 1),
+        .init(period: .week, completed: 1, total: 2),
+        .init(period: .month, completed: 1, total: 1),
+      ])
     #expect([monthly, partial, met, dailyCount].filter(\.offersCompleteToday) == [dailyCount])
     #expect([monthly, partial, met, dailyCount].filter(\.offersResetToday) == [partial, dailyCount])
   }

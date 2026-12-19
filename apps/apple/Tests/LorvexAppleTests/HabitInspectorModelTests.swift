@@ -64,15 +64,20 @@ private enum Fixture {
 struct HabitWeekdayRhythmTests {
   @Test("A monthly habit, or one planned on a single weekday, has no rhythm")
   func noRhythmWithoutWeekdaysToCompare() {
-    #expect(Fixture.rhythm(Fixture.habit(frequencyType: "monthly", dayOfMonth: 15), [Fixture.entry("2026-09-15")]) == nil)
+    #expect(
+      Fixture.rhythm(Fixture.habit(frequencyType: "monthly", dayOfMonth: 15), [Fixture.entry("2026-09-15")]) == nil)
     #expect(Fixture.rhythm(Fixture.habit(frequencyType: "weekly", weekdays: [2]), [Fixture.entry("2026-09-23")]) == nil)
   }
 
   @Test("A weekly habit plans its chosen days, or every day when none are chosen")
   func scheduledWeekdays() {
-    #expect(HabitWeekdayRhythm.scheduledWeekdays(for: Fixture.habit(frequencyType: "weekly", weekdays: [4, 0])) == [0, 4])
-    #expect(HabitWeekdayRhythm.scheduledWeekdays(for: Fixture.habit(frequencyType: "weekly", weekdays: [])) == Set(0...6))
-    #expect(HabitWeekdayRhythm.scheduledWeekdays(for: Fixture.habit(frequencyType: "times_per_week", perPeriodTarget: 3)) == Set(0...6))
+    #expect(
+      HabitWeekdayRhythm.scheduledWeekdays(for: Fixture.habit(frequencyType: "weekly", weekdays: [4, 0])) == [0, 4])
+    #expect(
+      HabitWeekdayRhythm.scheduledWeekdays(for: Fixture.habit(frequencyType: "weekly", weekdays: [])) == Set(0...6))
+    #expect(
+      HabitWeekdayRhythm.scheduledWeekdays(for: Fixture.habit(frequencyType: "times_per_week", perPeriodTarget: 3))
+        == Set(0...6))
     #expect(HabitWeekdayRhythm.scheduledWeekdays(for: Fixture.habit(frequencyType: "monthly", dayOfMonth: 1)) == nil)
   }
 
@@ -89,8 +94,9 @@ struct HabitWeekdayRhythmTests {
 
   @Test("Check-ins after today, or without a count, are ignored")
   func ignoresFutureAndEmptyEntries() throws {
-    let rhythm = try #require(Fixture.rhythm(
-      Fixture.habit(), [Fixture.entry("2026-10-02"), Fixture.entry("2026-09-20", value: 0)]))
+    let rhythm = try #require(
+      Fixture.rhythm(
+        Fixture.habit(), [Fixture.entry("2026-10-02"), Fixture.entry("2026-09-20", value: 0)]))
     #expect(rhythm.windowStart == nil)
     #expect(rhythm.windowDays == 0)
   }
@@ -103,8 +109,9 @@ struct HabitWeekdayRhythmTests {
     #expect(open.days[2].occurrences == 1)
     #expect(open.days[2].share == 1)
 
-    let met = try #require(Fixture.rhythm(
-      Fixture.habit(), [Fixture.entry("2026-09-23"), Fixture.entry("2026-09-30")]))
+    let met = try #require(
+      Fixture.rhythm(
+        Fixture.habit(), [Fixture.entry("2026-09-23"), Fixture.entry("2026-09-30")]))
     #expect(met.days[2].occurrences == 2)
     #expect(met.days[2].daysWithCheckIns == 2)
     #expect(met.days[2].share == 1)
@@ -112,12 +119,15 @@ struct HabitWeekdayRhythmTests {
 
   @Test("A day counted several times earns part of a day for part of its count, capped at one")
   func partialCredit() throws {
-    let rhythm = try #require(Fixture.rhythm(Fixture.habit(targetCount: 4), [
-      Fixture.entry("2026-09-28", value: 2),  // Monday: half a day.
-      Fixture.entry("2026-09-29", value: 3),  // Tuesday: two entries summing
-      Fixture.entry("2026-09-29", value: 3),  // to six, capped at a full day.
-      Fixture.entry("2026-09-30", value: 1),  // Today, under its plan: not yet counted.
-    ]))
+    let rhythm = try #require(
+      Fixture.rhythm(
+        Fixture.habit(targetCount: 4),
+        [
+          Fixture.entry("2026-09-28", value: 2),  // Monday: half a day.
+          Fixture.entry("2026-09-29", value: 3),  // Tuesday: two entries summing
+          Fixture.entry("2026-09-29", value: 3),  // to six, capped at a full day.
+          Fixture.entry("2026-09-30", value: 1),  // Today, under its plan: not yet counted.
+        ]))
     #expect(rhythm.days[0].share == 0.5)
     #expect(rhythm.days[0].daysWithCheckIns == 1)
     #expect(rhythm.days[1].share == 1)
@@ -147,11 +157,14 @@ struct HabitWeekdayRhythmTests {
   func strongestAndWeakest() throws {
     // Three weeks from Thursday 2026-09-10: that first Thursday, every
     // Monday, and one Tuesday.
-    let rhythm = try #require(Fixture.rhythm(Fixture.habit(), [
-      Fixture.entry("2026-09-10"),
-      Fixture.entry("2026-09-14"), Fixture.entry("2026-09-15"),
-      Fixture.entry("2026-09-21"), Fixture.entry("2026-09-28"),
-    ]))
+    let rhythm = try #require(
+      Fixture.rhythm(
+        Fixture.habit(),
+        [
+          Fixture.entry("2026-09-10"),
+          Fixture.entry("2026-09-14"), Fixture.entry("2026-09-15"),
+          Fixture.entry("2026-09-21"), Fixture.entry("2026-09-28"),
+        ]))
     #expect(rhythm.windowDays == 21)
     #expect(rhythm.days[0].share == 1)
     #expect(rhythm.days[0].occurrences == 3)
@@ -164,12 +177,13 @@ struct HabitWeekdayRhythmTests {
   func exactTie() throws {
     // Mondays 3 of 3 and Wednesdays 2 of 2 (today not yet done) tie at the
     // top; Fridays 1 of 2.
-    let rhythm = try #require(Fixture.rhythm(
-      Fixture.habit(frequencyType: "weekly", weekdays: [0, 2, 4]),
-      [
-        Fixture.entry("2026-09-14"), Fixture.entry("2026-09-16"), Fixture.entry("2026-09-18"),
-        Fixture.entry("2026-09-21"), Fixture.entry("2026-09-23"), Fixture.entry("2026-09-28"),
-      ]))
+    let rhythm = try #require(
+      Fixture.rhythm(
+        Fixture.habit(frequencyType: "weekly", weekdays: [0, 2, 4]),
+        [
+          Fixture.entry("2026-09-14"), Fixture.entry("2026-09-16"), Fixture.entry("2026-09-18"),
+          Fixture.entry("2026-09-21"), Fixture.entry("2026-09-23"), Fixture.entry("2026-09-28"),
+        ]))
     #expect(rhythm.strongestDays == [0, 2])
     #expect(rhythm.weakestDays == [4])
   }
@@ -189,12 +203,13 @@ struct HabitWeekdayRhythmTests {
 
   @Test("A habit on chosen weekdays compares only those days")
   func chosenWeekdays() throws {
-    let rhythm = try #require(Fixture.rhythm(
-      Fixture.habit(frequencyType: "weekly", weekdays: [0, 2, 4]),
-      [
-        Fixture.entry("2026-09-14"), Fixture.entry("2026-09-16"),
-        Fixture.entry("2026-09-21"), Fixture.entry("2026-09-28"),
-      ]))
+    let rhythm = try #require(
+      Fixture.rhythm(
+        Fixture.habit(frequencyType: "weekly", weekdays: [0, 2, 4]),
+        [
+          Fixture.entry("2026-09-14"), Fixture.entry("2026-09-16"),
+          Fixture.entry("2026-09-21"), Fixture.entry("2026-09-28"),
+        ]))
     #expect(rhythm.days.map { $0.share == nil } == [false, true, false, true, false, true, true])
     #expect(rhythm.days[1].occurrences == 0)
     #expect(rhythm.days[0].share == 1)
@@ -217,8 +232,9 @@ struct HabitWeekdayRhythmTests {
 
   @Test("Under two weeks of history names no strongest or weakest day")
   func shortWindowNamesNoExtremes() throws {
-    let rhythm = try #require(Fixture.rhythm(
-      Fixture.habit(), [Fixture.entry("2026-09-21"), Fixture.entry("2026-09-28")]))
+    let rhythm = try #require(
+      Fixture.rhythm(
+        Fixture.habit(), [Fixture.entry("2026-09-21"), Fixture.entry("2026-09-28")]))
     #expect(rhythm.windowDays == 10)
     #expect(!rhythm.hasEnoughHistory)
     #expect(rhythm.strongestDays.isEmpty)
@@ -232,11 +248,13 @@ struct HabitGoalChoicesTests {
   func unitFollowsTheMilestoneMetric() {
     #expect(HabitGoalChoices.unit(for: Fixture.habit()) == .days)
     #expect(HabitGoalChoices.unit(for: Fixture.habit(frequencyType: "weekly", weekdays: [0, 2])) == .weeks)
-    #expect(HabitGoalChoices.unit(for: Fixture.habit(frequencyType: "times_per_week", perPeriodTarget: 3)) == .completions)
+    #expect(
+      HabitGoalChoices.unit(for: Fixture.habit(frequencyType: "times_per_week", perPeriodTarget: 3)) == .completions)
     #expect(HabitGoalChoices.unit(for: Fixture.habit(frequencyType: "monthly", dayOfMonth: 1)) == .completions)
     // The stored milestone's metric wins over the cadence's.
-    let counted = Fixture.habit(milestone: HabitMilestoneInfo(
-      metric: "count", value: 3, currentMilestone: nil, nextMilestone: 10, progressToNext: 0.3))
+    let counted = Fixture.habit(
+      milestone: HabitMilestoneInfo(
+        metric: "count", value: 3, currentMilestone: nil, nextMilestone: 10, progressToNext: 0.3))
     #expect(HabitGoalChoices.unit(for: counted) == .completions)
   }
 
@@ -367,8 +385,11 @@ struct HabitInspectorCopyTests {
   func repeatSummary() {
     #expect(HabitDisplayText.repeatSummary(Fixture.habit()) == "Daily")
     #expect(HabitDisplayText.repeatSummary(Fixture.habit(targetCount: 6)) == "6 times a day")
-    #expect(HabitDisplayText.repeatSummary(Fixture.habit(frequencyType: "times_per_week", perPeriodTarget: 3)) == "3 times a week")
-    #expect(HabitDisplayText.repeatSummary(Fixture.habit(frequencyType: "monthly", dayOfMonth: 15)) == "Monthly on day 15")
+    #expect(
+      HabitDisplayText.repeatSummary(Fixture.habit(frequencyType: "times_per_week", perPeriodTarget: 3))
+        == "3 times a week")
+    #expect(
+      HabitDisplayText.repeatSummary(Fixture.habit(frequencyType: "monthly", dayOfMonth: 15)) == "Monthly on day 15")
     let monWedFri = LorvexRecurrenceWeekdays.summary(["MO", "WE", "FR"])
     #expect(HabitDisplayText.repeatSummary(Fixture.habit(frequencyType: "weekly", weekdays: [4, 0, 2])) == monWedFri)
     #expect(
@@ -387,7 +408,8 @@ struct HabitInspectorCopyTests {
     #expect(HabitDisplayText.periodDoneLabel(.week) == "Done this week")
   }
 
-  @Test("The Reminder row lists up to three enabled times in order, a count and span beyond that, and Off when all are off")
+  @Test(
+    "The Reminder row lists up to three enabled times in order, a count and span beyond that, and Off when all are off")
   func reminderValue() {
     let display = HabitReminderTime.display
     #expect(HabitDetailFieldCopy.reminderValue([]) == nil)

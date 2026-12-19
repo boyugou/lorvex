@@ -28,7 +28,10 @@ struct EventKitCalendarFilterPicker: View {
       lorvexAnimated(LorvexDesign.Motion.quick) { expanded.toggle() }
     } label: {
       HStack(spacing: LorvexDesign.Spacing.s) {
-        Text(String(localized: "settings.calendar.filter.title", defaultValue: "Calendars to Mirror", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          String(
+            localized: "settings.calendar.filter.title", defaultValue: "Calendars to Mirror", table: "Localizable",
+            bundle: LorvexL10n.bundle))
         Spacer(minLength: 0)
         LorvexDisclosureChevron(isExpanded: expanded)
           .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
@@ -65,9 +68,21 @@ struct EventKitCalendarFilterPicker: View {
     .onDisappear { flushPendingFilterRefresh() }
 
     if expanded {
-      Picker(String(localized: "settings.calendar.filter.mirror", defaultValue: "Mirror", table: "Localizable", bundle: LorvexL10n.bundle), selection: filterModeBinding) {
-        Text(LocalizedStringResource("settings.calendar.filter.all_except_muted", defaultValue: "All Except Muted", table: "Localizable", bundle: LorvexL10n.bundle)).tag(EventKitCalendarFilterMode.allExcept)
-        Text(LocalizedStringResource("settings.calendar.filter.only_selected", defaultValue: "Only Selected", table: "Localizable", bundle: LorvexL10n.bundle)).tag(EventKitCalendarFilterMode.onlySelected)
+      Picker(
+        String(
+          localized: "settings.calendar.filter.mirror", defaultValue: "Mirror", table: "Localizable",
+          bundle: LorvexL10n.bundle), selection: filterModeBinding
+      ) {
+        Text(
+          LocalizedStringResource(
+            "settings.calendar.filter.all_except_muted", defaultValue: "All Except Muted", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        ).tag(EventKitCalendarFilterMode.allExcept)
+        Text(
+          LocalizedStringResource(
+            "settings.calendar.filter.only_selected", defaultValue: "Only Selected", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        ).tag(EventKitCalendarFilterMode.onlySelected)
       }
       .pickerStyle(.segmented)
       // Disabled until the first load finishes: switching to "Only Selected"
@@ -93,9 +108,13 @@ struct EventKitCalendarFilterPicker: View {
       ProgressView()
         .controlSize(.small)
     } else if calendars.isEmpty {
-      Text(LocalizedStringResource("settings.calendar.filter.empty", defaultValue: "No readable calendars found.", table: "Localizable", bundle: LorvexL10n.bundle))
-        .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(.secondary)
+      Text(
+        LocalizedStringResource(
+          "settings.calendar.filter.empty", defaultValue: "No readable calendars found.", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
+      .font(LorvexDesign.Typography.tertiaryText)
+      .foregroundStyle(.secondary)
     } else {
       ForEach(calendars) { calendar in
         Toggle(isOn: mirrorBinding(for: calendar.id)) {
@@ -108,7 +127,9 @@ struct EventKitCalendarFilterPicker: View {
             }
           }
         }
-        .accessibilityLabel(Text(verbatim: [calendar.title, calendar.sourceTitle].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(
+          Text(verbatim: [calendar.title, calendar.sourceTitle].compactMap { $0 }.joined(separator: ", "))
+        )
         .accessibilityIdentifier("settings.eventkit.calendar.\(calendar.id)")
       }
     }

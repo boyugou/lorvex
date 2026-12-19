@@ -13,7 +13,9 @@ struct MobileReviewDayCalendar: View {
   var body: some View {
     DisclosureGroup(isExpanded: $isExpanded) {
       ForEach(events) { event in
-        Button { openEvent(event) } label: {
+        Button {
+          openEvent(event)
+        } label: {
           MobileCalendarAgendaRow(event: event, dayKey: date)
             .frame(minHeight: 44)
             .contentShape(Rectangle())

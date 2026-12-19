@@ -50,7 +50,8 @@ public struct TodayWorkCue: Equatable, Sendable {
   /// advanced the checklist, changed its instructions, or handed off the task.
   public func allowsStepChange(_ step: TaskChecklistItem, in task: LorvexTask) -> Bool {
     guard action == .resume, taskID == step.taskID, task.id == taskID,
-      task.status == .inProgress, task.checklistItems.contains(step) else { return false }
+      task.status == .inProgress, task.checklistItems.contains(step)
+    else { return false }
     return step.completedAt != nil || Self.nextStep(in: task) == step
   }
 
@@ -68,7 +69,8 @@ public struct TodayWorkCue: Equatable, Sendable {
     events: [CalendarTimelineEvent], day: String, nowMinutes: Int?, now: Date? = nil
   ) -> Self? {
     let candidate = page.personalLead(nowMinutes: nowMinutes)
-    return resolve(lead: candidate, blocked: blocked, events: events, day: day,
+    return resolve(
+      lead: candidate, blocked: blocked, events: events, day: day,
       nowMinutes: nowMinutes, now: now, schedule: page.items)
   }
 
@@ -84,7 +86,8 @@ public struct TodayWorkCue: Equatable, Sendable {
     schedule: [LorvexCalmToday.Item] = []
   ) -> Self? {
     guard let lead, let nowMinutes, lead.task.status.isActionable,
-      lead.task.delegation?.state != .assistant else { return nil }
+      lead.task.delegation?.state != .assistant
+    else { return nil }
     let clock = CalendarAgendaClock(day: day, events: events)
     // Known instants distinguish the two readings of an autumn clock. A
     // caller supplying only a civil clock uses its first reading.
@@ -112,7 +115,8 @@ public struct TodayWorkCue: Equatable, Sendable {
       guard end > current, end > start else { continue }
       if start <= current { occupied = true }
       if let block, max(current, block.lowerBound, start) < min(block.upperBound, end),
-        conflict.map({ start < $0.start }) ?? true {
+        conflict.map({ start < $0.start }) ?? true
+      {
         conflict = (start, event.title)
       }
     }
@@ -129,7 +133,8 @@ public struct TodayWorkCue: Equatable, Sendable {
     for item in schedule {
       guard item.id != lead.id, let time = item.time, !time.isEmpty,
         item.task.status.isActionable, item.task.delegation?.state != .assistant,
-        !blocked.contains(item.id) else { continue }
+        !blocked.contains(item.id)
+      else { continue }
       let start = clock.position(minute: time.lowerBound)
       guard start > current, start < (taskBlock?.start ?? next?.start ?? .infinity) else { continue }
       let end = clock.position(minute: time.upperBound)
@@ -138,11 +143,13 @@ public struct TodayWorkCue: Equatable, Sendable {
     }
     let upcoming: Upcoming?
     if let taskBlock, taskBlock.end <= (next?.start ?? .infinity) {
-      upcoming = Upcoming(destination: .task(taskBlock.item.id), title: taskBlock.item.task.title,
+      upcoming = Upcoming(
+        destination: .task(taskBlock.item.id), title: taskBlock.item.task.title,
         minutesAway: Int(ceil(taskBlock.start - current)))
     } else {
       upcoming = next.map {
-        Upcoming(destination: .event($0.event.id), title: $0.event.title,
+        Upcoming(
+          destination: .event($0.event.id), title: $0.event.title,
           minutesAway: Int(ceil($0.start - current)))
       }
     }

@@ -21,10 +21,11 @@ extension LorvexWatchStore {
     do {
       if try await delivery.undoCompletion(id: id) {
         let status = deliveryStatus
-        updateDeliveryStatus(LorvexWatchDeliveryStatus(
-          pendingCommands: status.pendingCommands.filter { $0.id != id },
-          appliedCommands: status.appliedCommands,
-          rejectedCommands: status.rejectedCommands, journalUnavailable: status.journalUnavailable))
+        updateDeliveryStatus(
+          LorvexWatchDeliveryStatus(
+            pendingCommands: status.pendingCommands.filter { $0.id != id },
+            appliedCommands: status.appliedCommands,
+            rejectedCommands: status.rejectedCommands, journalUnavailable: status.journalUnavailable))
         await refresh()
       }
     } catch {
@@ -137,11 +138,13 @@ extension LorvexWatchStore {
     case .snapshot, .snapshotUnavailable:
       guard !isLoading else { return }
       guard let forwarder = mutationForwarder else {
-        failAction(LorvexCoreError.unsupportedOperation(
-          String(
-            localized: "watch.error.capture_forwarder_required", defaultValue: "Open Lorvex on iPhone to capture new tasks.",
-            table: "Localizable", bundle: WatchL10n.bundle)
-        ))
+        failAction(
+          LorvexCoreError.unsupportedOperation(
+            String(
+              localized: "watch.error.capture_forwarder_required",
+              defaultValue: "Open Lorvex on iPhone to capture new tasks.",
+              table: "Localizable", bundle: WatchL10n.bundle)
+          ))
         return
       }
       // The production forwarder returns only after the command is durably
@@ -193,11 +196,12 @@ extension LorvexWatchStore {
       }
     case .snapshot, .snapshotUnavailable:
       guard let forwarder = mutationForwarder else {
-        failAction(LorvexCoreError.unsupportedOperation(
-          String(
-            localized: "watch.error.forwarder_required", defaultValue: "Open Lorvex on iPhone to apply this action.",
-            table: "Localizable", bundle: WatchL10n.bundle)
-        ))
+        failAction(
+          LorvexCoreError.unsupportedOperation(
+            String(
+              localized: "watch.error.forwarder_required", defaultValue: "Open Lorvex on iPhone to apply this action.",
+              table: "Localizable", bundle: WatchL10n.bundle)
+          ))
         return
       }
       isLoading = true

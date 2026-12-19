@@ -106,8 +106,7 @@ func accessoryFamilyBodiesConstructForEmptyAndContentModels() {
   ] {
     _ = AccessoryRectangularWidgetView(model: model).body
   }
-  for model in [emptyAccessoryModel(.accessoryCircular), contentAccessoryModel(.accessoryCircular)]
-  {
+  for model in [emptyAccessoryModel(.accessoryCircular), contentAccessoryModel(.accessoryCircular)] {
     _ = AccessoryCircularWidgetView(model: model).body
   }
 }

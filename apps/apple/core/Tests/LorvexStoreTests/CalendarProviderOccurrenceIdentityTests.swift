@@ -15,7 +15,8 @@ func providerRecurrenceOccurrencesHaveUniqueRenderIDsAndOneLinkAddress() throws 
     eventType: "event", personName: nil, timezone: "UTC",
     providerKind: "eventkit", providerScope: "device", isRecurring: true,
     recurrenceRule: #"{"FREQ":"DAILY"}"#, sourceTimeKind: "tzid",
-    sourceTzid: "UTC", url: nil, attendeesJson: nil).get()
+    sourceTzid: "UTC", url: nil, attendeesJson: nil
+  ).get()
   let raw = CalendarTimeline.RawCalendarRow(
     item: item, recurrence: #"{"FREQ":"DAILY"}"#, recurrenceExceptions: nil)
   let from = try CalendarRecurrence.parseYmd("2026-09-01")
@@ -25,9 +26,10 @@ func providerRecurrenceOccurrencesHaveUniqueRenderIDsAndOneLinkAddress() throws 
 
   #expect(expanded.count == 2)
   #expect(Set(expanded.map(\.id)).count == 2)
-  #expect(expanded.map(\.eventId) == [
-    "eventkit:device:series-key", "eventkit:device:series-key",
-  ])
+  #expect(
+    expanded.map(\.eventId) == [
+      "eventkit:device:series-key", "eventkit:device:series-key",
+    ])
   #expect(expanded[0].id.contains(":occurrence:2026-09-01"))
   #expect(expanded[1].id.contains(":occurrence:2026-09-02"))
 }

@@ -259,8 +259,9 @@ struct WidgetTaskRowView: View {
       if row.delegation == .withAssistant {
         WidgetDelegationGlyph(marker: .withAssistant)
           .font(WidgetType.row)
-          .frame(width: leadRingDiameter ?? (height - LorvexDesign.Spacing.s), height: height,
-                 alignment: leadRingDiameter == nil ? .leading : .center)
+          .frame(
+            width: leadRingDiameter ?? (height - LorvexDesign.Spacing.s), height: height,
+            alignment: leadRingDiameter == nil ? .leading : .center)
       }
       Text(row.title)
         .font(WidgetType.row)

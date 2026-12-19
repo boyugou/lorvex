@@ -27,7 +27,9 @@ func zzReviewDraftProbe() async throws {
     store.dailyReviewBlockersDraft = "Waiting on legal "
     store.dailyReviewLearningsDraft = "Ask earlier "
     await store.saveDailyReviewDraft()
-    print("TRAILING summary=\(store.dailyReviewSummaryDraft.debugDescription) wins=\(store.dailyReviewWinsDraft.debugDescription) blockers=\(store.dailyReviewBlockersDraft.debugDescription) learnings=\(store.dailyReviewLearningsDraft.debugDescription)")
+    print(
+      "TRAILING summary=\(store.dailyReviewSummaryDraft.debugDescription) wins=\(store.dailyReviewWinsDraft.debugDescription) blockers=\(store.dailyReviewBlockersDraft.debugDescription) learnings=\(store.dailyReviewLearningsDraft.debugDescription)"
+    )
     print("TRAILING clean=\(store.dailyReviewDraftMatchesLoaded)")
   }
 
@@ -39,7 +41,9 @@ func zzReviewDraftProbe() async throws {
     await Task.yield()
     store.dailyReviewSummaryDraft = "First and more"
     await save.value
-    print("INFLIGHT draft=\(store.dailyReviewSummaryDraft.debugDescription) loaded=\(store.dailyReview?.summary.debugDescription ?? "nil") clean=\(store.dailyReviewDraftMatchesLoaded)")
+    print(
+      "INFLIGHT draft=\(store.dailyReviewSummaryDraft.debugDescription) loaded=\(store.dailyReview?.summary.debugDescription ?? "nil") clean=\(store.dailyReviewDraftMatchesLoaded)"
+    )
   }
 
   // 3. Task detail: what the inspector shows after an autosave of text that ends in whitespace.
@@ -55,7 +59,9 @@ func zzReviewDraftProbe() async throws {
     store.taskDetailNotes = "First line\n"
     await store.saveSelectedTaskDraft()
     let stored = try await core.loadTask(id: task.id)
-    print("TASKTRAIL title=\(store.taskDetailTitle.debugDescription) notes=\(store.taskDetailNotes.debugDescription) storedTitle=\(stored.title.debugDescription) storedNotes=\(stored.notes.debugDescription)")
+    print(
+      "TASKTRAIL title=\(store.taskDetailTitle.debugDescription) notes=\(store.taskDetailNotes.debugDescription) storedTitle=\(stored.title.debugDescription) storedNotes=\(stored.notes.debugDescription)"
+    )
   }
 
   // 4. A blank or whitespace-only summary on a day with no entry.
@@ -65,6 +71,8 @@ func zzReviewDraftProbe() async throws {
     print("BLANK matches=\(store.dailyReviewDraftMatchesLoaded)")
     await store.saveDailyReviewDraft()
     let stored = try await core.loadDailyReview(date: store.dailyReviewEditorDate)
-    print("BLANK stored=\(stored.map { "summary=\($0.summary.debugDescription)" } ?? "nil") error=\(store.errorMessage ?? "none") matches=\(store.dailyReviewDraftMatchesLoaded)")
+    print(
+      "BLANK stored=\(stored.map { "summary=\($0.summary.debugDescription)" } ?? "nil") error=\(store.errorMessage ?? "none") matches=\(store.dailyReviewDraftMatchesLoaded)"
+    )
   }
 }

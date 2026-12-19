@@ -10,7 +10,9 @@ struct DailyReviewJournalTests {
   private func note(in view: NSView, prompt: String = ReviewCalmCopy.notePrompt) -> NSTextView? {
     if let editor = view as? NSTextView,
       editor.accessibilityPlaceholderValue() == prompt
-    { return editor }
+    {
+      return editor
+    }
     for child in view.subviews {
       if let editor = note(in: child, prompt: prompt) { return editor }
     }
@@ -22,7 +24,8 @@ struct DailyReviewJournalTests {
     let store = AppStore(core: try makeInMemoryCore(), widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
     await store.refresh()
     let host = NSHostingView(rootView: DailyReviewForm(store: store, date: store.selectedReviewDate))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: CGFloat(width), height: 636),
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: CGFloat(width), height: 636),
       styleMask: [.borderless], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -53,7 +56,8 @@ struct DailyReviewJournalTests {
     checkPosition()
   }
 
-  @Test("A prompt opens ready to type and folding it preserves the entry",
+  @Test(
+    "A prompt opens ready to type and folding it preserves the entry",
     .enabled(if: ProcessInfo.processInfo.environment["LORVEX_JOURNAL_CLICKS"] == "1"),
     arguments: [380, 760])
   func optionalPromptPress(height: Int) async throws {
@@ -61,9 +65,11 @@ struct DailyReviewJournalTests {
     let store = AppStore(core: core, widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
     await store.refresh()
     let day = store.selectedReviewDate
-    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day)
-      .environment(\.layoutDirection, .leftToRight))
-    let panel = NSPanel(contentRect: NSRect(x: -20000, y: -20000, width: 970, height: CGFloat(height)),
+    let host = NSHostingView(
+      rootView: DailyReviewForm(store: store, date: day)
+        .environment(\.layoutDirection, .leftToRight))
+    let panel = NSPanel(
+      contentRect: NSRect(x: -20000, y: -20000, width: 970, height: CGFloat(height)),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     panel.contentView = host
     defer { panel.orderOut(nil); panel.contentView = nil }
@@ -78,9 +84,11 @@ struct DailyReviewJournalTests {
       let area = summary.convert(summary.bounds, to: host)
       let point = host.convert(NSPoint(x: area.minX + 15, y: area.maxY + 43), to: nil)
       for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-        let event = try #require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
-          timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
-          eventNumber: 1, clickCount: 1, pressure: 1))
+        let event = try #require(
+          NSEvent.mouseEvent(
+            with: type, location: point, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+            eventNumber: 1, clickCount: 1, pressure: 1))
         panel.sendEvent(event)
       }
       try await Task.sleep(for: .milliseconds(160))
@@ -160,12 +168,14 @@ struct DailyReviewJournalTests {
     await gate.waitUntilHeld()
     core.upsertDailyReviewGate = nil
     store.dailyReviewBlockersDraft = ""
-    _ = try await core.preview.importDailyReview(date: day, summary: "", mood: nil,
+    _ = try await core.preview.importDailyReview(
+      date: day, summary: "", mood: nil,
       energyLevel: nil, wins: "Sent the draft", blockers: "Waiting", learnings: nil)
     await store.refresh()
     #expect(store.dailyReviewBlockersDraft.isEmpty)
     #expect(store.dailyReviewWinsDraft == "Sent the draft")
-    _ = try await core.preview.importDailyReview(date: day, summary: "", mood: nil,
+    _ = try await core.preview.importDailyReview(
+      date: day, summary: "", mood: nil,
       energyLevel: nil, wins: "Got feedback", blockers: "Waiting", learnings: nil)
     await store.refresh()
     #expect(store.dailyReviewBlockersDraft.isEmpty)
@@ -186,7 +196,8 @@ struct DailyReviewJournalTests {
     let day = store.selectedReviewDate
     store.dailyReviewBlockersDraft = "First draft"
     let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 780),
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 780),
       styleMask: [.borderless], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -256,14 +267,17 @@ struct DailyReviewJournalTests {
     let store = AppStore(core: core)
     await store.refresh()
     let day = store.logicalTodayDateString
-    for (mode, days, english, chinese) in [(ReviewMode.daily, -1, "Yesterday", "昨天"), (.weekly, -7, "Last week", "上周")] {
+    for (mode, days, english, chinese) in [(ReviewMode.daily, -1, "Yesterday", "昨天"), (.weekly, -7, "Last week", "上周")]
+    {
       let history = try #require(ReviewsNavigationState(store: store, mode: mode).history)
       #expect(LorvexDateFormatters.ymdUTC.string(from: history.through) == day)
       let previous = try #require(history.previousDate)
-      #expect(LorvexDateFormatters.ymdUTC.string(from: previous) == LorvexDateFormatters.ymdUTCAddingDays(day, days: days))
+      #expect(
+        LorvexDateFormatters.ymdUTC.string(from: previous) == LorvexDateFormatters.ymdUTCAddingDays(day, days: days))
       let firstOfMonth = try #require(LorvexDateFormatters.ymdUTC.date(from: "2028-03-01"))
-      #expect(history.weekStart(endingOn: firstOfMonth).map { LorvexDateFormatters.ymdUTC.string(from: $0) }
-        == (mode == .weekly ? "2028-02-24" : nil))
+      #expect(
+        history.weekStart(endingOn: firstOfMonth).map { LorvexDateFormatters.ymdUTC.string(from: $0) }
+          == (mode == .weekly ? "2028-02-24" : nil))
       #expect(history.previousLabel(locale: Locale(identifier: "en_US")) == english)
       #expect(history.previousLabel(locale: Locale(identifier: "zh_CN")) == chinese)
     }
@@ -280,10 +294,12 @@ struct DailyReviewJournalTests {
       ("2024-02-27", 1, nil), ("2024-02-28", nil, "Ask earlier"), ("2024-02-29", 2, nil),
       ("2024-03-01", nil, "Clear this"), ("2024-03-07", 5, nil), ("2024-03-08", 4, nil),
     ] as [(String, Int?, String?)] {
-      _ = try await core.importDailyReview(date: day, summary: "", mood: mood, energyLevel: nil,
+      _ = try await core.importDailyReview(
+        date: day, summary: "", mood: mood, energyLevel: nil,
         wins: nil, blockers: nil, learnings: learning)
     }
-    _ = try await core.importDailyReview(date: "2024-03-01", summary: "", mood: nil, energyLevel: nil,
+    _ = try await core.importDailyReview(
+      date: "2024-03-01", summary: "", mood: nil, energyLevel: nil,
       wins: nil, blockers: nil, learnings: nil)
     for mode in [ReviewMode.daily, .weekly] {
       let history = ReviewDateHistory(through: through, mode: mode)
@@ -299,13 +315,15 @@ struct DailyReviewJournalTests {
     let store = AppStore(core: core)
     await store.refresh()
     let date = try #require(LorvexDateFormatters.ymdUTCAddingDays(store.logicalTodayDateString, days: -1))
-    _ = try await core.importDailyReview(date: date, summary: "Book club notes", mood: nil,
+    _ = try await core.importDailyReview(
+      date: date, summary: "Book club notes", mood: nil,
       energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
     store.selection = .reviews
     store.mainReviewMode = .weekly
     store.searchText = "reading"
     let host = NSHostingView(rootView: WorkspaceView(store: store))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1060, height: 570),
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 1060, height: 570),
       styleMask: [.borderless], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -344,7 +362,8 @@ struct DailyReviewJournalTests {
     await store.refresh()
     let today = store.logicalTodayDateString
     let date = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -1))
-    _ = try await core.preview.importDailyReview(date: date, summary: "Journal ready", mood: nil,
+    _ = try await core.preview.importDailyReview(
+      date: date, summary: "Journal ready", mood: nil,
       energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
     store.selection = .reviews
     store.mainReviewMode = .weekly
@@ -364,7 +383,8 @@ struct DailyReviewJournalTests {
     #expect(store.dailyReviewSummaryDraft == "Edited while loading")
   }
 
-  @Test("A quiet day keeps the writer in its column and shows a saved rating when it arrives",
+  @Test(
+    "A quiet day keeps the writer in its column and shows a saved rating when it arrives",
     arguments: [820, 1100])
   func emptyDayAndLateRating(width: Int) async throws {
     let core = try makeInMemoryCore()
@@ -372,7 +392,8 @@ struct DailyReviewJournalTests {
     await store.refresh()
     let day = store.selectedReviewDate
     let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: CGFloat(width), height: 700),
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: CGFloat(width), height: 700),
       styleMask: [.borderless], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -391,7 +412,8 @@ struct DailyReviewJournalTests {
       #expect(host.bounds.maxX - frame.maxX > 338)
     }
 
-    let rating = try await core.importDailyReview(date: day, summary: "", mood: 4,
+    let rating = try await core.importDailyReview(
+      date: day, summary: "", mood: 4,
       energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
     store.adoptLoadedDailyReview(rating, readFor: day)
     host.layoutSubtreeIfNeeded()
@@ -414,14 +436,17 @@ struct DailyReviewJournalTests {
     await store.refresh()
     let day = store.selectedReviewDate
     let original = "复盘 📚"
-    let saved = try await core.importDailyReview(date: day, summary: hasSummary ? original : "",
+    let saved = try await core.importDailyReview(
+      date: day, summary: hasSummary ? original : "",
       mood: nil, energyLevel: nil, wins: nil, blockers: hasSummary ? nil : original, learnings: nil)
     store.adoptLoadedDailyReview(saved, readFor: day)
     // Edit is the only button on a saved day with no tasks, events or habits.
     var actions: [() -> Void] = []
-    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day)
-      .buttonStyle(CaptureButtonAction { actions.append($0) }))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 780),
+    let host = NSHostingView(
+      rootView: DailyReviewForm(store: store, date: day)
+        .buttonStyle(CaptureButtonAction { actions.append($0) }))
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 780),
       styleMask: [.titled], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -450,9 +475,12 @@ struct DailyReviewJournalTests {
     await store.refresh()
     let day = store.selectedReviewDate
     var hasFocus = false
-    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: day,
-      onEditorFocusChange: { hasFocus = $0 }))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 700),
+    let host = NSHostingView(
+      rootView: DailyReviewForm(
+        store: store, date: day,
+        onEditorFocusChange: { hasFocus = $0 }))
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 900, height: 700),
       styleMask: [.titled], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -462,7 +490,8 @@ struct DailyReviewJournalTests {
     for _ in 0..<20 where !hasFocus { try await Task.sleep(for: .milliseconds(10)) }
     #expect(hasFocus, "The toolbar must leave Command-arrow keys with the text view.")
 
-    let rating = try await core.importDailyReview(date: day, summary: "", mood: 4,
+    let rating = try await core.importDailyReview(
+      date: day, summary: "", mood: 4,
       energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
     store.adoptLoadedDailyReview(rating, readFor: day)
     host.layoutSubtreeIfNeeded()
@@ -478,7 +507,8 @@ struct DailyReviewJournalTests {
   func reflectionOnFirstScreen() async throws {
     let core = try makeInMemoryCore()
     for index in 1...9 {
-      _ = try await core.createHabit(name: "Habit \(index)", cue: nil, icon: nil, color: nil,
+      _ = try await core.createHabit(
+        name: "Habit \(index)", cue: nil, icon: nil, color: nil,
         targetCount: 1, cadence: .daily, milestoneTarget: nil)
     }
     let suite = "DailyReviewJournal.\(UUID().uuidString)"
@@ -488,7 +518,8 @@ struct DailyReviewJournalTests {
     await store.refresh()
     let day = store.selectedReviewDate
     let host = NSHostingView(rootView: ReviewsWorkspaceView(store: store, mode: .constant(.daily)))
-    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1060, height: 570),
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 1060, height: 570),
       styleMask: [.borderless, .resizable], backing: .buffered, defer: false)
     window.contentView = host
     defer { window.contentView = nil }
@@ -537,7 +568,8 @@ struct DailyReviewJournalTests {
 
 @Test("A dated entry can consist of a single field or a rating")
 func journalContentIncludesSparseEntries() {
-  let blank = DailyReviewEntry(date: "2026-09-19", summary: " \n", mood: nil, energyLevel: nil,
+  let blank = DailyReviewEntry(
+    date: "2026-09-19", summary: " \n", mood: nil, energyLevel: nil,
     wins: nil, blockers: "  ", learnings: nil, timezone: nil, updatedAt: nil,
     linkedTaskIDs: [], linkedListIDs: [])
   #expect(!blank.hasJournalContent)

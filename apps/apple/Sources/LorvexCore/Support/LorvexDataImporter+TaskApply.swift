@@ -456,8 +456,7 @@ extension LorvexDataImporter {
       }
       for item in checklist {
         let updated = try await core.addTaskChecklistItem(taskID: task.id, text: item.text)
-        if item.completed, let added = updated.checklistItems.max(by: { $0.position < $1.position })
-        {
+        if item.completed, let added = updated.checklistItems.max(by: { $0.position < $1.position }) {
           _ = try await core.toggleTaskChecklistItem(itemID: added.id, completed: true)
         }
       }

@@ -16,12 +16,14 @@
       if weekly {
         let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
         _ = try await source.proposeTaskForMcp(
-          draft: .init(title: "Prepare studio notes", dueDate: day, plannedDate: day, plannedTime: 840..<865,
-                       recurrence: .init(freq: .weekly, byDay: ["WE"])),
+          draft: .init(
+            title: "Prepare studio notes", dueDate: day, plannedDate: day, plannedTime: 840..<865,
+            recurrence: .init(freq: .weekly, byDay: ["WE"])),
           checklist: ["Choose photographs", "Check dates"], reminders: ["2038-01-06T13:45:00Z"],
           reason: "Weekly studio meeting", reference: "paired-studio")
       } else {
-        _ = try await source.proposeTaskForMcp(draft: .init(title: "Collect the print samples"),
+        _ = try await source.proposeTaskForMcp(
+          draft: .init(title: "Collect the print samples"),
           reason: "The studio confirmed the proofs are ready.", reference: "paired-prints")
       }
       guard let publication = try publisher.publications().first,
@@ -39,7 +41,8 @@
           throw ProposalCommitError.incomplete
         }
         guard try await source.loadSearchIndexTasks().count == 1,
-          try source.pendingOutbound().isEmpty else { throw ProposalCommitError.incomplete }
+          try source.pendingOutbound().isEmpty
+        else { throw ProposalCommitError.incomplete }
         print("Source imported exactly one accepted task.")
       case .dismissed:
         guard !weekly, try await source.loadSearchIndexTasks().isEmpty else { throw ProposalCommitError.incomplete }

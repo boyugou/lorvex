@@ -68,7 +68,8 @@ struct MobileCalendarEventTimingRows: View {
     }
     if !timing.allDay {
       let stacked = typeSize.isAccessibilitySize
-      let layout = stacked
+      let layout =
+        stacked
         ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xs))
         : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
       layout {
@@ -108,8 +109,7 @@ struct MobileCalendarEventTimingRows: View {
             lorvexAnimated { timing = adjusted }
           } label: {
             let title = LorvexDurationFormat.hoursAndMinutes(minutes)
-            if length == minutes { Label(title, systemImage: "checkmark") }
-            else { Text(title) }
+            if length == minutes { Label(title, systemImage: "checkmark") } else { Text(title) }
           }
           .accessibilityIdentifier("\(idPrefix).minutes.\(minutes)")
         }

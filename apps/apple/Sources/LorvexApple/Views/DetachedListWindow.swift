@@ -51,7 +51,8 @@ private struct DetachedListWindowContent: View {
       } else {
         DetachedWindowLoadingView(
           systemImage: "tray",
-          title: String(localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+          title: String(
+            localized: "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
         )
       }
     }

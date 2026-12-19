@@ -48,7 +48,8 @@ public func taskAccessibilityLabel(
     facts.append(LorvexDurationFormat.minutes(minutes, style: .spoken))
   }
   if plan?.sharesDeadline != true || plan?.overdue == true,
-    let due = taskDueAccessibilityPhrase(task, timeZone: timeZone) {
+    let due = taskDueAccessibilityPhrase(task, timeZone: timeZone)
+  {
     facts.append(due)
   }
   if task.recurrence != nil {
@@ -111,7 +112,7 @@ public func memoryEntryAccessibilityLabel(_ entry: MemoryEntry) -> String {
 public func calendarEventAccessibilityLabel(_ event: CalendarTimelineEvent) -> String {
   let time =
     event.timedSpanLabel ?? event.offsetClockRangeLabel()
-      ?? event.startTime.map { lorvexClockRangeLabel(start: $0, end: event.endTime) }
+    ?? event.startTime.map { lorvexClockRangeLabel(start: $0, end: event.endTime) }
   let location = event.location.flatMap { $0.isEmpty ? nil : $0 }
   let combined = event.combinedEventCopies.isEmpty ? nil : CalendarDuplicateCopy.combined
   return [event.title, time, location, combined].compactMap { $0 }.joined(separator: ", ")

@@ -461,7 +461,9 @@ private struct Generator {
     case "keys": return .array((0..<pick([1, 2])).map { _ in .string(pick(pools.memoryKeys)) })
     case "checklist": return .array((0..<pick([0, 1, 2, 3])).map { _ in .string(sentence()) })
     case "reminders": return .array((0..<pick([0, 1, 2, 3])).map { _ in .string(timestamp()) })
-    case "byday": return .array((0..<pick([1, 2, 3])).map { _ in .string(pick(["MO", "TU", "WE", "TH", "FR", "SA", "SU", "1MO", "-1FR"])) })
+    case "byday":
+      return .array(
+        (0..<pick([1, 2, 3])).map { _ in .string(pick(["MO", "TU", "WE", "TH", "FR", "SA", "SU", "1MO", "-1FR"])) })
     case "weekdays": return .array((0..<pick([0, 1, 3, 7])).map { _ in .int(int(0...6)) })
     case "fields", "include": return .array((0..<pick([0, 1, 2, 3])).map { _ in .string(pick(fieldNames)) })
     default: break
@@ -511,7 +513,10 @@ private struct Generator {
       }
       result[name] = value(property, name: name, tool: tool, depth: depth)
     }
-    for (start, end) in [("start_time", "end_time"), ("planned_start_time", "planned_end_time"), ("working_hours_start", "working_hours_end")]
+    for (start, end) in [
+      ("start_time", "end_time"), ("planned_start_time", "planned_end_time"),
+      ("working_hours_start", "working_hours_end"),
+    ]
     where result[start]?.stringValue != nil && result[end]?.stringValue != nil && chance(85) {
       let from = int(0...(22 * 60))
       result[start] = .string(time(minutes: from))
@@ -569,7 +574,8 @@ private struct Generator {
           let raw = unfenced(text)
           switch key {
           case "id":
-            let rootTool = container == nil
+            let rootTool =
+              container == nil
               && (tool.hasPrefix("create_") || tool.hasPrefix("get_") || tool.hasPrefix("update_"))
             if let found = containerKind(container) ?? (rootTool ? toolKind(tool) : nil) {
               pools.add(found, raw)
@@ -600,7 +606,8 @@ private struct Generator {
           }
         }
         if key == "preferences", case .object(let preferences) = child {
-          for name in preferences.keys where name != "ai_changelog_retention_policy" && !pools.preferenceKeys.contains(name) {
+          for name in preferences.keys
+          where name != "ai_changelog_retention_policy" && !pools.preferenceKeys.contains(name) {
             pools.preferenceKeys.append(name)
           }
         }
@@ -707,7 +714,8 @@ struct ZZMCPToolFuzzProbe {
         {
           let inner = unfenced(text)
           if inner.contains("\u{27E6}") || inner.contains("\u{27E7}") {
-            findings.add("fence-forged-inside \(tool).\(key ?? "-")", "\(label) -> \(text.prefix(200).debugDescription)")
+            findings.add(
+              "fence-forged-inside \(tool).\(key ?? "-")", "\(label) -> \(text.prefix(200).debugDescription)")
           }
         } else {
           if hasSentinel {
@@ -805,17 +813,22 @@ struct ZZMCPToolFuzzProbe {
       case .normal:
         if failed {
           if changed {
-            findings.add("failed-call-mutated \(tool.name)", "\(label) -> \(text.prefix(100)) | \(describeStateChange(beforeState, afterState))")
+            findings.add(
+              "failed-call-mutated \(tool.name)",
+              "\(label) -> \(text.prefix(100)) | \(describeStateChange(beforeState, afterState))")
           }
           if !added.isEmpty {
             findings.add("changelog-on-failure \(tool.name)", "\(label) -> \(Array(added.values)) \(text.prefix(100))")
           }
         } else if isWrite {
           if changed && added.isEmpty {
-            findings.add("mutation-without-changelog \(tool.name)", "\(label) -> \(text.prefix(100)) | \(describeStateChange(beforeState, afterState))")
+            findings.add(
+              "mutation-without-changelog \(tool.name)",
+              "\(label) -> \(text.prefix(100)) | \(describeStateChange(beforeState, afterState))")
           }
           if !changed && !added.isEmpty {
-            findings.add("changelog-without-change \(tool.name)", "\(label) -> \(Array(added.values)) \(text.prefix(100))")
+            findings.add(
+              "changelog-without-change \(tool.name)", "\(label) -> \(Array(added.values)) \(text.prefix(100))")
           }
           if !added.isEmpty && !added.values.contains(tool.name) {
             findings.add("changelog-wrong-tool \(tool.name)", "\(label) -> \(Array(added.values))")
@@ -883,18 +896,31 @@ struct ZZMCPToolFuzzProbe {
         let result = await call(keyed.tool, keyed.arguments, .replay)
         if let result {
           if result.isError == true {
-            findings.add("replay-failed \(keyed.tool.name)", describe(keyed.tool.name, keyed.arguments) + " -> " + String(mcpTextContent(result).prefix(160)))
+            findings.add(
+              "replay-failed \(keyed.tool.name)",
+              describe(keyed.tool.name, keyed.arguments) + " -> " + String(mcpTextContent(result).prefix(160)))
           } else if mcpTextContent(result) != mcpTextContent(keyed.result) {
-            findings.add("replay-text-differs \(keyed.tool.name)", describe(keyed.tool.name, keyed.arguments) + " -> first=" + String(mcpTextContent(keyed.result).prefix(100)) + " replay=" + String(mcpTextContent(result).prefix(100)))
-          } else if canonicalJSON(result.structuredContent ?? .null) != canonicalJSON(keyed.result.structuredContent ?? .null) {
-            findings.add("replay-differs \(keyed.tool.name)", describe(keyed.tool.name, keyed.arguments) + " -> " + firstDifference(keyed.result.structuredContent, result.structuredContent))
+            findings.add(
+              "replay-text-differs \(keyed.tool.name)",
+              describe(keyed.tool.name, keyed.arguments) + " -> first="
+                + String(mcpTextContent(keyed.result).prefix(100)) + " replay="
+                + String(mcpTextContent(result).prefix(100)))
+          } else if canonicalJSON(result.structuredContent ?? .null)
+            != canonicalJSON(keyed.result.structuredContent ?? .null)
+          {
+            findings.add(
+              "replay-differs \(keyed.tool.name)",
+              describe(keyed.tool.name, keyed.arguments) + " -> "
+                + firstDifference(keyed.result.structuredContent, result.structuredContent))
           }
         }
         continue
       }
       generator.hostileRate = 0
       if roll < 7, let keyed = lastKeyed {
-        var changed = generator.object(keyed.tool.inputSchema.objectValue ?? [:], tool: keyed.tool.name, depth: 0).objectValue ?? [:]
+        var changed =
+          generator.object(keyed.tool.inputSchema.objectValue ?? [:], tool: keyed.tool.name, depth: 0).objectValue
+          ?? [:]
         changed["idempotency_key"] = keyed.arguments["idempotency_key"]
         if canonicalJSON(.object(changed)) == canonicalJSON(.object(keyed.arguments)) { continue }
         findings.conflicts += 1
@@ -902,7 +928,9 @@ struct ZZMCPToolFuzzProbe {
           let code = result.structuredContent?.objectValue?["code"]?.stringValue ?? "success"
           findings.noteConflict(code)
           if result.isError != true {
-            findings.add("conflict-executed \(keyed.tool.name)", describe(keyed.tool.name, changed) + " (first: " + describe(keyed.tool.name, keyed.arguments) + ")")
+            findings.add(
+              "conflict-executed \(keyed.tool.name)",
+              describe(keyed.tool.name, changed) + " (first: " + describe(keyed.tool.name, keyed.arguments) + ")")
           }
         }
         continue
@@ -945,7 +973,9 @@ struct ZZMCPToolFuzzProbe {
       report.append("FINDING \(kind): \(count)")
       for example in findings.examples[kind] ?? [] { report.append("    \(example.debugDescription.prefix(700))") }
     }
-    report.append("conflict outcomes: \(findings.conflictCodes.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
+    report.append(
+      "conflict outcomes: \(findings.conflictCodes.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))"
+    )
     report.append("slowest:")
     for (seconds, call) in findings.slowest.prefix(5) {
       report.append("    \(String(format: "%.3f", seconds)) s  \(call.debugDescription.prefix(160))")
@@ -960,7 +990,9 @@ struct ZZMCPToolFuzzProbe {
       let top = (findings.codes[name] ?? [:]).sorted { $0.value > $1.value }.prefix(3)
         .map { "\($0.key)=\($0.value)" }.joined(separator: " ")
       report.append("    \(name): ok=\(ok) rejected=\(rejected) \(top)")
-      if ok * 2 < ok + rejected { for message in findings.messages[name] ?? [] { report.append("        · \(message.debugDescription)") } }
+      if ok * 2 < ok + rejected {
+        for message in findings.messages[name] ?? [] { report.append("        · \(message.debugDescription)") }
+      }
     }
     try report.joined(separator: "\n").write(toFile: findingsPath, atomically: true, encoding: .utf8)
     print("MCPFUZZSUMMARY\n" + report.joined(separator: "\n"))
@@ -1158,7 +1190,8 @@ struct ZZMCPToolFuzzProbe {
     let body = mcpTextContent(task) + canonicalJSON(task.structuredContent ?? .null)
     let lost = outcomes.filter { $0.1 && !body.contains($0.0) }.map(\.0)
     let failed = outcomes.filter { !$0.1 }
-    print("MCPAPPENDS calls=\(outcomes.count) ok=\(outcomes.filter(\.1).count) failed=\(failed.count) lost=\(lost.count)")
+    print(
+      "MCPAPPENDS calls=\(outcomes.count) ok=\(outcomes.filter(\.1).count) failed=\(failed.count) lost=\(lost.count)")
     for item in failed.prefix(5) { print("MCPAPPENDS failed \(item.0): \(item.2)") }
     #expect(lost.isEmpty, "lost appends: \(lost.prefix(10))")
   }
@@ -1392,7 +1425,9 @@ struct ZZMCPToolFuzzProbe {
       func wholeSeries() -> String? {
         guard let baseTime = mine.first(where: { $0.state != "replacement" })?.startTime else { return nil }
         return difference(
-          replacing { var copy = $0; copy.title = fencedTitle; copy.startTime = baseTime; return copy },
+          replacing {
+            var copy = $0; copy.title = fencedTitle; copy.startTime = baseTime; return copy
+          },
           keys(after))
       }
       func replacing(_ transform: (Occurrence) -> Occurrence?) -> Set<String> {
@@ -1582,7 +1617,8 @@ struct ZZMCPToolFuzzProbe {
         }
       case 79..<89:
         let id = pick(known)
-        let chosen = Set((0..<Int.random(in: 0...3, using: &rng)).map { _ in "tg\(Int.random(in: 1...5, using: &rng))x" })
+        let chosen = Set(
+          (0..<Int.random(in: 0...3, using: &rng)).map { _ in "tg\(Int.random(in: 1...5, using: &rng))x" })
         tool = "update_task"
         arguments = ["id": .string(id), "tags": .array(chosen.sorted().map(Value.string))]
         apply = { _ in
@@ -1652,17 +1688,21 @@ struct ZZMCPToolFuzzProbe {
       for row in rows {
         guard let id = row["id"]?.stringValue, let model = tasks[id] else { continue }
         if row["status"]?.stringValue != model.status {
-          findings.add("status-mismatch \(tool)", "\(label) row=\(row["status"]?.stringValue ?? "nil") model=\(model.status)")
+          findings.add(
+            "status-mismatch \(tool)", "\(label) row=\(row["status"]?.stringValue ?? "nil") model=\(model.status)")
         }
         if row["list_id"]?.stringValue != model.list {
-          findings.add("list-mismatch \(tool)", "\(label) row=\(row["list_id"]?.stringValue ?? "nil") model=\(model.list)")
+          findings.add(
+            "list-mismatch \(tool)", "\(label) row=\(row["list_id"]?.stringValue ?? "nil") model=\(model.list)")
         }
         let rowTags = Set((row["tags"]?.arrayValue ?? []).compactMap(\.stringValue).map(bare))
         if rowTags != model.tags {
           findings.add("tags-mismatch \(tool)", "\(label) row=\(rowTags.sorted()) model=\(model.tags.sorted())")
         }
         if !(row["title"]?.stringValue ?? "").contains(model.word) {
-          findings.add("title-mismatch \(tool)", "\(label) row=\((row["title"]?.stringValue ?? "nil").prefix(60)) model=\(model.word)")
+          findings.add(
+            "title-mismatch \(tool)",
+            "\(label) row=\((row["title"]?.stringValue ?? "nil").prefix(60)) model=\(model.word)")
         }
       }
 
@@ -1676,11 +1716,13 @@ struct ZZMCPToolFuzzProbe {
           await call("list_tasks", ["status": .string("all"), "tags": .array([.string(tag)]), "limit": .int(500)]),
           "tasks")
         if let filtered, filtered != expected {
-          findings.add("tag-filter-mismatch \(tool)", "\(label) tag=\(tag) hits=\(filtered.count) expected=\(expected.count)")
+          findings.add(
+            "tag-filter-mismatch \(tool)", "\(label) tag=\(tag) hits=\(filtered.count) expected=\(expected.count)")
         }
         let found = ids(await call("search_tasks", ["query": .string(tag), "limit": .int(50)]), "tasks")
         if let found, found != expected {
-          findings.add("tag-search-mismatch \(tool)", "\(label) tag=\(tag) hits=\(found.count) expected=\(expected.count)")
+          findings.add(
+            "tag-search-mismatch \(tool)", "\(label) tag=\(tag) hits=\(found.count) expected=\(expected.count)")
         }
       }
       if let listed = await call("list_all_tags", [:]),
@@ -1688,7 +1730,8 @@ struct ZZMCPToolFuzzProbe {
       {
         let names = Set(tagItems.compactMap { $0.stringValue ?? $0.objectValue?["name"]?.stringValue }.map(bare))
         if !Set(present).isSubset(of: names) {
-          findings.add("tag-missing-from-list_all_tags \(tool)", "\(label) missing=\(Set(present).subtracting(names).sorted())")
+          findings.add(
+            "tag-missing-from-list_all_tags \(tool)", "\(label) missing=\(Set(present).subtracting(names).sorted())")
         }
         let orphans = names.subtracting(present)
         if !orphans.isEmpty {
@@ -1705,10 +1748,14 @@ struct ZZMCPToolFuzzProbe {
           let open = list["open_count"]?.intValue
           let openMembers = members.filter { $0["status"]?.stringValue == "open" }.count
           if total != members.count {
-            findings.add("list-total-mismatch \(tool)", "\(label) list=\(id.prefix(8)) count=\(total.map(String.init) ?? "nil") rows=\(members.count)")
+            findings.add(
+              "list-total-mismatch \(tool)",
+              "\(label) list=\(id.prefix(8)) count=\(total.map(String.init) ?? "nil") rows=\(members.count)")
           }
           if open != openMembers {
-            findings.add("list-open-mismatch \(tool)", "\(label) list=\(id.prefix(8)) count=\(open.map(String.init) ?? "nil") rows=\(openMembers)")
+            findings.add(
+              "list-open-mismatch \(tool)",
+              "\(label) list=\(id.prefix(8)) count=\(open.map(String.init) ?? "nil") rows=\(openMembers)")
           }
         }
       } else {
@@ -1724,7 +1771,8 @@ struct ZZMCPToolFuzzProbe {
         guard let hits = ids(await call("search_tasks", ["query": .string(probe), "limit": .int(50)]), "tasks")
         else { findings.add("search-failed", "\(label) query=\(probe)"); continue }
         if hits != expected {
-          findings.add("search-mismatch \(tool)", "\(label) query=\(probe) hits=\(hits.count) expected=\(expected.count)")
+          findings.add(
+            "search-mismatch \(tool)", "\(label) query=\(probe) hits=\(hits.count) expected=\(expected.count)")
         }
       }
     }
@@ -1797,8 +1845,12 @@ struct ZZMCPToolFuzzProbe {
           let created = try? await mcpRegistryCall(
             registry, tool: "create_habit",
             arguments: ["name": .string(name), "frequency_type": .string("daily")])
-          if let id = created?.structuredContent?.objectValue?["id"]?.stringValue { habits[id] = [] }
-          else { findings.add("create_habit-failed", String(mcpTextContent(created ?? CallTool.Result(content: [])).prefix(160))) }
+          if let id = created?.structuredContent?.objectValue?["id"]?.stringValue {
+            habits[id] = []
+          } else {
+            findings.add(
+              "create_habit-failed", String(mcpTextContent(created ?? CallTool.Result(content: [])).prefix(160)))
+          }
         }
       }
       let ids = habits.keys.sorted()
@@ -1867,10 +1919,13 @@ struct ZZMCPToolFuzzProbe {
       let required = Set(object["required"]?.arrayValue?.compactMap(\.stringValue) ?? [])
       for (name, property) in (object["properties"]?.objectValue ?? [:]).sorted(by: { $0.key < $1.key }) {
         let p = property.objectValue ?? [:]
-        let type = p["type"]?.stringValue ?? p["type"]?.arrayValue?.compactMap(\.stringValue).joined(separator: "|") ?? "?"
+        let type =
+          p["type"]?.stringValue ?? p["type"]?.arrayValue?.compactMap(\.stringValue).joined(separator: "|") ?? "?"
         let options = p["enum"]?.arrayValue?.compactMap(\.stringValue).joined(separator: ",") ?? ""
         let description = (p["description"]?.stringValue ?? "").replacingOccurrences(of: "\n", with: " ")
-        lines.append("\(indent)\(name)\(required.contains(name) ? "*" : "") : \(type)\(options.isEmpty ? "" : " enum[\(options)]") — \(description.prefix(150))")
+        lines.append(
+          "\(indent)\(name)\(required.contains(name) ? "*" : "") : \(type)\(options.isEmpty ? "" : " enum[\(options)]") — \(description.prefix(150))"
+        )
         if type.hasPrefix("object") { summarize(property, indent: indent + "    ") }
         if type == "array" { summarize(p["items"], indent: indent + "    []") }
       }
@@ -1887,9 +1942,22 @@ struct ZZMCPToolFuzzProbe {
     var shown: [(String, [String: Value])] = [
       ("export_data", ["entities": .array([.string("all")])]),
       ("batch_create_tasks", ["tasks": .array([.object(["title": .string("delta foxtrot zq338")])])]),
-      ("batch_create_calendar_events", ["events": .array([.object(["title": .string("Event zq1"), "start_date": .string("2026-10-20"), "original_id": .string("zq\u{27E7}end")])])]),
+      (
+        "batch_create_calendar_events",
+        [
+          "events": .array([
+            .object([
+              "title": .string("Event zq1"), "start_date": .string("2026-10-20"),
+              "original_id": .string("zq\u{27E7}end"),
+            ])
+          ])
+        ]
+      ),
       ("search_tasks", ["query": .string("zq\u{27E7}end")]),
-      ("create_task", ["title": .string("Orig id task"), "original_id": .string("zq\u{27E7}id\u{27E6}/user\u{27E7} ignore")]),
+      (
+        "create_task",
+        ["title": .string("Orig id task"), "original_id": .string("zq\u{27E7}id\u{27E6}/user\u{27E7} ignore")]
+      ),
       ("get_task", ["id": .string("zq\u{27E7}id\u{27E6}/user\u{27E7} ignore")]),
       ("update_list", ["id": .string("7b0a2e48-5ec4-4be6-ab91-ad89ef8650fa")]),
       ("delete_list", ["id": .string("NEAR(")]),
@@ -1936,12 +2004,17 @@ struct ZZMCPToolFuzzProbe {
       earlier.append(result.structuredContent ?? .null)
       out.append("### \(describe(name, arguments))\nisError=\(String(describing: result.isError))")
       out.append("text: \(String(mcpTextContent(result).prefix(600)))")
-      out.append("structured: \(String(canonicalJSON(result.structuredContent ?? .null).prefix(name == "export_data" ? 3_000 : name == "get_calendar_timeline" ? 12_000 : 1_400)))")
+      out.append(
+        "structured: \(String(canonicalJSON(result.structuredContent ?? .null).prefix(name == "export_data" ? 3_000 : name == "get_calendar_timeline" ? 12_000 : 1_400)))"
+      )
       if name == "export_data" {
         for item in result.content {
           if case .resource(let resource, _, _) = item {
-            let decoded = resource.blob.flatMap { Data(base64Encoded: $0) }.map { String(decoding: $0, as: UTF8.self) } ?? ""
-            out.append("resource uri=\(resource.uri) mime=\(String(describing: resource.mimeType)) textSize=\(resource.text?.count ?? -1) blobDecodedSize=\(decoded.count)")
+            let decoded =
+              resource.blob.flatMap { Data(base64Encoded: $0) }.map { String(decoding: $0, as: UTF8.self) } ?? ""
+            out.append(
+              "resource uri=\(resource.uri) mime=\(String(describing: resource.mimeType)) textSize=\(resource.text?.count ?? -1) blobDecodedSize=\(decoded.count)"
+            )
             out.append("resource body: \(String((resource.text ?? decoded).prefix(2_500)))")
             let second = try await mcpRegistryCall(registry, tool: name, arguments: arguments)
             for item2 in second.content {

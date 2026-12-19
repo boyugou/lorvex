@@ -32,14 +32,17 @@ struct CalendarEventRepeatField: View {
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       DraftSheetMenuRow(
-        title: String(localized: "calendar.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "calendar.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle),
         systemImage: "repeat", value: choice.wrappedValue.localizedLabel
       ) {
         Picker(selection: choice) {
           ForEach(RepeatChoice.allCases.filter { $0 != .custom || isCustom }, id: \.self) { option in
             Text(option.localizedLabel).tag(option)
           }
-        } label: { EmptyView() }
+        } label: {
+          EmptyView()
+        }
         .pickerStyle(.inline)
       }
       .accessibilityIdentifier("\(idPrefix).repeat")
@@ -50,23 +53,25 @@ struct CalendarEventRepeatField: View {
       }
 
       if isCustom {
-        Text(String(
-          localized: "calendar.repeat.custom.help",
-          defaultValue: "Choose another repeat option to replace this pattern.",
-          table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
+        Text(
+          String(
+            localized: "calendar.repeat.custom.help",
+            defaultValue: "Choose another repeat option to replace this pattern.",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.tertiaryText)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
       }
 
       if (recurrence != nil || isOpaque),
         let zoneNote = referenceTiming.recurrenceTimeZoneNote(comparedTo: displayTimeZone)
       {
         Label(zoneNote, systemImage: "globe")
-        .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityIdentifier("\(idPrefix).repeat.timeZone")
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("\(idPrefix).repeat.timeZone")
       }
     }
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: recurrence)
@@ -93,8 +98,10 @@ struct CalendarEventRepeatField: View {
         .monospacedDigit()
     }
     .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
-    .accessibilityLabel(String(
-      localized: "calendar.repeat.every", defaultValue: "Every", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityLabel(
+      String(
+        localized: "calendar.repeat.every", defaultValue: "Every", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .accessibilityValue(intervalText)
     .accessibilityIdentifier("\(idPrefix).repeat.interval")
 
@@ -113,18 +120,22 @@ struct CalendarEventRepeatField: View {
           .monospacedDigit()
       }
       .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
-      .accessibilityLabel(String(
-        localized: "calendar.repeat.on_day", defaultValue: "On day", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(
+        String(
+          localized: "calendar.repeat.on_day", defaultValue: "On day", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .accessibilityValue(dayOfMonth.wrappedValue.formatted())
       .accessibilityIdentifier("\(idPrefix).repeat.dayOfMonth")
     }
 
-    Text(rule.localizedDisplaySummary(
-      anchorDay: LorvexDateFormatters.ymdUTC.date(from: referenceTiming.startDate)))
-      .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(.secondary)
-      .fixedSize(horizontal: false, vertical: true)
-      .accessibilityIdentifier("\(idPrefix).repeat.summary")
+    Text(
+      rule.localizedDisplaySummary(
+        anchorDay: LorvexDateFormatters.ymdUTC.date(from: referenceTiming.startDate))
+    )
+    .font(LorvexDesign.Typography.tertiaryText)
+    .foregroundStyle(.secondary)
+    .fixedSize(horizontal: false, vertical: true)
+    .accessibilityIdentifier("\(idPrefix).repeat.summary")
   }
 
   // MARK: Bindings that project onto the single typed rule
@@ -294,6 +305,7 @@ private enum RepeatChoice: Hashable, CaseIterable {
         table: "Localizable", bundle: LorvexL10n.bundle)
     }
     if let frequency { return frequency.localizedDisplayName }
-    return String(localized: "calendar.repeat.none", defaultValue: "None", table: "Localizable", bundle: LorvexL10n.bundle)
+    return String(
+      localized: "calendar.repeat.none", defaultValue: "None", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }

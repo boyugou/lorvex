@@ -31,9 +31,10 @@ struct TaskDropTarget<Key: Hashable>: ViewModifier {
               RoundedRectangle(cornerRadius: cornerRadius)
                 .strokeBorder(.tint, lineWidth: 1.5)
             }
-            .padding(EdgeInsets(
-              top: -outset.top, leading: -outset.leading,
-              bottom: -outset.bottom, trailing: -outset.trailing))
+            .padding(
+              EdgeInsets(
+                top: -outset.top, leading: -outset.leading,
+                bottom: -outset.bottom, trailing: -outset.trailing))
         }
       }
       .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isTargeted)

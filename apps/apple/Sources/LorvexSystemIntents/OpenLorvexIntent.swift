@@ -2,9 +2,13 @@ import AppIntents
 
 struct OpenLorvexIntent: LorvexUnauthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
-  static let title = LocalizedStringResource("system.open.title", defaultValue: "Open Lorvex", table: "Localizable", bundle: SystemL10n.bundle)
+  static let title = LocalizedStringResource(
+    "system.open.title", defaultValue: "Open Lorvex", table: "Localizable", bundle: SystemL10n.bundle)
 
-  static let description = IntentDescription(LocalizedStringResource("system.open.description", defaultValue: "Open Lorvex to a planning area.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.open.description", defaultValue: "Open Lorvex to a planning area.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   static let openAppWhenRun = true
 
@@ -12,7 +16,9 @@ struct OpenLorvexIntent: LorvexUnauthenticatedIntent {
   static var supportedModes: IntentModes { .foreground }
 
   @Parameter(
-    title: LocalizedStringResource("system.open.parameter.destination", defaultValue: "Destination", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.open.parameter.destination", defaultValue: "Destination", table: "Localizable", bundle: SystemL10n.bundle)
+  )
   var destination: LorvexIntentDestination
 
   init() {

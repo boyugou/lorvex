@@ -48,11 +48,14 @@ extension CalendarTimelineQueries {
           let span = segment.startMinutes..<segment.endMinutes
           if let last = spans.last, span.lowerBound <= last.upperBound {
             spans[spans.count - 1] = last.lowerBound..<max(last.upperBound, span.upperBound)
-          } else { spans.append(span) }
+          } else {
+            spans.append(span)
+          }
         }
-        ranges.append(contentsOf: spans.map {
-          blockingRange(item, start: Int64($0.lowerBound), end: Int64($0.upperBound), staleScopes: staleScopes)
-        })
+        ranges.append(
+          contentsOf: spans.map {
+            blockingRange(item, start: Int64($0.lowerBound), end: Int64($0.upperBound), staleScopes: staleScopes)
+          })
         continue
       }
       if let range = timelineItemToBlockingRange(item, queryDate, staleScopes) {

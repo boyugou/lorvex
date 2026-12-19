@@ -1304,7 +1304,7 @@ struct CaptureParserTeluguTests {
         parse("సెలవు 5 జుల\(ai)").plannedDayOffset == captureDayOffset("2027-07-05"), "జులై: \(scalars)")
       #expect(parse("రిపోర్ట్ రాయండి ఇరవ\(ai) నిమిషాలు").estimatedMinutes == 20, "ఇరవై: \(scalars)")
       #expect(parse("రిపోర్ట్ రాయండి ముప్ప\(ai) నిమిషాలు").estimatedMinutes == 30, "ముప్పై: \(scalars)")
-      #expect(parse("రిపోర్ట్ రాయండి నలభ\(ai) నిమిషాలు").estimatedMinutes == 40 , "నలభై: \(scalars)")
+      #expect(parse("రిపోర్ట్ రాయండి నలభ\(ai) నిమిషాలు").estimatedMinutes == 40, "నలభై: \(scalars)")
       #expect(parse("రిపోర్ట్ రాయండి నలభ\(ai) ఐదు నిమిషాలు").estimatedMinutes == 45, "నలభై ఐదు: \(scalars)")
       #expect(parse("రిపోర్ట్ రాయండి యాభ\(ai) నిమిషాలు").estimatedMinutes == 50, "యాభై: \(scalars)")
       #expect(parse("రిపోర్ట్ రాయండి అరవ\(ai) నిమిషాలు").estimatedMinutes == 60, "అరవై: \(scalars)")
@@ -1348,7 +1348,9 @@ struct CaptureParserTeluguTests {
       parse("రిపోర్ట్ పంపండి మధ్యస్థ ప్రాధాన్యత").priority == parse("రిపోర్ట్ పంపండి మధ్యమ ప్రాధాన్యత").priority)
   }
 
-  @Test("A zero-width joiner or non-joiner after a virama, or before an ending glued to a digit, a Latin name, or a month, changes nothing")
+  @Test(
+    "A zero-width joiner or non-joiner after a virama, or before an ending glued to a digit, a Latin name, or a month, changes nothing"
+  )
   func joiners() {
     for joiner in ["\u{200C}", "\u{200D}"] {
       let scalar = joiner.unicodeScalars.map { String($0.value, radix: 16) }.joined()

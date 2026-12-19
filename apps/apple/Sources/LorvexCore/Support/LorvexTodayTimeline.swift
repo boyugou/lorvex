@@ -148,7 +148,8 @@ public enum LorvexTodayTimeline {
       .map(\.element)
 
     if let nowMinutes, !timed.isEmpty {
-      let nowPosition = now.flatMap { clock.dayStart == nil ? nil : clock.position(instant: $0) }
+      let nowPosition =
+        now.flatMap { clock.dayStart == nil ? nil : clock.position(instant: $0) }
         ?? clock.position(minute: nowMinutes)
       let insertAt = timed.firstIndex { position($0) > nowPosition } ?? timed.count
       timed.insert(

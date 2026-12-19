@@ -52,7 +52,8 @@ struct WriteReadConsistencyTests {
     let listResult = try await mcpRegistryCall(registry, tool: "list_tasks")
     #expect(listResult.isError != true)
 
-    let combinedText = mcpTextContent(listResult)
+    let combinedText =
+      mcpTextContent(listResult)
       + (listResult.structuredContent?.description ?? "")
     #expect(combinedText.contains(uniqueTitle))
   }

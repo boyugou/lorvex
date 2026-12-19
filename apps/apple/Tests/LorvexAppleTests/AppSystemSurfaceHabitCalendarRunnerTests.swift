@@ -80,9 +80,10 @@ func taskIntentRunnerHandlesHabitAndCalendarActions() async throws {
     core: core
   )
   #expect(deletedHabitID == habit.id)
-  #expect(!((try await core.loadHabits(date: "2026-05-24")).habits.contains {
-    $0.id == habit.id
-  }))
+  #expect(
+    !((try await core.loadHabits(date: "2026-05-24")).habits.contains {
+      $0.id == habit.id
+    }))
 
   let event = try await LorvexTaskIntentRunner.createCalendarEvent(
     title: "  Shortcut event  ",
@@ -172,6 +173,7 @@ func taskIntentRunnerHandlesHabitAndCalendarActions() async throws {
     core: core
   )
   #expect(deletedEventID == event.id)
-  #expect(!((try await core.loadCalendarTimeline(from: "2026-05-25", to: "2026-05-25")).events
-    .contains { $0.id == event.id }))
+  #expect(
+    !((try await core.loadCalendarTimeline(from: "2026-05-25", to: "2026-05-25")).events
+      .contains { $0.id == event.id }))
 }

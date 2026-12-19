@@ -9,7 +9,8 @@ func coreServiceProtocolsDoNotShipUnsupportedDefaultStubs() throws {
     at: serviceDirectory,
     includingPropertiesForKeys: nil
   )
-  let defaultStubFiles = files
+  let defaultStubFiles =
+    files
     .filter { $0.lastPathComponent.hasSuffix("Servicing+Defaults.swift") }
     .map(\.lastPathComponent)
     .filter { $0 != "LorvexTaskServicing+Defaults.swift" }

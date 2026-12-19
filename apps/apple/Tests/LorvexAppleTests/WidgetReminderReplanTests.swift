@@ -65,9 +65,10 @@ struct WidgetReminderReplanTests {
     /// 08:00 in the seed's time zone on this day.
     var morning: Date {
       let calendar = WidgetReminderReplanTests.calendar
-      let tomorrow = calendar.date(
-        byAdding: .day, value: 1,
-        to: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: Date()) ?? Date()) ?? Date()
+      let tomorrow =
+        calendar.date(
+          byAdding: .day, value: 1,
+          to: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: Date()) ?? Date()) ?? Date()
       switch self {
       case .ordinary:
         return tomorrow
@@ -149,9 +150,11 @@ struct WidgetReminderReplanTests {
   /// Before the person has answered, arming would ask for permission, which
   /// the app's setup asks at a moment of its own; after a refusal there is
   /// nothing to arm, and the pending set is the app's to clear.
-  @Test("without notifications allowed the pass touches nothing", arguments: [
-    UNAuthorizationStatus.notDetermined, .denied,
-  ])
+  @Test(
+    "without notifications allowed the pass touches nothing",
+    arguments: [
+      UNAuthorizationStatus.notDetermined, .denied,
+    ])
   func withoutPermissionNothingIsTouched(status: UNAuthorizationStatus) async throws {
     let core = try await makeSeededInMemoryCore()
     let tasks = TaskSchedulerSpy()

@@ -197,4 +197,3 @@ struct EventKitSeriesAssemblyTests {
     #expect(master.recurrenceExceptions == #"["2026-01-12"]"#)
   }
 }
-

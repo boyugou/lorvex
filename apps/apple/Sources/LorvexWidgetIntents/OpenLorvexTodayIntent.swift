@@ -11,9 +11,14 @@ import LorvexWidgetKitSupport
 /// resume.
 @available(iOS 18.0, macOS 26.0, *)
 public struct OpenLorvexTodayIntent: AppIntent, ControlConfigurationIntent {
-  public static let title = LocalizedStringResource("widget.intent.today.open.title", defaultValue: "Open Today", table: "Localizable", bundle: WidgetSupportL10n.bundle)
+  public static let title = LocalizedStringResource(
+    "widget.intent.today.open.title", defaultValue: "Open Today", table: "Localizable", bundle: WidgetSupportL10n.bundle
+  )
 
-  public static let description = IntentDescription(LocalizedStringResource("widget.intent.today.open.description", defaultValue: "Opens Lorvex to Today.", table: "Localizable", bundle: WidgetSupportL10n.bundle))
+  public static let description = IntentDescription(
+    LocalizedStringResource(
+      "widget.intent.today.open.description", defaultValue: "Opens Lorvex to Today.", table: "Localizable",
+      bundle: WidgetSupportL10n.bundle))
   public static let openAppWhenRun = true
 
   // A control-widget tap that opens the app: attended and navigation-only, so it

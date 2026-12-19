@@ -27,7 +27,8 @@ public struct LorvexSnapshotEntry: TimelineEntry, Equatable {
     isPlaceholder: Bool = false
   ) {
     self.date = date
-    state = snapshot.map { .snapshot($0, freshness: freshness) }
+    state =
+      snapshot.map { .snapshot($0, freshness: freshness) }
       ?? .fallback(
         .init(
           reason: .missingFile,

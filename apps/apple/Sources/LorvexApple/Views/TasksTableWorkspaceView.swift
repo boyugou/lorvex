@@ -72,7 +72,9 @@ struct TasksTableWorkspaceView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: TaskTableLayout.self) { proxy in
           TaskTableLayout(width: proxy.size.width)
-        } action: { layout = $0 }
+        } action: {
+          layout = $0
+        }
         .lorvexInsetPanel(padding: 0)
         .clipShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
         .accessibilityIdentifier("tasks.table.auditSurface")
@@ -90,13 +92,14 @@ struct TasksTableWorkspaceView: View {
         guard let first = sortOrder.wrappedValue.first,
           let column = TasksAuditSortColumn.allCases.first(where: { $0.keyPath == first.keyPath })
         else { return [] }
-        let visible = switch column {
-        case .title: true
-        case .due: layout.showsDue
-        case .priority: layout.showsPriority
-        case .status: layout.showsStatus
-        case .list: layout.showsList && !isListScoped
-        }
+        let visible =
+          switch column {
+          case .title: true
+          case .due: layout.showsDue
+          case .priority: layout.showsPriority
+          case .status: layout.showsStatus
+          case .list: layout.showsList && !isListScoped
+          }
         return visible ? [first] : []
       },
       set: { descriptors in
@@ -119,13 +122,14 @@ struct TasksTableWorkspaceView: View {
           isBlocked: !layout.showsStatus && store.isBlocked(task),
           listName: isListScoped || layout.showsList ? nil : task.listID.flatMap { listNames[$0] },
           searchQuery: searchQuery,
-          searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit))
-          .background {
-            if task.id == firstID {
-              TaskTableViewport.Anchor(viewport: viewport)
-                .frame(width: 0, height: 0).allowsHitTesting(false).accessibilityHidden(true)
-            }
+          searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit)
+        )
+        .background {
+          if task.id == firstID {
+            TaskTableViewport.Anchor(viewport: viewport)
+              .frame(width: 0, height: 0).allowsHitTesting(false).accessibilityHidden(true)
           }
+        }
       }
       .width(
         min: layout.showsDue ? TasksTableMetrics.titleColumn.min : 80,
@@ -150,7 +154,9 @@ struct TasksTableWorkspaceView: View {
 
       if layout.showsPriority {
         TableColumn(
-          String(localized: "tasks.column.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "tasks.column.priority", defaultValue: "Priority", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           value: \.priority
         ) { task in
           TaskTablePriorityCell(priority: task.priority)
@@ -164,7 +170,8 @@ struct TasksTableWorkspaceView: View {
 
       if layout.showsStatus {
         TableColumn(
-          String(localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle),
           value: \.status
         ) { task in
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
@@ -391,7 +398,8 @@ private struct TaskTableDueCell: View {
       .foregroundStyle(
         isOverdue
           ? AnyShapeStyle(LorvexDesign.Palette.overdue)
-          : isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon) : AnyShapeStyle(.secondary))
+          : isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon) : AnyShapeStyle(.secondary)
+      )
       .padding(.horizontal, isOverdue ? LorvexDesign.Spacing.sm : 0)
       .padding(.vertical, isOverdue ? LorvexDesign.Spacing.xxs : 0)
       .background {

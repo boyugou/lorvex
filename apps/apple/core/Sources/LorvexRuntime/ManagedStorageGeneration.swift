@@ -138,8 +138,9 @@ public enum ManagedStorageGeneration {
     } catch {
       throw ResetError.markerWriteFailed("cannot create the storage directory: \(error)")
     }
-    guard let lock = ManagedStorageLock.FileLock(
-      path: ManagedStorageLock.lockFilePath(forDatabase: databasePath))
+    guard
+      let lock = ManagedStorageLock.FileLock(
+        path: ManagedStorageLock.lockFilePath(forDatabase: databasePath))
     else {
       throw ResetError.lockUnavailable("the lock file could not be created")
     }
@@ -237,8 +238,9 @@ public enum ManagedStorageGeneration {
     } catch {
       throw ResetError.lockUnavailable("the storage directory could not be created: \(error)")
     }
-    guard let lock = ManagedStorageLock.FileLock(
-      path: ManagedStorageLock.lockFilePath(forDatabase: databasePath))
+    guard
+      let lock = ManagedStorageLock.FileLock(
+        path: ManagedStorageLock.lockFilePath(forDatabase: databasePath))
     else {
       throw ResetError.lockUnavailable("the lock file could not be created")
     }
@@ -300,8 +302,9 @@ public enum ManagedStorageGeneration {
     } catch {
       throw ResetError.lockUnavailable("the storage directory could not be created: \(error)")
     }
-    guard let lock = ManagedStorageLock.FileLock(
-      path: ManagedStorageLock.lockFilePath(forDatabase: databasePath))
+    guard
+      let lock = ManagedStorageLock.FileLock(
+        path: ManagedStorageLock.lockFilePath(forDatabase: databasePath))
     else {
       throw ResetError.lockUnavailable("the lock file could not be created")
     }

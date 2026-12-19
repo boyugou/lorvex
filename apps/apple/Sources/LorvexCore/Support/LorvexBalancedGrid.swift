@@ -54,7 +54,9 @@ public struct LorvexBalancedGrid: Layout {
   }
 
   /// The rows `subviews` fill at `width`: each row's items and its height.
-  private func rows(_ subviews: Subviews, width: CGFloat) -> (columnWidth: CGFloat, rows: [(range: Range<Int>, height: CGFloat)]) {
+  private func rows(_ subviews: Subviews, width: CGFloat) -> (
+    columnWidth: CGFloat, rows: [(range: Range<Int>, height: CGFloat)]
+  ) {
     let (perRow, columnWidth) = Self.columns(
       itemCount: subviews.count, width: width, minimumColumnWidth: minimumColumnWidth,
       maximumColumnWidth: maximumColumnWidth, columnSpacing: columnSpacing)
@@ -62,9 +64,10 @@ public struct LorvexBalancedGrid: Layout {
     var start = 0
     while start < subviews.count {
       let range = start..<min(start + perRow, subviews.count)
-      let height = range.map {
-        subviews[$0].sizeThatFits(ProposedViewSize(width: columnWidth, height: nil)).height
-      }.max() ?? 0
+      let height =
+        range.map {
+          subviews[$0].sizeThatFits(ProposedViewSize(width: columnWidth, height: nil)).height
+        }.max() ?? 0
       rows.append((range, height))
       start = range.upperBound
     }

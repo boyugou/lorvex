@@ -29,8 +29,9 @@ final class NativeTaskGraphImportTests: XCTestCase {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     let schemaSQL = try String(contentsOf: schemaURL, encoding: .utf8)
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   private func clock(_ raw: String) throws -> Hlc {
@@ -463,7 +464,8 @@ final class NativeTaskGraphImportTests: XCTestCase {
           arguments: [EntityName.task, liveTaskID]))
       return (
         row["base_version"], row["payload_schema_version"], row["raw_payload_json"],
-        row["source_device_id"], row["updated_at"])
+        row["source_device_id"], row["updated_at"]
+      )
     }
     XCTAssertEqual(shadowState.0, Self.v1)
     XCTAssertEqual(shadowState.1, Int(LorvexVersion.payloadSchemaVersion) + 1)
@@ -796,7 +798,8 @@ final class NativeTaskGraphImportTests: XCTestCase {
         sql: "INSERT INTO lists (id, name, version, created_at, updated_at) VALUES (?, 'List', ?, ?, ?)",
         arguments: [Self.listID, Self.v1, Self.now, Self.now])
       try db.execute(
-        sql: "INSERT INTO tags (id, display_name, lookup_key, version, created_at, updated_at) VALUES (?, 'Unrelated', 'unrelated', ?, ?, ?)",
+        sql:
+          "INSERT INTO tags (id, display_name, lookup_key, version, created_at, updated_at) VALUES (?, 'Unrelated', 'unrelated', ?, ?, ?)",
         arguments: [Self.tagID, Self.v1, Self.now, Self.now])
     }
     let taskID = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
@@ -818,13 +821,13 @@ final class NativeTaskGraphImportTests: XCTestCase {
     XCTAssertEqual(summary.totalImported, 1)
     let restoredTag = try service.read { db in
       try Row.fetchOne(
-          db,
-          sql: """
-            SELECT tags.id, tags.display_name FROM task_tags
-            JOIN tags ON tags.id = task_tags.tag_id
-            WHERE task_tags.task_id = ?
-            """,
-          arguments: [taskID])
+        db,
+        sql: """
+          SELECT tags.id, tags.display_name FROM task_tags
+          JOIN tags ON tags.id = task_tags.tag_id
+          WHERE task_tags.task_id = ?
+          """,
+        arguments: [taskID])
     }
     XCTAssertEqual(restoredTag?["display_name"] as String?, "work")
     XCTAssertNotEqual(restoredTag?["id"] as String?, Self.tagID)

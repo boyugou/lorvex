@@ -250,7 +250,9 @@ func tasksTableRowsDragWithTheSharedTaskPayload() throws {
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
       .appending(path: "Sources/LorvexApple/Views/TasksTableWorkspaceView.swift"),
     encoding: .utf8)
-  #expect(source.contains("Table(of: LorvexTask.self, selection: selection, sortOrder: headerOrder(isListScoped: isListScoped))"))
+  #expect(
+    source.contains(
+      "Table(of: LorvexTask.self, selection: selection, sortOrder: headerOrder(isListScoped: isListScoped))"))
   #expect(source.contains("TableRow(task)"))
   #expect(source.contains(".draggable(store.taskDragPayload(for: task, on: .taskWorkspace))"))
 }

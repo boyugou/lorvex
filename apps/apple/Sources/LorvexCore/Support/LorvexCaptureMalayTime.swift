@@ -42,7 +42,8 @@ extension LorvexCaptureVocabulary {
   /// hari", "tengah malam", "tengahari", "ptg".
   private static func malayPartOfDay(_ text: String) -> MalayPart? {
     let key = malayPhrase(text).replacingOccurrences(of: "tengahari", with: "tengah hari")
-      .replacingOccurrences(of: "tengahmalam", with: "tengah malam").replacingOccurrences(of: "dinihari", with: "dini hari")
+      .replacingOccurrences(of: "tengahmalam", with: "tengah malam").replacingOccurrences(
+        of: "dinihari", with: "dini hari")
     let words = key.split(separator: " ").map(String.init)
     if let tengah = words.firstIndex(of: "tengah"), tengah + 1 < words.count {
       if words[tengah + 1] == "malam" { return .midnight }
@@ -262,9 +263,13 @@ extension LorvexCaptureVocabulary {
     let partText: String?
     let hasLead: Bool
     if let hour = match.group(2) {
-      (hourText, separator, minuteText, partText, hasLead) = (hour, match.group(3), match.group(4), match.group(5), true)
+      (hourText, separator, minuteText, partText, hasLead) = (
+        hour, match.group(3), match.group(4), match.group(5), true
+      )
     } else if let hour = match.group(6) {
-      (hourText, separator, minuteText, partText, hasLead) = (hour, match.group(7), match.group(8), match.group(9), false)
+      (hourText, separator, minuteText, partText, hasLead) = (
+        hour, match.group(7), match.group(8), match.group(9), false
+      )
     } else if let hour = match.group(10) {
       (hourText, separator, minuteText, partText, hasLead) = (hour, match.group(11), match.group(12), nil, false)
     } else {
@@ -451,7 +456,8 @@ extension LorvexCaptureVocabulary {
     if hour == 24 { return minute == 0 ? ClockTime(minutes: 0, isAfterMidnight: true) : nil }
     guard (0...23).contains(hour) else { return nil }
     if let kind = part.flatMap(malayPartOfDay) { return malayTimeWithPart(hour: hour, minute: minute, part: kind) }
-    return malayBareTime(hour: hour, minute: minute, hasLeadingZero: startsWithZero(String(side.output.1)), match: match)
+    return malayBareTime(
+      hour: hour, minute: minute, hasLeadingZero: startsWithZero(String(side.output.1)), match: match)
   }
 
   // MARK: - Deadline written as a clock time
@@ -514,7 +520,8 @@ extension LorvexCaptureVocabulary {
   static func malayIsClockAfterDueDay(_ match: Match) -> Bool {
     let before = malayTextBefore(match)
     let whole = NSRange(before.startIndex..., in: before)
-    if let range = LorvexCapturePatterns.regex(malayAfterRangePattern), range.firstMatch(in: before, range: whole) != nil
+    if let range = LorvexCapturePatterns.regex(malayAfterRangePattern),
+      range.firstMatch(in: before, range: whole) != nil
     {
       return false
     }
@@ -531,7 +538,8 @@ extension LorvexCaptureVocabulary {
   /// jam" is a length and is no quarter of the clock.
   static let malayQuarterClockPattern: String = {
     let hour = #"(?:\d{1,2}|\#(malayHourWords))"#
-    let lead = #"(?:jam|pukul|pkl\.?|pk\.)\s*\#(hour)\s+(?:kurang\s+suku|(?:tiga\s+)?suku(?!\s+jam(?![\p{Latin}\p{M}])))"#
+    let lead =
+      #"(?:jam|pukul|pkl\.?|pk\.)\s*\#(hour)\s+(?:kurang\s+suku|(?:tiga\s+)?suku(?!\s+jam(?![\p{Latin}\p{M}])))"#
     let before = #"suku\s+kurang\s+\#(hour)"#
     return #"\#(malayStart)(?:\#(lead)|\#(before))(?:\#(malayPartAfterHour))?\#(malayEnd)"#
   }()

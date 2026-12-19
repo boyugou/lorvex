@@ -79,7 +79,9 @@
         openingWorstBusy = max(openingWorstBusy, now - max(start, busySince))
       }
       openingStart = nil
-      return String(format: "opening_ms=%.0f|opening_frames=%d|opening_hitches=%d|opening_worst_frame_ms=%.1f|opening_worst_busy_ms=%.1f",
+      return String(
+        format:
+          "opening_ms=%.0f|opening_frames=%d|opening_hitches=%d|opening_worst_frame_ms=%.1f|opening_worst_busy_ms=%.1f",
         (now - start) * 1000, openingFrames, openingHitches,
         openingWorstFrame * 1000, openingWorstBusy * 1000)
     }

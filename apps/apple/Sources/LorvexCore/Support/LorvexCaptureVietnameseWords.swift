@@ -237,7 +237,8 @@ extension LorvexCaptureVocabulary {
       return tens * 10
     case 3:
       guard tokens[1] == "muoi", let tens = vietnameseDigitWords[tokens[0]], tens >= 2 else { return nil }
-      let unit = tokens[2] == "lam" ? 5 : (tokens[2] == "tu" ? 4 : (tokens[2] == "mot" ? 1 : vietnameseDigitWords[tokens[2]]))
+      let unit =
+        tokens[2] == "lam" ? 5 : (tokens[2] == "tu" ? 4 : (tokens[2] == "mot" ? 1 : vietnameseDigitWords[tokens[2]]))
       return unit.map { tens * 10 + $0 }
     default:
       return nil

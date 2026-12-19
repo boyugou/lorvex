@@ -20,7 +20,9 @@ public enum TaskDisplayText {
   /// into view, given as a short label.
   public static func hiddenUntil(_ day: String) -> String {
     String(
-      format: String(localized: "task.row.hidden_until", defaultValue: "Hidden until %@", table: "Localizable", bundle: LorvexL10n.bundle),
+      format: String(
+        localized: "task.row.hidden_until", defaultValue: "Hidden until %@", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       day)
   }
 

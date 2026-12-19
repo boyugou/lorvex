@@ -365,7 +365,8 @@ final class DailyReviewOpsTests: XCTestCase {
           _ = try DailyReviewOpsRepo.upsertDailyReview(
             db,
             params: UpsertDailyReviewParams(
-              date: "2026-04-01", summary: "s", mood: 6, timezone: "UTC", version: "0000000000001_0000_0000000000000001",
+              date: "2026-04-01", summary: "s", mood: 6, timezone: "UTC",
+              version: "0000000000001_0000_0000000000000001",
               now: "2026-04-01T00:00:00Z"))
         }, field: "mood")
       self.expectMoodEnergyValidation(
@@ -373,7 +374,8 @@ final class DailyReviewOpsTests: XCTestCase {
           _ = try DailyReviewOpsRepo.upsertDailyReview(
             db,
             params: UpsertDailyReviewParams(
-              date: "2026-04-01", summary: "s", energyLevel: 0, timezone: "UTC", version: "0000000000001_0000_0000000000000001",
+              date: "2026-04-01", summary: "s", energyLevel: 0, timezone: "UTC",
+              version: "0000000000001_0000_0000000000000001",
               now: "2026-04-01T00:00:00Z"))
         }, field: "energy_level")
       XCTAssertEqual(

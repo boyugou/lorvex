@@ -33,36 +33,38 @@ private struct TaskDetailDependenciesPanel: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        if !dependencyIDs.isEmpty {
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-            ForEach(dependencyIDs, id: \.self) { id in
-              TaskDetailDependencyRow(
-                task: resolved.first { $0.id == id },
-                open: open,
-                toggleCompletion: toggleCompletion,
-                remove: { remove(id) }
-              )
-              .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+      if !dependencyIDs.isEmpty {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          ForEach(dependencyIDs, id: \.self) { id in
+            TaskDetailDependencyRow(
+              task: resolved.first { $0.id == id },
+              open: open,
+              toggleCompletion: toggleCompletion,
+              remove: { remove(id) }
+            )
+            .transition(.opacity.combined(with: .move(edge: .top)))
           }
-          .accessibilityElement(children: .contain)
-          .accessibilityLabel(String(
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(
+          String(
             localized: "task_detail.dependencies.a11y", defaultValue: "Task dependencies",
             table: "Localizable",
-            bundle: LorvexL10n.bundle))
-          .accessibilityIdentifier("task.detail.dependencies")
-          Divider()
-        }
-
-        TaskDetailDependencyPicker(
-          excludedIDs: Set(dependencyIDs).union([ownTaskID]),
-          listHeight: dependencyIDs.isEmpty ? 300 : 200,
-          cycleExclusions: { await store.dependencyCycleExclusions(for: ownTaskID) },
-          searchCandidates: { query, excluded in
-            await store.dependencyCandidates(matching: query, excluding: excluded)
-          },
-          onSelect: { add($0) }
+            bundle: LorvexL10n.bundle)
         )
+        .accessibilityIdentifier("task.detail.dependencies")
+        Divider()
+      }
+
+      TaskDetailDependencyPicker(
+        excludedIDs: Set(dependencyIDs).union([ownTaskID]),
+        listHeight: dependencyIDs.isEmpty ? 300 : 200,
+        cycleExclusions: { await store.dependencyCycleExclusions(for: ownTaskID) },
+        searchCandidates: { query, excluded in
+          await store.dependencyCandidates(matching: query, excluding: excluded)
+        },
+        onSelect: { add($0) }
+      )
     }
     .accessibilityIdentifier("task.detail.dependencies.panel")
     .task(id: dependencyIDs) {
@@ -138,19 +140,23 @@ private struct TaskDetailDependencyRow: View {
             summary(task)
           }
           .buttonStyle(.plain)
-          .help(String(
-            format: String(
-              localized: "task_detail.dependencies.open.help", defaultValue: "Open “%@”",
-              table: "Localizable",
-              bundle: LorvexL10n.bundle),
-            task.title))
+          .help(
+            String(
+              format: String(
+                localized: "task_detail.dependencies.open.help", defaultValue: "Open “%@”",
+                table: "Localizable",
+                bundle: LorvexL10n.bundle),
+              task.title)
+          )
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(task.title)
           .accessibilityValue(taskDependencyAccessibilityValue(task, timeZone: productTimeZone))
-          .accessibilityHint(String(
-            localized: "task_detail.dependencies.open.a11y_hint", defaultValue: "Opens the task.",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle))
+          .accessibilityHint(
+            String(
+              localized: "task_detail.dependencies.open.a11y_hint", defaultValue: "Opens the task.",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          )
           .accessibilityIdentifier("task.detail.dependencies.open")
         }
       } else {
@@ -163,7 +169,8 @@ private struct TaskDetailDependencyRow: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
-        .fill(.quaternary.opacity(isHovering && task != nil ? 1 : 0)))
+        .fill(.quaternary.opacity(isHovering && task != nil ? 1 : 0))
+    )
     .onHover { isHovering = $0 }
     .accessibilityElement(children: .contain)
   }
@@ -339,12 +346,14 @@ private struct TaskDetailDependencyPicker: View {
       Image(systemName: "magnifyingglass")
         .font(.title3)
         .foregroundStyle(.secondary)
-      Text(LocalizedStringResource(
-        "task_detail.dependencies.no_matches", defaultValue: "No Matching Tasks",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle))
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
+      Text(
+        LocalizedStringResource(
+          "task_detail.dependencies.no_matches", defaultValue: "No Matching Tasks",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(.secondary)
     }
     .frame(maxWidth: .infinity)
     .padding(LorvexDesign.Spacing.l)
@@ -487,7 +496,8 @@ private struct TaskDependencyFacts: View {
       .frame(width: 380)
       .task {
         await store.refresh()
-        let selected = store.today.tasks.first { !$0.dependsOn.isEmpty }
+        let selected =
+          store.today.tasks.first { !$0.dependsOn.isEmpty }
           ?? store.today.tasks.first
         guard let selected else { return }
         store.selectedTaskID = selected.id

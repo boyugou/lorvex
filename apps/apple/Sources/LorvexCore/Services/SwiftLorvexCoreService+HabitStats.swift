@@ -23,11 +23,12 @@ extension SwiftLorvexCoreService {
 
   public func getHabitStats(id: LorvexHabit.ID) async throws -> HabitStats {
     try read { db in
-      guard let habitRow = try Row.fetchOne(
-        db,
-        sql: "SELECT name, frequency_type, per_period_target, day_of_month, target_count, "
-          + "milestone_target, created_at FROM habits WHERE id = ?",
-        arguments: [id])
+      guard
+        let habitRow = try Row.fetchOne(
+          db,
+          sql: "SELECT name, frequency_type, per_period_target, day_of_month, target_count, "
+            + "milestone_target, created_at FROM habits WHERE id = ?",
+          arguments: [id])
       else { throw LorvexCoreError.notFound(entity: .habit, id: id) }
 
       let name: String = habitRow["name"]
@@ -44,7 +45,8 @@ extension SwiftLorvexCoreService {
       let dateStrings = try Self.habitMetCompletionDates(
         db, habitId: id, cadence: cadence, targetCount: targetCount, through: todayStr)
       let dates = dateStrings.compactMap { Self.lorvexDate($0) }
-      let today = Self.lorvexDate(todayStr)
+      let today =
+        Self.lorvexDate(todayStr)
         ?? LorvexDate(ymd: IsoDate.YMD(year: 1970, month: 1, day: 1))
       let excused = try Self.habitExcusedDates(
         db, habitId: id, cadence: cadence, through: todayStr
@@ -57,9 +59,10 @@ extension SwiftLorvexCoreService {
       let best = computeHabitLongestStreak(
         dates: dates, frequency: streakFreq, targetCount: requiredPerPeriod, excused: excused)
 
-      let totalCompletions = try Int.fetchOne(
-        db, sql: "SELECT COALESCE(SUM(value), 0) FROM habit_completions WHERE habit_id = ?",
-        arguments: [id]) ?? 0
+      let totalCompletions =
+        try Int.fetchOne(
+          db, sql: "SELECT COALESCE(SUM(value), 0) FROM habit_completions WHERE habit_id = ?",
+          arguments: [id]) ?? 0
       let completionsToday = try Self.habitValueOnDate(db, habitId: id, date: todayStr)
       let adherence = try Self.habitAdherence(
         db, habitId: id, createdAt: habitRow["created_at"], cadence: cadence,

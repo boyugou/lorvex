@@ -3,30 +3,37 @@ import LorvexCore
 import SwiftUI
 
 extension MobileStore {
-  func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
-    destination: ReviewTaskDestination, tomorrow: String, onCommitted: @MainActor () -> Void = {}) async {
+  func arrangeReviewTasks(
+    _ tasks: [ReviewTaskSummary], reviewedOn day: String,
+    destination: ReviewTaskDestination, tomorrow: String, onCommitted: @MainActor () -> Void = {}
+  ) async {
     guard day == logicalTodayString, selectedReviewDate == day else { return }
     await performTaskArrangement(tasks, destination: destination, tomorrow: tomorrow, onCommitted: onCommitted) {
       try await self.core.arrangeReviewTasks(tasks, reviewedOn: day, destination: destination)
     }
   }
 
-  func moveTodayOverflow(_ tasks: [ReviewTaskSummary], on day: String, tomorrow: String, onCommitted: @MainActor () -> Void = {}) async {
+  func moveTodayOverflow(
+    _ tasks: [ReviewTaskSummary], on day: String, tomorrow: String, onCommitted: @MainActor () -> Void = {}
+  ) async {
     guard day == logicalTodayString else { return }
     await performTaskArrangement(tasks, destination: .day(tomorrow), tomorrow: tomorrow, onCommitted: onCommitted) {
       try await self.core.moveTodayOverflow(tasks, on: day)
     }
   }
 
-  private func performTaskArrangement(_ tasks: [ReviewTaskSummary], destination: ReviewTaskDestination, tomorrow: String,
-    onCommitted: @MainActor () -> Void, move: () async throws -> [ReviewTaskChange]) async {
+  private func performTaskArrangement(
+    _ tasks: [ReviewTaskSummary], destination: ReviewTaskDestination, tomorrow: String,
+    onCommitted: @MainActor () -> Void, move: () async throws -> [ReviewTaskChange]
+  ) async {
     _ = await mutateTaskReturningToday(affectedIDs: tasks.map(\.id)) {
       let changes = try await move()
       if !changes.isEmpty {
-        let message = switch destination {
-        case .day(let key): MobileReviewCalmCopy.plannedFact(key, tomorrowKey: tomorrow)
-        case .someday: LorvexTask.Status.someday.localizedName
-        }
+        let message =
+          switch destination {
+          case .day(let key): MobileReviewCalmCopy.plannedFact(key, tomorrowKey: tomorrow)
+          case .someday: LorvexTask.Status.someday.localizedName
+          }
         offerPlanUndo(changes, message: message)
         feedbackProvider.playFeedback(.taskDeferred)
       }
@@ -48,14 +55,18 @@ extension MobileStore {
 
   public var selectedReviewDayIsEditable: Bool {
     selectedReviewDate == logicalTodayString
-      || (editingPastReviewDate == selectedReviewDate && DailyReviewEntry.canEdit(on: selectedReviewDate, today: logicalTodayString))
+      || (editingPastReviewDate == selectedReviewDate
+        && DailyReviewEntry.canEdit(on: selectedReviewDate, today: logicalTodayString))
   }
 
   /// Share precisely the fields on screen, even before the next autosave.
   var selectedDailyReviewShareText: String? {
     guard !isLoadingDailyReviewDraft, reviewDraftDate == selectedReviewDate else { return nil }
-    let fields = selectedReviewDayIsEditable ? dailyReviewDraft : MobileDailyReviewDraft(
-      review: dailyReview.flatMap { $0.date == selectedReviewDate ? $0 : nil })
+    let fields =
+      selectedReviewDayIsEditable
+      ? dailyReviewDraft
+      : MobileDailyReviewDraft(
+        review: dailyReview.flatMap { $0.date == selectedReviewDate ? $0 : nil })
     return MobileShareText.dailyReview(date: selectedReviewDate, fields: fields)
   }
 
@@ -169,7 +180,8 @@ extension MobileStore {
     // Another refresh or a date pick may arrive while the write is pending.
     // Publish Today before that await so an older snapshot cannot replace it.
     guard await finishDailyReviewEdits(), dailyReviewDraftMatchesLoaded,
-      selectedReviewDate == source, logicalTodayString == next else { return }
+      selectedReviewDate == source, logicalTodayString == next
+    else { return }
     // Midnight must not take the keyboard away or send the rest of a
     // sentence to tomorrow. Keep this entry open like a manually selected
     // past day, after saving it. The rest of the app already has the new day.
@@ -317,7 +329,8 @@ extension MobileStore {
   func adoptLoadedDailyReview(_ loaded: DailyReviewEntry?, readFor date: String) {
     guard selectedReviewDate == date else { return }
     let latest = loaded?.preferringNewerVersion(dailyReview)
-    dailyReviewDraft = dailyReviewDraft.adopting(latest, replacing: dailyReview, on: date, pending: dailyReviewSave?.edit)
+    dailyReviewDraft = dailyReviewDraft.adopting(
+      latest, replacing: dailyReview, on: date, pending: dailyReviewSave?.edit)
     dailyReview = latest
     reviewDraftDate = date
   }
@@ -354,7 +367,8 @@ extension MobileStore {
     let day = selectedReviewDate
     repeat {
       guard await flushDailyReviewDraftIfNeeded() else { return false }
-    } while selectedReviewDate == day && reviewDraftDate == day && selectedReviewDayIsEditable && !isLoadingDailyReviewDraft
+    } while selectedReviewDate == day && reviewDraftDate == day && selectedReviewDayIsEditable
+      && !isLoadingDailyReviewDraft
       && !dailyReviewDraftMatchesLoaded
     // A failed write can leave a draft on a date outside the current edit
     // window (for example after a time zone change). Keep its original day.

@@ -23,7 +23,8 @@ final class CalendarTimelineFoldTests: XCTestCase {
     try store.writer.write { db in
       for (id, start, end) in [("reverse", "05:45", "06:15"), ("equal", "05:30", "06:30")] {
         try CalendarEventWriteRepo.createCalendarEvent(
-          db, params: CalendarEventCreateParams(
+          db,
+          params: CalendarEventCreateParams(
             id: id, title: id, timezone: "UTC", startDate: "2026-11-01", startTime: start,
             endDate: "2026-11-01", endTime: end, allDay: false, eventType: "event",
             seriesId: nil, recurrenceInstanceDate: nil, occurrenceState: nil,
@@ -36,9 +37,11 @@ final class CalendarTimelineFoldTests: XCTestCase {
       XCTAssertEqual(Set(items.map(\.id)), ["reverse", "equal"])
       let ranges = try CalendarTimelineQueries.getDayBlockingRanges(
         db, date: "2026-11-01", anchorTimezone: "America/New_York", accessMode: .off)
-      XCTAssertEqual(ranges.filter { $0.canonicalEventId == "reverse" }.map { [$0.startMinutes, $0.endMinutes] },
+      XCTAssertEqual(
+        ranges.filter { $0.canonicalEventId == "reverse" }.map { [$0.startMinutes, $0.endMinutes] },
         [[60, 75], [105, 120]])
-      XCTAssertEqual(ranges.filter { $0.canonicalEventId == "equal" }.map { [$0.startMinutes, $0.endMinutes] },
+      XCTAssertEqual(
+        ranges.filter { $0.canonicalEventId == "equal" }.map { [$0.startMinutes, $0.endMinutes] },
         [[60, 120]])
     }
   }
@@ -52,24 +55,27 @@ final class CalendarTimelineFoldTests: XCTestCase {
     try store.writer.write { db in
       let version = "1800000000000_0000_1111111111111111"
       try CalendarEventWriteRepo.createCalendarEvent(
-        db, params: CalendarEventCreateParams(
+        db,
+        params: CalendarEventCreateParams(
           id: "series-fold", title: "Series fold", recurrence: #"{"FREQ":"DAILY","COUNT":2}"#,
           timezone: "UTC", startDate: "2026-10-31", startTime: "05:45", endDate: nil, endTime: "06:15",
           allDay: false, eventType: "event", seriesId: nil, recurrenceInstanceDate: nil,
           occurrenceState: nil, recurrenceGeneration: version, recurrenceTopologyVersion: version,
           version: version, now: "2026-10-01T00:00:00Z"))
-      try db.execute(sql: """
-        INSERT INTO provider_calendar_events
-          (provider_kind, provider_scope, provider_event_key, title, start_date, start_time,
-           end_date, end_time, all_day, source_time_kind, last_seen_at)
-        VALUES ('eventkit', 'device', 'fold', 'Provider fold', '2026-11-01', '05:45',
-                '2026-11-01', '06:15', 0, 'utc', '2026-10-01T00:00:00Z')
-        """)
-      try db.execute(sql: """
-        INSERT INTO provider_scope_runtime_state
-          (provider_kind, provider_scope, availability_state, last_refresh_success_at, last_refresh_result)
-        VALUES ('eventkit', 'device', 'enabled', '2000-01-01T00:00:00Z', 'success')
-        """)
+      try db.execute(
+        sql: """
+          INSERT INTO provider_calendar_events
+            (provider_kind, provider_scope, provider_event_key, title, start_date, start_time,
+             end_date, end_time, all_day, source_time_kind, last_seen_at)
+          VALUES ('eventkit', 'device', 'fold', 'Provider fold', '2026-11-01', '05:45',
+                  '2026-11-01', '06:15', 0, 'utc', '2026-10-01T00:00:00Z')
+          """)
+      try db.execute(
+        sql: """
+          INSERT INTO provider_scope_runtime_state
+            (provider_kind, provider_scope, availability_state, last_refresh_success_at, last_refresh_result)
+          VALUES ('eventkit', 'device', 'enabled', '2000-01-01T00:00:00Z', 'success')
+          """)
       let timeline = try CalendarTimelineQueries.getCalendarTimeline(
         db, from: "2026-11-01", to: "2026-11-01", accessMode: .fullDetails, anchorTimezone: "America/New_York")
       XCTAssertEqual(timeline.count, 2)
@@ -98,6 +104,7 @@ final class CalendarTimelineFoldTests: XCTestCase {
       endDate: nil, endTime: TimeOfDay.parse(end).get(), allDay: false,
       location: nil, color: nil, eventType: "event", personName: nil, timezone: "UTC",
       providerKind: nil, providerScope: nil, isRecurring: false,
-      sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil).get()
+      sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil
+    ).get()
   }
 }

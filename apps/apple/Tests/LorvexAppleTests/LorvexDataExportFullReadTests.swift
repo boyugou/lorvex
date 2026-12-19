@@ -137,7 +137,8 @@ func tasksOnlyExportOmitsTaskCalendarLinkControlState() async throws {
 
   let withLinksData = Data(
     try await core.exportData(
-      entities: ["tasks", "task_calendar_event_links"], format: "json").utf8)
+      entities: ["tasks", "task_calendar_event_links"], format: "json"
+    ).utf8)
   let withLinks = try LorvexDataImporter.decode(withLinksData)
   let withLinksGraph = try #require(withLinks.nativeTaskGraph)
 

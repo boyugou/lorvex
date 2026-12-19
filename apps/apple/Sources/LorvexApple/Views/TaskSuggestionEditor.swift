@@ -22,8 +22,11 @@ struct TaskSuggestionEditor: View {
         }
         if let day = proposal.draft.plannedDate {
           GridRow {
-            Text(String(localized: "date_chip.time", defaultValue: "Time", table: "Localizable",
-                        bundle: LorvexL10n.bundle)).foregroundStyle(.secondary)
+            Text(
+              String(
+                localized: "date_chip.time", defaultValue: "Time", table: "Localizable",
+                bundle: LorvexL10n.bundle)
+            ).foregroundStyle(.secondary)
             TaskPlanTimeRow(
               time: proposal.draft.plannedTime,
               newTime: LorvexTaskFieldChoices.newTime(
@@ -49,8 +52,10 @@ struct TaskSuggestionEditor: View {
             Text(Copy.addReminder).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
               HStack(spacing: LorvexDesign.Spacing.xs) {
-                LorvexDateChip(date: time, placeholder: Copy.addReminder, includesTime: true,
-                               accessibilityName: Copy.addReminder) { selected in
+                LorvexDateChip(
+                  date: time, placeholder: Copy.addReminder, includesTime: true,
+                  accessibilityName: Copy.addReminder
+                ) { selected in
                   guard proposal.reminders.indices.contains(index) else { return }
                   proposal.reminders[index] = selected
                 }
@@ -58,8 +63,9 @@ struct TaskSuggestionEditor: View {
                 .lorvexClockLocale()
                 LorvexIconButton(
                   systemImage: "minus.circle",
-                  label: String(localized: "task_detail.reminders.remove", defaultValue: "Remove Reminder",
-                                table: "Localizable", bundle: LorvexL10n.bundle)
+                  label: String(
+                    localized: "task_detail.reminders.remove", defaultValue: "Remove Reminder",
+                    table: "Localizable", bundle: LorvexL10n.bundle)
                 ) { proposal.reminders.remove(at: index) }
                 .accessibilityValue(LorvexDateFormatters.dayAndClockTime(time, timeZone: zone))
               }
@@ -82,12 +88,13 @@ struct TaskSuggestionEditor: View {
         }
       }
       if let rule = original.draft.recurrence {
-        Toggle(isOn: Binding(
-          get: { proposal.draft.recurrence != nil },
-          set: { enabled in
-            proposal.draft.recurrence = enabled ? rule : nil
-            if enabled { proposal.draft.dueDate = original.draft.dueDate }
-          })
+        Toggle(
+          isOn: Binding(
+            get: { proposal.draft.recurrence != nil },
+            set: { enabled in
+              proposal.draft.recurrence = enabled ? rule : nil
+              if enabled { proposal.draft.dueDate = original.draft.dueDate }
+            })
         ) {
           Label(rule.localizedDisplaySummary(anchorDay: original.draft.dueDate), systemImage: "repeat")
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,22 +103,31 @@ struct TaskSuggestionEditor: View {
         .controlSize(.small)
       }
       extras
-      TextField(String(localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
-                       bundle: LorvexL10n.bundle), text: $proposal.draft.notes, axis: .vertical)
-        .textFieldStyle(.plain)
-        .focused($writingNote)
-        .padding(LorvexDesign.Spacing.s)
-        .workspaceWritingSurface(focused: writingNote)
+      TextField(
+        String(
+          localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
+          bundle: LorvexL10n.bundle), text: $proposal.draft.notes, axis: .vertical
+      )
+      .textFieldStyle(.plain)
+      .focused($writingNote)
+      .padding(LorvexDesign.Spacing.s)
+      .workspaceWritingSurface(focused: writingNote)
       if !original.checklist.isEmpty {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Text(String(localized: "task_detail.checklist.title", defaultValue: "Checklist", table: "Localizable",
-                      bundle: LorvexL10n.bundle)).fontWeight(.semibold)
+          Text(
+            String(
+              localized: "task_detail.checklist.title", defaultValue: "Checklist", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          ).fontWeight(.semibold)
           SuggestionChecklistRows(
             original: original.checklist, retained: $proposal.checklist,
-            remove: String(localized: "task_detail.checklist.remove_item", defaultValue: "Remove Checklist Item",
-                           table: "Localizable", bundle: LorvexL10n.bundle),
-            restore: String(localized: "habits.row.restore", defaultValue: "Restore",
-                            table: "Localizable", bundle: LorvexL10n.bundle))
+            remove: String(
+              localized: "task_detail.checklist.remove_item", defaultValue: "Remove Checklist Item",
+              table: "Localizable", bundle: LorvexL10n.bundle),
+            restore: String(
+              localized: "habits.row.restore", defaultValue: "Restore",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+          )
           .id(card.id)
         }
         .padding(.top, LorvexDesign.Spacing.xs)
@@ -121,8 +137,9 @@ struct TaskSuggestionEditor: View {
 
   private var destinations: some View {
     let destination = lists.first { $0.id == proposal.draft.listID }
-    let unavailable = String(localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
-                             table: "Localizable", bundle: LorvexL10n.bundle)
+    let unavailable = String(
+      localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
+      table: "Localizable", bundle: LorvexL10n.bundle)
     return HStack(spacing: LorvexDesign.Spacing.s) {
       Menu {
         Picker(Copy.addList, selection: $proposal.draft.listID) {
@@ -184,22 +201,27 @@ struct TaskSuggestionEditor: View {
       Text(userContent: title)
       LorvexIconButton(
         systemImage: "minus.circle",
-        label: String(localized: "common.clear", defaultValue: "Clear", table: "Localizable",
-                      bundle: LorvexL10n.bundle), action: action)
-        .accessibilityValue(Text(userContent: title))
+        label: String(
+          localized: "common.clear", defaultValue: "Clear", table: "Localizable",
+          bundle: LorvexL10n.bundle), action: action
+      )
+      .accessibilityValue(Text(userContent: title))
     }
   }
 
   private func dateField(_ title: String, _ date: Binding<Date?>, isPlan: Bool = false) -> some View {
     LorvexDateChip(
       date: date.wrappedValue.map { PlannedDayBridge.displayDate(forStorageDate: $0, timeZone: zone) },
-      placeholder: String(localized: "task_detail.picker.no_date", defaultValue: "No Date", table: "Localizable",
-                          bundle: LorvexL10n.bundle),
+      placeholder: String(
+        localized: "task_detail.picker.no_date", defaultValue: "No Date", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       accessibilityName: title,
-      onClear: date.wrappedValue == nil ? nil : {
-        date.wrappedValue = nil
-        if isPlan { proposal.draft.plannedTime = nil }
-      }
+      onClear: date.wrappedValue == nil
+        ? nil
+        : {
+          date.wrappedValue = nil
+          if isPlan { proposal.draft.plannedTime = nil }
+        }
     ) { local in
       date.wrappedValue = PlannedDayBridge.storageDate(forLocalInstant: local, timeZone: zone)
     }

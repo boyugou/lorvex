@@ -47,10 +47,11 @@ struct TimeZoneSelectionTests {
   @Test func choosingTheCurrentZoneClosesWithoutAWrite() async {
     let selection = LorvexTimeZoneSelection()
     var writes = 0
-    #expect(await selection.select("UTC", current: "UTC") { _ in
-      writes += 1
-      return true
-    })
+    #expect(
+      await selection.select("UTC", current: "UTC") { _ in
+        writes += 1
+        return true
+      })
     #expect(writes == 0)
   }
 

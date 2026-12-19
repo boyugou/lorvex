@@ -97,7 +97,8 @@ public struct LorvexDailyBackupsSection: View {
             .disabled(isDisabled || isApplying)
             .accessibilityIdentifier("\(idPrefix).recover")
             .sheet(isPresented: $isShowingRecovery) {
-              LorvexDailyBackupRecoveryView(backups: backups, service: recovery,
+              LorvexDailyBackupRecoveryView(
+                backups: backups, service: recovery,
                 didRecover: didRecover, describeError: describeError)
             }
           }
@@ -138,13 +139,21 @@ public struct LorvexDailyBackupsSection: View {
       .accessibilityIdentifier("\(idPrefix).latest")
     #else
       if backups.isEmpty {
-        LabeledContent { latestValue } label: { Text(Strings.latest) }
-          .accessibilityIdentifier("\(idPrefix).latest")
+        LabeledContent {
+          latestValue
+        } label: {
+          Text(Strings.latest)
+        }
+        .accessibilityIdentifier("\(idPrefix).latest")
       } else {
         NavigationLink {
           LorvexDailyBackupsList(backups: backups)
         } label: {
-          LabeledContent { latestValue } label: { Text(Strings.latest) }
+          LabeledContent {
+            latestValue
+          } label: {
+            Text(Strings.latest)
+          }
         }
         .accessibilityIdentifier("\(idPrefix).latest")
       }

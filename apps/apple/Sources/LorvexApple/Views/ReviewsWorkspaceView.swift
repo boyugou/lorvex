@@ -47,7 +47,8 @@ struct ReviewsWorkspaceView: View {
               guard let visit = weekVisit, mode == .weekly else { return }
               await store.selectReviewDay(visit.day) {
                 guard weekVisit == visit, visit.week == weekEnding, mode == .weekly,
-                  windowQuery != nil || store.selection == .reviews else { return }
+                  windowQuery != nil || store.selection == .reviews
+                else { return }
                 mode = .daily
               }
               if !Task.isCancelled, mode == .weekly, weekVisit == visit { weekVisit = nil }
@@ -66,9 +67,11 @@ struct ReviewsWorkspaceView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
-        ReviewJournalBrowser(store: store, query: query, opened: { mode = .daily },
-          editorFocus: { dailyReviewEditorFocused = $0 })
-          .id(query)
+        ReviewJournalBrowser(
+          store: store, query: query, opened: { mode = .daily },
+          editorFocus: { dailyReviewEditorFocused = $0 }
+        )
+        .id(query)
       }
     }
     .background(WorkspaceToolbarOwner(layout: toolbarLayout, isPresented: query.isEmpty))
@@ -81,7 +84,9 @@ struct ReviewsWorkspaceView: View {
       // The stored getter captures this view's Binding value at registration.
       toolbarLayout.reviewMode = Binding(get: { mode }, set: chooseMode)
     }
-    .navigationTitle(String(localized: "sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle))
+    .navigationTitle(
+      String(localized: "sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .toolbar {
       if query.isEmpty {
         ReviewsWorkspaceToolbar(
@@ -179,14 +184,16 @@ private struct DailyReviewAutosave: ViewModifier {
   }
 
   func body(content: Content) -> some View {
-    let key = mode == .daily
+    let key =
+      mode == .daily
       ? DraftKey(day: store.dailyReviewEditorDate, values: store.dailyReviewDraftValues)
       : nil
     content.task(id: key) {
       guard let key, store.selectedReviewDayIsEditable else { return }
       try? await Task.sleep(for: .milliseconds(1200))
       guard !Task.isCancelled, store.dailyReviewEditorDate == key.day, store.selectedReviewDayIsEditable,
-        !store.dailyReviewDraftMatchesLoaded else { return }
+        !store.dailyReviewDraftMatchesLoaded
+      else { return }
       await store.saveDailyReviewDraft()
     }
   }

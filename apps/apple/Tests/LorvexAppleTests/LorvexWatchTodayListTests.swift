@@ -51,8 +51,9 @@ struct LorvexWatchTodayListTests {
     let reservation = LorvexWatchTaskLine.make(
       task: held, time: store.savedTimes[held.id], nowMinutes: minute, logicalDay: nil)
     #expect(reservation?.tone == .plain)
-    #expect(LorvexWatchTaskLine.make(
-      task: held, time: nil, nowMinutes: minute, logicalDay: nil) == nil)
+    #expect(
+      LorvexWatchTaskLine.make(
+        task: held, time: nil, nowMinutes: minute, logicalDay: nil) == nil)
     #expect(store.lead(at: now) == nil)
     #expect(store.runningTime(of: held, at: minute) == nil)
     #expect(store.orderedTasks(at: minute).map(\.id) == ["held"])

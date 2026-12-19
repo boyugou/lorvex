@@ -44,7 +44,8 @@ extension LorvexWatchStore {
   /// without sequence bounds use the watch's receipt time for habit check-ins.
   func reapplyPendingCommands(over snapshot: WidgetSnapshot) {
     let pending = deliveryStatus.pendingCommands
-    let commands = snapshot.watchTerminalSequences == nil
+    let commands =
+      snapshot.watchTerminalSequences == nil
       ? pending : deliveryStatus.appliedCommands + pending
     for command in commands {
       if let workspace = command.workspaceInstanceID,

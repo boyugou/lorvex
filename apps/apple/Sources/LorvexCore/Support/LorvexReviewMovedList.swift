@@ -9,8 +9,10 @@ public struct LorvexReviewMovedList: View {
     let core: any LorvexReviewServicing
     let onError: @MainActor (Error) async -> Void
 
-    public init(period: ReviewCompletedPeriod, revision: UInt64, core: any LorvexReviewServicing,
-      onError: @escaping @MainActor (Error) async -> Void) {
+    public init(
+      period: ReviewCompletedPeriod, revision: UInt64, core: any LorvexReviewServicing,
+      onError: @escaping @MainActor (Error) async -> Void
+    ) {
       self.period = period
       self.revision = revision
       self.core = core
@@ -70,7 +72,8 @@ public struct LorvexReviewMovedList: View {
           } label: {
             HStack(spacing: LorvexDesign.Spacing.xs) {
               if expanded && loaded == nil { ProgressView().controlSize(.small) }
-              Label(expanded ? ReviewPlanCopy.less : moreLine(hiddenCount),
+              Label(
+                expanded ? ReviewPlanCopy.less : moreLine(hiddenCount),
                 systemImage: expanded ? "chevron.up" : "chevron.down")
             }
             .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
@@ -111,7 +114,9 @@ public struct LorvexReviewMovedList: View {
   @ViewBuilder
   private func row(_ task: ReviewTaskSummary) -> some View {
     if let openTask {
-      Button { openTask(task.id) } label: {
+      Button {
+        openTask(task.id)
+      } label: {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           taskLabel(task)
           Spacer(minLength: 0)

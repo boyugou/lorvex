@@ -189,9 +189,10 @@ struct MCPIdempotencyEnforcementTests {
     }
 
     #expect(results.allSatisfy { $0.isError != true })
-    let ids = Set(results.compactMap {
-      $0.structuredContent?.objectValue?["id"]?.stringValue
-    })
+    let ids = Set(
+      results.compactMap {
+        $0.structuredContent?.objectValue?["id"]?.stringValue
+      })
     #expect(ids.count == 1, "both hosts must replay the committed candidate")
     #expect(try await taskCount(firstRegistry, titled: title) == 1)
   }
@@ -275,10 +276,11 @@ struct MCPIdempotencyEnforcementTests {
     // wait for its finalized response and therefore receive the same full
     // batch result; the sentinel never leaks as a client-facing error.
     #expect(results.allSatisfy { $0.isError != true })
-    #expect(results.allSatisfy {
-      $0.structuredContent?.objectValue?["count"]?.intValue == 2
-        && $0.structuredContent?.objectValue?["results"]?.arrayValue?.count == 2
-    })
+    #expect(
+      results.allSatisfy {
+        $0.structuredContent?.objectValue?["count"]?.intValue == 2
+          && $0.structuredContent?.objectValue?["results"]?.arrayValue?.count == 2
+      })
     let service = SwiftLorvexCoreService(databasePath: firstFixture.dbPath)
     let count = try service.read { db in
       try Int.fetchOne(

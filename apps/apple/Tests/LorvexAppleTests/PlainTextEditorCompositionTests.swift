@@ -84,12 +84,14 @@ struct PlainTextEditorCompositionTests {
     }
 
     func compose(in editor: NSTextView, text: String = "zhongwen") {
-      editor.setMarkedText(text, selectedRange: NSRange(location: text.utf16.count, length: 0),
+      editor.setMarkedText(
+        text, selectedRange: NSRange(location: text.utf16.count, length: 0),
         replacementRange: NSRange(location: editor.string.utf16.count, length: 0))
     }
 
     func cancelComposition(in editor: NSTextView) {
-      editor.setMarkedText("", selectedRange: NSRange(location: 0, length: 0),
+      editor.setMarkedText(
+        "", selectedRange: NSRange(location: 0, length: 0),
         replacementRange: NSRange(location: NSNotFound, length: 0))
     }
 

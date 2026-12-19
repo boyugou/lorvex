@@ -10,13 +10,19 @@ struct EditListSheet: View {
   @Binding var isPresented: Bool
 
   var body: some View {
-    CreationSheetLayout(title: String(localized: "lists.sheet.edit.title", defaultValue: "Edit List", table: "Localizable", bundle: LorvexL10n.bundle)) {
+    CreationSheetLayout(
+      title: String(
+        localized: "lists.sheet.edit.title", defaultValue: "Edit List", table: "Localizable", bundle: LorvexL10n.bundle)
+    ) {
       ListSheetHeader(draft: draft, idPrefix: "editList")
     } footer: {
       DraftSheetFooter(
         idPrefix: "editList",
-        confirmTitle: String(localized: "common.save", defaultValue: "Save", table: "Localizable", bundle: LorvexL10n.bundle),
-        confirmAccessibilityLabel: String(localized: "lists.sheet.edit.save_a11y", defaultValue: "Save list", table: "Localizable", bundle: LorvexL10n.bundle),
+        confirmTitle: String(
+          localized: "common.save", defaultValue: "Save", table: "Localizable", bundle: LorvexL10n.bundle),
+        confirmAccessibilityLabel: String(
+          localized: "lists.sheet.edit.save_a11y", defaultValue: "Save list", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         isConfirmDisabled: draft.saveState.isSubmitted || draft.trimmedName.isEmpty,
         cancel: { isPresented = false }
       ) {

@@ -77,8 +77,7 @@ enum ApplyKVAggregate {
       try runUpsert(db, key: key)
       outcome = CollisionMergeOutcome(
         incomingSurvived: db.changesCount > 0, mergeRan: false)
-    } catch let dbError as DatabaseError where dbError.isUniqueConstraintViolation
-    {
+    } catch let dbError as DatabaseError where dbError.isUniqueConstraintViolation {
       // Stage the incoming beside the existing claimant under a synthetic
       // non-colliding key so it can land; the merge then collapses the
       // duplicates (min id wins, loser tombstoned + redirected) and restores the

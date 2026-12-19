@@ -48,11 +48,13 @@ struct MobileTaskEditSheet: View {
           .submitLabel(.next)
           .onSubmit { focusedField = .notes }
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-            Text(String(
-              localized: "task_edit.priority", defaultValue: "Priority", table: "Localizable",
-              bundle: MobileL10n.bundle))
-              .font(.subheadline)
-              .foregroundStyle(.secondary)
+            Text(
+              String(
+                localized: "task_edit.priority", defaultValue: "Priority", table: "Localizable",
+                bundle: MobileL10n.bundle)
+            )
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             LorvexFlowLayout(spacing: LorvexDesign.Spacing.s, lineSpacing: LorvexDesign.Spacing.s) {
               ForEach(LorvexTask.Priority.allCases, id: \.self) { priority in
                 MobileFieldChip(title: priority.localizedName, isSelected: draft.priority == priority) {
@@ -165,7 +167,8 @@ struct MobileTaskEditSheet: View {
         ToolbarItem(placement: .cancellationAction) {
           MobileDraftCancelButton(
             requiresConfirmation: { draft.requiresDiscardConfirmation(pendingTag: pendingTag) },
-            discard: cancel)
+            discard: cancel
+          )
           .disabled(isSaving || saved)
         }
         ToolbarItem(placement: .confirmationAction) {

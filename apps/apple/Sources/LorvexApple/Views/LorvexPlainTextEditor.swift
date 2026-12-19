@@ -220,7 +220,8 @@ private final class PlainTextView: NSTextView {
       guard !hasMarkedText(), let url = link as? URL,
         LorvexLinkedText.webLinks(in: string).contains(where: {
           NSLocationInRange(charIndex, $0.range) && $0.url == url
-        }) else { return }
+        })
+      else { return }
     }
     super.clicked(onLink: link, at: charIndex)
   }
@@ -254,7 +255,8 @@ private final class PlainTextView: NSTextView {
     guard window?.firstResponder === self, enclosingScrollView?.enclosingScrollView != nil else { return }
     Task { @MainActor [weak self] in
       guard let self, let window = self.window, window.firstResponder === self,
-        let editor = self.enclosingScrollView, selectedRange().length == 0 else { return }
+        let editor = self.enclosingScrollView, selectedRange().length == 0
+      else { return }
       window.contentView?.layoutSubtreeIfNeeded()
       guard selectedRange().location == string.utf16.count else { return }
       let end = NSRect(x: bounds.minX, y: max(0, bounds.maxY - 40), width: 1, height: 40)

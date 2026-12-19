@@ -251,15 +251,18 @@ public enum TaskResponse {
   /// A `nil` derivation lowers to JSON `null`. Shared by the single-row and
   /// batch enrichment paths so both produce the identical wire shape.
   static func applyEnrichment(_ map: inout [String: JSONValue], _ enrichment: Enrichment) {
-    map["tags"] = enrichment.tags.map { tags in
-      .array(tags.map(JSONValue.string))
-    } ?? .null
-    map["depends_on"] = enrichment.dependsOn.map { ids in
-      .array(ids.map(JSONValue.string))
-    } ?? .null
-    map["checklist_items"] = enrichment.checklistItems.map { items in
-      .array(items.map(checklistItemJSON))
-    } ?? .null
+    map["tags"] =
+      enrichment.tags.map { tags in
+        .array(tags.map(JSONValue.string))
+      } ?? .null
+    map["depends_on"] =
+      enrichment.dependsOn.map { ids in
+        .array(ids.map(JSONValue.string))
+      } ?? .null
+    map["checklist_items"] =
+      enrichment.checklistItems.map { items in
+        .array(items.map(checklistItemJSON))
+      } ?? .null
     // Dates survive completion for history. Only actionable work needs
     // attention, including in a completion receipt returned to an assistant.
     guard (map["status"] == .string("open") || map["status"] == .string("in_progress")),
@@ -268,9 +271,10 @@ public enum TaskResponse {
       map["lateness_state"] = .null
       return
     }
-    map["lateness_state"] = enrichment.lateness.map { state in
-      .string(state.rawValue)
-    } ?? .null
+    map["lateness_state"] =
+      enrichment.lateness.map { state in
+        .string(state.rawValue)
+      } ?? .null
   }
 
   /// Sort a task's `(reminderId, payload)` tuples by `reminder_at` ascending

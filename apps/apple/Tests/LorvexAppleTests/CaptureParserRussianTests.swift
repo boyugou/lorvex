@@ -468,7 +468,8 @@ struct CaptureParserRussianTests {
 
   @Test("Через день is both in a day and every other day, so it stays in the title")
   func everyOtherDay() {
-    expectLinesUnread(["Лекарство через день", "Позвонить через день", "Уборка через день после обеда"], languages: ["ru"])
+    expectLinesUnread(
+      ["Лекарство через день", "Позвонить через день", "Уборка через день после обеда"], languages: ["ru"])
     #expect(parse("Позвонить через день").plannedDayOffset == nil)
     #expect(parse("Позвонить через день").recurrence == nil)
   }

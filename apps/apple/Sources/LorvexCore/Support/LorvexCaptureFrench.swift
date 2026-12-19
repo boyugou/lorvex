@@ -288,7 +288,8 @@ extension LorvexCaptureVocabulary {
         return nil
       }
     }
-    if start.month == nil, match.group(1) == nil, match.group(3) != nil, !dashTouchesBothSides(match, start: 2, end: 5) {
+    if start.month == nil, match.group(1) == nil, match.group(3) != nil, !dashTouchesBothSides(match, start: 2, end: 5)
+    {
       return nil
     }
     return dayRangeReading(from: start, to: end, today: match.today)
@@ -343,7 +344,8 @@ extension LorvexCaptureVocabulary {
     switch unit {
     // French counts a fortnight as fifteen days: "tous les quinze jours" is
     // every two weeks.
-    case "jours": return count == 15 ? weekly(every: 2, on: []) : Repeat(rule: TaskRecurrenceRule(freq: .daily, interval: every))
+    case "jours":
+      return count == 15 ? weekly(every: 2, on: []) : Repeat(rule: TaskRecurrenceRule(freq: .daily, interval: every))
     case "semaines": return weekly(every: every, on: [])
     case "mois": return monthly(every: every, on: nil)
     default: return Repeat(rule: TaskRecurrenceRule(freq: .yearly, interval: every))
@@ -400,7 +402,8 @@ extension LorvexCaptureVocabulary {
 
   private static func frenchDay(_ phrase: String, todayWeekday: Int, today: Date?) -> Day? {
     let words = normalizedPhrase(phrase).replacingOccurrences(of: "weekend", with: "week end")
-      .replacingOccurrences(of: "apresmidi", with: "apres midi").replacingOccurrences(of: "apresdemain", with: "apres demain")
+      .replacingOccurrences(of: "apresmidi", with: "apres midi").replacingOccurrences(
+        of: "apresdemain", with: "apres demain")
     if let date = frenchDate(words) {
       guard let today, let days = offset(to: date, from: today) else { return nil }
       return Day(offset: days)

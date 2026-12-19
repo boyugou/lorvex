@@ -70,12 +70,14 @@ public struct LifecycleRecurrenceSpawnHandler: RecurrenceSpawnHandler {
       parentId: taskId.asString,
       successorId: successorId)
 
-    let copiedTagEdges = rowWrite.inserted
+    let copiedTagEdges =
+      rowWrite.inserted
       ? try SpawnSuccessor.copyTaskTags(
         db, parentId: taskId.asString, successorId: successorId,
         version: reminderVersion, now: now)
       : []
-    let copiedChecklistItemIds = rowWrite.inserted
+    let copiedChecklistItemIds =
+      rowWrite.inserted
       ? try SpawnSuccessor.copyChecklistItems(
         db, parentId: taskId.asString, successorId: successorId,
         version: reminderVersion, now: now)
@@ -129,12 +131,13 @@ public struct LifecycleRecurrenceSpawnHandler: RecurrenceSpawnHandler {
       }
     }
 
-    guard let row = try Row.fetchOne(
-      db,
-      sql:
-        "SELECT status, recurrence_rollover_state, spawned_from, spawned_from_version "
-        + "FROM tasks WHERE id = ?1",
-      arguments: [successorId])
+    guard
+      let row = try Row.fetchOne(
+        db,
+        sql:
+          "SELECT status, recurrence_rollover_state, spawned_from, spawned_from_version "
+          + "FROM tasks WHERE id = ?1",
+        arguments: [successorId])
     else {
       return SuccessorCancelOutcome(ids: [], sideEffects: .empty)
     }
@@ -163,17 +166,18 @@ public struct LifecycleRecurrenceSpawnHandler: RecurrenceSpawnHandler {
         taskId: taskId.asString, successorId: successorId)
     }
 
-    let activeDescendantExists = (try Int.fetchOne(
-      db,
-      sql:
-        "WITH RECURSIVE descendants(id) AS ("
-        + "SELECT id FROM tasks WHERE spawned_from = ?1 "
-        + "UNION ALL "
-        + "SELECT child.id FROM tasks child JOIN descendants parent "
-        + "ON child.spawned_from = parent.id"
-        + ") SELECT EXISTS(SELECT 1 FROM tasks t JOIN descendants d ON d.id = t.id "
-        + "WHERE t.status IN (\(StatusName.activeStatusSqlList)))",
-      arguments: [successorId])) ?? 0
+    let activeDescendantExists =
+      (try Int.fetchOne(
+        db,
+        sql:
+          "WITH RECURSIVE descendants(id) AS ("
+          + "SELECT id FROM tasks WHERE spawned_from = ?1 "
+          + "UNION ALL "
+          + "SELECT child.id FROM tasks child JOIN descendants parent "
+          + "ON child.spawned_from = parent.id"
+          + ") SELECT EXISTS(SELECT 1 FROM tasks t JOIN descendants d ON d.id = t.id "
+          + "WHERE t.status IN (\(StatusName.activeStatusSqlList)))",
+        arguments: [successorId])) ?? 0
     guard activeDescendantExists == 0 else {
       throw TaskLifecycleError.reopenBlockedByLaterOccurrence(taskId: taskId.asString)
     }

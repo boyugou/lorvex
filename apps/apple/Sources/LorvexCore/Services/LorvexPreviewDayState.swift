@@ -55,7 +55,8 @@
         }
       case .checklist:
         if let agenda = listed.first(where: { $0.id == LorvexPreviewSeedID.agendaTask }) {
-          _ = try await core.toggleTaskChecklistItem(itemID: LorvexPreviewSeedID.agendaChecklistConfirm, completed: false)
+          _ = try await core.toggleTaskChecklistItem(
+            itemID: LorvexPreviewSeedID.agendaChecklistConfirm, completed: false)
           _ = try await core.startTask(id: agenda.id)
           return
         }

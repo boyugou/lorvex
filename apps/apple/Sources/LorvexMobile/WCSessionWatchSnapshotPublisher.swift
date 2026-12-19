@@ -110,12 +110,14 @@ enum WatchSnapshotTransferGate {
       let activationState = session.activationState
       let isPaired = session.isPaired
       let isWatchAppInstalled = session.isWatchAppInstalled
-      guard WatchSnapshotTransferGate.shouldTransfer(
-        byteCount: payloadByteCount,
-        sessionIsActivated: activationState == .activated,
-        isPaired: isPaired,
-        isWatchAppInstalled: isWatchAppInstalled
-      ) else {
+      guard
+        WatchSnapshotTransferGate.shouldTransfer(
+          byteCount: payloadByteCount,
+          sessionIsActivated: activationState == .activated,
+          isPaired: isPaired,
+          isWatchAppInstalled: isWatchAppInstalled
+        )
+      else {
         Self.log.warning(
           "Watch replica not transferred (context bytes \(payloadByteCount, privacy: .public), activation \(activationState.rawValue, privacy: .public), paired \(isPaired, privacy: .public), installed \(isWatchAppInstalled, privacy: .public))."
         )

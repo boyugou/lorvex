@@ -19,18 +19,22 @@ public struct LorvexWatchComplicationWidget: Widget {
     ) { entry in
       LorvexWatchComplicationView(entry: entry)
     }
-    .configurationDisplayName(LocalizedStringResource(
-      "watch.complication.name",
-      defaultValue: "Lorvex Today",
-      table: "Localizable",
-      bundle: WatchL10n.bundle
-    ))
-    .description(LocalizedStringResource(
-      "watch.complication.description",
-      defaultValue: "Shows how many tasks are left today and the one at the top.",
-      table: "Localizable",
-      bundle: WatchL10n.bundle
-    ))
+    .configurationDisplayName(
+      LocalizedStringResource(
+        "watch.complication.name",
+        defaultValue: "Lorvex Today",
+        table: "Localizable",
+        bundle: WatchL10n.bundle
+      )
+    )
+    .description(
+      LocalizedStringResource(
+        "watch.complication.description",
+        defaultValue: "Shows how many tasks are left today and the one at the top.",
+        table: "Localizable",
+        bundle: WatchL10n.bundle
+      )
+    )
     .supportedFamilies(Self.supportedFamilies)
   }
 

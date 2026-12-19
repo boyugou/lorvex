@@ -2,11 +2,17 @@ import AppIntents
 
 struct ReadLorvexLinkedEventsForTaskIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.calendar.linked_events_for_task.read.title", defaultValue: "Read Lorvex Linked Events for Task", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.calendar.linked_events_for_task.read.description", defaultValue: "Read calendar events linked to a Lorvex task.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.calendar.linked_events_for_task.read.title", defaultValue: "Read Lorvex Linked Events for Task",
+    table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.calendar.linked_events_for_task.read.description",
+      defaultValue: "Read calendar events linked to a Lorvex task.", table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
   var task: LorvexTaskEntity
 
   init() {

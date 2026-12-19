@@ -68,7 +68,8 @@ final class WorkspaceToolbarControlMarker: NSView {
     var ancestor = superview
     while let view = ancestor, view !== window.contentView?.superview {
       view.postsFrameChangedNotifications = true
-      center.addObserver(self, selector: #selector(containerMoved(_:)), name: NSView.frameDidChangeNotification, object: view)
+      center.addObserver(
+        self, selector: #selector(containerMoved(_:)), name: NSView.frameDidChangeNotification, object: view)
       ancestor = view.superview
     }
   }
@@ -92,7 +93,8 @@ final class WorkspaceToolbarControlMarker: NSView {
     let inset = model.interactionPadding
     var x = inset
     if let window, let toolbar = window.toolbar, let boundary = model.context?.boundary,
-      boundary.window === window {
+      boundary.window === window
+    {
       let target = boundary.toolbarWorkspaceRect(toolbar).midX
       let scale = window.backingScaleFactor
       let delta = ((target - convert(bounds, to: nil).midX) * scale).rounded() / scale
@@ -138,7 +140,9 @@ struct WorkspaceToolbarOwner: NSViewRepresentable {
         guard let model, let registry else { return }
         if let self, self.layoutState === model, model.ownerWindow != nil, !model.isRetired {
           if registry.activeLayout !== model { registry.activeLayout = model }
-        } else if registry.activeLayout === model { registry.activeLayout = nil }
+        } else if registry.activeLayout === model {
+          registry.activeLayout = nil
+        }
       }
     }
 

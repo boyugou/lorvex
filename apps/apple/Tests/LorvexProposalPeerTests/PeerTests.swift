@@ -7,8 +7,9 @@
   final class PeerTests: XCTestCase {
     @MainActor func testStep() async throws {
       let env = ProcessInfo.processInfo.environment
-      try XCTSkipUnless(env["LORVEX_QA_PAIR"] != nil || env["LORVEX_QA_STEP"] != nil,
-                        "Requires a disposable proposal run and an explicit step.")
+      try XCTSkipUnless(
+        env["LORVEX_QA_PAIR"] != nil || env["LORVEX_QA_STEP"] != nil,
+        "Requires a disposable proposal run and an explicit step.")
       let run = try XCTUnwrap(UUID(uuidString: env["LORVEX_QA_PAIR"] ?? ""))
       let command = try XCTUnwrap(env["LORVEX_QA_STEP"])
       guard Bundle.main.bundleIdentifier == "com.lorvex.apple.proposalqa" else {

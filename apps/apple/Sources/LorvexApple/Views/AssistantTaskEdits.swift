@@ -19,12 +19,17 @@ struct AssistantTaskEdits: View {
         Image(systemName: "clock.arrow.circlepath").foregroundStyle(.secondary).accessibilityHidden(true)
         Text(AssistantEditCopy.title).font(LorvexDesign.Typography.sectionHeader)
         Spacer()
-        Button { reload += 1 } label: {
-          Label(String(localized: "app.command.refresh", defaultValue: "Refresh", table: "Localizable",
-                       bundle: LorvexL10n.bundle), systemImage: "arrow.clockwise")
+        Button {
+          reload += 1
+        } label: {
+          Label(
+            String(
+              localized: "app.command.refresh", defaultValue: "Refresh", table: "Localizable",
+              bundle: LorvexL10n.bundle), systemImage: "arrow.clockwise")
         }
         .labelStyle(.iconOnly)
-        Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle)) {
+        Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle))
+        {
           dismiss()
         }
         .keyboardShortcut(.cancelAction)
@@ -83,8 +88,9 @@ struct AssistantTaskEdits: View {
   }
 
   private static var unavailable: String {
-    String(localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable", table: "Localizable",
-           bundle: LorvexL10n.bundle)
+    String(
+      localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 
   private func row(_ entry: AIChangelogEntry) -> some View {
@@ -144,8 +150,9 @@ struct AssistantTaskEdits: View {
       await store.refreshLocalSurfaces()
       Task { await store.runCloudSyncCycle() }
     } catch {
-      problem = String(localized: "notification.action.failed", defaultValue: "Couldn’t perform that action.",
-                       table: "Localizable", bundle: LorvexL10n.bundle)
+      problem = String(
+        localized: "notification.action.failed", defaultValue: "Couldn’t perform that action.",
+        table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 }

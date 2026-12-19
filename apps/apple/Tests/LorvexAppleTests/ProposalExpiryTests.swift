@@ -10,13 +10,15 @@
     // original server write at creation without sleeping or changing the OS clock.
     private func elapsed(_ zone: MemoryProposalZone) async throws -> (ProposalPublisher, SourcePublication) {
       let source = try SwiftLorvexCoreService.inMemory()
-      _ = try await source.proposeTaskForMcp(draft: .init(title: "Collect the prints"),
+      _ = try await source.proposeTaskForMcp(
+        draft: .init(title: "Collect the prints"),
         reason: "The printer confirmed", reference: "prints")
       let sharing = try source.enableProposalSource(scope: zone.scope)
       let now = Date()
       try source.withStoreCutoverImmediateTransaction { db in
         let card = try #require(TaskSuggestionRepo.pending(db, cutoff: "2000-01-01").first)
-        try TaskSuggestionRepo.routeNewOffer(db, card: card, sharing: sharing,
+        try TaskSuggestionRepo.routeNewOffer(
+          db, card: card, sharing: sharing,
           created: now.addingTimeInterval(-600), expires: now.addingTimeInterval(-60))
       }
       let publisher = ProposalPublisher(commit: .init(zone: zone), store: source)
@@ -50,7 +52,8 @@
       #expect(await zone.attempts.count == 2)
       #expect(await zone.count == 1)
       #expect(try await mac.store.loadSearchIndexTasks().isEmpty)
-      let fresh = try await mac.store.proposeTaskForMcp(draft: .init(title: "Collect the prints"),
+      let fresh = try await mac.store.proposeTaskForMcp(
+        draft: .init(title: "Collect the prints"),
         reason: "A new order is ready", reference: "prints")
       #expect(fresh != nil)
       let replacement = try #require(mac.publications().first)
@@ -75,7 +78,8 @@
       let zone = MemoryProposalZone()
       let source = try SwiftLorvexCoreService.inMemory()
       _ = try source.enableProposalSource(scope: zone.scope)
-      _ = try await source.proposeTaskForMcp(draft: .init(title: "Send proof"),
+      _ = try await source.proposeTaskForMcp(
+        draft: .init(title: "Send proof"),
         checklist: ["Check the colors"], reason: "Ready", reference: "proof")
       let mac = ProposalPublisher(commit: .init(zone: zone), store: source)
       let first = try #require(mac.publications().first)

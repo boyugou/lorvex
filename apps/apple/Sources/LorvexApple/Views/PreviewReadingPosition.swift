@@ -96,7 +96,8 @@ struct PreviewReadingPosition: ViewModifier {
     // Leave a new task visible at the top. A change of column width
     // belongs to the window or inspector, not a task insertion.
     guard offset > 0, let first = before.rows.first,
-      first.frame.width == after.rows.first?.frame.width else { return nil }
+      first.frame.width == after.rows.first?.frame.width
+    else { return nil }
 
     if let old = before.backlogStart, let new = after.backlogStart, previousOffset > new {
       // The lazy stack has already compensated for changes inside it.

@@ -189,7 +189,8 @@ struct MenuBarTodayContent: View {
       .help(MenuBarCopy.checkIn)
       .accessibilityLabel(habit.name)
       .accessibilityValue(
-        habit.isSkipped ? HabitSkipText.skippedToday : "\(habit.completionsToday)/\(target)")
+        habit.isSkipped ? HabitSkipText.skippedToday : "\(habit.completionsToday)/\(target)"
+      )
       .accessibilityAddTraits(isMet ? .isSelected : [])
       Text(habit.name)
         .font(LorvexDesign.Typography.primaryText)

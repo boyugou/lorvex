@@ -130,18 +130,23 @@ extension SwiftLorvexCoreService {
   /// observe. `lastSyncedAt` is likewise runtime state the app layer owns, so it
   /// is nil here.
   static func readSyncStatus(_ db: Database) throws -> SyncStatusSnapshot {
-    let counts = try Row.fetchOne(db, sql: """
-      SELECT COUNT(*) FILTER (WHERE \(outboxReadyPredicate)) AS ready,
-             COUNT(*) FILTER (WHERE \(outboxReadyPredicate) AND retry_count > 0) AS retrying,
-             COUNT(*) FILTER (WHERE disposition = :retryWait) AS failed,
-             MIN(created_at) FILTER (WHERE \(outboxReadyPredicate)) AS oldest,
-             MAX(created_at) FILTER (WHERE \(outboxReadyPredicate)) AS newest,
-             COUNT(*) FILTER (WHERE entity_type <> :localOnly) AS cloudOutstanding,
-             COUNT(*) FILTER (WHERE entity_type <> :localOnly
-                              AND (disposition IS NOT NULL OR retry_count > 0 OR last_error IS NOT NULL)) AS cloudWaiting
-      FROM sync_outbox WHERE synced_at IS NULL
-      """, arguments: ["retryWait": Outbox.Disposition.retryWait.rawValue,
-                       "localOnly": EntityName.aiChangelog])
+    let counts = try Row.fetchOne(
+      db,
+      sql: """
+        SELECT COUNT(*) FILTER (WHERE \(outboxReadyPredicate)) AS ready,
+               COUNT(*) FILTER (WHERE \(outboxReadyPredicate) AND retry_count > 0) AS retrying,
+               COUNT(*) FILTER (WHERE disposition = :retryWait) AS failed,
+               MIN(created_at) FILTER (WHERE \(outboxReadyPredicate)) AS oldest,
+               MAX(created_at) FILTER (WHERE \(outboxReadyPredicate)) AS newest,
+               COUNT(*) FILTER (WHERE entity_type <> :localOnly) AS cloudOutstanding,
+               COUNT(*) FILTER (WHERE entity_type <> :localOnly
+                                AND (disposition IS NOT NULL OR retry_count > 0 OR last_error IS NOT NULL)) AS cloudWaiting
+        FROM sync_outbox WHERE synced_at IS NULL
+        """,
+      arguments: [
+        "retryWait": Outbox.Disposition.retryWait.rawValue,
+        "localOnly": EntityName.aiChangelog,
+      ])
     // SQLite orders NULL below every value, so a `DESC` sort puts a row that
     // carries an error but no retry stamp last rather than first.
     let lastError = try String.fetchOne(
@@ -280,10 +285,11 @@ extension SwiftLorvexCoreService {
       for row in try Row.fetchAll(db, sql: sql, arguments: StatementArguments(args)) {
         let id: String = row["id"]
         let levelRaw: String = row["level"]
-        merged.append(RecentLogEntry(
-          id: "error:\(id)", timestamp: row["created_at"], source: "error_log",
-          level: DiagnosticLogLevel(lenient: levelRaw) ?? .info, summary: row["message"],
-          details: row["details"], origin: row["source"]))
+        merged.append(
+          RecentLogEntry(
+            id: "error:\(id)", timestamp: row["created_at"], source: "error_log",
+            level: DiagnosticLogLevel(lenient: levelRaw) ?? .info, summary: row["message"],
+            details: row["details"], origin: row["source"]))
       }
     }
 
@@ -291,16 +297,18 @@ extension SwiftLorvexCoreService {
       let rows = try AiChangelogQueryRepo.listAiChangelog(
         db, query: AiChangelogQuery(limit: recentLogScanCap, since: since))
       for row in rows {
-        merged.append(RecentLogEntry(
-          id: "changelog:\(row.id)", timestamp: row.timestamp, source: "ai_changelog",
-          level: recentLogChangelogLevel(operation: row.operation, entityType: row.entityType),
-          summary: row.summary,
-          details: row.mcpTool.map { "tool=\($0)" }))
+        merged.append(
+          RecentLogEntry(
+            id: "changelog:\(row.id)", timestamp: row.timestamp, source: "ai_changelog",
+            level: recentLogChangelogLevel(operation: row.operation, entityType: row.entityType),
+            summary: row.summary,
+            details: row.mcpTool.map { "tool=\($0)" }))
       }
     }
 
     if wants("sync_outbox") {
-      var sql = "SELECT id, entity_type, entity_id, operation, created_at, synced_at, retry_count, "
+      var sql =
+        "SELECT id, entity_type, entity_id, operation, created_at, synced_at, retry_count, "
         + "consecutive_error_count, disposition, next_retry_at, recovery_round "
         + "FROM sync_outbox"
       var args: [DatabaseValueConvertible] = []
@@ -331,10 +339,11 @@ extension SwiftLorvexCoreService {
           }
           ?? (retry > 0
             ? "retry_count=\(retry), consecutive_error_count=\(consecutiveErrorCount)" : nil)
-        merged.append(RecentLogEntry(
-          id: "sync:\(id)", timestamp: row["created_at"], source: "sync_outbox",
-          level: retry > 0 ? .warn : .info,
-          summary: "\(operation) \(entityType):\(entityId)", details: details))
+        merged.append(
+          RecentLogEntry(
+            id: "sync:\(id)", timestamp: row["created_at"], source: "sync_outbox",
+            level: retry > 0 ? .warn : .info,
+            summary: "\(operation) \(entityType):\(entityId)", details: details))
       }
     }
 

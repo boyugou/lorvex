@@ -34,8 +34,9 @@ struct CalendarTimeZoneEditingTests {
       await store.refreshCalendarTimeline(from: "2026-11-16", to: "2026-11-30")
       store.prepareCalendarDraft(for: event)
       let timing = store.calendarDraft.timing
-      store.calendarDraft.timing.moveStart(to: try #require(
-        timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
+      store.calendarDraft.timing.moveStart(
+        to: try #require(
+          timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
       #expect(await store.updateCalendarEvent(event))
       #expect(store.calendarTimeline?.events.first { $0.id == event.id }?.startTime == "07:00")
     } else {
@@ -43,8 +44,9 @@ struct CalendarTimeZoneEditingTests {
       await store.refresh()
       let draft = store.calendarEventDraft(editing: event)
       let timing = draft.timing
-      draft.timing.moveStart(to: try #require(
-        timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
+      draft.timing.moveStart(
+        to: try #require(
+          timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
       await store.updateCalendarEvent(from: draft)
       #expect(store.errorMessage == nil)
     }
@@ -101,15 +103,17 @@ struct CalendarTimeZoneEditingTests {
       let store = MobileStore(core: core)
       store.prepareCalendarDraft(for: event)
       let timing = store.calendarDraft.timing
-      store.calendarDraft.timing.moveStart(to: try #require(
-        timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
+      store.calendarDraft.timing.moveStart(
+        to: try #require(
+          timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
       #expect(await store.saveScopedCalendarEvent(event, scope: scope))
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
       let draft = store.calendarEventDraft(editing: event)
       let timing = draft.timing
-      draft.timing.moveStart(to: try #require(
-        timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
+      draft.timing.moveStart(
+        to: try #require(
+          timing.calendar.date(bySettingHour: 7, minute: 0, second: 0, of: timing.start)))
       await store.saveScopedCalendarEvent(from: draft, scope: scope)
       #expect(store.errorMessage == nil)
     }
@@ -117,10 +121,8 @@ struct CalendarTimeZoneEditingTests {
     let meetings = updated.events.filter { $0.title == first.title }
     #expect(meetings.count == 3)
     #expect(meetings.first { $0.startDate == "2026-11-23" }?.startTime == "07:00")
-    #expect(meetings.first { $0.startDate == "2026-11-16" }?.startTime ==
-      (scope == .allEvents ? "07:00" : "06:00"))
-    #expect(meetings.first { $0.startDate == "2026-11-30" }?.startTime ==
-      (scope == .thisEvent ? "06:00" : "07:00"))
+    #expect(meetings.first { $0.startDate == "2026-11-16" }?.startTime == (scope == .allEvents ? "07:00" : "06:00"))
+    #expect(meetings.first { $0.startDate == "2026-11-30" }?.startTime == (scope == .thisEvent ? "06:00" : "07:00"))
     #expect(meetings.allSatisfy { $0.timezone == "America/New_York" })
   }
 
@@ -204,8 +206,9 @@ struct CalendarTimeZoneEditingTests {
     #expect(timing.start == ISO8601DateFormatter().date(from: "2026-11-01T09:30:00Z"))
     let store = MobileStore(core: core)
     store.prepareCalendarDraft(for: event)
-    store.calendarDraft.timing.setEndTime(try #require(
-      timing.calendar.date(bySettingHour: 3, minute: 0, second: 0, of: timing.end)))
+    store.calendarDraft.timing.setEndTime(
+      try #require(
+        timing.calendar.date(bySettingHour: 3, minute: 0, second: 0, of: timing.end)))
     #expect(await store.updateCalendarEvent(event))
     let stored = try #require(await core.getCalendarEvent(id: event.eventID))
     #expect(stored.startTime == "09:30")
@@ -313,8 +316,7 @@ struct CalendarTimeZoneEditingTests {
     stub.loadCalendarTimelineError = .unsupportedOperation("Injected timeline read failure.")
     #expect(await store.updateCalendarEvent(event))
     #expect(store.errorMessage == nil)
-    #expect(try #require(await core.getCalendarEvent(id: event.eventID)).title ==
-      "Saved despite a read failure")
+    #expect(try #require(await core.getCalendarEvent(id: event.eventID)).title == "Saved despite a read failure")
     #expect(store.calendarTimeline?.events.first { $0.id == event.id }?.startTime == "06:00")
     let logs = try await core.loadRecentLogs(
       limit: 10, offset: 0, since: nil, levels: nil, sources: ["error_log"], redact: false)

@@ -134,8 +134,10 @@ struct MobileCalendarPagerTests {
   ) -> (from: String, to: String) {
     let window = MobileCalendarMonthView.loadWindow(
       forMonthStarting: monthStart, weeks: 6, neighborMonths: neighborMonths, calendar: calendar)
-    return (LorvexDateFormatters.ymdUTC.string(from: window.from),
-      LorvexDateFormatters.ymdUTC.string(from: window.through))
+    return (
+      LorvexDateFormatters.ymdUTC.string(from: window.from),
+      LorvexDateFormatters.ymdUTC.string(from: window.through)
+    )
   }
 
   private static func windowLoad(
@@ -360,10 +362,11 @@ struct MobileCalendarPagerTests {
     let calendar = try Self.calendar()
     let start = try Self.date(2026, 10, 14)
     func page(day: String, zone: String) throws -> MobileCalendarDayPage {
-      Self.dayPage(Self.dayInputs(
-        startDate: start, dayCount: 7, calendar: calendar,
-        productClock: LorvexProductDayClock(
-          logicalDay: day, timeZone: try #require(TimeZone(identifier: zone)))))
+      Self.dayPage(
+        Self.dayInputs(
+          startDate: start, dayCount: 7, calendar: calendar,
+          productClock: LorvexProductDayClock(
+            logicalDay: day, timeZone: try #require(TimeZone(identifier: zone)))))
     }
     let original = try page(day: "2026-10-14", zone: "America/Los_Angeles")
     #expect(original != (try page(day: "2026-10-14", zone: "America/New_York")))

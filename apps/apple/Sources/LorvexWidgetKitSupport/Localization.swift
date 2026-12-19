@@ -12,20 +12,20 @@ import LorvexCore
 /// can localize its gallery display names + fallback views through the same
 /// catalog.
 public enum WidgetSupportL10n {
-    /// Anchor for `Bundle(for:)` in the native Xcode framework build.
-    private final class BundleAnchor {}
+  /// Anchor for `Bundle(for:)` in the native Xcode framework build.
+  private final class BundleAnchor {}
 
-    /// The bundle containing `Localizable.xcstrings`. Installed apps resolve it
-    /// from `Contents/Resources`; SwiftPM's generated `.module` accessor is only
-    /// a development fallback.
-    public static let bundle: Bundle = {
-        #if SWIFT_PACKAGE
-            return LorvexResourceBundleResolver.bundle(
-                named: "LorvexApple_LorvexWidgetKitSupport.bundle",
-                bundleFor: BundleAnchor.self,
-                swiftPMBundle: Bundle.module)
-        #else
-            return Bundle(for: BundleAnchor.self)
-        #endif
-    }()
+  /// The bundle containing `Localizable.xcstrings`. Installed apps resolve it
+  /// from `Contents/Resources`; SwiftPM's generated `.module` accessor is only
+  /// a development fallback.
+  public static let bundle: Bundle = {
+    #if SWIFT_PACKAGE
+      return LorvexResourceBundleResolver.bundle(
+        named: "LorvexApple_LorvexWidgetKitSupport.bundle",
+        bundleFor: BundleAnchor.self,
+        swiftPMBundle: Bundle.module)
+    #else
+      return Bundle(for: BundleAnchor.self)
+    #endif
+  }()
 }

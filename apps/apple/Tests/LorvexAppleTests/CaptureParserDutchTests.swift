@@ -498,7 +498,8 @@ struct CaptureParserDutchTests {
       ("Afspraak om 15 uur 's middags", 15 * 60), ("Afspraak 3 uur in de middag", 15 * 60),
       ("Afspraak 8 uur in de ochtend", 8 * 60), ("Afspraak 8 uur in de avond", 20 * 60),
       ("Afspraak 7 uur avonds", 19 * 60), ("Afspraak 7 avonds", 19 * 60), ("Afspraak 8 's avonds", 20 * 60),
-      ("Afspraak om 7 's avonds", 19 * 60), ("Afspraak 7 's avonds", 19 * 60), ("Afspraak 7:30 's avonds", 19 * 60 + 30),
+      ("Afspraak om 7 's avonds", 19 * 60), ("Afspraak 7 's avonds", 19 * 60),
+      ("Afspraak 7:30 's avonds", 19 * 60 + 30),
       ("Afspraak 3:30 's middags", 15 * 60 + 30), ("Afspraak 20:30 's avonds", 20 * 60 + 30),
       ("Afspraak 8:30 's morgens", 8 * 60 + 30),
       // The adverb of a part of the day before the hour.
@@ -588,7 +589,8 @@ struct CaptureParserDutchTests {
     for (line, title, minutes) in [
       ("Afspraak om 3 met Anna", "Afspraak met Anna", 15 * 60), ("Oma bellen om 3", "Oma bellen", 15 * 60),
       ("Om 5 uur opstaan", "opstaan", 17 * 60), ("Om 7 opstaan", "opstaan", 7 * 60),
-      ("Tandarts om 3, Anna", "Tandarts, Anna", 15 * 60), ("Tandarts om 3 en dan boodschappen", "Tandarts en dan boodschappen", 15 * 60),
+      ("Tandarts om 3, Anna", "Tandarts, Anna", 15 * 60),
+      ("Tandarts om 3 en dan boodschappen", "Tandarts en dan boodschappen", 15 * 60),
     ] {
       let parsed = parse(line)
       #expect(parsed.startMinutes == minutes, "\(line)")
@@ -617,10 +619,12 @@ struct CaptureParserDutchTests {
       ("Afspraak tussen 2 en 4 uur 's middags", 14 * 60, 120), ("Afspraak 14-16 uur", 14 * 60, 120),
       ("Afspraak 14:00-16:00", 14 * 60, 120), ("Afspraak 14:00 - 16:00 uur", 14 * 60, 120),
       ("Afspraak 9-17 uur", 9 * 60, 480), ("Afspraak 9u-17u", 9 * 60, 480), ("Tandarts om 3-4", 15 * 60, 60),
-      ("Tandarts 3-4 uur", 15 * 60, 60), ("Tandarts 15:30-16:30", 15 * 60 + 30, 60), ("Tandarts 15-17 uur", 15 * 60, 120),
+      ("Tandarts 3-4 uur", 15 * 60, 60), ("Tandarts 15:30-16:30", 15 * 60 + 30, 60),
+      ("Tandarts 15-17 uur", 15 * 60, 120),
       ("Tandarts van 15 tot 17 uur", 15 * 60, 120),
       // Spoken sides.
-      ("Afspraak van half 3 tot half 5", 14 * 60 + 30, 120), ("Afspraak van half drie tot half vijf", 14 * 60 + 30, 120),
+      ("Afspraak van half 3 tot half 5", 14 * 60 + 30, 120),
+      ("Afspraak van half drie tot half vijf", 14 * 60 + 30, 120),
       ("Afspraak van half 3 tot 5 uur", 14 * 60 + 30, 150), ("Afspraak van 2 tot half 5", 14 * 60, 150),
       ("Afspraak half 3 - half 5", 14 * 60 + 30, 120),
       ("Afspraak van kwart over 3 tot kwart voor 5", 15 * 60 + 15, 90),
@@ -687,7 +691,9 @@ struct CaptureParserDutchTests {
 
   @Test("An hour written with u is a clock time, and one written with h is a length of hours")
   func uAndH() {
-    for (line, minutes) in [("Meeting om 15u", 15 * 60), ("Meeting 15u", 15 * 60), ("Rapport 2u", 14 * 60), ("Rapport 2u30", 14 * 60 + 30)] {
+    for (line, minutes) in [
+      ("Meeting om 15u", 15 * 60), ("Meeting 15u", 15 * 60), ("Rapport 2u", 14 * 60), ("Rapport 2u30", 14 * 60 + 30),
+    ] {
       #expect(parse(line).startMinutes == minutes, "\(line)")
     }
     // A decimal is a length of hours even with u.
@@ -727,7 +733,8 @@ struct CaptureParserDutchTests {
     expectLinesUnread(
       [
         "Rapport voor 2 uur", "Rapport over 30 min", "Rapport 30 min later", "Rapport 2 uur geleden",
-        "Rapport elke 2 uur", "Rapport 1500 min", "Rapport 25 uur", "Rapport 0 min", "Rapport 10 min voor de vergadering",
+        "Rapport elke 2 uur", "Rapport 1500 min", "Rapport 25 uur", "Rapport 0 min",
+        "Rapport 10 min voor de vergadering",
         "Rapport 2 uur per dag", "Rapport 20 min extra",
       ], languages: ["nl"])
   }
@@ -856,7 +863,9 @@ struct CaptureParserDutchTests {
     ]
     for line in intervals {
       let parsed = parse(line.text)
-      #expect(parsed.recurrence == TaskRecurrenceRule(freq: .weekly, interval: line.interval, byDay: line.days), "\(line.text)")
+      #expect(
+        parsed.recurrence == TaskRecurrenceRule(freq: .weekly, interval: line.interval, byDay: line.days),
+        "\(line.text)")
       #expect(parsed.plannedDayOffset == nil, "\(line.text): planned day")
       #expect(parsed.title == String(line.text.prefix { $0 != " " }), "\(line.text): title")
     }
@@ -911,7 +920,8 @@ struct CaptureParserDutchTests {
   func monthDays() {
     let rule = TaskRecurrenceRule(freq: .monthly, byMonthDay: [15])
     for text in [
-      "Afval elke maand op de 15e", "Afval elke maand op de 15de", "Afval elke maand op 15", "Afval elke 15e van de maand",
+      "Afval elke maand op de 15e", "Afval elke maand op de 15de", "Afval elke maand op 15",
+      "Afval elke 15e van de maand",
       "Afval maandelijks op de 15e",
     ] {
       let parsed = parse(text)
@@ -939,10 +949,12 @@ struct CaptureParserDutchTests {
     expectLinesUnread(
       [
         // A weekday by its place in the month has no repeat rule, so no part of it is read as a weekday.
-        "Afval elke tweede maandag", "Afval elke eerste maandag van de maand", "Afval elke laatste vrijdag van de maand",
+        "Afval elke tweede maandag", "Afval elke eerste maandag van de maand",
+        "Afval elke laatste vrijdag van de maand",
         "Afval de eerste maandag van de maand",
         // An adjective, a compound, or a count of times.
-        "Wekelijks overleg", "Dagelijkse stand-up", "Dagelijks leven", "Afval twee keer per week", "Afval 3 keer per dag",
+        "Wekelijks overleg", "Dagelijkse stand-up", "Dagelijks leven", "Afval twee keer per week",
+        "Afval 3 keer per dag",
         "Tandarts 2x per week", "Sporten twee keer per maand", "Sporten viermaal per jaar",
         // Cadences the repeat has no rule for.
         "Afval om het jaar", "Sporten tweemaandelijks", "Sporten driewekelijks",
@@ -1078,7 +1090,8 @@ struct CaptureParserDutchTests {
     }
     // The letters of the title stay as they were typed, around and between the details.
     let titles: [(text: String, title: String)] = [
-      ("Café morgen", "Café"), ("Zoë bellen morgen", "Zoë bellen"), ("Naïef meisje bellen vrijdag", "Naïef meisje bellen"),
+      ("Café morgen", "Café"), ("Zoë bellen morgen", "Zoë bellen"),
+      ("Naïef meisje bellen vrijdag", "Naïef meisje bellen"),
       ("Reünie op 15 oktober", "Reünie"), ("Coördinatie vergadering maandag", "Coördinatie vergadering"),
       ("Café morgen om 3 uur", "Café"), ("Geëerd worden morgen", "Geëerd worden"), ("Ëxtra morgen", "Ëxtra"),
     ]
@@ -1131,14 +1144,17 @@ struct CaptureParserDutchTests {
       #expect(scalars(expected.title) == scalars(line.title.precomposedStringWithCanonicalMapping), "\(line.typed)")
       #expect(scalars(parsed.title) == scalars(line.title.decomposedStringWithCanonicalMapping), "\(line.typed)")
     }
-    for line in ["Afspraak om half één", "Rapport tweeënhalf uur", "Rapport één kwartier", "Rapport één keer per week"] {
+    for line in ["Afspraak om half één", "Rapport tweeënhalf uur", "Rapport één kwartier", "Rapport één keer per week"]
+    {
       let composed = line.precomposedStringWithCanonicalMapping
       let decomposed = line.decomposedStringWithCanonicalMapping
       #expect(parse(composed).phrases.count == 1, "\(line)")
       let parsed = parse(decomposed)
       let expected = parse(composed)
       #expect(parsed == expected)
-      #expect(parsed.phrases.map { scalars($0.text) } == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
+      #expect(
+        parsed.phrases.map { scalars($0.text) }
+          == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
     }
     // A mark on a letter that is part of no detail changes nothing either.
     let stray = "e\u{0308}xtra Bru\u{0308}cke"
@@ -1253,7 +1269,10 @@ struct CaptureParserDutchTests {
       #expect(parse("Tandarts overmorgen", languages: languages).plannedDayOffset == 2, "\(languages)")
     }
     // Words of the other languages written in Latin letters are not read for a Dutch reader.
-    for text in ["Appeler maman demain", "Llamar mañana", "Zadzwonić jutro", "Chiamare domani", "Ligar amanhã", "Zahnarzt übermorgen"] {
+    for text in [
+      "Appeler maman demain", "Llamar mañana", "Zadzwonić jutro", "Chiamare domani", "Ligar amanhã",
+      "Zahnarzt übermorgen",
+    ] {
       let parsed = parse(text)
       #expect(parsed.plannedDayOffset == nil, "\(text)")
       #expect(parsed.title == text, "\(text): title")

@@ -48,15 +48,19 @@ extension AppStore {
       endingOn: weeklyReviewAnchor ?? logicalTodayDateString, timeZone: logicalTimeZone, from: core)
   }
 
-  func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
-    destination: ReviewTaskDestination, undoManager: UndoManager?, onCommitted: @MainActor () -> Void = {}) async {
+  func arrangeReviewTasks(
+    _ tasks: [ReviewTaskSummary], reviewedOn day: String,
+    destination: ReviewTaskDestination, undoManager: UndoManager?, onCommitted: @MainActor () -> Void = {}
+  ) async {
     guard selectedReviewDate == day, dailyReviewIsEditable(date: day) else { return }
     await performTaskArrangement(tasks.map { ($0.id, $0.title) }, undoManager: undoManager, onCommitted: onCommitted) {
       try await self.core.arrangeReviewTasks(tasks, reviewedOn: day, destination: destination)
     }
   }
 
-  func moveTodayOverflow(_ tasks: [ReviewTaskSummary], on day: String, undoManager: UndoManager?, onCommitted: @MainActor () -> Void = {}) async {
+  func moveTodayOverflow(
+    _ tasks: [ReviewTaskSummary], on day: String, undoManager: UndoManager?, onCommitted: @MainActor () -> Void = {}
+  ) async {
     guard day == logicalTodayDateString else { return }
     await performTaskArrangement(tasks.map { ($0.id, $0.title) }, undoManager: undoManager, onCommitted: onCommitted) {
       try await self.core.moveTodayOverflow(tasks, on: day)
@@ -64,16 +68,20 @@ extension AppStore {
   }
 
   /// Today uses the same grouped undo as moving work out of the day.
-  func addToToday(_ tasks: [LorvexTask], on day: String, undoManager: UndoManager?,
-    onCommitted: @MainActor () -> Void = {}) async {
+  func addToToday(
+    _ tasks: [LorvexTask], on day: String, undoManager: UndoManager?,
+    onCommitted: @MainActor () -> Void = {}
+  ) async {
     guard day == logicalTodayDateString, !tasks.isEmpty else { return }
     await performTaskArrangement(tasks.map { ($0.id, $0.title) }, undoManager: undoManager, onCommitted: onCommitted) {
       try await self.core.planUnscheduledTasks(ids: tasks.map(\.id), on: day)
     }
   }
 
-  private func performTaskArrangement(_ tasks: [(id: String, title: String)], undoManager: UndoManager?, onCommitted: @MainActor () -> Void,
-    move: () async throws -> [ReviewTaskChange]) async {
+  private func performTaskArrangement(
+    _ tasks: [(id: String, title: String)], undoManager: UndoManager?, onCommitted: @MainActor () -> Void,
+    move: () async throws -> [ReviewTaskChange]
+  ) async {
     guard let changes = await performCanonicalMutation(move) else { return }
     if !changes.isEmpty {
       registerReviewUndo(changes, undo: true, manager: undoManager)

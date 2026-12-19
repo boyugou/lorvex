@@ -362,7 +362,8 @@ extension LorvexCaptureVocabulary {
   /// length.
   static func textBefore(_ match: Match, length: Int = 60) -> String {
     guard let start = Range(match.result.range, in: match.source)?.lowerBound else { return "" }
-    let from = match.source.index(start, offsetBy: -length, limitedBy: match.source.startIndex) ?? match.source.startIndex
+    let from =
+      match.source.index(start, offsetBy: -length, limitedBy: match.source.startIndex) ?? match.source.startIndex
     return String(match.source[from..<start])
   }
 

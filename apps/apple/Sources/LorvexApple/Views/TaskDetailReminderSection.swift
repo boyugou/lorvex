@@ -68,23 +68,33 @@ struct TaskDetailReminderPreset: Identifiable {
     if let plannedDay, let plannedTime {
       offer(
         "start",
-        String(localized: "task_detail.reminders.preset.start", defaultValue: "When it starts", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task_detail.reminders.preset.start", defaultValue: "When it starts", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         at(storedDay: plannedDay, minutes: plannedTime.lowerBound))
     }
     if let dueDay {
       offer(
         "due",
-        String(localized: "task_detail.reminders.preset.due_morning", defaultValue: "Due day morning", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task_detail.reminders.preset.due_morning", defaultValue: "Due day morning", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         at(storedDay: dueDay, minutes: 9 * 60))
     }
     offer(
       "hour",
-      String(localized: "task_detail.reminders.preset.in_an_hour", defaultValue: "In an hour", table: "Localizable", bundle: LorvexL10n.bundle),
-      calendar.date(byAdding: .minute, value: 60, to: now).flatMap { calendar.date(bySetting: .second, value: 0, of: $0) })
+      String(
+        localized: "task_detail.reminders.preset.in_an_hour", defaultValue: "In an hour", table: "Localizable",
+        bundle: LorvexL10n.bundle),
+      calendar.date(byAdding: .minute, value: 60, to: now).flatMap {
+        calendar.date(bySetting: .second, value: 0, of: $0)
+      })
     if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) {
       offer(
         "tomorrow",
-        String(localized: "task_detail.reminders.preset.tomorrow_morning", defaultValue: "Tomorrow morning", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task_detail.reminders.preset.tomorrow_morning", defaultValue: "Tomorrow morning",
+          table: "Localizable", bundle: LorvexL10n.bundle),
         at(tomorrow, minutes: 9 * 60))
     }
     return presets
@@ -123,7 +133,9 @@ private struct TaskDetailRemindersPanel: View {
               .frame(maxWidth: .infinity, alignment: .leading)
               LorvexIconButton(
                 systemImage: "xmark",
-                label: String(localized: "task_detail.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable", bundle: LorvexL10n.bundle),
+                label: String(
+                  localized: "task_detail.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable",
+                  bundle: LorvexL10n.bundle),
                 accessibilityIdentifier: "task.detail.reminders.remove"
               ) { removeReminder(reminder) }
             }
@@ -144,7 +156,9 @@ private struct TaskDetailRemindersPanel: View {
       }
 
       HStack(spacing: LorvexDesign.Spacing.s) {
-        let label = String(localized: "task_detail.reminders.date", defaultValue: "Reminder", table: "Localizable", bundle: LorvexL10n.bundle)
+        let label = String(
+          localized: "task_detail.reminders.date", defaultValue: "Reminder", table: "Localizable",
+          bundle: LorvexL10n.bundle)
         LorvexDateChip(
           date: reminderDate,
           placeholder: label,
@@ -155,11 +169,19 @@ private struct TaskDetailRemindersPanel: View {
         .environment(\.timeZone, timeZone)
         .lorvexClockLocale()
         Spacer(minLength: 0)
-        Button(String(localized: "task_detail.reminders.add_short", defaultValue: "Add", table: "Localizable", bundle: LorvexL10n.bundle)) {
+        Button(
+          String(
+            localized: "task_detail.reminders.add_short", defaultValue: "Add", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        ) {
           add(reminderDate)
         }
         .disabled(reminderDate <= Date())
-        .accessibilityLabel(String(localized: "task_detail.reminders.add", defaultValue: "Add Reminder", table: "Localizable", bundle: LorvexL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "task_detail.reminders.add", defaultValue: "Add Reminder", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
         .accessibilityIdentifier("task.detail.reminders.add")
       }
       .padding(.top, LorvexDesign.Spacing.xs)
@@ -225,7 +247,8 @@ struct TaskDetailChoiceRow: View {
       .padding(.vertical, LorvexDesign.Spacing.sm)
       .background(
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
-          .fill(.quaternary.opacity(isHovering || isHighlighted ? 1 : 0)))
+          .fill(.quaternary.opacity(isHovering || isHighlighted ? 1 : 0))
+      )
       .contentShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous))
     }
     .buttonStyle(.plain)

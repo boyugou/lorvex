@@ -53,8 +53,9 @@ struct WidgetTodayEventsTests {
     #expect(try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(busy)) == busy)
 
     // A file written before the key existed still reads, with no events.
-    var older = try JSONSerialization.jsonObject(
-      with: JSONEncoder().encode(busy)) as? [String: Any] ?? [:]
+    var older =
+      try JSONSerialization.jsonObject(
+        with: JSONEncoder().encode(busy)) as? [String: Any] ?? [:]
     older.removeValue(forKey: "events")
     let decoded = try JSONDecoder().decode(
       WidgetSnapshot.self, from: JSONSerialization.data(withJSONObject: older))
@@ -176,10 +177,14 @@ struct WidgetTodayEventsTests {
     let phone = try String(
       contentsOf: sources.appending(path: "LorvexMobile/MobileStoreEventKitSettingsActions.swift"),
       encoding: .utf8)
-    #expect(mac.contains(
-      "if from <= logicalTodayDateString, logicalTodayDateString <= to {\n        try? await publishWidgetSnapshot()"))
-    #expect(phone.contains(
-      "if fromDay <= logicalTodayString, logicalTodayString <= throughDay {\n      _ = try? await publishWidgetSnapshot()"))
+    #expect(
+      mac.contains(
+        "if from <= logicalTodayDateString, logicalTodayDateString <= to {\n        try? await publishWidgetSnapshot()")
+    )
+    #expect(
+      phone.contains(
+        "if fromDay <= logicalTodayString, logicalTodayString <= throughDay {\n      _ = try? await publishWidgetSnapshot()"
+      ))
   }
 
   @Test("hidden titles hide the events' titles too")
@@ -208,15 +213,17 @@ struct WidgetTodayEventsTests {
       Self.event("dinner", start: 1140, end: 1260),
     ])
     let morning = Self.model(snapshot, at: "09:05")
-    #expect(morning.eventRows.map(\.id) == ["holiday", "standup", "review"], "the finished flight is gone; three at most")
+    #expect(
+      morning.eventRows.map(\.id) == ["holiday", "standup", "review"], "the finished flight is gone; three at most")
     #expect(morning.eventRows[0].timeLabel == "All day")
     #expect(morning.eventRows[1].timeLabel == "Until \(lorvexClockTimeLabel(minutes: 555))")
     #expect(morning.eventRows[1].tone == .running)
     #expect(morning.eventRows[2].timeLabel == lorvexClockTimeLabel(minutes: 840))
     #expect(morning.eventRows[2].tone == .plain)
-    #expect(morning.eventRows.allSatisfy {
-      LorvexDeepLinkRoute(url: $0.calendarURL) == .calendarDay(Self.day)
-    })
+    #expect(
+      morning.eventRows.allSatisfy {
+        LorvexDeepLinkRoute(url: $0.calendarURL) == .calendarDay(Self.day)
+      })
 
     let night = Self.model(snapshot, at: "00:30")
     #expect(night.eventRows.map(\.id).prefix(2) == ["holiday", "late-flight"])
@@ -239,8 +246,9 @@ struct WidgetTodayEventsTests {
     let upcoming = Self.model(snapshot, at: "08:30", family: .systemMedium)
     #expect(upcoming.eventRows.map(\.id) == ["standup"])
     #expect(upcoming.eventRows.first?.tone == .plain)
-    #expect(upcoming.eventRows.first.flatMap { LorvexDeepLinkRoute(url: $0.calendarURL) }
-      == .calendarDay(Self.day))
+    #expect(
+      upcoming.eventRows.first.flatMap { LorvexDeepLinkRoute(url: $0.calendarURL) }
+        == .calendarDay(Self.day))
 
     let running = Self.model(snapshot, at: "09:05", family: .systemMedium)
     #expect(running.eventRows.map(\.id) == ["standup"])

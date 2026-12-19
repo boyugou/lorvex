@@ -39,7 +39,9 @@ struct ListDetailPane: View {
               placeholder: AppStore.quickAddPlaceholder(listName: detail.list.displayName),
               openTask: openEditor, store: store
             ) { line in
-              await store.createInlineTask(line.text, destination: .list(detail.list.id), keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
+              await store.createInlineTask(
+                line.text, destination: .list(detail.list.id), keepOriginalTitle: line.keepOriginal,
+                corrections: line.corrections)
             }
             .padding(.horizontal, LorvexDesign.Spacing.m)
             .padding(.vertical, LorvexDesign.Spacing.s)
@@ -80,9 +82,12 @@ struct ListDetailPane: View {
     }
     .navigationTitle(store.selectedListDetail?.list.displayName ?? LorvexWindowID.detachedListTitle)
     .toolbar(removing: .title)
-    .sheet(item: $editor, onDismiss: {
-      Task { await store.loadSelectedListDetailForUI() }
-    }) { item in
+    .sheet(
+      item: $editor,
+      onDismiss: {
+        Task { await store.loadSelectedListDetailForUI() }
+      }
+    ) { item in
       TaskEditorSheet(selection: item, identifier: "listDetail.taskDetail")
     }
     .userActivity(
@@ -124,8 +129,12 @@ struct ListDetailPane: View {
     let isAllDone = detail.list.completedCount > 0
     return LorvexEmptyStateModel(
       title: isAllDone
-        ? String(localized: "list_detail.empty.all_done_title", defaultValue: "All Done", table: "Localizable", bundle: LorvexL10n.bundle)
-        : String(localized: "list_detail.empty.no_tasks_title", defaultValue: "No Tasks", table: "Localizable", bundle: LorvexL10n.bundle),
+        ? String(
+          localized: "list_detail.empty.all_done_title", defaultValue: "All Done", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+        : String(
+          localized: "list_detail.empty.no_tasks_title", defaultValue: "No Tasks", table: "Localizable",
+          bundle: LorvexL10n.bundle),
       message: isAllDone
         ? String(
           localized: "list_detail.empty.all_done_description",
@@ -196,7 +205,9 @@ private struct ListDetailSelectionActionMenu: View {
   }
 
   private var selectionActionsLabel: String {
-    String(localized: "tasks.header.selection_actions", defaultValue: "Selection Actions", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "tasks.header.selection_actions", defaultValue: "Selection Actions", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 }
 

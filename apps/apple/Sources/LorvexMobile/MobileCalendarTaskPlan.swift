@@ -15,9 +15,10 @@ struct MobileCalendarTaskSlot: Equatable {
   }
 
   func label(today: String) -> String {
-    let date = PlannedDayBridge.storageDate(forLogicalDay: day).map {
-      LorvexDayPhrase.phrase(for: $0, logicalDay: today, position: .leading)
-    } ?? day
+    let date =
+      PlannedDayBridge.storageDate(forLogicalDay: day).map {
+        LorvexDayPhrase.phrase(for: $0, logicalDay: today, position: .leading)
+      } ?? day
     guard let time else { return date }
     return date + " · " + MobileTodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound)
   }
@@ -31,15 +32,18 @@ extension MobileStore {
     var offset = 0
   }
 
-  func calendarTaskChoices(for slot: MobileCalendarTaskSlot, text: String, cursor: CalendarTaskCursor,
-    limit: Int = 40) async throws -> (tasks: [LorvexTask], next: CalendarTaskCursor?) {
+  func calendarTaskChoices(
+    for slot: MobileCalendarTaskSlot, text: String, cursor: CalendarTaskCursor,
+    limit: Int = 40
+  ) async throws -> (tasks: [LorvexTask], next: CalendarTaskCursor?) {
     var results: [LorvexTask] = []
     var seen = Set<String>()
     var page = cursor
     if slot.time == nil { page.onDay = false }
     while results.count < limit {
       try Task.checkCancellation()
-      let query = TaskListQueryRequest(status: LorvexTask.Status.actionableFilter, text: text,
+      let query = TaskListQueryRequest(
+        status: LorvexTask.Status.actionableFilter, text: text,
         plannedFrom: page.onDay ? slot.day : nil, plannedTo: page.onDay ? slot.day : nil,
         availability: "visible", plannedPresence: page.onDay ? nil : "absent",
         limit: limit - results.count, offset: page.offset)
@@ -58,8 +62,10 @@ extension MobileStore {
     return (results, page)
   }
 
-  func saveCalendarPlan(_ task: LorvexTask, slot: MobileCalendarTaskSlot,
-    onCommitted: @MainActor () -> Void = {}) async -> Bool {
+  func saveCalendarPlan(
+    _ task: LorvexTask, slot: MobileCalendarTaskSlot,
+    onCommitted: @MainActor () -> Void = {}
+  ) async -> Bool {
     var saved = false
     _ = await mutateTaskReturningToday(id: task.id) {
       guard let change = try await core.planCalendarTask(task, on: slot.day, time: slot.time) else {
@@ -120,24 +126,33 @@ struct MobileCalendarTaskPlan: View {
         }
         HStack {
           Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-          TextField(String(localized: "tasks.search.prompt", defaultValue: "Search tasks",
-            table: "Localizable", bundle: MobileL10n.bundle), text: $text)
-            .focused($searching)
-            .submitLabel(.search)
-            .accessibilityIdentifier("calendar.plan.search")
+          TextField(
+            String(
+              localized: "tasks.search.prompt", defaultValue: "Search tasks",
+              table: "Localizable", bundle: MobileL10n.bundle), text: $text
+          )
+          .focused($searching)
+          .submitLabel(.search)
+          .accessibilityIdentifier("calendar.plan.search")
         }
         ForEach(tasks) { task in row(task, checked: false) }
         if loading {
           ProgressView().frame(maxWidth: .infinity)
         } else if failed {
-          Button(String(localized: "common.try_again", defaultValue: "Try Again",
-            table: "Localizable", bundle: MobileL10n.bundle)) { request += 1 }
+          Button(
+            String(
+              localized: "common.try_again", defaultValue: "Try Again",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          ) { request += 1 }
         } else if next != nil {
           Button(MobileTodayCalmCopy.briefingMore) { request += 1 }
         } else if tasks.isEmpty {
           if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            MobileEmptyState(icon: "checklist", title: String(localized: "today.list.none_left",
-              defaultValue: "No tasks left", table: "Localizable", bundle: MobileL10n.bundle))
+            MobileEmptyState(
+              icon: "checklist",
+              title: String(
+                localized: "today.list.none_left",
+                defaultValue: "No tasks left", table: "Localizable", bundle: MobileL10n.bundle))
           } else {
             MobileEmptyState.search(text: text)
           }
@@ -200,7 +215,8 @@ struct MobileCalendarTaskPlan: View {
     failed = false
     do {
       if !append && !query.text.isEmpty { try await Task.sleep(for: .milliseconds(150)) }
-      let result = try await store.calendarTaskChoices(for: initial, text: query.text,
+      let result = try await store.calendarTaskChoices(
+        for: initial, text: query.text,
         cursor: append ? (next ?? .init()) : .init())
       let gates = await store.blockedTaskIDs(in: result.tasks)
       guard !Task.isCancelled, query == search else { return }

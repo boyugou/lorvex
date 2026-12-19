@@ -39,9 +39,10 @@ extension MobileCalendarDayColumn {
     return Group {
       if isCompact {
         LorvexCalendarCompactBlockTitle(
-          block.task.title, width: compactTitleWidth, isDone: block.isDone, handoff: handoff)
-          .padding(.leading, LorvexDesign.Spacing.hairline)
-          .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
+          block.task.title, width: compactTitleWidth, isDone: block.isDone, handoff: handoff
+        )
+        .padding(.leading, LorvexDesign.Spacing.hairline)
+        .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
       } else {
         LorvexCalendarBlockText(
           title: block.task.title,
@@ -67,7 +68,8 @@ extension MobileCalendarDayColumn {
       isDone: block.isDone,
       isEmphasized: isRunning,
       cornerRadius: LorvexDesign.Radius.s,
-      hidesContentBeneath: true)
+      hidesContentBeneath: true
+    )
     .contentShape(Rectangle())
     .zIndex(1)
     // Placed by layout, not by an offset, so its context menu lifts from the

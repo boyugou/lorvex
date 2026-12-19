@@ -108,16 +108,22 @@ struct CalendarWeekAuthorizeOverlay: View {
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(LocalizedStringResource("calendar.week.unauthorized.title", defaultValue: "Calendar Access Off", table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .lineLimit(1)
+        Text(
+          LocalizedStringResource(
+            "calendar.week.unauthorized.title", defaultValue: "Calendar Access Off", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .lineLimit(1)
 
-        Text(LocalizedStringResource(
-          "calendar.week.unauthorized.description",
-          defaultValue: "Turn on Calendar access in System Settings to see your events here.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+        Text(
+          LocalizedStringResource(
+            "calendar.week.unauthorized.description",
+            defaultValue: "Turn on Calendar access in System Settings to see your events here.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          )
+        )
         .font(LorvexDesign.Typography.tertiaryText)
         .foregroundStyle(.secondary)
         .lineLimit(2)
@@ -128,7 +134,10 @@ struct CalendarWeekAuthorizeOverlay: View {
         if let url = Self.settingsURL { openURL(url) }
       } label: {
         Label {
-          Text(LocalizedStringResource("calendar.week.unauthorized.open_settings", defaultValue: "Open Settings", table: "Localizable", bundle: LorvexL10n.bundle))
+          Text(
+            LocalizedStringResource(
+              "calendar.week.unauthorized.open_settings", defaultValue: "Open Settings", table: "Localizable",
+              bundle: LorvexL10n.bundle))
         } icon: {
           Image(systemName: "gearshape")
         }

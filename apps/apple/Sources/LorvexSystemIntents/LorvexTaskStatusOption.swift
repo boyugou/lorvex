@@ -16,14 +16,30 @@ enum LorvexTaskStatusOption: String, AppEnum {
   case cancelled
 
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.option.task_status.type", defaultValue: "Task Status", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.option.task_status.type", defaultValue: "Task Status", table: "Localizable", bundle: SystemL10n.bundle))
   static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
-    .all: .init(title: LocalizedStringResource("system.option.task_status.all", defaultValue: "All", table: "Localizable", bundle: SystemL10n.bundle)),
-    .open: .init(title: LocalizedStringResource("system.option.task_status.open", defaultValue: "Open", table: "Localizable", bundle: SystemL10n.bundle)),
-    .inProgress: .init(title: LocalizedStringResource("system.option.task_status.in_progress", defaultValue: "In Progress", table: "Localizable", bundle: SystemL10n.bundle)),
-    .someday: .init(title: LocalizedStringResource("system.option.task_status.someday", defaultValue: "Someday", table: "Localizable", bundle: SystemL10n.bundle)),
-    .completed: .init(title: LocalizedStringResource("system.option.task_status.completed", defaultValue: "Completed", table: "Localizable", bundle: SystemL10n.bundle)),
-    .cancelled: .init(title: LocalizedStringResource("system.option.task_status.cancelled", defaultValue: "Cancelled", table: "Localizable", bundle: SystemL10n.bundle)),
+    .all: .init(
+      title: LocalizedStringResource(
+        "system.option.task_status.all", defaultValue: "All", table: "Localizable", bundle: SystemL10n.bundle)),
+    .open: .init(
+      title: LocalizedStringResource(
+        "system.option.task_status.open", defaultValue: "Open", table: "Localizable", bundle: SystemL10n.bundle)),
+    .inProgress: .init(
+      title: LocalizedStringResource(
+        "system.option.task_status.in_progress", defaultValue: "In Progress", table: "Localizable",
+        bundle: SystemL10n.bundle)),
+    .someday: .init(
+      title: LocalizedStringResource(
+        "system.option.task_status.someday", defaultValue: "Someday", table: "Localizable", bundle: SystemL10n.bundle)),
+    .completed: .init(
+      title: LocalizedStringResource(
+        "system.option.task_status.completed", defaultValue: "Completed", table: "Localizable",
+        bundle: SystemL10n.bundle)),
+    .cancelled: .init(
+      title: LocalizedStringResource(
+        "system.option.task_status.cancelled", defaultValue: "Cancelled", table: "Localizable",
+        bundle: SystemL10n.bundle)),
   ]
 
   /// The localized display title for a raw task-status wire string

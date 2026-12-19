@@ -37,8 +37,10 @@ struct CalendarOptionalEndTests {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
     for (month, day, length, endTime) in [(3, 8, 60, "03:30"), (11, 1, 90, "02:00")] {
-      let start = try #require(calendar.date(from: DateComponents(
-        year: 2026, month: month, day: day, hour: 1, minute: 30)))
+      let start = try #require(
+        calendar.date(
+          from: DateComponents(
+            year: 2026, month: month, day: day, hour: 1, minute: 30)))
       let point = CalendarEventTiming(start: start, end: start, allDay: false, calendar: calendar)
       #expect(point.elapsedMinutes == 0)
       let timing = try #require(point.withElapsedMinutes(length))
@@ -220,15 +222,21 @@ struct CalendarOptionalEndTests {
       let store = MobileStore(core: core)
       store.prepareCalendarDraft(for: event)
       change(&store.calendarDraft.timing)
-      if let scope { #expect(await store.saveScopedCalendarEvent(event, scope: scope)) }
-      else { #expect(await store.updateCalendarEvent(event)) }
+      if let scope {
+        #expect(await store.saveScopedCalendarEvent(event, scope: scope))
+      } else {
+        #expect(await store.updateCalendarEvent(event))
+      }
       #expect(store.errorMessage == nil)
     } else {
       let store = AppStore(core: core, cloudSyncMode: .off)
       let draft = store.calendarEventDraft(editing: event)
       change(&draft.timing)
-      if let scope { await store.saveScopedCalendarEvent(from: draft, scope: scope) }
-      else { await store.updateCalendarEvent(from: draft) }
+      if let scope {
+        await store.saveScopedCalendarEvent(from: draft, scope: scope)
+      } else {
+        await store.updateCalendarEvent(from: draft)
+      }
       #expect(store.errorMessage == nil)
     }
   }

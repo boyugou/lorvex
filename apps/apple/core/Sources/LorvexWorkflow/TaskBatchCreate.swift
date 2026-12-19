@@ -205,7 +205,6 @@ public struct BatchCreateSpawnedSuccessor: Sendable {
   }
 }
 
-
 /// Flattened sync-effect envelope aggregating every per-row effect a
 /// batch create produces.
 public struct BatchCreateSyncEffects: Sendable {

@@ -40,9 +40,13 @@ struct WatchDayBoundaryTests {
       generatedAt: LorvexDateFormatters.iso8601.string(from: date), workspaceInstanceID: workspace,
       localChangeSequence: sequence, timezone: "America/Los_Angeles", logicalDay: day,
       stats: .init(todayCount: 1, overdueCount: 0, dueTodayCount: 0), briefing: nil,
-      tasks: [.init(id: task, title: title ?? day, status: "open", dueDate: nil, priority: 0, listID: nil, estimatedMinutes: nil)],
+      tasks: [
+        .init(
+          id: task, title: title ?? day, status: "open", dueDate: nil, priority: 0, listID: nil, estimatedMinutes: nil)
+      ],
       habits: [.init(id: habit, name: "Walk", icon: nil, completedToday: 0, target: 1)])
-    return try LorvexWatchReplicaEnvelope(workspaceInstanceID: workspace, snapshotData: JSONEncoder().encode(snapshot)).wireData()
+    return try LorvexWatchReplicaEnvelope(workspaceInstanceID: workspace, snapshotData: JSONEncoder().encode(snapshot))
+      .wireData()
   }
 
   @Test func midnightExpiresTheVisibleDayAndReconnectionRestoresToday() async throws {
@@ -75,16 +79,17 @@ struct WatchDayBoundaryTests {
     #expect(store.needsReplica && store.snapshotDayInterval == nil)
     #expect(await phone.requests == 1)
 
-    store.updateDeliveryStatus(.init(pendingCommands: [
-      .init(id: "defer", sequence: 1, mutation: .deferTaskToTomorrow(id: task, plannedDate: "2026-11-02")),
-      .init(id: "check", sequence: 2, mutation: .completeHabit(id: habit, date: "2026-11-01")),
-    ]))
+    store.updateDeliveryStatus(
+      .init(pendingCommands: [
+        .init(id: "defer", sequence: 1, mutation: .deferTaskToTomorrow(id: task, plannedDate: "2026-11-02")),
+        .init(id: "check", sequence: 2, mutation: .completeHabit(id: habit, date: "2026-11-01")),
+      ]))
     await phone.offer(try replica(day: "2026-11-02", date: end, sequence: 2))
     await store.refreshTodayIfNeeded()
     #expect(store.tasks.first?.title == "2026-11-02")
     #expect(store.habits.first?.completedToday == 0)
     #expect(store.logicalDay == "2026-11-02")
-    await store.refreshAtDayEnd(end) // A callback from yesterday's view.
+    await store.refreshAtDayEnd(end)  // A callback from yesterday's view.
     await store.refreshTodayIfNeeded()
     #expect(await phone.requests == 2)
   }
@@ -136,9 +141,10 @@ struct WatchDayBoundaryTests {
     try replica(day: "2026-11-02", date: now.addingTimeInterval(-360), sequence: 1).write(to: url)
     let phone = DayBoundaryPhone(url: url)
     let store = LorvexWatchStore(snapshotURL: url, now: { now }, mutationForwarder: phone)
-    store.updateDeliveryStatus(.init(pendingCommands: [
-      .init(id: "complete", sequence: 1, mutation: .completeTask(id: task))
-    ]))
+    store.updateDeliveryStatus(
+      .init(pendingCommands: [
+        .init(id: "complete", sequence: 1, mutation: .completeTask(id: task))
+      ]))
     await store.refreshTodayIfNeeded(onReconnect: true)
     #expect(await phone.requests == 0)
     #expect(store.tasks.isEmpty)

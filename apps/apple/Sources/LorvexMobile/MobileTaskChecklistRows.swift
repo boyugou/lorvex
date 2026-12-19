@@ -20,8 +20,10 @@ struct MobileTaskChecklistRows: View {
           rows(completed)
         } label: {
           HStack {
-            Text(String(localized: "task.row.completed.a11y", defaultValue: "Completed",
-              table: "Localizable", bundle: MobileL10n.bundle))
+            Text(
+              String(
+                localized: "task.row.completed.a11y", defaultValue: "Completed",
+                table: "Localizable", bundle: MobileL10n.bundle))
             Spacer()
             Text(completed.count, format: .number).monospacedDigit()
           }

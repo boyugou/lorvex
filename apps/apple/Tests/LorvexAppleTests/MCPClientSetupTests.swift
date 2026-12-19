@@ -36,7 +36,8 @@ func mcpClientSetupCurrentTargetsBundledHelperWithNoEnv() throws {
   #expect(setup.commandPath == MCPHelperProbe.helperURL().path)
 
   let root = try JSONSerialization.jsonObject(with: Data(setup.jsonSnippet.utf8)) as? [String: Any]
-  let entry = (root?["mcpServers"] as? [String: Any])?[LorvexProductMetadata.mcpServerName]
+  let entry =
+    (root?["mcpServers"] as? [String: Any])?[LorvexProductMetadata.mcpServerName]
     as? [String: Any]
   #expect(entry?["env"] == nil)
 }

@@ -20,7 +20,8 @@ func monthChipsCarryTheSharedEventAndTaskMenus() throws {
   #expect(cell.contains("event: event, select: onSelectEvent, edit: onEditEvent"))
   #expect(cell.contains("requestDelete: onDeleteEvent"))
   // Both an untimed and a timed task chip open the shared task menu.
-  #expect(cell.components(separatedBy: ".contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }").count == 3)
+  #expect(
+    cell.components(separatedBy: ".contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }").count == 3)
 }
 
 @Test

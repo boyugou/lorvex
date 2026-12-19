@@ -142,8 +142,9 @@ struct WatchReplicaRoundTripTests {
     let firstAppliedSource = try await core.loadWidgetSnapshotSource(date: nil)
     try await deliver(firstAppliedSource)
     #expect(watch.habits.first?.completedToday == 2)
-    #expect(try await restartedJournal.reconcileReplica(
-      workspace, terminalSequences: firstAppliedSource.watchTerminalSequences))
+    #expect(
+      try await restartedJournal.reconcileReplica(
+        workspace, terminalSequences: firstAppliedSource.watchTerminalSequences))
     #expect(await restartedJournal.deliveryStatus().appliedCommands.isEmpty)
     watch.updateDeliveryStatus(await restartedJournal.deliveryStatus())
 
@@ -156,8 +157,9 @@ struct WatchReplicaRoundTripTests {
     watch.updateDeliveryStatus(await restartedJournal.deliveryStatus())
     await watch.refresh()
     #expect(watch.habits.first?.completedToday == 2)
-    #expect(try await restartedJournal.reconcileReplica(
-      workspace, terminalSequences: allAppliedSource.watchTerminalSequences))
+    #expect(
+      try await restartedJournal.reconcileReplica(
+        workspace, terminalSequences: allAppliedSource.watchTerminalSequences))
     #expect(await restartedJournal.deliveryStatus() == .empty)
   }
 
@@ -197,9 +199,10 @@ struct WatchReplicaRoundTripTests {
     await store.refresh()
     #expect(store.tasks.count == 2)
 
-    store.updateDeliveryStatus(LorvexWatchDeliveryStatus(pendingCommands: [
-      LorvexWatchPendingCommand(id: "c1", sequence: 1, mutation: .completeTask(id: first))
-    ]))
+    store.updateDeliveryStatus(
+      LorvexWatchDeliveryStatus(pendingCommands: [
+        LorvexWatchPendingCommand(id: "c1", sequence: 1, mutation: .completeTask(id: first))
+      ]))
     await store.refresh()
     #expect(store.tasks.map(\.id) == [second])
   }

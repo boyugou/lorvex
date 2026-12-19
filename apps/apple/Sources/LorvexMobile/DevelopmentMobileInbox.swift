@@ -117,12 +117,14 @@
         }
         let tasks = try await receiver.store.loadSearchIndexTasks()
         guard mobile.reviewCards.isEmpty, tasks.count == 1, let only = tasks.first,
-          try receiver.store.pendingOutbound().isEmpty else { throw ProposalCommitError.incomplete }
+          try receiver.store.pendingOutbound().isEmpty
+        else { throw ProposalCommitError.incomplete }
         try EditedProposalSample.verify(await receiver.store.loadTask(id: only.id))
       case "accept", "decline":
         try await refresh()
         guard mobile.reviewCards.count == 1, let card = mobile.reviewCards.first,
-          card.title == "Collect the print samples" else { throw ProposalCommitError.incomplete }
+          card.title == "Collect the print samples"
+        else { throw ProposalCommitError.incomplete }
         let accepting = command == "accept"
         guard case .resolved = await mobile.reviewSuggestion(card, action: .decide(accepting ? .accept : .dismiss))
         else { throw ProposalCommitError.incomplete }
@@ -146,10 +148,13 @@
       let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
       if seed {
         guard try await core.loadSearchIndexTasks().isEmpty else { throw ProposalCommitError.changed }
-        _ = try await core.proposeTaskForMcp(draft: .init(title: "Weekly brief", dueDate: day,
-          recurrence: .init(freq: .weekly, byDay: ["WE"])), checklist: ["Proofread"],
+        _ = try await core.proposeTaskForMcp(
+          draft: .init(
+            title: "Weekly brief", dueDate: day,
+            recurrence: .init(freq: .weekly, byDay: ["WE"])), checklist: ["Proofread"],
           reason: "Studio meeting", reference: "weekly")
-        _ = try await core.proposeTaskForMcp(draft: .init(title: "Order prints"),
+        _ = try await core.proposeTaskForMcp(
+          draft: .init(title: "Order prints"),
           reason: "Gallery", reference: "prints")
         let cards = try await core.loadToday().suggestions
         guard cards.count == 2, let add = cards.first(where: { $0.title == "Weekly brief" }),
@@ -160,7 +165,8 @@
       }
       let tasks = try await core.loadSearchIndexTasks()
       guard tasks.count == 1, let task = tasks.first, task.title == "Weekly brief",
-        task.dueDate == day else { throw ProposalCommitError.incomplete }
+        task.dueDate == day
+      else { throw ProposalCommitError.incomplete }
       let saved = try await core.loadTask(id: task.id)
       guard saved.recurrence != nil, saved.checklistItems.map(\.text) == ["Proofread"],
         try await core.loadToday().suggestions.isEmpty

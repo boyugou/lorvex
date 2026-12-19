@@ -366,7 +366,7 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'displayedComponents: .hourAndMinute'),
     ('absent', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'DatePicker('),
     ('contains', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'LorvexPlainTextEditor('),
-    ('absent', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'TextEditor(text:'),
+    ('absent_call', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'TextEditor'),
     ('absent', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'private struct CalendarDraftField'),
     ('absent', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'private struct CalendarDraftControlRow'),
     ('absent', ('file', 'Sources/LorvexApple/Views/CalendarEventFormFields.swift'), 'Form {'),

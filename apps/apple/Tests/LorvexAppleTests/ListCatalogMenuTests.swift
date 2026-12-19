@@ -23,15 +23,19 @@ func listCatalogMenuCommands(listID: String) throws {
   defer { window.contentView = nil }
   host.layoutSubtreeIfNeeded()
 
-  let click = try #require(NSEvent.mouseEvent(
-    with: .rightMouseDown, location: NSPoint(x: 80, y: 50), modifierFlags: [],
-    timestamp: 0, windowNumber: window.windowNumber, context: nil,
-    eventNumber: 1, clickCount: 1, pressure: 1))
+  let click = try #require(
+    NSEvent.mouseEvent(
+      with: .rightMouseDown, location: NSPoint(x: 80, y: 50), modifierFlags: [],
+      timestamp: 0, windowNumber: window.windowNumber, context: nil,
+      eventNumber: 1, clickCount: 1, pressure: 1))
   let menu = try #require(host.menu(for: click))
   let commands = menu.items.filter { !$0.isSeparatorItem }
-  let editTitle = String(localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)
-  let archiveTitle = String(localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle)
-  let deleteTitle = String(localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle)
+  let editTitle = String(
+    localized: "list_row.edit.action", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)
+  let archiveTitle = String(
+    localized: "list_row.archive.action", defaultValue: "Archive List", table: "Localizable", bundle: LorvexL10n.bundle)
+  let deleteTitle = String(
+    localized: "list_row.delete.action", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle)
   #expect(commands.contains { $0.title == archiveTitle } == !list.isInbox)
   #expect(commands.contains { $0.title == deleteTitle } == !list.isInbox)
   let index = try #require(menu.items.firstIndex { $0.title == editTitle })

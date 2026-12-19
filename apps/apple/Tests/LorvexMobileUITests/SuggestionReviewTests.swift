@@ -54,7 +54,8 @@ final class SuggestionReviewTests: XCTestCase {
     #if !targetEnvironment(simulator)
       throw XCTSkip("Simulator only")
     #endif
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_ALERT_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_ALERT_FIXTURE"] == "1",
       "Requires a disposable simulator with notification banners")
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -72,8 +73,10 @@ final class SuggestionReviewTests: XCTestCase {
     XCTAssertFalse(app.buttons["suggestions.open"].firstMatch.exists)
     XCUIDevice.shared.press(.home)
     let title = "Collect the print samples"
-    let banner = home.descendants(matching: .any).matching(NSPredicate(
-      format: "label CONTAINS %@", title)).firstMatch
+    let banner = home.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "label CONTAINS %@", title)
+    ).firstMatch
     if wake == .drop {
       XCTAssertFalse(banner.waitForExistence(timeout: 3))
       app.activate()
@@ -112,8 +115,9 @@ final class SuggestionReviewTests: XCTestCase {
     self.add(capture)
     (action == .add ? add : decline).tap()
     if cold {
-      XCTAssertTrue(app.wait(for: .runningBackground, timeout: 8)
-        || app.state == .runningBackgroundSuspended || app.state == .runningForeground)
+      XCTAssertTrue(
+        app.wait(for: .runningBackground, timeout: 8)
+          || app.state == .runningBackgroundSuspended || app.state == .runningForeground)
     } else {
       XCTAssertNotEqual(app.state, .notRunning)
     }
@@ -132,9 +136,11 @@ final class SuggestionReviewTests: XCTestCase {
     inbox.tap()
     XCTAssertFalse(app.alerts.firstMatch.exists, app.alerts.debugDescription)
     // The completion circle also names the task for VoiceOver.
-    let rows = app.descendants(matching: .any).matching(NSPredicate(
-      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
-      title))
+    let rows = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+        title))
     if action == .add {
       XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
       XCTAssertEqual(rows.count, 1)
@@ -146,7 +152,8 @@ final class SuggestionReviewTests: XCTestCase {
 
   @MainActor
   func testOfflineApprovalShowsRetryAndRecovers() throws {
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SHARED_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_SHARED_FIXTURE"] == "1",
       "Requires the dedicated empty shared suggestions fixture")
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -179,7 +186,8 @@ final class SuggestionReviewTests: XCTestCase {
   /// Run on a clean simulator. The sample loader deliberately skips a populated database.
   @MainActor
   func testReviewAndClearSuggestionsFromTasks() throws {
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -231,7 +239,8 @@ final class SuggestionReviewTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
     XCTAssertTrue(app.buttons["task.detail.add"].waitForExistence(timeout: 8))
     let savedTime = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label CONTAINS '3:00' AND label CONTAINS '3:25'")).firstMatch
+      NSPredicate(format: "label CONTAINS '3:00' AND label CONTAINS '3:25'")
+    ).firstMatch
     XCTAssertTrue(savedTime.waitForExistence(timeout: 4))
     capture("Saved recurring task")
     app.terminate()
@@ -242,7 +251,8 @@ final class SuggestionReviewTests: XCTestCase {
 
   @MainActor
   func testAdjustReminderBeforeAddingSuggestion() throws {
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -279,13 +289,15 @@ final class SuggestionReviewTests: XCTestCase {
     app.swipeUp()
     capture("Saved reminder")
     let stored = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label CONTAINS 'Jan 5' OR label CONTAINS 'January 5'")).firstMatch
+      NSPredicate(format: "label CONTAINS 'Jan 5' OR label CONTAINS 'January 5'")
+    ).firstMatch
     XCTAssertTrue(stored.waitForExistence(timeout: 5))
   }
 
   @MainActor
   func testOpeningAnAcceptedSuggestionProtectsTheNextEdit() throws {
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -322,7 +334,8 @@ final class SuggestionReviewTests: XCTestCase {
 
   @MainActor
   func testReviewBatchAtLargestTextSize() throws {
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = XCUIApplication()

@@ -54,10 +54,10 @@ struct MCPClientSetup: Equatable, Sendable {
       "- command: \(commandPath)",
       "- args: none",
       "",
-      "Reload the connection and call this server’s get_preference tool from our chat with " +
-        #"{"key":"setup_completed"}."#,
-      "A successful response confirms the connection, including when the value is false or null. " +
-        "Tell me whether the call succeeded. If this chat needs to be reopened to use the tool, tell me that.",
+      "Reload the connection and call this server’s get_preference tool from our chat with "
+        + #"{"key":"setup_completed"}."#,
+      "A successful response confirms the connection, including when the value is false or null. "
+        + "Tell me whether the call succeeded. If this chat needs to be reopened to use the tool, tell me that.",
     ].joined(separator: "\n")
   }
 }

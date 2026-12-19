@@ -263,8 +263,7 @@ final class MCPServer: Sendable {
     guard case .object? = meta[Self.clientCapabilitiesKey] else {
       throw MCPWireError.invalidParams("_meta needs \(Self.clientCapabilitiesKey), an object")
     }
-    if case .object(let client)? = meta[Self.clientInfoKey], let name = client["name"]?.stringValue
-    {
+    if case .object(let client)? = meta[Self.clientInfoKey], let name = client["name"]?.stringValue {
       note(
         MCPClientIdentity(
           name: name, title: client["title"]?.stringValue, version: client["version"]?.stringValue))

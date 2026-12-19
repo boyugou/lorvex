@@ -63,13 +63,19 @@ private struct RecurringCancelDialogModifier: ViewModifier {
     ) {
       if isPlainBatch {
         Button(
-          String(localized: "batch_cancel.plain_confirm", defaultValue: "Cancel Tasks", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "batch_cancel.plain_confirm", defaultValue: "Cancel Tasks", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           role: .destructive
         ) {
           Task { await store.confirmPendingRecurringBatchCancel(scope: .thisOccurrence) }
         }
       } else {
-        Button(String(localized: "recurring_cancel.this_occurrence", defaultValue: "This Occurrence", table: "Localizable", bundle: LorvexL10n.bundle)) {
+        Button(
+          String(
+            localized: "recurring_cancel.this_occurrence", defaultValue: "This Occurrence", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        ) {
           if store.pendingRecurringBatchCancel != nil {
             Task { await store.confirmPendingRecurringBatchCancel(scope: .thisOccurrence) }
             return
@@ -82,10 +88,10 @@ private struct RecurringCancelDialogModifier: ViewModifier {
           String(
             localized:
               "recurring_cancel.all_occurrences",
-              defaultValue: "All Occurrences",
-              table: "Localizable",
-              bundle: LorvexL10n.bundle
-            ),
+            defaultValue: "All Occurrences",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ),
           role: .destructive
         ) {
           if store.pendingRecurringBatchCancel != nil {
@@ -98,7 +104,9 @@ private struct RecurringCancelDialogModifier: ViewModifier {
         }
       }
       Button(
-        String(localized: "recurring_cancel.keep", defaultValue: "Don’t Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "recurring_cancel.keep", defaultValue: "Don’t Cancel", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         role: .cancel
       ) {
         store.pendingRecurringCancelTaskID = nil
@@ -114,17 +122,19 @@ private struct RecurringCancelDialogModifier: ViewModifier {
             bundle: LorvexL10n.bundle))
       } else {
         if hasPendingBatch {
-          Text(LocalizedStringResource(
-            "recurring_cancel.batch_message",
-            defaultValue: "Cancel only the selected occurrences, or end every selected repeating series?",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle))
+          Text(
+            LocalizedStringResource(
+              "recurring_cancel.batch_message",
+              defaultValue: "Cancel only the selected occurrences, or end every selected repeating series?",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle))
         } else {
-          Text(LocalizedStringResource(
-            "recurring_cancel.message",
-            defaultValue: "Cancel only this occurrence, or end the whole repeating series?",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle))
+          Text(
+            LocalizedStringResource(
+              "recurring_cancel.message",
+              defaultValue: "Cancel only this occurrence, or end the whole repeating series?",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle))
         }
       }
     }

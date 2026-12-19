@@ -118,7 +118,8 @@ extension LorvexCaptureVocabulary {
   /// ``partOfDayTime(hour:minute:part:)``.
   private static func teluguTimeWithPart(hour: Int, minute: Int, part: PartOfDay) -> ClockTime? {
     guard (0...59).contains(minute) else { return nil }
-    return part == .night ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
+    return part == .night
+      ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
   }
 
   // MARK: - The part of the day beside a time

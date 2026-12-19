@@ -108,7 +108,8 @@ func mobileStoreSuggestsFreshTimesWithAnExpiredProposalStillVisible() async thro
   let yesterday = try #require(LorvexDateFormatters.ymdUTCAddingDays(date, days: -1))
   let store = MobileStore(core: core, todayString: { date })
   await store.refresh()
-  store.proposedDayTimes = DayTimesProposal(date: yesterday, workingHours: 540..<1020,
+  store.proposedDayTimes = DayTimesProposal(
+    date: yesterday, workingHours: 540..<1020,
     availableMinutes: 480, placements: [])
 
   await store.suggestDayTimes()

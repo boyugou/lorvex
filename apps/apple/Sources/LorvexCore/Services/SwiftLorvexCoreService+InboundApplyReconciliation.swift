@@ -44,9 +44,10 @@ extension SwiftLorvexCoreService {
       if let index = pending.firstIndex(where: {
         if case .reassertRequiredTimezone = $0.obligation { return true }
         return false
-      }), case .reassertRequiredTimezone(
-        let existingValue, let existingUpdatedAt, let existingFloor) =
-        pending[index].obligation
+      }),
+        case .reassertRequiredTimezone(
+          let existingValue, let existingUpdatedAt, let existingFloor) =
+          pending[index].obligation
       {
         let incomingWins: Bool
         if incomingFloor != existingFloor {
@@ -76,8 +77,9 @@ extension SwiftLorvexCoreService {
         guard case .reassertCalendarSeriesCutover(let existingId, _) = $0.obligation
         else { return false }
         return existingId == entityId
-      }), case .reassertCalendarSeriesCutover(_, let existingFloor) =
-        pending[index].obligation
+      }),
+        case .reassertCalendarSeriesCutover(_, let existingFloor) =
+          pending[index].obligation
       {
         pending[index].obligation = .reassertCalendarSeriesCutover(
           entityId: entityId,
@@ -90,8 +92,9 @@ extension SwiftLorvexCoreService {
       if let index = pending.firstIndex(where: {
         if case .propagateCalendarCleanup = $0.obligation { return true }
         return false
-      }), case .propagateCalendarCleanup(let existingTargets, let existingFloor) =
-        pending[index].obligation
+      }),
+        case .propagateCalendarCleanup(let existingTargets, let existingFloor) =
+          pending[index].obligation
       {
         pending[index].obligation = .propagateCalendarCleanup(
           targets: coalescedCalendarCleanupTargets(

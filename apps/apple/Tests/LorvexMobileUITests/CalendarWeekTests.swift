@@ -23,8 +23,10 @@ final class CalendarWeekTests: XCTestCase {
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 8))
     field.typeText("orchard")
-    let event = app.buttons.matching(NSPredicate(
-      format: "label CONTAINS 'Design conference' AND label CONTAINS 'orchard entrance'")).firstMatch
+    let event = app.buttons.matching(
+      NSPredicate(
+        format: "label CONTAINS 'Design conference' AND label CONTAINS 'orchard entrance'")
+    ).firstMatch
     XCTAssertTrue(event.waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertTrue(event.isHittable)
     let shot = XCTAttachment(screenshot: app.screenshot())
@@ -143,8 +145,10 @@ final class CalendarWeekTests: XCTestCase {
     let task = app.segmentedControls["calendar.create.kind"].buttons["Task"]
     XCTAssertTrue(task.waitForExistence(timeout: 6))
     task.tap()
-    let choice = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'calendar.plan.task.' AND label CONTAINS 'weekly timesheet'")).firstMatch
+    let choice = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'calendar.plan.task.' AND label CONTAINS 'weekly timesheet'")
+    ).firstMatch
     XCTAssertTrue(choice.waitForExistence(timeout: 6))
     keepWeek(app, "ChooseTask")
     choice.tap()
@@ -160,8 +164,10 @@ final class CalendarWeekTests: XCTestCase {
     plan.tap()
     let undo = app.buttons["mobile.undo.button"]
     XCTAssertTrue(undo.waitForExistence(timeout: 5))
-    let block = app.buttons.matching(NSPredicate(
-      format: "identifier == 'mobileCalendar.taskBlock' AND label CONTAINS 'weekly timesheet'")).firstMatch
+    let block = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == 'mobileCalendar.taskBlock' AND label CONTAINS 'weekly timesheet'")
+    ).firstMatch
     XCTAssertTrue(block.waitForExistence(timeout: 3))
     XCTAssertTrue(block.label.contains("10:45") && block.label.contains("11:00"), block.label)
     keepWeek(app, "PlannedWeek")
@@ -288,7 +294,8 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertTrue(today.waitForExistence(timeout: 6))
     today.tap()
 
-    let warning = app.descendants(matching: .any).matching(identifier: "mobileCreateCalendarEvent.timesInvalid").firstMatch
+    let warning = app.descendants(matching: .any).matching(identifier: "mobileCreateCalendarEvent.timesInvalid")
+      .firstMatch
     XCTAssertTrue(warning.waitForExistence(timeout: 6))
     let create = app.buttons["mobileCreateCalendarEvent.confirm"]
     XCTAssertFalse(create.isEnabled)
@@ -427,7 +434,9 @@ final class CalendarWeekTests: XCTestCase {
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", route,
       "-lorvexPreviewNow", "11:20", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
-    if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
+    if largeText {
+      app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    }
     app.launch()
     return app
   }
@@ -439,7 +448,9 @@ final class CalendarWeekTests: XCTestCase {
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", route,
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
-    if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
+    if largeText {
+      app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    }
     app.launch()
     return app
   }

@@ -78,8 +78,10 @@ struct LorvexTaskSearchMatchTests {
   @Test("folded spellings quote and emphasize the original letters inside long notes")
   func foldedMatchQuotesOriginalLetters() throws {
     let prefix = String(repeating: "Check 👩🏽‍💻 the itinerary. ", count: 12)
-    for (query, original) in [("lodz", "Łódź"), ("orsted", "Ørsted"), ("lodzstrasse", "Łódźstraße"),
-      ("sa", "ßą"), ("di", "Đi"), ("123lodz", "١٢٣Łódź"), ("lodz", "Łـódź")] {
+    for (query, original) in [
+      ("lodz", "Łódź"), ("orsted", "Ørsted"), ("lodzstrasse", "Łódźstraße"),
+      ("sa", "ßą"), ("di", "Đi"), ("123lodz", "١٢٣Łódź"), ("lodz", "Łـódź"),
+    ] {
       let match = try #require(task(title: "Trip", notes: prefix + original + " stop").searchMatch(for: query))
       #expect(match.matched == original)
       #expect(match.before.hasPrefix("…"))

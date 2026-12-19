@@ -33,20 +33,25 @@ struct MobileStoreReviewWeekPage: View {
               openDay: openDay,
               openTask: { id in store.openTaskRouteOnCurrentStack(id) },
               decide: { id in Task { await store.parkReviewTaskInSomeday(id) } },
-              completedExpansion: .init(period: .week(endingOn: store.weeklyReviewAnchor ?? store.logicalTodayString),
+              completedExpansion: .init(
+                period: .week(endingOn: store.weeklyReviewAnchor ?? store.logicalTodayString),
                 revision: store.taskWorkspaceRevision, core: store.core, onError: store.presentUserFacingError),
-              followUp: .init(logicalToday: store.logicalTodayString,
+              followUp: .init(
+                logicalToday: store.logicalTodayString,
                 history: (store.core, store.taskWorkspaceRevision, store.presentUserFacingError),
                 create: store.createPlannedTask),
               completion: .init(label: MobileTaskActionCopy.completionToggle(isDone: false)) { id in
                 await store.completeTask(id)
               },
-              weekAhead: store.weeklyReviewAnchor == nil ? weekAhead.map { days in
-                (days.map { $0.groupingDuplicates(store.calendarDuplicateGrouping) }, weekAheadWords)
-              } : nil,
+              weekAhead: store.weeklyReviewAnchor == nil
+                ? weekAhead.map { days in
+                  (days.map { $0.groupingDuplicates(store.calendarDuplicateGrouping) }, weekAheadWords)
+                } : nil,
               openEvent: openEvent,
               shape: shape.flatMap { loaded in
-                guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayString) else { return nil }
+                guard loaded.days.last?.key == (store.weeklyReviewAnchor ?? store.logicalTodayString) else {
+                  return nil
+                }
                 return (loaded, shapeWords)
               })
           } else {
@@ -82,21 +87,26 @@ struct MobileStoreReviewWeekPage: View {
   }
 
   private var periodNavigation: some View {
-    let date = Text(store.snapshot.weeklyReview?.windowRangeLabel(
-      includesYear: store.weeklyReviewAnchor != nil) ?? "")
-      .font(LorvexDesign.Typography.pageLabel)
-      .foregroundStyle(.secondary)
-      .accessibilityIdentifier("review.week.date")
+    let date = Text(
+      store.snapshot.weeklyReview?.windowRangeLabel(
+        includesYear: store.weeklyReviewAnchor != nil) ?? ""
+    )
+    .font(LorvexDesign.Typography.pageLabel)
+    .foregroundStyle(.secondary)
+    .accessibilityIdentifier("review.week.date")
     let controls = HStack(spacing: LorvexDesign.Spacing.xxs) {
       periodButton(
-        label: String(localized: "calendar.nav.previous_week", defaultValue: "Previous week",
+        label: String(
+          localized: "calendar.nav.previous_week", defaultValue: "Previous week",
           table: "Localizable", bundle: MobileL10n.bundle),
         symbol: "chevron.backward", identifier: "review.week.previous", step: -1)
       periodButton(
-        label: String(localized: "calendar.nav.next_week", defaultValue: "Next week",
+        label: String(
+          localized: "calendar.nav.next_week", defaultValue: "Next week",
           table: "Localizable", bundle: MobileL10n.bundle),
-        symbol: "chevron.forward", identifier: "review.week.next", step: 1)
-        .disabled(store.weeklyReviewAnchor == nil)
+        symbol: "chevron.forward", identifier: "review.week.next", step: 1
+      )
+      .disabled(store.weeklyReviewAnchor == nil)
     }
     .disabled(store.isNavigatingReviewWeek)
     return ViewThatFits(in: .horizontal) {

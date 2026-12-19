@@ -208,12 +208,18 @@ func mobileDatabaseChangeSignalIdentifiesItsOwnOrigin() async throws {
   let otherStore = MobileStore(
     core: try await makeSeededInMemoryCore(), todayString: { "2026-05-23" })
 
-  #expect(store.databaseChangeOriginIsSelf(Notification(
-    name: DatabaseChangeSignal.didChangeNotification, object: store)))
-  #expect(!store.databaseChangeOriginIsSelf(Notification(
-    name: DatabaseChangeSignal.didChangeNotification, object: otherStore)))
-  #expect(!store.databaseChangeOriginIsSelf(Notification(
-    name: DatabaseChangeSignal.didChangeNotification, object: nil)))
+  #expect(
+    store.databaseChangeOriginIsSelf(
+      Notification(
+        name: DatabaseChangeSignal.didChangeNotification, object: store)))
+  #expect(
+    !store.databaseChangeOriginIsSelf(
+      Notification(
+        name: DatabaseChangeSignal.didChangeNotification, object: otherStore)))
+  #expect(
+    !store.databaseChangeOriginIsSelf(
+      Notification(
+        name: DatabaseChangeSignal.didChangeNotification, object: nil)))
 }
 
 // MARK: - Sync mode

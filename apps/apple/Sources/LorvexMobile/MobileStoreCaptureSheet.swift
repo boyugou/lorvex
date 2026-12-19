@@ -36,13 +36,21 @@ struct MobileStoreCaptureSheet: View {
       localized: "task_detail.picker.list", defaultValue: "List",
       table: "Localizable", bundle: MobileL10n.bundle)
     return Menu {
-      Button { draft.wrappedValue.chooseList(id: nil, name: inbox, for: line) } label: {
+      Button {
+        draft.wrappedValue.chooseList(id: nil, name: inbox, for: line)
+      } label: {
         Label(inbox, systemImage: current == nil ? "checkmark" : "tray")
       }
       ForEach(lists) { list in
-        Button { draft.wrappedValue.chooseList(id: list.id, name: list.displayName, for: line) } label: {
+        Button {
+          draft.wrappedValue.chooseList(id: list.id, name: list.displayName, for: line)
+        } label: {
           if list.id == selection {
-            Label { Text(userContent: list.displayName) } icon: { Image(systemName: "checkmark") }
+            Label {
+              Text(userContent: list.displayName)
+            } icon: {
+              Image(systemName: "checkmark")
+            }
           } else {
             MobileListMenuLabel(list: list)
           }
@@ -64,7 +72,8 @@ struct MobileStoreCaptureSheet: View {
   var body: some View {
     let draft = self.draft
     let lines = draft.wrappedValue.parsedTitles
-    let line = lines.count == 1 && !draft.wrappedValue.keepsOriginalTitle
+    let line =
+      lines.count == 1 && !draft.wrappedValue.keepsOriginalTitle
       ? lines.first.map(store.captureParse) : nil
     let today = store.logicalTodayString
     let resolved = line.map { draft.wrappedValue.resolved($0, logicalDay: today) }
@@ -87,11 +96,14 @@ struct MobileStoreCaptureSheet: View {
           previewLine: { store.batchPreview($0, draft: draft.wrappedValue) },
           showsDayPicker: showDay,
           destinations: {
-            LorvexFlowLayout(spacing: LorvexDesign.Spacing.m,
-              lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+            LorvexFlowLayout(
+              spacing: LorvexDesign.Spacing.m,
+              lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true
+            ) {
               listMenu(line: line, selection: resolved?.listID ?? draft.wrappedValue.defaultListID)
               if showDay {
-                MobileCaptureDayButton(selection: day, logicalDay: today,
+                MobileCaptureDayButton(
+                  selection: day, logicalDay: today,
                   hasTime: line?.startMinutes != nil, replacesDay: line?.plannedDayOffset != nil)
               }
             }
@@ -115,7 +127,8 @@ struct MobileStoreCaptureSheet: View {
         ToolbarItem(placement: .cancellationAction) {
           MobileDraftCancelButton(
             requiresConfirmation: { draft.wrappedValue.requiresDiscardConfirmation },
-            discard: discard)
+            discard: discard
+          )
           .disabled(store.isCapturing)
           .accessibilityIdentifier("mobileCapture.cancel")
         }

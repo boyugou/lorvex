@@ -11,8 +11,11 @@ struct CreateHabitSheet: View {
 
   var body: some View {
     CreationSheetLayout(
-      title: String(localized: "habits.sheet.create.title", defaultValue: "New Habit", table: "Localizable", bundle: LorvexL10n.bundle),
-      height: 540) {
+      title: String(
+        localized: "habits.sheet.create.title", defaultValue: "New Habit", table: "Localizable",
+        bundle: LorvexL10n.bundle),
+      height: 540
+    ) {
       HabitSheetHeader(draft: draft, idPrefix: "createHabit")
     } sections: {
       HabitFormSections(draft: draft, idPrefix: "createHabit")
@@ -20,7 +23,8 @@ struct CreateHabitSheet: View {
     } footer: {
       DraftSheetFooter(
         idPrefix: "createHabit",
-        confirmTitle: String(localized: "common.create", defaultValue: "Create", table: "Localizable", bundle: LorvexL10n.bundle),
+        confirmTitle: String(
+          localized: "common.create", defaultValue: "Create", table: "Localizable", bundle: LorvexL10n.bundle),
         confirmAccessibilityLabel: String(
           localized: "habits.sheet.create.a11y", defaultValue: "Create habit",
           table: "Localizable",

@@ -503,8 +503,7 @@ struct AggregateMergeEngine {
     label: String,
     read: @escaping (Database, [String]) throws -> [String: S],
     compare: @escaping (S, S) -> String?
-  ) -> (_ db: Database, _ referenceId: String, _ participantIds: [String]) throws -> LoserDivergence
-  {
+  ) -> (_ db: Database, _ referenceId: String, _ participantIds: [String]) throws -> LoserDivergence {
     { db, referenceId, participantIds in
       var snapshots = try read(db, [referenceId] + participantIds)
       guard let referenceFields = snapshots.removeValue(forKey: referenceId) else {

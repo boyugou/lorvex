@@ -10,7 +10,8 @@ struct TaskSearchCount: Equatable {
   @MainActor
   init?(_ store: AppStore) {
     guard store.hasActiveSearch, store.taskWorkspaceHasLoaded,
-      store.taskWorkspaceResultQuery == store.trimmedSearchText else { return nil }
+      store.taskWorkspaceResultQuery == store.trimmedSearchText
+    else { return nil }
     // Deferred and hidden-until sections can share a task.
     count = Set(store.taskWorkspaceGroups.joined().lazy.map(\.id)).count
     hasMore = TaskWorkspaceSection.allCases.contains { store.taskWorkspaceHasMore(status: $0) }
@@ -65,7 +66,8 @@ struct TasksWorkspaceHeader: View {
 
   private var searchSummary: some View {
     let count = TaskSearchCount(store)
-    let results = String(localized: "common.search_results", defaultValue: "Search Results",
+    let results = String(
+      localized: "common.search_results", defaultValue: "Search Results",
       table: "Localizable", bundle: LorvexL10n.bundle)
     let query = store.trimmedSearchText
     return HStack(spacing: LorvexDesign.Spacing.s) {
@@ -92,9 +94,12 @@ struct TasksWorkspaceHeader: View {
     .help(query)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(results)
-    .accessibilityValue(count?.label ?? String(
-      format: String(localized: "tasks.header.searching", defaultValue: "Searching “%@”",
-        table: "Localizable", bundle: LorvexL10n.bundle), query))
+    .accessibilityValue(
+      count?.label
+        ?? String(
+          format: String(
+            localized: "tasks.header.searching", defaultValue: "Searching “%@”",
+            table: "Localizable", bundle: LorvexL10n.bundle), query))
   }
 
   private func filterLabel(_ priority: LorvexTask.Priority, showsTitle: Bool) -> some View {
@@ -106,17 +111,18 @@ struct TasksWorkspaceHeader: View {
   }
 
   private func removeFilter(_ priority: LorvexTask.Priority, showsTitle: Bool) -> some View {
-    let clear = String(localized: "tasks.empty.show_all_priorities", defaultValue: "Show All Priorities",
+    let clear = String(
+      localized: "tasks.empty.show_all_priorities", defaultValue: "Show All Priorities",
       table: "Localizable", bundle: LorvexL10n.bundle)
     return Button {
       store.taskWorkspacePriorityFilter = nil
     } label: {
       filterLabel(priority, showsTitle: showsTitle)
-      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-      .padding(.horizontal, LorvexDesign.Spacing.s)
-      .frame(height: 24)
-      .background(.quaternary, in: Capsule())
-      .contentShape(Capsule())
+        .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .frame(height: 24)
+        .background(.quaternary, in: Capsule())
+        .contentShape(Capsule())
     }
     .buttonStyle(.plain)
     .help(lorvexPairLabel(priority.localizedPhrase, clear))
@@ -186,11 +192,16 @@ struct TasksReviewOptionsMenu: View {
       } else {
         if let listOrder {
           Picker(
-            String(localized: "tasks.audit.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "tasks.audit.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: LorvexL10n.bundle
+            ),
             selection: listOrder
           ) {
-            Text(String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle))
-              .tag(TaskListOrdering.Order.date)
+            Text(
+              String(
+                localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle)
+            )
+            .tag(TaskListOrdering.Order.date)
             Text(TasksAuditSortColumn.priority.title).tag(TaskListOrdering.Order.priority)
           }
           .pickerStyle(.inline)
@@ -220,7 +231,8 @@ struct TasksReviewOptionsMenu: View {
 
   private var queuePriority: some View {
     Picker(
-      String(localized: "tasks.filter.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "tasks.filter.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle),
       selection: $priorityFilter
     ) {
       Text(String(localized: "tasks.filter.all", defaultValue: "All", table: "Localizable", bundle: LorvexL10n.bundle))
@@ -237,7 +249,8 @@ struct TasksReviewOptionsMenu: View {
   @ViewBuilder
   private var auditSorting: some View {
     Picker(
-      String(localized: "tasks.audit.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "tasks.audit.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: LorvexL10n.bundle),
       selection: sortColumn
     ) {
       ForEach(TasksAuditSortColumn.allCases.filter { !isListScoped || $0 != .list }, id: \.self) { column in
@@ -248,7 +261,9 @@ struct TasksReviewOptionsMenu: View {
     .accessibilityIdentifier("tasks.header.sortColumn")
 
     Toggle(
-      String(localized: "tasks.audit.reverse_sort", defaultValue: "Reverse Order", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "tasks.audit.reverse_sort", defaultValue: "Reverse Order", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       isOn: Binding(
         get: { sortOrder.first?.order == .reverse },
         set: { reverse in
@@ -267,11 +282,17 @@ enum TasksAuditSortColumn: CaseIterable {
 
   var title: String {
     switch self {
-    case .status: String(localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .priority: String(localized: "tasks.column.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .title: String(localized: "tasks.column.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .due: String(localized: "tasks.column.due", defaultValue: "Due", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .list: String(localized: "tasks.column.list", defaultValue: "List", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .status:
+      String(localized: "tasks.column.status", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .priority:
+      String(
+        localized: "tasks.column.priority", defaultValue: "Priority", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .title:
+      String(localized: "tasks.column.title", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .due:
+      String(localized: "tasks.column.due", defaultValue: "Due", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .list:
+      String(localized: "tasks.column.list", defaultValue: "List", table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 

@@ -38,8 +38,9 @@ final class HlcSeedCoverageTests: XCTestCase {
       .deletingLastPathComponent()  // repo root
       .appendingPathComponent("schema/schema.sql")
     let schemaSQL = try String(contentsOf: schemaURL, encoding: .utf8)
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   func testSeedCoversNonTaskTablesAndIgnoresRemoteRows() throws {
@@ -313,8 +314,9 @@ final class HlcSeedCoverageTests: XCTestCase {
         try transaction.persistHighWaters(db)
       }
     ) { error in
-      guard case .unrecoverableFloor(let value) =
-        error as? SwiftLorvexCoreService.HlcHighWaterError,
+      guard
+        case .unrecoverableFloor(let value) =
+          error as? SwiftLorvexCoreService.HlcHighWaterError,
         let unusable = try? Hlc.parseCanonical(value)
       else {
         return XCTFail("expected an unrecoverable operational-wire floor, got \(error)")

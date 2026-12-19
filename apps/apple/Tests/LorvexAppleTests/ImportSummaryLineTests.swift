@@ -59,9 +59,10 @@ struct ImportSummaryLineTests {
     #expect(lines.first?.style == .headline(systemImage: "checkmark.circle"))
     #expect(lines.first?.tone == .success)
     #expect(lines[1].tone == .secondary)
-    #expect(lines.filter { $0.style == .heading }.map(\.text) == [
-      "Not imported:", "Restored without these details:",
-    ])
+    #expect(
+      lines.filter { $0.style == .heading }.map(\.text) == [
+        "Not imported:", "Restored without these details:",
+      ])
     #expect(lines.filter { $0.style == .heading }.allSatisfy { $0.tone == .warning })
     #expect(lines.filter { $0.style == .item }.count == 4)
     #expect(lines.filter { $0.style == .item }.allSatisfy { $0.tone == .primary })

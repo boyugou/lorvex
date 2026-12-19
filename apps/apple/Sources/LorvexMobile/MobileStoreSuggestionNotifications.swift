@@ -20,8 +20,11 @@
           if (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])) == true {
             previewArrival = publish
           }
-        } else if CommandLine.arguments.contains("-lorvexPreviewSharedSuggestions"), let service = core as? SwiftLorvexCoreService {
-          sharedReview = try? await SharedSuggestionReview.preview(store: service,
+        } else if CommandLine.arguments.contains("-lorvexPreviewSharedSuggestions"),
+          let service = core as? SwiftLorvexCoreService
+        {
+          sharedReview = try? await SharedSuggestionReview.preview(
+            store: service,
             interrupt: CommandLine.arguments.contains("-lorvexPreviewOffline"))
           await refreshSharedSuggestions()
           if CommandLine.arguments.contains("-lorvexPreviewQueued"), let first = reviewCards.first {
@@ -57,7 +60,8 @@
         }
       #endif
       guard let session = candidate, let receiver = session.receiver,
-        defaults.string(forKey: Self.revokedReceiverKey) != session.alertScope else { return }
+        defaults.string(forKey: Self.revokedReceiverKey) != session.alertScope
+      else { return }
       sharedReview = session
       suggestionAlertMode = receiver.alerts
     }
@@ -66,7 +70,8 @@
 
     func disconnectSharedReview() {
       if let service = core as? SwiftLorvexCoreService,
-        let receiver = sharedReview?.receiver ?? (try? service.proposalReceiver()) {
+        let receiver = sharedReview?.receiver ?? (try? service.proposalReceiver())
+      {
         // Also cover opt-out while detached during an account recheck.
         defaults.set(receiver.decisionScope, forKey: Self.revokedReceiverKey)
         try? service.disableProposalReceiver(receiver)
@@ -95,8 +100,10 @@
       // The app may already be fetching this card on activation. Never
       // consume its one-shot ticket only to lose the tap to that fetch.
       guard await waitForReview(session),
-        let (ticket, intent) = suggestionAlerts.consume(id: id, category: category, action: action,
-          scope: session.alertScope, mode: suggestionAlertMode) else { return false }
+        let (ticket, intent) = suggestionAlerts.consume(
+          id: id, category: category, action: action,
+          scope: session.alertScope, mode: suggestionAlertMode)
+      else { return false }
       // A cold session needs to discover the card first. A warm session
       // can enqueue offline. The journal checks the server tag before saving.
       if sharedReviewItems.isEmpty { await refreshSharedSuggestions(background: intent != .review) }

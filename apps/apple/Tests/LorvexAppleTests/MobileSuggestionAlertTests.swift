@@ -73,7 +73,8 @@
       let remote = Remote()
       let source = try SwiftLorvexCoreService.inMemory()
       _ = try source.enableProposalSource(scope: zone.scope)
-      let token = try await source.proposeTaskForMcp(draft: .init(title: "Pick up prints"),
+      let token = try await source.proposeTaskForMcp(
+        draft: .init(title: "Pick up prints"),
         checklist: complex ? ["Inspect colors"] : [], reason: "Sensitive reason", reference: "private-ref")
       let publisher = ProposalPublisher(commit: .init(zone: zone), store: source)
       let snapshot = try await publisher.refresh(#require(try publisher.publications().first))
@@ -89,13 +90,15 @@
       mobile.suggestionAlertMode = mode
       await mobile.refreshSharedSuggestions(background: true)
       await remote.replace([snapshot])
-      return Fixture(mobile: mobile, recorder: recorder, remote: remote, zone: zone, session: session, receiver: receiver,
+      return Fixture(
+        mobile: mobile, recorder: recorder, remote: remote, zone: zone, session: session, receiver: receiver,
         publisher: publisher, snapshot: snapshot, token: try #require(token), defaults: defaults)
     }
 
     // A synthetic payload is parsed by the real CloudKit SDK. The hint
     // contains no proposal content or ID and cannot grant permission.
-    private func wake(_ scope: String, kind: String = "fet", database: Int = 1,
+    private func wake(
+      _ scope: String, kind: String = "fet", database: Int = 1,
       container: String = LorvexProductMetadata.cloudKitContainerIdentifier
     ) -> ProposalZoneWake? {
       let info: [String: Any] = [
@@ -103,8 +106,10 @@
         "ck": [
           "ce": 2, "cid": container, "nid": UUID().uuidString,
           "ckuserid": "_0123456789abcdef0123456789abcdef",
-          kind: ["dbs": database, "sid": ProposalZoneWake.identifier(scope: scope),
-            "zid": "LorvexProposalQA-Sample", "zoid": "_defaultOwner"],
+          kind: [
+            "dbs": database, "sid": ProposalZoneWake.identifier(scope: scope),
+            "zid": "LorvexProposalQA-Sample", "zoid": "_defaultOwner",
+          ],
         ] as [String: Any],
       ]
       return ProposalZoneWake(info)
@@ -141,7 +146,8 @@
       defer { f.mobile.disconnectSharedReview() }
       let hint = try #require(wake(f.zone.scope))
       let receiver = try #require(f.session.receiver)
-      let queue = ProposalDecisionQueue(commit: .init(zone: f.zone), store: f.receiver,
+      let queue = ProposalDecisionQueue(
+        commit: .init(zone: f.zone), store: f.receiver,
         sharingID: receiver.generation, receiver: receiver)
       try queue.enqueue(.dismiss, reviewing: f.snapshot)
       #expect(await f.mobile.handleSuggestionWake(hint) { false } == .newData)
@@ -174,8 +180,10 @@
       await f.mobile.refreshSharedSuggestions(background: true)
       let request = try #require(f.recorder.sent.first)
       f.recorder.enabled = false
-      #expect(!(await f.mobile.handleSuggestionNotification(id: request.identifier, category: Alert.quick,
-        action: Alert.add)))
+      #expect(
+        !(await f.mobile.handleSuggestionNotification(
+          id: request.identifier, category: Alert.quick,
+          action: Alert.add)))
       #expect(f.mobile.reviewCards.count == 1)
       #expect(try await f.receiver.loadSearchIndexTasks().isEmpty)
     }
@@ -212,8 +220,10 @@
       #expect(await f.mobile.handleSuggestionWake(hint) { true } == .noData)
       let request = try #require(f.recorder.sent.first)
       #expect(f.recorder.withdrawn == [request.identifier])
-      #expect(f.mobile.suggestionAlerts.consume(id: request.identifier, category: Alert.quick, action: Alert.add,
-        scope: f.session.alertScope, mode: .titles) == nil)
+      #expect(
+        f.mobile.suggestionAlerts.consume(
+          id: request.identifier, category: Alert.quick, action: Alert.add,
+          scope: f.session.alertScope, mode: .titles) == nil)
     }
 
     @Test func overlappingWakesCoalesceAndOptOutWinsOverBothReads() async throws {
@@ -294,7 +304,8 @@
       let refresh = Task { await f.mobile.refreshSharedSuggestions() }
       await f.remote.waitForRead()
       let tap = Task {
-        await f.mobile.handleSuggestionNotification(id: notification.identifier, category: Alert.quick, action: Alert.add)
+        await f.mobile.handleSuggestionNotification(
+          id: notification.identifier, category: Alert.quick, action: Alert.add)
       }
       for _ in 0..<1000 where f.mobile.reviewWaiters.isEmpty { await Task.yield() }
       #expect(f.mobile.reviewWaiters.count == 1)
@@ -311,7 +322,8 @@
       let f = try await fixture()
       await f.mobile.refreshSharedSuggestions(background: true)
       let binding = try #require(f.session.receiver)
-      let queue = ProposalDecisionQueue(commit: .init(zone: f.zone), store: f.receiver,
+      let queue = ProposalDecisionQueue(
+        commit: .init(zone: f.zone), store: f.receiver,
         sharingID: binding.generation, receiver: binding)
       try queue.enqueue(.add(), reviewing: f.snapshot)
       await f.mobile.handleCloudKitAccountChange()
@@ -320,7 +332,8 @@
       #expect(f.recorder.withdrawn.count == 1)
       #expect(try f.receiver.proposalReceiver() == binding)
       #expect(try queue.ids() == [f.snapshot.record.id])
-      let active = try SharedSuggestionReview.reopen(zone: f.zone, store: f.receiver,
+      let active = try SharedSuggestionReview.reopen(
+        zone: f.zone, store: f.receiver,
         read: { [remote = f.remote] in await remote.read() })
       let sameAccount = try #require(active)
       let recovered = try await sameAccount.refresh()
@@ -341,7 +354,8 @@
       await f.mobile.refreshSharedSuggestions(background: true)
       let request = try #require(f.recorder.sent.first)
       let card = try #require(f.mobile.reviewCards.first)
-      let queue = ProposalDecisionQueue(commit: .init(zone: f.zone), store: f.receiver,
+      let queue = ProposalDecisionQueue(
+        commit: .init(zone: f.zone), store: f.receiver,
         sharingID: previous.generation, receiver: previous)
       try queue.enqueue(.dismiss, reviewing: f.snapshot)
       #expect(try queue.ids().count == 1)
@@ -356,10 +370,13 @@
         try await f.session.perform(.quickAdd, on: card)
       }
       #expect(try f.receiver.proposalReceiver() == next)
-      f.mobile.sharedReview = try SharedSuggestionReview.reopen(zone: f.zone, store: f.receiver, read: { [snapshot = f.snapshot] in [snapshot] })
+      f.mobile.sharedReview = try SharedSuggestionReview.reopen(
+        zone: f.zone, store: f.receiver, read: { [snapshot = f.snapshot] in [snapshot] })
       f.mobile.suggestionAlertMode = .titles
-      #expect(!(await f.mobile.handleSuggestionNotification(id: request.identifier,
-        category: Alert.quick, action: Alert.add)))
+      #expect(
+        !(await f.mobile.handleSuggestionNotification(
+          id: request.identifier,
+          category: Alert.quick, action: Alert.add)))
       #expect(try await f.receiver.loadSearchIndexTasks().isEmpty)
       f.mobile.disconnectSharedReview()
     }
@@ -389,12 +406,16 @@
       let reopened = MobileStore(core: f.receiver, defaults: f.defaults)
       reopened.suggestionAlertMode = .titles
       reopened.suggestionAlerts = MobileSuggestionAlerts(defaults: f.defaults, center: f.recorder)
-      reopened.sharedReview = try SharedSuggestionReview.reopen(zone: f.zone, store: f.receiver,
+      reopened.sharedReview = try SharedSuggestionReview.reopen(
+        zone: f.zone, store: f.receiver,
         read: { [remote = f.remote] in await remote.read() })
       #expect(reopened.sharedReview !== f.session)
       #expect(reopened.sharedReview?.alertScope == f.session.alertScope)
-      #expect(await reopened.handleSuggestionNotification(id: request.identifier, category: Alert.quick, action: Alert.add))
-      #expect(!(await reopened.handleSuggestionNotification(id: request.identifier, category: Alert.quick, action: Alert.add)))
+      #expect(
+        await reopened.handleSuggestionNotification(id: request.identifier, category: Alert.quick, action: Alert.add))
+      #expect(
+        !(await reopened.handleSuggestionNotification(id: request.identifier, category: Alert.quick, action: Alert.add))
+      )
       #expect(try await f.receiver.loadSearchIndexTasks().count == 1)
       let publication = try #require(f.publisher.publications().first)
       guard case .added(let id, _) = try await f.publisher.refresh(publication).record.state else {
@@ -410,8 +431,10 @@
       defer { f.mobile.disconnectSharedReview() }
       await f.mobile.refreshSharedSuggestions(background: true)
       let id = try #require(f.recorder.sent.first?.identifier)
-      #expect(!(await f.mobile.handleSuggestionNotification(id: id, category: Alert.quick,
-        action: UNNotificationDismissActionIdentifier)))
+      #expect(
+        !(await f.mobile.handleSuggestionNotification(
+          id: id, category: Alert.quick,
+          action: UNNotificationDismissActionIdentifier)))
       #expect(f.mobile.reviewCards.count == 1)
       #expect(await f.mobile.handleSuggestionNotification(id: id, category: Alert.quick, action: Alert.decline))
       #expect(f.mobile.reviewCards.isEmpty)
@@ -428,8 +451,12 @@
         #expect(request.content.categoryIdentifier == Alert.review)
         if !complex { #expect(request.content.body == MobileSuggestionCopy.openSuggestions) }
         #expect(request.content.userInfo.isEmpty)
-        #expect(!(await f.mobile.handleSuggestionNotification(id: request.identifier, category: Alert.review, action: Alert.add)))
-        #expect(await f.mobile.handleSuggestionNotification(id: request.identifier, category: Alert.review, action: Alert.open))
+        #expect(
+          !(await f.mobile.handleSuggestionNotification(
+            id: request.identifier, category: Alert.review, action: Alert.add)))
+        #expect(
+          await f.mobile.handleSuggestionNotification(
+            id: request.identifier, category: Alert.review, action: Alert.open))
         #expect(f.mobile.selectedTab == .tasks)
         #expect(f.mobile.notificationReviewID == f.mobile.reviewCards.first?.reviewID)
         #expect(try await f.receiver.loadSearchIndexTasks().isEmpty)
@@ -450,8 +477,10 @@
           #expect(request.content.categoryIdentifier == Alert.review)
           #expect(request.content.body == MobileSuggestionCopy.openSuggestions)
         }
-        #expect(!(await f.mobile.handleSuggestionNotification(id: request.identifier,
-          category: request.content.categoryIdentifier, action: Alert.add)))
+        #expect(
+          !(await f.mobile.handleSuggestionNotification(
+            id: request.identifier,
+            category: request.content.categoryIdentifier, action: Alert.add)))
         #expect(f.mobile.reviewCards.count == 1)
         #expect(try await f.receiver.loadSearchIndexTasks().isEmpty)
       }
@@ -462,9 +491,12 @@
       defer { f.mobile.disconnectSharedReview() }
       await f.mobile.refreshSharedSuggestions(background: true)
       let id = try #require(f.recorder.sent.first?.identifier)
-      #expect(f.mobile.suggestionAlerts.consume(id: id, category: Alert.quick, action: Alert.add,
-        scope: "other", mode: .titles) == nil)
-      _ = try await f.publisher.store.proposeTaskForMcp(draft: .init(title: "Revised task"),
+      #expect(
+        f.mobile.suggestionAlerts.consume(
+          id: id, category: Alert.quick, action: Alert.add,
+          scope: "other", mode: .titles) == nil)
+      _ = try await f.publisher.store.proposeTaskForMcp(
+        draft: .init(title: "Revised task"),
         reason: "Changed", reference: "private-ref", replacing: f.token)
       let updated = try await f.publisher.refresh(#require(try f.publisher.publications().first))
       await f.remote.replace([updated])
@@ -504,7 +536,8 @@
 
     @Test func groupIsPrivateAndRevocationRemovesTheSystemEntry() async throws {
       let f = try await fixture()
-      _ = try await f.publisher.store.proposeTaskForMcp(draft: .init(title: "Call the gallery"),
+      _ = try await f.publisher.store.proposeTaskForMcp(
+        draft: .init(title: "Call the gallery"),
         reason: "Private", reference: "second")
       let item = try #require(f.publisher.publications().first { !$0.published })
       let other = try await f.publisher.refresh(item)

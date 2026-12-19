@@ -244,8 +244,7 @@ public enum PendingInboxDrain {
         summary.replayed += 1
         for kind in try SyncMutationImpact.affectedEntityTypes(for: envelope)
           .sorted(by: { $0.asString < $1.asString })
-          where !summary.replayedEntityTypes.contains(kind)
-        {
+        where !summary.replayedEntityTypes.contains(kind) {
           summary.replayedEntityTypes.append(kind)
         }
         summary.listDeleteRehomedTaskIds.append(contentsOf: rehomeCandidates)

@@ -69,9 +69,12 @@ func refreshWithoutAnyCalendarLoadUsesTheTodayWindow() async throws {
   let store = MobileStore(core: core, now: { clock.withLock { $0 } })
   let day = try #require(try await core.loadToday().logicalDay)
   let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
-  let task = try await core.createTask(TaskCreateDraft(title: "Edit the field notes",
-    plannedDate: planned, plannedTime: 480..<600))
-  _ = try await core.createCalendarEvent(title: "Editorial call", startDate: day, endDate: day,
+  let task = try await core.createTask(
+    TaskCreateDraft(
+      title: "Edit the field notes",
+      plannedDate: planned, plannedTime: 480..<600))
+  _ = try await core.createCalendarEvent(
+    title: "Editorial call", startDate: day, endDate: day,
     startTime: "08:30", endTime: "09:00", allDay: false, location: nil, notes: nil)
   await store.refresh()
   let far = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: 42))
@@ -109,8 +112,10 @@ func refreshWithoutAnyCalendarLoadUsesTheTodayWindow() async throws {
   let store = MobileStore(core: core, now: { morning })
   let day = try #require(try await core.loadToday().logicalDay)
   let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
-  let task = try await core.createTask(TaskCreateDraft(title: "Check the agenda",
-    plannedDate: planned, plannedTime: 480..<600))
+  let task = try await core.createTask(
+    TaskCreateDraft(
+      title: "Check the agenda",
+      plannedDate: planned, plannedTime: 480..<600))
   func cue() -> TodayWorkCue? {
     store.todayWorkCue(for: store.calmToday(at: morning), at: morning)
   }

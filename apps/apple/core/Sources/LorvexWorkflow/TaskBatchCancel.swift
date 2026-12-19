@@ -85,7 +85,8 @@ public enum TaskBatchCancel {
     var nextOccurrences: [JSONValue] = []
 
     for taskId in ids {
-      let beforeTitle = beforeTasks
+      let beforeTitle =
+        beforeTasks
         .first { jsonStringField($0, "id") == taskId.asString }
         .map(taskTitle) ?? "unknown"
       let reminderVersion = hlc.nextVersionString()

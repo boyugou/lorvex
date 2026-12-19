@@ -14,7 +14,8 @@
     var receiver: ProposalReceiver? = nil
 
     var scope: String {
-      CloudSyncEnvelopeRecord.recordName(entityType: "proposal-queue",
+      CloudSyncEnvelopeRecord.recordName(
+        entityType: "proposal-queue",
         entityId: commit.zone.scope + ":" + sharingID.uuidString)
     }
 
@@ -53,8 +54,11 @@
             batch.filter({ $0.entityType == .taskChecklistItem }).count == proposal.checklist.count,
             batch.filter({ $0.entityType == .taskReminder }).count == proposal.reminders.count,
             batch.allSatisfy({ $0.operation == .upsert }),
-            Set(batch.map({ CloudSyncEnvelopeRecord.recordName(
-              entityType: $0.entityType.asString, entityId: $0.entityId) })) == Set(keys)
+            Set(
+              batch.map({
+                CloudSyncEnvelopeRecord.recordName(
+                  entityType: $0.entityType.asString, entityId: $0.entityId)
+              })) == Set(keys)
           else { throw ProposalCheckpointError.invalid }
           for item in batch { try item.validate().get() }
         }
@@ -81,7 +85,8 @@
     private func receipt(_ entry: Entry, id: UUID) throws -> ProposalCheckpoint {
       let data = try JSONEncoder().encode(entry)
       let item = Stored(bytes: data, digest: digest(data, id: id))
-      return try ProposalCheckpoint(scope: scope, id: id, value: String(decoding: JSONEncoder().encode(item), as: UTF8.self))
+      return try ProposalCheckpoint(
+        scope: scope, id: id, value: String(decoding: JSONEncoder().encode(item), as: UTF8.self))
     }
 
     private func decode(_ row: ProposalCheckpoint) throws -> Entry {
@@ -129,7 +134,8 @@
         draft = try edits.map(SharedTaskDraft.init) ?? original
         confirmed = match
       }
-      let attempt = Attempt(operation: UUID(), sourceGeneration: sourceGeneration,
+      let attempt = Attempt(
+        operation: UUID(), sourceGeneration: sourceGeneration,
         tag: view.tag, terminal: change.record, batch: change.entities, draft: draft, confirmed: confirmed,
         edited: draft != nil && draft != original)
       let id = view.record.id
@@ -164,13 +170,16 @@
       case .comparison: throw ProposalCheckpointError.changed
       }
       guard var current = try await commit.zone.fetch(id) else { throw ProposalCommitError.incomplete }
-      guard current.scope == commit.zone.scope, current.record.id == id else { throw ProposalCommitError.accountChanged }
+      guard current.scope == commit.zone.scope, current.record.id == id else {
+        throw ProposalCommitError.accountChanged
+      }
       try current.record.validate()
       let target = attempt.terminal
       let comparison = try attempt.edited ? attempt.draft.map { try receipt(.comparison($0), id: id) } : nil
       if case .pending = current.record.state {
         guard current.tag == attempt.tag, current.record.revision == target.revision,
-          current.record.created == target.created, current.record.expires == target.expires else {
+          current.record.created == target.created, current.record.expires == target.expires
+        else {
           try store.advanceDecision(row, to: comparison)
           return .replaced
         }
@@ -199,7 +208,8 @@
             sharing.generation == generation, sharing.scope == commit.zone.scope,
             let local = try store.publications(scope: sharing.scope).first(where: {
               $0.sharing == sharing && $0.id == id.uuidString.lowercased()
-            }), try ProposalRecord(publication: local) == current.record else {
+            }), try ProposalRecord(publication: local) == current.record
+          else {
             try store.advanceDecision(row, to: comparison)
             return .replaced
           }
@@ -207,7 +217,9 @@
         let change = ProposalChange(expected: current, record: target, entities: attempt.batch)
         current = try await commit.send(change)
       }
-      guard current.record.id == id, current.scope == commit.zone.scope else { throw ProposalCommitError.accountChanged }
+      guard current.record.id == id, current.scope == commit.zone.scope else {
+        throw ProposalCommitError.accountChanged
+      }
       try current.record.validate()
       guard case .pending = current.record.state else {
         let batch = try await commit.validatedBatch(for: current.record.state)

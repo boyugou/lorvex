@@ -8,19 +8,26 @@ extension SettingsView {
   /// every other row's control.
   var appearanceSection: some View {
     Section {
-      LabeledContent(String(localized: "settings.section.appearance", defaultValue: "Appearance", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      LabeledContent(
+        String(
+          localized: "settings.section.appearance", defaultValue: "Appearance", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         AppearanceThumbnailPicker(selection: $settings.appearance)
       }
 
       Picker(
-        String(localized: "settings.language", defaultValue: "Language", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "settings.language", defaultValue: "Language", table: "Localizable", bundle: LorvexL10n.bundle),
         selection: $selectedLanguage
       ) {
-        Text(String(
-          localized: "settings.language.system", defaultValue: "System Default",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle))
-          .tag(AppLanguage.system)
+        Text(
+          String(
+            localized: "settings.language.system", defaultValue: "System Default",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .tag(AppLanguage.system)
         Divider()
         ForEach(AppLanguage.selectable) { language in
           Text(language.endonym).tag(language)
@@ -33,20 +40,24 @@ extension SettingsView {
       // Until the app relaunches, it keeps the language it launched in.
       if selectedLanguage.needsRelaunch {
         HStack {
-          Text(LocalizedStringResource(
-            "settings.language.relaunch_note",
-            defaultValue: "Restart Lorvex to apply the new language.",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          ))
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
+          Text(
+            LocalizedStringResource(
+              "settings.language.relaunch_note",
+              defaultValue: "Restart Lorvex to apply the new language.",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            )
+          )
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.secondary)
           Spacer()
-          Button(String(
-            localized: "settings.language.relaunch", defaultValue: "Quit & Reopen",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          )) {
+          Button(
+            String(
+              localized: "settings.language.relaunch", defaultValue: "Quit & Reopen",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            )
+          ) {
             relaunchForLanguageChange()
           }
         }
@@ -83,9 +94,16 @@ extension SettingsView {
 private extension AppAppearance {
   var localizedSettingsLabel: String {
     switch self {
-    case .system: String(localized: "settings.appearance.system", defaultValue: "System", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .light: String(localized: "settings.appearance.light", defaultValue: "Light", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .dark: String(localized: "settings.appearance.dark", defaultValue: "Dark", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .system:
+      String(
+        localized: "settings.appearance.system", defaultValue: "System", table: "Localizable", bundle: LorvexL10n.bundle
+      )
+    case .light:
+      String(
+        localized: "settings.appearance.light", defaultValue: "Light", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .dark:
+      String(
+        localized: "settings.appearance.dark", defaultValue: "Dark", table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 }
@@ -199,7 +217,9 @@ private struct AppearancePreviewCanvas: View {
   }
 
   private var canvasColor: Color {
-    isDark ? Color(red: 0.11, green: 0.11, blue: 0.12) : Color(red: 0.97, green: 0.97, blue: 0.98)  // lorvex-design-token: allow
+    isDark
+      ? Color(red: 0.11, green: 0.11, blue: 0.12)  // lorvex-design-token: allow
+      : Color(red: 0.97, green: 0.97, blue: 0.98)  // lorvex-design-token: allow
   }
 
   private var barColor: Color {
@@ -239,4 +259,3 @@ private struct AppearanceSystemPreviewCanvas: View {
     }
   }
 }
-

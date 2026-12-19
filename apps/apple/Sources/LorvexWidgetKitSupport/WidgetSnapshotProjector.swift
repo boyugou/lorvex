@@ -113,31 +113,32 @@ public struct WidgetSnapshotProjector: Sendable {
 
     let habitSummaries: [WidgetSnapshot.HabitSummary] =
       habitCatalog?.habits
-        .filter { !$0.archived && $0.isListed(on: todayYmd) }
-        .map { habit in
-          WidgetSnapshot.HabitSummary(
-            id: habit.id,
-            name: habit.name,
-            icon: habit.icon,
-            completedToday: habit.completionsToday,
-            target: habit.targetCount,
-            color: habit.color,
-            isSkipped: habit.isSkipped
-          )
-        } ?? []
+      .filter { !$0.archived && $0.isListed(on: todayYmd) }
+      .map { habit in
+        WidgetSnapshot.HabitSummary(
+          id: habit.id,
+          name: habit.name,
+          icon: habit.icon,
+          completedToday: habit.completionsToday,
+          target: habit.targetCount,
+          color: habit.color,
+          isSkipped: habit.isSkipped
+        )
+      } ?? []
 
-    let listStats: [WidgetSnapshot.ListStats] = listCatalog?.lists.map { list in
-      let openInList = statsBase.filter { $0.listID == list.id }
-      return WidgetSnapshot.ListStats(
-        id: list.id,
-        stats: .init(
-          todayCount: listedTasks.filter { $0.listID == list.id }.count,
-          overdueCount: openInList.filter(overduePredicate).count,
-          dueTodayCount: openInList.filter(dueTodayPredicate).count,
-          completedTodayCount: statsSource.map { $0.completedTodayCountsByList[list.id, default: 0] }
-            ?? fallbackCompletions.filter { $0.listID == list.id }.count
-        ))
-    } ?? []
+    let listStats: [WidgetSnapshot.ListStats] =
+      listCatalog?.lists.map { list in
+        let openInList = statsBase.filter { $0.listID == list.id }
+        return WidgetSnapshot.ListStats(
+          id: list.id,
+          stats: .init(
+            todayCount: listedTasks.filter { $0.listID == list.id }.count,
+            overdueCount: openInList.filter(overduePredicate).count,
+            dueTodayCount: openInList.filter(dueTodayPredicate).count,
+            completedTodayCount: statsSource.map { $0.completedTodayCountsByList[list.id, default: 0] }
+              ?? fallbackCompletions.filter { $0.listID == list.id }.count
+          ))
+      } ?? []
 
     return WidgetSnapshot(
       generatedAt: Self.timestampString(from: nowDate),

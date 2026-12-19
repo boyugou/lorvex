@@ -193,18 +193,20 @@ final class CalendarEventOccurrenceConstraintTests: XCTestCase {
             VALUES ('task-2', 'decision', ?, '2026-06-22T00:00:00.000Z',
                     '2026-06-22T00:00:00.000Z')
             """,
-          arguments: [rowVersion])) { error in
-            XCTAssertTrue("\(error)".contains("must target a base calendar event"))
-          }
+          arguments: [rowVersion])
+      ) { error in
+        XCTAssertTrue("\(error)".contains("must target a base calendar event"))
+      }
       XCTAssertThrowsError(
         try db.execute(
           sql: """
             UPDATE task_calendar_event_links
             SET calendar_event_id = 'decision'
             WHERE task_id = 'task-1' AND calendar_event_id = 'base'
-            """)) { error in
-              XCTAssertTrue("\(error)".contains("must target a base calendar event"))
-            }
+            """)
+      ) { error in
+        XCTAssertTrue("\(error)".contains("must target a base calendar event"))
+      }
       XCTAssertThrowsError(
         try db.execute(
           sql: """
@@ -218,9 +220,10 @@ final class CalendarEventOccurrenceConstraintTests: XCTestCase {
                 content_version = NULL
             WHERE id = 'base'
             """,
-          arguments: [generation])) { error in
-            XCTAssertTrue("\(error)".contains("cannot become an occurrence decision"))
-          }
+          arguments: [generation])
+      ) { error in
+        XCTAssertTrue("\(error)".contains("cannot become an occurrence decision"))
+      }
     }
   }
 }

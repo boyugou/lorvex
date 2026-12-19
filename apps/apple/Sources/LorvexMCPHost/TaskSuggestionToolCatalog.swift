@@ -12,26 +12,34 @@ extension DayPlanningToolCatalog {
     properties["recurrence"] = RecurrenceRuleSchema.taskRuleProperty
     properties["reminders"] = .object([
       "type": .string("array"), "items": .object(["type": .string("string")]),
-      "description": .string("Future local YYYY-MM-DDTHH:MM times or RFC 3339 instants. Only when explicitly supported by the cue."),
+      "description": .string(
+        "Future local YYYY-MM-DDTHH:MM times or RFC 3339 instants. Only when explicitly supported by the cue."),
     ])
     properties["reason"] = .object([
       "type": .string("string"),
-      "description": .string("Why this is worth doing. Paraphrase the cue in up to 160 characters. No quotations, links or private details."),
+      "description": .string(
+        "Why this is worth doing. Paraphrase the cue in up to 160 characters. No quotations, links or private details."),
     ])
     properties["reference"] = .object([
       "type": .string("string"),
-      "description": .string("Stable opaque key for this follow-up across runs, up to 128 characters. No personal data."),
+      "description": .string(
+        "Stable opaque key for this follow-up across runs, up to 128 characters. No personal data."),
     ])
     properties["replaces_token"] = .object([
       "type": .string("string"),
-      "description": .string("For a changed commitment only, supply the latest private revision_token with the same reference and a complete replacement. Omitted fields clear. Never use the card ID."),
+      "description": .string(
+        "For a changed commitment only, supply the latest private revision_token with the same reference and a complete replacement. Omitted fields clear. Never use the card ID."
+      ),
     ])
     return properties
   }()
 
   static let withdrawalProperties: [String: Value] = [
-    "reference": .object(["type": .string("string"), "description": .string("The original opaque proposal reference.")]),
-    "revision_token": .object(["type": .string("string"), "description": .string("Private receipt from the latest successful propose_task.")]),
+    "reference": .object(["type": .string("string"), "description": .string("The original opaque proposal reference.")]
+    ),
+    "revision_token": .object([
+      "type": .string("string"), "description": .string("Private receipt from the latest successful propose_task."),
+    ]),
     IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
   ]
 

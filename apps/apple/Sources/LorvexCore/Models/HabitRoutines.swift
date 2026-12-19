@@ -58,8 +58,7 @@ public struct HabitRoutines: Equatable, Sendable {
 }
 
 extension LorvexCoreServicing {
-  public func saveHabitRoutine(_ routine: HabitRoutine, for period: HabitRoutinePeriod) async throws
-  {
+  public func saveHabitRoutine(_ routine: HabitRoutine, for period: HabitRoutinePeriod) async throws {
     let data = try JSONEncoder().encode(routine)
     _ = try await setPreference(
       key: period.preferenceKey, value: String(decoding: data, as: UTF8.self))

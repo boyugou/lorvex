@@ -325,7 +325,6 @@ func aTrailingSpaceInAChecklistRowIsNotAnEdit() async throws {
   #expect(store.taskDetailChecklistDrafts[item.id] == "Pack both bags")
 }
 
-
 @MainActor
 @Test("A new checklist draft follows its own task until Return, including after closing the inspector")
 func checklistInputBelongsToItsTask() async throws {

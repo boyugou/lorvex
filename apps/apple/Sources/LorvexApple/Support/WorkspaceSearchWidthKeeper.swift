@@ -61,9 +61,10 @@ final class WorkspaceSearchWidthKeeper: NSObject {
 
   private func preferredWidth(for workspace: SidebarSelection?) -> CGFloat {
     // AppKit can add the search field before SwiftUI calls onAppear.
-    let cap = workspace.flatMap { page in
-      context?.arrivalSizing(for: page)?.searchLimit(for: page) ?? fittedWidths[page]
-    } ?? ownWidth
+    let cap =
+      workspace.flatMap { page in
+        context?.arrivalSizing(for: page)?.searchLimit(for: page) ?? fittedWidths[page]
+      } ?? ownWidth
     return min(ownWidth, max(search?.searchField.bounds.height ?? 0, cap))
   }
 

@@ -85,7 +85,8 @@ struct LorvexTaskRow: View {
   private var isDormant: Bool { isInactive || isSomeday }
 
   var body: some View {
-    let plan = LorvexTaskRowPlan(task, timeZone: productTimeZone, dayInHeading: rowDay,
+    let plan = LorvexTaskRowPlan(
+      task, timeZone: productTimeZone, dayInHeading: rowDay,
       timeAlreadyShown: timeLabel != nil)
     TaskReadingLayout {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
@@ -142,7 +143,8 @@ struct LorvexTaskRow: View {
     .accessibilityLabel(
       taskAccessibilityLabel(
         task, timeLabel: timeLabel, details: accessibilityDetails,
-        timeZone: productTimeZone, visiblePlan: plan))
+        timeZone: productTimeZone, visiblePlan: plan)
+    )
     .accessibilityAddTraits(.isButton)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     // The leading completion circle is `accessibilityHidden`, so expose its
@@ -249,12 +251,14 @@ struct LorvexTaskRow: View {
   @ViewBuilder
   private func metadataLine(plan: LorvexTaskRowPlan?) -> some View {
     let delegation = LorvexTaskDelegationMarker(task: task)
-    let dueLabel = plan == nil
+    let dueLabel =
+      plan == nil
       ? task.cachedDueRelativeLabel(timeZone: productTimeZone).map(LorvexTaskRowPlan.dueLabel) : nil
     let hiddenLabel = task.hiddenUntilShortLabel(timeZone: productTimeZone)
     let calm = calmMetadata
     let repeats = task.recurrence != nil
-    let hasSchedule = delegation != nil || timeLabel != nil || plan != nil
+    let hasSchedule =
+      delegation != nil || timeLabel != nil || plan != nil
       || hiddenLabel != nil || dueLabel != nil || repeats
     if hasSchedule || !calm.isEmpty {
       TaskMetadataLayout(spacing: LorvexDesign.Spacing.m) {
@@ -283,10 +287,12 @@ struct LorvexTaskRow: View {
                   .accessibilityHidden(true)
                 Text(due).monospacedDigit()
               }
-              .foregroundStyle(isDueOverdue
-                ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue))
-                : isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
-                  : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
+              .foregroundStyle(
+                isDueOverdue
+                  ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue))
+                  : isDueSoon
+                    ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
+                    : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
             }
             if repeats {
               Image(systemName: "repeat").foregroundStyle(.secondary).accessibilityHidden(true)
@@ -402,7 +408,8 @@ struct TaskMetadataLayout: Layout {
     first.place(at: bounds.origin, proposal: offer)
     guard subviews.count > 1 else { return }
     let width = first.sizeThatFits(offer).width
-    subviews[1].place(at: CGPoint(x: bounds.minX + width + spacing, y: bounds.minY),
+    subviews[1].place(
+      at: CGPoint(x: bounds.minX + width + spacing, y: bounds.minY),
       proposal: remainder(of: bounds.width, after: width))
   }
 

@@ -48,7 +48,13 @@ public struct LorvexCalendarCompactBlockTitle: View {
     return Group {
       if let text = fit.text {
         Text(userContent: text)
-          .font(.system(size: fit.size, weight: LorvexDesign.CalendarMetrics.blockTitleWeight).width(.condensed))  // lorvex-design-token: allow
+          .font(
+            .system(  // lorvex-design-token: allow
+              size: fit.size,
+              weight: LorvexDesign.CalendarMetrics.blockTitleWeight
+            )
+            .width(.condensed)
+          )
           .strikethrough(isDone)
           .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
           .lineLimit(fit.lineLimit)
@@ -99,9 +105,11 @@ enum LorvexCalendarCompactTitleFit {
         let tooWide = words.contains { wordWidth($0, size: fittedSize) > room }
         if tooWide { lineLimit = 1 }
         text.append(contentsOf: run)
-        hasReadableText = hasReadableText || words.first.map {
-          wordWidth($0, size: fittedSize) <= room || shortenedWord($0, size: fittedSize, room: room) != nil
-        } == true
+        hasReadableText =
+          hasReadableText
+          || words.first.map {
+            wordWidth($0, size: fittedSize) <= room || shortenedWord($0, size: fittedSize, room: room) != nil
+          } == true
       } else if wordWidth(String(run), size: fittedSize) <= room {
         text.append(contentsOf: run)
         hasReadableText = true
@@ -121,7 +129,8 @@ enum LorvexCalendarCompactTitleFit {
   static func scale(title: String, size: CGFloat, width: CGFloat) -> CGFloat {
     guard width > 0 else { return 1 }
     let room = width - layoutAllowance
-    let widest = words(in: title).lazy.filter { !$0.wrapsBetweenCharacters }
+    let widest =
+      words(in: title).lazy.filter { !$0.wrapsBetweenCharacters }
       .map { wordWidth($0.text, size: size) }.max() ?? 0
     guard widest > room, widest > 0 else { return 1 }
     // At larger type sizes, a seven-day column can spend more of its

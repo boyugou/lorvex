@@ -3,7 +3,8 @@ import MCP
 extension ToolRegistry {
   func completeHabitResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let id: String
-    switch requiredTrimmedString("id", from: arguments, message: "A habit id is required.", toolName: "complete_habit") {
+    switch requiredTrimmedString("id", from: arguments, message: "A habit id is required.", toolName: "complete_habit")
+    {
     case .value(let value): id = value
     case .error(let result): return result
     }
@@ -15,12 +16,15 @@ extension ToolRegistry {
 
   func adjustHabitCompletionResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let id: String
-    switch requiredTrimmedString("id", from: arguments, message: "A habit id is required.", toolName: "adjust_habit_completion") {
+    switch requiredTrimmedString(
+      "id", from: arguments, message: "A habit id is required.", toolName: "adjust_habit_completion")
+    {
     case .value(let value): id = value
     case .error(let result): return result
     }
     guard let delta = arguments["delta"]?.intValue else {
-      return Self.errorResult(code: "validation", message: "An integer delta is required.", toolName: "adjust_habit_completion")
+      return Self.errorResult(
+        code: "validation", message: "An integer delta is required.", toolName: "adjust_habit_completion")
     }
     let date = try await logicalDay(arguments["date"])
 

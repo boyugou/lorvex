@@ -85,7 +85,8 @@ extension LorvexCaptureVocabulary {
           read: englishDue)
       ],
       when: [
-        Rule(pattern: #"\#(latinStart)(?:(on|for|this|next)\s+)?(\#(englishDayPattern))\#(latinEnd)"#, read: englishWhen)
+        Rule(
+          pattern: #"\#(latinStart)(?:(on|for|this|next)\s+)?(\#(englishDayPattern))\#(latinEnd)"#, read: englishWhen)
       ])
   }
 
@@ -120,7 +121,8 @@ extension LorvexCaptureVocabulary {
     let compound = #"\d+\s*(?:hours?|hrs?|h)\s+(?:and\s+)?\d+\s*(?:minutes?|mins?|m)"#
     let rangeLead = #"(?:\d+(?:\.\d+)?\s*(?:[-–—]|\s+to\s+)\s*)?"#
     let amount = #"(?:\#(compound)|\d+\s*h\s*\d{1,2}|\#(englishNumericLength)|half an hour)"#
-    return #"\#(latinStart)(?:(?:in|within|after)\s+\#(rangeLead)\#(amount)|\#(rangeLead)\#(amount)\s+(?:from\s+now|later|ago))\#(latinEnd)"#
+    return
+      #"\#(latinStart)(?:(?:in|within|after)\s+\#(rangeLead)\#(amount)|\#(rangeLead)\#(amount)\s+(?:from\s+now|later|ago))\#(latinEnd)"#
   }()
 
   /// A clock time written as a bound ("by 3pm", "before noon", "after 6pm",
@@ -241,7 +243,8 @@ extension LorvexCaptureVocabulary {
     else { return nil }
     // "And" joins two days only after "between": "May 3 and May 5" names two.
     if match.group(3)?.lowercased() == "and", match.group(1)?.lowercased() != "between" { return nil }
-    if start.month == nil, match.group(1) == nil, match.group(3) == nil, !dashTouchesBothSides(match, start: 2, end: 4) {
+    if start.month == nil, match.group(1) == nil, match.group(3) == nil, !dashTouchesBothSides(match, start: 2, end: 4)
+    {
       return nil
     }
     // A side without a month takes the other side's, so the other side needs
@@ -262,7 +265,8 @@ extension LorvexCaptureVocabulary {
   private static func englishRangeDate(_ text: String) -> ExplicitDate? {
     let lower = text.lowercased()
     if let date = englishDate(lower) { return date }
-    guard let match = lower.wholeMatch(of: /(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/), let day = number(match.output.1)
+    guard let match = lower.wholeMatch(of: /(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/),
+      let day = number(match.output.1)
     else { return nil }
     return ExplicitDate(year: match.output.2.flatMap { number($0) }, month: nil, day: day)
   }
@@ -274,7 +278,8 @@ extension LorvexCaptureVocabulary {
   private static var englishRepeatPattern: String {
     let names = englishWeekdays.flatMap { $0 }.sorted { $0.count > $1.count }.joined(separator: "|")
     let days = "(?:\(names))(?:\\s*(?:,|and|&)\\s*(?:\(names)))*"
-    return "\(latinStart)every\\s+(other\\s+)?(?:(\\d{1,2})\\s+)?(days?|weekdays?|weeks?|months?|years?|\(days))\(latinEnd)"
+    return
+      "\(latinStart)every\\s+(other\\s+)?(?:(\\d{1,2})\\s+)?(days?|weekdays?|weeks?|months?|years?|\(days))\(latinEnd)"
       + "|\(latinStart)(daily|weekly|monthly|yearly|annually)(?=\\s*$)"
   }
 
@@ -345,7 +350,8 @@ extension LorvexCaptureVocabulary {
       if lead == "this" { offset = weekdayDelta(weekday, todayWeekday: match.todayWeekday) }
       if lead == "next", offset < 7 { offset += 7 }
     }
-    return Day(offset: offset, isEvening: word.lowercased() == "tonight",
+    return Day(
+      offset: offset, isEvening: word.lowercased() == "tonight",
       weekday: lead == nil || lead == "on" ? englishWeekdayIndex(word) : nil)
   }
 
@@ -377,7 +383,8 @@ extension LorvexCaptureVocabulary {
   private static var englishMonthDayPattern: String {
     let day = #"\d{1,2}(?:st|nd|rd|th)?"#
     let year = #"(?:,?\s+\d{4})?"#
-    return "(?:\(englishMonthNames))\\.?\\s+\(day)(?![\\p{N}:])\(year)|\(day)\\s+(?:of\\s+)?(?:\(englishMonthNames))\(year)"
+    return
+      "(?:\(englishMonthNames))\\.?\\s+\(day)(?![\\p{N}:])\(year)|\(day)\\s+(?:of\\s+)?(?:\(englishMonthNames))\(year)"
   }
 
   private static func englishWeekdayIndex(_ word: String) -> Int? {

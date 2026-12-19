@@ -15,8 +15,9 @@ final class SwiftLorvexCoreServiceCalendarLinkTests: XCTestCase {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     let schemaSQL = try String(contentsOf: schemaURL, encoding: .utf8)
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   func testReplacementLinkNormalizesToSeriesMasterInBothReadDirections() async throws {
@@ -166,7 +167,8 @@ final class SwiftLorvexCoreServiceCalendarLinkTests: XCTestCase {
       builtAtMode: .fullDetails, windowStart: "2026-09-01", windowEnd: "2026-09-03")
 
     let occurrences = try await service.loadCalendarTimeline(
-      from: "2026-09-01", to: "2026-09-02").events
+      from: "2026-09-01", to: "2026-09-02"
+    ).events
       .filter { $0.source == "provider" }
     XCTAssertEqual(occurrences.count, 2)
     XCTAssertEqual(Set(occurrences.map(\.id)).count, 2)

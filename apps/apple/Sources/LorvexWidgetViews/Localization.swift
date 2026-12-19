@@ -8,23 +8,23 @@ import LorvexCore
 /// catalog. Every localized widget string must pass `WidgetL10n.bundle`
 /// explicitly so the native String-Catalog lookup reaches this module.
 public enum WidgetL10n {
-    /// Anchor for `Bundle(for:)` in the native Xcode framework build.
-    private final class BundleAnchor {}
+  /// Anchor for `Bundle(for:)` in the native Xcode framework build.
+  private final class BundleAnchor {}
 
-    /// The bundle containing `Localizable.xcstrings` for LorvexWidgetViews.
-    /// Installed apps resolve it from `Contents/Resources`; SwiftPM's
-    /// generated `.module` accessor is only a development fallback. `public` so
-    /// LorvexWidgetExtension — which ships no catalog and looks up its
-    /// `widget.config.*` / `widget.entity.*` metadata here — can resolve this
-    /// module's own bundle instead of guessing at its on-disk location.
-    public static let bundle: Bundle = {
-        #if SWIFT_PACKAGE
-            return LorvexResourceBundleResolver.bundle(
-                named: "LorvexApple_LorvexWidgetViews.bundle",
-                bundleFor: BundleAnchor.self,
-                swiftPMBundle: Bundle.module)
-        #else
-            return Bundle(for: BundleAnchor.self)
-        #endif
-    }()
+  /// The bundle containing `Localizable.xcstrings` for LorvexWidgetViews.
+  /// Installed apps resolve it from `Contents/Resources`; SwiftPM's
+  /// generated `.module` accessor is only a development fallback. `public` so
+  /// LorvexWidgetExtension — which ships no catalog and looks up its
+  /// `widget.config.*` / `widget.entity.*` metadata here — can resolve this
+  /// module's own bundle instead of guessing at its on-disk location.
+  public static let bundle: Bundle = {
+    #if SWIFT_PACKAGE
+      return LorvexResourceBundleResolver.bundle(
+        named: "LorvexApple_LorvexWidgetViews.bundle",
+        bundleFor: BundleAnchor.self,
+        swiftPMBundle: Bundle.module)
+    #else
+      return Bundle(for: BundleAnchor.self)
+    #endif
+  }()
 }

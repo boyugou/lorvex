@@ -38,7 +38,8 @@ struct WorkspaceToolbarContextTests {
 
   @Test("Review leaves room for the native field at the narrow window edge")
   func reviewSearchFitsWithoutNativeCompression() {
-    let budget = WorkspaceToolbarSizing(workspaceWidth: 866 - 232, controlWidth: 111,
+    let budget = WorkspaceToolbarSizing(
+      workspaceWidth: 866 - 232, controlWidth: 111,
       padding: LorvexDesign.Spacing.s, leadingReserve: 0)
     // The window measured 226.5 pt for a settled search field. Asking
     // for 237 pt sometimes drew a 36 pt icon on return from the inspector.

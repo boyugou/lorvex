@@ -116,7 +116,8 @@ struct CaptureParserGreekTests {
       ], languages: ["el"])
   }
 
-  @Test("The weekend names the coming Saturday only as the weekend of a phrase, and the word alone at the end of a line")
+  @Test(
+    "The weekend names the coming Saturday only as the weekend of a phrase, and the word alone at the end of a line")
   func weekendWord() {
     let weekend = parse("Εκδρομή Σαββατοκύριακο")
     #expect(weekend.plannedDayOffset == 4)
@@ -173,7 +174,9 @@ struct CaptureParserGreekTests {
     #expect(article.plannedDayOffset == 3)
     #expect(article.title == "αναφορά")
     // The weekday after "και" or a comma is one of a list, which names no single planned day.
-    expectLinesUnread(["Αναφορά Δευτέρα και Τρίτη", "Αναφορά Δευτέρα, Τετάρτη", "Αναφορά Δευτέρες", "Αναφορά Παρασκευές"], languages: ["el"])
+    expectLinesUnread(
+      ["Αναφορά Δευτέρα και Τρίτη", "Αναφορά Δευτέρα, Τετάρτη", "Αναφορά Δευτέρες", "Αναφορά Παρασκευές"],
+      languages: ["el"])
   }
 
   @Test("Names that are also ordinals or first names name the day only where the words around them make it one")
@@ -354,7 +357,9 @@ struct CaptureParserGreekTests {
     #expect(concert.title == "Συναυλία")
   }
 
-  @Test("Numbers that are no date, a month with no day, a nominative month, a past year, and a day the month lacks stay in the title")
+  @Test(
+    "Numbers that are no date, a month with no day, a nominative month, a past year, and a day the month lacks stay in the title"
+  )
   func notDates() {
     expectLinesUnread(
       [
@@ -403,7 +408,8 @@ struct CaptureParserGreekTests {
       ], languages: ["el"])
     // A day alone and a month with its day joined by a spaced dash is a title and a date: "Sprint 12 - 20 Μαΐου".
     for (text, title, date) in [
-      ("Sprint 12 - 20 Μαΐου", "Sprint 12", "2027-05-20"), ("Συνάντηση 12 - 14 Οκτωβρίου", "Συνάντηση 12", "2026-10-14"),
+      ("Sprint 12 - 20 Μαΐου", "Sprint 12", "2027-05-20"),
+      ("Συνάντηση 12 - 14 Οκτωβρίου", "Συνάντηση 12", "2026-10-14"),
       ("Διακοπές 3 - 5 Μαΐου", "Διακοπές 3", "2027-05-05"),
     ] {
       let parsed = parse(text)
@@ -808,7 +814,8 @@ struct CaptureParserGreekTests {
     #expect(time.startMinutes == 15 * 60)
   }
 
-  @Test("An amount of time that names a moment, a bound, the past, or a rate, a size, and a single minute are no length")
+  @Test(
+    "An amount of time that names a moment, a bound, the past, or a rate, a size, and a single minute are no length")
   func notLengths() {
     expectLinesUnread(
       [
@@ -898,7 +905,10 @@ struct CaptureParserGreekTests {
       ("Γυμναστική κάθε Σάββατο και Κυριακή", weekend),
       ("Γυμναστική κάθε 2 εβδομάδες την Παρασκευή", TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["FR"])),
       ("Γυμναστική κάθε δεύτερη Παρασκευή", TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["FR"])),
-      ("Γυμναστική κάθε δεύτερη Παρασκευή και Σάββατο", TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["FR", "SA"])),
+      (
+        "Γυμναστική κάθε δεύτερη Παρασκευή και Σάββατο",
+        TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["FR", "SA"])
+      ),
       // The working days, the span of days, and the weekend.
       ("Γυμναστική τις καθημερινές", workdays), ("Γυμναστική στις καθημερινές", workdays),
       ("Γυμναστική τις καθημερινές μέρες", workdays), ("Γυμναστική τις εργάσιμες ημέρες", workdays),
@@ -1127,11 +1137,20 @@ struct CaptureParserGreekTests {
       ("Γυμναστική τις Δευτέρες", "Γυμναστική", { $0.recurrence == monday }),
       ("Γυμναστική τις καθημερινές", "Γυμναστική", { $0.recurrence == workdays }),
       ("Γυμναστική τα Σαββατοκύριακα", "Γυμναστική", { $0.recurrence == weekend }),
-      ("Γυμναστική κάθε δύο εβδομάδες", "Γυμναστική", { $0.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2) }),
-      ("Γυμναστική εβδομάδα παρά εβδομάδα", "Γυμναστική", { $0.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2) }),
+      (
+        "Γυμναστική κάθε δύο εβδομάδες", "Γυμναστική",
+        { $0.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2) }
+      ),
+      (
+        "Γυμναστική εβδομάδα παρά εβδομάδα", "Γυμναστική",
+        { $0.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2) }
+      ),
       ("Γυμναστική κάθε χρόνο", "Γυμναστική", { $0.recurrence == yearly }),
       ("Γυμναστική καθημερινά", "Γυμναστική", { $0.recurrence == daily }),
-      ("Ενοίκιο κάθε μήνα στις 15", "Ενοίκιο", { $0.recurrence == TaskRecurrenceRule(freq: .monthly, byMonthDay: [15]) }),
+      (
+        "Ενοίκιο κάθε μήνα στις 15", "Ενοίκιο",
+        { $0.recurrence == TaskRecurrenceRule(freq: .monthly, byMonthDay: [15]) }
+      ),
     ]
     for line in days + times + repeats {
       for spell in spellings {
@@ -1162,7 +1181,8 @@ struct CaptureParserGreekTests {
       // The second form writes σ at the end of words, and the third writes ς inside them, which no one types
       // but a keyboard can; the reading form turns both into σ.
       let forms = [
-        line.text, line.text.replacingOccurrences(of: "ς", with: "σ"), line.text.replacingOccurrences(of: "σ", with: "ς"),
+        line.text, line.text.replacingOccurrences(of: "ς", with: "σ"),
+        line.text.replacingOccurrences(of: "σ", with: "ς"),
       ]
       for typed in forms {
         #expect(line.check(parse(typed)), "\(typed)")
@@ -1240,7 +1260,9 @@ struct CaptureParserGreekTests {
       let parsed = parse(decomposed)
       let expected = parse(composed)
       #expect(parsed == expected)
-      #expect(parsed.phrases.map { scalars($0.text) } == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
+      #expect(
+        parsed.phrases.map { scalars($0.text) }
+          == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
     }
     let partial = parse("Αναφορά αύριο στις 15:00".decomposedStringWithCanonicalMapping)
     #expect(partial.plannedDayOffset == 1)
@@ -1347,7 +1369,9 @@ struct CaptureParserGreekTests {
       #expect(mixed.title == "Appeler maman", "\(languages)")
       #expect(parse("Appeler maman demain à 15h", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Dentiste après-demain", languages: languages).plannedDayOffset == 2, "\(languages)")
-      #expect(parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)")
+      #expect(
+        parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)"
+      )
       #expect(parse("Γυμναστική κάθε Δευτέρα", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Réunion tous les lundis à 9h", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Rapport urgent", languages: languages).priority == .p1, "\(languages)")
@@ -1364,9 +1388,15 @@ struct CaptureParserGreekTests {
     for languages in [["nl", "el"], ["el", "nl"], ["de", "el"], ["el", "de"], ["tr", "el"], ["el", "tr"]] {
       #expect(parse("Συνάντηση αύριο στις 3", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Γυμναστική κάθε Δευτέρα", languages: languages).recurrence == monday, "\(languages)")
-      #expect(parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil), "\(languages)")
-      #expect(parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil), "\(languages)")
-      #expect(parse("Diş doktoru yarın", languages: languages).plannedDayOffset == (languages.contains("tr") ? 1 : nil), "\(languages)")
+      #expect(
+        parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil),
+        "\(languages)")
+      #expect(
+        parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil),
+        "\(languages)")
+      #expect(
+        parse("Diş doktoru yarın", languages: languages).plannedDayOffset == (languages.contains("tr") ? 1 : nil),
+        "\(languages)")
     }
   }
 

@@ -8,9 +8,10 @@ public enum LorvexNotificationSettingsURL {
   #if os(iOS)
     public static let settingsURL = URL(string: "app-settings:") ?? URL(fileURLWithPath: "/")
   #elseif os(macOS)
-    public static let settingsURL = URL(
-      string: "x-apple.systempreferences:com.apple.preference.notifications"
-    ) ?? URL(fileURLWithPath: "/")
+    public static let settingsURL =
+      URL(
+        string: "x-apple.systempreferences:com.apple.preference.notifications"
+      ) ?? URL(fileURLWithPath: "/")
   #else
     public static let settingsURL: URL? = nil
   #endif

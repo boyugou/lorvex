@@ -318,9 +318,10 @@ struct TodayInspectorSlideTests {
     layout.workspaceSplitDidLayOut(
       Self.wideFrame(workspace: beside, inspector: 500, end: 500), showsTask: true)
     Self.setPaneWidth(beside, panel, host)
-    #expect(try await Self.settles(host) {
-      Self.columnWidth(in: host) == beside && (Self.railLeading(in: host) ?? 0) >= beside
-    })
+    #expect(
+      try await Self.settles(host) {
+        Self.columnWidth(in: host) == beside && (Self.railLeading(in: host) ?? 0) >= beside
+      })
 
     // The person narrows the inspector to 320 points: the pane now holds the
     // rail beside the full column, and the rail returns.
@@ -328,9 +329,10 @@ struct TodayInspectorSlideTests {
     layout.workspaceSplitDidLayOut(
       Self.wideFrame(workspace: 1_206, inspector: 320, end: 320), showsTask: true)
     Self.setPaneWidth(1_206, panel, host)
-    #expect(try await Self.settles(host) {
-      Self.columnWidth(in: host) == full && Self.railLeading(in: host) == full
-    })
+    #expect(
+      try await Self.settles(host) {
+        Self.columnWidth(in: host) == full && Self.railLeading(in: host) == full
+      })
 
     // The person widens it again, until the pane is one point too narrow
     // for the full column and the rail: the rail leaves, and the column has
@@ -342,19 +344,23 @@ struct TodayInspectorSlideTests {
       Self.wideFrame(workspace: fits, inspector: Self.wideSplit - 1 - fits, end: 320),
       showsTask: true)
     Self.setPaneWidth(fits, panel, host)
-    #expect(try await Self.settles(host) {
-      Self.columnWidth(in: host) == full && Self.railWidth(in: host) == TodayPageMetrics.railMinWidth
-    })
+    #expect(
+      try await Self.settles(host) {
+        Self.columnWidth(in: host) == full && Self.railWidth(in: host) == TodayPageMetrics.railMinWidth
+      })
     layout.workspaceSplitDidLayOut(
       Self.wideFrame(workspace: fits - 1, inspector: Self.wideSplit - fits, end: 320),
       showsTask: true)
     Self.setPaneWidth(fits - 1, panel, host)
-    #expect(try await Self.settles(host) {
-      Self.columnWidth(in: host) == fits - 1 && (Self.railLeading(in: host) ?? 0) >= fits - 1
-    })
+    #expect(
+      try await Self.settles(host) {
+        Self.columnWidth(in: host) == fits - 1 && (Self.railLeading(in: host) ?? 0) >= fits - 1
+      })
   }
 
-  @Test("Where the rail stays beside the inspector, it gives way as the inspector slides in and the column keeps its full width")
+  @Test(
+    "Where the rail stays beside the inspector, it gives way as the inspector slides in and the column keeps its full width"
+  )
   func railGivesWayWhereItStaysBesideTheInspector() async throws {
     let (store, layout, host, panel, cleanUp) = try await makePage()
     defer {
@@ -452,9 +458,10 @@ struct TodayInspectorSlideTests {
         inspectorEndWidth: end)
     }
     Self.setPaneWidth(807, panel, host)
-    #expect(try await Self.settles(host) {
-      Self.columnWidth(in: host) == 807 && Self.railLeading(in: host) == nil
-    })
+    #expect(
+      try await Self.settles(host) {
+        Self.columnWidth(in: host) == 807 && Self.railLeading(in: host) == nil
+      })
 
     // The person widens the window to 1320 points and leaves it there.
     let task = try #require(store.today.tasks.first { $0.status.isActionable })
@@ -530,9 +537,10 @@ struct TodayInspectorSlideTests {
 
     // The rail leaves with the animation the narrowing started; a rail the
     // page kept would stay.
-    #expect(try await Self.settles(host) {
-      Self.columnWidth(in: host) == 766 && Self.railLeading(in: host) == nil
-    })
+    #expect(
+      try await Self.settles(host) {
+        Self.columnWidth(in: host) == 766 && Self.railLeading(in: host) == nil
+      })
   }
 
   @Test("The column has its full width from the closing's first frame to its last")

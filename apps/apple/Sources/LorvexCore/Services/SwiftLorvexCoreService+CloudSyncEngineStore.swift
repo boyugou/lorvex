@@ -6,11 +6,12 @@ import LorvexSync
 
 extension SwiftLorvexCoreService: CloudSyncEngineStore {
   public func unsyncedOutboundRecordNames(_ rows: CloudSyncOutboundRows) throws -> Set<String> {
-    let dispositionFilter = switch rows {
-    case .active: "AND disposition IS NULL"
-    case .activeAndRetrying: "AND (disposition IS NULL OR disposition = 'retry_wait')"
-    case .all: ""
-    }
+    let dispositionFilter =
+      switch rows {
+      case .active: "AND disposition IS NULL"
+      case .activeAndRetrying: "AND (disposition IS NULL OR disposition = 'retry_wait')"
+      case .all: ""
+      }
     return try read { db in
       let rows = try Row.fetchAll(
         db,
@@ -69,15 +70,16 @@ extension SwiftLorvexCoreService: CloudSyncEngineStore {
       for envelope in envelopes {
         // The unique partial index on (entity_type, entity_id) permits one
         // outstanding row. Match its exact ID so an intervening edit survives.
-        guard let id = try Int64.fetchOne(
-          db,
-          sql: """
-            SELECT id FROM sync_outbox
-            WHERE entity_type = ? AND entity_id = ? AND version = ?
-              AND synced_at IS NULL
-              AND (disposition IS NULL OR disposition = 'retry_wait')
-            """,
-          arguments: [envelope.entityType.asString, envelope.entityId, envelope.version.description]),
+        guard
+          let id = try Int64.fetchOne(
+            db,
+            sql: """
+              SELECT id FROM sync_outbox
+              WHERE entity_type = ? AND entity_id = ? AND version = ?
+                AND synced_at IS NULL
+                AND (disposition IS NULL OR disposition = 'retry_wait')
+              """,
+            arguments: [envelope.entityType.asString, envelope.entityId, envelope.version.description]),
           try SyncPayloadTransportValidation.violations(for: envelope).isEmpty,
           let entry = try Outbox.entry(db, id: id),
           try SyncMutationSemantics.isExactSemanticReplay(entry.envelope, envelope)

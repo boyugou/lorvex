@@ -11,7 +11,8 @@
   func checklistEntryStaysPut() async throws {
     let core = try makeInMemoryCore()
     let task = try await core.createTask(TaskCreateDraft(title: "Renew the car registration", notes: "Bring the maps"))
-    let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
+    let store = AppStore(
+      core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
       widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
     await store.refresh()
     store.selectTaskFromList(task.id)
@@ -40,9 +41,11 @@
     try #require(window.makeFirstResponder(field))
     let y = field.convert(field.bounds, to: host).midY
     let editor = try #require(field.currentEditor())
-    let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-      timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-      characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
+    let key = try #require(
+      NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [],
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+        characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
     window.sendEvent(key)
     for _ in 0..<60 {
       if store.selectedTask?.checklistItems.isEmpty == false { break }

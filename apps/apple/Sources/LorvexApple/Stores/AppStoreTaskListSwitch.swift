@@ -36,7 +36,8 @@ extension AppStore {
       order: taskWorkspaceStorage.isAuditing ? .priority : listOrdering[scope])
     let pages = await taskWorkspacePages(filter: filter, within: Self.taskListSwitchReadLimit)
     guard request == taskWorkspaceStorage.listSwitchRequest,
-      navigation == taskWorkspaceStorage.navigationCount else { return }
+      navigation == taskWorkspaceStorage.navigationCount
+    else { return }
     // An inspector can start opening during the page read.
     if let wait = inspectorNavigationWait(), !(await wait()) { return }
     guard (orderedLists + orderedArchivedLists).contains(where: { $0.id == scope })

@@ -41,7 +41,8 @@ struct MobileStoreSettingsCalendarSection: View {
       }
       .disabled(
         store.isSettingEventKitEnabled || isSettingCalendarAccessMode
-          || store.isApplyingEventKitSettings)
+          || store.isApplyingEventKitSettings
+      )
       .accessibilityIdentifier("mobileSettings.calendar.enabled")
 
       Picker(
@@ -58,7 +59,8 @@ struct MobileStoreSettingsCalendarSection: View {
       }
       .disabled(
         isSettingCalendarAccessMode || store.isSettingEventKitEnabled
-          || store.isApplyingEventKitSettings)
+          || store.isApplyingEventKitSettings
+      )
       .accessibilityIdentifier("mobileSettings.calendar.accessMode")
     } header: {
       Text(

@@ -58,8 +58,9 @@ extension CalendarWeekGridView {
     return Group {
       if isCompact {
         LorvexCalendarCompactBlockTitle(
-          block.task.title, width: compactTitleWidth, isDone: block.isDone, handoff: handoff)
-          .padding(.vertical, isTight ? 0 : CalendarEventBlockMetrics.verticalPadding)
+          block.task.title, width: compactTitleWidth, isDone: block.isDone, handoff: handoff
+        )
+        .padding(.vertical, isTight ? 0 : CalendarEventBlockMetrics.verticalPadding)
       } else {
         LorvexCalendarBlockText(
           title: block.task.title,
@@ -91,7 +92,8 @@ extension CalendarWeekGridView {
       isEmphasized: isRunning || isSelected,
       cornerRadius: CalendarEventBlockMetrics.cornerRadius,
       lineWidth: isSelected ? 1.5 : 1,
-      hidesContentBeneath: true)
+      hidesContentBeneath: true
+    )
     .calendarPointingHandCursor()
     .onHover { inside in
       if inside {
@@ -120,14 +122,16 @@ extension CalendarWeekGridView {
     .zIndex(active != nil || isSelected ? 2 : 1)
     .offset(
       x: CGFloat(block.lane) * laneWidth + preview.move.width,
-      y: y + preview.move.height + preview.resizeTop)
+      y: y + preview.move.height + preview.resizeTop
+    )
     .opacity(active == nil ? 1 : 0.85)
     .shadow(
       color: active != nil ? .black.opacity(0.16) : (isSelected ? color.opacity(0.35) : .clear),
       radius: active != nil
         ? CalendarEventBlockMetrics.activeShadowRadius
         : (isSelected ? CalendarEventBlockMetrics.selectedShadowRadius : 0),
-      y: 2)
+      y: 2
+    )
     // A finished task's time is the day's record, so its block stays put.
     .gesture(
       block.isDone
@@ -152,7 +156,8 @@ extension CalendarWeekGridView {
     }
     .accessibilitySortPriority(
       Self.accessibilitySortPriority(
-        dayIndex: dayIndex, totalDays: totalDays, startMinutes: block.startMin))
+        dayIndex: dayIndex, totalDays: totalDays, startMinutes: block.startMin)
+    )
     .accessibilityIdentifier("calendar.weekgrid.taskBlock")
   }
 

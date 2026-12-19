@@ -56,7 +56,8 @@ extension WeeklyReviewSnapshot {
       LorvexDateFormatters.ymdUTCAddingDays(bounds[1], days: -6) == bounds[0]
     else { return counts }
     if let counts, counts.days.count == 7,
-      counts.days.first?.key == bounds[0], counts.days.last?.key == bounds[1] {
+      counts.days.first?.key == bounds[0], counts.days.last?.key == bounds[1]
+    {
       return counts
     }
     // With no positive count the strip only draws dates, never a row of
@@ -96,8 +97,10 @@ public struct LorvexWeekShapeStrip: View {
   @ScaledMetric(relativeTo: .footnote) private var barWidth: CGFloat = 12
   @ScaledMetric(relativeTo: .footnote) private var maxStripWidth: CGFloat = 540
 
-  public init(shape: LorvexWeekShape, words: Words, today: String? = nil, journalDates: Set<String> = [],
-    daysLabel: String? = nil, reserveBars: Bool = false, openDay: ((String) -> Void)? = nil) {
+  public init(
+    shape: LorvexWeekShape, words: Words, today: String? = nil, journalDates: Set<String> = [],
+    daysLabel: String? = nil, reserveBars: Bool = false, openDay: ((String) -> Void)? = nil
+  ) {
     self.reserveBars = reserveBars
     self.today = today
     self.journalDates = journalDates
@@ -176,7 +179,8 @@ public struct LorvexWeekShapeStrip: View {
   }
 
   private var dates: some View {
-    let layout = dynamicTypeSize.isAccessibilitySize
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
       : AnyLayout(HStackLayout(alignment: .bottom, spacing: 0))
     return layout {
@@ -185,10 +189,14 @@ public struct LorvexWeekShapeStrip: View {
           let date = lorvexDayLine(logicalDay: day.key, position: .leading)
           let label = shape.peak > 0 ? words.dayCount(date, day.finished) : date
           let hasEntry = journalDates.contains(day.key)
-          Button { openDay(day.key) } label: {
+          Button {
+            openDay(day.key)
+          } label: {
             dayMark(day)
-              .background(hoveredDay == day.key ? LorvexDesign.Palette.hoverFill : .clear,
-                in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+              .background(
+                hoveredDay == day.key ? LorvexDesign.Palette.hoverFill : .clear,
+                in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+              )
               .contentShape(Rectangle())
           }
           .buttonStyle(LorvexTileButtonStyle())
@@ -198,8 +206,7 @@ public struct LorvexWeekShapeStrip: View {
           .help(hasEntry ? [label, entry].joined(separator: " · ") : label)
           #if os(macOS) || os(iOS)
             .onHover { inside in
-              if inside { hoveredDay = day.key }
-              else if hoveredDay == day.key { hoveredDay = nil }
+              if inside { hoveredDay = day.key } else if hoveredDay == day.key { hoveredDay = nil }
             }
           #endif
         } else {

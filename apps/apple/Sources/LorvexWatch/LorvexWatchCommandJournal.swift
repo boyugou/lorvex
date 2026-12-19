@@ -275,9 +275,11 @@ actor LorvexWatchCommandJournal {
       guard acknowledgement.sourceInstallID == document.installID else {
         throw LorvexWatchCommandJournalError.acknowledgementMismatch
       }
-      guard let matchingIndex = document.entries.firstIndex(where: {
-        $0.command.commandID == acknowledgement.commandID
-      }) else {
+      guard
+        let matchingIndex = document.entries.firstIndex(where: {
+          $0.command.commandID == acknowledgement.commandID
+        })
+      else {
         if acknowledgement.sequence < document.nextSequence { return .duplicate }
         throw LorvexWatchCommandJournalError.acknowledgementOutOfOrder
       }
@@ -347,9 +349,11 @@ actor LorvexWatchCommandJournal {
   @discardableResult
   func dismissRejected(commandID: String) throws -> Bool {
     try persistMutation { document in
-      guard let index = document.entries.firstIndex(where: {
-        $0.command.id == commandID && $0.disposition == .rejected
-      }) else { return false }
+      guard
+        let index = document.entries.firstIndex(where: {
+          $0.command.id == commandID && $0.disposition == .rejected
+        })
+      else { return false }
       document.entries.remove(at: index)
       return true
     }
@@ -372,12 +376,14 @@ actor LorvexWatchCommandJournal {
   ) {
     let workspace = document.entries[headIndex].command.workspaceInstanceID
     let latestApplied = document.appliedCommands?.last?.sequence ?? 0
-    guard let index = document.entries[..<headIndex].firstIndex(where: { entry in
-      entry.disposition == .rejected
-        && entry.rejectionCode == LorvexWatchDeliveryRejectionText.unreadableCode
-        && entry.command.workspaceInstanceID == workspace
-        && entry.command.sequence > latestApplied
-    }) else { return }
+    guard
+      let index = document.entries[..<headIndex].firstIndex(where: { entry in
+        entry.disposition == .rejected
+          && entry.rejectionCode == LorvexWatchDeliveryRejectionText.unreadableCode
+          && entry.command.workspaceInstanceID == workspace
+          && entry.command.sequence > latestApplied
+      })
+    else { return }
     document.entries[index].disposition = .pending
     document.entries[index].nextAttemptAt = retryAt
     document.entries[index].rejectionCode = nil
@@ -449,7 +455,8 @@ actor LorvexWatchCommandJournal {
     }
     let applied = document.appliedCommands ?? []
     guard applied.count <= maximumAppliedCommands else { throw LorvexWatchCommandJournalError.invalidInvariant }
-    let firstPendingSequence = document.entries.first { $0.disposition == .pending }?.command.sequence
+    let firstPendingSequence =
+      document.entries.first { $0.disposition == .pending }?.command.sequence
       ?? document.nextSequence
     priorSequence = 0
     for command in applied {

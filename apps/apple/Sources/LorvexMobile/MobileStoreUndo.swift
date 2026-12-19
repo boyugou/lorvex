@@ -27,12 +27,14 @@ enum MobileUndoCopy {
   }
 
   static var timesSaved: String {
-    String(localized: "undo.banner.times_saved", defaultValue: "Times saved",
+    String(
+      localized: "undo.banner.times_saved", defaultValue: "Times saved",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   static var timesCleared: String {
-    String(localized: "undo.banner.times_cleared", defaultValue: "Times cleared",
+    String(
+      localized: "undo.banner.times_cleared", defaultValue: "Times cleared",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 

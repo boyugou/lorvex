@@ -20,7 +20,7 @@ extension SwiftLorvexCoreService {
               db, hlc: hlc, deviceId: deviceId, spec: spec)
           }
           outcomes.append(.created(event))
-        } catch where Self.isMcpWriteFunnelControlFlow(error) {
+        } catch  where Self.isMcpWriteFunnelControlFlow(error) {
           throw error
         } catch {
           outcomes.append(.failed(reference: spec.reference, error: error))

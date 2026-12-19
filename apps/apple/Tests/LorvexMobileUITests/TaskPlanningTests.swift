@@ -17,21 +17,26 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testListOrderChangesRowsAndSurvivesRelaunch() {
     let app = launchTasksHome()
-    let work = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobileTasks.list.' AND label BEGINSWITH 'Work'")).firstMatch
+    let work = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobileTasks.list.' AND label BEGINSWITH 'Work'")
+    ).firstMatch
     let menu = app.buttons["mobileTasks.list.actions"]
     func task(_ title: String) -> XCUIElement {
-      app.descendants(matching: .any).matching(NSPredicate(
-        format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title)).firstMatch
+      app.descendants(matching: .any).matching(
+        NSPredicate(
+          format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title)
+      ).firstMatch
     }
     let dated = task("Submit the weekly timesheet")
     let undated = task("Book the offsite venue")
     func expectOrder(_ earlier: XCUIElement, _ later: XCUIElement) {
-      let ordered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-        MainActor.assumeIsolated {
-          earlier.exists && later.exists && earlier.frame.midY < later.frame.midY
-        }
-      }, object: nil)
+      let ordered = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in
+          MainActor.assumeIsolated {
+            earlier.exists && later.exists && earlier.frame.midY < later.frame.midY
+          }
+        }, object: nil)
       wait(for: [ordered], timeout: 8)
     }
     XCTAssertTrue(work.waitForExistence(timeout: 10))
@@ -69,8 +74,10 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(scheduled.exists)
     XCTAssertEqual(all.frame.midY, scheduled.frame.midY, accuracy: 1)
     XCTAssertEqual(all.frame.width, scheduled.frame.width, accuracy: 1)
-    let loaded = app.buttons.matching(NSPredicate(
-      format: "identifier == 'mobileTasks.collection.All' AND label MATCHES 'All, [0-9]+'")).firstMatch
+    let loaded = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == 'mobileTasks.collection.All' AND label MATCHES 'All, [0-9]+'")
+    ).firstMatch
     XCTAssertTrue(loaded.waitForExistence(timeout: 8), all.label)
     add.tap()
     let cancel = app.buttons["mobileCreateList.cancel"]
@@ -117,12 +124,16 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testListContextMenuOpensCaptureAndReturnsToCollections() {
     let app = launchTasksHome()
-    let work = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobileTasks.list.' AND label BEGINSWITH 'Work'")).firstMatch
+    let work = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobileTasks.list.' AND label BEGINSWITH 'Work'")
+    ).firstMatch
     XCTAssertTrue(work.waitForExistence(timeout: 10), app.debugDescription)
     work.press(forDuration: 1)
-    let capture = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobileTasks.capture.' OR label == 'Capture task'")).firstMatch
+    let capture = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobileTasks.capture.' OR label == 'Capture task'")
+    ).firstMatch
     XCTAssertTrue(capture.waitForExistence(timeout: 6), app.debugDescription)
     capture.tap()
     let list = app.buttons["mobileCapture.list"]
@@ -138,12 +149,16 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testCaptureFromListRowStaysOnHomeAndSavesInThatList() {
     let app = launchTasksHome()
-    let reading = app.descendants(matching: .any).matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobileTasks.list.' AND label CONTAINS 'Reading'")).firstMatch
+    let reading = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobileTasks.list.' AND label CONTAINS 'Reading'")
+    ).firstMatch
     XCTAssertTrue(reading.waitForExistence(timeout: 12), app.debugDescription)
     reading.swipeRight()
-    let capture = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobileTasks.capture.' OR label == 'Capture task'")).firstMatch
+    let capture = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobileTasks.capture.' OR label == 'Capture task'")
+    ).firstMatch
     XCTAssertTrue(capture.waitForExistence(timeout: 6), app.debugDescription)
     attach(app, "List swipe")
     capture.tap()
@@ -167,8 +182,12 @@ final class TaskPlanningTests: XCTestCase {
     dismiss.tap()
     XCTAssertTrue(app.buttons["capture.receipt.button"].waitForNonExistence(timeout: 2))
     reading.tap()
-    let task = app.descendants(matching: .any).matching(NSPredicate(
-      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@", title)).firstMatch
+    let task = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+        title)
+    ).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 10), app.debugDescription)
     attach(app, "Reopened list")
   }
@@ -188,10 +207,14 @@ final class TaskPlanningTests: XCTestCase {
     let app = launchTasksHome()
     let field = startTaskSearch(app)
     field.typeText("read")
-    let reading = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobileTasks.search.list.' AND label CONTAINS 'Reading'")).firstMatch
-    let task = app.descendants(matching: .any).matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH 'Read the GRPO'")).firstMatch
+    let reading = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobileTasks.search.list.' AND label CONTAINS 'Reading'")
+    ).firstMatch
+    let task = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH 'Read the GRPO'")
+    ).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 8))
     attach(app, "Tasks and lists")
     XCTAssertTrue(reading.isHittable)
@@ -232,8 +255,10 @@ final class TaskPlanningTests: XCTestCase {
     let field = startTaskSearch(app)
     func checkResult(_ title: String, tag: String) {
       field.typeText(tag)
-      let result = app.descendants(matching: .any).matching(NSPredicate(
-        format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH %@", title)).firstMatch
+      let result = app.descendants(matching: .any).matching(
+        NSPredicate(
+          format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH %@", title)
+      ).firstMatch
       XCTAssertTrue(result.waitForExistence(timeout: 8))
       XCTAssertTrue(result.label.contains("#" + tag))
       XCTAssertEqual(result.label.components(separatedBy: tag).count, 2)
@@ -249,8 +274,10 @@ final class TaskPlanningTests: XCTestCase {
     let app = launchTasksHome()
     let field = startTaskSearch(app)
     field.typeText("dentist")
-    let done = app.descendants(matching: .any).matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'dentist'")).firstMatch
+    let done = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'dentist'")
+    ).firstMatch
     XCTAssertTrue(done.waitForExistence(timeout: 8))
     attach(app, "Completed result")
     done.tap()
@@ -271,8 +298,10 @@ final class TaskPlanningTests: XCTestCase {
     // The seeded store may already contain the regular day from a previous
     // test. Follow the first task by ID through both row presentations.
     let prefix = "mobile.task.row."
-    let row = app.descendants(matching: .any).matching(NSPredicate(
-      format: "identifier BEGINSWITH %@", prefix)).firstMatch
+    let row = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH %@", prefix)
+    ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 15))
     let id = String(row.identifier.dropFirst(prefix.count))
     let circle = app.buttons["mobile.task.complete." + id]
@@ -338,7 +367,8 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertLessThanOrEqual(open.frame.maxX, dismiss.frame.minX)
     XCTAssertLessThan(open.frame.maxY, app.buttons["Capture"].firstMatch.frame.minY)
     let first = app.descendants(matching: .any).matching(
-      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")).firstMatch
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")
+    ).firstMatch
     let y = first.frame.midY
     attach(app, "All tasks with large save confirmation")
     open.swipeDown()
@@ -355,8 +385,10 @@ final class TaskPlanningTests: XCTestCase {
     let select = app.buttons["mobileTasks.batch.toggle"]
     XCTAssertTrue(select.waitForExistence(timeout: 8))
     select.tap()
-    let row = app.descendants(matching: .any).matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobile.tasks.selectable.'")).firstMatch
+    let row = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.tasks.selectable.'")
+    ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 8))
     row.tap()
     let complete = app.buttons["mobileTasks.batch.complete"]
@@ -389,9 +421,12 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(toolbar.waitForExistence(timeout: 12), app.debugDescription)
     let field = startTaskSearch(app)
     field.typeText("sync layer")
-    let result = app.descendants(matching: .any).matching(NSPredicate(
-      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
-      "Refactor the sync layer")).firstMatch
+    let result = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+        "Refactor the sync layer")
+    ).firstMatch
     XCTAssertTrue(result.waitForExistence(timeout: 8))
     attach(app, "A match inside All")
     let unrelated = app.staticTexts["Buy groceries for the week"]
@@ -407,9 +442,12 @@ final class TaskPlanningTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    let row = app.descendants(matching: .any).matching(NSPredicate(
-      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
-      "Plan the spring offsite")).firstMatch
+    let row = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+        "Plan the spring offsite")
+    ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 12))
     row.tap()
 
@@ -461,7 +499,8 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(inbox.waitForExistence(timeout: 15))
     let row = app.descendants(matching: .any).matching(
       NSPredicate(
-        format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
         title)
     ).firstMatch
     openInboxRow(row, in: app)
@@ -531,7 +570,8 @@ final class TaskPlanningTests: XCTestCase {
     let open = app.buttons["capture.receipt.button"]
     XCTAssertTrue(open.waitForExistence(timeout: 10))
     let confirmation = app.staticTexts.matching(
-      NSPredicate(format: "label CONTAINS 'Tomorrow' AND label CONTAINS 'Inbox'")).firstMatch
+      NSPredicate(format: "label CONTAINS 'Tomorrow' AND label CONTAINS 'Inbox'")
+    ).firstMatch
     XCTAssertTrue(confirmation.waitForExistence(timeout: 4), app.debugDescription)
     attach(app, "Confirmed plan")
     open.tap()
@@ -617,7 +657,8 @@ final class TaskPlanningTests: XCTestCase {
     attach(app, "Batch summary")
     preview.tap()
     let second = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Call", "Inbox")).firstMatch
+      NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Call", "Inbox")
+    ).firstMatch
     XCTAssertTrue(second.waitForExistence(timeout: 5), app.debugDescription)
     XCTAssertTrue(second.label.contains("Wed"), second.label)
     XCTAssertEqual(title.value as? String, sentence + "\nCall every Wednesday")

@@ -21,7 +21,8 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
     guard let planned = task.plannedDate else { return nil }
     let key = LorvexDateFormatters.ymdUTC.string(from: planned)
     let today = PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone)
-    let slot = timeAlreadyShown && key == LorvexDateFormatters.ymdUTC.string(from: today)
+    let slot =
+      timeAlreadyShown && key == LorvexDateFormatters.ymdUTC.string(from: today)
       ? nil : task.plannedTime
     // Today already names this day. Keep a saved time if the timeline didn't
     // supply it; an earlier plan on a carried-over task still names its day.

@@ -63,8 +63,10 @@ struct CalendarEventInspector: View {
         Button {
           openCalendar(displayedEvent)
         } label: {
-          Label(String(localized: "review.event.show_in_calendar", defaultValue: "Show in Lorvex Calendar",
-            table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "calendar")
+          Label(
+            String(
+              localized: "review.event.show_in_calendar", defaultValue: "Show in Lorvex Calendar",
+              table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "calendar")
         }
         .accessibilityIdentifier("reviews.daily.event.openCalendar")
         .padding(LorvexDesign.Spacing.m)
@@ -87,11 +89,14 @@ struct CalendarEventInspector: View {
   private var facts: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
       if copies.count > 1 {
-        CalendarEventCopyPicker(copies: copies, selectedID: Binding(
-          get: { displayedEvent.id }, set: { id in
-            selectedCopyID = id
-            if let copy = copies.first(where: { $0.id == id }) { selectCopy(copy) }
-          }))
+        CalendarEventCopyPicker(
+          copies: copies,
+          selectedID: Binding(
+            get: { displayedEvent.id },
+            set: { id in
+              selectedCopyID = id
+              if let copy = copies.first(where: { $0.id == id }) { selectCopy(copy) }
+            }))
       }
       scheduleRow
       if let conferenceURL = displayedEvent.conferenceURL {
@@ -344,10 +349,13 @@ struct ReviewCalendarEventPreview: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    CalendarEventInspector(event: event, actions: .preview { copy in
-      dismiss()
-      openCalendar(copy)
-    }, close: { dismiss() }, resolveSource: resolveSource, fixedWidth: 340)
-      .onExitCommand { dismiss() }
+    CalendarEventInspector(
+      event: event,
+      actions: .preview { copy in
+        dismiss()
+        openCalendar(copy)
+      }, close: { dismiss() }, resolveSource: resolveSource, fixedWidth: 340
+    )
+    .onExitCommand { dismiss() }
   }
 }

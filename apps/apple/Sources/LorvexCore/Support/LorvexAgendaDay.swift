@@ -51,7 +51,8 @@ public struct LorvexAgendaDay: Identifiable, Equatable, Sendable {
     todayKey: String, events: [CalendarTimelineEvent], tasks: [LorvexTask], dayCount: Int = 7
   ) -> [LorvexAgendaDay] {
     guard dayCount > 0 else { return [] }
-    let tasksByDay = Dictionary(grouping: tasks.filter { $0.status.isActionable },
+    let tasksByDay = Dictionary(
+      grouping: tasks.filter { $0.status.isActionable },
       by: CalendarGridModel.scheduledTaskDayKey)
     return (1...dayCount).compactMap { offset in
       guard let key = LorvexDateFormatters.ymdUTCAddingDays(todayKey, days: offset) else { return nil }

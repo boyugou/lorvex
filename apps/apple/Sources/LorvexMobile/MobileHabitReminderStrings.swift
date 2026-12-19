@@ -5,6 +5,8 @@ import Foundation
 public enum MobileHabitReminderStrings {
   /// Notification body; the title is the habit's name.
   public static var body: String {
-    String(localized: "habit.reminder.notification.body", defaultValue: "Time for your habit", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "habit.reminder.notification.body", defaultValue: "Time for your habit", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
 }

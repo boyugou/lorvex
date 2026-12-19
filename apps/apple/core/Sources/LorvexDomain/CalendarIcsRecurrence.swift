@@ -44,17 +44,19 @@ func recurrenceToRrule(
     return .failure(.invalidRecurrenceJson(normalized.canonical))
   }
   guard let freq = obj["FREQ"]?.asStr else {
-    return .failure(.internalContractViolation(
-      field: "FREQ",
-      detail: "normalize_recurrence_rule must populate FREQ before format_rrule runs"))
+    return .failure(
+      .internalContractViolation(
+        field: "FREQ",
+        detail: "normalize_recurrence_rule must populate FREQ before format_rrule runs"))
   }
 
   var rrule = "RRULE:FREQ=\(freq)"
 
   guard let interval = obj["INTERVAL"]?.asI64 else {
-    return .failure(.internalContractViolation(
-      field: "INTERVAL",
-      detail: "normalize_recurrence_rule must populate INTERVAL before format_rrule runs"))
+    return .failure(
+      .internalContractViolation(
+        field: "INTERVAL",
+        detail: "normalize_recurrence_rule must populate INTERVAL before format_rrule runs"))
   }
   if interval > 1 {
     rrule += ";INTERVAL=\(interval)"
@@ -173,9 +175,10 @@ func recurrenceExdates(_ event: CalendarIcsEvent) -> Result<[String], CalendarIc
       out.append("EXDATE;VALUE=DATE:\(dateIcs)")
     } else {
       guard let startTime = event.startTime else {
-        return .failure(.internalContractViolation(
-          field: "start_time",
-          detail: "is_date_value_event=false requires start_time to be Some when emitting EXDATE"))
+        return .failure(
+          .internalContractViolation(
+            field: "start_time",
+            detail: "is_date_value_event=false requires start_time to be Some when emitting EXDATE"))
       }
       let utcTs = localToUtcIcsTimestamp(date: typedDate, time: startTime, timezone: event.timezone)
       out.append("EXDATE:\(utcTs)")

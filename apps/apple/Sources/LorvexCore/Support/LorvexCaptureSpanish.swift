@@ -184,7 +184,9 @@ extension LorvexCaptureVocabulary {
 
   /// The words before a time or a day that make a "mediodía" or a "domingo"
   /// after them an ordinary noun.
-  private static let spanishNounLeads: Set<String> = ["el", "la", "del", "de", "un", "una", "este", "esta", "ese", "esa"]
+  private static let spanishNounLeads: Set<String> = [
+    "el", "la", "del", "de", "un", "una", "este", "esta", "ese", "esa",
+  ]
 
   // MARK: - Priority
 
@@ -348,7 +350,9 @@ extension LorvexCaptureVocabulary {
     }
     guard let part else { return nil }
     if part.hasSuffix("manana") { return ClockTime(minutes: hour * 60 + minute) }
-    if part.hasSuffix("tarde") || part.hasSuffix("mediodia") { return ClockTime(minutes: (hour % 12 + 12) * 60 + minute) }
+    if part.hasSuffix("tarde") || part.hasSuffix("mediodia") {
+      return ClockTime(minutes: (hour % 12 + 12) * 60 + minute)
+    }
     if part.hasSuffix("madrugada") { return ClockTime(minutes: (hour % 12) * 60 + minute) }
     return nightTime(hour: hour, minute: minute)
   }
@@ -422,7 +426,8 @@ extension LorvexCaptureVocabulary {
     default: break
     }
     if let hour = spanishHours[lower] { return bareTime(hour: hour, minute: 0, hasLeadingZero: false) }
-    guard let match = lower.wholeMatch(of: /(\d{1,2})(?:[.:](\d{2}))?\s*(?:hrs?|hs|h)?/), let hour = number(match.output.1)
+    guard let match = lower.wholeMatch(of: /(\d{1,2})(?:[.:](\d{2}))?\s*(?:hrs?|hs|h)?/),
+      let hour = number(match.output.1)
     else { return nil }
     let minute = match.output.2.flatMap { number($0) } ?? 0
     return bareTime(hour: hour, minute: minute, hasLeadingZero: startsWithZero(String(match.output.1)))
@@ -472,7 +477,8 @@ extension LorvexCaptureVocabulary {
     switch unit {
     // Spanish counts a fortnight as fifteen days: "cada quince días" is every
     // two weeks.
-    case "dias": return count == 15 ? weekly(every: 2, on: []) : Repeat(rule: TaskRecurrenceRule(freq: .daily, interval: every))
+    case "dias":
+      return count == 15 ? weekly(every: 2, on: []) : Repeat(rule: TaskRecurrenceRule(freq: .daily, interval: every))
     case "semanas": return weekly(every: every, on: [])
     case "meses": return monthly(every: every, on: nil)
     default: return Repeat(rule: TaskRecurrenceRule(freq: .yearly, interval: every))
@@ -536,7 +542,8 @@ extension LorvexCaptureVocabulary {
   static var spanishMonthDatePattern: String {
     let months = spanishMonths.flatMap { $0 }.sorted { $0.count > $1.count }.joined(separator: "|")
     let day = #"(?:\d{1,2}[ºo°]?|1ro|primero)"#
-    return "(?:(?:\(spanishWeekdayNames))\\s+)?(?:dia\\s+)?\(day)\\s+(?:de\\s+)?(?:\(months))\\.?(?:\\s+(?:de\\s+)?\\d{4})?"
+    return
+      "(?:(?:\(spanishWeekdayNames))\\s+)?(?:dia\\s+)?\(day)\\s+(?:de\\s+)?(?:\(months))\\.?(?:\\s+(?:de\\s+)?\\d{4})?"
   }
 
   /// What may follow a day of the month written alone: no digit or percent

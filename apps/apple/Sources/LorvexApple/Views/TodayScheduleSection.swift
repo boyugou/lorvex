@@ -120,7 +120,10 @@ struct TodayScheduleSection: View {
   /// day's share of the event.
   private static func eventTimeLabel(_ row: LorvexTodayTimelineItem) -> String {
     if case .event(let event) = row.kind, row.eventPart == .whole,
-      let label = event.offsetClockRangeLabel() { return label }
+      let label = event.offsetClockRangeLabel()
+    {
+      return label
+    }
     guard let start = row.startMinutes else { return TodayCalmCopy.allDay }
     guard row.eventPart == .whole else { return row.timeLabel }
     return TodayCalmCopy.timeRange(start: start, end: row.endMinutes)
@@ -229,7 +232,8 @@ struct TodayEventRow: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
       Text(verbatim: calendarEventAccessibilityLabel(event) + (match.map { ", " + $0.text } ?? "")),
-      isEnabled: !event.allDay)
+      isEnabled: !event.allDay
+    )
     .accessibilityAddTraits(.isButton)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .accessibilityAction(.default, open)
@@ -263,7 +267,8 @@ struct TodayNowLine: View {
     .accessibilityLabel(
       String(
         localized: "today.schedule.now.a11y", defaultValue: "Current time", table: "Localizable",
-        bundle: LorvexL10n.bundle))
+        bundle: LorvexL10n.bundle)
+    )
     .accessibilityValue(lorvexClockTimeLabel(minutes: minutes))
     .accessibilityIdentifier("today.schedule.now")
   }

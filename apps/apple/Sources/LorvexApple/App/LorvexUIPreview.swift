@@ -237,7 +237,8 @@
         // notes hold, where the task rows quote them, a word that tasks, a
         // habit, and events share, and a capture line with details, where the
         // capture row names the task and its details.
-        let jumpQuery = Self.tourList(in: store)
+        let jumpQuery =
+          Self.tourList(in: store)
           .map { String($0.displayName.prefix(4)) } ?? "Hab"
         for (stop, query) in [
           ("palette-jump", jumpQuery), ("palette-search", "offsite"), ("palette-notes", "team"),
@@ -301,17 +302,31 @@
         // a seeded list; a habit is edited in its inspector.
         var sheetStops: [(String, AnyView)] = []
         let closed = Binding.constant(false)
-        sheetStops.append(("sheet-createList", AnyView(CreateListSheet(store: store, draft: ListDraft(), isPresented: closed))))
+        sheetStops.append(
+          ("sheet-createList", AnyView(CreateListSheet(store: store, draft: ListDraft(), isPresented: closed))))
         if let list = Self.tourList(in: store) {
-          sheetStops.append(("sheet-editList", AnyView(EditListSheet(store: store, draft: ListDraft(editing: list), isPresented: closed))))
+          sheetStops.append(
+            (
+              "sheet-editList",
+              AnyView(EditListSheet(store: store, draft: ListDraft(editing: list), isPresented: closed))
+            ))
         }
-        sheetStops.append(("sheet-createHabit", AnyView(CreateHabitSheet(store: store, draft: HabitDraft(), isPresented: closed))))
-        sheetStops.append(("sheet-createEvent", AnyView(
-          CalendarEventSheet(store: store, draft: store.newCalendarEventDraft(), dismiss: {}))))
+        sheetStops.append(
+          ("sheet-createHabit", AnyView(CreateHabitSheet(store: store, draft: HabitDraft(), isPresented: closed))))
+        sheetStops.append(
+          (
+            "sheet-createEvent",
+            AnyView(
+              CalendarEventSheet(store: store, draft: store.newCalendarEventDraft(), dismiss: {}))
+          ))
         if let event = store.calendarTimeline?.events.first(where: { $0.editable && !$0.allDay }) {
-          sheetStops.append(("sheet-editEvent", AnyView(
-            CalendarEventSheet(
-              store: store, draft: store.calendarEventDraft(editing: event), dismiss: {}))))
+          sheetStops.append(
+            (
+              "sheet-editEvent",
+              AnyView(
+                CalendarEventSheet(
+                  store: store, draft: store.calendarEventDraft(editing: event), dismiss: {}))
+            ))
         }
         for (stop, sheet) in sheetStops {
           let sheetWindow = makeSheetWindow(sheet, beside: window)
@@ -677,7 +692,8 @@
     @MainActor
     private static func makeSheetWindow(_ sheet: AnyView, beside main: NSWindow) -> NSWindow {
       let hostingView = NSHostingView(
-        rootView: sheet
+        rootView:
+          sheet
           .background(.windowBackground)
           .defaultAppStorage(previewDefaults))
       let size = hostingView.fittingSize
@@ -739,48 +755,6 @@
     private static func emit(_ line: String) {
       print(line)
       fflush(stdout)
-    }
-  }
-
-  extension LorvexAppleBootstrap {
-    /// The full app store, but over a seeded in-memory core, or under
-    /// `-uiPreviewEmptyStore` an empty one: the app as someone sees it before
-    /// they have added anything. `AppStore(core:)` defaults every other
-    /// dependency to a no-op — no CloudKit coordinator, no EventKit, no-op
-    /// schedulers/publishers — which is exactly what the snapshot dump uses;
-    /// here the scene body renders the live windows instead of exiting. The
-    /// sample content is written in the language the interface runs in, so a
-    /// tour launched with `-AppleLanguages (zh-Hans)` captures Chinese tasks.
-    @MainActor
-    static func makeUIPreviewStore() -> AppStore {
-      if LorvexUIPreview.usesEmptyStore {
-        return AppStore(core: LorvexPreviewCoreFactory.makeUIPreviewEmptyBlocking(), defaults: LorvexUIPreview.previewDefaults)
-      }
-      let core = LorvexPreviewCoreFactory.makeUIPreviewSeededBlocking(
-        todaySchedule: true,
-        plannedDay: CommandLine.arguments.contains("-uiPreviewPlannedDay"),
-        untimed: CommandLine.arguments.contains("-uiPreviewUntimed"),
-        dayState: LorvexPreviewDayState.requested,
-        stress: LorvexStressSeed.isRequested,
-        text: LorvexSampleText(language: .running))
-      return AppStore(core: core, defaults: LorvexUIPreview.previewDefaults)
-    }
-
-    /// Ephemeral settings for `--ui-preview`: ``LorvexUIPreview/previewDefaults``
-    /// wiped on each launch, so the preview never reads or writes the user's
-    /// real settings, with onboarding pre-completed so the setup wizard doesn't
-    /// block the workspace under capture.
-    @MainActor
-    static func makeUIPreviewSettings() -> AppSettingsStore {
-      let suite = LorvexUIPreview.previewDefaultsSuiteName
-      let defaults = LorvexUIPreview.previewDefaults
-      defaults.removePersistentDomain(forName: suite)
-      let settings = AppSettingsStore(defaults: defaults)
-      settings.setupCompleted = true
-      if let appearance = LorvexUIPreview.forcedAppearance {
-        settings.appearance = appearance
-      }
-      return settings
     }
   }
 #endif

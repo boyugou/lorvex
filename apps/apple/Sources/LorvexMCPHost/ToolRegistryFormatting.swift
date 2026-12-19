@@ -129,7 +129,8 @@ extension ToolRegistry {
     guard isErrorWordedForClients(error) else {
       let typeName = String(reflecting: type(of: error))
       log.error(
-        "tool error not worded for clients: \(typeName, privacy: .public) \(String(describing: error), privacy: .private)")
+        "tool error not worded for clients: \(typeName, privacy: .public) \(String(describing: error), privacy: .private)"
+      )
       if typeName.hasPrefix("GRDB.") {
         return "The Lorvex database could not complete the request, usually because another "
           + "process is using it. Try again in a moment."

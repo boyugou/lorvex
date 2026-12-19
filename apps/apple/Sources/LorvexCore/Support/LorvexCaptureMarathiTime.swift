@@ -50,7 +50,8 @@ extension LorvexCaptureVocabulary {
   /// ``partOfDayTime(hour:minute:part:)``.
   private static func marathiTimeWithPart(hour: Int, minute: Int, part: PartOfDay) -> ClockTime? {
     guard (0...59).contains(minute) else { return nil }
-    return part == .night ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
+    return part == .night
+      ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
   }
 
   // MARK: - The part of the day beside a time
@@ -59,7 +60,8 @@ extension LorvexCaptureVocabulary {
   /// or the stem with a genitive ("सकाळचा", "रात्रीचे", "संध्याकाळच्या"), as a
   /// whole word. "सकाळपर्यंत" and "रात्रभर" are other words.
   private static let marathiLinePartPattern = marathi(
-    #"\#(devanagariStart)(?:सकाळ(?:ी|चा|ची|चे|च्या)|पहाट(?:े(?:चा|ची|चे|च्या)?|चा|ची|चे|च्या)|दुपार(?:ी|चा|ची|चे|च्या)|संध्याकाळ(?:ी|चा|ची|चे|च्या)|सायंकाळ(?:ी|चा|ची|चे|च्या)|रात्री(?:चा|ची|चे|च्या)?)\#(devanagariEnd)"#)
+    #"\#(devanagariStart)(?:सकाळ(?:ी|चा|ची|चे|च्या)|पहाट(?:े(?:चा|ची|चे|च्या)?|चा|ची|चे|च्या)|दुपार(?:ी|चा|ची|चे|च्या)|संध्याकाळ(?:ी|चा|ची|चे|च्या)|सायंकाळ(?:ी|चा|ची|चे|च्या)|रात्री(?:चा|ची|चे|च्या)?)\#(devanagariEnd)"#
+  )
 
   /// The part of the day the line names outside `match`, for an hour written
   /// without one: "उद्या सकाळी मीटिंग 6 वाजता" and "रोज सकाळी 6 वाजता योग" are

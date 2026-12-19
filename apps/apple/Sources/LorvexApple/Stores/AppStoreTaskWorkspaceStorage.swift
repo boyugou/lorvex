@@ -124,14 +124,15 @@ extension AppStoreTaskWorkspaceStorage {
   /// Check only the lane being extended. A task can legitimately occur
   /// in two distinct lanes, such as deferred and scheduled.
   func overlaps(_ page: TaskWorkspacePage, in section: TaskWorkspaceSection) -> Bool {
-    let existing: [LorvexTask] = switch section {
-    case .open: openTasks
-    case .deferred: deferredTasks
-    case .scheduled: scheduledTasks
-    case .completed: completedTasks
-    case .cancelled: cancelledTasks
-    case .someday: somedayTasks
-    }
+    let existing: [LorvexTask] =
+      switch section {
+      case .open: openTasks
+      case .deferred: deferredTasks
+      case .scheduled: scheduledTasks
+      case .completed: completedTasks
+      case .cancelled: cancelledTasks
+      case .someday: somedayTasks
+      }
     let incoming = Set(page.tasks.map(\.id))
     return existing.contains { incoming.contains($0.id) }
   }

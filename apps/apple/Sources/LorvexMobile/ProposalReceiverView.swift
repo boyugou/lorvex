@@ -23,17 +23,35 @@
             Text(verbatim: status)
             if progress { ProgressView() }
             if !paired {
-              Button { Task { await load(.off) } } label: { Text(verbatim: "Pair without alerts") }
-              Button { Task { await load(.titles) } } label: { Text(verbatim: "Pair with sample alerts") }
-              Button { Task { await load(.titles, local: true) } } label: { Text(verbatim: "Test a local alert") }
+              Button {
+                Task { await load(.off) }
+              } label: {
+                Text(verbatim: "Pair without alerts")
+              }
+              Button {
+                Task { await load(.titles) }
+              } label: {
+                Text(verbatim: "Pair with sample alerts")
+              }
+              Button {
+                Task { await load(.titles, local: true) }
+              } label: {
+                Text(verbatim: "Test a local alert")
+              }
             } else {
-              Button { Task { await load() } } label: { Text(verbatim: "Check for suggestions") }
+              Button {
+                Task { await load() }
+              } label: {
+                Text(verbatim: "Check for suggestions")
+              }
               Button(role: .destructive) {
                 inbox.disconnect()
                 selection = nil
                 paired = false
                 status = "Disconnected"
-              } label: { Text(verbatim: "Disconnect") }
+              } label: {
+                Text(verbatim: "Disconnect")
+              }
             }
           }.disabled(progress)
           MobileSuggestionEntry(store: mobile, selection: $selection)
@@ -81,7 +99,8 @@
           try await inbox.refresh()
         }
         paired = true
-        status = SharedSuggestionReview.isLocalSample(mobile.sharedReview?.receiver)
+        status =
+          SharedSuggestionReview.isLocalSample(mobile.sharedReview?.receiver)
           ? "Local sample · no iCloud" : "Connected to the development Mac"
       } catch {
         paired = (try? inbox.receiver.store.proposalReceiver()) != nil

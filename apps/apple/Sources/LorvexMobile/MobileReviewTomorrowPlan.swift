@@ -24,17 +24,22 @@ struct MobileReviewTomorrowPlan: View {
     let saving: Bool
   }
 
-  init(store: MobileStore, dayKey: String, tasks: [ReviewTaskSummary], todayRemaining: Int? = nil, suggestedIDs: Set<String>? = nil, move: @escaping ReviewTomorrowSubmission.Move) {
+  init(
+    store: MobileStore, dayKey: String, tasks: [ReviewTaskSummary], todayRemaining: Int? = nil,
+    suggestedIDs: Set<String>? = nil, move: @escaping ReviewTomorrowSubmission.Move
+  ) {
     self.store = store
     self.dayKey = dayKey
     self.tasks = tasks
     self.todayRemaining = todayRemaining
     self.move = move
-    _selection = State(initialValue: ReviewTomorrowSelection(movingTo: dayKey, tasks: tasks, suggestedIDs: suggestedIDs))
+    _selection = State(
+      initialValue: ReviewTomorrowSelection(movingTo: dayKey, tasks: tasks, suggestedIDs: suggestedIDs))
   }
 
   static var title: String {
-    String(localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   private var agenda: LorvexAgendaDay? { loadedAgenda?.groupingDuplicates(store.calendarDuplicateGrouping) }
@@ -43,11 +48,14 @@ struct MobileReviewTomorrowPlan: View {
 
   private var moveTitle: String {
     guard submission.needsRetry else { return MobileReviewCalmCopy.moveRow }
-    return String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: MobileL10n.bundle)
+    return String(
+      localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   private var noEstimate: String {
-    String(localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
 
   private var forecastScrolls: Bool { typeSize.isAccessibilitySize || verticalSizeClass == .compact }
@@ -67,15 +75,25 @@ struct MobileReviewTomorrowPlan: View {
                   ForEach(agenda.reviewItems) { item in
                     switch item.kind {
                     case .event(let event):
-                      fact(event.title, event.listTimeLabel(on: dayKey, range: MobileTodayCalmCopy.timeRange(start:end:)) ?? MobileReviewCalmCopy.allDay)
+                      fact(
+                        event.title,
+                        event.listTimeLabel(on: dayKey, range: MobileTodayCalmCopy.timeRange(start:end:))
+                          ?? MobileReviewCalmCopy.allDay)
                     case .task(let task):
-                      fact(task.title, (task.time(on: dayKey)?.count ?? task.estimatedMinutes).map { LorvexDurationFormat.hoursAndMinutes($0) } ?? noEstimate)
+                      fact(
+                        task.title,
+                        (task.time(on: dayKey)?.count ?? task.estimatedMinutes).map {
+                          LorvexDurationFormat.hoursAndMinutes($0)
+                        } ?? noEstimate)
                     case .now: EmptyView()
                     }
                   }
                 }
               } label: {
-                Label(String(localized: "review.plan.already", defaultValue: "Already planned", table: "Localizable", bundle: MobileL10n.bundle),
+                Label(
+                  String(
+                    localized: "review.plan.already", defaultValue: "Already planned", table: "Localizable",
+                    bundle: MobileL10n.bundle),
                   systemImage: "calendar")
               }
               .accessibilityIdentifier("review.plan.agenda")
@@ -103,7 +121,9 @@ struct MobileReviewTomorrowPlan: View {
             }
           }
         }
-        Button { submission.submit(selected, move: move) { dismiss() } } label: {
+        Button {
+          submission.submit(selected, move: move) { dismiss() }
+        } label: {
           HStack {
             if submission.isSaving { ProgressView().controlSize(.small) }
             Text(moveTitle)
@@ -120,8 +140,10 @@ struct MobileReviewTomorrowPlan: View {
       .mobileSheetTitle(Self.title)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)) { dismiss() }
-            .accessibilityIdentifier("review.plan.cancel")
+          Button(
+            String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)
+          ) { dismiss() }
+          .accessibilityIdentifier("review.plan.cancel")
         }
       }
       .task(id: ForecastLoad(key: store.dayReviewReadKey, saving: submission.isSaving)) {
@@ -157,9 +179,14 @@ struct MobileReviewTomorrowPlan: View {
         } else {
           let remaining = window.count - load.plannedMinutes
           let duration = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(abs(remaining)))
-          let caption = remaining < 0
-            ? String(localized: "calendar.week.load.over", defaultValue: "\(duration) over", table: "Localizable", bundle: MobileL10n.bundle)
-            : String(localized: "review.plan.available", defaultValue: "\(duration) free", table: "Localizable", bundle: MobileL10n.bundle)
+          let caption =
+            remaining < 0
+            ? String(
+              localized: "calendar.week.load.over", defaultValue: "\(duration) over", table: "Localizable",
+              bundle: MobileL10n.bundle)
+            : String(
+              localized: "review.plan.available", defaultValue: "\(duration) free", table: "Localizable",
+              bundle: MobileL10n.bundle)
           Text(caption, serifVoice: .pageSentence)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("review.plan.forecast")
@@ -169,7 +196,10 @@ struct MobileReviewTomorrowPlan: View {
         }
         if load.unknownCount > 0 {
           HStack {
-            Text(String(localized: "review.plan.excluded", defaultValue: "Excluded from time estimate", table: "Localizable", bundle: MobileL10n.bundle))
+            Text(
+              String(
+                localized: "review.plan.excluded", defaultValue: "Excluded from time estimate", table: "Localizable",
+                bundle: MobileL10n.bundle))
             Text(load.unknownCount, format: .number)
           }
           .font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
@@ -178,7 +208,10 @@ struct MobileReviewTomorrowPlan: View {
       } else if loading {
         ProgressView()
       } else {
-        Button(String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: MobileL10n.bundle)) {
+        Button(
+          String(
+            localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: MobileL10n.bundle)
+        ) {
           Task { await load() }
         }
       }

@@ -225,8 +225,8 @@ public enum Outbox {
       }
       if checkFutureProvenance,
         let held = try FutureRecordHold.blockingVersion(
-        db, entityType: entry.envelope.entityType.asString,
-        entityId: entry.envelope.entityId)
+          db, entityType: entry.envelope.entityType.asString,
+          entityId: entry.envelope.entityId)
       {
         try FutureRecordHold.fenceExistingLocalIntent(
           db, entityType: entry.envelope.entityType.asString,

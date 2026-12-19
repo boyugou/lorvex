@@ -27,13 +27,15 @@ public struct LorvexHabitsWidget: Widget {
         "widget.habits.name",
         defaultValue: "Habits",
         table: "Localizable",
-        bundle: WidgetSupportL10n.bundle))
+        bundle: WidgetSupportL10n.bundle)
+    )
     .description(
       LocalizedStringResource(
         "widget.habits.desc",
         defaultValue: "See today’s habit progress at a glance.",
         table: "Localizable",
-        bundle: WidgetSupportL10n.bundle))
+        bundle: WidgetSupportL10n.bundle)
+    )
     .supportedFamilies(supportedFamilies)
   }
 
@@ -99,9 +101,10 @@ private struct HabitsFallbackView: View {
             defaultValue: "Open Lorvex to load habits.",
             table: "Localizable",
             bundle: WidgetSupportL10n.bundle)
-          : statusText)
-        .font(WidgetType.meta)
-        .foregroundStyle(.secondary)
+          : statusText
+      )
+      .font(WidgetType.meta)
+      .foregroundStyle(.secondary)
       Spacer(minLength: 0)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

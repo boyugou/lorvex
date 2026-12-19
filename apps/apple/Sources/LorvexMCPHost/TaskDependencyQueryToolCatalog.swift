@@ -52,7 +52,8 @@ extension TaskToolCatalog {
           "type": .string("string"),
           "enum": .array([.string("compact"), .string("full")]),
           "description": .string(
-            "Task row shape. compact is the default and omits null/empty heavy fields; full preserves the complete task row."),
+            "Task row shape. compact is the default and omits null/empty heavy fields; full preserves the complete task row."
+          ),
         ]),
         "include_nulls": .object([
           "type": .string("boolean"),
@@ -75,7 +76,8 @@ extension TaskToolCatalog {
             "enum": .array(TaskValueOptions.includeValues.map(Value.string)),
           ]),
           "description": .string(
-            "Additional field groups or field names to include with compact rows: notes, ai_notes, scheduling, lifecycle, tags, dependencies, checklist, reminders, recurrence, defer, lateness."),
+            "Additional field groups or field names to include with compact rows: notes, ai_notes, scheduling, lifecycle, tags, dependencies, checklist, reminders, recurrence, defer, lateness."
+          ),
         ]),
       ]),
     ]),

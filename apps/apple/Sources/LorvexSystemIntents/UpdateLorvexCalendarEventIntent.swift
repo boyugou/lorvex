@@ -3,46 +3,70 @@ import LorvexCore
 
 struct UpdateLorvexCalendarEventIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.calendar.update.title", defaultValue: "Update Lorvex Calendar Event", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.calendar.update.description", defaultValue: "Update a Lorvex calendar event from Shortcuts or Siri.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.calendar.update.title", defaultValue: "Update Lorvex Calendar Event", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.calendar.update.description", defaultValue: "Update a Lorvex calendar event from Shortcuts or Siri.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.event", defaultValue: "Calendar Event", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.calendar.parameter.event", defaultValue: "Calendar Event", table: "Localizable", bundle: SystemL10n.bundle
+    ))
   var event: LorvexCalendarEventEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.title", defaultValue: "Title", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.calendar.parameter.title.optional_replacement.description", defaultValue: "Optional replacement title.", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.title", defaultValue: "Title", table: "Localizable", bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.calendar.parameter.title.optional_replacement.description", defaultValue: "Optional replacement title.",
+      table: "Localizable", bundle: SystemL10n.bundle))
   var title: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.start_date", defaultValue: "Start Date", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.start_date", defaultValue: "Start Date", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .date)
   var startDate: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.start_time", defaultValue: "Start Time", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.start_time", defaultValue: "Start Time", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .time)
   var startTime: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.end_time", defaultValue: "End Time", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.end_time", defaultValue: "End Time", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .time)
   var endTime: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.all_day", defaultValue: "All Day", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.calendar.parameter.all_day.optional_replacement.description", defaultValue: "Optional replacement all-day setting.", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.calendar.parameter.all_day", defaultValue: "All Day", table: "Localizable", bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.calendar.parameter.all_day.optional_replacement.description",
+      defaultValue: "Optional replacement all-day setting.", table: "Localizable", bundle: SystemL10n.bundle))
   var allDay: Bool?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.location", defaultValue: "Location", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.calendar.parameter.location.optional_replacement.description", defaultValue: "Optional replacement location.", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.calendar.parameter.location", defaultValue: "Location", table: "Localizable", bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.calendar.parameter.location.optional_replacement.description",
+      defaultValue: "Optional replacement location.", table: "Localizable", bundle: SystemL10n.bundle))
   var location: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.notes", defaultValue: "Notes", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.calendar.parameter.notes.optional_replacement.description", defaultValue: "Optional replacement notes.", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.notes", defaultValue: "Notes", table: "Localizable", bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.calendar.parameter.notes.optional_replacement.description", defaultValue: "Optional replacement notes.",
+      table: "Localizable", bundle: SystemL10n.bundle))
   var notes: String?
 
   init() {

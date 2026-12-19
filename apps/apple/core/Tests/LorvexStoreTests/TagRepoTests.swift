@@ -125,8 +125,10 @@ final class TagRepoTests: XCTestCase {
       return r.id
     }
     let (oldT, newT) = try store.writer.read { db -> (TagRow?, TagRow?) in
-      (try TagRepo.getTagByName(db, name: "Groceries"),
-       try TagRepo.getTagByName(db, name: "Shopping"))
+      (
+        try TagRepo.getTagByName(db, name: "Groceries"),
+        try TagRepo.getTagByName(db, name: "Shopping")
+      )
     }
     XCTAssertNil(oldT)
     XCTAssertEqual(newT?.displayName, "Shopping")

@@ -306,8 +306,11 @@ func widgetTimelineRetriesAnInaccessibleFileAndRecoversItsTasks() throws {
   let snapshot = WidgetSnapshot(
     generatedAt: "2026-05-22T11:59:00Z", timezone: "UTC", logicalDay: "2026-05-22",
     stats: .init(todayCount: 1, overdueCount: 0, dueTodayCount: 0), briefing: nil,
-    tasks: [.init(id: "report", title: "Read the report", status: "open", dueDate: nil,
-      priority: 2, listID: nil, estimatedMinutes: nil)])
+    tasks: [
+      .init(
+        id: "report", title: "Read the report", status: "open", dueDate: nil,
+        priority: 2, listID: nil, estimatedMinutes: nil)
+    ])
   try JSONEncoder().encode(snapshot).write(to: url)
   try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
   let configuration = WidgetTimelineProviderConfiguration(snapshotURL: url, calendar: utc)

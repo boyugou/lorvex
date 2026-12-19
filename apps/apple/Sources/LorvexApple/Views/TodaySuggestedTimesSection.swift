@@ -37,14 +37,16 @@ struct TodaySuggestedTimesSection: View {
       .padding(.bottom, LorvexDesign.Spacing.xs)
 
       if !proposal.unscheduled.isEmpty {
-        Text(proposal.placesNothing
-          ? TodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours)
-          : TodayCalmCopy.suggestTimesHelp(workingHours: proposal.workingHours))
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(.horizontal, LorvexDesign.Spacing.l)
-          .accessibilityIdentifier(proposal.placesNothing ? "today.suggestion.noTimeLeft" : "today.suggestion.dayHours")
+        Text(
+          proposal.placesNothing
+            ? TodayCalmCopy.noTimeLeft(workingHours: proposal.workingHours)
+            : TodayCalmCopy.suggestTimesHelp(workingHours: proposal.workingHours)
+        )
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .accessibilityIdentifier(proposal.placesNothing ? "today.suggestion.noTimeLeft" : "today.suggestion.dayHours")
       }
 
       // No inner inset: the rows carry the timeline's own padding, so their
@@ -75,7 +77,9 @@ struct TodaySuggestedTimesSection: View {
 
   private func remainderHeader(_ tomorrow: String) -> some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
-      Button { showsRemainder.toggle() } label: {
+      Button {
+        showsRemainder.toggle()
+      } label: {
         HStack(spacing: LorvexDesign.Spacing.s) {
           Image(systemName: showsRemainder ? "chevron.down" : "chevron.forward")
             .imageScale(.small).foregroundStyle(.secondary).frame(width: 12)
@@ -89,7 +93,9 @@ struct TodaySuggestedTimesSection: View {
       .buttonStyle(.plain)
       .lorvexFoldState(isExpanded: showsRemainder)
       .accessibilityIdentifier("today.suggestion.remainder")
-      Button { planning = true } label: {
+      Button {
+        planning = true
+      } label: {
         Label(ReviewTomorrowPlanSheet.title, systemImage: "calendar.badge.plus")
           .font(LorvexDesign.Typography.primaryEmphasis)
           .foregroundStyle(.tint)
@@ -99,9 +105,12 @@ struct TodaySuggestedTimesSection: View {
       .buttonStyle(.plain)
       .accessibilityIdentifier("today.suggestion.moveToTomorrow")
       .sheet(isPresented: $planning) {
-        TodayTomorrowPlanSheet(store: store, dayKey: tomorrow, tasks: proposal.remainderRows,
-          suggestedIDs: proposal.suggestedMoveIDs) { chosen, committed in
-          await store.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(chosen.map(\.id)),
+        TodayTomorrowPlanSheet(
+          store: store, dayKey: tomorrow, tasks: proposal.remainderRows,
+          suggestedIDs: proposal.suggestedMoveIDs
+        ) { chosen, committed in
+          await store.moveUnscheduledSuggestionToTomorrow(
+            from: proposal, selectedIDs: Set(chosen.map(\.id)),
             undoManager: undoManager, onCommitted: committed)
         }
       }

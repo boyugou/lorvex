@@ -70,8 +70,10 @@ struct TaskSearchPosition: ViewModifier {
   }
 
   static func origin(rows: [(LorvexTask.ID, CGRect)], height: CGFloat) -> Origin? {
-    guard height > 0, let row = rows.filter({ $0.1.height > 0 && $0.1.minY >= 0 && $0.1.maxY <= height && $0.1.height < height })
-      .min(by: { abs($0.1.midY - height / 2) < abs($1.1.midY - height / 2) }) else { return nil }
+    guard height > 0,
+      let row = rows.filter({ $0.1.height > 0 && $0.1.minY >= 0 && $0.1.maxY <= height && $0.1.height < height })
+        .min(by: { abs($0.1.midY - height / 2) < abs($1.1.midY - height / 2) })
+    else { return nil }
     // scrollTo aligns the same fraction of the row with that fraction
     // of the viewport. Solve for the fraction that keeps this row still.
     return Origin(id: row.0, anchor: row.1.minY / (height - row.1.height))
@@ -102,14 +104,16 @@ final class TaskTableViewport {
     // Wait for the table to apply the row diff before resolving the ID.
     move = Task { @MainActor [weak self] in
       guard !Task.isCancelled, let scroll = self?.scroll,
-        let table = scroll.documentView as? NSTableView else { return }
+        let table = scroll.documentView as? NSTableView
+      else { return }
       let clip = scroll.contentView
       @MainActor func place(_ y: CGFloat) {
         clip.scroll(to: NSPoint(x: clip.bounds.minX, y: y))
         scroll.reflectScrolledClipView(clip)
       }
       guard let anchor, let index = tasks.firstIndex(where: { $0.id == anchor.id }),
-        index < table.numberOfRows else {
+        index < table.numberOfRows
+      else {
         place(-clip.contentInsets.top)
         return
       }
@@ -139,7 +143,8 @@ final class TaskTableViewport {
       override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         guard window != nil, let scroll = enclosingScrollView,
-          let table = scroll.documentView as? NSTableView else { return }
+          let table = scroll.documentView as? NSTableView
+        else { return }
         viewport?.scroll = scroll
         // When the last search hit disappears, a legacy scrollbar
         // gives its width back. Distributing that space across capped

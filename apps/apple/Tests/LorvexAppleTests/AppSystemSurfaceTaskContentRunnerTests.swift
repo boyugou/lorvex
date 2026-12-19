@@ -23,10 +23,11 @@ func taskIntentRunnerHandlesTaskContentReminderRecurrenceAndHierarchyActions() a
     core: core
   )
   // Stored reminder instants carry millisecond precision.
-  #expect(remindersSet.reminders.map(\.reminderAt) == [
-    "2026-05-23T09:00:00.000Z",
-    "2026-05-24T10:00:00.000Z",
-  ])
+  #expect(
+    remindersSet.reminders.map(\.reminderAt) == [
+      "2026-05-23T09:00:00.000Z",
+      "2026-05-24T10:00:00.000Z",
+    ])
   let singleReminderAdded = try await LorvexTaskIntentRunner.addTaskReminder(
     taskID: " \(created.id) ",
     reminderAt: " 2026-05-25T11:00:00Z ",
@@ -56,11 +57,13 @@ func taskIntentRunnerHandlesTaskContentReminderRecurrenceAndHierarchyActions() a
     count: nil,
     core: core
   )
-  #expect(recurrenceSet.recurrence == TaskRecurrenceRule(
-    freq: .weekly,
-    interval: 2,
-    byDay: ["MO", "WE"]
-  ))
+  #expect(
+    recurrenceSet.recurrence
+      == TaskRecurrenceRule(
+        freq: .weekly,
+        interval: 2,
+        byDay: ["MO", "WE"]
+      ))
   let recurrenceSkipped = try await LorvexTaskIntentRunner.addTaskRecurrenceException(
     taskID: " \(created.id) ",
     exceptionDate: " 2026-06-01 ",

@@ -9,7 +9,8 @@ struct MacSuggestionJourneyTests {
   private func sample() async throws -> AppStore {
     let core = try makeInMemoryCore()
     _ = try await core.proposeTaskForMcp(
-      draft: .init(title: "Prepare the weekly studio brief", estimatedMinutes: 25,
+      draft: .init(
+        title: "Prepare the weekly studio brief", estimatedMinutes: 25,
         dueDate: LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06"),
         recurrence: .init(freq: .weekly, byDay: ["WE"])),
       checklist: ["Choose three highlights", "Include a link to the prototype"],
@@ -28,19 +29,23 @@ struct MacSuggestionJourneyTests {
   func dismissExactVersions() async throws {
     let core = try makeInMemoryCore()
     let task = try await core.createTask(title: "File the studio report", notes: "")
-    _ = try await core.proposeDeadlineForMcp(taskID: task.id, expected: nil, proposed: "2038-01-06",
+    _ = try await core.proposeDeadlineForMcp(
+      taskID: task.id, expected: nil, proposed: "2038-01-06",
       reason: "Office closes early", reference: "report")
-    let receipt = try await core.proposeTaskForMcp(draft: .init(title: "Reserve the room"),
+    let receipt = try await core.proposeTaskForMcp(
+      draft: .init(title: "Reserve the room"),
       reason: "Workshop on Wednesday", reference: "room")
     let token = try #require(receipt)
-    _ = try await core.proposeTaskForMcp(draft: .init(title: "Check the seating chart"),
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(title: "Check the seating chart"),
       reason: "The headcount changed", reference: "seating")
     let store = AppStore(core: core)
     await store.refresh()
     let original = store.today.suggestions
     try #require(original.count == 3)
     let old = try #require(original.first { $0.title == "Reserve the room" })
-    _ = try await core.proposeTaskForMcp(draft: .init(title: old.title, estimatedMinutes: 30),
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(title: old.title, estimatedMinutes: 30),
       reason: "The date changed", reference: "room", replacing: token)
     let ids = Set(original.map(\.id))
     #expect(await store.dismissTaskSuggestions(ids: ids))
@@ -92,7 +97,8 @@ struct MacSuggestionJourneyTests {
   func deadline() async throws {
     let core = try makeInMemoryCore()
     let task = try await core.createTask(title: "Reserve the studio", notes: "")
-    _ = try await core.proposeDeadlineForMcp(taskID: task.id, expected: nil, proposed: "2038-01-08",
+    _ = try await core.proposeDeadlineForMcp(
+      taskID: task.id, expected: nil, proposed: "2038-01-08",
       reason: "Bookings close on Friday.", reference: "studio")
     let store = AppStore(core: core)
     await store.refresh()
@@ -107,9 +113,10 @@ struct MacSuggestionJourneyTests {
 
   private func click(_ point: CGPoint, in panel: NSPanel) throws {
     for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-      let event = try #require(NSEvent.mouseEvent(
-        with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-        windowNumber: panel.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+      let event = try #require(
+        NSEvent.mouseEvent(
+          with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+          windowNumber: panel.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
       panel.sendEvent(event)
     }
   }
@@ -222,7 +229,8 @@ struct MacSuggestionJourneyTests {
     session.presented = false
     let task = try #require(session.added.first)
     #expect(session.added.count == 2)
-    _ = try await store.core.updateTask(id: task.id, title: "Updated after review", notes: "",
+    _ = try await store.core.updateTask(
+      id: task.id, title: "Updated after review", notes: "",
       priority: .p2, estimatedMinutes: nil, plannedDate: nil, tags: [], dependsOn: [])
     let host = NSHostingView(rootView: TaskSuggestionsEntry(store: store, session: session).frame(width: 420))
     let panel = SuggestionTestPanel(
@@ -249,11 +257,14 @@ struct MacSuggestionJourneyTests {
   func review() async throws {
     let store = try await sample()
     let session = SuggestionReviewSession()
-    let view = TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
-      day: store.today.logicalDay, timezone: store.today.timezone, session: session, commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion)
+    let view = TaskSuggestionsReview(
+      cards: store.today.suggestions, lists: store.orderedLists,
+      day: store.today.logicalDay, timezone: store.today.timezone, session: session,
+      commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion)
     try await capture(view.suggestionSheetSize(), name: "offers")
     for count in 1...2 {
-      let marked = TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
+      let marked = TaskSuggestionsReview(
+        cards: store.today.suggestions, lists: store.orderedLists,
         day: store.today.logicalDay, timezone: store.today.timezone, session: session,
         commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion,
         marked: Set(store.today.suggestions.prefix(count).map(\.id)))
@@ -262,24 +273,31 @@ struct MacSuggestionJourneyTests {
     let card = try #require(store.today.suggestions.first { $0.proposal?.draft.recurrence != nil })
     let proposal = try #require(card.proposal)
     let edit = SuggestionDraftEdit(version: card.id, original: proposal, value: proposal)
-    let editor = TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
+    let editor = TaskSuggestionsReview(
+      cards: store.today.suggestions, lists: store.orderedLists,
       day: store.today.logicalDay, timezone: store.today.timezone, session: session,
-      commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion, edits: [card.reviewID: edit])
+      commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion, edits: [card.reviewID: edit]
+    )
     try await capture(editor.suggestionSheetSize(), name: "editor")
     var moved = proposal
     moved.draft.plannedDate = moved.draft.dueDate
     moved.draft.plannedTime = 900..<925
     moved.reminders = [try #require(TaskReminderDateTime.instant(from: "2025-01-08T13:45:00Z"))]
     let changed = SuggestionDraftEdit(version: card.id, original: proposal, value: moved)
-    let reminder = TaskSuggestionsReview(cards: [card], lists: store.orderedLists,
+    let reminder = TaskSuggestionsReview(
+      cards: [card], lists: store.orderedLists,
       day: store.today.logicalDay, timezone: "UTC", session: session,
-      commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion, edits: [card.reviewID: changed])
+      commitDismissals: store.dismissTaskSuggestions, resolve: store.resolveTaskSuggestion,
+      edits: [card.reviewID: changed])
     try await capture(reminder.suggestionSheetSize(), name: "reminder")
     let task = try await store.core.createTask(title: "Book the studio", notes: "")
     session.record(task)
     try await capture(view.suggestionSheetSize(), name: "accepted")
-    session.record(try await store.core.createTask(title: "Pick up the hand-bound prototypes and deliver them to the studio", notes: ""))
-    let receipt = SuggestionReceipt(tasks: session.added, lists: store.orderedLists, open: { _ in }, close: session.clear)
+    session.record(
+      try await store.core.createTask(
+        title: "Pick up the hand-bound prototypes and deliver them to the studio", notes: ""))
+    let receipt = SuggestionReceipt(
+      tasks: session.added, lists: store.orderedLists, open: { _ in }, close: session.clear)
     try await capture(receipt.frame(width: 310).padding(12), name: "compact")
   }
 
@@ -294,7 +312,8 @@ struct MacSuggestionJourneyTests {
       #expect(host.fittingSize.height <= 521)
       if name == "offers" { #expect(host.fittingSize.height < 500) }
       if name == "editor" { #expect(host.fittingSize.height >= 515) }
-      let panel = NSPanel(contentRect: NSRect(origin: CGPoint(x: -19000, y: -19000), size: host.fittingSize),
+      let panel = NSPanel(
+        contentRect: NSRect(origin: CGPoint(x: -19000, y: -19000), size: host.fittingSize),
         styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
       panel.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
       panel.contentView = host
@@ -321,7 +340,8 @@ private struct DelayedReview: View {
   let session: SuggestionReviewSession
 
   var body: some View {
-    TaskSuggestionsReview(cards: store.today.suggestions, lists: store.orderedLists,
+    TaskSuggestionsReview(
+      cards: store.today.suggestions, lists: store.orderedLists,
       day: store.today.logicalDay, timezone: store.today.timezone, session: session,
       commitDismissals: store.dismissTaskSuggestions
     ) { id, decision in

@@ -64,7 +64,9 @@ func dueRelativeLabelCountsWholeDays() {
   #expect(task(due: now.addingTimeInterval(-3 * 3600)).cachedDueRelativeLabel(now: now, timeZone: zone) == day(0))
   #expect(task(due: now.addingTimeInterval(26 * 3600)).cachedDueRelativeLabel(now: now, timeZone: zone) == day(1))
   #expect(task(due: now.addingTimeInterval(-26 * 3600)).cachedDueRelativeLabel(now: now, timeZone: zone) == day(-1))
-  #expect(task(due: now).cachedDueRelativeLabel(now: now, timeZone: zone) != formatter.localizedString(for: now, relativeTo: now))
+  #expect(
+    task(due: now).cachedDueRelativeLabel(now: now, timeZone: zone)
+      != formatter.localizedString(for: now, relativeTo: now))
 }
 
 /// Production planned dates materialize the stored day string at UTC midnight
@@ -240,8 +242,10 @@ func plannedDayBridgeHoldsInEveryCalendar() throws {
     }
 
     // The control hands back midnight of the day it shows, in its calendar.
-    let picked = try #require(calendar.date(from: calendar.dateComponents(
-      [.era, .year, .month, .day], from: shown)))
+    let picked = try #require(
+      calendar.date(
+        from: calendar.dateComponents(
+          [.era, .year, .month, .day], from: shown)))
     let roundTrip = PlannedDayBridge.storageDate(forLocalInstant: picked, timeZone: zone)
     #expect(LorvexDateFormatters.ymdUTC.string(from: roundTrip) == "2026-09-29", "\(identifier)")
     #expect(PlannedDayBridge.dayOffset(from: picked, toStorageDate: stored, timeZone: zone) == 0)

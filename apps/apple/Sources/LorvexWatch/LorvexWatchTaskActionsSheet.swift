@@ -38,8 +38,9 @@ struct LorvexWatchTaskActionsSheet: View {
             }
           } label: {
             Label(
-              String(localized: "common.complete", defaultValue: "Complete",
-                     table: "Localizable", bundle: WatchL10n.bundle),
+              String(
+                localized: "common.complete", defaultValue: "Complete",
+                table: "Localizable", bundle: WatchL10n.bundle),
               systemImage: "checkmark.circle")
           }
           .buttonStyle(.bordered)

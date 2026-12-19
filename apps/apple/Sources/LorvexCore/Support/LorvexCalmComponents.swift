@@ -169,7 +169,8 @@ public struct LorvexDecisionWell: View {
     .padding(.trailing, LorvexDesign.Spacing.m)
     .background(
       LorvexDesign.Palette.insetFill,
-      in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
+      in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
+    )
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("today.decision")
   }

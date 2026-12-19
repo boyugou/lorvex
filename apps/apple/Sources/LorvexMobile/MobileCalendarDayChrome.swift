@@ -32,10 +32,14 @@ struct MobileCalendarColumnHeaders: View {
         let spokenDay = MobileCalendarDayName.spoken(
           day.date, isToday: day.dayKey == todayKey, calendar: calendar)
         if let onOpenDay {
-          Button { onOpenDay(day.date) } label: { label(for: day) }
-            .buttonStyle(.plain)
-            .accessibilityLabel(spokenDay)
-            .accessibilityAddTraits(.isButton)
+          Button {
+            onOpenDay(day.date)
+          } label: {
+            label(for: day)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(spokenDay)
+          .accessibilityAddTraits(.isButton)
         } else {
           // The weekday and the date are one stop that names the day, so a
           // swipe reads the columns left to right rather than every weekday
@@ -349,8 +353,10 @@ struct MobileCalendarAllDayStrip: View {
     )
     .accessibilityValue(
       isOverdue
-        ? String(localized: "calendar.task.overdue", defaultValue: "Overdue", table: "Localizable", bundle: MobileL10n.bundle)
-        : "")
+        ? String(
+          localized: "calendar.task.overdue", defaultValue: "Overdue", table: "Localizable", bundle: MobileL10n.bundle)
+        : ""
+    )
     .accessibilityAction { onTapTask(task) }
     .accessibilityAction(named: Text(toggleLabel)) { onToggleTask(task) }
     .accessibilityIdentifier("mobileCalendar.allDayTask")
@@ -372,14 +378,14 @@ struct MobileCalendarAllDayStrip: View {
           .font(compact ? LorvexDesign.CalendarMetrics.compactBlockText : LorvexDesign.Typography.tertiaryText)
       }
     }
-      .padding(.horizontal, compact ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.sm)
-      .padding(.vertical, LorvexDesign.Spacing.xxs)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(color.opacity(0.18), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
-      .overlay(alignment: .leading) {
-        Rectangle().fill(color).frame(width: 2).clipShape(
-          RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
-      }
+    .padding(.horizontal, compact ? LorvexDesign.Spacing.xs : LorvexDesign.Spacing.sm)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(color.opacity(0.18), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+    .overlay(alignment: .leading) {
+      Rectangle().fill(color).frame(width: 2).clipShape(
+        RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+    }
   }
 
   /// An all-day event reads as one ("All day event Offsite"); a timed event of
@@ -403,7 +409,8 @@ struct MobileCalendarAllDayStrip: View {
       formatter.dateStyle = .medium
       formatter.timeStyle = .none
       let start = PlannedDayBridge.displayDate(forLogicalDay: event.startDate, timeZone: calendar.timeZone) ?? day.date
-      let end = PlannedDayBridge.displayDate(forLogicalDay: event.lastOccupiedDay, timeZone: calendar.timeZone) ?? last.date
+      let end =
+        PlannedDayBridge.displayDate(forLogicalDay: event.lastOccupiedDay, timeZone: calendar.timeZone) ?? last.date
       return [label, formatter.string(from: start, to: end)].joined(separator: ", ")
     }
     return MobileCalendarBlockLabel.appendingDay(label, of: columns.count > 1 ? day.date : nil, calendar: calendar)

@@ -19,7 +19,10 @@ struct LorvexPreviewCoreFactoryTests {
     #expect(agenda.priority == .p1)
     #expect(agenda.listID == LorvexPreviewSeedID.appleNativeList)
     #expect(agenda.tags.sorted() == ["planning", "work"])
-    #expect(agenda.checklistItems.map(\.id) == [LorvexPreviewSeedID.agendaChecklistConfirm, LorvexPreviewSeedID.agendaChecklistShare])
+    #expect(
+      agenda.checklistItems.map(\.id) == [
+        LorvexPreviewSeedID.agendaChecklistConfirm, LorvexPreviewSeedID.agendaChecklistShare,
+      ])
     #expect(agenda.checklistItems.first?.completedAt != nil)
     #expect(agenda.checklistItems.last?.completedAt == nil)
 

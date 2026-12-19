@@ -27,11 +27,17 @@ func zzStaleSelectedProbe() async throws {
     await store.loadDoneTodayCount()
     try await report(name, store, core, id, refreshed: true)
   }
-  func report(_ name: String, _ store: AppStore, _ core: SwiftLorvexCoreService, _ id: String, refreshed: Bool) async throws {
+  func report(_ name: String, _ store: AppStore, _ core: SwiftLorvexCoreService, _ id: String, refreshed: Bool)
+    async throws
+  {
     let stored = try await core.loadTask(id: id)
     let shown = store.selectedTask
-    let stale = shown.map { $0.status != stored.status || $0.plannedDate != stored.plannedDate || $0.listID != stored.listID }
-    print("STALE \(name)\(refreshed ? " [after refresh]" : ""): shown=\(shown.map { "\($0.status.rawValue) plan=\($0.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-")" } ?? "nil") core=\(stored.status.rawValue) plan=\(stored.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-") stale=\(String(describing: stale)) canReopen=\(store.selectedTaskCanReopen) canComplete=\(store.selectedTaskCanComplete) selectedID=\(store.selectedTaskID.map { String($0.prefix(6)) } ?? "nil")")
+    let stale = shown.map {
+      $0.status != stored.status || $0.plannedDate != stored.plannedDate || $0.listID != stored.listID
+    }
+    print(
+      "STALE \(name)\(refreshed ? " [after refresh]" : ""): shown=\(shown.map { "\($0.status.rawValue) plan=\($0.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-")" } ?? "nil") core=\(stored.status.rawValue) plan=\(stored.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-") stale=\(String(describing: stale)) canReopen=\(store.selectedTaskCanReopen) canComplete=\(store.selectedTaskCanComplete) selectedID=\(store.selectedTaskID.map { String($0.prefix(6)) } ?? "nil")"
+    )
   }
 
   do {
@@ -100,20 +106,30 @@ func zzReopenRecurringProbe() async throws {
   let store = AppStore(core: core)
   await store.refresh()
   let weekly = try #require(store.today.tasks.first { $0.title == "Send the weekly status update" })
-  print("REOPEN weekly id=\(weekly.id.prefix(6)) recurrence=\(String(describing: weekly.recurrence)) status=\(weekly.status.rawValue)")
+  print(
+    "REOPEN weekly id=\(weekly.id.prefix(6)) recurrence=\(String(describing: weekly.recurrence)) status=\(weekly.status.rawValue)"
+  )
   _ = try await core.completeTask(id: weekly.id)
-  let all = try await core.listTasks(status: "all", listID: nil, priority: nil, text: "weekly status", limit: 50, offset: 0).tasks
-  print("REOPEN after first completion: \(all.map { "\($0.id.prefix(6)):\($0.status.rawValue) plan=\($0.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-") due=\($0.dueDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-")" })")
+  let all = try await core.listTasks(
+    status: "all", listID: nil, priority: nil, text: "weekly status", limit: 50, offset: 0
+  ).tasks
+  print(
+    "REOPEN after first completion: \(all.map { "\($0.id.prefix(6)):\($0.status.rawValue) plan=\($0.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-") due=\($0.dueDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "-")" })"
+  )
   // 1. Reopen the first occurrence while the successor is still active.
   do {
     _ = try await core.reopenTask(id: weekly.id)
     print("REOPEN step1 reopen(first) with active successor: ok")
-    let tasks = try await core.listTasks(status: "all", listID: nil, priority: nil, text: "weekly status", limit: 50, offset: 0).tasks
+    let tasks = try await core.listTasks(
+      status: "all", listID: nil, priority: nil, text: "weekly status", limit: 50, offset: 0
+    ).tasks
     print("REOPEN after reopen: \(tasks.map { "\($0.id.prefix(6)):\($0.status.rawValue)" })")
     _ = try await core.completeTask(id: weekly.id)
   } catch { print("REOPEN step1 error: \(error)") }
   // 2. Complete the successor, then reopen the first occurrence.
-  let current = try await core.listTasks(status: "open", listID: nil, priority: nil, text: "weekly status", limit: 50, offset: 0).tasks
+  let current = try await core.listTasks(
+    status: "open", listID: nil, priority: nil, text: "weekly status", limit: 50, offset: 0
+  ).tasks
   print("REOPEN open now: \(current.map { "\($0.id.prefix(6)):\($0.status.rawValue)" })")
   if let next = current.first(where: { $0.id != weekly.id }) {
     _ = try await core.completeTask(id: next.id)

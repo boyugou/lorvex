@@ -137,6 +137,7 @@ python3 -m unittest discover -s script -p 'test_*.py'
 # panels, inline header controls, retired capture surfaces). These are
 # repository-hygiene scans, kept out of `swift test` so the Apple suite never
 # walks source trees; the cross-tree token scan tolerates missing roots.
+./script/swift_style.py
 ./script/verify_source_hygiene.py
 # Every UI target composes from the LorvexDesign tokens (semantic colors, type
 # scale, radii); see docs/design/DESIGN_SYSTEM.md.

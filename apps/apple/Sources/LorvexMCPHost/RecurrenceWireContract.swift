@@ -33,7 +33,8 @@ enum RecurrenceRuleSchema {
           "pattern": .string(
             "^(?:[+-]?(?:[1-9]|[1-4][0-9]|5[0-3]))?(?:MO|TU|WE|TH|FR|SA|SU)$"),
           "description": .string(
-            "Weekday code, optionally ordinal for MONTHLY/YEARLY (for example 1MO or -1FR). Runtime validation applies the frequency-specific ordinal limit."),
+            "Weekday code, optionally ordinal for MONTHLY/YEARLY (for example 1MO or -1FR). Runtime validation applies the frequency-specific ordinal limit."
+          ),
         ]),
       ]),
       "bymonth": .object([

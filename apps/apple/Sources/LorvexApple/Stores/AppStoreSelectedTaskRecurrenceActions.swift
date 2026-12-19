@@ -76,7 +76,9 @@ enum TaskDetailRecurrencePreset: CaseIterable, Identifiable {
   var title: String {
     switch self {
     case .weekdays:
-      String(localized: "recurrence.preset.weekdays", defaultValue: "Weekdays", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "recurrence.preset.weekdays", defaultValue: "Weekdays", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .daily, .weekly, .biweekly, .monthly, .yearly:
       frequency.localizedEveryInterval(interval)
     }

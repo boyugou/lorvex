@@ -127,15 +127,23 @@ struct CommandPaletteGroup: Identifiable, Equatable {
         bundle: LorvexL10n.bundle
       )
     case "Lists":
-      String(localized: "command_palette.group.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "command_palette.group.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle
+      )
     case "Tasks":
-      String(localized: "command_palette.group.tasks", defaultValue: "Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "command_palette.group.tasks", defaultValue: "Tasks", table: "Localizable", bundle: LorvexL10n.bundle
+      )
     case "Habits":
       String(localized: SidebarSelection.habits.macOSLocalizedTitle)
     case "Events":
-      String(localized: "command_palette.group.events", defaultValue: "Events", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "command_palette.group.events", defaultValue: "Events", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case "Actions":
-      String(localized: "command_palette.group.actions", defaultValue: "Actions", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "command_palette.group.actions", defaultValue: "Actions", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     default:
       title
     }

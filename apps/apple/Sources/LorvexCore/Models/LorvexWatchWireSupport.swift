@@ -84,8 +84,9 @@ public enum LorvexWatchWire {
   }
 
   static func canonicalUUID(_ value: String, field: String) throws -> String {
-    guard case .success(let parsed) = EntityID.parseIDWithSentinel(
-      value, field: field, sentinel: nil), parsed == value
+    guard
+      case .success(let parsed) = EntityID.parseIDWithSentinel(
+        value, field: field, sentinel: nil), parsed == value
     else { throw LorvexWatchWireError.missingOrInvalidField(field) }
     return parsed
   }

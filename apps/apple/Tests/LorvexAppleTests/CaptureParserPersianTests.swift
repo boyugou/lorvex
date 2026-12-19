@@ -156,7 +156,8 @@ struct CaptureParserPersianTests {
     #expect(late.plannedDayOffset == 2)
     #expect(late.startMinutes == 2 * 60)
     // The part of the day as a noun names no day.
-    expectLinesUnread(["جلسه صبح", "جلسه عصر", "کلاس شب", "قهوه صبح", "جلسه بعد از ظهر", "جلسه قبل از ظهر"], languages: ["fa"])
+    expectLinesUnread(
+      ["جلسه صبح", "جلسه عصر", "کلاس شب", "قهوه صبح", "جلسه بعد از ظهر", "جلسه قبل از ظهر"], languages: ["fa"])
   }
 
   // MARK: - Weekdays
@@ -331,14 +332,20 @@ struct CaptureParserPersianTests {
   @Test("A day that falls in a leap year only: 30 Esfand")
   func leapYears() {
     // 1403 and 1408 are leap years, with 30 days in Esfand.
-    #expect(parse("زیارت ۳۰ اسفند", on: "2025-03-01").plannedDayOffset == daysBetween(from: "2025-03-01", to: "2025-03-20"))
-    #expect(parse("زیارت ۲۹ اسفند", on: "2025-03-01").plannedDayOffset == daysBetween(from: "2025-03-01", to: "2025-03-19"))
-    #expect(parse("زیارت ۱ فروردین", on: "2025-03-01").plannedDayOffset == daysBetween(from: "2025-03-01", to: "2025-03-21"))
-    #expect(parse("زیارت ۳۰ اسفند", on: "2030-03-01").plannedDayOffset == daysBetween(from: "2030-03-01", to: "2030-03-20"))
-    #expect(parse("زیارت ۱ فروردین", on: "2030-03-01").plannedDayOffset == daysBetween(from: "2030-03-01", to: "2030-03-21"))
+    #expect(
+      parse("زیارت ۳۰ اسفند", on: "2025-03-01").plannedDayOffset == daysBetween(from: "2025-03-01", to: "2025-03-20"))
+    #expect(
+      parse("زیارت ۲۹ اسفند", on: "2025-03-01").plannedDayOffset == daysBetween(from: "2025-03-01", to: "2025-03-19"))
+    #expect(
+      parse("زیارت ۱ فروردین", on: "2025-03-01").plannedDayOffset == daysBetween(from: "2025-03-01", to: "2025-03-21"))
+    #expect(
+      parse("زیارت ۳۰ اسفند", on: "2030-03-01").plannedDayOffset == daysBetween(from: "2030-03-01", to: "2030-03-20"))
+    #expect(
+      parse("زیارت ۱ فروردین", on: "2030-03-01").plannedDayOffset == daysBetween(from: "2030-03-01", to: "2030-03-21"))
     #expect(parse("زیارت ۳۰ اسفند ۱۴۰۸").plannedDayOffset == captureDayOffset("2030-03-20"))
     // 1405 and 1406 are not: the day is no date.
-    expectLinesUnread(["زیارت ۳۰ اسفند", "زیارت ۳۰ اسفند ۱۴۰۵", "زیارت ۳۰ اسفند ۱۴۰۶", "زیارت ۳۰ اسفند ۱۴۰۳"], languages: ["fa"])
+    expectLinesUnread(
+      ["زیارت ۳۰ اسفند", "زیارت ۳۰ اسفند ۱۴۰۵", "زیارت ۳۰ اسفند ۱۴۰۶", "زیارت ۳۰ اسفند ۱۴۰۳"], languages: ["fa"])
   }
 
   @Test("A month alone, a date in digits, a day the month lacks, or another calendar's date is no date")
@@ -470,7 +477,8 @@ struct CaptureParserPersianTests {
       ("گزارش تا ۵ مارس", captureDayOffset("2027-03-05")), ("گزارش تا ٥ مارس", captureDayOffset("2027-03-05")),
       ("گزارش تا جمعه ۱۲ مهر", 12),
       ("گزارش مهلت: جمعه", 3), ("گزارش مهلت جمعه", 3), ("گزارش مهلت تحویل: جمعه", 3), ("گزارش ددلاین ۱۲ مهر", 12),
-      ("گزارش ددلاین: فردا", 1), ("گزارش سررسید فردا", 1), ("گزارش موعد تحویل جمعه", 3), ("گزارش آخرین مهلت پنجشنبه", 2),
+      ("گزارش ددلاین: فردا", 1), ("گزارش سررسید فردا", 1), ("گزارش موعد تحویل جمعه", 3),
+      ("گزارش آخرین مهلت پنجشنبه", 2),
       ("گزارش تاریخ سررسید ۱۲ مهر", 12), ("گزارش تاریخ تحویل جمعه", 3),
     ]
     for line in due {
@@ -540,10 +548,12 @@ struct CaptureParserPersianTests {
       ("جلسه ساعت ۸ شب", 20 * 60), ("جلسه ساعت ۱۱ شب", 23 * 60), ("جلسه ساعت ۹ شب", 21 * 60),
       ("جلسه ساعت ۱۷ عصر", 17 * 60), ("جلسه ساعت ۱۸:۳۰ شب", 18 * 60 + 30),
       // A fraction of the hour.
-      ("جلسه ساعت ۵ و نیم", 17 * 60 + 30), ("جلسه ساعت ۵ و ربع", 17 * 60 + 15), ("جلسه ساعت ۵ و ده دقیقه", 17 * 60 + 10),
+      ("جلسه ساعت ۵ و نیم", 17 * 60 + 30), ("جلسه ساعت ۵ و ربع", 17 * 60 + 15),
+      ("جلسه ساعت ۵ و ده دقیقه", 17 * 60 + 10),
       ("جلسه ساعت ۵ و ۱۰ دقیقه", 17 * 60 + 10), ("جلسه ساعت ۶ ربع کم", 17 * 60 + 45),
       ("جلسه ساعت ۶ ده دقیقه کم", 17 * 60 + 50), ("جلسه ساعت ۹ و نیم صبح", 9 * 60 + 30),
-      ("جلسه ساعت ۸ و نیم شب", 20 * 60 + 30), ("جلسه ساعت یک و نیم", 13 * 60 + 30), ("جلسه ساعت ۱۲ و نیم ظهر", 12 * 60 + 30),
+      ("جلسه ساعت ۸ و نیم شب", 20 * 60 + 30), ("جلسه ساعت یک و نیم", 13 * 60 + 30),
+      ("جلسه ساعت ۱۲ و نیم ظهر", 12 * 60 + 30),
       // Minutes to the hour.
       ("جلسه یک ربع به ۶", 17 * 60 + 45), ("جلسه ربع به ۶", 17 * 60 + 45), ("جلسه ده دقیقه به ۶", 17 * 60 + 50),
       ("جلسه ۱۰ دقیقه به ۶", 17 * 60 + 50), ("جلسه ۱۰ دقیقه مانده به ۶", 17 * 60 + 50),
@@ -744,10 +754,13 @@ struct CaptureParserPersianTests {
     let cadences: [(text: String, rule: TaskRecurrenceRule)] = [
       ("ورزش هر روز", daily), ("ورزش هر صبح", daily),
       ("ورزش هر روز صبح", daily), ("ورزش هر شب", daily), ("ورزش هر عصر", daily), ("ورزش صبح‌ها", daily),
-      ("ورزش شب‌ها", daily), ("ورزش، روزانه", daily), ("روزانه ورزش", daily), ("ورزش روزی یک بار", daily), ("ورزش، هر روزه", daily),
+      ("ورزش شب‌ها", daily), ("ورزش، روزانه", daily), ("روزانه ورزش", daily), ("ورزش روزی یک بار", daily),
+      ("ورزش، هر روزه", daily),
       ("هر روزه ورزش", daily), ("ورزش، همه روزه", daily),
-      ("ورزش هر هفته", weekly), ("ورزش هفته‌ای یک بار", weekly), ("ورزش هفته ای یک بار", weekly), ("ورزش، هفتگی", weekly),
-      ("ورزش هر ماه", monthly), ("ورزش ماهی یک بار", monthly), ("ورزش، ماهانه", monthly), ("ورزش ماهی فقط یک بار", monthly),
+      ("ورزش هر هفته", weekly), ("ورزش هفته‌ای یک بار", weekly), ("ورزش هفته ای یک بار", weekly),
+      ("ورزش، هفتگی", weekly),
+      ("ورزش هر ماه", monthly), ("ورزش ماهی یک بار", monthly), ("ورزش، ماهانه", monthly),
+      ("ورزش ماهی فقط یک بار", monthly),
       ("ورزش هر سال", yearly), ("ورزش سالی یک بار", yearly), ("ورزش، سالانه", yearly),
       ("ورزش هر ۲ روز", TaskRecurrenceRule(freq: .daily, interval: 2)),
       ("ورزش هر دو روز", TaskRecurrenceRule(freq: .daily, interval: 2)),
@@ -859,10 +872,12 @@ struct CaptureParserPersianTests {
     expectLinesUnread(
       [
         // After the task's noun the word is its adjective.
-        "ورزش روزانه", "گزارش روزانه", "جلسه هفتگی", "گزارش ماهانه", "هزینه سالانه", "مرور روزانه ایمیل", "ورزش هر روزه",
+        "ورزش روزانه", "گزارش روزانه", "جلسه هفتگی", "گزارش ماهانه", "هزینه سالانه", "مرور روزانه ایمیل",
+        "ورزش هر روزه",
         "ورزش همه روزه",
         // An interval shorter than a day, and a cadence beside a day of the month.
-        "مرور هر ۲ ساعت", "مرور هر ساعت", "مرور هر ۱۵ دقیقه", "اجاره هر ماه ۵ام", "اجاره ۵ام هر ماه", "اجاره هر ماه روز ۵",
+        "مرور هر ۲ ساعت", "مرور هر ساعت", "مرور هر ۱۵ دقیقه", "اجاره هر ماه ۵ام", "اجاره ۵ام هر ماه",
+        "اجاره هر ماه روز ۵",
         "اجاره روز ۱۵ هر ماه",
         // A part of the day before a weekday is that day's, and "هر دو" is "both".
         "ورزش هر شب جمعه", "خرید هر دو کتاب", "خرید هر سه نفر", "تماس هر چهار نفر",
@@ -1069,9 +1084,12 @@ struct CaptureParserPersianTests {
 
   @Test("A title never gains a bidirectional control character")
   func noBidiControls() {
-    let controls: Set<UInt32> = [0x061C, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069]
+    let controls: Set<UInt32> = [
+      0x061C, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069,
+    ]
     for text in [
-      "تماس با مادر فردا ساعت ۳ بعدازظهر", "گزارش ۱۲ مهر به مدت ۲۰ دقیقه", "ورزش هر دوشنبه و پنجشنبه", "جلسه with Ahmed فردا",
+      "تماس با مادر فردا ساعت ۳ بعدازظهر", "گزارش ۱۲ مهر به مدت ۲۰ دقیقه", "ورزش هر دوشنبه و پنجشنبه",
+      "جلسه with Ahmed فردا",
       "خرید شیر، فردا، اولویت بالا #فهرست",
     ] {
       let title = parse(text).title

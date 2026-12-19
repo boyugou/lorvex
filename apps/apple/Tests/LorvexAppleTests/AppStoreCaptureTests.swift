@@ -354,7 +354,8 @@ func originalCaptureTitleKeepsItsDestinationAndNextCaptureReadsDates() async thr
   #expect(await store.captureLine("Call the cinema tomorrow"))
 
   let rows = try await store.core.listTasks(
-    status: "open", listID: nil, priority: nil, text: nil, limit: 100, offset: 0).tasks
+    status: "open", listID: nil, priority: nil, text: nil, limit: 100, offset: 0
+  ).tasks
   let scoped = try #require(rows.first { $0.title == title })
   #expect(scoped.listID == list.id)
   #expect(scoped.plannedDate == nil && scoped.dueDate == nil && scoped.estimatedMinutes == nil)

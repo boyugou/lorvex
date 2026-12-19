@@ -43,7 +43,8 @@ struct TaskDetailView: View {
     // `.taskDetail` `Window` scene in `lorvexWorkspaceScenes`) supplies its own
     // static "Task Detail" title from the scene initializer, so this view adds none.
     .sheet(item: $handoffTask) { reviewed in
-      TaskHandoffSheet(task: reviewed, action: TaskDisplayText.delegationAction(.handToAssistant)) { request, committed in
+      TaskHandoffSheet(task: reviewed, action: TaskDisplayText.delegationAction(.handToAssistant)) {
+        request, committed in
         await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
       }
     }
@@ -128,7 +129,9 @@ struct TaskDetailView: View {
 
   private var noTaskSelectedEmptyState: some View {
     LorvexEmptyStatePanel(
-      title: String(localized: "task_detail.empty.no_selection", defaultValue: "No Task Selected", table: "Localizable", bundle: LorvexL10n.bundle),
+      title: String(
+        localized: "task_detail.empty.no_selection", defaultValue: "No Task Selected", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       message: String(
         localized: "task_detail.empty.no_selection_description",
         defaultValue: "Select a task from Today, Tasks, Lists, or Calendar to review its details here.",
@@ -140,7 +143,9 @@ struct TaskDetailView: View {
       style: .inline,
       chips: [
         LorvexEmptyStateChip(
-          title: String(localized: "task_detail.empty.inspector_chip", defaultValue: "Inspector", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "task_detail.empty.inspector_chip", defaultValue: "Inspector", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "sidebar.right",
           tint: .accentColor
         )
@@ -203,9 +208,11 @@ struct TaskDetailView: View {
     let priority = displayPriority(for: task)
     field(
       "doOn", "calendar", Copy.addWhen,
-      store.taskDetailDoOnSummary ?? (task.status.isActive ? String(
-        localized: "task_detail.metadata.set_date", defaultValue: "Set Date", table: "Localizable",
-        bundle: LorvexL10n.bundle) : nil),
+      store.taskDetailDoOnSummary
+        ?? (task.status.isActive
+          ? String(
+            localized: "task_detail.metadata.set_date", defaultValue: "Set Date", table: "Localizable",
+            bundle: LorvexL10n.bundle) : nil),
       tint: store.taskDetailPlannedIsAfterDeadline ? LorvexDesign.Palette.dueSoon : nil)
     field("estimate", "hourglass", Copy.addLength, store.taskDetailEstimateSummary)
     field("due", "flag", Copy.addDue, store.taskDetailDueSummary.map { Self.sentenceCased($0) }, tint: dueTint)
@@ -365,7 +372,10 @@ struct TaskDetailView: View {
   @ViewBuilder
   private func repeatMenuItems(openEditor: @escaping () -> Void) -> some View {
     let current = store.taskDetailRecurrencePreset
-    Button(String(localized: "recurrence.preset.never", defaultValue: "Never", table: "Localizable", bundle: LorvexL10n.bundle)) {
+    Button(
+      String(
+        localized: "recurrence.preset.never", defaultValue: "Never", table: "Localizable", bundle: LorvexL10n.bundle)
+    ) {
       Task { await store.applyTaskDetailRecurrencePreset(nil) }
     }
     Divider()
@@ -381,7 +391,10 @@ struct TaskDetailView: View {
       }
     }
     Divider()
-    Button(String(localized: "recurrence.preset.custom", defaultValue: "Custom…", table: "Localizable", bundle: LorvexL10n.bundle)) {
+    Button(
+      String(
+        localized: "recurrence.preset.custom", defaultValue: "Custom…", table: "Localizable", bundle: LorvexL10n.bundle)
+    ) {
       openEditor()
     }
   }

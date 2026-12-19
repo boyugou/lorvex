@@ -57,7 +57,8 @@ extension LorvexCaptureVocabulary {
   /// Nachmittag", "jeden Morgen", "am Abend"), or a weekday with the part
   /// written onto it or after it ("Freitagabend", "Freitag Abend").
   private static let germanLinePartPattern = german(
-    #"\#(germanStart)(?:morgens|vormittags|mittags|nachmittags|abends|nachts|früh|abendessen|abendbrot|(?:heute|morgen|übermorgen|jeden|jede|diesen|dieser|am)\s+(?:morgen|vormittag|mittag|nachmittag|abend|nacht)|(?:\#(germanWeekdayNames))(?:abend|nachmittag|vormittag|nacht|früh|morgen|mittag|\s+(?:morgen|vormittag|mittag|nachmittag|abend|nacht)))\#(germanEnd)"#)
+    #"\#(germanStart)(?:morgens|vormittags|mittags|nachmittags|abends|nachts|früh|abendessen|abendbrot|(?:heute|morgen|übermorgen|jeden|jede|diesen|dieser|am)\s+(?:morgen|vormittag|mittag|nachmittag|abend|nacht)|(?:\#(germanWeekdayNames))(?:abend|nachmittag|vormittag|nacht|früh|morgen|mittag|\s+(?:morgen|vormittag|mittag|nachmittag|abend|nacht)))\#(germanEnd)"#
+  )
 
   /// The part of the day the line names beside `match` (within
   /// ``germanContextLength`` characters of it), for an hour written without
@@ -249,7 +250,9 @@ extension LorvexCaptureVocabulary {
     }
     // A colon time with no German word and no part of the day in the line is
     // English's.
-    if base == 18 { return germanTimeWithLinePart(hour: hour, minute: minute, hasLeadingZero: hasLeadingZero, match: match) }
+    if base == 18 {
+      return germanTimeWithLinePart(hour: hour, minute: minute, hasLeadingZero: hasLeadingZero, match: match)
+    }
     return germanBareTime(hour: hour, minute: minute, hasLeadingZero: hasLeadingZero, match: match)
   }
 
@@ -290,7 +293,8 @@ extension LorvexCaptureVocabulary {
 
   /// The hours a spoken time names, as a pattern without groups: the number
   /// words one to twelve and digits.
-  private static let germanSpokenHour = #"(?:zwölf|zehn|neun|acht|sieben|sechs|fünf|vier|drei|zwei|zwo|elf|eins|ein|\d{1,2})"#
+  private static let germanSpokenHour =
+    #"(?:zwölf|zehn|neun|acht|sieben|sechs|fünf|vier|drei|zwei|zwo|elf|eins|ein|\d{1,2})"#
 
   /// The shapes of a spoken time, as a pattern without groups: "halb vier",
   /// "viertel vier", "dreiviertel vier", "Viertel nach drei", "Viertel vor
@@ -447,7 +451,9 @@ extension LorvexCaptureVocabulary {
     }
     if germanFollowsBoundWord(match) { return nil }
     let sharedPart = (endPart ?? startPart).flatMap(germanPartOfDay)
-    guard let start = germanRangeSide(startText, part: startPart, shared: sharedPart, hasUhr: hasUhr, lead: lead, match: match),
+    guard
+      let start = germanRangeSide(
+        startText, part: startPart, shared: sharedPart, hasUhr: hasUhr, lead: lead, match: match),
       let end = germanRangeSide(endText, part: endPart, shared: sharedPart, hasUhr: hasUhr, lead: lead, match: match)
     else { return nil }
     return timeRange(from: start, to: end)

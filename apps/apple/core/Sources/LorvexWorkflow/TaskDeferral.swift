@@ -300,7 +300,8 @@ public enum TaskDeferral {
     for row in rows {
       let reminderId: String = row[0]
       let reminderAt: String = row[1]
-      let shiftedAt = try shiftRFC3339(reminderAt, byDays: deltaDays,
+      let shiftedAt = try shiftRFC3339(
+        reminderAt, byDays: deltaDays,
         timezone: reminderTimezone, reminderId: reminderId)
       let reminderVersion = try nextReminderVersion()
       try db.execute(

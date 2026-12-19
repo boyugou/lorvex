@@ -132,7 +132,8 @@ final class PayloadLoadersTests: XCTestCase {
           db,
           sql:
             "SELECT \(PayloadLoaders.taskChecklistItemSelectColumns) FROM task_checklist_items WHERE id = ?1",
-          arguments: ["check-1"]).map(PayloadLoaders.taskChecklistItemPayloadFromRow))
+          arguments: ["check-1"]
+        ).map(PayloadLoaders.taskChecklistItemPayloadFromRow))
       XCTAssertEqual(payload, streamed)
     }
   }
@@ -154,7 +155,8 @@ final class PayloadLoadersTests: XCTestCase {
       let streamed = try XCTUnwrap(
         Row.fetchOne(
           db, sql: "SELECT \(PayloadLoaders.memorySelectColumns) FROM memories WHERE key = ?1",
-          arguments: ["k1"]).map(PayloadLoaders.memoryPayloadFromRow))
+          arguments: ["k1"]
+        ).map(PayloadLoaders.memoryPayloadFromRow))
       XCTAssertEqual(payload, streamed)
     }
   }
@@ -277,7 +279,8 @@ final class PayloadLoadersTests: XCTestCase {
           db,
           sql:
             "SELECT \(PayloadLoaders.habitReminderPolicySelectColumns) FROM habit_reminder_policies WHERE id = ?1",
-          arguments: ["p-1"]).map(PayloadLoaders.habitReminderPolicyPayloadFromRow))
+          arguments: ["p-1"]
+        ).map(PayloadLoaders.habitReminderPolicyPayloadFromRow))
       XCTAssertEqual(payload["id"].asString, "p-1")
       XCTAssertEqual(payload["habit_id"].asString, "h-1")
       XCTAssertEqual(payload["reminder_time"].asString, "07:00")

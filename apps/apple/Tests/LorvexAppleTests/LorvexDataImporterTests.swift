@@ -127,7 +127,7 @@ private func makeImportPayload() -> LorvexDataExportPayload {
       ExportHabit(
         id: ImportID.archivedHabit, name: "Archived habit", cue: "",
         icon: "archivebox", color: "#64748B",
-        frequencyType: "daily", targetCount: 1, archived: true, position: 9)
+        frequencyType: "daily", targetCount: 1, archived: true, position: 9),
     ],
     calendarEvents: [
       ExportCalendarEvent(
@@ -358,12 +358,15 @@ func applyRestoresSupportedEntities() async throws {
   #expect(task1.priority == .p1)
   #expect(task1.rawInput == "raw captured text")
   // Due dates are day-granular in storage: the exported instant's day.
-  #expect(task1.dueDate.map { LorvexDateFormatters.iso8601.string(from: $0) }
-    == "2026-06-01T00:00:00Z")
-  #expect(task1.plannedDate.map { LorvexDateFormatters.iso8601.string(from: $0) }
-    == "2026-06-02T00:00:00Z")
-  #expect(task1.availableFrom.map { LorvexDateFormatters.iso8601.string(from: $0) }
-    == "2026-05-31T00:00:00Z")
+  #expect(
+    task1.dueDate.map { LorvexDateFormatters.iso8601.string(from: $0) }
+      == "2026-06-01T00:00:00Z")
+  #expect(
+    task1.plannedDate.map { LorvexDateFormatters.iso8601.string(from: $0) }
+      == "2026-06-02T00:00:00Z")
+  #expect(
+    task1.availableFrom.map { LorvexDateFormatters.iso8601.string(from: $0) }
+      == "2026-05-31T00:00:00Z")
   #expect(Set(task1.tags) == ["alpha", "beta"])
   // Checklist restored in export order with completion state; reminders set.
   let restoredChecklist = task1.checklistItems.sorted { $0.position < $1.position }
@@ -624,7 +627,7 @@ func taskImportRejectsInvalidDueDateInsteadOfDroppingIt() async throws {
         status: "open",
         dueDate: "not-a-date",
         estimatedMinutes: nil,
-        tags: []),
+        tags: [])
     ]
   )
   let plan = LorvexDataImporter.plan(for: payload)
@@ -963,7 +966,8 @@ func contentPlanCountsFileContentsNotWriteOutcome() async throws {
   try await core.deleteList(id: listTombstoned)
   let memTombstonedID = "c2e8d3b1-4444-4444-8444-444444444444"
   _ = try await core.importMemoryEntry(
-    ExportMemoryEntry(id: memTombstonedID, key: "mem-tombstoned", content: "deleted memory",
+    ExportMemoryEntry(
+      id: memTombstonedID, key: "mem-tombstoned", content: "deleted memory",
       updatedAt: ts))
   _ = try await core.deleteMemory(key: "mem-tombstoned")
 
@@ -978,7 +982,8 @@ func contentPlanCountsFileContentsNotWriteOutcome() async throws {
     ],
     memory: [
       ExportMemoryEntry(key: "mem-present", content: "present memory", updatedAt: ts),
-      ExportMemoryEntry(id: memTombstonedID, key: "mem-tombstoned", content: "deleted memory",
+      ExportMemoryEntry(
+        id: memTombstonedID, key: "mem-tombstoned", content: "deleted memory",
         updatedAt: ts),
       ExportMemoryEntry(key: "mem-new", content: "brand new memory", updatedAt: ts),
     ])

@@ -12,13 +12,29 @@ enum TaskCommand: CaseIterable {
 
   var title: String {
     switch self {
-    case .showDetail: String(localized: "task_command.show_detail", defaultValue: "Show Task Detail", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .save: String(localized: "task_command.save", defaultValue: "Save Task", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .toggleStarted: String(localized: "task_command.start", defaultValue: "Start Task", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .deferToTomorrow: String(localized: "task_command.defer_to_tomorrow", defaultValue: "Defer to Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .complete: String(localized: "task_command.complete", defaultValue: "Complete Task", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .reopen: String(localized: "task_command.reopen", defaultValue: "Reopen Task", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .cancel: String(localized: "task_command.cancel", defaultValue: "Cancel Task", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .showDetail:
+      String(
+        localized: "task_command.show_detail", defaultValue: "Show Task Detail", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    case .save:
+      String(localized: "task_command.save", defaultValue: "Save Task", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .toggleStarted:
+      String(
+        localized: "task_command.start", defaultValue: "Start Task", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .deferToTomorrow:
+      String(
+        localized: "task_command.defer_to_tomorrow", defaultValue: "Defer to Tomorrow", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    case .complete:
+      String(
+        localized: "task_command.complete", defaultValue: "Complete Task", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    case .reopen:
+      String(
+        localized: "task_command.reopen", defaultValue: "Reopen Task", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .cancel:
+      String(
+        localized: "task_command.cancel", defaultValue: "Cancel Task", table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 
@@ -27,7 +43,8 @@ enum TaskCommand: CaseIterable {
   func title(isStarted: Bool) -> String {
     switch self {
     case .toggleStarted where isStarted:
-      String(localized: "task_command.pause", defaultValue: "Pause Task", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "task_command.pause", defaultValue: "Pause Task", table: "Localizable", bundle: LorvexL10n.bundle)
     default:
       title
     }

@@ -29,7 +29,8 @@ public struct ReviewTomorrowSelection {
 /// while it slides away instead of offering the move again.
 @MainActor @Observable
 public final class ReviewTomorrowSubmission {
-  public typealias Move = @MainActor (_ selection: [ReviewTaskSummary], _ committed: @MainActor () -> Void) async -> Void
+  public typealias Move =
+    @MainActor (_ selection: [ReviewTaskSummary], _ committed: @MainActor () -> Void) async -> Void
 
   public private(set) var isSaving = false
   public private(set) var needsRetry = false
@@ -37,9 +38,11 @@ public final class ReviewTomorrowSubmission {
   public init() {}
 
   @discardableResult
-  public func submit(_ selection: [ReviewTaskSummary],
+  public func submit(
+    _ selection: [ReviewTaskSummary],
     move: @escaping Move,
-    dismiss: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
+    dismiss: @escaping @MainActor () -> Void
+  ) -> Task<Void, Never>? {
     guard !isSaving, !selection.isEmpty else { return nil }
     isSaving = true
     needsRetry = false
@@ -73,7 +76,8 @@ extension ReviewTaskChange {
   public static func unmovedNotice(titles skipped: [String]) -> String? {
     guard !skipped.isEmpty else { return nil }
     let titles = skipped.formatted(.list(type: .and))
-    return String(localized: "review.plan.not_moved", defaultValue: "Not moved: \(titles)",
+    return String(
+      localized: "review.plan.not_moved", defaultValue: "Not moved: \(titles)",
       table: "Localizable", bundle: CoreL10n.bundle)
   }
 }
@@ -88,14 +92,18 @@ public struct ReviewTomorrowLoad {
 
   public init(agenda: LorvexAgendaDay, window: Range<Int>, selected: [ReviewTaskSummary]) {
     let input = LorvexWeekLoad.DayInput(key: agenda.key, events: agenda.events, tasks: agenda.tasks)
-    let load = LorvexWeekLoad.build(days: [input], todayKey: agenda.key,
-      workStart: window.lowerBound, workEnd: window.upperBound).days[0]
+    let load = LorvexWeekLoad.build(
+      days: [input], todayKey: agenda.key,
+      workStart: window.lowerBound, workEnd: window.upperBound
+    ).days[0]
     meetingMinutes = load.meetingMinutes
     existingMinutes = load.taskMinutes
     let estimates = selected.compactMap(\.estimatedMinutes)
     selectedMinutes = estimates.reduce(0, +)
-    unknownCount = selected.count - estimates.count + agenda.tasks.filter {
-      $0.delegation?.state != .assistant && $0.estimatedMinutes == nil && $0.time(on: agenda.key) == nil
-    }.count
+    unknownCount =
+      selected.count - estimates.count
+      + agenda.tasks.filter {
+        $0.delegation?.state != .assistant && $0.estimatedMinutes == nil && $0.time(on: agenda.key) == nil
+      }.count
   }
 }

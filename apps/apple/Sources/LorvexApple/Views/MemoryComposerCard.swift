@@ -31,14 +31,17 @@ struct MemoryComposerCard: View {
           editingBanner(editingKey)
         } else {
           Label(
-            String(localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             systemImage: "square.and.pencil"
           )
           .font(LorvexDesign.Typography.sectionHeader)
           .accessibilityIdentifier("memory.composer.title")
         }
 
-        let keyLabel = String(localized: "memory.field.key", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle)
+        let keyLabel = String(
+          localized: "memory.field.key", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle)
         fieldLabel(keyLabel)
         TextField(
           String(
@@ -88,10 +91,12 @@ struct MemoryComposerCard: View {
           if showsSaveRequirementHint {
             Label(
               store.memoryKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ? String(localized: "memory.field.key.example", defaultValue: "e.g. coffee order",
-                    table: "Localizable", bundle: LorvexL10n.bundle)
-                : String(localized: "memory.field.content", defaultValue: "What should the assistant remember?",
-                    table: "Localizable", bundle: LorvexL10n.bundle),
+                ? String(
+                  localized: "memory.field.key.example", defaultValue: "e.g. coffee order",
+                  table: "Localizable", bundle: LorvexL10n.bundle)
+                : String(
+                  localized: "memory.field.content", defaultValue: "What should the assistant remember?",
+                  table: "Localizable", bundle: LorvexL10n.bundle),
               systemImage: "info.circle"
             )
             .font(LorvexDesign.Typography.tertiaryText)
@@ -101,12 +106,18 @@ struct MemoryComposerCard: View {
           }
           Spacer(minLength: 0)
           if store.memoryEditingKey != nil {
-            Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) {
+            Button(
+              String(
+                localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
+            ) {
               store.cancelEditingMemory()
             }
             .accessibilityIdentifier("memory.edit.cancel")
           } else if let cancelCreate {
-            Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) {
+            Button(
+              String(
+                localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
+            ) {
               cancelCreate()
             }
             .accessibilityIdentifier("memory.create.cancel")
@@ -118,8 +129,11 @@ struct MemoryComposerCard: View {
           } label: {
             Text(
               store.memoryEditingKey == nil
-                ? String(localized: "common.create", defaultValue: "Create", table: "Localizable", bundle: LorvexL10n.bundle)
-                : String(localized: "memory.composer.update", defaultValue: "Update", table: "Localizable", bundle: LorvexL10n.bundle))
+                ? String(
+                  localized: "common.create", defaultValue: "Create", table: "Localizable", bundle: LorvexL10n.bundle)
+                : String(
+                  localized: "memory.composer.update", defaultValue: "Update", table: "Localizable",
+                  bundle: LorvexL10n.bundle))
           }
           .buttonStyle(LorvexWorkButtonStyle())
           .disabled(!store.canSaveMemoryDraft)

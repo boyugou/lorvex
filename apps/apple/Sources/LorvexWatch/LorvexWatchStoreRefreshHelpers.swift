@@ -24,7 +24,8 @@ extension LorvexWatchStore {
   public func runningTime(of task: LorvexTask, at nowMinutes: Int) -> Range<Int>? {
     // The first row can still be a hand-off when nothing personal leads.
     guard task.delegation?.state != .assistant,
-      let time = savedTimes[task.id], time.contains(nowMinutes) else { return nil }
+      let time = savedTimes[task.id], time.contains(nowMinutes)
+    else { return nil }
     return time
   }
 

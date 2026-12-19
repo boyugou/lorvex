@@ -28,15 +28,18 @@ struct HabitDraftReminderField: View {
         add(HabitReminderTime.nextFreeClock(after: draft.reminderTimes))
       } label: {
         Label(
-          String(localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habits.reminders.add", defaultValue: "Add Reminder", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "plus")
       }
       .buttonStyle(.borderless)
       .accessibilityIdentifier("createHabit.reminders.add")
     } header: {
-      Text(LocalizedStringResource(
-        "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable",
-        bundle: LorvexL10n.bundle))
+      Text(
+        LocalizedStringResource(
+          "habits.detail.reminders", defaultValue: "Reminders", table: "Localizable",
+          bundle: LorvexL10n.bundle))
     }
     .accessibilityIdentifier("createHabit.reminders")
   }
@@ -48,13 +51,22 @@ struct HabitDraftReminderField: View {
         accessibilityIdentifier: "createHabit.reminders.chip.timeChip"
       ) { retime(from: time, to: HabitReminderTime.clock(from: $0)) }
       Spacer(minLength: LorvexDesign.Spacing.s)
-      Button { remove(time) } label: {
+      Button {
+        remove(time)
+      } label: {
         Image(systemName: "xmark.circle.fill")
           .foregroundStyle(.secondary)
       }
       .buttonStyle(.borderless)
-      .help(String(localized: "habits.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(localized: "habits.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable", bundle: LorvexL10n.bundle))
+      .help(
+        String(
+          localized: "habits.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
+      .accessibilityLabel(
+        String(
+          localized: "habits.reminders.remove", defaultValue: "Remove Reminder", table: "Localizable",
+          bundle: LorvexL10n.bundle))
     }
     .accessibilityIdentifier("createHabit.reminders.chip")
   }

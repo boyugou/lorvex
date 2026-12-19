@@ -78,9 +78,10 @@ struct MobileCalendarWeekOverlap: Identifiable {
         groups[last].drawnEnd = max(groups[last].drawnEnd, entry.end)
         groups[last].entries.append(entry)
       } else {
-        groups.append(Self(
-          date: day.date, dayKey: day.dayKey, start: entry.start, end: entry.end,
-          drawnEnd: entry.drawnEnd, entries: [entry]))
+        groups.append(
+          Self(
+            date: day.date, dayKey: day.dayKey, start: entry.start, end: entry.end,
+            drawnEnd: entry.drawnEnd, entries: [entry]))
       }
     }
     for index in groups.indices where groups[index].entries.count > 1 {
@@ -109,7 +110,8 @@ struct MobileCalendarWeekOverlap: Identifiable {
   }
 
   static var title: String {
-    String(localized: "calendar.week.overlap", defaultValue: "Overlapping plans",
+    String(
+      localized: "calendar.week.overlap", defaultValue: "Overlapping plans",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 

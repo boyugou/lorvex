@@ -166,14 +166,30 @@ struct BackupFormatCompatibilityTests {
   func v1RejectsMalformedSyncedIdentities() throws {
     let malformedMembers = [
       ("memory", "memory", #"[{"key":"context","content":"x","updatedAt":"2026-07-17T12:00:00.000Z"}]"#),
-      ("memory", "memory", #"[{"id":"NOT-A-UUID","key":"context","content":"x","updatedAt":"2026-07-17T12:00:00.000Z"}]"#),
-      ("tasks", "tasks", #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","checklist":[{"text":"x","completed":false}]}]"#),
-      ("tasks", "tasks", #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","checklist":[{"id":"NOT-A-UUID","text":"x","completed":false}]}]"#),
-      ("tasks", "tasks", #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","reminders":[{"reminderAt":"2026-07-17T12:00:00.000Z"}]}]"#),
-      ("tasks", "tasks", #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","reminders":[{"id":"NOT-A-UUID","reminderAt":"2026-07-17T12:00:00.000Z"}]}]"#),
+      (
+        "memory", "memory",
+        #"[{"id":"NOT-A-UUID","key":"context","content":"x","updatedAt":"2026-07-17T12:00:00.000Z"}]"#
+      ),
+      (
+        "tasks", "tasks",
+        #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","checklist":[{"text":"x","completed":false}]}]"#
+      ),
+      (
+        "tasks", "tasks",
+        #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","checklist":[{"id":"NOT-A-UUID","text":"x","completed":false}]}]"#
+      ),
+      (
+        "tasks", "tasks",
+        #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","reminders":[{"reminderAt":"2026-07-17T12:00:00.000Z"}]}]"#
+      ),
+      (
+        "tasks", "tasks",
+        #"[{"id":"33333333-3333-4333-8333-333333333333","title":"x","priority":"P2","status":"open","reminders":[{"id":"NOT-A-UUID","reminderAt":"2026-07-17T12:00:00.000Z"}]}]"#
+      ),
     ]
     for (category, member, rows) in malformedMembers {
-      let document = #"{"formatVersion":"1","manifest":{"formatVersion":"1","schemaVersion":"1","source":{"platform":"apple"},"entityCounts":{"\#(category)":1}},"\#(member)":\#(rows)}"#
+      let document =
+        #"{"formatVersion":"1","manifest":{"formatVersion":"1","schemaVersion":"1","source":{"platform":"apple"},"entityCounts":{"\#(category)":1}},"\#(member)":\#(rows)}"#
       do {
         _ = try LorvexDataImporter.decode(Data(document.utf8))
         Issue.record("A malformed public-v1 synced identity was accepted")
@@ -348,88 +364,89 @@ struct BackupFormatCompatibilityTests {
       createdAt: MaxID.ts, updatedAt: MaxID.ts)
 
     let nativeGraph = NativeTaskGraphSnapshot(
-        tasks: [
-          NativeTaskSnapshot(
-            id: MaxID.task1, title: "Maximal task", body: "Body text",
-            rawInput: "raw capture", aiNotes: "assistant scratch", status: "completed",
-            listID: MaxID.list1, priority: 1, dueDate: "2026-07-17",
-            estimatedMinutes: 45,
-            recurrence: #"{"BYDAY":["MO","WE"],"BYMONTH":[1,6],"BYMONTHDAY":[1,15],"BYSETPOS":[-1,1],"FREQ":"YEARLY","INTERVAL":2,"UNTIL":"2027-01-01","WKST":"MO"}"#,
-            spawnedFrom: nil,
-            spawnedFromVersion: nil,
-            recurrenceGroupID: MaxID.series1,
-            recurrenceInstanceKey: "\(MaxID.series1):2026-07-17",
-            canonicalOccurrenceDate: "2026-07-17",
-            contentVersion: try maximalHlc(MaxID.hlc),
-            scheduleVersion: try maximalHlc(MaxID.hlc),
-            lifecycleVersion: try maximalHlc(MaxID.hlc),
-            archiveVersion: try maximalHlc(MaxID.hlc),
-            recurrenceRolloverState: "authorized",
-            recurrenceSuccessorID: MaxID.task2,
-            version: try maximalHlc(MaxID.hlc2), createdAt: MaxID.ts,
-            updatedAt: MaxID.ts, completedAt: MaxID.ts, lastDeferredAt: MaxID.ts,
-            lastDeferReason: "low_energy", plannedDate: "2026-07-17",
-            plannedStartMinutes: 540, plannedEndMinutes: 600,
-            availableFrom: "2026-07-17", deferCount: 3, archivedAt: MaxID.ts),
-          NativeTaskSnapshot(
-            id: MaxID.task2, title: "Completion-anchored successor", body: nil,
-            rawInput: nil, aiNotes: nil, status: "open", listID: MaxID.list1,
-            priority: 3, dueDate: "2026-07-20", estimatedMinutes: nil,
-            recurrence: #"{"ANCHOR":"completion","COUNT":10,"FREQ":"DAILY","INTERVAL":3}"#,
-            spawnedFrom: MaxID.task1, spawnedFromVersion: try maximalHlc(MaxID.hlc),
-            recurrenceGroupID: MaxID.series1,
-            recurrenceInstanceKey: "\(MaxID.series1):2026-07-20",
-            canonicalOccurrenceDate: "2026-07-20",
-            contentVersion: try maximalHlc(MaxID.hlc),
-            scheduleVersion: try maximalHlc(MaxID.hlc),
-            lifecycleVersion: try maximalHlc(MaxID.hlc),
-            archiveVersion: try maximalHlc(MaxID.hlc),
-            recurrenceRolloverState: "none", recurrenceSuccessorID: nil,
-            version: try maximalHlc(MaxID.hlc2), createdAt: MaxID.ts,
-            updatedAt: MaxID.ts, completedAt: nil, lastDeferredAt: nil,
-            lastDeferReason: nil, plannedDate: nil, availableFrom: nil,
-            deferCount: 0, archivedAt: nil)
-        ],
-        recurrenceExceptions: [
-          NativeTaskRecurrenceExceptionSnapshot(
-            taskID: MaxID.task1, exceptionDate: "2026-07-20")
-        ],
-        tagEdges: [
-          NativeTaskTagEdgeSnapshot(
-            taskID: MaxID.task1, tagID: MaxID.tag1,
-            version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts)
-        ],
-        dependencyEdges: [
-          NativeTaskDependencyEdgeSnapshot(
-            taskID: MaxID.task1, dependsOnTaskID: MaxID.task2,
-            version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts)
-        ],
-        checklistItems: [
-          NativeTaskChecklistItemSnapshot(
-            id: MaxID.checklist1, taskID: MaxID.task1, position: 0,
-            text: "Step one", completedAt: MaxID.ts,
-            version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts,
-            updatedAt: MaxID.ts)
-        ],
-        reminders: [
-          NativeTaskReminderSnapshot(
-            id: MaxID.reminder1, taskID: MaxID.task1, reminderAt: MaxID.ts,
-            dismissedAt: MaxID.ts, cancelledAt: MaxID.ts,
-            version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts,
-            originalLocalTime: "09:00", originalTimeZone: "America/Los_Angeles")
-        ],
-        tombstones: [
-          NativeTaskTombstoneSnapshot(
-            entityType: .task, entityID: MaxID.tombstoned1,
-            version: try maximalHlc(MaxID.hlc), deletedAt: MaxID.ts)
-        ],
-        payloadShadows: [
-          NativeTaskPayloadShadowSnapshot(
-            entityType: .task, entityID: MaxID.task1,
-            baseVersion: try maximalHlc(MaxID.hlc2), payloadSchemaVersion: 3,
-            rawPayloadJSON: #"{"future_field":true}"#,
-            sourceDeviceID: "0000000000000000", updatedAt: MaxID.ts)
-        ])
+      tasks: [
+        NativeTaskSnapshot(
+          id: MaxID.task1, title: "Maximal task", body: "Body text",
+          rawInput: "raw capture", aiNotes: "assistant scratch", status: "completed",
+          listID: MaxID.list1, priority: 1, dueDate: "2026-07-17",
+          estimatedMinutes: 45,
+          recurrence:
+            #"{"BYDAY":["MO","WE"],"BYMONTH":[1,6],"BYMONTHDAY":[1,15],"BYSETPOS":[-1,1],"FREQ":"YEARLY","INTERVAL":2,"UNTIL":"2027-01-01","WKST":"MO"}"#,
+          spawnedFrom: nil,
+          spawnedFromVersion: nil,
+          recurrenceGroupID: MaxID.series1,
+          recurrenceInstanceKey: "\(MaxID.series1):2026-07-17",
+          canonicalOccurrenceDate: "2026-07-17",
+          contentVersion: try maximalHlc(MaxID.hlc),
+          scheduleVersion: try maximalHlc(MaxID.hlc),
+          lifecycleVersion: try maximalHlc(MaxID.hlc),
+          archiveVersion: try maximalHlc(MaxID.hlc),
+          recurrenceRolloverState: "authorized",
+          recurrenceSuccessorID: MaxID.task2,
+          version: try maximalHlc(MaxID.hlc2), createdAt: MaxID.ts,
+          updatedAt: MaxID.ts, completedAt: MaxID.ts, lastDeferredAt: MaxID.ts,
+          lastDeferReason: "low_energy", plannedDate: "2026-07-17",
+          plannedStartMinutes: 540, plannedEndMinutes: 600,
+          availableFrom: "2026-07-17", deferCount: 3, archivedAt: MaxID.ts),
+        NativeTaskSnapshot(
+          id: MaxID.task2, title: "Completion-anchored successor", body: nil,
+          rawInput: nil, aiNotes: nil, status: "open", listID: MaxID.list1,
+          priority: 3, dueDate: "2026-07-20", estimatedMinutes: nil,
+          recurrence: #"{"ANCHOR":"completion","COUNT":10,"FREQ":"DAILY","INTERVAL":3}"#,
+          spawnedFrom: MaxID.task1, spawnedFromVersion: try maximalHlc(MaxID.hlc),
+          recurrenceGroupID: MaxID.series1,
+          recurrenceInstanceKey: "\(MaxID.series1):2026-07-20",
+          canonicalOccurrenceDate: "2026-07-20",
+          contentVersion: try maximalHlc(MaxID.hlc),
+          scheduleVersion: try maximalHlc(MaxID.hlc),
+          lifecycleVersion: try maximalHlc(MaxID.hlc),
+          archiveVersion: try maximalHlc(MaxID.hlc),
+          recurrenceRolloverState: "none", recurrenceSuccessorID: nil,
+          version: try maximalHlc(MaxID.hlc2), createdAt: MaxID.ts,
+          updatedAt: MaxID.ts, completedAt: nil, lastDeferredAt: nil,
+          lastDeferReason: nil, plannedDate: nil, availableFrom: nil,
+          deferCount: 0, archivedAt: nil),
+      ],
+      recurrenceExceptions: [
+        NativeTaskRecurrenceExceptionSnapshot(
+          taskID: MaxID.task1, exceptionDate: "2026-07-20")
+      ],
+      tagEdges: [
+        NativeTaskTagEdgeSnapshot(
+          taskID: MaxID.task1, tagID: MaxID.tag1,
+          version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts)
+      ],
+      dependencyEdges: [
+        NativeTaskDependencyEdgeSnapshot(
+          taskID: MaxID.task1, dependsOnTaskID: MaxID.task2,
+          version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts)
+      ],
+      checklistItems: [
+        NativeTaskChecklistItemSnapshot(
+          id: MaxID.checklist1, taskID: MaxID.task1, position: 0,
+          text: "Step one", completedAt: MaxID.ts,
+          version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts,
+          updatedAt: MaxID.ts)
+      ],
+      reminders: [
+        NativeTaskReminderSnapshot(
+          id: MaxID.reminder1, taskID: MaxID.task1, reminderAt: MaxID.ts,
+          dismissedAt: MaxID.ts, cancelledAt: MaxID.ts,
+          version: try maximalHlc(MaxID.hlc), createdAt: MaxID.ts,
+          originalLocalTime: "09:00", originalTimeZone: "America/Los_Angeles")
+      ],
+      tombstones: [
+        NativeTaskTombstoneSnapshot(
+          entityType: .task, entityID: MaxID.tombstoned1,
+          version: try maximalHlc(MaxID.hlc), deletedAt: MaxID.ts)
+      ],
+      payloadShadows: [
+        NativeTaskPayloadShadowSnapshot(
+          entityType: .task, entityID: MaxID.task1,
+          baseVersion: try maximalHlc(MaxID.hlc2), payloadSchemaVersion: 3,
+          rawPayloadJSON: #"{"future_field":true}"#,
+          sourceDeviceID: "0000000000000000", updatedAt: MaxID.ts)
+      ])
 
     return LorvexDataExportPayload(
       manifest: ExportPayloadManifest(

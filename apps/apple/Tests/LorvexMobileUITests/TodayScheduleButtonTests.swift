@@ -4,8 +4,10 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testAfternoonWorkPrecedesMorningRoutine() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
-      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let task = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 15), app.debugDescription)
@@ -16,12 +18,16 @@ final class TodayScheduleButtonTests: XCTestCase {
   }
 
   @MainActor func testTodayOpensPendingSuggestions() throws {
-    try XCTSkipUnless(ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated suggestions fixture")
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
-      "-lorvexPreviewSuggestions", "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
+      "-lorvexPreviewSuggestions", "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale",
+      "en_US",
+    ]
     app.launch()
     let suggestions = app.buttons["suggestions.open"].firstMatch
     XCTAssertTrue(suggestions.waitForExistence(timeout: 20))
@@ -33,11 +39,15 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testMorningRoutineStaysInReachForUndo() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "07:45",
-      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "07:45",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
-    let check = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'today.routine.check.' AND label CONTAINS 'Meditate'")).firstMatch
+    let check = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'today.routine.check.' AND label CONTAINS 'Meditate'")
+    ).firstMatch
     XCTAssertTrue(check.waitForExistence(timeout: 10), app.debugDescription)
     let task = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 5), app.debugDescription)
@@ -45,11 +55,13 @@ final class TodayScheduleButtonTests: XCTestCase {
     let original = check.frame.minY
     let done = NSPredicate(format: "value != nil AND value != ''")
     check.tap()
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: done, object: check)], timeout: 6), .completed)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: done, object: check)], timeout: 6), .completed)
     XCTAssertTrue(check.isHittable)
     XCTAssertEqual(check.frame.minY, original, accuracy: 1)
     check.tap()
-    let undone = XCTNSPredicateExpectation(predicate: NSCompoundPredicate(notPredicateWithSubpredicate: done), object: check)
+    let undone = XCTNSPredicateExpectation(
+      predicate: NSCompoundPredicate(notPredicateWithSubpredicate: done), object: check)
     XCTAssertEqual(XCTWaiter.wait(for: [undone], timeout: 6), .completed)
   }
 
@@ -64,8 +76,10 @@ final class TodayScheduleButtonTests: XCTestCase {
     let earlier = app.buttons["today.schedule.earlier.toggle"]
     XCTAssertTrue(earlier.waitForExistence(timeout: 8))
     earlier.tap()
-    let task = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")).firstMatch
+    let task = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")
+    ).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 6), app.debugDescription)
     captureSchedule("Expanded")
     task.coordinate(withNormalizedOffset: CGVector(dx: 0.56, dy: 0.5)).tap()
@@ -101,11 +115,15 @@ final class TodayScheduleButtonTests: XCTestCase {
     let returned = app.navigationBars["Schedule"].waitForExistence(timeout: 6)
     captureSchedule("Return")
     XCTAssertTrue(returned)
-    let standup = app.buttons.matching(NSPredicate(
-      format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Team standup")).firstMatch
+    let standup = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Team standup")
+    ).firstMatch
     XCTAssertTrue(standup.isHittable)
-    let task = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")).firstMatch
+    let task = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")
+    ).firstMatch
     XCTAssertTrue(task.isHittable)
     XCTAssertTrue(app.buttons["today.schedule.done"].isHittable)
   }
@@ -116,8 +134,10 @@ final class TodayScheduleButtonTests: XCTestCase {
     let earlier = app.buttons["today.schedule.earlier.toggle"]
     XCTAssertTrue(earlier.waitForExistence(timeout: 8))
     earlier.tap()
-    let event = app.buttons.matching(NSPredicate(
-      format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Team standup")).firstMatch
+    let event = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Team standup")
+    ).firstMatch
     XCTAssertTrue(event.waitForExistence(timeout: 5))
     event.tap()
     let close = app.buttons["mobileEditCalendarEvent.cancel"]
@@ -131,16 +151,20 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testKeepScheduledTimesSwitchComparesBothDrafts() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "08:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let keep = app.switches["today.suggestion.keepTimes"].firstMatch
     XCTAssertTrue(keep.waitForExistence(timeout: 15), app.debugDescription)
     let rows = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
     let planning = rows.matching(NSPredicate(format: "label CONTAINS %@", "Review the Q3")).firstMatch
-    let moved = rows.matching(NSPredicate(
-      format: "label CONTAINS %@ AND label CONTAINS %@", "Review the Q3", "Suggested Times")).firstMatch
+    let moved = rows.matching(
+      NSPredicate(
+        format: "label CONTAINS %@ AND label CONTAINS %@", "Review the Q3", "Suggested Times")
+    ).firstMatch
     XCTAssertTrue(planning.label.contains("Current Schedule"), planning.label)
     XCTAssertTrue(planning.label.contains("9:45"), planning.label)
     func capture(_ name: String) {
@@ -162,9 +186,11 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testCompareSurvivesTaskInspection() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "08:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let keep = app.switches["today.suggestion.keepTimes"].firstMatch
     XCTAssertTrue(keep.waitForExistence(timeout: 15))
@@ -176,8 +202,10 @@ final class TodayScheduleButtonTests: XCTestCase {
     let draft = moved.label
     let compare = app.buttons["today.suggestion.compare"]
     compare.tap()
-    let task = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")).firstMatch
+    let task = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", "Review the Q3")
+    ).firstMatch
     XCTAssertTrue(task.waitForExistence(timeout: 6))
     if !task.isHittable { compare.swipeUp() }
     XCTAssertTrue(task.isHittable)
@@ -196,9 +224,11 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testSuggestedScheduleDistinguishesSavedHandoffFromReply() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "10:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let proposed = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
     let reservation = proposed.matching(NSPredicate(format: "label CONTAINS %@", "Refactor the sync layer")).firstMatch
@@ -211,8 +241,10 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(reservation.label.contains("Current Schedule"), reservation.label)
     let compare = app.buttons["today.suggestion.compare"]
     XCTAssertTrue(compare.waitForExistence(timeout: 4))
-    let event = app.buttons.matching(NSPredicate(
-      format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Design review")).firstMatch
+    let event = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", "Design review")
+    ).firstMatch
     XCTAssertFalse(event.exists)
     compare.tap()
     XCTAssertTrue(event.waitForExistence(timeout: 5))
@@ -250,9 +282,11 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor private func exercisePlanTomorrow(besideTasks: Bool = false) {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "21:50", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     func capture(_ name: String) {
       let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -313,10 +347,12 @@ final class TodayScheduleButtonTests: XCTestCase {
     let app = XCUIApplication()
     // A late clock leaves room for one task even when a previous test
     // already populated the sample workspace and seeding is a no-op.
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
       "-lorvexPreviewNow", "21:50", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let remainder = app.buttons["today.suggestion.remainder"]
     XCTAssertTrue(remainder.waitForExistence(timeout: 15), app.debugDescription)
@@ -378,9 +414,11 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor private func openScheduleFromSeed() -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "11:20", "-lorvexOpenURL", "lorvex://tab/today",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let schedule = app.buttons["today.schedule.open"]
     XCTAssertTrue(schedule.waitForExistence(timeout: 12))
@@ -392,8 +430,10 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testCompletedTimedTaskRemainsReachableFromToday() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexPreviewNow", "11:20",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexPreviewNow", "11:20",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let title = "Proofread the outline " + UUID().uuidString.prefix(5)
     app.buttons["Capture"].firstMatch.tap()
@@ -409,8 +449,10 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(schedule.waitForExistence(timeout: 10), app.debugDescription)
     schedule.tap()
     XCTAssertTrue(app.navigationBars["Schedule"].waitForExistence(timeout: 6))
-    let row = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", title)).firstMatch
+    let row = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", title)
+    ).firstMatch
     let earlier = app.buttons["today.schedule.earlier.toggle"]
     if earlier.exists && !row.exists { earlier.tap() }
     XCTAssertTrue(row.waitForExistence(timeout: 8), app.debugDescription)
@@ -420,15 +462,21 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testHandoffUsesTheTaskDetailInsteadOfStartingForTheAssistant() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
-      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
-    let waiting = app.buttons.matching(NSPredicate(
-      format: "label CONTAINS %@ AND label CONTAINS %@", "Refactor the sync layer", "With assistant")).firstMatch
+    let waiting = app.buttons.matching(
+      NSPredicate(
+        format: "label CONTAINS %@ AND label CONTAINS %@", "Refactor the sync layer", "With assistant")
+    ).firstMatch
     XCTAssertTrue(waiting.waitForExistence(timeout: 20), app.debugDescription)
     // Other work may already be started. Only this task must be absent.
-    let work = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'today.work.action.' AND value == %@", "Refactor the sync layer")).firstMatch
+    let work = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'today.work.action.' AND value == %@", "Refactor the sync layer")
+    ).firstMatch
     XCTAssertFalse(work.exists, app.debugDescription)
     let snapshot = XCTAttachment(screenshot: app.screenshot())
     snapshot.name = "With assistant"
@@ -454,8 +502,10 @@ final class TodayScheduleButtonTests: XCTestCase {
   }
 
   @MainActor private func restoreSeededHandoff(_ app: XCUIApplication) {
-    let row = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH %@", "Refactor the sync layer")).firstMatch
+    let row = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH %@", "Refactor the sync layer")
+    ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 8))
     row.tap()
     let hand = app.buttons["task.detail.handToAssistant"]
@@ -471,10 +521,12 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testHandoffAtAccessibilitySizeKeepsBothChoicesReachable() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexOpenURL", "lorvex://findtask/Reply%20to%20the%20investor%20update%20email",
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let hand = app.buttons["task.detail.handToAssistant"]
     XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 25), app.debugDescription)
@@ -502,9 +554,11 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testCancelThenHandOffWithInstructionsAndTakeBack() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexOpenURL", "lorvex://findtask/Review%20the%20Q3%20planning%20doc",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let hand = app.buttons["task.detail.handToAssistant"]
     XCTAssertTrue(hand.waitForExistence(timeout: 20), app.debugDescription)
@@ -550,8 +604,10 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testUpcomingPersonalBlockOpensWithoutStartingAndYieldsToMeetingWhenDone() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
-      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let action = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.work.action.'")).firstMatch
     XCTAssertTrue(action.waitForExistence(timeout: 20), app.debugDescription)
@@ -593,8 +649,10 @@ final class TodayScheduleButtonTests: XCTestCase {
     continueAfterFailure = false
     let app = XCUIApplication()
     // The planning review belongs to the person. The later block is delegated.
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
-      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let appointment = app.buttons["today.appointment"]
     XCTAssertTrue(appointment.waitForExistence(timeout: 20), app.debugDescription)
@@ -628,8 +686,11 @@ final class TodayScheduleButtonTests: XCTestCase {
   @MainActor private func checkSchedule(arguments: [String] = []) {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData",
-      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
+    app.launchArguments =
+      [
+        "-setupCompleted", "YES", "-lorvexSeedSampleData",
+        "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      ] + arguments
     app.launch()
     let schedule = app.buttons["today.schedule.open"]
     XCTAssertTrue(schedule.waitForExistence(timeout: 12))

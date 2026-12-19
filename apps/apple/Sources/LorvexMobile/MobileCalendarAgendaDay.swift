@@ -97,7 +97,8 @@ struct MobileCalendarAgendaDay: Identifiable, Equatable {
   ) -> [MobileCalendarAgendaDay] {
     dates.map { date in
       let key = keyFor(date)
-      let dayTasks = tasks
+      let dayTasks =
+        tasks
         .filter { task in
           task.status != .cancelled && CalendarGridModel.scheduledTaskDayKey(task) == key
         }

@@ -125,9 +125,11 @@ extension AppStore {
     let hold = todayStorage.completionHold
     let page = calmToday(nowMinutes: nowMinutes, events: events, now: now, hold: hold)
     let hasCalendar = calendarTimeline.map { !$0.truncated && $0.from <= day && day <= $0.to } ?? false
-    let cue = hasCalendar ? TodayWorkCue.resolve(
-      page: page, blocked: today.blockedTaskIDs,
-      events: events, day: day, nowMinutes: nowMinutes, now: now) : nil
+    let cue =
+      hasCalendar
+      ? TodayWorkCue.resolve(
+        page: page, blocked: today.blockedTaskIDs,
+        events: events, day: day, nowMinutes: nowMinutes, now: now) : nil
     let tasks = todayTasksOnTheClock(hold: hold)
     return TodayColumnContent(
       nowMinutes: nowMinutes,
@@ -182,7 +184,8 @@ extension AppStore {
   /// open the task or event that took its place.
   func openUpcomingWork(_ cue: TodayWorkCue, at now: Date = Date()) {
     guard let target = cue.upcoming?.destination, let live = todayColumnContent(at: now).workCue,
-      live.taskID == cue.taskID, live.upcoming?.destination == target else { return }
+      live.taskID == cue.taskID, live.upcoming?.destination == target
+    else { return }
     switch target {
     case .event(let id):
       if let event = todayScheduleEvents.first(where: { $0.id == id && $0.occurrenceState != .cancelled }) {

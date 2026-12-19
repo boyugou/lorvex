@@ -113,7 +113,9 @@ struct MobileCalendarMonthView: View {
         switchMode: { switchMode(to: $0) },
         createEvent: { createEvent(on: selectedDay) })
     }
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: { width in
       calendarWidth = width
     }
     .task(id: monthOffset) { await loadWindow() }
@@ -150,9 +152,10 @@ struct MobileCalendarMonthView: View {
   private func monthColumn(events: [CalendarTimelineEvent], fillsHeight: Bool) -> some View {
     let minimumWeeks = fillsHeight ? Self.fillGridWeeks : 0
     let visibleMonth = monthStart(forOffset: monthOffset)
-    let visibleWeeks = CalendarMonthGridModel.gridRange(
-      forMonthContaining: visibleMonth, calendar: calendar, minimumWeeks: minimumWeeks
-    ).dayCount / 7
+    let visibleWeeks =
+      CalendarMonthGridModel.gridRange(
+        forMonthContaining: visibleMonth, calendar: calendar, minimumWeeks: minimumWeeks
+      ).dayCount / 7
     let source = MobileCalendarMonthPageSource(
       events: events, tasks: store.calendarScheduledTasks, currentMonthStart: currentMonthStart,
       weeks: minimumWeeks, todayKey: store.logicalTodayString, calendar: calendar)
@@ -160,9 +163,12 @@ struct MobileCalendarMonthView: View {
     let currentMonthIndex = Self.monthIndex(of: currentMonthStart, calendar: calendar)
     let chosenMonthIndex = Self.monthIndex(of: selectedDay, calendar: calendar)
     let selectedKey = selectedKey
-    let disclosure: Binding<Bool>? = fillsHeight ? nil : Binding(
-      get: { fullMonthChoice ?? !typeSize.isAccessibilitySize },
-      set: { fullMonthChoice = $0 })
+    let disclosure: Binding<Bool>? =
+      fillsHeight
+      ? nil
+      : Binding(
+        get: { fullMonthChoice ?? !typeSize.isAccessibilitySize },
+        set: { fullMonthChoice = $0 })
     return VStack(spacing: 0) {
       MobileCalendarHeaderRow(
         title: LorvexDateFormatters.string(
@@ -207,13 +213,15 @@ struct MobileCalendarMonthView: View {
     return HStack(spacing: 0) {
       ForEach(0..<7, id: \.self) { index in
         let day = calendar.date(byAdding: .day, value: index, to: weekStart) ?? weekStart
-        Text(LorvexDateFormatters.string(
-          day, template: typeSize.isAccessibilitySize ? "EEEEE" : "EEE", timeZone: calendar.timeZone))
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(Color.primary.opacity(0.68))
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
-          .frame(maxWidth: .infinity)
+        Text(
+          LorvexDateFormatters.string(
+            day, template: typeSize.isAccessibilitySize ? "EEEEE" : "EEE", timeZone: calendar.timeZone)
+        )
+        .font(LorvexDesign.Typography.tertiaryText)
+        .foregroundStyle(Color.primary.opacity(0.68))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity)
       }
     }
     .padding(.top, LorvexDesign.Spacing.s)

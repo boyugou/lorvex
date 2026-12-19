@@ -1,0 +1,7 @@
+# Production code only. Tests deliberately use throwing fixtures.
+only_rules:
+  - force_cast
+  - force_try
+  - duplicate_conditions
+  - duplicated_key_in_dictionary_literal
+  - discarded_notification_center_observer

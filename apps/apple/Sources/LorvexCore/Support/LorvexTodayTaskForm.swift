@@ -50,23 +50,29 @@
               skipButton(welcome)
             }
           }
-          Text(String(localized: "setup.first_task.question", defaultValue: "What would you like to do today?", bundle: CoreL10n.bundle), serifVoice: .pageSentence)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
+          Text(
+            String(
+              localized: "setup.first_task.question", defaultValue: "What would you like to do today?",
+              bundle: CoreL10n.bundle), serifVoice: .pageSentence
+          )
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
         }
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-          TextField(String(localized: "capture.title.a11y", defaultValue: "Task title", bundle: CoreL10n.bundle), text: $title)
-            #if os(macOS)
-              .focused($titleFocused)
-              .task { if welcome != nil { titleFocused = true } }
-            #endif
-            .textFieldStyle(.plain)
-            .font(LorvexDesign.Typography.primaryText)
-            .padding(LorvexDesign.Spacing.m)
-            .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
-            .submitLabel(.done)
-            .onSubmit(save)
-            .accessibilityIdentifier("today.firstTask.title")
+          TextField(
+            String(localized: "capture.title.a11y", defaultValue: "Task title", bundle: CoreL10n.bundle), text: $title
+          )
+          #if os(macOS)
+            .focused($titleFocused)
+            .task { if welcome != nil { titleFocused = true } }
+          #endif
+          .textFieldStyle(.plain)
+          .font(LorvexDesign.Typography.primaryText)
+          .padding(LorvexDesign.Spacing.m)
+          .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
+          .submitLabel(.done)
+          .onSubmit(save)
+          .accessibilityIdentifier("today.firstTask.title")
           if let errorMessage {
             Text(errorMessage)
               .font(LorvexDesign.Typography.secondaryText)
@@ -74,8 +80,11 @@
               .accessibilityIdentifier("today.firstTask.error")
           }
           Button(action: save) {
-            Label(String(localized: "setup.first_task.add", defaultValue: "Add to Today", bundle: CoreL10n.bundle), systemImage: "plus")
-              .frame(maxWidth: .infinity)
+            Label(
+              String(localized: "setup.first_task.add", defaultValue: "Add to Today", bundle: CoreL10n.bundle),
+              systemImage: "plus"
+            )
+            .frame(maxWidth: .infinity)
           }
           .controlSize(.large)
           .buttonStyle(.borderedProminent)
@@ -105,9 +114,11 @@
         welcomeButton(assistant.title, icon: "sparkles", action: assistant.open)
           .accessibilityIdentifier("setup.firstTask.assistant")
       }
-      welcomeButton(String(localized: "setup.sync.title", defaultValue: "Sync with iCloud", bundle: CoreL10n.bundle),
-        icon: "icloud", action: welcome.sync)
-        .accessibilityIdentifier("setup.firstTask.sync")
+      welcomeButton(
+        String(localized: "setup.sync.title", defaultValue: "Sync with iCloud", bundle: CoreL10n.bundle),
+        icon: "icloud", action: welcome.sync
+      )
+      .accessibilityIdentifier("setup.firstTask.sync")
     }
 
     private func welcomeButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {

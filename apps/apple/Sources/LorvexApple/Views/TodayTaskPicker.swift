@@ -31,7 +31,8 @@ struct TodayTaskChoices {
   }
 
   static func summary(_ selected: [LorvexTask]) -> String {
-    let count = String(localized: "today.selection.count", defaultValue: "\(selected.count) selected",
+    let count = String(
+      localized: "today.selection.count", defaultValue: "\(selected.count) selected",
       table: "Localizable", bundle: LorvexL10n.bundle)
     let estimates = selected.compactMap(\.estimatedMinutes)
     guard !selected.isEmpty, estimates.count == selected.count else { return count }
@@ -91,18 +92,23 @@ struct TodayTaskPicker: View {
       Spacer(minLength: 0)
       HStack(spacing: LorvexDesign.Spacing.xs) {
         Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-        TextField(String(localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks",
-          table: "Localizable", bundle: LorvexL10n.bundle), text: $choices.search)
-          .textFieldStyle(.plain)
-          .focused($searching)
-          .accessibilityIdentifier("today.plan.search")
+        TextField(
+          String(
+            localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks",
+            table: "Localizable", bundle: LorvexL10n.bundle), text: $choices.search
+        )
+        .textFieldStyle(.plain)
+        .focused($searching)
+        .accessibilityIdentifier("today.plan.search")
         if !choices.search.isEmpty {
           Button {
             choices.search = ""
             searching = true
           } label: {
-            Label(String(localized: "common.clear_search", defaultValue: "Clear Search",
-              table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "xmark.circle.fill")
+            Label(
+              String(
+                localized: "common.clear_search", defaultValue: "Clear Search",
+                table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "xmark.circle.fill")
           }
           .labelStyle(.iconOnly)
           .buttonStyle(.borderless)
@@ -118,15 +124,21 @@ struct TodayTaskPicker: View {
 
   @ViewBuilder private var results: some View {
     if failed {
-      Button(String(localized: "common.try_again", defaultValue: "Try Again",
-        table: "Localizable", bundle: LorvexL10n.bundle)) { attempt += 1 }
+      Button(
+        String(
+          localized: "common.try_again", defaultValue: "Try Again",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      ) { attempt += 1 }
     } else if choices.tasks.isEmpty {
       if loading {
         ProgressView().controlSize(.small)
       } else {
-        Text(String(localized: "tasks.empty.no_matching_title", defaultValue: "No Matching Tasks",
-          table: "Localizable", bundle: LorvexL10n.bundle))
-          .foregroundStyle(.secondary)
+        Text(
+          String(
+            localized: "tasks.empty.no_matching_title", defaultValue: "No Matching Tasks",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .foregroundStyle(.secondary)
       }
     } else {
       let lists = store.taskListNamesByID
@@ -147,19 +159,25 @@ struct TodayTaskPicker: View {
   private func row(_ task: LorvexTask, list: String?) -> some View {
     let checked = choices.selectedIDs.contains(task.id)
     let deadline = task.dueDate.map {
-      LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: store.logicalTodayDateString, position: .inline))
+      LorvexTaskRowPlan.dueLabel(
+        LorvexDayPhrase.phrase(for: $0, logicalDay: store.logicalTodayDateString, position: .inline))
     }
     let handoff = LorvexTaskDelegationMarker(task: task).map(TaskDisplayText.delegation)
     let detail = [list, deadline, blocked.contains(task.id) ? TaskDisplayText.blocked : nil, handoff]
       .compactMap { $0 }.joined(separator: " · ")
-    return Toggle(isOn: Binding(get: { choices.selectedIDs.contains(task.id) }, set: { selected in
-      if selected { choices.selectedIDs.insert(task.id) } else { choices.selectedIDs.remove(task.id) }
-    })) {
+    return Toggle(
+      isOn: Binding(
+        get: { choices.selectedIDs.contains(task.id) },
+        set: { selected in
+          if selected { choices.selectedIDs.insert(task.id) } else { choices.selectedIDs.remove(task.id) }
+        })
+    ) {
       HStack {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           Text(userContent: task.title).font(LorvexDesign.Typography.primaryText).lineLimit(2)
           if !detail.isEmpty {
-            Text(userContent: detail).font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary).lineLimit(1)
+            Text(userContent: detail).font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary).lineLimit(
+              1)
           }
         }
         Spacer(minLength: 0)
@@ -173,7 +191,9 @@ struct TodayTaskPicker: View {
     .toggleStyle(.checkbox)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .frame(minHeight: 46)
-    .background(LorvexDesign.Palette.accent.opacity(checked ? 0.09 : 0), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+    .background(
+      LorvexDesign.Palette.accent.opacity(checked ? 0.09 : 0), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+    )
     .accessibilityIdentifier("today.plan.row.\(task.id)")
   }
 
@@ -187,12 +207,18 @@ struct TodayTaskPicker: View {
           .monospacedDigit()
       }
       Spacer(minLength: 0)
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-        bundle: LorvexL10n.bundle), action: close)
-        .buttonStyle(.plain)
-        .keyboardShortcut(.cancelAction)
-      Button(String(localized: "today.plan_for_today", defaultValue: "Plan for Today",
-        table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Button(
+        String(
+          localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
+          bundle: LorvexL10n.bundle), action: close
+      )
+      .buttonStyle(.plain)
+      .keyboardShortcut(.cancelAction)
+      Button(
+        String(
+          localized: "today.plan_for_today", defaultValue: "Plan for Today",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      ) {
         guard !saving else { return }
         saving = true
         Task {
@@ -216,8 +242,9 @@ struct TodayTaskPicker: View {
       var offset = 0
       var more = false
       repeat {
-        let page = try await store.core.listTasks(query: .todayAdditions(
-          text: key.text, offset: offset, limit: key.limit - rows.count))
+        let page = try await store.core.listTasks(
+          query: .todayAdditions(
+            text: key.text, offset: offset, limit: key.limit - rows.count))
         guard !Task.isCancelled, key == read else { return }
         rows += page.tasks.filter { seen.insert($0.id).inserted }
         more = page.nextOffset != nil

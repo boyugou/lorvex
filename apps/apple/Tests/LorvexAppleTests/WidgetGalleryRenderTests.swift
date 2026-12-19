@@ -171,7 +171,8 @@
     /// SwiftUI commit, and draws the hosting view into a 2x bitmap.
     private func draw(appearance: NSAppearance.Name) async throws -> Data {
       let hosting = NSHostingView(
-        rootView: content
+        rootView:
+          content
           .padding(24)
           .background(Color(nsColor: .underPageBackgroundColor))
           .fixedSize())

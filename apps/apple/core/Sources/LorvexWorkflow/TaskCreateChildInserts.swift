@@ -40,7 +40,8 @@ public enum TaskCreateChildInserts {
     for timestamp in timestamps {
       let reminderId = EntityID.newEntityIDString()
       let version = hlc.nextVersionString()
-      let (originalLocalTime, originalTz) = try ReminderAnchor
+      let (originalLocalTime, originalTz) =
+        try ReminderAnchor
         .resolveTaskReminderLocalAnchor(db, reminderAtRfc3339: timestamp)
       try db.execute(
         sql:

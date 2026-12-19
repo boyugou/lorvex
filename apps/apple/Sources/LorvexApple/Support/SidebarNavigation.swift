@@ -12,13 +12,27 @@ extension SidebarSelection {
 
   var macOSLocalizedTitle: LocalizedStringResource {
     switch self {
-    case .today: LocalizedStringResource("sidebar.item.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .tasks: LocalizedStringResource("sidebar.item.tasks", defaultValue: "All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .lists: LocalizedStringResource("sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .calendar: LocalizedStringResource("sidebar.item.calendar", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .habits: LocalizedStringResource("sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .reviews: LocalizedStringResource("sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .memory: LocalizedStringResource("sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .today:
+      LocalizedStringResource(
+        "sidebar.item.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .tasks:
+      LocalizedStringResource(
+        "sidebar.item.tasks", defaultValue: "All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .lists:
+      LocalizedStringResource(
+        "sidebar.item.lists", defaultValue: "Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .calendar:
+      LocalizedStringResource(
+        "sidebar.item.calendar", defaultValue: "Calendar", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .habits:
+      LocalizedStringResource(
+        "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .reviews:
+      LocalizedStringResource(
+        "sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle)
+    case .memory:
+      LocalizedStringResource(
+        "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 

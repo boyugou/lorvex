@@ -63,7 +63,8 @@ extension CalendarWeekGridView {
       minimumLength: Self.minimumBlockMinutes)
 
     let blockWidth = max(laneWidth - CalendarEventBlockMetrics.laneGap, 8)
-    let compactTitleWidth = blockWidth - CalendarEventBlockMetrics.horizontalPadding - CalendarEventBlockMetrics.compactTrailingPadding
+    let compactTitleWidth =
+      blockWidth - CalendarEventBlockMetrics.horizontalPadding - CalendarEventBlockMetrics.compactTrailingPadding
     return Group {
       if isCompact {
         LorvexCalendarCompactBlockTitle(block.event.title, width: compactTitleWidth)
@@ -181,7 +182,8 @@ extension CalendarWeekGridView {
     .accessibilityAction { selectEvent(block.event) }
     .accessibilitySortPriority(
       Self.accessibilitySortPriority(
-        dayIndex: dayIndex, totalDays: totalDays, startMinutes: block.startMin))
+        dayIndex: dayIndex, totalDays: totalDays, startMinutes: block.startMin)
+    )
     .contextMenu {
       CalendarEventContextMenu(
         event: block.event, select: selectEvent, edit: editEvent,
@@ -199,11 +201,13 @@ extension CalendarWeekGridView {
     .padding(LorvexDesign.Spacing.xxs)
     .background(.background.opacity(0.82), in: Circle())
     .help(
-      block.event.crossesClockChange ? calendarEventAccessibilityLabel(block.event) : String(
-        localized: "calendar.weekgrid.edit_hint.help",
-        defaultValue: "Open the event sheet to edit recurring or multi-day details",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle)
+      block.event.crossesClockChange
+        ? calendarEventAccessibilityLabel(block.event)
+        : String(
+          localized: "calendar.weekgrid.edit_hint.help",
+          defaultValue: "Open the event sheet to edit recurring or multi-day details",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle)
     )
     .accessibilityLabel(
       String(
@@ -213,12 +217,14 @@ extension CalendarWeekGridView {
         bundle: LorvexL10n.bundle)
     )
     .accessibilityHint(
-      block.event.crossesClockChange ? calendarEventAccessibilityLabel(block.event) : String(
-        localized: "calendar.weekgrid.edit_hint.a11y_hint",
-        defaultValue:
-          "Recurring and multi-day events cannot be dragged or resized in the calendar grid.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle)
+      block.event.crossesClockChange
+        ? calendarEventAccessibilityLabel(block.event)
+        : String(
+          localized: "calendar.weekgrid.edit_hint.a11y_hint",
+          defaultValue:
+            "Recurring and multi-day events cannot be dragged or resized in the calendar grid.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle)
     )
     .accessibilityIdentifier("calendar.weekgrid.editSheetHint")
   }

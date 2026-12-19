@@ -479,7 +479,8 @@ final class SyncFieldRoundTripProbeTests: XCTestCase {
           "recurrence_rollover_state": .text("ended"),
           "recurrence_successor_id": .null,
           "recurrence_release_versions": .text(
-            #"[{"authorized_through":"1743273000000_0001_3333333333333333","successor_id":"d5c50113-e7fd-8438-bf6f-0d453a38f81a"}]"#),
+            #"[{"authorized_through":"1743273000000_0001_3333333333333333","successor_id":"d5c50113-e7fd-8438-bf6f-0d453a38f81a"}]"#
+          ),
           "version": .text(taskVersion),
           // `available_from` is a civil date validated on apply, but its name
           // does not match the `_date` heuristic, so seed a valid date directly.
@@ -524,10 +525,14 @@ final class SyncFieldRoundTripProbeTests: XCTestCase {
         // under the cadence that preserves it; seed the other to its normalized
         // value so the (correct) canonicalization is not flagged as a gap.
         variants: [
-          ["frequency_type": .text("times_per_week"), "per_period_target": .int(5),
-           "day_of_month": .null],
-          ["frequency_type": .text("monthly"), "day_of_month": .int(15),
-           "per_period_target": .int(1)],
+          [
+            "frequency_type": .text("times_per_week"), "per_period_target": .int(5),
+            "day_of_month": .null,
+          ],
+          [
+            "frequency_type": .text("monthly"), "day_of_month": .int(15),
+            "per_period_target": .int(1),
+          ],
         ]))
   }
 

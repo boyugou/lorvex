@@ -68,7 +68,8 @@ final class PostLocalWriteDrainReemitTests: XCTestCase {
         version: hlc.generate().description, deviceId: "local-device"))
     guard reconcilePending else { return }
     let summary = try PendingInboxDrain.drainPendingInbox(
-      db, registry: EntityApplierRegistry(
+      db,
+      registry: EntityApplierRegistry(
         appliers: EntityApplierRegistry.defaultEntityAppliers()))
     let mint: (Hlc?) -> String = { floor in
       if let floor { hlc.updateOnReceive(remote: floor, physicalMs: 0) }

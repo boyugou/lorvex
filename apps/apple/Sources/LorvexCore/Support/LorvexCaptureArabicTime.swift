@@ -46,7 +46,8 @@ extension LorvexCaptureVocabulary {
       return ClockTime(minutes: (hour % 12 + (word == "م" ? 12 : 0)) * 60 + minute)
     }
     guard let kind = arabicPartOfDay(word) else { return nil }
-    return kind == .night ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: kind)
+    return kind == .night
+      ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: kind)
   }
 
   // MARK: - The part of the day beside a time
@@ -66,7 +67,8 @@ extension LorvexCaptureVocabulary {
   /// A part of the day that opens a weekday phrase and starts the text after a
   /// time ("مساء الخميس" after "الساعة 5"), in the form of text without vowel
   /// signs. Group 1 is the part of the day.
-  private static let arabicDayPartAfter = arabicForMatching(#"^\s+(صباح|ظهر|عصر|مساء|فجر)\s+ال(?:\#(arabicWeekdayNames))\#(arabicEnd)"#)
+  private static let arabicDayPartAfter = arabicForMatching(
+    #"^\s+(صباح|ظهر|عصر|مساء|فجر)\s+ال(?:\#(arabicWeekdayNames))\#(arabicEnd)"#)
 
   /// The part of the day a time written without one takes from the day phrase
   /// beside it: "غداً صباحاً" or "مساء الخميس" before the hour ("غداً صباحاً

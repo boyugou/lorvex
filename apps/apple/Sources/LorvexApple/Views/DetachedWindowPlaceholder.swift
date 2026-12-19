@@ -10,10 +10,10 @@ struct DetachedWindowPlaceholder: View {
   var message: String = String(
     localized:
       "detached_window.placeholder.message",
-      defaultValue: "Select an item from the main window — or it may have been deleted on another device.",
-      table: "Localizable",
-      bundle: LorvexL10n.bundle
-    )
+    defaultValue: "Select an item from the main window — or it may have been deleted on another device.",
+    table: "Localizable",
+    bundle: LorvexL10n.bundle
+  )
   @Environment(\.openWindow) private var openWindow
 
   var body: some View {
@@ -24,7 +24,9 @@ struct DetachedWindowPlaceholder: View {
       tint: .accentColor,
       chips: [
         LorvexEmptyStateChip(
-          title: String(localized: "detached_window.placeholder.chip", defaultValue: "Detached Window", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "detached_window.placeholder.chip", defaultValue: "Detached Window", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "macwindow",
           tint: .accentColor
         )
@@ -37,10 +39,10 @@ struct DetachedWindowPlaceholder: View {
           String(
             localized:
               "detached_window.open_main",
-              defaultValue: "Open Main Window",
-              table: "Localizable",
-              bundle: LorvexL10n.bundle
-            ),
+            defaultValue: "Open Main Window",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ),
           systemImage: LorvexWindowID.main.systemImage
         )
       }
@@ -62,7 +64,9 @@ struct DetachedWindowLoadingView: View {
         .font(LorvexDesign.Typography.sectionHeader)
       ProgressView()
         .controlSize(.small)
-        .accessibilityLabel(String(localized: "common.loading", defaultValue: "Loading", table: "Localizable", bundle: LorvexL10n.bundle))
+        .accessibilityLabel(
+          String(localized: "common.loading", defaultValue: "Loading", table: "Localizable", bundle: LorvexL10n.bundle)
+        )
         .accessibilityIdentifier("detachedWindow.loading")
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)

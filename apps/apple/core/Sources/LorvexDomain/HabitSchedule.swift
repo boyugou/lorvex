@@ -534,7 +534,8 @@ private func daysBetween(from: LorvexDate, to: LorvexDate) -> Int {
 
 private func addDays(_ d: LorvexDate, _ delta: Int) -> LorvexDate {
   let cal = gregorianCalendarUTC()
-  let date = cal.date(byAdding: .day, value: delta, to: dateFromLorvex(d))
+  let date =
+    cal.date(byAdding: .day, value: delta, to: dateFromLorvex(d))
     ?? dateFromLorvex(d)
   return lorvexFromDate(date)
 }

@@ -24,8 +24,9 @@ struct DataExportToolRequest {
       format = .json
     }
 
-    guard let values = try StrictArgumentArray.optionalStrings(
-      arguments["entities"], field: "entities")
+    guard
+      let values = try StrictArgumentArray.optionalStrings(
+        arguments["entities"], field: "entities")
     else {
       entities = []
       hasExplicitEntities = false

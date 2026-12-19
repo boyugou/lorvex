@@ -21,10 +21,15 @@ struct PrivacyPolicyView: View {
         }
         .padding(LorvexDesign.Spacing.l)
       }
-      .navigationTitle(String(localized: "privacy.title", defaultValue: "Privacy Policy", table: "Localizable", bundle: LorvexL10n.bundle))
+      .navigationTitle(
+        String(
+          localized: "privacy.title", defaultValue: "Privacy Policy", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
-          Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle)) {
+          Button(
+            String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle)
+          ) {
             dismiss()
           }
         }
@@ -39,7 +44,9 @@ struct PrivacyPolicyView: View {
     if let fullPolicyURL {
       Link(destination: fullPolicyURL) {
         Label(
-          String(localized: "privacy.view_full_policy", defaultValue: "View Full Privacy Policy", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "privacy.view_full_policy", defaultValue: "View Full Privacy Policy", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "arrow.up.forward.square"
         )
       }

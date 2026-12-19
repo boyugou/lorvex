@@ -163,7 +163,8 @@ public enum LorvexDataImporter {
     private static var newerVersionMessage: String {
       String(
         localized: "import.error.newer_version",
-        defaultValue: "This backup was made by a newer version of Lorvex. Update Lorvex on this device, then try again.",
+        defaultValue:
+          "This backup was made by a newer version of Lorvex. Update Lorvex on this device, then try again.",
         table: "Localizable", bundle: CoreL10n.bundle)
     }
 

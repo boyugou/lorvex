@@ -167,7 +167,9 @@ struct InspectorCloseAfterSlideTests {
       isRecurring: false)
   }
 
-  @Test("A second click on an event slides its inspector out, and the selection clears even once the event has left the loaded timeline")
+  @Test(
+    "A second click on an event slides its inspector out, and the selection clears even once the event has left the loaded timeline"
+  )
   func anEventClosesAfterTheSlide() async throws {
     let event = Self.event("e")
     let (store, layout) = try await openInspector(events: [event]) { store in
@@ -187,7 +189,8 @@ struct InspectorCloseAfterSlideTests {
     #expect(store.selectedCalendarEventID == nil)
   }
 
-  @Test("On a screen too narrow for three columns, the sidebar that comes back as the inspector slides out closes nothing")
+  @Test(
+    "On a screen too narrow for three columns, the sidebar that comes back as the inspector slides out closes nothing")
   func theSidebarComingBackKeepsTheSubjectOnANarrowScreen() async throws {
     let store = AppStore(core: try await makeSeededInMemoryCore())
     let layout = MainWindowLayout(wait: { _ in try? await Task.sleep(for: .seconds(3_600)) })
@@ -216,7 +219,8 @@ struct InspectorCloseAfterSlideTests {
     #expect(layout.inspectorSubjectClosing == .task("t"))
   }
 
-  @Test("On a screen too narrow for three columns, showing the sidebar slides the inspector out still showing its subject")
+  @Test(
+    "On a screen too narrow for three columns, showing the sidebar slides the inspector out still showing its subject")
   func showingTheSidebarOnANarrowScreenSlidesTheInspectorOut() async throws {
     let store = AppStore(core: try await makeSeededInMemoryCore())
     let layout = MainWindowLayout(wait: { _ in try? await Task.sleep(for: .seconds(3_600)) })
@@ -369,7 +373,8 @@ struct InspectorCloseAfterSlideTests {
     #expect(!presents(store, layout))
   }
 
-  @Test("A subject selected during the slide gives the close up, and closing it before the slide is over clears it at once")
+  @Test(
+    "A subject selected during the slide gives the close up, and closing it before the slide is over clears it at once")
   func aSubjectSelectedDuringTheSlideClosesAtOnce() async throws {
     let (store, layout) = try await openInspector { $0.selectedTaskID = "t" }
     store.closeInspector(on: .task("t"))

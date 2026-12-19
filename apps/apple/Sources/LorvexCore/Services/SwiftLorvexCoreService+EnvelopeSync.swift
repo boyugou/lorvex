@@ -47,7 +47,8 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
   public func pendingOutbound(afterOutboxId: Int64?) throws -> [PendingOutboundEnvelope] {
     try pendingOutboundPage(
       afterOutboxId: afterOutboxId,
-      now: SyncTimestampFormat.syncTimestampNow()).envelopes
+      now: SyncTimestampFormat.syncTimestampNow()
+    ).envelopes
   }
 
   public func pendingOutboundPage(

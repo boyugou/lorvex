@@ -14,7 +14,9 @@ struct HabitsWorkspaceView: View {
   }
 
   private var createTitle: String {
-    String(localized: "habits.workspace.create_a11y", defaultValue: "Create Habit", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "habits.workspace.create_a11y", defaultValue: "Create Habit", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 
   private func newHabit() { habitSheet = HabitDraft() }
@@ -69,13 +71,19 @@ struct HabitsWorkspaceView: View {
         if invitesFirstHabit {
           WorkspaceInvitation(
             minutes: store.nowMinutesInProductDay ?? 720,
-            context: String(localized: "habits.empty.no_habits_title", defaultValue: "No Habits", table: "Localizable", bundle: LorvexL10n.bundle),
-            line: String(localized: "habits.empty.no_habits_description", defaultValue: "What would you like to do regularly?", table: "Localizable", bundle: LorvexL10n.bundle),
+            context: String(
+              localized: "habits.empty.no_habits_title", defaultValue: "No Habits", table: "Localizable",
+              bundle: LorvexL10n.bundle),
+            line: String(
+              localized: "habits.empty.no_habits_description", defaultValue: "What would you like to do regularly?",
+              table: "Localizable", bundle: LorvexL10n.bundle),
             actionTitle: createTitle, symbol: "plus", identifier: "habits.create", action: newHabit)
         }
       }
     }
-    .navigationTitle(String(localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle))
+    .navigationTitle(
+      String(localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .toolbar {
       if #available(macOS 26, *) {
         ToolbarSpacer(.flexible)
@@ -84,7 +92,11 @@ struct HabitsWorkspaceView: View {
       if !invitesFirstHabit {
         ToolbarItem(placement: .primaryAction) {
           Button(action: newHabit) { Label(createTitle, systemImage: "plus") }
-            .help(String(localized: "habits.workspace.create_help", defaultValue: "Create Habit", table: "Localizable", bundle: LorvexL10n.bundle))
+            .help(
+              String(
+                localized: "habits.workspace.create_help", defaultValue: "Create Habit", table: "Localizable",
+                bundle: LorvexL10n.bundle)
+            )
             .accessibilityIdentifier("habits.create")
         }
       }

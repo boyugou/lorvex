@@ -86,12 +86,16 @@ func appStoreBadgeCountsTasksOutsideStaleTodaySnapshot() async throws {
 
   await store.updateBadge()
 
-  #expect(await recorder.lastCount() == BadgeCoordinator.badgeCount(
-    tasks: try await core.loadWidgetStatsSource().actionableTasks,
-    today: seedToday()))
-  #expect((await recorder.lastCount() ?? 0) > BadgeCoordinator.badgeCount(
-    tasks: store.today.tasks,
-    today: seedToday()))
+  #expect(
+    await recorder.lastCount()
+      == BadgeCoordinator.badgeCount(
+        tasks: try await core.loadWidgetStatsSource().actionableTasks,
+        today: seedToday()))
+  #expect(
+    (await recorder.lastCount() ?? 0)
+      > BadgeCoordinator.badgeCount(
+        tasks: store.today.tasks,
+        today: seedToday()))
 }
 
 // After an inbound CloudKit cycle applies remote changes, the reminder/badge

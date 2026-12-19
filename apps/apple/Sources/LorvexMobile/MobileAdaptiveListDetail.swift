@@ -94,7 +94,9 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
         }
       }
       .frame(width: proxy.size.width, height: proxy.size.height)
-      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width
+      } action: { width in
         guard width >= Self.tokenWidth else { return }
         measuredWidth = width
       }

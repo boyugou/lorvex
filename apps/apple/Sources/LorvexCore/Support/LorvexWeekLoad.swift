@@ -170,7 +170,8 @@ public struct LorvexWeekLoad: Equatable, Sendable {
     for task in ordered {
       let minutes = task.estimatedMinutes ?? 0
       let due = dueKey(task)
-      let target = days
+      let target =
+        days
         .filter { day in
           day.key != key && day.key >= todayKey && day.freeMinutes >= minutes
             && (due.map { day.key <= $0 } ?? true)

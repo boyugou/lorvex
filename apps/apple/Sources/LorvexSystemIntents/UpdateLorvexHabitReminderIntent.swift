@@ -3,20 +3,30 @@ import LorvexCore
 
 struct UpdateLorvexHabitReminderIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.habit.reminder.update.title", defaultValue: "Update Lorvex Habit Reminder", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.habit.reminder.update.description", defaultValue: "Change when a Lorvex habit reminder goes off, or turn it on or off.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.habit.reminder.update.title", defaultValue: "Update Lorvex Habit Reminder", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.habit.reminder.update.description",
+      defaultValue: "Change when a Lorvex habit reminder goes off, or turn it on or off.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.reminder", defaultValue: "Reminder", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.habit.parameter.reminder", defaultValue: "Reminder", table: "Localizable", bundle: SystemL10n.bundle))
   var reminder: LorvexHabitReminderEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.reminder_time", defaultValue: "Reminder Time", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.habit.parameter.reminder_time", defaultValue: "Reminder Time", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .time)
   var reminderTime: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.enabled", defaultValue: "Enabled", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.habit.parameter.enabled", defaultValue: "Enabled", table: "Localizable", bundle: SystemL10n.bundle))
   var enabled: Bool?
 
   init() {

@@ -66,12 +66,18 @@ struct TaskListSwitchTests {
         if await calls.next() == 1 { await gate.hold() }
       }
       let held = Task {
-        if refreshFirst { await store.reloadTaskWorkspaceIfLoaded() }
-        else { await store.loadMoreTaskWorkspace(status: .open) }
+        if refreshFirst {
+          await store.reloadTaskWorkspaceIfLoaded()
+        } else {
+          await store.loadMoreTaskWorkspace(status: .open)
+        }
       }
       try await waitUntilHeld(gate)
-      if refreshFirst { await store.loadMoreTaskWorkspace(status: .open) }
-      else { await store.reloadTaskWorkspaceIfLoaded() }
+      if refreshFirst {
+        await store.loadMoreTaskWorkspace(status: .open)
+      } else {
+        await store.reloadTaskWorkspaceIfLoaded()
+      }
       let last = store.taskWorkspaceOpenTasks.last?.id
       if let last { store.setTaskWorkspaceSelection([last]) }
       await gate.release()

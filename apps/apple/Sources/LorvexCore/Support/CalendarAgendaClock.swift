@@ -15,15 +15,18 @@ struct CalendarAgendaClock {
       let parts = LorvexDateFormatters.gregorianCalendar(timeZone: .gmt)
         .dateComponents([.year, .month, .day], from: civil)
       dayStart = calendar.date(from: parts)
-    } else { dayStart = nil }
+    } else {
+      dayStart = nil
+    }
   }
 
   func position(minute: Int) -> Double {
     guard let calendar, let dayStart else { return Double(minute) }
     let day = calendar.date(byAdding: .day, value: minute / 1440, to: dayStart) ?? dayStart
-    let instant = calendar.date(
-      bySettingHour: (minute % 1440) / 60, minute: minute % 60, second: 0, of: day,
-      matchingPolicy: .nextTime, repeatedTimePolicy: .first) ?? day
+    let instant =
+      calendar.date(
+        bySettingHour: (minute % 1440) / 60, minute: minute % 60, second: 0, of: day,
+        matchingPolicy: .nextTime, repeatedTimePolicy: .first) ?? day
     return position(instant: instant)
   }
 

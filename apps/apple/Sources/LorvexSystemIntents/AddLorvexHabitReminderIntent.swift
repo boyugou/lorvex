@@ -3,15 +3,23 @@ import LorvexCore
 
 struct AddLorvexHabitReminderIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.habit.reminder.add.title", defaultValue: "Add Lorvex Habit Reminder", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.habit.reminder.add.description", defaultValue: "Add a reminder to a Lorvex habit.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.habit.reminder.add.title", defaultValue: "Add Lorvex Habit Reminder", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.habit.reminder.add.description", defaultValue: "Add a reminder to a Lorvex habit.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.habit", defaultValue: "Habit", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.habit.parameter.habit", defaultValue: "Habit", table: "Localizable", bundle: SystemL10n.bundle))
   var habit: LorvexHabitEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.reminder_time", defaultValue: "Reminder Time", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.habit.parameter.reminder_time", defaultValue: "Reminder Time", table: "Localizable",
+      bundle: SystemL10n.bundle),
     kind: .time)
   var reminderTime: Date
 

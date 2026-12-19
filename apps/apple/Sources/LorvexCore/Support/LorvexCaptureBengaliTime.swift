@@ -59,7 +59,8 @@ extension LorvexCaptureVocabulary {
   /// The other parts follow ``partOfDayTime(hour:minute:part:)``.
   private static func bengaliTimeWithPart(hour: Int, minute: Int, part: PartOfDay) -> ClockTime? {
     guard (0...59).contains(minute) else { return nil }
-    return part == .night ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
+    return part == .night
+      ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
   }
 
   // MARK: - The part of the day beside a time

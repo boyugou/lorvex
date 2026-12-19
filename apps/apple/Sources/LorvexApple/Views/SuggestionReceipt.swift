@@ -53,7 +53,8 @@ struct SuggestionReceipt: View {
   var close: (() -> Void)?
 
   private var openLabel: String {
-    String(localized: "calendar.task.open", defaultValue: "Open Task",
+    String(
+      localized: "calendar.task.open", defaultValue: "Open Task",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
@@ -66,7 +67,9 @@ struct SuggestionReceipt: View {
       let list = destination(task)
       let summary = [task.title, list].compactMap { $0 }.joined(separator: " · ")
       HStack(spacing: LorvexDesign.Spacing.s) {
-        Button { open(task.id) } label: {
+        Button {
+          open(task.id)
+        } label: {
           HStack(spacing: LorvexDesign.Spacing.s) {
             Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(LorvexDesign.Palette.done)
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
@@ -93,7 +96,9 @@ struct SuggestionReceipt: View {
         if tasks.count > 1 {
           Menu {
             ForEach(tasks) { saved in
-              Button { open(saved.id) } label: {
+              Button {
+                open(saved.id)
+              } label: {
                 Text(userContent: [saved.title, destination(saved)].compactMap { $0 }.joined(separator: " · "))
               }
             }
@@ -108,8 +113,10 @@ struct SuggestionReceipt: View {
         if let close {
           Button(action: close) { Image(systemName: "xmark") }
             .buttonStyle(WorkspaceToolbarButtonStyle())
-            .accessibilityLabel(String(localized: "common.close", defaultValue: "Close",
-              table: "Localizable", bundle: LorvexL10n.bundle))
+            .accessibilityLabel(
+              String(
+                localized: "common.close", defaultValue: "Close",
+                table: "Localizable", bundle: LorvexL10n.bundle))
         }
       }
       .font(LorvexDesign.Typography.secondaryText)

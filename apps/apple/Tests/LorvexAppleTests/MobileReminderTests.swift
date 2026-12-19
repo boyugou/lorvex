@@ -130,12 +130,16 @@ func mobileStoreBadgeCountsTasksOutsideStaleTodaySnapshot() async throws {
   await store.updateBadge()
 
   let actionableTasks = try await core.loadWidgetStatsSource().actionableTasks
-  #expect(await recorder.lastCount() == BadgeCoordinator.badgeCount(
-    tasks: actionableTasks,
-    today: logicalDay))
-  #expect((await recorder.lastCount() ?? 0) > BadgeCoordinator.badgeCount(
-    tasks: store.snapshot.today.tasks,
-    today: logicalDay))
+  #expect(
+    await recorder.lastCount()
+      == BadgeCoordinator.badgeCount(
+        tasks: actionableTasks,
+        today: logicalDay))
+  #expect(
+    (await recorder.lastCount() ?? 0)
+      > BadgeCoordinator.badgeCount(
+        tasks: store.snapshot.today.tasks,
+        today: logicalDay))
 }
 
 @MainActor
@@ -152,8 +156,10 @@ func mobileStorePostMutationBadgeUsesCanonicalUncappedCount() async throws {
   // Seed 12 tasks planned today. The badge must come from the uncapped
   // actionable source rather than from the Today snapshot: the snapshot is the
   // day's plan, and only the uncapped source is a due-count of every task.
-  let today = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(
-    timeZone: TimeZone(secondsFromGMT: 0), year: 2026, month: 5, day: 23)))
+  let today = try #require(
+    Calendar(identifier: .gregorian).date(
+      from: DateComponents(
+        timeZone: TimeZone(secondsFromGMT: 0), year: 2026, month: 5, day: 23)))
   var ids: [LorvexTask.ID] = []
   for index in 0..<12 {
     let created = try await core.createTask(title: "Badge task \(index)", notes: "")

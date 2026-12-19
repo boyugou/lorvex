@@ -4,7 +4,8 @@ extension TaskChecklistToolCatalog {
   static let addItemTool = Tool(
     name: "add_task_checklist_item",
     title: "Add Task Checklist Item",
-    description: "Append a new checklist step to a task. Use when breaking down a task into sub-steps during planning or when the user provides a list of actions to take. Items are ordered by position (append-only; use reorder_task_checklist_items to rearrange). Returns the full updated task.",
+    description:
+      "Append a new checklist step to a task. Use when breaking down a task into sub-steps during planning or when the user provides a list of actions to take. Items are ordered by position (append-only; use reorder_task_checklist_items to rearrange). Returns the full updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -25,7 +26,8 @@ extension TaskChecklistToolCatalog {
   static let toggleItemTool = Tool(
     name: "toggle_task_checklist_item",
     title: "Toggle Task Checklist Item",
-    description: "Mark a checklist item as completed (true) or incomplete (false). Requires the item's own id (from the checklist_items array in get_task). Returns the full updated task.",
+    description:
+      "Mark a checklist item as completed (true) or incomplete (false). Requires the item's own id (from the checklist_items array in get_task). Returns the full updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

@@ -213,10 +213,11 @@ enum RecurrenceDisableReconciliation {
         arguments: [decisionVersion, now, successorId])
       effects.taskUpsertIds.append(successorId)
       effects.cancelledSuccessorIds.append(successorId)
-      effects.reminderUpsertIds.append(contentsOf:
-        try LifecycleReminders.cancelActiveReminders(
-          db, taskId: TaskId(trusted: successorId), now: now,
-          version: decisionVersion))
+      effects.reminderUpsertIds.append(
+        contentsOf:
+          try LifecycleReminders.cancelActiveReminders(
+            db, taskId: TaskId(trusted: successorId), now: now,
+            version: decisionVersion))
       let dependencies = try LifecycleDependencies.detachTaskDependencyEdges(
         db, taskId: TaskId(trusted: successorId))
       effects.affectedDependentIds.append(contentsOf: dependencies.affected)

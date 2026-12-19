@@ -2,15 +2,22 @@ import AppIntents
 
 struct BatchDeferLorvexTasksIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.batch.defer.title", defaultValue: "Batch Defer Lorvex Tasks", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.batch.defer.description", defaultValue: "Defer multiple Lorvex tasks to a date.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.batch.defer.title", defaultValue: "Batch Defer Lorvex Tasks", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.batch.defer.description", defaultValue: "Defer multiple Lorvex tasks to a date.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.batch.parameter.tasks", defaultValue: "Tasks", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.batch.parameter.tasks", defaultValue: "Tasks", table: "Localizable", bundle: SystemL10n.bundle))
   var tasks: [LorvexTaskEntity]
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.until", defaultValue: "Until", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.task.parameter.until", defaultValue: "Until", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .date)
   var until: Date
 

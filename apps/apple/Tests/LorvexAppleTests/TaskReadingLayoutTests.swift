@@ -31,7 +31,8 @@ struct TaskReadingLayoutTests {
   @Test func actionsFitWithoutMovingText() {
     typealias Metrics = WorkspaceSelectableTaskRowMetrics
     #expect(Metrics.reservedWidth(today: false) >= Metrics.controlSize + Metrics.batchControlTrailingPadding)
-    #expect(Metrics.reservedWidth(today: true) == Metrics.reservedWidth(today: false)
-      + 2 * (Metrics.controlSize + Metrics.trailingControlSpacing))
+    #expect(
+      Metrics.reservedWidth(today: true) == Metrics.reservedWidth(today: false)
+        + 2 * (Metrics.controlSize + Metrics.trailingControlSpacing))
   }
 }

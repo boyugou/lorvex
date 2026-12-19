@@ -95,7 +95,8 @@ extension LorvexSystemIntentRunner {
     core: any LorvexCoreServicing
   ) async throws -> LorvexTask {
     let taskID = try validatedTaskID(id)
-    let reminders = reminderAts
+    let reminders =
+      reminderAts
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
       .filter { !$0.isEmpty }
     guard !reminders.isEmpty else {

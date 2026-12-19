@@ -29,9 +29,11 @@ enum TaskPlanDayChoice: CaseIterable, Identifiable {
     case .tomorrow:
       String(localized: "date_chip.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle)
     case .inThreeDays:
-      String(localized: "task.defer.in_3_days", defaultValue: "In 3 days", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "task.defer.in_3_days", defaultValue: "In 3 days", table: "Localizable", bundle: LorvexL10n.bundle)
     case .nextWeek:
-      String(localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 

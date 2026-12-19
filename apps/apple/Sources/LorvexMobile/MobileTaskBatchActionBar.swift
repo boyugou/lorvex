@@ -78,10 +78,13 @@ struct MobileTaskBatchActionBar: View {
         table: "Localizable", bundle: MobileL10n.bundle),
       identifier: "defer",
       systemImage: "clock", tint: LorvexDesign.Palette.dueSoon,
-      enabled: canCompleteOrDefer, action: deferTask)
-      .accessibilityLabel(Text(LocalizedStringResource(
-        "notification.action.defer_tomorrow", defaultValue: "Defer to Tomorrow",
-        table: "Localizable", bundle: MobileL10n.bundle)))
+      enabled: canCompleteOrDefer, action: deferTask
+    )
+    .accessibilityLabel(
+      Text(
+        LocalizedStringResource(
+          "notification.action.defer_tomorrow", defaultValue: "Defer to Tomorrow",
+          table: "Localizable", bundle: MobileL10n.bundle)))
   }
 
   private var reopenAction: some View {
@@ -106,9 +109,10 @@ struct MobileTaskBatchActionBar: View {
       }
     } label: {
       MobileBatchLabel(
-        label: Text(LocalizedStringResource(
-          "task_detail.picker.list", defaultValue: "List",
-          table: "Localizable", bundle: MobileL10n.bundle)),
+        label: Text(
+          LocalizedStringResource(
+            "task_detail.picker.list", defaultValue: "List",
+            table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "folder"
       )
       .foregroundStyle(enabled ? LorvexDesign.Palette.taskMetadataTint(.accentColor) : Color.secondary)

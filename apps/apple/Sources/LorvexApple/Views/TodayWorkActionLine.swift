@@ -11,14 +11,18 @@ struct TodayWorkActionLine: View {
     if showButton || detail != nil {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         if showButton, cue.action == .resume, !task.checklistItems.isEmpty {
-          TodayChecklistStep(task: task,
-            checklist: String(localized: "task_detail.checklist.title", defaultValue: "Checklist",
+          TodayChecklistStep(
+            task: task,
+            checklist: String(
+              localized: "task_detail.checklist.title", defaultValue: "Checklist",
               table: "Localizable", bundle: LorvexL10n.bundle),
-            undo: String(localized: "habit_detail.history.undo", defaultValue: "Undo",
+            undo: String(
+              localized: "habit_detail.history.undo", defaultValue: "Undo",
               table: "Localizable", bundle: LorvexL10n.bundle),
-            change: store.changeTodayStep)
-            .padding(.trailing, LorvexDesign.Spacing.l)
-            .id(task.id)
+            change: store.changeTodayStep
+          )
+          .padding(.trailing, LorvexDesign.Spacing.l)
+          .id(task.id)
         }
         ViewThatFits(in: .horizontal) {
           HStack(spacing: LorvexDesign.Spacing.s) {
@@ -76,7 +80,8 @@ struct TodayWorkActionLine: View {
     case .start:
       String(localized: "task.action.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle)
     case .resume:
-      String(localized: "today.work.continue", defaultValue: "Continue", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "today.work.continue", defaultValue: "Continue", table: "Localizable", bundle: LorvexL10n.bundle)
     case .reviewConflict, .reviewReply:
       TodayCalmCopy.openDetails
     }
@@ -84,12 +89,14 @@ struct TodayWorkActionLine: View {
 
   private var detail: String? {
     if case .reviewConflict(let event) = cue.action {
-      return String(localized: "today.work.conflict", defaultValue: "Overlaps \(event)",
+      return String(
+        localized: "today.work.conflict", defaultValue: "Overlaps \(event)",
         table: "Localizable", bundle: LorvexL10n.bundle)
     }
     guard let next = cue.upcoming else { return nil }
     let duration = LorvexDurationFormat.hoursAndMinutes(next.minutesAway)
-    return String(localized: "today.work.before_event", defaultValue: "\(duration) until \(next.title)",
+    return String(
+      localized: "today.work.before_event", defaultValue: "\(duration) until \(next.title)",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }

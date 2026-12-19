@@ -17,11 +17,14 @@
     public static func handles(_ category: String) -> Bool { category == quick || category == review }
 
     public static var categories: Set<UNNotificationCategory> {
-      let view = UNNotificationAction(identifier: open, title: MobileCaptureReceipt.open,
+      let view = UNNotificationAction(
+        identifier: open, title: MobileCaptureReceipt.open,
         options: [.foreground, .authenticationRequired])
-      let accept = UNNotificationAction(identifier: add, title: MobileSuggestionCopy.addInbox,
+      let accept = UNNotificationAction(
+        identifier: add, title: MobileSuggestionCopy.addInbox,
         options: [.authenticationRequired])
-      let dismiss = UNNotificationAction(identifier: decline, title: MobileSuggestionCopy.dismiss,
+      let dismiss = UNNotificationAction(
+        identifier: decline, title: MobileSuggestionCopy.dismiss,
         options: [.authenticationRequired])
       // No customDismissAction. Swiping a banner away is never a decision.
       return [
@@ -90,7 +93,9 @@
       didSet {
         if let inventory, let bytes = try? JSONEncoder().encode(inventory) {
           defaults.set(bytes, forKey: Self.key)
-        } else { defaults.removeObject(forKey: Self.key) }
+        } else {
+          defaults.removeObject(forKey: Self.key)
+        }
       }
     }
 
@@ -109,7 +114,8 @@
 
     /// Reconcile after *every* read and decision. Only a new arrival in
     /// the background can interrupt. Never alert for first sync or edits.
-    func reconcile(_ items: [SharedSuggestionReview.Item], session: SharedSuggestionReview,
+    func reconcile(
+      _ items: [SharedSuggestionReview.Item], session: SharedSuggestionReview,
       mode: Mode, inBackground: @MainActor () -> Bool
     ) async {
       guard mode != .off else { revoke(); return }
@@ -126,9 +132,12 @@
         return (0...3600).contains(now.timeIntervalSince(created))
       }
       state.seen = seen
-      if let prior = state.ticket, prior.expires <= now || !ready.contains(where: {
-        $0.card.reviewID == prior.proposal && $0.card.id == prior.revision
-      }) {
+      if let prior = state.ticket,
+        prior.expires <= now
+          || !ready.contains(where: {
+            $0.card.reviewID == prior.proposal && $0.card.id == prior.revision
+          })
+      {
         center.withdraw(prior.identifier)
         state.ticket = nil
       }
@@ -143,11 +152,13 @@
       let permission = await center.permission()
       guard permission != .disabled, !Task.isCancelled, inBackground(), expiry > Date(),
         inventory?.scope == state.scope, inventory?.mode == mode, inventory?.seen == seen,
-        inventory?.ticket == state.ticket else { return }
+        inventory?.ticket == state.ticket
+      else { return }
       let show = singleTitle && permission == .titles
       let quick = show && eligible
       if let previous = state.ticket { center.withdraw(previous.identifier) }
-      let ticket = Ticket(identifier: Category.prefix + UUID().uuidString,
+      let ticket = Ticket(
+        identifier: Category.prefix + UUID().uuidString,
         proposal: first.card.reviewID, revision: first.card.id,
         category: quick ? Category.quick : Category.review,
         expires: min(expiry, now.addingTimeInterval(3600)))
@@ -171,11 +182,13 @@
 
     func allowsTitles() async -> Bool { await center.permission() == .titles }
 
-    func consume(id: String, category: String, action: String, scope: String, mode: Mode,
+    func consume(
+      id: String, category: String, action: String, scope: String, mode: Mode,
       now: Date = Date()
     ) -> (Ticket, Intent)? {
       guard let state = inventory, state.scope == scope, mode == state.mode, mode != .off,
-        let ticket = state.ticket, ticket.identifier == id, category == ticket.category else { return nil }
+        let ticket = state.ticket, ticket.identifier == id, category == ticket.category
+      else { return nil }
       let intent: Intent
       switch action {
       case UNNotificationDefaultActionIdentifier, Category.open: intent = .review

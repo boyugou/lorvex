@@ -255,7 +255,8 @@ struct CaptureParserHebrewTests {
     }
     expectLinesUnread(
       [
-        "לברך שבת שלום לכולם", "לאפות חלה לשבת", "לשבת ליד החלון ולקרוא", "להשיג כרטיס לשבת", "לאכול ארוחת שבת אצל סבתא",
+        "לברך שבת שלום לכולם", "לאפות חלה לשבת", "לשבת ליד החלון ולקרוא", "להשיג כרטיס לשבת",
+        "לאכול ארוחת שבת אצל סבתא",
         "להתכונן לשבת", "להכין עוגה לשבת הבאה",
       ], languages: ["he"])
   }
@@ -538,7 +539,8 @@ struct CaptureParserHebrewTests {
 
   // MARK: - Times
 
-  @Test("Clock times: after שעה or ב, in digits and in words, with a part of the day, and with the word that goes with it")
+  @Test(
+    "Clock times: after שעה or ב, in digits and in words, with a part of the day, and with the word that goes with it")
   func times() {
     let times: [(text: String, title: String, minutes: Int)] = [
       ("פגישה בשעה 5", "פגישה", 17 * 60), ("פגישה בשעה 5:30", "פגישה", 17 * 60 + 30),
@@ -638,7 +640,8 @@ struct CaptureParserHebrewTests {
     // Minutes after an hour with no word that makes it a time are an amount of time.
     expectLinesUnread(
       [
-        "פגישה בשעה 13 וחצי", "פגישה בשעה 0 וחצי", "פגישה בשעה 13 ורבע", "פגישה בשעה רבע ל-13", "פגישה בשעה 5 ו-61 דקות",
+        "פגישה בשעה 13 וחצי", "פגישה בשעה 0 וחצי", "פגישה בשעה 13 ורבע", "פגישה בשעה רבע ל-13",
+        "פגישה בשעה 5 ו-61 דקות",
       ], languages: ["he"])
   }
 
@@ -716,11 +719,15 @@ struct CaptureParserHebrewTests {
   @Test("A time may carry בערך, בסביבות, בדיוק, or בקירוב before or after it")
   func approximations() {
     let approximate: [(text: String, title: String, minutes: Int, phrase: String)] = [
-      ("פגישה בערך בשעה 5", "פגישה", 17 * 60, "בערך בשעה 5"), ("פגישה בסביבות 5 בערב", "פגישה", 17 * 60, "בסביבות 5 בערב"),
-      ("פגישה בשעה 5 בדיוק", "פגישה", 17 * 60, "בשעה 5 בדיוק"), ("פגישה בדיוק בשעה 5", "פגישה", 17 * 60, "בדיוק בשעה 5"),
+      ("פגישה בערך בשעה 5", "פגישה", 17 * 60, "בערך בשעה 5"),
+      ("פגישה בסביבות 5 בערב", "פגישה", 17 * 60, "בסביבות 5 בערב"),
+      ("פגישה בשעה 5 בדיוק", "פגישה", 17 * 60, "בשעה 5 בדיוק"),
+      ("פגישה בדיוק בשעה 5", "פגישה", 17 * 60, "בדיוק בשעה 5"),
       ("פגישה בשעה 5 בערב בערך", "פגישה", 17 * 60, "בשעה 5 בערב בערך"),
-      ("פגישה בסביבות השעה 5", "פגישה", 17 * 60, "בסביבות השעה 5"), ("פגישה בקירוב בשעה 5", "פגישה", 17 * 60, "בקירוב בשעה 5"),
-      ("פגישה בערך 5 בערב", "פגישה", 17 * 60, "בערך 5 בערב"), ("פגישה בערך ב-17:30", "פגישה", 17 * 60 + 30, "בערך ב-17:30"),
+      ("פגישה בסביבות השעה 5", "פגישה", 17 * 60, "בסביבות השעה 5"),
+      ("פגישה בקירוב בשעה 5", "פגישה", 17 * 60, "בקירוב בשעה 5"),
+      ("פגישה בערך 5 בערב", "פגישה", 17 * 60, "בערך 5 בערב"),
+      ("פגישה בערך ב-17:30", "פגישה", 17 * 60 + 30, "בערך ב-17:30"),
       ("פגישה בשעה 17:30 בדיוק", "פגישה", 17 * 60 + 30, "בשעה 17:30 בדיוק"),
       ("פגישה בערך בשלוש וחצי", "פגישה", 15 * 60 + 30, "בערך בשלוש וחצי"),
     ]
@@ -854,7 +861,9 @@ struct CaptureParserHebrewTests {
     #expect(both.startMinutes == 17 * 60)
     #expect(both.estimatedMinutes == 45)
     #expect(both.title == "פגישה")
-    for text in ["פגישה בשעה 5 למשך שעה", "פגישה בשעה 5 לשעה", "פגישה בשעה 5 בערך שעה", "פגישה 17:00 שעתיים", "פגישה שעתיים 17:00"] {
+    for text in [
+      "פגישה בשעה 5 למשך שעה", "פגישה בשעה 5 לשעה", "פגישה בשעה 5 בערך שעה", "פגישה 17:00 שעתיים", "פגישה שעתיים 17:00",
+    ] {
       let parsed = parse(text)
       #expect(parsed.startMinutes == 17 * 60, "\(text): time")
       #expect(parsed.estimatedMinutes == (text.contains("שעתיים") ? 120 : 60), "\(text): length")
@@ -1209,7 +1218,8 @@ struct CaptureParserHebrewTests {
     expectLinesUnread(
       [
         // Words made of a day word or a time word, or the same letters with a prefix.
-        "לתקן את המחרוזת", "לעדכן את היומן", "לספור את הימים", "לתקן את השעון", "לשמוע חדשות הערב", "להכין את ארוחת הערב",
+        "לתקן את המחרוזת", "לעדכן את היומן", "לספור את הימים", "לתקן את השעון", "לשמוע חדשות הערב",
+        "להכין את ארוחת הערב",
         "לצפות במהדורת הערב", "להכין את משמרת הלילה", "ארוחת צהריים עם אמא", "ארוחת בוקר עם הילדים", "ארוחת ערב חגיגית",
         // A day or a part of the day with another noun.
         "ללמוד את היום הראשון בקורס", "לכתוב על היום הזה", "לקרוא את החדשות של מחר", "לתכנן יום הולדת לדנה",
@@ -1219,7 +1229,8 @@ struct CaptureParserHebrewTests {
         // A weekday with a month, a place, or "the month".
         "לשלם בתחילת החודש", "לשלם בסוף החודש", "לשלם בראשון לחודש", "להגיש בראשון במאי",
         // Yesterday and the past are no coming day.
-        "להיפגש אתמול", "פגישה אתמול", "להיפגש למחרת", "פגישה ביום שני שעבר", "פגישה בשבוע שעבר", "פגישה ביום שני האחרון",
+        "להיפגש אתמול", "פגישה אתמול", "להיפגש למחרת", "פגישה ביום שני שעבר", "פגישה בשבוע שעבר",
+        "פגישה ביום שני האחרון",
         // "השבוע" and a stretch of time that names no day.
         "להיפגש השבוע", "להיפגש בעוד שעה", "ללמוד בשעות הערב",
         // A ל before a bare weekday names what a thing is for.
@@ -1314,7 +1325,8 @@ struct CaptureParserHebrewTests {
       ("פגישה בחמש אחרי הצהריים", { $0.startMinutes == 17 * 60 }),
       ("פגישה בחמש אחר הצהרים", { $0.startMinutes == 17 * 60 }), ("פגישה בשעה שתיים", { $0.startMinutes == 14 * 60 }),
       ("פגישה בשעה שתים", { $0.startMinutes == 14 * 60 }), ("פגישה בשעה שתיים עשרה", { $0.startMinutes == 12 * 60 }),
-      ("פגישה בשעה שתים עשרה", { $0.startMinutes == 12 * 60 }), ("פגישה בשעה שתים-עשרה", { $0.startMinutes == 12 * 60 }),
+      ("פגישה בשעה שתים עשרה", { $0.startMinutes == 12 * 60 }),
+      ("פגישה בשעה שתים-עשרה", { $0.startMinutes == 12 * 60 }),
       ("חופשה 5 במרץ", { $0.plannedDayOffset == 164 }), ("חופשה 5 במרס", { $0.plannedDayOffset == 164 }),
       // The final letter of a word that a prefix or a suffix turns into a medial one.
       ("פגישה בעוד שבועיים", { $0.plannedDayOffset == 14 }), ("ריצה כל חודשיים", { $0.recurrence?.interval == 2 }),
@@ -1569,7 +1581,9 @@ struct CaptureParserHebrewTests {
     let line = parse("להתקשר לאמא מחר", languages: ["en"])
     #expect(line.plannedDayOffset == nil)
     #expect(line.title == "להתקשר לאמא מחר")
-    for languages in [["he"], ["he-IL"], ["he_IL"], ["en-US", "he-IL"], ["HE"], ["he-Hebr-IL"], ["ar", "he"], ["fr", "he"]] {
+    for languages in [
+      ["he"], ["he-IL"], ["he_IL"], ["en-US", "he-IL"], ["HE"], ["he-Hebr-IL"], ["ar", "he"], ["fr", "he"],
+    ] {
       #expect(parse("להתקשר לאמא מחר", languages: languages).plannedDayOffset == 1, "\(languages)")
     }
     // Other languages' readers do not get Hebrew words, even the ones whose scripts are near.

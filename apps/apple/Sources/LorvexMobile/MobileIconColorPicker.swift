@@ -96,7 +96,8 @@ struct MobileIconColorPicker: View {
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        pickerHeader(String(localized: "appearance.color", defaultValue: "Color", table: "Localizable", bundle: MobileL10n.bundle))
+        pickerHeader(
+          String(localized: "appearance.color", defaultValue: "Color", table: "Localizable", bundle: MobileL10n.bundle))
         LazyVGrid(
           columns: Array(repeating: GridItem(.flexible(), spacing: LorvexDesign.Spacing.s), count: 5),
           spacing: 0
@@ -106,7 +107,8 @@ struct MobileIconColorPicker: View {
       }
 
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        pickerHeader(String(localized: "appearance.icon", defaultValue: "Icon", table: "Localizable", bundle: MobileL10n.bundle))
+        pickerHeader(
+          String(localized: "appearance.icon", defaultValue: "Icon", table: "Localizable", bundle: MobileL10n.bundle))
         searchField
         iconGrid
       }
@@ -165,7 +167,9 @@ struct MobileIconColorPicker: View {
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
       TextField(
-        String(localized: "appearance.icon.search", defaultValue: "Search icons", table: "Localizable", bundle: MobileL10n.bundle),
+        String(
+          localized: "appearance.icon.search", defaultValue: "Search icons", table: "Localizable",
+          bundle: MobileL10n.bundle),
         text: $iconQuery
       )
       .autocorrectionDisabled()
@@ -185,7 +189,8 @@ struct MobileIconColorPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "common.clear", defaultValue: "Clear", table: "Localizable", bundle: MobileL10n.bundle))
+        .accessibilityLabel(
+          String(localized: "common.clear", defaultValue: "Clear", table: "Localizable", bundle: MobileL10n.bundle))
       }
     }
     .font(LorvexDesign.Typography.primaryText)
@@ -257,24 +262,47 @@ struct MobileIconColorPicker: View {
     // give each a human, localized label.
     .accessibilityLabel(
       LorvexIconCatalog.name(for: symbol)
-        ?? String(localized: "appearance.icon", defaultValue: "Icon", table: "Localizable", bundle: MobileL10n.bundle))
+        ?? String(localized: "appearance.icon", defaultValue: "Icon", table: "Localizable", bundle: MobileL10n.bundle)
+    )
     .accessibilityAddTraits(isSelected ? [.isSelected] : [])
   }
 
   /// A localized human name for a color swatch's Lorvex hex, for VoiceOver.
   static func colorName(_ hex: String) -> String {
     switch hex.uppercased() {
-    case "#FF3B30": return String(localized: "appearance.color.red", defaultValue: "Red", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#FF9500": return String(localized: "appearance.color.orange", defaultValue: "Orange", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#FFCC00": return String(localized: "appearance.color.yellow", defaultValue: "Yellow", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#34C759": return String(localized: "appearance.color.green", defaultValue: "Green", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#30B0C7": return String(localized: "appearance.color.teal", defaultValue: "Teal", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#007AFF": return String(localized: "appearance.color.blue", defaultValue: "Blue", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#5856D6": return String(localized: "appearance.color.indigo", defaultValue: "Indigo", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#AF52DE": return String(localized: "appearance.color.purple", defaultValue: "Purple", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#FF2D55": return String(localized: "appearance.color.pink", defaultValue: "Pink", table: "Localizable", bundle: MobileL10n.bundle)
-    case "#8E8E93": return String(localized: "appearance.color.gray", defaultValue: "Gray", table: "Localizable", bundle: MobileL10n.bundle)
-    default: return String(localized: "appearance.color", defaultValue: "Color", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#FF3B30":
+      return String(
+        localized: "appearance.color.red", defaultValue: "Red", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#FF9500":
+      return String(
+        localized: "appearance.color.orange", defaultValue: "Orange", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#FFCC00":
+      return String(
+        localized: "appearance.color.yellow", defaultValue: "Yellow", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#34C759":
+      return String(
+        localized: "appearance.color.green", defaultValue: "Green", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#30B0C7":
+      return String(
+        localized: "appearance.color.teal", defaultValue: "Teal", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#007AFF":
+      return String(
+        localized: "appearance.color.blue", defaultValue: "Blue", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#5856D6":
+      return String(
+        localized: "appearance.color.indigo", defaultValue: "Indigo", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#AF52DE":
+      return String(
+        localized: "appearance.color.purple", defaultValue: "Purple", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#FF2D55":
+      return String(
+        localized: "appearance.color.pink", defaultValue: "Pink", table: "Localizable", bundle: MobileL10n.bundle)
+    case "#8E8E93":
+      return String(
+        localized: "appearance.color.gray", defaultValue: "Gray", table: "Localizable", bundle: MobileL10n.bundle)
+    default:
+      return String(
+        localized: "appearance.color", defaultValue: "Color", table: "Localizable", bundle: MobileL10n.bundle)
     }
   }
 }

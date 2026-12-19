@@ -3,7 +3,9 @@ import LorvexCore
 
 struct LorvexReopenableTaskEntity: AppEntity, Identifiable {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.entity.reopenable_task.type", defaultValue: "Reopenable Lorvex Task", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.entity.reopenable_task.type", defaultValue: "Reopenable Lorvex Task", table: "Localizable",
+      bundle: SystemL10n.bundle))
   static let defaultQuery = LorvexReopenableTaskEntityQuery()
 
   var id: LorvexTask.ID

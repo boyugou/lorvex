@@ -118,10 +118,11 @@ struct WidgetTodayGlanceTests {
     let dates = WidgetTodayGlance.changeDates(
       tasks: tasks, from: now, until: now.addingTimeInterval(3600),
       timezoneName: "America/Los_Angeles")
-    #expect(dates.map(formatter.string(from:)) == [
-      "2026-11-01T09:00:00Z", "2026-11-01T09:10:00Z",
-      "2026-11-01T09:20:00Z", "2026-11-01T09:30:00Z",
-    ])
+    #expect(
+      dates.map(formatter.string(from:)) == [
+        "2026-11-01T09:00:00Z", "2026-11-01T09:10:00Z",
+        "2026-11-01T09:20:00Z", "2026-11-01T09:30:00Z",
+      ])
 
     let afterClockChange = now.addingTimeInterval(8 * 60)
     let laterDates = WidgetTodayGlance.changeDates(
@@ -137,10 +138,11 @@ struct WidgetTodayGlanceTests {
     let dates = WidgetTodayGlance.changeDates(
       tasks: [task("repeat", start: "01:40", end: "01:55")],
       from: now, until: now.addingTimeInterval(3600), timezoneName: "Australia/Lord_Howe")
-    #expect(dates.map(formatter.string(from:)) == [
-      "2026-04-04T15:00:00Z", "2026-04-04T15:10:00Z",
-      "2026-04-04T15:20:00Z", "2026-04-04T15:25:00Z",
-    ])
+    #expect(
+      dates.map(formatter.string(from:)) == [
+        "2026-04-04T15:00:00Z", "2026-04-04T15:10:00Z",
+        "2026-04-04T15:20:00Z", "2026-04-04T15:25:00Z",
+      ])
   }
 
   @Test("skipped clock times share one update and leave room for later entries")
@@ -151,9 +153,10 @@ struct WidgetTodayGlanceTests {
       tasks: [task("gap", start: "02:00", end: "03:20")],
       from: now, until: now.addingTimeInterval(3600), timezoneName: "America/Los_Angeles",
       limit: 3)
-    #expect(dates.map(formatter.string(from:)) == [
-      "2026-03-08T10:00:00Z", "2026-03-08T10:10:00Z", "2026-03-08T10:20:00Z",
-    ])
+    #expect(
+      dates.map(formatter.string(from:)) == [
+        "2026-03-08T10:00:00Z", "2026-03-08T10:10:00Z", "2026-03-08T10:20:00Z",
+      ])
   }
 
   @Test("the old day's timeline ends at the same instant as its Smart Stack relevance")

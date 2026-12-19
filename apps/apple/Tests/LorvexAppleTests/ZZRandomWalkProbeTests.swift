@@ -576,17 +576,26 @@ private final class Walk {
         if store.taskDetailNotes != record.notes { diffs.append("notes") }
         if store.taskDetailPriority != record.priority { diffs.append("priority") }
         if store.parsedTaskDetailEstimate != record.estimatedMinutes { diffs.append("estimate") }
-        if store.taskDetailPlannedDateForSave != record.plannedDate { diffs.append("plannedDate draft=\(day(store.taskDetailPlannedDateForSave)) record=\(day(record.plannedDate))") }
+        if store.taskDetailPlannedDateForSave != record.plannedDate {
+          diffs.append("plannedDate draft=\(day(store.taskDetailPlannedDateForSave)) record=\(day(record.plannedDate))")
+        }
         if store.taskDetailPlannedTimeForSave != record.plannedTime { diffs.append("plannedTime") }
         if store.taskDetailDueDateForSave != record.dueDate { diffs.append("due") }
         if store.taskDetailAvailableFromForSave != record.availableFrom { diffs.append("availableFrom") }
         if store.parsedTaskDetailTags != record.tags { diffs.append("tags") }
         if store.parsedTaskDetailDependencies != record.dependsOn { diffs.append("deps") }
         if store.taskDetailRecurrenceDraft.hasChanges { diffs.append("recurrence") }
-        if !store.taskDetailNewChecklistText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { diffs.append("newChecklistText") }
-        if record.checklistItems.contains(where: { (store.taskDetailChecklistDrafts[$0.id] ?? $0.text) != $0.text }) { diffs.append("checklistDraft") }
+        if !store.taskDetailNewChecklistText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+          diffs.append("newChecklistText")
+        }
+        if record.checklistItems.contains(where: { (store.taskDetailChecklistDrafts[$0.id] ?? $0.text) != $0.text }) {
+          diffs.append("checklistDraft")
+        }
       }
-      fail("draft-dirty", "differs in \(diffs) draftTask=\(store.taskDetailDraftTaskID.map { String($0.prefix(6)) } ?? "nil") record \(record.map(brief) ?? "-")")
+      fail(
+        "draft-dirty",
+        "differs in \(diffs) draftTask=\(store.taskDetailDraftTaskID.map { String($0.prefix(6)) } ?? "nil") record \(record.map(brief) ?? "-")"
+      )
     }
 
     // The sidebar's list counts match the catalog.
@@ -605,7 +614,8 @@ private final class Walk {
       try? await store.refreshCurrentCalendarTimeline()
       let after = (store.calendarScheduledTasks ?? []).map(brief)
       if before != after {
-        let message = "calendar window was stale (view refetched: \(viewRefetches))\n  before \(before)\n  fresh  \(after)"
+        let message =
+          "calendar window was stale (view refetched: \(viewRefetches))\n  before \(before)\n  fresh  \(after)"
         if viewRefetches { fail("calendar", message) } else { fail("calendar-stale", message) }
       }
     }

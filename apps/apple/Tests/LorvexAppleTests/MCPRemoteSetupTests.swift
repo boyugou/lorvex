@@ -41,7 +41,8 @@ struct MCPRemoteSetupTests {
     #expect(args.last?.contains("Planner'\\''s test") == true)
     #expect(args.last?.contains(" && exec ") == true)
     #expect(setup.sshTest(alias: alias)?.contains("get_sync_status") == true)
-    #expect(MCPRemoteSetup(appURL: app, openForSync: false).sshArguments(alias: alias)?
-      .last?.hasPrefix("exec ") == true)
+    #expect(
+      MCPRemoteSetup(appURL: app, openForSync: false).sshArguments(alias: alias)?
+        .last?.hasPrefix("exec ") == true)
   }
 }

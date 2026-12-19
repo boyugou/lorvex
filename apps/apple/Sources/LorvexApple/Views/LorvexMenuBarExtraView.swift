@@ -21,10 +21,13 @@ struct LorvexMenuBarExtraLabel: View {
     let count = store.menuBarAttentionCount
     if count > 0 {
       Label("\(count)", systemImage: LorvexWindowID.main.systemImage)
-        .accessibilityLabel(Text(LocalizedStringResource(
-          "menubar.icon.due_a11y", defaultValue: "Lorvex — tasks needing attention",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle)))
+        .accessibilityLabel(
+          Text(
+            LocalizedStringResource(
+              "menubar.icon.due_a11y", defaultValue: "Lorvex — tasks needing attention",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle))
+        )
         .accessibilityValue("\(count)")
     } else {
       Image(systemName: LorvexWindowID.main.systemImage)

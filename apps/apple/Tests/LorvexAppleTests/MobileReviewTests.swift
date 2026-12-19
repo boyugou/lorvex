@@ -458,7 +458,8 @@ func undoReviewPlanOnPhone() async throws {
   await store.refresh()
   let rows = try #require(store.dayReviewEvidence?.unfinishedTasks)
   let next = mobileReviewYmdAddingDays(today, 1)
-  await store.arrangeReviewTasks(rows.filter { $0.id == task.id }, reviewedOn: today, destination: .day(next), tomorrow: next)
+  await store.arrangeReviewTasks(
+    rows.filter { $0.id == task.id }, reviewedOn: today, destination: .day(next), tomorrow: next)
   #expect(store.undoOffer != nil)
   #expect(store.dayReviewEvidence?.unfinishedTasks.map(\.id) == [held.id])
   let moved = try #require(await store.loadTomorrowAgenda())
@@ -505,7 +506,8 @@ func mobileReviewEditsYesterdayInItsOwnRecord() async throws {
   #expect(store.dailyReview == nil)
   let rows = try #require(store.dayReviewEvidence?.unfinishedTasks)
   #expect(rows.map(\.id) == [task.id])
-  await store.arrangeReviewTasks(rows, reviewedOn: yesterday, destination: .day(mobileReviewToday), tomorrow: mobileReviewToday)
+  await store.arrangeReviewTasks(
+    rows, reviewedOn: yesterday, destination: .day(mobileReviewToday), tomorrow: mobileReviewToday)
   #expect(store.undoOffer == nil)
   let unchanged = try await core.loadDaySummary(date: yesterday)
   #expect(unchanged.unfinishedTasks.map(\.id) == [task.id])
@@ -561,7 +563,8 @@ func mobileJournalSaveWhileReading() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
   let store = MobileStore(core: core, todayString: { seedToday() })
   let yesterday = mobileReviewYmdAddingDays(seedToday(), -1)
-  _ = try await core.preview.importDailyReview(date: yesterday, summary: "Other entry", mood: nil,
+  _ = try await core.preview.importDailyReview(
+    date: yesterday, summary: "Other entry", mood: nil,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   await store.loadDailyReviewDraft()
   let historyGate = ReviewGate()

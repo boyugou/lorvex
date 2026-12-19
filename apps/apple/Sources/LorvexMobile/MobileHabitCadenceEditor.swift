@@ -11,14 +11,31 @@ struct MobileHabitCadenceSection: View {
   let idPrefix: String
 
   var body: some View {
-    Section(String(localized: "habits.detail.frequency", defaultValue: "Frequency", table: "Localizable", bundle: MobileL10n.bundle)) {
+    Section(
+      String(
+        localized: "habits.detail.frequency", defaultValue: "Frequency", table: "Localizable", bundle: MobileL10n.bundle
+      )
+    ) {
       Picker(
-        String(localized: "habits.detail.frequency", defaultValue: "Frequency", table: "Localizable", bundle: MobileL10n.bundle),
+        String(
+          localized: "habits.detail.frequency", defaultValue: "Frequency", table: "Localizable",
+          bundle: MobileL10n.bundle),
         selection: $draft.cadenceMode.reduceMotionAnimation(LorvexDesign.Motion.standard)
       ) {
-        Text(String(localized: "habits.frequency.daily", defaultValue: "Daily", table: "Localizable", bundle: MobileL10n.bundle)).tag(MobileHabitCadenceMode.daily)
-        Text(String(localized: "habits.frequency.weekly", defaultValue: "Weekly", table: "Localizable", bundle: MobileL10n.bundle)).tag(MobileHabitCadenceMode.weekly)
-        Text(String(localized: "habits.frequency.monthly", defaultValue: "Monthly", table: "Localizable", bundle: MobileL10n.bundle)).tag(MobileHabitCadenceMode.monthly)
+        Text(
+          String(
+            localized: "habits.frequency.daily", defaultValue: "Daily", table: "Localizable", bundle: MobileL10n.bundle)
+        ).tag(MobileHabitCadenceMode.daily)
+        Text(
+          String(
+            localized: "habits.frequency.weekly", defaultValue: "Weekly", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        ).tag(MobileHabitCadenceMode.weekly)
+        Text(
+          String(
+            localized: "habits.frequency.monthly", defaultValue: "Monthly", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        ).tag(MobileHabitCadenceMode.monthly)
       }
       .pickerStyle(.segmented)
       .accessibilityIdentifier("\(idPrefix).cadence.mode")
@@ -44,13 +61,23 @@ struct MobileHabitCadenceSection: View {
   @ViewBuilder
   private var weeklyControls: some View {
     Picker(
-      String(localized: "habits.cadence.repeat_by", defaultValue: "Repeat by", table: "Localizable", bundle: MobileL10n.bundle),
+      String(
+        localized: "habits.cadence.repeat_by", defaultValue: "Repeat by", table: "Localizable",
+        bundle: MobileL10n.bundle),
       selection: $draft.weeklyStyle.reduceMotionAnimation(LorvexDesign.Motion.standard)
     ) {
-      Text(String(localized: "habits.cadence.specific_days", defaultValue: "Specific days", table: "Localizable", bundle: MobileL10n.bundle))
-        .tag(MobileHabitWeeklyStyle.specificDays)
-      Text(String(localized: "habits.cadence.times_a_week", defaultValue: "Times per week", table: "Localizable", bundle: MobileL10n.bundle))
-        .tag(MobileHabitWeeklyStyle.timesPerWeek)
+      Text(
+        String(
+          localized: "habits.cadence.specific_days", defaultValue: "Specific days", table: "Localizable",
+          bundle: MobileL10n.bundle)
+      )
+      .tag(MobileHabitWeeklyStyle.specificDays)
+      Text(
+        String(
+          localized: "habits.cadence.times_a_week", defaultValue: "Times per week", table: "Localizable",
+          bundle: MobileL10n.bundle)
+      )
+      .tag(MobileHabitWeeklyStyle.timesPerWeek)
     }
     .pickerStyle(.segmented)
     .accessibilityIdentifier("\(idPrefix).cadence.weeklyStyle")
@@ -58,8 +85,9 @@ struct MobileHabitCadenceSection: View {
     switch draft.weeklyStyle {
     case .specificDays:
       MobileWeekdayPicker(
-        selection: $draft.weekdays, idPrefix: "\(idPrefix).cadence", allowsEmpty: false)
-        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+        selection: $draft.weekdays, idPrefix: "\(idPrefix).cadence", allowsEmpty: false
+      )
+      .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
     case .timesPerWeek:
       Stepper(value: $draft.timesPerWeek, in: 1...7) {
         Text(

@@ -209,7 +209,8 @@ extension CalendarWeekGridView {
         String(
           localized: "calendar.all_day_strip.resize.help",
           defaultValue: "Drag to show more or fewer all-day items. Double-click to reset.",
-          table: "Localizable", bundle: LorvexL10n.bundle))
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .accessibilityIdentifier("calendar.allDay.resize")
   }
 }

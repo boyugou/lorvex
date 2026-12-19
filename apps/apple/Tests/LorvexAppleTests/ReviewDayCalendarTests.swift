@@ -11,7 +11,8 @@ func reviewCalendarUsesTheSelectedDay() async throws {
   let first = "2026-11-18"
   let second = "2026-11-19"
   for (title, start, end) in [("Ends at midnight", "20:00", "00:00"), ("Overnight", "23:00", "01:30")] {
-    _ = try await core.createCalendarEvent(title: title, startDate: first, endDate: second,
+    _ = try await core.createCalendarEvent(
+      title: title, startDate: first, endDate: second,
       startTime: start, endTime: end, allDay: false, location: nil, notes: nil)
   }
   let firstDay = try #require(await store.loadReviewDayCalendar(date: first))
@@ -30,7 +31,8 @@ func reviewNoteSurvivesCalendarEdit() async throws {
   let today = try #require(try await core.loadToday().logicalDay)
   let yesterday = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -1))
   let store = MobileStore(core: core, todayString: { today })
-  _ = try await core.createCalendarEvent(title: "Planning", startDate: today, endDate: today,
+  _ = try await core.createCalendarEvent(
+    title: "Planning", startDate: today, endDate: today,
     startTime: "09:00", endTime: "09:30", allDay: false, location: nil, notes: nil)
   await store.selectReviewDay(today)
   let note = "The planning meeting clarified the next step."

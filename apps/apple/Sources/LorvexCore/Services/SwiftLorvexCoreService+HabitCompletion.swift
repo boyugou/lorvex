@@ -34,7 +34,8 @@ extension SwiftLorvexCoreService {
   static func habitCompletionsSnapshot(
     _ db: Database, id: LorvexHabit.ID, from: String?, to: String?, limit: Int
   ) throws -> HabitCompletionsSnapshot {
-    var sql = "SELECT habit_id, completed_date, value, note, created_at, updated_at "
+    var sql =
+      "SELECT habit_id, completed_date, value, note, created_at, updated_at "
       + "FROM habit_completions WHERE habit_id = ?"
     var args: [DatabaseValueConvertible] = [id]
     if let from { sql += " AND completed_date >= ?"; args.append(from) }
@@ -106,8 +107,7 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func uncompleteHabit(id: LorvexHabit.ID, date: String) async throws -> HabitCatalogSnapshot
-  {
+  public func uncompleteHabit(id: LorvexHabit.ID, date: String) async throws -> HabitCatalogSnapshot {
     try habitCompletionMutation(id: id, date: date, operation: "uncomplete") { db, hlc, deviceId in
       // Edge rows have no snapshot-reader route; build the pre-delete payload
       // from the live row before the DELETE removes it.

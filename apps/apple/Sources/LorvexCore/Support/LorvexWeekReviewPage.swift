@@ -28,7 +28,9 @@ public enum LorvexWeekReviewSentence {
   /// has been pushed at least ``decisionThreshold`` times and is still open.
   public static func decisionTask(_ review: WeeklyReviewSnapshot) -> ReviewTaskSummary? {
     review.frequentlyDeferred
-      .filter { $0.handoff == nil && $0.deferCount >= decisionThreshold && ($0.status == "open" || $0.status == "in_progress") }
+      .filter {
+        $0.handoff == nil && $0.deferCount >= decisionThreshold && ($0.status == "open" || $0.status == "in_progress")
+      }
       .max { $0.deferCount < $1.deferCount }
   }
 
@@ -62,7 +64,9 @@ public enum LorvexWeekReviewSentence {
     let days = PlannedDayBridge.dayOffset(from: now, toStorageDate: due, timeZone: timeZone)
     if days <= -2 {
       let count = -days
-      return String(localized: "day_phrase.days_ago", defaultValue: "\(count) days ago", table: "Localizable", bundle: CoreL10n.bundle)
+      return String(
+        localized: "day_phrase.days_ago", defaultValue: "\(count) days ago", table: "Localizable",
+        bundle: CoreL10n.bundle)
     }
     return LorvexDateFormatters.relativeDays(days)
   }
@@ -157,9 +161,11 @@ public struct LorvexWeekReviewPage: View {
 
     let history: (core: any LorvexReviewServicing, revision: UInt64, onError: @MainActor (Error) async -> Void)?
 
-    public init(logicalToday: String,
+    public init(
+      logicalToday: String,
       history: (core: any LorvexReviewServicing, revision: UInt64, onError: @MainActor (Error) async -> Void)? = nil,
-      create: @escaping (TaskCreateDraft) async throws -> LorvexTask) {
+      create: @escaping (TaskCreateDraft) async throws -> LorvexTask
+    ) {
       self.history = history
       self.logicalToday = logicalToday
       self.create = create
@@ -212,23 +218,25 @@ public struct LorvexWeekReviewPage: View {
   public var body: some View {
     let week = review.navigationWeek(counts: shape?.shape)
     let hasJournalOrCompletions = week != nil || !days.isEmpty || !review.topCompleted.isEmpty
-    let hasPlans = words.decision != nil || !pastDue.isEmpty || !otherPushed.isEmpty
+    let hasPlans =
+      words.decision != nil || !pastDue.isEmpty || !otherPushed.isEmpty
       || weekAhead?.days.contains { !$0.tasks.isEmpty || !$0.events.isEmpty } == true
     #if os(macOS)
-    let page = ReviewPageLayout(width: availableWidth, typeSize: typeSize)
-    let sideBySide = page.wide && hasJournalOrCompletions
+      let page = ReviewPageLayout(width: availableWidth, typeSize: typeSize)
+      let sideBySide = page.wide && hasJournalOrCompletions
     #else
-    let sideBySide = availableWidth >= 920 && typeSize < .xxLarge && hasJournalOrCompletions && hasPlans
+      let sideBySide = availableWidth >= 920 && typeSize < .xxLarge && hasJournalOrCompletions && hasPlans
     #endif
-    let layout = sideBySide
+    let layout =
+      sideBySide
       ? AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.xl))
       : AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xl))
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
       header(sideBySide: sideBySide)
       #if os(macOS)
-      Divider()
+        Divider()
       #else
-      if sideBySide { Divider() }
+        if sideBySide { Divider() }
       #endif
       layout {
         if hasJournalOrCompletions {
@@ -247,108 +255,116 @@ public struct LorvexWeekReviewPage: View {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xl) { planning }
             .frame(maxWidth: .infinity, alignment: .leading)
             #if os(macOS)
-            .frame(width: sideBySide ? page.contextWidth : nil, alignment: .leading)
+              .frame(width: sideBySide ? page.contextWidth : nil, alignment: .leading)
             #endif
         }
       }
     }
     #if os(macOS)
-    .frame(width: availableWidth > 0 ? page.width : nil, alignment: .leading)
+      .frame(width: availableWidth > 0 ? page.width : nil, alignment: .leading)
     #else
-    .frame(maxWidth: sideBySide ? 1080 : 640, alignment: .leading)
+      .frame(maxWidth: sideBySide ? 1080 : 640, alignment: .leading)
     #endif
     .onChange(of: review.windowTitle) { scope = .all }
     #if os(iOS) || os(macOS)
-      .modifier(JournalTaskPresenter(links: $links, read: followUpRead, followUp: followUp,
-        dayLabel: words.dayLabel, defaultDate: ReviewBlocker.nextMonday))
+      .modifier(
+        JournalTaskPresenter(
+          links: $links, read: followUpRead, followUp: followUp,
+          dayLabel: words.dayLabel, defaultDate: ReviewBlocker.nextMonday))
     #endif
   }
 
   #if os(macOS)
-  private func header(sideBySide: Bool) -> some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      ReviewHeading(date: dateLine ?? review.windowTitle, identifier: "review.week.date") {
-        HStack(spacing: LorvexDesign.Spacing.m) {
-          ReviewHeadingLabel(WeekJournalCopy.journal)
-            .accessibilityIdentifier("review.week.headline")
-          if days.count > 1 && scopes.count > 1 { scopeMenu }
+    private func header(sideBySide: Bool) -> some View {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        ReviewHeading(date: dateLine ?? review.windowTitle, identifier: "review.week.date") {
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            ReviewHeadingLabel(WeekJournalCopy.journal)
+              .accessibilityIdentifier("review.week.headline")
+            if days.count > 1 && scopes.count > 1 { scopeMenu }
+          }
         }
-      }
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          activity
-          Spacer(minLength: LorvexDesign.Spacing.m)
-          openToday
-        }
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          activity
-          openToday
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .firstTextBaseline) {
+            activity
+            Spacer(minLength: LorvexDesign.Spacing.m)
+            openToday
+          }
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+            activity
+            openToday
+          }
         }
       }
     }
-  }
 
-  @ViewBuilder
-  private var activity: some View {
-    if days.isEmpty || LorvexWeekReviewSentence.parts(review) != [.quiet] {
-      Text(words.sentence)
-        .font(LorvexDesign.Typography.primaryText)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityIdentifier("review.week.activity")
-    }
-  }
-  #else
-  private func header(sideBySide: Bool) -> some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      if let dateLine {
-        Text(dateLine)
-          .font(LorvexDesign.Typography.pageLabel)
-          .foregroundStyle(.secondary)
-          .accessibilityIdentifier("review.week.date")
-      }
-      let headingLayout = typeSize.stacksTimeColumn
-        ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
-        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s))
-      headingLayout {
-        Text(days.isEmpty ? words.sentence : WeekJournalCopy.journal, serifVoice: .pageSentence)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityIdentifier("review.week.headline")
-        #if os(macOS) || os(iOS)
-        if days.count > 1 && scopes.count > 1 {
-          if !sideBySide && !typeSize.stacksTimeColumn { Spacer(minLength: 0) }
-          scopeMenu
-        }
-        #endif
-        if sideBySide && !days.isEmpty {
-          Spacer(minLength: LorvexDesign.Spacing.m)
-          openToday
-        }
-      }
-      if !days.isEmpty, LorvexWeekReviewSentence.parts(review) != [.quiet] {
+    @ViewBuilder
+    private var activity: some View {
+      if days.isEmpty || LorvexWeekReviewSentence.parts(review) != [.quiet] {
         Text(words.sentence)
           .font(LorvexDesign.Typography.primaryText)
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityIdentifier("review.week.activity")
       }
-      if !sideBySide || days.isEmpty { openToday }
     }
-  }
+  #else
+    private func header(sideBySide: Bool) -> some View {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        if let dateLine {
+          Text(dateLine)
+            .font(LorvexDesign.Typography.pageLabel)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("review.week.date")
+        }
+        let headingLayout =
+          typeSize.stacksTimeColumn
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
+          : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s))
+        headingLayout {
+          Text(days.isEmpty ? words.sentence : WeekJournalCopy.journal, serifVoice: .pageSentence)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("review.week.headline")
+          #if os(macOS) || os(iOS)
+            if days.count > 1 && scopes.count > 1 {
+              if !sideBySide && !typeSize.stacksTimeColumn { Spacer(minLength: 0) }
+              scopeMenu
+            }
+          #endif
+          if sideBySide && !days.isEmpty {
+            Spacer(minLength: LorvexDesign.Spacing.m)
+            openToday
+          }
+        }
+        if !days.isEmpty, LorvexWeekReviewSentence.parts(review) != [.quiet] {
+          Text(words.sentence)
+            .font(LorvexDesign.Typography.primaryText)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("review.week.activity")
+        }
+        if !sideBySide || days.isEmpty { openToday }
+      }
+    }
 
   #endif
 
   @ViewBuilder
   private var openToday: some View {
     if let today = currentWeekEnding, !days.contains(where: { $0.date == today }) {
-      Button { openDay(today) } label: {
-        Label(String(localized: "review.week.open_today", defaultValue: "Open today’s journal",
-          bundle: CoreL10n.bundle), systemImage: "square.and.pencil")
-          #if os(iOS)
+      Button {
+        openDay(today)
+      } label: {
+        Label(
+          String(
+            localized: "review.week.open_today", defaultValue: "Open today’s journal",
+            bundle: CoreL10n.bundle), systemImage: "square.and.pencil"
+        )
+        #if os(iOS)
           .frame(minHeight: 44)
-          #endif
-          .contentShape(Rectangle())
+        #endif
+        .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
       .foregroundStyle(.tint)
@@ -364,10 +380,10 @@ public struct LorvexWeekReviewPage: View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
         ForEach(visibleDays, id: \.date) { entry in
           #if os(iOS)
-          dayRow(entry).lorvexCard()
+            dayRow(entry).lorvexCard()
           #else
-          if entry.date != visibleDays.first?.date { Divider() }
-          dayRow(entry)
+            if entry.date != visibleDays.first?.date { Divider() }
+            dayRow(entry)
           #endif
         }
       }
@@ -376,8 +392,9 @@ public struct LorvexWeekReviewPage: View {
       LorvexReviewMovedList(
         label: words.movedLabel, tasks: review.topCompleted,
         hiddenCount: review.hiddenCompletedCount, moreLine: words.moreLine,
-        identifier: "review.week.moved", expansion: completedExpansion, openTask: openTask)
-        .id(review.windowTitle)
+        identifier: "review.week.moved", expansion: completedExpansion, openTask: openTask
+      )
+      .id(review.windowTitle)
     }
   }
 
@@ -430,40 +447,40 @@ public struct LorvexWeekReviewPage: View {
   }
 
   #if os(macOS) || os(iOS)
-  /// How far the filter menu's touch region reaches above and below its
-  /// label on iOS. The label is one text line high, under half the 44 pt a
-  /// finger needs; the menu takes the outset back from its layout, so the
-  /// heading keeps its height.
-  private static var scopeMenuTouchOutset: CGFloat {
-    #if os(iOS)
-      LorvexDesign.Spacing.m
-    #else
-      0
-    #endif
-  }
+    /// How far the filter menu's touch region reaches above and below its
+    /// label on iOS. The label is one text line high, under half the 44 pt a
+    /// finger needs; the menu takes the outset back from its layout, so the
+    /// heading keeps its height.
+    private static var scopeMenuTouchOutset: CGFloat {
+      #if os(iOS)
+        LorvexDesign.Spacing.m
+      #else
+        0
+      #endif
+    }
 
-  private var scopeMenu: some View {
-    Menu {
-      Picker(words.daysLabel, selection: $scope) {
-        ForEach(scopes, id: \.self) { option in Text(option.title).tag(option) }
+    private var scopeMenu: some View {
+      Menu {
+        Picker(words.daysLabel, selection: $scope) {
+          ForEach(scopes, id: \.self) { option in Text(option.title).tag(option) }
+        }
+        #if os(macOS)
+          .pickerStyle(.inline)
+        #endif
+      } label: {
+        Label(activeScope.title, systemImage: "line.3.horizontal.decrease")
+          .font(.subheadline)
+          .padding(.vertical, Self.scopeMenuTouchOutset)
+          .contentShape(Rectangle())
       }
       #if os(macOS)
-      .pickerStyle(.inline)
+        .menuStyle(.borderlessButton)
+        .fixedSize()
       #endif
-    } label: {
-      Label(activeScope.title, systemImage: "line.3.horizontal.decrease")
-        .font(.subheadline)
-        .padding(.vertical, Self.scopeMenuTouchOutset)
-        .contentShape(Rectangle())
+      .padding(.vertical, -Self.scopeMenuTouchOutset)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityIdentifier("review.week.filter")
     }
-    #if os(macOS)
-    .menuStyle(.borderlessButton)
-    .fixedSize()
-    #endif
-    .padding(.vertical, -Self.scopeMenuTouchOutset)
-    .fixedSize(horizontal: false, vertical: true)
-    .accessibilityIdentifier("review.week.filter")
-  }
   #endif
 
   private var pastDue: [ReviewTaskSummary] {
@@ -488,13 +505,16 @@ public struct LorvexWeekReviewPage: View {
     let summary = activeScope == .all ? entry.summary.trimmedNilIfEmpty : nil
     let mood = activeScope == .all ? entry.mood : nil
     let energy = activeScope == .all ? entry.energyLevel : nil
-    let spoken = [summary,
+    let spoken = [
+      summary,
       mood.map { spokenRating(word: words.feelingWord($0), score: WeekJournalCopy.mood($0)) },
-      energy.map { spokenRating(word: words.energyWord($0), score: WeekJournalCopy.energy($0)) }
+      energy.map { spokenRating(word: words.energyWord($0), score: WeekJournalCopy.energy($0)) },
     ]
-      .compactMap { $0 }.joined(separator: ". ")
+    .compactMap { $0 }.joined(separator: ". ")
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Button { openDay(entry.date) } label: {
+      Button {
+        openDay(entry.date)
+      } label: {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
             Text(words.dayLabel(entry.date)).font(.headline)
@@ -521,7 +541,7 @@ public struct LorvexWeekReviewPage: View {
         }
         .padding(.vertical, LorvexDesign.Spacing.xs)
         #if os(iOS)
-        .frame(minHeight: 44, alignment: .leading)
+          .frame(minHeight: 44, alignment: .leading)
         #endif
         .contentShape(Rectangle())
       }
@@ -535,7 +555,8 @@ public struct LorvexWeekReviewPage: View {
       ForEach(activeScope == .all || activeScope == .blockers ? ReviewBlocker.entries(in: entry) : []) { blocker in
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           excerpt(blocker.text, label: WeekJournalCopy.blockers)
-          JournalTaskActions(links: $links, read: followUpRead, blockers: [blocker],
+          JournalTaskActions(
+            links: $links, read: followUpRead, blockers: [blocker],
             dayLabel: words.dayLabel, openTask: openTask)
         }
         .buttonStyle(.borderless)

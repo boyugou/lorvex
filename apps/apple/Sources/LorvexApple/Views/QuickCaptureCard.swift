@@ -26,8 +26,9 @@ struct QuickCaptureCard: View {
       } else if reading.hasDetails || model.keepsOriginalTitle {
         QuickAddCaptureOptions(
           reading: reading, corrections: $model.corrections, keepsOriginalTitle: $model.keepsOriginalTitle,
-          previewLimit: QuickAddRowMetrics.previewLimit, embeddedDay: $editingDay)
-          .padding(.leading, QuickCaptureMetrics.detailsLeading)
+          previewLimit: QuickAddRowMetrics.previewLimit, embeddedDay: $editingDay
+        )
+        .padding(.leading, QuickCaptureMetrics.detailsLeading)
       }
       if !model.unsent.isEmpty {
         CaptureDraftMenu(lines: model.unsent, resume: model.resume)
@@ -102,19 +103,21 @@ struct QuickCaptureCard: View {
         .foregroundStyle(message == nil ? LorvexDesign.Palette.accent : LorvexDesign.Palette.done)
         .frame(width: QuickCaptureMetrics.iconWidth)
         .accessibilityHidden(true)
-      TextField(QuickCaptureCopy.placeholder, text: $model.text, selection: $selection,
+      TextField(
+        QuickCaptureCopy.placeholder, text: $model.text, selection: $selection,
         prompt: Text(verbatim: message ?? QuickCaptureCopy.placeholder)
-          .foregroundColor(message == nil ? .secondary : .primary))
-        .textFieldStyle(.plain)
-        .font(LorvexDesign.Typography.primaryText)
-        .focused($fieldFocused)
-        .onSubmit(submit)
-        .lorvexSingleLine($model.text)
-        .onChange(of: model.text) { _, text in clampSelection(to: text) }
-        .onChange(of: message, initial: true) { _, message in
-          if let message { AccessibilityNotification.Announcement(message).post() }
-        }
-        .accessibilityIdentifier("quickCapture.field")
+          .foregroundColor(message == nil ? .secondary : .primary)
+      )
+      .textFieldStyle(.plain)
+      .font(LorvexDesign.Typography.primaryText)
+      .focused($fieldFocused)
+      .onSubmit(submit)
+      .lorvexSingleLine($model.text)
+      .onChange(of: model.text) { _, text in clampSelection(to: text) }
+      .onChange(of: message, initial: true) { _, message in
+        if let message { AccessibilityNotification.Announcement(message).post() }
+      }
+      .accessibilityIdentifier("quickCapture.field")
       if model.showsProgress {
         ProgressView()
           .controlSize(.small)

@@ -21,7 +21,8 @@ public struct ReviewTaskChange: Equatable, Sendable {
     init(_ row: TaskRow) throws {
       status = try LifecycleStatus.parsePersistedTaskStatus(taskId: TaskId(trusted: row.core.id), raw: row.core.status)
       let s = row.scheduling
-      plan = .init(plannedDate: s.plannedDate?.asString, plannedTime: s.plannedTime,
+      plan = .init(
+        plannedDate: s.plannedDate?.asString, plannedTime: s.plannedTime,
         deferCount: s.deferCount, lastDeferredAt: s.lastDeferredAt, lastDeferReason: s.lastDeferReason)
     }
   }
@@ -41,14 +42,17 @@ extension LorvexTask {
   public func canPlanInCalendar(on day: String, timed: Bool) -> Bool {
     guard status.isActionable, archivedAt == nil, delegation?.state != .assistant,
       plannedTime == nil, let date = PlannedDayBridge.storageDate(forLogicalDay: day),
-      availableFrom.map({ $0 <= date }) ?? true else { return false }
+      availableFrom.map({ $0 <= date }) ?? true
+    else { return false }
     return plannedDate == nil || (timed && plannedDate == date)
   }
 }
 
 extension SwiftLorvexCoreService {
-  public func planCalendarTask(_ reviewed: LorvexTask, on day: String,
-    time: Range<Int>?) async throws -> ReviewTaskChange? {
+  public func planCalendarTask(
+    _ reviewed: LorvexTask, on day: String,
+    time: Range<Int>?
+  ) async throws -> ReviewTaskChange? {
     _ = try LorvexDate.parse(day).get()
     if let time, time.isEmpty || time.lowerBound < 0 || time.upperBound > 1440 {
       throw LorvexCoreError.validation(field: "time", message: "Invalid time range.")
@@ -86,10 +90,12 @@ extension SwiftLorvexCoreService {
       for id in ids where seen.insert(id).inserted {
         let taskID = TaskId(trusted: id)
         guard try Bool.fetchOne(db, sql: eligible, arguments: [id, day, day]) == true,
-          let row = try TaskRepo.Read.getTask(db, taskId: taskID) else { continue }
+          let row = try TaskRepo.Read.getTask(db, taskId: taskID)
+        else { continue }
         let before = try ReviewTaskChange.State(row)
 
-        _ = try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId,
+        _ = try self.performTaskUpdate(
+          db, hlc: hlc, deviceId: deviceId,
           input: TaskUpdateInput(id: id, plannedDate: .set(day)))
         guard let updated = try TaskRepo.Read.getTask(db, taskId: taskID) else {
           throw StoreError.notFound(entity: EntityName.task, id: id)
@@ -100,8 +106,10 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func arrangeReviewTasks(_ tasks: [ReviewTaskSummary], reviewedOn day: String,
-    destination: ReviewTaskDestination) async throws -> [ReviewTaskChange] {
+  public func arrangeReviewTasks(
+    _ tasks: [ReviewTaskSummary], reviewedOn day: String,
+    destination: ReviewTaskDestination
+  ) async throws -> [ReviewTaskChange] {
     try arrangeTasks(tasks, on: day, destination: destination, fromToday: false)
   }
 
@@ -119,8 +127,10 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  private func arrangeTasks(_ tasks: [ReviewTaskSummary], on day: String, destination: ReviewTaskDestination,
-    fromToday: Bool) throws -> [ReviewTaskChange] {
+  private func arrangeTasks(
+    _ tasks: [ReviewTaskSummary], on day: String, destination: ReviewTaskDestination,
+    fromToday: Bool
+  ) throws -> [ReviewTaskChange] {
     let source = try LorvexDate.parse(day).get()
     if case .day(let key) = destination { _ = try LorvexDate.parse(key).get() }
     return try withWrite { db, hlc, deviceId in
@@ -136,7 +146,8 @@ extension SwiftLorvexCoreService {
         else { continue }
         let before = try ReviewTaskChange.State(row)
         guard before.status.isActionable,
-          try TaskDelegationRepo.delegation(db, taskId: task.id, assignee: TaskDelegationAssignee.assistant)?.state != .assistant
+          try TaskDelegationRepo.delegation(db, taskId: task.id, assignee: TaskDelegationAssignee.assistant)?.state
+            != .assistant
         else { continue }
         if fromToday {
           guard todayIDs.contains(task.id), before.status.rawValue == task.status, before.status != .inProgress,
@@ -152,9 +163,12 @@ extension SwiftLorvexCoreService {
         switch destination {
         case .day(let key):
           guard before.plan.plannedDate != key,
-            task.acceptsDeadline(row.scheduling.dueDate?.asString, movingTo: key) else { continue }
-          _ = try self.applyLifecycleTransition(db, hlc: hlc, deviceId: deviceId, id: task.id,
-            operation: "defer") { db, hlc, deviceId in
+            task.acceptsDeadline(row.scheduling.dueDate?.asString, movingTo: key)
+          else { continue }
+          _ = try self.applyLifecycleTransition(
+            db, hlc: hlc, deviceId: deviceId, id: task.id,
+            operation: "defer"
+          ) { db, hlc, deviceId in
             guard let change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: key)
             else { return false }
             changes.append(change)
@@ -176,11 +190,14 @@ extension SwiftLorvexCoreService {
 
   /// Both Review and Suggested Times capture the inverse under the same
   /// write lock as the deferral, including only reminders that actually moved.
-  func deferForPlan(_ db: Database, hlc: HlcSession, deviceId: String, row: TaskRow,
-    day: String) throws -> ReviewTaskChange? {
+  func deferForPlan(
+    _ db: Database, hlc: HlcSession, deviceId: String, row: TaskRow,
+    day: String
+  ) throws -> ReviewTaskChange? {
     let id = row.core.id
     let original = try Self.pendingReviewReminders(db, id: id)
-    let result = try deferTaskInTransaction(db, hlc: hlc, deviceId: deviceId, id: id,
+    let result = try deferTaskInTransaction(
+      db, hlc: hlc, deviceId: deviceId, id: id,
       plannedDay: day, reason: nil)
     guard result.updated else { return nil }
     guard let updated = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) else {
@@ -206,19 +223,24 @@ extension SwiftLorvexCoreService {
         let target = undo ? change.before : change.after
         guard let row = try TaskRepo.Read.getTask(db, taskId: id), row.lifecycle.archivedAt == nil,
           try ReviewTaskChange.State(row) == expected,
-          try TaskDelegationRepo.delegation(db, taskId: change.id, assignee: TaskDelegationAssignee.assistant)?.state != .assistant
+          try TaskDelegationRepo.delegation(db, taskId: change.id, assignee: TaskDelegationAssignee.assistant)?.state
+            != .assistant
         else { continue }
-        _ = try self.applyLifecycleTransition(db, hlc: hlc, deviceId: deviceId, id: change.id,
-          operation: undo ? "undo_review_plan" : "redo_review_plan") { db, hlc, deviceId in
+        _ = try self.applyLifecycleTransition(
+          db, hlc: hlc, deviceId: deviceId, id: change.id,
+          operation: undo ? "undo_review_plan" : "redo_review_plan"
+        ) { db, hlc, deviceId in
           let now = SyncTimestampFormat.syncTimestampNow()
           let stored = try OutboxEnqueue.readEntityPayloadSnapshot(
             db, entityType: EntityName.task, entityId: change.id)
           if target.status != expected.status {
             do {
-              let result = try LifecycleTransitions.applyLifecycleTransition(db, taskId: id,
+              let result = try LifecycleTransitions.applyLifecycleTransition(
+                db, taskId: id,
                 oldStatus: expected.status, newStatus: target.status, now: now,
                 reminderVersion: hlc.nextVersionString())
-              try self.flushLifecyclePlan(db, hlc: hlc, deviceId: deviceId,
+              try self.flushLifecyclePlan(
+                db, hlc: hlc, deviceId: deviceId,
                 plan: LifecycleSyncPlan.from(transition: result))
             } catch TaskLifecycleError.startBlockedByDependencies {
               // The task gained an unfinished blocker after the move, so it
@@ -228,7 +250,8 @@ extension SwiftLorvexCoreService {
           }
           // Returning from Someday to Open resets the plan in the normal lifecycle.
           // Undo restores the original day, time and deferral history in this same transaction.
-          _ = try TaskDeferral.restoreTaskDeferral(db, taskId: id, snapshot: target.plan,
+          _ = try TaskDeferral.restoreTaskDeferral(
+            db, taskId: id, snapshot: target.plan,
             version: hlc.nextVersionString(), now: now)
           // The status and the plan are stamped with separate clocks and the
           // row's stamp shows only the later one, so the queued upsert names
@@ -238,17 +261,22 @@ extension SwiftLorvexCoreService {
             and: try OutboxEnqueue.readEntityPayloadSnapshot(
               db, entityType: EntityName.task, entityId: change.id))
           if !registers.isEmpty {
-            try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: change.id,
+            try self.enqueueUpsert(
+              db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: change.id,
               registerIntent: .task(registers))
           }
           for reminder in change.reminders {
             let version = hlc.nextVersionString()
-            try db.execute(sql: """
-              UPDATE task_reminders SET reminder_at = ?, version = ?
-              WHERE id = ? AND task_id = ? AND reminder_at = ? AND dismissed_at IS NULL
-                AND cancelled_at IS NULL AND version < ?
-              """, arguments: [undo ? reminder.before : reminder.after, version, reminder.id,
-                change.id, undo ? reminder.after : reminder.before, version])
+            try db.execute(
+              sql: """
+                UPDATE task_reminders SET reminder_at = ?, version = ?
+                WHERE id = ? AND task_id = ? AND reminder_at = ? AND dismissed_at IS NULL
+                  AND cancelled_at IS NULL AND version < ?
+                """,
+              arguments: [
+                undo ? reminder.before : reminder.after, version, reminder.id,
+                change.id, undo ? reminder.after : reminder.before, version,
+              ])
             if db.changesCount > 0 {
               try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .taskReminder, entityId: reminder.id)
             }
@@ -260,10 +288,12 @@ extension SwiftLorvexCoreService {
   }
 
   private static func pendingReviewReminders(_ db: Database, id: String) throws -> [String: String] {
-    let rows = try Row.fetchAll(db, sql: """
-      SELECT id, reminder_at FROM task_reminders
-      WHERE task_id = ? AND dismissed_at IS NULL AND cancelled_at IS NULL
-      """, arguments: [id])
+    let rows = try Row.fetchAll(
+      db,
+      sql: """
+        SELECT id, reminder_at FROM task_reminders
+        WHERE task_id = ? AND dismissed_at IS NULL AND cancelled_at IS NULL
+        """, arguments: [id])
     return Dictionary(uniqueKeysWithValues: rows.map { ($0[0] as String, $0[1] as String) })
   }
 }

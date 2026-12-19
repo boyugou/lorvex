@@ -30,6 +30,7 @@ LOCALIZATION_ARGUMENTS_RUN = "./script/verify_localization_arguments.py"
 
 # Gates whose silent absence from the tier let a gate drift red unnoticed.
 REQUIRED_IN_TIER = (
+    "./script/swift_style.py",
     "python3 -m unittest discover -s script -p 'test_*.py'",
     "./script/verify_schema_embed.sh",
     "./script/verify_backup_v1_contract.py",

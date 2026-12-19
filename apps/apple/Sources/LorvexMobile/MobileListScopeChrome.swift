@@ -61,19 +61,24 @@ struct MobileListScopeChrome: ViewModifier {
         // Some menu presentations omit inline picker headings. Each choice
         // should still be clear next to the actions that edit this list.
         Picker(
-          String(localized: "tasks.list.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: MobileL10n.bundle),
+          String(
+            localized: "tasks.list.sort_by", defaultValue: "Sort by", table: "Localizable", bundle: MobileL10n.bundle),
           selection: Binding(
             get: { store.listOrdering[list.id] },
             set: { store.listOrdering[list.id] = $0 })
         ) {
-          Text(String(
-            localized: "tasks.list.sort_by_date", defaultValue: "Sort by Date",
-            table: "Localizable", bundle: MobileL10n.bundle))
-            .tag(TaskListOrdering.Order.date)
-          Text(String(
-            localized: "tasks.list.sort_by_priority", defaultValue: "Sort by Priority",
-            table: "Localizable", bundle: MobileL10n.bundle))
-            .tag(TaskListOrdering.Order.priority)
+          Text(
+            String(
+              localized: "tasks.list.sort_by_date", defaultValue: "Sort by Date",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .tag(TaskListOrdering.Order.date)
+          Text(
+            String(
+              localized: "tasks.list.sort_by_priority", defaultValue: "Sort by Priority",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .tag(TaskListOrdering.Order.priority)
         }
         .pickerStyle(.inline)
         .accessibilityIdentifier("mobileTasks.list.order")

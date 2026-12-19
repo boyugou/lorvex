@@ -6,7 +6,9 @@ import XCTest
 /// Setting a list's AI notes to what they already are writes nothing: no new
 /// version, no sync upsert, no changelog row. A different value writes one of each.
 final class ListAINotesNoChangeTests: XCTestCase {
-  private func counts(_ service: SwiftLorvexCoreService, listID: String) throws -> (changelog: Int, outbox: Int, version: String) {
+  private func counts(_ service: SwiftLorvexCoreService, listID: String) throws -> (
+    changelog: Int, outbox: Int, version: String
+  ) {
     try service.read { db in
       (
         try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ai_changelog WHERE entity_id = ?", arguments: [listID]) ?? -1,

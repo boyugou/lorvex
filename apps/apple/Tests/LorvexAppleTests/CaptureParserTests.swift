@@ -144,7 +144,8 @@ func captureParserReadsWeekdaysFromTheProvidedLogicalDay() {
 
 @Test
 func captureParserKeepsOriginalTextAcrossLanguageRules() {
-  let result = LorvexCaptureParser.parse("整理會議筆記 明天下午三點 20 min #HOME", lists: lists,
+  let result = LorvexCaptureParser.parse(
+    "整理會議筆記 明天下午三點 20 min #HOME", lists: lists,
     today: "2026-11-30", languages: ["en", "zh-Hant"])
   #expect(result.title == "整理會議筆記")
   #expect(result.plannedDayOffset == 1)

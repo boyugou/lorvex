@@ -50,7 +50,11 @@ struct MobileSuggestionFields: View {
 
     Section {
       if readOnly {
-        LabeledContent { Text(verbatim: listName(proposal.draft.listID, in: lists)) } label: { field(.list) }
+        LabeledContent {
+          Text(verbatim: listName(proposal.draft.listID, in: lists))
+        } label: {
+          field(.list)
+        }
         if let rule = proposal.draft.recurrence {
           Label(rule.localizedDisplaySummary(anchorDay: proposal.draft.dueDate), systemImage: "repeat")
         }
@@ -62,19 +66,28 @@ struct MobileSuggestionFields: View {
           ForEach(lists.filter { !$0.isArchived }) { list in
             Text(verbatim: list.displayName).tag(Optional(list.id))
           }
-        } label: { field(.list) }
+        } label: {
+          field(.list)
+        }
         if let rule = card.proposal?.draft.recurrence {
-          Toggle(isOn: Binding(get: { proposal.draft.recurrence != nil }, set: { enabled in
-            proposal.draft.recurrence = enabled ? rule : nil
-            if enabled { proposal.draft.dueDate = card.proposal?.draft.dueDate }
-          })) {
+          Toggle(
+            isOn: Binding(
+              get: { proposal.draft.recurrence != nil },
+              set: { enabled in
+                proposal.draft.recurrence = enabled ? rule : nil
+                if enabled { proposal.draft.dueDate = card.proposal?.draft.dueDate }
+              })
+          ) {
             Label(rule.localizedDisplaySummary(anchorDay: card.proposal?.draft.dueDate), systemImage: "repeat")
           }
         }
       }
       if let due = proposal.draft.dueDate, proposal.draft.recurrence != nil {
-        LabeledContent { Text(LorvexDateFormatters.string(due, template: "yMMMEd", timeZone: .gmt)) }
-          label: { field(.due) }
+        LabeledContent {
+          Text(LorvexDateFormatters.string(due, template: "yMMMEd", timeZone: .gmt))
+        } label: {
+          field(.due)
+        }
       } else {
         date(.due, $proposal.draft.dueDate)
       }
@@ -82,14 +95,24 @@ struct MobileSuggestionFields: View {
       reminderRows
       date(.hideUntil, $proposal.draft.availableFrom)
       if let minutes = proposal.draft.estimatedMinutes {
-        LabeledContent { Text(LorvexDurationFormat.minutes(minutes)) } label: { field(.estimate) }
+        LabeledContent {
+          Text(LorvexDurationFormat.minutes(minutes))
+        } label: {
+          field(.estimate)
+        }
       }
       if readOnly {
-        LabeledContent { Text(proposal.draft.priority.localizedName) } label: { field(.priority) }
+        LabeledContent {
+          Text(proposal.draft.priority.localizedName)
+        } label: {
+          field(.priority)
+        }
       } else {
         Picker(selection: $proposal.draft.priority) {
           ForEach(LorvexTask.Priority.allCases, id: \.self) { item in Text(item.localizedName).tag(item) }
-        } label: { field(.priority) }
+        } label: {
+          field(.priority)
+        }
       }
     }
     if readOnly, !proposal.checklist.isEmpty {
@@ -100,9 +123,11 @@ struct MobileSuggestionFields: View {
       }
     } else if !readOnly, let steps = card.proposal?.checklist, !steps.isEmpty {
       Section(Property.checklist) {
-        SuggestionChecklistRows(original: steps, retained: $proposal.checklist,
-          remove: Copy.remove, restore: MobileUndoCopy.undo)
-          .id(card.id)
+        SuggestionChecklistRows(
+          original: steps, retained: $proposal.checklist,
+          remove: Copy.remove, restore: MobileUndoCopy.undo
+        )
+        .id(card.id)
       }
     }
     if let tags = proposal.draft.tags, !tags.isEmpty {
@@ -124,8 +149,11 @@ struct MobileSuggestionFields: View {
     }
     if card.proposal?.draft.notes.isEmpty == false {
       Section(Copy.notes) {
-        if readOnly { Text(verbatim: proposal.draft.notes).textSelection(.enabled) }
-        else { TextField(Copy.notes, text: $proposal.draft.notes, axis: .vertical) }
+        if readOnly {
+          Text(verbatim: proposal.draft.notes).textSelection(.enabled)
+        } else {
+          TextField(Copy.notes, text: $proposal.draft.notes, axis: .vertical)
+        }
       }
     }
   }
@@ -139,14 +167,17 @@ struct MobileSuggestionFields: View {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           Label {
             HStack(spacing: LorvexDesign.Spacing.xs) {
-              MobileDateTimeField(Property.reminder, selection: Binding(
-                get: { time },
-                set: { selected in
-                  guard proposal.reminders.indices.contains(index) else { return }
-                  proposal.reminders[index] = selected
-                }), displayedComponents: [.date, .hourAndMinute], inlineValue: true, showsTitle: false)
-                .environment(\.timeZone, timeZone)
-                .accessibilityIdentifier("suggestions.reminder")
+              MobileDateTimeField(
+                Property.reminder,
+                selection: Binding(
+                  get: { time },
+                  set: { selected in
+                    guard proposal.reminders.indices.contains(index) else { return }
+                    proposal.reminders[index] = selected
+                  }), displayedComponents: [.date, .hourAndMinute], inlineValue: true, showsTitle: false
+              )
+              .environment(\.timeZone, timeZone)
+              .accessibilityIdentifier("suggestions.reminder")
               remove(label) { proposal.reminders.remove(at: index) }
             }
           } icon: {
@@ -177,25 +208,28 @@ struct MobileSuggestionFields: View {
         Label(MobileTodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound), systemImage: "clock")
       }
     } else {
-      MobileCaptureDayButton(selection: Binding(
-        get: { proposal.draft.plannedDate },
-        set: { day in
-          proposal.draft.plannedDate = day
-          if day == nil {
-            proposal.draft.plannedTime = nil
-            editingTime = false
-          }
-        }), logicalDay: logicalDay, hasTime: false, replacesDay: true, formRow: true)
+      MobileCaptureDayButton(
+        selection: Binding(
+          get: { proposal.draft.plannedDate },
+          set: { day in
+            proposal.draft.plannedDate = day
+            if day == nil {
+              proposal.draft.plannedTime = nil
+              editingTime = false
+            }
+          }), logicalDay: logicalDay, hasTime: false, replacesDay: true, formRow: true)
       if let day = proposal.draft.plannedDate {
-        let rows = MobileTaskTimeRows(time: Binding(
-          get: { proposal.draft.plannedTime },
-          set: { time in
-            guard proposal.draft.plannedDate != nil else { return }
-            proposal.draft.plannedTime = time
-            editingTime = time != nil
-          }),
-          day: PlannedDayBridge.displayDate(forStorageDate: day), length: proposal.draft.estimatedMinutes)
-          .environment(\.lorvexProductTimeZone, timeZone)
+        let rows = MobileTaskTimeRows(
+          time: Binding(
+            get: { proposal.draft.plannedTime },
+            set: { time in
+              guard proposal.draft.plannedDate != nil else { return }
+              proposal.draft.plannedTime = time
+              editingTime = time != nil
+            }),
+          day: PlannedDayBridge.displayDate(forStorageDate: day), length: proposal.draft.estimatedMinutes
+        )
+        .environment(\.lorvexProductTimeZone, timeZone)
         if let time = proposal.draft.plannedTime {
           DisclosureGroup(isExpanded: $editingTime) {
             rows
@@ -213,10 +247,14 @@ struct MobileSuggestionFields: View {
   @ViewBuilder
   private func date(_ kind: MobileTaskField, _ value: Binding<Date?>) -> some View {
     if readOnly, let displayed = value.wrappedValue {
-      LabeledContent { Text(LorvexDateFormatters.string(displayed, template: "yMMMEd", timeZone: .gmt)) }
-        label: { field(kind) }
+      LabeledContent {
+        Text(LorvexDateFormatters.string(displayed, template: "yMMMEd", timeZone: .gmt))
+      } label: {
+        field(kind)
+      }
     } else if let displayed = value.wrappedValue {
-      let day = Binding(get: { value.wrappedValue ?? displayed },
+      let day = Binding(
+        get: { value.wrappedValue ?? displayed },
         set: { if value.wrappedValue != nil { value.wrappedValue = $0 } })
       HStack {
         MobileDateTimeField(Property.label(kind), selection: day, displayedComponents: .date)
@@ -272,8 +310,10 @@ struct MobileSuggestionDeadline: View {
         Label(dateLabel(change.after?.asString), systemImage: "arrow.forward").font(.headline)
       }
       if let day = change.planned {
-        LabeledContent(Copy.plan, value: [dateLabel(day.asString), change.time.map(timeLabel)]
-          .compactMap { $0 }.joined(separator: " · "))
+        LabeledContent(
+          Copy.plan,
+          value: [dateLabel(day.asString), change.time.map(timeLabel)]
+            .compactMap { $0 }.joined(separator: " · "))
       }
       if let day = change.available { LabeledContent(Property.label(.hideUntil), value: dateLabel(day.asString)) }
       if let due = change.after, [change.planned, change.available].compactMap({ $0 }).contains(where: { $0 > due }) {
@@ -298,7 +338,8 @@ struct MobileSuggestionComparison: View {
         if let time = match.time { Text(timeLabel(time)) }
         if let day = match.due { LabeledContent(Property.label(.due), value: dateLabel(day)) }
         if let rule = TaskRecurrenceRule.bridgeRule(from: match.recurrence) {
-          Label(rule.localizedDisplaySummary(anchorDay: match.due.flatMap(LorvexDateFormatters.utcMidnight)),
+          Label(
+            rule.localizedDisplaySummary(anchorDay: match.due.flatMap(LorvexDateFormatters.utcMidnight)),
             systemImage: "repeat")
         } else if match.recurrence == nil {
           Text(Copy.once)

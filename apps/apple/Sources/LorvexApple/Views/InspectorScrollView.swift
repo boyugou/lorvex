@@ -40,7 +40,8 @@ struct InspectorScrollView<Content: View>: View {
       }
       .contentMargins(.top, proxy.safeAreaInsets.top, for: .scrollIndicators)
       .ignoresSafeArea(.container, edges: .top)
-      .onReceive(NotificationCenter.default.publisher(for: NSScroller.preferredScrollerStyleDidChangeNotification)) { _ in
+      .onReceive(NotificationCenter.default.publisher(for: NSScroller.preferredScrollerStyleDidChangeNotification)) {
+        _ in
         scrollerStyle = NSScroller.preferredScrollerStyle
       }
     }

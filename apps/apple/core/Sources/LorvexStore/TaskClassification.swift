@@ -69,10 +69,11 @@ public enum TaskClassification {
     if listId.rawValue.isEmpty {
       throw StoreError.validation("list_id must not be empty")
     }
-    let exists = try Int64.fetchOne(
-      db,
-      sql: "SELECT 1 FROM lists WHERE id = ?",
-      arguments: [listId.rawValue]) != nil
+    let exists =
+      try Int64.fetchOne(
+        db,
+        sql: "SELECT 1 FROM lists WHERE id = ?",
+        arguments: [listId.rawValue]) != nil
     if !exists {
       throw StoreError.validation("list '\(listId.rawValue)' does not exist")
     }

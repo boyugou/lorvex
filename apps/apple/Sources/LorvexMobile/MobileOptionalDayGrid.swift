@@ -15,8 +15,9 @@
         selection: Binding(
           get: { LorvexTaskFieldChoices.calendarSelection(for: selection, calendar: calendar) },
           set: { days in
-            choose(LorvexTaskFieldChoices.day(
-              afterSelecting: days, replacing: selection, calendar: calendar))
+            choose(
+              LorvexTaskFieldChoices.day(
+                afterSelecting: days, replacing: selection, calendar: calendar))
           })
       ) {
         Text(title)

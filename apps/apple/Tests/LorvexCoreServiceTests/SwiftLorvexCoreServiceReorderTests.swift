@@ -76,8 +76,7 @@ final class SwiftLorvexCoreServiceReorderTests: XCTestCase {
 
   /// Every row's stored `position`, keyed by id — used to assert a rejected
   /// reorder mutated nothing.
-  private func positions(_ service: SwiftLorvexCoreService, table: String) throws -> [String: Int64]
-  {
+  private func positions(_ service: SwiftLorvexCoreService, table: String) throws -> [String: Int64] {
     try service.read { db in
       var map: [String: Int64] = [:]
       for row in try Row.fetchAll(db, sql: "SELECT id, position FROM \(table)") {

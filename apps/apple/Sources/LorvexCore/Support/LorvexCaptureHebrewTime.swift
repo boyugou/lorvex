@@ -54,7 +54,8 @@ extension LorvexCaptureVocabulary {
         }
       return hours?.contains(hour) == true ? ClockTime(minutes: hour * 60 + minute) : nil
     }
-    return part == .night ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
+    return part == .night
+      ? nightTime(hour: hour, minute: minute) : partOfDayTime(hour: hour, minute: minute, part: part)
   }
 
   // MARK: - The part of the day beside a time
@@ -245,8 +246,11 @@ extension LorvexCaptureVocabulary {
     let open = capturing ? "(" : "(?:"
     let side = #"\#(open)(?<![\p{N}:.,])\d{1,2}(?::\d{2})?|\#(hebrewHourWords))"#
     let part = #"(?:\s+\#(open)\#(hebrewPartOfDayWords))\#(hebrewEnd))?"#
-    let connector = capturing ? hebrewRangeConnector : hebrewRangeConnector.replacingOccurrences(of: "(", with: "(?:")
-      .replacingOccurrences(of: "(?:?:", with: "(?:")
+    let connector =
+      capturing
+      ? hebrewRangeConnector
+      : hebrewRangeConnector.replacingOccurrences(of: "(", with: "(?:")
+        .replacingOccurrences(of: "(?:?:", with: "(?:")
     return #"\#(open)\#(hebrewRangeOpener))?\#(side)\#(part)\#(connector)\#(side)\#(part)"#
   }
 

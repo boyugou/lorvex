@@ -30,7 +30,8 @@ public struct LorvexRatingMark: View {
           var eye = Path()
           if level == 5 || level == 1 {
             eye.move(to: CGPoint(x: x - 1.7, y: 12))
-            eye.addQuadCurve(to: CGPoint(x: x + 1.7, y: 12),
+            eye.addQuadCurve(
+              to: CGPoint(x: x + 1.7, y: 12),
               control: CGPoint(x: x, y: level == 5 ? 8 : 14.5))
           } else {
             eye.move(to: CGPoint(x: x, y: 10.8))

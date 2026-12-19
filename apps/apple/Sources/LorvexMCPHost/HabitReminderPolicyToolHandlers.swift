@@ -22,13 +22,16 @@ extension ToolRegistry {
 
   func upsertHabitReminderPolicyResult(arguments: [String: Value]) async throws -> CallTool.Result {
     guard let habitID = arguments["habit_id"]?.stringValue, !habitID.isEmpty else {
-      return Self.errorResult(code: "validation", message: "A habit_id is required.", toolName: "upsert_habit_reminder_policy")
+      return Self.errorResult(
+        code: "validation", message: "A habit_id is required.", toolName: "upsert_habit_reminder_policy")
     }
     guard let reminderTime = arguments["reminder_time"]?.stringValue, !reminderTime.isEmpty else {
-      return Self.errorResult(code: "validation", message: "A reminder_time is required.", toolName: "upsert_habit_reminder_policy")
+      return Self.errorResult(
+        code: "validation", message: "A reminder_time is required.", toolName: "upsert_habit_reminder_policy")
     }
     guard Self.isValidReminderTime(reminderTime) else {
-      return Self.errorResult(code: "validation", message: "reminder_time must use HH:MM format.", toolName: "upsert_habit_reminder_policy")
+      return Self.errorResult(
+        code: "validation", message: "reminder_time must use HH:MM format.", toolName: "upsert_habit_reminder_policy")
     }
     let id = try StrictScalarArguments.optionalString(arguments["id"], field: "id")
     let enabled = try StrictScalarArguments.bool(
@@ -45,7 +48,9 @@ extension ToolRegistry {
 
   func deleteHabitReminderPolicyResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let id: String
-    switch requiredTrimmedString("id", from: arguments, message: "An id is required.", toolName: "delete_habit_reminder_policy") {
+    switch requiredTrimmedString(
+      "id", from: arguments, message: "An id is required.", toolName: "delete_habit_reminder_policy")
+    {
     case .value(let value): id = value
     case .error(let result): return result
     }

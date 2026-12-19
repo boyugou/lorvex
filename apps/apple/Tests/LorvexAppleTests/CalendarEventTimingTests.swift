@@ -154,9 +154,10 @@ func oneDayEventsStoreNoEndDateAndUpdatesWriteItOut() {
   let allDay = CalendarEventTiming(
     start: at(2026, 10, 2, 9), end: at(2026, 10, 2, 8), allDay: true, calendar: timingCalendar)
   #expect(allDay.isValid)
-  #expect(CalendarEventTiming(
-    start: at(2026, 10, 2, 9), end: at(2026, 10, 2, 9), allDay: false, calendar: timingCalendar
-  ).isValid)
+  #expect(
+    CalendarEventTiming(
+      start: at(2026, 10, 2, 9), end: at(2026, 10, 2, 9), allDay: false, calendar: timingCalendar
+    ).isValid)
 }
 
 @Test
@@ -232,15 +233,18 @@ func anEventThatEndsAtMidnightIsAOneDayEvent() {
   let toMidnight = storedEvent(
     start: "2026-10-02", startTime: "21:00", end: "2026-10-03", endTime: "00:00")
   #expect(!toMidnight.isMultiDay)
-  #expect(storedEvent(
-    start: "2026-10-02", startTime: "23:00", end: "2026-10-03", endTime: "01:00"
-  ).isMultiDay)
-  #expect(storedEvent(
-    start: "2026-10-02", startTime: "22:00", end: "2026-10-04", endTime: "00:00"
-  ).isMultiDay)
-  #expect(!storedEvent(
-    start: "2026-10-02", startTime: "09:00", end: "2026-10-02", endTime: "10:00"
-  ).isMultiDay)
+  #expect(
+    storedEvent(
+      start: "2026-10-02", startTime: "23:00", end: "2026-10-03", endTime: "01:00"
+    ).isMultiDay)
+  #expect(
+    storedEvent(
+      start: "2026-10-02", startTime: "22:00", end: "2026-10-04", endTime: "00:00"
+    ).isMultiDay)
+  #expect(
+    !storedEvent(
+      start: "2026-10-02", startTime: "09:00", end: "2026-10-02", endTime: "10:00"
+    ).isMultiDay)
   #expect(!storedEvent(start: "2026-10-02", startTime: "09:00", endTime: "10:00").isMultiDay)
   #expect(storedEvent(start: "2026-10-02", end: "2026-10-03", allDay: true).isMultiDay)
   #expect(!storedEvent(start: "2026-10-02", allDay: true).isMultiDay)
@@ -302,4 +306,3 @@ func anAllDayEventWhoseEndSharesItsStartInstantStaysAsItWasWhenAllDayTurnsOff() 
   #expect(draft.end == at(2026, 10, 2, 9))
   #expect(draft.isValid)
 }
-

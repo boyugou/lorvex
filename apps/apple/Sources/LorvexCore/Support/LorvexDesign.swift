@@ -25,56 +25,56 @@ public enum LorvexDesign {
   /// user's accessibility settings.
   public enum Typography {
     #if os(macOS)
-    /// Screen / pane title (e.g. the task title field).
-    public static let screenTitle = Font.system(.title, design: .default).weight(.semibold)
-    /// The name a detail pane leads with: an inspector's task or habit title,
-    /// a memory's title. One step below a screen title, so a sentence-long
-    /// title wraps to a few lines in the inspector's narrow column. A fixed
-    /// 17pt (the `.title2` size) rather than the `.title2` text style: that
-    /// style's line metrics leave a wrapped `TextField` a hundredth of a point
-    /// shorter than its last line needs, and AppKit then does not draw the
-    /// line (`TitleFieldFitTests`).
-    public static let detailTitle = Font.system(size: 17, weight: .semibold)
-    /// Section / disclosure-group header.
-    public static let sectionHeader = Font.system(.title3, design: .default).weight(.semibold)
-    /// Primary row text — the main content of a row (task names, notes labels).
-    /// Fixed 14pt rather than `.body` (13pt): content rows are the surface the
-    /// user reads all day, and at 13pt they sit undersized against the window's
-    /// whitespace (peer task managers set list titles at ~14). This token does
-    /// not track Dynamic Type — a system font keeps either a custom point size
-    /// or text-style scaling, not both, and the 14pt size wins here. The
-    /// scaling metadata styles below cover the smaller content text.
-    public static let primaryText = Font.system(size: 14)
-    /// Emphasized primary text where a row needs a touch more weight. Fixed-size
-    /// for the same reason as `primaryText`.
-    public static let primaryEmphasis = Font.system(size: 14, weight: .medium)
-    /// Secondary / metadata text — labels, captions, status lines. Built on the
-    /// `.callout` text style (macOS's native 12pt) so it tracks Dynamic Type.
-    public static let secondaryText = Font.system(.callout, design: .default)
-    /// Tertiary text — dense, low-emphasis metadata in compact content rows
-    /// (due dates, durations, tags). Built on the `.subheadline` text style
-    /// (macOS's native 11pt) so it tracks Dynamic Type; `.caption` (10pt) is
-    /// below comfortable reading size for metadata that still carries meaning.
-    public static let tertiaryText = Font.system(.subheadline, design: .default)
+      /// Screen / pane title (e.g. the task title field).
+      public static let screenTitle = Font.system(.title, design: .default).weight(.semibold)
+      /// The name a detail pane leads with: an inspector's task or habit title,
+      /// a memory's title. One step below a screen title, so a sentence-long
+      /// title wraps to a few lines in the inspector's narrow column. A fixed
+      /// 17pt (the `.title2` size) rather than the `.title2` text style: that
+      /// style's line metrics leave a wrapped `TextField` a hundredth of a point
+      /// shorter than its last line needs, and AppKit then does not draw the
+      /// line (`TitleFieldFitTests`).
+      public static let detailTitle = Font.system(size: 17, weight: .semibold)
+      /// Section / disclosure-group header.
+      public static let sectionHeader = Font.system(.title3, design: .default).weight(.semibold)
+      /// Primary row text — the main content of a row (task names, notes labels).
+      /// Fixed 14pt rather than `.body` (13pt): content rows are the surface the
+      /// user reads all day, and at 13pt they sit undersized against the window's
+      /// whitespace (peer task managers set list titles at ~14). This token does
+      /// not track Dynamic Type — a system font keeps either a custom point size
+      /// or text-style scaling, not both, and the 14pt size wins here. The
+      /// scaling metadata styles below cover the smaller content text.
+      public static let primaryText = Font.system(size: 14)
+      /// Emphasized primary text where a row needs a touch more weight. Fixed-size
+      /// for the same reason as `primaryText`.
+      public static let primaryEmphasis = Font.system(size: 14, weight: .medium)
+      /// Secondary / metadata text — labels, captions, status lines. Built on the
+      /// `.callout` text style (macOS's native 12pt) so it tracks Dynamic Type.
+      public static let secondaryText = Font.system(.callout, design: .default)
+      /// Tertiary text — dense, low-emphasis metadata in compact content rows
+      /// (due dates, durations, tags). Built on the `.subheadline` text style
+      /// (macOS's native 11pt) so it tracks Dynamic Type; `.caption` (10pt) is
+      /// below comfortable reading size for metadata that still carries meaning.
+      public static let tertiaryText = Font.system(.subheadline, design: .default)
     #else
-    /// Screen title where a view draws its own (system navigation titles are
-    /// preferred).
-    public static let screenTitle = Font.system(.largeTitle, design: .default).weight(.bold)
-    /// The name a detail screen leads with (a task's, habit's, or memory's
-    /// title): one step above a row title so the screen reads as being about
-    /// that item, below a screen title so it does not compete with navigation.
-    public static let detailTitle = Font.system(.title2, design: .default).weight(.semibold)
-    /// Card or section title.
-    public static let sectionHeader = Font.system(.headline, design: .default)
-    /// Primary row text — the main content of a row (task names, notes, editors).
-    public static let primaryText = Font.system(.body, design: .default)
-    /// Emphasized primary text where a row needs a touch more weight.
-    public static let primaryEmphasis = Font.system(.body, design: .default).weight(.semibold)
-    /// Secondary / metadata text — labels, captions, status lines.
-    public static let secondaryText = Font.system(.subheadline, design: .default)
-    /// Tertiary text — dense, low-emphasis metadata in compact content rows
-    /// (timestamps, counts, chips).
-    public static let tertiaryText = Font.system(.footnote, design: .default)
+      /// Screen title where a view draws its own (system navigation titles are
+      /// preferred).
+      public static let screenTitle = Font.system(.largeTitle, design: .default).weight(.bold)
+      /// The name a detail screen leads with (a task's, habit's, or memory's
+      /// title): one step above a row title so the screen reads as being about
+      /// that item, below a screen title so it does not compete with navigation.
+      public static let detailTitle = Font.system(.title2, design: .default).weight(.semibold)
+      /// Card or section title.
+      public static let sectionHeader = Font.system(.headline, design: .default)
+      /// Primary row text — the main content of a row (task names, notes, editors).
+      public static let primaryText = Font.system(.body, design: .default)
+      /// Emphasized primary text where a row needs a touch more weight.
+      public static let primaryEmphasis = Font.system(.body, design: .default).weight(.semibold)
+      /// Secondary / metadata text — labels, captions, status lines.
+      public static let secondaryText = Font.system(.subheadline, design: .default)
+      /// Tertiary text — dense, low-emphasis metadata in compact content rows
+      /// (timestamps, counts, chips).
+      public static let tertiaryText = Font.system(.footnote, design: .default)
     #endif
   }
 
@@ -137,9 +137,9 @@ public enum LorvexDesign {
     /// style on iOS and iPadOS. The timeline rows, the now marker, and the
     /// assistant's change rows set their times in this column.
     #if os(macOS)
-    public static let clockTime: CGFloat = 60
+      public static let clockTime: CGFloat = 60
     #else
-    public static let clockTime: CGFloat = 72
+      public static let clockTime: CGFloat = 72
     #endif
 
     /// The clock column's width at the default text size for the display
@@ -178,9 +178,9 @@ public enum LorvexDesign {
     /// style on iOS and iPadOS. The week review's day rows set their day in
     /// this column, so every day's note starts at one edge.
     #if os(macOS)
-    public static let reviewDay: CGFloat = 84
+      public static let reviewDay: CGFloat = 84
     #else
-    public static let reviewDay: CGFloat = 104
+      public static let reviewDay: CGFloat = 104
     #endif
   }
 

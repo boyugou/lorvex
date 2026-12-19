@@ -22,21 +22,25 @@ struct DailyReviewAgenda: View {
       ForEach(items.prefix(expanded ? items.count : previewCount)) { item in
         switch item.kind {
         case .event(let event):
-          row(id: "event.\(event.id)", title: event.title,
+          row(
+            id: "event.\(event.id)", title: event.title,
             time: event.listTimeLabel(on: day.key, range: TodayCalmCopy.timeRange(start:end:)) ?? TodayCalmCopy.allDay,
             action: { inspectedEventID = event.id }
           ) {
             Capsule().fill(LorvexDesign.Palette.eventTint(event.color)).frame(width: 3)
           }
-          .popover(isPresented: Binding(
-            get: { inspectedEventID == event.id },
-            set: { if !$0 && inspectedEventID == event.id { inspectedEventID = nil } }
-          )) {
+          .popover(
+            isPresented: Binding(
+              get: { inspectedEventID == event.id },
+              set: { if !$0 && inspectedEventID == event.id { inspectedEventID = nil } }
+            )
+          ) {
             ReviewCalendarEventPreview(event: event, resolveSource: resolveSource, openCalendar: openCalendar)
           }
           .onDisappear { if inspectedEventID == event.id { inspectedEventID = nil } }
         case .task(let task):
-          row(id: task.id, title: task.title,
+          row(
+            id: task.id, title: task.title,
             time: task.time(on: day.key).map { TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) },
             action: { openTask(task.id) }
           ) {
@@ -82,15 +86,16 @@ struct DailyReviewAgenda: View {
       }
       .fixedSize(horizontal: false, vertical: true)
       .padding(.horizontal, LorvexDesign.Spacing.xs)
-      .background(hoveredRow == id ? LorvexDesign.Palette.hoverFill : .clear,
-        in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+      .background(
+        hoveredRow == id ? LorvexDesign.Palette.hoverFill : .clear,
+        in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+      )
       .contentShape(Rectangle())
       .padding(.horizontal, -LorvexDesign.Spacing.xs)
     }
     .buttonStyle(.plain)
     .onHover { inside in
-      if inside { hoveredRow = id }
-      else if hoveredRow == id { hoveredRow = nil }
+      if inside { hoveredRow = id } else if hoveredRow == id { hoveredRow = nil }
     }
     .help(TodayCalmCopy.openDetails)
     .accessibilityElement(children: .combine)

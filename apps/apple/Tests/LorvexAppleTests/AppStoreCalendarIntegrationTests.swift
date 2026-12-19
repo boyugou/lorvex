@@ -437,8 +437,9 @@ func calendarEventDraftFallsBackToTheStoresDayWhenEventDatesAreInvalid() async t
   // clock times to the hour from 09:00.
   let timing = draft.timing
   #expect(timing.calendar.isDate(timing.start, inSameDayAs: storeNow))
-  #expect(timing.calendar.dateComponents([.hour, .minute], from: timing.start)
-    == DateComponents(hour: 9, minute: 0))
+  #expect(
+    timing.calendar.dateComponents([.hour, .minute], from: timing.start)
+      == DateComponents(hour: 9, minute: 0))
   #expect(timing.end.timeIntervalSince(timing.start) == 60 * 60)
   #expect(timing.allDay == false)
 }
@@ -697,9 +698,10 @@ func appStoreLoadsEventKitCalendarsThroughCoordinator() async throws {
 
   let calendars = try await store.loadEventKitCalendars()
 
-  #expect(calendars == [
-    EventKitCalendarDescriptor(id: "work", title: "Work", sourceTitle: "iCloud")
-  ])
+  #expect(
+    calendars == [
+      EventKitCalendarDescriptor(id: "work", title: "Work", sourceTitle: "iCloud")
+    ])
 }
 
 @MainActor
@@ -1016,4 +1018,3 @@ func eventKitIngestRemovesOnlyTheSeriesCalendarNoLongerHas() async throws {
   #expect(await access.missingKeyQueries == [["series-deleted", "series-kept"]])
   #expect(provider.removedKeys == [["series-deleted"]])
 }
-

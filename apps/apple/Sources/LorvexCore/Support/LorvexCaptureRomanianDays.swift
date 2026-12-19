@@ -401,7 +401,8 @@ extension LorvexCaptureVocabulary {
       return Day(offset: 0, isEvening: isEvening)
     }
     // "În seara asta" and "în noaptea asta" are this evening and this night.
-    if (tokens.contains("seara") || tokens.contains("noaptea")), tokens.contains(where: { $0 == "asta" || $0 == "aceasta" })
+    if (tokens.contains("seara") || tokens.contains("noaptea")),
+      tokens.contains(where: { $0 == "asta" || $0 == "aceasta" })
     {
       return Day(offset: 0, isEvening: true)
     }

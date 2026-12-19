@@ -12,8 +12,10 @@ public struct TodayChecklistStep: View {
   @State private var saving = false
   @State private var lastCheck: ContinuousClock.Instant?
 
-  public init(task: LorvexTask, checklist: String, undo: String,
-    change: @escaping @MainActor (TaskChecklistItem) async -> TaskChecklistItem?) {
+  public init(
+    task: LorvexTask, checklist: String, undo: String,
+    change: @escaping @MainActor (TaskChecklistItem) async -> TaskChecklistItem?
+  ) {
     self.task = task
     self.checklist = checklist
     self.undo = undo
@@ -26,16 +28,22 @@ public struct TodayChecklistStep: View {
     if let step = next ?? receipt {
       HStack(spacing: LorvexDesign.Spacing.s) {
         if next != nil {
-          Button { toggle(step) } label: { stepLabel(step) }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: checklist + ", " + step.text))
-            .accessibilityValue(Text(verbatim: progress))
-            .accessibilityIdentifier("today.work.nextStep")
+          Button {
+            toggle(step)
+          } label: {
+            stepLabel(step)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(Text(verbatim: checklist + ", " + step.text))
+          .accessibilityValue(Text(verbatim: progress))
+          .accessibilityIdentifier("today.work.nextStep")
         } else {
           stepLabel(step)
         }
         if let receipt {
-          Button { toggle(receipt) } label: {
+          Button {
+            toggle(receipt)
+          } label: {
             Image(systemName: "arrow.uturn.backward")
               .frame(width: target, height: target)
               .contentShape(Rectangle())
@@ -58,9 +66,9 @@ public struct TodayChecklistStep: View {
 
   private var target: CGFloat {
     #if os(macOS)
-    28
+      28
     #else
-    44
+      44
     #endif
   }
 

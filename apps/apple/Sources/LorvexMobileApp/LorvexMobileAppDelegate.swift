@@ -242,11 +242,11 @@ import LorvexSystemIntents
         #if LORVEX_PROPOSAL_QA && DEBUG
           return
         #else
-        if action == UNNotificationDefaultActionIdentifier {
-          if let url { UIApplication.shared.open(url, options: [:], completionHandler: nil) }
-          return
-        }
-        await Self.respond(action: action, task: task, title: title)
+          if action == UNNotificationDefaultActionIdentifier {
+            if let url { UIApplication.shared.open(url, options: [:], completionHandler: nil) }
+            return
+          }
+          await Self.respond(action: action, task: task, title: title)
         #endif
       }
     }
@@ -312,7 +312,8 @@ import LorvexSystemIntents
       // the draft write at UIKit's first interruption signal. The background
       // flush joins this write and picks up any remaining keyboard changes.
       guard let store = LorvexMobileAppDelegate.launchStore,
-        !store.dailyReviewDraftMatchesLoaded, !DatabaseSuspension.isSuspended else { return }
+        !store.dailyReviewDraftMatchesLoaded, !DatabaseSuspension.isSuspended
+      else { return }
       BackgroundDatabaseWork.begin()
       Task(priority: .userInitiated) {
         defer { BackgroundDatabaseWork.end() }

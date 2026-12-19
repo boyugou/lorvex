@@ -639,11 +639,11 @@ public enum SchemaIntrospection {
       let rows = try Row.fetchAll(
         db,
         sql: """
-        SELECT type, name, tbl_name, sql
-        FROM sqlite_master
-        WHERE name NOT LIKE 'sqlite_%'
-        ORDER BY type, name
-        """)
+          SELECT type, name, tbl_name, sql
+          FROM sqlite_master
+          WHERE name NOT LIKE 'sqlite_%'
+          ORDER BY type, name
+          """)
       return rows.map { row in
         Entry(
           type: row["type"] as String,

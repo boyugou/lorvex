@@ -341,9 +341,10 @@ struct MCPEnvelopeContractTests {
     // event_type is enum on create/update/batch AND on the scoped edit surface.
     let scopedEventType = try #require(
       properties(of: "edit_scoped_calendar_event")["event_type"]?.objectValue)
-    #expect(scopedEventType["enum"]?.arrayValue == [
-      .string("event"), .string("birthday"), .string("anniversary"), .string("memorial"),
-    ])
+    #expect(
+      scopedEventType["enum"]?.arrayValue == [
+        .string("event"), .string("birthday"), .string("anniversary"), .string("memorial"),
+      ])
 
     // priority is enum on create/update/list AND in the batch item schemas.
     let batchCreatePriority = try #require(

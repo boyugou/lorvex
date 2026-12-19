@@ -97,9 +97,12 @@ struct StoreLatencyBenchmarks {
       ("core.loadHabits", { _ = try await core.loadHabits(date: date) }),
       ("core.loadRuntimeDiagnostics", { _ = try await core.loadRuntimeDiagnostics() }),
       ("store.reloadWeekReviewDigest", { await store.reloadWeekReviewDigestKeepingOnFailure() }),
-      ("store.refreshCurrentCalendarTimeline", {
-        try await store.refreshCurrentCalendarTimeline(ingestingEventKit: false)
-      }),
+      (
+        "store.refreshCurrentCalendarTimeline",
+        {
+          try await store.refreshCurrentCalendarTimeline(ingestingEventKit: false)
+        }
+      ),
       ("store.loadSelectedListDetail", { try await store.loadSelectedListDetail() }),
       ("store.loadAllHabitStats", { await store.loadAllHabitStats() }),
       ("store.reloadTaskWorkspaceIfLoaded", { await store.reloadTaskWorkspaceIfLoaded() }),
@@ -111,9 +114,12 @@ struct StoreLatencyBenchmarks {
       ("store.publishWidgetSnapshot", { try await store.publishWidgetSnapshot() }),
       ("store.refreshListSurfaces", { try await store.refreshListSurfaces() }),
       ("store.reloadSelectedTaskAfterMutation", { await store.reloadSelectedTaskAfterMutation() }),
-      ("store.republishSurfacesAfterLocalMutation", {
-        await store.republishSurfacesAfterLocalMutation()
-      }),
+      (
+        "store.republishSurfacesAfterLocalMutation",
+        {
+          await store.republishSurfacesAfterLocalMutation()
+        }
+      ),
     ]
     for (name, step) in steps {
       var samples: [Double] = []

@@ -47,7 +47,8 @@ public struct LorvexSampleText: Sendable {
   // Sample task replies are looked up before seeding. The reader always shows
   // stored assistant content verbatim, including text in another language.
   var cateringReply: String {
-    self("Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.")
+    self(
+      "Drafted a reply that accepts the quote and asks Maya to confirm the menu by Friday. It's in your Drafts folder.")
   }
 
   public var investorReply: String {

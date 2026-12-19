@@ -127,7 +127,9 @@ extension LorvexCaptureVocabulary {
     let calendar = persianSolarCalendar
     guard let thisYear = calendar.dateComponents([.year], from: today).year else { return nil }
     func days(year: Int) -> Int? {
-      guard let target = calendar.date(from: DateComponents(year: year, month: month, day: date.day)) else { return nil }
+      guard let target = calendar.date(from: DateComponents(year: year, month: month, day: date.day)) else {
+        return nil
+      }
       let parts = calendar.dateComponents([.year, .month, .day], from: target)
       guard parts.year == year, parts.month == month, parts.day == date.day else { return nil }
       return utcCalendar.dateComponents([.day], from: today, to: target).day

@@ -18,7 +18,9 @@ extension TaskDetailView {
 
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           TextField(
-            String(localized: "task_detail.header.title_placeholder", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "task_detail.header.title_placeholder", defaultValue: "Title", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             text: taskTitleBinding(for: task),
             axis: .vertical
           )
@@ -30,7 +32,11 @@ extension TaskDetailView {
           .fixedSize(horizontal: false, vertical: true)
           .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
           .focused($titleFieldFocused)
-          .accessibilityLabel(String(localized: "task_detail.header.title_a11y", defaultValue: "Task title", table: "Localizable", bundle: LorvexL10n.bundle))
+          .accessibilityLabel(
+            String(
+              localized: "task_detail.header.title_a11y", defaultValue: "Task title", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          )
           .accessibilityIdentifier("task.detail.title")
 
           if let until = runningLine(task: task) {
@@ -109,12 +115,15 @@ extension TaskDetailView {
           TaskDetailStatusPill(
             text: TaskDisplayText.delegation(delegation),
             systemImage: LorvexTaskDelegationMarker.systemImage,
-            tint: delegation.tint)
-            .accessibilityIdentifier("task.detail.delegation")
+            tint: delegation.tint
+          )
+          .accessibilityIdentifier("task.detail.delegation")
         }
         if store.taskDetailDueIsOverdue {
           TaskDetailStatusPill(
-            text: String(localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable", bundle: LorvexL10n.bundle),
+            text: String(
+              localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             systemImage: "clock.badge.exclamationmark",
             tint: LorvexDesign.Palette.overdue)
         }

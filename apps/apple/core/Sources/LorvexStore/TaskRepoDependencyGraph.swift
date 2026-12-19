@@ -303,7 +303,8 @@ extension TaskRepo {
       }
 
       let blocked = nodes.filter { blockedSet.contains($0.id) }.map { $0.id }
-      let leafBlockers = nodes
+      let leafBlockers =
+        nodes
         .filter { dependedOn.contains($0.id) && !hasDeps.contains($0.id) }
         .map { $0.id }
 

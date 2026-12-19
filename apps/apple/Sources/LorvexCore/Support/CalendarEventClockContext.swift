@@ -63,9 +63,10 @@ extension CalendarEventTiming {
       return LorvexDateFormatters.string(start, template: "jmmO", timeZone: zone)
     }
     let transition = zone.nextDaylightSavingTimeTransition(after: start)
-    guard transition.map({ $0 <= end }) == true
-      || CalendarWallClockSegment.isRepeatedClock(start, in: zone)
-      || CalendarWallClockSegment.isRepeatedClock(end, in: zone)
+    guard
+      transition.map({ $0 <= end }) == true
+        || CalendarWallClockSegment.isRepeatedClock(start, in: zone)
+        || CalendarWallClockSegment.isRepeatedClock(end, in: zone)
     else { return nil }
     let locale = LorvexClockFormat.displayLocale
     let template = calendar.isDate(start, inSameDayAs: end) ? "jmmO" : "EEEEMMMMdjmmO"

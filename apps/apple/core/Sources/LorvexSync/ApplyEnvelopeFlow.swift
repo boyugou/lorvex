@@ -323,11 +323,13 @@ enum ApplyLwwGate {
         // reach the custom applier. At an equal row HLC both groups also need
         // the deterministic byte join. Every other stale mutation keeps the
         // ordinary whole-row gate.
-        let equalBasePair = try localVersion == envelope.version
+        let equalBasePair =
+          try localVersion == envelope.version
           && ApplyCalendarEvent.isBaseMergePair(db, envelope: envelope)
         let staleRegisterWins = try ApplyCalendarEvent.staleBaseRegisterWins(
           db, envelope: envelope)
-        let equalTaskPair = try localVersion == envelope.version
+        let equalTaskPair =
+          try localVersion == envelope.version
           && ApplyTask.isGroupedMergePair(db, envelope: envelope)
         let staleTaskRegisterWins = try ApplyTask.staleIncomingRegisterWins(
           db, envelope: envelope)

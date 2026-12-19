@@ -10,8 +10,9 @@ extension AppStore {
   func newCalendarEventDraft(
     date: Date, minutes: Int, durationMinutes: Int = 60, dayCalendar: Calendar
   ) -> CalendarEventDraft {
-    CalendarEventDraft(timing: .timed(
-      on: date, atMinute: minutes, minutes: max(1, durationMinutes),
-      timeZone: logicalTimeZone, dayCalendar: dayCalendar))
+    CalendarEventDraft(
+      timing: .timed(
+        on: date, atMinute: minutes, minutes: max(1, durationMinutes),
+        timeZone: logicalTimeZone, dayCalendar: dayCalendar))
   }
 }

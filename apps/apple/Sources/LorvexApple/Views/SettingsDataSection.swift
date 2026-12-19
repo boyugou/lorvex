@@ -39,14 +39,16 @@ extension SettingsView {
           if cloudDeleteInProgress {
             ProgressView().controlSize(.small)
           } else {
-            Text(LocalizedStringResource(
-              "settings.cloud_delete.button", defaultValue: "Delete…",
-              table: "Localizable", bundle: LorvexL10n.bundle))
+            Text(
+              LocalizedStringResource(
+                "settings.cloud_delete.button", defaultValue: "Delete…",
+                table: "Localizable", bundle: LorvexL10n.bundle))
           }
         }
         .disabled(
           cloudDeleteInProgress || resetInProgress || store.isDataImportRunning
-            || store.isLocalFactoryResetRunning || store.isCloudDataDeletionRunning)
+            || store.isLocalFactoryResetRunning || store.isCloudDataDeletionRunning
+        )
         .accessibilityLabel(Self.cloudDeleteTitle)
         .accessibilityIdentifier("settings.cloudDelete.button")
       } label: {
@@ -74,13 +76,14 @@ extension SettingsView {
         .accessibilityIdentifier("settings.cloudDelete.success")
       }
     } footer: {
-      Text(LocalizedStringResource(
-        "settings.cloud_delete.detail",
-        defaultValue:
-          "Delete every Lorvex record from your iCloud account — for all devices that sync with it. The local data on this Mac is not touched. iCloud sync turns off and stays off until you re-enable it, which re-uploads this Mac’s data.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.cloud_delete.detail",
+          defaultValue:
+            "Delete every Lorvex record from your iCloud account — for all devices that sync with it. The local data on this Mac is not touched. iCloud sync turns off and stays off until you re-enable it, which re-uploads this Mac’s data.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
   }
 
@@ -96,27 +99,30 @@ extension SettingsView {
           if resetInProgress {
             ProgressView().controlSize(.small)
           } else {
-            Text(LocalizedStringResource(
-              "settings.reset.button", defaultValue: "Reset…",
-              table: "Localizable", bundle: LorvexL10n.bundle))
+            Text(
+              LocalizedStringResource(
+                "settings.reset.button", defaultValue: "Reset…",
+                table: "Localizable", bundle: LorvexL10n.bundle))
           }
         }
         .disabled(
           resetInProgress || cloudDeleteInProgress || store.isDataImportRunning
-            || store.isLocalFactoryResetRunning || store.isCloudDataDeletionRunning)
+            || store.isLocalFactoryResetRunning || store.isCloudDataDeletionRunning
+        )
         .accessibilityLabel(Self.resetTitle)
         .accessibilityIdentifier("settings.reset.button")
       } label: {
         Label(Self.resetTitle, systemImage: "trash")
       }
     } footer: {
-      Text(LocalizedStringResource(
-        "settings.reset.detail",
-        defaultValue:
-          "Erase Lorvex-managed local data and settings on this Mac and start fresh. This is local-only: data already synced to iCloud stays in iCloud and can download again when sync is re-enabled. System Calendar events are not deleted.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.reset.detail",
+          defaultValue:
+            "Erase Lorvex-managed local data and settings on this Mac and start fresh. This is local-only: data already synced to iCloud stays in iCloud and can download again when sync is re-enabled. System Calendar events are not deleted.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
   }
 
@@ -158,9 +164,10 @@ extension SettingsView {
           Button {
             Task { await exportSelectedData() }
           } label: {
-            Text(LocalizedStringResource(
-              "settings.data_export.export", defaultValue: "Export…",
-              table: "Localizable", bundle: LorvexL10n.bundle))
+            Text(
+              LocalizedStringResource(
+                "settings.data_export.export", defaultValue: "Export…",
+                table: "Localizable", bundle: LorvexL10n.bundle))
           }
           .buttonStyle(.borderedProminent)
           .disabled(exportInProgress || selectedExportCategories.isEmpty)
@@ -171,13 +178,15 @@ extension SettingsView {
       }
 
       if exportInProgress {
-        ProgressView(String(
-          localized: "settings.data_export.preparing",
-          defaultValue: "Preparing export…",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
-          .font(LorvexDesign.Typography.tertiaryText)
+        ProgressView(
+          String(
+            localized: "settings.data_export.preparing",
+            defaultValue: "Preparing export…",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          )
+        )
+        .font(LorvexDesign.Typography.tertiaryText)
       }
 
       if let errorMessage = exportErrorMessage {
@@ -194,12 +203,19 @@ extension SettingsView {
       }
     } header: {
       HStack(alignment: .firstTextBaseline) {
-        Text(String(localized: "settings.data_export.section", defaultValue: "Export", table: "Localizable", bundle: LorvexL10n.bundle))
+        Text(
+          String(
+            localized: "settings.data_export.section", defaultValue: "Export", table: "Localizable",
+            bundle: LorvexL10n.bundle))
         Spacer(minLength: LorvexDesign.Spacing.s)
         Button(
           allExportCategoriesSelected
-            ? String(localized: "data_export.select_none", defaultValue: "Select None", table: "Localizable", bundle: LorvexL10n.bundle)
-            : String(localized: "data_export.select_all", defaultValue: "Select All", table: "Localizable", bundle: LorvexL10n.bundle)
+            ? String(
+              localized: "data_export.select_none", defaultValue: "Select None", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+            : String(
+              localized: "data_export.select_all", defaultValue: "Select All", table: "Localizable",
+              bundle: LorvexL10n.bundle)
         ) {
           selectedExportCategories =
             allExportCategoriesSelected ? [] : Set(LorvexDataExportCategory.allCases)

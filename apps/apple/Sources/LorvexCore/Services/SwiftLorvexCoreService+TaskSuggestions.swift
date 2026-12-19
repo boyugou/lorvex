@@ -75,7 +75,8 @@ extension SwiftLorvexCoreService {
       }
       let instants = try reminders.map { raw -> Date in
         guard let instant = try SyncTimestamp.parse(ReminderTimeInput.canonicalInstant(db, raw: raw)),
-          instant.date > now else { throw StoreError.validation("Propose only future reminders.") }
+          instant.date > now
+        else { throw StoreError.validation("Propose only future reminders.") }
         return instant.date
       }
       let prepared = try TaskCreatePrepared.prepareTaskInsert(
@@ -106,12 +107,14 @@ extension SwiftLorvexCoreService {
             let last = try WorkflowTimezone.datePlusDaysYmdForConn(db, now: now, days: 29)
             let limit = try WorkflowTimezone.dayWindowUtcBoundsForConn(db, endingOn: last, spanDays: 1)
             guard let expires = SyncTimestamp.parse(limit.endUtc)?.date else { throw SharedTaskError.invalidDraft }
-            try TaskSuggestionRepo.routeNewOffer(db, card: card, sharing: binding, created: now,
+            try TaskSuggestionRepo.routeNewOffer(
+              db, card: card, sharing: binding, created: now,
               expires: min(expires, now.addingTimeInterval(30 * 86400)))
           }
         #endif
         try self.writeChangelogRow(
-          db, ChangelogEntry(
+          db,
+          ChangelogEntry(
             operation: SyncNaming.opUpsert, entityType: EntityName.deviceState, entityId: card.id,
             summary: replacing == nil ? "Suggested a task" : "Revised a task suggestion"), deviceId: deviceId)
         return token
@@ -136,7 +139,8 @@ extension SwiftLorvexCoreService {
     return try withWrite { db, _, deviceID in
       guard let task = try TaskRepo.Read.getTasksByIds(db, ids: [taskID])[taskID],
         task.scheduling.dueDate == before,
-        let change = TaskSuggestionRepo.Deadline(task: task, after: after) else { return nil }
+        let change = TaskSuggestionRepo.Deadline(task: task, after: after)
+      else { return nil }
       let now = Date()
       let window = try WorkflowTimezone.trailingDayWindowUtcBoundsForConn(db, now: now, spanDays: 1)
       let token = UUID().uuidString.lowercased()
@@ -152,7 +156,8 @@ extension SwiftLorvexCoreService {
         return nil
       case .offered(let card):
         try self.writeChangelogRow(
-          db, ChangelogEntry(
+          db,
+          ChangelogEntry(
             operation: SyncNaming.opUpsert, entityType: EntityName.deviceState, entityId: card.id,
             summary: "Suggested a deadline change"), deviceId: deviceID)
         return token
@@ -172,7 +177,8 @@ extension SwiftLorvexCoreService {
 
   private func recordWithdrawal(_ db: Database, id: String, deviceId: String) throws {
     try writeChangelogRow(
-      db, ChangelogEntry(
+      db,
+      ChangelogEntry(
         operation: SyncNaming.opDelete, entityType: EntityName.deviceState, entityId: id,
         summary: "Withdrew a task suggestion"), deviceId: deviceId)
   }
@@ -181,7 +187,8 @@ extension SwiftLorvexCoreService {
     guard let payload = card.payload else {
       // Legacy cards promised Add to Today. Keep their original day.
       return TaskProposal(
-        draft: TaskCreateDraft(title: card.title, plannedDate: card.offeredOn.flatMap(LorvexDateFormatters.utcMidnight)),
+        draft: TaskCreateDraft(
+          title: card.title, plannedDate: card.offeredOn.flatMap(LorvexDateFormatters.utcMidnight)),
         checklist: [], reminders: [])
     }
     var proposal = try JSONDecoder().decode(TaskProposal.self, from: payload)
@@ -197,12 +204,16 @@ extension SwiftLorvexCoreService {
     ) throws -> TaskSuggestion {
       let proposal = try draft.proposal()
       let ids = proposal.draft.dependsOn ?? []
-      let titles: [String] = try ids.isEmpty ? [] : read { db in
-        let rows = try TaskRepo.Read.getTasksByIds(db, ids: ids)
-        return ids.map { rows[$0]?.core.title ?? "—" }
-      }
+      let titles: [String] =
+        try ids.isEmpty
+        ? []
+        : read { db in
+          let rows = try TaskRepo.Read.getTasksByIds(db, ids: ids)
+          return ids.map { rows[$0]?.core.title ?? "—" }
+        }
       let token = savedCopy ? "copy-" + id.uuidString.lowercased() : revision.uuidString.lowercased()
-      return TaskSuggestion(id: token, reviewID: id.uuidString.lowercased(),
+      return TaskSuggestion(
+        id: token, reviewID: id.uuidString.lowercased(),
         reason: reason, offeredOn: nil, revisedOn: nil, action: .create(proposal), dependencyTitles: titles,
         title: proposal.draft.title, listID: proposal.draft.listID, match: nil)
     }

@@ -70,8 +70,9 @@ struct MobileCalendarAgendaRow: View {
     guard let location = event.location, !location.isEmpty else { return Text(time) }
     guard !searchQuery.isEmpty else { return Text(lorvexDotJoined([time, location])) }
     // A number matching the clock is not a match in the event.
-    return Text(userContent: AttributedString(lorvexDotJoined([time, ""]))
-      + location.highlightingSearchTerms(searchQuery))
+    return Text(
+      userContent: AttributedString(lorvexDotJoined([time, ""]))
+        + location.highlightingSearchTerms(searchQuery))
   }
 
   /// The event's time on the row's day, on the user's 12- or 24-hour clock:

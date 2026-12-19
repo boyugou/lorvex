@@ -70,7 +70,8 @@ struct MobileEmptyStateTests {
     store.openCaptureFromCurrentScope()
     #expect(store.captureDraft == MobileCaptureDraft())
     let rows = try await core.listTasks(
-      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0
+    ).tasks
     #expect(rows.isEmpty)
   }
 
@@ -113,7 +114,8 @@ struct MobileEmptyStateTests {
     store.openFirstTaskCapture()
     await store.submitCaptureDraft()
     let rows = try await core.listTasks(
-      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0
+    ).tasks
     #expect(rows.map(\.title) == [expected.title])
     #expect(rows.first?.estimatedMinutes == 20)
     #expect(store.captureDraft == MobileCaptureDraft())

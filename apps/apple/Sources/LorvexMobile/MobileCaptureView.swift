@@ -49,10 +49,11 @@ struct MobileCaptureSections<Destinations: View>: View {
             localized: "capture.footer.words",
             defaultValue:
               "One task per line. Words like “tomorrow”, “3pm”, “every Monday”, “20 min”, or “#list” fill in its details.",
-            table: "Localizable", bundle: MobileL10n.bundle))
-          .font(.footnote)
-          .foregroundStyle(Color.primary.opacity(0.68))
-          .fixedSize(horizontal: false, vertical: true)
+            table: "Localizable", bundle: MobileL10n.bundle)
+        )
+        .font(.footnote)
+        .foregroundStyle(Color.primary.opacity(0.68))
+        .fixedSize(horizontal: false, vertical: true)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -63,7 +64,8 @@ struct MobileCaptureSections<Destinations: View>: View {
   }
 
   private var titlePlaceholder: String {
-    String(localized: "capture.title_placeholder", defaultValue: "Title", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "capture.title_placeholder", defaultValue: "Title", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   private var titleLabel: String {

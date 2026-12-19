@@ -17,14 +17,15 @@ final class EqualHlcConvergenceTests: XCTestCase {
     appliers: EntityApplierRegistry.defaultEntityAppliers())
 
   private func upsert(_ name: String, color: String) throws -> SyncEnvelope {
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "id": .string(entityId),
-      "display_name": .string(name),
-      "color": .string(color),
-      "created_at": .string("2026-07-15T00:00:00.000Z"),
-      "updated_at": .string("2026-07-15T00:00:00.000Z"),
-      "version": .string(collidedVersion),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "id": .string(entityId),
+        "display_name": .string(name),
+        "color": .string(color),
+        "created_at": .string("2026-07-15T00:00:00.000Z"),
+        "updated_at": .string("2026-07-15T00:00:00.000Z"),
+        "version": .string(collidedVersion),
+      ]))
     return SyncEnvelope(
       entityType: .tag, entityId: entityId, operation: .upsert,
       version: try Hlc.parseCanonical(collidedVersion),
@@ -79,7 +80,8 @@ final class EqualHlcConvergenceTests: XCTestCase {
         try String.fetchOne(db, sql: "SELECT display_name FROM tags WHERE id = ?", arguments: [entityId]),
         try String.fetchOne(db, sql: "SELECT color FROM tags WHERE id = ?", arguments: [entityId]),
         try String.fetchOne(db, sql: "SELECT version FROM tags WHERE id = ?", arguments: [entityId]),
-        try pendingEnvelope(db))
+        try pendingEnvelope(db)
+      )
     }
     let stateBA = try storeBA.writer.write { db -> (String?, String?, String?, SyncEnvelope) in
       try applySeed(beta, to: db)
@@ -88,7 +90,8 @@ final class EqualHlcConvergenceTests: XCTestCase {
         try String.fetchOne(db, sql: "SELECT display_name FROM tags WHERE id = ?", arguments: [entityId]),
         try String.fetchOne(db, sql: "SELECT color FROM tags WHERE id = ?", arguments: [entityId]),
         try String.fetchOne(db, sql: "SELECT version FROM tags WHERE id = ?", arguments: [entityId]),
-        try pendingEnvelope(db))
+        try pendingEnvelope(db)
+      )
     }
 
     XCTAssertEqual(stateAB.0, stateBA.0)
@@ -113,8 +116,9 @@ final class EqualHlcConvergenceTests: XCTestCase {
 
     try store.writer.write { db in
       try applySeed(original, to: db)
-      guard case .skipped = try Apply.applyEnvelope(
-        db, registry: registry, envelope: reordered)
+      guard
+        case .skipped = try Apply.applyEnvelope(
+          db, registry: registry, envelope: reordered)
       else {
         XCTFail("semantic replay should be an idempotent skip")
         return
@@ -134,14 +138,16 @@ final class EqualHlcConvergenceTests: XCTestCase {
       try applyCollisionAndRepair(delete, to: db)
       return (
         try Tombstone.getTombstone(db, entityType: EntityName.tag, entityId: entityId)?.version,
-        try pendingEnvelope(db))
+        try pendingEnvelope(db)
+      )
     }
     let stateDU = try storeDU.writer.write { db -> (String?, SyncEnvelope) in
       try applySeed(delete, to: db)
       try applyCollisionAndRepair(upsert, to: db)
       return (
         try Tombstone.getTombstone(db, entityType: EntityName.tag, entityId: entityId)?.version,
-        try pendingEnvelope(db))
+        try pendingEnvelope(db)
+      )
     }
 
     XCTAssertEqual(stateUD.0, successorVersion)
@@ -193,7 +199,8 @@ final class EqualHlcConvergenceTests: XCTestCase {
       XCTAssertEqual(
         try EntityRedirect.decodePayload(
           wireEntityId: repaired.envelope.entityId,
-          payload: repaired.envelope.payload).targetId,
+          payload: repaired.envelope.payload
+        ).targetId,
         targetId)
     }
   }

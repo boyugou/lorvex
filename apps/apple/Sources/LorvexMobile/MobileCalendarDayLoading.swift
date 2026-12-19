@@ -7,7 +7,8 @@ extension MobileCalendarDayView {
   func ensureWindowLoaded() async {
     if let anchor = loadedAnchor,
       let gap = calendar.dateComponents([.day], from: anchor, to: visibleDate).day,
-      abs(gap) <= 5 {
+      abs(gap) <= 5
+    {
       return
     }
     loadedAnchor = visibleDate

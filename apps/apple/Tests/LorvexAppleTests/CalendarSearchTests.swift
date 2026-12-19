@@ -401,45 +401,47 @@ func calendarSearchShowsWhichMeetingMatched() async throws {
 }
 
 #if os(macOS)
-import AppKit
-import SwiftUI
+  import AppKit
+  import SwiftUI
 
-@MainActor
-@Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_CALENDAR_MATCH_CAPTURES"] != nil))
-func captureCalendarSearchContexts() async throws {
-  let directory = try #require(ProcessInfo.processInfo.environment["LORVEX_CALENDAR_MATCH_CAPTURES"])
-  let core = try await makeSeededInMemoryCore()
-  let store = AppStore(core: core)
-  for (time, title, place, notes) in [
-    ("09:00", "Project meeting", "Main studio", "Meet at the orchard entrance by the north gate."),
-    ("11:00", "Project meeting", "Small studio", "Confirm the orchard delivery and ask about the harvest."),
-    ("13:00", "Orchard walk", "West entrance", "Keep this note hidden"),
-    ("15:00", "Interview", "Orchard Hall", "Keep this note hidden"),
-  ] {
-    _ = try await core.createCalendarEvent(
-      title: title, startDate: store.logicalTodayDateString, endDate: nil,
-      startTime: time, endTime: nil, allDay: false, location: place, notes: notes)
+  @MainActor
+  @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_CALENDAR_MATCH_CAPTURES"] != nil))
+  func captureCalendarSearchContexts() async throws {
+    let directory = try #require(ProcessInfo.processInfo.environment["LORVEX_CALENDAR_MATCH_CAPTURES"])
+    let core = try await makeSeededInMemoryCore()
+    let store = AppStore(core: core)
+    for (time, title, place, notes) in [
+      ("09:00", "Project meeting", "Main studio", "Meet at the orchard entrance by the north gate."),
+      ("11:00", "Project meeting", "Small studio", "Confirm the orchard delivery and ask about the harvest."),
+      ("13:00", "Orchard walk", "West entrance", "Keep this note hidden"),
+      ("15:00", "Interview", "Orchard Hall", "Keep this note hidden"),
+    ] {
+      _ = try await core.createCalendarEvent(
+        title: title, startDate: store.logicalTodayDateString, endDate: nil,
+        startTime: time, endTime: nil, allDay: false, location: place, notes: notes)
+    }
+    store.searchText = "orchard"
+    let host = NSHostingView(
+      rootView: CalendarSearchResultsView(
+        store: store, calendar: .current, reveal: { _ in }, edit: { _ in }, requestDelete: { _ in }))
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 526, height: 380),
+      styleMask: [.borderless], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+    window.contentView = host
+    window.orderBack(nil)
+    defer { window.close() }
+    for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+      window.appearance = NSAppearance(named: appearance)
+      try await Task.sleep(for: .milliseconds(850))
+      host.layoutSubtreeIfNeeded()
+      let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+      host.cacheDisplay(in: host.bounds, to: bitmap)
+      let png = try #require(bitmap.representation(using: .png, properties: [:]))
+      try png.write(to: URL(fileURLWithPath: directory).appending(path: "search-\(name).png"))
+    }
   }
-  store.searchText = "orchard"
-  let host = NSHostingView(rootView: CalendarSearchResultsView(
-    store: store, calendar: .current, reveal: { _ in }, edit: { _ in }, requestDelete: { _ in }))
-  let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 526, height: 380),
-    styleMask: [.borderless], backing: .buffered, defer: false)
-  window.isReleasedWhenClosed = false
-  window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
-  window.contentView = host
-  window.orderBack(nil)
-  defer { window.close() }
-  for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
-    window.appearance = NSAppearance(named: appearance)
-    try await Task.sleep(for: .milliseconds(850))
-    host.layoutSubtreeIfNeeded()
-    let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-    host.cacheDisplay(in: host.bounds, to: bitmap)
-    let png = try #require(bitmap.representation(using: .png, properties: [:]))
-    try png.write(to: URL(fileURLWithPath: directory).appending(path: "search-\(name).png"))
-  }
-}
 #endif
 
 @MainActor

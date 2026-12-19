@@ -759,9 +759,10 @@ final class FullResyncBackfillTests: XCTestCase {
         try SyncCheckpoints.get(db, key: SyncNaming.reseedRequiredCheckpointKey), "true",
         "a backfill that skipped a row must not clear reseed_required")
       // A persistent diagnostic points at the partial pass.
-      let diagnostics = try Int.fetchOne(
-        db,
-        sql: "SELECT COUNT(*) FROM error_logs WHERE source = 'sync.full_resync_backfill'") ?? 0
+      let diagnostics =
+        try Int.fetchOne(
+          db,
+          sql: "SELECT COUNT(*) FROM error_logs WHERE source = 'sync.full_resync_backfill'") ?? 0
       XCTAssertGreaterThanOrEqual(
         diagnostics, 1, "a partial backfill must leave an error_logs diagnostic")
 

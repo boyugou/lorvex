@@ -29,7 +29,8 @@
         let bundle = try #require(Bundle(url: url))
         let label = bundle.localizedString(forKey: "calendar.all_day_strip", value: nil, table: "Localizable")
         #expect(label != "calendar.all_day_strip", "\(language)")
-        let width = CalendarWeekGridMetrics.gutterWidth(fittingHourLabels: [], allDayLabel: label)
+        let width =
+          CalendarWeekGridMetrics.gutterWidth(fittingHourLabels: [], allDayLabel: label)
           - CalendarWeekGridMetrics.gutterLabelInset
         let locale = Locale(identifier: language)
         let text = Text(label)

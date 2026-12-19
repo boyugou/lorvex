@@ -151,10 +151,11 @@ struct LorvexWatchComplicationTests {
   @Test("a saved time later today adds an entry where the lead changes")
   func timelineAddsEntriesAtTimeChanges() throws {
     let timeline = LorvexWatchComplicationEntryMapper.timeline(
-      from: .snapshot(makeSnapshot(tasks: [
-        task(id: "first", title: "First in the list"),
-        task(id: "later", title: "Call at half past", start: "10:30", end: "11:00"),
-      ])),
+      from: .snapshot(
+        makeSnapshot(tasks: [
+          task(id: "first", title: "First in the list"),
+          task(id: "later", title: "Call at half past", start: "10:30", end: "11:00"),
+        ])),
       at: now,
       calendar: utc
     )

@@ -279,8 +279,7 @@ public enum WeeklyReview {
 
   // MARK: - Row mappers / section loaders
 
-  static func queryCount(_ db: Database, _ sql: String, _ args: StatementArguments) throws -> Int64
-  {
+  static func queryCount(_ db: Database, _ sql: String, _ args: StatementArguments) throws -> Int64 {
     try Int64.fetchOne(db, sql: sql, arguments: args) ?? 0
   }
 
@@ -426,8 +425,7 @@ public enum WeeklyReview {
       overdueTasks: overdue, somedayItems: someday, limits: limits)
   }
 
-  static func sectionEntry(limit: UInt32, totalMatching: Int64, returned: Int) -> BriefSectionEntry
-  {
+  static func sectionEntry(limit: UInt32, totalMatching: Int64, returned: Int) -> BriefSectionEntry {
     BriefSectionEntry(
       limit: limit, totalMatching: totalMatching, returned: returned,
       truncated: totalMatching > Int64(returned))

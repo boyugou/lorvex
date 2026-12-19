@@ -63,7 +63,8 @@ struct MCPSecurityFencingTests {
     let fenced = SecurityFencing.fence(content)
     let openTag = "\u{27E6}user\u{27E7}"
     let closeTag = "\u{27E6}/user\u{27E7}"
-    let inner = fenced
+    let inner =
+      fenced
       .dropFirst(openTag.count)
       .dropLast(closeTag.count)
     #expect(String(inner) == content)
@@ -654,5 +655,7 @@ private func expectFencedUserString(
   let value = try #require(value, sourceLocation: sourceLocation)
   #expect(value.hasPrefix("\u{27E6}user\u{27E7}"), sourceLocation: sourceLocation)
   #expect(value.hasSuffix("\u{27E6}/user\u{27E7}"), sourceLocation: sourceLocation)
-  #expect(!String(value.dropFirst("\u{27E6}user\u{27E7}".count)).contains("\u{27E7} injected"), sourceLocation: sourceLocation)
+  #expect(
+    !String(value.dropFirst("\u{27E6}user\u{27E7}".count)).contains("\u{27E7} injected"), sourceLocation: sourceLocation
+  )
 }

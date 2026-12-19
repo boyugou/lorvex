@@ -87,7 +87,8 @@ public enum CalendarEventCreate {
       recurrenceTopologyVersion = nil
       contentVersion = nil
     } else {
-      recurrenceGeneration = normalized.recurrence == nil
+      recurrenceGeneration =
+        normalized.recurrence == nil
         ? nil : (input.recurrenceGeneration ?? version)
       recurrenceTopologyVersion = version
       contentVersion = version

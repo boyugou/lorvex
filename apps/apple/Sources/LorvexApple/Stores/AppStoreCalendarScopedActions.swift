@@ -156,10 +156,12 @@ extension AppStore {
       return
     }
 
-    let previousDays = scope == .allEvents
+    let previousDays =
+      scope == .allEvents
       ? addressedEvent.seriesMirrorDayHints(seriesStartDay: result.previousSeriesStartDay)
       : [addressedEvent.startDate]
-    let target = scope == .thisEvent && addressedEvent.occurrenceState != .replacement
+    let target =
+      scope == .thisEvent && addressedEvent.occurrenceState != .replacement
       ? draft.eventKitWriteTarget : draft.existingEventKitWriteTarget
     // Never remove the old EventKit occurrence/series unless its replacement
     // was written successfully. The Lorvex database remains authoritative, but

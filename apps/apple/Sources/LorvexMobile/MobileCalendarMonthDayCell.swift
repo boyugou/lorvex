@@ -73,7 +73,9 @@ struct MobileCalendarMonthDayCell: View, Equatable {
         guard !refs.isEmpty else { return false }
         dropTasks(refs)
         return true
-      } isTargeted: { isDropTarget = $0 }
+      } isTargeted: {
+        isDropTarget = $0
+      }
       .contextMenu {
         Button(action: createEvent) {
           Label(Self.newEventTitle, systemImage: "calendar.badge.plus")

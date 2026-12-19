@@ -52,8 +52,9 @@ extension CoreBridgeClient {
     // A supplied `frequency_type` replaces the whole cadence; omit it to leave
     // the cadence unchanged.
     let cadence = try StrictScalarArguments.optionalString(
-      arguments["frequency_type"], field: "frequency_type")
-      .map { try Self.habitCadenceInput(frequencyType: $0, arguments: arguments) }
+      arguments["frequency_type"], field: "frequency_type"
+    )
+    .map { try Self.habitCadenceInput(frequencyType: $0, arguments: arguments) }
     // Three-state milestone patch: absent key → unchanged, JSON null → clear,
     // a value → set.
     let milestone = try Self.intPatch(from: arguments, key: "milestone_target")

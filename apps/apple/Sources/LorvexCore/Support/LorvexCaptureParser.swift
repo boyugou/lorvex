@@ -250,7 +250,8 @@ public enum LorvexCaptureParser {
         for match in regex.matches(in: matchable, range: searchRange) {
           let local = index == nil ? match.range : fragment.line.originalRange(match.range)
           guard let local, let range = Range(local, in: fragment.text),
-            range.lowerBound.samePosition(in: fragment.text) != nil, range.upperBound.samePosition(in: fragment.text) != nil
+            range.lowerBound.samePosition(in: fragment.text) != nil,
+            range.upperBound.samePosition(in: fragment.text) != nil
           else { continue }
           let offsets = NSRange(location: fragment.offset + local.location, length: local.length)
           guard !claimed.contains(where: { NSIntersectionRange($0, offsets).length > 0 }),
@@ -324,7 +325,9 @@ public enum LorvexCaptureParser {
             if kind == .length, !hourClockReaders.isEmpty, !vocabulary.writesClockTimesWithH,
               candidate.group(0)?.prefixMatch(of: /\d{1,2}[hH]/) != nil,
               hasHourReading(match.range, in: fragment)
-            { return nil }
+            {
+              return nil
+            }
             record(value)
             return kind
           }
@@ -502,7 +505,8 @@ public enum LorvexCaptureParser {
       let detail = ordered[index]
       let previousEnd = index == 0 ? 0 : NSMaxRange(ordered[index - 1].range)
       guard let range = Range(detail.range, in: remaining) else { continue }
-      let (span, replacement) = removal(of: range, in: remaining, at: detail.range, after: previousEnd, avoiding: claimed)
+      let (span, replacement) = removal(
+        of: range, in: remaining, at: detail.range, after: previousEnd, avoiding: claimed)
       guard let removed = Range(span, in: remaining) else { continue }
       remaining.replaceSubrange(removed, with: replacement)
       let shrink = span.length - replacement.utf16.count
@@ -643,7 +647,8 @@ public enum LorvexCaptureParser {
   /// `offsets` is the phrase's UTF-16 range in `text`. A span that would reach
   /// into one of the `claimed` spans is not widened.
   private static func removal(
-    of phrase: Range<String.Index>, in text: String, at offsets: NSRange, after previousEnd: Int, avoiding claimed: [NSRange]
+    of phrase: Range<String.Index>, in text: String, at offsets: NSRange, after previousEnd: Int,
+    avoiding claimed: [NSRange]
   ) -> (span: NSRange, replacement: String) {
     let plain = (span: offsets, replacement: joinsUnspaced(phrase, in: text) ? "" : " ")
     guard let mark = text[phrase.upperBound...].first, sentenceMarks.contains(mark) else { return plain }

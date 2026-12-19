@@ -49,7 +49,8 @@ struct TaskRecurrenceLocalizationTests {
     let monday = try #require(LorvexDateFormatters.ymdUTC.date(from: "2026-10-05"))
     let mon = LorvexRecurrenceWeekdays.summary(["MO"])
     #expect(TaskRecurrenceRule(freq: .weekly).localizedCadence(anchorDay: monday) == "Every week · \(mon)")
-    #expect(TaskRecurrenceRule(freq: .weekly, interval: 2).localizedCadence(anchorDay: monday) == "Every 2 weeks · \(mon)")
+    #expect(
+      TaskRecurrenceRule(freq: .weekly, interval: 2).localizedCadence(anchorDay: monday) == "Every 2 weeks · \(mon)")
     #expect(TaskRecurrenceRule(freq: .weekly).localizedCadence(anchorDay: nil) == "Every week")
     #expect(
       TaskRecurrenceRule(freq: .weekly, count: 4).localizedDisplaySummary(anchorDay: monday)

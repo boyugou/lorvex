@@ -46,13 +46,16 @@ struct MCPServerProtocolTests {
   func initializeFallsBack() async throws {
     let sent = await Harness.run(
       Harness.server(),
-      [#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2099-01-01","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}"#])
+      [
+        #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2099-01-01","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}"#
+      ])
     #expect(try result(sent.response(id: 1))["protocolVersion"] as? String == Version.latest)
   }
 
   @Test("a second initialize is refused")
   func secondInitializeRefused() async throws {
-    let initialize = #"{"jsonrpc":"2.0","id":ID,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}"#
+    let initialize =
+      #"{"jsonrpc":"2.0","id":ID,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}"#
     let server = Harness.server()
     let first = await Harness.run(server, [initialize.replacingOccurrences(of: "ID", with: "1")])
     _ = try result(first.response(id: 1))
@@ -172,26 +175,28 @@ struct MCPServerProtocolTests {
     }
   }
 
-  @Test("malformed 2026-07-28 metadata is invalid params", arguments: [
-    // server/discover without metadata
-    #"{"jsonrpc":"2.0","id":1,"method":"server/discover"}"#,
-    // a version without client capabilities
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}"#,
-    // client capabilities that are not an object
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":[]}}}"#,
-    // client capabilities without a version
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/clientCapabilities":{}}}}"#,
-    // client information alone
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/clientInfo":{"name":"c","version":"1"}}}}"#,
-    // a version that is not a string
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":20260728,"io.modelcontextprotocol/clientCapabilities":{}}}}"#,
-    // tools/call without a name
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"arguments":{}}}"#,
-    // tools/call arguments that are not an object
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":[1]}}"#,
-    // params that are not an object
-    #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":[1]}"#,
-  ])
+  @Test(
+    "malformed 2026-07-28 metadata is invalid params",
+    arguments: [
+      // server/discover without metadata
+      #"{"jsonrpc":"2.0","id":1,"method":"server/discover"}"#,
+      // a version without client capabilities
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}"#,
+      // client capabilities that are not an object
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":[]}}}"#,
+      // client capabilities without a version
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/clientCapabilities":{}}}}"#,
+      // client information alone
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/clientInfo":{"name":"c","version":"1"}}}}"#,
+      // a version that is not a string
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":20260728,"io.modelcontextprotocol/clientCapabilities":{}}}}"#,
+      // tools/call without a name
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"arguments":{}}}"#,
+      // tools/call arguments that are not an object
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":[1]}}"#,
+      // params that are not an object
+      #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":[1]}"#,
+    ])
   func invalidParams(line: String) async throws {
     let sent = await Harness.run(Harness.server(), [line])
     #expect(try error(sent.response(id: 1))["code"] as? Int == -32602)
@@ -244,8 +249,9 @@ struct MCPServerProtocolTests {
     #expect(try error(sent.response(id: 3))["code"] as? Int == -32600)
     #expect(try error(sent.response(id: 4))["code"] as? Int == -32600)
     let unidentified = sent.parsed.compactMap { $0 as? [String: Any] }.filter { $0["id"] == nil }
-    #expect(unidentified.compactMap { ($0["error"] as? [String: Any])?["code"] as? Int }.sorted()
-      == [-32700, -32600, -32600])
+    #expect(
+      unidentified.compactMap { ($0["error"] as? [String: Any])?["code"] as? Int }.sorted()
+        == [-32700, -32600, -32600])
   }
 
   @Test("notifications and client responses get no reply")
@@ -334,10 +340,12 @@ struct MCPServerProtocolTests {
     let (written, frameWritten) = AsyncStream.makeStream(of: Void.self)
     let (lines, input) = AsyncStream.makeStream(of: Data.self)
     let serving = Task {
-      await server.serve(lines, send: { frame in
-        recorder.send(frame)
-        frameWritten.yield()
-      })
+      await server.serve(
+        lines,
+        send: { frame in
+          recorder.send(frame)
+          frameWritten.yield()
+        })
     }
     input.yield(Data(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo"}}"#.utf8))
     for await _ in started { break }

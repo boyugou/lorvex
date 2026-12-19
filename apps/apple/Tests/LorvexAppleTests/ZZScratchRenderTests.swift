@@ -83,8 +83,12 @@
         NSHostingView(rootView: view.fixedSize()).fittingSize.height
       }
       let font = LorvexDesign.Typography.tertiaryText
-      for (label, text) in [("latin", "Team standup"), ("deva", "टीम स्टैंडअप"), ("time-hi", "पू 9:30–9:45"), ("mixed", "Team पू")] {
-        print("LINEHEIGHT \(label) regular=\(height(Text(text).font(font))) semibold=\(height(Text(text).font(font.weight(.semibold)))) caption2=\(height(Text(text).font(.caption2)))")
+      for (label, text) in [
+        ("latin", "Team standup"), ("deva", "टीम स्टैंडअप"), ("time-hi", "पू 9:30–9:45"), ("mixed", "Team पू"),
+      ] {
+        print(
+          "LINEHEIGHT \(label) regular=\(height(Text(text).font(font))) semibold=\(height(Text(text).font(font.weight(.semibold)))) caption2=\(height(Text(text).font(.caption2)))"
+        )
       }
       let samples: [(String, String, String)] = [
         ("Team standup", "9:30 AM", "9:30 – 9:45 AM"),
@@ -109,10 +113,10 @@
                     .foregroundStyle(Color.accentColor)
                     .frame(width: 16)
                 }
-                  .padding(.leading, 3).padding(.trailing, 4)
-                  .frame(width: 110, height: h, alignment: .topLeading)
-                  .clipped()
-                  .background(Color.orange.opacity(0.16))
+                .padding(.leading, 3).padding(.trailing, 4)
+                .frame(width: 110, height: h, alignment: .topLeading)
+                .clipped()
+                .background(Color.orange.opacity(0.16))
               }
             }
           }
@@ -131,18 +135,29 @@
           LorvexImportCategoryResult(category: .calendarEvents, imported: 0, skipped: 0),
         ],
         issues: [
-          LorvexImportIssue(category: .tasks, record: task("t1", "Renew passport before the trip"), outcome: .notImported, detail: ""),
+          LorvexImportIssue(
+            category: .tasks, record: task("t1", "Renew passport before the trip"), outcome: .notImported, detail: ""),
           LorvexImportIssue(category: .dailyReviews, record: .day("2026-09-28"), outcome: .notImported, detail: ""),
           LorvexImportIssue(category: .calendarEvents, record: .wholeCategory, outcome: .notImported, detail: ""),
-          LorvexImportIssue(category: .tasks, record: task("t2", "Water the plants"), outcome: .restoredWithout(.recurrence), detail: ""),
-          LorvexImportIssue(category: .tasks, record: task("t2", "Water the plants"), outcome: .restoredWithout(.reminders), detail: ""),
-          LorvexImportIssue(category: .tasks, record: task("t3", "Quarterly report"), outcome: .restoredWithout(.dependencies), detail: ""),
-          LorvexImportIssue(category: .tasks, record: task("t3", "Quarterly report"), outcome: .restoredWithout(.history), detail: ""),
-          LorvexImportIssue(category: .tasks, record: task("t4", "Call the bank"), outcome: .restoredWithout(.plannedTime), detail: ""),
+          LorvexImportIssue(
+            category: .tasks, record: task("t2", "Water the plants"), outcome: .restoredWithout(.recurrence), detail: ""
+          ),
+          LorvexImportIssue(
+            category: .tasks, record: task("t2", "Water the plants"), outcome: .restoredWithout(.reminders), detail: ""),
+          LorvexImportIssue(
+            category: .tasks, record: task("t3", "Quarterly report"), outcome: .restoredWithout(.dependencies),
+            detail: ""),
+          LorvexImportIssue(
+            category: .tasks, record: task("t3", "Quarterly report"), outcome: .restoredWithout(.history), detail: ""),
+          LorvexImportIssue(
+            category: .tasks, record: task("t4", "Call the bank"), outcome: .restoredWithout(.plannedTime), detail: ""),
         ])
       let failed = LorvexImportSummary(
         results: [LorvexImportCategoryResult(category: .memory, imported: 0, skipped: 0)],
-        issues: [LorvexImportIssue(category: .memory, record: .named(id: "prefs", name: "prefs.morning"), outcome: .notImported, detail: "")])
+        issues: [
+          LorvexImportIssue(
+            category: .memory, record: .named(id: "prefs", name: "prefs.morning"), outcome: .notImported, detail: "")
+        ])
       let view = VStack(alignment: .leading, spacing: 28) {
         ImportSummaryView(mixed)
         ImportSummaryView(failed)
@@ -377,8 +392,9 @@
       ]
       let days = LorvexAgendaDay.build(todayKey: "2026-05-23", events: events, tasks: [])
       let menu = MenuBarAgendaList(
-        days: days, todayKey: "2026-05-23", complete: { _ in }, open: { _ in }, openEvent: { _, _ in })
-        .frame(width: 320)
+        days: days, todayKey: "2026-05-23", complete: { _ in }, open: { _ in }, openEvent: { _, _ in }
+      )
+      .frame(width: 320)
       try await render(menu, named: "agenda-menubar")
       let tomorrow = LorvexReviewTomorrow(
         label: "Tomorrow", day: days.first { $0.key == "2026-05-25" }, emptyLine: "Nothing planned",
@@ -574,4 +590,3 @@
     }
   }
 #endif
-

@@ -28,13 +28,15 @@ public struct LorvexProgressWidget: Widget {
         "widget.progress.name",
         defaultValue: "Daily Progress",
         table: "Localizable",
-        bundle: WidgetSupportL10n.bundle))
+        bundle: WidgetSupportL10n.bundle)
+    )
     .description(
       LocalizedStringResource(
         "widget.progress.desc",
         defaultValue: "Track today’s task completion at a glance.",
         table: "Localizable",
-        bundle: WidgetSupportL10n.bundle))
+        bundle: WidgetSupportL10n.bundle)
+    )
     .supportedFamilies(supportedFamilies)
   }
 
@@ -115,9 +117,10 @@ private struct ProgressFallbackView: View {
               defaultValue: "Open Lorvex to load.",
               table: "Localizable",
               bundle: WidgetSupportL10n.bundle)
-            : statusText)
-          .font(WidgetType.meta)
-          .foregroundStyle(.secondary)
+            : statusText
+        )
+        .font(WidgetType.meta)
+        .foregroundStyle(.secondary)
         Spacer(minLength: 0)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

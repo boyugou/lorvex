@@ -154,7 +154,7 @@ final class SwiftLorvexCoreServiceEventKitTests: XCTestCase {
         attendees: [
           EventKitFetchedAttendee(email: "alice@example.com", name: "Alice", status: .accepted),
           EventKitFetchedAttendee(email: "bob@example.com", status: .needsAction),
-        ]),
+        ])
     ]
   }
 
@@ -338,14 +338,16 @@ final class SwiftLorvexCoreServiceEventKitTests: XCTestCase {
     XCTAssertTrue(tasksAfterUnlink.isEmpty)
 
     let changelog = try await service.loadRuntimeDiagnostics().changelog.entries
-    XCTAssertTrue(changelog.contains {
-      $0.entityType == "task" && $0.operation == "upsert"
-        && $0.summary.contains("device-local calendar link")
-    })
-    XCTAssertTrue(changelog.contains {
-      $0.entityType == "task" && $0.operation == "delete"
-        && $0.summary.contains("device-local calendar link")
-    })
+    XCTAssertTrue(
+      changelog.contains {
+        $0.entityType == "task" && $0.operation == "upsert"
+          && $0.summary.contains("device-local calendar link")
+      })
+    XCTAssertTrue(
+      changelog.contains {
+        $0.entityType == "task" && $0.operation == "delete"
+          && $0.summary.contains("device-local calendar link")
+      })
     let leakedProviderDetailCount = try service.read { db in
       try Int.fetchOne(
         db,
@@ -915,4 +917,3 @@ final class SwiftLorvexCoreServiceEventKitTests: XCTestCase {
     XCTAssertEqual(try mirroredKeys(service), ["ek-series2", "ek-one-off"])
   }
 }
-

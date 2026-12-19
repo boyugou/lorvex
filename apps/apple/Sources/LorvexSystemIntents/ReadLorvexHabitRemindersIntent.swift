@@ -3,11 +3,17 @@ import LorvexCore
 
 struct ReadLorvexHabitRemindersIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.habit.reminders.read.title", defaultValue: "Read Lorvex Habit Reminders", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.habit.reminders.read.description", defaultValue: "Read the reminders of a Lorvex habit.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.habit.reminders.read.title", defaultValue: "Read Lorvex Habit Reminders", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.habit.reminders.read.description", defaultValue: "Read the reminders of a Lorvex habit.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.habit.parameter.habit", defaultValue: "Habit", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.habit.parameter.habit", defaultValue: "Habit", table: "Localizable", bundle: SystemL10n.bundle))
   var habit: LorvexHabitEntity
 
   init() {

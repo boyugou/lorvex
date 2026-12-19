@@ -149,10 +149,11 @@ struct BatchTaskOpsExtendedTests {
     let titles = result.structuredContent?.objectValue?["results"]?.arrayValue?.compactMap {
       $0.objectValue?["title"]?.stringValue
     }
-    #expect(titles == [
-      SecurityFencing.fence("Mixed batch valid A"),
-      SecurityFencing.fence("Mixed batch valid B"),
-    ])
+    #expect(
+      titles == [
+        SecurityFencing.fence("Mixed batch valid A"),
+        SecurityFencing.fence("Mixed batch valid B"),
+      ])
     // A skipped row's handle is the title the caller wrote, so it is fenced.
     #expect(skippedContains(result, id: SecurityFencing.fence("Mixed batch bad date")))
     #expect(skippedContains(result, id: SecurityFencing.fence("Mixed batch absent dependency")))

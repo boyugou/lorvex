@@ -11,7 +11,8 @@ public enum LorvexListText {
   /// character whether it `isNewline`.
   public static func entries(in text: String) -> [String] {
     var seen = Set<String>()
-    return text
+    return
+      text
       .split(whereSeparator: { $0 == "," || $0 == "\t" || $0.isNewline })
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
       .filter { !$0.isEmpty }

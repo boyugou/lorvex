@@ -21,7 +21,8 @@ func inspectorOverflowMenusWearTheSharedChip() throws {
   #expect(habit.contains(chip))
 
   // The face lives in the chip's own file; neither inspector draws one.
-  #expect(try source("Sources/LorvexApple/Views/InspectorActionChip.swift").contains("struct InspectorActionChip: View"))
+  #expect(
+    try source("Sources/LorvexApple/Views/InspectorActionChip.swift").contains("struct InspectorActionChip: View"))
   #expect(!task.contains("private func headerChip"))
 
   // A menu wears the chip through the plain button style. The system's

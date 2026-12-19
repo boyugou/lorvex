@@ -2,19 +2,26 @@ import AppIntents
 
 struct SearchLorvexTasksIntent: LorvexLocalAuthIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.search.title", defaultValue: "Search Lorvex Tasks", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.search.description", defaultValue: "Search Lorvex tasks by text.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.search.title", defaultValue: "Search Lorvex Tasks", table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.search.description", defaultValue: "Search Lorvex tasks by text.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.query", defaultValue: "Query", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.query", defaultValue: "Query", table: "Localizable", bundle: SystemL10n.bundle))
   var query: String
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.status", defaultValue: "Status", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.status", defaultValue: "Status", table: "Localizable", bundle: SystemL10n.bundle))
   var status: LorvexTaskStatusOption?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.limit", defaultValue: "Limit", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.limit", defaultValue: "Limit", table: "Localizable", bundle: SystemL10n.bundle))
   var limit: Int?
 
   init() {

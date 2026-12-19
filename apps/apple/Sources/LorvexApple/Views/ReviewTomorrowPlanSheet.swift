@@ -18,8 +18,11 @@ struct ReviewTomorrowPlanSheet: View {
   @State private var showAgenda = false
   @Environment(\.dismiss) private var dismiss
 
-  init(dayKey: String, tasks: [ReviewTaskSummary], agenda: LorvexAgendaDay?, loading: Bool, workday: Range<Int>?,
-    todayRemaining: Int? = nil, suggestedIDs: Set<String>? = nil, retry: @escaping () async -> Void, move: @escaping ReviewTomorrowSubmission.Move) {
+  init(
+    dayKey: String, tasks: [ReviewTaskSummary], agenda: LorvexAgendaDay?, loading: Bool, workday: Range<Int>?,
+    todayRemaining: Int? = nil, suggestedIDs: Set<String>? = nil, retry: @escaping () async -> Void,
+    move: @escaping ReviewTomorrowSubmission.Move
+  ) {
     self.dayKey = dayKey
     self.tasks = tasks
     self.agenda = agenda
@@ -28,20 +31,25 @@ struct ReviewTomorrowPlanSheet: View {
     self.todayRemaining = todayRemaining
     self.retry = retry
     self.move = move
-    _selection = State(initialValue: ReviewTomorrowSelection(movingTo: dayKey, tasks: tasks, suggestedIDs: suggestedIDs))
+    _selection = State(
+      initialValue: ReviewTomorrowSelection(movingTo: dayKey, tasks: tasks, suggestedIDs: suggestedIDs))
   }
 
   static var title: String {
-    String(localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "review.plan.tomorrow", defaultValue: "Plan Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle)
   }
   private var selected: [ReviewTaskSummary] { tasks.filter { selection[$0] } }
   private var moveTitle: String {
     guard submission.needsRetry else { return ReviewCalmCopy.moveRow }
-    return String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: LorvexL10n.bundle)
+    return String(
+      localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   private var noEstimate: String {
-    String(localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
   private var selectedLabel: String {
     String(localized: "common.selected", defaultValue: "Selected", table: "Localizable", bundle: LorvexL10n.bundle)
@@ -63,9 +71,16 @@ struct ReviewTomorrowPlanSheet: View {
             ProgressView().controlSize(.small)
           } else {
             HStack {
-              Label(String(localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable", table: "Localizable", bundle: LorvexL10n.bundle),
+              Label(
+                String(
+                  localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable", table: "Localizable",
+                  bundle: LorvexL10n.bundle),
                 systemImage: "calendar.badge.exclamationmark")
-              Button(String(localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: LorvexL10n.bundle)) {
+              Button(
+                String(
+                  localized: "common.try_again", defaultValue: "Try Again", table: "Localizable",
+                  bundle: LorvexL10n.bundle)
+              ) {
                 Task { await retry() }
               }
             }
@@ -74,9 +89,11 @@ struct ReviewTomorrowPlanSheet: View {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
             LorvexPageLabel(ReviewCalmCopy.stillOpenLabel)
             ForEach(tasks) { task in
-              Toggle(isOn: Binding(
-                get: { selection[task] }, set: { selection[task] = $0 }
-              )) {
+              Toggle(
+                isOn: Binding(
+                  get: { selection[task] }, set: { selection[task] = $0 }
+                )
+              ) {
                 HStack(alignment: .firstTextBaseline) {
                   VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
                     Text(userContent: task.title).fixedSize(horizontal: false, vertical: true)
@@ -101,9 +118,13 @@ struct ReviewTomorrowPlanSheet: View {
       Divider()
       HStack {
         Spacer()
-        Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) { dismiss() }
-          .keyboardShortcut(.cancelAction)
-        Button { submission.submit(selected, move: move) { dismiss() } } label: {
+        Button(
+          String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
+        ) { dismiss() }
+        .keyboardShortcut(.cancelAction)
+        Button {
+          submission.submit(selected, move: move) { dismiss() }
+        } label: {
           HStack(spacing: LorvexDesign.Spacing.xs) {
             if submission.isSaving { ProgressView().controlSize(.small) }
             Text(moveTitle)
@@ -125,12 +146,16 @@ struct ReviewTomorrowPlanSheet: View {
 
   private func forecast(_ agenda: LorvexAgendaDay, window: Range<Int>) -> some View {
     let load = ReviewTomorrowLoad(agenda: agenda, window: window, selected: selected)
-    let caption = load.plannedMinutes > window.count
+    let caption =
+      load.plannedMinutes > window.count
       ? CalendarWeekDayLoadCaption.over(minutes: load.plannedMinutes - window.count)
       : CalendarWeekDayLoadCaption.busy(minutes: load.plannedMinutes, freeMinutes: window.count - load.plannedMinutes)
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       HStack {
-        LorvexPageLabel(String(localized: "settings.working_hours.title", defaultValue: "Day Hours", table: "Localizable", bundle: LorvexL10n.bundle))
+        LorvexPageLabel(
+          String(
+            localized: "settings.working_hours.title", defaultValue: "Day Hours", table: "Localizable",
+            bundle: LorvexL10n.bundle))
         Spacer()
         Text(TodayCalmCopy.timeRange(start: window.lowerBound, end: window.upperBound)).foregroundStyle(.secondary)
       }
@@ -138,7 +163,9 @@ struct ReviewTomorrowPlanSheet: View {
         LorvexDayTransferForecast(todayRemaining: todayRemaining, tomorrow: load, window: window)
           .accessibilityIdentifier("today.transfer.forecast")
       } else {
-        Text(caption.visibleText ?? caption.sentence).accessibilityLabel(caption.sentence).font(LorvexDesign.Typography.sectionHeader).fixedSize(horizontal: false, vertical: true)
+        Text(caption.visibleText ?? caption.sentence).accessibilityLabel(caption.sentence).font(
+          LorvexDesign.Typography.sectionHeader
+        ).fixedSize(horizontal: false, vertical: true)
         GeometryReader { geometry in
           let unit = geometry.size.width / CGFloat(max(window.count, load.plannedMinutes))
           HStack(spacing: 0) {
@@ -154,8 +181,10 @@ struct ReviewTomorrowPlanSheet: View {
       }
       if load.unknownCount > 0 {
         HStack(spacing: LorvexDesign.Spacing.xs) {
-          Text(String(localized: "review.plan.excluded", defaultValue: "Excluded from time estimate",
-            table: "Localizable", bundle: LorvexL10n.bundle))
+          Text(
+            String(
+              localized: "review.plan.excluded", defaultValue: "Excluded from time estimate",
+              table: "Localizable", bundle: LorvexL10n.bundle))
           Text(load.unknownCount, format: .number).monospacedDigit()
             .padding(.horizontal, LorvexDesign.Spacing.xs).background(.quaternary, in: Capsule())
         }
@@ -164,17 +193,27 @@ struct ReviewTomorrowPlanSheet: View {
       }
       Divider()
       HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-        metric(String(localized: "command_palette.group.events", defaultValue: "Events",
-          table: "Localizable", bundle: LorvexL10n.bundle), count: agenda.events.count, minutes: load.meetingMinutes, color: .secondary.opacity(0.6))
-        metric(String(localized: "command_palette.group.tasks", defaultValue: "Tasks",
-          table: "Localizable", bundle: LorvexL10n.bundle), count: agenda.tasks.count, minutes: load.existingMinutes, color: .secondary)
-        metric(selectedLabel, count: selected.count, minutes: load.selectedMinutes, color: LorvexDesign.Palette.Destination.review)
+        metric(
+          String(
+            localized: "command_palette.group.events", defaultValue: "Events",
+            table: "Localizable", bundle: LorvexL10n.bundle), count: agenda.events.count, minutes: load.meetingMinutes,
+          color: .secondary.opacity(0.6))
+        metric(
+          String(
+            localized: "command_palette.group.tasks", defaultValue: "Tasks",
+            table: "Localizable", bundle: LorvexL10n.bundle), count: agenda.tasks.count, minutes: load.existingMinutes,
+          color: .secondary)
+        metric(
+          selectedLabel, count: selected.count, minutes: load.selectedMinutes,
+          color: LorvexDesign.Palette.Destination.review)
       }
       DisclosureGroup(isExpanded: $showAgenda) {
         ForEach(agenda.reviewItems) { item in
           switch item.kind {
           case .event(let event):
-            fact(event.title, event.listTimeLabel(on: dayKey, range: TodayCalmCopy.timeRange(start:end:)) ?? TodayCalmCopy.allDay)
+            fact(
+              event.title,
+              event.listTimeLabel(on: dayKey, range: TodayCalmCopy.timeRange(start:end:)) ?? TodayCalmCopy.allDay)
           case .task(let task):
             fact(task.title, (task.time(on: dayKey)?.count ?? task.estimatedMinutes).map(duration) ?? noEstimate)
           case .now: EmptyView()
@@ -182,8 +221,12 @@ struct ReviewTomorrowPlanSheet: View {
         }
         if agenda.tasks.isEmpty && agenda.events.isEmpty { Text(ReviewCalmCopy.tomorrowEmpty) }
       } label: {
-        Text(String(localized: "review.plan.already", defaultValue: "Already planned", table: "Localizable", bundle: LorvexL10n.bundle))
-          .foregroundStyle(.secondary)
+        Text(
+          String(
+            localized: "review.plan.already", defaultValue: "Already planned", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .foregroundStyle(.secondary)
       }
       .disclosureGroupStyle(AgendaDisclosure())
       .accessibilityIdentifier("reviews.plan.agenda")
@@ -255,11 +298,13 @@ struct TodayTomorrowPlanSheet: View {
   @State private var loadingAgenda = true
 
   var body: some View {
-    ReviewTomorrowPlanSheet(dayKey: dayKey, tasks: tasks,
+    ReviewTomorrowPlanSheet(
+      dayKey: dayKey, tasks: tasks,
       agenda: tomorrowAgenda?.key == dayKey ? tomorrowAgenda : nil, loading: loadingAgenda,
       workday: store.workdayWindow, todayRemaining: todayRemaining, suggestedIDs: suggestedIDs,
-      retry: loadOverflowAgenda, move: move)
-      .task(id: store.dayReviewReadKey) { await loadOverflowAgenda() }
+      retry: loadOverflowAgenda, move: move
+    )
+    .task(id: store.dayReviewReadKey) { await loadOverflowAgenda() }
   }
 
   private func loadOverflowAgenda() async {

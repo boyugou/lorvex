@@ -13,16 +13,21 @@ struct MobileTodayWorkAction: View {
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       if cue.action == .resume, !item.task.checklistItems.isEmpty {
-        TodayChecklistStep(task: item.task, checklist: MobileTaskPropertyCopy.checklist,
-          undo: MobileUndoCopy.undo, change: store.changeTodayStep)
-          .id(item.id)
-          .disabled(store.taskIsMutating(item.id))
+        TodayChecklistStep(
+          task: item.task, checklist: MobileTaskPropertyCopy.checklist,
+          undo: MobileUndoCopy.undo, change: store.changeTodayStep
+        )
+        .id(item.id)
+        .disabled(store.taskIsMutating(item.id))
       }
       if showsCountdown, let next = cue.upcoming {
         let duration = LorvexDurationFormat.hoursAndMinutes(next.minutesAway)
-        Text(String(localized: "today.work.before_event", defaultValue: "\(duration) until \(next.title)",
-          table: "Localizable", bundle: MobileL10n.bundle))
-          .accessibilityIdentifier("today.work.upcoming")
+        Text(
+          String(
+            localized: "today.work.before_event", defaultValue: "\(duration) until \(next.title)",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        )
+        .accessibilityIdentifier("today.work.upcoming")
       }
       Button {
         Task { await store.openTodayWork(cue) }
@@ -37,7 +42,7 @@ struct MobileTodayWorkAction: View {
     .font(LorvexDesign.Typography.secondaryText)
     .padding(.leading, typeSize.isAccessibilitySize ? 0 : titleInset)
     #if os(iOS)
-    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+      .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     #endif
   }
 
@@ -50,7 +55,8 @@ struct MobileTodayWorkAction: View {
     } else if cue.action == .start {
       String(localized: "action.start", defaultValue: "Start", table: "Localizable", bundle: MobileL10n.bundle)
     } else {
-      String(localized: "today.work.continue", defaultValue: "Continue", table: "Localizable", bundle: MobileL10n.bundle)
+      String(
+        localized: "today.work.continue", defaultValue: "Continue", table: "Localizable", bundle: MobileL10n.bundle)
     }
   }
 }

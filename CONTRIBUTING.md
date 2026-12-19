@@ -6,6 +6,8 @@ layout, how to add an MCP tool, and the commit style, is
 
 - **Pure Swift.** The app and its core are Swift packages under `apps/apple`; there is no
   second implementation and no web runtime.
+- **Swift style** from `apps/apple`. Run `./script/swift_style.py --fix` and review the diff.
+  See [setup and scope](apps/apple/docs/development/VERIFICATION.md#swift-style).
 - **Build and test** from `apps/apple`: `./script/verify_swift.sh` (it compiles the string
   catalogs first, which a plain `swift test` does not), then `./script/verify_static_gates.sh`.
 - **Read the philosophy first** if you are proposing a feature:

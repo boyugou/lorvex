@@ -54,7 +54,8 @@ extension LorvexCaptureVocabulary {
 
   /// Every form of every hour, as a pattern without groups.
   private static var turkishHourWordsAny: String {
-    turkishHourAlternatives(turkishHourForms.flatMap { [$0.plain, $0.locative, $0.accusative, $0.dative, $0.ablative] })
+    turkishHourAlternatives(
+      turkishHourForms.flatMap { [$0.plain, $0.locative, $0.accusative, $0.dative, $0.ablative] })
   }
 
   /// The hour a matched text names: digits, maybe with a case ending after
@@ -127,7 +128,8 @@ extension LorvexCaptureVocabulary {
   /// its line names elsewhere, or nil when the hour is written on the 24-hour
   /// clock (a leading zero, 0, or 13 and later), the line names no part or two,
   /// or the part has no such hour.
-  private static func turkishTimeWithLinePart(hour: Int, minute: Int, hasLeadingZero: Bool, match: Match) -> ClockTime? {
+  private static func turkishTimeWithLinePart(hour: Int, minute: Int, hasLeadingZero: Bool, match: Match) -> ClockTime?
+  {
     guard !hasLeadingZero, (1...12).contains(hour), let part = turkishLinePartOfDay(beside: match) else { return nil }
     return turkishTimeWithPart(hour: hour, minute: minute, part: part)
   }

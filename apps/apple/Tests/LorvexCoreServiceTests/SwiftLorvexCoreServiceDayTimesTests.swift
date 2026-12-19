@@ -22,8 +22,9 @@ final class SwiftLorvexCoreServiceDayTimesTests: XCTestCase {
       .appendingPathComponent("schema/schema.sql")
     let schemaSQL = try String(contentsOf: schemaURL, encoding: .utf8)
     let now = try XCTUnwrap(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-07-14"))
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()), wallClock: { now })
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()), wallClock: { now })
   }
 
   /// The stored planned date and time of a task, read from its row.
@@ -176,10 +177,12 @@ final class SwiftLorvexCoreServiceDayTimesTests: XCTestCase {
           arguments: [EntityName.dailySchedule]))
     }
     XCTAssertEqual(states["entity_id"] as String, day)
-    let before = try JSONSerialization.jsonObject(
-      with: Data((states["before_json"] as String).utf8)) as? [String: Any]
-    let after = try JSONSerialization.jsonObject(
-      with: Data((states["after_json"] as String).utf8)) as? [String: Any]
+    let before =
+      try JSONSerialization.jsonObject(
+        with: Data((states["before_json"] as String).utf8)) as? [String: Any]
+    let after =
+      try JSONSerialization.jsonObject(
+        with: Data((states["after_json"] as String).utf8)) as? [String: Any]
     let beforeTask = try XCTUnwrap((before?["tasks"] as? [[String: Any]])?.first)
     let afterTask = try XCTUnwrap((after?["tasks"] as? [[String: Any]])?.first)
     XCTAssertEqual(beforeTask["id"] as? String, task.id)

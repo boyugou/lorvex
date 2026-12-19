@@ -177,7 +177,8 @@ public enum CalendarIcsError: Error, Equatable, CustomStringConvertible {
     case .recurrenceExdateLimitExceeded(let count, let limit):
       return "recurrence_exceptions produced \(count) EXDATE lines, exceeding the cap of \(limit) per VEVENT"
     case .preGregorianTimestampYear(let field, let year):
-      return "\(field) year \(year) is before 1900 (RFC 5545 §3.3.5 requires 4-digit Gregorian timestamps; many clients drop VEVENTs that violate this)"
+      return
+        "\(field) year \(year) is before 1900 (RFC 5545 §3.3.5 requires 4-digit Gregorian timestamps; many clients drop VEVENTs that violate this)"
     case .internalContractViolation(let field, let detail):
       return "internal export contract violation on '\(field)': \(detail)"
     }
@@ -366,9 +367,10 @@ private func appendVevent(
     }
   } else {
     guard let startTime = event.startTime else {
-      return .failure(.internalContractViolation(
-        field: "start_time",
-        detail: "is_date_value_event=false requires start_time to be Some on the timed VEVENT branch"))
+      return .failure(
+        .internalContractViolation(
+          field: "start_time",
+          detail: "is_date_value_event=false requires start_time to be Some on the timed VEVENT branch"))
     }
     let startUtc = localToUtcIcsTimestamp(
       date: event.startDate, time: startTime, timezone: event.timezone)
@@ -392,7 +394,8 @@ private func appendVevent(
   }
 
   switch recurrenceToRrule(
-    event.recurrence, isDateValue: isDateValue, timezone: event.timezone, warnings: &warnings) {
+    event.recurrence, isDateValue: isDateValue, timezone: event.timezone, warnings: &warnings)
+  {
   case .success(let rrule):
     if let rrule { lines.append(rrule) }
   case .failure(let e): return .failure(e)
@@ -571,8 +574,9 @@ func escapeAndCapIcsText(
   if originalChars > maxVeventTextLength {
     let head = String(String.UnicodeScalarView(scalars.prefix(maxVeventTextLength - 1)))
     let truncated = head + "\u{2026}"
-    warnings.append(.textTruncated(
-      field: field, originalChars: originalChars, truncatedTo: maxVeventTextLength))
+    warnings.append(
+      .textTruncated(
+        field: field, originalChars: originalChars, truncatedTo: maxVeventTextLength))
     return escapeIcsText(truncated)
   }
   return escapeIcsText(text)

@@ -12,8 +12,10 @@
         "ck": [
           "ce": 2, "cid": LorvexProductMetadata.cloudKitContainerIdentifier,
           "nid": UUID().uuidString, "ckuserid": "_0123456789abcdef0123456789abcdef",
-          "fet": ["dbs": 1, "sid": ProposalZoneWake.identifier(scope: PreviewZone.alertScope),
-            "zid": "LorvexProposalQA-Sample", "zoid": "_defaultOwner"],
+          "fet": [
+            "dbs": 1, "sid": ProposalZoneWake.identifier(scope: PreviewZone.alertScope),
+            "zid": "LorvexProposalQA-Sample", "zoid": "_defaultOwner",
+          ],
         ] as [String: Any],
       ]
     }
@@ -30,15 +32,19 @@
       let receiver = try store.enableProposalReceiver(scope: PreviewZone.alertScope, alerts: .titles)
       let zone = try PreviewZone(generation: receiver.generation, create: true)
       _ = try source.enableProposalSource(scope: zone.scope)
-      _ = try await source.proposeTaskForMcp(draft: .init(title: "Collect the print samples"),
+      _ = try await source.proposeTaskForMcp(
+        draft: .init(title: "Collect the print samples"),
         reason: "The studio confirmed the proofs are ready.", reference: "sample-prints")
       let publisher = ProposalPublisher(commit: .init(zone: zone), store: source)
       guard let session = try reopen(zone: zone, store: store, read: { await zone.pending() }) else {
         throw ProposalCheckpointError.changed
       }
-      return (session, {
-        for item in try publisher.publications() { _ = try await publisher.refresh(item) }
-      })
+      return (
+        session,
+        {
+          for item in try publisher.publications() { _ = try await publisher.refresh(item) }
+        }
+      )
     }
 
     /// A launch by SpringBoard has none of Xcode's arguments. Require
@@ -56,7 +62,8 @@
       let zone = PreviewZone()
       _ = try source.enableProposalSource(scope: zone.scope)
       _ = try await source.proposeTaskForMcp(
-        draft: .init(title: "Prepare the weekly studio brief", estimatedMinutes: 25,
+        draft: .init(
+          title: "Prepare the weekly studio brief", estimatedMinutes: 25,
           dueDate: LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06"),
           recurrence: .init(freq: .weekly, byDay: ["WE"])),
         checklist: ["Choose three highlights", "Include a link to the prototype"],
@@ -94,7 +101,8 @@
     /// server image so an app kill cannot split a task from its decision.
     init(generation: UUID, create: Bool) throws {
       scope = Self.alertScope
-      let directory = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask,
+      let directory = try FileManager.default.url(
+        for: .cachesDirectory, in: .userDomainMask,
         appropriateFor: nil, create: true)
       let url = directory.appendingPathComponent("offer-simulator-" + generation.uuidString)
       file = url
@@ -127,7 +135,8 @@
 
     func saveAtomically(_ change: ProposalChange) throws {
       try change.check(current: view, now: Date())
-      let next = Server(view: ProposalSnapshot(record: change.record, tag: UUID().uuidString, scope: scope),
+      let next = Server(
+        view: ProposalSnapshot(record: change.record, tag: UUID().uuidString, scope: scope),
         entities: change.entities)
       if let file { try JSONEncoder().encode(next).write(to: file, options: .atomic) }
       server = next
@@ -135,9 +144,11 @@
 
     func fetchEntities(_ keys: [String]) throws -> [SyncEnvelope] {
       try keys.map { key in
-        guard let entity = entities.first(where: {
-          CloudSyncEnvelopeRecord.recordName(entityType: $0.entityType.asString, entityId: $0.entityId) == key
-        }) else { throw ProposalCommitError.incomplete }
+        guard
+          let entity = entities.first(where: {
+            CloudSyncEnvelopeRecord.recordName(entityType: $0.entityType.asString, entityId: $0.entityId) == key
+          })
+        else { throw ProposalCommitError.incomplete }
         return entity
       }
     }

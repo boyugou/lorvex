@@ -73,32 +73,38 @@ public enum TaskPermanentDelete {
     if before.lifecycle.archivedAt == nil {
       throw StoreError.validation(
         "task must be archived via archive_task before permanent_delete_task can remove it; "
-        + "the two-step Trash flow prevents a single MCP call from destroying live data "
-        + "(issue #2363)")
+          + "the two-step Trash flow prevents a single MCP call from destroying live data "
+          + "(issue #2363)")
     }
 
     let title = before.core.title
     let beforeTask = TaskResponse.encodeTaskRow(before)
 
     var deleteSyncs: [SyncPayloadChange] = []
-    deleteSyncs.append(contentsOf: tagged(
-      EdgeName.taskTag,
-      try PayloadLoaders.loadTaskTagsForTask(db, taskId: taskIdStr)))
-    deleteSyncs.append(contentsOf: tagged(
-      EntityName.taskChecklistItem,
-      try PayloadLoaders.loadTaskChecklistItemsForTask(db, taskId: taskIdStr)))
-    deleteSyncs.append(contentsOf: tagged(
-      EntityName.taskReminder,
-      try PayloadLoaders.loadTaskRemindersForTask(db, taskId: taskIdStr)))
-    deleteSyncs.append(contentsOf: tagged(
-      EdgeName.taskCalendarEventLink,
-      try PayloadLoaders.loadTaskCalendarEventLinksForTask(db, taskId: taskIdStr)))
-    deleteSyncs.append(contentsOf: tagged(
-      EdgeName.taskDelegation,
-      try PayloadLoaders.loadTaskDelegationsForTask(db, taskId: taskIdStr)))
-    deleteSyncs.append(contentsOf: tagged(
-      EdgeName.taskDependency,
-      try PayloadLoaders.loadTaskDependenciesForTask(db, taskId: taskIdStr)))
+    deleteSyncs.append(
+      contentsOf: tagged(
+        EdgeName.taskTag,
+        try PayloadLoaders.loadTaskTagsForTask(db, taskId: taskIdStr)))
+    deleteSyncs.append(
+      contentsOf: tagged(
+        EntityName.taskChecklistItem,
+        try PayloadLoaders.loadTaskChecklistItemsForTask(db, taskId: taskIdStr)))
+    deleteSyncs.append(
+      contentsOf: tagged(
+        EntityName.taskReminder,
+        try PayloadLoaders.loadTaskRemindersForTask(db, taskId: taskIdStr)))
+    deleteSyncs.append(
+      contentsOf: tagged(
+        EdgeName.taskCalendarEventLink,
+        try PayloadLoaders.loadTaskCalendarEventLinksForTask(db, taskId: taskIdStr)))
+    deleteSyncs.append(
+      contentsOf: tagged(
+        EdgeName.taskDelegation,
+        try PayloadLoaders.loadTaskDelegationsForTask(db, taskId: taskIdStr)))
+    deleteSyncs.append(
+      contentsOf: tagged(
+        EdgeName.taskDependency,
+        try PayloadLoaders.loadTaskDependenciesForTask(db, taskId: taskIdStr)))
 
     try db.execute(
       sql: "DELETE FROM task_dependencies WHERE task_id = ?", arguments: [taskIdStr])
@@ -113,10 +119,11 @@ public enum TaskPermanentDelete {
       db, taskId: taskId, version: deleteVersion)
     let deleted = deletedRows > 0
     if deleted {
-      deleteSyncs.append(SyncPayloadChange(
-        entityType: EntityName.task,
-        entityId: taskIdStr,
-        payload: beforeTask))
+      deleteSyncs.append(
+        SyncPayloadChange(
+          entityType: EntityName.task,
+          entityId: taskIdStr,
+          payload: beforeTask))
     }
 
     let summary = "Permanently deleted task '\(title)'"

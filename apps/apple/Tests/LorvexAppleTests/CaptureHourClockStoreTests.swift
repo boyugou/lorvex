@@ -9,7 +9,8 @@ import XCTest
 final class CaptureHourClockStoreTests: XCTestCase {
   @MainActor
   func testCapturePersistsTheHourShownInThePreview() async throws {
-    let codes = Set(Locale.preferredLanguages.compactMap { $0.split(whereSeparator: { $0 == "-" || $0 == "_" }).first?.lowercased() })
+    let codes = Set(
+      Locale.preferredLanguages.compactMap { $0.split(whereSeparator: { $0 == "-" || $0 == "_" }).first?.lowercased() })
     let readsClock = !codes.isDisjoint(with: ["fr", "pt", "de", "vi"])
     let line = "Meeting 15h #paperwork"
     for mobile in [false, true] {
@@ -34,7 +35,8 @@ final class CaptureHourClockStoreTests: XCTestCase {
         let saved = await store.captureLine(line)
         XCTAssertTrue(saved)
       }
-      let rows = try await core.listTasks(status: "open", listID: nil, priority: nil, text: "Meeting", limit: 10, offset: 0)
+      let rows = try await core.listTasks(
+        status: "open", listID: nil, priority: nil, text: "Meeting", limit: 10, offset: 0)
       let task = try XCTUnwrap(rows.tasks.first { $0.rawInput == line })
       XCTAssertEqual(task.title, "Meeting")
       XCTAssertTrue(task.tags.contains("paperwork"))

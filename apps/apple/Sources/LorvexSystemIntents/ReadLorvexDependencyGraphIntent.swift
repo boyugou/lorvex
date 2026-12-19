@@ -3,15 +3,24 @@ import LorvexCore
 
 struct ReadLorvexDependencyGraphIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.dependency.read.title", defaultValue: "Read Lorvex Task Dependencies", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.dependency.read.description", defaultValue: "Read the unfinished tasks a Lorvex task waits on, or, without a task, every task still waiting on another.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.dependency.read.title", defaultValue: "Read Lorvex Task Dependencies", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.dependency.read.description",
+      defaultValue:
+        "Read the unfinished tasks a Lorvex task waits on, or, without a task, every task still waiting on another.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
   var rootTask: LorvexTaskEntity?
 
   @Parameter(
-    title: LocalizedStringResource("system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
   var list: LorvexListEntity?
 
   init() {

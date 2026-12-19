@@ -76,8 +76,9 @@ struct MCPUndoAIChangeTests {
       registry, tool: "undo_ai_change", arguments: ["changelog_id": .string(changelogID)])
 
     #expect(undone.isError != true, "\(mcpTextContent(undone))")
-    #expect(undone.structuredContent?.objectValue?["reverted"]?.arrayValue?.compactMap(\.stringValue)
-      == ["planned_date"])
+    #expect(
+      undone.structuredContent?.objectValue?["reverted"]?.arrayValue?.compactMap(\.stringValue)
+        == ["planned_date"])
     let task = try await mcpRegistryCall(
       registry, tool: "get_task", arguments: ["id": .string(taskID)])
     #expect(task.structuredContent?.objectValue?["planned_date"] == .null)

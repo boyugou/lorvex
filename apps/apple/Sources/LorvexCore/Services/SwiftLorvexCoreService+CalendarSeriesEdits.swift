@@ -63,11 +63,15 @@ extension SwiftLorvexCoreService {
     let startTime = allDay ? nil : (updates.startTime ?? row.startTime?.asString)
     let sourceDaySpan = calendarDaySpan(
       from: row.startDate.asString, to: row.endDate?.asString)
-    var endDate = updates.endDate != nil
+    var endDate =
+      updates.endDate != nil
       ? updates.endDate?.trimmedNilIfEmpty
       : shiftedEndDate(from: startDate, daySpan: sourceDaySpan)
-    var endTime = allDay ? nil : updates.endTime != nil
-      ? updates.endTime?.trimmedNilIfEmpty : row.endTime?.asString
+    var endTime =
+      allDay
+      ? nil
+      : updates.endTime != nil
+        ? updates.endTime?.trimmedNilIfEmpty : row.endTime?.asString
 
     let startMoved =
       updates.startDate != nil || updates.startTime != nil
@@ -230,7 +234,8 @@ extension SwiftLorvexCoreService {
       defaultStartDate: inheritedStart.date,
       updates: effectiveUpdates)
     let title = effectiveUpdates.title ?? source.title
-    let timezone = effectiveUpdates.timezone != nil
+    let timezone =
+      effectiveUpdates.timezone != nil
       ? effectiveUpdates.timezone.trimmedNilIfEmpty : source.timezone
     let description = effectiveUpdates.notes ?? source.description
     let location = effectiveUpdates.location ?? source.location
@@ -450,9 +455,10 @@ extension SwiftLorvexCoreService {
       // A split at this segment's first occurrence is exactly an all-in-current-
       // segment edit. Reusing the segment avoids a zero-width boundary and also
       // makes recurrence `.clear` a valid one-off segment transition.
-      if occurrenceDate == (try Self.segmentFirstOccurrenceDate(
-        master: master, ownership: context.ownership)
-      ) {
+      if occurrenceDate
+        == (try Self.segmentFirstOccurrenceDate(
+          master: master, ownership: context.ownership))
+      {
         return try self.editCurrentSeriesSegmentInTx(
           db, hlc: hlc, deviceId: deviceId, master: master, updates: updates)
       }
@@ -570,7 +576,8 @@ extension SwiftLorvexCoreService {
       } else {
         before = nil
         event = try CalendarEventCreate.createCalendarEvent(
-          db, hlc: hlc, eventId: cutover.id, input: input, inheritedStart: inheritedStart).event
+          db, hlc: hlc, eventId: cutover.id, input: input, inheritedStart: inheritedStart
+        ).event
       }
       try self.enqueueUpsert(
         db, hlc: hlc, deviceId: deviceId, kind: .calendarEvent,
@@ -695,9 +702,10 @@ extension SwiftLorvexCoreService {
       let context = try Self.seriesContext(
         db, eventID: eventID, occurrenceDate: occurrenceDate)
       let master = context.master
-      if occurrenceDate == (try Self.segmentFirstOccurrenceDate(
-        master: master, ownership: context.ownership)
-      ) {
+      if occurrenceDate
+        == (try Self.segmentFirstOccurrenceDate(
+          master: master, ownership: context.ownership))
+      {
         return try self.deleteCurrentSeriesSegmentInTx(
           db, hlc: hlc, deviceId: deviceId,
           master: master, ownership: context.ownership)

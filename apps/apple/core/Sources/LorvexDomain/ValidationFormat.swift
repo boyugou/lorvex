@@ -47,12 +47,14 @@ public enum ValidationFormat {
   /// The scheme allowlist matches on this form, so a Unicode-aware lowercasing
   /// would change codepoints.
   static func asciiLowercased(_ s: String) -> String {
-    String(String.UnicodeScalarView(s.unicodeScalars.map { scalar in
-      if scalar.value >= 0x41 && scalar.value <= 0x5A {
-        return Unicode.Scalar(scalar.value + 0x20)!
-      }
-      return scalar
-    }))
+    String(
+      String.UnicodeScalarView(
+        s.unicodeScalars.map { scalar in
+          if scalar.value >= 0x41 && scalar.value <= 0x5A {
+            return Unicode.Scalar(scalar.value + 0x20)!
+          }
+          return scalar
+        }))
   }
 
   /// Lowercase only the scheme portion of a URL (everything before the first

@@ -12,7 +12,8 @@ import Testing
 struct DailyReviewFormBindingTests {
   private func note(in view: NSView) -> NSTextView? {
     if let editor = view as? NSTextView,
-      editor.accessibilityPlaceholderValue() == ReviewCalmCopy.notePrompt {
+      editor.accessibilityPlaceholderValue() == ReviewCalmCopy.notePrompt
+    {
       return editor
     }
     for child in view.subviews {

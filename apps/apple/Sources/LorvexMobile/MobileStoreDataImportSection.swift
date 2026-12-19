@@ -33,7 +33,8 @@ struct MobileStoreDataImportSection: View {
             bundle: MobileL10n.bundle), systemImage: "square.and.arrow.down")
       }
       .disabled(
-        dataImportInteractionBlocked)
+        dataImportInteractionBlocked
+      )
       .accessibilityIdentifier("mobileDataImport.pick")
 
       if inProgress {
@@ -264,8 +265,9 @@ private struct MobileImportPreviewSheet: View {
             ProgressView(
               String(
                 localized: "data_import.confirm", defaultValue: "Import",
-                table: "Localizable", bundle: MobileL10n.bundle) + "…")
-              .accessibilityIdentifier("mobileDataImport.preview.progress")
+                table: "Localizable", bundle: MobileL10n.bundle) + "…"
+            )
+            .accessibilityIdentifier("mobileDataImport.preview.progress")
             if isBackgroundable {
               Text(
                 String(

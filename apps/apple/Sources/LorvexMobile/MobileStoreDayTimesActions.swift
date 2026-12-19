@@ -48,10 +48,13 @@ extension MobileStore {
 
   /// Resolve the entire remainder after confirmation. Unchecked tasks must
   /// stay out of a later "Use These Times", which would clear their times.
-  public func moveUnscheduledSuggestionToTomorrow(from proposal: DayTimesProposal,
-    selectedIDs: Set<String>, onCommitted: @MainActor () -> Void = {}) async {
+  public func moveUnscheduledSuggestionToTomorrow(
+    from proposal: DayTimesProposal,
+    selectedIDs: Set<String>, onCommitted: @MainActor () -> Void = {}
+  ) async {
     guard !isSavingDayTimes, let tomorrow = proposal.tomorrowKey, proposedDayTimes == proposal,
-      let subset = proposal.selectingRemainder(selectedIDs) else { return }
+      let subset = proposal.selectingRemainder(selectedIDs)
+    else { return }
     isSavingDayTimes = true
     defer { isSavingDayTimes = false }
     do {
@@ -63,7 +66,8 @@ extension MobileStore {
     let committed = await mutateTaskReturningToday(affectedIDs: subset.unscheduled.map(\.id)) {
       let result = try await core.deferUnscheduledTasks(in: subset)
       if !result.planChanges.isEmpty {
-        offerPlanUndo(result.planChanges, message: MobileReviewCalmCopy.plannedFact(tomorrow, tomorrowKey: tomorrow),
+        offerPlanUndo(
+          result.planChanges, message: MobileReviewCalmCopy.plannedFact(tomorrow, tomorrowKey: tomorrow),
           isSchedule: true)
         feedbackProvider.playFeedback(.taskDeferred)
       }

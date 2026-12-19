@@ -68,9 +68,12 @@ struct MobileTaskDependenciesSection: View {
           }
         }
       } header: {
-        Text(String(localized: "task_detail.waits_on", defaultValue: "Waits On",
-          table: "Localizable", bundle: MobileL10n.bundle))
-          .foregroundStyle(Color.primary.opacity(0.72))
+        Text(
+          String(
+            localized: "task_detail.waits_on", defaultValue: "Waits On",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        )
+        .foregroundStyle(Color.primary.opacity(0.72))
       }
     }
   }

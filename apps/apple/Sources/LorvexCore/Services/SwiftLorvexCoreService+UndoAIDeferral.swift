@@ -70,9 +70,10 @@ extension SwiftLorvexCoreService {
         }
       }
 
-      guard try TaskDeferral.restoreTaskDeferral(
-        db, taskId: id, snapshot: .init(original),
-        version: hlc.nextVersionString(), now: timestamp)
+      guard
+        try TaskDeferral.restoreTaskDeferral(
+          db, taskId: id, snapshot: .init(original),
+          version: hlc.nextVersionString(), now: timestamp)
       else { throw StoreError.staleVersion(entity: EntityName.task, id: taskID) }
       try enqueueUpsert(
         db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: taskID,
@@ -102,15 +103,17 @@ extension SwiftLorvexCoreService {
     else { return false }
 
     let version = hlc.nextVersionString()
-    try db.execute(sql: """
-      UPDATE task_reminders SET reminder_at = ?, version = ?
-      WHERE id = ? AND task_id = ? AND reminder_at = ? AND version = ?
-        AND dismissed_at IS NULL AND cancelled_at IS NULL AND version < ?
-        AND NOT EXISTS (
-          SELECT 1 FROM task_reminder_delivery_state
-          WHERE reminder_id = task_reminders.id AND delivery_state = 'delivered'
-        )
-      """, arguments: [
+    try db.execute(
+      sql: """
+        UPDATE task_reminders SET reminder_at = ?, version = ?
+        WHERE id = ? AND task_id = ? AND reminder_at = ? AND version = ?
+          AND dismissed_at IS NULL AND cancelled_at IS NULL AND version < ?
+          AND NOT EXISTS (
+            SELECT 1 FROM task_reminder_delivery_state
+            WHERE reminder_id = task_reminders.id AND delivery_state = 'delivered'
+          )
+        """,
+      arguments: [
         move.before, version, move.id, taskID, move.after, recordedVersion, version,
       ])
     guard db.changesCount == 1 else { return false }

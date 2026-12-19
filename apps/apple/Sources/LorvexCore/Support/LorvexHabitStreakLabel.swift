@@ -9,9 +9,11 @@ import Foundation
 public func lorvexHabitStreakLabel(_ count: Int, frequencyType: String) -> String {
   switch frequencyType {
   case "monthly":
-    String(localized: "habit.streak.months", defaultValue: "\(count) months", table: "Localizable", bundle: CoreL10n.bundle)
+    String(
+      localized: "habit.streak.months", defaultValue: "\(count) months", table: "Localizable", bundle: CoreL10n.bundle)
   case "weekly", "times_per_week", "custom":
-    String(localized: "habit.streak.weeks", defaultValue: "\(count) weeks", table: "Localizable", bundle: CoreL10n.bundle)
+    String(
+      localized: "habit.streak.weeks", defaultValue: "\(count) weeks", table: "Localizable", bundle: CoreL10n.bundle)
   default:
     String(localized: "habit.streak.days", defaultValue: "\(count) days", table: "Localizable", bundle: CoreL10n.bundle)
   }

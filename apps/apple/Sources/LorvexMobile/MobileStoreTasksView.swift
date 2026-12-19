@@ -96,7 +96,8 @@ public struct MobileStoreTasksView: View {
     .modifier(
       MobileListScopeChrome(
         store: store, listID: scope.listID, isBatchSelecting: isBatchSelecting,
-        isSearching: !query.isEmpty))
+        isSearching: !query.isEmpty)
+    )
     .refreshable {
       await store.refresh()
       await load()
@@ -171,13 +172,15 @@ public struct MobileStoreTasksView: View {
         Color.clear.accessibilityHidden(true)
       } else {
         MobileEmptyState(
-          icon: "sidebar.right", title: String(
+          icon: "sidebar.right",
+          title: String(
             localized: "tasks.detail.empty.title", defaultValue: "Select a Task",
             table: "Localizable", bundle: MobileL10n.bundle),
           message: String(
             localized: "tasks.detail.empty.message",
             defaultValue: "Choose a task to see its details.",
-            table: "Localizable", bundle: MobileL10n.bundle))
+            table: "Localizable", bundle: MobileL10n.bundle)
+        )
         .detailPlaceholder()
       }
     }
@@ -199,8 +202,11 @@ public struct MobileStoreTasksView: View {
           ungroupedSection
         }
         if results.failed {
-          Button(String(localized: "common.try_again", defaultValue: "Try Again",
-            table: "Localizable", bundle: MobileL10n.bundle)) { Task { await load() } }
+          Button(
+            String(
+              localized: "common.try_again", defaultValue: "Try Again",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          ) { Task { await load() } }
         }
       }
       .scrollDismissesKeyboard(.interactively)
@@ -338,10 +344,13 @@ extension View {
   /// Give task search a visible entry point in both the collection overview
   /// and its scoped lists. The navigation drawer stays visible on older iOS.
   func mobileTaskSearch(text: Binding<String>, includesLists: Bool = false) -> some View {
-    let prompt = includesLists
-      ? String(localized: "tasks.home.search.prompt", defaultValue: "Search tasks and lists",
+    let prompt =
+      includesLists
+      ? String(
+        localized: "tasks.home.search.prompt", defaultValue: "Search tasks and lists",
         table: "Localizable", bundle: MobileL10n.bundle)
-      : String(localized: "tasks.search.prompt", defaultValue: "Search tasks",
+      : String(
+        localized: "tasks.search.prompt", defaultValue: "Search tasks",
         table: "Localizable", bundle: MobileL10n.bundle)
     return mobileCatalogSearch(text: text, prompt: prompt)
   }

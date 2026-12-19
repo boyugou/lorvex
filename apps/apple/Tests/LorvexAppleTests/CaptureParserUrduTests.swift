@@ -233,7 +233,8 @@ struct CaptureParserUrduTests {
     }
     // Thursday 09-24: the next week begins in four days.
     for (text, offset) in [("اگلے پیر", 4), ("اگلے بدھ", 6), ("اگلے جمعرات", 7), ("اگلے جمعہ", 8), ("اگلے سنیچر", 9)] {
-      #expect(parse("فون کرنا \(text)", weekday: 5, today: "2026-09-24").plannedDayOffset == offset, "Thursday: \(text)")
+      #expect(
+        parse("فون کرنا \(text)", weekday: 5, today: "2026-09-24").plannedDayOffset == offset, "Thursday: \(text)")
     }
     // Saturday 09-26: the next week begins in two days.
     #expect(parse("فون کرنا اگلے پیر", weekday: 7, today: "2026-09-26").plannedDayOffset == 2)
@@ -267,7 +268,8 @@ struct CaptureParserUrduTests {
     // Without a mark, or after a word that makes it the week, it stays in the title.
     expectLinesUnread(
       [
-        "فون کرنا ہفتہ", "فون کرنا ہفتے", "فون کرنا اس ہفتے", "فون کرنا پورے ہفتے", "فون کرنا ہفتہ بھر", "ہفتے بھر کا کام",
+        "فون کرنا ہفتہ", "فون کرنا ہفتے", "فون کرنا اس ہفتے", "فون کرنا پورے ہفتے", "فون کرنا ہفتہ بھر",
+        "ہفتے بھر کا کام",
         "فون کرنا ہر ہفتے کی میٹنگ",
       ], languages: ["ur"])
     // A deadline word marks it as a day.
@@ -278,7 +280,8 @@ struct CaptureParserUrduTests {
   @Test("The weekend: this one, next week's, and today when it is already here")
   func weekend() {
     for text in [
-      "ویک اینڈ", "ویک اینڈ پر", "اس ویک اینڈ", "ویکاینڈ", "ویک\u{200C}اینڈ", "اختتام ہفتہ", "اختتام ہفتہ پر", "ہفتے کے آخر",
+      "ویک اینڈ", "ویک اینڈ پر", "اس ویک اینڈ", "ویکاینڈ", "ویک\u{200C}اینڈ", "اختتام ہفتہ", "اختتام ہفتہ پر",
+      "ہفتے کے آخر",
       "ہفتے کے آخر میں", "اس ہفتے کے آخر میں", "ہفتہ اور اتوار", "ہفتے اور اتوار کو",
     ] {
       let parsed = parse("فون کرنا \(text)")
@@ -767,7 +770,8 @@ struct CaptureParserUrduTests {
     expectLinesUnread(
       [
         "3 لوگوں کے ساتھ میٹنگ", "۳ لوگوں کے ساتھ میٹنگ", "میٹنگ میں 3 لوگ آئیں گے", "5 کتابیں خریدنا", "10 صفحے پڑھنا",
-        "2 کلو چینی لانا", "12 انڈے لانا", "500 روپے کا بل جمع کرنا", "₹500 کا بل", "بل ₹500", "5 ڈالر خرچ", "50 پیسے دینا",
+        "2 کلو چینی لانا", "12 انڈے لانا", "500 روپے کا بل جمع کرنا", "₹500 کا بل", "بل ₹500", "5 ڈالر خرچ",
+        "50 پیسے دینا",
         "20% چھوٹ", "20 % چھوٹ", "5 بجٹ بنانا",
       ], languages: ["ur"])
     // A number before a percent sign or a price is not the hour of a time beside it.

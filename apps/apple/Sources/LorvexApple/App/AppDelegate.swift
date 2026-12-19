@@ -130,8 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     sender?.reply(toApplicationShouldTerminate: allow)
   }
 
-  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
-  {
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
     if !flag || !LorvexWindowPlacement.bringUsableWindowForwardOrRecover() {
       Self.presentMainWindowIfNeeded()
       return false

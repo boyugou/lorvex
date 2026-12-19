@@ -127,9 +127,11 @@ public struct LorvexReviewTaskList: View {
         Button {
           lorvexAnimated(LorvexDesign.Motion.quick) { expanded.toggle() }
         } label: {
-          Label(expanded ? ReviewPlanCopy.less : moreLine(tasks.count - previewLimit),
-            systemImage: expanded ? "chevron.up" : "chevron.down")
-            .font(LorvexDesign.Typography.secondaryText)
+          Label(
+            expanded ? ReviewPlanCopy.less : moreLine(tasks.count - previewLimit),
+            systemImage: expanded ? "chevron.up" : "chevron.down"
+          )
+          .font(LorvexDesign.Typography.secondaryText)
         }
         .buttonStyle(.borderless)
         .accessibilityIdentifier("\(identifier).expand")
@@ -144,13 +146,13 @@ public struct LorvexReviewTaskList: View {
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(identifier)
     #if os(macOS) || os(iOS)
-    .sheet(item: $scheduling) { task in
-      if let deferral {
-        ReviewScheduleSheet(task: task, tomorrow: deferral.tomorrowKey) { day in
-          await arrange([task], for: .day(day), with: deferral)
+      .sheet(item: $scheduling) { task in
+        if let deferral {
+          ReviewScheduleSheet(task: task, tomorrow: deferral.tomorrowKey) { day in
+            await arrange([task], for: .day(day), with: deferral)
+          }
         }
       }
-    }
     #endif
   }
 
@@ -181,8 +183,8 @@ public struct LorvexReviewTaskList: View {
               .background(.quaternary, in: Capsule())
           }
         }
-          .padding(.vertical, Self.actionTapPadding)
-          .contentShape(Rectangle())
+        .padding(.vertical, Self.actionTapPadding)
+        .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
       .padding(.vertical, -Self.actionTapPadding)
@@ -219,29 +221,29 @@ public struct LorvexReviewTaskList: View {
           }
         }
       #if os(macOS) || os(iOS)
-      if let deferral {
-        Menu {
-          planningActions(task, deferral: deferral)
-        } label: {
-          Image(systemName: "ellipsis.circle")
-            .foregroundStyle(.secondary)
-            #if os(iOS)
-              .frame(width: 44, height: 44)
-            #else
-              .padding(LorvexDesign.Spacing.xs)
-            #endif
-            .contentShape(Rectangle())
+        if let deferral {
+          Menu {
+            planningActions(task, deferral: deferral)
+          } label: {
+            Image(systemName: "ellipsis.circle")
+              .foregroundStyle(.secondary)
+              #if os(iOS)
+                .frame(width: 44, height: 44)
+              #else
+                .padding(LorvexDesign.Spacing.xs)
+              #endif
+              .contentShape(Rectangle())
+          }
+          #if os(macOS)
+            .menuStyle(.borderlessButton)
+          #else
+            .buttonStyle(.borderless)
+          #endif
+          .fixedSize()
+          .disabled(movingTaskIDs.contains(task.id))
+          .accessibilityLabel(ReviewPlanCopy.schedule + ", " + task.title)
+          .accessibilityIdentifier("\(identifier).\(task.id).plan")
         }
-        #if os(macOS)
-          .menuStyle(.borderlessButton)
-        #else
-          .buttonStyle(.borderless)
-        #endif
-        .fixedSize()
-        .disabled(movingTaskIDs.contains(task.id))
-        .accessibilityLabel(ReviewPlanCopy.schedule + ", " + task.title)
-        .accessibilityIdentifier("\(identifier).\(task.id).plan")
-      }
       #endif
     }
     // The fill reaches past the row on both sides, and the negative padding
@@ -283,15 +285,17 @@ public struct LorvexReviewTaskList: View {
       }
     }
     #if os(macOS) || os(iOS)
-    Button(ReviewPlanCopy.setDate, systemImage: "calendar") { scheduling = task }
+      Button(ReviewPlanCopy.setDate, systemImage: "calendar") { scheduling = task }
     #endif
     Button(LorvexTask.Status.someday.localizedName, systemImage: "tray") {
       Task { await arrange([task], for: .someday, with: deferral) }
     }
   }
 
-  private func arrange(_ tasks: [ReviewTaskSummary], for destination: ReviewTaskDestination,
-    with deferral: Deferral) async {
+  private func arrange(
+    _ tasks: [ReviewTaskSummary], for destination: ReviewTaskDestination,
+    with deferral: Deferral
+  ) async {
     let fresh = tasks.filter { !movingTaskIDs.contains($0.id) }
     guard !fresh.isEmpty else { return }
     let ids = fresh.map(\.id)
@@ -309,7 +313,8 @@ public struct LorvexReviewTaskList: View {
       Image(systemName: isCompleting ? "checkmark.circle.fill" : "circle")
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(
-          isCompleting ? AnyShapeStyle(LorvexDesign.Palette.done) : AnyShapeStyle(.secondary))
+          isCompleting ? AnyShapeStyle(LorvexDesign.Palette.done) : AnyShapeStyle(.secondary)
+        )
         .contentTransition(.symbolEffect(.replace))
         .padding(outset)
         .contentShape(.interaction, Circle())
@@ -332,7 +337,9 @@ public struct LorvexReviewTaskList: View {
   }
 
   private func openButton(_ task: ReviewTaskSummary) -> some View {
-    Button { openTask(task.id) } label: {
+    Button {
+      openTask(task.id)
+    } label: {
       HStack(spacing: LorvexDesign.Spacing.s) {
         taskLabel(task)
         #if os(iOS)

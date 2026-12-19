@@ -234,7 +234,10 @@ extension SwiftLorvexCoreService {
 
 extension LorvexCoreError {
   static var handoffChanged: Self {
-    .validation(field: "id", message: String(localized: "handoff.changed",
-      defaultValue: "The task changed. Reopen it to check the latest handoff.", bundle: CoreL10n.bundle))
+    .validation(
+      field: "id",
+      message: String(
+        localized: "handoff.changed",
+        defaultValue: "The task changed. Reopen it to check the latest handoff.", bundle: CoreL10n.bundle))
   }
 }

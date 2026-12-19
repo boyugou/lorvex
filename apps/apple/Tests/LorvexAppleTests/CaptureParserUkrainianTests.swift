@@ -368,7 +368,8 @@ struct CaptureParserUkrainianTests {
     expectLinesUnread(
       [
         "Читати через 2 години", "Читати 45 хвилин тому", "Читати 2-3 години", "Читати по 2 години",
-        "Читати 2 години на день", "Читати 2 години в день", "Читати кожні 2 години", "Година пік", "Читати за 2 години",
+        "Читати 2 години на день", "Читати 2 години в день", "Читати кожні 2 години", "Година пік",
+        "Читати за 2 години",
       ], languages: ["uk"])
     // "О 2 години" is a time, never a length.
     let time = parse("Зустріч о 2 години")
@@ -480,7 +481,8 @@ struct CaptureParserUkrainianTests {
 
   @Test("Через день is both in a day and every other day, so it stays in the title")
   func everyOtherDay() {
-    expectLinesUnread(["Ліки через день", "Подзвонити через день", "Прибирання через день після обіду"], languages: ["uk"])
+    expectLinesUnread(
+      ["Ліки через день", "Подзвонити через день", "Прибирання через день після обіду"], languages: ["uk"])
     #expect(parse("Подзвонити через день").plannedDayOffset == nil)
     #expect(parse("Подзвонити через день").recurrence == nil)
   }

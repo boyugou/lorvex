@@ -131,8 +131,9 @@ struct LorvexWatchCommandJournalTests {
       outcome: .retryable,
       code: "phone_busy",
       message: "Phone busy")
-    #expect(try await journal.applyAcknowledgement(
-      acknowledgement, retryAt: retryAt) == .retryable)
+    #expect(
+      try await journal.applyAcknowledgement(
+        acknowledgement, retryAt: retryAt) == .retryable)
 
     #expect(await journal.nextDeliverable(at: Date(timeIntervalSince1970: 199)) == nil)
     #expect(await journal.nextDeliverable(at: retryAt)?.command.id == first.id)
@@ -153,13 +154,15 @@ struct LorvexWatchCommandJournalTests {
 
     let acknowledgement = try LorvexWatchCommandAck(
       command: first.wireCommand(), outcome: .applied)
-    #expect(try await journal.applyAcknowledgement(
-      acknowledgement, retryAt: .distantFuture) == .applied)
+    #expect(
+      try await journal.applyAcknowledgement(
+        acknowledgement, retryAt: .distantFuture) == .applied)
     #expect(await journal.allEntries().map(\.command.id) == [second.id])
 
     // Duplicate application ACK is idempotent and cannot consume the next row.
-    #expect(try await journal.applyAcknowledgement(
-      acknowledgement, retryAt: .distantFuture) == .duplicate)
+    #expect(
+      try await journal.applyAcknowledgement(
+        acknowledgement, retryAt: .distantFuture) == .duplicate)
     #expect(await journal.allEntries().map(\.command.id) == [second.id])
   }
 
@@ -201,8 +204,9 @@ struct LorvexWatchCommandJournalTests {
       outcome: .rejected,
       code: "validation_failed",
       message: "Task validation failed")
-    #expect(try await journal.applyAcknowledgement(
-      acknowledgement, retryAt: .distantFuture) == .rejected)
+    #expect(
+      try await journal.applyAcknowledgement(
+        acknowledgement, retryAt: .distantFuture) == .rejected)
 
     let status = await journal.deliveryStatus()
     #expect(status.pendingCount == 0)

@@ -40,16 +40,21 @@ extension SwiftLorvexCoreService {
     try read { db in try Self.reviewHistory(db, from: from, to: to, limit: limit) }
   }
 
-  public func searchReviewJournal(_ query: String, through day: String, limit: Int) async throws -> ReviewJournalSearchPage {
+  public func searchReviewJournal(_ query: String, through day: String, limit: Int) async throws
+    -> ReviewJournalSearchPage
+  {
     try await ReviewJournalSearchPage.scan(query, through: day, limit: limit) { through, count in
       try read { db in
-        try Row.fetchAll(db, sql: """
-          SELECT date, summary, wins, blockers, learnings FROM daily_reviews
-          WHERE date <= ? AND (summary <> '' OR wins <> '' OR blockers <> '' OR learnings <> '')
-          ORDER BY date DESC LIMIT ?
-          """, arguments: [through, count]).map { row in
-            ReviewJournalText(date: row[0], summary: row[1], wins: row[2], blockers: row[3], learnings: row[4])
-          }
+        try Row.fetchAll(
+          db,
+          sql: """
+            SELECT date, summary, wins, blockers, learnings FROM daily_reviews
+            WHERE date <= ? AND (summary <> '' OR wins <> '' OR blockers <> '' OR learnings <> '')
+            ORDER BY date DESC LIMIT ?
+            """, arguments: [through, count]
+        ).map { row in
+          ReviewJournalText(date: row[0], summary: row[1], wins: row[2], blockers: row[3], learnings: row[4])
+        }
       }
     }
   }
@@ -114,7 +119,8 @@ extension SwiftLorvexCoreService {
   ) async throws -> DailyReviewEntry {
     try withWrite { db, hlc, deviceId in
       let resolved = try Self.resolveReviewDate(db, requestedDate: date)
-      return try persistDailyReview(db, hlc: hlc, deviceId: deviceId, date: resolved,
+      return try persistDailyReview(
+        db, hlc: hlc, deviceId: deviceId, date: resolved,
         summary: summary, mood: mood, energyLevel: energyLevel, wins: wins, blockers: blockers,
         learnings: learnings, linkedTaskIDs: linkedTaskIDs, linkedListIDs: linkedListIDs)
     }
@@ -127,7 +133,8 @@ extension SwiftLorvexCoreService {
       let day = try Self.resolveReviewDate(db, requestedDate: date)
       let stored = try DailyReviewOpsRepo.getDailyReviewRow(db, date: day)
         .map(SwiftLorvexReviewDeserializers.dailyReview)
-      return try persistDailyReview(db, hlc: hlc, deviceId: deviceId, date: day,
+      return try persistDailyReview(
+        db, hlc: hlc, deviceId: deviceId, date: day,
         summary: draft.trimmedSummary == base.trimmedSummary ? (stored?.summary ?? "") : draft.trimmedSummary,
         mood: draft.mood == base.mood ? stored?.mood : draft.mood,
         energyLevel: draft.energy == base.energy ? stored?.energyLevel : draft.energy,
@@ -138,7 +145,8 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  private func persistDailyReview(_ db: Database, hlc: HlcSession, deviceId: String, date: String,
+  private func persistDailyReview(
+    _ db: Database, hlc: HlcSession, deviceId: String, date: String,
     summary: String, mood: Int?, energyLevel: Int?, wins: String?, blockers: String?,
     learnings: String?, linkedTaskIDs: [String]?, linkedListIDs: [String]?
   ) throws -> DailyReviewEntry {
@@ -233,7 +241,8 @@ extension SwiftLorvexCoreService {
       linkedTaskIDs ?? [], kind: .task, field: "daily review linkedTaskIDs")
     let resolvedListIDs = try Self.canonicalImportedEntityIDs(
       linkedListIDs ?? [], kind: .list, field: "daily review linkedListIDs")
-    let resolvedTimezone = try timezone?.nilIfReviewBlank
+    let resolvedTimezone =
+      try timezone?.nilIfReviewBlank
       ?? WorkflowTimezone.activeTimezoneName(db)
       ?? WorkflowTimezone.deviceTimezoneName
     let now = try Self.canonicalImportTimestamp(
@@ -302,7 +311,8 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  private static func reviewWithHandoffs(_ snapshot: WeeklyReview.Snapshot, db: Database) throws -> WeeklyReviewSnapshot {
+  private static func reviewWithHandoffs(_ snapshot: WeeklyReview.Snapshot, db: Database) throws -> WeeklyReviewSnapshot
+  {
     var review = SwiftLorvexReviewDeserializers.weeklyReview(snapshot)
     let mark = try markHandoffs(db)
     review.frequentlyDeferred = review.frequentlyDeferred.map(mark)
@@ -347,16 +357,20 @@ extension SwiftLorvexCoreService {
     let phrases = days.sorted().map { "\"\($0)\"" }
     let query = "body : (" + phrases.joined(separator: " OR ") + ")"
     return try read { db in
-      let rows = try Row.fetchAll(db, sql: """
-        SELECT t.id, t.title, t.body, t.planned_date, t.status
-        FROM tasks_fts JOIN tasks AS t ON t.rowid = tasks_fts.rowid
-        WHERE tasks_fts MATCH ? AND t.archived_at IS NULL AND t.status != 'cancelled'
-        ORDER BY t.created_at, t.id
-        """, arguments: [query])
+      let rows = try Row.fetchAll(
+        db,
+        sql: """
+          SELECT t.id, t.title, t.body, t.planned_date, t.status
+          FROM tasks_fts JOIN tasks AS t ON t.rowid = tasks_fts.rowid
+          WHERE tasks_fts MATCH ? AND t.archived_at IS NULL AND t.status != 'cancelled'
+          ORDER BY t.created_at, t.id
+          """, arguments: [query])
       return rows.compactMap { row in
         guard let body: String = row["body"], let source = JournalFollowUpTask.source(in: body),
-          days.contains(source.day), let status = LorvexTask.Status(rawValue: row["status"]) else { return nil }
-        return JournalFollowUpTask(id: row["id"], title: row["title"], plannedDay: row["planned_date"],
+          days.contains(source.day), let status = LorvexTask.Status(rawValue: row["status"])
+        else { return nil }
+        return JournalFollowUpTask(
+          id: row["id"], title: row["title"], plannedDay: row["planned_date"],
           status: status, sourceDay: source.day, excerpt: source.excerpt)
       }
     }

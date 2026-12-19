@@ -15,7 +15,8 @@ struct MobileTaskPrimaryStatusActionTests {
     #expect(MobileTaskPrimaryStatusAction(status: .someday) == .moveToOpen)
   }
 
-  @Test("only completing is tinted green, deeper under a white label; both reopening actions drive the reopen transition")
+  @Test(
+    "only completing is tinted green, deeper under a white label; both reopening actions drive the reopen transition")
   func presentationFollowsTheAction() {
     #expect(
       MobileTaskPrimaryStatusAction.complete.tint(labelIsDark: false)

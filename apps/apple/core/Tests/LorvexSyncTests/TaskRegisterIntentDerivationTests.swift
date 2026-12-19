@@ -13,11 +13,10 @@ final class TaskRegisterIntentDerivationTests: XCTestCase {
     archiveVersion: String = "archive-1"
   ) -> JSONValue {
     var object = Dictionary(
-      uniqueKeysWithValues:
-        (TaskRegisterDescriptor.contentFields
-          + TaskRegisterDescriptor.scheduleFields
-          + TaskRegisterDescriptor.lifecycleFields
-          + TaskRegisterDescriptor.archiveFields)
+      uniqueKeysWithValues: (TaskRegisterDescriptor.contentFields
+        + TaskRegisterDescriptor.scheduleFields
+        + TaskRegisterDescriptor.lifecycleFields
+        + TaskRegisterDescriptor.archiveFields)
         .map { ($0, JSONValue.null) })
     object["title"] = .string(title)
     object["due_date"] = dueDate

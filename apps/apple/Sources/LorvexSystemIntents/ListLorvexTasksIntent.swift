@@ -2,27 +2,36 @@ import AppIntents
 
 struct ListLorvexTasksIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.list.title", defaultValue: "List Lorvex Tasks", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.list.description", defaultValue: "List Lorvex tasks by status, list, priority, or text.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.list.title", defaultValue: "List Lorvex Tasks", table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.list.description", defaultValue: "List Lorvex tasks by status, list, priority, or text.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.status", defaultValue: "Status", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.status", defaultValue: "Status", table: "Localizable", bundle: SystemL10n.bundle))
   var status: LorvexTaskStatusOption?
 
   @Parameter(
-    title: LocalizedStringResource("system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
   var list: LorvexListEntity?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.priority", defaultValue: "Priority", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.priority", defaultValue: "Priority", table: "Localizable", bundle: SystemL10n.bundle))
   var priority: LorvexPriorityOption?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.text", defaultValue: "Text", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.text", defaultValue: "Text", table: "Localizable", bundle: SystemL10n.bundle))
   var text: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.limit", defaultValue: "Limit", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.limit", defaultValue: "Limit", table: "Localizable", bundle: SystemL10n.bundle))
   var limit: Int?
 
   init() {

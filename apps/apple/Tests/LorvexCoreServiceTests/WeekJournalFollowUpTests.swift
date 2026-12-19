@@ -9,7 +9,8 @@ struct WeekJournalFollowUpTests {
   func planFromJournal() async throws {
     let core = try SwiftLorvexCoreService.inMemory()
     let sourceDay = "2024-12-31"
-    let journal = try await core.importDailyReview(date: sourceDay, summary: "", mood: nil,
+    let journal = try await core.importDailyReview(
+      date: sourceDay, summary: "", mood: nil,
       energyLevel: nil, wins: "Fixed the build", blockers: "Waiting on design\n\n约不到评审时间。",
       learnings: "Book the room first")
     let history = try await core.getReviewHistory(from: sourceDay, to: sourceDay, limit: 7)
@@ -76,11 +77,13 @@ struct WeekJournalFollowUpTests {
     #expect(try await reader.loadJournalFollowUpTasks(days: [days[1]]).isEmpty)
   }
 
-  @Test("The daily action starts tomorrow even for an older reflection, includes just one line and respects linked tasks")
+  @Test(
+    "The daily action starts tomorrow even for an older reflection, includes just one line and respects linked tasks")
   func dailyNextStep() async throws {
     let core = try SwiftLorvexCoreService.inMemory()
     let sourceDay = "2026-12-01"
-    let journal = try await core.importDailyReview(date: sourceDay, summary: "Private thought", mood: nil,
+    let journal = try await core.importDailyReview(
+      date: sourceDay, summary: "Private thought", mood: nil,
       energyLevel: nil, wins: nil, blockers: "Need a room\nNeed a screen\nNeed a room", learnings: nil)
     let history = try await core.getReviewHistory(from: sourceDay, to: sourceDay, limit: 1)
     let blockers = ReviewBlocker.entries(in: try #require(history.first))
@@ -106,9 +109,12 @@ struct WeekJournalFollowUpTests {
     #expect(try await core.loadDailyReview(date: sourceDay) == journal)
   }
 
-  @Test("Next Monday is strictly ahead even on Monday, across DST and year boundaries",
-    arguments: [("2026-11-01", "2026-11-02"), ("2026-11-02", "2026-11-09"),
-      ("2026-12-31", "2027-01-04"), ("2026-03-07", "2026-03-09")])
+  @Test(
+    "Next Monday is strictly ahead even on Monday, across DST and year boundaries",
+    arguments: [
+      ("2026-11-01", "2026-11-02"), ("2026-11-02", "2026-11-09"),
+      ("2026-12-31", "2027-01-04"), ("2026-03-07", "2026-03-09"),
+    ])
   func nextMonday(today: String, expected: String) throws {
     let day = try #require(ReviewBlocker.nextMonday(after: today))
     #expect(LorvexDateFormatters.ymdUTC.string(from: day) == expected)

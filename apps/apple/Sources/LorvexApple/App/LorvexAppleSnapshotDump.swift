@@ -31,7 +31,8 @@
         }
         let store = AppStore(core: core)
         await store.refresh()
-        write(componentGallery(tasks: store.today.tasks), "macos-components",
+        write(
+          componentGallery(tasks: store.today.tasks), "macos-components",
           CGSize(width: 700, height: 860), dir)
         LorvexMilestoneSnapshotDump.dump(to: dir)
         exit(0)

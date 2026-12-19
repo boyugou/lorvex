@@ -27,7 +27,9 @@ struct MobileStoreHabitsSection: View {
       if activeHabits.isEmpty {
         MobileEmptyState(
           icon: "repeat",
-          title: String(localized: "habits.empty.no_active", defaultValue: "No Active Habits", table: "Localizable", bundle: MobileL10n.bundle))
+          title: String(
+            localized: "habits.empty.no_active", defaultValue: "No Active Habits", table: "Localizable",
+            bundle: MobileL10n.bundle))
       } else if matchingHabits.isEmpty {
         MobileEmptyState.search(text: searchQuery)
       } else {
@@ -113,7 +115,9 @@ struct MobileHabitRow: View {
       Button {
         isConfirmingDelete = true
       } label: {
-        Label(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "trash")
+        Label(
+          String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "trash")
       }
       .mobileDestructiveSwipeStyle()
       .disabled(isMutating)
@@ -130,7 +134,9 @@ struct MobileHabitRow: View {
       Button {
         editHabit()
       } label: {
-        Label(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "pencil")
+        Label(
+          String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "pencil")
       }
       .tint(actionAccent)
       .disabled(isMutating)
@@ -142,7 +148,9 @@ struct MobileHabitRow: View {
           Task { _ = await complete() }
         } label: {
           Label(
-            String(localized: "habits.detail.complete", defaultValue: "Complete Today", table: "Localizable", bundle: MobileL10n.bundle),
+            String(
+              localized: "habits.detail.complete", defaultValue: "Complete Today", table: "Localizable",
+              bundle: MobileL10n.bundle),
             systemImage: "checkmark.circle")
         }
         .disabled(isMutating)
@@ -152,7 +160,9 @@ struct MobileHabitRow: View {
           Task { _ = await reset() }
         } label: {
           Label(
-            String(localized: "habits.detail.reset", defaultValue: "Reset Today", table: "Localizable", bundle: MobileL10n.bundle),
+            String(
+              localized: "habits.detail.reset", defaultValue: "Reset Today", table: "Localizable",
+              bundle: MobileL10n.bundle),
             systemImage: "arrow.counterclockwise")
         }
         .disabled(isMutating)
@@ -163,7 +173,9 @@ struct MobileHabitRow: View {
       Button {
         editHabit()
       } label: {
-        Label(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "pencil")
+        Label(
+          String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "pencil")
       }
       .disabled(isMutating)
 
@@ -180,13 +192,16 @@ struct MobileHabitRow: View {
       Button(role: .destructive) {
         isConfirmingDelete = true
       } label: {
-        Label(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "trash")
+        Label(
+          String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "trash")
       }
       .disabled(isMutating)
     }
     .mobileReorderActions(
       canMoveUp: moves?.canMoveUp ?? false, canMoveDown: moves?.canMoveDown ?? false,
-      moveUp: { moves?.moveUp() }, moveDown: { moves?.moveDown() })
+      moveUp: { moves?.moveUp() }, moveDown: { moves?.moveDown() }
+    )
     .mobileDeleteConfirmation(
       isPresented: $isConfirmingDelete,
       title: MobileHabitDeleteCopy.title(for: habit),

@@ -44,7 +44,7 @@ extension ToolRegistry {
             uri: resourceURI,
             mimeType: structured["content_type"]?.stringValue),
           annotations: .init(audience: [.user]),
-          _meta: nil)
+          _meta: nil),
       ],
       structuredContent: Optional.some(.object(structured)),
       isError: false

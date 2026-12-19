@@ -59,7 +59,9 @@ extension String {
     var lower: String.Index?
     for i in self[cursor...].indices {
       let letter = self[i]
-      consumed += letter.isASCII ? 1
+      consumed +=
+        letter.isASCII
+        ? 1
         : SearchFold.fold(String(letter)).decomposedStringWithCanonicalMapping.unicodeScalars.count
       if lower == nil, consumed > start { lower = i }
       if let lower, consumed >= end { return lower..<index(after: i) }

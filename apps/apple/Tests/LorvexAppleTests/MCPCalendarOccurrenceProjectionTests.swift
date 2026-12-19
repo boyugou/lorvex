@@ -45,8 +45,9 @@ func calendarOccurrenceProjectionSeparatesUniqueIDFromMutationAddress() throws {
   let explicit = try #require(
     CoreBridgeClient.calendarEventValue(
       from: event,
-      options: CalendarEventValueOptions(fields: ["title"]))
-      .objectValue)
+      options: CalendarEventValueOptions(fields: ["title"])
+    )
+    .objectValue)
   #expect(explicit["title"]?.stringValue == "Moved occurrence")
   #expect(explicit["id"]?.stringValue == "decision-id")
   #expect(explicit["event_id"]?.stringValue == "series-id")
@@ -67,8 +68,9 @@ func explicitCalendarFieldsKeepOneOffEventWireShapeCompact() throws {
   let explicit = try #require(
     CoreBridgeClient.calendarEventValue(
       from: event,
-      options: CalendarEventValueOptions(fields: ["title"]))
-      .objectValue)
+      options: CalendarEventValueOptions(fields: ["title"])
+    )
+    .objectValue)
 
   #expect(explicit["id"]?.stringValue == "one-off")
   #expect(explicit["event_id"]?.stringValue == "one-off")
@@ -120,8 +122,9 @@ func narrowRecurringProjectionAlwaysIncludesScopedMutationAddress() throws {
   let narrow = try #require(
     CoreBridgeClient.calendarEventValue(
       from: occurrence,
-      options: CalendarEventValueOptions(fields: ["title"]))
-      .objectValue)
+      options: CalendarEventValueOptions(fields: ["title"])
+    )
+    .objectValue)
 
   #expect(narrow["id"]?.stringValue == "decision-id")
   #expect(narrow["event_id"]?.stringValue == "series-id")

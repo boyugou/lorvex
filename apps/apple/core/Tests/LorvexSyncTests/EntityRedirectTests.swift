@@ -109,11 +109,12 @@ final class EntityRedirectTests: XCTestCase {
         db, registry: self.registry,
         envelope: try self.envelope(
           sourceId: self.source, targetId: self.target, version: aliasVersion))
-      guard case .deferred(
-        .aggregateInvariantBlocked(
-          entityType: .tag,
-          entityId: self.target,
-          invariant: "opaque future payload fields require a schema-aware cross-id merge")) = result
+      guard
+        case .deferred(
+          .aggregateInvariantBlocked(
+            entityType: .tag,
+            entityId: self.target,
+            invariant: "opaque future payload fields require a schema-aware cross-id merge")) = result
       else {
         return XCTFail("expected opaque-shadow collision defer, got \(result)")
       }

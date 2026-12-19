@@ -165,7 +165,8 @@ public struct LorvexHabitRingTile: View {
         Text(userContent: name)
           .font(nameFont)
           .foregroundStyle(
-            isMet || isSkipped ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+            isMet || isSkipped ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)
+          )
           .lineLimit(nameLines)
           // Every name in a grid keeps the one font, so the names read as one
           // row of labels; a long name tightens its letters, then truncates.
@@ -278,7 +279,8 @@ public struct LorvexReviewHabitList: View {
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
           }
-          LorvexHabitCheckRing(fraction: Double(habit.completionsToday) / Double(target),
+          LorvexHabitCheckRing(
+            fraction: Double(habit.completionsToday) / Double(target),
             tint: isMet ? LorvexDesign.Palette.done : LorvexHabitPalette.baseColor(for: habit),
             diameter: 16, segments: target)
         }
@@ -292,9 +294,10 @@ public struct LorvexReviewHabitList: View {
           tint: LorvexHabitPalette.baseColor(for: habit),
           diameter: min(ringDiameter, 48),
           detail: target > 1 ? "\(habit.completionsToday.formatted())/\(target.formatted())" : nil,
-          segments: target)
-          .padding(.vertical, LorvexDesign.Spacing.xxs)
-          .contentShape(Rectangle())
+          segments: target
+        )
+        .padding(.vertical, LorvexDesign.Spacing.xxs)
+        .contentShape(Rectangle())
       }
     }
     .buttonStyle(LorvexTileButtonStyle())

@@ -184,25 +184,47 @@ struct HabitMomentumCard: View {
     .contextMenu { contextMenu }
     .confirmationDialog(
       String(
-        format: String(localized: "habits.row.delete_confirm.title", defaultValue: "Delete habit “%@”?", table: "Localizable", bundle: LorvexL10n.bundle),
+        format: String(
+          localized: "habits.row.delete_confirm.title", defaultValue: "Delete habit “%@”?", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         habit.name),
       isPresented: $isShowingDeleteConfirmation,
       titleVisibility: .visible
     ) {
-      Button(String(localized: "habits.row.delete_confirm.delete", defaultValue: "Delete Habit", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive, action: delete)
-      Button(String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+      Button(
+        String(
+          localized: "habits.row.delete_confirm.delete", defaultValue: "Delete Habit", table: "Localizable",
+          bundle: LorvexL10n.bundle), role: .destructive, action: delete)
+      Button(
+        String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {}
     } message: {
-      Text(LocalizedStringResource("habits.row.delete_confirm.message", defaultValue: "This removes its completion history.", table: "Localizable", bundle: LorvexL10n.bundle))
+      Text(
+        LocalizedStringResource(
+          "habits.row.delete_confirm.message", defaultValue: "This removes its completion history.",
+          table: "Localizable", bundle: LorvexL10n.bundle))
     }
     .confirmationDialog(
-      String(localized: "habits.row.reset_confirm.title", defaultValue: "Reset today’s progress?", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "habits.row.reset_confirm.title", defaultValue: "Reset today’s progress?", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       isPresented: $isShowingResetConfirmation,
       titleVisibility: .visible
     ) {
-      Button(String(localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive, action: reset)
-      Button(String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+      Button(
+        String(
+          localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable",
+          bundle: LorvexL10n.bundle), role: .destructive, action: reset)
+      Button(
+        String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {}
     } message: {
-      Text(LocalizedStringResource("habits.row.reset_confirm.message", defaultValue: "This clears today’s check-ins for this habit.", table: "Localizable", bundle: LorvexL10n.bundle))
+      Text(
+        LocalizedStringResource(
+          "habits.row.reset_confirm.message", defaultValue: "This clears today’s check-ins for this habit.",
+          table: "Localizable", bundle: LorvexL10n.bundle))
     }
   }
 
@@ -225,8 +247,7 @@ struct HabitMomentumCard: View {
     .frame(minHeight: 74)
     .background {
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
-        .fill(isSelected ? Color.accentColor.opacity(0.12) :
-          (hovering ? LorvexDesign.Palette.insetFill : .clear))
+        .fill(isSelected ? Color.accentColor.opacity(0.12) : (hovering ? LorvexDesign.Palette.insetFill : .clear))
     }
   }
 
@@ -415,13 +436,17 @@ struct HabitMomentumCard: View {
   private func historyLabel(_ day: String, cell: HabitRhythmStrip.Cell) -> String {
     if cell.isSkipped {
       return String(
-        format: String(localized: "habit_detail.history.cell.skipped", defaultValue: "%@ · Skipped",
+        format: String(
+          localized: "habit_detail.history.cell.skipped", defaultValue: "%@ · Skipped",
           table: "Localizable", bundle: LorvexL10n.bundle), day)
     }
-    let status = cell.filled
-      ? String(localized: "task_detail.checklist.completed_a11y", defaultValue: "Completed",
+    let status =
+      cell.filled
+      ? String(
+        localized: "task_detail.checklist.completed_a11y", defaultValue: "Completed",
         table: "Localizable", bundle: LorvexL10n.bundle)
-      : String(localized: "task_detail.checklist.open_a11y", defaultValue: "Not completed",
+      : String(
+        localized: "task_detail.checklist.open_a11y", defaultValue: "Not completed",
         table: "Localizable", bundle: LorvexL10n.bundle)
     return "\(day), \(status)"
   }
@@ -457,7 +482,9 @@ struct HabitMomentumCard: View {
   /// disabled at zero and the increment disabled once the target is met.
   private var accumulativeStepper: some View {
     HStack(spacing: LorvexDesign.Spacing.sm) {
-      Button { adjust(-1) } label: {
+      Button {
+        adjust(-1)
+      } label: {
         Image(systemName: "minus")
           .font(.system(size: 10, weight: .bold))  // lorvex-design-token: allow
           .frame(width: 24, height: 24)
@@ -466,18 +493,28 @@ struct HabitMomentumCard: View {
       }
       .buttonStyle(.plain)
       .disabled(habit.completionsToday <= 0)
-      .help(String(localized: "habits.row.decrement", defaultValue: "Remove one", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(localized: "habits.row.decrement", defaultValue: "Remove one", table: "Localizable", bundle: LorvexL10n.bundle))
+      .help(
+        String(
+          localized: "habits.row.decrement", defaultValue: "Remove one", table: "Localizable", bundle: LorvexL10n.bundle
+        )
+      )
+      .accessibilityLabel(
+        String(
+          localized: "habits.row.decrement", defaultValue: "Remove one", table: "Localizable", bundle: LorvexL10n.bundle
+        ))
 
       Text("\(habit.completionsToday)/\(habit.targetCount)")
         .font(LorvexDesign.Typography.tertiaryText.monospacedDigit())
         .foregroundStyle(.primary)
-        .accessibilityLabel(String(
-          localized: "habits.row.today_progress_a11y",
-          defaultValue: "\(habit.completionsToday) of \(habit.targetCount) done today",
-          table: "Localizable", bundle: LorvexL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "habits.row.today_progress_a11y",
+            defaultValue: "\(habit.completionsToday) of \(habit.targetCount) done today",
+            table: "Localizable", bundle: LorvexL10n.bundle))
 
-      Button { adjust(1) } label: {
+      Button {
+        adjust(1)
+      } label: {
         Image(systemName: "plus")
           .font(.system(size: 10, weight: .bold))  // lorvex-design-token: allow
           .frame(width: 24, height: 24)
@@ -486,8 +523,13 @@ struct HabitMomentumCard: View {
       }
       .buttonStyle(.plain)
       .disabled(isComplete)
-      .help(String(localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle))
+      .help(
+        String(
+          localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
+      .accessibilityLabel(
+        String(
+          localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle))
     }
     .foregroundStyle(.secondary)
   }
@@ -495,7 +537,9 @@ struct HabitMomentumCard: View {
   @ViewBuilder
   private var contextMenu: some View {
     Button(
-      String(localized: "habits.row.reset_today.title_case", defaultValue: "Reset Today", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "habits.row.reset_today.title_case", defaultValue: "Reset Today", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       systemImage: "arrow.counterclockwise"
     ) {
       // One stray check-in clears like unchecking a box; more than one is real
@@ -513,16 +557,28 @@ struct HabitMomentumCard: View {
         action: toggleSkip)
     }
     Divider()
-    Button(String(localized: "habits.row.move_up", defaultValue: "Move Up", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.up", action: moveUp)
-      .disabled(!canMoveUp)
-    Button(String(localized: "habits.row.move_down", defaultValue: "Move Down", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "chevron.down", action: moveDown)
-      .disabled(!canMoveDown)
+    Button(
+      String(localized: "habits.row.move_up", defaultValue: "Move Up", table: "Localizable", bundle: LorvexL10n.bundle),
+      systemImage: "chevron.up", action: moveUp
+    )
+    .disabled(!canMoveUp)
+    Button(
+      String(
+        localized: "habits.row.move_down", defaultValue: "Move Down", table: "Localizable", bundle: LorvexL10n.bundle),
+      systemImage: "chevron.down", action: moveDown
+    )
+    .disabled(!canMoveDown)
     Divider()
-    Button(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "pencil", action: edit)
+    Button(
+      String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle),
+      systemImage: "pencil", action: edit)
     Button(
       String(localized: "habits.row.archive", defaultValue: "Archive", table: "Localizable", bundle: LorvexL10n.bundle),
       systemImage: "archivebox", action: archive)
-    Button(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "trash", role: .destructive) {
+    Button(
+      String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle),
+      systemImage: "trash", role: .destructive
+    ) {
       isShowingDeleteConfirmation = true
     }
   }
@@ -545,7 +601,8 @@ struct HabitRhythmMark: View {
 
   var body: some View {
     let tile = RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
-    return tile
+    return
+      tile
       .fill(cell.filled ? identity.opacity(0.16) : LorvexDesign.Palette.insetFill)
       .frame(height: label == nil ? 16 : 28)
       .overlay {

@@ -69,13 +69,15 @@ final class LorvexCoreRuntimeFactoryTests: XCTestCase {
     let core = LorvexCoreRuntimeFactory.makeForAppIntent(environment: env)
     let task = try await core.createTask(title: "Selected location", notes: "")
     let reader = SwiftLorvexCoreService(databasePath: tmp)
-    let version = try XCTUnwrap(reader.read { db in
-      try String.fetchOne(db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [task.id])
-    })
+    let version = try XCTUnwrap(
+      reader.read { db in
+        try String.fetchOne(db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [task.id])
+      })
     let suffix = try Hlc.parse(version).deviceSuffix
-    let deviceID = try XCTUnwrap(reader.read { db in
-      try String.fetchOne(db, sql: "SELECT value FROM sync_checkpoints WHERE key = 'device_id'")
-    })
+    let deviceID = try XCTUnwrap(
+      reader.read { db in
+        try String.fetchOne(db, sql: "SELECT value FROM sync_checkpoints WHERE key = 'device_id'")
+      })
     XCTAssertEqual(
       suffix,
       DeviceIdentity.deviceIdToHlcSuffix(deviceID, surface: .appIntent))
@@ -96,12 +98,13 @@ final class LorvexCoreRuntimeFactoryTests: XCTestCase {
     let core = LorvexCoreRuntimeFactory.makeForAppIntent(environment: env)
     let task = try await core.createTask(title: "Human surface", notes: "")
     let reader = SwiftLorvexCoreService(databasePath: tmp)
-    let initiatedBy = try XCTUnwrap(reader.read { db in
-      try String.fetchOne(
-        db,
-        sql: "SELECT initiated_by FROM ai_changelog WHERE entity_id = ? ORDER BY timestamp DESC",
-        arguments: [task.id])
-    })
+    let initiatedBy = try XCTUnwrap(
+      reader.read { db in
+        try String.fetchOne(
+          db,
+          sql: "SELECT initiated_by FROM ai_changelog WHERE entity_id = ? ORDER BY timestamp DESC",
+          arguments: [task.id])
+      })
     XCTAssertEqual(initiatedBy, SwiftLorvexCoreService.ChangelogInitiator.user)
   }
 

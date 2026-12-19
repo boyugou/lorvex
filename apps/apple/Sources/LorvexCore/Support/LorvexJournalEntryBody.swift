@@ -10,8 +10,10 @@
 
     let actions: DailyJournalActions?
 
-    public init(review: DailyReviewEntry, feeling: @escaping (Int) -> String, energy: @escaping (Int) -> String,
-      actions: DailyJournalActions? = nil) {
+    public init(
+      review: DailyReviewEntry, feeling: @escaping (Int) -> String, energy: @escaping (Int) -> String,
+      actions: DailyJournalActions? = nil
+    ) {
       self.actions = actions
       self.review = review
       self.feeling = feeling
@@ -66,12 +68,15 @@
 
     @ViewBuilder private var ratings: some View {
       if let mood = review.mood {
-        rating(String(localized: "review.calm.feel", defaultValue: "How did it feel?", bundle: CoreL10n.bundle),
+        rating(
+          String(localized: "review.calm.feel", defaultValue: "How did it feel?", bundle: CoreL10n.bundle),
           mark: .mood, level: mood, word: feeling(mood), value: WeekJournalCopy.mood(mood), id: "reviews.readonly.mood")
       }
       if let level = review.energyLevel {
-        rating(String(localized: "review.field.energy", defaultValue: "Energy", bundle: CoreL10n.bundle),
-          mark: .energy, level: level, word: energy(level), value: WeekJournalCopy.energy(level), id: "reviews.readonly.energy")
+        rating(
+          String(localized: "review.field.energy", defaultValue: "Energy", bundle: CoreL10n.bundle),
+          mark: .energy, level: level, word: energy(level), value: WeekJournalCopy.energy(level),
+          id: "reviews.readonly.energy")
       }
     }
 

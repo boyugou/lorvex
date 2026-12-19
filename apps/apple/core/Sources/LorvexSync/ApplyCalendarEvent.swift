@@ -108,8 +108,9 @@ enum ApplyCalendarEvent {
         targets: CalendarSeriesCutoverCleanup.normalized(targets),
         additionalFloor: envelope.version)
     }
-    let ownership = try CalendarTimelineQueries.getCalendarSeriesOwnership(
-      db, eventId: ownerId)
+    let ownership =
+      try CalendarTimelineQueries.getCalendarSeriesOwnership(
+        db, eventId: ownerId)
       ?? CalendarTimelineQueries.getCalendarSeriesOwnershipForSegmentIdentity(
         db, segmentEventId: ownerId)
     guard let ownership,
@@ -168,8 +169,9 @@ enum ApplyCalendarEvent {
       // membership is authoritative. A decision outside that interval is a
       // terminal cleanup/no-op, even when its HLC is newer than the boundary;
       // whole-row LWW must never let a predecessor reclaim a partitioned slot.
-      let ownership = try CalendarTimelineQueries.getCalendarSeriesOwnership(
-        db, eventId: ownerId)
+      let ownership =
+        try CalendarTimelineQueries.getCalendarSeriesOwnership(
+          db, eventId: ownerId)
         ?? CalendarTimelineQueries.getCalendarSeriesOwnershipForSegmentIdentity(
           db, segmentEventId: ownerId)
       if let ownership,

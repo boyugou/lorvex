@@ -27,7 +27,8 @@ struct TaskSuggestionsEntry: View {
       do {
         let task = try await store.core.loadTask(id: id)
         guard !Task.isCancelled, opening == id, store.selectedTaskID == selection,
-          !session.presented, session.added.contains(where: { $0.id == id }) else { return }
+          !session.presented, session.added.contains(where: { $0.id == id })
+        else { return }
         session.clear()
         if id != selection || !store.selectedTaskHasUnsavedEditorState { store.replaceTask(task) }
         store.inspectRelatedTask(task)
@@ -36,10 +37,13 @@ struct TaskSuggestionsEntry: View {
         await store.presentUserFacingError(error)
       }
     }
-    .sheet(isPresented: $session.presented, onDismiss: {
-      opening = session.openOnDismiss
-      session.openOnDismiss = nil
-    }) {
+    .sheet(
+      isPresented: $session.presented,
+      onDismiss: {
+        opening = session.openOnDismiss
+        session.openOnDismiss = nil
+      }
+    ) {
       TaskSuggestionsReview(
         cards: store.today.suggestions,
         lists: (store.lists?.lists ?? []).filter { !$0.isArchived },
@@ -53,7 +57,9 @@ struct TaskSuggestionsEntry: View {
 
   private var entry: some View {
     let cards = store.today.suggestions
-    return Button { session.begin() } label: {
+    return Button {
+      session.begin()
+    } label: {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "sparkles")
           .foregroundStyle(LorvexDesign.Palette.accent)

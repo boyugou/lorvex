@@ -12,9 +12,10 @@ import Testing
     func strictCommandDataApplies() async throws {
       let service = try await makeSeededInMemoryCore()
       let task = try await service.createTask(title: "Complete via Watch", notes: "")
-      let receiver = try #require(PhoneWatchConnectivityReceiver(
-        store: MobileStore(core: service),
-        complicationReloader: NoOpComplicationReloader()))
+      let receiver = try #require(
+        PhoneWatchConnectivityReceiver(
+          store: MobileStore(core: service),
+          complicationReloader: NoOpComplicationReloader()))
       let command = try await makeCommand(
         service: service, sequence: 1,
         mutation: .completeTask(id: task.id))
@@ -28,9 +29,10 @@ import Testing
     @Test("capture retry replays the Core receipt instead of creating twice")
     func repeatedCaptureAppliesOnce() async throws {
       let service = try await makeSeededInMemoryCore()
-      let receiver = try #require(PhoneWatchConnectivityReceiver(
-        store: MobileStore(core: service),
-        complicationReloader: NoOpComplicationReloader()))
+      let receiver = try #require(
+        PhoneWatchConnectivityReceiver(
+          store: MobileStore(core: service),
+          complicationReloader: NoOpComplicationReloader()))
       let command = try await makeCommand(
         service: service, sequence: 2,
         mutation: .captureTask(title: "Exactly once capture"))
@@ -48,9 +50,10 @@ import Testing
     @Test("malformed command Data never reaches Core and receives no ACK")
     func malformedCommandGetsNoAck() async throws {
       let service = try await makeSeededInMemoryCore()
-      let receiver = try #require(PhoneWatchConnectivityReceiver(
-        store: MobileStore(core: service),
-        complicationReloader: NoOpComplicationReloader()))
+      let receiver = try #require(
+        PhoneWatchConnectivityReceiver(
+          store: MobileStore(core: service),
+          complicationReloader: NoOpComplicationReloader()))
 
       let ack = await receiver.applyCommandData(Data("not-json".utf8))
 
@@ -63,9 +66,10 @@ import Testing
       let task = try await service.createTask(title: "Core ACK authority", notes: "")
       let store = MobileStore(core: service)
       store.errorMessage = "Unrelated stale UI error"
-      let receiver = try #require(PhoneWatchConnectivityReceiver(
-        store: store,
-        complicationReloader: NoOpComplicationReloader()))
+      let receiver = try #require(
+        PhoneWatchConnectivityReceiver(
+          store: store,
+          complicationReloader: NoOpComplicationReloader()))
       let command = try await makeCommand(
         service: service, sequence: 4,
         mutation: .completeTask(id: task.id))
@@ -81,9 +85,10 @@ import Testing
     func sameIDDifferentPayloadFailsClosed() async throws {
       let service = try await makeSeededInMemoryCore()
       let store = MobileStore(core: service)
-      let receiver = try #require(PhoneWatchConnectivityReceiver(
-        store: store,
-        complicationReloader: NoOpComplicationReloader()))
+      let receiver = try #require(
+        PhoneWatchConnectivityReceiver(
+          store: store,
+          complicationReloader: NoOpComplicationReloader()))
       let sourceID = UUID().uuidString.lowercased()
       let commandID = UUID().uuidString.lowercased()
       let workspaceID = try await service.currentWatchWorkspaceInstanceID()

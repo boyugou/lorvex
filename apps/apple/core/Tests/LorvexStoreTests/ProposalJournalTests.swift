@@ -16,10 +16,13 @@
     }
 
     private func offer(_ db: Database, reference: String = "proof", replacing: String? = nil) throws -> Repo.Card {
-      try XCTUnwrap(Repo.offer(db, day: day, dayStartUTC: day + "T00:00:00Z", cutoff: day,
-        title: replacing == nil ? "Collect the samples" : "Collect new prints",
-        reason: "Ready to pick up", reference: reference, payload: Data("sample draft".utf8),
-        revisionToken: replacing == nil ? "first" : "second", replacing: replacing).card)
+      try XCTUnwrap(
+        Repo.offer(
+          db, day: day, dayStartUTC: day + "T00:00:00Z", cutoff: day,
+          title: replacing == nil ? "Collect the samples" : "Collect new prints",
+          reason: "Ready to pick up", reference: reference, payload: Data("sample draft".utf8),
+          revisionToken: replacing == nil ? "first" : "second", replacing: replacing
+        ).card)
     }
 
     /// The first development format stored the grant under its own key
@@ -31,10 +34,11 @@
       var rows = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(old.utf8)) as? [[String: Any]])
       let pending = try XCTUnwrap(rows[0].removeValue(forKey: "pending"))
       let now = Date().timeIntervalSinceReferenceDate
-      rows[0]["publication"] = [
-        "id": card.id, "revision": card.id, "created": now, "expires": now + 3600, "published": true,
-        "card": pending, "sharing": try JSONSerialization.jsonObject(with: Data(grant.utf8))
-      ] as [String: Any]
+      rows[0]["publication"] =
+        [
+          "id": card.id, "revision": card.id, "created": now, "expires": now + 3600, "published": true,
+          "card": pending, "sharing": try JSONSerialization.jsonObject(with: Data(grant.utf8)),
+        ] as [String: Any]
       try put(db, "task_suggestions_v1", String(decoding: JSONSerialization.data(withJSONObject: rows), as: UTF8.self))
       try put(db, "proposal_source_v1", grant)
       return card
@@ -79,11 +83,12 @@
         let card = try installInlineFormat(db)
         let prior = try text(db, "task_suggestions_v1")
         let grant = try text(db, "proposal_source_v1")
-        try db.execute(sql: """
-          CREATE TEMP TRIGGER fail_cache BEFORE UPDATE ON device_state
-          WHEN NEW.key = 'task_suggestions_v1'
-          BEGIN SELECT RAISE(ABORT, 'synthetic cache failure'); END
-          """)
+        try db.execute(
+          sql: """
+            CREATE TEMP TRIGGER fail_cache BEFORE UPDATE ON device_state
+            WHEN NEW.key = 'task_suggestions_v1'
+            BEGIN SELECT RAISE(ABORT, 'synthetic cache failure'); END
+            """)
         XCTAssertThrowsError(try Repo.startSharing(db, scope: "private-test"))
         XCTAssertEqual(try text(db, "task_suggestions_v1"), prior)
         XCTAssertEqual(try text(db, "proposal_source_v1"), grant)

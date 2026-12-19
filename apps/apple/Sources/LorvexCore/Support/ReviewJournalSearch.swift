@@ -45,7 +45,8 @@ struct ReviewJournalText: Sendable {
 
 extension ReviewJournalText {
   init(_ entry: DailyReviewEntry) {
-    self.init(date: entry.date, summary: entry.summary, wins: entry.wins,
+    self.init(
+      date: entry.date, summary: entry.summary, wins: entry.wins,
       blockers: entry.blockers, learnings: entry.learnings)
   }
 }
@@ -67,9 +68,10 @@ extension LorvexReviewServicing {
 extension ReviewJournalSearchPage {
   /// Scan dated pages so a rare phrase can reach the oldest entry without
   /// materializing the whole journal. Newer writes cannot shift date cursors.
-  static func scan(_ query: String, through day: String, limit: Int,
-    load: (String, Int) async throws -> [ReviewJournalText]) async throws -> Self
-  {
+  static func scan(
+    _ query: String, through day: String, limit: Int,
+    load: (String, Int) async throws -> [ReviewJournalText]
+  ) async throws -> Self {
     let phrase = query.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     var matches: [ReviewJournalMatch] = []
     var through = day

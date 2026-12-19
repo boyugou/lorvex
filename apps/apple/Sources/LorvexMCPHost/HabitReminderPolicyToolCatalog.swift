@@ -20,7 +20,8 @@ extension ListHabitToolCatalog {
   static let upsertHabitReminderPolicyTool = Tool(
     name: "upsert_habit_reminder_policy",
     title: "Upsert Habit Reminder Policy",
-    description: "Set a daily reminder time for a habit. Supply habit_id and reminder_time (HH:MM 24-hour). Use when the user asks to be reminded about a habit at a specific time each day. Omit id to create a new policy; supply id to update an existing one. Returns the upserted reminder policy.",
+    description:
+      "Set a daily reminder time for a habit. Supply habit_id and reminder_time (HH:MM 24-hour). Use when the user asks to be reminded about a habit at a specific time each day. Omit id to create a new policy; supply id to update an existing one. Returns the upserted reminder policy.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -55,7 +56,8 @@ extension ListHabitToolCatalog {
   static let deleteHabitReminderPolicyTool = Tool(
     name: "delete_habit_reminder_policy",
     title: "Delete Habit Reminder Policy",
-    description: "Delete a habit reminder policy by id. Use when the user no longer wants reminders for a habit, or when replacing an existing policy. Returns {deleted, id, previous} where previous is the removed policy.",
+    description:
+      "Delete a habit reminder policy by id. Use when the user no longer wants reminders for a habit, or when replacing an existing policy. Returns {deleted, id, previous} where previous is the removed policy.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

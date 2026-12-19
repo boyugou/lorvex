@@ -22,8 +22,9 @@ struct CoreServiceContractTests {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     let schema = try String(contentsOf: schemaURL, encoding: .utf8)
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schema, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schema, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   private func tasks(

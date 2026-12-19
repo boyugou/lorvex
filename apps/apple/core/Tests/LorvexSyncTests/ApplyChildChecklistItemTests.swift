@@ -223,8 +223,10 @@ final class ApplyChildChecklistItemTests: XCTestCase {
           try ApplyChild.applyTaskChecklistItemUpsert(
             db, entityId: "cli-1", payload: body, version: ver, tieBreak: .rejectEqual)
         }
-        return (try self.text(db, "cli-1"), try self.position(db, "cli-1"),
-          try self.version(db, "cli-1"))
+        return (
+          try self.text(db, "cli-1"), try self.position(db, "cli-1"),
+          try self.version(db, "cli-1")
+        )
       }
     }
     let a = try settle(applyOldFirst: true)

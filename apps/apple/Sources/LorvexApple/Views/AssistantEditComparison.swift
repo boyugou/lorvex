@@ -12,24 +12,31 @@ struct AssistantEditComparison: View {
   private var selection: Set<String> { edit.restorable.subtracting(omitted) }
 
   private var undoTitle: String {
-    String(localized: "habit_detail.history.undo", defaultValue: "Undo", table: "Localizable",
-           bundle: LorvexL10n.bundle)
+    String(
+      localized: "habit_detail.history.undo", defaultValue: "Undo", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       if edit.allowsSelection && result == nil {
-        Text(String(localized: "assistant.task_edits.choose", defaultValue: "Choose what to undo",
-                    table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.primaryEmphasis)
+        Text(
+          String(
+            localized: "assistant.task_edits.choose", defaultValue: "Choose what to undo",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.primaryEmphasis)
       }
       if result == nil {
         HStack(spacing: LorvexDesign.Spacing.s) {
           Text(AssistantEditCopy.before).frame(maxWidth: .infinity, alignment: .leading)
           Image(systemName: "arrow.forward").hidden()
-          Text(String(localized: "settings.tab.mcp_host", defaultValue: "Assistant", table: "Localizable",
-                      bundle: LorvexL10n.bundle))
-            .frame(maxWidth: .infinity, alignment: .leading)
+          Text(
+            String(
+              localized: "settings.tab.mcp_host", defaultValue: "Assistant", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          )
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(.secondary)
@@ -44,7 +51,9 @@ struct AssistantEditComparison: View {
       if result == nil && edit.canUndo {
         HStack {
           Spacer()
-          Button { undo(selection) } label: {
+          Button {
+            undo(selection)
+          } label: {
             Label {
               if edit.allowsSelection {
                 Text(verbatim: "\(undoTitle) (\(selection.count.formatted()))")
@@ -90,12 +99,14 @@ struct AssistantEditComparison: View {
     let locked = edit.protected.contains(field)
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       if edit.allowsSelection && !locked {
-        Toggle(isOn: Binding(
-          get: { !omitted.contains(field) },
-          set: { included in
-            if included { omitted.remove(field) } else { omitted.insert(field) }
-          }
-        )) {
+        Toggle(
+          isOn: Binding(
+            get: { !omitted.contains(field) },
+            set: { included in
+              if included { omitted.remove(field) } else { omitted.insert(field) }
+            }
+          )
+        ) {
           Text(label(field)).font(LorvexDesign.Typography.primaryEmphasis)
         }
         .toggleStyle(.checkbox)
@@ -128,18 +139,25 @@ struct AssistantEditComparison: View {
   }
 
   private var unavailable: String {
-    String(localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
-           table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable",
+      table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   private func label(_ field: String) -> String {
     switch field {
-    case "title": String(localized: "tasks.column.title", defaultValue: "Title",
-                         table: "Localizable", bundle: LorvexL10n.bundle)
-    case "notes": String(localized: "task_detail.notes.title", defaultValue: "Notes",
-                         table: "Localizable", bundle: LorvexL10n.bundle)
-    case "status": String(localized: "tasks.column.status", defaultValue: "Status",
-                          table: "Localizable", bundle: LorvexL10n.bundle)
+    case "title":
+      String(
+        localized: "tasks.column.title", defaultValue: "Title",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    case "notes":
+      String(
+        localized: "task_detail.notes.title", defaultValue: "Notes",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    case "status":
+      String(
+        localized: "tasks.column.status", defaultValue: "Status",
+        table: "Localizable", bundle: LorvexL10n.bundle)
     case "list": TaskDetailSentenceCopy.addList
     case "priority": TaskDetailSentenceCopy.addPriority
     case "estimated_minutes": TaskDetailSentenceCopy.addLength

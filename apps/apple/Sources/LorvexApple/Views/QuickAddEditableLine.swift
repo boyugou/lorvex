@@ -22,7 +22,8 @@ extension AppStore {
     let original = captureParse(text)
     let today = logicalTodayDateString
     let result = corrections.resolved(original, logicalDay: today)
-    return QuickAddReading(original: original, resolved: result,
+    return QuickAddReading(
+      original: original, resolved: result,
       preview: LorvexCapturePreview(parse: result, logicalDay: today), logicalDay: today,
       lists: original.listID == nil ? [] : orderedLists)
   }
@@ -64,10 +65,14 @@ struct QuickAddEditableLine: View {
   }
 
   @ViewBuilder private var dayButton: some View {
-    let title = reading.preview.words.first { $0.id == "when" }?.label ?? String(
-      localized: "task_detail.picker.no_date", defaultValue: "No Date",
-      table: "Localizable", bundle: LorvexL10n.bundle)
-    let button = Button { editingDay.toggle() } label: {
+    let title =
+      reading.preview.words.first { $0.id == "when" }?.label
+      ?? String(
+        localized: "task_detail.picker.no_date", defaultValue: "No Date",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    let button = Button {
+      editingDay.toggle()
+    } label: {
       control(title, symbol: "calendar", tint: reading.day == nil ? .secondary : .accentColor)
     }
     .buttonStyle(.plain)
@@ -85,13 +90,16 @@ struct QuickAddEditableLine: View {
 
   private func listMenu(_ title: String) -> some View {
     Menu {
-      Picker(TaskDetailSentenceCopy.addList, selection: Binding(
-        get: { reading.resolved.listID },
-        set: { id in
-          guard let list = reading.lists.first(where: { $0.id == id }) else { return }
-          corrections.chooseList(id: list.id, name: list.displayName, for: reading.original)
-        }
-      )) {
+      Picker(
+        TaskDetailSentenceCopy.addList,
+        selection: Binding(
+          get: { reading.resolved.listID },
+          set: { id in
+            guard let list = reading.lists.first(where: { $0.id == id }) else { return }
+            corrections.chooseList(id: list.id, name: list.displayName, for: reading.original)
+          }
+        )
+      ) {
         ForEach(reading.lists) { list in LorvexListMenuLabel(list: list).tag(Optional(list.id)) }
       }
       .pickerStyle(.inline)
@@ -141,20 +149,31 @@ struct QuickAddDayPicker: View {
           }
           .frame(width: 238)
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-            shortcut(String(localized: "date_chip.today", defaultValue: "Today",
-              table: "Localizable", bundle: LorvexL10n.bundle), offset: 0)
-            shortcut(String(localized: "date_chip.tomorrow", defaultValue: "Tomorrow",
-              table: "Localizable", bundle: LorvexL10n.bundle), offset: 1)
-            shortcut(String(localized: "date_chip.next_week", defaultValue: "Next Week",
-              table: "Localizable", bundle: LorvexL10n.bundle), offset: 7)
+            shortcut(
+              String(
+                localized: "date_chip.today", defaultValue: "Today",
+                table: "Localizable", bundle: LorvexL10n.bundle), offset: 0)
+            shortcut(
+              String(
+                localized: "date_chip.tomorrow", defaultValue: "Tomorrow",
+                table: "Localizable", bundle: LorvexL10n.bundle), offset: 1)
+            shortcut(
+              String(
+                localized: "date_chip.next_week", defaultValue: "Next Week",
+                table: "Localizable", bundle: LorvexL10n.bundle), offset: 7)
             if reading.original.startMinutes == nil, reading.day != nil {
               Divider()
-              Button { choose(nil) } label: {
-                Label(String(localized: "date_chip.clear", defaultValue: "Clear Date",
-                  table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "xmark.circle")
-                  .foregroundStyle(.secondary)
-                  .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-                  .contentShape(Rectangle())
+              Button {
+                choose(nil)
+              } label: {
+                Label(
+                  String(
+                    localized: "date_chip.clear", defaultValue: "Clear Date",
+                    table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "xmark.circle"
+                )
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                .contentShape(Rectangle())
               }
               .buttonStyle(.plain)
               .accessibilityIdentifier("lorvex.dateChip.clear")
@@ -174,7 +193,9 @@ struct QuickAddDayPicker: View {
 
   @ViewBuilder private func shortcut(_ title: String, offset: Int) -> some View {
     if let day = PlannedDayBridge.storageDate(forLogicalDay: reading.logicalDay, addingDays: offset) {
-      Button { choose(day) } label: {
+      Button {
+        choose(day)
+      } label: {
         HStack(spacing: LorvexDesign.Spacing.xs) {
           Text(title).fontWeight(.medium)
           Spacer(minLength: 0)
@@ -183,8 +204,10 @@ struct QuickAddDayPicker: View {
         }
         .padding(.horizontal, LorvexDesign.Spacing.s)
         .frame(minHeight: 30)
-        .background(reading.day == day ? Color.accentColor.opacity(0.12) : LorvexDesign.Palette.insetFill,
-          in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous))
+        .background(
+          reading.day == day ? Color.accentColor.opacity(0.12) : LorvexDesign.Palette.insetFill,
+          in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
+        )
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)

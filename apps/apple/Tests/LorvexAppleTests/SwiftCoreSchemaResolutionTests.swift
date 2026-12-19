@@ -10,7 +10,8 @@ import Testing
 /// the dev repo checkout — never in a packaged build.
 @Test
 func swiftCoreOpensFreshDatabaseFromBundledSchema() async throws {
-  let dbPath = NSTemporaryDirectory()
+  let dbPath =
+    NSTemporaryDirectory()
     + "lorvex-schema-smoke-\(UUID().uuidString).db"
   defer { try? FileManager.default.removeItem(atPath: dbPath) }
 
@@ -34,7 +35,8 @@ func swiftCoreSchemaChecksumMatchesSharedLock() throws {
     .deletingLastPathComponent()
     .deletingLastPathComponent()
   let sql = try String(contentsOf: root.appendingPathComponent("schema/schema.sql"), encoding: .utf8)
-  let lockData = try Data(contentsOf: root.appendingPathComponent("apps/apple/Sources/LorvexCore/Resources/checksums.lock"))
+  let lockData = try Data(
+    contentsOf: root.appendingPathComponent("apps/apple/Sources/LorvexCore/Resources/checksums.lock"))
   let lock = try #require(
     JSONSerialization.jsonObject(with: lockData) as? [String: [String: String]])
   let expected = try #require(lock["001"]?["sha256"])

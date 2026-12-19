@@ -385,7 +385,8 @@ struct CaptureParserThaiTests {
     }
   }
 
-  @Test("A range takes both days, so another day phrase stays in the title, and a time, a length, and a repeat still read")
+  @Test(
+    "A range takes both days, so another day phrase stays in the title, and a time, a length, and a repeat still read")
   func rangeTakesBothDays() {
     let line = parse("ลาพักร้อน 3-5 พฤษภาคม พรุ่งนี้")
     #expect(line.plannedDayOffset == captureDayOffset("2027-05-03"))
@@ -636,7 +637,8 @@ struct CaptureParserThaiTests {
       #expect(parsed.plannedDayOffset != nil, "\(text): planned day")
     }
     // A repeat names a part of the day too.
-    for (text, minutes) in [("ประชุมทุกเย็น 7 โมง", 19 * 60), ("ประชุมทุกเช้า 7 โมง", 7 * 60), ("ประชุมทุกบ่าย 2 โมง", 14 * 60)] {
+    for (text, minutes) in [("ประชุมทุกเย็น 7 โมง", 19 * 60), ("ประชุมทุกเช้า 7 โมง", 7 * 60), ("ประชุมทุกบ่าย 2 โมง", 14 * 60)]
+    {
       let parsed = parse(text)
       #expect(parsed.recurrence == daily, "\(text): repeat")
       #expect(parsed.startMinutes == minutes, "\(text): time")
@@ -790,7 +792,8 @@ struct CaptureParserThaiTests {
     #expect(minutes.estimatedMinutes == nil)
   }
 
-  @Test("An amount of time that names a moment, a bound, the past, or a rate, a size, and a single minute are no length")
+  @Test(
+    "An amount of time that names a moment, a bound, the past, or a rate, a size, and a single minute are no length")
   func notLengths() {
     expectLinesUnread(
       [
@@ -875,7 +878,8 @@ struct CaptureParserThaiTests {
       ("ประชุมทุก 2 สัปดาห์วันศุกร์", TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["FR"])),
       // The working days, a span of days, and the weekend.
       ("ประชุมทุกวันทำงาน", workdays), ("ประชุมทุกวันทำการ", workdays), ("ประชุมทุกวันจันทร์ถึงวันศุกร์", workdays),
-      ("ประชุมทุกจันทร์-ศุกร์", workdays), ("ประชุมทุกวันจันทร์ถึงวันพฤหัส", TaskRecurrenceRule(freq: .weekly, byDay: ["MO", "TU", "WE", "TH"])),
+      ("ประชุมทุกจันทร์-ศุกร์", workdays),
+      ("ประชุมทุกวันจันทร์ถึงวันพฤหัส", TaskRecurrenceRule(freq: .weekly, byDay: ["MO", "TU", "WE", "TH"])),
       ("ประชุมทุกวันศุกร์ถึงวันจันทร์", TaskRecurrenceRule(freq: .weekly, byDay: ["SU", "MO", "FR", "SA"])),
       ("ประชุมทุกสุดสัปดาห์", weekend), ("ประชุมทุกวันสุดสัปดาห์", weekend), ("ประชุมทุกเสาร์อาทิตย์", weekend),
       ("ประชุมทุกวันเสาร์และวันอาทิตย์", weekend),
@@ -1185,7 +1189,8 @@ struct CaptureParserThaiTests {
       #expect(LorvexCapturePatterns.isCompiled(pattern), "\(pattern.prefix(60))")
       let marks = pattern.unicodeScalars.map(\.value)
       for (index, mark) in marks.enumerated() where toneMarks.contains(mark) && index + 1 < marks.count {
-        #expect(!vowelSigns.contains(marks[index + 1]), "A tone mark comes before a vowel sign in: \(pattern.prefix(60))")
+        #expect(
+          !vowelSigns.contains(marks[index + 1]), "A tone mark comes before a vowel sign in: \(pattern.prefix(60))")
       }
     }
   }
@@ -1330,9 +1335,15 @@ struct CaptureParserThaiTests {
     for languages in [["el", "th"], ["th", "el"], ["tr", "th"], ["th", "tr"], ["de", "th"], ["th", "de"]] {
       #expect(parse("ประชุมพรุ่งนี้บ่ายสามโมง", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("ประชุมทุกวันจันทร์", languages: languages).recurrence == monday, "\(languages)")
-      #expect(parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil), "\(languages)")
-      #expect(parse("Diş doktoru yarın", languages: languages).plannedDayOffset == (languages.contains("tr") ? 1 : nil), "\(languages)")
-      #expect(parse("Αναφορά αύριο", languages: languages).plannedDayOffset == (languages.contains("el") ? 1 : nil), "\(languages)")
+      #expect(
+        parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil),
+        "\(languages)")
+      #expect(
+        parse("Diş doktoru yarın", languages: languages).plannedDayOffset == (languages.contains("tr") ? 1 : nil),
+        "\(languages)")
+      #expect(
+        parse("Αναφορά αύριο", languages: languages).plannedDayOffset == (languages.contains("el") ? 1 : nil),
+        "\(languages)")
     }
   }
 

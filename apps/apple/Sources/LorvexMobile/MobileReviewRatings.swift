@@ -23,10 +23,12 @@ struct MobileReviewRatings: View {
 
   private func pair(stacked: Bool) -> some View {
     Grid(alignment: .leading, horizontalSpacing: LorvexDesign.Spacing.s, verticalSpacing: LorvexDesign.Spacing.xs) {
-      RatingRow(kind: .mood, label: Copy.feelLabel, dotLabel: Copy.feelDot, word: Copy.feelWord,
+      RatingRow(
+        kind: .mood, label: Copy.feelLabel, dotLabel: Copy.feelDot, word: Copy.feelWord,
         identifier: "review.daily.mood", stacked: stacked, value: $mood)
       Divider().gridCellUnsizedAxes(.horizontal)
-      RatingRow(kind: .energy, label: Copy.energyLabel, dotLabel: Copy.energyDot, word: Copy.energyWord,
+      RatingRow(
+        kind: .energy, label: Copy.energyLabel, dotLabel: Copy.energyDot, word: Copy.energyWord,
         identifier: "review.daily.energy", stacked: stacked, value: $energy)
     }
   }
@@ -77,8 +79,10 @@ private struct RatingRow: View {
       LorvexRatingMark(kind: kind, level: level, selected: selected)
         .scaleEffect(min(iconSize, 32) / 26)
         .frame(width: 38, height: 38)
-        .background(selected ? LorvexDesign.Palette.selectionFill : .clear,
-          in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
+        .background(
+          selected ? LorvexDesign.Palette.selectionFill : .clear,
+          in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m)
+        )
         .overlay {
           if selected {
             RoundedRectangle(cornerRadius: LorvexDesign.Radius.m)
@@ -97,7 +101,8 @@ private struct RatingRow: View {
   }
 
   private var menu: some View {
-    let prompt = String(localized: "review.daily.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle)
+    let prompt = String(
+      localized: "review.daily.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle)
     let selected = value
     return Menu {
       ForEach(1...5, id: \.self) { level in
@@ -125,7 +130,8 @@ private struct RatingRow: View {
       }
     } label: {
       let inlineAnswer = stacked && !dynamicTypeSize.isAccessibilitySize
-      let layout = inlineAnswer
+      let layout =
+        inlineAnswer
         ? AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
         : AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xxs))
       layout {

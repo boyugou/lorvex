@@ -17,7 +17,8 @@ struct ReviewsNavigationState: Equatable {
 
   @MainActor
   init(store: AppStore, mode: ReviewMode) {
-    let key = mode == .daily
+    let key =
+      mode == .daily
       ? store.selectedReviewDate
       : (store.weeklyReviewAnchor ?? store.logicalTodayDateString)
     chipDate = LorvexDateFormatters.ymdUTC.date(from: key)
@@ -56,7 +57,8 @@ struct ReviewDateHistory: Equatable {
     let end = min(range.upperBound, through)
     guard range.lowerBound <= end else { return [] }
     let format = LorvexDateFormatters.ymdUTC
-    let entries = try await core.getReviewHistory(from: format.string(from: range.lowerBound),
+    let entries = try await core.getReviewHistory(
+      from: format.string(from: range.lowerBound),
       to: format.string(from: end), limit: 42)
     return Set(entries.lazy.filter(\.hasJournalContent).compactMap { format.date(from: $0.date) })
   }
@@ -101,7 +103,8 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
       ) { style in
         LorvexDateChip(
           date: state.chipDate,
-          placeholder: String(localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
+          placeholder: String(
+            localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
           displayTextOverride: mode == .weekly ? state.weekRangeTitle : nil,
           style: style,
           history: state.history,
@@ -143,14 +146,20 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
 
   private var previousLabel: String {
     mode == .daily
-      ? String(localized: "calendar.nav.previous_day", defaultValue: "Previous day", table: "Localizable", bundle: LorvexL10n.bundle)
-      : String(localized: "calendar.nav.previous_week", defaultValue: "Previous week", table: "Localizable", bundle: LorvexL10n.bundle)
+      ? String(
+        localized: "calendar.nav.previous_day", defaultValue: "Previous day", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+      : String(
+        localized: "calendar.nav.previous_week", defaultValue: "Previous week", table: "Localizable",
+        bundle: LorvexL10n.bundle)
   }
 
   private var nextLabel: String {
     mode == .daily
-      ? String(localized: "calendar.nav.next_day", defaultValue: "Next day", table: "Localizable", bundle: LorvexL10n.bundle)
-      : String(localized: "calendar.nav.next_week", defaultValue: "Next week", table: "Localizable", bundle: LorvexL10n.bundle)
+      ? String(
+        localized: "calendar.nav.next_day", defaultValue: "Next day", table: "Localizable", bundle: LorvexL10n.bundle)
+      : String(
+        localized: "calendar.nav.next_week", defaultValue: "Next week", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }
 
@@ -158,7 +167,8 @@ extension ReviewMode {
   var currentPeriodLabel: String {
     self == .daily
       ? String(localized: "calendar.nav.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
-      : String(localized: "calendar.nav.this_week", defaultValue: "This Week", table: "Localizable", bundle: LorvexL10n.bundle)
+      : String(
+        localized: "calendar.nav.this_week", defaultValue: "This Week", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }
 
@@ -168,14 +178,18 @@ struct ReviewModePicker: View {
   @Binding var mode: ReviewMode
 
   var body: some View {
-    WorkspaceModeControl(selection: $mode, options: ReviewMode.allCases,
-      label: String(localized: "reviews.mode.picker", defaultValue: "Review",
-                    table: "Localizable", bundle: LorvexL10n.bundle)) { option in
+    WorkspaceModeControl(
+      selection: $mode, options: ReviewMode.allCases,
+      label: String(
+        localized: "reviews.mode.picker", defaultValue: "Review",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    ) { option in
       switch option {
       case .daily:
         String(localized: "reviews.mode.daily", defaultValue: "Daily", table: "Localizable", bundle: LorvexL10n.bundle)
       case .weekly:
-        String(localized: "reviews.mode.weekly", defaultValue: "Weekly", table: "Localizable", bundle: LorvexL10n.bundle)
+        String(
+          localized: "reviews.mode.weekly", defaultValue: "Weekly", table: "Localizable", bundle: LorvexL10n.bundle)
       }
     }
     .accessibilityIdentifier("reviews.mode.picker")

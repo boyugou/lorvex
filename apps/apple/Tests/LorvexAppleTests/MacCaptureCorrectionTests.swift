@@ -21,8 +21,10 @@ struct MacCaptureCorrectionTests {
     model.text += " urgent #paper"
     let source = model.text
     let preview = model.preview()
-    #expect(preview.words.first?.label == LorvexDayPhrase.phrase(
-      for: today, logicalDay: store.logicalTodayDateString, position: .leading))
+    #expect(
+      preview.words.first?.label
+        == LorvexDayPhrase.phrase(
+          for: today, logicalDay: store.logicalTodayDateString, position: .leading))
     let first = try #require(model.submit())
     #expect(model.corrections == .init())
     model.text = "Print tomorrow"
@@ -30,7 +32,8 @@ struct MacCaptureCorrectionTests {
     await first.value
     await second.value
     let rows = try await core.listTasks(
-      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0
+    ).tasks
     let task = try #require(rows.first { $0.rawInput == source })
     #expect(task.title == preview.title && task.title == "Review")
     #expect(task.plannedDate == today && task.dueDate == deadline)
@@ -56,7 +59,8 @@ struct MacCaptureCorrectionTests {
     draft.corrections.chooseList(id: nil, name: LorvexListNaming.localizedInboxName, for: original)
     let edits = draft.corrections
     let create: @MainActor (InlineCaptureDraft.Line) async -> Bool = { line in
-      await store.createInlineTask(line.text, destination: .today,
+      await store.createInlineTask(
+        line.text, destination: .today,
         keepOriginalTitle: line.keepOriginal, corrections: line.corrections)
     }
     core.createTaskError = .validation(field: "title", message: "Temporary failure")

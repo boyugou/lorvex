@@ -197,7 +197,8 @@ extension LorvexDataImporter {
             LorvexImportIssue(
               category: .calendarEvents, record: .wholeCategory, outcome: .notImported,
               detail: "Calendar event restore is not supported by this backend.")
-          ])
+          ]
+      )
     }
     do {
       let result = try await importer.importCalendarBundle(cutovers: cutovers, events: events)
@@ -206,7 +207,8 @@ extension LorvexDataImporter {
           category: .calendarEvents,
           imported: result.importedEvents,
           skipped: result.skippedEvents),
-        [])
+        []
+      )
     } catch {
       return (
         LorvexImportCategoryResult(
@@ -215,7 +217,8 @@ extension LorvexDataImporter {
           LorvexImportIssue(
             category: .calendarEvents, record: .wholeCategory, outcome: .notImported,
             detail: error.localizedDescription)
-        ])
+        ]
+      )
     }
   }
 }

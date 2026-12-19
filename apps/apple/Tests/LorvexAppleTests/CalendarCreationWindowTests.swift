@@ -101,8 +101,9 @@ struct CalendarCreationWindowTests {
   @Test(arguments: [false, true], [false, true])
   func creatingAndPagingInEitherOrderKeepTheLatestWindow(mobile: Bool, navigationStartsFirst: Bool) async throws {
     let f = try await fixture(mobile: mobile)
-    let task = try await f.core.createTask(TaskCreateDraft(
-      title: "New window task", plannedDate: PlannedDayBridge.storageDate(forLogicalDay: "2026-11-23")))
+    let task = try await f.core.createTask(
+      TaskCreateDraft(
+        title: "New window task", plannedDate: PlannedDayBridge.storageDate(forLogicalDay: "2026-11-23")))
     try await f.load("2026-11-16", through: "2026-11-17")
     let gate = CalendarCreationLoadGate(from: navigationStartsFirst ? "2026-11-23" : "2026-11-16")
     f.stub.loadCalendarTimelineGate = { from, _ in await gate.pauseOnce(from: from) }

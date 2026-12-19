@@ -12,8 +12,12 @@ struct LorvexEventShareTiming {
     locale: Locale = LorvexClockFormat.displayLocale
   ) {
     guard let firstDay = LorvexDateFormatters.ymdUTC.date(from: event.startDate) else {
-      when = event.allDay ? labels.dayAtTime(event.startDate, labels.allDay)
-        : event.startTime.map { labels.dayAtTime(event.startDate, lorvexClockRangeLabel(start: $0, end: event.endTime)) }
+      when =
+        event.allDay
+        ? labels.dayAtTime(event.startDate, labels.allDay)
+        : event.startTime.map {
+          labels.dayAtTime(event.startDate, lorvexClockRangeLabel(start: $0, end: event.endTime))
+        }
           ?? event.startDate
       timeZone = nil
       return
@@ -21,11 +25,13 @@ struct LorvexEventShareTiming {
     let civilDay = Self.day(firstDay, in: .gmt, locale: locale)
     if event.allDay {
       let lastDay = event.endDate.flatMap { LorvexDateFormatters.ymdUTC.date(from: $0) }
-      let days = lastDay.map { last in
-        last > firstDay ? LorvexDateFormatters.range(
-          from: firstDay, to: last, template: "yEEEEMMMMd", timeZone: .gmt,
-          locale: locale, position: .leading) : civilDay
-      } ?? civilDay
+      let days =
+        lastDay.map { last in
+          last > firstDay
+            ? LorvexDateFormatters.range(
+              from: firstDay, to: last, template: "yEEEEMMMMd", timeZone: .gmt,
+              locale: locale, position: .leading) : civilDay
+        } ?? civilDay
       when = labels.dayAtTime(days, labels.allDay)
       timeZone = nil
       return
@@ -50,7 +56,8 @@ struct LorvexEventShareTiming {
     let timing = CalendarEventTiming(
       event: normalized, fallbackDay: firstDay,
       calendar: knownZone == nil ? LorvexDateFormatters.gregorianCalendar(timeZone: .gmt) : nil)
-    let hasEnd = projectionZone != nil
+    let hasEnd =
+      projectionZone != nil
       ? event.projection?.end != nil : lorvexEndMinutesSinceMidnight(normalized.endTime) != nil
     let end = hasEnd && timing.end > timing.start ? timing.end : nil
     let offsetChanges = end.map { zone.secondsFromGMT(for: $0) != zone.secondsFromGMT(for: timing.start) } ?? false
@@ -72,7 +79,8 @@ struct LorvexEventShareTiming {
     labels: LorvexEventShareLabels, locale: Locale
   ) -> String {
     guard let end else {
-      return labels.dayAtTime(day(start, in: zone, locale: locale),
+      return labels.dayAtTime(
+        day(start, in: zone, locale: locale),
         LorvexDateFormatters.clockTime(start, timeZone: zone, locale: locale))
     }
     if offsetChanges {
@@ -90,7 +98,8 @@ struct LorvexEventShareTiming {
       func minutes(_ instant: Date) -> Int {
         calendar.component(.hour, from: instant) * 60 + calendar.component(.minute, from: instant)
       }
-      return labels.dayAtTime(day(start, in: zone, locale: locale),
+      return labels.dayAtTime(
+        day(start, in: zone, locale: locale),
         lorvexClockRangeLabel(startMinutes: minutes(start), endMinutes: minutes(end), locale: locale))
     }
     // This compares endpoint days, not occupied grid days: a midnight end

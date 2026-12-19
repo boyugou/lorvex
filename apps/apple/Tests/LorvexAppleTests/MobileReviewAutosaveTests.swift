@@ -59,17 +59,20 @@ func mobileReviewAutosaveKeepsAnUndoWhenSyncReadsThePendingWrite() async throws 
   core.upsertDailyReviewGate = nil
   store.dailyReviewDraft.blockers = ""
   store.dailyReviewDraft.mood = nil
-  _ = try await core.preview.importDailyReview(date: date, summary: "", mood: 2,
+  _ = try await core.preview.importDailyReview(
+    date: date, summary: "", mood: 2,
     energyLevel: nil, wins: "Sent the draft", blockers: "Waiting on drawings", learnings: nil)
   await store.refresh()
   #expect(store.dailyReviewDraft.blockers.isEmpty)
   #expect(store.dailyReviewDraft.mood == nil)
   #expect(store.dailyReviewDraft.wins == "Sent the draft")
-  _ = try await core.preview.importDailyReview(date: date, summary: "", mood: 2,
+  _ = try await core.preview.importDailyReview(
+    date: date, summary: "", mood: 2,
     energyLevel: nil, wins: "Got feedback", blockers: "Waiting on drawings", learnings: nil)
   await store.loadDailyReviewDraft()
   #expect(store.dailyReviewDraft.wins == "Got feedback")
-  _ = try await core.preview.importDailyReview(date: date, summary: "", mood: 2,
+  _ = try await core.preview.importDailyReview(
+    date: date, summary: "", mood: 2,
     energyLevel: nil, wins: "Approved", blockers: "Waiting on drawings", learnings: nil)
   await gate.release()
   #expect(await saving.value)
@@ -302,7 +305,8 @@ func mobileOpeningPastDayKeepsPeerUpdateReceivedDuringItsFirstRead() async throw
   let core = StubCoreService(preview: try makeInMemoryCore())
   let store = MobileStore(core: core, todayString: { "2026-05-23" })
   let date = "2026-05-20"
-  _ = try await core.preview.importDailyReview(date: date, summary: "Initial", mood: nil,
+  _ = try await core.preview.importDailyReview(
+    date: date, summary: "Initial", mood: nil,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   let gate = ReviewGate()
   core.loadDailyReviewGate = { await gate.hold() }
@@ -311,7 +315,8 @@ func mobileOpeningPastDayKeepsPeerUpdateReceivedDuringItsFirstRead() async throw
   await gate.waitUntilHeld()
   #expect(opened)
   core.loadDailyReviewGate = nil
-  _ = try await core.preview.importDailyReview(date: date, summary: "From the other device", mood: nil,
+  _ = try await core.preview.importDailyReview(
+    date: date, summary: "From the other device", mood: nil,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   await store.reloadInboundDomains([.reviews])
   await gate.release()

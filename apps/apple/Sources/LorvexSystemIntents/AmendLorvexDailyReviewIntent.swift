@@ -3,38 +3,50 @@ import LorvexCore
 
 struct AmendLorvexDailyReviewIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.review.daily.amend.title", defaultValue: "Amend Lorvex Daily Review", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.review.daily.amend.description", defaultValue: "Update fields on an existing Lorvex daily review.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.review.daily.amend.title", defaultValue: "Amend Lorvex Daily Review", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.review.daily.amend.description", defaultValue: "Update fields on an existing Lorvex daily review.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.review.parameter.date", defaultValue: "Date", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.review.parameter.date", defaultValue: "Date", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .date)
   var date: Date
 
   @Parameter(
-    title: LocalizedStringResource("system.review.parameter.summary", defaultValue: "Summary", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.review.parameter.summary", defaultValue: "Summary", table: "Localizable", bundle: SystemL10n.bundle))
   var summary: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.review.parameter.mood", defaultValue: "Mood", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.review.parameter.mood", defaultValue: "Mood", table: "Localizable", bundle: SystemL10n.bundle),
     inclusiveRange: (1, 5))
   var mood: Int?
 
   @Parameter(
-    title: LocalizedStringResource("system.review.parameter.energy", defaultValue: "Energy", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.review.parameter.energy", defaultValue: "Energy", table: "Localizable", bundle: SystemL10n.bundle),
     inclusiveRange: (1, 5))
   var energy: Int?
 
   @Parameter(
-    title: LocalizedStringResource("system.review.parameter.wins", defaultValue: "Wins", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.review.parameter.wins", defaultValue: "Wins", table: "Localizable", bundle: SystemL10n.bundle))
   var wins: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.review.parameter.blockers", defaultValue: "Blockers", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.review.parameter.blockers", defaultValue: "Blockers", table: "Localizable", bundle: SystemL10n.bundle))
   var blockers: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.review.parameter.learnings", defaultValue: "Learnings", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.review.parameter.learnings", defaultValue: "Learnings", table: "Localizable", bundle: SystemL10n.bundle))
   var learnings: String?
 
   init() {

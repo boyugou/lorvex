@@ -294,15 +294,15 @@ enum ApplyLww {
         // CHECK violation.
         try db.execute(
           sql: """
-            UPDATE calendar_events
-               SET version = ?,
-                   recurrence_generation = CASE
-                     WHEN recurrence_generation IS NULL THEN NULL ELSE ? END,
-                   content_version = CASE WHEN series_id IS NULL THEN ? ELSE NULL END,
-                   recurrence_topology_version = CASE
-                     WHEN series_id IS NULL THEN ? ELSE NULL END
-             WHERE id = ?
-          """,
+              UPDATE calendar_events
+                 SET version = ?,
+                     recurrence_generation = CASE
+                       WHEN recurrence_generation IS NULL THEN NULL ELSE ? END,
+                     content_version = CASE WHEN series_id IS NULL THEN ? ELSE NULL END,
+                     recurrence_topology_version = CASE
+                       WHEN series_id IS NULL THEN ? ELSE NULL END
+               WHERE id = ?
+            """,
           arguments: [zeroVersionHlc, zeroVersionHlc, zeroVersionHlc, zeroVersionHlc, entityId])
       } else if EntityKind.parse(entityType) == .task {
         // Task register clocks and successor authorization clocks are likewise

@@ -6,9 +6,10 @@ struct LorvexWatchDeliveryStatusSection: View {
 
   var body: some View {
     if shouldShow {
-      Section(String(
-        localized: "watch.delivery.section", defaultValue: "Phone delivery",
-        table: "Localizable", bundle: WatchL10n.bundle)
+      Section(
+        String(
+          localized: "watch.delivery.section", defaultValue: "Phone delivery",
+          table: "Localizable", bundle: WatchL10n.bundle)
       ) {
         if store.deliveryStatus.pendingCount > 0 {
           Label(
@@ -45,9 +46,10 @@ struct LorvexWatchDeliveryStatusSection: View {
             Button(role: .destructive) {
               Task { await store.dismissRejectedCommand(id: command.id) }
             } label: {
-              Text(String(
-                localized: "watch.delivery.dismiss", defaultValue: "Dismiss",
-                table: "Localizable", bundle: WatchL10n.bundle))
+              Text(
+                String(
+                  localized: "watch.delivery.dismiss", defaultValue: "Dismiss",
+                  table: "Localizable", bundle: WatchL10n.bundle))
             }
             .controlSize(.small)
           }
@@ -63,10 +65,11 @@ struct LorvexWatchDeliveryStatusSection: View {
           )
           .font(.caption)
           .foregroundStyle(LorvexDesign.Palette.warning)
-          .accessibilityHint(String(
-            localized: "watch.delivery.journal_failure.hint",
-            defaultValue: "Open Lorvex on iPhone, then reopen the watch app",
-            table: "Localizable", bundle: WatchL10n.bundle))
+          .accessibilityHint(
+            String(
+              localized: "watch.delivery.journal_failure.hint",
+              defaultValue: "Open Lorvex on iPhone, then reopen the watch app",
+              table: "Localizable", bundle: WatchL10n.bundle))
         }
       }
     }

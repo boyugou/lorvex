@@ -163,7 +163,8 @@ struct CaptureParserIndonesianTests {
   func weekdayLists() {
     expectLinesUnread(
       [
-        "Kelas Senin dan Rabu", "Kelas Senin atau Selasa", "Kelas Senin, Rabu, dan Jumat", "Kelas hari Senin dan hari Rabu",
+        "Kelas Senin dan Rabu", "Kelas Senin atau Selasa", "Kelas Senin, Rabu, dan Jumat",
+        "Kelas hari Senin dan hari Rabu",
         "Kelas Jumat pagi dan Sabtu sore", "Kelas Senin & Kamis",
       ], languages: ["id"])
     #expect(parse("Kelas setiap Senin dan Rabu").recurrence == TaskRecurrenceRule(freq: .weekly, byDay: ["MO", "WE"]))
@@ -190,7 +191,9 @@ struct CaptureParserIndonesianTests {
       #expect(parse(text, on: "2026-09-20", weekday: 1).plannedDayOffset == offset, "Sunday: \(text)")
     }
     // 2026-09-21 is a Monday: a bare Monday is a week ahead, and "Senin ini" is today.
-    for (text, offset) in [("Laporan Senin", 7), ("Laporan Senin ini", 0), ("Laporan Senin depan", 7), ("Laporan Selasa", 1)] {
+    for (text, offset) in [
+      ("Laporan Senin", 7), ("Laporan Senin ini", 0), ("Laporan Senin depan", 7), ("Laporan Selasa", 1),
+    ] {
       #expect(parse(text, on: "2026-09-21", weekday: 2).plannedDayOffset == offset, "Monday: \(text)")
     }
     #expect(parse("Laporan sampai Senin", on: "2026-09-21", weekday: 2).dueDayOffset == 7)
@@ -498,7 +501,8 @@ struct CaptureParserIndonesianTests {
       ], languages: ["id"])
     // The day before the clock is the due day, and the clock stays in the title.
     for (text, title, due) in [
-      ("Laporan sebelum Jumat jam 17", "Laporan jam 17", 3), ("Laporan sebelum Jumat pukul 17.00", "Laporan pukul 17.00", 3),
+      ("Laporan sebelum Jumat jam 17", "Laporan jam 17", 3),
+      ("Laporan sebelum Jumat pukul 17.00", "Laporan pukul 17.00", 3),
       ("Laporan sebelum Jumat 17:00", "Laporan 17:00", 3), ("Laporan sampai Senin jam 9", "Laporan jam 9", 6),
       ("Laporan paling lambat besok jam 9.00", "Laporan jam 9.00", 1),
       ("Laporan tenggat: Jumat jam 17.00", "Laporan jam 17.00", 3),
@@ -602,7 +606,8 @@ struct CaptureParserIndonesianTests {
       ("Olahraga pagi jam 5", nil, 5 * 60, "Olahraga pagi"), ("Jam 8 makan malam", nil, 20 * 60, "makan malam"),
       ("Rapat jam 8 malam ini", nil, 20 * 60, "Rapat"), ("Rapat jam 3 sore ini", nil, 15 * 60, "Rapat"),
       ("Rapat malam, jam 8", nil, 20 * 60, "Rapat malam"), ("Makan malam 7:30", nil, 19 * 60 + 30, "Makan malam"),
-      ("Sarapan pagi 7:30", nil, 7 * 60 + 30, "Sarapan pagi"), ("Sarapan bareng tim jam 8", nil, 8 * 60, "Sarapan bareng tim"),
+      ("Sarapan pagi 7:30", nil, 7 * 60 + 30, "Sarapan pagi"),
+      ("Sarapan bareng tim jam 8", nil, 8 * 60, "Sarapan bareng tim"),
       ("Makan siang jam 1", nil, 13 * 60, "Makan siang"), ("Makan siang jam 12", nil, 12 * 60, "Makan siang"),
     ] as [(String, Int?, Int, String)] {
       let parsed = parse(line)
@@ -611,7 +616,9 @@ struct CaptureParserIndonesianTests {
       #expect(parsed.title == title, "\(line): title")
     }
     // Another part of the day, or none, keeps the hour as it is.
-    for (line, minutes) in [("Rapat besok jam 8", 8 * 60), ("Rapat besok jam 7", 7 * 60), ("Rapat hari ini jam 8", 8 * 60)] {
+    for (line, minutes) in [
+      ("Rapat besok jam 8", 8 * 60), ("Rapat besok jam 7", 7 * 60), ("Rapat hari ini jam 8", 8 * 60),
+    ] {
       #expect(parse(line).startMinutes == minutes, "\(line)")
     }
     // Two different parts of the day name no hour, so the hour is read on its own.
@@ -670,7 +677,8 @@ struct CaptureParserIndonesianTests {
       ("Rapat jam 12 kurang seperempat", 11 * 60 + 45), ("Rapat jam 3 lewat 15 sore", 15 * 60 + 15),
       ("Rapat jam 8 kurang 5 malam", 19 * 60 + 55), ("Rapat jam 3 lewat dua puluh lima", 15 * 60 + 25),
       ("Rapat jam 3 kurang lima", 14 * 60 + 55),
-      ("Rapat setengah empat", 15 * 60 + 30), ("Rapat setengah 4", 15 * 60 + 30), ("Rapat jam setengah empat", 15 * 60 + 30),
+      ("Rapat setengah empat", 15 * 60 + 30), ("Rapat setengah 4", 15 * 60 + 30),
+      ("Rapat jam setengah empat", 15 * 60 + 30),
       ("Rapat pukul setengah 4", 15 * 60 + 30), ("Rapat setengah empat sore", 15 * 60 + 30),
       ("Rapat setengah delapan malam", 19 * 60 + 30), ("Rapat setengah satu", 12 * 60 + 30),
       ("Rapat setengah dua belas", 11 * 60 + 30), ("Rapat setengah tujuh", 18 * 60 + 30),
@@ -889,7 +897,8 @@ struct CaptureParserIndonesianTests {
       #expect(parsed.recurrence == rule, "\(text)")
       #expect(parsed.startMinutes == minutes, "\(text): time")
       #expect(parsed.estimatedMinutes == length, "\(text): length")
-      #expect(parsed.title == String(text.prefix { $0 != " " }) + (text.hasPrefix("Minum") ? " obat" : ""), "\(text): title")
+      #expect(
+        parsed.title == String(text.prefix { $0 != " " }) + (text.hasPrefix("Minum") ? " obat" : ""), "\(text): title")
     }
   }
 
@@ -899,7 +908,9 @@ struct CaptureParserIndonesianTests {
     #expect(coming.recurrence == monday)
     #expect(coming.recurrenceStartOffset == 6)
     #expect(coming.title == "Lari")
-    for text in ["Lari tiap Senin", "Lari setiap hari Senin", "Lari tiap hari Senin", "Lari setiap minggu pada hari Senin"] {
+    for text in [
+      "Lari tiap Senin", "Lari setiap hari Senin", "Lari tiap hari Senin", "Lari setiap minggu pada hari Senin",
+    ] {
       let parsed = parse(text)
       #expect(parsed.recurrence == monday, "\(text)")
       #expect(parsed.plannedDayOffset == nil, "\(text): planned day")
@@ -930,7 +941,9 @@ struct CaptureParserIndonesianTests {
     #expect(interval.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["TH"]))
     #expect(interval.recurrenceStartOffset == 2)
     #expect(interval.title == "Lari")
-    #expect(parse("Lari 2 minggu sekali hari Kamis").recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["TH"]))
+    #expect(
+      parse("Lari 2 minggu sekali hari Kamis").recurrence
+        == TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["TH"]))
     // The start of a repeat on Wednesday, Friday, and Monday is the nearest day.
     #expect(parse("Lari setiap Senin, Rabu, dan Jumat").recurrenceStartOffset == 1)
     #expect(parse("Lari setiap Selasa dan Kamis").recurrenceStartOffset == 0)
@@ -1272,7 +1285,9 @@ struct CaptureParserIndonesianTests {
       #expect(parse("Appeler maman demain à 15h", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Dokter gigi lusa", languages: languages).plannedDayOffset == 2, "\(languages)")
       #expect(parse("Dentiste après-demain", languages: languages).plannedDayOffset == 2, "\(languages)")
-      #expect(parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)")
+      #expect(
+        parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)"
+      )
       #expect(parse("Lari setiap Senin", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Réunion tous les lundis à 9h", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Laporan penting", languages: languages).priority == .p1, "\(languages)")
@@ -1290,9 +1305,15 @@ struct CaptureParserIndonesianTests {
       #expect(parse("Dokter gigi besok jam 15", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Lari setiap Senin", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Dokter gigi 15 Oktober", languages: languages).plannedDayOffset == 23, "\(languages)")
-      #expect(parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil), "\(languages)")
-      #expect(parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil), "\(languages)")
-      #expect(parse("Dentist poimâine", languages: languages).plannedDayOffset == (languages.contains("ro") ? 2 : nil), "\(languages)")
+      #expect(
+        parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil),
+        "\(languages)")
+      #expect(
+        parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil),
+        "\(languages)")
+      #expect(
+        parse("Dentist poimâine", languages: languages).plannedDayOffset == (languages.contains("ro") ? 2 : nil),
+        "\(languages)")
     }
   }
 
@@ -1327,7 +1348,8 @@ struct CaptureParserIndonesianTests {
     let unit: [(token: String, repeats: Int)] = [
       ("jam 15 ", 714), ("jam 3 ", 833), ("pukul 3 ", 625), ("3 ", 2500), ("dari ", 1000), ("antara ", 714),
       ("antara 3 dan 5 ", 333), ("dari jam 3 sampai jam 5 ", 208), ("14-16 ", 833), ("14.00-16.00 ", 416),
-      ("15.30 ", 833), ("15:30 ", 833), ("jam 3 lewat 15 ", 333), ("jam 3 kurang ", 384), ("jam 3 kurang seperempat ", 200),
+      ("15.30 ", 833), ("15:30 ", 833), ("jam 3 lewat 15 ", 333), ("jam 3 kurang ", 384),
+      ("jam 3 kurang seperempat ", 200),
       ("setengah ", 555), ("setengah empat ", 357), ("besok ", 833), ("besok pagi ", 454), ("malam ini ", 500),
       ("nanti malam ", 416), ("Senin ", 833), ("setiap Senin ", 454), ("setiap hari kerja ", 277),
       ("dari Senin sampai Jumat ", 208), ("2 hari sekali ", 357), ("sekali ", 833), ("setiap ", 714),
@@ -1338,7 +1360,8 @@ struct CaptureParserIndonesianTests {
       ("setengah jam ", 384), ("sejam ", 833), ("penting ", 625), ("prioritas tinggi ", 294), ("prio ", 1000),
       ("malam ", 833), (", ", 2500), (".", 5000), ("dan ", 1250), ("jam ", 1250), ("pukul ", 833), ("pada ", 1250),
       ("tengah malam ", 384), ("tengah ", 833), ("sampai ", 714), ("hingga ", 714), ("s/d ", 1250),
-      ("jam 8 malam ", 454), ("makan malam ", 454), ("Minggu ", 714), ("hari Minggu ", 454), ("setiap Minggu pagi ", 263),
+      ("jam 8 malam ", 454), ("makan malam ", 454), ("Minggu ", 714), ("hari Minggu ", 454),
+      ("setiap Minggu pagi ", 263),
       ("Jumat sore jam 5 ", 294), ("sebelum Jumat jam 5 ", 250), ("tgl. 15 ", 625), ("lusa ", 1000),
       ("kemarin lusa ", 416), ("malam Jumat ", 416),
     ]

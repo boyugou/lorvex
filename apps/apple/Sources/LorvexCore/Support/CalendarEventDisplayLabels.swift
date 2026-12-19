@@ -48,7 +48,8 @@ extension CalendarTimelineEvent {
     if let recurrenceSummary, !recurrenceSummary.isEmpty { return recurrenceSummary }
     guard let rule = TaskRecurrenceRule.bridgeRule(from: recurrenceRule, requiringKnownFields: true)
     else { return generic }
-    let sourceDay = !allDay && projection != nil
+    let sourceDay =
+      !allDay && projection != nil
       ? CalendarEventTiming(event: self, fallbackDay: .distantPast).storing(for: self).startDate
       : startDate
     return rule.localizedDisplaySummary(

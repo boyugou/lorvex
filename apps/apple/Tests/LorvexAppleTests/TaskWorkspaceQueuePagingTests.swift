@@ -17,8 +17,9 @@ func taskWorkspaceCurrentPagesContainOnlyVisibleNeverDeferredTasks() async throw
   _ = try await core.deferTask(id: pushed.id, until: future)
   _ = try await core.startTask(id: pushed.id)
   let hidden = try await core.createTask(.init(title: label, listID: list.id, priority: .p1, availableFrom: future))
-  let overdue = try await core.createTask(.init(
-    title: label, listID: list.id, priority: .p2, dueDate: past, availableFrom: future))
+  let overdue = try await core.createTask(
+    .init(
+      title: label, listID: list.id, priority: .p2, dueDate: past, availableFrom: future))
   let planned = try await core.createTask(.init(title: label, listID: list.id, priority: .p3, plannedDate: future))
   _ = try await core.startTask(id: planned.id)
   let other = try await core.createTask(.init(title: label, priority: .p3))

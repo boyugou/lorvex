@@ -389,8 +389,7 @@ func liveAccessPreserveNotesPatchKeepsUserTextAcrossSeriesRewrite() async throws
     notesPatch: .preserve, recurrence: #"{"FREQ":"DAILY","UNTIL":"2026-12-01"}"#,
     lorvexEventID: "lorvex-preserve", target: .keepExisting)
 
-  #expect(store.savedEvents.first?.0.notes ==
-    "Keep this context\n\(lorvexCalendarEventPrefix)lorvex-preserve")
+  #expect(store.savedEvents.first?.0.notes == "Keep this context\n\(lorvexCalendarEventPrefix)lorvex-preserve")
 }
 
 @Test
@@ -580,12 +579,13 @@ func liveAccessListsUserCalendarsForSettingsFilter() async throws {
   let calendars = try await access.availableCalendars()
 
   #expect(store.requestFullAccessCount == 0)
-  #expect(calendars == [
-    EventKitCalendarDescriptor(
-      id: workCalendar.calendarIdentifier,
-      title: "Work",
-      sourceTitle: nil)
-  ])
+  #expect(
+    calendars == [
+      EventKitCalendarDescriptor(
+        id: workCalendar.calendarIdentifier,
+        title: "Work",
+        sourceTitle: nil)
+    ])
 }
 
 @Test
@@ -1010,4 +1010,3 @@ func liveAccessReportsTheSeriesCalendarNoLongerMirrors() async throws {
 
   #expect(missing == ["ext-hidden", "ext-deleted"])
 }
-

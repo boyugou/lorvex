@@ -100,8 +100,7 @@ public enum TaskChecklist {
     let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: input.taskId)
     let title = TaskResponse.taskTitle(before)
     let existingItems = try fetchChecklistItemsForTask(db, taskId: input.taskId)
-    do { try validateTaskChecklistItemCount(existingItems.count + 1) }
-    catch let e as ValidationError {
+    do { try validateTaskChecklistItemCount(existingItems.count + 1) } catch let e as ValidationError {
       throw StoreError.validation(e.description)
     }
 

@@ -3,12 +3,21 @@ import LorvexCore
 
 struct ReadLorvexDayTimesIntent: LorvexLocalAuthIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.day_times.read.title", defaultValue: "Read Lorvex Schedule", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.day_times.read.description", defaultValue: "Read the Lorvex tasks with a time today or on a specific date.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.day_times.read.title", defaultValue: "Read Lorvex Schedule", table: "Localizable", bundle: SystemL10n.bundle
+  )
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.day_times.read.description",
+      defaultValue: "Read the Lorvex tasks with a time today or on a specific date.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.date", defaultValue: "Date", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.parameter.date.today_when_blank.description", defaultValue: "Leave blank for today.", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.task.parameter.date", defaultValue: "Date", table: "Localizable", bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.parameter.date.today_when_blank.description", defaultValue: "Leave blank for today.",
+      table: "Localizable", bundle: SystemL10n.bundle),
     kind: .date)
   var date: Date?
 
@@ -29,7 +38,8 @@ struct ReadLorvexDayTimesIntent: LorvexLocalAuthIntent {
         value: tasks,
         dialog: IntentDialog(
           LocalizedStringResource(
-            "system.day_times.read.none_dialog", defaultValue: "No tasks have a time on \(lorvexDayLine(logicalDay: day.date)).",
+            "system.day_times.read.none_dialog",
+            defaultValue: "No tasks have a time on \(lorvexDayLine(logicalDay: day.date)).",
             table: "Localizable", bundle: SystemL10n.bundle)))
     }
     let count = day.tasks.count
@@ -39,7 +49,8 @@ struct ReadLorvexDayTimesIntent: LorvexLocalAuthIntent {
       dialog: IntentDialog(
         LocalizedStringResource(
           "system.day_times.read.dialog",
-          defaultValue: "\(count) tasks have a time on \(lorvexDayLine(logicalDay: day.date)), starting with \(first.title) at \(start).",
+          defaultValue:
+            "\(count) tasks have a time on \(lorvexDayLine(logicalDay: day.date)), starting with \(first.title) at \(start).",
           table: "Localizable", bundle: SystemL10n.bundle)))
   }
 }

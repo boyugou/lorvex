@@ -60,9 +60,12 @@ enum CalendarPresentationMode: String, Hashable, CaseIterable {
     case .day:
       String(localized: "calendar.nav.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
     case .week:
-      String(localized: "calendar.nav.this_week", defaultValue: "This Week", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.this_week", defaultValue: "This Week", table: "Localizable", bundle: LorvexL10n.bundle)
     case .month:
-      String(localized: "calendar.nav.this_month", defaultValue: "This Month", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "calendar.nav.this_month", defaultValue: "This Month", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 }

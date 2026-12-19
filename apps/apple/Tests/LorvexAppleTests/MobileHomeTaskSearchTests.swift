@@ -90,7 +90,8 @@ struct MobileHomeTaskSearchTests {
     #expect(search.results(for: key) == page)
     search.retry()
     #expect(search.request(for: key) == second)
-    search.receive(.init(tasks: [], totalMatching: 100, nextOffset: nil, blockedTaskIDs: ["b"]),
+    search.receive(
+      .init(tasks: [], totalMatching: 100, nextOffset: nil, blockedTaskIDs: ["b"]),
       for: second, current: key)
     #expect(search.results(for: key)?.blockedTaskIDs == ["a", "b"])
     #expect(search.request(for: key) == nil)
@@ -136,7 +137,8 @@ struct MobileScopedTaskResultsTests {
     #expect(results.failed && results.page == first)
     #expect(!results.canAppend(offset: 2, for: work))
     results.replace(with: first, for: updated)
-    results.append(.init(tasks: [], totalMatching: 4, nextOffset: nil, blockedTaskIDs: ["c"]),
+    results.append(
+      .init(tasks: [], totalMatching: 4, nextOffset: nil, blockedTaskIDs: ["c"]),
       offset: 2, for: updated)
     #expect(results.page.blockedTaskIDs == ["a", "c"])
     #expect(!results.failed)

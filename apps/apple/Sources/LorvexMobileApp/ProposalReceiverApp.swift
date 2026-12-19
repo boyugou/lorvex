@@ -19,7 +19,8 @@
       // pairing, including when running the test without a valid run ID.
       let environment = ProcessInfo.processInfo.environment
       if environment["XCTestConfigurationFilePath"] != nil || environment["LORVEX_QA_PAIR"] != nil
-        || environment["LORVEX_QA_STEP"] != nil {
+        || environment["LORVEX_QA_STEP"] != nil
+      {
         inbox = nil
         step = nil
         return

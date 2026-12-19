@@ -3,21 +3,32 @@ import LorvexCore
 
 struct UpdateLorvexListIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.list.update.title", defaultValue: "Update Lorvex List", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.list.update.description", defaultValue: "Rename or update a Lorvex list from Shortcuts or Siri.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.list.update.title", defaultValue: "Update Lorvex List", table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.list.update.description", defaultValue: "Rename or update a Lorvex list from Shortcuts or Siri.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.list.parameter.list", defaultValue: "List", table: "Localizable", bundle: SystemL10n.bundle))
   var list: LorvexListEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.list.parameter.name", defaultValue: "Name", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.list.parameter.name.optional_replacement.description", defaultValue: "Optional replacement name.", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.list.parameter.name", defaultValue: "Name", table: "Localizable", bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.list.parameter.name.optional_replacement.description", defaultValue: "Optional replacement name.",
+      table: "Localizable", bundle: SystemL10n.bundle))
   var name: String?
 
   @Parameter(
-    title: LocalizedStringResource("system.list.parameter.description", defaultValue: "Description", table: "Localizable", bundle: SystemL10n.bundle),
-    description: LocalizedStringResource("system.list.parameter.description.optional_replacement.description", defaultValue: "Optional replacement description.", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.list.parameter.description", defaultValue: "Description", table: "Localizable", bundle: SystemL10n.bundle),
+    description: LocalizedStringResource(
+      "system.list.parameter.description.optional_replacement.description",
+      defaultValue: "Optional replacement description.", table: "Localizable", bundle: SystemL10n.bundle))
   var listDescription: String?
 
   init() {

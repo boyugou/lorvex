@@ -21,10 +21,12 @@ private struct TaskNavigationFixture: View {
   var body: some View {
     let limit = TasksView.reviewQueuePreviewLimit
     let expanded = tasks.count > limit
-    WorkspaceReviewList(taskNavigation: .init(
-      orderedTaskIDs: tasks.map(\.id), selectedTaskID: store.selectedTaskID,
-      selectOnly: { store.selectedTaskID = $0 }, extendSelection: { _ in }
-    ), previewIDs: reviewQueue ? tasks.prefix(limit).map(\.id) : nil) {
+    WorkspaceReviewList(
+      taskNavigation: .init(
+        orderedTaskIDs: tasks.map(\.id), selectedTaskID: store.selectedTaskID,
+        selectOnly: { store.selectedTaskID = $0 }, extendSelection: { _ in }
+      ), previewIDs: reviewQueue ? tasks.prefix(limit).map(\.id) : nil
+    ) {
       if reviewQueue {
         TaskOpenRows(tasks: Array(tasks.prefix(limit)), store: store, showsLoadMore: false)
         TaskFoldSection(
@@ -45,12 +47,13 @@ private struct TaskNavigationFixture: View {
       WorkspaceSelectableTaskRow(
         task: task, store: store, selectionSurface: .taskWorkspace, isBatchSelected: false,
         batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {},
-        openTask: { activate(task.id) }, style: style) {
-          if style == .featured {
-            Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
-          }
+        openTask: { activate(task.id) }, style: style
+      ) {
+        if style == .featured {
+          Text("Action detail").padding(.bottom, LorvexDesign.Spacing.s)
         }
-        .id(task.id)
+      }
+      .id(task.id)
     }
   }
 }
@@ -59,8 +62,10 @@ private struct TaskNavigationFixture: View {
 // Run separately from the rest of the app suite:
 // LORVEX_TEST_TASK_NAVIGATION_FOCUS=1 script/verify_swift.sh --filter macTaskNavigationFocusFollowsSelection
 @MainActor
-@Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_NAVIGATION_FOCUS"] == "1",
-  "Run the offscreen window test in isolation with LORVEX_TEST_TASK_NAVIGATION_FOCUS=1."))
+@Test(
+  .enabled(
+    if: ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_NAVIGATION_FOCUS"] == "1",
+    "Run the offscreen window test in isolation with LORVEX_TEST_TASK_NAVIGATION_FOCUS=1."))
 func macTaskNavigationFocusFollowsSelection() async throws {
   try await checkTaskNavigation(style: .row)
   try await checkTaskNavigation(style: .featured)
@@ -79,12 +84,14 @@ private func checkTaskNavigation(style: WorkspaceTaskRowStyle, reviewCount: Int?
   for number in 1...count {
     tasks.append(try await core.createTask(title: "Task \(number)", notes: ""))
   }
-  let store = AppStore(core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
+  let store = AppStore(
+    core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
     widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
   var activatedTaskID: LorvexTask.ID?
-  let host = NSHostingView(rootView: TaskNavigationFixture(tasks: tasks, store: store, style: style, reviewQueue: reviewQueue) {
-    activatedTaskID = $0
-  })
+  let host = NSHostingView(
+    rootView: TaskNavigationFixture(tasks: tasks, store: store, style: style, reviewQueue: reviewQueue) {
+      activatedTaskID = $0
+    })
   let window = TaskNavigationTestPanel(
     contentRect: NSRect(x: -16000, y: -16000, width: 440, height: 185),
     styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -93,9 +100,11 @@ private func checkTaskNavigation(style: WorkspaceTaskRowStyle, reviewCount: Int?
   defer { window.orderOut(nil); window.contentView = nil }
   try await Task.sleep(for: .milliseconds(350))
   func press(_ key: String, code: UInt16) throws {
-    let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-      timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-      characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code))
+    let event = try #require(
+      NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [],
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+        characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code))
     window.sendEvent(event)
   }
   window.recalculateKeyViewLoop()
@@ -112,10 +121,10 @@ private func checkTaskNavigation(style: WorkspaceTaskRowStyle, reviewCount: Int?
   let captureName = reviewQueue ? (count > TasksView.reviewQueuePreviewLimit ? "expanded" : "preview") : "\(style)"
   try saveCapture(host, name: "\(captureName)-focused")
   let steps: [(key: String, code: UInt16, expected: Int)] = [
-    ("\u{F701}", 125, 1), // Down
-    ("\u{F72B}", 119, count - 1), // End, past the initially realized rows
-    ("\u{F700}", 126, count - 2), // Up
-    ("\u{F729}", 115, 0), // Home
+    ("\u{F701}", 125, 1),  // Down
+    ("\u{F72B}", 119, count - 1),  // End, past the initially realized rows
+    ("\u{F700}", 126, count - 2),  // Up
+    ("\u{F729}", 115, 0),  // Home
   ]
   for (key, code, expected) in steps {
     let previousResponder = window.firstResponder
@@ -159,18 +168,21 @@ private func checkSupplementClick() async throws {
   let row = WorkspaceSelectableTaskRow(
     task: task, store: store, selectionSurface: .today, isBatchSelected: false,
     batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: {},
-    openTask: { store.selectedTaskID = task.id }, style: .featured) {
-      Button("Start") { starts += 1 }
-        .buttonStyle(LorvexWorkButtonStyle())
-        .onGeometryChange(for: CGRect.self) { proxy in
-          proxy.frame(in: .named("clickFixture"))
-        } action: { buttonFrame = $0 }
-        .padding(.leading, LorvexTaskRow.titleInset)
-        .padding(.bottom, LorvexDesign.Spacing.s)
-    }
-    .padding(20)
-    .frame(width: 440, height: 180)
-    .coordinateSpace(name: "clickFixture")
+    openTask: { store.selectedTaskID = task.id }, style: .featured
+  ) {
+    Button("Start") { starts += 1 }
+      .buttonStyle(LorvexWorkButtonStyle())
+      .onGeometryChange(for: CGRect.self) { proxy in
+        proxy.frame(in: .named("clickFixture"))
+      } action: {
+        buttonFrame = $0
+      }
+      .padding(.leading, LorvexTaskRow.titleInset)
+      .padding(.bottom, LorvexDesign.Spacing.s)
+  }
+  .padding(20)
+  .frame(width: 440, height: 180)
+  .coordinateSpace(name: "clickFixture")
   let host = NSHostingView(rootView: row)
   let window = TaskNavigationTestPanel(
     contentRect: NSRect(x: -16000, y: -16000, width: 440, height: 180),
@@ -197,8 +209,9 @@ private func checkBatchControl() async throws {
   let row = WorkspaceSelectableTaskRow(
     task: task, store: store, selectionSurface: .taskWorkspace, isBatchSelected: true,
     batchAccessibilityIdentifier: "test.batch", toggleBatchSelection: { toggled += 1 },
-    openTask: { opened += 1 })
-    .frame(width: 440, height: 160, alignment: .topLeading)
+    openTask: { opened += 1 }
+  )
+  .frame(width: 440, height: 160, alignment: .topLeading)
   let host = NSHostingView(rootView: row)
   let window = TaskNavigationTestPanel(
     contentRect: NSRect(x: -16000, y: -16000, width: 440, height: 160),
@@ -219,12 +232,14 @@ private func checkBatchControl() async throws {
 
 @MainActor
 private func click(_ host: NSView, in window: NSWindow, at position: CGPoint) async throws {
-  let point = host.convert(NSPoint(
-    x: position.x, y: host.isFlipped ? position.y : host.bounds.height - position.y), to: nil)
+  let point = host.convert(
+    NSPoint(
+      x: position.x, y: host.isFlipped ? position.y : host.bounds.height - position.y), to: nil)
   for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-    let event = try #require(NSEvent.mouseEvent(
-      with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-      windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+    let event = try #require(
+      NSEvent.mouseEvent(
+        with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+        windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
     window.sendEvent(event)
   }
   try await Task.sleep(for: .milliseconds(150))

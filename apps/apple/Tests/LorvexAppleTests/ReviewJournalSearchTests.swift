@@ -12,7 +12,8 @@ import Testing
     try #require(LorvexDateFormatters.ymdUTCAddingDays(first, days: offset))
   }
   for index in 0..<85 {
-    _ = try await core.importDailyReview(date: day(index), summary: index == 0 ? "Café filter" : "Other notes",
+    _ = try await core.importDailyReview(
+      date: day(index), summary: index == 0 ? "Café filter" : "Other notes",
       mood: nil, energyLevel: nil, wins: index == 1 ? "The café filter held." : nil,
       blockers: index == 2 ? "Order CAFÉ\n filter and 50%_paper." : nil,
       learnings: index == 3 ? "Use the café filter once." : nil,
@@ -35,7 +36,8 @@ import Testing
   let core = try makeInMemoryCore()
   let day = "2025-04-25"
   let lead = String(repeating: "先把今天的讨论记下来。", count: 20)
-  _ = try await core.importDailyReview(date: day, summary: "Trip planning", mood: nil, energyLevel: nil,
+  _ = try await core.importDailyReview(
+    date: day, summary: "Trip planning", mood: nil, energyLevel: nil,
     wins: nil, blockers: nil, learnings: lead + "路线：Łódź\n  车站。")
   let matches = try await core.searchReviewJournal("lodz  车站", through: day).matches
   let match = try #require(matches.first)
@@ -50,7 +52,8 @@ import Testing
   let first = "2025-03-01"
   for index in 0..<70 {
     let day = try #require(LorvexDateFormatters.ymdUTCAddingDays(first, days: index))
-    _ = try await core.importDailyReview(date: day, summary: "", mood: 4, energyLevel: nil,
+    _ = try await core.importDailyReview(
+      date: day, summary: "", mood: 4, energyLevel: nil,
       wins: nil, blockers: index == 0 ? "等车票" : nil, learnings: nil)
   }
   let selects = Mutex<[String]>([])

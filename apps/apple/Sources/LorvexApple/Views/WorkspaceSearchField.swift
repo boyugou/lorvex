@@ -30,11 +30,17 @@ extension AppStore {
           Self.promptListName(list.displayName, limit: Self.searchPromptListNameLimit))
       }
       if taskWorkspaceListScopeID != nil {
-        return String(localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+        return String(
+          localized: "task_detail.dependencies.search_placeholder", defaultValue: "Search tasks", table: "Localizable",
+          bundle: LorvexL10n.bundle)
       }
-      return String(localized: "tasks.search.prompt", defaultValue: "Search All Tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "tasks.search.prompt", defaultValue: "Search All Tasks", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .memory:
-      return String(localized: "memory.search.prompt", defaultValue: "Search Memory", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "memory.search.prompt", defaultValue: "Search Memory", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .calendar:
       return String(
         localized: "calendar.search.prompt", defaultValue: "Search Events", table: "Localizable",

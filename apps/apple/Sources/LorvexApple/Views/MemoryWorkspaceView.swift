@@ -26,9 +26,11 @@ struct MemoryWorkspaceView: View {
       if let conflict = store.memoryEditConflict {
         LorvexScrollView {
           MemoryReadingLane {
-            MemoryEditComparison(conflict, keep: String(
-              localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
-              table: "Localizable", bundle: LorvexL10n.bundle)
+            MemoryEditComparison(
+              conflict,
+              keep: String(
+                localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+                table: "Localizable", bundle: LorvexL10n.bundle)
             ) { load in
               store.resolveMemoryConflict(conflict, loadSavedText: load)
             }
@@ -42,7 +44,9 @@ struct MemoryWorkspaceView: View {
       }
     }
     .background(LorvexDesign.Palette.card)
-    .navigationTitle(String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle))
+    .navigationTitle(
+      String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .toolbar {
       // Keep search on the trailing edge when the add action moves into the page.
       if #available(macOS 26, *), isEmptyWorkspace {
@@ -61,11 +65,20 @@ struct MemoryWorkspaceView: View {
       await store.loadMemory()
     }
     .alert(
-      String(localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?", table: "Localizable", bundle: LorvexL10n.bundle),
+      String(
+        localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?", table: "Localizable",
+        bundle: LorvexL10n.bundle),
       isPresented: $confirmsDiscard
     ) {
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
-      Button(String(localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive) {
+      Button(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {}
+      Button(
+        String(
+          localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable", bundle: LorvexL10n.bundle
+        ), role: .destructive
+      ) {
         if let requestedEntryKey {
           // The row may have been changed or deleted by a peer while the alert was open.
           guard let entry = store.memoryEntries.first(where: { $0.key == requestedEntryKey }) else { return }
@@ -84,17 +97,24 @@ struct MemoryWorkspaceView: View {
       titleVisibility: .visible,
       presenting: entryPendingDeletion
     ) { entry in
-      Button(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle), role: .destructive) {
+      Button(
+        String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .destructive
+      ) {
         Task { await store.deleteMemoryEntry(entry) }
       }
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), role: .cancel) {}
+      Button(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {}
     } message: { _ in
-      Text(LocalizedStringResource(
-        "memory.delete.confirm.message",
-        defaultValue: "The memory entry is removed. This can’t be undone.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "memory.delete.confirm.message",
+          defaultValue: "The memory entry is removed. This can’t be undone.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
   }
 
@@ -124,19 +144,24 @@ struct MemoryWorkspaceView: View {
   private var header: some View {
     MemoryReadingLane {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-        Text(String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(.system(.largeTitle, design: .serif).weight(.semibold))
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityIdentifier("memory.header.identity")
-        Text(String(
-          localized: "memory.workspace.subtitle",
-          defaultValue: "What the assistant remembers about you. You can add or edit entries too.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.primaryText)
-          .foregroundStyle(.secondary)
-          .lineLimit(3)
-          .accessibilityIdentifier("memory.header.subtitle")
+        Text(
+          String(
+            localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .font(.system(.largeTitle, design: .serif).weight(.semibold))
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("memory.header.identity")
+        Text(
+          String(
+            localized: "memory.workspace.subtitle",
+            defaultValue: "What the assistant remembers about you. You can add or edit entries too.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.primaryText)
+        .foregroundStyle(.secondary)
+        .lineLimit(3)
+        .accessibilityIdentifier("memory.header.subtitle")
       }
       .padding(.vertical, LorvexDesign.Spacing.l)
       .padding(.horizontal, LorvexDesign.Spacing.m)
@@ -184,13 +209,19 @@ struct MemoryWorkspaceView: View {
       } else {
         WorkspaceInvitation(
           minutes: store.nowMinutesInProductDay ?? 720,
-          context: String(localized: "memory.empty.title", defaultValue: "No Memory Entries", table: "Localizable", bundle: LorvexL10n.bundle),
-          line: String(localized: "memory.empty.description", defaultValue: "What should your assistant remember?", table: "Localizable", bundle: LorvexL10n.bundle),
+          context: String(
+            localized: "memory.empty.title", defaultValue: "No Memory Entries", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          line: String(
+            localized: "memory.empty.description", defaultValue: "What should your assistant remember?",
+            table: "Localizable", bundle: LorvexL10n.bundle),
           actionTitle: newMemoryTitle, symbol: "plus", identifier: "memory.empty.add", action: newMemory)
       }
     } else if entries.isEmpty {
       LorvexEmptyStatePanel(
-        title: String(localized: "memory.empty.search_title", defaultValue: "No Matching Memory Entries", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "memory.empty.search_title", defaultValue: "No Matching Memory Entries", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         message: String(
           localized: "memory.empty.search_description",
           defaultValue: "No memory entry matches your search.",
@@ -203,7 +234,9 @@ struct MemoryWorkspaceView: View {
           store.searchText = ""
         } label: {
           Label(
-            String(localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable", bundle: LorvexL10n.bundle),
+            String(
+              localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             systemImage: "xmark.circle")
         }
         .accessibilityIdentifier("memory.empty.clearSearch")
@@ -252,7 +285,8 @@ struct MemoryWorkspaceView: View {
   var isEmptyWorkspace: Bool { store.memory != nil && store.memoryEntries.isEmpty }
 
   private var newMemoryTitle: String {
-    String(localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "memory.composer.title", defaultValue: "New Memory", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   private func newMemory() { openComposer(for: nil) }

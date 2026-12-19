@@ -365,7 +365,9 @@ public final class LorvexWatchStore {
   /// True when Today failed to load because the watch holds no current replica
   /// (none yet, or one from an earlier day), which a replica request can fix.
   public var needsReplica: Bool {
-    guard case .snapshot = backend, case LorvexWatchSnapshotError.unavailable(let fallback)? = error else { return false }
+    guard case .snapshot = backend, case LorvexWatchSnapshotError.unavailable(let fallback)? = error else {
+      return false
+    }
     return fallback.reason == .missingFile || fallback.reason == .expiredDay
   }
 

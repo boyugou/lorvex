@@ -321,8 +321,7 @@ extension TaskRepo {
     ///
     /// Filters `status = 'completed' AND archived_at IS NULL` and orders
     /// by `completed_at DESC, id ASC`. `limit` caps the returned slice.
-    public static func getRecentlyCompletedTasks(_ db: Database, limit: Int64) throws -> [TaskRow]
-    {
+    public static func getRecentlyCompletedTasks(_ db: Database, limit: Int64) throws -> [TaskRow] {
       let rows = try Row.fetchAll(
         db,
         sql: """

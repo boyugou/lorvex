@@ -78,10 +78,11 @@ final class TaskAvailableFromFilterTests: XCTestCase {
   func testDayBucketCountsExcludeHiddenButCountOverdue() throws {
     let store = try TestSupport.freshStore()
     try seedFixture(store)
-    let parsed = try XCTUnwrap({ () -> IsoDate.YMD? in
-      if case .success(let d) = IsoDate.parseIsoDate(self.today) { return d }
-      return nil
-    }())
+    let parsed = try XCTUnwrap(
+      { () -> IsoDate.YMD? in
+        if case .success(let d) = IsoDate.parseIsoDate(self.today) { return d }
+        return nil
+      }())
     let counts = try store.writer.read { db in
       try TaskRepo.Read.countOpenTaskDayBuckets(db, asOfDate: parsed, upcomingDays: 30)
     }

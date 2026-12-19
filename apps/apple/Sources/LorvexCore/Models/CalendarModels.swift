@@ -354,7 +354,8 @@ public struct ScopedCalendarEventEditResult: Sendable {
     self.seriesID = seriesID
     self.originalEvent = originalEvent
     self.replacementEvent = replacementEvent
-    self.invalidatedReplacementEventIDs = invalidatedReplacementEventIDs.isEmpty
+    self.invalidatedReplacementEventIDs =
+      invalidatedReplacementEventIDs.isEmpty
       ? invalidatedReplacementEventDays.keys.sorted() : invalidatedReplacementEventIDs
     self.invalidatedReplacementEventDays = invalidatedReplacementEventDays
     self.previousSeriesStartDay = previousSeriesStartDay
@@ -383,7 +384,8 @@ public struct ScopedCalendarEventDeleteResult: Sendable {
   ) {
     self.seriesID = seriesID
     self.event = event
-    self.invalidatedReplacementEventIDs = invalidatedReplacementEventIDs.isEmpty
+    self.invalidatedReplacementEventIDs =
+      invalidatedReplacementEventIDs.isEmpty
       ? invalidatedReplacementEventDays.keys.sorted() : invalidatedReplacementEventIDs
     self.invalidatedReplacementEventDays = invalidatedReplacementEventDays
     self.previousSeriesStartDay = previousSeriesStartDay

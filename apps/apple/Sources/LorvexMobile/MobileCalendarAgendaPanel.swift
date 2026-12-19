@@ -114,9 +114,11 @@ struct MobileCalendarAgendaPanel: View {
           }
           // The rows already pad their own touch areas. Adding the default
           // list padding twice crowds the last entry under the tab bar.
-          .listRowInsets(placement == .under ? EdgeInsets(
-            top: LorvexDesign.Spacing.xs, leading: LorvexDesign.Spacing.l,
-            bottom: LorvexDesign.Spacing.xs, trailing: LorvexDesign.Spacing.l) : nil)
+          .listRowInsets(
+            placement == .under
+              ? EdgeInsets(
+                top: LorvexDesign.Spacing.xs, leading: LorvexDesign.Spacing.l,
+                bottom: LorvexDesign.Spacing.xs, trailing: LorvexDesign.Spacing.l) : nil)
         } header: {
           header(for: day)
         }

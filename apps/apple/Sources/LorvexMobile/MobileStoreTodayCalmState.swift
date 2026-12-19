@@ -86,7 +86,8 @@ extension MobileStore {
 
   func todayWorkCue(for page: LorvexCalmToday, at tick: Date) -> TodayWorkCue? {
     guard let agenda = todayAgenda, !agenda.truncated else { return nil }
-    return TodayWorkCue.resolve(page: page, blocked: snapshot.blockedTaskIDs,
+    return TodayWorkCue.resolve(
+      page: page, blocked: snapshot.blockedTaskIDs,
       events: agenda.eventsOccurring(on: logicalTodayString), day: logicalTodayString,
       nowMinutes: todayMinutes(at: tick), now: todayInstant(at: tick))
   }
@@ -96,7 +97,8 @@ extension MobileStore {
     let page = calmToday(at: tick)
     guard selectedTab == .today, routePath.isEmpty, !taskIsMutating(step.taskID),
       let cue = todayWorkCue(for: page, at: tick), let task = cue.featuredItem(in: page)?.task,
-      cue.allowsStepChange(step, in: task) else { return nil }
+      cue.allowsStepChange(step, in: task)
+    else { return nil }
     return await toggleChecklistItem(step)
   }
 
@@ -105,7 +107,8 @@ extension MobileStore {
     guard selectedTab == .today, routePath.isEmpty,
       case .task(let id) = cue.upcoming?.destination, !taskIsMutating(id),
       let live = todayWorkCue(for: calmToday(at: tick), at: tick),
-      live.taskID == cue.taskID, live.upcoming?.destination == .task(id) else { return }
+      live.taskID == cue.taskID, live.upcoming?.destination == .task(id)
+    else { return }
     openTaskRouteOnCurrentStack(id)
   }
 
@@ -113,7 +116,8 @@ extension MobileStore {
     let tick = now()
     guard selectedTab == .today, routePath.isEmpty, !taskIsMutating(cue.taskID),
       let live = todayWorkCue(for: calmToday(at: tick), at: tick),
-      live.taskID == cue.taskID, live.action == cue.action else { return }
+      live.taskID == cue.taskID, live.action == cue.action
+    else { return }
     if cue.action == .start {
       guard await startTask(cue.taskID), selectedTab == .today, routePath.isEmpty else { return }
     }

@@ -11,13 +11,13 @@ import LorvexCore
 /// bundle and `Bundle.main` resolves correctly; the module bundle is used here
 /// for full SwiftPM compatibility.
 enum LorvexL10n {
-    /// The bundle containing `Localizable.xcstrings` for LorvexApple.
-    ///
-    /// Exposed as `public` so the test target can load it and verify the
-    /// compiled string tables it ships.
-    public static let bundle: Bundle = LorvexResourceBundleResolver.bundle(
-        named: "LorvexApple_LorvexApple.bundle",
-        swiftPMBundle: Bundle.module)
+  /// The bundle containing `Localizable.xcstrings` for LorvexApple.
+  ///
+  /// Exposed as `public` so the test target can load it and verify the
+  /// compiled string tables it ships.
+  public static let bundle: Bundle = LorvexResourceBundleResolver.bundle(
+    named: "LorvexApple_LorvexApple.bundle",
+    swiftPMBundle: Bundle.module)
 }
 
 /// Compose an already-localized title and its value/count into a single
@@ -25,11 +25,11 @@ enum LorvexL10n {
 /// separator and ordering follow the resolved locale instead of a hardcoded
 /// `", "`. VoiceOver reads the result, so it is user-facing text.
 func lorvexPairLabel(_ title: String, _ value: String) -> String {
-    String(
-        format: String(
-            localized: "a11y.pair.label",
-            defaultValue: "%1$@, %2$@",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle),
-        title, value)
+  String(
+    format: String(
+      localized: "a11y.pair.label",
+      defaultValue: "%1$@, %2$@",
+      table: "Localizable",
+      bundle: LorvexL10n.bundle),
+    title, value)
 }

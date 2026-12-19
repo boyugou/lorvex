@@ -160,14 +160,18 @@ final class SyncPayloadContractTests: XCTestCase {
   func testRoutinesUseNewIdentitiesWhileLegacyPreferencesStillFitBothContracts() throws {
     let legacy = try SyncPayloadContractFixture.load(version: 3)
     let routines = try SyncPayloadContractFixture.load(version: 4)
-    let old = try XCTUnwrap(SyncPayloadContractFixture.goldenEnvelopes(contract: legacy).first { $0.entityType == .preference })
-    let new = try XCTUnwrap(SyncPayloadContractFixture.goldenEnvelopes(contract: routines).first { $0.entityType == .preference })
+    let old = try XCTUnwrap(
+      SyncPayloadContractFixture.goldenEnvelopes(contract: legacy).first { $0.entityType == .preference })
+    let new = try XCTUnwrap(
+      SyncPayloadContractFixture.goldenEnvelopes(contract: routines).first { $0.entityType == .preference })
     XCTAssertEqual(old.entityId, "working_hours")
     XCTAssertEqual(new.entityId, PreferenceKeys.prefMorningRoutine)
-    XCTAssertFalse(try SyncPayloadContractFixture.violations(for: replacingSchemaVersion(new, 3), contract: legacy).isEmpty)
+    XCTAssertFalse(
+      try SyncPayloadContractFixture.violations(for: replacingSchemaVersion(new, 3), contract: legacy).isEmpty)
     XCTAssertTrue(try SyncPayloadContractFixture.violations(for: new, contract: routines).isEmpty)
     XCTAssertTrue(try SyncPayloadContractFixture.violations(for: old, contract: legacy).isEmpty)
-    XCTAssertTrue(try SyncPayloadContractFixture.violations(for: replacingSchemaVersion(old, 4), contract: routines).isEmpty)
+    XCTAssertTrue(
+      try SyncPayloadContractFixture.violations(for: replacingSchemaVersion(old, 4), contract: routines).isEmpty)
   }
 
   func testNumberedGoldenFixtureIsIndependentCompleteAndTyped() throws {

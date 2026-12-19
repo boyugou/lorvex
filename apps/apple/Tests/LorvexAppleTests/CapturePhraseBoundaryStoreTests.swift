@@ -25,7 +25,8 @@ func savingACaptureKeepsASeparatedMonthAndNumberUndated(mobile: Bool) async thro
     await store.refresh()
     #expect(await store.captureLine(line))
   }
-  let rows = try await core.listTasks(status: "open", listID: nil, priority: nil, text: "Call May", limit: 10, offset: 0)
+  let rows = try await core.listTasks(
+    status: "open", listID: nil, priority: nil, text: "Call May", limit: 10, offset: 0)
   let saved = try #require(rows.tasks.first { $0.rawInput == line })
   #expect(saved.title == "Call May 5")
   #expect(saved.plannedDate == nil)

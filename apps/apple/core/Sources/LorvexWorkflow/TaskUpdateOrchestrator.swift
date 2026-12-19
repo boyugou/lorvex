@@ -64,7 +64,7 @@ extension TaskUpdate {
       }
       let summary = "Updated task '\(title)'"
       let payload: JSONValue = .object([
-        "task": updatedTask,
+        "task": updatedTask
       ])
 
       return UpdatedTaskOutcome(
@@ -116,7 +116,9 @@ extension TaskUpdate {
     // Due-date-only recurrence patches (rule unchanged) also defer
     // past the reopen pass for the same reason.
     let ruleIsChanging: Bool
-    if case .set = prepared.newRecurrence { ruleIsChanging = true } else {
+    if case .set = prepared.newRecurrence {
+      ruleIsChanging = true
+    } else {
       ruleIsChanging = false
     }
     let recurrencePatchActive = TaskUpdateRecurrence.recurrencePatchPresent(prepared)

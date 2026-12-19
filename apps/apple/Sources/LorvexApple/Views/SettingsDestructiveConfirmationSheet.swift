@@ -41,7 +41,9 @@ struct SettingsDestructiveConfirmationSheet: View {
 
       HStack {
         Spacer()
-        Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)) {
+        Button(
+          String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
+        ) {
           dismiss()
         }
         .keyboardShortcut(.cancelAction)

@@ -53,7 +53,8 @@ extension SwiftLorvexCoreService {
   ) throws -> NativeTaskGraphSnapshot {
     try validatedNativeTaskExport(
       db, includeTaskCalendarEventLinkControlState: includeTaskCalendarEventLinkControlState,
-      allowPortableFallback: false).graph
+      allowPortableFallback: false
+    ).graph
   }
 
   /// A proven stale authorization can be omitted while checking the rest of

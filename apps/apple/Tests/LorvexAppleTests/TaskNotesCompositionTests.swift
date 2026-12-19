@@ -62,7 +62,8 @@ struct TaskNotesCompositionTests {
     }
 
     func compose(in editor: NSTextView) {
-      editor.setMarkedText("zhongwen", selectedRange: NSRange(location: 8, length: 0),
+      editor.setMarkedText(
+        "zhongwen", selectedRange: NSRange(location: 8, length: 0),
         replacementRange: NSRange(location: editor.string.utf16.count, length: 0))
     }
 

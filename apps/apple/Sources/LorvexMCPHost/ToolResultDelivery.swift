@@ -15,7 +15,8 @@ extension ToolRegistry {
   /// which the MCP specification asks of a tool that returns structured
   /// content. A result whose structured payload is not an object carries the
   /// note as a text block instead.
-  static func delivering(_ result: CallTool.Result, for params: CallTool.Parameters,
+  static func delivering(
+    _ result: CallTool.Result, for params: CallTool.Parameters,
     syncAdvisory: Value? = nil
   )
     -> CallTool.Result

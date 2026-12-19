@@ -22,7 +22,8 @@
       }
     }
 
-    nonisolated private static func session(_ zone: MemoryProposalZone, _ id: UUID,
+    nonisolated private static func session(
+      _ zone: MemoryProposalZone, _ id: UUID,
       _ core: SwiftLorvexCoreService, _ generation: UUID
     ) -> SharedSuggestionReview {
       SharedSuggestionReview(queue: .init(commit: .init(zone: zone), store: core, sharingID: generation)) {
@@ -35,7 +36,8 @@
       let zone = MemoryProposalZone()
       let source = try SwiftLorvexCoreService.inMemory()
       _ = try source.enableProposalSource(scope: zone.scope)
-      let token = try await source.proposeTaskForMcp(draft: .init(title: "Prepare the brief"),
+      let token = try await source.proposeTaskForMcp(
+        draft: .init(title: "Prepare the brief"),
         checklist: ["Choose highlights"], reason: "Studio meeting", reference: "private-source")
       let publisher = ProposalPublisher(commit: .init(zone: zone), store: source)
       let original = try await publisher.refresh(#require(try publisher.publications().first))
@@ -47,7 +49,8 @@
       let card = try #require(mobile.reviewCards.first)
       #expect(card.title == "Prepare the brief" && card.reason == "Studio meeting")
       #expect(mobile.snapshot.today.suggestions.isEmpty)
-      return Sample(zone: zone, publisher: publisher, original: original, token: try #require(token),
+      return Sample(
+        zone: zone, publisher: publisher, original: original, token: try #require(token),
         receiver: receiver, mobile: mobile, card: card, generation: generation)
     }
 
@@ -120,7 +123,8 @@
 
     @Test func revisedOfferAndWithdrawalNeverInheritAcceptance() async throws {
       let s = try await sample()
-      let token = try await s.publisher.store.proposeTaskForMcp(draft: .init(title: "New title"),
+      let token = try await s.publisher.store.proposeTaskForMcp(
+        draft: .init(title: "New title"),
         reason: "Before the meeting", reference: "private-source", replacing: s.token)
       _ = try await s.publisher.refresh(#require(try s.publisher.publications().first))
       #expect(await s.mobile.reviewSuggestion(s.card, action: .decide(.accept)) == .stale)

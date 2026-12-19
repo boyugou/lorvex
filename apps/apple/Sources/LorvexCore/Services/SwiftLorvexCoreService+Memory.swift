@@ -162,8 +162,9 @@ extension SwiftLorvexCoreService {
           entityType: EntityName.memory, entityId: new,
           summary: renamed ? "Renamed memory '\(old)' to '\(new)'" : "Updated memory '\(new)'"),
         deviceId: deviceId)
-      return .saved(SwiftLorvexMemoryDeserializers.memoryEntry(
-        key: row.key, content: row.content, updatedAt: row.updatedAt.asString))
+      return .saved(
+        SwiftLorvexMemoryDeserializers.memoryEntry(
+          key: row.key, content: row.content, updatedAt: row.updatedAt.asString))
     }
   }
 
@@ -239,8 +240,7 @@ extension SwiftLorvexCoreService {
       // id (the sync routing identity a delete tombstones), so a memory the user
       // deleted after the backup is not resurrected at a fresh dominating import
       // HLC. Both checks share this write lock with the write.
-      if try Int.fetchOne(db, sql: "SELECT 1 FROM memories WHERE key = ?", arguments: [key]) != nil
-      {
+      if try Int.fetchOne(db, sql: "SELECT 1 FROM memories WHERE key = ?", arguments: [key]) != nil {
         return (nil, false)
       }
       let memoryID = try Self.memoryImportID(db, key: key, exportedID: entry.id)

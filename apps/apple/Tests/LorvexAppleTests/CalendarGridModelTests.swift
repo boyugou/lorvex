@@ -132,9 +132,10 @@ func calendarGridModelPlacesEventsAcrossDaysByTheirLength() throws {
   #expect(try column("2026-06-19").allDayEvents.map(\.id) == ["retreat"])
   #expect(try column("2026-06-20").allDayEvents.map(\.id) == ["retreat", "shift"])
   #expect(try column("2026-06-21").allDayEvents.map(\.id) == ["retreat", "shift"])
-  #expect(days.allSatisfy { day in
-    !day.timedBlocks.contains { ["retreat", "shift"].contains($0.event.id) }
-  })
+  #expect(
+    days.allSatisfy { day in
+      !day.timedBlocks.contains { ["retreat", "shift"].contains($0.event.id) }
+    })
   // In the strip a timed event of a day or more shows its start on its first
   // day and its end on its last; a day in between shows no time.
   let retreat = try #require(try column("2026-06-19").allDayEvents.first)

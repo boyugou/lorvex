@@ -47,8 +47,9 @@ struct MobileHabitDayTests {
     #expect(final[6].isToday)
     #expect(!final[5].isToday)
     let stored = try await core.getHabitCompletions(id: habit.id, from: prior, to: today, limit: 2)
-    #expect(Dictionary(uniqueKeysWithValues: stored.completions.map { ($0.completedDate, $0.value) })
-      == [prior: 2, today: 1])
+    #expect(
+      Dictionary(uniqueKeysWithValues: stored.completions.map { ($0.completedDate, $0.value) })
+        == [prior: 2, today: 1])
   }
 
   @Test("A lower goal preserves a larger tally, including batch actions and one-step corrections")

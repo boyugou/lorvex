@@ -245,7 +245,8 @@ extension AppStore {
       pages = try await taskWorkspacePages(filter: filter, extraPages: depth)
     } catch {
       guard filter == taskWorkspaceLoadSignature,
-        requestGeneration == taskWorkspaceStorage.loadRequestGeneration else { return }
+        requestGeneration == taskWorkspaceStorage.loadRequestGeneration
+      else { return }
       // A failed refresh can keep its rows. A failed *different* search
       // must offer a retry instead of presenting unrelated results.
       if taskWorkspaceStorage.hasLoaded, taskWorkspaceResultQuery != filter.text {
@@ -334,7 +335,7 @@ extension AppStore {
     await reconcileAfterCommittedMutation(source: "macos.tasks.workspace.reconcile") {
       do {
         try await loadTaskWorkspaceReportingFailure()
-      } catch where !taskWorkspaceStorage.hasLoaded {
+      } catch  where !taskWorkspaceStorage.hasLoaded {
         await recordTaskWorkspaceLoadFailure(error)
       }
     }
@@ -453,8 +454,10 @@ extension AppStore {
   }
 
   var taskWorkspaceGroups: [[LorvexTask]] {
-    [taskWorkspaceOpenTasks, taskWorkspaceDeferredTasks, taskWorkspaceScheduledTasks,
-      taskWorkspaceCompletedTasks, taskWorkspaceCancelledTasks, taskWorkspaceSomedayTasks]
+    [
+      taskWorkspaceOpenTasks, taskWorkspaceDeferredTasks, taskWorkspaceScheduledTasks,
+      taskWorkspaceCompletedTasks, taskWorkspaceCancelledTasks, taskWorkspaceSomedayTasks,
+    ]
   }
 
   var taskWorkspaceAllTasks: [LorvexTask] {

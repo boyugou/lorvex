@@ -12,8 +12,10 @@ public struct LorvexConferenceLink: View {
   public var body: some View {
     Link(destination: url) {
       Label {
-        Text(LocalizedStringResource("calendar.event.join_meeting", defaultValue: "Join Meeting",
-          table: "Localizable", bundle: CoreL10n.bundle))
+        Text(
+          LocalizedStringResource(
+            "calendar.event.join_meeting", defaultValue: "Join Meeting",
+            table: "Localizable", bundle: CoreL10n.bundle))
       } icon: {
         Image(systemName: "video")
       }

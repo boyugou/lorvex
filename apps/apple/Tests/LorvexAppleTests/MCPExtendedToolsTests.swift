@@ -101,14 +101,16 @@ struct CalendarLinksExtendedTests {
       registry, tool: "get_calendar_timeline",
       arguments: ["from": .string("2026-06-01"), "to": .string("2026-06-15")])
     let updatedOccurrences = try #require(
-      updatedTimeline.structuredContent?.objectValue?["events"]?.arrayValue)
-      .compactMap(\.objectValue)
-      .filter { $0["event_id"]?.stringValue == stableEventID }
+      updatedTimeline.structuredContent?.objectValue?["events"]?.arrayValue
+    )
+    .compactMap(\.objectValue)
+    .filter { $0["event_id"]?.stringValue == stableEventID }
     #expect(updatedOccurrences.count == 2)
     let fencedUpdatedTitle: String = SecurityFencing.fence("Updated whole series")
-    #expect(updatedOccurrences.compactMap { $0["title"]?.stringValue } == [
-      fencedUpdatedTitle, fencedUpdatedTitle,
-    ])
+    #expect(
+      updatedOccurrences.compactMap { $0["title"]?.stringValue } == [
+        fencedUpdatedTitle, fencedUpdatedTitle,
+      ])
 
     let deleted = try await xcall(
       registry, tool: "delete_calendar_event",
@@ -390,7 +392,7 @@ struct CalendarLinksExtendedTests {
         "person_name": .string("Yu"),
         "attendees": .array([
           .object([
-            "email": .string("bob@example.com"),
+            "email": .string("bob@example.com")
           ])
         ]),
       ]

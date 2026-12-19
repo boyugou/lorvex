@@ -81,7 +81,8 @@
       let queue = ProposalDecisionQueue(commit: .init(zone: zone), store: phone, sharingID: UUID())
       try queue.enqueue(.add(), reviewing: view)
       #expect(throws: ProposalCheckpointError.changed) { try queue.enqueue(.dismiss, reviewing: view) }
-      let switched = ProposalDecisionQueue(commit: .init(zone: MemoryProposalZone(scope: "account-b")),
+      let switched = ProposalDecisionQueue(
+        commit: .init(zone: MemoryProposalZone(scope: "account-b")),
         store: phone, sharingID: queue.sharingID)
       #expect(try switched.ids().isEmpty)
       #expect(throws: ProposalCommitError.accountChanged) { try switched.enqueue(.dismiss, reviewing: view) }

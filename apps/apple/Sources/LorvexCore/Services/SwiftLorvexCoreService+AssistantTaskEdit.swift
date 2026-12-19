@@ -43,9 +43,10 @@ extension LorvexSystemServicing {
           && (taskID == nil || taskID == $0.entityId)
       }
     }
-    return Array(edits.sorted {
-      ($0.timestamp ?? "", $0.id) > ($1.timestamp ?? "", $1.id)
-    }.prefix(30))
+    return Array(
+      edits.sorted {
+        ($0.timestamp ?? "", $0.id) > ($1.timestamp ?? "", $1.id)
+      }.prefix(30))
   }
 }
 
@@ -103,18 +104,24 @@ extension SwiftLorvexCoreService {
           detail[DeferChangelogDetail.pauseVersionKey] == .string(row.lifecycle.lifecycleVersion)
         {
           // Still the same pause. Dependency checks also run at write time.
-        } else { protected.insert("status") }
+        } else {
+          protected.insert("status")
+        }
       }
       for move in DeferralReminderMove.recorded(before: before, after: after, snapshot: change.after) {
         fields.append(move.field)
         let reminder = current.reminders.first { $0.id == move.id }
         if reminder?.reminderAt != move.after || reminder?.dismissedAt != nil || reminder?.cancelledAt != nil
           || move.version == nil || (TaskReminderDateTime.instant(from: move.before) ?? .distantPast) <= Date()
-        { protected.insert(move.field) }
+        {
+          protected.insert(move.field)
+        }
       }
       if !current.status.isActionable
         || TaskDeferral.DeferralSnapshot(current) != TaskDeferral.DeferralSnapshot(after)
-      { protected = Set(fields) }
+      {
+        protected = Set(fields)
+      }
       // Pause versions, dependencies and individual reminder delivery
       // guards are checked by the actual restore. Report any skips there.
     } else {

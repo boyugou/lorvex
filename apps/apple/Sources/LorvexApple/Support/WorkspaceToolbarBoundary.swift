@@ -56,23 +56,26 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       guard let window else { return }
       if let toolbar = window.toolbar { searchWidths?.watch(toolbar) }
       for name in [NSToolbar.willAddItemNotification, NSToolbar.didRemoveItemNotification] {
-        observers.append(Task { @MainActor [weak self, weak window] in
-          for await notification in NotificationCenter.default.notifications(named: name) {
-            guard let self, let toolbar = notification.object as? NSToolbar,
-              toolbar === window?.toolbar else { continue }
-            self.scheduleUpdate()
-          }
-        })
+        observers.append(
+          Task { @MainActor [weak self, weak window] in
+            for await notification in NotificationCenter.default.notifications(named: name) {
+              guard let self, let toolbar = notification.object as? NSToolbar,
+                toolbar === window?.toolbar
+              else { continue }
+              self.scheduleUpdate()
+            }
+          })
       }
       for name in [NSWindow.didResizeNotification, NSSplitView.didResizeSubviewsNotification] {
-        observers.append(Task { @MainActor [weak self, weak window] in
-          for await notification in NotificationCenter.default.notifications(named: name) {
-            guard let self else { return }
-            let sourceWindow = (notification.object as? NSWindow) ?? (notification.object as? NSView)?.window
-            guard sourceWindow === window else { continue }
-            self.scheduleUpdate()
-          }
-        })
+        observers.append(
+          Task { @MainActor [weak self, weak window] in
+            for await notification in NotificationCenter.default.notifications(named: name) {
+              guard let self else { return }
+              let sourceWindow = (notification.object as? NSWindow) ?? (notification.object as? NSView)?.window
+              guard sourceWindow === window else { continue }
+              self.scheduleUpdate()
+            }
+          })
       }
       scheduleUpdate()
     }
@@ -131,7 +134,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       guard let toolbar = window?.toolbar else { return }
       let identifier = NSToolbarItem.Identifier.inspectorTrackingSeparator
       if let index = toolbar.items.firstIndex(where: { $0.itemIdentifier == identifier }),
-        index != toolbar.items.count - 1 {
+        index != toolbar.items.count - 1
+      {
         toolbar.removeItem(at: index)
       }
       if !toolbar.items.contains(where: { $0.itemIdentifier == identifier }) {
@@ -144,7 +148,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       var ancestor = superview
       while let view = ancestor {
         if let split = view as? NSSplitView, split.isVertical, split.arrangedSubviews.count == 2,
-          isDescendant(of: split.arrangedSubviews[0]) {
+          isDescendant(of: split.arrangedSubviews[0])
+        {
           if separator.splitView !== split { separator.splitView = split }
           return
         }
@@ -155,9 +160,11 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     /// A hidden sidebar gives its content width back, but window controls and
     /// the sidebar toggle still occupy the toolbar's leading region.
     private func chromeEdge(in toolbar: NSToolbar) -> CGFloat? {
-      guard let window, let divider = toolbar.items.firstIndex(where: {
-        $0 is NSTrackingSeparatorToolbarItem && $0.itemIdentifier != .inspectorTrackingSeparator
-      }) else { return nil }
+      guard let window,
+        let divider = toolbar.items.firstIndex(where: {
+          $0 is NSTrackingSeparatorToolbarItem && $0.itemIdentifier != .inspectorTrackingSeparator
+        })
+      else { return nil }
       let right = toolbar.items[..<divider].compactMap { item -> CGFloat? in
         guard let view = item.view, view.window === window else { return nil }
         return view.convert(view.bounds, to: nil).maxX
@@ -193,16 +200,19 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
     }
 
     private func activeMode(in toolbar: NSToolbar)
-      -> (content: WorkspaceToolbarControlMarker.MarkerView, model: WorkspaceToolbarLayout)? {
+      -> (content: WorkspaceToolbarControlMarker.MarkerView, model: WorkspaceToolbarLayout)?
+    {
       guard let window,
         let item = toolbar.visibleItems?.first(where: { toolbar.centeredItemIdentifiers.contains($0.itemIdentifier) }),
-        let view = item.view, view.window === window else { return nil }
+        let view = item.view, view.window === window
+      else { return nil }
       func marker(in view: NSView) -> WorkspaceToolbarControlMarker.MarkerView? {
         if let marker = view as? WorkspaceToolbarControlMarker.MarkerView { return marker }
         return view.subviews.lazy.compactMap { marker(in: $0) }.first
       }
       guard let content = marker(in: view), let model = content.layoutState,
-        model.workspace == selection, !model.isRetired, model.ownerWindow === window else { return nil }
+        model.workspace == selection, !model.isRetired, model.ownerWindow === window
+      else { return nil }
       return (content, model)
     }
 
@@ -215,7 +225,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       // buttons. Once the picker is gone only its owner can resize it.
       let chrome = max(0, workspace.minX - convert(bounds, to: nil).minX)
       if !windowLayout.isSidebarVisible, windowLayout.inspectorRestsClosed, chrome > 0,
-        toolbarContext?.boundary === self {
+        toolbarContext?.boundary === self
+      {
         toolbarContext?.leadingChrome = workspace.minX
       }
       let paddingLimit = WorkspaceToolbarSizing.paddingLimit(for: workspace.width)
@@ -236,7 +247,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       let chromePadding = chrome / 2 + LorvexDesign.Spacing.s
       let heldPadding = model.holdsAdoptedGeometry ? 0 : model.interactionPadding
       model.holdsAdoptedGeometry = false
-      let interactionPadding = windowLayout.isSidebarVisible
+      let interactionPadding =
+        windowLayout.isSidebarVisible
         ? LorvexDesign.Spacing.s : min(paddingLimit, max(heldPadding, chromePadding))
       var resized = false
       if model.interactionPadding != interactionPadding {
@@ -248,12 +260,16 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       // disappears, the titlebar controls still consume leading space while
       // AppKit recenters the item. Give that transition the same reserve as
       // the mode control's hit-testing padding so neither item enters overflow.
-      let leadingChromeReserve = windowLayout.isSidebarVisible
+      let leadingChromeReserve =
+        windowLayout.isSidebarVisible
         ? 0 : interactionPadding - LorvexDesign.Spacing.s
-      let navigationWidth = WorkspaceToolbarSizing(workspaceWidth: workspace.width,
-        controlWidth: toolbarContext?.reservedControlWidth(content.bounds.width, for: selection) ?? content.bounds.width,
-        padding: interactionPadding, leadingReserve: leadingChromeReserve)
-        .navigationWidth
+      let navigationWidth = WorkspaceToolbarSizing(
+        workspaceWidth: workspace.width,
+        controlWidth: toolbarContext?.reservedControlWidth(content.bounds.width, for: selection)
+          ?? content.bounds.width,
+        padding: interactionPadding, leadingReserve: leadingChromeReserve
+      )
+      .navigationWidth
       if model.navigationWidth != navigationWidth {
         model.navigationWidth = navigationWidth
         resized = true
@@ -302,9 +318,11 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       let active = activeMode(in: toolbar)
       let measuredWidth = active?.content.bounds.width ?? modeView.fittingSize.width
       let controlWidth = toolbarContext?.reservedControlWidth(measuredWidth, for: selection) ?? measuredWidth
-      let available = WorkspaceToolbarSizing(workspaceWidth: workspace.width, controlWidth: controlWidth,
-        padding: active?.model.interactionPadding ?? 0, leadingReserve: 0)
-        .searchLimit(for: selection, measuredActions: measured)
+      let available = WorkspaceToolbarSizing(
+        workspaceWidth: workspace.width, controlWidth: controlWidth,
+        padding: active?.model.interactionPadding ?? 0, leadingReserve: 0
+      )
+      .searchLimit(for: selection, measuredActions: measured)
       let width = min(ownWidth, max(search.searchField.bounds.height, available.rounded(.down)))
       searchWidths.fit(
         search, to: width, for: layoutState?.inspectorRestsClosed == true ? selection : nil)

@@ -85,7 +85,9 @@ private struct SettingsCalendarSyncSection: View {
       LabeledContent {
         if let settingsURL = Self.calendarPrivacySettingsURL {
           OpenSystemSettingsButton(
-            label: String(localized: "settings.calendar.open_system_settings", defaultValue: "Open System Settings", table: "Localizable", bundle: LorvexL10n.bundle),
+            label: String(
+              localized: "settings.calendar.open_system_settings", defaultValue: "Open System Settings",
+              table: "Localizable", bundle: LorvexL10n.bundle),
             settingsURL: settingsURL
           )
         }
@@ -108,7 +110,8 @@ private struct SettingsCalendarSyncSection: View {
           table: "Localizable",
           bundle: LorvexL10n.bundle),
         systemImage: "exclamationmark.triangle.fill",
-        tint: LorvexDesign.Palette.error)
+        tint: LorvexDesign.Palette.error
+      )
       .accessibilityIdentifier("settings.calendar.readFailed")
     case .writeFailed:
       noticeLabel(
@@ -118,7 +121,8 @@ private struct SettingsCalendarSyncSection: View {
           table: "Localizable",
           bundle: LorvexL10n.bundle),
         systemImage: "exclamationmark.triangle.fill",
-        tint: LorvexDesign.Palette.error)
+        tint: LorvexDesign.Palette.error
+      )
       .accessibilityIdentifier("settings.calendar.writeFailed")
     }
   }

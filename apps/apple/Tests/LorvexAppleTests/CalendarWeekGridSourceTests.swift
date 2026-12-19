@@ -55,7 +55,10 @@ func calendarWeekGridDaySeparatorsDoNotConsumeColumnWidth() throws {
   #expect(source.contains("Draw the column separator as a trailing overlay"))
   #expect(source.contains(".overlay(alignment: .trailing)"))
   #expect(source.contains(".frame(width: 1)"))
-  #expect(!source.contains("ForEach(Array(columns.enumerated()), id: \\.element.id) { index, day in\n              dayColumn(day, dayIndex: index, totalDays: columns.count)\n              Divider()"))
+  #expect(
+    !source.contains(
+      "ForEach(Array(columns.enumerated()), id: \\.element.id) { index, day in\n              dayColumn(day, dayIndex: index, totalDays: columns.count)\n              Divider()"
+    ))
 }
 
 @Test
@@ -170,7 +173,8 @@ func calendarWorkspaceOffersDayWeekAndMonthModes() throws {
   #expect(model.contains(#""calendar.mode.day""#))
   #expect(model.contains(#""calendar.mode.week""#))
   #expect(model.contains(#""calendar.mode.month""#))
-  #expect(nav.contains("WorkspaceModeControl(selection: $mode, options: CalendarPresentationMode.allCases"))
+  #expect(
+    nav.containsSwiftFragment("WorkspaceModeControl(selection: $mode, options: CalendarPresentationMode.allCases"))
   #expect(!model.contains(#""calendar.mode.list""#))
   #expect(!nav.contains(#""calendar.mode.list""#))
 }

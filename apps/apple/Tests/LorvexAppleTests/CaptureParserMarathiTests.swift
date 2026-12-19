@@ -224,7 +224,9 @@ struct CaptureParserMarathiTests {
     }
   }
 
-  @Test("A month needs its day before it, and a date in digits alone, the Marathi calendar, or a day the month lacks is no date")
+  @Test(
+    "A month needs its day before it, and a date in digits alone, the Marathi calendar, or a day the month lacks is no date"
+  )
   func unreadDates() {
     expectLinesUnread(
       [
@@ -1382,7 +1384,9 @@ struct CaptureParserMarathiTests {
       }
     }
     // The system's AM and PM markers after an hour, and its long date.
-    let meridiems: [(symbol: String, minutes: Int)] = [(formatter.amSymbol, 3 * 60 + 30), (formatter.pmSymbol, 15 * 60 + 30)]
+    let meridiems: [(symbol: String, minutes: Int)] = [
+      (formatter.amSymbol, 3 * 60 + 30), (formatter.pmSymbol, 15 * 60 + 30),
+    ]
     for meridiem in meridiems {
       let parsed = parse("मीटिंग 3:30 \(meridiem.symbol) वाजता")
       #expect(parsed.startMinutes == meridiem.minutes, "\(meridiem.symbol)")

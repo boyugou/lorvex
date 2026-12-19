@@ -44,12 +44,14 @@ extension SwiftLorvexCoreService {
         plannedDate: plannedDate, availableFrom: availableFrom,
         dependenciesToApply: dependenciesToApply)
       if !imported {
-        let version = try String.fetchOne(db, sql: """
-          SELECT progress.task_row_version
-          FROM local_task_restore_progress AS progress
-          JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.task_row_version
-          WHERE progress.task_id = ? AND progress.record_digest = ?
-          """, arguments: [task.id, recordDigest])
+        let version = try String.fetchOne(
+          db,
+          sql: """
+            SELECT progress.task_row_version
+            FROM local_task_restore_progress AS progress
+            JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.task_row_version
+            WHERE progress.task_id = ? AND progress.record_digest = ?
+            """, arguments: [task.id, recordDigest])
         return version.map { ImportedTaskRecordCreationWitness(taskID: task.id, rowVersion: $0) }
       }
       return try Self.savePortableTaskRestoreProgress(
@@ -70,12 +72,15 @@ extension SwiftLorvexCoreService {
     }
     let recordDigest = try Self.portableTaskRestoreDigest(task)
     return try withWrite { db, hlc, deviceId in
-      guard let savedSteps = try Int.fetchOne(db, sql: """
-        SELECT progress.remaining_steps
-        FROM local_task_restore_progress AS progress
-        JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.task_row_version
-        WHERE progress.task_id = ? AND progress.record_digest = ? AND progress.task_row_version = ?
-        """, arguments: [task.id, recordDigest, creationWitness.rowVersion])
+      guard
+        let savedSteps = try Int.fetchOne(
+          db,
+          sql: """
+            SELECT progress.remaining_steps
+            FROM local_task_restore_progress AS progress
+            JOIN tasks ON tasks.id = progress.task_id AND tasks.version = progress.task_row_version
+            WHERE progress.task_id = ? AND progress.record_digest = ? AND progress.task_row_version = ?
+            """, arguments: [task.id, recordDigest, creationWitness.rowVersion])
       else {
         return ImportedTaskRecordFinalizeResult(matchedCreationWitness: false)
       }
@@ -156,13 +161,15 @@ extension SwiftLorvexCoreService {
   private static func savePortableTaskRestoreProgress(
     _ db: Database, taskID: String, recordDigest: Data, remaining: PortableTaskRestoreSteps
   ) throws -> ImportedTaskRecordCreationWitness {
-    guard let version = try String.fetchOne(
-      db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [taskID])
+    guard
+      let version = try String.fetchOne(
+        db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [taskID])
     else { throw LorvexCoreError.taskNotFound }
-    try db.execute(sql: """
-      INSERT INTO local_task_restore_progress (task_id, record_digest, task_row_version, remaining_steps)
-      VALUES (?, ?, ?, ?)
-      """, arguments: [taskID, recordDigest, version, remaining.rawValue])
+    try db.execute(
+      sql: """
+        INSERT INTO local_task_restore_progress (task_id, record_digest, task_row_version, remaining_steps)
+        VALUES (?, ?, ?, ?)
+        """, arguments: [taskID, recordDigest, version, remaining.rawValue])
     return ImportedTaskRecordCreationWitness(taskID: taskID, rowVersion: version)
   }
 

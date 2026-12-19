@@ -254,11 +254,11 @@ func snoozeMenuIsWiredIntoContextAndDetailMenus() throws {
   #expect(menu.contains(#".accessibilityIdentifier("task.snooze.custom.chip")"#))
 
   let context = try availableFromSource("Sources/LorvexApple/Views/WorkspaceTaskViews.swift")
-  #expect(context.contains("TaskSnoozeMenu(store: store, onSnooze:"))
+  #expect(context.containsSwiftFragment("TaskSnoozeMenu(store: store, onSnooze:"))
   #expect(context.contains("store.snoozeTask(id: task.id, until: date)"))
 
   let detail = try availableFromSource("Sources/LorvexApple/Views/TaskDetailActionsSection.swift")
-  #expect(detail.contains("TaskSnoozeMenu(store: store, onSnooze:"))
+  #expect(detail.containsSwiftFragment("TaskSnoozeMenu(store: store, onSnooze:"))
   #expect(detail.contains("store.snoozeSelectedTask(until: date)"))
   #expect(detail.contains(#".accessibilityIdentifier("task.detail.snooze")"#))
 }

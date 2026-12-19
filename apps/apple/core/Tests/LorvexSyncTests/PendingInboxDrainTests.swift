@@ -37,7 +37,8 @@ final class PendingInboxDrainTests: XCTestCase {
   private func makeReminderEnvelopeWithMissingTask(_ reminderId: String, _ taskId: String)
     -> SyncEnvelope
   {
-    let canonicalID = SyncEntityId.isCanonicalUuid(reminderId)
+    let canonicalID =
+      SyncEntityId.isCanonicalUuid(reminderId)
       ? reminderId : fixtureUUID(seed: reminderId)
     return try! SyncTestSupport.completeEnvelope(
       entityType: .taskReminder, entityId: canonicalID, operation: .upsert,

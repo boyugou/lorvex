@@ -43,8 +43,10 @@ struct HabitMilestoneProgressView: View {
   }
 
   private var compact: some View {
-    Text(HabitDisplayText.milestoneNextLabel(
-      metric: milestone.metric, next: milestone.nextMilestone, frequencyType: frequencyType))
+    Text(
+      HabitDisplayText.milestoneNextLabel(
+        metric: milestone.metric, next: milestone.nextMilestone, frequencyType: frequencyType)
+    )
     .font(LorvexDesign.Typography.tertiaryText.monospacedDigit())
     .foregroundStyle(.secondary)
     .accessibilityElement(children: .ignore)

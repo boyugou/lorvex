@@ -24,12 +24,18 @@ struct SettingsWorkingHoursRow: View {
 
   var body: some View {
     Section {
-      LabeledContent(String(localized: "settings.working_hours.title", defaultValue: "Day Hours", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      LabeledContent(
+        String(
+          localized: "settings.working_hours.title", defaultValue: "Day Hours", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         HStack(spacing: LorvexDesign.Spacing.xs) {
           LorvexTimeChip(
             date: start,
             accessibilityIdentifier: "settings.workingHours.start",
-            accessibilityName: String(localized: "settings.working_hours.start", defaultValue: "Start", table: "Localizable", bundle: LorvexL10n.bundle),
+            accessibilityName: String(
+              localized: "settings.working_hours.start", defaultValue: "Start", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             allowedRange: Self.window(
               from: Calendar.current.startOfDay(for: start), to: end.addingTimeInterval(-Self.minimumWindow))
           ) {
@@ -42,7 +48,9 @@ struct SettingsWorkingHoursRow: View {
           LorvexTimeChip(
             date: end,
             accessibilityIdentifier: "settings.workingHours.end",
-            accessibilityName: String(localized: "settings.working_hours.end", defaultValue: "End", table: "Localizable", bundle: LorvexL10n.bundle),
+            accessibilityName: String(
+              localized: "settings.working_hours.end", defaultValue: "End", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             allowedRange: Self.window(
               from: start.addingTimeInterval(Self.minimumWindow),
               to: Calendar.current.date(bySettingHour: 23, minute: 59, second: 0, of: end) ?? end)
@@ -53,12 +61,14 @@ struct SettingsWorkingHoursRow: View {
         }
       }
     } footer: {
-      Text(LocalizedStringResource(
-        "settings.working_hours.caption",
-        defaultValue: "Lorvex plans your tasks into these hours. It judges how full a day is against them, and suggested times stay inside them.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.working_hours.caption",
+          defaultValue:
+            "Lorvex plans your tasks into these hours. It judges how full a day is against them, and suggested times stay inside them.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
     .task {
       let stored = await store.loadWorkingHoursPreference()

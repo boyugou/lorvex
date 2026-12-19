@@ -33,9 +33,11 @@ struct HabitSheetHeader: View {
       .font(LorvexDesign.Typography.secondaryText)
       .foregroundStyle(.secondary)
       .textFieldStyle(.plain)
-      .accessibilityLabel(String(
-        localized: "habits.sheet.field.encouragement_a11y", defaultValue: "Habit encouragement",
-        table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(
+        String(
+          localized: "habits.sheet.field.encouragement_a11y", defaultValue: "Habit encouragement",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .accessibilityIdentifier("\(idPrefix).cue")
     }
   }
@@ -74,9 +76,10 @@ struct HabitFormSections: View {
         .accessibilityIdentifier("\(idPrefix).targetCount")
       }
     } header: {
-      Text(LocalizedStringResource(
-        "habits.sheet.field.frequency", defaultValue: "Frequency", table: "Localizable",
-        bundle: LorvexL10n.bundle))
+      Text(
+        LocalizedStringResource(
+          "habits.sheet.field.frequency", defaultValue: "Frequency", table: "Localizable",
+          bundle: LorvexL10n.bundle))
     }
 
     Section {
@@ -98,9 +101,11 @@ struct HabitFormSections: View {
         // its placeholder ("None", "कोई नहीं") into a column; the minimum keeps
         // the placeholder on one line in every language.
         .frame(minWidth: 80, maxWidth: 160)
-        .accessibilityLabel(String(
-          localized: "habits.sheet.field.milestone_goal", defaultValue: "Celebrate after",
-          table: "Localizable", bundle: LorvexL10n.bundle))
+        .accessibilityLabel(
+          String(
+            localized: "habits.sheet.field.milestone_goal", defaultValue: "Celebrate after",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+        )
         .accessibilityIdentifier("\(idPrefix).milestoneTarget")
       }
     } footer: {

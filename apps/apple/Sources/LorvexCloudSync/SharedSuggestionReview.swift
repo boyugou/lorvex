@@ -60,8 +60,10 @@
     ) throws -> SharedSuggestionReview? {
       guard let receiver = try store.proposalReceiver() else { return nil }
       guard receiver.scope == zone.scope else { throw ProposalCommitError.accountChanged }
-      return SharedSuggestionReview(queue: .init(commit: .init(zone: zone), store: store,
-        sharingID: receiver.generation, receiver: receiver), read: read)
+      return SharedSuggestionReview(
+        queue: .init(
+          commit: .init(zone: zone), store: store,
+          sharingID: receiver.generation, receiver: receiver), read: read)
     }
 
     static func reopen(zone: CloudKitProposalZone, store: SwiftLorvexCoreService) throws -> SharedSuggestionReview? {
@@ -111,10 +113,13 @@
         if case .comparison = status { continue }
         let phase: Phase = status == .queued ? .queued : status == .sending ? .confirming : .ready
         if let local, local.target.revision != record.revision { continue }
-        let card = try queue.store.sharedReviewCard(id: record.id, revision: record.revision, reason: reason,
+        let card = try queue.store.sharedReviewCard(
+          id: record.id, revision: record.revision, reason: reason,
           draft: local?.draft ?? original)
-        items.append(Item(card: card, phase: phase, dismissing: local?.target.state == .dismissed,
-          created: record.created, expires: record.expires))
+        items.append(
+          Item(
+            card: card, phase: phase, dismissing: local?.target.state == .dismissed,
+            created: record.created, expires: record.expires))
         handled.insert(record.id)
       }
       // A successful server write can remove the card before the reply
@@ -128,7 +133,9 @@
         } else if let local = try queue.staged(id), let draft = local.draft {
           card = try queue.store.sharedReviewCard(id: id, revision: local.target.revision, reason: "", draft: draft)
           phase = try queue.status(id) == .queued ? .queued : .confirming
-        } else { continue }
+        } else {
+          continue
+        }
         items.append(Item(card: card, phase: phase))
       }
       return Update(items: items, result: result, addedTask: added)
@@ -176,7 +183,8 @@
 
     public func allowsQuickAction(_ item: Item) -> Bool {
       guard item.phase == .ready, let offered = item.created, let expiry = item.expires, expiry > Date(),
-        let proposal = item.card.proposal else { return false }
+        let proposal = item.card.proposal
+      else { return false }
       return (try? queue.store.canQuickAdd(proposal, offeredAt: offered)) == true
     }
 
@@ -184,7 +192,10 @@
       guard !working, let id = UUID(uuidString: card.reviewID) else { throw ProposalCheckpointError.changed }
       working = true
       defer { working = false }
-      guard let item = try page(.refreshed).items.first(where: { $0.card.id == card.id && $0.card.reviewID == card.reviewID })
+      guard
+        let item = try page(.refreshed).items.first(where: {
+          $0.card.id == card.id && $0.card.reviewID == card.reviewID
+        })
       else { return try page(.changed) }
       switch action {
       case .cancel:
@@ -199,14 +210,16 @@
         guard item.phase == .queued || item.phase == .confirming else { throw ProposalCheckpointError.changed }
       case .quickAdd, .quickDismiss, .decide:
         let decision: TaskSuggestionDecision
-        if case .decide(let choice) = action { decision = choice }
-        else {
+        if case .decide(let choice) = action {
+          decision = choice
+        } else {
           // Recheck the current item, never a title supplied in a notification.
           guard allowsQuickAction(item) else { return try page(.changed) }
           if case .quickAdd = action { decision = .accept } else { decision = .dismiss }
         }
         guard item.phase == .ready, let view = cards.first(where: { $0.record.id == id }),
-          view.record.revision.uuidString.lowercased() == card.id else { return try page(.changed) }
+          view.record.revision.uuidString.lowercased() == card.id
+        else { return try page(.changed) }
         let choice: ProposalChange.Choice
         switch decision {
         case .accept: choice = .add()
@@ -215,8 +228,9 @@
         case .dismiss: choice = .dismiss
         case .applyDeadline: throw ProposalCommitError.unsupported
         }
-        do { try queue.enqueue(choice, reviewing: view) }
-        catch let match as TaskSuggestionMatch { return try page(.compare(match)) }
+        do { try queue.enqueue(choice, reviewing: view) } catch let match as TaskSuggestionMatch {
+          return try page(.compare(match))
+        }
       }
       return try await finish(id)
     }
@@ -233,9 +247,9 @@
     private func finish(_ id: UUID) async throws -> Update {
       guard let requested = try queue.staged(id) else { throw ProposalCheckpointError.changed }
       let outcome: ProposalDecisionQueue.Outcome
-      do { outcome = try await queue.resume(id) }
-      catch ProposalCommitError.accountChanged { throw ProposalCommitError.accountChanged }
-      catch let match as TaskSuggestionMatch {
+      do { outcome = try await queue.resume(id) } catch ProposalCommitError.accountChanged {
+        throw ProposalCommitError.accountChanged
+      } catch let match as TaskSuggestionMatch {
         if try queue.status(id) == .queued {
           guard cards.contains(where: { $0.record.id == id && $0.record.revision == requested.target.revision })
           else { return try page(.waiting) }
@@ -254,9 +268,9 @@
         if case .added = state { return try page(result, added: true) }
         return try page(result)
       case .replaced:
-        do { try await reload() }
-        catch ProposalCommitError.accountChanged { throw ProposalCommitError.accountChanged }
-        catch { /* Show saved edits even when the replacement download failed. */ }
+        do { try await reload() } catch ProposalCommitError.accountChanged {
+          throw ProposalCommitError.accountChanged
+        } catch { /* Show saved edits even when the replacement download failed. */  }
         return try page(.changed)
       case .expired: return try page(.changed)
       }

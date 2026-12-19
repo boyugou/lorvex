@@ -4,7 +4,9 @@ import MCP
 extension ToolRegistry {
   func moveTaskToListResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let id: String
-    switch requiredTrimmedString("id", from: arguments, message: "A task id is required.", toolName: "move_task_to_list") {
+    switch requiredTrimmedString(
+      "id", from: arguments, message: "A task id is required.", toolName: "move_task_to_list")
+    {
     case .value(let value): id = value
     case .error(let result): return result
     }

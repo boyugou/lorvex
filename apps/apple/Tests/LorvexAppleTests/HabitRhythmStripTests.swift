@@ -149,7 +149,8 @@ struct HabitRhythmStripTests {
     func filled(_ done: Set<String>, _ skips: Set<String>, for plan: LorvexHabit) -> Bool {
       HabitRhythmStrip.cells(
         completions: done, skips: skips, habit: plan,
-        today: date("2026-06-24"), timeZone: calendar().timeZone).last?.filled == true
+        today: date("2026-06-24"), timeZone: calendar().timeZone
+      ).last?.filled == true
     }
     let monday = "2026-06-22", tuesday = "2026-06-23", wednesday = "2026-06-24"
     #expect(filled([monday], [wednesday], for: weekly))

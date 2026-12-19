@@ -64,11 +64,12 @@ public enum TaskReminderDateTime {
     case .inOneHour:
       return now.addingTimeInterval(3600)
     case .thisEvening:
-      guard let evening = date(
-        onDayContaining: now,
-        addingDays: 0,
-        hour: 18,
-        timeZone: timeZone)
+      guard
+        let evening = date(
+          onDayContaining: now,
+          addingDays: 0,
+          hour: 18,
+          timeZone: timeZone)
       else { return nil }
       return evening > now ? evening : nil
     case .tomorrowMorning:

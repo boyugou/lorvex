@@ -66,7 +66,8 @@ final class OutboxTests: XCTestCase {
     try withDB { db in
       let version = try Hlc(
         physicalMs: Hlc.maxOperationalWirePhysicalMs + 1, counter: 0,
-        deviceSuffix: "ffffffffffffffff").description
+        deviceSuffix: "ffffffffffffffff"
+      ).description
       let direct = makeEnvelope(
         "task", "01966a3f-7c8b-7d4e-8f3a-000000002164", version)
       XCTAssertThrowsError(try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, direct)) { error in
@@ -227,7 +228,8 @@ final class OutboxTests: XCTestCase {
 
   func testEnqueueDeleteOperation() throws {
     try withDB { db in
-      let env = makeDeleteEnvelope("task", "01966a3f-7c8b-7d4e-8f3a-000000002163", "1711234567890_0000_a1b2c3d4a1b2c3d4")
+      let env = makeDeleteEnvelope(
+        "task", "01966a3f-7c8b-7d4e-8f3a-000000002163", "1711234567890_0000_a1b2c3d4a1b2c3d4")
       try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, env)
       let pending = try Outbox.getPending(db)
       XCTAssertEqual(pending.count, 1)
@@ -325,8 +327,9 @@ final class OutboxTests: XCTestCase {
       let row = try XCTUnwrap(Row.fetchOne(db, sql: "SELECT * FROM sync_outbox WHERE id = ?", arguments: [id]))
       XCTAssertEqual(row["disposition"] as String?, "future_record_hold")
       XCTAssertNil(row["synced_at"] as String?)
-      XCTAssertTrue(try PendingInboxDrain.isQuarantined(
-        db, entityType: "task", entityID: env.entityId, version: env.version.description))
+      XCTAssertTrue(
+        try PendingInboxDrain.isQuarantined(
+          db, entityType: "task", entityID: env.entityId, version: env.version.description))
     }
   }
 
@@ -345,7 +348,8 @@ final class OutboxTests: XCTestCase {
         sql: "UPDATE sync_outbox SET last_error = ?, retry_count = ? WHERE id = ?",
         arguments: ["Permission denied", 3, id])
       try Outbox.markManySynced(db, outboxIds: [id], syncedAt: "2026-03-23T12:00:00.000Z")
-      let row = try Row.fetchOne(db, sql: "SELECT synced_at, last_error, retry_count FROM sync_outbox WHERE id = ?", arguments: [id])!
+      let row = try Row.fetchOne(
+        db, sql: "SELECT synced_at, last_error, retry_count FROM sync_outbox WHERE id = ?", arguments: [id])!
       XCTAssertEqual(row["synced_at"], "2026-03-23T12:00:00.000Z")
       XCTAssertNil(row["last_error"] as String?)
       XCTAssertEqual(row["retry_count"] as Int64, 3)
@@ -562,7 +566,8 @@ final class OutboxTests: XCTestCase {
       let id = try Outbox.getPending(db)[0].id
       try Outbox.markManySynced(db, outboxIds: [id], syncedAt: "2026-03-23T10:00:00.000Z")
       try Outbox.recordTransientFailure(db, outboxId: id, retriedAt: "2026-03-23T12:00:00.000Z", error: "offline")
-      let row = try Row.fetchOne(db, sql: "SELECT last_error, last_retry_at FROM sync_outbox WHERE id = ?", arguments: [id])!
+      let row = try Row.fetchOne(
+        db, sql: "SELECT last_error, last_retry_at FROM sync_outbox WHERE id = ?", arguments: [id])!
       XCTAssertNil(row["last_error"] as String?)
       XCTAssertNil(row["last_retry_at"] as String?)
     }
@@ -606,7 +611,8 @@ final class OutboxTests: XCTestCase {
       try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, env)
       let id = try Outbox.getPending(db)[0].id
       try db.execute(
-        sql: "UPDATE sync_outbox SET retry_count = ?, last_error = 'permanent: schema mismatch', disposition = ?, next_retry_at = '2099-01-01T00:00:00.000Z', recovery_round = 1, created_at = '2020-01-01T00:00:00.000Z' WHERE id = ?",
+        sql:
+          "UPDATE sync_outbox SET retry_count = ?, last_error = 'permanent: schema mismatch', disposition = ?, next_retry_at = '2099-01-01T00:00:00.000Z', recovery_round = 1, created_at = '2020-01-01T00:00:00.000Z' WHERE id = ?",
         arguments: [
           Outbox.maxRetries, Outbox.Disposition.retryWait.rawValue, id,
         ])
@@ -645,17 +651,20 @@ final class OutboxTests: XCTestCase {
       // A synced-history row past retention is deleted; a recent synced row and
       // a live unsynced row both survive. The returned count is the number of
       // deleted rows.
-      let oldSynced = makeEnvelope("task", "01966a3f-7c8b-7d4e-8f3a-000000002201", "1711234567890_0000_a1b2c3d4a1b2c3d4")
+      let oldSynced = makeEnvelope(
+        "task", "01966a3f-7c8b-7d4e-8f3a-000000002201", "1711234567890_0000_a1b2c3d4a1b2c3d4")
       try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, oldSynced)
       let oldSyncedId = try Outbox.getPending(db)[0].id
       try Outbox.markManySynced(db, outboxIds: [oldSyncedId], syncedAt: "2020-01-01T00:00:00.000Z")
 
-      let recentSynced = makeEnvelope("task", "01966a3f-7c8b-7d4e-8f3a-000000002202", "1711234567890_0000_a1b2c3d4a1b2c3d4")
+      let recentSynced = makeEnvelope(
+        "task", "01966a3f-7c8b-7d4e-8f3a-000000002202", "1711234567890_0000_a1b2c3d4a1b2c3d4")
       try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, recentSynced)
       let recentSyncedId = try Outbox.getPending(db)[0].id
       try Outbox.markManySynced(db, outboxIds: [recentSyncedId], syncedAt: "2099-01-01T00:00:00.000Z")
 
-      let liveUnsynced = makeEnvelope("task", "01966a3f-7c8b-7d4e-8f3a-000000002204", "1711234567890_0000_a1b2c3d4a1b2c3d4")
+      let liveUnsynced = makeEnvelope(
+        "task", "01966a3f-7c8b-7d4e-8f3a-000000002204", "1711234567890_0000_a1b2c3d4a1b2c3d4")
       try SyncTestSupport.insertOutboxEnvelopeUnchecked(db, liveUnsynced)
 
       XCTAssertEqual(try Outbox.gcSynced(db, retentionDays: 1), 1)
@@ -825,7 +834,8 @@ final class OutboxTests: XCTestCase {
       "outbox refused tainted incoming version for task/t1: version=\"seed\" failed Hlc::parse — caller must re-stamp")
     XCTAssertEqual(
       Outbox.OutboxError.contentionExhausted(entityType: .task, entityId: "t1", attempts: 4).description,
-      "outbox coalesce retry budget exhausted for task/t1 after 4 attempts; the write was rolled back and must be retried")
+      "outbox coalesce retry budget exhausted for task/t1 after 4 attempts; the write was rolled back and must be retried"
+    )
   }
 
   // MARK: - dependency-edge wire-shape helpers

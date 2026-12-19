@@ -121,7 +121,8 @@ final class MainWindowLayout {
   var taskInspectorIdealWidth: CGFloat {
     guard let detailAreaWidth else { return MainWindowLayoutMetrics.inspectorIdealWidth }
     let workspace = Self.columnsWidth(sidebar: false, inspector: false)
-    return min(MainWindowLayoutMetrics.taskInspectorMaxWidth,
+    return min(
+      MainWindowLayoutMetrics.taskInspectorMaxWidth,
       max(MainWindowLayoutMetrics.inspectorIdealWidth, detailAreaWidth - workspace))
   }
 
@@ -336,8 +337,7 @@ final class MainWindowLayout {
   /// frame that changes the inspector's view and leaves the pane alone, and
   /// such a frame can be the one the slide ends on. Without it the layout
   /// has the reported frames alone and asks the split view nothing again.
-  @ObservationIgnored var readWorkspaceSplit:
-    (@MainActor () -> (layout: WorkspaceSplitLayout, showsTask: Bool)?)?
+  @ObservationIgnored var readWorkspaceSplit: (@MainActor () -> (layout: WorkspaceSplitLayout, showsTask: Bool)?)?
 
   var inspectorIsOpening: Bool {
     if case .arriving = inspectorSlide { return true }

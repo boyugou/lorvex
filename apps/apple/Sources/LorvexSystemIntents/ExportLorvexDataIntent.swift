@@ -3,15 +3,22 @@ import LorvexCore
 
 struct ExportLorvexDataIntent: LorvexLocalAuthIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.export.data.title", defaultValue: "Export Lorvex Data", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.export.data.description", defaultValue: "Prepare a Lorvex JSON or CSV data export from Shortcuts or Siri.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.export.data.title", defaultValue: "Export Lorvex Data", table: "Localizable", bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.export.data.description",
+      defaultValue: "Prepare a Lorvex JSON or CSV data export from Shortcuts or Siri.", table: "Localizable",
+      bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.export.parameter.format", defaultValue: "Format", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.export.parameter.format", defaultValue: "Format", table: "Localizable", bundle: SystemL10n.bundle))
   var format: LorvexDataExportFormatOption
 
   @Parameter(
-    title: LocalizedStringResource("system.export.parameter.entities", defaultValue: "Entities", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.export.parameter.entities", defaultValue: "Entities", table: "Localizable", bundle: SystemL10n.bundle))
   var entities: [LorvexDataExportEntityOption]
 
   init() {

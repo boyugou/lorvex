@@ -47,7 +47,8 @@ func journalWritersKeepTheActiveFieldAcrossRefresh() async throws {
   await phone.loadDailyReviewDraft()
   let day = phone.selectedReviewDate
   phone.dailyReviewDraft.summary = "Still writing "
-  let written = try await core.upsertDailyReviewPreservingLinks(date: day, summary: "",
+  let written = try await core.upsertDailyReviewPreservingLinks(
+    date: day, summary: "",
     mood: nil, energyLevel: 4, wins: "Found the venue", blockers: nil, learnings: nil)
   phone.adoptLoadedDailyReview(written, readFor: day)
   #expect(phone.dailyReviewDraft.summary == "Still writing ")
@@ -62,7 +63,9 @@ func journalWritersKeepTheActiveFieldAcrossRefresh() async throws {
   #expect(phone.dailyReviewDraft.summary == "Still writing ")
 }
 
-@MainActor @Test("A late journal save keeps the newer entry and text typed during the save",
+@MainActor
+@Test(
+  "A late journal save keeps the newer entry and text typed during the save",
   arguments: [true, false])
 func journalLateSaveAcknowledgementKeepsNewerEntry(onMac: Bool) async throws {
   let core = StubCoreService(preview: try makeInMemoryCore())
@@ -90,7 +93,8 @@ func journalLateSaveAcknowledgementKeepsNewerEntry(onMac: Bool) async throws {
 
   // Imports preserve their original timestamp even when the write itself is
   // newer. Comparing the wall-clock dates would misorder these entries.
-  let incoming = try await core.preview.importDailyReview(date: date, summary: "Edited elsewhere",
+  let incoming = try await core.preview.importDailyReview(
+    date: date, summary: "Edited elsewhere",
     mood: nil, energyLevel: 4, wins: nil, blockers: nil, learnings: nil,
     updatedAt: "2025-01-01T00:00:00.000Z")
   if onMac {
@@ -117,7 +121,9 @@ func journalLateSaveAcknowledgementKeepsNewerEntry(onMac: Bool) async throws {
   #expect(stored.wins == "One more thought")
 }
 
-@MainActor @Test("A late empty read cannot hide a journal entry restored with the same text",
+@MainActor
+@Test(
+  "A late empty read cannot hide a journal entry restored with the same text",
   arguments: [true, false])
 func journalLateEmptyReadKeepsRestoredEntry(onMac: Bool) async throws {
   let core = StubCoreService(preview: try makeInMemoryCore())
@@ -129,7 +135,8 @@ func journalLateEmptyReadKeepsRestoredEntry(onMac: Bool) async throws {
   #expect(mac.dailyReviewEditorDate == day)
 
   func restore() async throws -> DailyReviewEntry {
-    try await core.preview.importDailyReview(date: day, summary: "Booked the studio.",
+    try await core.preview.importDailyReview(
+      date: day, summary: "Booked the studio.",
       mood: nil, energyLevel: nil, wins: nil, blockers: nil, learnings: nil,
       updatedAt: "2025-01-01T00:00:00.000Z")
   }
@@ -183,9 +190,11 @@ func journalLateEmptyReadKeepsRestoredEntry(onMac: Bool) async throws {
 @Test("The weekly journal orders completed reads and saves by stored version")
 func weeklyJournalKeepsNewerVersionAcrossLateSave() async throws {
   let core = try SwiftLorvexCoreService.inMemory()
-  let older = try await core.upsertDailyReviewPreservingLinks(date: nil, summary: "First",
+  let older = try await core.upsertDailyReviewPreservingLinks(
+    date: nil, summary: "First",
     mood: nil, energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
-  let newer = try await core.importDailyReview(date: older.date, summary: "Second", mood: nil,
+  let newer = try await core.importDailyReview(
+    date: older.date, summary: "Second", mood: nil,
     energyLevel: 4, wins: nil, blockers: nil, learnings: nil, updatedAt: "2025-01-01T00:00:00.000Z")
 
   var journal = WeekReviewJournal()

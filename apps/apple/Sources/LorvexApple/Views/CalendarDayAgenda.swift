@@ -89,25 +89,32 @@ private struct CalendarAgendaButton: View {
   var body: some View {
     switch row.entry {
     case .event(let event):
-      button(event.title, symbol: "calendar", tint: LorvexDesign.Palette.eventTint(event.color),
-        spoken: calendarPillAccessibilityLabel(event)) { selectEvent(event) }
+      button(
+        event.title, symbol: "calendar", tint: LorvexDesign.Palette.eventTint(event.color),
+        spoken: calendarPillAccessibilityLabel(event)
+      ) { selectEvent(event) }
     case .task(let task):
       taskButton(task, spoken: calendarAllDayTaskAccessibilityLabel(task.title))
     case .timedTask(let task, let time):
-      taskButton(task, spoken: calendarTimedTaskAccessibilityLabel(
-        title: task.title, startMinutes: time.lowerBound, endMinutes: time.upperBound))
+      taskButton(
+        task,
+        spoken: calendarTimedTaskAccessibilityLabel(
+          title: task.title, startMinutes: time.lowerBound, endMinutes: time.upperBound))
     }
   }
 
   private func taskButton(_ task: LorvexTask, spoken: String) -> some View {
     let done = task.status == .completed
     let handoff = ScheduleHandoff(task: task, label: TaskDisplayText.delegation)
-    let status = done
+    let status =
+      done
       ? String(localized: "today.list.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle)
       : handoff?.text
-    return button(task.title, symbol: done ? "checkmark.circle.fill" : "checklist",
+    return button(
+      task.title, symbol: done ? "checkmark.circle.fill" : "checklist",
       tint: done ? .secondary : LorvexDesign.Palette.accent, spoken: spoken,
-      done: done, status: status) { openTask(task) }
+      done: done, status: status
+    ) { openTask(task) }
   }
 
   private func button(
@@ -138,8 +145,10 @@ private struct CalendarAgendaButton: View {
       }
       .padding(LorvexDesign.Spacing.sm)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(hovered ? Color.secondary.opacity(0.12) : .clear,
-        in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+      .background(
+        hovered ? Color.secondary.opacity(0.12) : .clear,
+        in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+      )
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)

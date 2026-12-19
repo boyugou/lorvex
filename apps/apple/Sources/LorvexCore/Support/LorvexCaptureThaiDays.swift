@@ -371,7 +371,8 @@ extension LorvexCaptureVocabulary {
       : #"(?:\#(thaiMonthDate)|\#(thaiNumericDate))"#
     alternatives.append(#"(?:\#(thaiWeekdayBeforeDate))?\#(thaiDateLead)?\#(dates)"#)
     alternatives.append(
-      #"(?:\#(wd)|\#(thaiNotAfterTitle)(?:\#(noSunday)))\s*ที่\s*\d{1,2}(?![\p{N}:./-])(?!\s*(?:\#(thaiMonthNames)|โมง|ทุ่ม|นาฬิกา|น\.|\#(thaiCountedUnits)))"#)
+      #"(?:\#(wd)|\#(thaiNotAfterTitle)(?:\#(noSunday)))\s*ที่\s*\d{1,2}(?![\p{N}:./-])(?!\s*(?:\#(thaiMonthNames)|โมง|ทุ่ม|นาฬิกา|น\.|\#(thaiCountedUnits)))"#
+    )
     alternatives.append(thaiDayOfMonth)
     if !afterLead {
       alternatives.append(#"(?:\#(thaiWeekdayBeforeDate)|\#(thaiDateLead))\#(thaiLooseDate)"#)

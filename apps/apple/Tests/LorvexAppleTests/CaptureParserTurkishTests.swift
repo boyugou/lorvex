@@ -307,7 +307,8 @@ struct CaptureParserTurkishTests {
         // A day the month lacks and a year that is past.
         "Depozito 31 Şubat", "Depozito 15 Ekim 2025",
         // Chapters, versions, rooms, scores, percentages, prices, fractions, quarters, and phone numbers.
-        "Bölüm 1.5 yaz", "Sürüm 2.3.4 yayınla", "Sayfa 15-10 oku", "Oda 15.10", "Skor 3-1", "%15 indirim", "Fiyat 15,50 TL",
+        "Bölüm 1.5 yaz", "Sürüm 2.3.4 yayınla", "Sayfa 15-10 oku", "Oda 15.10", "Skor 3-1", "%15 indirim",
+        "Fiyat 15,50 TL",
         "iOS 17.4", "Q3 2026", "Annemi ara 0532 123 45 67", "Kitap 1/2 kilo", "Proje 1.5 sürüm", "Madde 2.3 oku",
         "Bölüm 3-1 yaz", "Karşılaştırma 3-5", "3/4 bardak süt",
       ], languages: ["tr"])
@@ -611,7 +612,8 @@ struct CaptureParserTurkishTests {
     let eleven = parse("Toplantı gece 11'de")
     #expect(eleven.plannedDayOffset == nil)
     #expect(eleven.startMinutes == 23 * 60)
-    expectLinesUnread(["Toplantı saat 24", "Toplantı saat 24:00", "Toplantı saat 25:00", "Toplantı saat 9:60"], languages: ["tr"])
+    expectLinesUnread(
+      ["Toplantı saat 24", "Toplantı saat 24:00", "Toplantı saat 25:00", "Toplantı saat 9:60"], languages: ["tr"])
   }
 
   @Test("Spoken times: buçuk, çeyrek geçe, çeyrek var, and kala name the hour with minutes added or taken off")
@@ -716,11 +718,13 @@ struct CaptureParserTurkishTests {
     #expect(walk.title == "yürüyüş")
   }
 
-  @Test("An amount of time that names a moment, a bound, the past, or a rate, a size, and a single minute are no length")
+  @Test(
+    "An amount of time that names a moment, a bound, the past, or a rate, a size, and a single minute are no length")
   func notLengths() {
     expectLinesUnread(
       [
-        "Rapor 30 dakika sonra", "Rapor 2 saat içinde", "Rapor en fazla 2 saat", "Rapor en az 2 saat", "Rapor her 2 saat",
+        "Rapor 30 dakika sonra", "Rapor 2 saat içinde", "Rapor en fazla 2 saat", "Rapor en az 2 saat",
+        "Rapor her 2 saat",
         "Rapor 2-3 saat", "Rapor 3 saat önce", "Rapor 2 saat daha", "Rapor 25 saat", "Rapor son 30 dakika",
         "Rapor bir dakika", "Rapor 2 saat başı", "Rapor 3 saat sonraya", "Rapor 2 saatten fazla",
       ], languages: ["tr"])
@@ -733,7 +737,8 @@ struct CaptureParserTurkishTests {
     let rules: [(text: String, rule: TaskRecurrenceRule)] = [
       ("Spor her gün", daily), ("Spor hergün", daily), ("Spor her hafta", weekly), ("Spor her ay", monthly),
       ("Spor her yıl", yearly), ("Spor her sene", yearly), ("Spor haftada bir", weekly), ("Spor ayda bir", monthly),
-      ("Spor yılda bir", yearly), ("Spor günde bir", daily), ("Spor iki günde bir", TaskRecurrenceRule(freq: .daily, interval: 2)),
+      ("Spor yılda bir", yearly), ("Spor günde bir", daily),
+      ("Spor iki günde bir", TaskRecurrenceRule(freq: .daily, interval: 2)),
       ("Spor 3 günde bir", TaskRecurrenceRule(freq: .daily, interval: 3)),
       ("Spor üç günde bir", TaskRecurrenceRule(freq: .daily, interval: 3)),
       ("Spor iki haftada bir", TaskRecurrenceRule(freq: .weekly, interval: 2)),
@@ -779,7 +784,8 @@ struct CaptureParserTurkishTests {
   @Test("Weekday repeats: her pazartesi, pazartesi günleri, pazartesileri, and the working days and the weekend")
   func weekdayRepeats() {
     let rules: [(text: String, rule: TaskRecurrenceRule)] = [
-      ("Spor her pazartesi", monday), ("Spor her Pazartesi", monday), ("Spor her salı", TaskRecurrenceRule(freq: .weekly, byDay: ["TU"])),
+      ("Spor her pazartesi", monday), ("Spor her Pazartesi", monday),
+      ("Spor her salı", TaskRecurrenceRule(freq: .weekly, byDay: ["TU"])),
       ("Spor her cuma", TaskRecurrenceRule(freq: .weekly, byDay: ["FR"])),
       ("Spor her pazar", TaskRecurrenceRule(freq: .weekly, byDay: ["SU"])),
       ("Spor her hafta cuma", TaskRecurrenceRule(freq: .weekly, byDay: ["FR"])),
@@ -828,7 +834,8 @@ struct CaptureParserTurkishTests {
   func monthDayRepeats() {
     for (text, day) in [
       ("Kira her ayın 1'i", 1), ("Kira her ayın 15'inde", 15), ("Kira her ayın 5'inde", 5), ("Kira her ay 15'inde", 15),
-      ("Kira her ayın 15'i", 15), ("Kira her ayın 15’inde", 15), ("Kira her ayın 30'unda", 30), ("Kira her ayın 22'sinde", 22),
+      ("Kira her ayın 15'i", 15), ("Kira her ayın 15’inde", 15), ("Kira her ayın 30'unda", 30),
+      ("Kira her ayın 22'sinde", 22),
     ] {
       let parsed = parse(text)
       #expect(parsed.recurrence == TaskRecurrenceRule(freq: .monthly, byMonthDay: [day]), "\(text)")
@@ -849,7 +856,8 @@ struct CaptureParserTurkishTests {
         "Hafta sonu planları", "Her şey tamam", "Her gün için", "Her ayın sonu",
       ], languages: ["tr"])
     for (text, title, rule) in [
-      ("Haftalık: rapor yaz", "rapor yaz", weekly), ("Günlük: su iç", "su iç", daily), ("Rapor haftalık", "Rapor", weekly),
+      ("Haftalık: rapor yaz", "rapor yaz", weekly), ("Günlük: su iç", "su iç", daily),
+      ("Rapor haftalık", "Rapor", weekly),
       ("Rapor haftalık.", "Rapor.", weekly), ("Rapor yaz haftalık olarak", "Rapor yaz", weekly),
       ("Raporu aylık olarak gönder", "Raporu gönder", monthly),
     ] {
@@ -927,7 +935,8 @@ struct CaptureParserTurkishTests {
     expectLinesUnread(
       [
         "Pazar yerine git", "Pazar alışverişi", "Doktor çar", "Per 5 adet al", "Yıllık izin planla", "15 ara vermek",
-        "Hafta sonu planları", "Hafta içi", "Her şey tamam", "Günlük rapor", "Acil servis randevusu", "Dünya turu planla",
+        "Hafta sonu planları", "Hafta içi", "Her şey tamam", "Günlük rapor", "Acil servis randevusu",
+        "Dünya turu planla",
         "ISLAK havlu", "Islak havlu", "Işık faturası", "Ara Mehmet'i", "Annemi ara", "Sal bakalım", "Yarınki toplantı",
         "Ekim ayı raporu", "Mayıs planı", "Saat tamiri", "Saatçi", "Saati kur", "Kitap oku", "Anneme çiçek al",
         "Kız kardeşim", "Gün sonu raporu", "Hafta sonu", "Ay sonu raporu", "Yıl sonu planı", "Dakika başına ücret",
@@ -945,7 +954,9 @@ struct CaptureParserTurkishTests {
     expectLinesUnread(["Cuma-akşam yemeği hazırla", "Yarın-sabah koşusu"], languages: ["tr"])
   }
 
-  @Test("Turkish letters, plain letters, and either dotted or dotless i read alike, and the title keeps the letters it was typed with")
+  @Test(
+    "Turkish letters, plain letters, and either dotted or dotless i read alike, and the title keeps the letters it was typed with"
+  )
   func letterSpelling() {
     let days: [(text: String, title: String, check: (LorvexCaptureParse) -> Bool)] = [
       ("Diş doktoru yarın", "Diş doktoru", { $0.plannedDayOffset == 1 }),
@@ -1024,7 +1035,9 @@ struct CaptureParserTurkishTests {
       #expect(parse("Rapor \(word)").plannedDayOffset == 1, "\(word)")
     }
     // A capital dotted or dotless letter in a title word stays as it was typed.
-    for (text, title) in [("İş yarın", "İş"), ("İŞ YARIN", "İŞ"), ("Işık yarın", "Işık"), ("ışık yarın", "ışık"), ("İİİİ yarın", "İİİİ")] {
+    for (text, title) in [
+      ("İş yarın", "İş"), ("İŞ YARIN", "İŞ"), ("Işık yarın", "Işık"), ("ışık yarın", "ışık"), ("İİİİ yarın", "İİİİ"),
+    ] {
       let parsed = parse(text)
       #expect(parsed.plannedDayOffset == 1, "\(text)")
       #expect(scalars(parsed.title) == scalars(title), "\(text): title")
@@ -1064,7 +1077,9 @@ struct CaptureParserTurkishTests {
       let parsed = parse(decomposed)
       let expected = parse(composed)
       #expect(parsed == expected)
-      #expect(parsed.phrases.map { scalars($0.text) } == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
+      #expect(
+        parsed.phrases.map { scalars($0.text) }
+          == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
     }
     for line in ["Diş doktoru yarın akşam", "Rapor CUMARTESİ"] {
       let expected = parse(line)
@@ -1081,7 +1096,8 @@ struct CaptureParserTurkishTests {
       #expect(parse("Toplantı saat 5\(apostrophe)te").startMinutes == 17 * 60, "5\(apostrophe)te")
       #expect(parse("Toplantı 15:30\(apostrophe)da").startMinutes == 15 * 60 + 30, "15:30\(apostrophe)da")
       #expect(parse("Rapor 15 Ekim\(apostrophe)e kadar").dueDayOffset == 23, "Ekim\(apostrophe)e")
-      #expect(parse("Kira her ayın 15\(apostrophe)inde").recurrence == TaskRecurrenceRule(freq: .monthly, byMonthDay: [15]))
+      #expect(
+        parse("Kira her ayın 15\(apostrophe)inde").recurrence == TaskRecurrenceRule(freq: .monthly, byMonthDay: [15]))
     }
   }
 
@@ -1180,7 +1196,9 @@ struct CaptureParserTurkishTests {
       #expect(mixed.title == "Appeler maman", "\(languages)")
       #expect(parse("Appeler maman demain à 15h", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Dentiste après-demain", languages: languages).plannedDayOffset == 2, "\(languages)")
-      #expect(parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)")
+      #expect(
+        parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)"
+      )
       #expect(parse("Spor her pazartesi", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Réunion tous les lundis à 9h", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Rapport urgent", languages: languages).priority == .p1, "\(languages)")
@@ -1198,8 +1216,12 @@ struct CaptureParserTurkishTests {
     for languages in [["nl", "tr"], ["tr", "nl"], ["de", "tr"], ["tr", "de"], ["ro", "tr"], ["tr", "ro"]] {
       #expect(parse("Toplantı yarın saat 3'te", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Spor her pazartesi", languages: languages).recurrence == monday, "\(languages)")
-      #expect(parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil), "\(languages)")
-      #expect(parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil), "\(languages)")
+      #expect(
+        parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil),
+        "\(languages)")
+      #expect(
+        parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil),
+        "\(languages)")
     }
   }
 
@@ -1218,7 +1240,9 @@ struct CaptureParserTurkishTests {
         "Zahnarzt übermorgen", "Tandarts overmorgen", "Dentist poimâine", "Rapat besok",
       ], languages: ["tr"])
     // Turkish words are not read for a reader of another language.
-    for languages in [["fr"], ["es"], ["pl"], ["it"], ["pt"], ["he"], ["ru"], ["de"], ["nl"], ["ro"], ["id"], ["ms"], ["vi"]] {
+    for languages in [
+      ["fr"], ["es"], ["pl"], ["it"], ["pt"], ["he"], ["ru"], ["de"], ["nl"], ["ro"], ["id"], ["ms"], ["vi"],
+    ] {
       let parsed = parse("Diş doktoru yarın", languages: languages)
       #expect(parsed.plannedDayOffset == nil, "\(languages)")
       #expect(parsed.title == "Diş doktoru yarın", "\(languages): title")

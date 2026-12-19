@@ -2,33 +2,44 @@ import AppIntents
 
 struct SetLorvexTaskRecurrenceIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.recurrence.set.title", defaultValue: "Set Lorvex Task Recurrence", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.recurrence.set.description", defaultValue: "Set a Lorvex task recurrence rule.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.recurrence.set.title", defaultValue: "Set Lorvex Task Recurrence", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.recurrence.set.description", defaultValue: "Set a Lorvex task recurrence rule.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.task", defaultValue: "Task", table: "Localizable", bundle: SystemL10n.bundle))
   var task: LorvexTaskEntity
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.frequency", defaultValue: "Frequency", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.frequency", defaultValue: "Frequency", table: "Localizable", bundle: SystemL10n.bundle))
   var frequency: LorvexRecurrenceFrequencyOption
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.interval", defaultValue: "Interval", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.task.parameter.interval", defaultValue: "Interval", table: "Localizable", bundle: SystemL10n.bundle),
     inclusiveRange: (1, 10_000))
   var interval: Int?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.weekdays", defaultValue: "Weekdays", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.weekdays", defaultValue: "Weekdays", table: "Localizable", bundle: SystemL10n.bundle))
   var weekdays: [LorvexWeekdayOption]?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.until", defaultValue: "Until", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.task.parameter.until", defaultValue: "Until", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .date)
   var until: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.count", defaultValue: "Count", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.task.parameter.count", defaultValue: "Count", table: "Localizable", bundle: SystemL10n.bundle),
     inclusiveRange: (1, 1_000))
   var count: Int?
 

@@ -566,8 +566,10 @@ struct CaptureParserRomanianTests {
     for (text, title, due) in [
       ("Raport până vineri la ora 17", "Raport la ora 17", 3), ("Raport până vineri la 17:00", "Raport la 17:00", 3),
       ("Raport până vineri 17:00", "Raport 17:00", 3), ("Raport până luni la ora 9", "Raport la ora 9", 6),
-      ("Raport cel târziu mâine la 9:00", "Raport la 9:00", 1), ("Raport termen: vineri la 17:00", "Raport la 17:00", 3),
-      ("Raport pentru vineri la ora 17", "Raport la ora 17", 3), ("Raport pentru vineri la 17:00", "Raport la 17:00", 3),
+      ("Raport cel târziu mâine la 9:00", "Raport la 9:00", 1),
+      ("Raport termen: vineri la 17:00", "Raport la 17:00", 3),
+      ("Raport pentru vineri la ora 17", "Raport la ora 17", 3),
+      ("Raport pentru vineri la 17:00", "Raport la 17:00", 3),
     ] {
       let parsed = parse(text)
       #expect(parsed.dueDayOffset == due, "\(text): due day")
@@ -655,7 +657,8 @@ struct CaptureParserRomanianTests {
     let eleven = parse("Ședință la 11 noaptea")
     #expect(eleven.plannedDayOffset == nil)
     #expect(eleven.startMinutes == 23 * 60)
-    expectLinesUnread(["Ședință la ora 24", "Ședință la 24:00", "Ședință la 25:00", "Ședință la 9:60"], languages: ["ro"])
+    expectLinesUnread(
+      ["Ședință la ora 24", "Ședință la 24:00", "Ședință la 25:00", "Ședință la 9:60"], languages: ["ro"])
   }
 
   @Test("From 1 to 6 o'clock an hour with no part of the day is the afternoon, unless it has a leading zero")
@@ -882,8 +885,10 @@ struct CaptureParserRomanianTests {
     #expect(parse("Ziua Anei în fiecare an").recurrence == yearly)
     // A repeat with a time or a length.
     for (text, rule, minutes, length) in [
-      ("Alergare în fiecare dimineață la 7", daily, 7 * 60, nil), ("Alergare în fiecare dimineață la ora 7", daily, 7 * 60, nil),
-      ("Alergare în fiecare dimineață 7:30", daily, 7 * 60 + 30, nil), ("Alergare în fiecare seară la 8", daily, 20 * 60, nil),
+      ("Alergare în fiecare dimineață la 7", daily, 7 * 60, nil),
+      ("Alergare în fiecare dimineață la ora 7", daily, 7 * 60, nil),
+      ("Alergare în fiecare dimineață 7:30", daily, 7 * 60 + 30, nil),
+      ("Alergare în fiecare seară la 8", daily, 20 * 60, nil),
       ("Alergare în fiecare seară 8:30", daily, 20 * 60 + 30, nil),
       ("Alergare în fiecare noapte la 11", daily, 23 * 60, nil),
       ("Alergare în fiecare seară la 8 pentru 30 de minute", daily, 20 * 60, 30),
@@ -905,7 +910,8 @@ struct CaptureParserRomanianTests {
     #expect(coming.recurrenceStartOffset == 6)
     #expect(coming.title == "Alergare")
     for text in [
-      "Alergare lunea", "Alergare în fiecare zi de luni", "Alergare în fiecare luni dimineața", "Alergare în fiecare luni",
+      "Alergare lunea", "Alergare în fiecare zi de luni", "Alergare în fiecare luni dimineața",
+      "Alergare în fiecare luni",
     ] {
       let parsed = parse(text)
       #expect(parsed.recurrence == monday, "\(text)")
@@ -1027,7 +1033,8 @@ struct CaptureParserRomanianTests {
       ("Important, raport", "raport", .p1),
       ("Raport prioritate mare", "Raport", .p1), ("Raport prioritate înaltă", "Raport", .p1),
       ("Raport prioritate ridicată", "Raport", .p1), ("Raport prioritate 1", "Raport", .p1),
-      ("Raport prio 1", "Raport", .p1), ("Raport prio: mare", "Raport", .p1), ("Raport de mare prioritate", "Raport", .p1),
+      ("Raport prio 1", "Raport", .p1), ("Raport prio: mare", "Raport", .p1),
+      ("Raport de mare prioritate", "Raport", .p1),
       ("Raport cu prioritate mare", "Raport", .p1), ("Raport mare prioritate", "Raport", .p1),
       ("Raport prioritatea mare", "Raport", .p1), ("Prioritate mare: raport", "raport", .p1),
       ("Raport prioritate medie", "Raport", .p2), ("Raport prioritate 2", "Raport", .p2),
@@ -1146,7 +1153,9 @@ struct CaptureParserRomanianTests {
     }
   }
 
-  @Test("Comma-below letters, cedilla letters, and no diacritics read alike, and the title keeps the letters it was typed with")
+  @Test(
+    "Comma-below letters, cedilla letters, and no diacritics read alike, and the title keeps the letters it was typed with"
+  )
   func diacriticSpelling() {
     let days: [(text: String, title: String, check: (LorvexCaptureParse) -> Bool)] = [
       ("Ședință mâine", "Ședință", { $0.plannedDayOffset == 1 }),
@@ -1177,7 +1186,10 @@ struct CaptureParserRomanianTests {
       ("Alergare marțea", "Alergare", { $0.recurrence == TaskRecurrenceRule(freq: .weekly, byDay: ["TU"]) }),
       ("Alergare în zilele lucrătoare", "Alergare", { $0.recurrence == workdays }),
       ("Alergare în fiecare săptămână", "Alergare", { $0.recurrence == weekly }),
-      ("Alergare o dată la două săptămâni", "Alergare", { $0.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2) }),
+      (
+        "Alergare o dată la două săptămâni", "Alergare",
+        { $0.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2) }
+      ),
     ]
     for line in days + times + repeats {
       for spell in spellings {
@@ -1257,7 +1269,9 @@ struct CaptureParserRomanianTests {
       let parsed = parse(decomposed)
       let expected = parse(composed)
       #expect(parsed == expected)
-      #expect(parsed.phrases.map { scalars($0.text) } == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
+      #expect(
+        parsed.phrases.map { scalars($0.text) }
+          == expected.phrases.map { scalars($0.text.decomposedStringWithCanonicalMapping) })
     }
     // A mark on a letter that is part of no detail changes nothing either.
     let stray = "s\u{0326}ef a\u{0306}la"
@@ -1362,7 +1376,9 @@ struct CaptureParserRomanianTests {
       #expect(parse("Appeler maman demain à 15h", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Dentist poimâine", languages: languages).plannedDayOffset == 2, "\(languages)")
       #expect(parse("Dentiste après-demain", languages: languages).plannedDayOffset == 2, "\(languages)")
-      #expect(parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)")
+      #expect(
+        parse("Dentiste 3 mai", languages: languages).plannedDayOffset == captureDayOffset("2027-05-03"), "\(languages)"
+      )
       #expect(parse("Alergare în fiecare luni", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Réunion tous les lundis à 9h", languages: languages).recurrence == monday, "\(languages)")
       #expect(parse("Rapport urgent", languages: languages).priority == .p1, "\(languages)")
@@ -1380,8 +1396,12 @@ struct CaptureParserRomanianTests {
     for languages in [["nl", "ro"], ["ro", "nl"], ["de", "ro"], ["ro", "de"]] {
       #expect(parse("Dentist mâine la ora 15", languages: languages).startMinutes == 15 * 60, "\(languages)")
       #expect(parse("Alergare în fiecare luni", languages: languages).recurrence == monday, "\(languages)")
-      #expect(parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil), "\(languages)")
-      #expect(parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil), "\(languages)")
+      #expect(
+        parse("Tandarts overmorgen", languages: languages).plannedDayOffset == (languages.contains("nl") ? 2 : nil),
+        "\(languages)")
+      #expect(
+        parse("Zahnarzt übermorgen", languages: languages).plannedDayOffset == (languages.contains("de") ? 2 : nil),
+        "\(languages)")
     }
   }
 

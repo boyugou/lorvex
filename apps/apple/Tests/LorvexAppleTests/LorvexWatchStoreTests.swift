@@ -208,13 +208,14 @@ struct LorvexWatchStoreTests {
     }
     #expect(fallback.reason == .invalidJSON)
     #expect(
-      error.localizedDescription == String(
-        format: String(
-          localized: "watch.error.snapshot_unavailable",
-          defaultValue: "Watch data unavailable: %@",
-          table: "Localizable",
-          bundle: WatchL10n.bundle),
-        "Snapshot data damaged")
+      error.localizedDescription
+        == String(
+          format: String(
+            localized: "watch.error.snapshot_unavailable",
+            defaultValue: "Watch data unavailable: %@",
+            table: "Localizable",
+            bundle: WatchL10n.bundle),
+          "Snapshot data damaged")
     )
     #expect(!error.localizedDescription.contains(fallback.detail))
   }
@@ -228,7 +229,8 @@ struct LorvexWatchStoreTests {
       at: snapshotURL.deletingLastPathComponent(),
       withIntermediateDirectories: true
     )
-    let unsupportedSnapshot = Data("""
+    let unsupportedSnapshot = Data(
+      """
       {
         "version": 999,
         "generated_at": "2026-05-24T12:00:00Z",

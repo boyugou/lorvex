@@ -26,8 +26,10 @@ private func seedLinkableTaskAndEvent(
   _ = try await rcall(registry, "create_task", ["title": .string("Prep"), "original_id": .string(taskID)])
   _ = try await rcall(
     registry, "create_calendar_event",
-    ["title": .string("Review"), "start_date": .string("2026-06-20"),
-     "all_day": .bool(true), "original_id": .string(eventID)])
+    [
+      "title": .string("Review"), "start_date": .string("2026-06-20"),
+      "all_day": .bool(true), "original_id": .string(eventID),
+    ])
 }
 
 /// The number of canonical-link `ai_changelog` rows and the edge's current
@@ -83,8 +85,10 @@ struct MCPRecreateToolsTests {
     _ = try await rcall(registry, "create_task", ["title": .string("Blocker"), "original_id": .string(blockerID)])
     let dependent = try await rcall(
       registry, "create_task",
-      ["title": .string("Blocked"), "original_id": .string(dependentID),
-       "depends_on": .array([.string(blockerID)])])
+      [
+        "title": .string("Blocked"), "original_id": .string(dependentID),
+        "depends_on": .array([.string(blockerID)]),
+      ])
     #expect(dependent.isError != true)
     #expect(dependent.structuredContent?.objectValue?["id"]?.stringValue == dependentID)
     let deps = dependent.structuredContent?.objectValue?["depends_on"]?.arrayValue?
@@ -104,14 +108,18 @@ struct MCPRecreateToolsTests {
 
     let habit = try await rcall(
       registry, "create_habit",
-      ["name": .string("Read"), "original_id": .string(habitID),
-       "frequency_type": .string("daily")])
+      [
+        "name": .string("Read"), "original_id": .string(habitID),
+        "frequency_type": .string("daily"),
+      ])
     #expect(habit.structuredContent?.objectValue?["id"]?.stringValue == habitID)
 
     let event = try await rcall(
       registry, "create_calendar_event",
-      ["title": .string("Standup"), "start_date": .string("2026-06-15"),
-       "all_day": .bool(true), "original_id": .string(eventID)])
+      [
+        "title": .string("Standup"), "start_date": .string("2026-06-15"),
+        "all_day": .bool(true), "original_id": .string(eventID),
+      ])
     #expect(event.structuredContent?.objectValue?["id"]?.stringValue == eventID)
   }
 
@@ -121,8 +129,10 @@ struct MCPRecreateToolsTests {
     let habitID = rid()
     _ = try await rcall(
       registry, "create_habit",
-      ["name": .string("Water"), "original_id": .string(habitID),
-       "frequency_type": .string("daily")])
+      [
+        "name": .string("Water"), "original_id": .string(habitID),
+        "frequency_type": .string("daily"),
+      ])
     // A completion keyed by the preserved id lands on the restored habit.
     let completed = try await rcall(
       registry, "complete_habit",
@@ -140,8 +150,10 @@ struct MCPRecreateToolsTests {
     _ = try await rcall(registry, "create_task", ["title": .string("Prep"), "original_id": .string(taskID)])
     _ = try await rcall(
       registry, "create_calendar_event",
-      ["title": .string("Review"), "start_date": .string("2026-06-20"),
-       "all_day": .bool(true), "original_id": .string(eventID)])
+      [
+        "title": .string("Review"), "start_date": .string("2026-06-20"),
+        "all_day": .bool(true), "original_id": .string(eventID),
+      ])
 
     let result = try await rcall(
       registry, "link_task_to_event",
@@ -311,9 +323,11 @@ struct MCPRecreateToolsTests {
     let completed = "2024-03-02T09:30:00.000Z"
     let result = try await rcall(
       registry, "create_task",
-      ["title": .string("Done last year"), "original_id": .string(taskID),
-       "status": .string("completed"), "created_at": .string(created),
-       "completed_at": .string(completed)])
+      [
+        "title": .string("Done last year"), "original_id": .string(taskID),
+        "status": .string("completed"), "created_at": .string(created),
+        "completed_at": .string(completed),
+      ])
     #expect(result.isError != true)
     let object = result.structuredContent?.objectValue
     #expect(object?["id"]?.stringValue == taskID)
@@ -327,8 +341,10 @@ struct MCPRecreateToolsTests {
     let registry = try mcpInMemoryRegistry()
     let result = try await rcall(
       registry, "create_task",
-      ["title": .string("Abandoned"), "original_id": .string(rid()),
-       "status": .string("cancelled")])
+      [
+        "title": .string("Abandoned"), "original_id": .string(rid()),
+        "status": .string("cancelled"),
+      ])
     #expect(result.structuredContent?.objectValue?["status"]?.stringValue == "cancelled")
   }
 
@@ -413,8 +429,10 @@ struct MCPRecreateToolsTests {
     #expect(code(habit) == "validation")
     let event = try await rcall(
       registry, "create_calendar_event",
-      ["title": .string("E"), "start_date": .string("2026-06-15"), "all_day": .bool(true),
-       "original_id": .string(colon)])
+      [
+        "title": .string("E"), "start_date": .string("2026-06-15"), "all_day": .bool(true),
+        "original_id": .string(colon),
+      ])
     #expect(event.isError == true)
     #expect(code(event) == "validation")
     // A non-UUID with no colon is also refused — the id must be the canonical shape.
@@ -430,8 +448,10 @@ struct MCPRecreateToolsTests {
     let taskID = rid()
     let created = try await rcall(
       registry, "create_task",
-      ["title": .string("Tagged"), "original_id": .string(taskID),
-       "tags": .array([.string("work")])])
+      [
+        "title": .string("Tagged"), "original_id": .string(taskID),
+        "tags": .array([.string("work")]),
+      ])
     #expect(created.isError != true)
 
     // Ship service A's outbound to a fresh peer B and apply it. The task_tag edge
@@ -478,12 +498,16 @@ struct MCPRecreateToolsTests {
       registry, "create_list", ["name": .string("List"), "original_id": .string(listID)])
     _ = try await rcall(
       registry, "create_habit",
-      ["name": .string("Habit"), "frequency_type": .string("daily"),
-       "original_id": .string(habitID)])
+      [
+        "name": .string("Habit"), "frequency_type": .string("daily"),
+        "original_id": .string(habitID),
+      ])
     _ = try await rcall(
       registry, "create_calendar_event",
-      ["title": .string("Event"), "start_date": .string("2026-06-15"),
-       "all_day": .bool(true), "original_id": .string(eventID)])
+      [
+        "title": .string("Event"), "start_date": .string("2026-06-15"),
+        "all_day": .bool(true), "original_id": .string(eventID),
+      ])
 
     _ = try await service.archiveTask(id: taskID)
     try await service.deleteTask(id: taskID)
@@ -497,12 +521,16 @@ struct MCPRecreateToolsTests {
       registry, "create_list", ["name": .string("Stale"), "original_id": .string(listID)])
     let habit = try await rcall(
       registry, "create_habit",
-      ["name": .string("Stale"), "frequency_type": .string("daily"),
-       "original_id": .string(habitID)])
+      [
+        "name": .string("Stale"), "frequency_type": .string("daily"),
+        "original_id": .string(habitID),
+      ])
     let event = try await rcall(
       registry, "create_calendar_event",
-      ["title": .string("Stale"), "start_date": .string("2026-06-15"),
-       "all_day": .bool(true), "original_id": .string(eventID)])
+      [
+        "title": .string("Stale"), "start_date": .string("2026-06-15"),
+        "all_day": .bool(true), "original_id": .string(eventID),
+      ])
 
     expectMCPStructuredError(task, code: "conflict", tool: "create_task")
     expectMCPStructuredError(list, code: "conflict", tool: "create_list")
@@ -515,8 +543,10 @@ struct MCPRecreateToolsTests {
     let registry = try mcpInMemoryRegistry()
     let task = try await rcall(
       registry, "create_task",
-      ["title": .string("Under way"), "status": .string("in_progress"),
-       "original_id": .string(rid())])
+      [
+        "title": .string("Under way"), "status": .string("in_progress"),
+        "original_id": .string(rid()),
+      ])
     #expect(task.isError != true)
     #expect(task.structuredContent?.objectValue?["status"]?.stringValue == "in_progress")
   }

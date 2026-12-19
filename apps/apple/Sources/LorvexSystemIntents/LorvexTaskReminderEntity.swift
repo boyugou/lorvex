@@ -10,7 +10,9 @@ import LorvexCore
 /// again by reading that one task.
 struct LorvexTaskReminderEntity: AppEntity, Identifiable {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.entity.task_reminder.type", defaultValue: "Lorvex Task Reminder", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.entity.task_reminder.type", defaultValue: "Lorvex Task Reminder", table: "Localizable",
+      bundle: SystemL10n.bundle))
   static let defaultQuery = LorvexTaskReminderEntityQuery()
 
   var id: String

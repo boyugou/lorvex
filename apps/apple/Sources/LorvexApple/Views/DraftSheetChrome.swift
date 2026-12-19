@@ -121,10 +121,15 @@ struct DraftSheetFooter: View {
   var body: some View {
     HStack {
       Spacer()
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), action: cancel)
-        .accessibilityLabel(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle))
-        .accessibilityIdentifier("\(idPrefix).cancel")
-        .keyboardShortcut(.cancelAction)
+      Button(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        action: cancel
+      )
+      .accessibilityLabel(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
+      .accessibilityIdentifier("\(idPrefix).cancel")
+      .keyboardShortcut(.cancelAction)
       Button(confirmTitle, action: confirm)
         .accessibilityLabel(confirmAccessibilityLabel)
         .accessibilityIdentifier("\(idPrefix).confirm")

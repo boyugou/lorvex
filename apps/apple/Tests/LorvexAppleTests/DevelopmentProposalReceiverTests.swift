@@ -43,8 +43,10 @@
     @Test func onlyThePairedMobileStoreCanResumeAndRevocationSurvivesRestart() throws {
       let run = UUID()
       let other = UUID()
-      let directory = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask,
-        appropriateFor: nil, create: true).appendingPathComponent("ProposalQA")
+      let directory = try FileManager.default.url(
+        for: .cachesDirectory, in: .userDomainMask,
+        appropriateFor: nil, create: true
+      ).appendingPathComponent("ProposalQA")
       defer {
         for id in [run, other] {
           try? FileManager.default.removeItem(at: directory.appendingPathComponent(id.uuidString))

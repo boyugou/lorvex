@@ -184,7 +184,8 @@ public struct LorvexWatchComplicationView: View {
       // The fact first, the way the Calendar inline leads with its time, so a
       // long title truncates before the fact does.
       Label(
-        [lead.delegation.map(LorvexWatchCalmCopy.delegation) ?? lead.shortLine, lead.title].compactMap { $0 }.joined(separator: " · "),
+        [lead.delegation.map(LorvexWatchCalmCopy.delegation) ?? lead.shortLine, lead.title].compactMap { $0 }.joined(
+          separator: " · "),
         systemImage: lead.isOverdue ? "exclamationmark.circle" : "circle"
       )
       .privacySensitive()
@@ -244,7 +245,8 @@ public struct LorvexWatchComplicationView: View {
   }
 
   private static var allClear: String {
-    String(localized: "watch.today.all_clear", defaultValue: "All clear", table: "Localizable", bundle: WatchL10n.bundle)
+    String(
+      localized: "watch.today.all_clear", defaultValue: "All clear", table: "Localizable", bundle: WatchL10n.bundle)
   }
 
   private static func remainingLabel(_ count: Int) -> String {

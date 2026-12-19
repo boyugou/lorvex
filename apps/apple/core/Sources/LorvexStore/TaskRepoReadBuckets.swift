@@ -177,7 +177,8 @@ extension TaskRepo.Read {
     _ db: Database, listId: String? = nil, page: Pagination
   ) throws -> [TaskRow] {
     let listClause = listId == nil ? "" : " AND list_id = ?1"
-    let limOffset = listId == nil
+    let limOffset =
+      listId == nil
       ? " LIMIT ?1 OFFSET ?2"
       : " LIMIT ?2 OFFSET ?3"
     let sql = """

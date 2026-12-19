@@ -21,8 +21,11 @@ final class ReviewJournalSearchTests: XCTestCase {
     let field = app.descendants(matching: .any)["review.search.field"].firstMatch
     field.tap()
     field.typeText(phrase)
-    let match = app.buttons.matching(NSPredicate(format:
-      "identifier BEGINSWITH 'review.search.day.' AND label CONTAINS %@", phrase)).firstMatch
+    let match = app.buttons.matching(
+      NSPredicate(
+        format:
+          "identifier BEGINSWITH 'review.search.day.' AND label CONTAINS %@", phrase)
+    ).firstMatch
     XCTAssertTrue(match.waitForExistence(timeout: 8))
     match.tap()
     app.buttons["review.search.edit"].tap()
@@ -75,13 +78,17 @@ final class ReviewJournalSearchTests: XCTestCase {
     field.tap()
     let missingPhrase = String(UUID().uuidString.prefix(8))
     field.typeText(missingPhrase)
-    let emptyMessage = app.staticTexts.matching(NSPredicate(
-      format: "label CONTAINS %@", missingPhrase)).firstMatch
+    let emptyMessage = app.staticTexts.matching(
+      NSPredicate(
+        format: "label CONTAINS %@", missingPhrase)
+    ).firstMatch
     XCTAssertTrue(emptyMessage.waitForExistence(timeout: 8))
     app.buttons["review.search.clear"].tap()
     field.typeText(phrase)
-    let match = app.buttons.matching(NSPredicate(
-      format: "identifier BEGINSWITH 'review.search.day.' AND label CONTAINS %@", phrase)).firstMatch
+    let match = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'review.search.day.' AND label CONTAINS %@", phrase)
+    ).firstMatch
     XCTAssertTrue(match.waitForExistence(timeout: 8))
     match.tap()
     let edit = app.buttons["review.search.edit"]

@@ -40,8 +40,9 @@ final class NativeTaskGraphExportTests: XCTestCase {
   }
 
   private func makeService() throws -> SwiftLorvexCoreService {
-    SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL(), migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schemaSQL(), migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   private func seedCompleteGraph(_ service: SwiftLorvexCoreService) throws -> (
@@ -146,11 +147,11 @@ final class NativeTaskGraphExportTests: XCTestCase {
         arguments: [Self.checklistID, childID, Self.now, Self.v2, Self.now, Self.now])
       try db.execute(
         sql: """
-          INSERT INTO task_reminders (
-            id, task_id, reminder_at, version, created_at, original_local_time, original_tz
-          ) VALUES (?, ?, '2026-02-01T09:00:00.000Z', ?, ?, '09:00',
-                    'America/Los_Angeles')
-        """,
+            INSERT INTO task_reminders (
+              id, task_id, reminder_at, version, created_at, original_local_time, original_tz
+            ) VALUES (?, ?, '2026-02-01T09:00:00.000Z', ?, ?, '09:00',
+                      'America/Los_Angeles')
+          """,
         arguments: [Self.reminderID, childID, Self.v2, Self.now])
       for (entityType, entityID) in [
         (EntityName.task, Self.deletedTaskID),

@@ -20,9 +20,10 @@ extension SettingsView {
           importSummary = nil
           isChoosingImportFile = true
         } label: {
-          Text(LocalizedStringResource(
-            "settings.data_import.choose_file", defaultValue: "Choose File…",
-            table: "Localizable", bundle: LorvexL10n.bundle))
+          Text(
+            LocalizedStringResource(
+              "settings.data_import.choose_file", defaultValue: "Choose File…",
+              table: "Localizable", bundle: LorvexL10n.bundle))
         }
         .disabled(dataImportInteractionBlocked)
         .accessibilityLabel(Self.importTitle)
@@ -32,8 +33,12 @@ extension SettingsView {
       }
 
       if importInProgress {
-        ProgressView(String(localized: "settings.data_import.reading_file", defaultValue: "Reading file…", table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.tertiaryText)
+        ProgressView(
+          String(
+            localized: "settings.data_import.reading_file", defaultValue: "Reading file…", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.tertiaryText)
       }
 
       if let importErrorMessage {
@@ -46,12 +51,14 @@ extension SettingsView {
         ImportSummaryView(importSummary)
       }
     } footer: {
-      Text(LocalizedStringResource(
-        "settings.data_import.description",
-        defaultValue: "Load data from a JSON or ZIP file you made with Export above. You’ll see what the file contains first; importing never duplicates data you already have.",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ))
+      Text(
+        LocalizedStringResource(
+          "settings.data_import.description",
+          defaultValue:
+            "Load data from a JSON or ZIP file you made with Export above. You’ll see what the file contains first; importing never duplicates data you already have.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
     }
   }
 
@@ -185,7 +192,9 @@ private struct ImportPreviewSheet: View {
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       DraftSheetHeader(
-        title: String(localized: "settings.data_import.preview.title", defaultValue: "File Contents", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.data_import.preview.title", defaultValue: "File Contents", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         subtitle: String(
           localized: "settings.data_import.preview.notice",
           defaultValue: "These are the records this file contains. Nothing is written until you choose Import.",
@@ -196,7 +205,9 @@ private struct ImportPreviewSheet: View {
       )
 
       ImportPreviewCategoryPanel(
-        title: String(localized: "settings.data_import.preview.in_file", defaultValue: "Can be restored", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.data_import.preview.in_file", defaultValue: "Can be restored", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "checkmark.circle.fill",
         tint: LorvexDesign.Palette.success,
         entries: plan.entries.filter(\.isSupported),
@@ -245,19 +256,25 @@ private struct ImportPreviewSheet: View {
 
       HStack {
         Button(
-          String(localized: "settings.data_import.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "settings.data_import.cancel", defaultValue: "Cancel", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           role: .cancel,
           action: onCancel
         )
-          .keyboardShortcut(.cancelAction)
-          .disabled(isApplying)
-          .accessibilityIdentifier("dataImport.cancel")
+        .keyboardShortcut(.cancelAction)
+        .disabled(isApplying)
+        .accessibilityIdentifier("dataImport.cancel")
         Spacer()
-        Button(String(localized: "settings.data_import.confirm", defaultValue: "Import", table: "Localizable", bundle: LorvexL10n.bundle), action: onConfirm)
-          .keyboardShortcut(.defaultAction)
-          .buttonStyle(.borderedProminent)
-          .disabled(!plan.hasSupportedRecords || isApplying)
-          .accessibilityIdentifier("dataImport.confirm")
+        Button(
+          String(
+            localized: "settings.data_import.confirm", defaultValue: "Import", table: "Localizable",
+            bundle: LorvexL10n.bundle), action: onConfirm
+        )
+        .keyboardShortcut(.defaultAction)
+        .buttonStyle(.borderedProminent)
+        .disabled(!plan.hasSupportedRecords || isApplying)
+        .accessibilityIdentifier("dataImport.confirm")
       }
       .padding(.top, LorvexDesign.Spacing.xs)
     }

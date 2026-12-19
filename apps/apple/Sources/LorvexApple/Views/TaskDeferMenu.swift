@@ -19,21 +19,26 @@ struct TaskDeferMenu<MenuLabel: View>: View {
         deferBy(daysFromNow: 1)
       } label: {
         Label(
-          String(localized: "date_chip.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "date_chip.tomorrow", defaultValue: "Tomorrow", table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "sun.max")
       }
       Button {
         deferBy(daysFromNow: 3)
       } label: {
         Label(
-          String(localized: "task.defer.in_3_days", defaultValue: "In 3 days", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "task.defer.in_3_days", defaultValue: "In 3 days", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "calendar")
       }
       Button {
         deferBy(daysFromNow: 7)
       } label: {
         Label(
-          String(localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "date_chip.next_week", defaultValue: "Next Week", table: "Localizable", bundle: LorvexL10n.bundle
+          ),
           systemImage: "calendar.badge.clock")
       }
     } label: {

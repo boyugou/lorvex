@@ -64,8 +64,10 @@ struct MemoryEntryRow: View {
     .accessibilityIdentifier("memory.row.\(entry.key)")
     .accessibilityAction { edit() }
     .accessibilityAction(
-      named: Text(String(localized: "memory.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)),
-      edit)
+      named: Text(
+        String(localized: "memory.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)),
+      edit
+    )
     .contextMenu { contextMenu }
   }
 
@@ -97,7 +99,9 @@ struct MemoryEntryRow: View {
       }
       .buttonStyle(.borderless)
       .help(String(localized: "memory.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(localized: "memory.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(
+        String(localized: "memory.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .accessibilityIdentifier("memory.row.edit.\(entry.key)")
 
       Button(role: .destructive, action: delete) {
@@ -105,7 +109,9 @@ struct MemoryEntryRow: View {
       }
       .buttonStyle(.borderless)
       .help(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle))
-      .accessibilityLabel(String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(
+        String(localized: "common.delete", defaultValue: "Delete", table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .accessibilityIdentifier("memory.row.delete.\(entry.key)")
     }
   }
@@ -132,8 +138,9 @@ struct MemoryEntryRow: View {
   /// host writes `.000Z`-style values), so both forms parse; an unparseable
   /// string falls back to the raw text.
   private static func formattedDay(_ timestamp: String) -> String {
-    guard let date = LorvexDateFormatters.iso8601Fractional.date(from: timestamp)
-      ?? LorvexDateFormatters.iso8601.date(from: timestamp)
+    guard
+      let date = LorvexDateFormatters.iso8601Fractional.date(from: timestamp)
+        ?? LorvexDateFormatters.iso8601.date(from: timestamp)
     else {
       return timestamp
     }

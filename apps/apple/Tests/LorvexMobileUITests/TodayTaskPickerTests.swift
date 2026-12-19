@@ -16,7 +16,8 @@ final class TodayTaskPickerTests: XCTestCase {
     XCTAssertEqual(field.value as? String, String(title))
     app.buttons["mobileCapture.confirm"].tap()
     let captureSaved = NSPredicate(format: "exists == false OR value != %@", String(title))
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: captureSaved, object: field)], timeout: 10), .completed)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: captureSaved, object: field)], timeout: 10), .completed)
     let choose = app.buttons["today.chooseTask"]
     XCTAssertTrue(choose.waitForExistence(timeout: 10))
     // Start from a saved Inbox item, including on a first launch when the
@@ -26,9 +27,13 @@ final class TodayTaskPickerTests: XCTestCase {
     app.buttons["Tasks"].firstMatch.tap()
     let inbox = app.descendants(matching: .any).matching(identifier: "mobileTasks.list.inbox").firstMatch
     if inbox.waitForExistence(timeout: 3) { inbox.tap() }
-    let fromInbox = app.descendants(matching: .any).matching(NSPredicate(
-      format: "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@", title
-    )).firstMatch
+    let fromInbox = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+        title
+      )
+    ).firstMatch
     XCTAssertTrue(fromInbox.waitForExistence(timeout: 8), app.debugDescription)
     fromInbox.tap()
     app.buttons["task.detail.add"].tap()
@@ -42,7 +47,9 @@ final class TodayTaskPickerTests: XCTestCase {
     XCTAssertTrue(choose.waitForExistence(timeout: 10), app.debugDescription)
     attach(app, "A free day with an unplanned task")
     choose.tap()
-    let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.chooseTask.row.' AND label CONTAINS %@", title)).firstMatch
+    let row = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'today.chooseTask.row.' AND label CONTAINS %@", title)
+    ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertTrue(row.label.localizedCaseInsensitiveContains("tomorrow"), row.label)
     app.buttons["Cancel"].firstMatch.tap()
@@ -63,7 +70,8 @@ final class TodayTaskPickerTests: XCTestCase {
     app.terminate()
     app.launch()
     let planned = app.buttons.matching(
-      NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+      NSPredicate(format: "label BEGINSWITH %@", title)
+    ).firstMatch
     XCTAssertTrue(planned.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertFalse(choose.exists)
     attach(app, "The same task on Today after reopening")
@@ -153,8 +161,11 @@ final class TodayTaskPickerTests: XCTestCase {
     rows.element(boundBy: 1).tap()
     let add = app.buttons["today.chooseTask.add"]
     XCTAssertTrue(add.waitForExistence(timeout: 5))
-    XCTAssertTrue(app.staticTexts.matching(NSPredicate(
-      format: "label CONTAINS '2 selected' AND label CONTAINS '45'")).firstMatch.waitForExistence(timeout: 5))
+    XCTAssertTrue(
+      app.staticTexts.matching(
+        NSPredicate(
+          format: "label CONTAINS '2 selected' AND label CONTAINS '45'")
+      ).firstMatch.waitForExistence(timeout: 5))
     attach(app, "Two selected")
     add.tap()
     let undo = app.buttons["mobile.undo.button"]

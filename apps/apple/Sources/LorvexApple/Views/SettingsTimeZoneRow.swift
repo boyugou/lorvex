@@ -82,7 +82,10 @@ struct SettingsTimeZoneRow: View {
 
   /// The footnote for the group holding these rows.
   static var caption: String {
-    String(localized: "settings.time_zone.caption", defaultValue: "Lorvex counts days in this time zone on all your devices.", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "settings.time_zone.caption",
+      defaultValue: "Lorvex counts days in this time zone on all your devices.", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
 
   private var current: LorvexTimeZoneChoice? {
@@ -97,16 +100,23 @@ struct SettingsTimeZoneRow: View {
 
   fileprivate enum Copy {
     static var title: String {
-      String(localized: "settings.time_zone", defaultValue: "Time Zone", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.time_zone", defaultValue: "Time Zone", table: "Localizable", bundle: LorvexL10n.bundle)
     }
     static func useDevice(_ zone: String) -> String {
-      String(localized: "settings.time_zone.use_device", defaultValue: "Use This Device’s Time Zone (\(zone))", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.time_zone.use_device", defaultValue: "Use This Device’s Time Zone (\(zone))",
+        table: "Localizable", bundle: LorvexL10n.bundle)
     }
     static var search: String {
-      String(localized: "settings.time_zone.search", defaultValue: "City or time zone", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.time_zone.search", defaultValue: "City or time zone", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
     static var noMatch: String {
-      String(localized: "settings.time_zone.no_match", defaultValue: "No matching time zones", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.time_zone.no_match", defaultValue: "No matching time zones", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 }

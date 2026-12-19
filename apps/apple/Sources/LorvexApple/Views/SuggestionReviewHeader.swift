@@ -18,7 +18,9 @@ struct SuggestionReviewHeader: View {
       }
       VStack(alignment: .leading) {
         heading
-        HStack { Spacer(); actions }
+        HStack {
+          Spacer(); actions
+        }
       }
     }
     .frame(minHeight: 28)
@@ -37,22 +39,29 @@ struct SuggestionReviewHeader: View {
 
   @ViewBuilder private var actions: some View {
     if count > 0 {
-      Button(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-                    bundle: LorvexL10n.bundle), action: cancel)
-        .buttonStyle(WorkspaceToolbarButtonStyle())
-        .keyboardShortcut(.cancelAction)
-        .accessibilityIdentifier("today.suggestions.cancelDismissals")
+      Button(
+        String(
+          localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
+          bundle: LorvexL10n.bundle), action: cancel
+      )
+      .buttonStyle(WorkspaceToolbarButtonStyle())
+      .keyboardShortcut(.cancelAction)
+      .accessibilityIdentifier("today.suggestions.cancelDismissals")
       Button(action: commit) {
-        InspectorActionChip(systemImage: "minus.circle",
+        InspectorActionChip(
+          systemImage: "minus.circle",
           title: "\(TodayCalmCopy.dismissSuggestion) (\(count.formatted()))", isPrimary: true)
       }
       .buttonStyle(.plain)
       .accessibilityIdentifier("today.suggestions.confirmDismissals")
     } else {
-      Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable",
-                    bundle: LorvexL10n.bundle), action: close)
-        .buttonStyle(WorkspaceToolbarButtonStyle())
-        .keyboardShortcut(.cancelAction)
+      Button(
+        String(
+          localized: "common.done", defaultValue: "Done", table: "Localizable",
+          bundle: LorvexL10n.bundle), action: close
+      )
+      .buttonStyle(WorkspaceToolbarButtonStyle())
+      .keyboardShortcut(.cancelAction)
     }
   }
 }
@@ -72,9 +81,11 @@ struct MarkedSuggestionRow: View {
         .lineLimit(2)
       Spacer(minLength: 0)
       Button(action: undo) {
-        InspectorActionChip(systemImage: "arrow.uturn.backward",
-          title: String(localized: "habit_detail.history.undo", defaultValue: "Undo",
-                        table: "Localizable", bundle: LorvexL10n.bundle))
+        InspectorActionChip(
+          systemImage: "arrow.uturn.backward",
+          title: String(
+            localized: "habit_detail.history.undo", defaultValue: "Undo",
+            table: "Localizable", bundle: LorvexL10n.bundle))
       }
       .buttonStyle(.plain)
       .fixedSize()

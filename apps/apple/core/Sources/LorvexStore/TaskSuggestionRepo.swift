@@ -40,7 +40,8 @@ public enum TaskSuggestionRepo {
     var comparisonTiming: Timing? {
       if let timing { return timing }
       guard let payload, let object = try? JSONSerialization.jsonObject(with: payload) as? [String: Any],
-        let draft = object["draft"] as? [String: Any], draft["recurrence"] != nil else { return nil }
+        let draft = object["draft"] as? [String: Any], draft["recurrence"] != nil
+      else { return nil }
       return Timing(due: nil, planned: nil, time: nil, recurrence: "legacy-series")
     }
     // Only the local editor uses this identity. It cannot resolve a draft.
@@ -54,7 +55,8 @@ public enum TaskSuggestionRepo {
     public var deadline: Deadline? {
       guard let targetID, let payload,
         let edit = try? JSONDecoder().decode(Deadline.self, from: payload),
-        edit.taskID == targetID else { return nil }
+        edit.taskID == targetID
+      else { return nil }
       return edit
     }
   }
@@ -76,7 +78,8 @@ public enum TaskSuggestionRepo {
       guard task.lifecycle.archivedAt == nil, ["open", "in_progress"].contains(task.core.status),
         task.recurrence.recurrence == nil, task.recurrence.recurrenceGroupId == nil,
         task.recurrence.spawnedFrom == nil, task.recurrence.recurrenceInstanceKey == nil,
-        after != task.scheduling.dueDate else { return nil }
+        after != task.scheduling.dueDate
+      else { return nil }
       taskID = task.core.id
       before = task.scheduling.dueDate
       self.after = after
@@ -133,9 +136,11 @@ public enum TaskSuggestionRepo {
   }
 
   private static func loadLocal(_ db: Database) throws -> [Seen] {
-    guard let raw = try String.fetchOne(
-      db, sql: "SELECT value FROM device_state WHERE key = ?",
-      arguments: [PreferenceKeys.devTaskSuggestions]) else { return [] }
+    guard
+      let raw = try String.fetchOne(
+        db, sql: "SELECT value FROM device_state WHERE key = ?",
+        arguments: [PreferenceKeys.devTaskSuggestions])
+    else { return [] }
     var rows = try JSONDecoder().decode([Seen].self, from: Data(raw.utf8))
     for i in rows.indices where rows[i].pending?.offeredOn == nil {
       let offeredOn = rows[i].day
@@ -162,7 +167,9 @@ public enum TaskSuggestionRepo {
   private static func clean(_ text: String, field: String, limit: Int) throws -> String {
     let value = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     guard !value.isEmpty, value.utf8.count <= limit * 8, value.count <= limit,
-      !value.unicodeScalars.contains(where: { $0.properties.isBidiControl || CharacterSet.controlCharacters.contains($0) })
+      !value.unicodeScalars.contains(where: {
+        $0.properties.isBidiControl || CharacterSet.controlCharacters.contains($0)
+      })
     else { throw StoreError.validation("\(field) must contain 1–\(limit) characters of plain text.") }
     return value
   }
@@ -205,7 +212,8 @@ public enum TaskSuggestionRepo {
     let lower = title.lowercased()
     if !lower.contains("  "), !lower.contains("\t"),
       lower.first?.isWhitespace != true, lower.last?.isWhitespace != true,
-      !lower.unicodeScalars.contains(where: { !$0.isASCII && $0.properties.isWhitespace }) {
+      !lower.unicodeScalars.contains(where: { !$0.isASCII && $0.properties.isWhitespace })
+    {
       return lower
     }
     return lower.split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -223,13 +231,15 @@ public enum TaskSuggestionRepo {
     let slots = Array(repeating: "?", count: titles.count).joined(separator: ",")
     // NOCASE already handles the ASCII parts of mixed-script titles.
     // Only expand for non-ASCII casing or canonical composition (e.g. É).
-    let unicode = titles.contains { title in
-      title.unicodeScalars.contains { !$0.isASCII && $0.properties.isCased }
-        || !title.utf8.elementsEqual(title.decomposedStringWithCanonicalMapping.utf8)
-        || !title.utf8.elementsEqual(title.precomposedStringWithCanonicalMapping.utf8)
-    } ? " OR length(CAST(title AS BLOB)) <> length(title)" : ""
+    let unicode =
+      titles.contains { title in
+        title.unicodeScalars.contains { !$0.isASCII && $0.properties.isCased }
+          || !title.utf8.elementsEqual(title.decomposedStringWithCanonicalMapping.utf8)
+          || !title.utf8.elementsEqual(title.precomposedStringWithCanonicalMapping.utf8)
+      } ? " OR length(CAST(title AS BLOB)) <> length(title)" : ""
     let cursor = try Row.fetchCursor(
-      db, sql: """
+      db,
+      sql: """
         SELECT id, version, title, list_id, due_date, planned_date, recurrence, completed_at, updated_at,
                planned_start_minutes, planned_end_minutes
         FROM tasks WHERE archived_at IS NULL
@@ -256,7 +266,8 @@ public enum TaskSuggestionRepo {
         // does not settle a proposal for every Wednesday.
         let existingDay = match.due ?? match.planned
         if let day = draft.occurrence, let existingDay, day != existingDay { continue }
-        let covered = (draft.listID == nil || draft.listID == match.listID)
+        let covered =
+          (draft.listID == nil || draft.listID == match.listID)
           && (draft.occurrence == nil || draft.occurrence == existingDay)
           && (draft.timing?.covered(by: match) ?? (match.recurrence == nil))
         let updated: String = row["updated_at"]
@@ -283,16 +294,22 @@ public enum TaskSuggestionRepo {
   private static func classify(_ db: Database, rows: [Seen]) throws -> (Set<String>, [String: Match]) {
     let edits = rows.compactMap(\.pending).filter { $0.targetID != nil }
     let tasks = try TaskRepo.Read.getTasksByIds(db, ids: edits.compactMap(\.targetID))
-    var stale = Set(edits.compactMap { card -> String? in
-      guard let edit = card.deadline, let row = tasks[edit.taskID],
-        row.core.title == card.title, row.core.listId == card.listID,
-        Deadline(task: row, after: edit.after) == edit else { return card.id }
-      return nil
-    })
+    var stale = Set(
+      edits.compactMap { card -> String? in
+        guard let edit = card.deadline, let row = tasks[edit.taskID],
+          row.core.title == card.title, row.core.listId == card.listID,
+          Deadline(task: row, after: edit.after) == edit
+        else { return card.id }
+        return nil
+      })
     let candidates = rows.compactMap { row -> (String, Candidate, String)? in
       guard let card = row.offered, card.targetID == nil else { return nil }
-      return (card.id, Candidate(title: card.title, listID: card.listID, occurrence: card.occurrence,
-        timing: card.comparisonTiming), row.dayStartUTC)
+      return (
+        card.id,
+        Candidate(
+          title: card.title, listID: card.listID, occurrence: card.occurrence,
+          timing: card.comparisonTiming), row.dayStartUTC
+      )
     }
     let matches = try comparisons(db, candidates: candidates)
     stale.formUnion(matches.compactMap { $0.value.covered ? $0.key : nil })
@@ -324,7 +341,8 @@ public enum TaskSuggestionRepo {
       throw StoreError.validation("Keep the proposed task under 32 KiB.")
     }
     let block = timing?.time.map { "\(timing?.planned ?? "")/\($0.lowerBound)-\($0.upperBound)" }
-    let identity = deadline.map { "deadline\u{0}" + $0.taskID + "\u{0}" + ($0.after?.asString ?? "none") }
+    let identity =
+      deadline.map { "deadline\u{0}" + $0.taskID + "\u{0}" + ($0.after?.asString ?? "none") }
       ?? [title.lowercased().precomposedStringWithCanonicalMapping, listID, occurrence, timing?.recurrence, block]
       .compactMap { $0 }.joined(separator: "\u{0}")
     let titleHash = Sha256Checksum.hexDigest(Data(identity.utf8))
@@ -364,10 +382,12 @@ public enum TaskSuggestionRepo {
     else { return .skipped }
     let card = Card(
       id: EntityID.newEntityIDString(), title: title, reason: reason, offeredOn: day,
-      payload: payload, listID: listID, occurrence: occurrence, timing: timing, revisedOn: nil, targetID: deadline?.taskID)
-    rows.append(Seen(
-      day: day, dayStartUTC: dayStartUTC, titleHash: titleHash, referenceHash: referenceHash,
-      pending: card, revisionHash: nextHash))
+      payload: payload, listID: listID, occurrence: occurrence, timing: timing, revisedOn: nil,
+      targetID: deadline?.taskID)
+    rows.append(
+      Seen(
+        day: day, dayStartUTC: dayStartUTC, titleHash: titleHash, referenceHash: referenceHash,
+        pending: card, revisionHash: nextHash))
     let (taken, _) = try classify(db, rows: rows)
     for i in rows.indices where rows[i].offered.map({ taken.contains($0.id) }) == true {
       rows[i].offered = nil
@@ -395,8 +415,9 @@ public enum TaskSuggestionRepo {
   ) throws -> String? {
     let reference = try clean(reference, field: "reference", limit: 128)
     var rows = try retained(load(db), cutoff: cutoff).rows
-    guard let index = revisionIndex(
-      rows, referenceHash: Sha256Checksum.hexDigest(Data(reference.utf8)), token: token)
+    guard
+      let index = revisionIndex(
+        rows, referenceHash: Sha256Checksum.hexDigest(Data(reference.utf8)), token: token)
     else { return nil }
     let id = rows[index].offered?.id
     rows[index].offered = nil
@@ -430,8 +451,7 @@ public enum TaskSuggestionRepo {
 
   public static func prune(_ db: Database, cutoff: String, now: Date = Date()) throws {
     let old: [Seen]
-    do { old = try load(db) }
-    catch is DecodingError { return }
+    do { old = try load(db) } catch is DecodingError { return }
     let result = retained(old, cutoff: cutoff, now: now)
     if result.changed { try save(db, result.rows) }
   }
@@ -442,8 +462,7 @@ public enum TaskSuggestionRepo {
 
   public static func review(_ db: Database, cutoff: String) throws -> [(card: Card, match: Match?)] {
     let rows: [Seen]
-    do { rows = try loadLocal(db).filter { $0.day >= cutoff } }
-    catch is DecodingError { return [] }
+    do { rows = try loadLocal(db).filter { $0.day >= cutoff } } catch is DecodingError { return [] }
     let (taken, matches) = try classify(db, rows: rows)
     return rows.compactMap(\.pending).filter { !taken.contains($0.id) }.map { ($0, matches[$0.id]) }
   }
@@ -456,7 +475,8 @@ public enum TaskSuggestionRepo {
   ) throws -> Card? {
     var rows = try retained(load(db), cutoff: cutoff).rows
     guard let index = rows.firstIndex(where: { $0.pending?.id == id }),
-      let card = rows[index].pending else { return nil }
+      let card = rows[index].pending
+    else { return nil }
     let original = rows[index]
     rows[index].pending = nil
     rows[index].day = day

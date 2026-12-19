@@ -10,12 +10,14 @@ struct WorkspaceModeToolbar: ToolbarContent {
 
   var body: some ToolbarContent {
     if store.selection == .calendar,
-      let layout = context.layout(for: .calendar), let mode = layout.calendarMode {
+      let layout = context.layout(for: .calendar), let mode = layout.calendarMode
+    {
       ToolbarItem(id: "calendar.viewmode", placement: .principal) {
         WorkspaceCenteredToolbarContent(layout: layout) { CalendarModePicker(mode: mode) }
       }
     } else if store.selection == .reviews, !store.hasActiveSearch,
-      let layout = context.layout(for: .reviews), let mode = layout.reviewMode {
+      let layout = context.layout(for: .reviews), let mode = layout.reviewMode
+    {
       ToolbarItem(id: "reviews.mode", placement: .principal) {
         WorkspaceCenteredToolbarContent(layout: layout) { ReviewModePicker(mode: mode) }
       }

@@ -203,9 +203,10 @@ final class SyncControlSchemaIntegrityTests: XCTestCase {
         "sync_outbox.future_record_version",
         "sync_pending_inbox.envelope_version",
       ]
-      let observed = Set(rows.map { row in
-        "\(row["table_name"] as String).\(row["column_name"] as String)"
-      })
+      let observed = Set(
+        rows.map { row in
+          "\(row["table_name"] as String).\(row["column_name"] as String)"
+        })
       XCTAssertEqual(observed, expected.union(exemptDiagnostics))
 
       for row in rows {
@@ -240,7 +241,8 @@ final class SyncControlSchemaIntegrityTests: XCTestCase {
 
       let aboveOperational = try Hlc(
         physicalMs: Hlc.maxOperationalWirePhysicalMs + 1, counter: 0,
-        deviceSuffix: "ffffffffffffffff").description
+        deviceSuffix: "ffffffffffffffff"
+      ).description
       XCTAssertThrowsError(
         try db.execute(
           sql: "UPDATE lists SET version = ? WHERE id = 'inbox'",

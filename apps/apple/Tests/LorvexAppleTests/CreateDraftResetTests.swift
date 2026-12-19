@@ -66,10 +66,12 @@ func mobileStoreBeginCreateHabitDraftResetsToDefaults() async throws {
 @Test
 func mobileStoreBeginCreateCalendarDraftClearsEditedTitle() async throws {
   let calendar = CalendarEventTiming.deviceCalendar
-  let now = try #require(calendar.date(
-    from: DateComponents(year: 2026, month: 5, day: 23, hour: 10, minute: 20)))
-  let nextHour = try #require(calendar.date(
-    from: DateComponents(year: 2026, month: 5, day: 23, hour: 11, minute: 0)))
+  let now = try #require(
+    calendar.date(
+      from: DateComponents(year: 2026, month: 5, day: 23, hour: 10, minute: 20)))
+  let nextHour = try #require(
+    calendar.date(
+      from: DateComponents(year: 2026, month: 5, day: 23, hour: 11, minute: 0)))
   let store = MobileStore(core: try await makeSeededInMemoryCore(), todayString: { "2026-05-23" }, now: { now })
   store.calendarDraft.title = "Edited event"
   store.calendarDraft.location = "Office"
@@ -103,13 +105,13 @@ func createCalendarDraftsTakeTheirEndFromCalendarEventTiming() throws {
   for (file, creation) in creations {
     let source = try String(contentsOf: root.appending(path: file), encoding: .utf8)
     #expect(
-      source.contains(creation),
+      source.containsSwiftFragment(creation),
       "\(file) should build its new-event draft through CalendarEventTiming")
     #expect(
-      !source.contains("date(byAdding: .hour"),
+      !source.containsSwiftFragment("date(byAdding: .hour"),
       "\(file) should leave draft end times to CalendarEventTiming")
     #expect(
-      !source.contains("date(byAdding: .minute"),
+      !source.containsSwiftFragment("date(byAdding: .minute"),
       "\(file) should leave draft end times to CalendarEventTiming")
   }
 }

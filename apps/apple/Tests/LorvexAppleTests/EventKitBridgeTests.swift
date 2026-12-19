@@ -126,7 +126,7 @@ func ingestFullDetailsSerializesAttendeesAndOrganizer() {
   #expect(
     rows.first?.attendeesJson
       == #"[{"email":"alice@example.com","name":"Alice","status":"accepted"},"#
-        + #"{"email":"bob@example.com","status":"needs-action"}]"#)
+      + #"{"email":"bob@example.com","status":"needs-action"}]"#)
 }
 
 @Test

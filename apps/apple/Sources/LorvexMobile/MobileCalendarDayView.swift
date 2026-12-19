@@ -143,8 +143,7 @@ public struct MobileCalendarDayView: View {
               && (!showsWeekAgenda || calendar.isDate(modeSwitchDay, inSameDayAs: today)),
             goToToday: { jump(to: today) },
             toggleLayout: {
-              if typeSize.isAccessibilitySize { accessibilityAgenda.toggle() }
-              else { standardAgenda.toggle() }
+              if typeSize.isAccessibilitySize { accessibilityAgenda.toggle() } else { standardAgenda.toggle() }
             })
           if showsWeekAgenda {
             weekAgenda
@@ -184,7 +183,9 @@ public struct MobileCalendarDayView: View {
           isShowingCreateEvent = true
         })
     }
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: { width in
       calendarWidth = width
     }
     .task(id: visibleDate) {
@@ -450,7 +451,11 @@ public struct MobileCalendarDayView: View {
     // pager expand into the bottom safe area can pull its weekday labels
     // behind that header when the current page is laid out.
     .ignoresSafeArea(.container, edges: weekMode ? [] : .bottom)
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pagerWidth = $0 }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: {
+      pagerWidth = $0
+    }
   }
 
   // MARK: Actions

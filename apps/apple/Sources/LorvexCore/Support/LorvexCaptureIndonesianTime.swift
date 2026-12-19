@@ -208,9 +208,13 @@ extension LorvexCaptureVocabulary {
     let partText: String?
     let hasLead: Bool
     if let hour = match.group(2) {
-      (hourText, separator, minuteText, partText, hasLead) = (hour, match.group(3), match.group(4), match.group(5), true)
+      (hourText, separator, minuteText, partText, hasLead) = (
+        hour, match.group(3), match.group(4), match.group(5), true
+      )
     } else if let hour = match.group(6) {
-      (hourText, separator, minuteText, partText, hasLead) = (hour, match.group(7), match.group(8), match.group(9), false)
+      (hourText, separator, minuteText, partText, hasLead) = (
+        hour, match.group(7), match.group(8), match.group(9), false
+      )
     } else if let hour = match.group(10) {
       (hourText, separator, minuteText, partText, hasLead) = (hour, match.group(11), match.group(12), nil, false)
     } else {

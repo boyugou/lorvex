@@ -54,9 +54,11 @@ extension MobileStore {
     guard !trimmedKey.isEmpty, !trimmedContent.isEmpty, !isSavingMemory else { return false }
     isSavingMemory = true
     defer { isSavingMemory = false }
-    guard let result = await performCanonicalMutation({
-      try await core.saveMemory(original: original, newKey: trimmedKey, content: trimmedContent)
-    }) else { return false }
+    guard
+      let result = await performCanonicalMutation({
+        try await core.saveMemory(original: original, newKey: trimmedKey, content: trimmedContent)
+      })
+    else { return false }
     let saved: MemoryEntry
     switch result {
     case .conflict(let conflict):
@@ -66,7 +68,9 @@ extension MobileStore {
     case .saved(let entry):
       saved = entry
     }
-    await reconcileAfterCommittedMutation(source: original == nil ? "ios.memory.save.reconcile" : "ios.memory.edit.reconcile") {
+    await reconcileAfterCommittedMutation(
+      source: original == nil ? "ios.memory.save.reconcile" : "ios.memory.edit.reconcile"
+    ) {
       memory = try await core.loadMemory()
     }
     adoptSavedMemoryEntry(saved, replacing: original?.key)

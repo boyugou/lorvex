@@ -45,7 +45,9 @@ struct HabitGoalEditor: View {
       HStack(spacing: LorvexDesign.Spacing.l) {
         stepButton(
           systemImage: "minus",
-          label: String(localized: "habit_detail.goal.decrease", defaultValue: "Lower Goal", table: "Localizable", bundle: LorvexL10n.bundle),
+          label: String(
+            localized: "habit_detail.goal.decrease", defaultValue: "Lower Goal", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           isDisabled: (target ?? 0) <= 1
         ) {
           if let target { set(HabitGoalChoices.decrement(target)) }
@@ -53,7 +55,9 @@ struct HabitGoalEditor: View {
         ring
         stepButton(
           systemImage: "plus",
-          label: String(localized: "habit_detail.goal.increase", defaultValue: "Raise Goal", table: "Localizable", bundle: LorvexL10n.bundle),
+          label: String(
+            localized: "habit_detail.goal.increase", defaultValue: "Raise Goal", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           isDisabled: (target ?? 0) >= HabitGoalChoices.maximum
         ) {
           set(target.map(HabitGoalChoices.increment) ?? HabitGoalChoices.firstGoal(for: unit))
@@ -69,7 +73,9 @@ struct HabitGoalEditor: View {
       .accessibilityIdentifier("habit.detail.goal.presets")
       if target != nil {
         Button(
-          String(localized: "habit_detail.goal.none", defaultValue: "No Goal", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "habit_detail.goal.none", defaultValue: "No Goal", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           role: .destructive
         ) {
           didSave = true
@@ -111,9 +117,12 @@ struct HabitGoalEditor: View {
             .foregroundStyle(.secondary)
         }
       } else {
-        Text(LocalizedStringResource("habit_detail.goal.unset", defaultValue: "No goal", table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
+        Text(
+          LocalizedStringResource(
+            "habit_detail.goal.unset", defaultValue: "No goal", table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(.secondary)
       }
     }
     .frame(width: 96, height: 96)
@@ -121,7 +130,12 @@ struct HabitGoalEditor: View {
     .help(readingLabel)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(HabitDetailFieldCopy.goal)
-    .accessibilityValue(target.map(phrase) ?? String(localized: "habit_detail.goal.unset", defaultValue: "No goal", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityValue(
+      target.map(phrase)
+        ?? String(
+          localized: "habit_detail.goal.unset", defaultValue: "No goal", table: "Localizable", bundle: LorvexL10n.bundle
+        )
+    )
     .accessibilityHint(readingLabel)
   }
 
@@ -143,11 +157,20 @@ struct HabitGoalEditor: View {
   private var hint: String {
     switch unit {
     case .days:
-      String(localized: "habit_detail.goal.hint.days", defaultValue: "A streak to celebrate, in days. The habit keeps going after it.", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habit_detail.goal.hint.days",
+        defaultValue: "A streak to celebrate, in days. The habit keeps going after it.", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .weeks:
-      String(localized: "habit_detail.goal.hint.weeks", defaultValue: "A streak to celebrate, in weeks. The habit keeps going after it.", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habit_detail.goal.hint.weeks",
+        defaultValue: "A streak to celebrate, in weeks. The habit keeps going after it.", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .completions:
-      String(localized: "habit_detail.goal.hint.completions", defaultValue: "A number of completions to celebrate. The habit keeps going after it.", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habit_detail.goal.hint.completions",
+        defaultValue: "A number of completions to celebrate. The habit keeps going after it.", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
@@ -158,11 +181,17 @@ struct HabitGoalEditor: View {
   private func unitLabel(for value: Int) -> String {
     switch unit {
     case .days:
-      String(localized: "habit_detail.goal.unit.days", defaultValue: "\(value) days", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habit_detail.goal.unit.days", defaultValue: "\(value) days", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .weeks:
-      String(localized: "habit_detail.goal.unit.weeks", defaultValue: "\(value) weeks", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habit_detail.goal.unit.weeks", defaultValue: "\(value) weeks", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .completions:
-      String(localized: "habit_detail.goal.unit.completions", defaultValue: "\(value) completions", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "habit_detail.goal.unit.completions", defaultValue: "\(value) completions", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 

@@ -18,15 +18,30 @@ struct LorvexColorField: View {
 
   static func swatchName(_ hex: String?) -> String {
     switch hex?.uppercased() {
-    case nil: String(localized: "appearance.color.default", defaultValue: "Default color", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#3B82F6": String(localized: "appearance.color.blue", defaultValue: "Blue", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#14B8A6": String(localized: "appearance.color.teal", defaultValue: "Teal", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#22C55E": String(localized: "appearance.color.green", defaultValue: "Green", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#F59E0B": String(localized: "appearance.color.orange", defaultValue: "Orange", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#EF4444": String(localized: "appearance.color.red", defaultValue: "Red", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#EC4899": String(localized: "appearance.color.pink", defaultValue: "Pink", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#8B5CF6": String(localized: "appearance.color.purple", defaultValue: "Purple", table: "Localizable", bundle: LorvexL10n.bundle)
-    case "#6366F1": String(localized: "appearance.color.indigo", defaultValue: "Indigo", table: "Localizable", bundle: LorvexL10n.bundle)
+    case nil:
+      String(
+        localized: "appearance.color.default", defaultValue: "Default color", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    case "#3B82F6":
+      String(localized: "appearance.color.blue", defaultValue: "Blue", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#14B8A6":
+      String(localized: "appearance.color.teal", defaultValue: "Teal", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#22C55E":
+      String(
+        localized: "appearance.color.green", defaultValue: "Green", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#F59E0B":
+      String(
+        localized: "appearance.color.orange", defaultValue: "Orange", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#EF4444":
+      String(localized: "appearance.color.red", defaultValue: "Red", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#EC4899":
+      String(localized: "appearance.color.pink", defaultValue: "Pink", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#8B5CF6":
+      String(
+        localized: "appearance.color.purple", defaultValue: "Purple", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "#6366F1":
+      String(
+        localized: "appearance.color.indigo", defaultValue: "Indigo", table: "Localizable", bundle: LorvexL10n.bundle)
     default: hex ?? ""
     }
   }
@@ -43,7 +58,8 @@ struct LorvexColorField: View {
 
   var body: some View {
     DraftSheetField(
-      title: String(localized: "appearance.field.color", defaultValue: "Color", table: "Localizable", bundle: LorvexL10n.bundle),
+      title: String(
+        localized: "appearance.field.color", defaultValue: "Color", table: "Localizable", bundle: LorvexL10n.bundle),
       systemImage: "paintpalette"
     ) {
       HStack(spacing: 8) {
@@ -57,8 +73,16 @@ struct LorvexColorField: View {
           EmptyView()
         }
         .labelsHidden()
-        .help(String(localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable", bundle: LorvexL10n.bundle))
-        .accessibilityLabel(String(localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable", bundle: LorvexL10n.bundle))
+        .help(
+          String(
+            localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .accessibilityLabel(
+          String(
+            localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
         .accessibilityIdentifier("\(idPrefix).color.custom")
         Spacer(minLength: 0)
       }

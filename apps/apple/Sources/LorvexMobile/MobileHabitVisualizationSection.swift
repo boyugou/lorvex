@@ -10,9 +10,13 @@ struct MobileHabitVisualizationSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-      Label(String(localized: "habits.detail.visualization.title", defaultValue: "Progress", table: "Localizable", bundle: MobileL10n.bundle), systemImage: "chart.xyaxis.line")
-        .font(LorvexDesign.Typography.sectionHeader)
-        .accessibilityAddTraits(.isHeader)
+      Label(
+        String(
+          localized: "habits.detail.visualization.title", defaultValue: "Progress", table: "Localizable",
+          bundle: MobileL10n.bundle), systemImage: "chart.xyaxis.line"
+      )
+      .font(LorvexDesign.Typography.sectionHeader)
+      .accessibilityAddTraits(.isHeader)
 
       if let detail {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
@@ -37,10 +41,11 @@ struct MobileHabitVisualizationSection: View {
         }
       } else {
         MobileSkeletonRows(count: 3, showsTrailingDetail: true)
-        .padding(LorvexDesign.Spacing.l)
-        .background(
-          LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
-        .accessibilityIdentifier("mobileHabits.detail.visualization.loading")
+          .padding(LorvexDesign.Spacing.l)
+          .background(
+            LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
+          )
+          .accessibilityIdentifier("mobileHabits.detail.visualization.loading")
       }
     }
     // Preserve the individual progress, milestone and history readings.
@@ -183,8 +188,7 @@ private struct MobileHabitMomentumPanel: View {
   private func stat(
     _ layout: StatLayout, title: LocalizedStringResource, value: String, tint: Color,
     units: String? = nil
-  ) -> some View
-  {
+  ) -> some View {
     let label = Text(title)
       .font(LorvexDesign.Typography.tertiaryText)
       .foregroundStyle(Color.primary.opacity(0.68))
@@ -256,7 +260,8 @@ private struct MobileHabitMomentumPanel: View {
   private var periodCaption: String {
     if isSetAside { return MobileHabitSkipCopy.skippedToday }
     if progress.isComplete {
-      return String(localized: "habits.detail.period_done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
+      return String(
+        localized: "habits.detail.period_done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
     }
     let remaining = max(progress.required - progress.completed, 1)
     return String(
@@ -265,7 +270,8 @@ private struct MobileHabitMomentumPanel: View {
   }
 
   private var rateAccessibilityValue: String {
-    let title = String(localized: "habits.detail.rate_30d", defaultValue: "Last 30 Days",
+    let title = String(
+      localized: "habits.detail.rate_30d", defaultValue: "Last 30 Days",
       table: "Localizable", bundle: MobileL10n.bundle)
     return [title, stats.rateText, stats.rateUnits].compactMap { $0 }.joined(separator: ", ")
   }
@@ -279,7 +285,8 @@ private struct MobileHabitMomentumPanel: View {
     }
     return String(
       localized: "habits.detail.momentum.a11y",
-      defaultValue: "Period progress \(progress.completed) of \(progress.required), current streak \(stats.currentStreak), best streak \(stats.bestStreak)",
+      defaultValue:
+        "Period progress \(progress.completed) of \(progress.required), current streak \(stats.currentStreak), best streak \(stats.bestStreak)",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 }
@@ -358,15 +365,20 @@ private struct MobileHabitRhythmPanel: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Text(String(localized: "habits.detail.rhythm", defaultValue: "Rhythm", table: "Localizable", bundle: MobileL10n.bundle))
-        .font(LorvexDesign.Typography.primaryEmphasis)
+      Text(
+        String(
+          localized: "habits.detail.rhythm", defaultValue: "Rhythm", table: "Localizable", bundle: MobileL10n.bundle)
+      )
+      .font(LorvexDesign.Typography.primaryEmphasis)
       let labels = dayLabels
       HStack(alignment: .top, spacing: LorvexDesign.Spacing.xs) {
         ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
           VStack(spacing: LorvexDesign.Spacing.xs) {
             Capsule()
               // A skipped day's track is not filled: its dashed outline stands in.
-              .fill(cell.filled ? AnyShapeStyle(tint) : AnyShapeStyle(Color.secondary.opacity(cell.isSkipped ? 0 : 0.18)))
+              .fill(
+                cell.filled ? AnyShapeStyle(tint) : AnyShapeStyle(Color.secondary.opacity(cell.isSkipped ? 0 : 0.18))
+              )
               .frame(height: 14)
               .overlay {
                 if cell.isSkipped {
@@ -389,7 +401,9 @@ private struct MobileHabitRhythmPanel: View {
       }
     }
     .padding(LorvexDesign.Spacing.l)
-    .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
+    .background(
+      LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
+    )
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(rhythmAccessibilityLabel)
     .accessibilityIdentifier("mobileHabits.detail.rhythm")
@@ -407,77 +421,6 @@ private struct MobileHabitRhythmPanel: View {
       localized: "habits.detail.rhythm.a11y",
       defaultValue: "Rhythm strip: \(filled) of \(cells.count) periods completed",
       table: "Localizable", bundle: MobileL10n.bundle)
-  }
-}
-
-/// Lays out a habit heatmap's `weeks` week columns, oldest to newest, then
-/// any month labels, one per week in the same order. It shows as many of the
-/// newest weeks as the proposed width fits at the fixed cell size, between a
-/// season and a year: a phone shows about five months, an iPad pane or a
-/// readable-width screen the whole year. The columns that do not fit are
-/// placed far outside the bounds, so what shows always ends on the current
-/// week. The count is decided here, per layout pass, rather than measured
-/// into view state: a navigation transition proposes alternating widths to
-/// the incoming screen, and state derived from them flips every frame. The
-/// month labels sit at the top of the columns where
-/// ``HabitHeatmapModel/monthLabelPositions(starts:widths:leadingEdge:trailingEdge:gap:)``
-/// puts them at their own widths; a label it leaves out goes outside the
-/// bounds with the hidden weeks.
-struct MobileHabitHeatmapLayout: Layout {
-  static let minimumWeeks = 16
-  static let maximumWeeks = 52
-  static let cellSize: CGFloat = 10
-  static let cellSpacing: CGFloat = 3
-  /// The least room between two month labels.
-  static let labelGap: CGFloat = 4
-
-  /// How many of the subviews are week columns.
-  let weeks: Int
-
-  /// The columns shown of `count` in `width`: the newest that fit at the cell
-  /// size and spacing, at least `minimumWeeks` (overflowing a narrower width),
-  /// and all of them for an unbounded width.
-  static func shownColumns(of count: Int, fitting width: CGFloat?) -> Int {
-    guard let width, width.isFinite else { return count }
-    let fitted = Int(max(0, width + cellSpacing) / (cellSize + cellSpacing))
-    return min(count, max(minimumWeeks, fitted))
-  }
-
-  static func width(ofColumns count: Int) -> CGFloat {
-    guard count > 0 else { return 0 }
-    return CGFloat(count) * (cellSize + cellSpacing) - cellSpacing
-  }
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let shown = Self.shownColumns(of: min(weeks, subviews.count), fitting: proposal.width)
-    let height = subviews.first?.sizeThatFits(.unspecified).height ?? 0
-    return CGSize(width: Self.width(ofColumns: shown), height: height)
-  }
-
-  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-    let count = min(weeks, subviews.count)
-    let shown = Self.shownColumns(of: count, fitting: bounds.width)
-    let hidden = count - shown
-    let starts: [CGFloat?] = (0..<count).map { index in
-      index < hidden ? nil : bounds.minX + CGFloat(index - hidden) * (Self.cellSize + Self.cellSpacing)
-    }
-    let outside = bounds.minX - 100_000
-    for (index, subview) in subviews.prefix(count).enumerated() {
-      subview.place(
-        at: CGPoint(x: starts[index] ?? outside, y: bounds.minY), anchor: .topLeading,
-        proposal: .unspecified)
-    }
-    let labels = Array(subviews.dropFirst(count))
-    guard !labels.isEmpty else { return }
-    let positions = HabitHeatmapModel.monthLabelPositions(
-      starts: starts, widths: labels.map { $0.sizeThatFits(.unspecified).width },
-      leadingEdge: bounds.minX, trailingEdge: bounds.minX + Self.width(ofColumns: shown),
-      gap: Self.labelGap)
-    for (index, label) in labels.enumerated() {
-      let x = positions.indices.contains(index) ? positions[index] : nil
-      label.place(
-        at: CGPoint(x: x ?? outside, y: bounds.minY), anchor: .topLeading, proposal: .unspecified)
-    }
   }
 }
 
@@ -526,9 +469,13 @@ private struct MobileHabitHeatmapPanel: View {
         }
       }
       if detail.completions.completions.isEmpty {
-        Text(String(localized: "habits.detail.heatmap.empty", defaultValue: "No completion history yet", table: "Localizable", bundle: MobileL10n.bundle))
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(Color.primary.opacity(0.72))
+        Text(
+          String(
+            localized: "habits.detail.heatmap.empty", defaultValue: "No completion history yet", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(Color.primary.opacity(0.72))
       }
       MobileHabitHeatmapGrid(grid: cachedGrid, calendar: calendar, tint: tint)
         // The cells keep one size at every text size, so the month and
@@ -541,7 +488,9 @@ private struct MobileHabitHeatmapPanel: View {
     // above it, and the grid keeps to its leading side.
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(LorvexDesign.Spacing.l)
-    .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
+    .background(
+      LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
+    )
     // The grid places the weeks that do not fit 100,000pt outside its
     // bounds, and one VoiceOver element made of the panel's content would
     // take that whole span as its frame. The content is hidden from
@@ -565,8 +514,12 @@ private struct MobileHabitHeatmapPanel: View {
   }
 
   private var title: some View {
-    Text(String(localized: "habits.detail.heatmap", defaultValue: "Completion Heatmap", table: "Localizable", bundle: MobileL10n.bundle))
-      .font(LorvexDesign.Typography.primaryEmphasis)
+    Text(
+      String(
+        localized: "habits.detail.heatmap", defaultValue: "Completion Heatmap", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    )
+    .font(LorvexDesign.Typography.primaryEmphasis)
   }
 
   /// The cell states the grid draws, in the grid's own cells and capped at the
@@ -574,15 +527,24 @@ private struct MobileHabitHeatmapPanel: View {
   /// holds a skipped day, the skipped cell, which is off that scale.
   private var legend: some View {
     HStack(spacing: LorvexDesign.Spacing.xs) {
-      Text(String(localized: "habits.detail.heatmap.legend.less", defaultValue: "Less", table: "Localizable", bundle: MobileL10n.bundle))
+      Text(
+        String(
+          localized: "habits.detail.heatmap.legend.less", defaultValue: "Less", table: "Localizable",
+          bundle: MobileL10n.bundle))
       MobileHabitHeatmapCell(intensity: .none, tint: tint)
       MobileHabitHeatmapCell(intensity: .partial, tint: tint)
       MobileHabitHeatmapCell(intensity: .met, tint: tint)
-      Text(String(localized: "habits.detail.heatmap.legend.more", defaultValue: "More", table: "Localizable", bundle: MobileL10n.bundle))
+      Text(
+        String(
+          localized: "habits.detail.heatmap.legend.more", defaultValue: "More", table: "Localizable",
+          bundle: MobileL10n.bundle))
       if hasSkippedDays {
         MobileHabitHeatmapCell(intensity: .skipped, tint: tint)
           .padding(.leading, LorvexDesign.Spacing.s)
-        Text(String(localized: "habits.detail.heatmap.legend.skipped", defaultValue: "Skipped", table: "Localizable", bundle: MobileL10n.bundle))
+        Text(
+          String(
+            localized: "habits.detail.heatmap.legend.skipped", defaultValue: "Skipped", table: "Localizable",
+            bundle: MobileL10n.bundle))
       }
     }
     .font(LorvexDesign.Typography.tertiaryText)
@@ -672,7 +634,8 @@ private struct MobileHabitHeatmapGrid: View {
   private var weekdayColumn: some View {
     VStack(alignment: .leading, spacing: cellSpacing) {
       monthRow(width: weekdayLabelWidth)
-      ForEach(Array(HabitHeatmapModel.weekdayInitials(calendar: calendar).enumerated()), id: \.offset) { index, symbol in
+      ForEach(Array(HabitHeatmapModel.weekdayInitials(calendar: calendar).enumerated()), id: \.offset) {
+        index, symbol in
         Text(index.isMultiple(of: 2) ? symbol : " ")
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(Color.primary.opacity(0.72))

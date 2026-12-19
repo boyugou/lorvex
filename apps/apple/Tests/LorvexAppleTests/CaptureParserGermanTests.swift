@@ -206,8 +206,10 @@ struct CaptureParserGermanTests {
   func abbreviationBeforeTimeLead() {
     for (line, day, minutes, title) in [
       ("Brunch am So um 11 Uhr", 5, 11 * 60, "Brunch"), ("Brunch am So um 11", 5, 11 * 60, "Brunch"),
-      ("Brunch bei Oma am So gegen 11", 5, 11 * 60, "Brunch bei Oma"), ("Anna am So um 10 anrufen", 5, 10 * 60, "Anna anrufen"),
-      ("Anna am Sa um 10 anrufen", 4, 10 * 60, "Anna anrufen"), ("Anna am Mo gegen 10 anrufen", 6, 10 * 60, "Anna anrufen"),
+      ("Brunch bei Oma am So gegen 11", 5, 11 * 60, "Brunch bei Oma"),
+      ("Anna am So um 10 anrufen", 5, 10 * 60, "Anna anrufen"),
+      ("Anna am Sa um 10 anrufen", 4, 10 * 60, "Anna anrufen"),
+      ("Anna am Mo gegen 10 anrufen", 6, 10 * 60, "Anna anrufen"),
       ("Brunch bei Oma am So um 11h", 5, 11 * 60, "Brunch bei Oma"), ("Brunch von So um 11", 5, 11 * 60, "Brunch"),
     ] {
       let reading = parse(line)
@@ -1001,7 +1003,9 @@ struct CaptureParserGermanTests {
     ]
     for line in intervals {
       let parsed = parse(line.text)
-      #expect(parsed.recurrence == TaskRecurrenceRule(freq: .weekly, interval: line.interval, byDay: line.days), "\(line.text)")
+      #expect(
+        parsed.recurrence == TaskRecurrenceRule(freq: .weekly, interval: line.interval, byDay: line.days),
+        "\(line.text)")
       #expect(parsed.plannedDayOffset == nil, "\(line.text): planned day")
       #expect(parsed.title == "Sport", "\(line.text): title")
     }
@@ -1182,7 +1186,8 @@ struct CaptureParserGermanTests {
       ("Zahnarzt ubermorgen", { $0.plannedDayOffset == 2 }),
       ("Bericht bis spätestens Freitag", { $0.dueDayOffset == 3 }),
       ("Bericht bis spaetestens Freitag", { $0.dueDayOffset == 3 }),
-      ("Meeting um 8 Uhr früh", { $0.startMinutes == 8 * 60 }), ("Meeting um 8 Uhr frueh", { $0.startMinutes == 8 * 60 }),
+      ("Meeting um 8 Uhr früh", { $0.startMinutes == 8 * 60 }),
+      ("Meeting um 8 Uhr frueh", { $0.startMinutes == 8 * 60 }),
       ("Sport wöchentlich", { $0.recurrence == TaskRecurrenceRule(freq: .weekly) }),
       ("Sport woechentlich", { $0.recurrence == TaskRecurrenceRule(freq: .weekly) }),
       ("Sport zweiwoechentlich", { $0.recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2) }),
@@ -1196,7 +1201,8 @@ struct CaptureParserGermanTests {
       ("Zahnarzt nächste Woche Mittwoch", { $0.plannedDayOffset == 8 }),
       ("Zahnarzt naechste Woche Mittwoch", { $0.plannedDayOffset == 8 }),
       ("Zahnarzt naechsten Freitag", { $0.plannedDayOffset == 10 }),
-      ("Lesen für zwei Stunden", { $0.estimatedMinutes == 120 }), ("Lesen fuer zwei Stunden", { $0.estimatedMinutes == 120 }),
+      ("Lesen für zwei Stunden", { $0.estimatedMinutes == 120 }),
+      ("Lesen fuer zwei Stunden", { $0.estimatedMinutes == 120 }),
       ("Sport täglich", { $0.recurrence == TaskRecurrenceRule(freq: .daily) }),
       ("Sport taeglich", { $0.recurrence == TaskRecurrenceRule(freq: .daily) }),
       ("Sport alle zwoelf Tage", { $0.recurrence == TaskRecurrenceRule(freq: .daily, interval: 12) }),

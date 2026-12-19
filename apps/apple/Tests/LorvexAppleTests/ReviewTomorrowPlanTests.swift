@@ -20,7 +20,8 @@ func forecastAndMoveReviewSelection() async throws {
   let existing = try await core.createTask(.init(title: "Scheduled", plannedDate: to, plannedTime: 720..<750))
   let unknown = try await core.createTask(.init(title: "Estimate later", plannedDate: to))
   for (start, end) in [("08:30", "10:00"), ("09:30", "10:30")] {
-    _ = try await core.importCalendarEvent(id: UUID().uuidString.lowercased(), title: "Meeting",
+    _ = try await core.importCalendarEvent(
+      id: UUID().uuidString.lowercased(), title: "Meeting",
       startDate: tomorrow, startTime: start, endDate: tomorrow, endTime: end,
       allDay: false, location: nil, notes: nil, url: nil, color: nil, eventType: "event", personName: nil,
       attendees: nil, timezone: nil, recurrence: nil, seriesId: nil, recurrenceInstanceDate: nil)
@@ -114,7 +115,8 @@ func changedDeadlineDuringTomorrowPreview() async throws {
 }
 
 @MainActor
-@Test("A failed move keeps the picker open, and retry closes it at commit even if refreshing Today fails",
+@Test(
+  "A failed move keeps the picker open, and retry closes it at commit even if refreshing Today fails",
   arguments: [false, true])
 func retryTomorrowMove(onPhone: Bool) async throws {
   let core = try makeInMemoryCore()
@@ -135,10 +137,12 @@ func retryTomorrowMove(onPhone: Bool) async throws {
     let readsBeforeWrite = stub.loadTodayCallCount
     return submission.submit(rows) { selected, committed in
       if onPhone {
-        await phone.arrangeReviewTasks(selected, reviewedOn: day, destination: .day(destination),
+        await phone.arrangeReviewTasks(
+          selected, reviewedOn: day, destination: .day(destination),
           tomorrow: next, onCommitted: committed)
       } else {
-        await mac.arrangeReviewTasks(selected, reviewedOn: day, destination: .day(destination),
+        await mac.arrangeReviewTasks(
+          selected, reviewedOn: day, destination: .day(destination),
           undoManager: nil, onCommitted: committed)
       }
     } dismiss: {
@@ -173,7 +177,9 @@ func reviewHandoffReservation() async throws {
   let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
   let personal = try await core.createTask(.init(title: "Packing", plannedDate: today))
   let task = try await core.createTask(.init(title: "Compare routes", plannedDate: today, plannedTime: 600..<630))
-  let stale = try await core.loadDaySummary(date: day).unfinishedTasks.filter { [personal.id, task.id].contains($0.id) }
+  let stale = try await core.loadDaySummary(date: day).unfinishedTasks.filter {
+    [personal.id, task.id].contains($0.id)
+  }
   #expect(stale.count == 2)
   _ = try await core.delegateTask(id: task.id, request: nil)
   let live = try await core.loadDaySummary(date: day).unfinishedTasks

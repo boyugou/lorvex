@@ -29,8 +29,9 @@ final class CompositeEdgeTests: XCTestCase {
     guard case .success(let value) = noMatch else { return XCTFail("expected success") }
     XCTAssertNil(value)
     // Invalid id → failure.
-    guard case .failure = CompositeEdge.remapCompositeEdgeId(
-      "task:tag:extra", oldPart: "tag", newPart: "x")
+    guard
+      case .failure = CompositeEdge.remapCompositeEdgeId(
+        "task:tag:extra", oldPart: "tag", newPart: "x")
     else { return XCTFail("expected failure") }
   }
 }

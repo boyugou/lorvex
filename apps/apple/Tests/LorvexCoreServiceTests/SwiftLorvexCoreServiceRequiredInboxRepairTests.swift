@@ -70,7 +70,8 @@ final class SwiftLorvexCoreServiceRequiredInboxRepairTests: XCTestCase {
       let pending = try Int.fetchOne(
         db,
         sql:
-          "SELECT COUNT(*) FROM sync_pending_inbox WHERE envelope_entity_type = 'list' AND envelope_entity_id = 'inbox'")
+          "SELECT COUNT(*) FROM sync_pending_inbox WHERE envelope_entity_type = 'list' AND envelope_entity_id = 'inbox'"
+      )
       return (liveVersion, tombstones, pending)
     }
     XCTAssertEqual(state.0, repair.version.description)

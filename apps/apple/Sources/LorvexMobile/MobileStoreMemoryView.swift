@@ -27,9 +27,11 @@ public struct MobileStoreMemoryView: View {
       {
         MobileCatalogInvitation(
           minutes: store.nowMinutesInProductDay ?? 720,
-          title: String(localized: "memory.empty.no_entries", defaultValue: "No Memory Entries",
+          title: String(
+            localized: "memory.empty.no_entries", defaultValue: "No Memory Entries",
             table: "Localizable", bundle: MobileL10n.bundle),
-          question: String(localized: "memory.empty.description",
+          question: String(
+            localized: "memory.empty.description",
             defaultValue: "What should your assistant remember?", table: "Localizable", bundle: MobileL10n.bundle),
           buttonTitle: newMemoryTitle, identifier: "mobileMemory.first.create"
         ) { isComposingMemory = true }
@@ -187,25 +189,25 @@ public struct MobileStoreMemoryView: View {
       } else {
         ForEach(memoryEntries) { entry in
           catalogRow(for: entry)
-          .buttonStyle(.plain)
-          .lorvexRowHoverEffect()
-          .swipeActions(edge: .leading, allowsFullSwipe: false) {
-            memoryEditAction(entry)
-          }
-          .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            memoryDeleteSwipeAction(entry)
-          }
-          .contextMenu {
-            memoryEditAction(entry)
-            memoryDeleteAction(entry)
-          }
-          .mobileDeleteConfirmation(
-            of: entry, pending: $entryPendingDeletion,
-            title: MobileMemoryDeleteCopy.title(for: entry), message: MobileMemoryDeleteCopy.message
-          ) { entry in
-            deleteMemoryEntry(entry)
-          }
-          .tag(entry.id)
+            .buttonStyle(.plain)
+            .lorvexRowHoverEffect()
+            .swipeActions(edge: .leading, allowsFullSwipe: false) {
+              memoryEditAction(entry)
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+              memoryDeleteSwipeAction(entry)
+            }
+            .contextMenu {
+              memoryEditAction(entry)
+              memoryDeleteAction(entry)
+            }
+            .mobileDeleteConfirmation(
+              of: entry, pending: $entryPendingDeletion,
+              title: MobileMemoryDeleteCopy.title(for: entry), message: MobileMemoryDeleteCopy.message
+            ) { entry in
+              deleteMemoryEntry(entry)
+            }
+            .tag(entry.id)
         }
       }
     }
@@ -248,13 +250,15 @@ public struct MobileStoreMemoryView: View {
       Color.clear.accessibilityHidden(true)
     } else {
       MobileEmptyState(
-        icon: "brain", title: String(
+        icon: "brain",
+        title: String(
           localized: "memory.detail.empty.title", defaultValue: "Select a Memory",
           table: "Localizable", bundle: MobileL10n.bundle),
         message: String(
           localized: "memory.detail.empty.description",
           defaultValue: "Choose a memory to read it.", table: "Localizable",
-          bundle: MobileL10n.bundle))
+          bundle: MobileL10n.bundle)
+      )
       .detailPlaceholder()
     }
   }

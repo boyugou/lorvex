@@ -98,7 +98,8 @@ func macRolloverKeepsTheDraftEditableWhenSavingFails(todayOnly: Bool) async thro
   let db = try makeInMemoryCore()
   _ = try await db.setPreference(key: "timezone", value: earlierProductZone)
   let originalDay = try #require(try await db.loadToday().logicalDay)
-  _ = try await db.upsertDailyReviewPreservingLinks(date: originalDay, summary: "", mood: 2,
+  _ = try await db.upsertDailyReviewPreservingLinks(
+    date: originalDay, summary: "", mood: 2,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   let core = StubCoreService(preview: db)
   let suite = "AppStoreRolloverFailure.\(UUID().uuidString)"
@@ -127,7 +128,8 @@ func macRolloverKeepsTheDraftEditableWhenSavingFails(todayOnly: Bool) async thro
   core.loadTodayError = .unsupportedOperation("read unavailable")
   await store.refresh()
   core.loadTodayError = nil
-  _ = try await db.upsertDailyReviewPreservingLinks(date: first, summary: "", mood: 4,
+  _ = try await db.upsertDailyReviewPreservingLinks(
+    date: first, summary: "", mood: 4,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   await store.refresh()
   core.upsertDailyReviewError = nil
@@ -148,7 +150,8 @@ func macRolloverReadsTheNewEntryWhenATodayUpdateArrivesFirst() async throws {
   await store.flushDailyReviewDraftIfNeeded()
   _ = try await core.setPreference(key: "timezone", value: laterProductZone)
   let next = try #require(try await core.loadToday().logicalDay)
-  _ = try await core.upsertDailyReviewPreservingLinks(date: next, summary: "Meet the printer", mood: nil,
+  _ = try await core.upsertDailyReviewPreservingLinks(
+    date: next, summary: "Meet the printer", mood: nil,
     energyLevel: nil, wins: nil, blockers: nil, learnings: nil)
   await store.performSelectiveInboundReload([.today])
   #expect(store.selectedReviewDate == next)

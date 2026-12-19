@@ -172,7 +172,8 @@ final class ManagedStorageCutoverTests: XCTestCase {
     var bodyRan = false
     XCTAssertThrowsError(
       try ManagedStorageGeneration.withSharedCutoverLock(
-        forDatabase: targetDbPath, lockConfiguration: shortLock) { bodyRan = true }
+        forDatabase: targetDbPath, lockConfiguration: shortLock
+      ) { bodyRan = true }
     ) { error in
       guard case ManagedStorageGeneration.ResetError.lockUnavailable = error else {
         return XCTFail("expected lockUnavailable, got \(error)")
@@ -194,11 +195,13 @@ final class ManagedStorageCutoverTests: XCTestCase {
         if count == 2 { throw Interrupted() }
       })
     try ManagedStorageGeneration.withExclusiveCutoverLock(forDatabase: targetDbPath) { _ in
-      XCTAssertThrowsError(try ManagedStorageGeneration.withSharedCutoverLock(
-        forDatabase: targetDbPath, lockConfiguration: configuration
-      ) {
-        XCTFail("A cancelled waiter must never run its body")
-      }) { error in
+      XCTAssertThrowsError(
+        try ManagedStorageGeneration.withSharedCutoverLock(
+          forDatabase: targetDbPath, lockConfiguration: configuration
+        ) {
+          XCTFail("A cancelled waiter must never run its body")
+        }
+      ) { error in
         XCTAssertTrue(error is Interrupted, "\(error)")
       }
     }

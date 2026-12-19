@@ -68,4 +68,3 @@ enum InspectorPanelChrome {
   case group
   case header
 }
-

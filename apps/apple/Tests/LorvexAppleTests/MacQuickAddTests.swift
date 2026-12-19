@@ -135,7 +135,8 @@ struct MacQuickAddTests {
     await write.value
   }
 
-  private func measure(_ store: AppStore, title: String, edge: VerticalEdge) throws -> (height: CGFloat, inset: CGFloat) {
+  private func measure(_ store: AppStore, title: String, edge: VerticalEdge) throws -> (height: CGFloat, inset: CGFloat)
+  {
     let draft = InlineCaptureDraft()
     draft.title = title
     let row = QuickAddRow(

@@ -177,7 +177,8 @@ public struct LorvexTimelineRow<Marker: View>: View {
     Text(time)
       .font(LorvexDesign.Typography.secondaryText.monospacedDigit())
       .fontWeight(isSuggested ? .semibold : nil)
-      .foregroundStyle(isCurrent || isSuggested ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(secondaryInk))
+      .foregroundStyle(
+        isCurrent || isSuggested ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(secondaryInk))
   }
 
   private var markerView: some View {

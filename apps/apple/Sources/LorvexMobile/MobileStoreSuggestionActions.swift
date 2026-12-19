@@ -76,7 +76,8 @@ extension MobileStore {
       _ = await updateReview(sharedReview, background: background) { try await sharedReview.refresh() }
     }
 
-    func updateReview(_ session: SharedSuggestionReview, background: Bool = false,
+    func updateReview(
+      _ session: SharedSuggestionReview, background: Bool = false,
       wake: (@MainActor () -> Bool)? = nil,
       operation: () async throws -> SharedSuggestionReview.Update
     ) async -> MobileSuggestionOutcome {
@@ -97,10 +98,12 @@ extension MobileStore {
         sharedReviewItems = update.items
         if wake == nil { recoveredSuggestions = update.recovered }
         if suggestionAlertMode != .off {
-          await suggestionAlerts.reconcile(update.items, session: session,
-            mode: suggestionAlertMode) {
-              !self.isDataImportRunning && !DatabaseSuspension.isSuspended && (wake?() ?? background)
-            }
+          await suggestionAlerts.reconcile(
+            update.items, session: session,
+            mode: suggestionAlertMode
+          ) {
+            !self.isDataImportRunning && !DatabaseSuspension.isSuspended && (wake?() ?? background)
+          }
           guard self.sharedReview === session else { return .stale }
         }
         if update.addedTask {
@@ -167,7 +170,8 @@ extension MobileStore {
     static func seedSuggestions(in service: SwiftLorvexCoreService) async {
       let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
       _ = try? await service.proposeTaskForMcp(
-        draft: .init(title: "Prepare the weekly studio brief", estimatedMinutes: 25,
+        draft: .init(
+          title: "Prepare the weekly studio brief", estimatedMinutes: 25,
           dueDate: day, plannedDate: day, plannedTime: 840..<865, recurrence: .init(freq: .weekly, byDay: ["WE"])),
         checklist: ["Choose three highlights", "Include a link to the prototype"],
         reminders: ["2038-01-06T13:45:00-08:00"],
@@ -177,7 +181,8 @@ extension MobileStore {
         draft: .init(title: "Collect the print samples"),
         reason: "The printer confirmed the new proofs are ready for pickup.", reference: "sample-proofs")
       if let task = try? await service.createTask(title: "Reserve the gallery", notes: "") {
-        _ = try? await service.proposeDeadlineForMcp(taskID: task.id, expected: nil, proposed: "2038-01-08",
+        _ = try? await service.proposeDeadlineForMcp(
+          taskID: task.id, expected: nil, proposed: "2038-01-08",
           reason: "Reservations close on Friday.", reference: "sample-gallery")
       }
     }

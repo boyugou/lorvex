@@ -80,10 +80,11 @@ extension CoreBridgeClient {
       case .created(let task, let advice):
         created.append(task)
         if includeAdvice {
-          adviceRows.append(.object([
-            "task_id": .string(task.id),
-            "advice": .array(advice.map(Self.adviceValue(from:))),
-          ]))
+          adviceRows.append(
+            .object([
+              "task_id": .string(task.id),
+              "advice": .array(advice.map(Self.adviceValue(from:))),
+            ]))
         }
       case .failed(let reference, let error):
         skipped.append(

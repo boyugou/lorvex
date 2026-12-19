@@ -15,7 +15,8 @@ struct MobileCalendarEventFields: View {
   var body: some View {
     Section {
       TextField(
-        String(localized: "calendar.field.title", defaultValue: "Title", table: "Localizable",
+        String(
+          localized: "calendar.field.title", defaultValue: "Title", table: "Localizable",
           bundle: MobileL10n.bundle), text: $draft.title, axis: .vertical
       )
       .font(.title3.weight(.semibold))
@@ -30,7 +31,8 @@ struct MobileCalendarEventFields: View {
           .foregroundStyle(.secondary)
           .accessibilityHidden(true)
         TextField(
-          String(localized: "calendar.field.location", defaultValue: "Location", table: "Localizable",
+          String(
+            localized: "calendar.field.location", defaultValue: "Location", table: "Localizable",
             bundle: MobileL10n.bundle), text: $draft.location
         )
         .focused($focusedField, equals: .location)
@@ -50,7 +52,8 @@ struct MobileCalendarEventFields: View {
     }
     Section {
       TextField(
-        String(localized: "calendar.field.notes", defaultValue: "Notes", table: "Localizable",
+        String(
+          localized: "calendar.field.notes", defaultValue: "Notes", table: "Localizable",
           bundle: MobileL10n.bundle), text: $draft.notes, axis: .vertical
       )
       .lineLimit(3...6)

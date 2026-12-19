@@ -445,8 +445,7 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func moveTask(id: LorvexTask.ID, toListID listID: LorvexList.ID) async throws -> LorvexTask
-  {
+  public func moveTask(id: LorvexTask.ID, toListID listID: LorvexList.ID) async throws -> LorvexTask {
     let result = try await batchMoveTasks(ids: [id], toListID: listID)
     guard let task = result.moved.first ?? result.alreadyInList.first else {
       throw LorvexCoreError.taskNotFound

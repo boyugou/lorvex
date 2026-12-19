@@ -3,7 +3,8 @@ import SwiftUI
 
 extension MobileStore {
   func planningDetail(_ task: LorvexTask, blocked: Set<String>, day: String) -> String? {
-    let list = lists?.lists.first { $0.id == task.listID }?.displayName
+    let list =
+      lists?.lists.first { $0.id == task.listID }?.displayName
       ?? (task.listID == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
     let deadline = task.dueDate.map {
       LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: day, position: .inline))
@@ -29,7 +30,8 @@ extension MobileStore {
       if !changes.isEmpty {
         changed = true
         let name = changes.count == 1 ? tasks.first(where: { moved.contains($0.id) })?.title : nil
-        let message = name.map { "\($0) · \(MobileTab.today.title)" }
+        let message =
+          name.map { "\($0) · \(MobileTab.today.title)" }
           ?? MobileUndoCopy.moved(count: changes.count, listName: MobileTab.today.title)
         offerUndo(message) { [weak self] in
           guard let self else { return }
@@ -56,15 +58,20 @@ struct MobileTodayPlanMenu: View {
   @State private var hasCandidates = false
 
   static var newTask: String {
-    String(localized: "today.new_task", defaultValue: "New Task for Today", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "today.new_task", defaultValue: "New Task for Today", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   static var choose: String {
-    String(localized: "today.choose_existing", defaultValue: "Choose Existing Task", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "today.choose_existing", defaultValue: "Choose Existing Task", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
 
   static func count(_ count: Int) -> String {
-    String(localized: "tasks.batch.title.count", defaultValue: "\(count) selected", table: "Localizable", bundle: MobileL10n.bundle)
+    String(
+      localized: "tasks.batch.title.count", defaultValue: "\(count) selected", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
 
   var body: some View {
@@ -174,10 +181,17 @@ struct MobileTodayTaskPicker: View {
       .safeAreaInset(edge: .bottom) {
         if selecting, !selected.isEmpty { addSelection(selected) }
       }
-      .searchable(text: $batch.text, prompt: String(
-        localized: "tasks.search.prompt", defaultValue: "Search tasks", table: "Localizable", bundle: MobileL10n.bundle))
-      .mobileSheetTitle(String(localized: "today.plan_for_today", defaultValue: "Plan for Today",
-        table: "Localizable", bundle: MobileL10n.bundle))
+      .searchable(
+        text: $batch.text,
+        prompt: String(
+          localized: "tasks.search.prompt", defaultValue: "Search tasks", table: "Localizable",
+          bundle: MobileL10n.bundle)
+      )
+      .mobileSheetTitle(
+        String(
+          localized: "today.plan_for_today", defaultValue: "Plan for Today",
+          table: "Localizable", bundle: MobileL10n.bundle)
+      )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(MobileTodayCalmCopy.cancel) { dismiss() }.disabled(saving)
@@ -253,7 +267,8 @@ struct MobileTodayTaskPicker: View {
   private func addSelection(_ chosen: [LorvexTask]) -> some View {
     let estimates = chosen.compactMap(\.estimatedMinutes)
     let count = MobileTodayPlanMenu.count(chosen.count)
-    let summary = estimates.count == chosen.count
+    let summary =
+      estimates.count == chosen.count
       ? count + " · " + LorvexDurationFormat.hoursAndMinutes(estimates.reduce(0, +)) : count
     return HStack(spacing: LorvexDesign.Spacing.m) {
       Text(verbatim: summary)
@@ -297,7 +312,9 @@ struct MobileTodayTaskPicker: View {
     if offset == 0 {
       tasks = []
       nextOffset = nil
-    } else if loading || offset != nextOffset { return }
+    } else if loading || offset != nextOffset {
+      return
+    }
     loading = true
     do {
       let page = try await store.unplannedTodayCandidates(text: query, offset: offset)

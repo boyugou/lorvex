@@ -117,10 +117,11 @@ func habitCompletionDaysAreMidnightsOfTheDeviceCalendar() throws {
   calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
   let days = ReadLorvexHabitCompletionsIntent.days(["2026-10-01", "not-a-day", "2026-09-30"], calendar: calendar)
   #expect(days.count == 2)
-  #expect(days.map { calendar.dateComponents([.year, .month, .day, .hour], from: $0) } == [
-    DateComponents(year: 2026, month: 10, day: 1, hour: 0),
-    DateComponents(year: 2026, month: 9, day: 30, hour: 0),
-  ])
+  #expect(
+    days.map { calendar.dateComponents([.year, .month, .day, .hour], from: $0) } == [
+      DateComponents(year: 2026, month: 10, day: 1, hour: 0),
+      DateComponents(year: 2026, month: 9, day: 30, hour: 0),
+    ])
 }
 
 @Test

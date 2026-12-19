@@ -1538,7 +1538,8 @@ struct CaptureParserBengaliTests {
           for day in ["5", "৫"] {
             let parsed = parse("ফোন করুন \(day) \(name)")
             #expect(
-              parsed.plannedDayOffset == captureDayOffset(date), "\(identifier): \(day) \(name) is the 5th of month \(month)")
+              parsed.plannedDayOffset == captureDayOffset(date),
+              "\(identifier): \(day) \(name) is the 5th of month \(month)")
             #expect(parsed.title == "ফোন করুন", "\(identifier): \(day) \(name): title")
           }
         }

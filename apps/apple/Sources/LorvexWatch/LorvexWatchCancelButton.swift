@@ -18,7 +18,8 @@ struct LorvexWatchCancelButton: View {
       showingConfirmation = true
     } label: {
       Label(
-        String(localized: "watch.action.cancel", defaultValue: "Cancel Task", table: "Localizable", bundle: WatchL10n.bundle),
+        String(
+          localized: "watch.action.cancel", defaultValue: "Cancel Task", table: "Localizable", bundle: WatchL10n.bundle),
         systemImage: "xmark.circle"
       )
       .font(.headline)
@@ -30,12 +31,14 @@ struct LorvexWatchCancelButton: View {
     .accessibilityLabel(
       String(
         localized: "watch.action.cancel.a11y", defaultValue: "Cancel occurrence",
-        table: "Localizable", bundle: WatchL10n.bundle))
+        table: "Localizable", bundle: WatchL10n.bundle)
+    )
     .accessibilityHint(
       String(
         format: String(
           localized: "watch.action.cancel.hint", defaultValue: "Cancels this occurrence of %@",
-          table: "Localizable", bundle: WatchL10n.bundle), task.title))
+          table: "Localizable", bundle: WatchL10n.bundle), task.title)
+    )
     .accessibilityIdentifier("watch.task.actions.cancel")
     .confirmationDialog(
       String(

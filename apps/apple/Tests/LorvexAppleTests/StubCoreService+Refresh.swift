@@ -102,7 +102,8 @@ extension StubCoreService {
     query: String, status: String, listID: String?, priority: Int?, requiresScheduledDate: Bool,
     limit: Int, offset: Int
   ) async throws -> TaskSearchResult {
-    try await preview.searchTasks(query: query, status: status, listID: listID, priority: priority,
+    try await preview.searchTasks(
+      query: query, status: status, listID: listID, priority: priority,
       requiresScheduledDate: requiresScheduledDate, limit: limit, offset: offset)
   }
 
@@ -133,8 +134,9 @@ extension StubCoreService {
     limit: Int,
     offset: Int
   ) async throws -> TaskPageResult {
-    try await listTasks(query: TaskListQueryRequest(
-      status: status, listID: listID, priority: priority, text: text, limit: limit, offset: offset))
+    try await listTasks(
+      query: TaskListQueryRequest(
+        status: status, listID: listID, priority: priority, text: text, limit: limit, offset: offset))
   }
   func getScheduledTasks(from: String, to: String, limit: Int) async throws -> [LorvexTask] {
     scheduledTasksCallCount += 1

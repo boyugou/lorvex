@@ -28,7 +28,8 @@ struct MobileStoreLocalDataResetSection: View {
       .mobileDestructiveRowStyle()
       .disabled(
         resetInProgress || store.isLocalDataResetRunning || store.isSettingCloudSyncMode
-          || store.isDataImportRunning || store.isCloudDataDeletionRunning)
+          || store.isDataImportRunning || store.isCloudDataDeletionRunning
+      )
       .overlay(alignment: .trailing) {
         if resetInProgress { ProgressView() }
       }

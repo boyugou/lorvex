@@ -35,8 +35,10 @@ struct LorvexWatchStartPauseButton: View {
     } label: {
       Label(
         isStarted
-          ? String(localized: "watch.action.pause", defaultValue: "Pause", table: "Localizable", bundle: WatchL10n.bundle)
-          : String(localized: "watch.action.start", defaultValue: "Start", table: "Localizable", bundle: WatchL10n.bundle),
+          ? String(
+            localized: "watch.action.pause", defaultValue: "Pause", table: "Localizable", bundle: WatchL10n.bundle)
+          : String(
+            localized: "watch.action.start", defaultValue: "Start", table: "Localizable", bundle: WatchL10n.bundle),
         systemImage: isStarted ? "pause.circle" : "play.circle"
       )
       .font(.headline)
@@ -54,7 +56,8 @@ struct LorvexWatchStartPauseButton: View {
         : String(
           format: String(
             localized: "watch.action.start.hint", defaultValue: "Marks %@ as started",
-            table: "Localizable", bundle: WatchL10n.bundle), task.title))
+            table: "Localizable", bundle: WatchL10n.bundle), task.title)
+    )
     .accessibilityIdentifier("watch.task.actions.startPause")
   }
 }

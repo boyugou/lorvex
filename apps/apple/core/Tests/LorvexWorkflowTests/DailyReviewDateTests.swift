@@ -20,13 +20,16 @@ final class DailyReviewDateTests: XCTestCase {
   }
 
   func testRejectsMalformedStaleAndFarFuture() {
-    if case .invalidDate = resolve("not-a-date", "2026-05-13").err() {} else {
+    if case .invalidDate = resolve("not-a-date", "2026-05-13").err() {
+    } else {
       XCTFail("expected invalidDate")
     }
-    if case .tooStale = resolve("2026-05-05", "2026-05-13").err() {} else {
+    if case .tooStale = resolve("2026-05-05", "2026-05-13").err() {
+    } else {
       XCTFail("expected tooStale")
     }
-    if case .tooFarFuture = resolve("2026-05-15", "2026-05-13").err() {} else {
+    if case .tooFarFuture = resolve("2026-05-15", "2026-05-13").err() {
+    } else {
       XCTFail("expected tooFarFuture")
     }
   }

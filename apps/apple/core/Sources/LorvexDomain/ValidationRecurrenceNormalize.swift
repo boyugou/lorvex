@@ -467,7 +467,8 @@ extension ValidationRecurrence {
         return .failure(
           .invalidFormat(
             field: "recurrence",
-            expected: "ANCHOR=completion repeats INTERVAL units after completion and cannot combine with positional keys",
+            expected:
+              "ANCHOR=completion repeats INTERVAL units after completion and cannot combine with positional keys",
             actual: "\(key) with ANCHOR=completion"))
       }
       return .success("completion")

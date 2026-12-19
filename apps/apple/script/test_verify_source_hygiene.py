@@ -3,12 +3,48 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import verify_source_hygiene as vsh
 
 
 class SourceHygieneVerifierTests(unittest.TestCase):
+    def test_wrapping_preserves_required_forbidden_count_and_order_checks(self) -> None:
+        scope = ("file", "Sample.swift")
+        call = 'Field(title: "Two  spaces", value: value)'
+        source = 'Field(\n  title: "Two  spaces",\n  value: value\n)\n  .focused($focus)'
+        with patch.object(vsh, "_read", return_value=source):
+            self.assertEqual(vsh.source_hygiene_failures([
+                ("contains", scope, call + ".focused($focus)"),
+                ("order", scope, call, ".focused"),
+                ("count_eq", scope, call, 1),
+            ]), [])
+            self.assertEqual(len(vsh.source_hygiene_failures([
+                ("contains", scope, call.replace("  ", " ")),
+                ("absent", scope, call),
+                ("absent_except", scope, call, []),
+                ("count_ge", scope, call, 2),
+                ("order", scope, ".focused", call),
+            ])), 5)
+
+    def test_wrapped_enum_case_is_an_argument_not_a_chained_modifier(self):
+        source = "CommandGroup(\n  replacing:\n    .appSettings\n) {}"
+        with patch.object(vsh, "_read", return_value=source):
+            rule = ("absent", ("file", "Commands.swift"), "CommandGroup(replacing: .appSettings)")
+            self.assertEqual(len(vsh.source_hygiene_failures([rule])), 1)
+        self.assertEqual(vsh.fold_swift_lines("let x =\n  .active"), "let x = .active")
+        self.assertEqual(vsh.fold_swift_lines("field\n  .focused()"), "field.focused()")
+
+    def test_native_editor_check_distinguishes_wrappers_and_comments(self) -> None:
+        rule = ("absent_call", ("file", "View.swift"), "TextEditor")
+        with patch.object(vsh, "_read", return_value='PlainTextEditor(\n text: x) // TextEditor(\n"TextEditor("'):
+            self.assertFalse(vsh.source_hygiene_failures([rule]))
+        with patch.object(vsh, "_read", return_value="/* note\n /* TextEditor(text: x) */ \n */"):
+            self.assertFalse(vsh.source_hygiene_failures([rule]))
+        with patch.object(vsh, "_read", return_value="SwiftUI.TextEditor(\n text: x)"):
+            self.assertTrue(vsh.source_hygiene_failures([rule]))
+
     def test_real_tree_passes(self) -> None:
         # The gate is green on the committed tree: every extracted source-shape
         # invariant holds against the real Apple sources.

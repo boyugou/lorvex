@@ -321,7 +321,9 @@ struct MenuBarStatusView: View {
         perform(.openMain)
       } label: {
         Label(
-          String(localized: "menubar.action.open_app", defaultValue: "Open Lorvex", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "menubar.action.open_app", defaultValue: "Open Lorvex", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           systemImage: "arrow.up.forward.app")
       }
       .buttonStyle(.borderless)

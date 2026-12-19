@@ -112,9 +112,16 @@ func notificationAuthorizationHelperReportsAuthorized() async {
 @Test
 func badgeCountCountsOverdueTasks() {
   let tasks = [
-    makeTask(id: "a", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: -86400)), status: .open),  // yesterday
-    makeTask(id: "b", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: 86400)), status: .open),   // tomorrow
-    makeTask(id: "c", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: -86400)), status: .completed), // done
+    makeTask(
+      id: "a", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: -86400)), status: .open
+    ),  // yesterday
+    makeTask(
+      id: "b",
+      dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: 86400)),
+      status: .open),  // tomorrow
+    makeTask(
+      id: "c", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: -86400)),
+      status: .completed),  // done
   ]
   let today = ymdString(Date())
   let count = BadgeCoordinator.badgeCount(tasks: tasks, today: today)
@@ -136,7 +143,8 @@ func badgeCountCountsDueTodayTasks() {
 func badgeCountExcludesFutureTasks() {
   let today = ymdString(Date())
   let tasks = [
-    makeTask(id: "a", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: 86400)), status: .open),
+    makeTask(
+      id: "a", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: 86400)), status: .open)
   ]
   let count = BadgeCoordinator.badgeCount(tasks: tasks, today: today)
   #expect(count == 0)
@@ -160,7 +168,7 @@ func badgeCoordinatorCallsSetBadgeWithComputedCount() async {
   let counter = BadgeCounter()
   let today = ymdString(Date())
   let tasks = [
-    makeTask(id: "a", dueDate: Date(timeIntervalSinceNow: -86400), status: .open),
+    makeTask(id: "a", dueDate: Date(timeIntervalSinceNow: -86400), status: .open)
   ]
   let coordinator = BadgeCoordinator(
     badgeEnabled: true,
@@ -176,7 +184,7 @@ func badgeCoordinatorClearsBadgeWhenDisabled() async {
   let counter = BadgeCounter()
   let today = ymdString(Date())
   let tasks = [
-    makeTask(id: "a", dueDate: Date(timeIntervalSinceNow: -86400), status: .open),
+    makeTask(id: "a", dueDate: Date(timeIntervalSinceNow: -86400), status: .open)
   ]
   let coordinator = BadgeCoordinator(
     badgeEnabled: false,

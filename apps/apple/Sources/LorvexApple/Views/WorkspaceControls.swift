@@ -43,7 +43,8 @@ struct WorkspaceModeControl<Mode: Hashable>: View {
     .focused($hasKeyboardFocus)
     .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
       guard press.modifiers.intersection([.command, .control, .option, .shift]).isEmpty,
-        let index = options.firstIndex(of: selection) else { return .ignored }
+        let index = options.firstIndex(of: selection)
+      else { return .ignored }
       let forward = (press.key == .rightArrow) == (layoutDirection == .leftToRight)
       let next = index + (forward ? 1 : -1)
       if options.indices.contains(next) { selection = options[next] }
@@ -73,10 +74,13 @@ private struct WorkspaceWritingSurface: ViewModifier {
       .background(focused ? LorvexDesign.Palette.card : LorvexDesign.Palette.insetFill, in: shape)
       .overlay {
         shape.strokeBorder(
-          focused ? LorvexDesign.Palette.accent : Color.primary.opacity(
-            contrast == .increased ? 0.54 : hovering ? 0.22 : 0),
-          lineWidth: focused ? 1.5 : 1)
-          .allowsHitTesting(false)
+          focused
+            ? LorvexDesign.Palette.accent
+            : Color.primary.opacity(
+              contrast == .increased ? 0.54 : hovering ? 0.22 : 0),
+          lineWidth: focused ? 1.5 : 1
+        )
+        .allowsHitTesting(false)
       }
       .onHover { hovering = $0 }
   }

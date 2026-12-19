@@ -430,7 +430,8 @@ final class SwiftLorvexCoreServiceHabitCompletionTests: XCTestCase {
     let habit = try await service.createHabit(
       name: "Walk", cue: nil, icon: nil, color: nil, targetCount: 1, cadence: .daily)
     try service.write { db in
-      try db.execute(sql: "UPDATE habits SET created_at = ? WHERE id = ?",
+      try db.execute(
+        sql: "UPDATE habits SET created_at = ? WHERE id = ?",
         arguments: ["2020-01-01T00:00:00Z", habit.id])
     }
     for key in ["2024-02-28", "2024-02-29", "2024-03-29", "2024-03-30"] {
@@ -444,12 +445,15 @@ final class SwiftLorvexCoreServiceHabitCompletionTests: XCTestCase {
     let service = try makeService()
     let habit = try await service.createHabit(
       name: "Swim", cue: nil, icon: nil, color: nil, targetCount: 5,
-      cadence: HabitCadenceInput(frequencyType: "weekly", weekdays: [
-        mondayFirstWeekday(daysFromToday: -2), mondayFirstWeekday(daysFromToday: 0),
-      ]))
+      cadence: HabitCadenceInput(
+        frequencyType: "weekly",
+        weekdays: [
+          mondayFirstWeekday(daysFromToday: -2), mondayFirstWeekday(daysFromToday: 0),
+        ]))
     let started = utcTimestamp(daysAgo: 2)
     try service.write { db in
-      try db.execute(sql: "UPDATE habits SET created_at = ? WHERE id = ?",
+      try db.execute(
+        sql: "UPDATE habits SET created_at = ? WHERE id = ?",
         arguments: [started, habit.id])
     }
     _ = try await service.completeHabit(id: habit.id, date: ymdOffsetFromToday(byDays: -1))

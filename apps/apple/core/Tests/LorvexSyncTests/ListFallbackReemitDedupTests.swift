@@ -138,8 +138,9 @@ final class ListFallbackReemitDedupTests: XCTestCase {
       try db.execute(
         sql: "UPDATE tasks SET body = '', raw_input = '', ai_notes = '' WHERE id = ?",
         arguments: [self.taskT])
-      guard case .object(let sent) = try OutboxEnqueue.readEntityPayloadSnapshot(
-        db, entityType: EntityName.task, entityId: self.taskT)
+      guard
+        case .object(let sent) = try OutboxEnqueue.readEntityPayloadSnapshot(
+          db, entityType: EntityName.task, entityId: self.taskT)
       else { return XCTFail("a task snapshot is an object") }
       XCTAssertEqual(sent["body"], .null)
       XCTAssertEqual(sent["raw_input"], .null)

@@ -48,20 +48,30 @@ enum ListsWorkspaceScope: String, CaseIterable, Identifiable {
     case .all:
       nil
     case .active:
-      String(localized: "lists.header.scope.active", defaultValue: "Lists with open tasks", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "lists.header.scope.active", defaultValue: "Lists with open tasks", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .complete:
-      String(localized: "lists.header.scope.complete", defaultValue: "Lists with every task done", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "lists.header.scope.complete", defaultValue: "Lists with every task done", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
   var emptyTitle: String {
     switch self {
     case .all:
-      String(localized: "lists.empty.no_lists_title", defaultValue: "No Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "lists.empty.no_lists_title", defaultValue: "No Lists", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .active:
-      String(localized: "lists.empty.no_active_title", defaultValue: "No Open Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "lists.empty.no_active_title", defaultValue: "No Open Lists", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .complete:
-      String(localized: "lists.empty.no_complete_title", defaultValue: "No Finished Lists", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "lists.empty.no_complete_title", defaultValue: "No Finished Lists", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 

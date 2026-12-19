@@ -13,13 +13,18 @@ public extension TaskRecurrenceRule.Frequency {
   var localizedDisplayName: String {
     switch self {
     case .daily:
-      String(localized: "recurrence.frequency.daily", defaultValue: "Daily", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.frequency.daily", defaultValue: "Daily", table: "Localizable", bundle: CoreL10n.bundle)
     case .weekly:
-      String(localized: "recurrence.frequency.weekly", defaultValue: "Weekly", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.frequency.weekly", defaultValue: "Weekly", table: "Localizable", bundle: CoreL10n.bundle)
     case .monthly:
-      String(localized: "recurrence.frequency.monthly", defaultValue: "Monthly", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.frequency.monthly", defaultValue: "Monthly", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .yearly:
-      String(localized: "recurrence.frequency.yearly", defaultValue: "Yearly", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.frequency.yearly", defaultValue: "Yearly", table: "Localizable", bundle: CoreL10n.bundle)
     }
   }
 
@@ -34,25 +39,29 @@ public extension TaskRecurrenceRule.Frequency {
   func localizedEveryInterval(_ count: Int) -> String {
     switch (self, count) {
     case (.daily, 1):
-      String(localized: "recurrence.every_day", defaultValue: "Every day", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.every_day", defaultValue: "Every day", table: "Localizable", bundle: CoreL10n.bundle)
     case (.daily, _):
       String(
         localized: "recurrence.every_n_days", defaultValue: "Every \(count) days",
         table: "Localizable", bundle: CoreL10n.bundle)
     case (.weekly, 1):
-      String(localized: "recurrence.every_week", defaultValue: "Every week", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.every_week", defaultValue: "Every week", table: "Localizable", bundle: CoreL10n.bundle)
     case (.weekly, _):
       String(
         localized: "recurrence.every_n_weeks", defaultValue: "Every \(count) weeks",
         table: "Localizable", bundle: CoreL10n.bundle)
     case (.monthly, 1):
-      String(localized: "recurrence.every_month", defaultValue: "Every month", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.every_month", defaultValue: "Every month", table: "Localizable", bundle: CoreL10n.bundle)
     case (.monthly, _):
       String(
         localized: "recurrence.every_n_months", defaultValue: "Every \(count) months",
         table: "Localizable", bundle: CoreL10n.bundle)
     case (.yearly, 1):
-      String(localized: "recurrence.every_year", defaultValue: "Every year", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.every_year", defaultValue: "Every year", table: "Localizable", bundle: CoreL10n.bundle)
     case (.yearly, _):
       String(
         localized: "recurrence.every_n_years", defaultValue: "Every \(count) years",
@@ -66,7 +75,9 @@ public extension TaskRecurrenceRule.Anchor {
   var localizedDisplayName: String {
     switch self {
     case .schedule:
-      String(localized: "recurrence.anchor.schedule", defaultValue: "Regularly", table: "Localizable", bundle: CoreL10n.bundle)
+      String(
+        localized: "recurrence.anchor.schedule", defaultValue: "Regularly", table: "Localizable",
+        bundle: CoreL10n.bundle)
     case .completion:
       String(
         localized: "recurrence.anchor.completion", defaultValue: "After completion",
@@ -85,7 +96,8 @@ public extension TaskRecurrenceRule.Anchor {
     case .completion:
       String(
         localized: "recurrence.anchor.completion.hint",
-        defaultValue: "The next one is scheduled relative to when you complete this, so a late finish pushes it forward.",
+        defaultValue:
+          "The next one is scheduled relative to when you complete this, so a late finish pushes it forward.",
         table: "Localizable", bundle: CoreL10n.bundle)
     }
   }
@@ -169,7 +181,8 @@ public extension TaskRecurrenceRule {
   /// written.
   private static func localizedUntil(_ until: String) -> String {
     if let date = LorvexDateFormatters.ymd.date(from: until)
-      ?? LorvexDateFormatters.iso8601.date(from: until) {
+      ?? LorvexDateFormatters.iso8601.date(from: until)
+    {
       return LorvexDateFormatters.string(date, dateStyle: .medium, timeZone: .autoupdatingCurrent)
     }
     return until

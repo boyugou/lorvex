@@ -93,10 +93,13 @@ struct HabitDetailProperties: View {
 /// their rows show.
 enum HabitDetailFieldCopy {
   static var repeatLabel: String {
-    String(localized: "habit_detail.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "habit_detail.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle)
   }
   static var reminder: String {
-    String(localized: "habit_detail.field.reminder", defaultValue: "Reminder", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "habit_detail.field.reminder", defaultValue: "Reminder", table: "Localizable",
+      bundle: LorvexL10n.bundle)
   }
   static var goal: String {
     String(localized: "habit_detail.field.goal", defaultValue: "Goal", table: "Localizable", bundle: LorvexL10n.bundle)
@@ -110,7 +113,8 @@ enum HabitDetailFieldCopy {
     guard !policies.isEmpty else { return nil }
     let times = policies.filter(\.enabled).map(\.reminderTime).sorted()
     guard let first = times.first, let last = times.last else {
-      return String(localized: "habit_detail.reminder.off", defaultValue: "Off", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "habit_detail.reminder.off", defaultValue: "Off", table: "Localizable", bundle: LorvexL10n.bundle)
     }
     guard times.count > 3 else {
       return lorvexDotJoined(times.map { lorvexUnbreakable(HabitReminderTime.display($0)) })

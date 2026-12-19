@@ -39,8 +39,9 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     let schemaSQL = try String(contentsOf: schemaURL, encoding: .utf8)
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schemaSQL, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   private func uuid() -> String { UUID().uuidString.lowercased() }
@@ -160,7 +161,8 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
       [id, key, "Original", Self.seedVersion, Self.seedTime])
 
     let (entry, imported) = try await service.importMemoryEntryIfAbsent(
-      ExportMemoryEntry(id: id, key: key, content: "Changed",
+      ExportMemoryEntry(
+        id: id, key: key, content: "Changed",
         updatedAt: "2026-06-05T00:00:00Z"))
 
     XCTAssertFalse(imported)
@@ -311,7 +313,9 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     // A grouped sync merge can change a field at the same task high-water mark.
     try seed(service, "UPDATE tasks SET title = 'Changed by sync' WHERE id = ?", [editedRow.id])
     // Incoming dependency edges can land without a parent-row version bump.
-    try seed(service, """
+    try seed(
+      service,
+      """
       INSERT INTO task_dependencies (task_id, depends_on_task_id, version, created_at)
       VALUES (?, ?, ?, ?)
       """, [editedEdges.id, dependency.id, Self.seedVersion, Self.seedTime])
@@ -379,7 +383,9 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     var expectedIssues: [LorvexImportIssue.Outcome] = [.restoredWithout(.dependencies)]
     if archivedAt != nil { expectedIssues.append(.restoredWithout(.history)) }
 
-    try seed(service, """
+    try seed(
+      service,
+      """
       CREATE TRIGGER temporary_dependency_failure BEFORE INSERT ON task_dependencies
       BEGIN SELECT RAISE(ABORT, 'Dependency temporarily unavailable'); END
       """, [])
@@ -410,9 +416,11 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     XCTAssertEqual(restored.archivedAt, archivedAt)
     XCTAssertEqual(restored.updatedAt, backup.updatedAt)
     let lifecycleWrites = try service.read { db in
-      try Int.fetchOne(db, sql: """
-        SELECT COUNT(*) FROM ai_changelog WHERE entity_id = ? AND operation = 'restore_lifecycle'
-        """, arguments: [backup.id])
+      try Int.fetchOne(
+        db,
+        sql: """
+          SELECT COUNT(*) FROM ai_changelog WHERE entity_id = ? AND operation = 'restore_lifecycle'
+          """, arguments: [backup.id])
     }
     XCTAssertEqual(lifecycleWrites, 1)
     let repeated = await LorvexDataImporter.apply(plan: plan, payload: payload, using: service)
@@ -596,12 +604,14 @@ final class SwiftLorvexCoreServiceImportAtomicityTests: XCTestCase {
     let id = uuid()
     let key = "doomed-notes"
     _ = try await service.importMemoryEntry(
-      ExportMemoryEntry(id: id, key: key, content: "gone",
+      ExportMemoryEntry(
+        id: id, key: key, content: "gone",
         updatedAt: "2026-06-01T00:00:00Z"))
     _ = try await service.deleteMemory(key: key)
 
     let (entry, imported) = try await service.importMemoryEntryIfAbsent(
-      ExportMemoryEntry(id: id, key: key, content: "resurrected",
+      ExportMemoryEntry(
+        id: id, key: key, content: "resurrected",
         updatedAt: "2026-06-05T00:00:00Z"))
 
     XCTAssertFalse(imported)

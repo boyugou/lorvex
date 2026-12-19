@@ -8,8 +8,7 @@ extension MobileStore {
   func surfaceDatabaseRecoveryNoticeIfNeeded(readingStoredNotice: Bool = true) async {
     guard databaseRecoveryMessage == nil else { return }
     let notice =
-      if readingStoredNotice { await core.pendingDatabaseRecoveryNotice() }
-      else { core.databaseRecoveryNotice }
+      if readingStoredNotice { await core.pendingDatabaseRecoveryNotice() } else { core.databaseRecoveryNotice }
     guard let notice, notice != presentedDatabaseRecoveryNotice,
       databaseRecoveryMessage == nil
     else { return }

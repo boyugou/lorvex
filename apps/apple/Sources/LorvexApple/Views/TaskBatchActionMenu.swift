@@ -41,28 +41,40 @@ struct TaskBatchActionMenuContent: View {
     Button {
       store.selectAllTasks(on: selectionSurface)
     } label: {
-      Label(String(localized: "selection.select_all", defaultValue: "Select All", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "checklist.checked")
+      Label(
+        String(
+          localized: "selection.select_all", defaultValue: "Select All", table: "Localizable", bundle: LorvexL10n.bundle
+        ), systemImage: "checklist.checked")
     }
     Button {
       store.setTaskSelection([], on: selectionSurface)
     } label: {
-      Label(String(localized: "selection.clear", defaultValue: "Clear Selection", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "xmark.circle")
+      Label(
+        String(
+          localized: "selection.clear", defaultValue: "Clear Selection", table: "Localizable", bundle: LorvexL10n.bundle
+        ), systemImage: "xmark.circle")
     }
     Divider()
 
     Button(action: complete) {
-      Label(String(localized: "common.complete", defaultValue: "Complete", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "checkmark.circle")
+      Label(
+        String(localized: "common.complete", defaultValue: "Complete", table: "Localizable", bundle: LorvexL10n.bundle),
+        systemImage: "checkmark.circle")
     }
     .disabled(!canActOnSelection)
 
     Button(action: deferToTomorrow) {
-      Label(String(localized: "common.defer", defaultValue: "Defer", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "clock")
+      Label(
+        String(localized: "common.defer", defaultValue: "Defer", table: "Localizable", bundle: LorvexL10n.bundle),
+        systemImage: "clock")
     }
     .disabled(!canActOnSelection)
 
     Button(action: moveToSomeday) {
       Label(
-        String(localized: "task.action.move_to_someday", defaultValue: "Move to Someday", table: "Localizable", bundle: LorvexL10n.bundle),
+        String(
+          localized: "task.action.move_to_someday", defaultValue: "Move to Someday", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         systemImage: "moon"
       )
     }
@@ -85,12 +97,16 @@ struct TaskBatchActionMenuContent: View {
     .disabled(moveTargetLists.isEmpty)
 
     Button(role: .destructive, action: cancel) {
-      Label(String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "xmark.circle")
+      Label(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        systemImage: "xmark.circle")
     }
     .disabled(!canActOnSelection)
 
     Button(action: reopen) {
-      Label(String(localized: "common.reopen", defaultValue: "Reopen", table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "arrow.counterclockwise")
+      Label(
+        String(localized: "common.reopen", defaultValue: "Reopen", table: "Localizable", bundle: LorvexL10n.bundle),
+        systemImage: "arrow.counterclockwise")
     }
     .disabled(!canReopenSelection)
   }

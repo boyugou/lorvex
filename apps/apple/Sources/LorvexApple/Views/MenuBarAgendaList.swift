@@ -46,7 +46,8 @@ struct MenuBarAgendaList: View {
 /// The menu bar panel's own words.
 enum MenuBarCopy {
   static var overdue: String {
-    String(localized: "menubar.section.overdue", defaultValue: "Overdue", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "menubar.section.overdue", defaultValue: "Overdue", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   static var habits: String {
@@ -54,7 +55,8 @@ enum MenuBarCopy {
   }
 
   static var checkIn: String {
-    String(localized: "menubar.habit.check_in", defaultValue: "Check In", table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "menubar.habit.check_in", defaultValue: "Check In", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   static func complete(_ title: String) -> String {

@@ -80,7 +80,9 @@ extension LorvexCaptureVocabulary {
     #"(?:(?:ochtend|morgen|voormiddag|middag|namiddag|avond|nacht)|\s+(?:ochtend|voormiddag|middag|namiddag|avond|nacht))"#
 
   /// The parts of the day written onto a weekday, longest first.
-  private static let dutchRepeatPartSuffixes = ["voormiddag", "namiddag", "middag", "ochtend", "morgen", "avond", "nacht"]
+  private static let dutchRepeatPartSuffixes = [
+    "voormiddag", "namiddag", "middag", "ochtend", "morgen", "avond", "nacht",
+  ]
 
   /// The weekdays after "elke" or "iedere", as a pattern without groups: names
   /// and abbreviations ("maandag, wo en vrijdag"), each maybe with its part of

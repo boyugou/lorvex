@@ -296,7 +296,8 @@ extension LorvexCaptureVocabulary {
   private static func vietnameseIsRepeatSpan(_ match: Match) -> Bool {
     let every = vietnameseAlternation(["mỗi", "hằng", "hàng", "mọi"])
     let unit = vietnameseAlternation(["ngày", "tuần"])
-    return vietnameseFinds(#"(?:^|\s)\#(every)(?:\s+\#(unit)(?:\s+\#(vietnameseWord("vào")))?)?\s*$"#, in: vietnameseTextBefore(match))
+    return vietnameseFinds(
+      #"(?:^|\s)\#(every)(?:\s+\#(unit)(?:\s+\#(vietnameseWord("vào")))?)?\s*$"#, in: vietnameseTextBefore(match))
       || vietnameseFinds(#"^\s*\#(every)\s+\#(unit)\#(vietnameseEnd)"#, in: vietnameseTextAfter(match))
   }
 
@@ -400,7 +401,8 @@ extension LorvexCaptureVocabulary {
     ]
     let tomorrow = [
       #"\#(vao)\#(vietnameseWord("ngày mai"))"#, #"\#(vao)\#(buoi)\#(vietnameseNotNounBeforePart)\#(part)\s+mai"#,
-      #"\#(vao)\#(vietnameseWord("ngày"))\s+(?:kia|\#(vietnameseWord("mốt", strict: true)))"#, vietnameseDayAfterNounPart,
+      #"\#(vao)\#(vietnameseWord("ngày"))\s+(?:kia|\#(vietnameseWord("mốt", strict: true)))"#,
+      vietnameseDayAfterNounPart,
     ]
     let strict = #"\#(vietnameseMonthDatePattern)|\#(vietnameseNumericDatePattern)"#
     let looseLead = #"(?:\#(vietnameseWord("vào"))\s+(?:\#(vietnameseWord("ngày"))\s+)?|\#(vietnameseWord("ngày"))\s+)"#
@@ -486,7 +488,8 @@ extension LorvexCaptureVocabulary {
     let isEvening = vietnameseIsEvening(typed: typed, keys: tokens)
     let todayWeekday = match.todayWeekday
     // "Sau" and "tới" mean next week only right after "tuần": "thứ Sáu" has "sau" in it too.
-    let isNextWeek = tokens.firstIndex(of: "tuan").map { $0 + 1 < tokens.count && ["sau", "toi"].contains(tokens[$0 + 1]) } ?? false
+    let isNextWeek =
+      tokens.firstIndex(of: "tuan").map { $0 + 1 < tokens.count && ["sau", "toi"].contains(tokens[$0 + 1]) } ?? false
     if let first = tokens.firstIndex(of: "cuoi"), first + 1 < tokens.count, tokens[first + 1] == "tuan" {
       let weekend = weekendOffset(todayWeekday: todayWeekday)
       return Day(offset: isNextWeek ? weekend + 7 : weekend)
@@ -507,7 +510,8 @@ extension LorvexCaptureVocabulary {
       if tokens.contains("nay") {
         return Day(offset: weekdayDelta(weekday, todayWeekday: todayWeekday), isEvening: isEvening)
       }
-      return Day(offset: comingWeekdayOffset(weekday, todayWeekday: todayWeekday), isEvening: isEvening, weekday: weekday)
+      return Day(
+        offset: comingWeekdayOffset(weekday, todayWeekday: todayWeekday), isEvening: isEvening, weekday: weekday)
     }
     if isNextWeek { return Day(offset: 7) }
     if tokens.contains("kia") || (tokens.contains("ngay") && tokens.contains("mot")) { return Day(offset: 2) }
@@ -516,7 +520,9 @@ extension LorvexCaptureVocabulary {
     let isEveningBefore = vietnameseFinds(
       #"(?:^|\s)\#(vietnameseAlternation(["tối", "đêm", "khuya"]))\s*$"#, in: vietnameseTextBefore(match))
     if tokens.contains("mai") { return Day(offset: 1, isEvening: isEvening || isEveningBefore) }
-    if tokens.contains("hom") || tokens.contains("nay") { return Day(offset: 0, isEvening: isEvening || isEveningBefore) }
+    if tokens.contains("hom") || tokens.contains("nay") {
+      return Day(offset: 0, isEvening: isEvening || isEveningBefore)
+    }
     return nil
   }
 
@@ -551,11 +557,13 @@ extension LorvexCaptureVocabulary {
   static let vietnameseBoundedPeriodPattern: String = {
     // "Tới" is read with its mark, and "sau" not after "thứ": "toi" is "tôi" (I), and "thu Sau" is Friday
     // typed without marks ("thu Sau tuan sau" is Friday next week).
-    let lead = "(?:" + [
-      vietnameseAlternation(["trước", "đến", "cho đến", "qua", "hết", "cho", "trong"]),
-      vietnameseAlternation(["tới", "cho tới"], strict: true),
-      #"(?<!\#(vietnameseWord("thứ"))\s{1,3})sau"#,
-    ].joined(separator: "|") + ")"
+    let lead =
+      "(?:"
+      + [
+        vietnameseAlternation(["trước", "đến", "cho đến", "qua", "hết", "cho", "trong"]),
+        vietnameseAlternation(["tới", "cho tới"], strict: true),
+        #"(?<!\#(vietnameseWord("thứ"))\s{1,3})sau"#,
+      ].joined(separator: "|") + ")"
     let weekend = vietnameseWord("cuối tuần")
     let week = vietnameseWord("tuần")
     let next = #"(?:sau|\#(vietnameseWord("tới")))"#
@@ -582,8 +590,10 @@ extension LorvexCaptureVocabulary {
     let lunar =
       #"(?:\#(vietnameseWord("âm lịch"))|\#(vietnameseWord("âm", strict: true))|(?-i:ÂL|AL)(?![\p{Latin}\p{N}\p{M}]))"#
     let day = #"(?:\#(vietnameseWord("ngày"))\s+)?\d{1,2}"#
-    let date = #"\#(day)(?:\s*\#(month)\s*(?:1[0-2]|[1-9])|\s*[/-]\s*(?:1[0-2]|[1-9]))(?!\p{N})(?:\s*,?\s*(?:\#(vietnameseWord("năm"))\s+)?(?:19|20)\d{2}(?!\p{N}))?"#
-    let counted = #"\#(vietnameseAlternation(["mùng", "mồng", "mống"]))\s+\d{1,2}(?!\p{N})(?:\s*\#(month)\s*(?:1[0-2]|[1-9])(?!\p{N}))?"#
+    let date =
+      #"\#(day)(?:\s*\#(month)\s*(?:1[0-2]|[1-9])|\s*[/-]\s*(?:1[0-2]|[1-9]))(?!\p{N})(?:\s*,?\s*(?:\#(vietnameseWord("năm"))\s+)?(?:19|20)\d{2}(?!\p{N}))?"#
+    let counted =
+      #"\#(vietnameseAlternation(["mùng", "mồng", "mống"]))\s+\d{1,2}(?!\p{N})(?:\s*\#(month)\s*(?:1[0-2]|[1-9])(?!\p{N}))?"#
     return
       #"\#(vietnameseStart)(?:\#(date)\s*\(?\s*\#(lunar)\)?|\#(lunar)\s*:?\s*\#(date)|\#(counted))\#(vietnameseEnd)"#
   }()

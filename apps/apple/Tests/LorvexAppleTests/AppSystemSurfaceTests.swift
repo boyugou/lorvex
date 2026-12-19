@@ -25,9 +25,10 @@ func openIntentDestinationsCoverMainWorkspaces() {
   let destinations: [LorvexIntentDestination] = [
     .today, .tasks, .lists, .calendar, .habits, .reviews, .memory,
   ]
-  #expect(destinations.map(\.sidebarSelection) == [
-    .today, .tasks, .lists, .calendar, .habits, .reviews, .memory,
-  ])
+  #expect(
+    destinations.map(\.sidebarSelection) == [
+      .today, .tasks, .lists, .calendar, .habits, .reviews, .memory,
+    ])
   #expect(Set(destinations.map(\.rawValue)).count == destinations.count)
 }
 

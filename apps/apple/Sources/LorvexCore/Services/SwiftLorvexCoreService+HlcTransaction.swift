@@ -169,7 +169,8 @@ extension SwiftLorvexCoreService {
         return fallback
       }
       let prior = detachedHighWater
-      let minted = floor.map { advanceDetachedState(detachedState, dominating: $0) }
+      let minted =
+        floor.map { advanceDetachedState(detachedState, dominating: $0) }
         ?? detachedState.generate()
       guard floor.map({ minted > $0 }) ?? true,
         prior.map({ minted > $0 }) ?? true

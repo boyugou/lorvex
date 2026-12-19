@@ -54,7 +54,7 @@ enum DailyBackupToolCatalog {
           "items": .object(["type": .string("string")]),
           "description": .string(
             "Only compare the records with these ids (a review's or briefing's date, a memory "
-            + "entry's key, either id of a task-event link)."),
+              + "entry's key, either id of a task-event link)."),
         ]),
         "limit": .object([
           "type": .string("integer"),
@@ -62,7 +62,7 @@ enum DailyBackupToolCatalog {
           "maximum": .int(DailyBackupToolLimits.maximum),
           "description": .string(
             "Most entries per list (removed, added, changed) per category. Defaults to "
-            + "\(DailyBackupToolLimits.defaultLimit). Counts are always complete."),
+              + "\(DailyBackupToolLimits.defaultLimit). Counts are always complete."),
         ]),
       ]),
       "required": .array([.string("day")]),

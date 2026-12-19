@@ -7,13 +7,21 @@ extension CloudKitAccountAvailability {
   var localizedSettingsStatusLabel: String {
     switch self {
     case .available:
-      String(localized: "settings.cloud_sync.account.signed_in", defaultValue: "Signed in", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.cloud_sync.account.signed_in", defaultValue: "Signed in", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .noAccount:
-      String(localized: "settings.cloud_sync.account.not_signed_in", defaultValue: "Not signed in", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.cloud_sync.account.not_signed_in", defaultValue: "Not signed in", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .restricted:
-      String(localized: "settings.cloud_sync.account.restricted", defaultValue: "Restricted", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.cloud_sync.account.restricted", defaultValue: "Restricted", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .couldNotDetermine:
-      String(localized: "settings.cloud_sync.account.unknown", defaultValue: "Unknown", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.cloud_sync.account.unknown", defaultValue: "Unknown", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .temporarilyUnavailable:
       String(
         localized: "settings.cloud_sync.account.temporarily_unavailable",
@@ -44,9 +52,12 @@ extension CloudSyncMode {
   var localizedSettingsTitle: String {
     switch self {
     case .off:
-      String(localized: "settings.cloud_sync.state.off", defaultValue: "Off", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.cloud_sync.state.off", defaultValue: "Off", table: "Localizable", bundle: LorvexL10n.bundle
+      )
     case .live:
-      String(localized: "settings.cloud_sync.state.on", defaultValue: "On", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "settings.cloud_sync.state.on", defaultValue: "On", table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 
@@ -77,7 +88,9 @@ extension CloudSyncStatusReport {
   var localizedSettingsSummary: String? {
     switch mode {
     case .off:
-      return String(localized: "settings.cloud_sync.summary.off", defaultValue: "iCloud Sync is off.", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "settings.cloud_sync.summary.off", defaultValue: "iCloud Sync is off.", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     case .live:
       return liveLocalizedSettingsSummary
     }

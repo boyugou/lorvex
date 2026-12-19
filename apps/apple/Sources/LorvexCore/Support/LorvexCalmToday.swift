@@ -145,7 +145,8 @@ public struct LorvexCalmToday: Equatable, Sendable {
     guard candidate?.task.delegation?.state == .assistant else { return candidate }
     return TodayLead.lead(
       in: items, nowMinutes: nowMinutes, canLead: { $0.task.delegation?.state != .assistant },
-      time: \.time, isStarted: { $0.task.status == .inProgress }).map { items[$0.index] }
+      time: \.time, isStarted: { $0.task.status == .inProgress }
+    ).map { items[$0.index] }
   }
 
   public var facts: Facts {
@@ -237,7 +238,9 @@ public struct LorvexCalmToday: Equatable, Sendable {
 
     let eligible = items.filter { item in
       let task = item.task
-      guard task.delegation?.state != .assistant, task.status != .inProgress, item.time == nil, (task.estimatedMinutes ?? 0) > 0 else { return false }
+      guard task.delegation?.state != .assistant, task.status != .inProgress, item.time == nil,
+        (task.estimatedMinutes ?? 0) > 0
+      else { return false }
       return task.dueDate.map { LorvexDateFormatters.ymdUTC.string(from: $0) > logicalDay } ?? true
     }.map(\.task)
     var firstSuggested = eligible.endIndex
@@ -246,7 +249,8 @@ public struct LorvexCalmToday: Equatable, Sendable {
       firstSuggested -= 1
       moved += eligible[firstSuggested].estimatedMinutes ?? 0
     }
-    return Overbooked(workMinutes: workMinutes, freeMinutes: freeMinutes,
+    return Overbooked(
+      workMinutes: workMinutes, freeMinutes: freeMinutes,
       candidates: Array(eligible[firstSuggested...]), alternatives: Array(eligible[..<firstSuggested]))
   }
 }

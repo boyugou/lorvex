@@ -27,7 +27,8 @@
     public static func sharedDraft(_ publication: SourcePublication) throws -> SharedTaskDraft? {
       guard let card = publication.card else { return nil }
       guard card.reviewID == publication.id, card.id == publication.revision, card.targetID == nil,
-        card.payload != nil else { throw SharedTaskError.invalidDraft }
+        card.payload != nil
+      else { throw SharedTaskError.invalidDraft }
       return try SharedTaskDraft(proposal(from: card))
     }
 
@@ -37,11 +38,14 @@
       try withStoreCutoverImmediateTransaction { db in
         let now = Date()
         guard item.expires <= now else { throw ProposalCheckpointError.changed }
-        try TaskSuggestionRepo.prune(db,
+        try TaskSuggestionRepo.prune(
+          db,
           cutoff: WorkflowTimezone.datePlusDaysYmdForConn(db, now: now, days: -29), now: now)
-        guard let retired = try TaskSuggestionRepo.publications(db, scope: item.sharing.scope)
-          .first(where: { $0.id == item.id && $0.sharing == item.sharing && $0.expires == item.expires }),
-          retired.card == nil else { throw ProposalCheckpointError.changed }
+        guard
+          let retired = try TaskSuggestionRepo.publications(db, scope: item.sharing.scope)
+            .first(where: { $0.id == item.id && $0.sharing == item.sharing && $0.expires == item.expires }),
+          retired.card == nil
+        else { throw ProposalCheckpointError.changed }
         return retired
       }
     }
@@ -60,13 +64,15 @@
     ) throws {
       if batch.isEmpty {
         try withStoreCutoverImmediateTransaction { db in
-          try TaskSuggestionRepo.acknowledge(db, publication: publication,
+          try TaskSuggestionRepo.acknowledge(
+            db, publication: publication,
             terminalDay: WorkflowTimezone.todayYmdForConn(db), expired: expired)
         }
       } else {
         _ = try applyInboundAttempt(batch, undecodable: 0) { db, complete in
           guard complete else { throw ProposalCheckpointError.incomplete }
-          try TaskSuggestionRepo.acknowledge(db, publication: publication,
+          try TaskSuggestionRepo.acknowledge(
+            db, publication: publication,
             terminalDay: WorkflowTimezone.todayYmdForConn(db))
         }
       }

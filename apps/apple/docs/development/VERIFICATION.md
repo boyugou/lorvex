@@ -6,6 +6,28 @@ everyday commands are in `apps/apple/CLAUDE.md`; this page holds the detail
 behind them. Commands run from `apps/apple`; `$S` stands for a scratch
 directory outside the repository.
 
+## Swift style
+
+Run `script/swift_style.py` for the same read-only source check as the static
+tier. Run `script/swift_style.py --fix` to apply layout across both packages,
+then inspect the diff. Use the selected Xcode toolchain (the initial pass used
+Swift 6.4.4). The two-space, 120-column configuration leaves syntax rewrite
+rules off. The formatter skips the files pinned by the v1 backup contract.
+Running the formatter recursively over the repository would change locked
+sources and include downloaded dependencies.
+
+SwiftLint checks both production trees, including frozen sources. Its five
+rules catch forced casts and tries, repeated conditions and dictionary keys,
+and lost notification observer tokens. Tests use throwing fixtures, so only
+the formatter checks them. The first run fetches the pinned portable macOS
+release from GitHub. The script verifies its archive and executable and reuses
+the binary under `.build/tools` until that cache is cleaned. When updating
+the pin, check both hashes, exercise each rule on a failing example, and
+run the gate against both packages. Neither tool runs on each Xcode build.
+
+To skip the initial layout commit in local blame output, run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` from the repository root.
+
 ## Builds and tests
 
 - The **LorvexMobileUITests** scheme in the generated Xcode project checks the
@@ -35,12 +57,9 @@ directory outside the repository.
   under SwiftPM. Check iOS code with `script/ios_sim_build.sh` and watchOS code
   with `script/watch_sim_build.sh`.
 - Run the full `swift test -j 4` before every commit that touches Swift.
-  Source-pin tests (for example `MobileRegularLayoutParityTests`,
-  `MobileViewEntrypointTests`, `MacHitTargetSourceTests`) and
-  `script/verify_source_hygiene.py` match literal source fragments and file
-  names, and a `--filter` run skips them. Before rewording or deleting a line in
-  a view, search `Tests/` and the hygiene script for it, and update them in the
-  same commit.
+  Some source checks still depend on file names and source fragments. The
+  Python hygiene gate folds Swift line wraps. Prefer testing the behavior
+  directly when changing an implementation. Run the full suite before pushing.
 - `--filter` matches type and function names, never a `@Suite("display name")`.
 - Gate on the test command's own exit code, never on a `grep` of its log.
 - A language server's background index (an editor's, or one an agent starts

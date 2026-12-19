@@ -21,8 +21,9 @@ final class CalendarSeriesCutoverServiceTests: XCTestCase {
 
   private func makeService() throws -> SwiftLorvexCoreService {
     let sql = try schemaSQL()
-    return SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: sql, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    return SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: sql, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
   }
 
   private func makeDailySeries(
@@ -132,10 +133,12 @@ final class CalendarSeriesCutoverServiceTests: XCTestCase {
     let timeline = try await service.loadCalendarTimeline(
       from: "2026-06-01", to: "2026-06-07")
     let dates = timeline.events.compactMap(\.occurrenceDate)
-    XCTAssertEqual(dates, [
-      "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04",
-      "2026-06-05", "2026-06-06", "2026-06-07",
-    ])
+    XCTAssertEqual(
+      dates,
+      [
+        "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04",
+        "2026-06-05", "2026-06-06", "2026-06-07",
+      ])
   }
 
   func testStalePredecessorCannotMutateATailOwnedOccurrence() async throws {

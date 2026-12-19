@@ -158,7 +158,8 @@ extension LorvexCaptureVocabulary {
     "di", "ke", "dari", "dengan", "bersama", "untuk", "pada", "dan", "atau", "ya", "lah", "kita", "kami", "saya", "aku",
     "awak", "kamu", "anda", "dia", "mereka", "akan", "mahu", "nak", "perlu", "kena", "jumpa", "berkumpul", "bertolak",
     "pergi", "mula", "siap", "tiba", "balik", "pulang", "datang", "bertemu", "pagi", "petang", "malam", "esok", "besok",
-    "lusa", "nanti", "isnin", "selasa", "rabu", "khamis", "jumaat", "sabtu", "ahad", "myt", "sgt", "penting", "mendesak",
+    "lusa", "nanti", "isnin", "selasa", "rabu", "khamis", "jumaat", "sabtu", "ahad", "myt", "sgt", "penting",
+    "mendesak",
     "segera", "urgent", "harian", "mingguan", "bulanan", "tahunan",
   ]
 

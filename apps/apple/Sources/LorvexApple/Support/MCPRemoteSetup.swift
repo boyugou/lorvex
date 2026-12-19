@@ -37,11 +37,16 @@ struct MCPRemoteSetup {
 
   func sshConfig(alias: String) -> String? {
     guard let args = sshArguments(alias: alias) else { return nil }
-    let config = ["mcpServers": ["lorvex": [
-      "type": "stdio", "command": "/usr/bin/ssh", "args": args,
-    ] as [String: Any]]]
-    guard let bytes = try? JSONSerialization.data(
-      withJSONObject: config, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+    let config = [
+      "mcpServers": [
+        "lorvex": [
+          "type": "stdio", "command": "/usr/bin/ssh", "args": args,
+        ] as [String: Any]
+      ]
+    ]
+    guard
+      let bytes = try? JSONSerialization.data(
+        withJSONObject: config, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     else { return nil }
     return String(decoding: bytes, as: UTF8.self)
   }
@@ -65,7 +70,8 @@ struct MCPRemoteSetup {
     guard Self.validTunnelID(id) else { return nil }
     // Keep the launch in the saved profile so a later run also honors the
     // option. Paths are positional arguments, never interpolated shell code.
-    let command = openForSync
+    let command =
+      openForSync
       ? ["/bin/sh", "-c", #"/usr/bin/open -gj "$1" && exec "$2""#, "lorvex", appURL.path, executable]
         .map(quoted).joined(separator: " ")
       : quoted(executable)

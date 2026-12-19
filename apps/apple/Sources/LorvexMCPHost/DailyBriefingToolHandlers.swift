@@ -6,8 +6,9 @@ extension ToolRegistry {
     let date = try await logicalDay(arguments["date"])
     // The key is required: an omitted briefing would otherwise read as an empty one and clear
     // the day's briefing. An empty string is the explicit way to clear it.
-    guard let briefing = try StrictScalarArguments.optionalString(
-      arguments["briefing"], field: "briefing")
+    guard
+      let briefing = try StrictScalarArguments.optionalString(
+        arguments["briefing"], field: "briefing")
     else {
       return Self.errorResult(
         code: "validation",

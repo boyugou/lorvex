@@ -13,7 +13,9 @@ struct DailyReviewReadOnlyView: View {
       if let review, review.hasJournalContent {
         LorvexJournalEntryBody(review: review, feeling: Copy.feelWord, energy: Copy.energyWord, actions: actions)
         Label(
-          String(localized: "reviews.daily.readonly_note", defaultValue: "Older reviews are read-only.", table: "Localizable", bundle: LorvexL10n.bundle),
+          String(
+            localized: "reviews.daily.readonly_note", defaultValue: "Older reviews are read-only.",
+            table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "lock"
         )
         .font(LorvexDesign.Typography.tertiaryText)
@@ -21,8 +23,12 @@ struct DailyReviewReadOnlyView: View {
         .accessibilityIdentifier("reviews.daily.readonlyNote")
       } else {
         LorvexEmptyStatePanel(
-          title: String(localized: "reviews.daily.readonly_empty.title", defaultValue: "No review", table: "Localizable", bundle: LorvexL10n.bundle),
-          message: String(localized: "reviews.daily.readonly_empty", defaultValue: "No review was written on this day.", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "reviews.daily.readonly_empty.title", defaultValue: "No review", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          message: String(
+            localized: "reviews.daily.readonly_empty", defaultValue: "No review was written on this day.",
+            table: "Localizable", bundle: LorvexL10n.bundle),
           systemImage: "square.and.pencil",
           tint: .secondary,
           style: .inline

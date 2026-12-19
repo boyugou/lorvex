@@ -81,7 +81,8 @@ final class MemoryOpsTests: XCTestCase {
   func testDeleteReturnsNoneWhenKeyMissing() throws {
     let store = try WorkflowTestSupport.freshStore()
     try store.writer.write { db in
-      let result = try MemoryOps.deleteMemoryEntry(db, key: "never_existed", version: "0000000000001_0000_0000000000000001")
+      let result = try MemoryOps.deleteMemoryEntry(
+        db, key: "never_existed", version: "0000000000001_0000_0000000000000001")
       XCTAssertNil(result)
     }
   }

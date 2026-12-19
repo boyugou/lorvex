@@ -50,7 +50,8 @@ private func dispatchAction(
   deferTask: @MainActor (String) async -> Void = { _ in },
   snoozeTask: @MainActor (String) async -> Void = { _ in }
 ) async {
-  await handleLorvexNotificationAction(actionID: actionID, taskID: taskID,
+  await handleLorvexNotificationAction(
+    actionID: actionID, taskID: taskID,
     completeTask: completeTask, deferTask: deferTask, snoozeTask: snoozeTask)
 }
 

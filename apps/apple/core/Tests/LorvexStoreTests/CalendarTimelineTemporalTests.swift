@@ -17,12 +17,13 @@ final class CalendarTimelineTemporalTests: XCTestCase {
   private func hm(_ s: String) -> TimeOfDay { try! TimeOfDay.parse(s).get() }
 
   private func makeNycStandup(_ start: String, _ end: String) -> CalendarTimelineItem {
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .canonical, editable: false, id: "evt-1", title: "NYC 9 AM standup",
-      startDate: ymd(start), startTime: hm("09:00"), endDate: ymd(end), endTime: hm("09:30"),
-      allDay: false, location: nil, color: nil, eventType: "meeting", personName: nil,
-      timezone: nil, providerKind: nil, providerScope: nil, isRecurring: true,
-      sourceTimeKind: "tzid", sourceTzid: "America/New_York", url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .canonical, editable: false, id: "evt-1", title: "NYC 9 AM standup",
+        startDate: ymd(start), startTime: hm("09:00"), endDate: ymd(end), endTime: hm("09:30"),
+        allDay: false, location: nil, color: nil, eventType: "meeting", personName: nil,
+        timezone: nil, providerKind: nil, providerScope: nil, isRecurring: true,
+        sourceTimeKind: "tzid", sourceTzid: "America/New_York", url: nil, attendeesJson: nil)
     else { fatalError("fixture") }
     return item
   }
@@ -51,12 +52,13 @@ final class CalendarTimelineTemporalTests: XCTestCase {
   /// A floating (no timezone, no source kind) timed event is returned
   /// unchanged regardless of the anchor zone.
   func testFloatingItemReturnedUnchanged() throws {
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .canonical, editable: true, id: "f1", title: "Floating",
-      startDate: ymd("2025-06-15"), startTime: hm("14:30"), endDate: ymd("2025-06-15"),
-      endTime: hm("15:00"), allDay: false, location: nil, color: nil, eventType: "event",
-      personName: nil, timezone: nil, providerKind: nil, providerScope: nil,
-      isRecurring: false, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .canonical, editable: true, id: "f1", title: "Floating",
+        startDate: ymd("2025-06-15"), startTime: hm("14:30"), endDate: ymd("2025-06-15"),
+        endTime: hm("15:00"), allDay: false, location: nil, color: nil, eventType: "event",
+        personName: nil, timezone: nil, providerKind: nil, providerScope: nil,
+        isRecurring: false, sourceTimeKind: nil, sourceTzid: nil, url: nil, attendeesJson: nil)
     else { return XCTFail("fixture") }
     let projected = try CalendarTimeline.projectItemToAnchor(item, "America/New_York")
     XCTAssertEqual(projected.startTime, hm("14:30"))
@@ -67,12 +69,13 @@ final class CalendarTimelineTemporalTests: XCTestCase {
   /// A UTC-kind event projects into the anchor zone by the zone's offset.
   /// 14:00Z on 2025-06-15 is 10:00 EDT in New York.
   func testUtcItemProjectsToAnchorOffset() throws {
-    guard case let .success(item) = CalendarTimelineItem.make(
-      source: .provider, editable: false, id: "u1", title: "UTC meeting",
-      startDate: ymd("2025-06-15"), startTime: hm("14:00"), endDate: ymd("2025-06-15"),
-      endTime: hm("15:00"), allDay: false, location: nil, color: nil, eventType: "event",
-      personName: nil, timezone: nil, providerKind: "eventkit", providerScope: "s",
-      isRecurring: false, sourceTimeKind: "utc", sourceTzid: nil, url: nil, attendeesJson: nil)
+    guard
+      case let .success(item) = CalendarTimelineItem.make(
+        source: .provider, editable: false, id: "u1", title: "UTC meeting",
+        startDate: ymd("2025-06-15"), startTime: hm("14:00"), endDate: ymd("2025-06-15"),
+        endTime: hm("15:00"), allDay: false, location: nil, color: nil, eventType: "event",
+        personName: nil, timezone: nil, providerKind: "eventkit", providerScope: "s",
+        isRecurring: false, sourceTimeKind: "utc", sourceTzid: nil, url: nil, attendeesJson: nil)
     else { return XCTFail("fixture") }
     let projected = try CalendarTimeline.projectItemToAnchor(item, "America/New_York")
     XCTAssertEqual(projected.startTime, hm("10:00"))

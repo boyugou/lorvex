@@ -439,7 +439,8 @@ final class TaskSeriesEndSyncTests: XCTestCase {
     XCTAssertEqual(secondRow.status, "cancelled")
     XCTAssertNil(secondRow.spawnedFrom)
     XCTAssertNil(secondRow.spawnedFromVersion)
-    XCTAssertEqual(try lineage(service, secondID)?.predecessor, first.id,
+    XCTAssertEqual(
+      try lineage(service, secondID)?.predecessor, first.id,
       "Export must not rewrite the live generation or queue a local edit")
 
     let restored = try makeService()
@@ -465,7 +466,8 @@ final class TaskSeriesEndSyncTests: XCTestCase {
     _ = try await service.reopenTask(id: first.id)
     let version = try service.read { db in
       try XCTUnwrap(
-        String.fetchOne(db, sql: "SELECT spawned_from_version FROM tasks WHERE id = ?",
+        String.fetchOne(
+          db, sql: "SELECT spawned_from_version FROM tasks WHERE id = ?",
           arguments: [secondID]))
     }
     _ = try await service.removeTaskRecurrence(taskID: first.id)
@@ -748,8 +750,9 @@ final class TaskSeriesEndSyncTests: XCTestCase {
 
   private func lifecycleVersion(_ service: SwiftLorvexCoreService, _ taskID: String) throws -> String {
     try service.read { db in
-      try XCTUnwrap(String.fetchOne(
-        db, sql: "SELECT lifecycle_version FROM tasks WHERE id = ?", arguments: [taskID]))
+      try XCTUnwrap(
+        String.fetchOne(
+          db, sql: "SELECT lifecycle_version FROM tasks WHERE id = ?", arguments: [taskID]))
     }
   }
 

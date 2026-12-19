@@ -12,7 +12,8 @@ extension LorvexSystemIntentRunner {
       throw LorvexCoreError.validation(
         field: "format", message: "Data export format must be json or csv.")
     }
-    let normalizedEntities = entities
+    let normalizedEntities =
+      entities
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
       .filter { !$0.isEmpty }
     return try await core.exportData(entities: normalizedEntities, format: normalizedFormat)

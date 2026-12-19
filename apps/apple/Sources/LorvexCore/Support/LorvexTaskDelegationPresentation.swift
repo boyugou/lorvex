@@ -83,7 +83,8 @@ extension LorvexTask {
   public var visibleHandoffRequest: String? {
     guard LorvexTaskDelegationMarker(task: self) != nil,
       let request = delegation?.request?.trimmingCharacters(in: .whitespacesAndNewlines),
-      !request.isEmpty, request != title else { return nil }
+      !request.isEmpty, request != title
+    else { return nil }
     return request
   }
 }

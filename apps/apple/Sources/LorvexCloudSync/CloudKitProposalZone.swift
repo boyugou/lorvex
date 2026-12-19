@@ -18,8 +18,10 @@
     let account: any CloudKitAccountIdentifying
     let accountID: String
 
-    init(database: CKDatabase, zone: CKRecordZone, account: any CloudKitAccountIdentifying,
-         accountID: String) throws {
+    init(
+      database: CKDatabase, zone: CKRecordZone, account: any CloudKitAccountIdentifying,
+      accountID: String
+    ) throws {
       guard database.databaseScope == .private, zone.capabilities.contains(.atomic),
         zone.zoneID.zoneName.hasPrefix("LorvexProposalQA-"), !accountID.isEmpty
       else { throw ProposalCommitError.unsupported }
@@ -81,7 +83,8 @@
           let record = try change.get().record
           guard id.zoneID == zoneID, record.recordID == id else { throw ProposalCommitError.invalidRecord }
           guard record.recordType == Self.probeType,
-            record.encryptedValues[CloudSyncEnvelopeRecord.Field.entityType] == nil else { continue }
+            record.encryptedValues[CloudSyncEnvelopeRecord.Field.entityType] == nil
+          else { continue }
           let value = try snapshot(record)
           if case .pending = value.record.state {
             entries[id.recordName] = value
@@ -126,7 +129,8 @@
 
     private func snapshot(_ record: CKRecord) throws -> ProposalSnapshot {
       guard let tag = record.recordChangeTag, !tag.isEmpty else { throw ProposalCommitError.invalidRecord }
-      return try ProposalSnapshot(record: Self.decode(record, in: zoneID, using: Self.probeType), tag: tag, scope: scope)
+      return try ProposalSnapshot(
+        record: Self.decode(record, in: zoneID, using: Self.probeType), tag: tag, scope: scope)
     }
 
     func fetch(_ id: UUID) async throws -> ProposalSnapshot? {

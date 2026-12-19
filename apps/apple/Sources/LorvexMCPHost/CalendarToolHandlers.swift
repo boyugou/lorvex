@@ -5,7 +5,8 @@ import MCP
 extension ToolRegistry {
   func calendarTimelineResult(arguments: [String: Value]) async throws -> CallTool.Result {
     guard let from = arguments["from"]?.stringValue, !from.isEmpty else {
-      return Self.errorResult(code: "validation", message: "A from date is required.", toolName: "get_calendar_timeline")
+      return Self.errorResult(
+        code: "validation", message: "A from date is required.", toolName: "get_calendar_timeline")
     }
     guard let to = arguments["to"]?.stringValue, !to.isEmpty else {
       return Self.errorResult(code: "validation", message: "A to date is required.", toolName: "get_calendar_timeline")
@@ -37,16 +38,20 @@ extension ToolRegistry {
       let title = arguments["title"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines),
       !title.isEmpty
     else {
-      return Self.errorResult(code: "validation", message: "A non-empty title is required.", toolName: "create_calendar_event")
+      return Self.errorResult(
+        code: "validation", message: "A non-empty title is required.", toolName: "create_calendar_event")
     }
     guard let startDate = arguments["start_date"]?.stringValue, !startDate.isEmpty else {
-      return Self.errorResult(code: "validation", message: "A start_date value is required.", toolName: "create_calendar_event")
+      return Self.errorResult(
+        code: "validation", message: "A start_date value is required.", toolName: "create_calendar_event")
     }
     let allDay = try StrictScalarArguments.bool(
       arguments["all_day"], field: "all_day", default: false)
-    let startTime = allDay
+    let startTime =
+      allDay
       ? nil : try StrictScalarArguments.optionalString(arguments["start_time"], field: "start_time")
-    let endTime = allDay
+    let endTime =
+      allDay
       ? nil : try StrictScalarArguments.optionalString(arguments["end_time"], field: "end_time")
     let attendees: [CalendarEventAttendee]?
     let recurrence: TaskRecurrenceRule?
@@ -85,12 +90,15 @@ extension ToolRegistry {
 extension ToolRegistry {
   func batchCreateCalendarEventsResult(arguments: [String: Value]) async throws -> CallTool.Result {
     guard let items = arguments["events"]?.arrayValue, !items.isEmpty else {
-      return Self.errorResult(code: "validation", message: "events array is required and must not be empty.", toolName: "batch_create_calendar_events")
+      return Self.errorResult(
+        code: "validation", message: "events array is required and must not be empty.",
+        toolName: "batch_create_calendar_events")
     }
     guard items.count <= MCPBatchLimits.maxItems else {
       return Self.errorResult(
         code: "validation",
-        message: "batch_create_calendar_events accepts at most \(MCPBatchLimits.maxItems) events per call; split larger sets across calls.",
+        message:
+          "batch_create_calendar_events accepts at most \(MCPBatchLimits.maxItems) events per call; split larger sets across calls.",
         toolName: "batch_create_calendar_events")
     }
     // Validate-and-collect per item: a malformed or unpersistable event (bad

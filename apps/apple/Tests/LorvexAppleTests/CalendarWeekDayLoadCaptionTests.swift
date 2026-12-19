@@ -10,7 +10,8 @@ private func task(minutes: Int) -> LorvexTask {
     estimatedMinutes: minutes, tags: [])
 }
 
-@Test("The week header fills a bar with a day's planned share, words only an overrun, and says nothing under an empty day")
+@Test(
+  "The week header fills a bar with a day's planned share, words only an overrun, and says nothing under an empty day")
 func weekHeaderCaptionNamesOnlyPlannedTime() throws {
   let load = LorvexWeekLoad.build(
     days: [

@@ -11,9 +11,13 @@ enum MobileHabitCheckInCopy {
     case .day:
       String(localized: "habits.detail.today", defaultValue: "Today", table: "Localizable", bundle: MobileL10n.bundle)
     case .week:
-      String(localized: "habits.detail.this_week", defaultValue: "This Week", table: "Localizable", bundle: MobileL10n.bundle)
+      String(
+        localized: "habits.detail.this_week", defaultValue: "This Week", table: "Localizable", bundle: MobileL10n.bundle
+      )
     case .month:
-      String(localized: "habits.detail.this_month", defaultValue: "This Month", table: "Localizable", bundle: MobileL10n.bundle)
+      String(
+        localized: "habits.detail.this_month", defaultValue: "This Month", table: "Localizable",
+        bundle: MobileL10n.bundle)
     }
   }
 
@@ -69,20 +73,21 @@ enum MobileHabitCheckInCopy {
     let progress = habit.periodProgress
     let checkedToday = period != .day && habit.periodCheckIn == .uncomplete
     if progress.isComplete && !checkedToday { return periodDone(period) }
-    let count = switch period {
-    case .day:
-      habit.todayProgressText
-    case .week:
-      String(
-        localized: "habits.period.count.week",
-        defaultValue: "\(progress.completed) of \(progress.required) this week",
-        table: "Localizable", bundle: MobileL10n.bundle)
-    case .month:
-      String(
-        localized: "habits.period.count.month",
-        defaultValue: "\(progress.completed) of \(progress.required) this month",
-        table: "Localizable", bundle: MobileL10n.bundle)
-    }
+    let count =
+      switch period {
+      case .day:
+        habit.todayProgressText
+      case .week:
+        String(
+          localized: "habits.period.count.week",
+          defaultValue: "\(progress.completed) of \(progress.required) this week",
+          table: "Localizable", bundle: MobileL10n.bundle)
+      case .month:
+        String(
+          localized: "habits.period.count.month",
+          defaultValue: "\(progress.completed) of \(progress.required) this month",
+          table: "Localizable", bundle: MobileL10n.bundle)
+      }
     return checkedToday ? "\(periodDone(.day)) · \(count)" : count
   }
 }

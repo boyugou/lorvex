@@ -3,7 +3,9 @@ import LorvexCore
 
 struct LorvexAIMemoryEntity: AppEntity, Identifiable {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.entity.ai_memory.type", defaultValue: "AI-Writable Lorvex Memory", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.entity.ai_memory.type", defaultValue: "AI-Writable Lorvex Memory", table: "Localizable",
+      bundle: SystemL10n.bundle))
   static let defaultQuery = LorvexAIMemoryEntityQuery()
 
   var id: String
@@ -12,7 +14,9 @@ struct LorvexAIMemoryEntity: AppEntity, Identifiable {
   var displayRepresentation: DisplayRepresentation {
     DisplayRepresentation(
       title: "\(MemoryEntry.displayTitle(forKey: key))",
-      subtitle: LocalizedStringResource("system.entity.ai_memory.subtitle", defaultValue: "AI-writable", table: "Localizable", bundle: SystemL10n.bundle),
+      subtitle: LocalizedStringResource(
+        "system.entity.ai_memory.subtitle", defaultValue: "AI-writable", table: "Localizable", bundle: SystemL10n.bundle
+      ),
       image: .init(systemName: "brain.head.profile")
     )
   }

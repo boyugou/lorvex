@@ -3,23 +3,27 @@ import SwiftUI
 
 enum DeadlineCopy {
   static var apply: String {
-    String(localized: "suggestion.deadline.apply", defaultValue: "Update due date",
-           table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "suggestion.deadline.apply", defaultValue: "Update due date",
+      table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   static var stale: String {
-    String(localized: "suggestion.deadline.stale", defaultValue: "This suggestion is out of date. Nothing changed.",
-           table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "suggestion.deadline.stale", defaultValue: "This suggestion is out of date. Nothing changed.",
+      table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   static var plan: String {
-    String(localized: "suggestion.deadline.plan", defaultValue: "Plan unchanged",
-           table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "suggestion.deadline.plan", defaultValue: "Plan unchanged",
+      table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   static var conflict: String {
-    String(localized: "suggestion.deadline.conflict", defaultValue: "Your plan falls after the new due date.",
-           table: "Localizable", bundle: LorvexL10n.bundle)
+    String(
+      localized: "suggestion.deadline.conflict", defaultValue: "Your plan falls after the new due date.",
+      table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }
 
@@ -34,8 +38,9 @@ struct DeadlineSuggestionRow: View {
 
   private func date(_ key: String?) -> String {
     guard let key, let date = LorvexDateFormatters.utcMidnight(ofDayKey: key) else {
-      return String(localized: "task_detail.picker.no_date", defaultValue: "No Date",
-                    table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "task_detail.picker.no_date", defaultValue: "No Date",
+        table: "Localizable", bundle: LorvexL10n.bundle)
     }
     let template = key.prefix(4) == day?.prefix(4) ? "MMMEd" : "yMMMEd"
     return LorvexDateFormatters.string(date, template: template, timeZone: .gmt)
@@ -100,7 +105,9 @@ struct DeadlineSuggestionRow: View {
         Button(TodayCalmCopy.dismissSuggestion) { decide(.dismiss) }
           .buttonStyle(WorkspaceToolbarButtonStyle())
           .accessibilityIdentifier("today.suggestions.dismiss")
-        Button { decide(.applyDeadline) } label: {
+        Button {
+          decide(.applyDeadline)
+        } label: {
           InspectorActionChip(systemImage: "calendar", title: DeadlineCopy.apply).fixedSize()
         }
         .buttonStyle(.plain)

@@ -2,11 +2,17 @@ import AppIntents
 
 struct RemoveLorvexTaskReminderIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.task.reminder.remove.title", defaultValue: "Remove Lorvex Task Reminder", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.task.reminder.remove.description", defaultValue: "Remove one reminder from a Lorvex task.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.task.reminder.remove.title", defaultValue: "Remove Lorvex Task Reminder", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.task.reminder.remove.description", defaultValue: "Remove one reminder from a Lorvex task.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.reminder", defaultValue: "Reminder", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.reminder", defaultValue: "Reminder", table: "Localizable", bundle: SystemL10n.bundle))
   var reminder: LorvexTaskReminderEntity
 
   init() {

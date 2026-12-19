@@ -46,9 +46,9 @@ extension SwiftLorvexCoreService {
   ) throws -> Bool {
     try db.execute(
       sql: """
-        DELETE FROM task_provider_event_links \
-        WHERE task_id = ? AND provider_event_key = ?
-      """,
+          DELETE FROM task_provider_event_links \
+          WHERE task_id = ? AND provider_event_key = ?
+        """,
       arguments: [taskID, providerEventID])
     guard db.changesCount > 0 else { return false }
     try writeChangelogRow(

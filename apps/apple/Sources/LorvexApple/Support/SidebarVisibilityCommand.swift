@@ -46,9 +46,13 @@ struct SidebarVisibilityCommandButton: View {
 
   private var title: String {
     if sidebarVisibility?.wrappedValue == .detailOnly {
-      String(localized: "app.commands.show_sidebar", defaultValue: "Show Sidebar", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "app.commands.show_sidebar", defaultValue: "Show Sidebar", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     } else {
-      String(localized: "app.commands.hide_sidebar", defaultValue: "Hide Sidebar", table: "Localizable", bundle: LorvexL10n.bundle)
+      String(
+        localized: "app.commands.hide_sidebar", defaultValue: "Hide Sidebar", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 }

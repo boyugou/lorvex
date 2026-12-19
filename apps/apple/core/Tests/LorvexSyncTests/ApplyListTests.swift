@@ -45,8 +45,7 @@ final class ApplyListTests: XCTestCase {
       arguments: [id, listId])
   }
 
-  private func countConflicts(_ db: Database, entityId: String, resolution: String) throws -> Int64
-  {
+  private func countConflicts(_ db: Database, entityId: String, resolution: String) throws -> Int64 {
     try Int64.fetchOne(
       db,
       sql: """
@@ -146,7 +145,9 @@ final class ApplyListTests: XCTestCase {
       XCTAssertEqual(
         try Int.fetchOne(
           db,
-          sql: "SELECT COUNT(*) FROM sync_pending_inbox WHERE envelope_entity_type = 'list' AND envelope_entity_id = 'inbox'"),
+          sql:
+            "SELECT COUNT(*) FROM sync_pending_inbox WHERE envelope_entity_type = 'list' AND envelope_entity_id = 'inbox'"
+        ),
         0)
     }
   }
@@ -299,13 +300,14 @@ final class ApplyListTests: XCTestCase {
         entityId: deletedList,
         version: "1711234567890_0000_a1b2c3d4a1b2c3d4",
         deletedAt: "2026-04-19T08:00:00.000Z")
-      let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-        "title": .string("Remote task"),
-        "status": .string("open"),
-        "list_id": .string(deletedList),
-        "created_at": .string("2026-04-19T08:01:00.000Z"),
-        "updated_at": .string("2026-04-19T08:01:00.000Z"),
-      ]))
+      let payload = try SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "title": .string("Remote task"),
+          "status": .string("open"),
+          "list_id": .string(deletedList),
+          "created_at": .string("2026-04-19T08:01:00.000Z"),
+          "updated_at": .string("2026-04-19T08:01:00.000Z"),
+        ]))
       let envelope = try SyncTestSupport.completeEnvelope(
         entityType: .task,
         entityId: taskId,

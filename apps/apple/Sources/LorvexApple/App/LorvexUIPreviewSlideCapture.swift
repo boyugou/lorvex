@@ -93,7 +93,8 @@
       switch scenario {
       case "close": store.navigateToWorkspace(.tasks)
       case "close-habit": store.navigateToWorkspace(.habits)
-      case "sidebar", "workspace", "workspace-rapid", "enter-calendar", "enter-reviews": store.navigateToWorkspace(.today)
+      case "sidebar", "workspace", "workspace-rapid", "enter-calendar", "enter-reviews":
+        store.navigateToWorkspace(.today)
       default: return "unknown scenario \(scenario)"
       }
       try? await Task.sleep(for: .seconds(2))

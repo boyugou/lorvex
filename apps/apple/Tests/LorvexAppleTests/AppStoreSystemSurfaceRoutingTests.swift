@@ -10,9 +10,10 @@ func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
   let core = try SwiftLorvexCoreService.inMemory()
   _ = try await core.setPreference(key: "timezone", value: "America/Los_Angeles")
   let dueDate = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-05-23"))
-  let task = try await core.createTask(TaskCreateDraft(
-    title: "Index native Lorvex tasks", notes: "Private task notes.",
-    dueDate: dueDate, tags: ["apple", "spotlight"]))
+  let task = try await core.createTask(
+    TaskCreateDraft(
+      title: "Index native Lorvex tasks", notes: "Private task notes.",
+      dueDate: dueDate, tags: ["apple", "spotlight"]))
   let entry = try #require(try await core.loadSearchIndexTasks().first { $0.id == task.id })
   let document = SpotlightTaskDocument(task: entry)
 

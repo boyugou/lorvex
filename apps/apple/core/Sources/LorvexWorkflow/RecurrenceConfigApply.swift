@@ -153,7 +153,8 @@ extension RecurrenceConfig {
       throw ChangeError.clearDueDateOnRecurring
     }
 
-    let rolloverBeforeChange = transition == .disable || transition == .enable
+    let rolloverBeforeChange =
+      transition == .disable || transition == .enable
       ? try loadRolloverState(db, taskId: taskId)
       : nil
     let disableEffects: RecurrenceDisableEffects

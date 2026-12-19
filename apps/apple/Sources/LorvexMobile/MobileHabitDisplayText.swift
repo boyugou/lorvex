@@ -142,7 +142,9 @@ enum MobileHabitDisplayText {
   ) -> String {
     let phrase = milestoneValueLabel(metric: metric, value: milestone, frequencyType: frequencyType)
     return String(
-      format: String(localized: "habits.milestone.reached_subtitle", defaultValue: "%1$@ · %2$@", table: "Localizable", bundle: MobileL10n.bundle),
+      format: String(
+        localized: "habits.milestone.reached_subtitle", defaultValue: "%1$@ · %2$@", table: "Localizable",
+        bundle: MobileL10n.bundle),
       phrase, habitName)
   }
 
@@ -154,11 +156,20 @@ enum MobileHabitDisplayText {
   static func milestoneGoalHint(frequencyType: String) -> String {
     switch frequencyType {
     case "times_per_week", "monthly":
-      return String(localized: "habits.sheet.field.milestone_goal_hint_count", defaultValue: "Total completions, like 50. The habit keeps going.", table: "Localizable", bundle: MobileL10n.bundle)
+      return String(
+        localized: "habits.sheet.field.milestone_goal_hint_count",
+        defaultValue: "Total completions, like 50. The habit keeps going.", table: "Localizable",
+        bundle: MobileL10n.bundle)
     case "weekly":
-      return String(localized: "habits.sheet.field.milestone_goal_hint_streak_weeks", defaultValue: "Streak length in weeks, like 8. The habit keeps going.", table: "Localizable", bundle: MobileL10n.bundle)
+      return String(
+        localized: "habits.sheet.field.milestone_goal_hint_streak_weeks",
+        defaultValue: "Streak length in weeks, like 8. The habit keeps going.", table: "Localizable",
+        bundle: MobileL10n.bundle)
     default:
-      return String(localized: "habits.sheet.field.milestone_goal_hint_streak", defaultValue: "Streak length in days, like 30. The habit keeps going.", table: "Localizable", bundle: MobileL10n.bundle)
+      return String(
+        localized: "habits.sheet.field.milestone_goal_hint_streak",
+        defaultValue: "Streak length in days, like 30. The habit keeps going.", table: "Localizable",
+        bundle: MobileL10n.bundle)
     }
   }
 }

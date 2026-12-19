@@ -201,4 +201,3 @@ public struct OutboundReconciliationReport: Sendable, Equatable {
     self.reconciledCollisionOutboxIds = reconciledCollisionOutboxIds
   }
 }
-

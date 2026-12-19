@@ -15,12 +15,11 @@ import Testing
 /// median. Set `LORVEX_BENCH=1` to run them.
 private let benchmarksEnabled = ProcessInfo.processInfo.environment["LORVEX_BENCH"] != nil
 
-
 /// Runs `operation` `runs` times, drops the first result (warmup), and returns the median
 /// of the remaining runs in milliseconds.
 private func medianMs(runs: Int = 11, operation: @Sendable () async throws -> Void) async rethrows -> Double {
   var samples: [Double] = []
-  for _ in 0 ..< runs {
+  for _ in 0..<runs {
     let start = Date()
     try await operation()
     samples.append(Date().timeIntervalSince(start) * 1000)
@@ -30,7 +29,7 @@ private func medianMs(runs: Int = 11, operation: @Sendable () async throws -> Vo
 
 private func nonThrowingMedianMs(runs: Int = 11, operation: @Sendable () async -> Void) async -> Double {
   var samples: [Double] = []
-  for _ in 0 ..< runs {
+  for _ in 0..<runs {
     let start = Date()
     await operation()
     samples.append(Date().timeIntervalSince(start) * 1000)
@@ -41,7 +40,7 @@ private func nonThrowingMedianMs(runs: Int = 11, operation: @Sendable () async -
 @MainActor
 private func mainActorMedianMs(runs: Int = 11, operation: () async -> Void) async -> Double {
   var samples: [Double] = []
-  for _ in 0 ..< runs {
+  for _ in 0..<runs {
     let start = Date()
     await operation()
     samples.append(Date().timeIntervalSince(start) * 1000)
@@ -75,7 +74,7 @@ private func benchTask(index i: Int) -> LorvexTask {
 }
 
 private func make1000Tasks() -> [LorvexTask] {
-  (0 ..< 1000).map { benchTask(index: $0) }
+  (0..<1000).map { benchTask(index: $0) }
 }
 
 private func make1000ExportTasks() -> [ExportTask] {
@@ -107,7 +106,8 @@ func appStoreRefreshParallelizesIndependentCoreLoads() throws {
   // to key every independent day-scoped read in the parallel fan-out below.
   #expect(source.contains("let loadedToday = try await core.loadToday()"))
   let published = try #require(source.range(of: "adoptToday(loadedToday, reloadingJournal: true)"))
-  let day = try #require(source.range(of: "let date = logicalTodayDateString", range: published.upperBound..<source.endIndex))
+  let day = try #require(
+    source.range(of: "let date = logicalTodayDateString", range: published.upperBound..<source.endIndex))
   for load in [
     "async let loadedDailyReview",
     "async let loadedDayEvidence",
@@ -169,7 +169,9 @@ func reminderSchedulingAvoidsAllTaskFallbackQueries() throws {
 }
 
 @MainActor
-@Test("Benchmark: AppStore.refresh() against the in-memory core under 200ms median", .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
+@Test(
+  "Benchmark: AppStore.refresh() against the in-memory core under 200ms median",
+  .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
 func benchmarkAppStoreRefresh() async throws {
   // The refresh runs real SQLite queries (the seeded in-memory GRDB store),
   // and the benchmark executes amid the parallel suite; ~70ms medians are
@@ -180,56 +182,74 @@ func benchmarkAppStoreRefresh() async throws {
   #expect(elapsed < 200, "AppStore.refresh() median \(String(format: "%.1f", elapsed))ms exceeded 200ms threshold")
 }
 
-@Test("Benchmark: WidgetSnapshotProjector.snapshot on 1000-task today under 30ms median", .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
+@Test(
+  "Benchmark: WidgetSnapshotProjector.snapshot on 1000-task today under 30ms median",
+  .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
 func benchmarkWidgetSnapshotProjector() async throws {
   let projector = WidgetSnapshotProjector(now: { Date(timeIntervalSince1970: 1_779_465_600) })
   let today = makeTodaySnapshotWith1000Tasks()
   let elapsed = await nonThrowingMedianMs {
     _ = projector.snapshot(today: today, timezone: "UTC")
   }
-  #expect(elapsed < 30, "WidgetSnapshotProjector.snapshot median \(String(format: "%.1f", elapsed))ms exceeded 30ms threshold")
+  #expect(
+    elapsed < 30, "WidgetSnapshotProjector.snapshot median \(String(format: "%.1f", elapsed))ms exceeded 30ms threshold"
+  )
 }
 
-@Test("Benchmark: LorvexDataExporter.render(.json) on 1000-task payload under 100ms median", .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
+@Test(
+  "Benchmark: LorvexDataExporter.render(.json) on 1000-task payload under 100ms median",
+  .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
 func benchmarkDataExporterJSON() async throws {
   let payload = LorvexDataExportPayload(tasks: make1000ExportTasks())
   let elapsed = await nonThrowingMedianMs {
     _ = try? LorvexDataExporter.render(payload: payload, format: .json)
   }
-  #expect(elapsed < 100, "LorvexDataExporter.render(.json) median \(String(format: "%.1f", elapsed))ms exceeded 100ms threshold")
+  #expect(
+    elapsed < 100,
+    "LorvexDataExporter.render(.json) median \(String(format: "%.1f", elapsed))ms exceeded 100ms threshold")
 }
 
-@Test("Benchmark: LorvexDataExporter.render(.csv) on 1000-task payload under 100ms median", .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
+@Test(
+  "Benchmark: LorvexDataExporter.render(.csv) on 1000-task payload under 100ms median",
+  .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
 func benchmarkDataExporterCSV() async throws {
   let payload = LorvexDataExportPayload(tasks: make1000ExportTasks())
   let elapsed = await nonThrowingMedianMs {
     _ = try? LorvexDataExporter.render(payload: payload, format: .csv)
   }
-  #expect(elapsed < 100, "LorvexDataExporter.render(.csv) median \(String(format: "%.1f", elapsed))ms exceeded 100ms threshold")
+  #expect(
+    elapsed < 100,
+    "LorvexDataExporter.render(.csv) median \(String(format: "%.1f", elapsed))ms exceeded 100ms threshold")
 }
 
-@Test("Benchmark: ToolRegistry dispatch list_tasks under 20ms median", .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
+@Test(
+  "Benchmark: ToolRegistry dispatch list_tasks under 20ms median",
+  .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
 func benchmarkMCPToolRegistryListTasks() async throws {
   let registry = try mcpInMemoryRegistry()
   let params = CallTool.Parameters(name: "list_tasks", arguments: [:])
   let elapsed = try await medianMs {
     _ = try await registry.call(params)
   }
-  #expect(elapsed < 20, "ToolRegistry list_tasks dispatch median \(String(format: "%.1f", elapsed))ms exceeded 20ms threshold")
+  #expect(
+    elapsed < 20, "ToolRegistry list_tasks dispatch median \(String(format: "%.1f", elapsed))ms exceeded 20ms threshold"
+  )
 }
 
-@Test("Benchmark: Spotlight document creation for 100 tasks/lists/habits under 50ms median", .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
+@Test(
+  "Benchmark: Spotlight document creation for 100 tasks/lists/habits under 50ms median",
+  .enabled(if: benchmarksEnabled, "set LORVEX_BENCH=1 to run wall-clock benchmarks"))
 func benchmarkSpotlightDocumentCreation() async throws {
-  let tasks = (0 ..< 100).map { i in
+  let tasks = (0..<100).map { i in
     TaskSearchIndexEntry(id: "spot-task-\(i)", title: "Spotlight Task \(i)", dueDate: nil)
   }
-  let lists = (0 ..< 100).map { i in
+  let lists = (0..<100).map { i in
     LorvexList(
       id: "spot-list-\(i)", name: "Spotlight List \(i)", color: nil, icon: nil,
       description: "A spotlight test list", openCount: 5, totalCount: 10, updatedAt: "2026-05-24"
     )
   }
-  let habits = (0 ..< 100).map { i in
+  let habits = (0..<100).map { i in
     LorvexHabit(
       id: "spot-habit-\(i)", name: "Spotlight Habit \(i)", icon: nil, color: nil,
       cue: nil, frequencyType: "daily", targetCount: 1, completionsToday: 0,
@@ -241,5 +261,6 @@ func benchmarkSpotlightDocumentCreation() async throws {
     _ = lists.map(SpotlightListDocument.init(list:))
     _ = habits.map(SpotlightHabitDocument.init(habit:))
   }
-  #expect(elapsed < 50, "Spotlight document creation median \(String(format: "%.1f", elapsed))ms exceeded 50ms threshold")
+  #expect(
+    elapsed < 50, "Spotlight document creation median \(String(format: "%.1f", elapsed))ms exceeded 50ms threshold")
 }

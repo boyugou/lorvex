@@ -58,7 +58,9 @@ extension View {
   ///   - message: The text to display. Pass `nil` to hide the toast.
   ///   - duration: Seconds before the toast auto-dismisses. Defaults to 3.5.
   ///   - dismiss: Called when the toast should be cleared (auto-dismiss or tap).
-  func lorvexToast(message: String?, edge: VerticalEdge = .bottom, duration: Double = 3.5, dismiss: @escaping () -> Void)
+  func lorvexToast(
+    message: String?, edge: VerticalEdge = .bottom, duration: Double = 3.5, dismiss: @escaping () -> Void
+  )
     -> some View
   {
     modifier(LorvexToast(message: message, edge: edge, duration: duration, dismiss: dismiss))

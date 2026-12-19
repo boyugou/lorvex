@@ -9,7 +9,9 @@ import LorvexCore
 /// reading that one task rather than every task with a checklist.
 struct LorvexChecklistItemEntity: AppEntity, Identifiable {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("system.entity.checklist_item.type", defaultValue: "Lorvex Checklist Item", table: "Localizable", bundle: SystemL10n.bundle))
+    name: LocalizedStringResource(
+      "system.entity.checklist_item.type", defaultValue: "Lorvex Checklist Item", table: "Localizable",
+      bundle: SystemL10n.bundle))
   static let defaultQuery = LorvexChecklistItemEntityQuery()
 
   var id: String

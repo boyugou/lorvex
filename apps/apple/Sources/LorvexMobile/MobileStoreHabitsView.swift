@@ -28,9 +28,11 @@ public struct MobileStoreHabitsView: View {
       {
         MobileCatalogInvitation(
           minutes: store.nowMinutesInProductDay ?? 720,
-          title: String(localized: "habits.empty.no_active", defaultValue: "No Active Habits",
+          title: String(
+            localized: "habits.empty.no_active", defaultValue: "No Active Habits",
             table: "Localizable", bundle: MobileL10n.bundle),
-          question: String(localized: "habits.empty.no_habits_description",
+          question: String(
+            localized: "habits.empty.no_habits_description",
             defaultValue: "What would you like to do regularly?", table: "Localizable", bundle: MobileL10n.bundle),
           buttonTitle: newHabitTitle, identifier: "mobileHabits.first.create"
         ) { isShowingCreateHabit = true }
@@ -122,7 +124,9 @@ public struct MobileStoreHabitsView: View {
         Text(
           isBatchSelecting
             ? String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
-            : String(localized: "habits.batch.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle))
+            : String(
+              localized: "habits.batch.select", defaultValue: "Select", table: "Localizable", bundle: MobileL10n.bundle)
+        )
       }
       .tint(.primary)
       // Done stays available even when the search has no matches.
@@ -143,7 +147,9 @@ public struct MobileStoreHabitsView: View {
     }
     .mobileCatalogSearch(
       text: $batch.text,
-      prompt: String(localized: "habits.search.prompt", defaultValue: "Search habits", table: "Localizable", bundle: MobileL10n.bundle)
+      prompt: String(
+        localized: "habits.search.prompt", defaultValue: "Search habits", table: "Localizable",
+        bundle: MobileL10n.bundle)
     )
   }
 
@@ -206,7 +212,9 @@ public struct MobileStoreHabitsView: View {
         } else if allActiveHabits.isEmpty {
           MobileEmptyState(
             icon: "repeat",
-            title: String(localized: "habits.empty.no_active", defaultValue: "No Active Habits", table: "Localizable", bundle: MobileL10n.bundle))
+            title: String(
+              localized: "habits.empty.no_active", defaultValue: "No Active Habits", table: "Localizable",
+              bundle: MobileL10n.bundle))
         } else if activeHabits.isEmpty {
           MobileEmptyState.search(text: batch.text)
         } else {
@@ -239,7 +247,8 @@ public struct MobileStoreHabitsView: View {
               }
               .mobileReorderActions(
                 canMoveUp: canMove(habit, .up), canMoveDown: canMove(habit, .down),
-                moveUp: { move(habit, .up) }, moveDown: { move(habit, .down) })
+                moveUp: { move(habit, .up) }, moveDown: { move(habit, .down) }
+              )
               .mobileDeleteConfirmation(
                 of: habit,
                 pending: $confirmingDeleteHabit,
@@ -301,8 +310,12 @@ public struct MobileStoreHabitsView: View {
     return MobileBatchSelectionIndicator(
       isSelected: isSelected,
       accessibilityLabel: isSelected
-        ? String(localized: "habits.batch.deselect", defaultValue: "Deselect habit", table: "Localizable", bundle: MobileL10n.bundle)
-        : String(localized: "habits.batch.select_habit", defaultValue: "Select habit", table: "Localizable", bundle: MobileL10n.bundle))
+        ? String(
+          localized: "habits.batch.deselect", defaultValue: "Deselect habit", table: "Localizable",
+          bundle: MobileL10n.bundle)
+        : String(
+          localized: "habits.batch.select_habit", defaultValue: "Select habit", table: "Localizable",
+          bundle: MobileL10n.bundle))
   }
 
   private func detailPanel(for habit: LorvexHabit) -> some View {
@@ -348,8 +361,14 @@ public struct MobileStoreHabitsView: View {
       Color.clear.accessibilityHidden(true)
     } else {
       MobileEmptyState(
-        icon: "repeat", title: String(localized: "habits.detail.empty.title", defaultValue: "Select a Habit", table: "Localizable", bundle: MobileL10n.bundle),
-        message: String(localized: "habits.detail.empty.description", defaultValue: "Choose a habit to see its progress.", table: "Localizable", bundle: MobileL10n.bundle))
+        icon: "repeat",
+        title: String(
+          localized: "habits.detail.empty.title", defaultValue: "Select a Habit", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        message: String(
+          localized: "habits.detail.empty.description", defaultValue: "Choose a habit to see its progress.",
+          table: "Localizable", bundle: MobileL10n.bundle)
+      )
       .detailPlaceholder()
     }
   }

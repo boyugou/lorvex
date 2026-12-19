@@ -280,7 +280,8 @@ extension LorvexCaptureVocabulary {
     let minuteText = match.group(3) ?? match.group(4)
     let minute = minuteText.flatMap(number) ?? 0
     guard (0...59).contains(minute), !dutchFollowsBoundWord(match),
-      !dutchHourCountIsLength(isDecimal: false, hasSpacedMinutes: match.group(4) != nil, lead: match.group(1).map(dutchPhrase))
+      !dutchHourCountIsLength(
+        isDecimal: false, hasSpacedMinutes: match.group(4) != nil, lead: match.group(1).map(dutchPhrase))
     else { return nil }
     return dutchBareTime(hour: hour, minute: minute, hasLeadingZero: startsWithZero(hourText), match: match)
   }
@@ -472,7 +473,8 @@ extension LorvexCaptureVocabulary {
     if dutchFollowsBoundWord(match) { return nil }
     let sharedPart = (endPart ?? startPart).flatMap(dutchPartOfDay)
     guard
-      let start = dutchRangeSide(startText, part: startPart, shared: sharedPart, hasUnit: hasUnit, lead: lead, match: match),
+      let start = dutchRangeSide(
+        startText, part: startPart, shared: sharedPart, hasUnit: hasUnit, lead: lead, match: match),
       let end = dutchRangeSide(endText, part: endPart, shared: sharedPart, hasUnit: hasUnit, lead: lead, match: match)
     else { return nil }
     return timeRange(from: start, to: end)
@@ -504,7 +506,8 @@ extension LorvexCaptureVocabulary {
     guard (0...23).contains(hour) else { return nil }
     let kind = part.flatMap(dutchPartOfDay) ?? shared
     if let kind { return dutchTimeWithPart(hour: hour, minute: minute, part: kind) }
-    return dutchBareTime(hour: hour, minute: minute, hasLeadingZero: startsWithZero(String(side.output.1)), match: match)
+    return dutchBareTime(
+      hour: hour, minute: minute, hasLeadingZero: startsWithZero(String(side.output.1)), match: match)
   }
 
   // MARK: - Deadline written as a clock time

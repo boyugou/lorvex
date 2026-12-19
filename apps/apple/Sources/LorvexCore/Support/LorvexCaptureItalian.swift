@@ -168,7 +168,8 @@ extension LorvexCaptureVocabulary {
   /// "all'"). Any other word after the number makes it a count ("alle 3
   /// amiche", "il 15 libri"), so it stays in the title.
   private static let italianWordsAfterDetail: Set<String> = [
-    "a", "ad", "al", "allo", "alla", "alle", "all'", "ai", "agli", "con", "in", "di", "del", "della", "dei", "da", "dal",
+    "a", "ad", "al", "allo", "alla", "alle", "all'", "ai", "agli", "con", "in", "di", "del", "della", "dei", "da",
+    "dal",
     "dalle", "dall'", "per", "su", "sul", "tra", "fra", "e", "ed", "o", "ma", "che", "il", "lo", "la", "le", "l'", "i",
     "gli", "un", "una", "un'", "questo", "questa", "ogni", "tutti", "tutte", "oggi", "domani", "dopodomani", "stasera",
     "stamattina", "prima", "dopo", "poi", "gia", "circa", "anche", "si", "no", "mi", "ti", "ci", "vi", "non",

@@ -12,4 +12,3 @@ struct CoreBridgeOverview: Sendable {
   /// ``today``.
   let tasks: [Value]
 }
-

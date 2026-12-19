@@ -49,7 +49,8 @@ struct QuickAddCaptureOptions: View {
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       if !keepsOriginalTitle {
-        let line = QuickAddEditableLine(reading: reading, corrections: $corrections, editingDay: editingDay,
+        let line = QuickAddEditableLine(
+          reading: reading, corrections: $corrections, editingDay: editingDay,
           embedsCalendar: embeddedDay != nil)
         if let previewLimit {
           // Only the recognized words scroll. The field and the option
@@ -82,8 +83,10 @@ struct CaptureSubmitButton: View {
 
   var body: some View {
     Button(action: action) {
-      Label(String(localized: "capture.add", defaultValue: "Add", table: "Localizable",
-        bundle: LorvexL10n.bundle), systemImage: "return")
+      Label(
+        String(
+          localized: "capture.add", defaultValue: "Add", table: "Localizable",
+          bundle: LorvexL10n.bundle), systemImage: "return")
     }
     .buttonStyle(LorvexWorkButtonStyle())
     .fixedSize()
@@ -97,11 +100,17 @@ struct CaptureDraftMenu: View {
   var body: some View {
     Menu {
       ForEach(lines) { line in
-        Button { resume(line) } label: { Text(verbatim: line.text) }
+        Button {
+          resume(line)
+        } label: {
+          Text(verbatim: line.text)
+        }
       }
     } label: {
-      Label(String(localized: "capture.unsent_drafts", defaultValue: "Unsent drafts",
-        table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "tray")
+      Label(
+        String(
+          localized: "capture.unsent_drafts", defaultValue: "Unsent drafts",
+          table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "tray")
     }
     .fixedSize()
   }

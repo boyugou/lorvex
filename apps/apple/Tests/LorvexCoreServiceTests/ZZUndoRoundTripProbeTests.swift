@@ -51,7 +51,9 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
   private var findings: [String] = []
   /// How many undos ran, and how many of them restored something or kept a later edit, so a
   /// run that exercised nothing shows as such in the summary.
-  private var counts = ["task": 0, "task restored": 0, "task kept": 0, "event": 0, "event restored": 0, "event kept": 0]
+  private var counts = [
+    "task": 0, "task restored": 0, "task kept": 0, "event": 0, "event restored": 0, "event kept": 0,
+  ]
 
   private func assistant<T>(_ body: () async throws -> T) async throws -> T {
     try await SwiftLorvexCoreService.$currentInitiator.withValue(

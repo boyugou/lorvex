@@ -37,12 +37,13 @@ enum ApplyCollision {
       return
     }
     let envelopeSuffix = envelope.version.deviceSuffix
-    guard shouldReportCollision(
-      localDeviceId: localDeviceId, localSuffixes: localSuffixes,
-      envelopeDeviceId: envelope.deviceId, envelopeSuffix: envelopeSuffix,
-      envelopeDerivedSuffixes: HlcSurface.allSurfaces.map {
-        DeviceIdentity.deviceIdToHlcSuffix(envelope.deviceId, surface: $0)
-      })
+    guard
+      shouldReportCollision(
+        localDeviceId: localDeviceId, localSuffixes: localSuffixes,
+        envelopeDeviceId: envelope.deviceId, envelopeSuffix: envelopeSuffix,
+        envelopeDerivedSuffixes: HlcSurface.allSurfaces.map {
+          DeviceIdentity.deviceIdToHlcSuffix(envelope.deviceId, surface: $0)
+        })
     else { return }
 
     // Single-log race guard: exactly one caller wins the flip.

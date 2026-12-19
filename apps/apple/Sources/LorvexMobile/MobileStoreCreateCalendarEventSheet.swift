@@ -40,8 +40,11 @@ struct MobileStoreCreateCalendarEventSheet: View {
       Form {
         Section {
           Picker(MobileTodayCalmCopy.scheduleTitle, selection: $taskMode) {
-            Text(String(localized: "calendar.section.event", defaultValue: "Event",
-              table: "Localizable", bundle: MobileL10n.bundle)).tag(false)
+            Text(
+              String(
+                localized: "calendar.section.event", defaultValue: "Event",
+                table: "Localizable", bundle: MobileL10n.bundle)
+            ).tag(false)
             Text(MobileSuggestionCopy.task).tag(true)
           }
           .pickerStyle(.segmented)
@@ -58,7 +61,8 @@ struct MobileStoreCreateCalendarEventSheet: View {
         .listRowInsets(EdgeInsets())
 
         if taskMode {
-          MobileCalendarTaskPlan(store: store, initial: initial, slot: $slot,
+          MobileCalendarTaskPlan(
+            store: store, initial: initial, slot: $slot,
             selected: $selected, notice: $notice)
         } else {
           MobileCalendarEventFields(
@@ -67,9 +71,13 @@ struct MobileStoreCreateCalendarEventSheet: View {
         }
       }
       .disabled(busy)
-      .mobileSheetTitle(taskMode ? MobileTodayCalmCopy.scheduleTitle :
-        String(localized: "sheet.new_event", defaultValue: "New Event", table: "Localizable",
-          bundle: MobileL10n.bundle))
+      .mobileSheetTitle(
+        taskMode
+          ? MobileTodayCalmCopy.scheduleTitle
+          : String(
+            localized: "sheet.new_event", defaultValue: "New Event", table: "Localizable",
+            bundle: MobileL10n.bundle)
+      )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(
@@ -90,8 +98,10 @@ struct MobileStoreCreateCalendarEventSheet: View {
             if busy {
               ProgressView().tint(.white)
             } else if taskMode {
-              Text(String(localized: "today.plan", defaultValue: "Plan",
-                table: "Localizable", bundle: MobileL10n.bundle))
+              Text(
+                String(
+                  localized: "today.plan", defaultValue: "Plan",
+                  table: "Localizable", bundle: MobileL10n.bundle))
             } else {
               Text(
                 String(

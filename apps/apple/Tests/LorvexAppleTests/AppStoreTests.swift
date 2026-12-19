@@ -43,7 +43,7 @@ func appStoreLoadsPreviewToday() async throws {
   let diagnostics = store.appleSurfaceDiagnostics
   #expect(
     diagnostics.spotlight.value
-    == "5 tasks, \(indexedCalendarEvents) calendar event\(indexedCalendarEvents == 1 ? "" : "s")"
+      == "5 tasks, \(indexedCalendarEvents) calendar event\(indexedCalendarEvents == 1 ? "" : "s")"
   )
   #expect(diagnostics.taskReminders.value == "Disabled")
   // No EventKit coordinator is wired in this preview store, so no ingest runs

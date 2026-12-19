@@ -75,7 +75,8 @@ func mobileStoreEditorSaveLeavesInlineNewMemoryDraftUntouched() async throws {
   store.memoryContentDraft = "book flights"
 
   let saved = await store.saveMemoryEntryEdit(
-    original: existing, newKey: "new_laptop_renamed", content: "Edited via sheet.") { _ in Issue.record("Unexpected edit conflict") }
+    original: existing, newKey: "new_laptop_renamed", content: "Edited via sheet."
+  ) { _ in Issue.record("Unexpected edit conflict") }
   #expect(saved)
 
   // The inline new-entry draft survives untouched.

@@ -18,9 +18,12 @@ struct WorkspaceRowDeferButton: View {
   @FocusState private var isButtonFocused: Bool
 
   var body: some View {
-    TaskDeferMenu(store: store, onDefer: { date in
-      Task { await store.deferTaskFromRow(task, until: date) }
-    }) {
+    TaskDeferMenu(
+      store: store,
+      onDefer: { date in
+        Task { await store.deferTaskFromRow(task, until: date) }
+      }
+    ) {
       Image(systemName: "clock.arrow.circlepath")
         .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
         .foregroundStyle(.secondary)
@@ -40,7 +43,9 @@ struct WorkspaceRowDeferButton: View {
     )
     .opacity((isVisible || isButtonFocused) ? 1 : 0)
     .help(String(localized: "common.defer", defaultValue: "Defer", table: "Localizable", bundle: LorvexL10n.bundle))
-    .accessibilityLabel(String(localized: "common.defer", defaultValue: "Defer", table: "Localizable", bundle: LorvexL10n.bundle))
+    .accessibilityLabel(
+      String(localized: "common.defer", defaultValue: "Defer", table: "Localizable", bundle: LorvexL10n.bundle)
+    )
     .accessibilityIdentifier("today.row.defer.\(task.id)")
   }
 }

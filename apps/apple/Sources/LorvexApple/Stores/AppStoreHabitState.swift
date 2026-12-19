@@ -11,23 +11,12 @@ extension AppStore {
     habits?.habits ?? []
   }
 
-
-
-
-
-
-
-
-
-
-
   /// The habit whose inspector should put the cursor in its name field: set
   /// by a habit card's Edit command, cleared by the inspector once focused.
   var habitNameFocusRequest: LorvexHabit.ID? {
     get { habitsStorage.habitNameFocusRequest }
     set { habitsStorage.habitNameFocusRequest = newValue }
   }
-
 
   /// Cached completion history + stats for a single habit, used by the habit
   /// heatmap. Composed from the `getHabitCompletions` and `getHabitStats`

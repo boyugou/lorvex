@@ -20,9 +20,11 @@ struct WorkspaceBatchSelectionButton: View {
 
   private var accessibilityValue: String {
     if isSelected {
-      return String(localized: "common.selected", defaultValue: "Selected", table: "Localizable", bundle: LorvexL10n.bundle)
+      return String(
+        localized: "common.selected", defaultValue: "Selected", table: "Localizable", bundle: LorvexL10n.bundle)
     }
-    return String(localized: "common.not_selected", defaultValue: "Not selected", table: "Localizable", bundle: LorvexL10n.bundle)
+    return String(
+      localized: "common.not_selected", defaultValue: "Not selected", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   var body: some View {
@@ -43,8 +45,16 @@ struct WorkspaceBatchSelectionButton: View {
       height: WorkspaceBatchSelectionButtonMetrics.size
     )
     .opacity((isSelected || isVisible || isButtonFocused) ? 1 : 0)
-    .help(String(localized: "tasks.row.batch_select", defaultValue: "Select for batch actions", table: "Localizable", bundle: LorvexL10n.bundle))
-    .accessibilityLabel(String(localized: "tasks.row.batch_select", defaultValue: "Select for batch actions", table: "Localizable", bundle: LorvexL10n.bundle))
+    .help(
+      String(
+        localized: "tasks.row.batch_select", defaultValue: "Select for batch actions", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    )
+    .accessibilityLabel(
+      String(
+        localized: "tasks.row.batch_select", defaultValue: "Select for batch actions", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    )
     .accessibilityValue(accessibilityValue)
     .accessibilityIdentifier(accessibilityIdentifier)
   }

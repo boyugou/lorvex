@@ -464,7 +464,6 @@ struct MCPDependencyUpcomingExtendedToolsTests {
     #expect(firstID != secondID)
   }
 
-
   @Test("add_task_reminder then remove_task_reminder updates the task reminders")
   func addRemoveTaskReminder() async throws {
     let registry = try mcpInMemoryRegistry()

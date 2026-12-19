@@ -35,7 +35,8 @@ func todayAdditionsAcrossPlatforms() async throws {
   _ = try await core.returnDelegatedTask(id: delegated.id, result: "Ready for review")
   let choices = try await phone.unplannedTodayCandidates()
   #expect(Set(choices.tasks.map(\.id)) == [delegated.id, undated.id])
-  let changes = try await core.planUnscheduledTasks(ids: [due.id, late.id, running.id, later.id, delegated.id], on: day)
+  let changes = try await core.planUnscheduledTasks(
+    ids: [due.id, late.id, running.id, later.id, delegated.id], on: day)
   #expect(changes.map(\.id) == [delegated.id])
   for task in [due, late, running, later] {
     #expect(try await core.loadTask(id: task.id).plannedDate == nil)

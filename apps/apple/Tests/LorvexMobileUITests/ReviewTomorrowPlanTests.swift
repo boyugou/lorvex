@@ -44,12 +44,16 @@ final class ReviewTomorrowPlanTests: XCTestCase {
 
   @MainActor func testLargeTextKeepsSelectionAndConfirmationReachable() throws {
     continueAfterFailure = false
-    let app = openPlanner(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+    let app = openPlanner(arguments: [
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ])
     let forecast = app.staticTexts["review.plan.forecast"]
     XCTAssertTrue(forecast.waitForExistence(timeout: 8))
     let move = app.buttons["review.plan.move"]
     XCTAssertTrue(move.isHittable)
-    let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'review.plan.task.' AND label CONTAINS 'Q3'")).firstMatch
+    let row = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'review.plan.task.' AND label CONTAINS 'Q3'")
+    ).firstMatch
     let list = app.collectionViews.firstMatch
     for _ in 0..<6 where !row.isHittable { list.swipeUp() }
     XCTAssertTrue(row.isHittable)
@@ -67,14 +71,17 @@ final class ReviewTomorrowPlanTests: XCTestCase {
   @MainActor func testTomorrowEventEditsReturnToDayAndWeek() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexScrollReviewToEnd",
-      "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexScrollReviewToEnd",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launch()
     let review = app.buttons["Review"].firstMatch
     XCTAssertTrue(review.waitForExistence(timeout: 15))
     review.tap()
 
-    let dayEvent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.day.tomorrow.event.")).firstMatch
+    let dayEvent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.day.tomorrow.event."))
+      .firstMatch
     XCTAssertTrue(dayEvent.waitForExistence(timeout: 8))
     for _ in 0..<8 where !dayEvent.isHittable { app.swipeUp() }
     // Accessibility converts through window coordinates, introducing subpixel rounding.
@@ -92,15 +99,20 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     XCTAssertEqual(title.value as? String, newTitle)
     app.buttons["mobileEditCalendarEvent.confirm"].tap()
     let changed = NSPredicate(format: "exists == true AND label CONTAINS %@", newTitle)
-    XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: changed, object: dayEvent)], timeout: 8), .completed, dayEvent.debugDescription)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: changed, object: dayEvent)], timeout: 8), .completed,
+      dayEvent.debugDescription)
     let dayShot = XCTAttachment(screenshot: app.screenshot())
     dayShot.name = "Updated event in tomorrow’s agenda"
     dayShot.lifetime = .keepAlways
     add(dayShot)
 
     app.buttons["Week"].firstMatch.tap()
-    let weekEvent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
-      "review.week.ahead.", newTitle)).firstMatch
+    let weekEvent = app.buttons.matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+        "review.week.ahead.", newTitle)
+    ).firstMatch
     XCTAssertTrue(weekEvent.waitForExistence(timeout: 8))
     for _ in 0..<12 where !weekEvent.isHittable {
       if weekEvent.frame.midY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
@@ -115,7 +127,9 @@ final class ReviewTomorrowPlanTests: XCTestCase {
 
   @MainActor private func openPlanner(arguments: [String] = []) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
     app.launchArguments += arguments
     app.launch()
     let tab = app.buttons["Review"].firstMatch

@@ -28,7 +28,9 @@ final class BlockedTaskIDsScaleTests: XCTestCase {
             """, arguments: [id, version])
       }
       // Task 1 waits on the open task 0, and task 2 on a finished one.
-      try db.execute(sql: "UPDATE tasks SET status = 'completed', completed_at = '2026-04-02T00:00:00.000Z' WHERE id = ?", arguments: [ids[3]])
+      try db.execute(
+        sql: "UPDATE tasks SET status = 'completed', completed_at = '2026-04-02T00:00:00.000Z' WHERE id = ?",
+        arguments: [ids[3]])
       for (task, blocker) in [(ids[1], ids[0]), (ids[2], ids[3])] {
         try db.execute(
           sql: """

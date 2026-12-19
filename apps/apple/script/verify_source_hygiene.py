@@ -18,6 +18,7 @@ missing/forbidden fragment are printed to stderr).
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import re
 import sys
 from pathlib import Path
@@ -43,6 +44,7 @@ FORBIDDEN_TOKEN = "".join(["sc", "rat", "ch", "pa", "d"])
 # Rule kinds:
 #   ("contains", scope, literal)      scope must contain literal
 #   ("absent", scope, literal)        scope must NOT contain literal
+#   ("absent_call", scope, name)      Swift call, excluding comments, strings and longer names
 #   ("absent_except", scope, literal, [relpath, ...])
 #                                     like absent, but the listed files are exempt
 #   ("count_ge", scope, literal, n)   literal occurs at least n times
@@ -108,24 +110,38 @@ def _without_comment_lines(text: str) -> str:
 
 
 def _code_only(text: str) -> str:
-    """`text` with each `//` comment and the inside of each one-line string cut away."""
+    """Skip comments and ordinary string bodies, preserving line numbers."""
     lines = []
+    depth = 0
     for line in text.split("\n"):
         kept = []
         in_string = False
-        escaped = False
-        for index, char in enumerate(line):
-            if escaped:
-                escaped = False
-            elif in_string and char == "\\":
-                escaped = True
-            elif char == '"':
+        index = 0
+        while index < len(line):
+            char = line[index]
+            if in_string and char == "\\":
+                index += 2
+                continue
+            if not in_string and line.startswith("/*", index):
+                kept.append(" ")
+                depth += 1
+                index += 2
+                continue
+            if depth:
+                if line.startswith("*/", index):
+                    depth -= 1
+                    index += 2
+                else:
+                    index += 1
+                continue
+            if char == '"':
                 in_string = not in_string
                 kept.append(char)
             elif not in_string:
                 if line.startswith("//", index):
                     break
                 kept.append(char)
+            index += 1
         lines.append("".join(kept))
     return "\n".join(lines)
 
@@ -252,6 +268,25 @@ def token_scan_failures() -> list[str]:
     return failures
 
 
+@lru_cache(maxsize=512)
+def fold_swift_lines(text: str) -> str:
+    """Match wrapped calls and expressions without erasing spaces within a line.
+
+    This is for source fragments only. Keep line numbers, comment boundaries
+    and the original text intact for the structural checks.
+    """
+    def join(match: re.Match) -> str:
+        before = text[match.start() - 1:match.start()]
+        after = text[match.end():match.end() + 1]
+        if before in ("(", "[") or after in (")", "]"):
+            return ""
+        if after == "." and (before.isalnum() or before in (")", "]", "}", "_")):
+            return ""
+        return " "
+
+    return re.sub(r"\n[ \t]*", join, text)
+
+
 def source_hygiene_failures(rules=RULES) -> list[str]:
     failures: list[str] = []
     for rule in rules:
@@ -262,29 +297,37 @@ def source_hygiene_failures(rules=RULES) -> list[str]:
             elif kind == "file_missing":
                 if (ROOT / rule[1]).exists():
                     failures.append(f"file must not exist: {rule[1]}")
-            elif kind == "contains":
+            elif kind == "absent_call":
+                pattern = re.compile(rf"\b{re.escape(rule[2])}\s*\(")
                 for label, text in _scope_texts(rule[1]):
-                    if rule[2] not in text:
+                    if pattern.search(_code_only(text)):
+                        failures.append(f"{label}: forbidden call to {rule[2]}")
+            elif kind in {"contains", "absent", "absent_except", "count_ge", "count_eq", "order"}:
+                for label, text in _scope_texts(rule[1]):
+                    if kind == "absent_except" and label in rule[3]:
+                        continue
+                    fragment = rule[2]
+                    if label.endswith(".swift"):
+                        text = fold_swift_lines(text)
+                        fragment = fold_swift_lines(fragment)
+                    if kind == "contains" and fragment not in text:
                         failures.append(f"{label}: missing required fragment {rule[2]!r}")
-            elif kind == "absent":
-                for label, text in _scope_texts(rule[1]):
-                    if rule[2] in text:
+                    elif kind in {"absent", "absent_except"} and fragment in text:
                         failures.append(f"{label}: forbidden fragment present {rule[2]!r}")
-            elif kind == "absent_except":
-                exempt = set(rule[3])
-                for label, text in _scope_texts(rule[1]):
-                    if label not in exempt and rule[2] in text:
-                        failures.append(f"{label}: forbidden fragment present {rule[2]!r}")
-            elif kind == "count_ge":
-                for label, text in _scope_texts(rule[1]):
-                    got = text.count(rule[2])
-                    if got < rule[3]:
-                        failures.append(f"{label}: fragment {rule[2]!r} occurs {got}x, need >= {rule[3]}")
-            elif kind == "count_eq":
-                for label, text in _scope_texts(rule[1]):
-                    got = text.count(rule[2])
-                    if got != rule[3]:
-                        failures.append(f"{label}: fragment {rule[2]!r} occurs {got}x, need == {rule[3]}")
+                    elif kind in {"count_eq", "count_ge"}:
+                        got = text.count(fragment)
+                        if got < rule[3] or (kind == "count_eq" and got != rule[3]):
+                            op = "==" if kind == "count_eq" else ">="
+                            failures.append(f"{label}: fragment {rule[2]!r} occurs {got}x, need {op} {rule[3]}")
+                    elif kind == "order":
+                        after = fold_swift_lines(rule[3]) if label.endswith(".swift") else rule[3]
+                        bi, ai = text.find(fragment), text.find(after)
+                        if bi < 0:
+                            failures.append(f"{label}: missing {rule[2]!r}")
+                        elif ai < 0:
+                            failures.append(f"{label}: missing {rule[3]!r}")
+                        elif bi >= ai:
+                            failures.append(f"{label}: {rule[2]!r} must appear before {rule[3]!r}")
             elif kind == "paired":
                 exempt = rule[4]
                 for label, text in _scope_texts(rule[1]):
@@ -301,15 +344,6 @@ def source_hygiene_failures(rules=RULES) -> list[str]:
                 failures.extend(form_control_failures(_scope_texts(rule[1])))
             elif kind == "view_that_fits_no_foreach":
                 failures.extend(view_that_fits_foreach_failures(_scope_texts(rule[1])))
-            elif kind == "order":
-                (label, text), = _scope_texts(rule[1])
-                bi, ai = text.find(rule[2]), text.find(rule[3])
-                if bi < 0:
-                    failures.append(f"{label}: missing {rule[2]!r}")
-                elif ai < 0:
-                    failures.append(f"{label}: missing {rule[3]!r}")
-                elif bi >= ai:
-                    failures.append(f"{label}: {rule[2]!r} must appear before {rule[3]!r}")
             else:
                 raise ValueError(f"unknown rule kind {kind!r}")
         except FileNotFoundError as exc:

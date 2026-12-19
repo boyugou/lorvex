@@ -230,7 +230,8 @@ extension LorvexCaptureVocabulary {
   /// tiếng", "dưới 1 giờ".
   private static let vietnameseLengthDecliner: String = {
     let words = vietnameseAlternation([
-      "trong vòng", "trong", "cứ mỗi", "mỗi", "cách đây", "cách", "trước", "tối đa", "tối thiểu", "ít nhất", "nhiều nhất",
+      "trong vòng", "trong", "cứ mỗi", "mỗi", "cách đây", "cách", "trước", "tối đa", "tối thiểu", "ít nhất",
+      "nhiều nhất",
       "chưa đầy", "hơn", "dưới", "trên", "quá", "cho đến", "cho tới", "đến",
     ])
     // "Sau" typed without marks after "thứ" is Friday ("thu Sau 5 gio chieu") and "tuần sau" is next week
@@ -310,7 +311,9 @@ extension LorvexCaptureVocabulary {
   /// where the line names a part of the day beside them ("chiều mai 3 giờ 30 phút").
   private static func vietnameseIsClockWritten(_ match: Match) -> Bool {
     vietnameseFinds(#"(?:^|\s)\#(vietnameseClockLead)\s*$"#, in: vietnameseTextBefore(match))
-      || vietnameseFinds(#"^\s*(?:\#(vietnameseWord("buổi"))\s+)?\#(vietnameseDayParts)\#(vietnameseEnd)"#, in: vietnameseTextAfter(match))
+      || vietnameseFinds(
+        #"^\s*(?:\#(vietnameseWord("buổi"))\s+)?\#(vietnameseDayParts)\#(vietnameseEnd)"#,
+        in: vietnameseTextAfter(match))
       || vietnameseHasLinePart(beside: match)
   }
 

@@ -127,7 +127,8 @@ struct CaptureParserItalianTests {
   @Test("The article forms of a weekday stay in the title inside ordinary text")
   func weekdayArticleGuards() {
     for text in [
-      "La riunione del lunedì", "Riunione di lunedì", "Pranzo di sabato", "Riunione lunedì scorso", "Il lunedì palestra",
+      "La riunione del lunedì", "Riunione di lunedì", "Pranzo di sabato", "Riunione lunedì scorso",
+      "Il lunedì palestra",
       "Pizza il sabato sera", "Chiamare Domenica",
     ] {
       let line = parse(text)
@@ -485,7 +486,8 @@ struct CaptureParserItalianTests {
     #expect(parse("Palestra ogni sabato").recurrence == TaskRecurrenceRule(freq: .weekly, byDay: ["SA"]))
     #expect(parse("Palestra tutte le domeniche").recurrence == TaskRecurrenceRule(freq: .weekly, byDay: ["SU"]))
     #expect(
-      parse("Riunione un lunedì sì e uno no").recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["MO"]))
+      parse("Riunione un lunedì sì e uno no").recurrence
+        == TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["MO"]))
     // Italian counts a fortnight as fifteen days.
     #expect(parse("Bilancio ogni 15 giorni").recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2))
     #expect(parse("Bilancio ogni quindici giorni").recurrence == TaskRecurrenceRule(freq: .weekly, interval: 2))

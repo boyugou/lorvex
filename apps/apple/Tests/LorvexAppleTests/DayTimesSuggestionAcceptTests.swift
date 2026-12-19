@@ -194,7 +194,8 @@ struct DayTimesRemainderTests {
     let day = "2026-12-31"
     let date = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
     func task(_ id: String) -> LorvexTask {
-      LorvexTask(id: id, title: id, notes: "", priority: .p2, status: .open,
+      LorvexTask(
+        id: id, title: id, notes: "", priority: .p2, status: .open,
         dueDate: nil, estimatedMinutes: nil, tags: [])
     }
     var due = task("due")
@@ -203,11 +204,13 @@ struct DayTimesRemainderTests {
     started.status = .inProgress
     var timed = task("timed")
     timed.plannedTime = 900..<930
-    let offer = DayTimesProposal(date: day, workingHours: 540..<1020, availableMinutes: 0,
+    let offer = DayTimesProposal(
+      date: day, workingHours: 540..<1020, availableMinutes: 0,
       placements: [], unscheduled: [due, started, timed, task("flexible")])
     let tomorrow = try #require(offer.tomorrowKey)
     #expect(tomorrow == "2027-01-01")
-    let selection = ReviewTomorrowSelection(movingTo: tomorrow, tasks: offer.remainderRows,
+    let selection = ReviewTomorrowSelection(
+      movingTo: tomorrow, tasks: offer.remainderRows,
       suggestedIDs: offer.suggestedMoveIDs)
     #expect(offer.remainderRows.filter { selection[$0] }.map(\.id) == ["flexible"])
     #expect(offer.selectingRemainder(["unrelated"]) == nil)
@@ -224,7 +227,8 @@ struct DayTimesRemainderTests {
     let kept = try await core.loadTask(id: tasks[0].id)
     let moved = try await core.loadTask(id: tasks[1].id)
     let placed = try await core.loadTask(id: tasks[2].id)
-    let proposal = DayTimesProposal(date: day, workingHours: 540..<1020, availableMinutes: 30,
+    let proposal = DayTimesProposal(
+      date: day, workingHours: 540..<1020, availableMinutes: 30,
       placements: [.init(task: placed, time: 720..<750)], unscheduled: [kept, moved])
     let phone = MobileStore(core: core, todayString: { day })
     let mac = AppStore(core: core)
@@ -243,7 +247,9 @@ struct DayTimesRemainderTests {
         await phone.moveUnscheduledSuggestionToTomorrow(from: offer, selectedIDs: ids) { commits += 1 }
       } else {
         manager.beginUndoGrouping()
-        await mac.moveUnscheduledSuggestionToTomorrow(from: offer, selectedIDs: ids, undoManager: manager) { commits += 1 }
+        await mac.moveUnscheduledSuggestionToTomorrow(from: offer, selectedIDs: ids, undoManager: manager) {
+          commits += 1
+        }
         manager.endUndoGrouping()
       }
       if offer == stale { #expect(commits == 0) }
@@ -252,7 +258,9 @@ struct DayTimesRemainderTests {
     let remaining = try #require(mobile ? phone.proposedDayTimes : mac.proposedDayTimes)
     #expect(remaining.unscheduled.isEmpty)
     #expect(remaining.placements == proposal.placements)
-    #expect(try await core.loadTask(id: moved.id).plannedDate == PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: 1))
+    #expect(
+      try await core.loadTask(id: moved.id).plannedDate
+        == PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: 1))
     #expect(try await core.loadTask(id: placed.id).plannedDate == placed.plannedDate)
     if mobile {
       #expect(phone.undoOffer?.isSchedule == true)
@@ -335,11 +343,14 @@ struct DayTimesRemainderTests {
       date: day, workingHours: 540..<1020, availableMinutes: 0,
       placements: [], unscheduled: [retimed, untouched])
     let time = retimed.plannedTime == 900..<930 ? 950..<980 : 900..<930
-    _ = try await core.saveDayTimes(date: day, times: [
-      .init(taskID: retimed.id, time: time)
-    ] + tasks.dropFirst().compactMap { task in
-      task.time(on: day).map { LorvexTaskTime(taskID: task.id, time: $0) }
-    })
+    _ = try await core.saveDayTimes(
+      date: day,
+      times: [
+        .init(taskID: retimed.id, time: time)
+      ]
+        + tasks.dropFirst().compactMap { task in
+          task.time(on: day).map { LorvexTaskTime(taskID: task.id, time: $0) }
+        })
     let revised = try await core.loadTask(id: retimed.id)
     if mobile {
       let phone = MobileStore(core: core, todayString: { day })
@@ -384,9 +395,11 @@ struct DayScheduleCommitTests {
     let newTask = try await preview.createTask(title: "Confirm venue", notes: "")
     let edited = first.time == 1140..<1170 ? 1170..<1200 : 1140..<1170
     core.beforeDayTimesWrite = {
-      _ = try await preview.saveDayTimes(date: date, times: [
-        .init(taskID: first.id, time: edited), .init(taskID: newTask.id, time: 1200..<1210)
-      ])
+      _ = try await preview.saveDayTimes(
+        date: date,
+        times: [
+          .init(taskID: first.id, time: edited), .init(taskID: newTask.id, time: 1200..<1210),
+        ])
     }
 
     if mobile { await phone.useSuggestedDayTimes() } else { await store.acceptSuggestedDayTimes(undoManager: nil) }
@@ -401,8 +414,9 @@ struct DayScheduleCommitTests {
     let core = try makeInMemoryCore()
     let day = try #require(try await core.loadToday().logicalDay)
     let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: day))
-    let fixed = try await core.createTask(.init(
-      title: "Review with team", estimatedMinutes: 15, plannedDate: today, plannedTime: 900..<960))
+    let fixed = try await core.createTask(
+      .init(
+        title: "Review with team", estimatedMinutes: 15, plannedDate: today, plannedTime: 900..<960))
     let flexible = try await core.createTask(.init(title: "Read", estimatedMinutes: 30, plannedDate: today))
     let mac = AppStore(core: core)
     let phone = MobileStore(core: core, todayString: { day })
@@ -425,13 +439,15 @@ struct DayScheduleCommitTests {
 
   @Test("The morning catch-up uses a gap between saved blocks and never pins a missed task")
   func keepUpcomingButReplanMissedTasks() async throws {
-    let core = try makeInMemoryCore() // 08:00
+    let core = try makeInMemoryCore()  // 08:00
     let date = try #require(try await core.loadToday().logicalDay)
     let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: date))
-    let missed = try await core.createTask(.init(
-      title: "Notes", estimatedMinutes: 20, plannedDate: today, plannedTime: 420..<480))
+    let missed = try await core.createTask(
+      .init(
+        title: "Notes", estimatedMinutes: 20, plannedDate: today, plannedTime: 420..<480))
     func suggest() async throws -> DayTimesProposal {
-      try await core.proposeDayTimes(date: date, workingHoursStart: "08:00",
+      try await core.proposeDayTimes(
+        date: date, workingHoursStart: "08:00",
         workingHoursEnd: "10:00", includeCalendarEvents: false)
     }
     let early = try await suggest()
@@ -459,10 +475,12 @@ struct DayScheduleCommitTests {
     let core = try makeInMemoryCore()
     let date = try #require(try await core.loadToday().logicalDay)
     let today = try #require(PlannedDayBridge.storageDate(forLogicalDay: date))
-    let fixed = try await core.createTask(.init(
-      title: "Afternoon class", estimatedMinutes: 15, plannedDate: today, plannedTime: 780..<960))
+    let fixed = try await core.createTask(
+      .init(
+        title: "Afternoon class", estimatedMinutes: 15, plannedDate: today, plannedTime: 780..<960))
     let separate = try await core.createTask(.init(title: "Read", estimatedMinutes: 30, plannedDate: today))
-    var draft = try await core.proposeDayTimes(date: date, workingHoursStart: "14:00",
+    var draft = try await core.proposeDayTimes(
+      date: date, workingHoursStart: "14:00",
       workingHoursEnd: "15:00", includeCalendarEvents: false)
     #expect(!draft.keepsScheduledTimes)
     draft.keepScheduledTimes(true)
@@ -514,9 +532,12 @@ struct DayScheduleCommitTests {
     let b = try await core.createTask(.init(title: "Errand", plannedDate: today))
     let c = try await core.createTask(.init(title: "Meeting prep", plannedDate: today, plannedTime: 820..<850))
     let d = try await core.createTask(.init(title: "Walk", plannedDate: today, plannedTime: 890..<910))
-    var proposal = DayTimesProposal(date: day, workingHours: 540..<1020, availableMinutes: 480,
-      placements: [.init(task: a, time: 720..<750), .init(task: b, time: 750..<770),
-        .init(task: c, time: 820..<865)], unscheduled: [d])
+    var proposal = DayTimesProposal(
+      date: day, workingHours: 540..<1020, availableMinutes: 480,
+      placements: [
+        .init(task: a, time: 720..<750), .init(task: b, time: 750..<770),
+        .init(task: c, time: 820..<865),
+      ], unscheduled: [d])
     #expect(proposal.placements.map(proposal.change) == [.unchanged, .added, .moved(from: 820..<850)])
     #expect(proposal.losingTimes.map(\.id) == [d.id])
     let receipt = try await core.commitDayTimes(.accept(proposal))
@@ -536,9 +557,11 @@ struct DayScheduleCommitTests {
     let held = try await core.createTask(.init(title: "Research", plannedDate: today, plannedTime: 660..<690))
     let reviewed = DayTimesClear(today: try await core.loadToday(), date: day)
     #expect(reviewed.times[held.id] != nil)
-    _ = try await core.saveDayTimes(date: day, times: [
-      .init(taskID: changed.id, time: 710..<735), .init(taskID: held.id, time: 660..<690)
-    ])
+    _ = try await core.saveDayTimes(
+      date: day,
+      times: [
+        .init(taskID: changed.id, time: 710..<735), .init(taskID: held.id, time: 660..<690),
+      ])
     _ = try await core.delegateTask(id: held.id, request: nil)
     let result = try await core.commitDayTimes(.clear(reviewed))
     #expect(result.undo == nil)
@@ -555,9 +578,11 @@ struct DayScheduleCommitTests {
     let a = tasks[0].id
     let b = tasks[1].id
     let c = try await core.createTask(title: "Check delivery", notes: "").id
-    _ = try await core.saveDayTimes(date: date, times: [
-      .init(taskID: a, time: 600..<630), .init(taskID: b, time: 650..<680)
-    ])
+    _ = try await core.saveDayTimes(
+      date: date,
+      times: [
+        .init(taskID: a, time: 600..<630), .init(taskID: b, time: 650..<680),
+      ])
     let store = AppStore(core: core)
     store.today = try await core.loadToday()
     let manager = UndoManager()
@@ -566,9 +591,11 @@ struct DayScheduleCommitTests {
     await store.clearDayTimes(undoManager: manager)
     manager.endUndoGrouping()
     #expect(try await core.loadTask(id: a).plannedTime == nil)
-    _ = try await core.saveDayTimes(date: date, times: [
-      .init(taskID: b, time: 830..<850), .init(taskID: c, time: 900..<940)
-    ])
+    _ = try await core.saveDayTimes(
+      date: date,
+      times: [
+        .init(taskID: b, time: 830..<850), .init(taskID: c, time: 900..<940),
+      ])
     manager.undo()
     #expect(manager.canRedo)
     try await waitForTime(core, id: a, time: 600..<630)
@@ -599,8 +626,9 @@ struct MobileDayScheduleUndoTests {
     let core = try await makeSeededInMemoryCore()
     let date = try #require(try await core.loadToday().logicalDay)
     let day = try #require(PlannedDayBridge.storageDate(forLogicalDay: date, addingDays: 0))
-    let task = try await core.createTask(TaskCreateDraft(
-      title: "Collect poster", estimatedMinutes: 20, dueDate: day))
+    let task = try await core.createTask(
+      TaskCreateDraft(
+        title: "Collect poster", estimatedMinutes: 20, dueDate: day))
     #expect(task.plannedDate == nil)
     let store = MobileStore(core: core, todayString: { date })
     await store.refresh()
@@ -629,9 +657,11 @@ struct MobileDayScheduleUndoTests {
     try #require(tasks.count >= 2)
     let a = tasks[0].id
     let b = tasks[1].id
-    _ = try await core.saveDayTimes(date: date, times: [
-      .init(taskID: a, time: 660..<680), .init(taskID: b, time: 700..<720)
-    ])
+    _ = try await core.saveDayTimes(
+      date: date,
+      times: [
+        .init(taskID: a, time: 660..<680), .init(taskID: b, time: 700..<720),
+      ])
     let store = MobileStore(core: core, todayString: { date })
     await store.refresh()
     await store.clearDayTimes()

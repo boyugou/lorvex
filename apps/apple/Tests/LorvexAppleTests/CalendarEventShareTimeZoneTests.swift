@@ -77,11 +77,13 @@ struct CalendarEventShareTimeZoneTests {
       field: { _ in "" }, line: { "\($0): \($1)" }, dayAtTime: { "\($0), \($1)" },
       allDay: "All day", repeating: "Repeating event")
     let timing = LorvexEventShareTiming(event: event, labels: labels, locale: locale)
-    let first = try #require(LorvexTimeZoneChoice(
-      identifier: projection.timezone, now: projection.start, locale: locale))
+    let first = try #require(
+      LorvexTimeZoneChoice(
+        identifier: projection.timezone, now: projection.start, locale: locale))
     let end = try #require(projection.end)
-    let last = try #require(LorvexTimeZoneChoice(
-      identifier: projection.timezone, now: end, locale: locale))
+    let last = try #require(
+      LorvexTimeZoneChoice(
+        identifier: projection.timezone, now: end, locale: locale))
     #expect(first.offsetLabel != last.offsetLabel)
     #expect(timing.when.contains(first.offsetLabel))
     #expect(timing.when.contains(last.offsetLabel))

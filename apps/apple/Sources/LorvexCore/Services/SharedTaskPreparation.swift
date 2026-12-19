@@ -90,11 +90,14 @@
         draft.notes.isEmpty, draft.priority == .p2, draft.estimatedMinutes == nil, draft.recurrence == nil,
         draft.dueDate == nil, draft.plannedDate == nil, draft.plannedTime == nil, draft.availableFrom == nil,
         draft.tags?.isEmpty != false, draft.dependsOn?.isEmpty != false, proposal.checklist.isEmpty,
-        proposal.reminders.isEmpty, draft.rawInput == nil else { return false }
+        proposal.reminders.isEmpty, draft.rawInput == nil
+      else { return false }
       return try read { db in
         guard let list = try ListRepo.getList(db, id: ListId(trusted: LorvexListNaming.inboxID)),
-          list.archivedAt == nil, LorvexListNaming.isSeededInbox(id: list.id, name: list.name) else { return false }
-        return try TaskSuggestionRepo.matchForSharedOffer(db,
+          list.archivedAt == nil, LorvexListNaming.isSeededInbox(id: list.id, name: list.name)
+        else { return false }
+        return try TaskSuggestionRepo.matchForSharedOffer(
+          db,
           candidate: .init(title: draft.title, listID: list.id, occurrence: nil, timing: nil),
           since: SyncTimestampFormat.formatSyncTimestamp(offeredAt)) == nil
       }
@@ -119,11 +122,14 @@
           guard prepared.listId == draft.listID else { throw SharedTaskError.missingList }
           let candidate = TaskSuggestionRepo.Candidate(
             title: prepared.title, listID: prepared.listId, occurrence: prepared.dueDate ?? prepared.plannedDate,
-            timing: .init(due: prepared.dueDate, planned: prepared.plannedDate,
+            timing: .init(
+              due: prepared.dueDate, planned: prepared.plannedDate,
               time: prepared.plannedTime, recurrence: prepared.recurrence))
           if let current = try TaskSuggestionRepo.matchForSharedOffer(
             db, candidate: candidate, since: SyncTimestampFormat.formatSyncTimestamp(offeredAt)
-          ), current != match { throw current }
+          ), current != match {
+            throw current
+          }
 
           let task = try self.createTaskInTx(
             db, hlc: hlc, deviceId: deviceID, draft: proposal.draft, reminders: draft.reminders)

@@ -35,11 +35,12 @@ extension CoreBridgeClient {
     query: String,
     options: TaskValueOptions = .full
   ) -> Value {
-    .array(tasks.map { task in
-      var object = taskValue(from: task, options: options).objectValue ?? [:]
-      object["match_reasons"] = .array(matchReasons(task: task, query: query).map(Value.string))
-      return .object(object)
-    })
+    .array(
+      tasks.map { task in
+        var object = taskValue(from: task, options: options).objectValue ?? [:]
+        object["match_reasons"] = .array(matchReasons(task: task, query: query).map(Value.string))
+        return .object(object)
+      })
   }
 
   /// The fields of `task` that account for a search hit on `query`, compared

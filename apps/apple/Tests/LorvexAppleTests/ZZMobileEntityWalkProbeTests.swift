@@ -591,7 +591,8 @@ private final class EntityWalk {
           let rename = chance(2)
           _ = await store.saveMemoryEntryEdit(
             original: e, newKey: rename ? "key \(counter)" : e.key,
-            content: "edited \(counter)") { _ in }
+            content: "edited \(counter)"
+          ) { _ in }
         })
       steps.append(
         Step(weight: 2, name: "delete-memory \(memoryBrief(e))") { [self] in
@@ -684,8 +685,9 @@ private final class EntityWalk {
       steps.append(
         Step(weight: 3, name: "assistant-create-event") { [self] in
           counter += 1
-          let day = LorvexDateFormatters.ymdUTCAddingDays(
-            store.logicalTodayString, days: Int(rng.next() % 4)) ?? store.logicalTodayString
+          let day =
+            LorvexDateFormatters.ymdUTCAddingDays(
+              store.logicalTodayString, days: Int(rng.next() % 4)) ?? store.logicalTodayString
           _ = try? await core.createCalendarEvent(
             title: "Assistant event \(counter)", startDate: day, endDate: nil, startTime: "10:00",
             endTime: "11:00", allDay: false, location: nil, notes: nil)
@@ -694,8 +696,9 @@ private final class EntityWalk {
       steps.append(
         Step(weight: 3, name: "peer-create-event") { [self] in
           counter += 1
-          let day = LorvexDateFormatters.ymdUTCAddingDays(
-            store.logicalTodayString, days: Int(rng.next() % 4)) ?? store.logicalTodayString
+          let day =
+            LorvexDateFormatters.ymdUTCAddingDays(
+              store.logicalTodayString, days: Int(rng.next() % 4)) ?? store.logicalTodayString
           _ = try? await core.createCalendarEvent(
             title: "Peer event \(counter)", startDate: day, endDate: nil, startTime: "14:00",
             endTime: "15:30", allDay: false, location: "Peer room", notes: nil)

@@ -43,7 +43,9 @@ extension LorvexCaptureVocabulary {
   }()
 
   /// The words that make a weekday or a week the coming one.
-  private static let arabicNextWordList = ["القادم", "القادمة", "المقبل", "المقبلة", "الجاي", "الجاية", "التالي", "التالية"]
+  private static let arabicNextWordList = [
+    "القادم", "القادمة", "المقبل", "المقبلة", "الجاي", "الجاية", "التالي", "التالية",
+  ]
   private static let arabicNextWordSet = Set(arabicNextWordList.map(arabicForMatching))
   static let arabicNextWords = alternation(of: arabicNextWordList)
 

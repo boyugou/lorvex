@@ -133,8 +133,7 @@ enum ApplyChild {
     } catch { throw ApplyError.lift(error) }
   }
 
-  static func applyTaskChecklistItemDelete(_ db: Database, entityId: String, version: String) throws
-  {
+  static func applyTaskChecklistItemDelete(_ db: Database, entityId: String, version: String) throws {
     try ApplyLww.lwwGatedDelete(
       db, table: "task_checklist_items", pkColumns: ["id"], pkValues: [entityId],
       incomingVersion: version)

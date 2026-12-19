@@ -76,8 +76,7 @@ final class TaskReminderAnchorConstraintTests: XCTestCase {
         "", " America/Los_Angeles", "America/Los_Angeles ",
         "America/Los_Angeles\t", "America/Los Angeles",
       ]
-        .enumerated()
-      {
+      .enumerated() {
         assertConstraint(
           try self.insertReminder(
             db, id: "bad-zone-\(index)", localTime: "09:00", timezone: value))

@@ -1,11 +1,11 @@
 import SwiftUI
 
 #if os(watchOS)
-import WatchKit
+  import WatchKit
 #elseif canImport(UIKit)
-import UIKit
+  import UIKit
 #elseif canImport(AppKit)
-import AppKit
+  import AppKit
 #endif
 
 /// Whether the user turned on Reduce Motion in the system's Accessibility
@@ -17,13 +17,13 @@ import AppKit
 @MainActor
 public var lorvexReduceMotionEnabled: Bool {
   #if os(watchOS)
-  WKAccessibilityIsReduceMotionEnabled()
+    WKAccessibilityIsReduceMotionEnabled()
   #elseif canImport(UIKit)
-  UIAccessibility.isReduceMotionEnabled
+    UIAccessibility.isReduceMotionEnabled
   #elseif canImport(AppKit)
-  NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
   #else
-  false
+    false
   #endif
 }
 

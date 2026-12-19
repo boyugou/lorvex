@@ -12,7 +12,8 @@ extension SettingsView {
     Section {
       SettingsCloudSyncModePanel(mode: $settings.cloudSyncMode)
         .disabled(
-          cloudDeleteInProgress || store.isDataImportRunning || store.isLocalFactoryResetRunning)
+          cloudDeleteInProgress || store.isDataImportRunning || store.isLocalFactoryResetRunning
+        )
         .onChange(of: settings.cloudSyncMode) { _, mode in
           switch mode {
           case .off:
@@ -31,7 +32,11 @@ extension SettingsView {
     }
 
     let statusReport = store.cloudSyncStatusReport
-    Section(String(localized: "settings.cloud_sync.status_section", defaultValue: "Status", table: "Localizable", bundle: LorvexL10n.bundle)) {
+    Section(
+      String(
+        localized: "settings.cloud_sync.status_section", defaultValue: "Status", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    ) {
       if statusReport.lastPullAt != nil || statusReport.lastPushAt != nil {
         TimelineView(.periodic(from: .now, by: 1)) { clock in
           SettingsCloudSyncOverviewPanel(rows: cloudSyncOverviewRows(statusReport, now: clock.date))
@@ -51,7 +56,11 @@ extension SettingsView {
 
     // With sync off and no pass yet, an empty Last Cycle group says nothing.
     if statusReport.mode != .off || store.lastCloudSyncCycleReport != nil {
-      Section(String(localized: "settings.cloud_sync.last_cycle_section", defaultValue: "Last Cycle", table: "Localizable", bundle: LorvexL10n.bundle)) {
+      Section(
+        String(
+          localized: "settings.cloud_sync.last_cycle_section", defaultValue: "Last Cycle", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      ) {
         SettingsCloudSyncCyclePanel(report: store.lastCloudSyncCycleReport)
       }
     }
@@ -131,28 +140,38 @@ extension SettingsView {
       report.mode == .off && report.accountAvailability == .couldNotDetermine
     let queue = store.runtimeDiagnostics?.sync
     let activity = report.activity(for: queue)
-    let activityLabel: String? = switch activity {
-    case .waiting:
-      String(localized: "settings.sync.status.waiting", defaultValue: "Waiting to sync", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .checking:
-      String(localized: "settings.sync.status.checking", defaultValue: "Checking…", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .syncing:
-      String(localized: "settings.sync.status.syncing", defaultValue: "Syncing…", table: "Localizable", bundle: LorvexL10n.bundle)
-    case .upToDate, .disabled:
-      nil
-    }
+    let activityLabel: String? =
+      switch activity {
+      case .waiting:
+        String(
+          localized: "settings.sync.status.waiting", defaultValue: "Waiting to sync", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      case .checking:
+        String(
+          localized: "settings.sync.status.checking", defaultValue: "Checking…", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      case .syncing:
+        String(
+          localized: "settings.sync.status.syncing", defaultValue: "Syncing…", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      case .upToDate, .disabled:
+        nil
+      }
     var rows = [
       SettingsCloudSyncOverviewRow(
         id: "mode",
         title: CloudSyncMode.localizedSettingsStatusTitle,
         value: report.mode.localizedSettingsTitle,
         detail: incomingWarning ?? activityLabel ?? report.localizedSettingsSummary,
-        systemImage: incomingWarning != nil ? "exclamationmark.icloud" : (report.isOperational ? "icloud.fill" : "icloud.slash"),
+        systemImage: incomingWarning != nil
+          ? "exclamationmark.icloud" : (report.isOperational ? "icloud.fill" : "icloud.slash"),
         level: incomingWarning != nil ? .warning : (report.isOperational ? .success : .neutral)
       ),
       SettingsCloudSyncOverviewRow(
         id: "account",
-        title: String(localized: "settings.cloud_sync.account", defaultValue: "Account", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.account", defaultValue: "Account", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: accountUnchecked
           ? String(
             localized: "settings.cloud_sync.account.not_checked", defaultValue: "Not checked",
@@ -170,7 +189,9 @@ extension SettingsView {
       ),
       SettingsCloudSyncOverviewRow(
         id: "pending",
-        title: String(localized: "settings.cloud_sync.pending_changes", defaultValue: "Pending Changes", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.pending_changes", defaultValue: "Pending Changes", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: queue == nil ? "—" : report.pendingCount.formatted(),
         detail: cloudSyncPendingDetail(report),
         systemImage: "tray.and.arrow.up",
@@ -182,16 +203,20 @@ extension SettingsView {
       rows.append(
         SettingsCloudSyncOverviewRow(
           id: "last-sync",
-          title: String(localized: "settings.cloud_sync.last_sync", defaultValue: "Last Sync", table: "Localizable", bundle: LorvexL10n.bundle),
-          value: report.lastPullAt.map { cloudSyncRelativeDateString(for: $0, now: now) } ?? String(
-            localized: "settings.diagnostics.status.failed", defaultValue: "Failed",
-            table: "Localizable", bundle: LorvexL10n.bundle),
-          detail: report.lastPullError ?? activityLabel ?? String(
-            localized: "settings.cloud_sync.complete",
-            defaultValue: "Complete",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          ),
+          title: String(
+            localized: "settings.cloud_sync.last_sync", defaultValue: "Last Sync", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          value: report.lastPullAt.map { cloudSyncRelativeDateString(for: $0, now: now) }
+            ?? String(
+              localized: "settings.diagnostics.status.failed", defaultValue: "Failed",
+              table: "Localizable", bundle: LorvexL10n.bundle),
+          detail: report.lastPullError ?? activityLabel
+            ?? String(
+              localized: "settings.cloud_sync.complete",
+              defaultValue: "Complete",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle
+            ),
           systemImage: report.lastPullError == nil ? "arrow.triangle.2.circlepath" : "exclamationmark.triangle.fill",
           level: report.lastPullError != nil ? .warning : (activity == .upToDate ? .success : .neutral)
         )
@@ -199,16 +224,19 @@ extension SettingsView {
     }
 
     if report.isOperational {
-      rows.append(SettingsCloudSyncOverviewRow(
-        id: "last-upload",
-        title: String(localized: "settings.cloud_sync.last_upload", defaultValue: "Last Upload",
-          table: "Localizable", bundle: LorvexL10n.bundle),
-        value: report.lastPushAt.map { cloudSyncRelativeDateString(for: $0, now: now) } ?? String(
-          localized: "settings.cloud_sync.account.unknown", defaultValue: "Unknown",
-          table: "Localizable", bundle: LorvexL10n.bundle),
-        detail: nil,
-        systemImage: "arrow.up.icloud",
-        level: .neutral))
+      rows.append(
+        SettingsCloudSyncOverviewRow(
+          id: "last-upload",
+          title: String(
+            localized: "settings.cloud_sync.last_upload", defaultValue: "Last Upload",
+            table: "Localizable", bundle: LorvexL10n.bundle),
+          value: report.lastPushAt.map { cloudSyncRelativeDateString(for: $0, now: now) }
+            ?? String(
+              localized: "settings.cloud_sync.account.unknown", defaultValue: "Unknown",
+              table: "Localizable", bundle: LorvexL10n.bundle),
+          detail: nil,
+          systemImage: "arrow.up.icloud",
+          level: .neutral))
     }
 
     if showsCloudSyncPausedNotice {

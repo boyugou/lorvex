@@ -46,8 +46,10 @@ extension LorvexDataExportServicing {
       data = try LorvexDataExporter.renderZip(
         payload: snapshot.payload, generatedAt: generatedAt, appVersion: appVersion)
     } else {
-      data = Data(try renderTextExport(
-        snapshot, format: textFormat, appVersion: appVersion, generatedAt: generatedAt).utf8)
+      data = Data(
+        try renderTextExport(
+          snapshot, format: textFormat, appVersion: appVersion, generatedAt: generatedAt
+        ).utf8)
     }
     let name = snapshot.needsPortableTaskRestore ? "lorvex-export-portable" : "lorvex-export"
     let fileExtension = isZip ? "zip" : textFormat.rawValue

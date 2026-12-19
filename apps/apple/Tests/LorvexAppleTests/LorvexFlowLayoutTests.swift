@@ -34,7 +34,9 @@ struct LorvexFlowLayoutTests {
     let lineWidth = (renderedSize(text, width: 2000).width - 4).rounded(.down)
     let wrapped = renderedSize(LorvexFlowLayout(spacing: 0, lineSpacing: 0) { text }, width: lineWidth)
     let flow = renderedSize(
-      LorvexFlowLayout(spacing: 0, lineSpacing: 0) { dot; text; dot }, width: lineWidth)
+      LorvexFlowLayout(spacing: 0, lineSpacing: 0) {
+        dot; text; dot
+      }, width: lineWidth)
 
     #expect(wrapped.width + 4 <= lineWidth)
     #expect(flow.height == 4 + wrapped.height + 4)
@@ -44,7 +46,10 @@ struct LorvexFlowLayoutTests {
   func fittingChildrenShareALine() {
     let chip = Text("Today").fixedSize()
     let single = renderedSize(chip, width: 300)
-    let pair = renderedSize(LorvexFlowLayout(spacing: 8, lineSpacing: 8) { chip; chip }, width: 300)
+    let pair = renderedSize(
+      LorvexFlowLayout(spacing: 8, lineSpacing: 8) {
+        chip; chip
+      }, width: 300)
 
     #expect(pair.width == single.width * 2 + 8)
     #expect(pair.height == single.height)

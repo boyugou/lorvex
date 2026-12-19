@@ -14,8 +14,9 @@ struct JournalRatingLayoutTests {
     let view = LorvexRatingScale(
       value: .constant(selected), levelLabel: { labels[$0 - 1] },
       accessibilityLabel: { String($0) }, identifierPrefix: "journal.rating",
-      illustration: kind)
-      .environment(\.dynamicTypeSize, typeSize)
+      illustration: kind
+    )
+    .environment(\.dynamicTypeSize, typeSize)
     let renderer = ImageRenderer(content: view)
     renderer.proposedSize = ProposedViewSize(width: width, height: nil)
     return try #require(renderer.nsImage).size
@@ -51,11 +52,13 @@ struct JournalRatingLayoutTests {
     let long = ["Erschöpft", "Niedrig", "Stabil", "Gut", "Voller Energie"]
     let pair = JournalRatingLayout(largeText: false) {
       Text("Gefühl")
-      LorvexRatingScale(value: .constant(4), levelLabel: { short[$0 - 1] },
+      LorvexRatingScale(
+        value: .constant(4), levelLabel: { short[$0 - 1] },
         accessibilityLabel: { String($0) }, identifierPrefix: "mood", illustration: .mood)
       Divider()
       Text("Energie")
-      LorvexRatingScale(value: .constant(2), levelLabel: { long[$0 - 1] },
+      LorvexRatingScale(
+        value: .constant(2), levelLabel: { long[$0 - 1] },
         accessibilityLabel: { String($0) }, identifierPrefix: "energy", illustration: .energy)
     }
     func pairSize(_ width: CGFloat) throws -> CGSize {

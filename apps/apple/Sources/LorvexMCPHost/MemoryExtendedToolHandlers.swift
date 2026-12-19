@@ -64,12 +64,13 @@ extension ToolRegistry {
           _meta: nil
         )
       ],
-      structuredContent: Optional.some(.object([
-        "deleted": .bool(deleted),
-        "id": .string(fencedKey),
-        "previous": fencedPrevious,
-        "key": .string(fencedKey),
-      ])),
+      structuredContent: Optional.some(
+        .object([
+          "deleted": .bool(deleted),
+          "id": .string(fencedKey),
+          "previous": fencedPrevious,
+          "key": .string(fencedKey),
+        ])),
       isError: false
     )
   }

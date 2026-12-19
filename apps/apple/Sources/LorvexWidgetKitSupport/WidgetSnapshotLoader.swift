@@ -71,9 +71,11 @@ public struct WidgetSnapshotLoader {
     appGroupID: String,
     fileName: String = WidgetSnapshotLoader.defaultSnapshotFileName
   ) -> URL? {
-    guard let containerURL = fileManager.containerURL(
-      forSecurityApplicationGroupIdentifier: appGroupID
-    ) else {
+    guard
+      let containerURL = fileManager.containerURL(
+        forSecurityApplicationGroupIdentifier: appGroupID
+      )
+    else {
       return nil
     }
     return snapshotURL(inAppGroupContainer: containerURL, fileName: fileName)

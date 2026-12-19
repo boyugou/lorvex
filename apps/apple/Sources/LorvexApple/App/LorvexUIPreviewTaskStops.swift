@@ -7,9 +7,13 @@
     @MainActor
     static func seedTodayChoices(store: AppStore) async {
       let day = store.logicalTodayDateString
-      for (index, entry) in [("Check the venue shortlist", 20), ("Send the invitation", 10), ("Order lunch", 15)].enumerated() {
-        _ = try? await store.core.createTask(.init(title: entry.0, estimatedMinutes: entry.1,
-          dueDate: PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: index + 1)))
+      for (index, entry) in [("Check the venue shortlist", 20), ("Send the invitation", 10), ("Order lunch", 15)]
+        .enumerated()
+      {
+        _ = try? await store.core.createTask(
+          .init(
+            title: entry.0, estimatedMinutes: entry.1,
+            dueDate: PlannedDayBridge.storageDate(forLogicalDay: day, addingDays: index + 1)))
       }
       await store.refresh()
     }

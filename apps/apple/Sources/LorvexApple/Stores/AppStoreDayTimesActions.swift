@@ -26,19 +26,24 @@ extension AppStore {
 
   /// Resolve the entire remainder after confirmation. Unchecked tasks must
   /// stay out of a later "Use These Times", which would clear their times.
-  func moveUnscheduledSuggestionToTomorrow(from proposal: DayTimesProposal,
-    selectedIDs: Set<String>, undoManager: UndoManager? = nil, onCommitted: @MainActor () -> Void = {}) async {
+  func moveUnscheduledSuggestionToTomorrow(
+    from proposal: DayTimesProposal,
+    selectedIDs: Set<String>, undoManager: UndoManager? = nil, onCommitted: @MainActor () -> Void = {}
+  ) async {
     guard proposedDayTimes == proposal,
-      let subset = proposal.selectingRemainder(selectedIDs) else { return }
+      let subset = proposal.selectingRemainder(selectedIDs)
+    else { return }
     do {
       guard try await currentDay(for: proposal) != nil else { return }
     } catch {
       await presentUserFacingError(error)
       return
     }
-    guard let result = await performCanonicalMutation({
-      try await core.deferUnscheduledTasks(in: subset)
-    }) else { return }
+    guard
+      let result = await performCanonicalMutation({
+        try await core.deferUnscheduledTasks(in: subset)
+      })
+    else { return }
     if !result.planChanges.isEmpty {
       registerReviewUndo(result.planChanges, undo: true, manager: undoManager)
       feedbackProvider.playFeedback(.taskDeferred)

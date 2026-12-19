@@ -19,7 +19,8 @@ extension AppStore {
     status: TaskWorkspaceSection, filter: TaskWorkspaceFilter, offset: Int = 0,
     limit: Int = taskWorkspacePageLimit
   ) async throws -> TaskWorkspacePage {
-    let needsLocalFilter = filter.priority == .p2
+    let needsLocalFilter =
+      filter.priority == .p2
       || (status == .scheduled && (filter.listID != nil || filter.priority != nil || !filter.text.isEmpty))
       || (status == .deferred && filter.priority != nil && filter.text.isEmpty)
     var cursor: Int? = offset

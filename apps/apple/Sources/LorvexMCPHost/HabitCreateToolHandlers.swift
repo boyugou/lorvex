@@ -15,7 +15,8 @@ extension ToolRegistry {
       let name = arguments["name"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines),
       !name.isEmpty
     else {
-      return Self.errorResult(code: "validation", message: "A non-empty habit name is required.", toolName: "create_habit")
+      return Self.errorResult(
+        code: "validation", message: "A non-empty habit name is required.", toolName: "create_habit")
     }
     let cue = try StrictScalarArguments.optionalString(arguments["cue"], field: "cue")
     let icon = try StrictScalarArguments.optionalString(arguments["icon"], field: "icon")

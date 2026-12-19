@@ -11,7 +11,8 @@ extension ListHabitToolCatalog {
   static let updateListTool = Tool(
     name: "update_list",
     title: "Update List",
-    description: "Update a Lorvex list's name, description, color, or icon. Use set_list_ai_notes for assistant-maintained list context. Returns the full updated list object.",
+    description:
+      "Update a Lorvex list's name, description, color, or icon. Use set_list_ai_notes for assistant-maintained list context. Returns the full updated list object.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -45,7 +46,8 @@ extension ListHabitToolCatalog {
   static let setListAINotesTool = Tool(
     name: "set_list_ai_notes",
     title: "Set List AI Context",
-    description: "Replace the assistant-maintained context block for one list without changing the canonical list description. Use this for scope guidance, caveats, operating instructions, or short reasoning a future assistant should preserve. Pass an empty notes string to clear the block. Returns the full updated list object.",
+    description:
+      "Replace the assistant-maintained context block for one list without changing the canonical list description. Use this for scope guidance, caveats, operating instructions, or short reasoning a future assistant should preserve. Pass an empty notes string to clear the block. Returns the full updated list object.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -69,12 +71,13 @@ extension ListHabitToolCatalog {
   static let deleteListTool = Tool(
     name: "delete_list",
     title: "Delete List",
-    description: "Permanently delete a Lorvex list. Fails if any tasks are still assigned — including completed or cancelled ones — so move or delete those tasks first. To retire a finished project while keeping its task history under the list's name, use archive_list instead. The last remaining list cannot be deleted. Returns {deleted, id, previous} where previous is the removed list object (null on a no-op).",
+    description:
+      "Permanently delete a Lorvex list. Fails if any tasks are still assigned — including completed or cancelled ones — so move or delete those tasks first. To retire a finished project while keeping its task history under the list's name, use archive_list instead. The last remaining list cannot be deleted. Returns {deleted, id, previous} where previous is the removed list object (null on a no-op).",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
-        "id": .object(["type": .string("string"), "description": .string("List ID")])
+        "id": .object(["type": .string("string"), "description": .string("List ID")]),
       ]),
       "required": .array([.string("id")]),
     ]),
@@ -86,12 +89,13 @@ extension ListHabitToolCatalog {
   static let archiveListTool = Tool(
     name: "archive_list",
     title: "Archive List",
-    description: "Archive a Lorvex list, retiring it from the active set while keeping the list and all its tasks — including completed and cancelled history — under its name. Use this instead of delete_list when a project is finished but its records should be preserved. Reversible via unarchive_list. The inbox cannot be archived. Returns the full updated list object.",
+    description:
+      "Archive a Lorvex list, retiring it from the active set while keeping the list and all its tasks — including completed and cancelled history — under its name. Use this instead of delete_list when a project is finished but its records should be preserved. Reversible via unarchive_list. The inbox cannot be archived. Returns the full updated list object.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
-        "id": .object(["type": .string("string"), "description": .string("List ID")])
+        "id": .object(["type": .string("string"), "description": .string("List ID")]),
       ]),
       "required": .array([.string("id")]),
     ]),
@@ -103,12 +107,13 @@ extension ListHabitToolCatalog {
   static let unarchiveListTool = Tool(
     name: "unarchive_list",
     title: "Unarchive List",
-    description: "Restore a previously archived Lorvex list back to the active set, with all of its tasks intact. Returns the full updated list object.",
+    description:
+      "Restore a previously archived Lorvex list back to the active set, with all of its tasks intact. Returns the full updated list object.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
-        "id": .object(["type": .string("string"), "description": .string("List ID")])
+        "id": .object(["type": .string("string"), "description": .string("List ID")]),
       ]),
       "required": .array([.string("id")]),
     ]),
@@ -134,7 +139,8 @@ extension ListHabitToolCatalog {
   static let getListHealthSnapshotTool = Tool(
     name: "get_list_health_snapshot",
     title: "Get List Health Snapshot",
-    description: "Return task health metrics per list: open count, overdue count, and due-today count. Use during weekly review to identify stalled or overloaded lists at a glance, or before reorganizing tasks to understand which lists need attention. Returns {date, total_lists, lists}, with lists sorted by open count descending.",
+    description:
+      "Return task health metrics per list: open count, overdue count, and due-today count. Use during weekly review to identify stalled or overloaded lists at a glance, or before reorganizing tasks to understand which lists need attention. Returns {date, total_lists, lists}, with lists sorted by open count descending.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([:]),
@@ -145,7 +151,8 @@ extension ListHabitToolCatalog {
   static let reorderListsTool = Tool(
     name: "reorder_lists",
     title: "Reorder Lists",
-    description: "Set the manual display order of the active lists catalog. Supply the active list ids in the desired order; each listed list's position is rewritten to its index, so the order converges across devices as an ordinary synced field. Supply every active list id exactly once; a missing, unknown, or repeated id rejects the call and changes nothing. This never creates, deletes, or archives a list — use create_list / delete_list / archive_list for that. Returns the full refreshed lists catalog in the new order.",
+    description:
+      "Set the manual display order of the active lists catalog. Supply the active list ids in the desired order; each listed list's position is rewritten to its index, so the order converges across devices as an ordinary synced field. Supply every active list id exactly once; a missing, unknown, or repeated id rejects the call and changes nothing. This never creates, deletes, or archives a list — use create_list / delete_list / archive_list for that. Returns the full refreshed lists catalog in the new order.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -177,7 +184,8 @@ extension ListHabitToolCatalog {
   static let renameTagTool = Tool(
     name: "rename_tag",
     title: "Rename Tag",
-    description: "Rename a tag across all tasks. A case-only change (same tag, different casing) is allowed. Renaming onto a name that already exists as a different tag is rejected — re-tag those tasks onto the existing tag instead. Returns the new name and how many tasks now carry it.",
+    description:
+      "Rename a tag across all tasks. A case-only change (same tag, different casing) is allowed. Renaming onto a name that already exists as a different tag is rejected — re-tag those tasks onto the existing tag instead. Returns the new name and how many tasks now carry it.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -199,7 +207,8 @@ extension ListHabitToolCatalog {
   static let deleteTagTool = Tool(
     name: "delete_tag",
     title: "Delete Tag",
-    description: "Permanently delete a tag and remove it from every task that carries it. The tasks themselves are kept — only the tag and its task links are removed. To fold a tag's tasks onto another tag instead of dropping them, re-tag those tasks onto the target tag first (via update_task), then delete this one. Returns {deleted, id, previous, tag, tasks_updated, task_ids} where tag is the deleted tag name, tasks_updated is how many tasks it was removed from, task_ids lists those tasks, and previous is null (a tag is not a stored object).",
+    description:
+      "Permanently delete a tag and remove it from every task that carries it. The tasks themselves are kept — only the tag and its task links are removed. To fold a tag's tasks onto another tag instead of dropping them, re-tag those tasks onto the target tag first (via update_task), then delete this one. Returns {deleted, id, previous, tag, tasks_updated, task_ids} where tag is the deleted tag name, tasks_updated is how many tasks it was removed from, task_ids lists those tasks, and previous is null (a tag is not a stored object).",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -218,7 +227,8 @@ extension ListHabitToolCatalog {
   static let mergeTagsTool = Tool(
     name: "merge_tags",
     title: "Merge Tags",
-    description: "Merge one tag into another in a single atomic operation: re-tag every task carrying the source tag onto the target tag (skipping tasks that already carry the target, so no task ends up double-tagged), then delete the source tag. Both tags must already exist and be different — to give a tag a brand-new name use rename_tag instead. Returns {merged, source, target, tasks_updated, tasks_moved, tasks_deduped, task_ids} where tasks_updated is how many tasks carried the source tag, tasks_moved is how many gained the target tag, tasks_deduped is how many already carried it, and task_ids lists those tasks.",
+    description:
+      "Merge one tag into another in a single atomic operation: re-tag every task carrying the source tag onto the target tag (skipping tasks that already carry the target, so no task ends up double-tagged), then delete the source tag. Both tags must already exist and be different — to give a tag a brand-new name use rename_tag instead. Returns {merged, source, target, tasks_updated, tasks_moved, tasks_deduped, task_ids} where tasks_updated is how many tasks carried the source tag, tasks_moved is how many gained the target tag, tasks_deduped is how many already carried it, and task_ids lists those tasks.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

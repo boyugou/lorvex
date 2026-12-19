@@ -271,7 +271,8 @@ final class CalendarEventGroupedMergeTests: XCTestCase {
     try store.writer.write { db in
       func assertInvalid(_ envelope: SyncEnvelope, contains expected: String) {
         XCTAssertThrowsError(
-          try Apply.applyEnvelope(db, registry: registry, envelope: envelope)) { error in
+          try Apply.applyEnvelope(db, registry: registry, envelope: envelope)
+        ) { error in
           guard case ApplyError.invalidPayload(let message) = error else {
             return XCTFail("expected invalidPayload, got \(error)")
           }

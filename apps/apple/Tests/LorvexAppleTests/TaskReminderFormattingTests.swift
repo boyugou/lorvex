@@ -67,10 +67,11 @@ func taskReminderTomorrowMorningIsProductWallTimeAcrossDST() throws {
 func taskReminderEveningUsesProductWallTimeAcrossFallBack() throws {
   let losAngeles = try #require(TimeZone(identifier: "America/Los_Angeles"))
   let now = try #require(LorvexDateFormatters.iso8601.date(from: "2026-11-01T08:30:00Z"))
-  let evening = try #require(TaskReminderDateTime.presetDate(
-    .thisEvening,
-    now: now,
-    timeZone: losAngeles))
+  let evening = try #require(
+    TaskReminderDateTime.presetDate(
+      .thisEvening,
+      now: now,
+      timeZone: losAngeles))
   let components = TaskReminderDateTime.calendar(timeZone: losAngeles)
     .dateComponents([.year, .month, .day, .hour, .minute], from: evening)
 
@@ -85,10 +86,11 @@ func taskReminderEveningUsesProductWallTimeAcrossFallBack() throws {
 func taskReminderInOneHourRemainsAbsoluteAcrossDST() throws {
   let losAngeles = try #require(TimeZone(identifier: "America/Los_Angeles"))
   let now = try #require(LorvexDateFormatters.iso8601.date(from: "2026-11-01T08:30:00Z"))
-  let oneHour = try #require(TaskReminderDateTime.presetDate(
-    .inOneHour,
-    now: now,
-    timeZone: losAngeles))
+  let oneHour = try #require(
+    TaskReminderDateTime.presetDate(
+      .inOneHour,
+      now: now,
+      timeZone: losAngeles))
 
   #expect(oneHour.timeIntervalSince(now) == 3600)
 }
@@ -138,7 +140,9 @@ func taskReminderSurfacesWireTheProductTimezoneAndNoDateOnlyDuePreset() throws {
   #expect(!mobileComposer.contains("oneHourBeforeDue"))
   #expect(!mobileComposer.contains("let dueDate:"))
   #expect(mobileDetail.contains("MobileReminderComposerRow(\n                timeZone: timeZone,"))
-  #expect(mobileDetail.contains("reminder: reminder,\n              logicalDay: logicalDay,\n              timeZone: timeZone"))
+  #expect(
+    mobileDetail.contains(
+      "reminder: reminder,\n              logicalDay: logicalDay,\n              timeZone: timeZone"))
   #expect(macReminder.contains("timeZone: store.logicalTimeZone"))
   #expect(macReminder.contains(".environment(\\.timeZone, timeZone)"))
   #expect(macReminder.contains("lorvexReminderDayTime(reminder, logicalDay: logicalDay, timeZone: timeZone)"))

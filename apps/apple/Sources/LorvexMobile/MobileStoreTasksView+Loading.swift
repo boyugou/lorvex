@@ -240,7 +240,8 @@ extension MobileStoreTasksView {
 
   func openSelectedTaskFromKeyboard() -> Bool {
     guard let taskID = keyboardSelectedTaskID ?? page.tasks.first?.id,
-      page.tasks.contains(where: { $0.id == taskID }) else { return false }
+      page.tasks.contains(where: { $0.id == taskID })
+    else { return false }
     selectTaskForKeyboard(taskID)
     if isBatchSelecting {
       toggleBatchSelection(taskID)

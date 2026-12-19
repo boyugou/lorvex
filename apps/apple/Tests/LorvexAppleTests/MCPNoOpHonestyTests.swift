@@ -66,7 +66,8 @@ struct MCPNoOpHonestyTests {
     #expect(try await changelogCount() == before + 1)
   }
 
-  @Test("batch_update_tasks skips an entry that names no field, refuses a batch of only those, and logs nothing for them")
+  @Test(
+    "batch_update_tasks skips an entry that names no field, refuses a batch of only those, and logs nothing for them")
   func batchUpdateTasksWithNoFieldIsSkipped() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()
     defer { cleanup() }

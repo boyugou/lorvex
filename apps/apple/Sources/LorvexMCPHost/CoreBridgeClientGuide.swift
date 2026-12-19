@@ -77,7 +77,8 @@ extension CoreBridgeClient {
             "Capture tasks with create_task or batch_create_tasks.",
             "Organize with create_list and move_task_to_list.",
             "Plan the day with update_task (planned_date), then write a set_daily_briefing.",
-          ])
+          ]
+        )
       }
       return (
         "Setup isn't complete yet (\(listCount) list(s), \(taskCount) task(s)). Finish onboarding so defaults and working hours are in place.",
@@ -85,7 +86,8 @@ extension CoreBridgeClient {
           "Create at least one list with create_list.",
           "Capture a few tasks with create_task or batch_create_tasks.",
           "Call complete_setup with working_hours, timezone, and default_list_id.",
-        ])
+        ]
+      )
     case "task_management":
       return (
         "Tasks carry priority, planned_date with an optional time on that day (planned_start_time, planned_end_time), tags, dependencies, a checklist, reminders, and recurrence. Status transitions go through complete/cancel/reopen/defer and start/pause — never update_task. start_task marks work in_progress (an actionable state that surfaces wherever open does, and that keeps the task on Today whatever its dates); pause_task clears it, and so does defer_task.",
@@ -96,7 +98,8 @@ extension CoreBridgeClient {
           "Surface load with get_upcoming_tasks, get_deferred_tasks, and search_tasks.",
           "To take back an update or task deferral you made, find its undoable entry in get_ai_changelog and call undo_ai_change. Later edits stay in place.",
           "For something deleted or overwritten that undo cannot reach, see the data_and_export guide.",
-        ])
+        ]
+      )
     case "planning":
       let day =
         "A task's day is its planned_date when it has one, else its due_date. Today lists every "
@@ -118,7 +121,8 @@ extension CoreBridgeClient {
             arrange,
             "Rewrite the briefing with set_daily_briefing after changing the day.",
             times,
-          ])
+          ]
+        )
       }
       return (
         "\(day) Today has no briefing yet.",
@@ -127,7 +131,8 @@ extension CoreBridgeClient {
           arrange,
           "Write two or three sentences with set_daily_briefing: what matters and why, and what you moved.",
           times,
-        ])
+        ]
+      )
     case "lists":
       return (
         "\(listCount) list(s) configured. Lists are folders: delete_list only works on an empty list — completed and cancelled tasks still count, so first move them elsewhere (move_task_to_list / batch_move_tasks) or delete them, or archive the list to retire it while keeping its tasks.",
@@ -135,7 +140,8 @@ extension CoreBridgeClient {
           "See all lists with get_lists; check load with get_list_health_snapshot.",
           "Create or restyle with create_list / update_list.",
           "Reorganize with move_task_to_list / batch_move_tasks; tidy tags with rename_tag.",
-        ])
+        ]
+      )
     case "weekly_review":
       return (
         "A weekly review should combine the user's daily reflections with task history. The MCP surface provides one compact brief plus rich task queries; deeper analysis should be done from list_tasks rather than fixed rule-based tools.",
@@ -143,7 +149,8 @@ extension CoreBridgeClient {
           "Start with get_weekly_brief for the sectioned activity brief.",
           "Use list_tasks with completed_from/completed_to, created_from/created_to, updated_from/updated_to, tags, and dependency filters for deeper analysis.",
           "Use get_review_history when the user wants to inspect what they wrote in daily reflections.",
-        ])
+        ]
+      )
     case "preferences":
       return (
         "\(configuredPreferenceCount) preference key(s) configured. Preferences cover working_hours, timezone, and default_list_id; the user's privacy settings (ai_changelog_retention_policy, notification_show_task_notes, daily_backups) are read-only here.",
@@ -151,7 +158,8 @@ extension CoreBridgeClient {
           "Read with get_all_preferences or get_preference.",
           "Change with set_preference (values are JSON-encoded strings).",
           "Reset a key to its default with delete_preference.",
-        ])
+        ]
+      )
     case "data_and_export":
       return (
         "Export the workspace as JSON or CSV, or the calendar as ICS. The export is a portable copy, not a full backup; Settings → Data → Export makes one. Unless the user turned them off, this Mac also keeps daily backups (7 days plus one a week for 4 weeks) to find what was deleted or overwritten.",
@@ -160,7 +168,8 @@ extension CoreBridgeClient {
           "When the user wants something back, list the backups with list_daily_backups and call compare_with_daily_backup for a day before the loss; create the removed items again (they get new ids), or update the changed fields, with the usual tools.",
           "Export the calendar with export_calendar_ics.",
           "Check sync health with get_sync_status.",
-        ])
+        ]
+      )
     default:  // overview
       let setupNote = setupCompleted ? "" : " Setup isn't complete yet."
       return (
@@ -169,7 +178,8 @@ extension CoreBridgeClient {
           "Use the MCP host as the primary write surface.",
           "Call get_overview for a situational snapshot; use shape=full only when task objects are needed.",
           "Ask for a specific guide topic (e.g. task_management, weekly_review) for focused guidance.",
-        ])
+        ]
+      )
     }
   }
 }

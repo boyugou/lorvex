@@ -33,16 +33,18 @@ struct CalendarICSExportTests {
     let now = Date()
     let deviceDay = LorvexDateFormatters.ymd.string(from: now)
     let candidates = ["Pacific/Kiritimati", "Pacific/Pago_Pago"]
-    let selected = try #require(candidates.compactMap { name -> (String, String)? in
-      let day = Timezone.todayYmdForTimezoneName(
-        now: now, timezoneName: name, systemFallback: .current)
-      return day == deviceDay ? nil : (name, day)
-    }.first)
+    let selected = try #require(
+      candidates.compactMap { name -> (String, String)? in
+        let day = Timezone.todayYmdForTimezoneName(
+          now: now, timezoneName: name, systemFallback: .current)
+        return day == deviceDay ? nil : (name, day)
+      }.first)
     _ = try await core.setPreference(key: "timezone", value: selected.0)
 
     // Pick the product-window boundary that lies outside the old device-local
     // default: day 0 when product time is behind, day 30 when it is ahead.
-    let eventDay = selected.1 < deviceDay
+    let eventDay =
+      selected.1 < deviceDay
       ? selected.1
       : try #require(LorvexDateFormatters.ymdUTCAddingDays(selected.1, days: 30))
     let event = try await core.createCalendarEvent(

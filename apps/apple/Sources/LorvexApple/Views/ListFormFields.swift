@@ -33,9 +33,11 @@ struct ListSheetHeader: View {
       .font(LorvexDesign.Typography.secondaryText)
       .foregroundStyle(.secondary)
       .textFieldStyle(.plain)
-      .accessibilityLabel(String(
-        localized: "lists.sheet.field.description_a11y", defaultValue: "List description",
-        table: "Localizable", bundle: LorvexL10n.bundle))
+      .accessibilityLabel(
+        String(
+          localized: "lists.sheet.field.description_a11y", defaultValue: "List description",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      )
       .accessibilityIdentifier("\(idPrefix).description")
     }
   }

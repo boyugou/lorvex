@@ -76,11 +76,14 @@ public enum LorvexPreviewCoreFactory {
       if plannedDay {
         let (date, briefing, times) = LorvexPreviewSeedData.todayPreviewDay()
         if let yesterday = LorvexDateFormatters.ymdUTCAddingDays(date, days: -1),
-          let earlier = LorvexDateFormatters.ymdUTCAddingDays(date, days: -2) {
-          _ = try await core.upsertDailyReviewPreservingLinks(date: yesterday, summary: "",
+          let earlier = LorvexDateFormatters.ymdUTCAddingDays(date, days: -2)
+        {
+          _ = try await core.upsertDailyReviewPreservingLinks(
+            date: yesterday, summary: "",
             mood: nil, energyLevel: nil, wins: nil,
             blockers: text("Waiting on design sign-off for the calendar grid."), learnings: nil)
-          _ = try await core.upsertDailyReviewPreservingLinks(date: earlier, summary: "",
+          _ = try await core.upsertDailyReviewPreservingLinks(
+            date: earlier, summary: "",
             mood: 4, energyLevel: nil, wins: text("Closed a few items."), blockers: nil,
             learnings: text("Batching reviews before noon keeps the afternoon open."))
         }
@@ -110,8 +113,12 @@ public enum LorvexPreviewCoreFactory {
         try await core.saveHabitRoutine(
           HabitRoutine(startMinutes: 420, habitIDs: [meditate.id]), for: .morning)
         try await core.saveHabitRoutine(
-          HabitRoutine(startMinutes: 1200, habitIDs: [LorvexPreviewSeedID.eveningWalkHabit,
-            meditate.id, LorvexPreviewSeedID.dailyReviewHabit]), for: .evening)
+          HabitRoutine(
+            startMinutes: 1200,
+            habitIDs: [
+              LorvexPreviewSeedID.eveningWalkHabit,
+              meditate.id, LorvexPreviewSeedID.dailyReviewHabit,
+            ]), for: .evening)
         let pool = try await seedTodayPool(core, text: text)
         try await seedDelegations(core, pool: pool, text: text)
       }
@@ -139,11 +146,13 @@ public enum LorvexPreviewCoreFactory {
       _ core: SwiftLorvexCoreService, text: LorvexSampleText
     ) async throws -> TodayPool {
       let anchor = logicalDayAnchor()
-      _ = try await core.createTask(TaskCreateDraft(
-        title: text("Read the GRPO paper"), plannedDate: day(anchor, daysAgo: -3)))
-      _ = try await core.createTask(TaskCreateDraft(
-        title: text("Renew passport"), dueDate: day(anchor, daysAgo: -7),
-        plannedDate: day(anchor, daysAgo: -5)))
+      _ = try await core.createTask(
+        TaskCreateDraft(
+          title: text("Read the GRPO paper"), plannedDate: day(anchor, daysAgo: -3)))
+      _ = try await core.createTask(
+        TaskCreateDraft(
+          title: text("Renew passport"), dueDate: day(anchor, daysAgo: -7),
+          plannedDate: day(anchor, daysAgo: -5)))
       _ = try await core.createTask(
         TaskCreateDraft(
           title: text("Renew the car registration"), priority: .p2, estimatedMinutes: 20,

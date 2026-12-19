@@ -139,22 +139,25 @@ func appStoreCloudSyncStatusReportDerivesFromSyncStorage() async throws {
 @Test
 func macCloudStatusTracksRejectedUploadAndRecoveryWhileSettingsIsOpen() async throws {
   let core = try makeInMemoryCore()
-  let store = AppStore(core: core, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
-                       cloudSyncMode: .live)
+  let store = AppStore(
+    core: core, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
+    cloudSyncMode: .live)
   let task = try await core.createTask(title: "Retry on Mac", notes: "")
   let row = try #require(try core.pendingOutbound().first { $0.envelope.entityId == task.id })
   await store.loadRuntimeDiagnostics()
   store.cloudKitAccountAvailability = .available
   try core.recordOutboundFailure(outboxId: row.outboxId, error: "temporary outage", kind: .transient)
-  await store.handleCompletedCloudSyncReport(.init(
-    pushedRecordCount: 0, failedPushCount: 1, fetchedRecordCount: 0, inbound: .init()))
+  await store.handleCompletedCloudSyncReport(
+    .init(
+      pushedRecordCount: 0, failedPushCount: 1, fetchedRecordCount: 0, inbound: .init()))
   #expect(store.cloudSyncStatusReport.pendingCount == 1)
   #expect(store.cloudSyncStatusReport.activity(for: store.runtimeDiagnostics?.sync) == .waiting)
   #expect(store.cloudSyncStatusReport.lastPushAt == nil)
 
   try core.markOutboundSynced(outboxIds: [row.outboxId])
-  await store.handleCompletedCloudSyncReport(.init(
-    pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0, inbound: .init()))
+  await store.handleCompletedCloudSyncReport(
+    .init(
+      pushedRecordCount: 1, failedPushCount: 0, fetchedRecordCount: 0, inbound: .init()))
   #expect(store.cloudSyncStatusReport.activity(for: store.runtimeDiagnostics?.sync) == .upToDate)
   let uploadedAt = try #require(store.cloudSyncStatusReport.lastPushAt)
   await store.handleCompletedCloudSyncReport(.empty)
@@ -172,8 +175,9 @@ func cloudStatusWaitsForIncomingChecklistOnBothPlatforms() async throws {
   let checklist = try #require(outgoing.first { $0.entityType == .taskChecklistItem })
 
   let receiver = try makeInMemoryCore()
-  let mac = AppStore(core: receiver, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
-                     cloudSyncMode: .live)
+  let mac = AppStore(
+    core: receiver, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
+    cloudSyncMode: .live)
   let mobile = MobileStore(core: receiver, cloudSyncMode: .live)
   await mac.loadRuntimeDiagnostics()
   await mobile.refreshSyncStatus()
@@ -231,8 +235,9 @@ func cloudStatusTracksRejectedTaskUntilAReplacementArrives() async throws {
   defer { try? FileManager.default.removeItem(at: directory) }
   let path = directory.appendingPathComponent("sync.sqlite").path
   let receiver = SwiftLorvexCoreService(databasePath: path)
-  let mac = AppStore(core: receiver, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
-                     cloudSyncMode: .live)
+  let mac = AppStore(
+    core: receiver, widgetSnapshotPublisher: RecordingWidgetSnapshotPublisher(),
+    cloudSyncMode: .live)
   let mobile = MobileStore(core: receiver, cloudSyncMode: .live)
   await mac.loadRuntimeDiagnostics()
   await mobile.refreshSyncStatus()
@@ -303,8 +308,9 @@ func cloudStatusTracksRejectedVersionsOnlyWhenThePageCommits() async throws {
   await mobile.refreshSyncStatus()
   let rejection = try receiver.applyInbound([invalid], undecodable: 0)
   // An outbound conflict can deliver a server winner without a fetch.
-  await mobile.handleEngineCloudSyncReport(.init(
-    pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 0, inbound: rejection))
+  await mobile.handleEngineCloudSyncReport(
+    .init(
+      pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 0, inbound: rejection))
   #expect(mobile.syncStatus?.inboundQuarantinedCount == 1)
   #expect(mobile.cloudSyncActivityState == .waiting)
   let accepted = try receiver.applyInbound([original], undecodable: 0)
@@ -321,11 +327,12 @@ func quarantinedIncomingVersionsRemainVisibleUntilReplacementArrives() async thr
   let parent = try #require(try sender.pendingOutbound().first { $0.envelope.entityId == task.id }?.envelope)
   let receiver = try makeInMemoryCore()
   try receiver.write { db in
-    try db.execute(sql: """
-      INSERT INTO sync_quarantine_blocklist (entity_type, entity_id, version, quarantined_at)
-      VALUES ('task', ?, '1711234567891_0000_b1c2d3e4b1c2d3e4', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-             ('task', ?, '1711234567891_0001_b1c2d3e4b1c2d3e4', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-      """, arguments: [task.id, task.id])
+    try db.execute(
+      sql: """
+        INSERT INTO sync_quarantine_blocklist (entity_type, entity_id, version, quarantined_at)
+        VALUES ('task', ?, '1711234567891_0000_b1c2d3e4b1c2d3e4', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+               ('task', ?, '1711234567891_0001_b1c2d3e4b1c2d3e4', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        """, arguments: [task.id, task.id])
   }
 
   let bridge = CoreBridgeClient(databasePath: nil, service: receiver)
@@ -342,8 +349,9 @@ func quarantinedIncomingVersionsRemainVisibleUntilReplacementArrives() async thr
 
   let replacement = try receiver.applyFetchedRecords([parent], parking: [], undecodable: 0)
   #expect(replacement.applied == 1)
-  await mobile.handleEngineCloudSyncReport(.init(
-    pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 1, inbound: replacement))
+  await mobile.handleEngineCloudSyncReport(
+    .init(
+      pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 1, inbound: replacement))
   #expect(mobile.cloudSyncActivityState == .upToDate)
   let recovered = try await mcpRegistryCall(registry, tool: "get_sync_status")
   #expect(recovered.structuredContent?.objectValue?["inbound_quarantined_count"] == .int(0))
@@ -366,8 +374,9 @@ func mobileStatusRefreshesWhenACycleOnlyParksAnUnknownRecord() async throws {
   let parked = try receiver.applyFetchedRecords([], parking: [raw], undecodable: 0)
   #expect(parked.deferredUnknownType == 1)
   #expect(!parked.canonicalStateChanged)
-  await mobile.handleEngineCloudSyncReport(.init(
-    pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 0, inbound: parked))
+  await mobile.handleEngineCloudSyncReport(
+    .init(
+      pushedRecordCount: 0, failedPushCount: 0, fetchedRecordCount: 0, inbound: parked))
   #expect(mobile.syncStatus?.inboundDeferredCount == 1)
   #expect(mobile.cloudSyncActivityState == .waiting)
 }

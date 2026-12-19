@@ -83,11 +83,14 @@ struct MCPMoveTaskToListTests {
     let shop = try await createTask(registry, "Buy groceries")
     let call = try await createTask(registry, "Call the plumber", listID: home)
     let result = try await mcpRegistryCall(
-      registry, tool: "batch_update_tasks", arguments: ["updates": .array([
-        .object(["id": .string(draft), "list_id": .string(work), "planned_date": .string("2027-01-04")]),
-        .object(["id": .string(shop), "list_id": .string(home)]),
-        .object(["id": .string(call), "estimated_minutes": .int(10)]),
-      ])])
+      registry, tool: "batch_update_tasks",
+      arguments: [
+        "updates": .array([
+          .object(["id": .string(draft), "list_id": .string(work), "planned_date": .string("2027-01-04")]),
+          .object(["id": .string(shop), "list_id": .string(home)]),
+          .object(["id": .string(call), "estimated_minutes": .int(10)]),
+        ])
+      ])
     #expect(result.isError != true)
     #expect(result.structuredContent?.objectValue?["count"]?.intValue == 3)
     for (task, destination) in [(draft, work), (shop, home), (call, home)] {
@@ -108,10 +111,13 @@ struct MCPMoveTaskToListTests {
     let history = try await mcpChangelogTools(registry, entityID: first)
     for invalid in [Value.string(unknownList), .null, .int(1), .string("")] {
       let result = try await mcpRegistryCall(
-        registry, tool: "batch_update_tasks", arguments: ["updates": .array([
-          .object(["id": .string(first), "list_id": .string(work)]),
-          .object(["id": .string(second), "list_id": invalid]),
-        ])])
+        registry, tool: "batch_update_tasks",
+        arguments: [
+          "updates": .array([
+            .object(["id": .string(first), "list_id": .string(work)]),
+            .object(["id": .string(second), "list_id": invalid]),
+          ])
+        ])
       expectMCPStructuredError(result, code: "validation", tool: "batch_update_tasks")
       let read = try await mcpRegistryCall(registry, tool: "get_task", arguments: ["id": .string(first)])
       #expect(read.structuredContent?.objectValue?["list_id"]?.stringValue == "inbox")

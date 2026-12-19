@@ -71,8 +71,7 @@ extension CoreBridgeClient {
     ])
   }
 
-  func getHabitCompletions(id: String, from: String?, to: String?, limit: Int) async throws -> Value
-  {
+  func getHabitCompletions(id: String, from: String?, to: String?, limit: Int) async throws -> Value {
     // Fetch one extra row so the adapter can detect truncation without a
     // separate COUNT query, then render exactly `limit` in the page.
     let snapshot = try await service.getHabitCompletions(

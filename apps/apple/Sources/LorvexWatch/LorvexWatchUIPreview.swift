@@ -105,7 +105,8 @@
             dueDate: nil, priority: 2, listID: nil, estimatedMinutes: 20, isBlocked: true),
         ],
         habits: [
-          .init(id: "preview-meditate", name: text("Meditate"), icon: "brain.head.profile", completedToday: 0, target: 1),
+          .init(
+            id: "preview-meditate", name: text("Meditate"), icon: "brain.head.profile", completedToday: 0, target: 1),
           .init(id: "preview-run", name: text("Morning run"), icon: "figure.run", completedToday: 1, target: 1),
           .init(id: "preview-read", name: text("Read 30 min"), icon: "book.fill", completedToday: 1, target: 1),
           .init(

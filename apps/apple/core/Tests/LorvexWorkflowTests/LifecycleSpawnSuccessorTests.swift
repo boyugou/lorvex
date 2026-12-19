@@ -37,7 +37,8 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
 
   private func seedTask(_ writer: any DatabaseWriter, _ t: SeedTask) throws {
     let terminal = t.status == "completed" || t.status == "cancelled"
-    let rolloverState = t.recurrenceRolloverState
+    let rolloverState =
+      t.recurrenceRolloverState
       ?? ((terminal && t.recurrence != nil) ? "ended" : "none")
     try writer.write { db in
       try db.execute(
@@ -888,8 +889,9 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
       store, taskId: "stable-parent", oldStatus: .completed,
       now: "2026-04-01T11:00:00Z", version: reopenVersion)
     XCTAssertEqual(reopen.transition.cancelledSuccessorIds, [successorId])
-    XCTAssertTrue(reopen.transition.successorCancelSideEffects.cancelledReminderIds.contains(
-      successorReminderId))
+    XCTAssertTrue(
+      reopen.transition.successorCancelSideEffects.cancelledReminderIds.contains(
+        successorReminderId))
     // Simulate convergence preserving a successor as an independent root.
     // Re-completion is still allowed to re-authorize this reserved
     // deterministic id; user-authored content remains untouched.

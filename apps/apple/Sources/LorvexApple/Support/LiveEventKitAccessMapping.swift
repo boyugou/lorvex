@@ -56,7 +56,9 @@ extension LiveEventKitAccess {
         return ProviderCalendarOrigin(
           calendarID: calendar.calendarIdentifier,
           calendarTitle: calendar.title.isEmpty
-            ? String(localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable", bundle: LorvexL10n.bundle) : calendar.title,
+            ? String(
+              localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable",
+              bundle: LorvexL10n.bundle) : calendar.title,
           accountTitle: calendar.source?.title, contentSignature: signature)
       })
   }

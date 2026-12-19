@@ -73,9 +73,10 @@ func previewBatchCompleteTasksMarksAllCompleted() async throws {
   )
   #expect(result.changedTasks.count == 2)
   #expect(result.changedTasks.allSatisfy { $0.status == .completed })
-  #expect(!result.snapshot.tasks.contains {
-    [LorvexPreviewSeedID.agendaTask, LorvexPreviewSeedID.venueTask].contains($0.id)
-  })
+  #expect(
+    !result.snapshot.tasks.contains {
+      [LorvexPreviewSeedID.agendaTask, LorvexPreviewSeedID.venueTask].contains($0.id)
+    })
 }
 
 @Test

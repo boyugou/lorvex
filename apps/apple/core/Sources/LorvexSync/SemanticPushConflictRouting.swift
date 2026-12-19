@@ -36,8 +36,9 @@ public enum SemanticPushConflictRouting {
       return .taskRegisters
 
     case .calendarEvent:
-      guard try CalendarEventRegisterConflictRouting.isFullyKnownBaseUpsert(
-        client, allowForwardCompatibleSchema: true),
+      guard
+        try CalendarEventRegisterConflictRouting.isFullyKnownBaseUpsert(
+          client, allowForwardCompatibleSchema: true),
         try CalendarEventRegisterConflictRouting.isFullyKnownBaseUpsert(server)
       else { return nil }
       return .calendarBaseRegisters

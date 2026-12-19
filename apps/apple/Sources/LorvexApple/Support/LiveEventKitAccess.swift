@@ -133,7 +133,9 @@ actor LiveEventKitAccess: EventKitAccessing {
         return EventKitCalendarDescriptor(
           id: calendar.calendarIdentifier,
           title: calendar.title.isEmpty
-            ? String(localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable", bundle: LorvexL10n.bundle)
+            ? String(
+              localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable",
+              bundle: LorvexL10n.bundle)
             : calendar.title,
           sourceTitle: sourceTitle?.isEmpty == false ? sourceTitle : nil,
           colorHex: includeColor ? Self.hexString(from: calendar.cgColor) : nil)
@@ -245,8 +247,9 @@ actor LiveEventKitAccess: EventKitAccessing {
     // Reuse an existing mirror only when it carries the Lorvex marker or, for the
     // by-key path, already sits in the target — never hijack an unrelated event.
     let reused: EKEvent? = {
-      guard let found = resolveLorvexEvent(
-        key: existingKey, lorvexID: lorvexEventID, dayHints: previousDays, newStart: start)
+      guard
+        let found = resolveLorvexEvent(
+          key: existingKey, lorvexID: lorvexEventID, dayHints: previousDays, newStart: start)
       else {
         return nil
       }
@@ -370,8 +373,9 @@ actor LiveEventKitAccess: EventKitAccessing {
     guard try await requestAccess() else {
       throw EventKitAccessError.writeAccessDenied
     }
-    guard let occurrence = resolveLorvexOccurrence(
-      lorvexID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
+    guard
+      let occurrence = resolveLorvexOccurrence(
+        lorvexID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
     else { return }
     try store.remove(occurrence, span: .thisEvent, commit: true)
   }
@@ -483,7 +487,8 @@ actor LiveEventKitAccess: EventKitAccessing {
     // A detached replacement's clock and zone can differ from the series.
     // Use the original civil slot for identity and its approximate time only
     // to break ties within the matching slot.
-    let center = occurrenceDay.flatMap { LorvexDateFormatters.ymdUTC.date(from: $0) }
+    let center =
+      occurrenceDay.flatMap { LorvexDateFormatters.ymdUTC.date(from: $0) }
       ?? occurrenceDate
     let span: TimeInterval = 2 * 24 * 3600
     let start = center.addingTimeInterval(-span)
@@ -524,7 +529,9 @@ actor LiveEventKitAccess: EventKitAccessing {
     if let qualified,
       let item = store.calendarItems(withExternalIdentifier: lookup).compactMap({ $0 as? EKEvent })
         .first(where: { $0.calendar?.calendarIdentifier == qualified.calendarID })
-    { return item }
+    {
+      return item
+    }
     let start: Date
     let end: Date
     if let dayHint, let day = LorvexDateFormatters.ymd.date(from: dayHint) {
@@ -571,8 +578,9 @@ actor LiveEventKitAccess: EventKitAccessing {
   private func unambiguousLegacyKey(for event: EKEvent) -> String? {
     let base = Self.stableKey(for: event)
     guard let external = event.calendarItemExternalIdentifier, !external.isEmpty else { return base }
-    let calendars = Set(store.calendarItems(withExternalIdentifier: external)
-      .compactMap { $0.calendar?.calendarIdentifier })
+    let calendars = Set(
+      store.calendarItems(withExternalIdentifier: external)
+        .compactMap { $0.calendar?.calendarIdentifier })
     return calendars.count == 1 && calendars.first == event.calendar?.calendarIdentifier ? base : nil
   }
 
@@ -583,7 +591,9 @@ actor LiveEventKitAccess: EventKitAccessing {
     let account = calendar.source?.title
     return EventKitEventSource(
       calendarTitle: title.isEmpty
-        ? String(localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable", bundle: LorvexL10n.bundle)
+        ? String(
+          localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable",
+          bundle: LorvexL10n.bundle)
         : title,
       accountTitle: account?.isEmpty == false ? account : nil)
   }

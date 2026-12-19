@@ -201,7 +201,8 @@ final class TaskBatchTests: XCTestCase {
             TaskCreateInput(title: "Child", dependsOn: [firstId]),
           ]))
     }
-    XCTAssertEqual(result.syncEffects.dependencyEdgeUpsertIds,
+    XCTAssertEqual(
+      result.syncEffects.dependencyEdgeUpsertIds,
       ["\(secondId):\(firstId)"])
   }
 

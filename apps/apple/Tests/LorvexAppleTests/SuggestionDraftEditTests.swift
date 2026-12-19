@@ -116,7 +116,8 @@ struct SuggestionDraftEditTests {
     let saved = try #require(try await core.resolveTaskSuggestion(id: update.id, decision: .edited(recovered.value)))
     let task = try await core.loadTask(id: saved.id)
     #expect(task.title == "Prepare studio notes" && task.plannedTime == 900..<925)
-    #expect(task.reminders.compactMap { TaskReminderDateTime.instant(from: $0.reminderAt) }.sorted() == [earlier, mine])
+    #expect(
+      task.reminders.compactMap { TaskReminderDateTime.instant(from: $0.reminderAt) }.sorted() == [earlier, mine])
   }
 
   @Test func revisionsKeepTheReviewButInvalidateEveryOldButton() async throws {
@@ -194,8 +195,9 @@ struct SuggestionDraftEditTests {
     edit.value.draft.dependsOn = ["a"]
     edit.value.reminders = []
     edit.value.checklist = ["Rehearse", "Print"]
-    let latest = TaskProposal(draft: .init(title: "Talk", tags: ["delete", "new"], dependsOn: ["b", "c"]),
-                              checklist: ["Print", "Print", "Call", "Share"], reminders: [a, b])
+    let latest = TaskProposal(
+      draft: .init(title: "Talk", tags: ["delete", "new"], dependsOn: ["b", "c"]),
+      checklist: ["Print", "Print", "Call", "Share"], reminders: [a, b])
     let result = edit.applyingChanges(to: latest)
     #expect(result.draft.tags == ["new"] && result.draft.dependsOn == ["c"])
     #expect(result.checklist == ["Print", "Share"] && result.reminders == [b])
@@ -207,8 +209,9 @@ struct SuggestionDraftEditTests {
     edit.value.draft.plannedDate = nil
     edit.value.draft.dueDate = wed
     let revised = TaskProposal(
-      draft: .init(title: "Talk", dueDate: fri, plannedDate: fri, plannedTime: 600..<615,
-                   recurrence: .init(freq: .weekly, byDay: ["FR"])), checklist: [], reminders: [])
+      draft: .init(
+        title: "Talk", dueDate: fri, plannedDate: fri, plannedTime: 600..<615,
+        recurrence: .init(freq: .weekly, byDay: ["FR"])), checklist: [], reminders: [])
     let result = edit.applyingChanges(to: revised)
     #expect(result.draft.plannedDate == nil && result.draft.plannedTime == nil)
     #expect(result.draft.dueDate == wed && result.draft.recurrence == nil)

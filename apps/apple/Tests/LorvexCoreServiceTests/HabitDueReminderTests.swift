@@ -31,8 +31,9 @@ struct HabitDueReminderTests {
       .deletingLastPathComponent()
       .appendingPathComponent("schema/schema.sql")
     let schema = try String(contentsOf: schemaURL, encoding: .utf8)
-    let service = SwiftLorvexCoreService(store: try LorvexStore.openInMemory(
-      schemaSQL: schema, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
+    let service = SwiftLorvexCoreService(
+      store: try LorvexStore.openInMemory(
+        schemaSQL: schema, migrations: try SwiftLorvexCoreService.resolveSchemaMigrations()))
     return service
   }
 

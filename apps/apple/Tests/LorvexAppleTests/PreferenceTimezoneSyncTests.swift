@@ -19,12 +19,13 @@ struct PreferenceTimezoneSyncTests {
       physicalMs: UInt64(Date().timeIntervalSince1970 * 1_000) + 10_000,
       counter: 0,
       deviceSuffix: "abcdefabcdefabcd")
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "key": .string(PreferenceKeys.prefTimezone),
-      "updated_at": .string("2026-07-21T20:00:00.000Z"),
-      "value": .string(#""America/New_York""#),
-      "version": .string(remoteVersion.description),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "key": .string(PreferenceKeys.prefTimezone),
+        "updated_at": .string("2026-07-21T20:00:00.000Z"),
+        "value": .string(#""America/New_York""#),
+        "version": .string(remoteVersion.description),
+      ]))
     let envelope = SyncEnvelope(
       entityType: .preference,
       entityId: PreferenceKeys.prefTimezone,
@@ -67,12 +68,13 @@ struct PreferenceTimezoneSyncTests {
       physicalMs: UInt64(Date().timeIntervalSince1970 * 1_000) + 10_000,
       counter: 0,
       deviceSuffix: "abcdefabcdefabcd")
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "key": .string(PreferenceKeys.prefTimezone),
-      "updated_at": .string("2026-07-21T20:00:00.000Z"),
-      "value": .string(#""America/New_York""#),
-      "version": .string(remoteVersion.description),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "key": .string(PreferenceKeys.prefTimezone),
+        "updated_at": .string("2026-07-21T20:00:00.000Z"),
+        "value": .string(#""America/New_York""#),
+        "version": .string(remoteVersion.description),
+      ]))
     let envelope = SyncEnvelope(
       entityType: .preference,
       entityId: PreferenceKeys.prefTimezone,
@@ -106,12 +108,13 @@ struct PreferenceTimezoneSyncTests {
       deviceSuffix: "abcdefabcdefabcd")
 
     func envelope(value: String, updatedAt: String, device: String) throws -> SyncEnvelope {
-      let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-        "key": .string(PreferenceKeys.prefTimezone),
-        "updated_at": .string(updatedAt),
-        "value": .string(try SyncCanonicalize.canonicalizeJSON(.string(value))),
-        "version": .string(remoteVersion.description),
-      ]))
+      let payload = try SyncCanonicalize.canonicalizeJSON(
+        .object([
+          "key": .string(PreferenceKeys.prefTimezone),
+          "updated_at": .string(updatedAt),
+          "value": .string(try SyncCanonicalize.canonicalizeJSON(.string(value))),
+          "version": .string(remoteVersion.description),
+        ]))
       return SyncEnvelope(
         entityType: .preference, entityId: PreferenceKeys.prefTimezone,
         operation: .delete, version: remoteVersion,
@@ -158,17 +161,18 @@ struct PreferenceTimezoneSyncTests {
       physicalMs: UInt64(Date().timeIntervalSince1970 * 1_000) + 10_000,
       counter: 0,
       deviceSuffix: "abcdefabcdefabcd")
-    let payload = try SyncCanonicalize.canonicalizeJSON(.object([
-      "cancelled_at": .null,
-      "created_at": .string(createdAt),
-      "dismissed_at": .null,
-      "id": .string(reminder.id),
-      "original_local_time": .string("09:00"),
-      "original_tz": .string("America/Los_Angeles"),
-      "reminder_at": .string("2026-07-22T16:00:00.000Z"),
-      "task_id": .string(task.id),
-      "version": .string(remoteVersion.description),
-    ]))
+    let payload = try SyncCanonicalize.canonicalizeJSON(
+      .object([
+        "cancelled_at": .null,
+        "created_at": .string(createdAt),
+        "dismissed_at": .null,
+        "id": .string(reminder.id),
+        "original_local_time": .string("09:00"),
+        "original_tz": .string("America/Los_Angeles"),
+        "reminder_at": .string("2026-07-22T16:00:00.000Z"),
+        "task_id": .string(task.id),
+        "version": .string(remoteVersion.description),
+      ]))
     let envelope = SyncEnvelope(
       entityType: .taskReminder,
       entityId: reminder.id,

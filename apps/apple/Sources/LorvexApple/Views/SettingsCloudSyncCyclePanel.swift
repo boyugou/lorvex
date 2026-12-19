@@ -31,10 +31,15 @@ struct SettingsCloudSyncCyclePanel: View {
           }
         }
       } else {
-        Text(LocalizedStringResource("settings.cloud_sync.not_run_yet", defaultValue: "Sync has not run yet.", table: "Localizable", bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
-          .accessibilityLabel(String(
+        Text(
+          LocalizedStringResource(
+            "settings.cloud_sync.not_run_yet", defaultValue: "Sync has not run yet.", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(.secondary)
+        .accessibilityLabel(
+          String(
             localized: "settings.cloud_sync.cycle_summary.a11y",
             defaultValue: "Sync cycle summary",
             table: "Localizable",
@@ -48,56 +53,72 @@ struct SettingsCloudSyncCyclePanel: View {
     var rows = [
       SettingsCloudSyncMetricRow(
         id: "pushed",
-        title: String(localized: "settings.cloud_sync.pushed_records", defaultValue: "Pushed Records", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.pushed_records", defaultValue: "Pushed Records", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.pushedRecordCount.formatted(),
         systemImage: "arrow.up.doc",
         tint: LorvexDesign.Palette.neutral
       ),
       SettingsCloudSyncMetricRow(
         id: "failed",
-        title: String(localized: "settings.cloud_sync.failed_pushes", defaultValue: "Failed Pushes", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.failed_pushes", defaultValue: "Failed Pushes", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.failedPushCount.formatted(),
         systemImage: "exclamationmark.triangle.fill",
         tint: report.failedPushCount > 0 ? LorvexDesign.Palette.warning : LorvexDesign.Palette.neutral
       ),
       SettingsCloudSyncMetricRow(
         id: "fetched",
-        title: String(localized: "settings.cloud_sync.fetched_records", defaultValue: "Fetched Records", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.fetched_records", defaultValue: "Fetched Records", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.fetchedRecordCount.formatted(),
         systemImage: "arrow.down.doc",
         tint: LorvexDesign.Palette.neutral
       ),
       SettingsCloudSyncMetricRow(
         id: "applied",
-        title: String(localized: "settings.cloud_sync.applied", defaultValue: "Applied", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.applied", defaultValue: "Applied", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.inbound.applied.formatted(),
         systemImage: "checkmark.circle.fill",
         tint: LorvexDesign.Palette.success
       ),
       SettingsCloudSyncMetricRow(
         id: "skipped",
-        title: String(localized: "settings.cloud_sync.skipped", defaultValue: "Skipped", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.skipped", defaultValue: "Skipped", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.inbound.skipped.formatted(),
         systemImage: "forward.end.fill",
         tint: LorvexDesign.Palette.neutral
       ),
       SettingsCloudSyncMetricRow(
         id: "deferred",
-        title: String(localized: "settings.cloud_sync.deferred", defaultValue: "Deferred", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.deferred", defaultValue: "Deferred", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.inbound.deferred.formatted(),
         systemImage: "clock.fill",
         tint: LorvexDesign.Palette.warning
       ),
       SettingsCloudSyncMetricRow(
         id: "remapped",
-        title: String(localized: "settings.cloud_sync.remapped", defaultValue: "Remapped", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.remapped", defaultValue: "Remapped", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.inbound.remapped.formatted(),
         systemImage: "arrow.triangle.branch",
         tint: LorvexDesign.Palette.neutral
       ),
       SettingsCloudSyncMetricRow(
         id: "replayed",
-        title: String(localized: "settings.cloud_sync.replayed", defaultValue: "Replayed", table: "Localizable", bundle: LorvexL10n.bundle),
+        title: String(
+          localized: "settings.cloud_sync.replayed", defaultValue: "Replayed", table: "Localizable",
+          bundle: LorvexL10n.bundle),
         value: report.inbound.drainReplayed.formatted(),
         systemImage: "arrow.counterclockwise",
         tint: LorvexDesign.Palette.neutral
@@ -108,7 +129,9 @@ struct SettingsCloudSyncCyclePanel: View {
       rows.append(
         SettingsCloudSyncMetricRow(
           id: "undecodable",
-          title: String(localized: "settings.cloud_sync.undecodable", defaultValue: "Undecodable", table: "Localizable", bundle: LorvexL10n.bundle),
+          title: String(
+            localized: "settings.cloud_sync.undecodable", defaultValue: "Undecodable", table: "Localizable",
+            bundle: LorvexL10n.bundle),
           value: report.inbound.undecodable.formatted(),
           systemImage: "xmark.octagon.fill",
           tint: LorvexDesign.Palette.error

@@ -132,7 +132,7 @@ enum SecurityFencing {
   /// The set of JSON object keys whose array-of-string values are
   /// user-controlled text.
   static let userContentArrayKeys: Set<String> = [
-    "tags",
+    "tags"
   ]
 
   /// Recursively walks a `Value` tree and wraps string values at `userContentKeys`
@@ -164,16 +164,17 @@ enum SecurityFencing {
         if stringFields.contains(key), case .string(let s) = val {
           result[key] = .string(fence(s))
         } else if stringArrayFields.contains(key), case .array(let arr) = val {
-          result[key] = .array(arr.map { element in
-            if case .string(let s) = element {
-              return .string(fence(s))
-            }
-            return fenceValue(
-              element,
-              stringFields: stringFields,
-              stringArrayFields: stringArrayFields
-            )
-          })
+          result[key] = .array(
+            arr.map { element in
+              if case .string(let s) = element {
+                return .string(fence(s))
+              }
+              return fenceValue(
+                element,
+                stringFields: stringFields,
+                stringArrayFields: stringArrayFields
+              )
+            })
         } else {
           result[key] = fenceValue(
             val,
@@ -184,13 +185,14 @@ enum SecurityFencing {
       }
       return .object(result)
     case .array(let arr):
-      return .array(arr.map {
-        fenceValue(
-          $0,
-          stringFields: stringFields,
-          stringArrayFields: stringArrayFields
-        )
-      })
+      return .array(
+        arr.map {
+          fenceValue(
+            $0,
+            stringFields: stringFields,
+            stringArrayFields: stringArrayFields
+          )
+        })
     default:
       return value
     }

@@ -23,17 +23,22 @@ extension MobileStore {
       let requiresDate = scope == .scheduled
       let page: MobileTaskWorkspacePage
       if trimmed.isEmpty {
-        let result = try await core.listTasks(query: TaskListQueryRequest(
-          status: status.coreStatus, listID: scope.listID, priority: priority,
-          requiresScheduledDate: requiresDate, sortBy: requiresDate ? "scheduled_date" : listOrdering[scope.listID].rawValue,
-          limit: limit, offset: offset))
-        page = MobileTaskWorkspacePage(tasks: result.tasks, totalMatching: result.totalMatching,
+        let result = try await core.listTasks(
+          query: TaskListQueryRequest(
+            status: status.coreStatus, listID: scope.listID, priority: priority,
+            requiresScheduledDate: requiresDate,
+            sortBy: requiresDate ? "scheduled_date" : listOrdering[scope.listID].rawValue,
+            limit: limit, offset: offset))
+        page = MobileTaskWorkspacePage(
+          tasks: result.tasks, totalMatching: result.totalMatching,
           nextOffset: result.nextOffset, blockedTaskIDs: await blockedTaskIDs(in: result.tasks))
       } else {
-        let result = try await core.searchTasks(query: trimmed, status: status.coreStatus,
+        let result = try await core.searchTasks(
+          query: trimmed, status: status.coreStatus,
           listID: scope.listID, priority: priority, requiresScheduledDate: requiresDate,
           limit: limit, offset: offset)
-        page = MobileTaskWorkspacePage(tasks: result.tasks, totalMatching: result.totalMatching,
+        page = MobileTaskWorkspacePage(
+          tasks: result.tasks, totalMatching: result.totalMatching,
           nextOffset: result.nextOffset, blockedTaskIDs: await blockedTaskIDs(in: result.tasks))
       }
       cacheTasks(page.tasks)

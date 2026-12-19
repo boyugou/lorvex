@@ -21,12 +21,15 @@ struct MobileCaptureDayTests {
     store.captureDraft.defaultPlannedDate = selected
     store.captureDraft.defaultListID = work.id
     let preview = store.capturePreview("Call 3pm #House")
-    #expect(preview.words.first?.label == LorvexDayPhrase.phrase(
-      for: selected, logicalDay: store.logicalTodayString, position: .leading))
+    #expect(
+      preview.words.first?.label
+        == LorvexDayPhrase.phrase(
+          for: selected, logicalDay: store.logicalTodayString, position: .leading))
     await store.submitCaptureDraft()
     #expect(store.errorMessage == nil)
     let rows = try await core.listTasks(
-      status: "open", listID: nil, priority: nil, text: nil, limit: 50, offset: 0).tasks
+      status: "open", listID: nil, priority: nil, text: nil, limit: 50, offset: 0
+    ).tasks
     let plain = try #require(rows.first { $0.title == "Read" })
     #expect(plain.plannedDate == selected && plain.dueDate == nil && plain.listID == work.id)
     let call = try #require(rows.first { $0.title == "Call" })
@@ -119,13 +122,16 @@ extension MobileCaptureDayTests {
     store.captureDraft.chooseDay(today, for: parsed, logicalDay: store.logicalTodayString)
     store.captureDraft.chooseDay(nil, for: parsed, logicalDay: store.logicalTodayString)
     let preview = store.capturePreview(input)
-    #expect(preview.words.first?.label == LorvexDayPhrase.phrase(
-      for: today, logicalDay: store.logicalTodayString, position: .leading))
+    #expect(
+      preview.words.first?.label
+        == LorvexDayPhrase.phrase(
+          for: today, logicalDay: store.logicalTodayString, position: .leading))
     #expect(store.captureDraft.title == input)
     await store.submitCaptureDraft()
     #expect(store.errorMessage == nil)
     let rows = try await core.listTasks(
-      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0).tasks
+      status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0
+    ).tasks
     let saved = try #require(rows.first { $0.rawInput == input })
     #expect(saved.title == "Review the outline" && saved.title == preview.title)
     #expect(saved.listID == studio.id && saved.plannedDate == today)
@@ -184,7 +190,8 @@ extension MobileCaptureDayTests {
     #expect(store.captureDraft.corrections.day == nil)
     await store.submitCaptureDraft()
     let rows = try await core.listTasks(
-      status: "open", listID: home.id, priority: nil, text: nil, limit: 10, offset: 0).tasks
+      status: "open", listID: home.id, priority: nil, text: nil, limit: 10, offset: 0
+    ).tasks
     let saved = try #require(rows.first { $0.rawInput == input })
     #expect(saved.title == preview.title && saved.listID == home.id)
     #expect(saved.plannedTime == 540..<570)

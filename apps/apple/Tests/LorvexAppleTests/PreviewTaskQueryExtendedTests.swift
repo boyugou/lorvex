@@ -50,7 +50,9 @@ func previewGetDependencyGraphEdgesReflectDependsOn() async throws {
   )
   let graph = try await service.getDependencyGraph(
     rootTaskID: nil, listID: nil, includeInactive: false)
-  let edge = graph.edges.first { $0.from == LorvexPreviewSeedID.venueTask && $0.to == LorvexPreviewSeedID.statusUpdateTask }
+  let edge = graph.edges.first {
+    $0.from == LorvexPreviewSeedID.venueTask && $0.to == LorvexPreviewSeedID.statusUpdateTask
+  }
   #expect(edge != nil)
 }
 
@@ -78,7 +80,9 @@ func previewGetDependencyGraphListScopeKeepsCrossListBlockersVisible() async thr
   #expect(
     Set(graph.nodes.map(\.id))
       == [LorvexPreviewSeedID.agendaTask, LorvexPreviewSeedID.venueTask, blocker.id])
-  #expect(graph.nodes.first(where: { $0.id == LorvexPreviewSeedID.agendaTask })?.listID == LorvexPreviewSeedID.appleNativeList)
+  #expect(
+    graph.nodes.first(where: { $0.id == LorvexPreviewSeedID.agendaTask })?.listID == LorvexPreviewSeedID.appleNativeList
+  )
   #expect(graph.nodes.first(where: { $0.id == blocker.id })?.listID == "inbox")
 }
 

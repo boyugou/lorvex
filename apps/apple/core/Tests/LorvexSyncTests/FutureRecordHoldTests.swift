@@ -95,7 +95,8 @@ final class FutureRecordHoldTests: XCTestCase {
   private func operationalBoundaryVersion(offset: UInt64) throws -> String {
     try Hlc(
       physicalMs: Hlc.maxOperationalWirePhysicalMs + offset,
-      counter: 0, deviceSuffix: "eeeeeeeeeeeeeeee").description
+      counter: 0, deviceSuffix: "eeeeeeeeeeeeeeee"
+    ).description
   }
 
   func testOperationalBoundaryIsAcceptedButBoundaryPlusOneIsPermanentlyHeld() throws {
@@ -173,8 +174,9 @@ final class FutureRecordHoldTests: XCTestCase {
         try enqueueCurrentTask(db, version: v3, registerIntent: .content)
       }
     ) { error in
-      guard case EnqueueError.futureRecordRequiresNewerApp(
-        let entityType, let entityId, let heldVersion) = error
+      guard
+        case EnqueueError.futureRecordRequiresNewerApp(
+          let entityType, let entityId, let heldVersion) = error
       else { return XCTFail("unexpected error: \(error)") }
       XCTAssertEqual(entityType, EntityName.task)
       XCTAssertEqual(entityId, taskID)
@@ -276,7 +278,9 @@ final class FutureRecordHoldTests: XCTestCase {
             """,
           arguments: [EntityName.task, taskID]))
       XCTAssertEqual(rebuilt["version"] as String, v4)
-      XCTAssertEqual(rebuilt["payload_schema_version"] as Int64, Int64(LorvexVersion.compatiblePayloadVersion(for: .task, id: taskID)))
+      XCTAssertEqual(
+        rebuilt["payload_schema_version"] as Int64,
+        Int64(LorvexVersion.compatiblePayloadVersion(for: .task, id: taskID)))
       XCTAssertNil(rebuilt["disposition"] as String?)
       XCTAssertNil(rebuilt["future_record_version"] as String?)
       let payload = try XCTUnwrap(JSONValue.parse(rebuilt["payload"] as String))

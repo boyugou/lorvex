@@ -21,7 +21,9 @@ struct MobileHabitMilestoneGoalField: View {
     Section {
       HStack(spacing: LorvexDesign.Spacing.s) {
         TextField(
-          String(localized: "habits.sheet.field.milestone_goal_placeholder", defaultValue: "None", table: "Localizable", bundle: MobileL10n.bundle),
+          String(
+            localized: "habits.sheet.field.milestone_goal_placeholder", defaultValue: "None", table: "Localizable",
+            bundle: MobileL10n.bundle),
           text: $text
         )
         #if os(iOS)
@@ -45,12 +47,18 @@ struct MobileHabitMilestoneGoalField: View {
           .buttonStyle(.borderless)
           .padding(-Self.clearTapOutset)
           .accessibilityLabel(
-            String(localized: "habits.sheet.field.milestone_goal_clear", defaultValue: "Clear milestone goal", table: "Localizable", bundle: MobileL10n.bundle))
+            String(
+              localized: "habits.sheet.field.milestone_goal_clear", defaultValue: "Clear milestone goal",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
           .accessibilityIdentifier("\(idPrefix).milestoneTarget.clear")
         }
       }
     } header: {
-      Text(String(localized: "habits.sheet.field.milestone_goal", defaultValue: "Milestone goal", table: "Localizable", bundle: MobileL10n.bundle))
+      Text(
+        String(
+          localized: "habits.sheet.field.milestone_goal", defaultValue: "Milestone goal", table: "Localizable",
+          bundle: MobileL10n.bundle))
     } footer: {
       Text(MobileHabitDisplayText.milestoneGoalHint(frequencyType: frequencyType))
     }

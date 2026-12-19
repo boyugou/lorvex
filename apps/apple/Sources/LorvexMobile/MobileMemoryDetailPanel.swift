@@ -53,7 +53,8 @@ struct MobileMemoryDetailPanel: View {
       .textSelection(.enabled)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(LorvexDesign.Spacing.l)
-      .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
+      .background(
+        LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous))
   }
 
   /// When the note last changed, as a caption under its text: secondary

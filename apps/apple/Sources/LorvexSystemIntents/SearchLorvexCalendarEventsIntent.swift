@@ -2,25 +2,34 @@ import AppIntents
 
 struct SearchLorvexCalendarEventsIntent: LorvexLocalAuthIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
-  static let title: LocalizedStringResource = LocalizedStringResource("system.calendar.search.title", defaultValue: "Search Lorvex Calendar Events", table: "Localizable", bundle: SystemL10n.bundle)
-  static let description = IntentDescription(LocalizedStringResource("system.calendar.search.description", defaultValue: "Search Lorvex calendar events from Shortcuts.", table: "Localizable", bundle: SystemL10n.bundle))
+  static let title: LocalizedStringResource = LocalizedStringResource(
+    "system.calendar.search.title", defaultValue: "Search Lorvex Calendar Events", table: "Localizable",
+    bundle: SystemL10n.bundle)
+  static let description = IntentDescription(
+    LocalizedStringResource(
+      "system.calendar.search.description", defaultValue: "Search Lorvex calendar events from Shortcuts.",
+      table: "Localizable", bundle: SystemL10n.bundle))
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.query", defaultValue: "Query", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.query", defaultValue: "Query", table: "Localizable", bundle: SystemL10n.bundle))
   var query: String
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.from", defaultValue: "From", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.from", defaultValue: "From", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .date)
   var from: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.calendar.parameter.to", defaultValue: "To", table: "Localizable", bundle: SystemL10n.bundle),
+    title: LocalizedStringResource(
+      "system.calendar.parameter.to", defaultValue: "To", table: "Localizable", bundle: SystemL10n.bundle),
     kind: .date)
   var to: Date?
 
   @Parameter(
-    title: LocalizedStringResource("system.task.parameter.limit", defaultValue: "Limit", table: "Localizable", bundle: SystemL10n.bundle))
+    title: LocalizedStringResource(
+      "system.task.parameter.limit", defaultValue: "Limit", table: "Localizable", bundle: SystemL10n.bundle))
   var limit: Int?
 
   init() {

@@ -63,7 +63,8 @@ struct MobileTaskRow: View, Equatable {
         details: [searchMatch?.additionalTaskDetail].compactMap { $0 } + chips.map(\.title)
           + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
           + MobileTaskRowContent.delegationDetails(for: task),
-        timeZone: timeZone))
+        timeZone: timeZone)
+    )
     .accessibilityIdentifier("mobile.task.row.\(task.id)")
   }
 }
@@ -218,11 +219,13 @@ struct MobileTaskRowContent: View, Equatable {
 
   @ViewBuilder
   private var metadataLine: some View {
-    let plan = LorvexTaskRowPlan(task, timeZone: timeZone, dayInHeading: rowDay,
+    let plan = LorvexTaskRowPlan(
+      task, timeZone: timeZone, dayInHeading: rowDay,
       timeAlreadyShown: timeLabel != nil)
     if let plan { LorvexTaskRowPlanLine(plan) }
     let delegation = LorvexTaskDelegationMarker(task: task)
-    let dueLabel = plan == nil
+    let dueLabel =
+      plan == nil
       ? task.cachedDueRelativeLabel(timeZone: timeZone).map(LorvexTaskRowPlan.dueLabel) : nil
     let calm = calmMetadata
     if delegation != nil || timeLabel != nil || dueLabel != nil || task.recurrence != nil

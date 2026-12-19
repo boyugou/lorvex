@@ -42,12 +42,14 @@ struct HabitMilestoneCelebrationCard: View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       badge
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(LocalizedStringResource(
-          "habits.milestone.celebration.title", defaultValue: "Milestone reached!",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle))
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .foregroundStyle(.primary)
+        Text(
+          LocalizedStringResource(
+            "habits.milestone.celebration.title", defaultValue: "Milestone reached!",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .foregroundStyle(.primary)
         Text(subtitle)
           .font(LorvexDesign.Typography.secondaryText)
           .foregroundStyle(.secondary)
@@ -118,7 +120,8 @@ struct HabitMilestoneCelebrationOverlay: ViewModifier {
               reduceMotion
                 ? .opacity
                 : .scale(scale: 0.85).combined(with: .opacity)
-                  .combined(with: .move(edge: .top)))
+                  .combined(with: .move(edge: .top))
+            )
             .onTapGesture(perform: dismiss)
             .task(id: celebration.id) {
               try? await Task.sleep(for: .seconds(2.8))

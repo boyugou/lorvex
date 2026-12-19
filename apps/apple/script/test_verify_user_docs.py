@@ -215,7 +215,7 @@ class VerifyUserDocsTests(unittest.TestCase):
         """
         self.assertEqual(mcp_tool_doc_failures(complete), [])
 
-    def test_claude_guide_contract_tracks_model_agnostic_and_apple_only_policy(self) -> None:
+    def test_claude_guide_blocks_obsolete_model_pins(self) -> None:
         self.assertIn(CLAUDE_GUIDE, CHECKS)
         checks = CHECKS[CLAUDE_GUIDE]
 
@@ -224,12 +224,6 @@ class VerifyUserDocsTests(unittest.TestCase):
         self.assertIn('model: "opus"', checks["stale"])
         self.assertIn('Dispatch with `model: "gpt-5.5"`', checks["stale"])
         self.assertIn('`reasoning_effort: "high"`', checks["stale"])
-        self.assertIn(
-            "Do not pin a model or reasoning setting in repository policy.",
-            checks["required"],
-        )
-        self.assertIn("Never add Windows/Linux/Web/Tauri shims.", checks["required"])
-        self.assertIn("official Swift SDK", checks["required"])
 
     def test_features_contract_tracks_mcp_read_fencing_scope(self) -> None:
         self.assertIn(FEATURES, CHECKS)

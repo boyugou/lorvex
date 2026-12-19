@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import copy
 import unittest
 import tempfile
 from pathlib import Path
@@ -14,6 +15,8 @@ from verify_apple_strategy import (
     forbidden_swift_core_placeholder_sources,
     forbidden_theme_system_paths,
     forbidden_web_ui_source_paths,
+    load_package,
+    required_product_failures,
     mcp_client_strategy_failures,
     release_manifest_strategy_failures,
 )
@@ -21,70 +24,56 @@ from release_strategy import APPLE_RELEASE_STRATEGY
 
 
 class VerifyAppleStrategyTests(unittest.TestCase):
-    def test_cloud_sync_dependency_check_rejects_non_app_target(self) -> None:
-        package_source = """
-        let package = Package(targets: [
-            .target(
-                name: "LorvexMCPHost",
-                dependencies: ["LorvexCore", "LorvexCloudSync"]
-            ),
-            .target(
-                name: "LorvexWidgetExtension",
-                dependencies: ["LorvexCore"]
-            ),
-        ])
-        """
-
+    def test_cloud_sync_checks_real_target_edges_including_computed_names(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Package.swift").write_text("""// swift-tools-version: 6.0
+import PackageDescription
+let sync = "Lorvex" + "CloudSync"
+let package = Package(name: "Fixture", targets: [
+    .target(name: sync),
+    .target(name: "SharedRuntime", dependencies: [.target(name: sync)]),
+    .executableTarget(name: "LorvexMCPHost", dependencies: ["SharedRuntime"]),
+    .target(name: "LorvexMobile", dependencies: ["LorvexCloudSync"]),
+    .executableTarget(name: "LorvexApple", dependencies: ["LorvexCloudSync"]),
+    .testTarget(name: "FixtureTests", dependencies: ["LorvexCloudSync"]),
+    .target(name: "Widget", swiftSettings: [.define("LorvexCloudSync")])
+])
+""", encoding="utf-8")
+            package = load_package(root)
         self.assertEqual(
-            forbidden_cloud_sync_target_dependencies(package_source),
-            ["LorvexMCPHost"],
-        )
-
-    def test_cloud_sync_dependency_check_rejects_transitive_non_app_target(self) -> None:
-        package_source = """
-        let package = Package(targets: [
-            .target(
-                name: "SharedRuntime",
-                dependencies: ["LorvexCloudSync"]
-            ),
-            .executableTarget(
-                name: "LorvexMCPHost",
-                dependencies: ["LorvexCore", "SharedRuntime"]
-            ),
-            .target(name: "LorvexCloudSync", dependencies: []),
-            .target(name: "LorvexCore", dependencies: []),
-        ])
-        """
-
-        self.assertEqual(
-            forbidden_cloud_sync_target_dependencies(package_source),
+            forbidden_cloud_sync_target_dependencies(package["targets"]),
             ["LorvexMCPHost", "SharedRuntime"],
         )
 
-    def test_cloud_sync_dependency_check_accepts_app_owners_and_tests(self) -> None:
-        package_source = """
-        let package = Package(targets: [
-            .target(
-                name: "LorvexMobile",
-                dependencies: ["LorvexCore", "LorvexCloudSync"]
-            ),
-            .executableTarget(
-                name: "LorvexApple",
-                dependencies: ["LorvexCloudSync"]
-            ),
-            .testTarget(
-                name: "LorvexAppleTests",
-                dependencies: ["LorvexCloudSync"]
-            ),
-            // dependencies: ["LorvexCloudSync"]
-            .target(name: "LorvexSystemIntents", dependencies: ["LorvexCore"]),
-        ])
-        """
+    def test_production_dependencies_need_the_correct_origin_consumer_and_platform(self) -> None:
+        manifest = load_package(Path(__file__).resolve().parents[1])
+        self.assertEqual(required_product_failures(manifest), [])
+        for name, product, identity in [
+            ("LorvexMCPHost", "MCP", "swift-sdk"),
+            ("LorvexMarkdownUI", "Markdown", "swift-markdown"),
+        ]:
+            with self.subTest(product=product):
+                package = copy.deepcopy(manifest)
+                target = next(t for t in package["targets"] if t["name"] == name)
+                edges = target["dependencies"]
+                dependency = next(d for d in edges if d.get("product", [None])[0] == product)
+                edges.remove(dependency)
+                package["targets"].append({
+                    "name": "FixtureTests", "type": "test", "dependencies": [dependency],
+                })
+                self.assertIn(name, " ".join(required_product_failures(package)))
 
-        self.assertEqual(
-            forbidden_cloud_sync_target_dependencies(package_source),
-            [],
-        )
+                edges.append(dependency)
+                dependency["product"][-1] = {"platformNames": ["ios"]}
+                self.assertIn("macos", " ".join(required_product_failures(package)))
+                dependency["product"][-1] = None
+                self.assertEqual(required_product_failures(package), [])
+
+                source = next(s for d in package["dependencies"]
+                              for s in d.get("sourceControl", []) if s["identity"] == identity)
+                source["location"]["remote"][0]["urlString"] = f"https://example.invalid/{identity}"
+                self.assertIn("source", " ".join(required_product_failures(package)))
 
     def test_cloud_sync_source_check_rejects_non_app_cloudkit_ownership(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

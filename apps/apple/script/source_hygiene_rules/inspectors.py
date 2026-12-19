@@ -315,7 +315,7 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), 'Assistant Context'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), '.confirmationDialog('),
     ('absent', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), 'defaultValue: "AI Notes"'),
-    ('absent', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), 'TextEditor(text:'),
+    ('absent_call', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), 'TextEditor'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailNotesSection.swift'), 'Image(systemName: "sparkles")'),
     # --- mobileTaskNotesUsePlainTextAndAINotesRenderMarkdownReadOnly ---
     ('contains', ('file', 'Sources/LorvexMobile/MobileTaskEditSheet.swift'), 'MobilePlainTextEditor('),
@@ -326,7 +326,7 @@ RULES = [
     ('absent', ('file', 'Sources/LorvexMobile/MobileTaskEditSheet.swift'), 'MobileMarkdownEditor('),
     ('absent', ('file', 'Sources/LorvexMobile/MobileCaptureView.swift'), 'MobileMarkdownEditor('),
     ('absent', ('file', 'Sources/LorvexMobile/MobileTaskDetailContent.swift'), 'MobileMarkdownEditor('),
-    ('absent', ('file', 'Sources/LorvexMobile/MobileTaskDetailContent.swift'), 'TextEditor(text:'),
+    ('absent_call', ('file', 'Sources/LorvexMobile/MobileTaskDetailContent.swift'), 'TextEditor'),
     # --- macOSTaskDetailAdvancedDisclosuresUseCalmRhythm ---
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailView.swift'), 'VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TaskDetailView.swift'), 'activeFocusSessionBottomInset'),

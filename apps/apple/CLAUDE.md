@@ -210,6 +210,8 @@ implementation or fetching another file.
 - During iteration run `script/verify_swift.sh --filter <SuiteName>`.
   Use [the build and test guide](docs/development/VERIFICATION.md#builds-and-tests)
   for platform builds, catalog compilation and device-only checks.
+- Use `script/swift_style.py --fix` for Swift layout. It skips frozen backup
+  files. The [style check](docs/development/VERIFICATION.md#swift-style) runs in the static tier.
 - Run `script/verify_static_gates.sh` before pushing and before a release build.
   It includes the script tests. For changed string interpolations also run
   `script/verify_localization_arguments.py`.

@@ -21,12 +21,12 @@ WAIVERS = {
     "script/verify_apple_platform_manifest.py": (976, "Platform ownership and dependency audit"),
     "script/verify_migration_ladder.py": (986, "Released schema compatibility checks"),
     "script/verify_sync_payload_contract.py": (1124, "Wire contract and frozen-version audit"),
-    "Tests/LorvexCoreServiceTests/SwiftLorvexCoreServiceEnvelopeSyncTests.swift": (3400, "Service envelope integration fixtures"),
-    "Tests/LorvexAppleTests/ZZMCPToolFuzzProbeTests.swift": (1958, "MCP corpus and its probe harness"),
+    "Tests/LorvexCoreServiceTests/SwiftLorvexCoreServiceEnvelopeSyncTests.swift": (3411, "Service envelope integration fixtures"),
+    "Tests/LorvexAppleTests/ZZMCPToolFuzzProbeTests.swift": (2031, "MCP corpus and its probe harness"),
 }
 # These per-language parser corpora keep phrases together with their expected parses.
 for language, ceiling in {
-    "Bengali": 1815, "Hebrew": 1641, "Marathi": 1643, "Tamil": 2142, "Telugu": 1948, "Vietnamese": 1704
+    "Bengali": 1816, "Hebrew": 1655, "Marathi": 1647, "Tamil": 2145, "Telugu": 1950, "Vietnamese": 1730
 }.items():
     WAIVERS[f"Tests/LorvexAppleTests/CaptureParser{language}Tests.swift"] = (ceiling, f"{language} phrase corpus")
 

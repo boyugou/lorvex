@@ -199,7 +199,9 @@ private struct AppearancePreviewCanvas: View {
   }
 
   private var canvasColor: Color {
-    isDark ? Color(red: 0.11, green: 0.11, blue: 0.12) : Color(red: 0.97, green: 0.97, blue: 0.98)  // lorvex-design-token: allow
+    isDark
+      ? Color(red: 0.11, green: 0.11, blue: 0.12)  // lorvex-design-token: allow
+      : Color(red: 0.97, green: 0.97, blue: 0.98)  // lorvex-design-token: allow
   }
 
   private var barColor: Color {

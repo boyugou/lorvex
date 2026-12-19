@@ -66,7 +66,7 @@ struct MobileStoreRecurrenceEditor: View {
                 Text(frequency.localizedDisplayName).tag(frequency)
               }
             }
-            .pickerStyle(.menu)  // lorvex-design-token: allow — compact frequency choice inside the dedicated recurrence editor
+            .pickerStyle(.menu)  // lorvex-design-token: allow — frequency menu in the recurrence editor
 
             Stepper(
               value: intervalBinding,

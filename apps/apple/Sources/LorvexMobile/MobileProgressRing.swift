@@ -56,7 +56,11 @@ struct MobileProgressRing: View {
       }
       if let center = isComplete ? "checkmark" : (isShownSkipped ? LorvexHabitSkip.glyph : symbol) {
         Image(systemName: center)
-          .font(.system(size: size * (isComplete ? 0.42 : 0.4), weight: isComplete ? .bold : .semibold))  // lorvex-design-token: allow
+          .font(
+            .system(  // lorvex-design-token: allow
+              size: size * (isComplete ? 0.42 : 0.4),
+              weight: isComplete ? .bold : .semibold)
+          )
           .foregroundStyle(isShownSkipped ? Color.secondary : tint)
           .contentTransition(.symbolEffect(.replace))
       }

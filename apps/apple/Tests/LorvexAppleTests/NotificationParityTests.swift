@@ -113,7 +113,10 @@ func notificationAuthorizationHelperReportsAuthorized() async {
 func badgeCountCountsOverdueTasks() {
   let tasks = [
     makeTask(id: "a", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: -86400)), status: .open),  // yesterday
-    makeTask(id: "b", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: 86400)), status: .open),   // tomorrow
+    makeTask(
+      id: "b",
+      dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: 86400)),
+      status: .open),  // tomorrow
     makeTask(id: "c", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date(timeIntervalSinceNow: -86400)), status: .completed), // done
   ]
   let today = ymdString(Date())

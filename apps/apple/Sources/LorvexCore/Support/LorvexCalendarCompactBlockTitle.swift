@@ -48,7 +48,11 @@ public struct LorvexCalendarCompactBlockTitle: View {
     return Group {
       if let text = fit.text {
         Text(userContent: text)
-          .font(.system(size: fit.size, weight: LorvexDesign.CalendarMetrics.blockTitleWeight).width(.condensed))  // lorvex-design-token: allow
+          .font(
+            .system(  // lorvex-design-token: allow
+              size: fit.size,
+              weight: LorvexDesign.CalendarMetrics.blockTitleWeight)
+              .width(.condensed))
           .strikethrough(isDone)
           .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
           .lineLimit(fit.lineLimit)

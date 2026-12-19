@@ -110,24 +110,38 @@ def _without_comment_lines(text: str) -> str:
 
 
 def _code_only(text: str) -> str:
-    """`text` with each `//` comment and the inside of each one-line string cut away."""
+    """Skip comments and ordinary string bodies, preserving line numbers."""
     lines = []
+    depth = 0
     for line in text.split("\n"):
         kept = []
         in_string = False
-        escaped = False
-        for index, char in enumerate(line):
-            if escaped:
-                escaped = False
-            elif in_string and char == "\\":
-                escaped = True
-            elif char == '"':
+        index = 0
+        while index < len(line):
+            char = line[index]
+            if in_string and char == "\\":
+                index += 2
+                continue
+            if not in_string and line.startswith("/*", index):
+                kept.append(" ")
+                depth += 1
+                index += 2
+                continue
+            if depth:
+                if line.startswith("*/", index):
+                    depth -= 1
+                    index += 2
+                else:
+                    index += 1
+                continue
+            if char == '"':
                 in_string = not in_string
                 kept.append(char)
             elif not in_string:
                 if line.startswith("//", index):
                     break
                 kept.append(char)
+            index += 1
         lines.append("".join(kept))
     return "\n".join(lines)
 
@@ -264,7 +278,9 @@ def fold_swift_lines(text: str) -> str:
     def join(match: re.Match) -> str:
         before = text[match.start() - 1:match.start()]
         after = text[match.end():match.end() + 1]
-        if before in ("(", "[") or after in (")", "]", "."):
+        if before in ("(", "[") or after in (")", "]"):
+            return ""
+        if after == "." and (before.isalnum() or before in (")", "]", "}", "_")):
             return ""
         return " "
 

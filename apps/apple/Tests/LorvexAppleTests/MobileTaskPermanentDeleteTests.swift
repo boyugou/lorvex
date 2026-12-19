@@ -63,7 +63,7 @@ func mobileTaskDetailConfirmsMenuDeletion() throws {
   let content = try String(contentsOf: sources.appending(path: "MobileTaskDetailContent.swift"), encoding: .utf8)
   let menu = try #require(content.range(of: "private var moreMenu: some View"))
   let rowText = content[menu.lowerBound...]
-  #expect(rowText.contains("Button(role: .destructive) { isConfirmingDelete = true }"))
+  #expect(rowText.containsSwiftFragment("Button(role: .destructive) { isConfirmingDelete = true }"))
   #expect(rowText.contains("confirmTitle: MobileTaskDeleteCopy.confirm"))
   #expect(rowText.contains("\"task.detail.delete\""))
   let detail = try String(

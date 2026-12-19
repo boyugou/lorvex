@@ -896,12 +896,11 @@ struct LocalizationTests {
       let source = try String(
         contentsOf: sourceRoot.appending(path: widget.file),
         encoding: .utf8)
-      let collapsed = source.split(whereSeparator: \.isWhitespace).joined(separator: " ")
       #expect(
-        collapsed.contains(".configurationDisplayName( LocalizedStringResource("),
+        source.containsSwiftFragment(".configurationDisplayName(LocalizedStringResource("),
         "\(widget.file) must defer its gallery display name through LocalizedStringResource")
       #expect(
-        collapsed.contains(".description( LocalizedStringResource("),
+        source.containsSwiftFragment(".description(LocalizedStringResource("),
         "\(widget.file) must defer its gallery description through LocalizedStringResource")
       #expect(source.contains("\"\(widget.nameKey)\""))
       #expect(source.contains("\"\(widget.descriptionKey)\""))
@@ -939,13 +938,12 @@ struct LocalizationTests {
     let file = root.appending(
       path: "Sources/LorvexWatch/LorvexWatchComplicationWidget.swift")
     let source = try String(contentsOf: file, encoding: .utf8)
-    let collapsed = source.split(whereSeparator: \.isWhitespace).joined(separator: " ")
 
     #expect(
-      collapsed.contains(".configurationDisplayName(LocalizedStringResource("),
+      source.containsSwiftFragment(".configurationDisplayName(LocalizedStringResource("),
       "Watch complication must defer its gallery display name through LocalizedStringResource")
     #expect(
-      collapsed.contains(".description(LocalizedStringResource("),
+      source.containsSwiftFragment(".description(LocalizedStringResource("),
       "Watch complication must defer its gallery description through LocalizedStringResource")
     #expect(source.contains("\"watch.complication.name\""))
     #expect(source.contains("\"watch.complication.description\""))

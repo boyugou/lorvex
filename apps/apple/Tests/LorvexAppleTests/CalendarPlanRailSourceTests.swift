@@ -15,7 +15,7 @@ func calendarWorkspaceHostsThePlanRail() throws {
   let toolbar = try source("Sources/LorvexApple/Views/CalendarWorkspaceNavigationBar.swift")
 
   #expect(workspace.contains("@AppStorage(\"calendar.workspace.planRail\")"))
-  #expect(workspace.contains("CalendarPlanRail(store: store"))
+  #expect(workspace.containsSwiftFragment("CalendarPlanRail(store: store"))
   #expect(toolbar.contains("Toggle(isOn: $showsPlanRail)"))
   #expect(toolbar.contains("calendar.planRail.toggle"))
   // A trailing-panel glyph, not a tray: a tray in a calendar toolbar reads as an

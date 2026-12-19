@@ -173,7 +173,8 @@ func calendarWorkspaceOffersDayWeekAndMonthModes() throws {
   #expect(model.contains(#""calendar.mode.day""#))
   #expect(model.contains(#""calendar.mode.week""#))
   #expect(model.contains(#""calendar.mode.month""#))
-  #expect(nav.contains("WorkspaceModeControl(selection: $mode, options: CalendarPresentationMode.allCases"))
+  #expect(
+    nav.containsSwiftFragment("WorkspaceModeControl(selection: $mode, options: CalendarPresentationMode.allCases"))
   #expect(!model.contains(#""calendar.mode.list""#))
   #expect(!nav.contains(#""calendar.mode.list""#))
 }

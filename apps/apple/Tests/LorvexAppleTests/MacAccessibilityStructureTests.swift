@@ -215,7 +215,7 @@ struct MacAccessibilityStructureTests {
 
   @Test("the all-day pills are single elements, the hour labels are not stops, day headers are headings")
   func weekGridChrome() throws {
-    let chrome = try Self.source("Views/CalendarWeekGridChrome.swift")
+    let chrome = try Self.source("Views/CalendarWeekGridChrome.swift").foldingSwiftLineBreaks
     #expect(Self.occurrences(of: ".accessibilityElement(children: .ignore)", in: chrome) == 2)
     #expect(chrome.contains(".accessibilityAction { selectEvent(event) }"))
     #expect(chrome.contains(".accessibilityAction { openTask(task) }"))
@@ -230,7 +230,7 @@ struct MacAccessibilityStructureTests {
 
   @Test("the all-day strip's day columns are containers named by their day; the grid's are not")
   func dayColumnsAreGrouped() throws {
-    let chrome = try Self.source("Views/CalendarWeekGridChrome.swift")
+    let chrome = try Self.source("Views/CalendarWeekGridChrome.swift").foldingSwiftLineBreaks
     #expect(chrome.contains("if totalDays > 1 {"))
     #expect(
       Self.follows(

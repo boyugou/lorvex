@@ -46,6 +46,16 @@ run: ./script/verify_mobile_release_link.sh
 
 
 class RepoHygieneTests(unittest.TestCase):
+    def test_swiftpm_intermediate_does_not_hide_an_editor_file_in_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for directory in ("core/.build/out", "core/Sources"):
+                folder = root / directory
+                folder.mkdir(parents=True)
+                (folder / "file.tmp").touch()
+            self.assertEqual(repo_hygiene_failures(root=root, scan_roots=[root / "core"]),
+                             ["forbidden generated/editor artifact: core/Sources/file.tmp"])
+
     def test_uncommented_yaml_line_preserves_hash_inside_quotes(self) -> None:
         self.assertEqual(
             uncommented_yaml_line('      - "schema/#fixture.sql" # comment'),

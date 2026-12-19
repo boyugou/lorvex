@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -73,6 +74,15 @@ FORBIDDEN_APP_INTENTS_METADATA_MARKERS = {
 }
 
 
+def source_files(scan_root: Path):
+    # SwiftPM writes transient object files under core/.build while tests run.
+    # Prune the directory before descending so the scan cannot race that build.
+    for directory, folders, files in os.walk(scan_root):
+        folders[:] = sorted(name for name in folders if name != ".build")
+        for name in sorted(files):
+            yield Path(directory) / name
+
+
 def repo_hygiene_failures(
     *,
     root: Path = ROOT,
@@ -84,9 +94,7 @@ def repo_hygiene_failures(
     for scan_root in roots:
         if not scan_root.exists():
             continue
-        for path in sorted(scan_root.rglob("*")):
-            if path.is_dir():
-                continue
+        for path in source_files(scan_root):
             if path.name in FORBIDDEN_FILENAMES or path.suffix in FORBIDDEN_SUFFIXES:
                 failures.append(f"forbidden generated/editor artifact: {path.relative_to(root)}")
                 continue

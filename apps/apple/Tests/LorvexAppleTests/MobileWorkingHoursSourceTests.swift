@@ -16,7 +16,11 @@ func dayHoursPickersCannotPickAnInvertedWindow() throws {
 
   // A start at or after the end, or an end at or before the start, would reach the
   // store's refusal, which the person sees as a "Something went wrong" alert.
-  #expect(text.contains("selection: $start, in: Date.distantPast ... end.addingTimeInterval(-Self.minimumWindow)"))
-  #expect(text.contains("selection: $end, in: start.addingTimeInterval(Self.minimumWindow) ... Date.distantFuture"))
+  #expect(
+    text.containsSwiftFragment(
+      "selection: $start, in: Date.distantPast ... end.addingTimeInterval(-Self.minimumWindow)"))
+  #expect(
+    text.containsSwiftFragment(
+      "selection: $end, in: start.addingTimeInterval(Self.minimumWindow) ... Date.distantFuture"))
   #expect(text.contains("private static let minimumWindow: TimeInterval = 60"))
 }

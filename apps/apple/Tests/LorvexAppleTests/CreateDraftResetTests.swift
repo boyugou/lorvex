@@ -105,13 +105,13 @@ func createCalendarDraftsTakeTheirEndFromCalendarEventTiming() throws {
   for (file, creation) in creations {
     let source = try String(contentsOf: root.appending(path: file), encoding: .utf8)
     #expect(
-      source.contains(creation),
+      source.containsSwiftFragment(creation),
       "\(file) should build its new-event draft through CalendarEventTiming")
     #expect(
-      !source.contains("date(byAdding: .hour"),
+      !source.containsSwiftFragment("date(byAdding: .hour"),
       "\(file) should leave draft end times to CalendarEventTiming")
     #expect(
-      !source.contains("date(byAdding: .minute"),
+      !source.containsSwiftFragment("date(byAdding: .minute"),
       "\(file) should leave draft end times to CalendarEventTiming")
   }
 }

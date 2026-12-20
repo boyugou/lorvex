@@ -18,7 +18,7 @@ final class InProgressSyncTests: XCTestCase {
     try store.writer.write { db in try body(db) }
   }
 
-  private func payload(_ status: String) -> String {
+  private func payload(_ status: String) throws -> String {
     var obj: [String: JSONValue] = [
       "title": .string("started task"),
       "status": .string(status),
@@ -29,11 +29,11 @@ final class InProgressSyncTests: XCTestCase {
     if status == StatusName.completed {
       obj["completed_at"] = .string("2026-04-01T00:00:00.000Z")
     }
-    return (try? SyncCanonicalize.canonicalizeJSON(.object(obj))) ?? "{}"
+    return try SyncCanonicalize.canonicalizeJSON(.object(obj))
   }
 
   private func applyUpsert(_ db: Database, _ status: String, version: String) throws {
-    try ApplyTask.applyTaskUpsert(
+    _ = try ApplyTask.applyTaskUpsert(
       db, entityId: Self.taskId, payload: payload(status), version: version,
       tieBreak: .rejectEqual, applyTs: "2026-04-01T00:00:00.000Z")
   }

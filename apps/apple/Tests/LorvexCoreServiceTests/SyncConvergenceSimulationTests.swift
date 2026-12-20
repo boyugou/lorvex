@@ -742,7 +742,7 @@ private final class SimulationRun {
       guard let item = pick(items) else { return }
       let completed = chance(50)
       await attempt(replica, "checklist toggle \(item.prefix(8)) \(completed)") {
-        try await service.toggleTaskChecklistItem(itemID: item, completed: completed)
+        _ = try await service.toggleTaskChecklistItem(itemID: item, completed: completed)
       }
     default:
       guard let item = pick(items) else { return }

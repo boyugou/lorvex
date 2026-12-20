@@ -58,7 +58,7 @@ struct MacQuickAddTests {
       openTask: store.inspectRelatedTask, store: store
     ) { _ in true }
     let host = NSHostingView(rootView: row.environment(MainWindowLayout()))
-    let panel = NSPanel(
+    let panel = QuickAddTestPanel(
       contentRect: NSRect(x: 0, y: 0, width: 440, height: 120),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     panel.contentView = host
@@ -70,8 +70,14 @@ struct MacQuickAddTests {
       if field.currentEditor()?.selectedRange == end { break }
       try await Task.sleep(for: .milliseconds(10))
     }
-    #expect(field.currentEditor()?.selectedRange == end)
+    let editor = try #require(field.currentEditor() as? NSTextView)
+    #expect(editor.selectedRange() == end)
     #expect(draft.title == original)
+    // Use the live selection to exercise the next keystroke, including
+    // the non-BMP character immediately before the insertion point.
+    editor.insertText("!", replacementRange: NSRange(location: NSNotFound, length: 0))
+    #expect(editor.string == original + "!")
+    #expect(draft.title == original + "!")
   }
 
   @Test("Parsed words grow away from the field and leave room for the list even after a large paste")
@@ -162,4 +168,12 @@ struct MacQuickAddTests {
     }
     return nil
   }
+}
+
+// Command-N is handled in the key window. An unordered, borderless NSPanel
+// has no key view loop on some runners. Keep the panel offscreen throughout.
+@MainActor
+private final class QuickAddTestPanel: NSPanel {
+  override var isKeyWindow: Bool { true }
+  override var canBecomeKey: Bool { true }
 }

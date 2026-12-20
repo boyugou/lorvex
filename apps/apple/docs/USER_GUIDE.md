@@ -3245,8 +3245,11 @@ above.
 The **Today** workspace is your day in one list, read top to bottom, with the
 day's schedule beside it where the window has room:
 
-- The date, one line of facts (tasks left, meetings, planned time, and what is
-  done), and the assistant's briefing when it wrote one
+- The date, remaining tasks and timed events, and the assistant's briefing
+  when it wrote one. Choose the task count below the date to see how much
+  time each task contributes. For a 9–10 AM task at 9:40 AM, that is 20
+  minutes. Tasks without an estimate or a time still appear. Choose any
+  row to open the task and adjust its plan.
 - When today holds more estimated work than the free working time you have
   left, one line says so and offers to move the least urgent tasks that do not
   fit to tomorrow

@@ -25,7 +25,7 @@
 # seconds to wait after each launch before the screenshot (default 4.5); raise
 # it when a loaded machine draws a screen late, and to about 11 for the stress
 # seed, which takes a few seconds to write.
-# Routes: today today-suggestion tasks calendar calendar-week calendar-month
+# Routes: today today-workload today-suggestion tasks calendar calendar-week calendar-month
 #         habits review
 #         review-week setup-welcome setup-cloudSync setup-notifications setup-done
 #         settings settings-bottom settings-export settings-end settings-backups
@@ -165,7 +165,7 @@ url_for() {
     settings|memory|lists) echo "lorvex://dest/$1" ;;
     settings-bottom|settings-export|settings-end|settings-backups|settings-backups-list)
       echo "lorvex://dest/settings" ;;
-    today-suggestion) echo "lorvex://tab/today" ;;
+    today-suggestion|today-workload) echo "lorvex://tab/today" ;;
     tasks-search-empty) echo "lorvex://tab/tasks/search/quokka" ;;
     habits-search-empty) echo "lorvex://tab/habits/search/quokka" ;;
     task-detail) echo "lorvex://firsttask" ;;
@@ -214,6 +214,7 @@ extra_args_for() {
     habit-editor) echo "-lorvexOpenHabitEditor" ;;
     review-end|review-week-end) echo "-lorvexScrollReviewToEnd" ;;
     today-suggestion) echo "-lorvexUIPreviewSuggestedTimes" ;;
+    today-workload) echo "-lorvexPreviewWorkload" ;;
     widgets) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection today" ;;
     widgets-large) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection large" ;;
     widgets-lock) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection lock" ;;

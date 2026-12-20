@@ -8,6 +8,38 @@
   /// Production split view and inspector in an isolated, offscreen window.
   @MainActor
   struct WorkspaceToolbarGeometryTests {
+    @Test func viewOptionsKeepTheTitleAndStayInPlaceWhenFiltering() {
+      func size(_ title: String, symbol: String, active: Bool) -> CGSize {
+        NSHostingController(
+          rootView: WorkspaceViewOptionsMenu(title: title, symbol: symbol, active: active) {
+            Button("Test") {}
+          }
+        )
+        .sizeThatFits(in: CGSize(width: 600, height: 60))
+      }
+
+      let iconOnly = size("", symbol: "slider.horizontal.3", active: false)
+      for title in ["视图选项", "View Options", "Darstellungsoptionen"] {
+        let resting = size(title, symbol: "slider.horizontal.3", active: false)
+        #expect(resting.width > iconOnly.width)
+        #expect(resting.height >= 26)
+        for symbol in ["line.3.horizontal.decrease.circle.fill", "tablecells"] {
+          #expect(size(title, symbol: symbol, active: true) == resting)
+        }
+      }
+    }
+
+    @Test func narrowCalendarCanCenterBesideTheInspector() {
+      let mode = WorkspaceModeControl(
+        selection: .constant("Week"), options: ["Day", "Week", "Month"], label: "Period", title: { $0 })
+      let size = NSHostingController(rootView: mode).sizeThatFits(in: CGSize(width: 600, height: 60))
+      // 1000 pt window, 446 pt inspector and 140 pt of window chrome.
+      let available = 1000 - 446 - WorkspaceToolbarSizing.chromeReservation(140)
+      let padding = WorkspaceToolbarSizing.paddingLimit(for: available, controlWidth: size.width)
+      #expect(padding >= 140 / 2)
+      #expect(size.width + 2 * padding + 124 <= available)
+    }
+
     @Test func changingTimeScalePreservesTheControlFootprint() throws {
       func checkSize<M: Hashable>(_ options: [M], _ title: @escaping (M) -> String) throws {
         let sizes = options.map { mode in

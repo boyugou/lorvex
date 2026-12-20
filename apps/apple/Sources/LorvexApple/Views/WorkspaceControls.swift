@@ -32,7 +32,9 @@ struct WorkspaceModeControl<Mode: Hashable>: View {
             }
             .frame(minWidth: 30)
         }
-        .buttonStyle(WorkspaceToolbarButtonStyle(selected: option == selection))
+        .buttonStyle(
+          WorkspaceToolbarButtonStyle(selected: option == selection, horizontalPadding: LorvexDesign.Spacing.sm)
+        )
         .focusable(false)
       }
     }
@@ -92,17 +94,50 @@ extension View {
   }
 }
 
+/// Task and list menus keep their title and footprint when a filter changes.
+/// Let the native toolbar draw one surface for the menu, including hover.
+struct WorkspaceViewOptionsMenu<Content: View>: View {
+  let title: String
+  let symbol: String
+  let active: Bool
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    Menu(content: content) {
+      HStack(spacing: LorvexDesign.Spacing.sm) {
+        Image(systemName: symbol)
+          .frame(width: 16)
+          .foregroundStyle(active ? LorvexDesign.Palette.accent : Color.primary)
+        Text(verbatim: title).lineLimit(1)
+        Image(systemName: "chevron.down")
+          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+          .imageScale(.small)
+          .foregroundStyle(.secondary)
+      }
+      .font(LorvexDesign.Typography.primaryEmphasis)
+      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .frame(minHeight: 26)
+      .contentShape(Capsule())
+    }
+    .menuStyle(.button)
+    .menuIndicator(.hidden)
+    .buttonStyle(.plain)
+  }
+}
+
 /// Workspace controls share a hit target and show their background on interaction.
 struct WorkspaceToolbarButtonStyle: ButtonStyle {
   var selected = false
+  var horizontalPadding = LorvexDesign.Spacing.s
 
   func makeBody(configuration: Configuration) -> some View {
-    Surface(configuration: configuration, selected: selected)
+    Surface(configuration: configuration, selected: selected, horizontalPadding: horizontalPadding)
   }
 
   private struct Surface: View {
     let configuration: ButtonStyle.Configuration
     let selected: Bool
+    let horizontalPadding: CGFloat
     @State private var hovering = false
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isEnabled) private var isEnabled
@@ -112,7 +147,7 @@ struct WorkspaceToolbarButtonStyle: ButtonStyle {
         .fontWeight(.medium)
         .foregroundStyle(selected || hovering ? Color.primary : Color.primary.opacity(0.72))
         .opacity(isEnabled ? 1 : 0.5)
-        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .padding(.horizontal, horizontalPadding)
         .frame(minHeight: 26)
         .background {
           Capsule().fill(selected ? LorvexDesign.Palette.selectionFill : .clear)

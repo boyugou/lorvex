@@ -161,11 +161,12 @@ struct TasksReviewOptionsMenu: View {
   }
 
   private var systemImage: String {
-    priorityFilter == nil ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill"
+    if isTableMode { return "tablecells" }
+    return priorityFilter == nil ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill"
   }
 
   var body: some View {
-    Menu {
+    WorkspaceViewOptionsMenu(title: label, symbol: systemImage, active: isTableMode || priorityFilter != nil) {
       Picker(
         String(localized: "tasks.view.mode", defaultValue: "View", table: "Localizable", bundle: LorvexL10n.bundle),
         selection: $isTableMode
@@ -210,20 +211,7 @@ struct TasksReviewOptionsMenu: View {
         }
         queuePriority
       }
-    } label: {
-      HStack(spacing: LorvexDesign.Spacing.sm) {
-        Image(systemName: systemImage)
-          .foregroundStyle(priorityFilter == nil || isTableMode ? Color.secondary : LorvexDesign.Palette.accent)
-        Text(label)
-        Image(systemName: "chevron.down")
-          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-          .foregroundStyle(.secondary)
-      }
-      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
     }
-    .menuStyle(.button)
-    .menuIndicator(.hidden)
-    .buttonStyle(WorkspaceToolbarButtonStyle())
     .help(label)
     .accessibilityLabel(label)
     .accessibilityIdentifier("tasks.header.viewOptions")

@@ -139,6 +139,18 @@ BUILD_BINARY="$SWIFT_BIN_PATH/$APP_PRODUCT_NAME"
 WIDGET_BUILD_BINARY="$SWIFT_BIN_PATH/LorvexWidgetBundle"
 MCP_BUILD_BINARY="$SWIFT_BIN_PATH/$MCP_HOST_PRODUCT"
 
+# AppKit chooses its compatibility behavior from LC_BUILD_VERSION, not the
+# bundle's DTSDKName. Check all three executables before replacing a stage.
+DT_SDK_VERSION="$(xcrun --show-sdk-version --sdk macosx)"
+for binary in "$BUILD_BINARY" "$WIDGET_BUILD_BINARY" "$MCP_BUILD_BINARY"; do
+  versions="$(xcrun vtool -show-build "$binary" | awk '$1 == "minos" || $1 == "sdk" { print $2 }')"
+  if [[ "$versions" != "$MIN_SYSTEM_VERSION"$'\n'"$DT_SDK_VERSION" ]]; then
+    echo "Unexpected deployment target or SDK for ${binary##*/}. Expected $MIN_SYSTEM_VERSION / $DT_SDK_VERSION." >&2
+    xcrun vtool -show-build "$binary" >&2
+    exit 1
+  fi
+done
+
 if [[ $# -le 1 ]]; then
   rm -rf "$APP_BUNDLE"
 fi
@@ -291,7 +303,6 @@ fi
 # ingestion reads these into the build's sdkBuild/platformBuild metadata; a
 # macOS TestFlight payload without them is the one observable difference from
 # an Xcode-produced bundle when its install-data asset fails to generate.
-DT_SDK_VERSION="$(xcrun --show-sdk-version --sdk macosx)"
 DT_SDK_BUILD="$(xcrun --show-sdk-build-version --sdk macosx)"
 DT_XCODE_BUILD="$(xcodebuild -version 2>/dev/null | awk '/Build version/ {print $3}')"
 # Xcode's numeric DTXcode form: "26.6" -> "2660" (major, minor, patch-0).

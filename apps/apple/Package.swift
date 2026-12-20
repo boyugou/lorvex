@@ -6,6 +6,17 @@ import PackageDescription
 let manifestPath: String = #filePath
 let packageRoot = String(manifestPath.dropLast("/Package.swift".count))
 
+// SwiftPM can give swiftc the correct SDK but leave clang's link step without
+// an isysroot. ld then records the deployment target as the SDK and AppKit
+// draws the old toolbar even on a current Mac. Forward the selected SDK, never
+// a hard-coded version. Keep the minimum deployment target independent.
+let macLinkSettings: [LinkerSetting] = {
+  guard let sdk = Context.environment["SDKROOT"], sdk.split(separator: "/").last?.hasPrefix("MacOSX") == true else {
+    return []
+  }
+  return [.unsafeFlags(["-Xclang-linker", "-isysroot", "-Xclang-linker", sdk], .when(platforms: [.macOS]))]
+}()
+
 let package = Package(
   name: "LorvexApple",
   defaultLocalization: "en",
@@ -156,7 +167,7 @@ let package = Package(
       // declares the shipped languages so those runs follow
       // -AppleLanguages like the packaged app. Inside a staged Lorvex.app
       // the bundle's own Info.plist takes precedence over the section.
-      linkerSettings: [
+      linkerSettings: macLinkSettings + [
         .unsafeFlags(
           [
             "-Xlinker", "-sectcreate", "-Xlinker", "__TEXT",
@@ -190,7 +201,7 @@ let package = Package(
       // executable). An app extension's entry point must be
       // `_NSExtensionMain` (App Store reject ITMS-90898), which a plain
       // executable target does not link; request it explicitly.
-      linkerSettings: [
+      linkerSettings: macLinkSettings + [
         .unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_NSExtensionMain"])
       ]
     ),
@@ -199,7 +210,8 @@ let package = Package(
       dependencies: [
         "LorvexCore",
         .product(name: "MCP", package: "swift-sdk"),
-      ]
+      ],
+      linkerSettings: macLinkSettings
     ),
     .executableTarget(
       name: "LorvexWatchApp",

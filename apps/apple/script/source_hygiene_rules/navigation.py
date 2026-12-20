@@ -64,8 +64,6 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), 'defaultValue: "View Options"'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), 'defaultValue: "Options"'),
     ('absent', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), '.labelsHidden()'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), '.buttonStyle(WorkspaceToolbarButtonStyle())'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), 'Text(label)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), '.help(label)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), '.accessibilityLabel(label)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TasksWorkspaceHeader.swift'), 'Label(\n        selectionActionsLabel,'),

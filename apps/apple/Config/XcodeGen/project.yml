@@ -44,33 +44,16 @@ targets:
     type: framework
     platform: iOS
     sources:
-      # SwiftPM's `.copy("Resources/Migrations")` preserves that directory as
-      # a folder at the resource-bundle root; XcodeGen's default `group`
-      # source type flattens nested directories into individual file
-      # references instead, which would drop the `Migrations/` folder the
-      # loader (SwiftLorvexCoreService+Migrations.swift) expects. Excluding
-      # it from the group scan and re-adding it as its own `folder`-type
-      # source (a blue folder reference) makes Xcode copy it verbatim.
-      #
-      # XcodeGen writes a `folder`-type source's `path` into the pbxproj
-      # unmodified with `sourceTree = SOURCE_ROOT` (unlike `group`/`file`
-      # sources, whose path XcodeGen recomputes relative to wherever the
-      # .xcodeproj actually lands). SOURCE_ROOT is the directory *containing*
-      # the generated .xcodeproj, which every script in this repo places at
-      # `$ROOT_DIR/dist/<subdir>/LorvexAppleNative.xcodeproj` — two levels
-      # below this package root — exactly the layout every
-      # `$(SRCROOT)/../../Config/...` build setting elsewhere in this file
-      # already assumes. The `../../` prefix here (with `optional: true` to
-      # skip XcodeGen's own project-root-relative existence check, which
-      # would otherwise look in the wrong place) follows that same
-      # convention so the folder resolves correctly at build time.
+      # Keep the entire Migrations directory as one resource, as SwiftPM
+      # does with .copy. A file reference resolves against the source group
+      # on both XcodeGen 2.46 and 2.49.1. The folder type changed how it
+      # resolves paths when the project is generated under dist/.
       - path: Sources/LorvexCore
         excludes:
           - Resources/Migrations/**
-      - path: ../../Sources/LorvexCore/Resources/Migrations
-        type: folder
+      - path: Sources/LorvexCore/Resources/Migrations
+        type: file
         buildPhase: resources
-        optional: true
     dependencies:
       - package: LorvexAppleCore
         product: LorvexDomain
@@ -370,16 +353,13 @@ targets:
     type: framework
     platform: watchOS
     sources:
-      # See LorvexCore's sources block above for why Migrations/ needs its
-      # own `folder`-type source (with the `../../`-prefixed path and
-      # `optional: true`) instead of being scanned as part of the group.
+      # Preserve the same directory layout as the iOS core framework.
       - path: Sources/LorvexCore
         excludes:
           - Resources/Migrations/**
-      - path: ../../Sources/LorvexCore/Resources/Migrations
-        type: folder
+      - path: Sources/LorvexCore/Resources/Migrations
+        type: file
         buildPhase: resources
-        optional: true
     dependencies:
       - package: LorvexAppleCore
         product: LorvexDomain

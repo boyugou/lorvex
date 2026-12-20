@@ -22,10 +22,8 @@
 # "Library not loaded". After the build, script/verify_macho_closure.py
 # therefore walks every executable in the built .app (app, extensions, any
 # nested watch app) and proves each non-system load command resolves inside
-# the bundle with the run paths the executables actually carry. It also checks
-# that the embedded LorvexCore.framework's bundled Migrations/ directory
-# survived as a real subdirectory rather than being flattened by XcodeGen's
-# default resource handling.
+# the bundle with the run paths the executables actually carry. The verifier
+# then compares every migration in each host with its source file.
 #
 # Exit codes: 0 = pass; 78 = environment unavailable (no xcodegen /
 # xcodebuild / platform SDK), matching the simulator verifiers' soft-skip
@@ -112,26 +110,21 @@ esac
 APP_BUNDLE="$DERIVED_DATA/Build/Products/$PRODUCTS_DIR/$SCHEME.app"
 "$ROOT_DIR/script/verify_macho_closure.py" "$APP_BUNDLE"
 
-# Every scheme embeds the LorvexCore-family framework (PRODUCT_NAME LorvexCore
-# in every one of LorvexCore/LorvexCoreWatch) at
-# Frameworks/LorvexCore.framework, and SwiftLorvexCoreService+Migrations.swift
-# resolves the bundled migration ladder by looking for a real `Migrations`
-# subdirectory at that framework's resource root. XcodeGen's `folder`-type
-# source preserves that directory (see project.yml's LorvexCore/
-# LorvexCoreWatch targets); a `group`-type source would
-# flatten it into loose files instead, silently breaking the loader at the
-# first real migration. Assert the layout the loader expects survived this
-# build.
-CORE_FRAMEWORK="$APP_BUNDLE/Frameworks/LorvexCore.framework"
-if [[ ! -d "$CORE_FRAMEWORK" ]]; then
-  echo "verify_release_link ($LABEL): no embedded LorvexCore.framework at $CORE_FRAMEWORK" >&2
-  exit 1
-fi
-if [[ ! -d "$CORE_FRAMEWORK/Migrations" ]]; then
-  echo "verify_release_link ($LABEL): $CORE_FRAMEWORK is missing a Migrations/ resource" \
-    "directory — XcodeGen flattened the migration ladder into loose files" \
-    "(see the LorvexCore target's folder-type source in project.yml)" >&2
-  exit 1
+# Compare the actual SQL payload in both hosts. An empty directory or a
+# flattened copy would leave the migration loader without its ordered files.
+verify_migrations() {
+  local bundled="$1/Frameworks/LorvexCore.framework/Migrations" sql
+  for sql in "$ROOT_DIR"/Sources/LorvexCore/Resources/Migrations/*.sql; do
+    if ! cmp -s "$sql" "$bundled/${sql##*/}"; then
+      echo "verify_release_link ($LABEL): missing or changed $bundled/${sql##*/}" >&2
+      return 1
+    fi
+  done
+}
+verify_migrations "$APP_BUNDLE"
+if [[ "$GENERIC_PLATFORM" == iOS ]]; then
+  source "$ROOT_DIR/script/app_metadata.sh"
+  verify_migrations "$APP_BUNDLE/Watch/$WATCH_APP_NAME.app"
 fi
 
 rm -rf "$PROJECT_DIR" "$DERIVED_DATA"

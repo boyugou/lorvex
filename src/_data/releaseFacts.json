@@ -1,9 +1,9 @@
 {
   "version": "1.0.7",
-  "build": "250",
-  "commit": "f64f030f6577dd638118fb6be369b34f26a2c380",
+  "build": "251",
+  "commit": "3fa7f9ccad9acf80d8e2af105df34c373f573d9a",
   "date": "2026-12-20",
-  "url": "https://github.com/boyugou/lorvex/releases/tag/v1.0.7%2B250",
+  "url": "https://github.com/boyugou/lorvex/releases/tag/v1.0.7%2B251",
   "toolCount": 125,
   "languageCount": 30,
   "macOS": "15",

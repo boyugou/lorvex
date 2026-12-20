@@ -23,7 +23,8 @@ struct CalendarProductClockTests {
     formatter.calendar = Calendar(identifier: .gregorian)
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.dateFormat = "yyyy-MM-dd"
-    formatter.timeZone = try #require(TimeZone(identifier: "Pacific/Kiritimati"))
+    let newZone = try #require(TimeZone(identifier: "Pacific/Kiritimati"))
+    formatter.timeZone = newZone
     let secondKey = formatter.string(from: instant)
     #expect(firstKey < secondKey)
     let task = try await core.createTask(title: "Due before the next product day", notes: "")

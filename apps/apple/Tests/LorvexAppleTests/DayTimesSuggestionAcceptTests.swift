@@ -137,7 +137,8 @@ struct DayTimesSuggestionAcceptTests {
     let task = try await preview.loadTask(id: id)
     let original = try await preview.loadToday()
     var next = original
-    next.logicalDay = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: 1))
+    let nextDay = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: 1))
+    next.logicalDay = nextDay
     let proposal = DayTimesProposal(
       date: day, workingHours: 540..<1020, availableMinutes: 480,
       placements: moveRemainder ? [] : [.init(task: task, time: 720..<750)],

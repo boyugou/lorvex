@@ -10,8 +10,8 @@ import Testing
 // empty field.
 
 @Suite("Checklist composer keeps an item that was not added")
+@MainActor
 struct MobileChecklistComposerRestoreTests {
-  @MainActor
   @Test("an add refused while the task's previous write is in flight answers false")
   func anAddRefusedByTheInFlightGuardAnswersFalse() async throws {
     let core = StubCoreService(preview: try await makeSeededInMemoryCore())

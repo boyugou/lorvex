@@ -12,6 +12,7 @@ private func source(_ path: String) throws -> String {
   return try String(contentsOf: url, encoding: .utf8)
 }
 
+@MainActor
 struct LorvexTimeChipRangeTests {
   private var calendar: Calendar {
     var calendar = Calendar(identifier: .gregorian)

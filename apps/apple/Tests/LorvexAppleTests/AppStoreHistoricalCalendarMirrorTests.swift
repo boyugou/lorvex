@@ -140,7 +140,8 @@ struct AppStoreHistoricalCalendarMirrorTests {
     let parser = ISO8601DateFormatter()
     let original = calendarStore.makeEvent()
     original.timeZone = tokyo
-    original.startDate = try #require(parser.date(from: "2001-01-22T01:00:00Z"))
+    let originalStart = try #require(parser.date(from: "2001-01-22T01:00:00Z"))
+    original.startDate = originalStart
     original.endDate = original.startDate.addingTimeInterval(1800)
     original.notes = "lorvex-event-id:daily"
     let next = calendarStore.makeEvent()

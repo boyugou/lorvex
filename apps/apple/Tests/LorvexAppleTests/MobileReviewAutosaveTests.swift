@@ -174,7 +174,7 @@ func mobileStoreReviewSaveKeepsTextTypedWhileItRuns() async throws {
   await gate.waitUntilHeld()
   store.dailyReviewDraft.summary = "First and more"
   await gate.release()
-  await save.value
+  #expect(await save.value)
 
   #expect(try await core.loadDailyReview(date: store.selectedReviewDate)?.summary == "First")
   #expect(store.dailyReviewDraft.summary == "First and more")

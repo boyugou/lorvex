@@ -299,7 +299,7 @@ func appStoreDailyReviewSaveKeepsTextTypedWhileItRuns() async throws {
   await gate.waitUntilHeld()
   store.dailyReviewSummaryDraft = "First and more"
   await gate.release()
-  await save.value
+  #expect(await save.value)
 
   let stored = try await core.loadDailyReview(date: store.dailyReviewEditorDate)
   #expect(stored?.summary == "First")
@@ -330,7 +330,7 @@ func appStoreDailyReviewSaveDoesNotLandOnADayTheEditorMovedOffDuringIt() async t
   await gate.waitUntilHeld()
   store.selectedReviewDate = yesterday
   await gate.release()
-  await save.value
+  #expect(await save.value)
 
   #expect(try await core.loadDailyReview(date: today)?.summary == "Written on the day that was open")
   #expect(store.dailyReview == nil)
@@ -414,7 +414,7 @@ func appStoreDaySwitchDropsASlowerReadOfADayTheEditorLeft() async throws {
   core.loadDailyReviewGate = nil
   await store.selectReviewDay(dayB)
   await gate.release()
-  await first.value
+  #expect(await first.value == false)
 
   #expect(store.selectedReviewDate == dayB)
   #expect(store.dailyReview?.summary == "Note of B")

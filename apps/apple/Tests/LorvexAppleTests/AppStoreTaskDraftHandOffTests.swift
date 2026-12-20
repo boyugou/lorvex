@@ -297,9 +297,13 @@ func aTrailingSpaceInTheTitleIsNotAnEdit() async throws {
 
   // A word, a space, then a pause long enough for the autosave.
   store.taskDetailTitle = "Buy milk "
+  store.taskDetailNotes = "First line\n"
   await store.saveTaskDetailDraft(id: task.id, preserveSelection: task.id)
 
-  #expect(try await core.loadTask(id: task.id).title == "Buy milk")
+  let stored = try await core.loadTask(id: task.id)
+  #expect(stored.title == "Buy milk")
+  #expect(stored.notes == "First line\n")
+  #expect(store.taskDetailNotes == "First line\n")
   // The field keeps the space, so the next word does not join the last.
   #expect(store.taskDetailTitle == "Buy milk ")
   #expect(!store.selectedTaskHasUnsavedEditorState)

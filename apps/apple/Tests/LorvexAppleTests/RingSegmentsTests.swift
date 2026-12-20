@@ -4,6 +4,7 @@ import Testing
 /// The segmented look of a habit's check-in ring: one arc per check-in for a habit
 /// kept two to twelve times a day, the same on every surface.
 @Suite("Ring segments")
+@MainActor
 struct RingSegmentsTests {
   @Test("two to twelve check-ins draw as separate arcs; any other count is one continuous ring")
   func segmentedRange() {

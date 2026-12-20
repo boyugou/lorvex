@@ -61,6 +61,15 @@ struct TodayWorkloadTests {
   }
 
   @MainActor
+  private func scrollView(in view: NSView) -> NSScrollView? {
+    if let scroll = view as? NSScrollView { return scroll }
+    for child in view.subviews {
+      if let scroll = scrollView(in: child) { return scroll }
+    }
+    return nil
+  }
+
+  @MainActor
   @Test("A short popover hugs its rows and a long one scrolls within the screen")
   func fits() async throws {
     _ = NSApplication.shared
@@ -76,21 +85,31 @@ struct TodayWorkloadTests {
       host.layoutSubtreeIfNeeded()
       #expect(host.frame.width == 358)
       guard tasks.count == 5 else { return host.frame.height }
-      let panel = NSPanel(
+      let panel = WorkloadPanelHost(
         contentRect: NSRect(origin: NSPoint(x: -20000, y: -20000), size: host.frame.size),
         styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
       panel.appearance = NSAppearance(named: .aqua)
       panel.contentView = host
       panel.orderBack(nil)
       defer { panel.orderOut(nil); panel.contentView = nil }
-      try await Task.sleep(for: .milliseconds(250))
+      let deadline = ContinuousClock.now + .seconds(5)
+      while scrollView(in: host)?.documentView == nil, ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(25))
+      }
+      let scroll = try #require(scrollView(in: host))
+      panel.displayIfNeeded()
+      host.layoutSubtreeIfNeeded()
       if let dir = ProcessInfo.processInfo.environment["LORVEX_TEST_SCREEN_DIR"] {
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
         try bitmap.representation(using: .png, properties: [:])?.write(
           to: URL(fileURLWithPath: dir).appendingPathComponent("panel.png"))
       }
-      let point = host.convert(NSPoint(x: 56, y: 70), to: nil)
+      // Locate the first row relative to the actual viewport. The header
+      // and the system scroller have different metrics across hosts.
+      let viewport = host.convert(scroll.contentView.bounds, from: scroll.contentView)
+      let point = host.convert(NSPoint(x: viewport.midX, y: viewport.minY + 24), to: nil)
+      try #require(host.hitTest(host.convert(point, from: nil)) != nil)
       for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
         let event = try #require(
           NSEvent.mouseEvent(
@@ -99,7 +118,10 @@ struct TodayWorkloadTests {
             eventNumber: 1, clickCount: 1, pressure: 1))
         panel.sendEvent(event)
       }
-      try await Task.sleep(for: .milliseconds(100))
+      let timeout = ContinuousClock.now + .seconds(5)
+      while selected.isEmpty, ContinuousClock.now < timeout {
+        try await Task.sleep(for: .milliseconds(25))
+      }
       #expect(selected == [tasks[0].id])
       return host.frame.height
     }
@@ -115,4 +137,12 @@ struct TodayWorkloadTests {
     #expect(five < many)
     #expect(many < 460)
   }
+}
+
+// An offscreen nonactivating panel needs the same key-window state as the
+// popover the user just opened, without competing for the desktop.
+@MainActor
+private final class WorkloadPanelHost: NSPanel {
+  override var isKeyWindow: Bool { true }
+  override var canBecomeKey: Bool { true }
 }

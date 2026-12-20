@@ -2484,3 +2484,21 @@ while that transition happens.
 Checked Apple's [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
 and [Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)
 guidance on December 20, 2026.
+
+### 2026-12-20 · Reading the clock in Calendar
+
+A meeting can cover the time guide. Keep the dot on the minute and the
+clock in the margin. At midnight the label may move inwards. Hide only
+hour labels that collide with it. Open with a quarter hour above the
+anchor so a :45 start and the label on the hour remain visible.
+
+On a phone, keep the three paging targets together and separate from
+the agenda switch. At a year boundary let the range use two lines. At
+large text sizes put the whole range below the controls. The control
+positions should survive both paging and a switch to the agenda.
+
+Compare Day and Week at 11:20 with a busy column, at 11:04, and in a
+week without today. Check a December–January range and enlarged text.
+See Apple's [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+guidance, checked December 20, 2026.

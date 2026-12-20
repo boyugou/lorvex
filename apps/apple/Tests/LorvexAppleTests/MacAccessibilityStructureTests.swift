@@ -222,7 +222,7 @@ struct MacAccessibilityStructureTests {
     #expect(chrome.contains(".accessibilityAction { selectEvent(event) }"))
     #expect(chrome.contains(".accessibilityAction { openTask(task) }"))
     #expect(chrome.contains(".accessibilityAction(named: taskCompletionLabel(isDone: isDone))"))
-    #expect(Self.follows(".accessibilityHidden(true)", ".frame(width: gutter)", in: chrome, within: 240))
+    #expect(Self.follows(".accessibilityHidden(true)", "LorvexCalendarHourScale(", in: chrome, within: 300))
     #expect(
       Self.follows(
         ".accessibilityAddTraits(.isHeader)",

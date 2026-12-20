@@ -212,7 +212,7 @@ func calendarWeekGridShowsNowGuideAcrossEveryDayColumn() throws {
   #expect(grid.contains("nowLine(minutes: minutes, isToday: isToday(day.date))"))
   #expect(
     !grid.contains(
-      "if isToday(day.date) {\n          TimelineView(.periodic(from: .now, by: 60)) { context in\n            nowLine("
+      "if isToday(day.date) {\n          TimelineView(.everyMinute) { context in\n            nowLine("
     ))
   #expect(chrome.contains("func nowLine(minutes: Int, isToday: Bool)"))
   #expect(chrome.contains("Color.secondary.opacity(0.22)"))
@@ -291,7 +291,8 @@ func calendarWeekGridAllDayLabelSitsInsideTheGutterWidth() throws {
     source.range(of: ".frame(width: gutterWidth - CalendarWeekGridMetrics.gutterLabelInset, alignment: .trailing)"))
   #expect(source[label.upperBound...].prefix(40).contains(".frame(width: gutterWidth)"))
   // The hour gutter and the header spacer use the view's one gutter width.
-  #expect(source.contains("let gutter = gutterWidth"))
+  #expect(source.contains("Color.clear.frame(width: gutterWidth, height: CalendarWeekGridMetrics.headerGutterHeight)"))
+  #expect(source.contains("width: gutterWidth, inset: CalendarWeekGridMetrics.gutterLabelInset"))
 }
 
 @Test

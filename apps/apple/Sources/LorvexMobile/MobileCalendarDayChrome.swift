@@ -452,37 +452,14 @@ struct MobileCalendarHourGutter: View {
 
   let calendar: Calendar
   let gutterWidth: CGFloat
+  let clock: LorvexProductDayClock?
   let hourHeight: CGFloat
   let anchorHour: Int
 
   var body: some View {
-    let labels = LorvexDateFormatters.hourLabels(timeZone: calendar.timeZone)
-    VStack(spacing: 0) {
-      ForEach(0..<24, id: \.self) { hour in
-        Text(labels[hour])
-          .font(LorvexDesign.Typography.tertiaryText).foregroundStyle(.secondary)
-          .frame(width: gutterWidth - Self.labelInset, height: hourHeight, alignment: .topTrailing)
-          .modifier(MobileDayAnchorModifier(hour: hour, anchorHour: anchorHour))
-      }
-    }
-    .frame(width: gutterWidth)
-  }
-}
-
-enum MobileDayScrollAnchor: Hashable {
-  case hour(Int)
-
-  /// The margin above the hours' scroll content, so the hour scrolled to the
-  /// top keeps its label and the blocks that start on it clear of the divider
-  /// over the grid.
-  static let topClearance: CGFloat = 10
-}
-
-/// Tags the chosen gutter row as the scroll anchor.
-struct MobileDayAnchorModifier: ViewModifier {
-  let hour: Int
-  let anchorHour: Int
-  func body(content: Content) -> some View {
-    if hour == anchorHour { content.id(MobileDayScrollAnchor.hour(anchorHour)) } else { content }
+    LorvexCalendarHourScale(
+      labels: LorvexDateFormatters.hourLabels(timeZone: calendar.timeZone),
+      width: gutterWidth, inset: Self.labelInset, hourHeight: hourHeight,
+      clock: clock, anchorHour: anchorHour)
   }
 }

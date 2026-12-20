@@ -215,7 +215,7 @@ struct CalendarWeekGridView: View {
         }
         LorvexScrollView {
           HStack(alignment: .top, spacing: 0) {
-            hourGutter()
+            hourGutter(showsToday: columns.contains { isToday($0.date) })
             ForEach(Array(columns.enumerated()), id: \.element.id) { index, day in
               dayColumn(day, dayIndex: index, totalDays: columns.count)
                 // Draw the column separator as a trailing overlay rather than an
@@ -232,6 +232,7 @@ struct CalendarWeekGridView: View {
             }
           }
           .frame(height: totalHeight)
+          .padding(.top, LorvexCalendarHourScale.topClearance(hourHeight: hourHeight))
         }
         // No scroller on the time axis. While one is shown the scroll view
         // narrows its content, so the seven day columns shrink under a header
@@ -333,7 +334,7 @@ struct CalendarWeekGridView: View {
         // interaction overlays) is not rebuilt every 60 seconds. Today gets the
         // red live now-line; adjacent days get a faint guide at the same
         // time-of-day for cross-column reading.
-        TimelineView(.periodic(from: .now, by: 60)) { context in
+        TimelineView(.everyMinute) { context in
           if let minutes = productClock.nowMinutes(at: context.date) {
             nowLine(minutes: minutes, isToday: isToday(day.date))
           }
@@ -406,7 +407,7 @@ struct CalendarWeekGridView: View {
           // Today's dot draws above every block, which rise to zIndex 2 while
           // selected or dragged, so one that spans the current time never
           // covers it; the line itself runs under them.
-          TimelineView(.periodic(from: .now, by: 60)) { context in
+          TimelineView(.everyMinute) { context in
             if let minutes = productClock.nowMinutes(at: context.date) {
               nowDot(minutes: minutes)
             }

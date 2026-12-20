@@ -121,6 +121,7 @@ struct MobileCalendarDayColumn: View {
     let scrollSignature = scrollAnchorSignature(
       columns: columns, anchorHour: CalendarGridModel.initialScrollAnchorHour(for: columns))
     let gutter = gutterWidth
+    let liveClock = columns.contains { $0.dayKey == productClock.logicalDay } ? productClock : nil
     VStack(spacing: 0) {
       if dayCount > 1 && showsHeaders {
         MobileCalendarColumnHeaders(
@@ -159,29 +160,34 @@ struct MobileCalendarDayColumn: View {
             MobileCalendarHourGutter(
               calendar: calendar,
               gutterWidth: gutter,
+              clock: liveClock,
               hourHeight: hourHeight,
               anchorHour: anchorHour
             )
             .accessibilityHidden(true)
             ForEach(Array(columns.enumerated()), id: \.element.id) { index, day in
               timeColumn(day, dayIndex: index, allDays: columns)
-              if index < columns.count - 1 { Divider() }
+                .overlay(alignment: .trailing) {
+                  if index < columns.count - 1 {
+                    Rectangle().fill(.separator).frame(width: 1 / displayScale).allowsHitTesting(false)
+                  }
+                }
             }
           }
           .frame(height: totalHeight)
         }
         // A scroll to the anchor hour stops this far below the divider.
-        .contentMargins(.top, MobileDayScrollAnchor.topClearance, for: .scrollContent)
+        .contentMargins(.top, LorvexCalendarHourScale.topClearance(hourHeight: hourHeight), for: .scrollContent)
         .onScrollPhaseChange { _, phase in
           if phase == .interacting { userHasScrolledTimeAxis = true }
         }
-        .onAppear { proxy.scrollTo(MobileDayScrollAnchor.hour(anchorHour), anchor: .top) }
+        .onAppear { proxy.scrollTo(LorvexCalendarHourAnchor.hour(anchorHour), anchor: .top) }
         .onChange(of: startDate) { _, _ in userHasScrolledTimeAxis = false }
         .onChange(of: dayCount) { _, _ in userHasScrolledTimeAxis = false }
         .onChange(of: scrollSignature) { _, _ in
           if !userHasScrolledTimeAxis {
             lorvexAnimated(LorvexDesign.Motion.quick) {
-              proxy.scrollTo(MobileDayScrollAnchor.hour(anchorHour), anchor: .top)
+              proxy.scrollTo(LorvexCalendarHourAnchor.hour(anchorHour), anchor: .top)
             }
           }
         }
@@ -207,7 +213,7 @@ struct MobileCalendarDayColumn: View {
           // block's title. Scoped to the now-line only: the per-minute tick
           // rebuilds this thin overlay without re-running the lane-packer or
           // re-laying-out the day.
-          TimelineView(.periodic(from: .now, by: 60)) { context in
+          TimelineView(.everyMinute) { context in
             if let minutes = productClock.nowMinutes(at: context.date) {
               nowLine(minutes: minutes)
             }
@@ -235,7 +241,7 @@ struct MobileCalendarDayColumn: View {
           // The dot draws above the blocks, which sit at zIndex 1, so one that
           // spans the current time never covers it; the line itself runs under
           // them.
-          TimelineView(.periodic(from: .now, by: 60)) { context in
+          TimelineView(.everyMinute) { context in
             if let minutes = productClock.nowMinutes(at: context.date) {
               nowDot(minutes: minutes)
             }

@@ -398,22 +398,12 @@ extension CalendarWeekGridView {
 
   // MARK: Hour gutter
 
-  func hourGutter() -> some View {
-    let labels = LorvexDateFormatters.hourLabels(timeZone: calendar.timeZone)
-    let gutter = gutterWidth
-    return VStack(spacing: 0) {
-      ForEach(0..<24, id: \.self) { hour in
-        Text(labels[hour])
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
-          .frame(
-            width: gutter - CalendarWeekGridMetrics.gutterLabelInset, height: hourHeight,
-            alignment: .topTrailing)
-      }
-    }
-    .frame(width: gutter)
-    // Twenty-four labels would be twenty-four stops, and each block already
-    // names its own time.
+  func hourGutter(showsToday: Bool) -> some View {
+    LorvexCalendarHourScale(
+      labels: LorvexDateFormatters.hourLabels(timeZone: calendar.timeZone),
+      width: gutterWidth, inset: CalendarWeekGridMetrics.gutterLabelInset,
+      hourHeight: hourHeight, clock: showsToday ? productClock : nil
+    )
     .accessibilityHidden(true)
   }
 

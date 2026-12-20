@@ -7,17 +7,6 @@ import Testing
 // Dropping tasks on a list in the sidebar, and the Move to List menu, move them
 // through `AppStore.moveTasks(ids:toListID:undoManager:)`.
 
-/// Polls `condition` for up to three seconds. An undo or redo runs its writes in
-/// a task of its own, so a test waits for the result rather than for a return.
-@MainActor
-private func waitUntil(_ condition: () async throws -> Bool) async throws -> Bool {
-  for _ in 0..<60 {
-    if try await condition() { return true }
-    try await Task.sleep(for: .milliseconds(50))
-  }
-  return false
-}
-
 /// The task leaves the pane it was moved out of. The Tasks workspace scoped to
 /// the old list is the pane a drag from the list's own view starts in; it has
 /// to reload, or the task stays on screen after landing in another list.
@@ -82,7 +71,7 @@ func aListMoveIsUndoneAndRedone() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       try await core.loadTask(id: LorvexPreviewSeedID.agendaTask).listID
         == LorvexPreviewSeedID.appleNativeList
     })
@@ -91,7 +80,7 @@ func aListMoveIsUndoneAndRedone() async throws {
 
   undoManager.redo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       try await core.loadTask(id: LorvexPreviewSeedID.agendaTask).listID == personal.id
     })
   #expect(undoManager.canUndo)
@@ -117,7 +106,7 @@ func undoingAMoveFromSeveralListsRestoresEachTasksOwnList() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       let agenda = try await core.loadTask(id: LorvexPreviewSeedID.agendaTask).listID
       let venue = try await core.loadTask(id: LorvexPreviewSeedID.venueTask).listID
       return agenda == LorvexPreviewSeedID.appleNativeList && venue == LorvexPreviewSeedID.inboxList
@@ -150,7 +139,7 @@ func aMoveFromASelectionMenuConfirmsItselfAndUndoes() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       let agenda = try await core.loadTask(id: LorvexPreviewSeedID.agendaTask).listID
       let venue = try await core.loadTask(id: LorvexPreviewSeedID.venueTask).listID
       return agenda == LorvexPreviewSeedID.appleNativeList && venue == LorvexPreviewSeedID.inboxList

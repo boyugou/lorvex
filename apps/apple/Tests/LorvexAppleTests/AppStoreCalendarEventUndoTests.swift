@@ -8,18 +8,6 @@ import Testing
 // `AppStore.rescheduleCalendarEvent`, which registers its inverse with the
 // window's undo manager.
 
-/// Polls `condition` for up to three seconds. An undo or redo runs its writes in
-/// a task of its own, so a test waits for the result rather than for a return.
-@MainActor
-private func waitUntil(_ condition: () async throws -> Bool) async throws -> Bool {
-  // 30 s, not the 3 s the work needs: a full run starves the main actor for minutes.
-  for _ in 0..<600 {
-    if try await condition() { return true }
-    try await Task.sleep(for: .milliseconds(50))
-  }
-  return false
-}
-
 private let calendar = CalendarEventTiming.deviceCalendar
 
 private func key(_ day: Date) -> String {
@@ -71,7 +59,7 @@ func anEventMoveIsUndoneAndRedoneAndNamedInTheEditMenu() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState {
       let restored = try #require(await core.getCalendarEvent(id: event.id))
       return restored.startTime == "21:00" && restored.endTime == "00:00"
         && restored.endDate == key(tomorrow)
@@ -81,7 +69,7 @@ func anEventMoveIsUndoneAndRedoneAndNamedInTheEditMenu() async throws {
 
   undoManager.redo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState {
       let again = try #require(await core.getCalendarEvent(id: event.id))
       return again.startTime == "20:00" && again.endTime == "23:00" && again.endDate == nil
     })
@@ -107,7 +95,7 @@ func undoingAMoveLeavesATitleEditedAfterwardsAlone() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState {
       try #require(await core.getCalendarEvent(id: event.id)).startTime == "21:00"
     })
   let restored = try #require(await core.getCalendarEvent(id: event.id))

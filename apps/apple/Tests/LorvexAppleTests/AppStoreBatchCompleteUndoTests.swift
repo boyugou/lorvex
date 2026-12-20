@@ -7,18 +7,6 @@ import Testing
 // A completion or cancellation started from the menu bar, a keyboard shortcut,
 // or a batch menu registers the same ⌘Z reopen as the row controls do.
 
-/// Polls `condition` for up to three seconds. An undo runs its writes in a task
-/// of its own, so a test waits for the result rather than for a return.
-@MainActor
-private func waitUntil(_ condition: () async throws -> Bool) async throws -> Bool {
-  // 30 s, not the 3 s the work needs: a full run starves the main actor for minutes.
-  for _ in 0..<600 {
-    if try await condition() { return true }
-    try await Task.sleep(for: .milliseconds(50))
-  }
-  return false
-}
-
 @MainActor
 private func allStatuses(
   _ ids: [LorvexTask.ID], in core: any LorvexCoreServicing
@@ -57,7 +45,7 @@ func aBatchCompletionIsUndoneByOneCommandZ() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil { try await allStatuses(ids, in: core).allSatisfy { $0 == .open } })
+    try await waitForUIState { try await allStatuses(ids, in: core).allSatisfy { $0 == .open } })
   #expect(store.errorMessage == nil)
 }
 
@@ -86,12 +74,12 @@ func theCompleteCommandOnOneTaskRegistersAnUndo() async throws {
   dispatcher.perform(
     .completeSelectedTask, selectionSurface: .taskWorkspace, undoManager: undoManager)
   #expect(
-    try await waitUntil { try await core.loadTask(id: task.id).status == .completed })
-  #expect(try await waitUntil { undoManager.canUndo })
+    try await waitForUIState { try await core.loadTask(id: task.id).status == .completed })
+  #expect(try await waitForUIState { undoManager.canUndo })
   #expect(undoManager.undoActionName == TaskCommand.complete.title)
 
   undoManager.undo()
-  #expect(try await waitUntil { try await core.loadTask(id: task.id).status == .open })
+  #expect(try await waitForUIState { try await core.loadTask(id: task.id).status == .open })
 }
 
 @MainActor
@@ -106,12 +94,12 @@ func theCompleteCommandOnSeveralTasksRegistersOneUndo() async throws {
   dispatcher.perform(
     .completeSelectedTask, selectionSurface: .taskWorkspace, undoManager: undoManager)
   #expect(
-    try await waitUntil { try await allStatuses(ids, in: core).allSatisfy { $0 == .completed } })
-  #expect(try await waitUntil { undoManager.canUndo })
+    try await waitForUIState { try await allStatuses(ids, in: core).allSatisfy { $0 == .completed } })
+  #expect(try await waitForUIState { undoManager.canUndo })
 
   undoManager.undo()
   #expect(
-    try await waitUntil { try await allStatuses(ids, in: core).allSatisfy { $0 == .open } })
+    try await waitForUIState { try await allStatuses(ids, in: core).allSatisfy { $0 == .open } })
 }
 
 @MainActor
@@ -126,12 +114,12 @@ func theCancelCommandOnOneTaskRegistersAnUndo() async throws {
   dispatcher.perform(
     .cancelSelectedTask, selectionSurface: .taskWorkspace, undoManager: undoManager)
   #expect(
-    try await waitUntil { try await core.loadTask(id: task.id).status == .cancelled })
-  #expect(try await waitUntil { undoManager.canUndo })
+    try await waitForUIState { try await core.loadTask(id: task.id).status == .cancelled })
+  #expect(try await waitForUIState { undoManager.canUndo })
   #expect(undoManager.undoActionName == TaskCommand.cancel.title)
 
   undoManager.undo()
-  #expect(try await waitUntil { try await core.loadTask(id: task.id).status == .open })
+  #expect(try await waitForUIState { try await core.loadTask(id: task.id).status == .open })
 }
 
 @MainActor

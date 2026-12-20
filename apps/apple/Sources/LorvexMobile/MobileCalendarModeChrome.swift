@@ -79,7 +79,7 @@ struct MobileCalendarHeaderRow: View {
       localized: "calendar.today", defaultValue: "Today", table: "Localizable",
       bundle: MobileL10n.bundle)
     let heading = Text(title)
-      .font(LorvexDesign.Typography.primaryEmphasis)
+      .font(LorvexDesign.Typography.sectionHeader)
       .monospacedDigit()
       .lineLimit(1)
       .minimumScaleFactor(largeMonth ? 0.5 : 0.8)
@@ -110,16 +110,25 @@ struct MobileCalendarHeaderRow: View {
       .accessibilityIdentifier("mobileCalendar.header")
       Spacer(minLength: 0)
       Group {
-        if largeMonth {
+        if typeSize.isAccessibilitySize {
           Button(action: goToToday) {
             Image(systemName: "calendar.badge.clock")
               .frame(minWidth: 44, minHeight: 44)
           }
           .accessibilityLabel(today)
         } else {
-          Button(today, action: goToToday)
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+          Button(action: goToToday) {
+            Text(today)
+              .font(LorvexDesign.Typography.primaryEmphasis)
+              .padding(.horizontal, LorvexDesign.Spacing.m)
+              .frame(minHeight: 44)
+              .background {
+                Capsule().fill(LorvexDesign.Palette.insetFill)
+                  .padding(.vertical, LorvexDesign.Spacing.xs)
+              }
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(.borderless)
         }
       }
       .opacity(isOnToday ? 0 : 1)
@@ -127,7 +136,7 @@ struct MobileCalendarHeaderRow: View {
       .accessibilityHidden(isOnToday)
       .accessibilityIdentifier("mobileCalendar.today")
     }
-    .padding(.horizontal, LorvexDesign.Spacing.l)
+    .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.top, LorvexDesign.Spacing.xs)
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isOnToday)
   }

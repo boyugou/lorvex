@@ -122,11 +122,13 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
         .environment(\.timeZone, .gmt)
       }
     }
+    .workspaceControlBackground()
 
     if showsModePicker {
       ToolbarItem(placement: .principal) {
         WorkspaceCenteredToolbarContent(layout: toolbarLayout) { ReviewModePicker(mode: $mode) }
       }
+      .workspaceControlBackground()
     }
   }
 

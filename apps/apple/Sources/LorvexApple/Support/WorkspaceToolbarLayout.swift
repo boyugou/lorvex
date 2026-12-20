@@ -78,7 +78,7 @@ final class WorkspaceToolbarContext {
 
   /// Measure each localized control just once per window. Its labels reserve
   /// their emphasized width regardless of the selected segment.
-  private func modeWidth(for workspace: SidebarSelection) -> CGFloat? {
+  func modeWidth(for workspace: SidebarSelection) -> CGFloat? {
     if let width = measuredWidths[workspace] { return width }
     let proposal = CGSize(width: 1000, height: 80)
     let width: CGFloat
@@ -112,7 +112,7 @@ final class WorkspaceToolbarContext {
     let reserve = WorkspaceToolbarSizing.chromeReservation(chrome)
     let available = width - reserve
     let padding = min(
-      WorkspaceToolbarSizing.paddingLimit(for: available),
+      WorkspaceToolbarSizing.paddingLimit(for: available, controlWidth: mode),
       LorvexDesign.Spacing.s + reserve / 2)
     return WorkspaceToolbarSizing(
       workspaceWidth: available, controlWidth: mode,
@@ -173,7 +173,13 @@ struct WorkspaceToolbarSizing {
     return (width / step).rounded(.up) * step
   }
 
-  static func paddingLimit(for width: CGFloat) -> CGFloat { max(64, (width - 280) / 2) }
+  /// Leave space for the two 40 pt actions, collapsed search and its gap.
+  /// In a narrow split, the remaining inset must still let the control move
+  /// half the width of the traffic lights and sidebar toggle.
+  static func paddingLimit(for width: CGFloat, controlWidth: CGFloat) -> CGFloat {
+    let trailing = 2 * 40 + 36 + LorvexDesign.Spacing.s
+    return max(64, ((width - controlWidth - trailing) / 2).rounded(.down))
+  }
 
   private var side: CGFloat { (workspaceWidth - controlWidth) / 2 - padding }
 

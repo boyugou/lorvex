@@ -213,7 +213,12 @@ private struct ListsViewOptionsMenu: View {
   }
 
   var body: some View {
-    Menu {
+    WorkspaceViewOptionsMenu(
+      title: String(
+        localized: "lists.scope.menu", defaultValue: "View Options", table: "Localizable", bundle: LorvexL10n.bundle),
+      symbol: scope == .all ? "slider.horizontal.3" : scope.systemImage,
+      active: scope != .all
+    ) {
       Picker(label, selection: $scope) {
         ForEach(ListsWorkspaceScope.allCases) { scope in
           Label(scope.title, systemImage: scope.systemImage).tag(scope)
@@ -221,13 +226,6 @@ private struct ListsViewOptionsMenu: View {
       }
       .pickerStyle(.inline)
       .accessibilityIdentifier("lists.scope")
-    } label: {
-      Label(
-        String(
-          localized: "lists.scope.menu", defaultValue: "View Options", table: "Localizable", bundle: LorvexL10n.bundle),
-        systemImage: "slider.horizontal.3"
-      )
-      .labelStyle(.titleAndIcon)
     }
     .help(label)
     .accessibilityLabel(label)

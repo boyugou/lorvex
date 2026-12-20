@@ -69,12 +69,14 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
   var body: some ToolbarContent {
     if !navigationInHeader {
       ToolbarItem(id: "calendar.periodNavigation", placement: .navigation) { periodControls }
+        .workspaceControlBackground()
     }
 
     if showsModePicker {
       ToolbarItem(id: "calendar.viewmode", placement: .principal) {
         WorkspaceCenteredToolbarContent(layout: toolbarLayout) { CalendarModePicker(mode: $mode) }
       }
+      .workspaceControlBackground()
     }
 
     ToolbarItem(id: "calendar.planRail.toggle", placement: .primaryAction) {

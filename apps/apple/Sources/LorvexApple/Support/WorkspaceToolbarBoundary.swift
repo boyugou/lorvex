@@ -229,7 +229,8 @@ struct WorkspaceToolbarBoundary: NSViewRepresentable {
       {
         toolbarContext?.leadingChrome = workspace.minX
       }
-      let paddingLimit = WorkspaceToolbarSizing.paddingLimit(for: workspace.width)
+      guard let modeWidth = toolbarContext?.modeWidth(for: selection) else { return }
+      let paddingLimit = WorkspaceToolbarSizing.paddingLimit(for: workspace.width, controlWidth: modeWidth)
       guard let (content, model) = activeMode(in: toolbar) else {
         if let model = toolbarContext?.layout(for: selection), model.interactionPadding > paddingLimit {
           model.interactionPadding = paddingLimit

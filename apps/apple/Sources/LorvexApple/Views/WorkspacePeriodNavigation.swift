@@ -85,6 +85,8 @@ struct WorkspacePeriodNavigation<DatePicker: View>: View {
       .accessibilityIdentifier("\(identifierPrefix).datepicker")
     }
     .buttonStyle(WorkspaceToolbarButtonStyle())
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
+    .background(LorvexDesign.Palette.insetFill, in: Capsule())
     .frame(width: width, alignment: .leading)
   }
 

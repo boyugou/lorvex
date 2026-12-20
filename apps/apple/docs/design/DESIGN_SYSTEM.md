@@ -1665,7 +1665,7 @@ iPhone, and iPad share them with their own copy tables.
 
 Working pages and reflective pages speak differently. Today is a working
 page, set entirely in the system face: the date in `Typography.pageTitle`, a
-line of facts in secondary text, section titles over task lists in
+work summary in secondary text, section titles over task lists in
 `Typography.listSection`, and the assistant's briefing in `Typography.briefing`
 at body size, marked by the sparkles glyph rather than by a typeface, so a long
 paragraph, and Chinese text, stays easy to read. The reviews are reflective
@@ -1680,6 +1680,17 @@ Chinese stays upright where the Latin aside leans. A sentence in the serif
 voice is always something the product inferred, never something the user
 typed. Counts are numerals on every page, "1 task" as well as "6 new tasks
 came in", so Today's facts line and a review's sentence count the same way.
+
+Keep the time under Today's date easy to check. Pair the task count with
+its estimate in one disclosure. Leave the calendar count on the page,
+outside the button. Shorten the estimate to a duration before moving the
+calendar count to a second line. A day with no tasks stays plain text.
+The [Mac popover](https://developer.apple.com/design/human-interface-guidelines/popovers)
+and [iOS sheet](https://developer.apple.com/design/human-interface-guidelines/sheets)
+show the same minute total and the same tasks in page order. Put saved
+times and handoffs under the title so durations line up for comparison.
+Selecting a row closes the breakdown and opens that task. At accessibility
+sizes let the duration sit below the task instead.
 
 The day model behind Today is `LorvexCalmToday` (`Sources/LorvexCore/Support`).
 It holds Today's whole list in Today's order — started tasks first, then by

@@ -5,68 +5,210 @@ extension EnvironmentValues {
   @Entry public var lorvexFeaturedTask = false
 }
 
-/// The date and workload share one composition across phone, tablet and Mac.
-/// The illustration gets only the space the text left unused.
-public struct LorvexDayHeading: View {
-  let date: String
-  let facts: [String]
-  let nowMinutes: Int?
-
-  public init(date: String, facts: [String], nowMinutes: Int?) {
-    self.date = date
-    self.facts = facts
-    self.nowMinutes = nowMinutes
-  }
-
-  public var body: some View {
+#if os(macOS) || os(iOS)
+  /// The date and workload share one composition across phone, tablet and Mac.
+  /// The illustration gets only the space the text left unused.
+  public struct LorvexDayHeading: View {
+    let date: String
+    let page: LorvexCalmToday
+    let facts: [String]
+    let nowMinutes: Int?
+    let missingEstimate: String
+    let delegated: String
+    let done: String
+    let open: (LorvexTask.ID) -> Void
+    @State private var showingWork = false
     #if os(iOS)
-      // The workload often fills a phone's entire width, even for a short date.
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-        withLandscape { dateText }
-        workload
-      }
-    #else
-      withLandscape {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-          dateText
-          workload
-        }
-      }
+      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+      @State private var pendingTask: LorvexTask.ID?
     #endif
-  }
 
-  private var dateText: some View {
-    Text(verbatim: date)
-      .font(LorvexDesign.Typography.pageTitle)
-      .accessibilityAddTraits(.isHeader)
-      .accessibilityIdentifier("today.date")
-  }
+    public init(
+      date: String, page: LorvexCalmToday, facts: [String], nowMinutes: Int?,
+      missingEstimate: String, delegated: String, done: String,
+      open: @escaping (LorvexTask.ID) -> Void
+    ) {
+      self.date = date
+      self.page = page
+      self.facts = facts
+      self.nowMinutes = nowMinutes
+      self.missingEstimate = missingEstimate
+      self.delegated = delegated
+      self.done = done
+      self.open = open
+    }
 
-  private var workload: some View {
-    LorvexFactsLine(facts)
-      .font(LorvexDesign.Typography.secondaryText)
-      .foregroundStyle(.secondary)
-      .accessibilityIdentifier("today.headline")
-  }
-
-  private func withLandscape<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-    HStack(spacing: 0) {
-      content()
-        .fixedSize(horizontal: false, vertical: true)
-        .layoutPriority(1)
-      Color.clear
-        .frame(maxWidth: .infinity)
-        .overlay {
-          if let nowMinutes {
-            LorvexDayLandscape(minutes: nowMinutes)
-              .padding(.leading, LorvexDesign.Spacing.s)
+    public var body: some View {
+      heading
+        .onChange(of: page.items.isEmpty) { _, empty in
+          if empty {
+            showingWork = false
+            #if os(iOS)
+              pendingTask = nil
+            #endif
           }
         }
-        .accessibilityHidden(true)
     }
-    .fixedSize(horizontal: false, vertical: true)
+
+    @ViewBuilder private var heading: some View {
+      #if os(iOS)
+        // The workload often fills a phone's entire width, even for a short date.
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+          withLandscape { dateText }
+          workload
+        }
+      #else
+        withLandscape {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+            dateText
+            workload
+          }
+        }
+      #endif
+    }
+
+    private var dateText: some View {
+      Text(verbatim: date)
+        .font(LorvexDesign.Typography.pageTitle)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("today.date")
+    }
+
+    @ViewBuilder private var workload: some View {
+      if page.items.isEmpty {
+        LorvexFactsLine(facts)
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          .accessibilityIdentifier("today.headline")
+      } else {
+        let headline = TodayWorkloadHeadline(facts: facts, hasMeetings: page.remainingMeetings > 0)
+        // One presentation anchor even when the count or translation changes the layout.
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            summaryButton(headline)
+            eventCount(headline)
+          }.fixedSize()
+          if headline.work.count == 2, let total = page.workMinutes {
+            HStack(spacing: LorvexDesign.Spacing.s) {
+              summaryButton(headline, compactMinutes: total)
+              eventCount(headline)
+            }.fixedSize()
+          }
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+            summaryButton(headline)
+            eventCount(headline)
+          }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .font(LorvexDesign.Typography.secondaryText)
+        #if os(macOS)
+          .popover(isPresented: $showingWork, arrowEdge: .bottom) {
+            breakdown.frame(width: 358)
+          }
+        #else
+          .sheet(
+            isPresented: $showingWork,
+            onDismiss: {
+              defer { pendingTask = nil }
+              if let pendingTask, page.items.contains(where: { $0.id == pendingTask }) { open(pendingTask) }
+            }
+          ) {
+            NavigationStack {
+              breakdown
+              .navigationTitle(headline.tasks)
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                  Button(done) { showingWork = false }
+                }
+              }
+            }
+            .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+          }
+        #endif
+        #if DEBUG
+          .onAppear {
+            if CommandLine.arguments.contains("-lorvexPreviewWorkload") { showingWork = true }
+          }
+        #endif
+      }
+    }
+
+    private var breakdown: some View {
+      TodayWorkloadPanel(
+        page: page, nowMinutes: nowMinutes, title: facts.first ?? "",
+        missingEstimate: missingEstimate, delegated: delegated
+      ) { id in
+        #if os(macOS)
+          showingWork = false
+          open(id)
+        #else
+          pendingTask = id
+          showingWork = false
+        #endif
+      }
+    }
+
+    private func summaryButton(_ headline: TodayWorkloadHeadline, compactMinutes: Int? = nil) -> some View {
+      let parts = compactMinutes.map { [headline.tasks, LorvexDurationFormat.hoursAndMinutes($0)] } ?? headline.work
+      return Button {
+        showingWork = true
+      } label: {
+        HStack(spacing: LorvexDesign.Spacing.sm) {
+          Image(systemName: "checklist")
+            .foregroundStyle(LorvexDesign.Palette.accent)
+          Text(verbatim: parts.joined(separator: " · "))
+            .fixedSize(horizontal: false, vertical: true)
+            .fontWeight(.medium)
+            .multilineTextAlignment(.leading)
+          Image(systemName: "chevron.down")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+        }
+        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .padding(.vertical, LorvexDesign.Spacing.sm)
+        .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
+        #if os(iOS)
+          .frame(minHeight: 44)
+        #endif
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(LorvexTileButtonStyle())
+      .accessibilityLabel(Text(verbatim: ListFormatter.localizedString(byJoining: parts)))
+      .accessibilityIdentifier("today.workload")
+    }
+
+    @ViewBuilder private func eventCount(_ headline: TodayWorkloadHeadline) -> some View {
+      if let events = headline.events {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+          Image(systemName: "calendar").accessibilityHidden(true)
+          Text(verbatim: events)
+        }
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier("today.headline.events")
+      }
+    }
+
+    private func withLandscape<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+      HStack(spacing: 0) {
+        content()
+          .fixedSize(horizontal: false, vertical: true)
+          .layoutPriority(1)
+        Color.clear
+          .frame(maxWidth: .infinity)
+          .overlay {
+            if let nowMinutes {
+              LorvexDayLandscape(minutes: nowMinutes)
+                .padding(.leading, LorvexDesign.Spacing.s)
+            }
+          }
+          .accessibilityHidden(true)
+      }
+      .fixedSize(horizontal: false, vertical: true)
+    }
   }
-}
+#endif
 
 /// A small ink landscape in the margin. Its light follows the product clock.
 /// All coordinates are in the illustration's 180 × 68 design space.

@@ -207,10 +207,17 @@ struct MobileTodayPage: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       LorvexDayHeading(
         date: MobileTodayCalmCopy.dateLine(logicalDay: store.logicalTodayString),
+        page: page,
         facts: MobileTodayCalmCopy.facts(
           page.facts, workIsStated: page.overbooked != nil,
           hasCalendarEntries: !store.todayScheduleEvents.isEmpty),
-        nowMinutes: nowMinutes)
+        nowMinutes: nowMinutes,
+        missingEstimate: String(
+          localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        delegated: MobileTaskDisplayText.delegation(.withAssistant),
+        done: MobileTodayCalmCopy.done,
+        open: { id in store.openTaskRouteOnCurrentStack(id) })
       let briefing = LorvexCalmToday.briefing(from: store.snapshot.today.briefing)
       if briefing != nil || !store.reviewCards.isEmpty {
         briefingView(briefing)

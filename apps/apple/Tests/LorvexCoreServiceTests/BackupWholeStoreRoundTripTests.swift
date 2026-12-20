@@ -203,7 +203,7 @@ final class BackupWholeStoreRoundTripTests: XCTestCase {
     let withChecklist = try await core.addTaskChecklistItem(taskID: rich.id, text: "first")
     _ = try await core.addTaskChecklistItem(taskID: rich.id, text: "second")
     if let first = withChecklist.checklistItems.first {
-      try await core.toggleTaskChecklistItem(itemID: first.id, completed: true)
+      _ = try await core.toggleTaskChecklistItem(itemID: first.id, completed: true)
     }
 
     let started = try await core.createTask(title: "In progress", notes: "")
@@ -215,7 +215,7 @@ final class BackupWholeStoreRoundTripTests: XCTestCase {
     _ = try await core.cancelTask(id: cancelled.id)
     let deferred = try await core.createTask(
       .init(title: "Deferred", priority: .p3, dueDate: date(2)))
-    try await core.deferTask(id: deferred.id, until: date(9), reason: "blocked", note: "revisit")
+    _ = try await core.deferTask(id: deferred.id, until: date(9), reason: "blocked", note: "revisit")
     let someday = try await core.createTask(title: "Someday", notes: "")
     _ = try await core.markTaskSomeday(id: someday.id)
     let reopened = try await core.createTask(title: "Completed then reopened", notes: "")
@@ -234,7 +234,7 @@ final class BackupWholeStoreRoundTripTests: XCTestCase {
       .init(
         title: "Daily with a skipped day", priority: .p2, dueDate: date(0),
         recurrence: TaskRecurrenceRule(freq: .daily)))
-    try await core.addTaskRecurrenceException(taskID: daily.id, exceptionDate: day(2))
+    _ = try await core.addTaskRecurrenceException(taskID: daily.id, exceptionDate: day(2))
     let blockerA = try await core.createTask(title: "Blocker A", notes: "")
     let blockerB = try await core.createTask(title: "Blocker B", notes: "")
     _ = try await core.createTask(
@@ -253,7 +253,7 @@ final class BackupWholeStoreRoundTripTests: XCTestCase {
         cadence: cadence, milestoneTarget: 30)
       _ = try await core.completeHabit(id: habit.id, date: day(-1))
       _ = try await core.completeHabit(id: habit.id, date: day(-2))
-      try await core.adjustHabitCompletion(id: habit.id, date: day(-2), delta: 1)
+      _ = try await core.adjustHabitCompletion(id: habit.id, date: day(-2), delta: 1)
       firstHabit = firstHabit ?? habit
     }
     let reminded = try XCTUnwrap(firstHabit)
@@ -301,8 +301,8 @@ final class BackupWholeStoreRoundTripTests: XCTestCase {
     _ = try await core.upsertDailyReview(
       date: day(-2), summary: "Another review", mood: nil, energyLevel: nil, wins: nil,
       blockers: nil, learnings: nil, linkedTaskIDs: [], linkedListIDs: [])
-    try await core.setDailyBriefingForMcp(date: day(0), briefing: "Today's briefing")
-    try await core.setDailyBriefingForMcp(date: day(-3), briefing: "An older briefing")
+    _ = try await core.setDailyBriefingForMcp(date: day(0), briefing: "Today's briefing")
+    _ = try await core.setDailyBriefingForMcp(date: day(-3), briefing: "An older briefing")
 
     _ = try await core.upsertMemory(key: "travel", content: "Prefers aisle seats.\n\nBooks early.")
     _ = try await core.upsertMemory(key: "emoji_and_scripts", content: "🚀 مرحبا שלום 你好")

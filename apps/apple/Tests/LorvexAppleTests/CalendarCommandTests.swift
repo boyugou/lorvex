@@ -25,6 +25,7 @@ func eachCalendarModeNamesItselfAndItsJumpBackToToday() {
 }
 
 @Test
+@MainActor
 func theRailCommandIsNamedByWhatChoosingItDoes() {
   #expect(CalendarViewCommands.planRailTitle(isShown: false) == "Show Unplanned Tasks")
   #expect(CalendarViewCommands.planRailTitle(isShown: true) == "Hide Unplanned Tasks")

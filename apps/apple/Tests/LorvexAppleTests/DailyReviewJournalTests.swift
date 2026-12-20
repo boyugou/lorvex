@@ -228,7 +228,7 @@ struct DailyReviewJournalTests {
     store.dailyReviewSummaryDraft = "Before leaving today"
     core.loadDailyReviewGate = nil
     await gate.release()
-    await navigation.value
+    #expect(await navigation.value)
 
     #expect(store.selectedReviewDate == yesterday)
     #expect(store.dailyReviewSummaryDraft.isEmpty)

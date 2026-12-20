@@ -18,7 +18,7 @@ final class ApplyTaskAvailableFromTests: XCTestCase {
     try store.writer.write { db in try body(db) }
   }
 
-  private func payload(_ overrides: [String: JSONValue]) -> String {
+  private func payload(_ overrides: [String: JSONValue]) throws -> String {
     var obj: [String: JSONValue] = [
       "title": .string("deferred task"),
       "status": .string("open"),
@@ -27,7 +27,15 @@ final class ApplyTaskAvailableFromTests: XCTestCase {
       "updated_at": .string("2026-04-01T00:00:00.000Z"),
     ]
     for (k, v) in overrides { obj[k] = v }
-    return (try? SyncCanonicalize.canonicalizeJSON(.object(obj))) ?? "{}"
+    return try SyncCanonicalize.canonicalizeJSON(.object(obj))
+  }
+
+  private func apply(
+    _ db: Database, _ fields: [String: JSONValue], version: String = ApplyTaskAvailableFromTests.v1
+  ) throws {
+    _ = try ApplyTask.applyTaskUpsert(
+      db, entityId: Self.taskId, payload: payload(fields), version: version, tieBreak: .rejectEqual,
+      applyTs: version == Self.v1 ? "2026-04-01T00:00:00.000Z" : "2026-04-02T00:00:00.000Z")
   }
 
   private func availableFrom(_ db: Database) throws -> String? {
@@ -39,41 +47,26 @@ final class ApplyTaskAvailableFromTests: XCTestCase {
 
   func testInboundUpsertSetsAvailableFrom() throws {
     try withDB { db in
-      try ApplyTask.applyTaskUpsert(
-        db, entityId: Self.taskId,
-        payload: self.payload(["available_from": .string("2026-06-20")]),
-        version: Self.v1, tieBreak: .rejectEqual, applyTs: "2026-04-01T00:00:00.000Z")
+      try self.apply(db, ["available_from": .string("2026-06-20")])
       XCTAssertEqual(try self.availableFrom(db), "2026-06-20")
     }
   }
 
   func testInboundClearViaExplicitNullPresentFlag() throws {
     try withDB { db in
-      try ApplyTask.applyTaskUpsert(
-        db, entityId: Self.taskId,
-        payload: self.payload(["available_from": .string("2026-06-20")]),
-        version: Self.v1, tieBreak: .rejectEqual, applyTs: "2026-04-01T00:00:00.000Z")
+      try self.apply(db, ["available_from": .string("2026-06-20")])
       // A newer envelope carrying an explicit null clears it (present flag set).
-      try ApplyTask.applyTaskUpsert(
-        db, entityId: Self.taskId,
-        payload: self.payload(["available_from": .null]),
-        version: Self.v2, tieBreak: .rejectEqual, applyTs: "2026-04-02T00:00:00.000Z")
+      try self.apply(db, ["available_from": .null], version: Self.v2)
       XCTAssertNil(try self.availableFrom(db))
     }
   }
 
   func testInboundAbsencePreservesLocalValue() throws {
     try withDB { db in
-      try ApplyTask.applyTaskUpsert(
-        db, entityId: Self.taskId,
-        payload: self.payload(["available_from": .string("2026-06-20")]),
-        version: Self.v1, tieBreak: .rejectEqual, applyTs: "2026-04-01T00:00:00.000Z")
+      try self.apply(db, ["available_from": .string("2026-06-20")])
       // A newer envelope that omits the key must preserve the local value
       // (present flag 0 → CASE WHEN keeps tasks.available_from).
-      try ApplyTask.applyTaskUpsert(
-        db, entityId: Self.taskId,
-        payload: self.payload(["title": .string("renamed")]),
-        version: Self.v2, tieBreak: .rejectEqual, applyTs: "2026-04-02T00:00:00.000Z")
+      try self.apply(db, ["title": .string("renamed")], version: Self.v2)
       XCTAssertEqual(try self.availableFrom(db), "2026-06-20", "omitted field preserves local")
     }
   }
@@ -98,10 +91,7 @@ final class ApplyTaskAvailableFromTests: XCTestCase {
 
   func testOutboundPayloadEmitsAvailableFrom() throws {
     try withDB { db in
-      try ApplyTask.applyTaskUpsert(
-        db, entityId: Self.taskId,
-        payload: self.payload(["available_from": .string("2026-06-20")]),
-        version: Self.v1, tieBreak: .rejectEqual, applyTs: "2026-04-01T00:00:00.000Z")
+      try self.apply(db, ["available_from": .string("2026-06-20")])
       let snapshot = try OutboxEnqueue.readEntityPayloadSnapshot(
         db, entityType: EntityName.task, entityId: Self.taskId)
       guard case .object(let obj) = snapshot else {
@@ -115,9 +105,7 @@ final class ApplyTaskAvailableFromTests: XCTestCase {
 
   func testOutboundPayloadEmitsNullWhenUnset() throws {
     try withDB { db in
-      try ApplyTask.applyTaskUpsert(
-        db, entityId: Self.taskId, payload: self.payload([:]),
-        version: Self.v1, tieBreak: .rejectEqual, applyTs: "2026-04-01T00:00:00.000Z")
+      try self.apply(db, [:])
       let snapshot = try OutboxEnqueue.readEntityPayloadSnapshot(
         db, entityType: EntityName.task, entityId: Self.taskId)
       guard case .object(let obj) = snapshot else {

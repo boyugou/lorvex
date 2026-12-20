@@ -121,7 +121,7 @@ throwaway probe `ZZ<Topic>Tests.swift` and delete it afterward; never overwrite
 | `ZZTwoWritersContentionProbeTests` | two services on one on-disk database, as the app and the MCP host are two processes on one file, writing and reading at the same time (updates, long batch creates, preferences, exports): no write may fail with a busy error, none may be lost, and `integrity_check` must stay `ok` | `CONTENTION_RUN=1` (required), `CONTENTION_ROUNDS`, `CONTENTION_SHARED=1` (one service, as a baseline) |
 | `ZZMCPToolFuzzProbeTests` | every MCP tool with schema-generated hostile arguments | `MCPFUZZ_RUN=1` (required), `MCPFUZZ_SEED`, `MCPFUZZ_ROUNDS`, `MCPFUZZ_ONLY=a,b`, `MCPFUZZ_SHOW` with `MCPFUZZ_SHOW_FILE`; modes `MCPFUZZ_HOSTS=1`, `MCPFUZZ_RECUR=1`, `MCPFUZZ_PARITY=1`, `MCPFUZZ_HABITS=1` |
 | `ZZMarkdownDepthProbeTests` | deeply nested markdown | `PROBE_KIND=quote\|dash\|ordered\|emph\|quotedash\|spawn`, `PROBE_N` |
-| `ZZReviewDraftProbeTests`, `ZZStaleSelectedProbeTests` | review drafts; stale selected task | `REVIEW_PROBE`; `STALE_PROBE`, `REOPEN_PROBE` |
+| `ZZStaleSelectedProbeTests` | stale selected task | `STALE_PROBE`, `REOPEN_PROBE` |
 | `ZZScratchRenderTests`, `ZZTimeChipRenderProbeTests`, `ZZDropProbeTests`, `ZZWeekGridDropProbeTests` | view renders and synthetic drops | `LORVEX_SCRATCH_DIR` |
 
 Notes:

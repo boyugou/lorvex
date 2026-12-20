@@ -14,7 +14,6 @@ extension SwiftLorvexCoreService {
     case mismatchedIdentity(outboxId: Int64)
     case mismatchedVersion(outboxId: Int64)
     case semanticKindMismatch(outboxId: Int64)
-    case semanticApplyRejected(outboxId: Int64)
     case semanticTargetMissing(outboxId: Int64)
     case successorDidNotReplaceOutbox(outboxId: Int64)
   }
@@ -176,9 +175,6 @@ extension SwiftLorvexCoreService {
         try PendingInboxDrain.enqueueDeferred(db, envelope: server, reason: reason)
         try holdCollision(db, outboxId: collision.outboxId)
         return
-      default:
-        throw OutboundCollisionReconciliationError.semanticApplyRejected(
-          outboxId: collision.outboxId)
       }
 
       let contenderFloor = max(local.version, server.version)

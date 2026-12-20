@@ -292,7 +292,7 @@ final class UndoAIChangeTests: XCTestCase {
     let id = try await assistantDefer(service, taskID: task.id, until: oldDate.addingTimeInterval(3 * 86_400))
     _ = try await service.startTaskReturningTask(id: task.id)
     _ = try await service.pauseTaskReturningTask(id: task.id)
-    try await service.removeTaskReminder(taskID: task.id, reminderID: removed.id)
+    _ = try await service.removeTaskReminder(taskID: task.id, reminderID: removed.id)
     let preview = try await service.previewAssistantEdit(id: id)
     XCTAssertTrue(preview.canUndo)
     XCTAssertEqual(preview.protected, ["status", "reminders.\(removed.id)"])

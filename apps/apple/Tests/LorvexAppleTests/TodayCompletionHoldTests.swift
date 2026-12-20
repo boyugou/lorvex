@@ -64,16 +64,6 @@ func failedWriteEndsItsRowsHold() {
 
 // MARK: - Today
 
-@MainActor
-private func waitUntil(_ condition: () async throws -> Bool) async throws -> Bool {
-  // 30 s, not the second the work needs: a full run can starve the main actor.
-  for _ in 0..<600 {
-    if try await condition() { return true }
-    try await Task.sleep(for: .milliseconds(50))
-  }
-  return false
-}
-
 /// A store with a Today page on screen, whose hold never ends on its own
 /// unless a test asks.
 @MainActor
@@ -254,14 +244,14 @@ func eachCompletionRestartsTheWait() async throws {
   let first = try #require(store.todayStorage.completionHoldStarted)
   try await Task.sleep(for: .milliseconds(10))
   let completingSecond = Task { await store.toggleTaskCompletion(tasks[1]) }
-  #expect(try await waitUntil { store.todayStorage.completionHold.ids == Set(tasks.map(\.id)) })
+  #expect(try await waitForUIState { store.todayStorage.completionHold.ids == Set(tasks.map(\.id)) })
   let second = try #require(store.todayStorage.completionHoldStarted)
   #expect(second > first)
   await gate.release()
   await completingFirst.value
   await completingSecond.value
 
-  #expect(try await waitUntil { store.todayStorage.completionHold.isEmpty })
+  #expect(try await waitForUIState { store.todayStorage.completionHold.isEmpty })
   await store.loadDoneTodayCount()
   let done = store.todayColumnContent.doneListTasks.map(\.id)
   #expect(tasks.allSatisfy { done.contains($0.id) })
@@ -284,8 +274,8 @@ func undoDuringTheWriteWaitsForIt() async throws {
   await gate.release()
   await completing.value
 
-  #expect(try await waitUntil { try await core.loadTask(id: task.id).status == .open })
-  #expect(try await waitUntil { store.todayStorage.completionHold.isEmpty })
+  #expect(try await waitForUIState { try await core.loadTask(id: task.id).status == .open })
+  #expect(try await waitForUIState { store.todayStorage.completionHold.isEmpty })
   #expect(store.todayColumnContent.listItems.map(\.id) == before)
   #expect(store.todayColumnContent.listItems.first { $0.id == task.id }?.task.status.isActive == true)
 }

@@ -96,7 +96,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     do {
       return try await service.undoAIChange(changelogID: id)
     } catch let LorvexCoreError.validation(field, message) {
-      note(seed, round, "undo refused (\(field)): \(message) | \(context)")
+      note(seed, round, "undo refused (\(field ?? "no field")): \(message) | \(context)")
       return nil
     } catch {
       note(seed, round, "undo threw \(error) | \(context)")

@@ -16,6 +16,7 @@ private func inspectorEvent(
 }
 
 @Test("The event inspector says how a Lorvex series repeats, in the repeat editor's words")
+@MainActor
 func eventInspectorNamesTheCadenceOfAStoredRule() {
   let rule = TaskRecurrenceRule(freq: .weekly, interval: 2, byDay: ["MO", "WE"])
 
@@ -28,6 +29,7 @@ func eventInspectorNamesTheCadenceOfAStoredRule() {
 }
 
 @Test("The event inspector prefers the source's own summary of a mirrored event's repeat")
+@MainActor
 func eventInspectorPrefersTheSourceSummary() {
   let label = CalendarEventInspector.recurrenceLabel(
     for: inspectorEvent(
@@ -38,6 +40,7 @@ func eventInspectorPrefersTheSourceSummary() {
 }
 
 @Test("A one-off change to a series occurrence reads as a generic repeating event")
+@MainActor
 func eventInspectorFallsBackWithoutARule() {
   let label = CalendarEventInspector.recurrenceLabel(
     for: inspectorEvent(recurrenceRule: nil, isRecurring: false))

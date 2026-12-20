@@ -1,5 +1,6 @@
 @preconcurrency import EventKit
 import Foundation
+import LorvexCore
 
 /// Abstraction over EKEventStore for the subset of operations used by
 /// `LiveEventKitAccess` (event read/write + Lorvex-calendar management).
@@ -8,15 +9,11 @@ import Foundation
 /// `authorizationStatus(for:)` is intentionally omitted — it is a class method
 /// on EKEventStore and cannot be expressed as an instance requirement.
 /// Use `EKEventStore.authorizationStatus(for:)` directly at the call site.
-protocol EventKitEventStoring: Sendable {
+protocol EventKitEventStoring: EventKitImportSource, Sendable {
   func requestFullAccessToEvents() async throws -> Bool
   func save(_ event: EKEvent, span: EKSpan, commit: Bool) throws
   func remove(_ event: EKEvent, span: EKSpan, commit: Bool) throws
-  func events(matching predicate: NSPredicate) -> [EKEvent]
-  func predicateForEvents(withStart startDate: Date, end endDate: Date, calendars: [EKCalendar]?)
-    -> NSPredicate
   func calendarItem(withIdentifier identifier: String) -> EKCalendarItem?
-  func calendarItems(withExternalIdentifier externalIdentifier: String) -> [EKCalendarItem]
   var defaultCalendarForNewEvents: EKCalendar? { get }
   func makeEvent() -> EKEvent
 

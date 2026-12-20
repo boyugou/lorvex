@@ -7,17 +7,6 @@ import Testing
 // Dropping a task on a day column's time axis or all-day strip, and dragging a
 // timed block, plan the task through `AppStore.planTasks`.
 
-/// Polls `condition` for up to three seconds. An undo or redo runs its writes in
-/// a task of its own, so a test waits for the result rather than for a return.
-@MainActor
-private func waitUntil(_ condition: () async throws -> Bool) async throws -> Bool {
-  for _ in 0..<60 {
-    if try await condition() { return true }
-    try await Task.sleep(for: .milliseconds(50))
-  }
-  return false
-}
-
 /// A local instant on the day after today, which is how the grid names a column.
 private func tomorrow() throws -> Date {
   try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
@@ -215,7 +204,7 @@ func aPlanChangeIsUndoneAndRedoneAndNamedInTheEditMenu() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       let task = try await core.loadTask(id: id)
       return task.plannedDate == before.plannedDate && task.plannedTime == before.plannedTime
     })
@@ -224,7 +213,7 @@ func aPlanChangeIsUndoneAndRedoneAndNamedInTheEditMenu() async throws {
 
   undoManager.redo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       try await core.loadTask(id: id).plannedTime == 13 * 60..<13 * 60 + 30
     })
   #expect(undoManager.canUndo)
@@ -251,7 +240,7 @@ func undoingADropOfSeveralTasksRestoresEachOnesOwnDayAndTime() async throws {
   undoManager.undo()
 
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       let restored = try await core.loadTask(id: timed.id)
       let cleared = try await core.loadTask(id: loose.id)
       return restored.plannedDate == original && restored.plannedTime == 8 * 60..<9 * 60
@@ -333,11 +322,11 @@ func aResizeIsUndoneAndRedoneAsAPlanChange() async throws {
 
   undoManager.undo()
   #expect(
-    try await waitUntil { try await core.loadTask(id: id).plannedTime == 9 * 60..<10 * 60 })
+    try await waitForUIState(timeout: .seconds(3)) { try await core.loadTask(id: id).plannedTime == 9 * 60..<10 * 60 })
 
   undoManager.redo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       try await core.loadTask(id: id).plannedTime == 8 * 60 + 30..<10 * 60
     })
 }
@@ -431,7 +420,7 @@ func aMenuPlanIsUndoneAndNamedLikeADraggedOne() async throws {
   #expect(undoManager.undoActionName == AppStore.planTaskTitle)
   undoManager.undo()
   #expect(
-    try await waitUntil {
+    try await waitForUIState(timeout: .seconds(3)) {
       try await core.loadTask(id: id).plannedDate == before.plannedDate
     })
 }
@@ -458,8 +447,9 @@ func undoReviewPlanInWorkspace() async throws {
   #expect(await store.loadTomorrowAgenda()?.tasks.contains { $0.id == task.id } == true)
   #expect(manager.canUndo)
   manager.undo()
-  #expect(try await waitUntil { store.dayReviewEvidence?.unfinishedTasks.map(\.id) == [task.id] })
+  #expect(
+    try await waitForUIState(timeout: .seconds(3)) { store.dayReviewEvidence?.unfinishedTasks.map(\.id) == [task.id] })
   #expect(manager.canRedo)
   manager.redo()
-  #expect(try await waitUntil { store.dayReviewEvidence?.unfinishedTasks.isEmpty == true })
+  #expect(try await waitForUIState(timeout: .seconds(3)) { store.dayReviewEvidence?.unfinishedTasks.isEmpty == true })
 }

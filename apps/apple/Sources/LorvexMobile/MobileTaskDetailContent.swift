@@ -335,8 +335,27 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         }
       }
     } header: {
-      Text(MobileTaskPropertyCopy.checklist)
-        .foregroundStyle(Color.primary.opacity(0.72))
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Text(MobileTaskPropertyCopy.checklist)
+          .fixedSize(horizontal: false, vertical: true)
+        if !task.checklistItems.isEmpty {
+          let total = task.checklistItems.count
+          let done = task.checklistItems.count { $0.completedAt != nil }
+          Spacer(minLength: 0)
+          if !dynamicTypeSize.isAccessibilitySize {
+            LorvexProgressBar(value: Double(done) / Double(total))
+              .frame(maxWidth: 68)
+              .accessibilityHidden(true)
+          }
+          Text("\(done)/\(total)")
+            .monospacedDigit()
+            .fixedSize()
+            .accessibilityIdentifier("task.detail.checklist.count")
+        }
+      }
+      .foregroundStyle(Color.primary.opacity(0.72))
+      .accessibilityElement(children: .combine)
+      .accessibilityAddTraits(.isHeader)
     }
   }
 

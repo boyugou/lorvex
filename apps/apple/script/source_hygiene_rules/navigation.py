@@ -75,7 +75,7 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), 'struct WorkspaceHeaderIdentity<Accessory: View>: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), '.accessibilityIdentifier(accessibilityIdentifier)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), 'Plan surfaces should not each tune their own title font'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), '.font(LorvexDesign.Typography.screenTitle)'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), '.font(LorvexDesign.Typography.screenTitle'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), '.frame(minWidth: 240, idealWidth: 360, maxWidth: 560, alignment: .leading)'),
     ('absent', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), 'struct WorkspaceHeaderActionStyle: ViewModifier'),
     ('absent', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskColumn.swift'), 'func workspaceHeaderActionStyle() -> some View'),

@@ -51,10 +51,10 @@ struct MobileTaskActionSection: View {
       Section {
         ViewThatFits(in: .horizontal) {
           if !dynamicTypeSize.isAccessibilitySize {
-            HStack(spacing: LorvexDesign.Spacing.l) {
+            HStack(spacing: LorvexDesign.Spacing.s) {
               buttons(choices, symbols: true)
             }.fixedSize(horizontal: true, vertical: false)
-            HStack(spacing: LorvexDesign.Spacing.m) {
+            HStack(spacing: LorvexDesign.Spacing.s) {
               buttons(choices, symbols: false)
             }.fixedSize(horizontal: true, vertical: false)
           }
@@ -66,8 +66,7 @@ struct MobileTaskActionSection: View {
         .disabled(isMutating)
         .listRowInsets(
           EdgeInsets(
-            top: 0, leading: LorvexDesign.Spacing.s,
-            bottom: 0, trailing: LorvexDesign.Spacing.s)
+            top: 0, leading: 0, bottom: 0, trailing: 0)
         )
         .listRowBackground(Color.clear)
       } footer: {
@@ -176,7 +175,10 @@ struct MobileTaskActionSection: View {
     }
     .font(LorvexDesign.Typography.secondaryText.weight(.medium))
     .modifier(ActionContrast())
-    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.xs)
+    .frame(minWidth: 44, minHeight: 44)
+    .background(LorvexDesign.Palette.card, in: Capsule())
     .contentShape(Rectangle())
   }
 }

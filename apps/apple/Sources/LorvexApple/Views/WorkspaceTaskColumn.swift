@@ -88,7 +88,7 @@ enum WorkspaceHeaderTitleMetrics {
   /// A symbol's width follows the display scale, because it rounds to the
   /// pixel grid: the widest is the brain, 23 pt on a 2x display and 22 pt on a
   /// 1x display, where the checklist symbol is as wide.
-  static let glyphColumnWidth: CGFloat = 23
+  static let glyphColumnWidth: CGFloat = 31
 
   /// How far a workspace title starts from the leading edge of the detail area
   /// it heads, while that area is narrower than the reading lane's cap
@@ -124,7 +124,10 @@ struct WorkspaceHeaderGlyph: View {
       }
     }
     .font(LorvexDesign.Typography.sectionHeader)
-    .frame(minWidth: WorkspaceHeaderTitleMetrics.glyphColumnWidth)
+    .frame(
+      minWidth: WorkspaceHeaderTitleMetrics.glyphColumnWidth, minHeight: WorkspaceHeaderTitleMetrics.glyphColumnWidth
+    )
+    .background(.tint.opacity(0.10), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous))
     .accessibilityHidden(true)
   }
 }
@@ -175,7 +178,7 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
         }
 
         Text(title)
-          .font(LorvexDesign.Typography.screenTitle)
+          .font(LorvexDesign.Typography.screenTitle.weight(.bold))
           .foregroundStyle(Color.primary)
           .lineLimit(1)
           .layoutPriority(1)

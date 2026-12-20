@@ -112,10 +112,12 @@ struct MacAccessibilityStructureTests {
     #expect(Self.follows(".accessibilityHidden(title != nil)", "Image(systemName: systemImage)", in: chip, within: 400))
   }
 
-  @Test("an inspector property hides its row icon, and an addition its plus")
+  @Test("inspector field symbols stay silent before and after setting a value")
   func inspectorPropertySymbols() throws {
     let properties = try Self.source("Views/InspectorProperties.swift")
-    #expect(Self.follows(".accessibilityHidden(true)", "Image(systemName: \"plus\")", in: properties, within: 120))
+    #expect(
+      Self.follows(".accessibilityHidden(true)", "Image(systemName: addition.systemImage)", in: properties, within: 120)
+    )
     #expect(
       Self.follows(".accessibilityHidden(true)", "Image(systemName: row.systemImage)", in: properties, within: 300))
   }

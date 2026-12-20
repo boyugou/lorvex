@@ -245,9 +245,9 @@ RULES = [
     ('contains', ('file', 'Sources/LorvexApple/Views/MemoryComposerCard.swift'), 'struct MemoryCard<Content: View>: View'),
     ('contains', ('file', 'Sources/LorvexApple/Views/MemoryComposerCard.swift'), 'content.lorvexCard()'),
     # --- macOSDeterminateProgressUsesTheCapsuleTrack ---
-    ('contains', ('file', 'Sources/LorvexApple/Views/LorvexProgressBar.swift'), 'struct LorvexProgressBar: View'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/LorvexProgressBar.swift'), 'Capsule()'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/LorvexProgressBar.swift'), 'tint.gradient'),
+    ('contains', ('file', 'Sources/LorvexCore/Support/LorvexProgressBar.swift'), 'struct LorvexProgressBar: View'),
+    ('contains', ('file', 'Sources/LorvexCore/Support/LorvexProgressBar.swift'), 'Capsule()'),
+    ('contains', ('file', 'Sources/LorvexCore/Support/LorvexProgressBar.swift'), 'tint.gradient'),
     ('contains', ('file', 'Sources/LorvexApple/Views/HabitMilestoneProgressView.swift'), 'LorvexProgressBar('),
     ('contains', ('file', 'Sources/LorvexApple/Views/ListCatalogRow.swift'), 'LorvexProgressBar('),
     ('absent', ('file', 'Sources/LorvexApple/Views/HabitMilestoneProgressView.swift'), 'ProgressView(value:'),

@@ -19,6 +19,8 @@ struct InspectorPanel<Content: View>: View {
   @ViewBuilder let content: () -> Content
   @Environment(\.inspectorPanelInPopover) private var inPopover
 
+  @Environment(\.colorSchemeContrast) private var contrast
+
   var body: some View {
     content()
       .padding(effectiveChrome == .header ? 0 : padding)
@@ -36,7 +38,7 @@ struct InspectorPanel<Content: View>: View {
     switch effectiveChrome {
     case .group:
       InspectorPanelMetrics.shape
-        .fill(.quaternary.opacity(0.055))
+        .fill(LorvexDesign.Palette.card)
     case .header:
       Color.clear
     }
@@ -47,7 +49,11 @@ struct InspectorPanel<Content: View>: View {
     switch effectiveChrome {
     case .group:
       InspectorPanelMetrics.shape
-        .stroke(.separator.opacity(0.08), lineWidth: 0.5)
+        .strokeBorder(
+          contrast == .increased ? Color.secondary : LorvexDesign.Palette.separator.opacity(0.55),
+          lineWidth: contrast == .increased ? 1 : 0.5
+        )
+        .allowsHitTesting(false)
     case .header:
       EmptyView()
     }
@@ -55,7 +61,7 @@ struct InspectorPanel<Content: View>: View {
 }
 
 private enum InspectorPanelMetrics {
-  static let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+  static let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
 }
 
 extension EnvironmentValues {

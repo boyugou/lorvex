@@ -146,9 +146,8 @@ private struct TaskDetailNotesPanel: View {
     characterCount >= ValidationLimits.maxBodyLength * 9 / 10
   }
 
-  private var editorMinHeight: CGFloat {
-    104
-  }
+  // Four lines at rest. Growing the same editor keeps its caret and scroll position.
+  private let editorMinHeight: CGFloat = 68
 
   var body: some View {
     InspectorPanel(accessibilityIdentifier: "task.detail.notes.panel") {
@@ -213,7 +212,8 @@ private struct TaskDetailNotesPanel: View {
     )
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-    .workspaceWritingSurface(focused: writing)
+    .workspaceWritingSurface(focused: writing, embedded: true)
+    .padding(.horizontal, -LorvexDesign.Spacing.s)
     .accessibilityLabel(
       String(
         localized: "task_detail.notes.a11y", defaultValue: "Task notes", table: "Localizable", bundle: LorvexL10n.bundle

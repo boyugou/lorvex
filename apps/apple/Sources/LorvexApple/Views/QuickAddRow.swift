@@ -109,11 +109,11 @@ struct QuickAddRow: View {
 
   private var field: some View {
     HStack(spacing: WorkspaceTaskColumns.markerSpacing) {
-      Image(systemName: "plus.circle.fill")
-        .imageScale(.large)
+      Image(systemName: "plus")
         .font(LorvexDesign.Typography.primaryText.weight(.semibold))
         .foregroundStyle(LorvexDesign.Palette.accent)
-        .frame(width: WorkspaceTaskColumns.markerWidth)
+        .frame(width: WorkspaceTaskColumns.markerWidth, height: WorkspaceTaskColumns.markerWidth)
+        .background(LorvexDesign.Palette.accent.opacity(isFocused ? 0.16 : 0.09), in: Circle())
         .accessibilityHidden(true)
 
       TextField(
@@ -138,7 +138,10 @@ struct QuickAddRow: View {
           .foregroundStyle(.secondary)
           .padding(.horizontal, LorvexDesign.Spacing.sm)
           .padding(.vertical, LorvexDesign.Spacing.xxs)
-          .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+          .overlay {
+            RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+              .strokeBorder(LorvexDesign.Palette.separator, lineWidth: 0.5)
+          }
           .accessibilityHidden(true)
       }
     }

@@ -90,7 +90,7 @@ struct MobileMonthGridWidthSourceTests {
   func dayEditorCapsTheMonthGrid() throws {
     let text = try mobileSource("MobileTaskFieldEditor")
 
-    let call = try #require(text.range(of: "monthCalendar(has: has, date: date, calendar: calendar)\n"))
+    let call = try #require(text.range(of: #"(?m)^\s*monthCalendar\([^\n]*\)"#, options: .regularExpression))
     let modifiers = text[call.upperBound...].prefix(120)
     #expect(modifiers.contains(".frame(maxWidth: Self.monthCalendarMaxWidth)"))
     #expect(modifiers.contains(".frame(maxWidth: .infinity)"))

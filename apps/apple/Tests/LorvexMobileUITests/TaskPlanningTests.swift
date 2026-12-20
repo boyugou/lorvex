@@ -866,7 +866,7 @@ final class TaskPlanningTests: XCTestCase {
     continueAfterFailure = false
     let app = XCUIApplication()
     // The first Today task can change after another test adds a task.
-    // Open a known deadline directly. Tapping an already-on toggle hides it.
+    // Start with an existing deadline and a separate planned day.
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
       "-lorvexSeedSampleData", "-lorvexOpenURL",
@@ -879,25 +879,91 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(field.isHittable)
     let originalDay = field.value as? String
     XCTAssertFalse(originalDay?.isEmpty ?? true)
-    let toggle = app.switches["task.edit.dueDate.toggle"]
-    // Tap the middle of the row, then the switch itself.
-    toggle.tap()
-    XCTAssertTrue(field.waitForNonExistence(timeout: 5))
-    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    // The old calendar capsule still reported the right value to VoiceOver
+    // while growing hundreds of points tall and hiding the actual date.
+    XCTAssertLessThan(field.frame.height, 80)
+    let plan = app.buttons["task.edit.plannedDate.picker"]
+    let originalPlan = plan.value as? String
+    XCTAssertFalse(originalPlan?.isEmpty ?? true)
+    attach(app, "Compare the planned day and deadline")
     field.tap()
-    let tomorrow = app.buttons["Tomorrow"]
-    XCTAssertTrue(tomorrow.waitForExistence(timeout: 5))
+    let clear = app.buttons["task.field.day.clear"]
+    XCTAssertTrue(clear.waitForExistence(timeout: 8))
+    clear.tap()
+    XCTAssertTrue(clear.waitForNonExistence(timeout: 8))
+    let empty = field.value as? String
+    XCTAssertNotEqual(empty, originalDay)
+    XCTAssertEqual(plan.value as? String, originalPlan)
+    field.tap()
+    let tomorrow = app.buttons["task.field.day.1"]
+    XCTAssertTrue(tomorrow.waitForExistence(timeout: 8))
+    XCTAssertFalse(clear.exists)
+    app.buttons["Done"].firstMatch.tap()
+    XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(field.value as? String, empty)
+    field.tap()
+    XCTAssertTrue(tomorrow.waitForExistence(timeout: 8))
     attach(app, "Choose a task due date")
     tomorrow.tap()
     XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5))
     let chosenDay = field.value as? String
     XCTAssertFalse(chosenDay?.isEmpty ?? true)
+    XCTAssertNotEqual(chosenDay, empty)
+    XCTAssertEqual(plan.value as? String, originalPlan)
     app.buttons["Save"].tap()
     XCTAssertTrue(field.waitForNonExistence(timeout: 8))
     app.buttons["Edit"].tap()
     for _ in 0..<4 where !field.isHittable { app.swipeUp() }
     XCTAssertEqual(field.value as? String, chosenDay)
+    XCTAssertEqual(plan.value as? String, originalPlan)
+  }
+
+  @MainActor
+  func testClearingAPlanRemovesItsTimeButKeepsTheDeadline() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexSeedSampleData", "-lorvexOpenURL",
+      "lorvex://findtask/Submit%20the%20weekly%20timesheet/edit",
+    ]
+    app.launch()
+    let plan = app.buttons["task.edit.plannedDate.picker"]
+    let due = app.buttons["task.edit.dueDate.picker"]
+    XCTAssertTrue(plan.waitForExistence(timeout: 15))
+    let deadline = due.value as? String
+    XCTAssertFalse(deadline?.isEmpty ?? true)
+    let empty = plan.value as? String
+    plan.tap()
+    let tomorrow = app.buttons["task.field.day.1"]
+    XCTAssertTrue(tomorrow.waitForExistence(timeout: 8))
+    tomorrow.tap()
+    let add = app.buttons["task.field.time.add"]
+    XCTAssertTrue(add.waitForExistence(timeout: 8))
+    add.tap()
+    let remove = app.buttons["task.field.time.remove"]
+    XCTAssertTrue(remove.waitForExistence(timeout: 8))
+    attach(app, "Time on the planned day")
+    app.buttons["Save"].tap()
+    XCTAssertTrue(plan.waitForNonExistence(timeout: 8))
+    app.buttons["Edit"].tap()
+    XCTAssertTrue(remove.waitForExistence(timeout: 8))
+    plan.tap()
+    let clear = app.buttons["task.field.day.clear"]
+    XCTAssertTrue(clear.waitForExistence(timeout: 8))
+    clear.tap()
+    XCTAssertTrue(clear.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(plan.value as? String, empty)
+    XCTAssertEqual(due.value as? String, deadline)
+    XCTAssertFalse(remove.exists)
+    XCTAssertFalse(add.exists)
+    app.buttons["Save"].tap()
+    XCTAssertTrue(plan.waitForNonExistence(timeout: 8))
+    app.buttons["Edit"].tap()
+    XCTAssertTrue(plan.waitForExistence(timeout: 8))
+    XCTAssertEqual(plan.value as? String, empty)
+    XCTAssertEqual(due.value as? String, deadline)
+    XCTAssertFalse(remove.exists)
   }
 
   @MainActor
@@ -913,6 +979,8 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
     for _ in 0..<5 where !start.isHittable { app.swipeUp() }
     XCTAssertTrue(start.isHittable)
+    XCTAssertLessThan(start.frame.height, 80)
+    attach(app, "Read both working hours")
     start.tap()
     let minutes = app.pickerWheels.element(boundBy: 1)
     XCTAssertTrue(minutes.waitForExistence(timeout: 5))

@@ -174,7 +174,7 @@ struct MobileSuggestionFields: View {
                   set: { selected in
                     guard proposal.reminders.indices.contains(index) else { return }
                     proposal.reminders[index] = selected
-                  }), displayedComponents: [.date, .hourAndMinute], inlineValue: true, showsTitle: false
+                  }), displayedComponents: [.date, .hourAndMinute], showsTitle: false
               )
               .environment(\.timeZone, timeZone)
               .accessibilityIdentifier("suggestions.reminder")

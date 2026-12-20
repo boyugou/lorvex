@@ -2502,3 +2502,26 @@ week without today. Check a December–January range and enlarged text.
 See Apple's [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
 and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 guidance, checked December 20, 2026.
+
+### 2026-12-20 · Setting a plan and a deadline
+
+Keep the day visible as text, including inside a form. At the iPhone
+`task-edit` stop, a deadline exposed its value to VoiceOver but only
+showed a symbol in a tall gray control. A person comparing dates should
+see them together before opening a picker. At larger sizes put the value
+on a second line and let the priority options stack with independent
+touch targets. Keep the title and notes together. Let empty notes grow
+when editing begins.
+
+- Opening an optional date leaves it empty. Choosing a date in Edit Task
+  returns to the draft. Moving a plan keeps its time. Clearing a plan
+  removes that time and preserves the deadline. Save and reopen to check.
+- Compare the Mac tour's `tasks-inspector-unplanned`, `tasks-inspector`
+  and `habits-inspector-open` stops. A field without a plan needs an
+  action. Set Date takes the accent. Keep the field icons aligned with
+  the sections below. Reserve space for hover cues so values stay put.
+  Menu arrows stay visible even before the pointer arrives.
+
+See Apple's [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers)
+and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
+guidance, checked December 20, 2026.

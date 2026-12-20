@@ -8,7 +8,6 @@ struct MobileDateTimeField: View {
   @Binding var selection: Date
   let bounds: ClosedRange<Date>
   let components: DatePickerComponents
-  let inlineValue: Bool
   /// The surrounding row can supply a visible symbol. Keep the name for VoiceOver.
   let showsTitle: Bool
 
@@ -19,12 +18,11 @@ struct MobileDateTimeField: View {
   init(
     _ title: String, selection: Binding<Date>,
     in bounds: ClosedRange<Date> = .distantPast ... .distantFuture,
-    displayedComponents: DatePickerComponents, inlineValue: Bool = false, showsTitle: Bool = true
+    displayedComponents: DatePickerComponents, showsTitle: Bool = true
   ) {
     self.title = title
     _selection = selection
     self.bounds = bounds
-    self.inlineValue = inlineValue
     self.showsTitle = showsTitle
     components = displayedComponents
   }
@@ -33,43 +31,13 @@ struct MobileDateTimeField: View {
     Button {
       editing = true
     } label: {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: LorvexDesign.Spacing.s) {
-          if showsTitle {
-            Text(title).fixedSize()
-            Spacer(minLength: LorvexDesign.Spacing.xs)
-          }
-          if inlineValue {
-            Text(valueText).foregroundStyle(.tint).fixedSize()
-          } else {
-            Label(valueText, systemImage: components.contains(.date) ? "calendar" : "clock")
-              .font(LorvexDesign.Typography.secondaryText)
-              .padding(.horizontal, LorvexDesign.Spacing.s)
-              .padding(.vertical, LorvexDesign.Spacing.xs)
-              .background(.quaternary, in: Capsule())
-              .fixedSize()
-          }
-        }
-        // Avoid squeezing a year between the field label and a capsule.
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          if showsTitle { Text(title) }
-          Group {
-            if components.contains(.date) && components.contains(.hourAndMinute) {
-              Text(LorvexDateFormatters.string(selection, dateStyle: .medium, timeZone: timeZone))
-              Text(TaskReminderDateTime.displayTimeString(from: selection, timeZone: timeZone))
-            } else {
-              Text(valueText)
-            }
-          }
-          .foregroundStyle(.tint)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-      // Keep the Form row at its content height. The editor has its own
-      // preferred presentation height and must not expand the closed row.
-      .frame(maxWidth: showsTitle ? nil : .infinity, minHeight: 44, alignment: .leading)
-      .fixedSize(horizontal: false, vertical: true)
-      .contentShape(Rectangle())
+      MobileDateTimeLabel(
+        title: showsTitle ? title : nil, value: valueText,
+        dayAndTime: components.contains(.date) && components.contains(.hourAndMinute)
+          ? (
+            LorvexDateFormatters.string(selection, dateStyle: .medium, timeZone: timeZone),
+            TaskReminderDateTime.displayTimeString(from: selection, timeZone: timeZone)
+          ) : nil)
     }
     .buttonStyle(.borderless)
     .foregroundStyle(.primary)
@@ -152,5 +120,43 @@ struct MobileDateTimeField: View {
         editing = false
       }
     }
+  }
+}
+
+/// Form rows can restyle a Label as an icon, hiding the actual date.
+/// A date is always text. Give it a separate line before squeezing it.
+struct MobileDateTimeLabel: View {
+  let title: String?
+  let value: String
+  var dayAndTime: (String, String)? = nil
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        if let title {
+          Text(title).fixedSize()
+          Spacer(minLength: LorvexDesign.Spacing.xs)
+        }
+        Text(value).foregroundStyle(.tint).fixedSize()
+      }
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        if let title { Text(title) }
+        Group {
+          if let (day, time) = dayAndTime {
+            Text(day)
+            Text(time)
+          } else {
+            Text(value)
+          }
+        }
+        .foregroundStyle(.tint)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .multilineTextAlignment(.leading)
+    .lineLimit(nil)
+    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    .fixedSize(horizontal: false, vertical: true)
+    .contentShape(Rectangle())
   }
 }

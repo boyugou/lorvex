@@ -32,7 +32,7 @@ struct MobileCalendarEventTimingRows: View {
       selection: Binding(
         get: { timing.start },
         set: { timing.allDay ? timing.setStartDay($0) : timing.moveStart(to: $0) }),
-      displayedComponents: components, inlineValue: true
+      displayedComponents: components
     )
     .environment(\.timeZone, timing.calendar.timeZone)
     .accessibilityIdentifier("\(idPrefix).start")
@@ -44,7 +44,7 @@ struct MobileCalendarEventTimingRows: View {
         selection: Binding(
           get: { timing.end },
           set: { timing.allDay ? timing.setEndDay($0) : timing.setEnd($0) }),
-        displayedComponents: components, inlineValue: true
+        displayedComponents: components
       )
       .environment(\.timeZone, timing.calendar.timeZone)
       .accessibilityIdentifier("\(idPrefix).end")

@@ -10,7 +10,7 @@ public struct MobileTaskEditDraft: Equatable, Identifiable, Sendable {
   public var estimatedMinutesText: String
   /// The task's external deadline (`due_date`), the day to finish by —
   /// independent of the planned work day and the hide-until date. Editable
-  /// through the ``hasDueDate`` toggle + ``dueDate`` picker; a UTC-midnight day
+  /// through the optional ``dueDate`` picker; a UTC-midnight day
   /// anchor bridged to/from the local-calendar picker frame (see
   /// ``PlannedDayBridge``).
   public var hasDueDate: Bool
@@ -25,7 +25,7 @@ public struct MobileTaskEditDraft: Equatable, Identifiable, Sendable {
   public var plannedTime: Range<Int>?
   /// The task's defer-until / hide-until date (`available_from`): the task is
   /// hidden from day surfaces until this day. Editable through the
-  /// ``hasAvailableFrom`` toggle + ``availableFrom`` picker; a UTC-midnight day
+  /// optional ``availableFrom`` picker; a UTC-midnight day
   /// anchor like ``dueDate`` and ``plannedDate``.
   public var hasAvailableFrom: Bool
   public var availableFrom: Date
@@ -47,8 +47,8 @@ public struct MobileTaskEditDraft: Equatable, Identifiable, Sendable {
   private let originalTags: [String]
   private let originalDependencies: [LorvexTask.ID]
 
-  /// - Parameter defaultDay: the day a date the task lacks starts on, shown
-  ///   when its toggle is turned on. A screen passes Lorvex's today
+  /// - Parameter defaultDay: initial picker day for an empty field. A screen
+  ///   passes Lorvex's today
   ///   (``MobileStore/logicalTodayPickerDate``), which is not the device's
   ///   today when the product time zone is another day.
   public init(task: LorvexTask, defaultDay: Date = Date()) {
@@ -83,7 +83,7 @@ public struct MobileTaskEditDraft: Equatable, Identifiable, Sendable {
   }
 
   /// The `due_date` to persist: the picker day re-anchored to the storage
-  /// (UTC-midnight) frame, or `nil` when the toggle is off (clears the deadline).
+  /// (UTC-midnight) frame, or `nil` when the field is cleared (clears the deadline).
   public var dueDateForSave: Date? {
     hasDueDate ? PlannedDayBridge.storageDate(forLocalInstant: dueDate) : nil
   }

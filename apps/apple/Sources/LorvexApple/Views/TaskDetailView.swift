@@ -194,26 +194,28 @@ struct TaskDetailView: View {
     var additions: [InspectorPropertyAddition] = []
     func field(
       _ id: String, _ systemImage: String, _ label: String, _ value: String?, tint: Color? = nil,
-      isUserContent: Bool = false
+      isUserContent: Bool = false, isPlaceholder: Bool = false
     ) {
       if let value {
         rows.append(
           .init(
             id: id, systemImage: systemImage, label: label, value: value, tint: tint,
-            isUserContent: isUserContent))
+            isUserContent: isUserContent, isPlaceholder: isPlaceholder))
       } else {
         additions.append(.init(id: id, systemImage: systemImage, label: label))
       }
     }
     let priority = displayPriority(for: task)
+    let plan = store.taskDetailDoOnSummary
     field(
       "doOn", "calendar", Copy.addWhen,
-      store.taskDetailDoOnSummary
+      plan
         ?? (task.status.isActive
           ? String(
             localized: "task_detail.metadata.set_date", defaultValue: "Set Date", table: "Localizable",
             bundle: LorvexL10n.bundle) : nil),
-      tint: store.taskDetailPlannedIsAfterDeadline ? LorvexDesign.Palette.dueSoon : nil)
+      tint: store.taskDetailPlannedIsAfterDeadline ? LorvexDesign.Palette.dueSoon : nil,
+      isPlaceholder: plan == nil)
     field("estimate", "hourglass", Copy.addLength, store.taskDetailEstimateSummary)
     field("due", "flag", Copy.addDue, store.taskDetailDueSummary.map { Self.sentenceCased($0) }, tint: dueTint)
     field("list", "list.bullet", Copy.addList, store.taskDetailListSummary(task: task))

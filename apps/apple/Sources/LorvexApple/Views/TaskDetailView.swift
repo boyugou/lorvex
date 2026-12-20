@@ -202,7 +202,7 @@ struct TaskDetailView: View {
             id: id, systemImage: systemImage, label: label, value: value, tint: tint,
             isUserContent: isUserContent))
       } else {
-        additions.append(.init(id: id, label: label))
+        additions.append(.init(id: id, systemImage: systemImage, label: label))
       }
     }
     let priority = displayPriority(for: task)

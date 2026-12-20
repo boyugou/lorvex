@@ -8,7 +8,39 @@ extension TaskDetailView {
     let completionFraction = totalCount == 0 ? 0 : Double(completedCount) / Double(totalCount)
 
     return InspectorPanel(accessibilityIdentifier: "task.detail.checklist.panel") {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        // Keep the heading and entry in place when the first step is added.
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          Label(
+            String(
+              localized: "task_detail.checklist.title", defaultValue: "Checklist", table: "Localizable",
+              bundle: LorvexL10n.bundle),
+            systemImage: "checklist"
+          )
+          .labelStyle(.inspectorPanelTitle)
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          .accessibilityAddTraits(.isHeader)
+          .fixedSize(horizontal: false, vertical: true)
+
+          Spacer(minLength: 0)
+          // Reserve room even in a language whose heading wraps beside the count.
+          HStack(spacing: LorvexDesign.Spacing.s) {
+            LorvexProgressBar(value: completionFraction)
+              .frame(minWidth: 32, maxWidth: 68)
+              .accessibilityHidden(true)
+              .accessibilityIdentifier("task.detail.checklist.progress")
+
+            Text("\(completedCount)/\(totalCount)")
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+              .monospacedDigit()
+              .accessibilityIdentifier("task.detail.checklist.count")
+              .fixedSize()
+          }
+          .opacity(totalCount == 0 ? 0 : 1)
+          .accessibilityHidden(totalCount == 0)
+        }
+
         HStack(spacing: LorvexDesign.Spacing.s) {
           Image(systemName: "plus")
             .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
@@ -70,37 +102,6 @@ extension TaskDetailView {
             : String(
               localized: "task_detail.checklist.add_help", defaultValue: "Add checklist item",
               table: "Localizable", bundle: LorvexL10n.bundle))
-
-        // Keep the entry field still as the first item arrives or the last one goes away.
-        if totalCount > 0 {
-          HStack(spacing: LorvexDesign.Spacing.s) {
-            Label(
-              String(
-                localized: "task_detail.checklist.title", defaultValue: "Checklist", table: "Localizable",
-                bundle: LorvexL10n.bundle),
-              systemImage: "checklist"
-            )
-            .labelStyle(.inspectorPanelTitle)
-            .font(LorvexDesign.Typography.primaryEmphasis)
-            .accessibilityAddTraits(.isHeader)
-            .fixedSize(horizontal: false, vertical: true)
-
-            LorvexProgressBar(value: completionFraction)
-              .frame(minWidth: 44)
-              .accessibilityHidden(true)
-              .accessibilityIdentifier("task.detail.checklist.progress")
-
-            Text("\(completedCount)/\(totalCount)")
-              .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(.secondary)
-              .monospacedDigit()
-              .padding(.horizontal, LorvexDesign.Spacing.s)
-              .padding(.vertical, LorvexDesign.Spacing.xs)
-              .background(.quaternary.opacity(0.35), in: Capsule())
-              .accessibilityIdentifier("task.detail.checklist.count")
-              .fixedSize()
-          }
-        }
 
         ForEach(task.checklistItems) { item in
           ChecklistItemRow(

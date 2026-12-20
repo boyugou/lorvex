@@ -143,7 +143,7 @@ struct MobileHabitMilestoneProgressView: View {
           Spacer(minLength: 0)
         }
       }
-      MobileMilestoneBar(value: milestone.fractionOfNext, tint: tint, height: 6)
+      LorvexProgressBar(value: milestone.fractionOfNext, tint: tint, height: 6)
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(accessibilityText)
@@ -169,31 +169,5 @@ struct MobileHabitMilestoneProgressView: View {
     Text(nextRungLabel)
       .font(LorvexDesign.Typography.secondaryText.monospacedDigit())
       .foregroundStyle(Color.primary.opacity(0.68))
-  }
-}
-
-/// A soft capsule rail filled to a fraction with the tint's gradient — the
-/// mobile determinate track for milestone progress, matching the macOS
-/// `LorvexProgressBar` family.
-private struct MobileMilestoneBar: View {
-  let value: Double
-  var tint: Color = LorvexDesign.Palette.accent
-  var height: CGFloat = 6
-  @Environment(\.colorScheme) private var colorScheme
-
-  private var fraction: Double { min(max(value, 0), 1) }
-
-  var body: some View {
-    GeometryReader { proxy in
-      ZStack(alignment: .leading) {
-        Capsule()
-          .fill(tint.opacity(LorvexDesign.Palette.trackOpacity(for: colorScheme)))
-        Capsule()
-          .fill(tint.gradient)
-          .frame(width: proxy.size.width * fraction)
-      }
-    }
-    .frame(height: height)
-    .reduceMotionAnimation(LorvexDesign.Motion.progress, value: fraction)
   }
 }

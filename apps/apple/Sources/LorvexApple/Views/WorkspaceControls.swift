@@ -67,19 +67,27 @@ struct WorkspaceModeControl<Mode: Hashable>: View {
 /// starts. Only the field taking input gets the accent keyline.
 private struct WorkspaceWritingSurface: ViewModifier {
   let focused: Bool
+  let embedded: Bool
+  @Environment(\.colorScheme) private var scheme
   @State private var hovering = false
   @Environment(\.colorSchemeContrast) private var contrast
+
+  private var edge: Double {
+    if contrast == .increased { return 0.62 }
+    if hovering { return 0.32 }
+    if embedded { return 0 }
+    return scheme == .dark ? 0.22 : 0.15
+  }
 
   func body(content: Content) -> some View {
     let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
     content
-      .background(focused ? LorvexDesign.Palette.card : LorvexDesign.Palette.insetFill, in: shape)
+      .background(embedded ? Color.clear : LorvexDesign.Palette.card, in: shape)
       .overlay {
         shape.strokeBorder(
           focused
             ? LorvexDesign.Palette.accent
-            : Color.primary.opacity(
-              contrast == .increased ? 0.54 : hovering ? 0.22 : 0),
+            : Color.primary.opacity(edge),
           lineWidth: focused ? 1.5 : 1
         )
         .allowsHitTesting(false)
@@ -89,8 +97,8 @@ private struct WorkspaceWritingSurface: ViewModifier {
 }
 
 extension View {
-  func workspaceWritingSurface(focused: Bool) -> some View {
-    modifier(WorkspaceWritingSurface(focused: focused))
+  func workspaceWritingSurface(focused: Bool, embedded: Bool = false) -> some View {
+    modifier(WorkspaceWritingSurface(focused: focused, embedded: embedded))
   }
 }
 

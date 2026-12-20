@@ -69,7 +69,7 @@ struct HabitDetailProperties: View {
       if let value {
         rows.append(.init(id: id, systemImage: systemImage, label: label, value: value))
       } else {
-        additions.append(.init(id: id, label: label))
+        additions.append(.init(id: id, systemImage: systemImage, label: label))
       }
     }
     field("repeat", "repeat", Copy.repeatLabel, HabitDisplayText.repeatSummary(rhythmPreview ?? habit))

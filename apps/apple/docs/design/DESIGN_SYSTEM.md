@@ -2379,10 +2379,10 @@ guidance, checked December 16, 2026.
 
 An empty checklist used three lines of explanation before the notes:
 a heading, a field prompt and a hint. Keep the entry field at the leading
-edge of the section, with the hint available on hover. Reveal the title,
-count and progress below that field with the first saved step. Put them on
-one line when possible and let longer titles wrap. Adding or removing the
-last step must not change the position or identity of the entry field.
+edge of the section, with the hint available on hover. The initial design
+revealed the title below the field. The December 20 revision keeps the
+title visible above it. Adding the first step or removing the last must
+preserve the position and identity of the entry field.
 Keep the draft attached to its own task when selection changes.
 
 - Round one, 1050 × 700 pt, English light. Removing the empty heading
@@ -2447,3 +2447,29 @@ keep a one-tap exit. A swipe still protects all unsaved changes.
 Check both exits with the keyboard up in TaskPlanningTests, then reopen
 the task to verify its original notes. Keep the priority-only cancel
 test. Revisit if writing is lost or someone has to confirm a clean exit.
+
+### 2026-12-20 · Reading and editing a task
+
+The Mac workspace title identifies the current destination, including a
+list's own symbol. Reserve the accent outline for the field taking input.
+A task or habit inspector groups related content on a single surface. Let
+notes use that surface directly. Use the same symbol for an optional
+property before and after it has a value. Keep the popover anchor alive
+while that transition happens.
+
+- First pass, English light. Compare the Mac tour stops `tasks-inspector`,
+  `tasks-inspector-unplanned` and `habits-inspector`. The empty checklist
+  lacked a heading and the filled one put progress below the input. Put
+  the heading first in both states and move the count beside it.
+- Second pass, narrow Mac windows, Chinese and German dark. Reserve the
+  meter's space before the first step so a longer heading can wrap without
+  moving the field on Return. Repeat the hosted first-entry test.
+- On iPhone and iPad, give each task action a visible target. Preserve
+  the reply's priority when an assistant has returned work. Let actions
+  stack at large text sizes. Checklist and milestone progress share a
+  track. The checklist count remains readable when the track is hidden.
+  Compare `task-detail` with the started task in the `checklist` preview.
+
+Checked Apple's [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
+and [Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)
+guidance on December 20, 2026.

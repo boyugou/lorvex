@@ -21,9 +21,10 @@ struct InspectorPropertyRow: Identifiable {
   var isUserContent = false
 }
 
-/// A field the item does not carry yet, offered as a quiet "+ Field" word.
+/// Reuse the field's symbol when it moves between the available and set fields.
 struct InspectorPropertyAddition: Identifiable {
   let id: String
+  let systemImage: String
   let label: String
 }
 
@@ -105,7 +106,7 @@ struct InspectorProperties<Editor: View, MenuItems: View>: View {
         control(field.id) { isActive in
           switch field {
           case .row(let row): rowLabel(row, isActive: isActive)
-          case .addition(let addition): additionLabel(addition)
+          case .addition(let addition): InspectorPropertyAdditionLabel(addition: addition, isActive: isActive)
           }
         }
         .layoutValue(key: InspectorPropertyIsRow.self, value: field.isRow)
@@ -158,10 +159,6 @@ struct InspectorProperties<Editor: View, MenuItems: View>: View {
       isActive: isActive)
   }
 
-  private func additionLabel(_ addition: InspectorPropertyAddition) -> some View {
-    InspectorPropertyAdditionLabel(addition: addition)
-  }
-
   private func presentation(for id: String) -> Binding<Bool> {
     Binding(
       get: { editingID == id },
@@ -169,28 +166,30 @@ struct InspectorProperties<Editor: View, MenuItems: View>: View {
   }
 }
 
-/// An addition's label: a plus and the field's name in the secondary style,
-/// with no outline of its own. An item can lack seven fields at once, and
-/// seven outlined capsules read as a form to fill in; as plain words they
-/// stay an offer. The pointer fills the capsule behind the one it is over,
-/// and Increase Contrast outlines each, so it still reads as a control.
+/// Optional fields retain their menu or button while changing presentation.
 private struct InspectorPropertyAdditionLabel: View {
   let addition: InspectorPropertyAddition
+  let isActive: Bool
 
   @State private var hovering = false
   @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.xxs) {
-      Image(systemName: "plus").imageScale(.small)
+    HStack(spacing: LorvexDesign.Spacing.xs) {
+      Image(systemName: addition.systemImage).imageScale(.small)
         .accessibilityHidden(true)
-      Text(addition.label).fixedSize()
+      Text(addition.label).fixedSize(horizontal: false, vertical: true)
     }
     .font(LorvexDesign.Typography.secondaryText)
-    .foregroundStyle(.secondary)
+    .foregroundStyle(isActive || hovering ? Color.primary : LorvexDesign.Palette.taskMetadata)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-    .background(hovering ? LorvexDesign.Palette.hoverFill : .clear, in: Capsule())
+    .background(
+      isActive
+        ? LorvexDesign.Palette.selectionFill
+        : hovering ? LorvexDesign.Palette.hoverFill : LorvexDesign.Palette.insetFill,
+      in: Capsule()
+    )
     .overlay {
       if contrast == .increased {
         Capsule().strokeBorder(.secondary, lineWidth: 1)
@@ -314,7 +313,7 @@ private struct InspectorPropertyRowLabel: View {
         .accessibilityHidden(true)
       Text(row.label)
         .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
         .lineLimit(2)
         .frame(width: labelWidth, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)

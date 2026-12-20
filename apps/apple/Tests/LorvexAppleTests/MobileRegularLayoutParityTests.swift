@@ -151,13 +151,12 @@ struct MobileRegularLayoutParityTests {
     let palette = try coreSource("Support/LorvexDesignSystem.swift")
     #expect(palette.contains("func trackOpacity(for colorScheme: ColorScheme) -> Double"))
 
-    for file in [
-      "MobileHabitVisualizationSection.swift", "MobileHabitMilestoneProgressView.swift",
-    ] {
-      let source = try mobileSource(file)
-      #expect(source.contains("LorvexDesign.Palette.trackOpacity(for: colorScheme)"), "\(file)")
-      #expect(!source.contains("tint.opacity(0.18)"), "\(file)")
-      #expect(!source.contains("tint.opacity(0.16)"), "\(file)")
+    let chart = try mobileSource("MobileHabitVisualizationSection.swift")
+    let sharedBar = try coreSource("Support/LorvexProgressBar.swift")
+    for source in [chart, sharedBar] {
+      #expect(source.contains("LorvexDesign.Palette.trackOpacity(for: colorScheme)"))
+      #expect(!source.contains("tint.opacity(0.18)"))
+      #expect(!source.contains("tint.opacity(0.16)"))
     }
 
     // The check-in ring's track is the whole control until something is logged,
@@ -176,6 +175,6 @@ struct MobileRegularLayoutParityTests {
     // The bar belongs to the detail style alone. Sizing one from the width the
     // compact row's text left over showed it on some catalog rows and not the
     // next, which reads as a glitch rather than as a difference in the data.
-    #expect(milestone.components(separatedBy: "MobileMilestoneBar(").count == 2)
+    #expect(milestone.components(separatedBy: "LorvexProgressBar(").count == 2)
   }
 }

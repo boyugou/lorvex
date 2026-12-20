@@ -1,4 +1,3 @@
-import LorvexCore
 import SwiftUI
 
 /// The app's one determinate progress track: a soft capsule rail filled to a
@@ -7,19 +6,26 @@ import SwiftUI
 /// palette. Callers own the surrounding accessibility framing (label / hidden /
 /// ignore) when they compose the bar into a larger element; on its own the bar
 /// reports its percentage.
-struct LorvexProgressBar: View {
+public struct LorvexProgressBar: View {
   /// Completion fraction, clamped to `0...1`.
-  let value: Double
-  var tint: Color = .accentColor
-  var height: CGFloat = 6
+  private let value: Double
+  private let tint: Color
+  private let height: CGFloat
+  @Environment(\.colorScheme) private var colorScheme
+
+  public init(value: Double, tint: Color = LorvexDesign.Palette.accent, height: CGFloat = 6) {
+    self.value = value
+    self.tint = tint
+    self.height = height
+  }
 
   private var fraction: Double { min(max(value, 0), 1) }
 
-  var body: some View {
+  public var body: some View {
     GeometryReader { proxy in
       ZStack(alignment: .leading) {
         Capsule()
-          .fill(tint.opacity(0.16))
+          .fill(tint.opacity(LorvexDesign.Palette.trackOpacity(for: colorScheme)))
         Capsule()
           .fill(tint.gradient)
           .frame(width: proxy.size.width * fraction)

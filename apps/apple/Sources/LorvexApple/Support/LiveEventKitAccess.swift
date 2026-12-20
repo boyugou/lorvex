@@ -1,4 +1,3 @@
-import AppKit
 @preconcurrency import EventKit
 import Foundation
 import LorvexCore
@@ -102,49 +101,24 @@ actor LiveEventKitAccess: EventKitAccessing {
   }
 
   func availableCalendars() async throws -> [EventKitCalendarDescriptor] {
-    try await calendarDescriptors(includeColor: false) { calendar, lorvexID in
-      calendar.calendarIdentifier != lorvexID && !calendar.calendarIdentifier.isEmpty
-    }
+    try await calendarDescriptors(writableOnly: false)
   }
 
   func writableCalendars() async throws -> [EventKitCalendarDescriptor] {
-    try await calendarDescriptors(includeColor: true) { calendar, lorvexID in
-      calendar.allowsContentModifications
-        && !calendar.calendarIdentifier.isEmpty
-        && calendar.calendarIdentifier != lorvexID
-    }
+    try await calendarDescriptors(writableOnly: true)
   }
 
-  /// Map the readable EKCalendars passing `include` to sorted descriptors; the
-  /// cached dedicated-calendar id reaches the predicate so both lists exclude
-  /// it. `includeColor` fills the picker's dot color; the settings list omits it.
-  private func calendarDescriptors(
-    includeColor: Bool,
-    include: (EKCalendar, String?) -> Bool
-  ) async throws -> [EventKitCalendarDescriptor] {
-    guard isReadAuthorized() else {
-      throw EventKitAccessError.readAccessDenied
-    }
+  private func calendarDescriptors(writableOnly: Bool) async throws -> [EventKitCalendarDescriptor] {
+    guard isReadAuthorized() else { throw EventKitAccessError.readAccessDenied }
     let lorvexID = await loadCalendarID()
-    return store.eventCalendars()
-      .filter { include($0, lorvexID) }
-      .map { calendar in
-        let sourceTitle = calendar.source?.title
-        return EventKitCalendarDescriptor(
-          id: calendar.calendarIdentifier,
-          title: calendar.title.isEmpty
-            ? String(
-              localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar", table: "Localizable",
-              bundle: LorvexL10n.bundle)
-            : calendar.title,
-          sourceTitle: sourceTitle?.isEmpty == false ? sourceTitle : nil,
-          colorHex: includeColor ? Self.hexString(from: calendar.cgColor) : nil)
-      }
-      .sorted {
-        let lhs = (($0.sourceTitle ?? ""), $0.title, $0.id)
-        let rhs = (($1.sourceTitle ?? ""), $1.title, $1.id)
-        return lhs < rhs
-      }
+    let calendars = store.eventCalendars()
+    return EventKitImport.calendars(
+      writableOnly ? calendars.filter { $0.allowsContentModifications } : calendars,
+      excluding: lorvexID,
+      untitled: String(
+        localized: "calendar.picker.untitled", defaultValue: "Untitled Calendar",
+        table: "Localizable", bundle: LorvexL10n.bundle),
+      color: { writableOnly ? Self.hexColor(from: $0.cgColor) : nil })
   }
 
   func lorvexEventCalendarID(lorvexEventID: String, dayHint: String?) async -> String? {
@@ -170,55 +144,36 @@ actor LiveEventKitAccess: EventKitAccessing {
     guard isReadAuthorized() else {
       throw EventKitAccessError.readAccessDenied
     }
-    // Chunk a wide range into <=4-year windows: EventKit rejects predicates
-    // spanning more than four years and a single huge predicate is slow.
     var occurrences: [EventKitOccurrence] = []
     var seriesStarts: [String: EventKitFetchedEvent] = [:]
     var seriesLookedUp = Set<String>()
     let lorvexID = await loadCalendarID()
-    var windowStart = start
-    let chunk: TimeInterval = 4 * 365 * 24 * 3600
-    while windowStart < end {
-      let windowEnd = min(windowStart.addingTimeInterval(chunk), end)
-      let predicate = store.predicateForEvents(
-        withStart: windowStart, end: windowEnd, calendars: nil)
-      for ekEvent in store.events(matching: predicate) {
-        // Never re-ingest events Lorvex itself wrote. The calendar-id match is
-        // the fast path when the local Lorvex calendar id is known, but it's nil
-        // on a second Mac where the Lorvex calendar synced down via iCloud (or
-        // after lost defaults) — exactly when re-ingestion would mirror every
-        // Lorvex event as a duplicate. Fall back to the `lorvex-event-id:` notes
-        // marker every Lorvex-authored event carries.
-        if let lorvexID, ekEvent.calendar?.calendarIdentifier == lorvexID { continue }
-        if ekEvent.notes?.contains(lorvexCalendarEventPrefix) == true { continue }
-        guard calendarFilter.allows(calendarID: ekEvent.calendar?.calendarIdentifier) else {
-          continue
-        }
-        guard var fetched = Self.fetchedEvent(from: ekEvent) else { continue }
-        fetched.legacyKey = unambiguousLegacyKey(for: ekEvent)
-        // Where the series starts: EventKit resolves a repeating event's item
-        // identifier to its first occurrence. Looked up once per series; a
-        // first occurrence that was itself moved does not say where the rule
-        // starts.
-        if ekEvent.hasRecurrenceRules, seriesLookedUp.insert(fetched.key).inserted,
-          let first = store.calendarItem(withIdentifier: ekEvent.calendarItemIdentifier)
-            as? EKEvent,
-          !first.isDetached, let start = Self.fetchedEvent(from: first),
-          start.key == fetched.key
-        {
-          var start = start
-          start.legacyKey = fetched.legacyKey
-          seriesStarts[fetched.key] = start
-        }
-        occurrences.append(
-          EventKitOccurrence(
-            event: fetched,
-            isDetached: ekEvent.isDetached,
-            occurrenceYmd: ekEvent.occurrenceDate.map {
-              Self.ymdString(from: $0, timeZone: ekEvent.timeZone ?? .current)
-            }))
+    store.forEachImportCandidate(
+      from: start, to: end, lorvexCalendarID: lorvexID, filter: calendarFilter
+    ) { ekEvent, legacyBase in
+      guard var fetched = Self.fetchedEvent(from: ekEvent) else { return }
+      fetched.legacyKey = legacyBase
+      // Where the series starts: EventKit resolves a repeating event's item
+      // identifier to its first occurrence. Looked up once per series; a
+      // first occurrence that was itself moved does not say where the rule
+      // starts.
+      if ekEvent.hasRecurrenceRules, seriesLookedUp.insert(fetched.key).inserted,
+        let first = store.calendarItem(withIdentifier: ekEvent.calendarItemIdentifier)
+          as? EKEvent,
+        !first.isDetached, let start = Self.fetchedEvent(from: first),
+        start.key == fetched.key
+      {
+        var start = start
+        start.legacyKey = fetched.legacyKey
+        seriesStarts[fetched.key] = start
       }
-      windowStart = windowEnd
+      occurrences.append(
+        EventKitOccurrence(
+          event: fetched,
+          isDetached: ekEvent.isDetached,
+          occurrenceYmd: ekEvent.occurrenceDate.map {
+            Self.ymdString(from: $0, timeZone: ekEvent.timeZone ?? .current)
+          }))
     }
     // Collapse the one-EKEvent-per-occurrence enumeration into master rows with
     // recurrence exceptions plus standalone rows for moved occurrences, so
@@ -290,7 +245,7 @@ actor LiveEventKitAccess: EventKitAccessing {
     ekEvent.recurrenceRules = try EventKitRecurrenceBridge.rules(from: recurrence)
     ekEvent.calendar = calendar
     try store.save(ekEvent, span: editingSeries ? .futureEvents : .thisEvent, commit: true)
-    return EventKitWriteResult(providerEventKey: Self.stableKey(for: ekEvent))
+    return EventKitWriteResult(providerEventKey: EventKitImport.stableKey(for: ekEvent))
   }
 
   func replaceFutureLorvexEventSeries(
@@ -326,7 +281,7 @@ actor LiveEventKitAccess: EventKitAccessing {
     occurrence.recurrenceRules = recurrenceRules
     occurrence.calendar = calendar
     try store.save(occurrence, span: .futureEvents, commit: true)
-    return EventKitWriteResult(providerEventKey: Self.stableKey(for: occurrence))
+    return EventKitWriteResult(providerEventKey: EventKitImport.stableKey(for: occurrence))
   }
 
   /// Resolve the EKCalendar a write-back lands in for `target`. An explicit
@@ -545,10 +500,10 @@ actor LiveEventKitAccess: EventKitAccessing {
     let predicate = store.predicateForEvents(withStart: start, end: end, calendars: nil)
     return store.events(matching: predicate).first {
       if let qualified {
-        return Self.stableKey(for: $0) == qualified.base
+        return EventKitImport.stableKey(for: $0) == qualified.base
           && $0.calendar?.calendarIdentifier == qualified.calendarID
       }
-      return Self.stableKey(for: $0) == key
+      return EventKitImport.stableKey(for: $0) == key
     }
   }
 
@@ -575,15 +530,6 @@ actor LiveEventKitAccess: EventKitAccessing {
     return missing
   }
 
-  private func unambiguousLegacyKey(for event: EKEvent) -> String? {
-    let base = Self.stableKey(for: event)
-    guard let external = event.calendarItemExternalIdentifier, !external.isEmpty else { return base }
-    let calendars = Set(
-      store.calendarItems(withExternalIdentifier: external)
-        .compactMap { $0.calendar?.calendarIdentifier })
-    return calendars.count == 1 && calendars.first == event.calendar?.calendarIdentifier ? base : nil
-  }
-
   func eventSource(forEventKey key: String, dayHint: String?) async -> EventKitEventSource? {
     guard isReadAuthorized() else { return nil }
     guard let calendar = resolveEvent(key: key, dayHint: dayHint)?.calendar else { return nil }
@@ -597,18 +543,4 @@ actor LiveEventKitAccess: EventKitAccessing {
         : title,
       accountTitle: account?.isEmpty == false ? account : nil)
   }
-
-  /// `#RRGGBB` for an EventKit calendar's `cgColor`, resolved in sRGB; nil when
-  /// EventKit reports no color or it can't be resolved to RGB.
-  private static func hexString(from cgColor: CGColor?) -> String? {
-    guard let cgColor, let srgb = NSColor(cgColor: cgColor)?.usingColorSpace(.sRGB) else {
-      return nil
-    }
-    return String(
-      format: "#%02X%02X%02X",
-      Int((srgb.redComponent * 255).rounded()),
-      Int((srgb.greenComponent * 255).rounded()),
-      Int((srgb.blueComponent * 255).rounded()))
-  }
-
 }

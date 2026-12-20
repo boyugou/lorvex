@@ -12,6 +12,116 @@ import XCTest
 /// to EventKit; the complete import round trip uses an in-memory Lorvex store.
 @MainActor
 final class EventKitInstantBridgeTests: XCTestCase {
+  func testSeriesAndMobileOccurrencesKeepDistinctAddressesInTheSourceZone() throws {
+    let store = EKEventStore()
+    let event = EKEvent(eventStore: store)
+    let calendar = EKCalendar(for: .event, eventStore: store)
+    calendar.title = "Sample"
+    event.calendar = calendar
+    event.title = "Planning"
+    event.location = "Room A"
+    event.notes = "Bring notes"
+    event.url = URL(string: "https://example.org/plan")
+    event.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Tokyo"))
+    event.startDate = instant("2030-05-24T15:15:00Z")
+    event.endDate = instant("2030-05-24T16:00:00Z")
+
+    let oneOff = try XCTUnwrap(LiveEventKitAccess.fetchedEvent(from: event))
+    let phone = try XCTUnwrap(MobileLiveEventKitAccess.fetchedEvent(from: event))
+    XCTAssertEqual(oneOff.key, phone.key)
+    XCTAssertEqual(phone.title, "Planning")
+    XCTAssertEqual(phone.notes, "Bring notes")
+    XCTAssertEqual(phone.location, "Room A")
+    XCTAssertEqual(phone.url, "https://example.org/plan")
+    XCTAssertEqual(phone.origin, oneOff.origin)
+    XCTAssertEqual(try XCTUnwrap(phone.origin).calendarID, calendar.calendarIdentifier)
+
+    event.addRecurrenceRule(EKRecurrenceRule(recurrenceWith: .weekly, interval: 1, end: nil))
+    let series = try XCTUnwrap(LiveEventKitAccess.fetchedEvent(from: event))
+    let occurrence = try XCTUnwrap(MobileLiveEventKitAccess.fetchedEvent(from: event))
+    XCTAssertNotNil(series.recurrence)
+    XCTAssertNil(occurrence.recurrence)
+    XCTAssertEqual(occurrence.key, series.key + ":2030-05-25T00:15")
+    XCTAssertEqual(occurrence.occurrenceInstants, series.occurrenceInstants)
+    XCTAssertEqual(occurrence.origin, series.origin)
+    XCTAssertNotEqual(occurrence.origin, phone.origin)
+  }
+
+  func testAllDayOccurrenceKeyHasNoTimeSuffix() throws {
+    let store = EKEventStore()
+    let event = EKEvent(eventStore: store)
+    event.isAllDay = true
+    event.startDate = instant("2030-05-24T12:00:00Z")
+    event.endDate = instant("2030-05-25T12:00:00Z")
+    event.addRecurrenceRule(EKRecurrenceRule(recurrenceWith: .daily, interval: 1, end: nil))
+    let series = try XCTUnwrap(LiveEventKitAccess.fetchedEvent(from: event))
+    let occurrence = try XCTUnwrap(MobileLiveEventKitAccess.fetchedEvent(from: event))
+    XCTAssertEqual(occurrence.key, series.key + ":" + series.startDate)
+    XCTAssertNil(occurrence.startTime)
+    XCTAssertNil(occurrence.occurrenceInstants)
+  }
+
+  func testImportWindowsPreserveSelectionAndSkipWriteBackAcrossDevices() throws {
+    let store = FakeEKEventStore()
+    store.filterEventsToPredicateWindow = true
+    let selected = store.makeCalendar()
+    let other = store.makeCalendar()
+    let own = store.makeCalendar()
+    let start = instant("2026-01-01T00:00:00Z")
+    let boundary = start.addingTimeInterval(4 * 365 * 24 * 3600)
+    let end = boundary.addingTimeInterval(3600)
+    func add(_ title: String, at date: Date, to calendar: EKCalendar, notes: String? = nil) {
+      let event = store.makeEvent()
+      event.calendar = calendar
+      event.title = title
+      event.startDate = date
+      event.endDate = date.addingTimeInterval(60)
+      event.notes = notes
+      store.fakeEvents.append(event)
+    }
+    // Reverse the input order so a single unbounded query cannot pass.
+    add("Second", at: boundary, to: selected)
+    add("First", at: start, to: selected)
+    add("Filtered", at: start, to: other)
+    add("Dedicated", at: start, to: own)
+    add("Synced", at: start, to: selected, notes: "Plan\nlorvex-event-id:example")
+    add("Outside", at: end, to: selected)
+    let filter = EventKitCalendarFilter(
+      mode: .onlySelected, selectedCalendarIDs: [selected.calendarIdentifier, own.calendarIdentifier],
+      excludedCalendarIDs: [])
+    var titles: [String] = []
+    store.forEachImportCandidate(
+      from: start, to: end, lorvexCalendarID: own.calendarIdentifier, filter: filter
+    ) { event, _ in titles.append(event.title) }
+    XCTAssertEqual(titles, ["First", "Second"])
+  }
+
+  func testLegacyLookupChecksCalendarOwnershipForEachOccurrenceAndResetsBetweenQueries() {
+    let store = FakeEKEventStore()
+    let original = store.makeEvent()
+    original.calendar = store.makeCalendar()
+    let copy = store.makeEvent()
+    copy.calendar = store.makeCalendar()
+    var lookups = 0
+    var keys = EventKitLegacyKeys()
+    func resolve(_ event: EKEvent, matches: [EKEvent]) -> String? {
+      keys.resolve("series", calendarID: event.calendar.calendarIdentifier, recurring: true) {
+        lookups += 1
+        return matches
+      }
+    }
+    for _ in 0..<52 {
+      XCTAssertEqual(resolve(original, matches: [original]), "series")
+    }
+    XCTAssertNil(resolve(copy, matches: [original]))
+    XCTAssertEqual(lookups, 1)
+
+    keys = EventKitLegacyKeys()
+    XCTAssertNil(resolve(original, matches: [original, copy]))
+    XCTAssertNil(resolve(copy, matches: [original, copy]))
+    XCTAssertEqual(lookups, 2)
+  }
+
   func testBothPlatformMappersPreserveBothReadingsOfRepeatedClocks() async throws {
     let eventStore = EKEventStore()
     for (start, end, zone) in [

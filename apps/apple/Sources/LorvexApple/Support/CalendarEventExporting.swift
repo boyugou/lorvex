@@ -5,7 +5,7 @@ import LorvexCore
 /// dedicated Lorvex calendar. The Lorvex event ID follows the prefix on the
 /// same line. Used as a device-independent breadcrumb (and a resolution
 /// fallback) for write-back edit/delete.
-let lorvexCalendarEventPrefix = "lorvex-event-id:"
+let lorvexCalendarEventPrefix = EventKitImport.markerPrefix
 
 /// Status surface for the EventKit integration shown in Settings. `operation`
 /// names the most recent operation (`eventkit-import` / `eventkit-export` /

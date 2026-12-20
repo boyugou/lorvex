@@ -19,6 +19,7 @@ struct InspectorPropertyRow: Identifiable {
   /// the app's words: it is typeset by the rules of its own script and kept
   /// to two lines.
   var isUserContent = false
+  var isPlaceholder = false
 }
 
 /// Reuse the field's symbol when it moves between the available and set fields.
@@ -97,25 +98,26 @@ struct InspectorProperties<Editor: View, MenuItems: View>: View {
   }
 
   var body: some View {
-    InspectorPropertiesLayout(
-      sectionSpacing: LorvexDesign.Spacing.s,
-      additionSpacing: LorvexDesign.Spacing.xs,
-      additionInset: LorvexDesign.Spacing.xs
-    ) {
-      ForEach(fields) { field in
-        control(field.id) { isActive in
-          switch field {
-          case .row(let row): rowLabel(row, isActive: isActive)
-          case .addition(let addition): InspectorPropertyAdditionLabel(addition: addition, isActive: isActive)
+    InspectorPanel(accessibilityIdentifier: "\(idPrefix).properties", padding: LorvexDesign.Spacing.s) {
+      InspectorPropertiesLayout(
+        sectionSpacing: LorvexDesign.Spacing.s,
+        additionSpacing: LorvexDesign.Spacing.xs,
+        additionInset: LorvexDesign.Spacing.xs
+      ) {
+        ForEach(fields) { field in
+          control(field.id) { isActive in
+            switch field {
+            case .row(let row): rowLabel(row, isActive: isActive)
+            case .addition(let addition): InspectorPropertyAdditionLabel(addition: addition, isActive: isActive)
+            }
           }
+          .layoutValue(key: InspectorPropertyIsRow.self, value: field.isRow)
+          .accessibilityIdentifier(
+            field.isRow ? "\(idPrefix).row.\(field.id)" : "\(idPrefix).addField.\(field.id)")
         }
-        .layoutValue(key: InspectorPropertyIsRow.self, value: field.isRow)
-        .accessibilityIdentifier(
-          field.isRow ? "\(idPrefix).row.\(field.id)" : "\(idPrefix).addField.\(field.id)")
       }
+      .accessibilityElement(children: .contain)
     }
-    .accessibilityElement(children: .contain)
-    .accessibilityIdentifier("\(idPrefix).properties")
     .reduceMotionAnimation(LorvexDesign.Motion.standard, value: rows.map(\.id))
   }
 
@@ -156,7 +158,7 @@ struct InspectorProperties<Editor: View, MenuItems: View>: View {
     InspectorPropertyRowLabel(
       row: row,
       labelWidth: InspectorPropertyMetrics.labelWidth(fitting: rows.map(\.label)) * labelScale,
-      isActive: isActive)
+      isMenu: menuFieldIDs.contains(row.id), isActive: isActive)
   }
 
   private func presentation(for id: String) -> Binding<Bool> {
@@ -176,14 +178,15 @@ private struct InspectorPropertyAdditionLabel: View {
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.xs) {
-      Image(systemName: addition.systemImage).imageScale(.small)
+      Image(systemName: addition.systemImage)
         .accessibilityHidden(true)
       Text(addition.label).fixedSize(horizontal: false, vertical: true)
     }
     .font(LorvexDesign.Typography.secondaryText)
-    .foregroundStyle(isActive || hovering ? Color.primary : LorvexDesign.Palette.taskMetadata)
+    .foregroundStyle(isActive || hovering ? LorvexDesign.Palette.accent : LorvexDesign.Palette.taskMetadata)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .padding(.vertical, LorvexDesign.Spacing.xs)
+    .frame(minHeight: 26)
     .background(
       isActive
         ? LorvexDesign.Palette.selectionFill
@@ -300,6 +303,7 @@ extension InspectorProperties where MenuItems == EmptyView {
 private struct InspectorPropertyRowLabel: View {
   let row: InspectorPropertyRow
   let labelWidth: CGFloat
+  let isMenu: Bool
   let isActive: Bool
 
   @State private var isHovering = false
@@ -319,16 +323,24 @@ private struct InspectorPropertyRowLabel: View {
         .fixedSize(horizontal: false, vertical: true)
       (row.isUserContent ? Text(userContent: row.value) : Text(row.value))
         .font(LorvexDesign.Typography.primaryText)
-        .foregroundStyle(row.tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary))
+        .foregroundStyle(
+          row.isPlaceholder
+            ? AnyShapeStyle(LorvexDesign.Palette.accent) : row.tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary)
+        )
         .lineLimit(row.isUserContent ? 2 : nil)
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
+      Image(systemName: isMenu ? "chevron.down" : "pencil")
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+        .opacity(isHovering || isActive ? 1 : isMenu ? 0.65 : 0)
+        .accessibilityHidden(true)
     }
     .padding(.horizontal, LorvexDesign.Spacing.xs)
     .padding(.vertical, LorvexDesign.Spacing.sm)
     .background(
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
-        .fill(.quaternary.opacity(isActive ? 1 : isHovering ? 0.6 : 0))
+        .fill(isActive ? LorvexDesign.Palette.selectionFill : isHovering ? LorvexDesign.Palette.hoverFill : .clear)
     )
     .contentShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous))
     .onHover { isHovering = $0 }

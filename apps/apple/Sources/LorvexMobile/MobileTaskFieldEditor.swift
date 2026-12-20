@@ -28,13 +28,6 @@ struct MobileTaskFieldEditor: View {
   /// A tag typed into the tag field but not yet added with Return.
   @State private var pendingTag = ""
 
-  /// The widest a month grid is drawn, in points. The system's grid stops
-  /// growing at about 390 pt while its view keeps the full width of the row, so
-  /// in a wider row, such as a form sheet on iPad, the months before and after
-  /// the shown one appear in the margins on both sides. A grid held to this
-  /// width fills its view, and the row centers it.
-  private static let monthCalendarMaxWidth: CGFloat = 380
-
   var body: some View {
     NavigationStack {
       Form {
@@ -109,68 +102,9 @@ struct MobileTaskFieldEditor: View {
   }
 
   private func dayEditor(has: Binding<Bool>, date: Binding<Date>, hint: String) -> some View {
-    let calendar = Calendar.autoupdatingCurrent
-    let quick = LorvexTaskFieldChoices.quickDays(from: today, calendar: calendar)
-    return Section {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        ForEach(quick, id: \.offset) { offset, day in
-          let label =
-            offset == 0
-            ? MobileCaptureCopy.today
-            : offset == 1
-              ? MobileCaptureCopy.tomorrow
-              : day.formatted(Date.FormatStyle(capitalizationContext: .beginningOfSentence).weekday(.wide))
-          MobileFieldChip(
-            title: label,
-            isSelected: has.wrappedValue && calendar.isDate(date.wrappedValue, inSameDayAs: day)
-          ) {
-            has.wrappedValue = true
-            date.wrappedValue = day
-          }
-          .accessibilityIdentifier("task.field.day.\(offset)")
-        }
-      }
-      monthCalendar(has: has, date: date, calendar: calendar)
-        .frame(maxWidth: Self.monthCalendarMaxWidth)
-        .frame(maxWidth: .infinity)
-      if has.wrappedValue {
-        Button(MobileTaskFieldCopy.noDate, role: .destructive) { has.wrappedValue = false }
-          .mobileDestructiveRowStyle()
-      }
-    } footer: {
-      Text(hint)
-    }
-  }
-
-  /// The month grid for a field that may have no day. iPhone and iPad mark no
-  /// day while the field is empty and let a second tap on the marked day clear
-  /// it, because a single-date picker always shows a selection (today, for an
-  /// empty field) and tapping that selected day changes nothing.
-  @ViewBuilder
-  private func monthCalendar(has: Binding<Bool>, date: Binding<Date>, calendar: Calendar) -> some View {
-    #if os(iOS)
-      MobileOptionalDayGrid(
-        title: MobileTaskFieldCopy.title(field),
-        selection: has.wrappedValue ? date.wrappedValue : nil, calendar: calendar
-      ) { day in
-        has.wrappedValue = day != nil
-        if let day { date.wrappedValue = day }
-      }
-    #else
-      // native-picker-editor: Month grid in the desktop-hosted mobile field editor.
-      DatePicker(
-        MobileTaskFieldCopy.title(field),
-        selection: Binding(
-          get: { date.wrappedValue },
-          set: {
-            has.wrappedValue = true
-            date.wrappedValue = calendar.startOfDay(for: $0)
-          }),
-        displayedComponents: .date
-      )
-      .datePickerStyle(.graphical)
-      .labelsHidden()
-    #endif
+    MobileTaskDayPicker(
+      title: MobileTaskFieldCopy.title(field), hint: hint, today: today,
+      hasDay: has, date: date)
   }
 
   private var priorityEditor: some View {
@@ -426,5 +360,84 @@ enum MobileTaskFieldCopy {
   }
   static var done: String {
     String(localized: "today.calm.schedule.done", defaultValue: "Done", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+}
+
+/// The single-property sheet keeps its editor open while a date is
+/// adjusted. In Edit Task, choosing a day returns to the unsaved task.
+struct MobileTaskDayPicker: View {
+  let title: String
+  let hint: String
+  let today: Date
+  @Binding var hasDay: Bool
+  @Binding var date: Date
+  var didChoose: () -> Void = {}
+
+  /// The widest a month grid is drawn, in points. The system's grid stops
+  /// growing at about 390 pt while its view keeps the full width of the row, so
+  /// in a wider row, such as a form sheet on iPad, the months before and after
+  /// the shown one appear in the margins on both sides. A grid held to this
+  /// width fills its view, and the row centers it.
+  private static let monthCalendarMaxWidth: CGFloat = 380
+
+  var body: some View {
+    let calendar = Calendar.autoupdatingCurrent
+    let quick = LorvexTaskFieldChoices.quickDays(from: today, calendar: calendar)
+    return Section {
+      LorvexFlowLayout(spacing: LorvexDesign.Spacing.s, lineSpacing: LorvexDesign.Spacing.s, fillsWidth: true) {
+        ForEach(quick, id: \.offset) { offset, day in
+          let label =
+            offset == 0
+            ? MobileCaptureCopy.today
+            : offset == 1
+              ? MobileCaptureCopy.tomorrow
+              : day.formatted(Date.FormatStyle(capitalizationContext: .beginningOfSentence).weekday(.wide))
+          MobileFieldChip(
+            title: label,
+            isSelected: hasDay && calendar.isDate(date, inSameDayAs: day)
+          ) {
+            choose(day)
+          }
+          .accessibilityIdentifier("task.field.day.\(offset)")
+        }
+      }
+      monthCalendar(calendar: calendar)
+        .frame(maxWidth: Self.monthCalendarMaxWidth)
+        .frame(maxWidth: .infinity)
+      if hasDay {
+        Button(MobileTaskFieldCopy.noDate, role: .destructive) { choose(nil) }
+          .accessibilityIdentifier("task.field.day.clear")
+          .mobileDestructiveRowStyle()
+      }
+    } footer: {
+      Text(hint)
+    }
+  }
+
+  /// The month grid for a field that may have no day. iPhone and iPad mark no
+  /// day while the field is empty and let a second tap on the marked day clear
+  /// it, because a single-date picker always shows a selection (today, for an
+  /// empty field) and tapping that selected day changes nothing.
+  @ViewBuilder
+  private func monthCalendar(calendar: Calendar) -> some View {
+    #if os(iOS)
+      MobileOptionalDayGrid(
+        title: title, selection: hasDay ? date : nil, calendar: calendar, choose: choose)
+    #else
+      // native-picker-editor: Month grid in the desktop-hosted mobile field editor.
+      DatePicker(
+        title,
+        selection: Binding(get: { date }, set: { choose(calendar.startOfDay(for: $0)) }),
+        displayedComponents: .date
+      )
+      .datePickerStyle(.graphical)
+      .labelsHidden()
+    #endif
+  }
+
+  func choose(_ day: Date?) {
+    if let day { date = day }
+    hasDay = day != nil
+    didChoose()
   }
 }

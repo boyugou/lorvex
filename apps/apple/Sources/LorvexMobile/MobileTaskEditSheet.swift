@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MobileTaskEditSheet: View {
   @Binding var draft: MobileTaskEditDraft
+  let today: Date
   let isSaving: Bool
   let tagSuggestions: [String]
   let searchDependencyCandidates: (String, Set<LorvexTask.ID>) async -> [LorvexTask]
@@ -32,47 +33,31 @@ struct MobileTaskEditSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section(
-          String(
-            localized: "task_edit.section.task", defaultValue: "Task", table: "Localizable",
-            bundle: MobileL10n.bundle)
-        ) {
-          TextField(
-            titleLabel, text: $draft.title, axis: .vertical
-          )
-          .lineLimit(1...)
-          // A TextField that grows vertically exposes its placeholder as a
-          // value, not as the name VoiceOver reads before it.
-          .accessibilityLabel(titleLabel)
-          .focused($focusedField, equals: .title)
-          .submitLabel(.next)
-          .onSubmit { focusedField = .notes }
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-            Text(
-              String(
-                localized: "task_edit.priority", defaultValue: "Priority", table: "Localizable",
-                bundle: MobileL10n.bundle)
-            )
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            LorvexFlowLayout(spacing: LorvexDesign.Spacing.s, lineSpacing: LorvexDesign.Spacing.s) {
-              ForEach(LorvexTask.Priority.allCases, id: \.self) { priority in
-                MobileFieldChip(title: priority.localizedName, isSelected: draft.priority == priority) {
-                  draft.priority = priority
-                }
-                .accessibilityLabel(priority.localizedPhrase)
-                .accessibilityIdentifier("task.edit.priority.\(priority.rawValue)")
-              }
-            }
-          }
+        Section {
+          TextField(titleLabel, text: $draft.title, axis: .vertical)
+            .font(LorvexDesign.Typography.detailTitle)
+            .lineLimit(1...)
+            .accessibilityLabel(titleLabel)
+            .focused($focusedField, equals: .title)
+            .submitLabel(.next)
+            .onSubmit { focusedField = .notes }
           MobilePlainTextEditor(
             text: $draft.notes,
             placeholder: String(
               localized: "task_edit.notes_placeholder", defaultValue: "Notes", table: "Localizable",
               bundle: MobileL10n.bundle),
-            minHeight: 120
+            minHeight: draft.notes.isEmpty && focusedField != .notes ? 44 : 120
           )
           .focused($focusedField, equals: .notes)
+        }
+
+        Section {
+          MobileEditPriority(selection: $draft.priority)
+        } header: {
+          Text(
+            String(
+              localized: "task_edit.priority", defaultValue: "Priority", table: "Localizable",
+              bundle: MobileL10n.bundle))
         }
 
         Section(
@@ -80,61 +65,32 @@ struct MobileTaskEditSheet: View {
             localized: "task_edit.section.planning", defaultValue: "Planning", table: "Localizable",
             bundle: MobileL10n.bundle)
         ) {
-          estimateRow
-        }
-
-        Section {
-          dateField(
-            title: String(
-              localized: "task_edit.due_date", defaultValue: "Due Date", table: "Localizable",
-              bundle: MobileL10n.bundle),
-            systemImage: "flag",
-            isOn: $draft.hasDueDate,
-            date: $draft.dueDate,
-            idElement: "dueDate")
-        } footer: {
-          Text(
-            String(
-              localized: "task_edit.due_date.hint", defaultValue: "The deadline to finish by.",
-              table: "Localizable", bundle: MobileL10n.bundle))
-        }
-
-        Section {
-          dateField(
+          MobileEditDay(
             title: String(
               localized: "task_edit.planned_date", defaultValue: "Planned Date",
               table: "Localizable", bundle: MobileL10n.bundle),
-            systemImage: "calendar",
-            isOn: $draft.hasPlannedDate,
-            date: $draft.plannedDate,
+            systemImage: "calendar", hint: MobileTaskFieldCopy.doOnHint,
+            today: today, hasDay: $draft.hasPlannedDate, date: $draft.plannedDate,
             idElement: "plannedDate")
           if draft.hasPlannedDate {
             MobileTaskTimeRows(
               time: $draft.plannedTime, day: draft.plannedDate, length: draft.parsedEstimatedMinutes)
           }
-        } footer: {
-          Text(
-            String(
-              localized: "task_edit.planned_date.hint",
-              defaultValue: "The day you plan to work on it.", table: "Localizable",
-              bundle: MobileL10n.bundle))
-        }
-
-        Section {
-          dateField(
+          estimateRow
+          MobileEditDay(
+            title: String(
+              localized: "task_edit.due_date", defaultValue: "Due Date", table: "Localizable",
+              bundle: MobileL10n.bundle),
+            systemImage: "flag", hint: MobileTaskFieldCopy.dueHint,
+            today: today, hasDay: $draft.hasDueDate, date: $draft.dueDate,
+            idElement: "dueDate")
+          MobileEditDay(
             title: String(
               localized: "task_edit.available_from", defaultValue: "Available From",
               table: "Localizable", bundle: MobileL10n.bundle),
-            systemImage: "eye.slash",
-            isOn: $draft.hasAvailableFrom,
-            date: $draft.availableFrom,
+            systemImage: "eye.slash", hint: MobileTaskFieldCopy.hideHint,
+            today: today, hasDay: $draft.hasAvailableFrom, date: $draft.availableFrom,
             idElement: "availableFrom")
-        } footer: {
-          Text(
-            String(
-              localized: "task_edit.available_from.hint",
-              defaultValue: "Hidden from your lists until this day.", table: "Localizable",
-              bundle: MobileL10n.bundle))
         }
 
         Section(
@@ -213,7 +169,11 @@ struct MobileTaskEditSheet: View {
           Text(LorvexDurationFormat.minutes(minutes))
         }
       } label: {
-        Label(title, systemImage: "hourglass")
+        Label {
+          Text(title)
+        } icon: {
+          Image(systemName: "hourglass").foregroundStyle(.secondary)
+        }
       }
     }
     .accessibilityIdentifier("task.edit.estimate")
@@ -228,41 +188,113 @@ struct MobileTaskEditSheet: View {
     }
     saved = await save()
   }
+}
 
-  /// One schedulable-date row: a toggle that reveals a day `DatePicker` when on.
-  /// The three task dates (due / planned / available-from) share this so they
-  /// read and behave identically; each carries a distinct `surface.region.element`
-  /// accessibility identifier off `idElement`.
+/// The field always shows its value. Opening the editor does not insert
+/// today's date into the draft or clear a planned time.
+private struct MobileEditDay: View {
+  let title: String
+  let systemImage: String
+  let hint: String
+  let today: Date
+  @Binding var hasDay: Bool
+  @Binding var date: Date
+  let idElement: String
+  @State private var choosing = false
+
+  var body: some View {
+    let value =
+      hasDay
+      ? LorvexDateFormatters.string(date, dateStyle: .medium, timeZone: .autoupdatingCurrent)
+      : MobileTaskFieldCopy.noDate
+    Button {
+      choosing = true
+    } label: {
+      Label {
+        MobileDateTimeLabel(title: title, value: value)
+          .tint(hasDay ? LorvexDesign.Palette.accent : .secondary)
+      } icon: {
+        Image(systemName: systemImage).foregroundStyle(.secondary)
+      }
+    }
+    .buttonStyle(.borderless)
+    .foregroundStyle(.primary)
+    .accessibilityLabel(title)
+    .accessibilityValue(value)
+    .listRowInsets(EdgeInsets(top: 2, leading: 20, bottom: 2, trailing: 20))
+    .accessibilityHint(hint)
+    .accessibilityIdentifier("task.edit.\(idElement).picker")
+    .popover(isPresented: $choosing) {
+      NavigationStack {
+        Form {
+          MobileTaskDayPicker(title: title, hint: hint, today: today, hasDay: $hasDay, date: $date) {
+            choosing = false
+          }
+        }
+        .mobileSheetTitle(title)
+        .toolbar {
+          ToolbarItem(placement: .confirmationAction) {
+            Button(MobileTaskFieldCopy.done) { choosing = false }
+          }
+        }
+      }
+      .frame(idealWidth: 420, idealHeight: 580)
+      #if os(iOS)
+        .presentationCompactAdaptation(.sheet)
+        .mobileCompactEditorSheetPresentation(cardHeight: 580)
+      #endif
+    }
+  }
+}
+
+struct MobileEditPriority: View {
+  @Binding var selection: LorvexTask.Priority
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 0) { choices(stacked: false) }
+      VStack(spacing: 0) { choices(stacked: true) }
+    }
+    .listRowInsets(
+      EdgeInsets(
+        top: LorvexDesign.Spacing.xs, leading: LorvexDesign.Spacing.xs,
+        bottom: LorvexDesign.Spacing.xs, trailing: LorvexDesign.Spacing.xs))
+  }
+
   @ViewBuilder
-  private func dateField(
-    title: String,
-    systemImage: String,
-    isOn: Binding<Bool>,
-    date: Binding<Date>,
-    idElement: String
-  ) -> some View {
-    let enabled = isOn.reduceMotionAnimation(LorvexDesign.Motion.standard)
-    Toggle(isOn: enabled) {
-      Label(title, systemImage: systemImage)
-        #if os(iOS)
-          // The native switch handles its own taps and drags. Give the
-          // label the rest of the row, as in the capture title toggle.
-          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-          .contentShape(Rectangle())
-          .onTapGesture { enabled.wrappedValue.toggle() }
-        #endif
-    }
-    .accessibilityIdentifier("task.edit.\(idElement).toggle")
-    if isOn.wrappedValue {
-      MobileDateTimeField(
-        String(
-          localized: "task_edit.date", defaultValue: "Date", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        selection: date,
-        displayedComponents: .date
+  private func choices(stacked: Bool) -> some View {
+    choice(.p1, stacked: stacked)
+    choice(.p2, stacked: stacked)
+    choice(.p3, stacked: stacked)
+  }
+
+  private func choice(_ priority: LorvexTask.Priority, stacked: Bool) -> some View {
+    let selected = selection == priority
+    return Button {
+      selection = priority
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        let mark = Image(systemName: "checkmark").font(.footnote.weight(.bold))
+        mark.opacity(selected ? 1 : 0)
+        Text(priority.localizedName)
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          .fixedSize(horizontal: !stacked, vertical: true)
+        if !stacked { mark.hidden() }
+      }
+      .padding(.horizontal, stacked ? LorvexDesign.Spacing.m : LorvexDesign.Spacing.xs)
+      .padding(.vertical, stacked ? LorvexDesign.Spacing.s : 0)
+      .frame(maxWidth: .infinity, minHeight: 44, alignment: stacked ? .leading : .center)
+      .multilineTextAlignment(.leading)
+      .foregroundStyle(selected ? LorvexDesign.Palette.accent : .primary)
+      .background(
+        selected ? LorvexDesign.Palette.selectionFill : .clear,
+        in: RoundedRectangle(cornerRadius: stacked ? LorvexDesign.Radius.card : 22, style: .continuous)
       )
-      .accessibilityIdentifier("task.edit.\(idElement).picker")
-      .transition(.opacity.combined(with: .move(edge: .top)))
+      .contentShape(Rectangle())
     }
+    .buttonStyle(.plain)
+    .accessibilityLabel(priority.localizedPhrase)
+    .accessibilityAddTraits(selected ? .isSelected : [])
+    .accessibilityIdentifier("task.edit.priority.\(priority.rawValue)")
   }
 }

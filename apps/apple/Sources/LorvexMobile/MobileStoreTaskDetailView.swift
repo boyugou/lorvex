@@ -117,7 +117,7 @@ struct MobileStoreTaskDetailView: View {
     .sheet(isPresented: editSheetIsPresented) {
       if let draft = Binding(unwrapping: $editDraft) {
         MobileTaskEditSheet(
-          draft: draft,
+          draft: draft, today: store.logicalTodayPickerDate,
           isSaving: isMutating,
           tagSuggestions: tagSuggestions,
           searchDependencyCandidates: searchDependencyCandidates,

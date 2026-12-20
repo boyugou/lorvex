@@ -32,6 +32,7 @@ struct TaskDetailPropertiesTests {
     let rowIDs = content.rows.map(\.id)
 
     #expect(Array(rowIDs.prefix(3)) == ["doOn", "estimate", "due"])
+    #expect(!content.rows.contains { $0.isPlaceholder })
     #expect(Set(rowIDs).isDisjoint(with: content.additions.map(\.id)))
     // A deadline on the planned day names its own day: the row stands alone.
     #expect(content.rows.first { $0.id == "due" }?.value != "The same day")
@@ -92,6 +93,7 @@ struct TaskDetailPropertiesTests {
     #expect(before.dueDate != nil)
     let content = TaskDetailView(store: store).propertyContent(task: before)
     #expect(content.rows.first?.id == "doOn")
+    #expect(content.rows.first?.isPlaceholder == true)
     #expect(!content.additions.contains { $0.id == "doOn" })
     store.setTaskDetailHasPlannedDate(true)
     store.taskDetailPlannedDatePickerDate = try #require(

@@ -175,6 +175,7 @@
         }
         if CommandLine.arguments.contains("-uiPreviewCalendarOnly")
           || CommandLine.arguments.contains("-uiPreviewReviewsOnly")
+          || CommandLine.arguments.contains("-uiPreviewTasksOnly")
           || CommandLine.arguments.contains("-uiPreviewHabitsOnly")
           || CommandLine.arguments.contains("-uiPreviewMemoryOnly")
         {

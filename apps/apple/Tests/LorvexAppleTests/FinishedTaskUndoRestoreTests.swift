@@ -163,3 +163,20 @@ func restoreDoesNotStartABlockedTask() async throws {
   #expect(restored.dependsOn == [fixture.blocker.id])
   #expect(restored.reminders.count == 1)
 }
+
+@Test("An archived prerequisite does not cost the restored task its others")
+func restoreSkipsAnArchivedPrerequisite() async throws {
+  let core = try makeInMemoryCore()
+  let archived = try await core.createTask(title: "Book the room", notes: "")
+  let open = try await core.createTask(title: "Agree on a date", notes: "")
+  let task = try await core.createTask(title: "Send the invitations", notes: "")
+  _ = try await core.updateTask(TaskUpdateDraft(id: task.id, dependsOn: [archived.id, open.id]))
+  _ = try await core.archiveTask(id: archived.id)
+  let before = await core.tasksBeforeFinishing([task.id])
+  _ = try await core.cancelTask(id: task.id)
+  _ = try await core.reopenTask(id: task.id)
+
+  try await core.restoreReopenedTasks(before)
+
+  #expect(try await core.loadTask(id: task.id).dependsOn == [open.id])
+}

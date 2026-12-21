@@ -127,7 +127,8 @@ public struct MobileStoreTasksHomeView: View {
       if request.offset == 0 {
         guard await LorvexSearchDebounce.shouldSearch(request.key.query) else { return }
       }
-      let result = await store.homeTaskSearchPage(query: request.key.query, offset: request.offset)
+      let result = await store.homeTaskSearchPage(
+        query: request.key.query, offset: request.offset, covering: request.covering)
       guard !Task.isCancelled else { return }
       search.receive(result, for: request, current: searchKey)
     }

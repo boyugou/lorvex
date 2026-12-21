@@ -623,7 +623,10 @@ enum SpawnSuccessor {
   /// dates. A raw `days * 86400` UTC shift would drift the reminder ±1h when a
   /// DST boundary falls between the dates; a calendar-day add preserves both the
   /// wall clock and the day offset, and reduces to `days * 86400` whenever no
-  /// boundary is crossed. Only reminders whose recomputed time is strictly in
+  /// boundary is crossed. A deferral past the occurrence moved the reminders
+  /// with the planned day, and that postponement belongs to this occurrence
+  /// alone (see ``carryLead(of:from:to:)``), so it is taken back out of them.
+  /// Only reminders whose recomputed time is strictly in
   /// the future (`> now`) are copied. A malformed stored or computed timestamp
   /// surfaces as ``StoreError/validation`` rather than silently dropping the
   /// reminder.
@@ -659,10 +662,30 @@ enum SpawnSuccessor {
     cal.locale = Locale(identifier: "en_US_POSIX")
     cal.timeZone = anchoredZone
 
+    var postponedDay: Int?
+    if let planned = snapshot.plannedDate.flatMap(IsoDate.parse),
+      IsoDate.dayNumber(planned) > IsoDate.dayNumber(parentDueYmd)
+    {
+      postponedDay = IsoDate.dayNumber(planned)
+    }
+    let lastDeferral = snapshot.lastDeferredAt.flatMap(ReminderAnchor.parseRfc3339ToDate)
+
     for reminderAtStr in parentActiveReminderTimes {
       guard let reminderDt = ReminderAnchor.parseRfc3339ToDate(reminderAtStr) else {
         throw StoreError.validation(
           "spawn_successor: corrupt parent reminder_at \"\(reminderAtStr)\"")
+      }
+      var deltaDays = deltaDays
+      if let postponedDay, let lastDeferral {
+        let on = cal.dateComponents([.year, .month, .day], from: reminderDt)
+        let reminderDay = IsoDate.dayNumber(
+          IsoDate.YMD(year: on.year ?? 0, month: on.month ?? 0, day: on.day ?? 0))
+        if reminderDt > lastDeferral {
+          deltaDays = IsoDate.dayNumber(successorDueYmd) - postponedDay
+        } else if reminderDay > IsoDate.dayNumber(parentDueYmd) {
+          // It rang on a day an earlier deferral had moved the task to.
+          deltaDays = IsoDate.dayNumber(successorDueYmd) - reminderDay
+        }
       }
       guard
         let successorReminderDt = cal.date(

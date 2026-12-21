@@ -77,6 +77,24 @@ func relatedTaskSurvivesARefresh() async throws {
 }
 
 @MainActor
+@Test("A task deleted elsewhere closes its inspector, unless it holds unsaved edits", arguments: [false, true])
+func aDeletedTaskClosesTheInspector(edited: Bool) async throws {
+  let (store, core) = try await makeStore()
+  let later = try await core.createTask(
+    TaskCreateDraft(title: "Later", plannedDate: try await storageDay(core, adding: 5)))
+  store.selection = .today
+  store.inspectRelatedTask(later)
+  await store.loadSelectedTaskDetail()
+  if edited { store.taskDetailTitle = "Later, but typed over" }
+
+  try await core.permanentlyDeleteTask(id: later.id)
+  await store.refresh()
+
+  #expect(store.selectedTaskID == (edited ? later.id : nil))
+  if edited { #expect(store.taskDetailTitle == "Later, but typed over") }
+}
+
+@MainActor
 @Test("Starting a task leaves a selection made meanwhile where it is")
 func startingDoesNotPullTheSelectionBack() async throws {
   let (store, core) = try await makeStore()

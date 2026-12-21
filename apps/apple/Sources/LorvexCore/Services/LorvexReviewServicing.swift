@@ -64,7 +64,7 @@ public protocol LorvexReviewServicing: Sendable {
   func loadJournalFollowUpTasks(days: [String]) async throws -> [JournalFollowUpTask]
   func loadCompletedReviewTasks(in period: ReviewCompletedPeriod) async throws -> [ReviewTaskSummary]
 
-  func parkReviewTaskInSomeday(id: LorvexTask.ID) async throws -> LorvexTask?
+  func parkReviewTaskInSomeday(id: LorvexTask.ID) async throws -> TaskBatchLifecycleResult?
   func loadWeeklyReview() async throws -> WeeklyReviewSnapshot
 
   /// Applies only the provided fields from `patch` to the existing review for `date`.

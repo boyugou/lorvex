@@ -16,6 +16,7 @@ public struct LifecycleTaskSnapshot: Sendable, Equatable {
   public let plannedDate: String?
   public let availableFrom: String?
   public let canonicalOccurrenceDate: String?
+  public let lastDeferredAt: String?
   public let lifecycleVersion: String
   public let recurrenceRolloverState: TaskRecurrenceRolloverState
   public let recurrenceSuccessorId: String?
@@ -28,6 +29,7 @@ public struct LifecycleTaskSnapshot: Sendable, Equatable {
     plannedDate: String?,
     availableFrom: String?,
     canonicalOccurrenceDate: String?,
+    lastDeferredAt: String?,
     lifecycleVersion: String,
     recurrenceRolloverState: TaskRecurrenceRolloverState,
     recurrenceSuccessorId: String?
@@ -39,6 +41,7 @@ public struct LifecycleTaskSnapshot: Sendable, Equatable {
     self.plannedDate = plannedDate
     self.availableFrom = availableFrom
     self.canonicalOccurrenceDate = canonicalOccurrenceDate
+    self.lastDeferredAt = lastDeferredAt
     self.lifecycleVersion = lifecycleVersion
     self.recurrenceRolloverState = recurrenceRolloverState
     self.recurrenceSuccessorId = recurrenceSuccessorId
@@ -75,7 +78,7 @@ public enum LifecycleSnapshot {
         + "(SELECT NULLIF(json_group_array(exception_date), '[]') "
         + " FROM (SELECT exception_date FROM task_recurrence_exceptions WHERE task_id = tasks.id ORDER BY exception_date)), "
         + "recurrence_group_id, due_date, planned_date, available_from, canonical_occurrence_date "
-        + ", lifecycle_version, recurrence_rollover_state, recurrence_successor_id "
+        + ", lifecycle_version, recurrence_rollover_state, recurrence_successor_id, last_deferred_at "
         + "FROM tasks WHERE id = ?1",
       arguments: [taskId.asString])
     guard let row = row else { return nil }
@@ -92,6 +95,7 @@ public enum LifecycleSnapshot {
       plannedDate: row[4],
       availableFrom: row[5],
       canonicalOccurrenceDate: row[6],
+      lastDeferredAt: row[10],
       lifecycleVersion: row[7],
       recurrenceRolloverState: rolloverState,
       recurrenceSuccessorId: row[9])

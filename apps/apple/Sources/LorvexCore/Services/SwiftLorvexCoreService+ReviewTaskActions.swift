@@ -119,11 +119,12 @@ extension SwiftLorvexCoreService {
   }
 
   /// A handoff or a reply may have arrived since the weekly prompt appeared.
-  public func parkReviewTaskInSomeday(id: LorvexTask.ID) async throws -> LorvexTask? {
+  public func parkReviewTaskInSomeday(id: LorvexTask.ID) async throws -> TaskBatchLifecycleResult? {
     try withWrite { db, hlc, deviceId in
       guard try TaskDelegationRepo.delegation(db, taskId: id, assignee: TaskDelegationAssignee.assistant) == nil
       else { return nil }
-      return try self.markTaskSomedayInTx(db, hlc: hlc, deviceId: deviceId, id: id)
+      let parked = try self.rescheduleTasksInTx(db, hlc: hlc, deviceId: deviceId, ids: [id], to: .someday)
+      return parked.changedIDs.isEmpty ? nil : parked
     }
   }
 
@@ -193,56 +194,63 @@ extension SwiftLorvexCoreService {
   ) async throws -> TaskBatchLifecycleResult {
     if case .day(let key) = destination { _ = try LorvexDate.parse(key).get() }
     return try withWrite { db, hlc, deviceId in
-      var changes: [ReviewTaskChange] = []
-      var changedIDs: [LorvexTask.ID] = []
-      var changedTasks: [LorvexTask] = []
-      var skipped: [LorvexTask.ID] = []
-      var seen = Set<LorvexTask.ID>()
-      for id in ids where seen.insert(id).inserted {
-        guard let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) else {
-          if ids.count == 1 { throw LorvexCoreError.taskNotFound }
-          skipped.append(id)
-          continue
-        }
-        let before = try ReviewTaskChange.State(row)
-        var change: ReviewTaskChange?
-        if !before.status.isTerminal {
-          switch destination {
-          case .day(let key):
-            _ = try self.applyLifecycleTransition(
-              db, hlc: hlc, deviceId: deviceId, id: id, operation: "defer"
-            ) { db, hlc, deviceId in
-              change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: key)
-              return change != nil
-            }
-          case .someday:
-            _ = try self.markTaskSomedayInTx(db, hlc: hlc, deviceId: deviceId, id: id)
-            if let updated = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) {
-              let after = try ReviewTaskChange.State(updated)
-              if before != after { change = .init(id: id, before: before, after: after, reminders: []) }
-            }
+      try self.rescheduleTasksInTx(db, hlc: hlc, deviceId: deviceId, ids: ids, to: destination)
+    }
+  }
+
+  private func rescheduleTasksInTx(
+    _ db: Database, hlc: HlcSession, deviceId: String, ids: [LorvexTask.ID],
+    to destination: ReviewTaskDestination
+  ) throws -> TaskBatchLifecycleResult {
+    var changes: [ReviewTaskChange] = []
+    var changedIDs: [LorvexTask.ID] = []
+    var changedTasks: [LorvexTask] = []
+    var skipped: [LorvexTask.ID] = []
+    var seen = Set<LorvexTask.ID>()
+    for id in ids where seen.insert(id).inserted {
+      guard let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) else {
+        if ids.count == 1 { throw LorvexCoreError.taskNotFound }
+        skipped.append(id)
+        continue
+      }
+      let before = try ReviewTaskChange.State(row)
+      var change: ReviewTaskChange?
+      if !before.status.isTerminal {
+        switch destination {
+        case .day(let key):
+          _ = try self.applyLifecycleTransition(
+            db, hlc: hlc, deviceId: deviceId, id: id, operation: "defer"
+          ) { db, hlc, deviceId in
+            change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: key)
+            return change != nil
+          }
+        case .someday:
+          _ = try self.markTaskSomedayInTx(db, hlc: hlc, deviceId: deviceId, id: id)
+          if let updated = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) {
+            let after = try ReviewTaskChange.State(updated)
+            if before != after { change = .init(id: id, before: before, after: after, reminders: []) }
           }
         }
-        guard let change else {
-          skipped.append(id)
-          continue
-        }
-        changedIDs.append(id)
-        changedTasks.append(try Self.loadTaskMapped(db, id: id))
-        // The restore leaves a task alone while the assistant holds it, so
-        // the move of such a task is not offered for undo.
-        if try TaskDelegationRepo.delegation(db, taskId: id, assignee: TaskDelegationAssignee.assistant)?.state
-          != .assistant
-        {
-          changes.append(change)
-        }
       }
-      var result = TaskBatchLifecycleResult(
-        snapshot: try Self.loadTodaySnapshot(db), changedIDs: changedIDs, changedTasks: changedTasks,
-        skipped: skipped)
-      result.planChanges = changes
-      return result
+      guard let change else {
+        skipped.append(id)
+        continue
+      }
+      changedIDs.append(id)
+      changedTasks.append(try Self.loadTaskMapped(db, id: id))
+      // The restore leaves a task alone while the assistant holds it, so
+      // the move of such a task is not offered for undo.
+      if try TaskDelegationRepo.delegation(db, taskId: id, assignee: TaskDelegationAssignee.assistant)?.state
+        != .assistant
+      {
+        changes.append(change)
+      }
     }
+    var result = TaskBatchLifecycleResult(
+      snapshot: try Self.loadTodaySnapshot(db), changedIDs: changedIDs, changedTasks: changedTasks,
+      skipped: skipped)
+    result.planChanges = changes
+    return result
   }
 
   /// Both Review and Suggested Times capture the inverse under the same

@@ -35,17 +35,17 @@ extension AppStore {
 
   /// The week review's decision: park a task that keeps getting pushed in
   /// Someday, then reload the viewed week so it leaves the pushed list.
-  func parkReviewTaskInSomeday(_ id: LorvexTask.ID) async {
+  func parkReviewTaskInSomeday(_ id: LorvexTask.ID, undoManager: UndoManager? = nil) async {
     await perform {
-      guard let updated = try await core.parkReviewTaskInSomeday(id: id) else {
+      guard let parked = try await core.parkReviewTaskInSomeday(id: id) else {
         await reloadViewedWeekActivity()
         return
       }
-      replaceTask(updated)
-      await reconcileAfterCommittedMutation(source: "macos.review.parkSomeday.reconcile") {
-        today = try await core.loadToday()
-      }
-      await reloadViewedWeekActivity()
+      registerReviewUndo(parked.planChanges, undo: true, manager: undoManager)
+      parked.changedTasks.forEach(replaceTask)
+      today = parked.snapshot
+      await afterSelectedTaskMutation()
+      if selection != .reviews { await reloadViewedWeekActivity() }
     }
   }
 

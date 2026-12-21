@@ -98,25 +98,22 @@ struct CalendarMonthGridView: View {
   }
 
   private func weekRow(_ week: [CalendarMonthGridDay], maxVisibleChips: Int) -> some View {
-    HStack(spacing: 0) {
+    let plan = CalendarMonthWeekPlan(week: week, cap: maxVisibleChips)
+    let metrics = CalendarMonthGridDayCellMetrics.self
+    return HStack(spacing: 0) {
       ForEach(Array(week.enumerated()), id: \.element.id) { index, day in
         CalendarMonthGridDayCell(
           store: store,
           day: day,
           isToday: day.dayKey == store.logicalTodayDateString,
-          maxVisibleChips: maxVisibleChips,
+          chips: plan.cells[index],
           eventColor: eventColor,
           onSelectEvent: selectEvent,
           onEditEvent: editEvent,
           onDeleteEvent: requestDeleteEvent,
           onCreateEvent: { createEvent(day.date) },
           onOpenTask: openTask,
-          onDropTasks: { ids in
-            Task {
-              await store.planTasks(
-                ids: ids, on: day.date, time: .unchanged, undoManager: undoManager)
-            }
-          },
+          onDropTasks: { planTasks($0, on: day) },
           onOpenDay: { openDay(day.date) },
           isOverflowPresented: Binding(
             get: { overflowDayID == day.id },
@@ -132,12 +129,46 @@ struct CalendarMonthGridView: View {
         }
       }
     }
+    .overlay {
+      CalendarBandOverlay(
+        layout: plan.layout, dayKeys: week.map(\.dayKey), rowHeight: metrics.chipHeight,
+        inset: metrics.cellPadding, select: selectEvent, edit: editEvent, delete: requestDeleteEvent
+      ) { index in
+        CalendarMonthBandDrop { planTasks($0, on: week[index]) }
+      }
+      .padding(.top, metrics.cellPadding + metrics.dayNumberSize + metrics.chipSpacing)
+    }
     .overlay(alignment: .bottom) {
       Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
     }
   }
 
+  private func planTasks(_ ids: [LorvexTask.ID], on day: CalendarMonthGridDay) {
+    Task {
+      await store.planTasks(ids: ids, on: day.date, time: .unchanged, undoManager: undoManager)
+    }
+  }
+
   private func eventColor(_ event: CalendarTimelineEvent) -> Color {
     LorvexDesign.Palette.eventTint(event.color)
+  }
+}
+
+private struct CalendarMonthBandDrop: View {
+  let drop: ([LorvexTask.ID]) -> Void
+  @State private var targeted = false
+
+  var body: some View {
+    Color.clear
+      .background { if targeted { Rectangle().fill(.tint.opacity(0.14)) } }
+      .contentShape(Rectangle())
+      .dropDestination(for: LorvexTaskRef.self) { refs, _ in
+        let ids = refs.droppedTaskIDs
+        guard !ids.isEmpty else { return false }
+        drop(ids)
+        return true
+      } isTargeted: {
+        targeted = $0
+      }
   }
 }

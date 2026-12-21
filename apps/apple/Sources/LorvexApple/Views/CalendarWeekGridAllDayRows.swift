@@ -17,6 +17,9 @@ enum CalendarAllDayRows {
   static let minimumVisibleHours: CGFloat = 3
   /// The height of the strip's draggable bottom edge, centered on its rule.
   static let handleHeight: CGFloat = 8
+  /// A single line plus its vertical insets. Adjacent columns and the
+  /// overlaid event share a 20 pt pitch, including the inter-row gap.
+  static let rowHeight: CGFloat = 18
   /// The space between two pills in a day's column.
   static let spacing = LorvexDesign.Spacing.xxs
 

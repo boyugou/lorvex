@@ -236,7 +236,12 @@ public enum CalendarMonthGridModel {
   public static func chips(
     for day: CalendarMonthGridDay, maxVisible: Int
   ) -> (visible: [CalendarMonthGridEntry], overflowCount: Int) {
-    let all = day.entries
+    chips(for: day.entries, maxVisible: maxVisible)
+  }
+
+  public static func chips(
+    for all: [CalendarMonthGridEntry], maxVisible: Int
+  ) -> (visible: [CalendarMonthGridEntry], overflowCount: Int) {
     guard all.count > maxVisible else { return (all, 0) }
     let cap = max(maxVisible - 1, 0)
     return (Array(all.prefix(cap)), all.count - cap)

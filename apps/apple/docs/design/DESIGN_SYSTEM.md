@@ -718,6 +718,18 @@ that hides two items behind an extra hover.
   bare `ScrollView` in `Sources/LorvexApple` and `Sources/LorvexCore`.
   Settings' grouped forms, the Tasks table and the plain-text editors keep
   AppKit's scroll bar.
+- **Mac Calendar, Week and Month (2026-12-20).** Read a multi-day all-day
+  event once per visible week. A title repeated in seven columns was hard to
+  scan and could disappear into a busy day's overflow. Use occurrence IDs
+  across devices. Keep recurring instances and timed events separate.
+  Reserve a continuous lane where it fits, leaving the last row for +N on
+  busy dates. If a lane cannot fit, keep the individual entries available.
+  The whole strip opens one event with its full date range in the tooltip
+  and accessibility label. Each date remains a separate task drop target.
+  Check the stress calendar with the task rail open and closed. Exercise
+  overlap and row limits in `CalendarAllDaySpansTests`, clicks and resizing
+  in `CalendarAllDayInteractionTests`, and both drop policies in
+  `ZZWeekGridDropProbeTests`.
 - **iPhone and iPad.** Tab bar: Today, Calendar, Tasks, Review, and a round +
   that opens capture from every tab (iPadOS draws the bar floating at the top
   of the window). Settings is a toolbar gear on Today; Memory and Habits live

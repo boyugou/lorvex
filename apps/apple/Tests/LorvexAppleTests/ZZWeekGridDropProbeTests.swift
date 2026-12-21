@@ -42,10 +42,14 @@
       _ = try await core.createCalendarEvent(
         title: "Standup", startDate: key(2), endDate: nil, startTime: "09:00", endTime: "09:30",
         allDay: false, location: nil, notes: nil)
+      _ = try await core.createCalendarEvent(
+        title: "Field research", startDate: key(0), endDate: key(4), startTime: nil, endTime: nil,
+        allDay: true, location: nil, notes: nil)
       let store = AppStore(
         core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
         widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
       await store.refresh()
+      store.calendarTimeline = try await core.loadCalendarTimeline(from: key(-1), to: key(5))
 
       let weekStart = calendar.date(byAdding: .day, value: -1, to: today) ?? today
       let grid = CalendarWeekGridView(
@@ -112,7 +116,7 @@
         let day = loaded.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "none"
         return "day=\(day) time=\(loaded.plannedTime.map { "\($0.lowerBound)..<\($0.upperBound)" } ?? "none")"
       }
-      report.append("before: \(try await plan())  (tomorrow=\(key(2)))")
+      report.append("before: \(try await plan())  (tomorrow=\(key(1)))")
 
       // Time-axis destinations are the full-day-tall ones; the all-day strips
       // are the short ones.
@@ -124,7 +128,8 @@
       }.sorted { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX }
       report.append("time axes=\(tall.count) all-day strips=\(short.count)")
 
-      if tall.count > 2 {
+      try #require(tall.count == 7)
+      do {
         let target = tall[2]
         let minute = 10 * 60 + 7
         let y = CGFloat(minute) / 60 * hourHeight
@@ -156,13 +161,18 @@
         try snapshot(hosting, to: directory.appendingPathComponent("weekgrid-drop-after.png"))
       }
 
-      if short.count > 3 {
-        let target = short[3]
+      do {
+        let centerX = tall[4].convert(tall[4].bounds, to: nil).midX
+        let target = try #require(
+          short.first {
+            let frame = $0.convert($0.bounds, to: nil)
+            return abs(frame.midX - centerX) < 1 && abs(frame.height - CalendarAllDayRows.rowHeight) < 0.5
+          })
         let center = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
         let info = ZZDropProbeTests.FakeDraggingInfo(
           window: window, pasteboard: board, location: center)
         let entered = target.draggingEntered(info)
-        report.append("all-day strip (day index 3): entered=\(entered.rawValue)")
+        report.append("all-day strip (day index 4): entered=\(entered.rawValue)")
         _ = target.prepareForDragOperation(info)
         let performed = target.performDragOperation(info)
         target.concludeDragOperation(info)
@@ -171,8 +181,10 @@
           try await Task.sleep(for: .milliseconds(100))
           if try await plan().contains("day=\(key(3))") { break }
         }
+        let saved = try await plan()
+        #expect(saved == "day=\(key(3)) time=none")
         report.append(
-          "after all-day drop: \(try await plan()) (day index 3=\(key(3))) error=\(store.errorMessage ?? "nil")"
+          "after all-day drop: \(try await plan()) (day index 4=\(key(3))) error=\(store.errorMessage ?? "nil")"
         )
       }
 
@@ -202,6 +214,10 @@
       let days = CalendarMonthGridModel.buildDays(
         monthAnchor: monthAnchor, calendar: calendar, events: [], tasks: [],
         dayKeyFor: { AppStore.ymdFormatter.string(from: $0) })
+      _ = try await core.createCalendarEvent(
+        title: "Offsite", startDate: days[14].dayKey, endDate: days[20].dayKey,
+        startTime: nil, endTime: nil, allDay: true, location: nil, notes: nil)
+      store.calendarTimeline = try await core.loadCalendarTimeline(from: days[14].dayKey, to: days[20].dayKey)
       let grid = CalendarMonthGridView(
         store: store, monthAnchor: monthAnchor, selectEvent: { _ in }, editEvent: { _ in },
         requestDeleteEvent: { _ in }, openTask: { _ in }, openDay: { _ in },
@@ -244,8 +260,12 @@
         try JSONEncoder().encode(LorvexTaskRef(id: task.id, title: task.title)),
         forType: NSPasteboard.PasteboardType(UTType.lorvexTask.identifier))
 
-      let index = min(20, destinations.count - 1)
-      let target = destinations[index]
+      let segments = destinations.filter {
+        abs($0.bounds.height - CalendarMonthGridDayCellMetrics.chipHeight) < 0.5
+      }
+      try #require(segments.count == 7)
+      let index = 18
+      let target = segments[index - 14]
       let center = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
       let info = ZZDropProbeTests.FakeDraggingInfo(window: window, pasteboard: board, location: center)
       let entered = target.draggingEntered(info)
@@ -264,6 +284,8 @@
         loaded = try await core.loadTask(id: task.id)
         if loaded.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) == days[index].dayKey { break }
       }
+      #expect(loaded.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) == days[index].dayKey)
+      #expect(loaded.plannedTime == 540..<585)
       report.append(
         "after: day=\(loaded.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? "none") time=\(loaded.plannedTime.map { "\($0.lowerBound)..<\($0.upperBound)" } ?? "none") error=\(store.errorMessage ?? "nil")"
       )

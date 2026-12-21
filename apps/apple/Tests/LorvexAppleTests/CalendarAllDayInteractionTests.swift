@@ -16,6 +16,7 @@
 
     private final class Fixture {
       var opened = false
+      var selectedEvents: [String] = []
     }
 
     // Mirror the workspace's persisted setting, including the projected binding.
@@ -27,7 +28,7 @@
       let fixture: Fixture
       var body: some View {
         CalendarWeekGridView(
-          store: store, weekStart: day, selectEvent: { _ in fixture.opened = true },
+          store: store, weekStart: day, selectEvent: { fixture.selectedEvents.append($0.id) },
           openTask: { _ in fixture.opened = true }, createAt: { _, _, _ in fixture.opened = true },
           tasks: tasks, allDayRows: $rows)
       }
@@ -230,6 +231,14 @@
           id: "test-\($0)", title: "Agenda item \($0)", notes: "", priority: .p3, status: .open,
           dueDate: nil, plannedDate: planned, estimatedMinutes: nil, tags: [])
       }
+      let startKey = AppStore.ymdFormatter.string(from: day)
+      let end = try #require(calendar.date(byAdding: .day, value: 6, to: day))
+      let endKey = AppStore.ymdFormatter.string(from: end)
+      let event = CalendarTimelineEvent(
+        id: "offsite", title: "Field research", source: "external", editable: false,
+        startDate: startKey, startTime: nil, endDate: endKey, endTime: nil,
+        allDay: true, location: nil, color: nil, eventType: "event", timezone: nil, isRecurring: false)
+      store.calendarTimeline = .init(from: startKey, to: endKey, events: [event], truncated: false, nextOffset: nil)
       let grid = TestWorkspace(store: store, day: day, tasks: tasks, fixture: fixture)
         .defaultAppStorage(defaults)
       var storedRows: Int {
@@ -294,6 +303,17 @@
       try snapshot("reset")
       #expect(storedRows == 3)
       #expect(edge() == start)
+      #expect(!fixture.opened)
+      #expect(fixture.selectedEvents.isEmpty)
+      // Click near opposite ends, including over the otherwise empty last column.
+      let pitch = CalendarAllDayRows.rowHeight + CalendarAllDayRows.spacing
+      let y = start.y + CalendarWeekGridMetrics.allDayStripContentPadding + 2 * pitch + CalendarAllDayRows.rowHeight / 2
+      for x in [frame.width * 0.13, frame.width * 0.95] {
+        let point = CGPoint(x: x, y: y)
+        try await send(.leftMouseDown, point)
+        try await send(.leftMouseUp, point)
+      }
+      #expect(fixture.selectedEvents == ["offsite", "offsite"])
       #expect(!fixture.opened)
     }
   }

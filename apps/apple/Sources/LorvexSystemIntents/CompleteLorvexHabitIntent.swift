@@ -38,10 +38,21 @@ struct CompleteLorvexHabitIntent: LorvexAuthenticatedIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let completed = try await LorvexTaskIntentRunner.completeHabit(
       id: habit.id, date: date.map(IntentDateText.day))
-    return .result(
-      dialog: IntentDialog(
-        LocalizedStringResource(
-          "system.habit.complete.dialog", defaultValue: "Completed \(completed.name) in Lorvex.",
-          table: "Localizable", bundle: SystemL10n.bundle)))
+    return .result(dialog: IntentDialog(Self.reply(for: completed, isToday: date == nil)))
+  }
+
+  /// What the check-in did: a habit with several a day is only completed by the
+  /// last of them, so an earlier one is answered with the count so far. The
+  /// count is today's, so a check-in on a named day keeps the plain reply.
+  static func reply(for habit: LorvexHabit, isToday: Bool) -> LocalizedStringResource {
+    guard isToday, habit.completionsToday < habit.targetCount else {
+      return LocalizedStringResource(
+        "system.habit.complete.dialog", defaultValue: "Completed \(habit.name) in Lorvex.",
+        table: "Localizable", bundle: SystemL10n.bundle)
+    }
+    return LocalizedStringResource(
+      "system.entity.habit.progress.today",
+      defaultValue: "\(habit.completionsToday)/\(habit.targetCount) today",
+      table: "Localizable", bundle: SystemL10n.bundle)
   }
 }

@@ -29,12 +29,7 @@ extension MobileStore {
     _ = await mutateTaskReturningToday(affectedIDs: tasks.map(\.id)) {
       let changes = try await move()
       if !changes.isEmpty {
-        let message =
-          switch destination {
-          case .day(let key): MobileReviewCalmCopy.plannedFact(key, tomorrowKey: tomorrow)
-          case .someday: LorvexTask.Status.someday.localizedName
-          }
-        offerPlanUndo(changes, message: message)
+        offerPlanUndo(changes, message: MobileReviewCalmCopy.moved(to: destination, tomorrow: tomorrow))
         feedbackProvider.playFeedback(.taskDeferred)
       }
       onCommitted()

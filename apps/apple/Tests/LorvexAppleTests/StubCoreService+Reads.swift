@@ -75,6 +75,12 @@ extension StubCoreService {
     try await preview.moveTodayOverflow(tasks, on: day)
   }
 
+  func rescheduleTasks(
+    _ ids: [LorvexTask.ID], to destination: ReviewTaskDestination
+  ) async throws -> TaskBatchLifecycleResult {
+    try await preview.rescheduleTasks(ids, to: destination)
+  }
+
   func restoreReviewTasks(_ changes: [ReviewTaskChange], undo: Bool) async throws {
     try await preview.restoreReviewTasks(changes, undo: undo)
   }

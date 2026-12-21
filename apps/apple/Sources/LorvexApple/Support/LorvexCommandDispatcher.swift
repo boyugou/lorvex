@@ -58,10 +58,10 @@ struct LorvexCommandDispatcher {
       Task { await store.toggleSelectedTaskStarted() }
     case .deferSelectedTask:
       if let selectionSurface, selectedTasks.count > 1 {
-        Task { await store.deferTaskSelection(on: selectionSurface) }
+        Task { await store.deferTaskSelection(on: selectionSurface, undoManager: undoManager) }
       } else if let task = singleTask(in: selectedTasks) {
         activate(task, on: selectionSurface)
-        Task { await store.deferSelectedTask() }
+        Task { await store.deferSelectedTask(undoManager: undoManager) }
       }
     case .completeSelectedTask:
       if let selectionSurface, selectedTasks.count > 1 {

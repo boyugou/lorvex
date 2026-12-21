@@ -230,10 +230,10 @@ struct TasksTableWorkspaceView: View {
           },
           canMoveSelectionToSomeday: selectedTasks.contains { $0.status == .open },
           complete: { Task { await store.completeTaskWorkspaceSelection(undoManager: undoManager) } },
-          deferToTomorrow: { Task { await store.deferTaskWorkspaceSelection() } },
+          deferToTomorrow: { Task { await store.deferTaskWorkspaceSelection(undoManager: undoManager) } },
           cancel: { Task { await store.cancelTaskWorkspaceSelection() } },
           reopen: { Task { await store.reopenTaskWorkspaceSelection() } },
-          moveToSomeday: { Task { await store.markTaskWorkspaceSelectionSomeday() } },
+          moveToSomeday: { Task { await store.markTaskWorkspaceSelectionSomeday(undoManager: undoManager) } },
           move: { listID in
             Task { await store.moveTaskWorkspaceSelection(toListID: listID, undoManager: undoManager) }
           }

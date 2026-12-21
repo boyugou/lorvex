@@ -176,10 +176,10 @@ private struct ListDetailSelectionActionMenu: View {
         },
         canMoveSelectionToSomeday: store.selectedListTasksForBatch.contains { $0.status == .open },
         complete: { Task { await store.completeSelectedListTaskSelection(undoManager: undoManager) } },
-        deferToTomorrow: { Task { await store.deferSelectedListTaskSelection() } },
+        deferToTomorrow: { Task { await store.deferSelectedListTaskSelection(undoManager: undoManager) } },
         cancel: { Task { await store.cancelSelectedListTaskSelection() } },
         reopen: { Task { await store.reopenSelectedListTaskSelection() } },
-        moveToSomeday: { Task { await store.markSelectedListTaskSelectionSomeday() } },
+        moveToSomeday: { Task { await store.markSelectedListTaskSelectionSomeday(undoManager: undoManager) } },
         move: { listID in
           Task {
             await store.moveSelectedListTaskSelection(toListID: listID, undoManager: undoManager)

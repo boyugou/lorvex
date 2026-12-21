@@ -130,7 +130,7 @@ public struct TaskBatchLifecycleResult: Equatable, Sendable {
   /// these directly instead of re-reading each id after commit, where a
   /// concurrent delete could drop a task the batch actually changed.
   public var changedTasks: [LorvexTask]
-  /// Before/after pairs for undoing a confirmed Plan Tomorrow selection.
+  /// Before/after pairs for undoing a move to another day or to Someday.
   public internal(set) var planChanges: [ReviewTaskChange] = []
   public var skipped: [LorvexTask.ID]
 

@@ -10,9 +10,13 @@ extension AppStore {
     await completeBatch(on: .today, undoManager: undoManager)
   }
 
-  func deferTodaySelection() async { await deferBatch(on: .today) }
+  func deferTodaySelection(undoManager: UndoManager? = nil) async {
+    await deferBatch(on: .today, undoManager: undoManager)
+  }
 
-  func markTodaySelectionSomeday() async { await markBatchSomeday(on: .today) }
+  func markTodaySelectionSomeday(undoManager: UndoManager? = nil) async {
+    await markBatchSomeday(on: .today, undoManager: undoManager)
+  }
 
   func moveTodaySelection(toListID listID: LorvexList.ID, undoManager: UndoManager? = nil) async {
     await moveBatch(on: .today, toListID: listID, undoManager: undoManager)

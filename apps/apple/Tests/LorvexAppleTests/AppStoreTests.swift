@@ -503,15 +503,15 @@ func startLifetimeObserversStartsObserversOnceAndIsIdempotent() async throws {
   #expect(store.lifetimeObserverTasks.isEmpty)
 
   store.startLifetimeObserversIfNeeded()
-  // Remote-change, EventKit, notification-action-error, app-activation, unified
-  // database-change, CloudKit-account-change, calendar-day-change, and
+  // Remote-change, EventKit, notification-action-error, app-activation,
+  // intent-handoff, unified database-change, CloudKit-account-change, calendar-day-change, and
   // time-zone-change observers; plus the one-shot interrupted CloudKit
   // deletion-cleanup retry.
-  #expect(store.lifetimeObserverTasks.count == 9)
+  #expect(store.lifetimeObserverTasks.count == 10)
 
   // A second call (e.g. the main window reopening) must not double-start.
   store.startLifetimeObserversIfNeeded()
-  #expect(store.lifetimeObserverTasks.count == 9)
+  #expect(store.lifetimeObserverTasks.count == 10)
 
   for task in store.lifetimeObserverTasks { task.cancel() }
 }

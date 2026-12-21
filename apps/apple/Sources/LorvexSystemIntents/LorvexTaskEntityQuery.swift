@@ -48,33 +48,40 @@ struct LorvexTaskEntityQuery: EntityQuery, EntityStringQuery {
   }
 
   static func suggestedEntities(core: any LorvexCoreServicing) async throws -> [LorvexTaskEntity] {
-    try await core.listTasks(
-      status: "all",
-      listID: nil,
-      priority: nil,
-      text: nil,
-      limit: 50,
-      offset: 0
-    ).tasks
-      .filter { $0.status.isActive }
-      .map(LorvexTaskEntity.init(task:))
+    try await activeTasks(matching: "", core: core).map(LorvexTaskEntity.init(task:))
+  }
+
+  /// The first fifty active tasks whose text matches `query`, or the first fifty
+  /// of all for an empty one: the work in hand, then Someday. Each status is
+  /// asked for by name, since finished tasks would otherwise fill the fifty
+  /// places and leave the picker empty for someone with a long history.
+  static func activeTasks(
+    matching query: String, core: any LorvexCoreServicing
+  ) async throws -> [LorvexTask] {
+    let limit = 50
+    var found: [LorvexTask] = []
+    for status in [LorvexTask.Status.actionableFilter, LorvexTask.Status.someday.rawValue]
+    where found.count < limit {
+      let room = limit - found.count
+      found +=
+        query.isEmpty
+        ? try await core.listTasks(
+          status: status, listID: nil, priority: nil, text: nil, limit: room, offset: 0
+        ).tasks
+        : try await core.searchTasks(query: query, status: status, limit: room, offset: 0).tasks
+    }
+    return found
   }
 
   /// Resolves a Spotlight/Siri search string against the whole task corpus via
   /// the core's text index (`searchTasks`), not just today's open tasks. An
-  /// empty/whitespace query falls back to `suggestedEntities` (active
-  /// tasks). Searches with `status: "all"` and drops completed/cancelled
-  /// results afterward, matching `suggestedEntities`' active-task scope — the
-  /// core's `"open"` search filter would also exclude someday/deferred tasks.
+  /// empty/whitespace query falls back to `suggestedEntities`, whose
+  /// active-task scope this shares.
   static func entities(
     matching string: String,
     core: any LorvexCoreServicing
   ) async throws -> [LorvexTaskEntity] {
     let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !query.isEmpty else { return try await suggestedEntities(core: core) }
-    let result = try await core.searchTasks(query: query, status: "all", limit: 50, offset: 0)
-    return result.tasks
-      .filter { $0.status.isActive }
-      .map(LorvexTaskEntity.init(task:))
+    return try await activeTasks(matching: query, core: core).map(LorvexTaskEntity.init(task:))
   }
 }

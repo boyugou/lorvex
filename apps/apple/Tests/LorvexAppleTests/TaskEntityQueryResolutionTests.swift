@@ -46,6 +46,27 @@ struct TaskEntityQueryResolutionTests {
     }
   }
 
+  @Test("a long finished history does not crowd unfinished tasks out of the picker")
+  func finishedTasksDoNotFillThePicker() async throws {
+    let core = try makeInMemoryCore()
+    let open = try await core.createTask(title: "Report outline", notes: "")
+    let parked = try await core.createTask(title: "Report archive", notes: "")
+    _ = try await core.markTaskSomeday(id: parked.id)
+    var finished: [LorvexTask.ID] = []
+    for index in 0..<60 {
+      finished.append(
+        try await core.createTask(
+          TaskCreateDraft(title: "Report \(index)", priority: .p1)
+        ).id)
+    }
+    _ = try await core.batchCompleteTasks(ids: finished)
+
+    for query in ["", "Report"] {
+      let tasks = try await LorvexTaskEntityQuery.activeTasks(matching: query, core: core)
+      #expect(tasks.map(\.id) == [open.id, parked.id])
+    }
+  }
+
   @Test("a closed task resolves for Reopen inside the bracket and a missing one is left out")
   func reopenableTaskEntitiesForIdentifiersTakeBackgroundAccess() async throws {
     try await withIsolatedAppIntentDatabase {

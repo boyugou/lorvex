@@ -41,14 +41,28 @@ public struct WidgetSnapshotDayRollover: Sendable {
   /// The widget extension's rollover: one atomic read of the managed store
   /// through the widget surface's core service, projected and written by
   /// ``WidgetSnapshotLiveRefresher``. It reloads no timeline: the surface that
-  /// asked is building its own from the rebuilt file, and every other surface
+  /// asked is building its own from the rebuilt file, and every other widget
   /// rolls itself over when it next reloads, so a reload here would only spend
   /// the widgets' daily budget.
-  public static let live = WidgetSnapshotDayRollover(rebuild: { snapshotURL in
-    let core = LorvexCoreRuntimeFactory.makeForWidget()
-    _ = try await WidgetSnapshotLiveRefresher.live(reloadTimelines: {})
-      .refresh(core: core, snapshotURL: snapshotURL)
+  public static let live = rebuildingFromStore(then: {})
+
+  /// The rollover of a widget timeline. A control has no timeline to wake it at
+  /// the day boundary, so the widget that rebuilt the file has the Today control
+  /// read it too.
+  public static let liveForTimeline = rebuildingFromStore(then: {
+    GlanceSurfaceReloader.live.reloadControl()
   })
+
+  private static func rebuildingFromStore(
+    then finish: @escaping @Sendable () -> Void
+  ) -> WidgetSnapshotDayRollover {
+    WidgetSnapshotDayRollover(rebuild: { snapshotURL in
+      let core = LorvexCoreRuntimeFactory.makeForWidget()
+      _ = try await WidgetSnapshotLiveRefresher.live(reloadTimelines: {})
+        .refresh(core: core, snapshotURL: snapshotURL)
+      finish()
+    })
+  }
 
   /// Rebuilds the snapshot at `snapshotURL` when it belongs to an earlier
   /// logical day, and returns whether a rebuild completed. Any other file, a

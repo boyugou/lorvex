@@ -51,6 +51,9 @@ public struct LorvexWatchRootView: View {
           await store.refreshTodayIfNeeded()
           await drain
         }
+        .onChange(of: scenePhase) { _, phase in
+          if phase == .background { Task { await store.sendHeldCompletions() } }
+        }
         .task(id: DayWake(end: dayEnd, clockRevision: clockRevision)) {
           if let dayEnd { await store.refreshAtDayEnd(dayEnd) }
         }

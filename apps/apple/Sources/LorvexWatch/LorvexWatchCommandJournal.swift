@@ -203,6 +203,19 @@ actor LorvexWatchCommandJournal {
     }
   }
 
+  /// Makes completions still held for Undo due now, and returns whether any
+  /// was. An ended window cannot be undone.
+  func endUndoWindows(now: Date) throws -> Bool {
+    let isHeld = { (entry: LorvexWatchJournalEntry) in entry.undoDeadline.map { now < $0 } ?? false }
+    guard document.entries.contains(where: isHeld) else { return false }
+    return try persistMutation { document in
+      for index in document.entries.indices where isHeld(document.entries[index]) {
+        document.entries[index].nextAttemptAt = nil
+      }
+      return true
+    }
+  }
+
   func deliveryStatus() -> LorvexWatchDeliveryStatus {
     let pending = document.entries.compactMap { entry -> LorvexWatchPendingCommand? in
       guard entry.disposition == .pending else { return nil }

@@ -187,6 +187,10 @@ extension Notification.Name {
       try await delivery?.undoCompletion(id: id) ?? false
     }
 
+    public func sendHeldCompletions() async {
+      await delivery?.sendHeldCompletions()
+    }
+
     public func dismissRejectedCommand(id: String) async {
       await delivery?.dismissRejectedCommand(id: id)
     }

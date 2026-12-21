@@ -39,6 +39,23 @@ struct LorvexWatchCommandDeliveryTests {
     #expect(try await harness.channel.directCommandIDs() == [next.id])
   }
 
+  @Test("leaving the app sends a completion still held for Undo, which can then no longer be undone")
+  func heldCompletionIsSentOnLeaving() async throws {
+    let harness = try await makeDeliveryHarness(state: .reachable, directReplies: [.acknowledgement(.applied)])
+    defer { harness.removeFiles() }
+
+    let pending = try await harness.delivery.enqueue(.completeTask(id: deliveryTask1), allowUndo: true)
+    await harness.delivery.drain()
+    #expect(try await harness.channel.directCommandIDs().isEmpty)
+
+    await harness.delivery.sendHeldCompletions()
+
+    #expect(try await harness.channel.directCommandIDs() == [pending.id])
+    #expect(try await harness.delivery.undoCompletion(id: pending.id) == false)
+    await harness.delivery.sendHeldCompletions()
+    #expect(try await harness.channel.directCommandIDs() == [pending.id])
+  }
+
   @Test("direct transport failure retains the head with deterministic backoff")
   func directFailureRetainsHead() async throws {
     let harness = try await makeDeliveryHarness(

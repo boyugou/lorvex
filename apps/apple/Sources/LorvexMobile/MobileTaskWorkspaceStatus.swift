@@ -142,6 +142,15 @@ struct MobileScopedTaskResults {
     page = result
   }
 
+  /// How many rows a load for `key` replaces: those on screen when it reloads
+  /// the same list after a data change, none when it opens another one.
+  func reloadedCount(for key: Key) -> Int {
+    guard let loadedKey, loadedKey.scope == key.scope, loadedKey.query == key.query,
+      loadedKey.order == key.order
+    else { return 0 }
+    return page.tasks.count
+  }
+
   func canAppend(offset: Int, for key: Key) -> Bool {
     !failed && loadedKey == key && page.nextOffset == offset
   }

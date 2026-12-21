@@ -38,7 +38,8 @@ func mobileStoreDailyRecurrenceDropsWeekdaySelection() async throws {
   let store = MobileStore(core: try await makeSeededInMemoryCore())
 
   await store.refresh()
-  let taskID = try #require(store.selectedTaskID)
+  let taskID = try #require(store.snapshot.today.tasks.first?.id)
+  store.selectTask(taskID)
   store.beginRecurrenceEditing()
 
   // Weekday codes selected under weekly must not leak into a non-weekly rule.
@@ -62,7 +63,8 @@ func mobileStorePreservesAdvancedRuleFields() async throws {
   let core = try await makeSeededInMemoryCore()
   let store = MobileStore(core: core)
   await store.refresh()
-  let taskID = try #require(store.selectedTaskID)
+  let taskID = try #require(store.snapshot.today.tasks.first?.id)
+  store.selectTask(taskID)
   let advanced = TaskRecurrenceRule(
     freq: .monthly, interval: 1, byDay: ["MO"], byMonth: [3],
     byMonthDay: [1, 15], bySetPos: [1], wkst: "SU", until: "2028-03-31")
@@ -97,7 +99,8 @@ func mobileStorePreservesCompletionAnchor() async throws {
   let core = try await makeSeededInMemoryCore()
   let store = MobileStore(core: core)
   await store.refresh()
-  let taskID = try #require(store.selectedTaskID)
+  let taskID = try #require(store.snapshot.today.tasks.first?.id)
+  store.selectTask(taskID)
   _ = try await core.setTaskRecurrence(
     taskID: taskID,
     rule: TaskRecurrenceRule(freq: .weekly, interval: 2, count: 10, anchor: .completion))
@@ -118,6 +121,7 @@ func mobileStoreNoOpRecurrenceSaveDoesNotWrite() async throws {
   let stub = StubCoreService(preview: try await makeSeededInMemoryCore())
   let store = MobileStore(core: stub)
   await store.refresh()
+  store.selectTask(try #require(store.snapshot.today.tasks.first?.id))
   store.beginRecurrenceEditing()
 
   #expect(await store.saveSelectedTaskRecurrence())
@@ -131,7 +135,8 @@ func mobileStoreSeedsAndRemovesExistingRecurrence() async throws {
   let store = MobileStore(core: try await makeSeededInMemoryCore())
 
   await store.refresh()
-  let taskID = try #require(store.selectedTaskID)
+  let taskID = try #require(store.snapshot.today.tasks.first?.id)
+  store.selectTask(taskID)
   store.beginRecurrenceEditing()
   store.taskDetailHasRecurrence = true
   store.taskDetailRecurrenceFrequency = .monthly

@@ -16,7 +16,8 @@ extension MobileStoreTasksView {
     }
     isLoading = true
     let key = loadKey
-    let loaded = await store.readTaskWorkspacePage(scope: scope, query: query)
+    let loaded = await store.readTaskWorkspacePage(
+      scope: scope, query: query, covering: results.reloadedCount(for: key))
     // `.task(id: loadKey)` cancels this load when the status filter or query
     // changes; a superseded load must not overwrite the newer page.
     guard !Task.isCancelled, scenePhase == .active, !DatabaseSuspension.isSuspended else {

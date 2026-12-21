@@ -112,7 +112,10 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
 
       Group {
         if let selection {
+          // One identity per item: text typed into a composer for one task
+          // must not stay open over the next and be saved to it.
           detail(selection)
+            .id(selection)
         } else {
           placeholder
         }

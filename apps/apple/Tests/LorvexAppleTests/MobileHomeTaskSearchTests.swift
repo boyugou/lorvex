@@ -124,6 +124,36 @@ struct MobileScopedTaskResultsTests {
     #expect(!results.canAppend(offset: 2, for: work))
   }
 
+  @Test("A reload of the same list covers the rows on screen; another list starts at its first page")
+  func reloadCoversLoadedRows() {
+    var results = MobileScopedTaskResults()
+    results.text = work.query
+    #expect(results.reloadedCount(for: work) == 0)
+    let rows = (0..<3).map {
+      LorvexTask(
+        id: "row-\($0)", title: "Row", notes: "", priority: .p2, status: .open, dueDate: nil,
+        estimatedMinutes: nil, tags: [])
+    }
+    results.replace(with: .init(tasks: rows, totalMatching: 3, nextOffset: nil), for: work)
+    let changed = Key(scope: work.scope, query: work.query, revision: 2, order: work.order)
+    #expect(results.reloadedCount(for: changed) == 3)
+    let otherList = Key(scope: .list("home"), query: work.query, revision: 2, order: work.order)
+    #expect(results.reloadedCount(for: otherList) == 0)
+  }
+
+  @Test("A reload reads every row that was loaded, past one page")
+  @MainActor
+  func reloadReadsPastOnePage() async throws {
+    let core = try makeInMemoryCore()
+    for index in 0..<100 { _ = try await core.createTask(title: "Row \(index)", notes: "") }
+    let store = MobileStore(core: core)
+    let first = try #require(await store.readTaskWorkspacePage(scope: .all, query: "", covering: 0))
+    #expect(first.tasks.count == 80)
+    let all = try #require(await store.readTaskWorkspacePage(scope: .all, query: "", covering: 100))
+    #expect(Set(all.tasks.map(\.id)).count == 100)
+    #expect(all.nextOffset == nil)
+  }
+
   @Test("Same-search selections survive paging, refresh and failed reads")
   func sameSearch() {
     var results = MobileScopedTaskResults()

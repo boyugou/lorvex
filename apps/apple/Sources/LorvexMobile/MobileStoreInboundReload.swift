@@ -108,10 +108,6 @@ extension MobileStore {
     if domains.contains(.tasks) { invalidateTaskViewsAfterCanonicalReload() }
     if domains.contains(.habits) { invalidateHabitDetailViews() }
     if InboundReloadScope.refreshesReviewReads(domains) { invalidateReviewReads() }
-    // Re-seat the Today selection when a task surface reloaded, matching phase 1.
-    if !domains.isDisjoint(with: [.today, .tasks]), selectedTaskID == nil {
-      selectedTaskID = snapshot.today.tasks.first?.id
-    }
 
     // Derived surfaces, from whichever primary domains reloaded.
     if InboundReloadScope.republishesWidget(domains) {

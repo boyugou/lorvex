@@ -257,6 +257,21 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   moved between 492 and 500 points during one opening.
   `WindowMinWidthEnforcer` reports the `NSWindow`'s content width to
   `MainWindowLayout` instead.
+- **Measure an overlay inspector relative to the workspace.** On macOS
+  27 the first pane of the native split can span the whole window, including
+  the sidebar and the inspector. In a 1440 pt window with a 180 pt sidebar
+  the workspace measured 1260 pt closed and 768 pt beside a 492 pt inspector.
+  Counting the sidebar made every settled frame look oversized. The layout
+  then held the next click until its one-second fallback and Today briefly
+  squeezed its column to 321 pt on close. `InspectorSplitObserver` uses its
+  own content width plus the overlay width. A conventional split keeps its
+  divider. `InspectorSplitObserverTests.fullWindowOverlay` replays both ends
+  of two cycles without advancing a clock.
+  A background debug preview with sample data alternated open and close
+  every 900 ms. SwiftUI reported detail appearance 69, 409 and 746 ms after
+  selection. The fourth open had no appearance callback before the next
+  close. After the fix the four callbacks took 79, 51, 52 and 40 ms.
+  These timings exclude mouse handling and display presentation.
 - **A workspace that is costly to lay out is laid out once for the
   inspector's slide, not once for each of its frames.** AppKit resizes the
   workspace's pane on every frame of the slide, and a page whose text wraps

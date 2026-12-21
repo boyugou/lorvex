@@ -81,11 +81,31 @@ struct InspectorSplitObserver: NSViewRepresentable {
       let panes = split.arrangedSubviews
       let inspector = panes.count == 2 ? panes[1] : nil
       let isOpen = inspector.map { !split.isSubviewCollapsed($0) } ?? false
-      return MainWindowLayout.WorkspaceSplitLayout(
-        width: split.bounds.width, dividerThickness: split.dividerThickness,
-        workspaceWidth: panes[0].frame.width,
+      return Self.workspaceLayout(
+        splitWidth: split.bounds.width, dividerThickness: split.dividerThickness,
+        paneWidth: panes[0].frame.width, contentWidth: bounds.width,
         inspectorWidth: isOpen ? inspector?.frame.width : nil,
         inspectorEndWidth: inspector.flatMap { Self.endWidth(ofInspectorIn: $0, of: split) })
+    }
+
+    /// AppKit can put the inspector over a full-window pane that also
+    /// contains the sidebar. The observer fills just the workspace. In
+    /// that configuration only its width plus the inspector belongs to
+    /// the detail area, and the divider overlays the content. During the
+    /// slide that sum can still exceed the available room until the
+    /// workspace has resized. Let MainWindowLayout reject those frames.
+    static func workspaceLayout(
+      splitWidth: CGFloat, dividerThickness: CGFloat, paneWidth: CGFloat, contentWidth: CGFloat,
+      inspectorWidth: CGFloat?, inspectorEndWidth: CGFloat?
+    ) -> MainWindowLayout.WorkspaceSplitLayout {
+      let overlay =
+        paneWidth == splitWidth && contentWidth > 0
+        && (contentWidth < paneWidth || inspectorWidth != nil)
+      return MainWindowLayout.WorkspaceSplitLayout(
+        width: overlay ? contentWidth + (inspectorWidth ?? 0) : splitWidth,
+        dividerThickness: overlay ? 0 : dividerThickness,
+        workspaceWidth: overlay ? contentWidth : paneWidth,
+        inspectorWidth: inspectorWidth, inspectorEndWidth: inspectorEndWidth)
     }
 
     /// The widths are read once the frame is committed, outside the layout

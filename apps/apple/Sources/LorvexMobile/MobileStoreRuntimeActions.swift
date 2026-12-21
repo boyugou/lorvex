@@ -148,9 +148,6 @@ extension MobileStore {
       }
       await reloadArchivedHabitsIfLoaded()
       await reloadArchivedListsIfLoaded()
-      if selectedTaskID == nil {
-        selectedTaskID = snapshot.today.tasks.first?.id
-      }
       _ = try? await publishWidgetSnapshot()
       await rescheduleReminders()
       await updateBadge()

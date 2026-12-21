@@ -38,7 +38,7 @@ func mobileStoreMovesDroppedTaskToListAndReloadsCatalog() async throws {
   await store.refresh()
   let revision = store.taskWorkspaceRevision
 
-  await store.moveTask(LorvexPreviewSeedID.venueTask, toListID: LorvexPreviewSeedID.appleNativeList)
+  await store.moveTasks([LorvexPreviewSeedID.venueTask], toListID: LorvexPreviewSeedID.appleNativeList)
 
   #expect(store.errorMessage == nil)
   #expect(store.isMutatingTask == false)

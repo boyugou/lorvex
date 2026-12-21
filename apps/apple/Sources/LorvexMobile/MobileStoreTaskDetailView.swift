@@ -149,8 +149,7 @@ struct MobileStoreTaskDetailView: View {
           if await saveEditDraft(draft) { editingField = nil }
         },
         moveToList: { listID in
-          await store.moveTask(task.id, toListID: listID)
-          editingField = nil
+          if await store.moveTasks([task.id], toListID: listID) { editingField = nil }
         },
         cancel: { editingField = nil }
       )

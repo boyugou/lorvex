@@ -111,7 +111,7 @@ func mobileStoreRefreshLoadsCoreSnapshots() async throws {
   #expect(store.lists?.lists.map(\.name).contains("Apple Native") == true)
   #expect(store.habits?.habits.map(\.name).contains("Daily Review") == true)
   #expect(store.calendarTimeline?.events.map(\.title).contains("Window review") == true)
-  #expect(store.selectedTaskID == store.snapshot.today.tasks.first?.id)
+  #expect(store.selectedTaskID == nil)
   #expect(store.errorMessage == nil)
   #expect(!store.isLoading)
 }

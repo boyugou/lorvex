@@ -11,6 +11,31 @@ extension MobileStore {
     await readTaskWorkspacePage(scope: scope, query: query, limit: limit, offset: offset) ?? .empty
   }
 
+  /// The first page of a list, extended to at least `count` tasks when that
+  /// many were loaded, so a reload keeps the rows a person has scrolled to, the
+  /// task open beside them, and a batch selection among them. Nil when any part
+  /// fails to load.
+  func readTaskWorkspacePage(
+    scope: MobileTasksScope, query: String, covering count: Int
+  ) async -> MobileTaskWorkspacePage? {
+    let largestRead = 500
+    guard
+      var page = await readTaskWorkspacePage(
+        scope: scope, query: query, limit: min(largestRead, max(80, count)))
+    else { return nil }
+    while page.tasks.count < count, let offset = page.nextOffset {
+      guard
+        let next = await readTaskWorkspacePage(
+          scope: scope, query: query, limit: min(largestRead, max(80, count - page.tasks.count)),
+          offset: offset)
+      else { return nil }
+      // Tasks can leave the list between two reads.
+      if next.tasks.isEmpty { break }
+      page = page.appending(next)
+    }
+    return page
+  }
+
   /// A failed read must not make a populated list look empty.
   func readTaskWorkspacePage(
     scope: MobileTasksScope, query: String, limit: Int = 80, offset: Int = 0

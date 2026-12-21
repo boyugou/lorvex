@@ -16,17 +16,14 @@ func mobileStoreSelectedTaskIsNilWhenNoTaskIDIsSet() async throws {
 
 @MainActor
 @Test
-func mobileStoreSelectedTaskAutoSelectsTheFirstTaskOnRefresh() async throws {
+func mobileStoreRefreshOpensNoTaskByItself() async throws {
   let core = try await makeSeededInMemoryCore()
   let store = MobileStore(core: core, todayString: { "2026-05-23" })
   await store.refresh()
 
-  // After refresh, selectedTaskID is auto-set to Today's first task when one
-  // exists.
-  if let first = store.snapshot.today.tasks.first {
-    #expect(store.selectedTaskID == first.id)
-    #expect(store.selectedTask?.id == first.id)
-  }
+  // The selection opens a task's detail on iPad, so only a person sets it.
+  #expect(!store.snapshot.today.tasks.isEmpty)
+  #expect(store.selectedTaskID == nil)
 }
 
 @MainActor

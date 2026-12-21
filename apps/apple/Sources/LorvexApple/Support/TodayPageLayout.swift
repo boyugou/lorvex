@@ -38,7 +38,7 @@ enum TodayPageMetrics {
 /// schedule between the column and the rail, which would reorder the rows
 /// under the pointer: the page keeps the placement it had before the
 /// inspector opened, whatever the window does to make room for it, and
-/// decides again once the inspector has closed.
+/// decides again as the inspector starts closing.
 ///
 /// While the inspector is open beside a column that lists every task, the
 /// rail is on screen only if the page's pane beside the inspector, at the
@@ -83,15 +83,14 @@ struct TodayPageLayout: Equatable {
   ///   - inspectorOpen: whether the inspector is open or sliding in, and not
   ///     sliding out.
   ///   - keptPlacement: the placement the page had and keeps, while the
-  ///     inspector is open and while it slides out; nil where the page takes
-  ///     the placement its width fits.
+  ///     inspector is open. On close the available width determines placement.
   static func resolve(
     areaWidth: CGFloat, widthBesideInspector: CGFloat? = nil, inspectorOpen: Bool = false,
     keptPlacement: TodaySchedulePlacement? = nil
   ) -> TodayPageLayout {
     let fitted: TodaySchedulePlacement =
       areaWidth >= TodayPageMetrics.railThreshold ? .besideColumn : .inColumn
-    let placement = keptPlacement ?? fitted
+    let placement = inspectorOpen ? keptPlacement ?? fitted : fitted
     guard placement == .besideColumn else { return .columnOnly }
     // The width the rail has without the inspector, which it keeps off screen.
     let restingWidth = railWidth(besideFullColumnIn: areaWidth)

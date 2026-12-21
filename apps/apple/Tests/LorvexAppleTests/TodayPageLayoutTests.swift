@@ -120,9 +120,10 @@ func todayKeepsItsPlacementWhileTheInspectorIsOpen() {
   let grown = TodayPageMetrics.railThreshold + 300
   let beside = grown - MainWindowLayoutMetrics.inspectorIdealWidth
   #expect(layout(grown, besideInspector: beside, before: .inColumn) == .columnOnly)
-  // The page keeps it while the inspector slides out, and decides by its
-  // width again once the inspector is out of the way.
-  #expect(layout(grown, before: .inColumn) == .columnOnly)
+  // Closing goes directly to the layout that fits the resized window.
+  #expect(layout(grown, besideInspector: beside, closing: true, before: .inColumn) == layout(grown))
+  let small = TodayPageMetrics.railThreshold - 1
+  #expect(layout(small, besideInspector: beside, closing: true, before: .besideColumn) == .columnOnly)
   #expect(layout(grown).schedulePlacement == .besideColumn)
   // A page that first appears with the inspector open takes the placement
   // its width fits, which it then keeps.

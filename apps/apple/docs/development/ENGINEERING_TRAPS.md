@@ -319,12 +319,17 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   them. Where the split view shows no such view at all, every opening keeps
   the expected width, and a slide no frame ends is over after
   `MainWindowLayout.inspectorSlideAllowance`.
-- **Only the inspector moves the pane during a slide with widths.** A
-  sidebar that shows or hides while the inspector slides resizes the pane as
-  well, and the split view is laid out wider than its area until the sidebar
-  is in. `MainWindowLayout` drops the slide's widths when the sidebar's
-  visibility changes, and a workspace follows its pane through the rest of
-  the slide.
+- **Use both endpoints when a panel takes another panel's place.** A
+  conventional split loses its width prediction when the sidebar moves.
+  A full-window overlay can use the window and sidebar widths directly.
+  In a 1080 pt window, Today gets 760 pt beside a 320 pt inspector and
+  848 pt beside the returning 232 pt sidebar. Keep the overlay measurement
+  when both panels are hidden. Counting a divider there can move the
+  Calendar plan rail below the week grid at the 940 pt breakpoint.
+  Calendar restores the rail while the outgoing event is still selected.
+  Otherwise the grid briefly takes the extra 320 pt. Run
+  `LORVEX_MEASURE_CALENDAR_RAIL=1 script/verify_swift.sh --filter CalendarPlanRailTimingTests`
+  to check the actual month cells in both window types.
 - **The inspector is told to show or hide only while it is at rest.** On
   macOS 27.2, `.inspector(isPresented:)` told to close while its column
   still slides in leaves that column on screen, part of the way in and

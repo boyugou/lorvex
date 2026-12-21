@@ -98,6 +98,51 @@
         }
         print("CALENDAR \(selected ? "event details" : "unplanned tasks") widths=\(widths.sorted())")
       }
+
+      // The main window uses a native inspector. Replay the first and last
+      // frames before AppKit has caught up with each change of selection.
+      let layout = MainWindowLayout()
+      layout.columnVisibility = .detailOnly
+      layout.windowWidth = 1_080
+      layout.windowDidAppear(inspectorOpen: false)
+      func report(_ inspector: CGFloat?) {
+        layout.workspaceSplitDidLayOut(
+          .init(
+            width: 1_080, dividerThickness: 0, workspaceWidth: 1_080 - (inspector ?? 0),
+            inspectorWidth: inspector, inspectorEndWidth: inspector, isOverlay: true),
+          showsTask: false)
+      }
+      report(nil)
+      let actions = CalendarEventActions()
+      func workspace(width: CGFloat) -> some View {
+        CalendarWorkspaceView(store: store)
+          .defaultAppStorage(defaults)
+          .environment(layout)
+          .environment(\.mainCalendarEventActions, actions)
+          .frame(width: width, height: 760, alignment: .leading)
+          .frame(width: 1080, height: 760, alignment: .leading)
+      }
+      let main = NSHostingView(rootView: workspace(width: 1080))
+      window.contentView = main
+      func checkDayWidth() async throws {
+        try await Task.sleep(for: .milliseconds(90))
+        main.layoutSubtreeIfNeeded()
+        let width = try #require(destination(main)?.bounds.width)
+        #expect(abs(width - narrowWidth) < 1)
+      }
+      try await checkDayWidth()
+      store.selectCalendarEvent(event)
+      layout.inspectorDidChange(isOpen: true)
+      try await checkDayWidth()
+      main.rootView = workspace(width: 760)
+      report(320)
+      try await checkDayWidth()
+      try #require(layout.closeInspectorAfterSlide(on: .event(event.id)) { store.clearSelectedCalendarEvent() })
+      layout.inspectorDidChange(isOpen: false)
+      try await checkDayWidth()
+      main.rootView = workspace(width: 1080)
+      report(nil)
+      try await checkDayWidth()
     }
   }
 #endif

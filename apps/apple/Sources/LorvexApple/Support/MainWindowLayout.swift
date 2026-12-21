@@ -434,6 +434,7 @@ final class MainWindowLayout {
     /// tell. Where that view keeps its width while its column slides in,
     /// this is the width the column ends at.
     var inspectorEndWidth: CGFloat?
+    var isOverlay = false
   }
 
   /// The widths of a workspace's pane at the two ends of the inspector's
@@ -469,6 +470,7 @@ final class MainWindowLayout {
   private struct WorkspaceSplit: Equatable {
     var width: CGFloat
     var dividerThickness: CGFloat
+    var isOverlay: Bool
   }
 
   /// Whether the inspector is open, as the layout was last told.
@@ -505,24 +507,10 @@ final class MainWindowLayout {
   /// the width of the pane as it shrinks or grows, is laid out once for the
   /// whole slide.
   ///
-  /// There are no widths while the inspector is at rest, open or closed, and
-  /// for a slide whose ends cannot be told ahead: before the split view has
-  /// been laid out, in a window where the inspector takes the sidebar's
-  /// place, from the moment the sidebar shows or hides
-  /// during the slide, and for an opening in a window whose split view has
-  /// shown that the width the inspector ends at cannot be read from it.
-  ///
-  /// An opening's `settled` width takes the inspector to open at its ideal
-  /// width, until a frame of the slide shows the width the split view gives
-  /// it. Where no frame shows one, the ideal width stands for the whole
-  /// slide. A closing's `besideInspector` width takes the inspector at the
-  /// width it stood open at, or at its ideal width where no frame showed it
-  /// standing open.
-  ///
-  /// A view reads this in the update that opens or closes the inspector,
-  /// before ``inspectorDidChange(isOpen:)`` is called. The widths follow
-  /// `inspectorOpen`, so they are the same just before that call and just
-  /// after it.
+  /// A native overlay can trade places with the sidebar. In that case
+  /// the inspector starts from the full window, while the workspace
+  /// returns to the width beside the sidebar on close. Ordinary splits
+  /// without reliable endpoints follow their pane during the slide.
   ///
   /// - Parameters:
   ///   - inspectorOpen: whether the split view shows the inspector now
@@ -538,21 +526,31 @@ final class MainWindowLayout {
     } else {
       slide = .leaving(widthsKnown: true)
     }
-    guard let slide, fitsAllColumns, let split = workspaceSplit else { return nil }
+    guard let slide, let split = workspaceSplit else { return nil }
+    let inspector: CGFloat
+    let widthsKnown: Bool
     switch slide {
-    case .leaving(let widthsKnown):
-      guard widthsKnown else { return nil }
-      let inspector = inspectorStandingWidth ?? inspectorOpeningWidth(showsTask: showsTask)
-      return WorkspaceWidths(
-        withoutInspector: split.width, settled: split.width,
-        besideInspector: split.width - split.dividerThickness - inspector)
-    case .arriving(let widthsKnown, let endWidth):
-      guard widthsKnown else { return nil }
-      let inspector = endWidth ?? inspectorOpeningWidth(showsTask: showsTask)
-      let beside = split.width - split.dividerThickness - inspector
-      return WorkspaceWidths(
-        withoutInspector: split.width, settled: beside, besideInspector: beside)
+    case .arriving(let known, let end):
+      widthsKnown = known
+      inspector = end ?? inspectorOpeningWidth(showsTask: showsTask)
+    case .leaving(let known):
+      widthsKnown = known
+      inspector = inspectorStandingWidth ?? inspectorOpeningWidth(showsTask: showsTask)
     }
+
+    let without: CGFloat
+    let beside: CGFloat
+    if split.isOverlay, let windowWidth, let detailAreaWidth {
+      without = detailAreaWidth
+      beside = (fitsAllColumns ? detailAreaWidth : windowWidth) - inspector
+    } else {
+      guard fitsAllColumns, widthsKnown else { return nil }
+      without = split.width
+      beside = split.width - split.dividerThickness - inspector
+    }
+    guard beside > 0 else { return nil }
+    return WorkspaceWidths(
+      withoutInspector: without, settled: inspectorOpen ? beside : without, besideInspector: beside)
   }
 
   /// The width a workspace's pane has beside the inspector the split view
@@ -623,7 +621,10 @@ final class MainWindowLayout {
   func workspaceSplitDidLayOut(_ layout: WorkspaceSplitLayout, showsTask: Bool) {
     takeInspectorEndWidth(from: layout)
     if detailAreaWidth.map({ layout.width <= $0 + Self.widthTolerance }) ?? true {
-      let split = WorkspaceSplit(width: layout.width, dividerThickness: layout.dividerThickness)
+      // With both panels hidden an overlay looks like an ordinary split.
+      // Keep the last observation until the open inspector can tell us again.
+      let overlay = layout.isOverlay || (layout.inspectorWidth == nil && workspaceSplit?.isOverlay == true)
+      let split = WorkspaceSplit(width: layout.width, dividerThickness: layout.dividerThickness, isOverlay: overlay)
       if workspaceSplit != split { workspaceSplit = split }
     }
     if let splitViewRoom, layout.width > splitViewRoom + Self.widthTolerance { return }

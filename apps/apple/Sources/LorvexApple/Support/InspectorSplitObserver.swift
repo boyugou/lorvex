@@ -105,7 +105,7 @@ struct InspectorSplitObserver: NSViewRepresentable {
         width: overlay ? contentWidth + (inspectorWidth ?? 0) : splitWidth,
         dividerThickness: overlay ? 0 : dividerThickness,
         workspaceWidth: overlay ? contentWidth : paneWidth,
-        inspectorWidth: inspectorWidth, inspectorEndWidth: inspectorEndWidth)
+        inspectorWidth: inspectorWidth, inspectorEndWidth: inspectorEndWidth, isOverlay: overlay)
     }
 
     /// The widths are read once the frame is committed, outside the layout

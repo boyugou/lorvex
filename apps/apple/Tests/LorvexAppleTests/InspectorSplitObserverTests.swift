@@ -132,6 +132,60 @@ struct InspectorSplitObserverTests {
     }
   }
 
+  @Test("A narrow overlay trades places with the sidebar without exposing the whole window")
+  func overlayBorrowsSidebar() throws {
+    let layout = MainWindowLayout()
+    layout.windowWidth = 1_080
+    layout.sidebarWidth = 232
+    layout.windowDidAppear(inspectorOpen: false)
+    func report(content: CGFloat, inspector: CGFloat?) {
+      let frame = InspectorSplitObserver.ObserverView.workspaceLayout(
+        splitWidth: 1_080, dividerThickness: 1, paneWidth: 1_080, contentWidth: content,
+        inspectorWidth: inspector, inspectorEndWidth: inspector == nil ? nil : 320)
+      layout.workspaceSplitDidLayOut(frame, showsTask: true)
+    }
+
+    report(content: 848, inspector: nil)
+    let opening = try #require(layout.inspectorSlideWidths(inspectorOpen: true, showsTask: true))
+    #expect(opening.withoutInspector == 848)
+    #expect(opening.settled == 760)
+    layout.inspectorDidChange(isOpen: true)
+    #expect(!layout.isSidebarVisible)
+    _ = layout.sidebarVisibilityDidChange(inspectorOpen: true)
+    report(content: 1_080, inspector: 80)
+    #expect(layout.inspectorSlideWidths(inspectorOpen: true, showsTask: true) == opening)
+    report(content: 760, inspector: 320)
+    #expect(layout.inspectorStandsOpen)
+
+    layout.inspectorDidChange(isOpen: false)
+    #expect(layout.isSidebarVisible)
+    let closing = try #require(layout.inspectorSlideWidths(inspectorOpen: false, showsTask: true))
+    #expect(closing.settled == 848)
+    #expect(closing.besideInspector == 760)
+    report(content: 848, inspector: nil)
+    #expect(layout.inspectorRestsClosed)
+  }
+
+  @Test("Hiding the sidebar keeps an overlay at the week grid's placement threshold")
+  func overlayWithHiddenSidebar() throws {
+    let layout = MainWindowLayout()
+    layout.windowWidth = 1_440
+    layout.sidebarWidth = 232
+    layout.windowDidAppear(inspectorOpen: false)
+    for width: CGFloat in [1_208, 1_440] {
+      let frame = InspectorSplitObserver.ObserverView.workspaceLayout(
+        splitWidth: 1_440, dividerThickness: 1, paneWidth: 1_440, contentWidth: width,
+        inspectorWidth: nil, inspectorEndWidth: nil)
+      layout.workspaceSplitDidLayOut(frame, showsTask: true)
+      // The next click may precede the first split report after hiding the sidebar.
+      layout.columnVisibility = .detailOnly
+      let opening = try #require(layout.inspectorSlideWidths(inspectorOpen: true, showsTask: true))
+      #expect(opening.settled == 940)
+      let size = CGSize(width: opening.settled, height: 760)
+      #expect(CalendarPlanPlacement.resolve(in: size, mode: .week) == .trailing)
+    }
+  }
+
   @Test("A side-by-side split keeps its divider and ignores the observer's transient width")
   func nonOverlaySplit() {
     let frame = InspectorSplitObserver.ObserverView.workspaceLayout(

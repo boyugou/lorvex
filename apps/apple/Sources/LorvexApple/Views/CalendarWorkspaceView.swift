@@ -3,6 +3,7 @@ import SwiftUI
 
 struct CalendarWorkspaceView: View {
   @Bindable var store: AppStore
+  @Environment(MainWindowLayout.self) private var windowLayout: MainWindowLayout?
   @Environment(WorkspaceToolbarContext.self) private var toolbarContext: WorkspaceToolbarContext?
   @Environment(\.mainCalendarEventActions) private var mainEventActions
   @State private var detachedEventActions = CalendarEventActions()
@@ -56,10 +57,21 @@ struct CalendarWorkspaceView: View {
   private var workspace: some View {
     let event = store.selectedCalendarEvent
     let inlineEvent = mainEventActions == nil ? event : nil
-    let railVisible = showsPlanRail && event == nil
-    let showsTrailingPanel = railVisible || inlineEvent != nil
+    let slide = inspectorSlideWidths
+    // The event remains selected during dismissal. Restore the rail behind
+    // the outgoing inspector as soon as the grid takes its final width.
+    let returning = slide != nil && windowLayout?.inspectorIsLeaving == true
     return GeometryReader { proxy in
-      let plan = CalendarPlanPlacement.resolve(in: proxy.size, mode: mode)
+      // Keep a matching rail underneath the incoming inspector. Hiding it
+      // immediately leaves a blank strip until the inspector catches up.
+      let covered =
+        showsPlanRail && event != nil && !returning
+        && slide?.coversPlanRail(height: proxy.size.height, mode: mode) == true
+      let railVisible = showsPlanRail && (event == nil || returning || covered)
+      let showsTrailingPanel = railVisible || inlineEvent != nil
+      let width = covered ? slide?.withoutInspector : slide?.settled
+      let size = CGSize(width: width ?? proxy.size.width, height: proxy.size.height)
+      let plan = CalendarPlanPlacement.resolve(in: size, mode: mode)
       // A detached event editor still needs a full-height column.
       let placement = inlineEvent == nil ? plan : .trailing
       let panel = placement.panelSize(visible: showsTrailingPanel)
@@ -71,11 +83,16 @@ struct CalendarWorkspaceView: View {
           trailingPanel(event: inlineEvent, railVisible: railVisible, planBelow: placement.isBottom)
             .frame(width: panel.width, height: panel.height)
             .clipped()
-            .accessibilityHidden(!showsTrailingPanel)
+            .disabled(covered)
+            .allowsHitTesting(!covered)
+            .accessibilityHidden(!showsTrailingPanel || covered)
         }
       }
-      // Snap to the final size instead of reflowing event text on every frame.
+      .frame(width: width, alignment: .leading)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .clipped()
       .transaction(value: showsTrailingPanel) { $0.animation = nil }
+      .transaction { if slide != nil { $0.animation = nil } }
     }
     .background(WorkspaceToolbarOwner(layout: toolbarLayout))
     .onAppear {
@@ -99,6 +116,13 @@ struct CalendarWorkspaceView: View {
       LorvexCalendarCommandContext(
         mode: $mode, showsPlanRail: planRailVisibility, isViewingCurrent: isViewingCurrent,
         jumpToCurrent: jumpToCurrent))
+  }
+
+  private var inspectorSlideWidths: MainWindowLayout.WorkspaceWidths? {
+    guard mainEventActions != nil, let windowLayout else { return nil }
+    return windowLayout.inspectorSlideWidths(
+      inspectorOpen: windowLayout.presentsInspector(wanted: store.isMainInspectorOpen),
+      showsTask: windowLayout.inspectorShowsTask(selected: store.mainInspectorShowsTask))
   }
 
   private var planRailVisibility: Binding<Bool> {

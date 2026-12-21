@@ -75,9 +75,8 @@ struct TodayView: View {
   /// it has no inspector and no event sheet for a rail's blocks to open in.
   ///
   /// The schedule stays where it last stood, in the column or in the rail,
-  /// while the inspector is on screen. It moves between the two once the
-  /// inspector is out of the way, as a change of its own: during the slide
-  /// the page is laid out once, without animation.
+  /// while the inspector is open. On close, use the current window size
+  /// immediately so a resize doesn't trigger a second transition.
   ///
   /// - Parameters:
   ///   - viewWidth: the width of the page's pane as laid out now.
@@ -104,12 +103,11 @@ struct TodayView: View {
         paneWidth: viewWidth,
         showsTask: windowLayout.inspectorShowsTask(selected: store.mainInspectorShowsTask))
       : slideWidths?.besideInspector
-    let atRest = !inspectorOpen && slideWidths == nil
     let layout = TodayPageLayout.resolve(
       areaWidth: areaWidth, widthBesideInspector: widthBesideInspector,
       inspectorOpen: inspectorOpen,
-      keptPlacement: atRest ? nil : placementAtRest.placement)
-    if atRest || placementAtRest.placement == nil {
+      keptPlacement: placementAtRest.placement)
+    if !inspectorOpen || placementAtRest.placement == nil {
       placementAtRest.placement = layout.schedulePlacement
     }
     return layout
@@ -152,12 +150,10 @@ struct TodayView: View {
 }
 
 /// Where Today's schedule stood in the page's last layout at rest, which the
-/// page keeps while the main window's inspector is open and while it slides
-/// out.
+/// page keeps until the main window's inspector starts to close.
 ///
-/// A layout is at rest when the inspector is closed and not sliding between
-/// two known widths; a slide whose end widths are unknown is laid out as at
-/// rest. A page first laid out with the inspector open has no layout at rest
+/// A close records the new placement from the first frame of the slide.
+/// A page first laid out with the inspector open has no layout at rest
 /// to keep, and records where that first layout put the schedule.
 ///
 /// It is a reference held in the view's state, so what a layout records holds

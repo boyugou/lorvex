@@ -441,8 +441,8 @@ struct TodayInspectorSlideTests {
     }
   }
 
-  @Test("A schedule that fits the rail only since the window grew moves there once the inspector has slid out")
-  func scheduleMovesToTheRailAfterTheInspectorHasClosed() async throws {
+  @Test("A wider window restores the schedule on the first closing frame without a second reflow")
+  func scheduleMovesToTheRailAsTheInspectorCloses() async throws {
     // A window 1040 points wide leaves no room for the rail: the schedule
     // stands in the column from the page's first layout.
     let (store, layout, host, panel, cleanUp) = try await makePage(windowWidth: 1_040, split: 807)
@@ -474,27 +474,22 @@ struct TodayInspectorSlideTests {
     #expect(try await Self.settles(host) { Self.columnWidth(in: host) == 766 })
     #expect(Self.railLeading(in: host) == nil)
 
-    // While the inspector slides out the schedule stays in the column, which
-    // has the pane's full width from the first frame.
+    // The column must never take the full 1087 points and then shrink again.
+    let beside = 1_087 - TodayPageMetrics.railMinWidth
     store.dismissOpenInspector()
     layout.inspectorDidChange(isOpen: false)
-    #expect(try await Self.columnWidths(in: host, until: 1_087) == [1_087])
+    #expect(try await Self.columnWidths(in: host, until: beside) == [beside])
     for (pane, inspector) in [(817, 270), (1_000, 87)] as [(CGFloat, CGFloat)] {
       layout.workspaceSplitDidLayOut(
         frame(split: 1_087, workspace: pane, inspector: inspector), showsTask: false)
       Self.setPaneWidth(pane, panel, host)
-      #expect(Self.columnWidth(in: host) == 1_087, "pane at \(pane)")
-      #expect(Self.railLeading(in: host) == nil, "pane at \(pane)")
+      #expect(Self.columnWidth(in: host) == beside, "pane at \(pane)")
+      #expect(Self.railLeading(in: host) == beside, "pane at \(pane)")
     }
 
-    // With the inspector out of the way the page decides again: the window
-    // now fits the rail, which takes its width from the column.
     layout.workspaceSplitDidLayOut(frame(split: 1_087, workspace: 1_087), showsTask: false)
     Self.setPaneWidth(1_087, panel, host)
-    let beside = 1_087 - TodayPageMetrics.railMinWidth
-    let handOver = try await Self.columnWidths(in: host, until: beside)
-    #expect(handOver.last == beside)
-    if Self.animates { #expect(handOver.first != beside) }
+    #expect(try await Self.columnWidths(in: host, until: beside) == [beside])
     #expect(try await Self.settles(host) { Self.railLeading(in: host) == beside })
   }
 

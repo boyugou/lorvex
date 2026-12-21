@@ -4,6 +4,19 @@
   @testable import LorvexApple
 
   struct CalendarPlanPlacementTests {
+    @Test func inspectorCanCoverOnlyAMatchingTrailingRail() {
+      func covers(_ width: CGFloat, beside: CGFloat) -> Bool {
+        MainWindowLayout.WorkspaceWidths(
+          withoutInspector: width, settled: beside, besideInspector: beside
+        ).coversPlanRail(height: 760, mode: .week)
+      }
+      #expect(covers(1_208, beside: 888))
+      #expect(covers(1_208, beside: 887))
+      #expect(!covers(1_208, beside: 828))  // resized inspector
+      #expect(!covers(848, beside: 528))  // rail below the grid
+      #expect(!covers(848, beside: 760))  // exchanging the sidebar
+    }
+
     @Test func navigationMovesOnlyWhenTheCompactButtonsCannotFit() {
       #expect(!WorkspacePeriodNavigationMetrics.needsHeader(available: nil))
       #expect(!WorkspacePeriodNavigationMetrics.needsHeader(available: 128))

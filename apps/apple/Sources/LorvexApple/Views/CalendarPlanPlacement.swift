@@ -38,3 +38,15 @@ enum CalendarPlanPlacement: Equatable {
     }
   }
 }
+
+extension MainWindowLayout.WorkspaceWidths {
+  /// An event inspector can slide over the unplanned tasks without
+  /// disturbing the grid only if they occupy the same trailing column.
+  func coversPlanRail(height: CGFloat, mode: CalendarPresentationMode) -> Bool {
+    let size = CGSize(width: withoutInspector, height: height)
+    let plan = CalendarPlanPlacement.resolve(in: size, mode: mode)
+    guard let railWidth = plan.panelSize(visible: true).width else { return false }
+    // A conventional split reserves one point for its divider.
+    return abs(withoutInspector - besideInspector - railWidth) <= 1
+  }
+}

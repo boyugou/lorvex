@@ -14,6 +14,25 @@ import SwiftUI
     }
   }
 
+  struct TodayWorkloadEstimate {
+    let minutes: Int?
+    let missing: String?
+
+    init(page: LorvexCalmToday, missingEstimate: String) {
+      minutes = page.workMinutes
+      let count = page.unestimatedCount
+      missing = count > 0 ? "\(missingEstimate) · \(count.formatted())" : nil
+    }
+
+    var summary: String? {
+      minutes.map { LorvexDurationFormat.hoursAndMinutes($0) + (missing == nil ? "" : "+") }
+    }
+
+    var spoken: [String] {
+      [minutes.map { LorvexDurationFormat.hoursAndMinutes($0, style: .spoken) }, missing].compactMap { $0 }
+    }
+  }
+
   struct TodayWorkloadPanel: View {
     let page: LorvexCalmToday
     let nowMinutes: Int?
@@ -23,12 +42,12 @@ import SwiftUI
     let open: (LorvexTask.ID) -> Void
 
     var body: some View {
+      let estimate = TodayWorkloadEstimate(page: page, missingEstimate: missingEstimate)
       VStack(alignment: .leading, spacing: 0) {
         #if os(macOS)
-          HStack {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
             Text(verbatim: title).font(LorvexDesign.Typography.primaryEmphasis)
-            Spacer()
-            if let total = page.workMinutes { totalText(total).font(LorvexDesign.Typography.primaryEmphasis) }
+            totals(estimate).font(LorvexDesign.Typography.primaryEmphasis)
           }
           .padding(LorvexDesign.Spacing.m)
           Divider()
@@ -36,12 +55,10 @@ import SwiftUI
         LorvexScrollView {
           LazyVStack(alignment: .leading, spacing: 0) {
             #if os(iOS)
-              if let total = page.workMinutes {
-                totalText(total)
-                  .padding(.horizontal, LorvexDesign.Spacing.s)
-                  .font(LorvexDesign.Typography.sectionHeader)
-                  .padding(.bottom, LorvexDesign.Spacing.sm)
-              }
+              totals(estimate)
+                .font(.title2.weight(.semibold))
+                .padding(LorvexDesign.Spacing.s)
+                .padding(.bottom, LorvexDesign.Spacing.sm)
             #endif
             ForEach(page.items) { item in
               #if os(iOS)
@@ -64,14 +81,38 @@ import SwiftUI
       }
     }
 
+    @ViewBuilder private func totals(_ estimate: TodayWorkloadEstimate) -> some View {
+      if let total = estimate.minutes {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            totalText(total)
+            Spacer(minLength: 0)
+            missingCount(estimate)
+          }
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+            totalText(total)
+            missingCount(estimate)
+          }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+
+    @ViewBuilder private func missingCount(_ estimate: TodayWorkloadEstimate) -> some View {
+      if let missing = estimate.missing {
+        Text(verbatim: missing)
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+      }
+    }
+
     private func totalText(_ total: Int) -> some View {
-      HStack(spacing: LorvexDesign.Spacing.sm) {
-        Image(systemName: "clock").accessibilityHidden(true)
+      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
+        Image(systemName: "clock").accessibilityHidden(true).foregroundStyle(LorvexDesign.Palette.accent)
         Text(verbatim: LorvexDurationFormat.hoursAndMinutes(total))
           .monospacedDigit()
           .accessibilityLabel(Text(verbatim: LorvexDurationFormat.hoursAndMinutes(total, style: .spoken)))
       }
-      .foregroundStyle(LorvexDesign.Palette.accent)
     }
   }
 

@@ -107,6 +107,23 @@ struct MobileTodayAgendaLink: View {
           ?? timingLabel)
   }
 
+  private var destination: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      timing
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+      Text(verbatim: title)
+        .font(LorvexDesign.Typography.primaryEmphasis)
+    }
+  }
+
+  private func clock(_ time: String) -> some View {
+    Text(verbatim: time)
+      .monospacedDigit()
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+  }
+
   var body: some View {
     Button(action: open) {
       HStack(spacing: LorvexDesign.Spacing.m) {
@@ -120,26 +137,19 @@ struct MobileTodayAgendaLink: View {
             .foregroundStyle(.secondary)
             .accessibilityHidden(true)
         }
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          ViewThatFits(in: .horizontal) {
-            HStack(spacing: LorvexDesign.Spacing.s) {
-              timing
-              if let time {
-                Text(verbatim: "·").accessibilityHidden(true)
-                Text(verbatim: time).monospacedDigit()
-              }
-            }
-            .fixedSize()
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-              timing
-              if let time { Text(verbatim: time).monospacedDigit() }
-            }
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            destination.fixedSize()
+            Spacer(minLength: 0)
+            if let time { clock(time).fixedSize() }
           }
-          .font(LorvexDesign.Typography.secondaryText).foregroundStyle(.secondary)
-          Text(verbatim: title)
-            .font(LorvexDesign.Typography.primaryEmphasis)
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+            destination
+            if let time { clock(time) }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
-        Spacer(minLength: 0)
+        .multilineTextAlignment(.leading)
         Image(systemName: "chevron.forward")
           .font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
           .accessibilityHidden(true)

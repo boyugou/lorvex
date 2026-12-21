@@ -116,6 +116,13 @@ public struct LorvexCalmToday: Equatable, Sendable {
   /// (``CalendarTimelineEvent/clockSpan(on:)``). All-day events, and days that
   /// longer events fill, read as all day there and are not counted.
   public var remainingMeetings: Int
+
+  /// A block supplies a duration even without an estimate. An assistant's
+  /// unreserved work doesn't ask for any of the person's time.
+  var unestimatedCount: Int {
+    items.count { $0.task.delegation?.state != .assistant && $0.workMinutes(nowMinutes: nil) == nil }
+  }
+
   /// Minutes of estimated work left, summed over the tasks that carry an
   /// estimate or a time (``Item/workMinutes(nowMinutes:)``); nil when none does.
   public var workMinutes: Int?

@@ -109,7 +109,7 @@ struct MobileStoreTodayView: View {
   private func todayList(
     _ portion: MobileTodayPage.Portion = .whole, openSchedule: (() -> Void)?
   ) -> some View {
-    // Per-minute, so a running time and the strip's now line follow the clock
+    // Per-minute, so a running time follows the clock
     // without a reload.
     TimelineView(.everyMinute) { context in
       let tick = context.date
@@ -129,8 +129,6 @@ struct MobileStoreTodayView: View {
         // Completed timed tasks stay in the agenda after the last open task is done.
         openSchedule: page.items.isEmpty && schedule.isEmpty ? nil : openSchedule,
         chooseTask: { showsTaskPicker = true },
-        stripSegments: openSchedule == nil && portion != .tasks
-          ? store.todayStripSegments(in: schedule, now: minutes) : [],
         appointment: MobileTodayAppointment.firstGlance(in: schedule),
         openEvent: openEvent)
     }

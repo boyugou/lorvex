@@ -67,6 +67,11 @@ public struct MobileStoreTasksHomeView: View {
       .navigationBarTitleDisplayMode(hasQuery ? .inline : .automatic)
     #endif
     .mobileTaskSearch(text: $searchQuery, presentHomeSearch: $presentingSearch)
+    .onAppear {
+      // The outgoing list can dismiss its own search controller as we pop.
+      // Restore the field on return so a visible result always has a query.
+      if hasQuery { presentingSearch = true }
+    }
     #if DEBUG
       .onAppear {
         if let query = MobileSearchDebugState.takeInitialQuery(for: .tasks) {

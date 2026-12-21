@@ -31,7 +31,8 @@ extension View {
   func mobileCatalogSearch(text: Binding<String>, prompt: String, isPresented: Binding<Bool>? = nil) -> some View {
     #if os(iOS)
       if #available(iOS 26, *) {
-        catalogField(text, prompt, isPresented).searchToolbarBehavior(.minimize)
+        catalogField(text, prompt, isPresented)
+          .searchToolbarBehavior(isPresented != nil && !text.wrappedValue.isEmpty ? .automatic : .minimize)
       } else {
         catalogField(text, prompt, isPresented, placement: .navigationBarDrawer(displayMode: .always))
       }

@@ -24,6 +24,10 @@ public struct GlanceSurfaceReloader: Sendable {
     reloadTodayControl()
   }
 
+  public func reloadControl() {
+    reloadTodayControl()
+  }
+
   /// Production WidgetKit invalidation: every widget timeline, then the Today
   /// control.
   public static let live = GlanceSurfaceReloader(

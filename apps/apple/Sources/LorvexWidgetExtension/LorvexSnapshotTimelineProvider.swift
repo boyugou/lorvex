@@ -11,7 +11,7 @@ public struct LorvexSnapshotTimelineProvider: TimelineProvider, Sendable {
   private let dayRollover: WidgetSnapshotDayRollover
 
   public init(configuration: LorvexWidgetConfiguration = LorvexWidgetConfiguration()) {
-    self.init(configuration: configuration, dayRollover: .live)
+    self.init(configuration: configuration, dayRollover: .liveForTimeline)
   }
 
   init(configuration: LorvexWidgetConfiguration, dayRollover: WidgetSnapshotDayRollover) {

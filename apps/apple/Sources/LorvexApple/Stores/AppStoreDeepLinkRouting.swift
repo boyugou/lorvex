@@ -3,16 +3,21 @@ import LorvexCore
 import LorvexSystemIntents
 
 extension AppStore {
-  func applyPendingIntentHandoff() {
+  /// Goes where a stored request asks. The navigation is done on return; the
+  /// task returned, if any, loads what the destination shows. A refresh waits
+  /// for it, because it closes the detail of a task no list holds.
+  @discardableResult
+  func applyPendingIntentHandoff() -> Task<Void, Never>? {
+    let route: LorvexDeepLinkRoute
     if let taskID = LorvexIntentHandoff.consumeTaskID() {
-      setTaskWorkspaceListScope(nil)
-      selectedTaskID = taskID
-      selection = .tasks
-      syncSelectedTaskDraft()
-      return
+      route = .task(taskID)
+    } else if let destination = LorvexIntentHandoff.consumeDestination() {
+      route = .destination(destination)
+    } else {
+      return nil
     }
-    guard let destination = LorvexIntentHandoff.consumeDestination() else { return }
-    applyRouteNavigation(.destination(destination))
+    guard let load = applyRouteNavigation(route) else { return nil }
+    return Task { await load() }
   }
 
   func openDeepLink(_ url: URL) async {

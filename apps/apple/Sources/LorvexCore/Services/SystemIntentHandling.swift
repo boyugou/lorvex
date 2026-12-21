@@ -14,6 +14,11 @@ public enum LorvexSystemIntentRunner {}
 public struct LorvexIntentHandoffStore {
   @TaskLocal private static var scopedSuiteName: String?
 
+  /// Posted in this process once a request is stored, for an app that is
+  /// already frontmost and so gets no activation to look for one. A control
+  /// running in an extension reaches the app through its activation.
+  public static let didStoreNotification = Notification.Name("LorvexIntentHandoffDidStore")
+
   private let defaults: UserDefaults
 
   public static func withScopedSuiteName<T>(
@@ -61,16 +66,19 @@ public struct LorvexIntentHandoffStore {
   public func storeDestination(_ rawDestination: String) {
     clear()
     defaults.set(rawDestination, forKey: LorvexIntentHandoffKeys.destination)
+    NotificationCenter.default.post(name: Self.didStoreNotification, object: nil)
   }
 
   public func storeTask(_ taskID: LorvexTask.ID) {
     clear()
     defaults.set(taskID, forKey: LorvexIntentHandoffKeys.taskID)
+    NotificationCenter.default.post(name: Self.didStoreNotification, object: nil)
   }
 
   public func storeQuickAction(_ action: LorvexQuickAction) {
     clear()
     defaults.set(action.rawValue, forKey: LorvexIntentHandoffKeys.quickAction)
+    NotificationCenter.default.post(name: Self.didStoreNotification, object: nil)
   }
 
   public func consumeDestination() -> String? {

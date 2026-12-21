@@ -77,6 +77,21 @@ func completeHabitIntentPerformThrowsOnBlankHabitID() async throws {
   }
 }
 
+@Test("A check-in short of the day's target is answered with the count, the last one as completed")
+func completeHabitReplyNamesAPartialCheckIn() async throws {
+  let core = try makeInMemoryCore()
+  var habit = try await core.createHabit(name: "Stretch", cue: nil, targetCount: 2)
+  habit.completionsToday = 1
+  let partial = String(localized: CompleteLorvexHabitIntent.reply(for: habit, isToday: true))
+  #expect(partial.contains("1/2"))
+
+  let otherDay = String(localized: CompleteLorvexHabitIntent.reply(for: habit, isToday: false))
+  habit.completionsToday = 2
+  let done = String(localized: CompleteLorvexHabitIntent.reply(for: habit, isToday: true))
+  #expect(done == otherDay)
+  #expect(done.contains(habit.name))
+}
+
 @Test
 func habitExtendedIntentPerformThrowsOnInvalidInputs() async throws {
   let blankHabit = LorvexHabitEntity(

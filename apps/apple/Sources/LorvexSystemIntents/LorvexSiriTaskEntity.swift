@@ -93,13 +93,8 @@ struct LorvexSiriTaskEntityQuery: EntityStringQuery {
     matching string: String, core: any LorvexCoreServicing
   ) async throws -> [LorvexSiriTaskEntity] {
     let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
-    let found =
-      query.isEmpty
-      ? try await core.listTasks(
-        status: "all", listID: nil, priority: nil, text: nil, limit: 50, offset: 0
-      ).tasks
-      : try await core.searchTasks(query: query, status: "all", limit: 50, offset: 0).tasks
-    return try await entities(wrapping: found.filter { $0.status.isActive }, core: core)
+    return try await entities(
+      wrapping: try await LorvexTaskEntityQuery.activeTasks(matching: query, core: core), core: core)
   }
 
   /// `tasks` as entities, each with the list it is in.

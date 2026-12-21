@@ -14,7 +14,7 @@ public struct LorvexTodayWidgetTimelineProvider: AppIntentTimelineProvider {
   private let refreshPolicy = WidgetTimelineRefreshPolicy()
 
   public init(configuration: LorvexWidgetConfiguration = LorvexWidgetConfiguration()) {
-    self.init(configuration: configuration, dayRollover: .live)
+    self.init(configuration: configuration, dayRollover: .liveForTimeline)
   }
 
   init(configuration: LorvexWidgetConfiguration, dayRollover: WidgetSnapshotDayRollover) {

@@ -1,3 +1,4 @@
+import Foundation
 import LorvexCore
 import LorvexSystemIntents
 import SwiftUI
@@ -70,4 +71,49 @@ func intentHandoffStoreDropsAQuickActionThatNamesNothing() {
 
   #expect(store.consumeQuickAction() == nil)
   #expect(defaults.string(forKey: LorvexIntentHandoffKeys.quickAction) == nil)
+}
+
+@MainActor
+@Test("A shortcut's destination is applied while the app is already frontmost")
+func storedHandoffIsAppliedWithoutAnActivation() async throws {
+  let suiteName = "IntentHandoffStoreTests.\(UUID().uuidString)"
+  defer { UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName) }
+  try await LorvexIntentHandoffStore.withMainActorScopedSuiteName(suiteName) {
+    let store = AppStore(core: try makeInMemoryCore())
+    await store.refresh()
+    let observer = Task { await store.observeIntentHandoffs() }
+    defer { observer.cancel() }
+    await Task.yield()
+    #expect(store.selection == .today)
+
+    LorvexIntentHandoffStore().storeDestination(SidebarSelection.habits.rawValue)
+
+    for _ in 0..<400 where store.selection != .habits {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    #expect(store.selection == .habits)
+  }
+}
+
+@MainActor
+@Test("A shortcut opens a task that no loaded list holds, and a refresh leaves it open")
+func storedTaskHandoffLoadsATaskOutsideEveryList() async throws {
+  let suiteName = "IntentHandoffStoreTests.\(UUID().uuidString)"
+  defer { UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName) }
+  try await LorvexIntentHandoffStore.withMainActorScopedSuiteName(suiteName) {
+    let core = try makeInMemoryCore()
+    let task = try await core.createTask(title: "Finished last month", notes: "")
+    _ = try await core.completeTask(id: task.id)
+    let store = AppStore(core: core)
+    await store.refresh()
+    #expect(store.selectedTask == nil)
+
+    LorvexIntentHandoffStore().storeTask(task.id)
+    await store.applyPendingIntentHandoff()?.value
+    await store.refresh()
+
+    #expect(store.selection == .tasks)
+    #expect(store.selectedTask?.id == task.id)
+    #expect(store.errorMessage == nil)
+  }
 }

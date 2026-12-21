@@ -1660,37 +1660,59 @@ iPhone, and iPad share them with their own copy tables.
 | Timeline row | the day as rows in a schedule pane: a time, a marker (a task's circle, a hold's thin bar), a title, a quiet duration; the lead task's row tinted; a red marker where the clock sits | `LorvexTimelineRow`, `LorvexTimelineNowMarker` |
 | Label | a quiet group label on the ground in the secondary style, with an optional trailing note | `LorvexPageLabel` |
 | Current work | one high-contrast action aligned with the task title, with a separate target for the next appointment | `LorvexWorkButtonStyle` |
-| Strip | the day drawn to scale on iPad when the schedule stands beside the list | `LorvexDayStrip` |
 | Sky | the time-of-day wash; the sun arc takes the list's place on an empty day | `LorvexDayHeading`, `LorvexSkyWash`, `LorvexSunArc` |
 
-Working pages and reflective pages speak differently. Today is a working
-page, set entirely in the system face: the date in `Typography.pageTitle`, a
-work summary in secondary text, section titles over task lists in
-`Typography.listSection`, and the assistant's briefing in `Typography.briefing`
-at body size, marked by the sparkles glyph rather than by a typeface, so a long
-paragraph, and Chinese text, stays easy to read. The reviews are reflective
-pages, and there the assistant speaks in New York: `SerifVoice.pageSentence`
-for the sentence that opens the page. `SerifVoice.assistantSecondary` (serif
+Use `SerifVoice.pageSentence` for the opening date on Today and the
+opening sentence on Review. Keep task titles, dates within rows, and
+user-written notes in the system face. Section titles use
+`Typography.listSection`. A longer briefing uses `Typography.briefing`
+with a sparkles glyph so that the paragraphs stay readable.
+`SerifVoice.assistantSecondary` (serif
 italic) marks a reason the product inferred wherever it appears, such as a
 proposed schedule's rationale. Text enters the serif voice through
 `Text(_:serifVoice:)`, which on macOS sets a string's Chinese runs in Songti:
 New York's own fallback to Songti lays the full-width marks out one and a half
 ems wide, so a Chinese sentence would read as if a space followed every stop.
-Chinese stays upright where the Latin aside leans. A sentence in the serif
-voice is always something the product inferred, never something the user
-typed. Counts are numerals on every page, "1 task" as well as "6 new tasks
+Chinese stays upright where the Latin aside leans. Keep generated sentences
+visually distinct from user text. Counts are numerals on every page,
+"1 task" as well as "6 new tasks
 came in", so Today's facts line and a review's sentence count the same way.
 
 Keep the time under Today's date easy to check. Pair the task count with
 its estimate in one disclosure. Leave the calendar count on the page,
-outside the button. Shorten the estimate to a duration before moving the
-calendar count to a second line. A day with no tasks stays plain text.
+outside the button. Try a shorter event count before moving it to a new
+line. Keep the remaining timed event count in the accessibility label.
+A day with no tasks stays plain text.
 The [Mac popover](https://developer.apple.com/design/human-interface-guidelines/popovers)
 and [iOS sheet](https://developer.apple.com/design/human-interface-guidelines/sheets)
 show the same minute total and the same tasks in page order. Put saved
 times and handoffs under the title so durations line up for comparison.
 Selecting a row closes the breakdown and opens that task. At accessibility
 sizes let the duration sit below the task instead.
+
+#### 2026-12-20 · Reading the day before opening the schedule
+
+The phone preview showed three tasks and “about 2 hr of work.” Only two
+had a duration. The remaining events took a second line. The first pass
+paired the date with the landscape and removed the filled summary button.
+In the second pass we enlarged the Mac summary, kept the phone button
+44 pt tall without a sticky highlight, and put the next appointment's time
+at the trailing edge. At large sizes the time moves under the title. See
+[Typography](https://developer.apple.com/design/human-interface-guidelines/typography)
+and [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls).
+
+When the heading includes a duration, use the sum shown in the breakdown.
+Append + if personal work has no time or estimate. Explain the gap with
+a count in the breakdown and in the spoken summary. Exclude assistant
+work unless a saved block still reserves time. With no known durations,
+omit the total. A separate iPad schedule already shows the day to scale.
+Use a content-sized form for the breakdown on a regular iPad. A navigation
+stack left more than half of the form empty for the three-task sample.
+Keep the large sheet for accessibility text and allow long lists to scroll.
+
+Check the path from summary to task and back in `TodayScheduleButtonTests`.
+Keep the date readable ahead of the illustration. Revisit the layout if
+a longer translation clips a time or pushes an action out of reach.
 
 The day model behind Today is `LorvexCalmToday` (`Sources/LorvexCore/Support`).
 It holds Today's whole list in Today's order — started tasks first, then by

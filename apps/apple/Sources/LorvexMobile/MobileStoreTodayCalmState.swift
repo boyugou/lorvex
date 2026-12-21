@@ -140,38 +140,6 @@ extension MobileStore {
     return hasNoOpenTasks ? .firstTask : .plan
   }
 
-  /// The day strip's segments: timed meetings, and timed tasks (the one whose
-  /// time contains the clock in full accent, finished ones green).
-  func todayStripSegments(in schedule: [LorvexTodayTimelineItem], now: Int?) -> [LorvexDayStrip.Segment] {
-    schedule.compactMap { item in
-      guard let start = item.startMinutes, let end = item.endMinutes, end > start else {
-        return nil
-      }
-      switch item.kind {
-      case .event(let event):
-        return event.allDay ? nil : .init(kind: .meeting, start: start, end: end)
-      case .task(let task):
-        let kind: LorvexDayStrip.Kind =
-          task.status == .completed
-          ? .done : (now.map { (start..<end).contains($0) } == true ? .current : .task)
-        return .init(kind: kind, start: start, end: end)
-      case .now:
-        return nil
-      }
-    }
-  }
-
-  /// The span the day strip draws: the working hours (8:00–19:00 until they
-  /// load), widened to whole hours around anything timed outside them, so no
-  /// segment is cut off at the strip's ends.
-  func todayStripRange(for segments: [LorvexDayStrip.Segment]) -> ClosedRange<Int> {
-    let start = min(workdayWindow?.lowerBound ?? 8 * 60, segments.map(\.start).min() ?? .max)
-    let end = max(workdayWindow?.upperBound ?? 19 * 60, segments.map(\.end).max() ?? 0)
-    let lower = start / 60 * 60
-    let upper = min((end + 59) / 60 * 60, 24 * 60)
-    return lower...max(upper, lower + 60)
-  }
-
   /// Refresh the done-today tasks and count from the canonical completed-today
   /// set, the same product-day-bounded query the widgets count. A failed read
   /// keeps the last value: the Done section is a record, not a reason to raise
@@ -182,7 +150,7 @@ extension MobileStore {
     doneTodayTasks = tasks
   }
 
-  /// Load the working hours for Today's overbooked decision, the day strip,
+  /// Load the working hours for Today's overbooked decision
   /// and the Plan week's load.
   func loadWorkdayWindow() async {
     let hours = await loadWorkingHoursPreference()

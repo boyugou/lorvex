@@ -5,11 +5,11 @@ import SwiftUI
 #endif
 
 extension LorvexDesign.Typography {
-  /// The assistant's serif voice, at the sizes it speaks in. Text takes it
+  /// The serif voice for page openings and assistant text, at the sizes it speaks in. Text takes it
   /// through ``SwiftUI/Text/init(_:serifVoice:)``, which picks the face for each
   /// script in the string.
   public enum SerifVoice: Sendable {
-    /// The sentence that opens a page (a review, the iPhone week).
+    /// The date or sentence that opens a page (Today, a review, the iPhone week).
     case pageSentence
     /// The same sentence in a compact panel (the macOS menu bar), one step
     /// smaller so it stays a sentence at 320 points wide.

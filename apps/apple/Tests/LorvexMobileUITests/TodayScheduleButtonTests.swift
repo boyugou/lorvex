@@ -675,6 +675,39 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertEqual(resume.label, "Continue")
   }
 
+  @MainActor func testOpenTaskFromWorkload() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
+      "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let summary = app.buttons["today.workload"]
+    XCTAssertTrue(summary.waitForExistence(timeout: 12))
+    XCTAssertGreaterThanOrEqual(summary.frame.height, 44)
+    XCTAssertTrue(summary.label.contains("No Estimate"))
+    let events = app.staticTexts["today.headline.events"]
+    XCTAssertTrue(events.exists)
+    XCTAssertTrue(events.label.contains("timed events left"))
+    if app.frame.width >= 400 {
+      XCTAssertGreaterThan(events.frame.minX, summary.frame.maxX)
+      XCTAssertEqual(events.frame.midY, summary.frame.midY, accuracy: 3)
+    }
+    summary.tap()
+    let reply = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'today.workload.task.' AND label CONTAINS 'Reply to the investor'")
+    ).firstMatch
+    XCTAssertTrue(reply.waitForExistence(timeout: 6), app.debugDescription)
+    reply.tap()
+    XCTAssertTrue(app.buttons["task.detail.row.doOn"].waitForExistence(timeout: 10), app.debugDescription)
+    app.navigationBars["Task"].buttons["BackButton"].tap()
+    XCTAssertTrue(summary.waitForExistence(timeout: 6))
+    let pane = app.descendants(matching: .any)["today.schedulePane"].firstMatch
+    XCTAssertTrue(pane.exists || app.buttons["today.schedule.open"].isHittable)
+    XCTAssertFalse(app.descendants(matching: .any)["today.strip"].exists)
+  }
+
   @MainActor func testOpenScheduleFromSummary() {
     checkSchedule()
   }

@@ -16,16 +16,19 @@ extension EnvironmentValues {
     let missingEstimate: String
     let delegated: String
     let done: String
+    let shortEvents: String?
+    @State private var hovering = false
     let open: (LorvexTask.ID) -> Void
     @State private var showingWork = false
     #if os(iOS)
       @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+      @Environment(\.horizontalSizeClass) private var widthClass
       @State private var pendingTask: LorvexTask.ID?
     #endif
 
     public init(
       date: String, page: LorvexCalmToday, facts: [String], nowMinutes: Int?,
-      missingEstimate: String, delegated: String, done: String,
+      missingEstimate: String, delegated: String, done: String, shortEvents: String? = nil,
       open: @escaping (LorvexTask.ID) -> Void
     ) {
       self.date = date
@@ -35,6 +38,7 @@ extension EnvironmentValues {
       self.missingEstimate = missingEstimate
       self.delegated = delegated
       self.done = done
+      self.shortEvents = shortEvents
       self.open = open
     }
 
@@ -53,7 +57,7 @@ extension EnvironmentValues {
     @ViewBuilder private var heading: some View {
       #if os(iOS)
         // The workload often fills a phone's entire width, even for a short date.
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
+        VStack(alignment: .leading, spacing: page.items.isEmpty ? LorvexDesign.Spacing.sm : 0) {
           withLandscape { dateText }
           workload
         }
@@ -68,8 +72,7 @@ extension EnvironmentValues {
     }
 
     private var dateText: some View {
-      Text(verbatim: date)
-        .font(LorvexDesign.Typography.pageTitle)
+      Text(date, serifVoice: .pageSentence)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("today.date")
     }
@@ -82,30 +85,32 @@ extension EnvironmentValues {
           .accessibilityIdentifier("today.headline")
       } else {
         let headline = TodayWorkloadHeadline(facts: facts, hasMeetings: page.remainingMeetings > 0)
-        // One presentation anchor even when the count or translation changes the layout.
+        let estimate = TodayWorkloadEstimate(page: page, missingEstimate: missingEstimate)
+        // Keep one presentation anchor while task counts, available width and locale change.
         ViewThatFits(in: .horizontal) {
           HStack(spacing: LorvexDesign.Spacing.m) {
-            summaryButton(headline)
+            summaryButton(headline, estimate)
             eventCount(headline)
           }.fixedSize()
-          if headline.work.count == 2, let total = page.workMinutes {
-            HStack(spacing: LorvexDesign.Spacing.s) {
-              summaryButton(headline, compactMinutes: total)
-              eventCount(headline)
+          if headline.events != nil, let shortEvents {
+            HStack(spacing: LorvexDesign.Spacing.m) {
+              summaryButton(headline, estimate)
+              eventCount(headline, compact: shortEvents)
             }.fixedSize()
           }
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-            summaryButton(headline)
+            summaryButton(headline, estimate)
             eventCount(headline)
           }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .font(LorvexDesign.Typography.secondaryText)
         #if os(macOS)
+          .font(.body)
           .popover(isPresented: $showingWork, arrowEdge: .bottom) {
             breakdown.frame(width: 358)
           }
         #else
+          .font(LorvexDesign.Typography.secondaryText)
           .sheet(
             isPresented: $showingWork,
             onDismiss: {
@@ -113,17 +118,7 @@ extension EnvironmentValues {
               if let pendingTask, page.items.contains(where: { $0.id == pendingTask }) { open(pendingTask) }
             }
           ) {
-            NavigationStack {
-              breakdown
-              .navigationTitle(headline.tasks)
-              .navigationBarTitleDisplayMode(.inline)
-              .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                  Button(done) { showingWork = false }
-                }
-              }
-            }
-            .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+            workSheet(title: headline.tasks)
           }
         #endif
         #if DEBUG
@@ -133,6 +128,45 @@ extension EnvironmentValues {
         #endif
       }
     }
+
+    #if os(iOS)
+      @ViewBuilder private func workSheet(title: String) -> some View {
+        if widthClass == .regular && !dynamicTypeSize.isAccessibilitySize {
+          // A navigation stack reserves a full form even for a single task.
+          VStack(spacing: 0) {
+            HStack {
+              Text(verbatim: title)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+              Spacer()
+              Button {
+                showingWork = false
+              } label: {
+                Text(verbatim: done)
+                  .frame(minWidth: 44, minHeight: 44)
+                  .contentShape(Rectangle())
+              }
+            }
+            .padding(.horizontal, LorvexDesign.Spacing.m)
+            .padding(.top, LorvexDesign.Spacing.s)
+            breakdown
+          }
+          .presentationSizing(.form.fitted(horizontal: false, vertical: true))
+        } else {
+          NavigationStack {
+            breakdown
+              .navigationTitle(title)
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                  Button(done) { showingWork = false }
+                }
+              }
+          }
+          .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        }
+      }
+    #endif
 
     private var breakdown: some View {
       TodayWorkloadPanel(
@@ -149,15 +183,18 @@ extension EnvironmentValues {
       }
     }
 
-    private func summaryButton(_ headline: TodayWorkloadHeadline, compactMinutes: Int? = nil) -> some View {
-      let parts = compactMinutes.map { [headline.tasks, LorvexDurationFormat.hoursAndMinutes($0)] } ?? headline.work
+    private func summaryButton(_ headline: TodayWorkloadHeadline, _ estimate: TodayWorkloadEstimate) -> some View {
+      let includesDuration = headline.work.count == 2
+      let spoken = [headline.tasks] + (includesDuration ? estimate.spoken : [])
+      let duration = includesDuration ? estimate.summary.map(lorvexUnbreakable) : nil
+      let label = [headline.tasks, duration].compactMap { $0 }.joined(separator: " · ")
       return Button {
         showingWork = true
       } label: {
-        HStack(spacing: LorvexDesign.Spacing.sm) {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
           Image(systemName: "checklist")
             .foregroundStyle(LorvexDesign.Palette.accent)
-          Text(verbatim: parts.joined(separator: " · "))
+          Text(verbatim: label)
             .fixedSize(horizontal: false, vertical: true)
             .fontWeight(.medium)
             .multilineTextAlignment(.leading)
@@ -165,24 +202,33 @@ extension EnvironmentValues {
             .font(.caption.weight(.semibold))
             .foregroundStyle(LorvexDesign.Palette.taskMetadata)
         }
-        .padding(.horizontal, LorvexDesign.Spacing.s)
-        .padding(.vertical, LorvexDesign.Spacing.sm)
-        .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
         #if os(iOS)
           .frame(minHeight: 44)
+        #else
+          .padding(.vertical, LorvexDesign.Spacing.xs)
         #endif
+        .background {
+          if hovering {
+            RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+              .fill(LorvexDesign.Palette.hoverFill)
+              #if os(macOS)
+                .padding(.horizontal, -LorvexDesign.Spacing.sm)
+              #endif
+          }
+        }
         .contentShape(Rectangle())
       }
       .buttonStyle(LorvexTileButtonStyle())
-      .accessibilityLabel(Text(verbatim: ListFormatter.localizedString(byJoining: parts)))
+      .onHover { hovering = $0 }
+      .accessibilityLabel(Text(verbatim: ListFormatter.localizedString(byJoining: spoken)))
       .accessibilityIdentifier("today.workload")
     }
 
-    @ViewBuilder private func eventCount(_ headline: TodayWorkloadHeadline) -> some View {
+    @ViewBuilder private func eventCount(_ headline: TodayWorkloadHeadline, compact: String? = nil) -> some View {
       if let events = headline.events {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
           Image(systemName: "calendar").accessibilityHidden(true)
-          Text(verbatim: events)
+          Text(verbatim: compact ?? events).accessibilityLabel(Text(verbatim: events))
         }
         .foregroundStyle(LorvexDesign.Palette.taskMetadata)
         .fixedSize(horizontal: false, vertical: true)

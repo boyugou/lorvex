@@ -60,6 +60,25 @@ struct TodayWorkloadTests {
     }
   }
 
+  @Test("Only unreserved personal work qualifies a duration as partial")
+  func partialTime() {
+    let booked = item("On the calendar", time: 560..<600)
+    let unknown = item("Unscheduled")
+    let held = item("With assistant", held: true)
+    func estimate(_ tasks: [LorvexTask]) -> TodayWorkloadEstimate {
+      TodayWorkloadEstimate(page: day(tasks, at: 565), missingEstimate: "No Estimate")
+    }
+    let partial = estimate([booked, unknown, held])
+    #expect(partial.summary == LorvexDurationFormat.hoursAndMinutes(35) + "+")
+    #expect(partial.spoken == [LorvexDurationFormat.hoursAndMinutes(35, style: .spoken), "No Estimate · 1"])
+    let complete = estimate([booked, held])
+    #expect(complete.summary == LorvexDurationFormat.hoursAndMinutes(35))
+    #expect(complete.missing == nil)
+    let none = estimate([unknown, held, item("Zero", estimate: 0)])
+    #expect(none.summary == nil)
+    #expect(none.missing == "No Estimate · 2")
+  }
+
   @MainActor
   private func scrollView(in view: NSView) -> NSScrollView? {
     if let scroll = view as? NSScrollView { return scroll }

@@ -120,4 +120,40 @@ final class RepeatRescheduleTests: XCTestCase {
       from: "2031-03-06", to: "2031-05-20")
     XCTAssertEqual(next, "2032-05-20")
   }
+
+  func testLastDayRuleSurvivesWritingTheSameDueDate() async throws {
+    let next = try await nextDue(
+      rule: TaskRecurrenceRule(freq: .monthly, interval: 1, byMonthDay: [-1]),
+      from: "2031-01-31", to: "2031-01-31")
+    XCTAssertEqual(next, "2031-02-28")
+  }
+
+  func testLastDayRuleFollowsMonthEnds() async throws {
+    let fromApril = try await nextDue(
+      rule: TaskRecurrenceRule(freq: .monthly, interval: 1, byMonthDay: [-1]),
+      from: "2031-03-31", to: "2031-04-30")
+    XCTAssertEqual(fromApril, "2031-05-31")
+    let fromFebruary = try await nextDue(
+      rule: TaskRecurrenceRule(freq: .monthly, interval: 1, byMonthDay: [-1]),
+      from: "2031-01-31", to: "2031-02-28")
+    XCTAssertEqual(fromFebruary, "2031-03-31")
+  }
+
+  func testMovingToOrFromAMonthsLastDayChangesTheRule() async throws {
+    let toLastDay = try await nextDue(
+      rule: TaskRecurrenceRule(freq: .monthly, interval: 1, byMonthDay: [15]),
+      from: "2031-01-15", to: "2031-01-31")
+    XCTAssertEqual(toLastDay, "2031-02-28")
+    let fromLastDay = try await nextDue(
+      rule: TaskRecurrenceRule(freq: .monthly, interval: 1, byMonthDay: [-1]),
+      from: "2031-01-31", to: "2031-01-15")
+    XCTAssertEqual(fromLastDay, "2031-02-15")
+  }
+
+  func testWritingTheSameDueDateKeepsADifferentPinnedDay() async throws {
+    let next = try await nextDue(
+      rule: TaskRecurrenceRule(freq: .monthly, interval: 1, byMonthDay: [15]),
+      from: "2031-03-03", to: "2031-03-03")
+    XCTAssertEqual(next, "2031-03-15")
+  }
 }

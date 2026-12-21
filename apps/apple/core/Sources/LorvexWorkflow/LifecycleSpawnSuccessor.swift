@@ -368,46 +368,40 @@ enum SpawnSuccessor {
       systemFallback: TimeZone.current)
   }
 
-  // MARK: - planned-date offset
+  // MARK: - planned-date and available-from leads
 
-  /// Preserve the offset from the parent's canonical anchor to its planned
-  /// date when computing the successor's planned date. Cadence anchor — not
-  /// `due_date` — is the reference because it never moves under deferral.
+  /// The successor's planned date: as many days ahead of its occurrence date as
+  /// the parent's was. See ``carryLead(of:from:to:)``.
   static func computeSuccessorPlannedDate(
     snapshot: LifecycleTaskSnapshot, nextDueDate: String
   ) -> String? {
-    guard let parentPlanned = snapshot.plannedDate,
-      let anchor = snapshot.canonicalOccurrenceDate,
-      let parentPlannedYmd = IsoDate.parse(parentPlanned),
-      let anchorYmd = IsoDate.parse(anchor),
-      let nextDueYmd = IsoDate.parse(nextDueDate)
-    else {
-      return nil
-    }
-    let offsetDays = IsoDate.dayNumber(parentPlannedYmd) - IsoDate.dayNumber(anchorYmd)
-    return IsoDate.addingDays(nextDueYmd, offsetDays).canonicalString
+    carryLead(of: snapshot.plannedDate, from: snapshot.canonicalOccurrenceDate, to: nextDueDate)
   }
 
-  // MARK: - available-from offset
-
-  /// Preserve the offset from the parent's canonical anchor to its
-  /// `available_from` (defer-until) date when computing the successor's
-  /// `available_from`. Cadence anchor — not `due_date` — is the reference
-  /// because it never moves under deferral, so each generation's hide window
-  /// keeps the same day-delta from its occurrence date. Returns `nil` (never
-  /// hidden) when the parent has no `available_from` or no canonical anchor.
+  /// The successor's `available_from` (defer-until) date: as many days ahead of
+  /// its occurrence date as the parent's was. See ``carryLead(of:from:to:)``.
   static func computeSuccessorAvailableFrom(
     snapshot: LifecycleTaskSnapshot, nextDueDate: String
   ) -> String? {
-    guard let parentAvailableFrom = snapshot.availableFrom,
-      let anchor = snapshot.canonicalOccurrenceDate,
-      let parentAvailableFromYmd = IsoDate.parse(parentAvailableFrom),
+    carryLead(of: snapshot.availableFrom, from: snapshot.canonicalOccurrenceDate, to: nextDueDate)
+  }
+
+  /// `date` moved by the distance from `anchor` to `nextDueDate`. The cadence
+  /// anchor is the reference because it never moves under deferral.
+  ///
+  /// Nil when `date` falls after `anchor`: a day past the occurrence is a
+  /// postponement of that one occurrence, and carrying it over would keep every
+  /// later one off its own day.
+  private static func carryLead(
+    of date: String?, from anchor: String?, to nextDueDate: String
+  ) -> String? {
+    guard let date, let anchor,
+      let dateYmd = IsoDate.parse(date),
       let anchorYmd = IsoDate.parse(anchor),
       let nextDueYmd = IsoDate.parse(nextDueDate)
-    else {
-      return nil
-    }
-    let offsetDays = IsoDate.dayNumber(parentAvailableFromYmd) - IsoDate.dayNumber(anchorYmd)
+    else { return nil }
+    let offsetDays = IsoDate.dayNumber(dateYmd) - IsoDate.dayNumber(anchorYmd)
+    guard offsetDays <= 0 else { return nil }
     return IsoDate.addingDays(nextDueYmd, offsetDays).canonicalString
   }
 

@@ -319,6 +319,12 @@ extension CalendarRecurrence {
     return date.day == maxDay ? -1 : Int64(date.day)
   }
 
+  /// ``anchoredBymonthdayValue(_:)`` for a `YYYY-MM-DD` date, or nil when the
+  /// text is not a date.
+  public static func anchoredBymonthdayValue(ymd: String) -> Int64? {
+    (try? parseRequiredYmd(ymd, "anchor")).map { anchoredBymonthdayValue($0) }
+  }
+
   /// Re-anchor a stored MONTHLY/YEARLY rule whose BYMONTHDAY was auto-injected
   /// from `oldAnchorYmd` (see ``injectBymonthday``) so it instead reflects
   /// `newAnchorYmd`, reproducing what create-time normalization would have

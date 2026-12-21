@@ -702,6 +702,40 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
     XCTAssertEqual(r[1] as String?, "2026-04-10")
   }
 
+  /// Working on one occurrence a day late says nothing about the next one: it
+  /// is planned for no day of its own, so it shows on the day it is due.
+  func testPostponedOccurrenceDoesNotDelayTheNextOne() throws {
+    let store = try freshStore()
+    try seedTask(
+      store.writer,
+      SeedTask(
+        id: "late-task", title: "Late",
+        dueDate: "2026-04-06",
+        plannedDate: "2026-04-07",
+        canonicalOccurrenceDate: "2026-04-06",
+        recurrence: #"{"FREQ":"DAILY","INTERVAL":1}"#,
+        recurrenceGroupId: "grp-late",
+        createdAt: "2026-03-30T00:00:00Z"))
+    try store.writer.write { db in
+      try db.execute(sql: "UPDATE tasks SET available_from = '2026-04-07' WHERE id = 'late-task'")
+    }
+    let result = try runCompletion(
+      store, taskId: "late-task",
+      now: "2026-04-07T18:00:00Z",
+      version: "0000000000000_0000_0000000000000050")
+    let succId = try XCTUnwrap(result.spawnedSuccessorId)
+    let row = try store.writer.read { db in
+      try Row.fetchOne(
+        db,
+        sql: "SELECT due_date, planned_date, available_from FROM tasks WHERE id = ?1",
+        arguments: [succId])
+    }
+    let r = try XCTUnwrap(row)
+    XCTAssertEqual(r[0] as String, "2026-04-08")
+    XCTAssertNil(r[1] as String?)
+    XCTAssertNil(r[2] as String?)
+  }
+
   func testSpawnWithoutPlannedDateLeavesNull() throws {
     let store = try freshStore()
     try seedTask(

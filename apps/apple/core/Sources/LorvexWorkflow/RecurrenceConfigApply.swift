@@ -112,6 +112,7 @@ extension RecurrenceConfig {
     now: String
   ) throws -> ApplyResult {
     var old = try loadRecurrenceState(db, taskId: taskId)
+    let storedDueDate = old.dueDate
 
     // Apply the due_date patch to the effective state for the planner +
     // validation pipeline.
@@ -219,8 +220,9 @@ extension RecurrenceConfig {
     {
       setClauses.append("canonical_occurrence_date = ?")
       args.append(rescheduledDue)
-      // The rule's own pinned day moves with it, unless this call replaces the rule.
-      if case .unset = recurrencePatch, let rule = old.recurrence,
+      // The rule's own pinned day moves with it, unless this call replaces the
+      // rule or repeats the due date the task already has.
+      if case .unset = recurrencePatch, rescheduledDue != storedDueDate, let rule = old.recurrence,
         let moved = RecurrenceReanchor.rule(rule, movedTo: rescheduledDue)
       {
         setClauses.append("recurrence = ?")

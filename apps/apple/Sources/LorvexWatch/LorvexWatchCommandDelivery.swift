@@ -83,6 +83,15 @@ actor LorvexWatchCommandDelivery {
     return true
   }
 
+  /// Sends completions still held for Undo. The hold is timed in this process,
+  /// which the system suspends soon after the app leaves the screen, and the
+  /// iPhone would otherwise not hear of the completion until it next opens.
+  func sendHeldCompletions() async {
+    guard (try? await journal.endUndoWindows(now: now())) == true else { return }
+    await publishStatus()
+    await drainAndWait()
+  }
+
   func dismissRejectedCommand(id: String) async {
     do {
       _ = try await journal.dismissRejected(commandID: id)

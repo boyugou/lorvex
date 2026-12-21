@@ -379,4 +379,9 @@ public final class LorvexWatchStore {
     }
     await deliveryManager.drain()
   }
+
+  /// Sends what is still held for Undo, as the app leaves the screen.
+  func sendHeldCompletions() async {
+    await (mutationForwarder as? any LorvexWatchDeliveryManaging)?.sendHeldCompletions()
+  }
 }

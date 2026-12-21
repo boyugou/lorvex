@@ -152,6 +152,8 @@ public protocol LorvexWatchDeliveryManaging: LorvexWatchMutationForwarding {
     _ handler: @escaping @Sendable (LorvexWatchDeliveryStatus) -> Void
   )
   func undoCompletion(id: String) async throws -> Bool
+  /// Ends the Undo window of completions still held for it and sends them.
+  func sendHeldCompletions() async
   func dismissRejectedCommand(id: String) async
   func drain() async
   func handleBackgroundWake() async
@@ -163,6 +165,7 @@ public protocol LorvexWatchDeliveryManaging: LorvexWatchMutationForwarding {
 
 extension LorvexWatchDeliveryManaging {
   public func undoCompletion(id: String) async throws -> Bool { false }
+  public func sendHeldCompletions() async {}
 }
 
 /// Connectivity state consumed by the pure delivery coordinator. An inactive

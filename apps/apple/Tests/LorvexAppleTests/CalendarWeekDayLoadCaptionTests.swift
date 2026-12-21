@@ -31,4 +31,11 @@ func weekHeaderCaptionNamesOnlyPlannedTime() throws {
   #expect(over == .over(minutes: 120))
   #expect(over.fill == 1)
   #expect(over.visibleText != nil)
+  #expect(over.shortText == over.visibleText)
+  #expect(
+    CalendarWeekDayLoadCaption.over(minutes: 810).shortText
+      == CalendarWeekDayLoadCaption.over(minutes: 840).visibleText)
+  #expect(
+    CalendarWeekDayLoadCaption.over(minutes: 45).shortText
+      == CalendarWeekDayLoadCaption.over(minutes: 45).visibleText)
 }

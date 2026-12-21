@@ -88,7 +88,18 @@ enum CalendarWeekDayLoadCaption: Equatable {
   /// alone could not size.
   var visibleText: String? {
     guard case .over(let minutes) = self else { return nil }
-    return String(
+    return Self.overrun(minutes)
+  }
+
+  /// The overrun to the nearest hour, for a column too narrow for
+  /// ``visibleText``; the same words where it is under an hour.
+  var shortText: String? {
+    guard case .over(let minutes) = self else { return nil }
+    return Self.overrun(minutes < 60 ? minutes : (minutes + 30) / 60 * 60)
+  }
+
+  private static func overrun(_ minutes: Int) -> String {
+    String(
       localized: "calendar.week.load.over",
       defaultValue: "\(LorvexDurationFormat.hoursAndMinutes(minutes)) over",
       table: "Localizable", bundle: LorvexL10n.bundle)
@@ -137,23 +148,27 @@ struct CalendarWeekDayLoadLine: View {
   @ScaledMetric(relativeTo: .caption) private var barHeight: CGFloat = 4
 
   var body: some View {
-    // A blank caption holds the line's height for every column.
-    Text(caption?.visibleText ?? " ")
-      .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(LorvexDesign.Palette.overdue)
-      .lineLimit(1)
-      .overlay {
-        if let caption, caption.visibleText == nil {
-          Capsule()
-            .fill(.quaternary)
-            .frame(width: barWidth, height: barHeight)
-            .overlay(alignment: .leading) {
-              Capsule()
-                .fill(isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(LorvexDesign.Palette.accent))
-                .frame(width: max(barHeight, barWidth * caption.fill), height: barHeight)
-            }
-        }
+    // A blank caption holds the line's height for every column. An overrun cut
+    // short would lose the word that says it is one.
+    ViewThatFits(in: .horizontal) {
+      Text(caption?.visibleText ?? " ")
+      Text(caption?.shortText ?? " ")
+    }
+    .font(LorvexDesign.Typography.tertiaryText)
+    .foregroundStyle(LorvexDesign.Palette.overdue)
+    .lineLimit(1)
+    .overlay {
+      if let caption, caption.visibleText == nil {
+        Capsule()
+          .fill(.quaternary)
+          .frame(width: barWidth, height: barHeight)
+          .overlay(alignment: .leading) {
+            Capsule()
+              .fill(isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(LorvexDesign.Palette.accent))
+              .frame(width: max(barHeight, barWidth * caption.fill), height: barHeight)
+          }
       }
-      .help(description ?? "")
+    }
+    .help(description ?? "")
   }
 }

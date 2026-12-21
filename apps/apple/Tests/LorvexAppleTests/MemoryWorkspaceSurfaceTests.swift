@@ -139,11 +139,17 @@ func memoryEmptyStateCopyMatchesMobileInEveryLanguage() throws {
 
   let english = [
     "memory.empty.title": "No Memory Entries",
-    "memory.empty.search_title": "No Matching Memory Entries",
-    "memory.empty.search_description": "No memory entry matches your search.",
+    "common.search.empty_title": "No Results for “%@”",
+    "common.search.empty_message": "Check the spelling or try a different search.",
   ]
   for (key, text) in english {
     let values = try memoryValues(key, in: mac)
+    #expect(Set(values.keys) == Set(macTitle.keys))
+    if key == "common.search.empty_title" {
+      for (language, value) in values {
+        #expect(value.components(separatedBy: "%@").count == 2, "\(language) needs one query")
+      }
+    }
     #expect(values["en"] == text, "\(key) English text")
   }
 }

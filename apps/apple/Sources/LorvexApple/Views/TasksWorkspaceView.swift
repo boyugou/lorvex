@@ -157,8 +157,10 @@ struct TasksView: View {
       .id(store.taskWorkspaceListScopeID)
       .overlay {
         if allSectionsEmpty {
-          if let tasksEmptyState {
-            LorvexEmptyStatePanel(model: tasksEmptyState)
+          if let searchMiss {
+            searchMiss
+          } else if let priorityEmptyState {
+            LorvexEmptyStatePanel(model: priorityEmptyState)
           } else if !showsSuggestions, let destination = exampleDestination {
             WorkspaceInvitation(
               minutes: store.nowMinutesInProductDay ?? 720,

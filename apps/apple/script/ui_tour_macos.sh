@@ -40,6 +40,8 @@
 # Mac. The toolbar adds to the height. Below 1320 points the inspector
 # takes the sidebar’s place. Each LORVEX_UI_PREVIEW_SIZE line reports the main
 # window frame, usable layout and live minimum at that stop.
+# -uiPreviewSearchMiss <word> limits the tour to a search in a list, All
+# Tasks, Calendar, Review and Memory. Choose a word absent from the seed.
 # -uiPreviewBehindDesktop keeps the tour behind the desktop during capture.
 # -uiPreviewScreenWidth 900 simulates the width policy of a portrait Mac.
 # -uiPreviewTasksOnly limits the tour to task lists and inspectors.

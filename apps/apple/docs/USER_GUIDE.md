@@ -3810,6 +3810,12 @@ and Cancelled. Tags start with **#** in search results. **Load More** fetches
 the next page of tasks. Archived items stay out of these results. To narrow
 the search, first open a list or collection and use its own search field.
 
+On Mac, press **⌘F** in a list to search its tasks. If nothing matches,
+choose **Search All Tasks** to keep the same words and look across lists.
+With a priority filter on, choose **Show All Priorities** to try the current
+list first. **Clear Search** removes just the words. If you started writing a
+task in the list, its draft stays there when you widen the search.
+
 The search field in All Tasks (⌘F on the Mac), the command palette, and the
 assistant's `search_tasks` tool share one search. It ignores capitals and
 accents, lets the last word be a start of a word, and needs every word to
@@ -4619,7 +4625,7 @@ re-index, use **Task → Refresh (⌘R)** on macOS.
 | ⌘N | New task (focuses the quick-add field) |
 | ⌥⌘N | Quick Capture: the small capture window over the current app |
 | ⌘K | Command Palette: find a task, a habit, or an event, go somewhere, or capture |
-| ⌘F | Find: focus the search field in All Tasks, Memory, or Calendar; from any other workspace, open All Tasks and focus its search field |
+| ⌘F | Find: focus the search field in Tasks, Memory, Calendar, or the Review journal. From other workspaces, open All Tasks and focus its search field |
 | ⌘1 | Today |
 | ⌘2 | Calendar |
 | ⌘3 | All Tasks |

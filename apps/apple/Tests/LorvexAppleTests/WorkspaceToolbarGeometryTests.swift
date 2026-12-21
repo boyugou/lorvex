@@ -142,6 +142,19 @@
           try clickMode("reviews.mode", fraction: 0.25, in: window)
           try await settle(window, store: store)
           #expect(store.mainReviewMode == .daily)
+          if #available(macOS 26, *) {
+            func trailingEdge() throws -> CGFloat {
+              let item = try #require(window.toolbar?.visibleItems?.compactMap { $0 as? NSSearchToolbarItem }.first)
+              return item.searchField.convert(item.searchField.bounds, to: nil).maxX
+            }
+            let edge = try trailingEdge()
+            for query in ["No such journal entry", ""] {
+              store.searchText = query
+              try await settle(window, store: store)
+              let current = try trailingEdge()
+              #expect(abs(current - edge) <= 1)
+            }
+          }
         }
         if [.tasks, .calendar, .today, .habits, .reviews].contains(page) {
           if page == .habits {

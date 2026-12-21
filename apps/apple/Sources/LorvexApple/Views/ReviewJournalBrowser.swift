@@ -4,6 +4,7 @@ import SwiftUI
 struct ReviewJournalBrowser: View {
   let store: AppStore
   let query: String
+  let clearSearch: () -> Void
   let opened: () -> Void
   let editorFocus: @MainActor @Sendable (Bool) -> Void
 
@@ -30,10 +31,16 @@ struct ReviewJournalBrowser: View {
 
   var body: some View {
     ZStack {
-      results
-        .opacity(reading ? 0 : 1)
-        .accessibilityHidden(reading)
-        .disabled(reading || dayRequest != nil)
+      Group {
+        if !loading, !failed, nextThrough == nil, matches.isEmpty {
+          WorkspaceSearchMiss(query: query, clear: clearSearch)
+        } else {
+          results
+        }
+      }
+      .opacity(reading ? 0 : 1)
+      .accessibilityHidden(reading)
+      .disabled(reading || dayRequest != nil)
       if reading {
         VStack(alignment: .leading, spacing: 0) {
           Button {
@@ -121,17 +128,6 @@ struct ReviewJournalBrowser: View {
                 localized: "tasks.results.load_more", defaultValue: "Load More", table: "Localizable",
                 bundle: LorvexL10n.bundle)
             ) { through = nextThrough }.padding(.vertical)
-          } else if matches.isEmpty {
-            LorvexEmptyStatePanel(
-              title: String(
-                localized: "command_palette.empty.no_results", defaultValue: "No results",
-                table: "Localizable", bundle: LorvexL10n.bundle),
-              message: String(
-                localized: "calendar.search.empty_message",
-                defaultValue: "Check the spelling or try a different search.",
-                table: "Localizable", bundle: LorvexL10n.bundle),
-              systemImage: "magnifyingglass", tint: .secondary, style: .inline
-            ) { EmptyView() }
           }
         }
       }
@@ -225,7 +221,7 @@ struct DetachedReviewWorkspace: View {
   @FocusState private var searchFocused: Bool
 
   var body: some View {
-    ReviewsWorkspaceView(store: store, windowQuery: query, mode: $mode)
+    ReviewsWorkspaceView(store: store, windowQuery: $query, mode: $mode)
       .searchable(text: $query, placement: .toolbar, prompt: Text(ReviewJournalBrowser.searchPrompt))
       .searchFocused($searchFocused)
       .focusedSceneValue(\.findInDetachedReview, { searchFocused = true })

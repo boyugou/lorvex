@@ -46,7 +46,7 @@ func taskWorkspacePriorityFindsRowsBeyondFirstPageAndClearsInsideList() async th
   store.taskWorkspacePriorityFilter = .p2
   await store.loadTaskWorkspace()
   #expect(store.taskWorkspaceAllTasks.isEmpty)
-  let action = try #require(TasksView(store: store).tasksEmptyState?.action)
+  let action = try #require(TasksView(store: store).priorityEmptyState?.action)
   action.handler()
   #expect(store.taskWorkspacePriorityFilter == nil)
   #expect(store.taskWorkspaceListScopeID == list.id)

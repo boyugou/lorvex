@@ -7,7 +7,7 @@ import SwiftUI
 /// rung," not "how much is left to finish." Mirrors the macOS
 /// `HabitMilestoneProgressView`.
 ///
-/// Two styles share one vocabulary:
+/// The first daily check-in shows the next goal without an empty track.
 /// - `.compact` — a slim line (flag · metric reading · next value in the
 ///   reading's unit, "Next at 14 days") for a catalog row, where the trailing
 ///   completion ring already carries today's count, so this adds the current
@@ -27,7 +27,7 @@ import SwiftUI
 ///   (at accessibility text sizes) the rung moves under the label, so neither
 ///   breaks inside a word.
 struct MobileHabitMilestoneProgressView: View {
-  enum Style { case compact, detail }
+  enum Style { case compact, detail, firstGoal }
 
   let milestone: HabitMilestoneInfo
   /// The habit's cadence wire string, used to label a streak reading in its own
@@ -42,7 +42,7 @@ struct MobileHabitMilestoneProgressView: View {
   var body: some View {
     switch style {
     case .compact: compact
-    case .detail: detail
+    case .detail, .firstGoal: detail
     }
   }
 
@@ -143,7 +143,9 @@ struct MobileHabitMilestoneProgressView: View {
           Spacer(minLength: 0)
         }
       }
-      LorvexProgressBar(value: milestone.fractionOfNext, tint: tint, height: 6)
+      if style == .detail {
+        LorvexProgressBar(value: milestone.fractionOfNext, tint: tint, height: 6)
+      }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(accessibilityText)

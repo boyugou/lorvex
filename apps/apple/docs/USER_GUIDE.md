@@ -3513,7 +3513,14 @@ entry at a time. Lowering the goal preserves counts you already recorded.
 
 Choose **Skip** on an empty day to set it aside. **Undo Skip** restores
 the empty day. Recording a check-in also clears that day's skip. The
-**Progress** section always shows your progress through today.
+**Progress** section measures through today, even when you select another
+date. On the first day of a daily habit, the next milestone appears below
+the check-in controls. The charts appear once you record a check-in or
+skip a day. Tap **Add Reminder** to choose a time.
+
+Tap **Edit** beside the habit name to change its schedule. Open **More**
+(…) to archive the habit or delete it. Deleting a habit also removes its
+history. Lorvex asks you to confirm before deleting.
 
 On Mac, iPhone and iPad, **Last 30 Days** shows how many scheduled
 check-ins you made out of those due. For example, if you create a daily

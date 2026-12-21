@@ -2601,3 +2601,23 @@ without losing the first sentence.
 See Apple's [Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)
 and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
 guidance, consulted December 20, 2026.
+
+### 2026-12-20 · The first daily check-in on iPhone and iPad
+
+- A new daily habit showed four zero readings above Add Reminder. Show
+  the next milestone alongside the check-in until there is a record to
+  explain. Keep the statistics for a previous day due, any check-in or
+  skip, and longer cadences. A partial day counts. See MobileHabitDayTests.
+- The first pass left the cue and frequency on two lines below the icon.
+  Group them under the name. At XXXL on iPhone SE the German Edit label
+  left “30 Minuten lesen” four lines. Give the title the row below the
+  controls when the two groups cannot fit at full width. At accessibility
+  sizes keep the date and actions ahead of the cue. The selected number has a filled circle so
+  the status mark under the date can change independently.
+- Keep Edit visible. Group Archive and Delete in More. Check the named
+  confirmation and cancel it in HabitDayTests. Recheck the habit detail
+  when changing the date selector or the initial history calculation.
+
+See Apple's [Menus](https://developer.apple.com/design/human-interface-guidelines/menus)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+guidance, checked December 20, 2026.

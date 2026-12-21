@@ -36,13 +36,14 @@ struct MobileHabitDetailPanel: View {
     ScrollView {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
         header
-        if !typeSize.isAccessibilitySize { facts }
         let recent = days
         if let selected = recent.first(where: { $0.id == selection }) ?? recent.last {
           checkInCard(recent, selected: selected)
         }
         if typeSize.isAccessibilitySize { facts }
-        MobileHabitVisualizationSection(habit: habit, detail: detail)
+        if !isFirstDay {
+          MobileHabitVisualizationSection(habit: habit, detail: detail)
+        }
         MobileHabitReminderList(
           policies: detail?.reminderPolicies ?? [],
           isMutating: isMutating,
@@ -50,7 +51,6 @@ struct MobileHabitDetailPanel: View {
           setReminderTime: setReminderTime,
           toggleReminder: toggleReminder,
           removeReminder: removeReminder)
-        lifecycleActions
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .mobileDetailPanelPadding()
@@ -62,14 +62,17 @@ struct MobileHabitDetailPanel: View {
     .mobileReadableScrollMargins()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(LorvexDesign.Palette.groupedBackground)
-    .onChange(of: habit.id) { selection = nil }
+    .onChange(of: habit.id) {
+      selection = nil
+      isConfirmingDelete = false
+    }
     .onChange(of: today) { selection = nil }
     .accessibilityIdentifier("mobileHabits.detail.panel")
   }
 
   /// Where the page first rests: its top, except in DEBUG builds launched with
   /// `-lorvexScrollHabitDetailToEnd`, which open it at its end for a
-  /// screenshot of the reminders and the Archive and Delete buttons, or with
+  /// screenshot of the reminders, or with
   /// `-lorvexScrollHabitDetailToMiddle`, which open it on the middle of its
   /// content for a screenshot of the Progress panels on a tall page.
   private static var initialScrollAnchor: UnitPoint? {
@@ -82,50 +85,48 @@ struct MobileHabitDetailPanel: View {
     #endif
   }
 
+  private var isFirstDay: Bool {
+    detail?.isFirstDailyCheckIn(for: habit) == true
+  }
+
   private var header: some View {
-    let tile = MobileIconTile(symbol: habit.tileSymbol, tint: habit.tileTint, size: 44)
+    let tile = MobileIconTile(symbol: habit.tileSymbol, tint: habit.tileTint, size: 48)
     let title = Text(userContent: habit.name)
       .font(LorvexDesign.Typography.detailTitle)
       .accessibilityAddTraits(.isHeader)
+    let identity = VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      title.fixedSize(horizontal: false, vertical: true)
+      if !typeSize.isAccessibilitySize { facts }
+    }
     return ViewThatFits(in: .horizontal) {
-      HStack(spacing: LorvexDesign.Spacing.m) {
-        tile
-        title.fixedSize()
-        Spacer(minLength: 0)
-        editAction
+      if !typeSize.isAccessibilitySize {
+        HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+          tile
+          identity.fixedSize()
+          Spacer(minLength: 0)
+          management
+        }
       }
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
         HStack {
-          tile; Spacer(); editAction
+          tile
+          Spacer()
+          management
         }
-        title.fixedSize(horizontal: false, vertical: true)
+        identity
       }
     }
   }
 
   private var facts: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      if let encouragement = habit.cue, !encouragement.isEmpty {
-        // The encouragement — a motivating line, set as an inspiring callout
-        // (a sparkle + italic), not a dry context label.
-        HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-          Image(systemName: "sparkles")
-            .font(.footnote)
-            .foregroundStyle(habit.tileTint)
-            .accessibilityHidden(true)
-          Text(userContent: encouragement)
-            .font(LorvexDesign.Typography.primaryText)
-            .italic()
-            .foregroundStyle(Color.primary.opacity(0.68))
-            .fixedSize(horizontal: false, vertical: true)
-        }
-      }
-      Text(factsLine)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(Color.primary.opacity(0.68))
-        .monospacedDigit()
-        .accessibilityIdentifier("mobileHabits.detail.facts")
-    }
+    let cue = habit.cue?.trimmedNilIfEmpty
+    let separator = isFirstDay ? " · " : "\n"
+    return Text(userContent: (cue.map { $0 + separator } ?? "") + factsLine)
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+      .monospacedDigit()
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityIdentifier("mobileHabits.detail.facts")
   }
 
   /// "Mon, Wed · 12 completions": how the habit repeats
@@ -133,6 +134,7 @@ struct MobileHabitDetailPanel: View {
   /// two facts about it that are not progress.
   private var factsLine: String {
     let cadence = MobileHabitDisplayText.repeatSummary(habit)
+    if isFirstDay { return cadence }
     let count = habit.totalCompletions
     let completions =
       count == 0
@@ -202,6 +204,12 @@ struct MobileHabitDetailPanel: View {
             }
           }
         }
+      }
+      if isFirstDay, let milestone = habit.milestone {
+        Divider()
+        MobileHabitMilestoneProgressView(
+          milestone: milestone, frequencyType: habit.frequencyType,
+          tint: habit.tileTint, style: .firstGoal)
       }
     }
     .padding(LorvexDesign.Spacing.m)
@@ -348,64 +356,54 @@ struct MobileHabitDetailPanel: View {
     }
   }
 
-  private var editAction: some View {
-    Button {
-      editHabit()
-    } label: {
-      Label(
-        String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
-        systemImage: "pencil")
+  private var management: some View {
+    HStack(spacing: typeSize.isAccessibilitySize ? LorvexDesign.Spacing.m : LorvexDesign.Spacing.xs) {
+      editAction
+      moreActions
     }
-    .labelStyle(.iconOnly)
-    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    .buttonStyle(.bordered)
-    .controlSize(.large)
     .disabled(isMutating)
+  }
+
+  private var editAction: some View {
+    Button(action: editHabit) {
+      Text(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle))
+        .font(LorvexDesign.Typography.primaryText)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.borderless)
     .accessibilityIdentifier("mobileHabits.detail.edit")
   }
 
-  /// Archive and Delete side by side, stacked when a large text size leaves
-  /// no room for both on one line.
-  private var lifecycleActions: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: LorvexDesign.Spacing.m) {
-        archiveAction
-        deleteAction
+  private var moreActions: some View {
+    Menu {
+      Button {
+        Task { _ = await archiveHabit() }
+      } label: {
+        Label(MobileHabitArchiveCopy.archiveHabit, systemImage: "archivebox")
       }
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-        archiveAction
-        deleteAction
+      .accessibilityIdentifier("mobileHabits.detail.archive")
+      Divider()
+      Button(role: .destructive) {
+        isConfirmingDelete = true
+      } label: {
+        Label(
+          String(
+            localized: "habits.detail.delete_habit", defaultValue: "Delete Habit", table: "Localizable",
+            bundle: MobileL10n.bundle), systemImage: "trash")
       }
-    }
-  }
-
-  private var archiveAction: some View {
-    Button {
-      Task { _ = await archiveHabit() }
-    } label: {
-      Label(MobileHabitArchiveCopy.archiveHabit, systemImage: "archivebox")
-    }
-    .buttonStyle(.bordered)
-    .controlSize(.large)
-    .tint(.primary)
-    .disabled(isMutating)
-    .accessibilityIdentifier("mobileHabits.detail.archive")
-  }
-
-  private var deleteAction: some View {
-    Button(role: .destructive) {
-      isConfirmingDelete = true
+      .accessibilityIdentifier("mobileHabits.detail.delete")
     } label: {
       Label(
-        String(
-          localized: "habits.detail.delete_habit", defaultValue: "Delete Habit", table: "Localizable",
-          bundle: MobileL10n.bundle), systemImage: "trash")
+        String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: MobileL10n.bundle),
+        systemImage: "ellipsis.circle"
+      )
+      .labelStyle(.iconOnly)
+      .frame(minWidth: 44, minHeight: 44)
+      .contentShape(Rectangle())
     }
-    .buttonStyle(.bordered)
-    .controlSize(.large)
-    .mobileDestructiveBorderedStyle()
-    .disabled(isMutating)
-    .accessibilityIdentifier("mobileHabits.detail.delete")
+    .buttonStyle(.borderless)
+    .accessibilityIdentifier("mobileHabits.detail.more")
     .mobileDeleteConfirmation(
       isPresented: $isConfirmingDelete,
       title: MobileHabitDeleteCopy.title(for: habit),

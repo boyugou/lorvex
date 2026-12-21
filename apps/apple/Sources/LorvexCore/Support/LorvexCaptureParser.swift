@@ -441,7 +441,10 @@ public enum LorvexCaptureParser {
       } else if let monthDay = cadence.monthDay, let todayDate,
         let first = Vocabulary.utcCalendar.date(byAdding: .day, value: start, to: todayDate)
       {
-        result.recurrenceStartOffset = Vocabulary.offset(to: .init(day: monthDay), from: first).map { start + $0 }
+        let offset =
+          monthDay == Vocabulary.lastDayOfMonth
+          ? Vocabulary.monthEndOffset(from: first) : Vocabulary.offset(to: .init(day: monthDay), from: first)
+        result.recurrenceStartOffset = offset.map { start + $0 }
       }
     }
     // An explicit span can bound a series. The last day must not
@@ -575,8 +578,8 @@ public enum LorvexCaptureParser {
     rule.byDay = rule.byDay?.map { code in
       codes.firstIndex(of: code).map { codes[($0 + 1) % 7] } ?? code
     }
-    // The midnight after the 31st opens the next month.
-    rule.byMonthDay = rule.byMonthDay?.map { $0 % 31 + 1 }
+    // The midnight after the 31st, or the month's last day, opens the next month.
+    rule.byMonthDay = rule.byMonthDay?.map { $0 == LorvexCaptureVocabulary.lastDayOfMonth ? 1 : $0 % 31 + 1 }
     result.recurrence = rule
     result.recurrenceStartOffset = result.recurrenceStartOffset.map { $0 + 1 }
     result.plannedDayOffset = result.plannedDayOffset.map { $0 + 1 }

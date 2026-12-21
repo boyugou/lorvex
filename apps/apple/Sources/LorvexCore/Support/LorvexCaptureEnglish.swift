@@ -31,13 +31,16 @@ extension LorvexCaptureVocabulary {
   ///   date.
   /// - Repeat: every day, every weekday, every week, every other week, every
   ///   3 days, every month, every year, every Monday, every Mon and Thu,
-  ///   every other Friday, and daily / weekly / monthly / yearly / annually
-  ///   at the end or before an end date ("Weekly review" stays a title).
+  ///   every Monday, Wednesday, and Friday, every Monday to Friday, every
+  ///   other Friday, every weekend (on its Saturday), and daily / weekly /
+  ///   monthly / yearly / annually at the end or before an end date ("Weekly
+  ///   review" stays a title). "Every 8 hours" is no repeat a task can have
+  ///   and no length, so it stays in the title.
   /// - Repeat end: "until" or "till" before a day, on a line that names a
   ///   repeat ("every Monday until December 31"). The day is the repeat's last
   ///   possible occurrence and plans nothing; one before the repeat's first
   ///   occurrence stays in the title.
-  /// - Due: "by" or "due" before a day. A clock time that is a bound ("by
+  /// - Due: "by", "before", "due", or "due on" before a day. A clock time that is a bound ("by
   ///   3pm", "before noon", "after 6pm", "no later than 17:00") names no start
   ///   time and stays in the title, and so does the clock after a due day ("by
   ///   Friday at 5pm"). An offset from now ("in 2 hours", "30 minutes from
@@ -47,7 +50,9 @@ extension LorvexCaptureVocabulary {
   ///   it is named with. A range ("3-4pm", "11am to 1pm", "from 9am until
   ///   noon", "15:00–16:30", "10pm-midnight") is read when one side has AM,
   ///   PM, a colon, noon, or midnight, since "3-4" alone is as often a count.
-  /// - Length: "20 min", "1.5h", "20m", "1h30m", "half an hour".
+  /// - Length: "20 min", "1.5h", "20m", "1h30m", "1 hour and 30 minutes",
+  ///   "half an hour"; "20-30 min" is the longer of the two. "400m" is a
+  ///   distance: a round hundred with the letter m names no length.
   /// - Priority: "!" to "!!!", p1 to p3, "high priority", "low priority", and
   ///   "urgent" at the end of the line or opening it before a colon or comma.
   static let english = englishVocabulary(readsHoursWithH: true)
@@ -81,7 +86,7 @@ extension LorvexCaptureVocabulary {
       ],
       due: [
         Rule(
-          pattern: #"\#(latinStart)(?:by|due)\s+(?:(this|next)\s+)?(\#(englishDayPattern))\#(latinEnd)"#,
+          pattern: #"\#(englishDueLead)\s+(?:(this|next)\s+)?(\#(englishDayPattern))\#(latinEnd)"#,
           read: englishDue)
       ],
       when: [
@@ -106,23 +111,26 @@ extension LorvexCaptureVocabulary {
 
   // MARK: - Length
 
-  /// Groups: 1 and 2 the hours and minutes of "1h30m"; 3 an amount,
-  /// with its unit in 4 (a word) or 5 (a letter).
+  /// Groups: 1, 2, and 3 the hours, their unit, and the minutes of "1h30m" or
+  /// "1 hour and 30 minutes"; 4 an amount, with its unit in 5 (a word) or 6 (a
+  /// letter).
   private static let englishNumericLength =
-    #"(\d+)\s*h\s*(\d+)\s*m(?:in)?|(\d+(?:\.\d+)?)(?:\s*(minutes|minute|mins|min|hours|hour|hrs|hr)|(m|h))"#
+    #"(\d+)\s*(hours?|hrs?|h)\s*(?:and\s+)?(\d+)\s*(?:minutes?|mins?|m)|(\d+(?:\.\d+)?)(?:\s*(minutes|minute|mins|min|hours|hour|hrs|hr)|(m|h))"#
 
-  /// A duration may have "for" before it. Group 6 is "half an hour".
+  /// A duration may have "for" before it, and the lower end of a range
+  /// ("20-30 min", "2 to 3 hours"). Group 7 is "half an hour".
   private static let englishLengthPattern =
-    #"(?<![\p{Latin}\p{N}.])(?:for\s+)?(?:\#(englishNumericLength))(?![\p{Latin}\p{N}])|(?<![\p{Latin}\p{N}])(?:for\s+)?(half an hour)(?![\p{Latin}\p{N}])"#
+    #"(?<![\p{Latin}\p{N}.])(?:for\s+)?(?:\d+(?:\.\d+)?(?:[-–—]|\s+to\s+))?(?:\#(englishNumericLength))(?![\p{Latin}\p{N}])|(?<![\p{Latin}\p{N}])(?:for\s+)?(half an hour)(?![\p{Latin}\p{N}])"#
 
-  /// A clock offset has no start time without a reference instant. Claim its
-  /// whole span before any duration or clock reader can take just the amount.
+  /// A clock offset has no start time without a reference instant, and a task
+  /// cannot repeat within a day ("every 8 hours"). Claim the whole span before
+  /// any duration or clock reader can take just the amount.
   private static let englishRelativeClockPattern: String = {
     let compound = #"\d+\s*(?:hours?|hrs?|h)\s+(?:and\s+)?\d+\s*(?:minutes?|mins?|m)"#
     let rangeLead = #"(?:\d+(?:\.\d+)?\s*(?:[-–—]|\s+to\s+)\s*)?"#
     let amount = #"(?:\#(compound)|\d+\s*h\s*\d{1,2}|\#(englishNumericLength)|half an hour)"#
     return
-      #"\#(latinStart)(?:(?:in|within|after)\s+\#(rangeLead)\#(amount)|\#(rangeLead)\#(amount)\s+(?:from\s+now|later|ago))\#(latinEnd)"#
+      #"\#(latinStart)(?:(?:in|within|after|every)\s+\#(rangeLead)\#(amount)|\#(rangeLead)\#(amount)\s+(?:from\s+now|later|ago))\#(latinEnd)"#
   }()
 
   /// A clock time written as a bound ("by 3pm", "before noon", "after 6pm",
@@ -131,11 +139,16 @@ extension LorvexCaptureVocabulary {
   private static let englishDeadlineClockPattern =
     #"\#(latinStart)(?:by|before|after|no\s+later\s+than|no\s+earlier\s+than)\s+(?:\#(englishTimePattern))"#
 
-  /// The text before a clock that makes it the clock of a due day: "by" or
-  /// "due", the day, and maybe a comma ("by tomorrow at 3pm", "due Friday,
-  /// 5pm").
+  /// The words that make the day after them the due day. "The day before" and
+  /// "the night before" a day name another day, so they do not.
+  private static let englishDueLead =
+    #"\#(latinStart)(?:by|due(?:\s+on)?|(?<!(?:day|night|evening|week)\s)before)"#
+
+  /// The text before a clock that makes it the clock of a due day: "by",
+  /// "before", or "due", the day, and maybe a comma ("by tomorrow at 3pm",
+  /// "due Friday, 5pm").
   private static let englishAfterDueDayPattern =
-    #"(?:^|\s)(?:by|due)\s+(?:(?:this|next)\s+)?(?:\#(englishDayPattern))\s*,?\s*$"#
+    #"\#(englishDueLead)\s+(?:(?:this|next)\s+)?(?:\#(englishDayPattern))\s*,?\s*$"#
 
   /// Whether the text before `match` ends with a due day, which makes the
   /// clock that follows it the deadline's and not a time to start.
@@ -148,16 +161,19 @@ extension LorvexCaptureVocabulary {
   /// The length a match names. Without `readsHoursWithH`, an hour count
   /// written with the letter h ("2h", "1h30m") names none.
   private static func englishLength(_ match: Match, readsHoursWithH: Bool) -> Int? {
-    if let hours = match.group(1).flatMap(number), let rest = match.group(2).flatMap(number) {
-      return readsHoursWithH ? taskLength(minutes: hours * 60 + rest) : nil
-    }
-    if let amount = match.group(3).flatMap(boundedDecimal),
-      let unit = (match.group(4) ?? match.group(5))?.lowercased()
+    if let hours = match.group(1).flatMap(number), let unit = match.group(2), let rest = match.group(3).flatMap(number)
     {
-      if !readsHoursWithH, match.group(5)?.lowercased() == "h" { return nil }
+      return readsHoursWithH || unit.lowercased() != "h" ? taskLength(minutes: hours * 60 + rest) : nil
+    }
+    if let amount = match.group(4).flatMap(boundedDecimal),
+      let unit = (match.group(5) ?? match.group(6))?.lowercased()
+    {
+      let letter = match.group(6)?.lowercased()
+      if !readsHoursWithH, letter == "h" { return nil }
+      if letter == "m", amount >= 100, amount.truncatingRemainder(dividingBy: 100) == 0 { return nil }
       return taskLength(minutes: Int((unit.hasPrefix("h") ? amount * 60 : amount).rounded()))
     }
-    return match.group(6) == nil ? nil : 30
+    return match.group(7) == nil ? nil : 30
   }
 
   // MARK: - Time
@@ -277,9 +293,11 @@ extension LorvexCaptureVocabulary {
   /// a valid repeat end. Groups: 1 other, 2 count, 3 unit or weekdays, 4 adverb.
   private static var englishRepeatPattern: String {
     let names = englishWeekdays.flatMap { $0 }.sorted { $0.count > $1.count }.joined(separator: "|")
-    let days = "(?:\(names))(?:\\s*(?:,|and|&)\\s*(?:\(names)))*"
+    let days =
+      "(?:\(names))(?:\\s*(?:-|–|—)\\s*|\\s+(?:to|through|thru)\\s+)(?:\(names))"
+      + "|(?:\(names))(?:\\s*(?:,\\s*(?:and|&)?|/|and|&)\\s*(?:\(names)))*"
     return
-      "\(latinStart)every\\s+(other\\s+)?(?:(\\d{1,2})\\s+)?(days?|weekdays?|weeks?|months?|years?|\(days))\(latinEnd)"
+      "\(latinStart)every\\s+(other\\s+)?(?:(\\d{1,2})\\s+)?(days?|weekdays?|weekends?|weeks?|months?|years?|\(days))\(latinEnd)"
       + "|\(latinStart)(daily|weekly|monthly|yearly|annually)(?=\\s*$)"
   }
 
@@ -300,12 +318,16 @@ extension LorvexCaptureVocabulary {
     switch unit {
     case "day", "days": return Repeat(rule: TaskRecurrenceRule(freq: .daily, interval: every))
     case "weekday", "weekdays": return workdays
+    case "weekend", "weekends": return weekly(every: every, on: [6])
     case "week", "weeks": return Repeat(rule: TaskRecurrenceRule(freq: .weekly, interval: every))
     case "month", "months": return Repeat(rule: TaskRecurrenceRule(freq: .monthly, interval: every))
     case "year", "years": return Repeat(rule: TaskRecurrenceRule(freq: .yearly, interval: every))
     default:
-      let days = unit.split { !$0.isLetter }.map(String.init).compactMap(englishWeekdayIndex)
-      return days.isEmpty ? nil : weekly(every: every, on: days)
+      let words = unit.split { !$0.isLetter }.map(String.init)
+      let days = words.compactMap(englishWeekdayIndex)
+      guard let first = days.first, let last = days.last else { return nil }
+      let isRange = words.contains { ["to", "through", "thru"].contains($0) } || unit.contains(/[-–—]/)
+      return weekly(every: every, on: isRange ? weekdays(from: first, through: last) : days)
     }
   }
 

@@ -463,10 +463,20 @@ extension LorvexCaptureVocabulary {
       weekdays: unique)
   }
 
+  /// The weekdays (0 = Sunday) from `first` through `last`, past the end of the
+  /// week when `last` comes earlier in it ("Friday to Monday").
+  static func weekdays(from first: Int, through last: Int) -> [Int] {
+    (0...(last - first + 7) % 7).map { (first + $0) % 7 }
+  }
+
+  /// The day of the month a rule names for the month's last day.
+  static let lastDayOfMonth = -1
+
   /// Every `interval` months (nil for every month), on `day` of the month
-  /// when one is named; nil for a day of the month past 31.
+  /// when one is named, or on its last day for ``lastDayOfMonth``; nil for a
+  /// day of the month past 31.
   static func monthly(every interval: Int?, on day: Int?) -> Repeat? {
-    if let day, !(1...31).contains(day) { return nil }
+    if let day, day != lastDayOfMonth, !(1...31).contains(day) { return nil }
     return Repeat(
       rule: TaskRecurrenceRule(freq: .monthly, interval: interval, byMonthDay: day.map { [$0] }), monthDay: day)
   }
@@ -482,6 +492,11 @@ extension LorvexCaptureVocabulary {
   /// The value of a numeral written in Han characters, from 0 to 59, as
   /// Chinese and Japanese write them: 三, 十, 十二, 二十, 四十五, 两.
   static func hanNumber(_ text: String) -> Int? {
+    hanCount(text).flatMap { $0 < 60 ? $0 : nil }
+  }
+
+  /// ``hanNumber(_:)`` up to 99, for an amount that is no clock reading (九十).
+  static func hanCount(_ text: String) -> Int? {
     let digits: [Character: Int] = [
       "零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9,
     ]
@@ -494,8 +509,7 @@ extension LorvexCaptureVocabulary {
     guard let tens, rest.count <= 1 else { return nil }
     let ones = rest.first.map { digits[$0] } ?? 0
     guard let ones else { return nil }
-    let value = tens * 10 + ones
-    return value < 60 ? value : nil
+    return tens * 10 + ones
   }
 
   /// `minutes` when it is a length a task can take, from 1 minute to 24
@@ -615,6 +629,12 @@ extension LorvexCaptureVocabulary {
   /// when the weekend is already here.
   static func weekendOffset(todayWeekday: Int) -> Int {
     todayWeekday == 7 || todayWeekday == 1 ? 0 : 7 - todayWeekday
+  }
+
+  /// Days from `today`, a UTC midnight, to the last day of its month.
+  static func monthEndOffset(from today: Date) -> Int? {
+    guard let days = utcCalendar.range(of: .day, in: .month, for: today) else { return nil }
+    return days.count - utcCalendar.component(.day, from: today)
   }
 
   /// Days from today to `weekday` (0 = Sunday) of next week, weeks starting

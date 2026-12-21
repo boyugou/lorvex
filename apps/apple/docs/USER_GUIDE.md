@@ -279,13 +279,13 @@ characters you typed.
 
 | Detail | English | Chinese |
 |---|---|---|
-| Day | today, tonight, tomorrow, Friday, this Friday, next Friday, next week, weekend, in 3 days | 今天, 明天, 后天, 大后天, 周三 / 星期三 / 礼拜三, 这周三, 下周三, 下周, 周末, 3天后 |
+| Day | today, tonight, tomorrow, Friday, this Friday, next Friday, next week, weekend, in 3 days | 今天, 明天, 后天, 大后天, 周三 / 星期三 / 礼拜三, 这周三, 下周三, 下个周三, 下下周三, 下周, 周末, 下周末, 3天后 |
 | Date | Oct 5, October 5th, 5 Oct, 2026-10-05 | 10月5日, 10月5号, 5号 |
 | Date range | May 3-5, May 3 to 5, May 3 through 5, May 30 - June 2, 3-5 May, from May 3 to May 5, between May 3 and May 5 | 5月3日到5日, 5月3日至5日, 5月3日-5日, 5月3日到5月5日, 5月30日到6月2日, 从5月3日到5月5日, 3号到5号 |
-| Due day | by Friday, by next Friday, due tomorrow, by Oct 5 | 周五前, 明天之前, 10月5日前, 周五下午5点前 |
+| Due day | by Friday, by next Friday, before Friday, due tomorrow, due on Friday, by Oct 5 | 周五前, 明天之前, 10月5日前, 周五下午5点前 |
 | Time | 3pm, 3:30 pm, at 15:30, noon, at midnight; 3-4pm, 11am to 1pm, 15:00–16:30 | 下午3点, 晚上8点半, 晚上12点, 三点一刻, 9点20分, 15:30; 下午3点到5点, 下午3-5点 |
-| Repeat | every day, every weekday, every other week, every 3 days, every Monday, every Mon and Thu, every month, every year; daily, weekly, monthly, yearly, annually at the end or before an end date; daily until Dec 31 | 每天, 每隔一天, 每3天, 每周, 每两周, 每周一, 每周一三五, 每个工作日, 每月, 每月5号, 每年, 每周一直到12月31日 |
-| Length | 20 min, 1.5h, 20m, 1h30m, half an hour | 30分钟, 2小时, 2个钟头, 半小时, 半个钟头, 一个半小时 |
+| Repeat | every day, every weekday, every other week, every 3 days, every Monday, every Mon and Thu, every Monday, Wednesday, and Friday, every Monday to Friday, every weekend (on Saturday), every month, every year; daily, weekly, monthly, yearly, annually at the end or before an end date; daily until Dec 31 | 每天, 每隔一天, 每3天, 每周, 每两周, 每周一, 每周一三五, 每周一到周五, 每周末 (on Saturday), 每个工作日, 每月, 每月5号, 每月初, 每月底, 每年, 两周一次, 隔天一次, 每周一直到12月31日 |
+| Length | 20 min, 1.5h, 20m, 1h30m, 1 hour 30 minutes, half an hour; 20-30 min (the longer one) | 30分钟, 十五分钟, 2小时, 2个钟头, 半小时, 半个钟头, 两个半小时, 1小时30分钟; 2到3小时 (the longer one) |
 | Priority | !, !!, !!!, p1–p3, high priority, low priority, urgent (at the end, or "Urgent:" at the start) | 紧急 |
 | List or tag | #listname (a list when the name matches one, a tag otherwise) | #清单名 |
 
@@ -346,7 +346,9 @@ day becomes the due day and the clock stays: "Report by Friday at 5pm" is due
 Friday and keeps "at 5pm", and 周五下午5点前交报告 is due Friday and keeps
 "下午5点前". A length counted from now is no length and no start: "in 30
 minutes", "30分钟后", "半小时以后", "2時間後", "30분 후", and "dans 30 minutes"
-stay in the title, while "30 min" or 开会30分钟 is a length.
+stay in the title, while "30 min" or 开会30分钟 is a length. A task repeats by
+the day at most, so "every 8 hours" and 每2小时 stay in the title as well. A
+count of times stays too: 每周三次健身 repeats weekly as 三次健身.
 
 A time block lies inside one day: a time that would run past midnight keeps
 its start and ends at midnight ("Party 10pm to 1am" plans 10 PM to midnight).

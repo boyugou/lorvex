@@ -57,6 +57,35 @@ struct HabitDueReminderTests {
         createdAt: "", updatedAt: ""))
   }
 
+  // MARK: - Chosen weekdays
+
+  /// 2026-03-30 is a Monday.
+  private func weekdayHabitReminderDays(checkedIn days: [String], now: String) async throws -> [String] {
+    let service = try makeService()
+    try await seedUTC(service)
+    let habit = try await service.createHabit(
+      name: "Gym", cue: nil, icon: nil, color: nil, targetCount: 1,
+      cadence: HabitCadenceInput(frequencyType: "weekly", weekdays: [0, 2, 4]))
+    try await addPolicy(service, habitID: habit.id, habitName: habit.name, time: "18:00")
+    for day in days { _ = try await service.completeHabit(id: habit.id, date: day) }
+    let occurrences = try await service.getDueHabitReminderOccurrences(
+      now: iso(now), horizonDays: 5, deviceZone: utc)
+    return occurrences.map { LorvexDateFormatters.ymdUTC.string(from: $0.fireDate) }
+  }
+
+  @Test("A check-in quiets that chosen weekday's reminder and leaves the others")
+  func chosenWeekdayCheckInQuietsItsOwnDay() async throws {
+    let days = try await weekdayHabitReminderDays(checkedIn: ["2026-03-30"], now: "2026-03-30T12:00:00Z")
+    #expect(days == ["2026-04-01", "2026-04-03"])
+  }
+
+  @Test("A check-in on a day that was not chosen does not use up a chosen day's reminder")
+  func extraCheckInKeepsLaterReminder() async throws {
+    let days = try await weekdayHabitReminderDays(
+      checkedIn: ["2026-03-30", "2026-03-31", "2026-04-01"], now: "2026-04-01T12:00:00Z")
+    #expect(days == ["2026-04-03"])
+  }
+
   // MARK: - Future / past
 
   @Test("A daily habit's reminder schedules only future instants")

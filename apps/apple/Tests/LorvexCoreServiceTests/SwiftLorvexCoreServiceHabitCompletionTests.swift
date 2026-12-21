@@ -602,6 +602,33 @@ final class SwiftLorvexCoreServiceHabitCompletionTests: XCTestCase {
       "one completion into a 3×/week week is 1/3, not a saturated 100%")
   }
 
+  /// Three check-ins in every week is all a 3×/week habit asks for, so the rate
+  /// is full although the 30 days open partway through a week.
+  func testCompletionRateTimesPerWeekIsFullWhenEveryWeekIsMet() async throws {
+    let service = try makeService()
+    let habit = try await service.createHabit(
+      name: "Gym 3x", cue: nil, icon: nil, color: nil, targetCount: 1,
+      cadence: HabitCadenceInput(frequencyType: "times_per_week", perPeriodTarget: 3))
+    // Mondays, Wednesdays and Fridays up to Sunday 2026-04-19.
+    for day in [
+      "2026-03-16", "2026-03-18", "2026-03-20", "2026-03-23", "2026-03-25", "2026-03-27",
+      "2026-03-30", "2026-04-01", "2026-04-03", "2026-04-06", "2026-04-08", "2026-04-10",
+      "2026-04-13", "2026-04-15", "2026-04-17",
+    ] {
+      _ = try await service.completeHabit(id: habit.id, date: day)
+    }
+    func adherence(createdAt: String) throws -> HabitAdherence {
+      try service.read { db in
+        try SwiftLorvexCoreService.habitAdherence(
+          db, habitId: habit.id, createdAt: createdAt, cadence: .timesPerWeek(count: 3),
+          targetCount: 1, through: "2026-04-19")
+      }
+    }
+    let established = try adherence(createdAt: "2026-01-05T12:00:00.000Z")
+    XCTAssertEqual(established.credited, 15)
+    XCTAssertEqual(established.due, 15)
+  }
+
   /// A monthly habit's adherence is sensible around its single due day: full
   /// before the day-of-month comes round (nothing due yet), full when the due
   /// occurrence was completed, and zero when it was missed — replacing the

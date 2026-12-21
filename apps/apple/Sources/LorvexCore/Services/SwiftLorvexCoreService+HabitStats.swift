@@ -199,14 +199,20 @@ extension SwiftLorvexCoreService {
     targetCount: Int64, through end: String
   ) throws -> HabitAdherence {
     guard let last = lorvexDate(end) else { return HabitAdherence(completed: 0, expected: 0) }
-    let cutoff = IsoDate.ymdFromDayNumber(IsoDate.dayNumber(last.ymd) - 29).canonicalString
+    var cutoffDay = IsoDate.dayNumber(last.ymd) - 29
+    if case .timesPerWeek = cadence {
+      // The week the window opens in is charged its whole quota, so the
+      // check-ins from its first days count as well.
+      cutoffDay -= WeekDay.from(date: LorvexDate(ymd: IsoDate.ymdFromDayNumber(cutoffDay))).rawValue
+    }
+    let cutoff = IsoDate.ymdFromDayNumber(cutoffDay).canonicalString
     var start = cutoff
     if let createdAt, let timestamp = SyncTimestamp.parse(createdAt) {
       let created = try WorkflowTimezone.ymdForConn(db, instant: timestamp.date)
       start = max(cutoff, min(created, end))
     }
 
-    // One row per civil date, at most 30 rows. Give partial credit up to
+    // One row per civil date in the window. Give partial credit up to
     // the daily goal. A higher historical count stays in the lifetime total
     // after the goal changes but cannot pay for a different missed day.
     let rows = try Row.fetchCursor(

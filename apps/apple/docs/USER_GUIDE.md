@@ -3533,6 +3533,8 @@ Each day earns up to its target. Extra units and check-ins on unplanned
 weekdays stay in the lifetime total. Skipping a scheduled daily or pinned
 weekday removes it from the number due. A dash means nothing is due in
 the window. Weekly quotas and monthly goals still use their own schedules.
+A habit set to a number of times a week is measured in whole weeks from
+Monday, so its reading can begin up to six days before the 30-day window.
 
 Open **Habits** from the sidebar or press ⌘5. The macOS workspace can create,
 edit, delete, complete, and reset habits against the shared Lorvex core.

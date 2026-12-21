@@ -73,11 +73,7 @@ public enum HabitReminderOccurrencePlanner {
           fireDate > now
         else { continue }
 
-        let required = habitRequiredCompletionsPerPeriod(
-          input.cadence, targetCount: input.targetCount)
-        let (start, end) = periodBounds(cadence: input.cadence, day: ymd)
-        let progress = try progressInRange(input.policy.habitID, start, end)
-        guard progress < required else { continue }
+        guard try isOpen(input, on: ymd, progressInRange: progressInRange) else { continue }
 
         if let lastDelivered = input.lastDeliveredAt,
           deliveredInSamePeriod(cadence: input.cadence, lastDelivered: lastDelivered, day: ymd, zone: zone)
@@ -93,14 +89,15 @@ public enum HabitReminderOccurrencePlanner {
 
   /// The latest reminder-day occurrence in the CURRENT period (the one
   /// containing `now`) whose fire instant has already elapsed (`fireInstant <=
-  /// now`) while the period is still below target — i.e. the most recent firing
-  /// the OS has already delivered this period. Returns its instant, or `nil`
-  /// when the period is already met or no in-period firing has elapsed yet.
+  /// now`) while its goal is still unmet — i.e. the most recent firing the OS has
+  /// already delivered this period. Returns its instant, or `nil` when the goal
+  /// is already met or no in-period firing has elapsed yet. The goal is the
+  /// day's for a habit on chosen weekdays, and the period's for the rest.
   ///
   /// The inverse of ``plan`` (which walks FUTURE occurrences): the backend
   /// stamps this instant as `habit_reminder_delivery_state.last_delivered_at` so the
   /// same-period debounce in ``plan`` suppresses the rest of the period. The
-  /// `progress < required` gate matches ``plan``, so a met period stamps nothing
+  /// unmet-goal gate matches ``plan``, so a met goal stamps nothing
   /// (no reminder fired, and ``plan`` won't fire one either).
   public static func mostRecentDeliveredOccurrence(
     input: PolicyInput,
@@ -116,12 +113,7 @@ public enum HabitReminderOccurrencePlanner {
       now: now, timezoneName: zone.identifier, systemFallback: zone)
     guard case .success(let todayYmd) = IsoDate.parseIsoDate(todayString) else { return nil }
 
-    let required = habitRequiredCompletionsPerPeriod(
-      input.cadence, targetCount: input.targetCount)
-    let (start, end) = periodBounds(cadence: input.cadence, day: todayYmd)
-    let progress = try progressInRange(input.policy.habitID, start, end)
-    guard progress < required else { return nil }
-
+    let (start, _) = periodBounds(cadence: input.cadence, day: todayYmd)
     guard case .success(let startYmd) = IsoDate.parseIsoDate(start) else { return nil }
     let todayCanonical = todayYmd.canonicalString
     var cursor = startYmd
@@ -133,7 +125,8 @@ public enum HabitReminderOccurrencePlanner {
       if isHabitReminderDay(input.cadence, day),
         !input.skippedDays.contains(cursor.canonicalString),
         let fire = fireInstant(ymd: cursor, hour: hour, minute: minute, zone: zone),
-        fire <= now
+        fire <= now,
+        try isOpen(input, on: cursor, progressInRange: progressInRange)
       {
         latest = fire
       }
@@ -141,6 +134,29 @@ public enum HabitReminderOccurrencePlanner {
       cursor = next
     }
     return latest
+  }
+
+  /// Whether the goal a reminder on `day` asks for is still unmet. A habit on
+  /// chosen weekdays is due on each of them, so that day's own check-ins count,
+  /// and a check-in on another day neither meets nor uses up this one. Every
+  /// other cadence has one goal for its period.
+  private static func isOpen(
+    _ input: PolicyInput, on day: IsoDate.YMD,
+    progressInRange: (_ habitID: String, _ startDay: String, _ endDay: String) throws -> Int64
+  ) rethrows -> Bool {
+    let required: Int64
+    if hasChosenWeekdays(input.cadence) {
+      required = max(input.targetCount, 1)
+    } else {
+      required = habitRequiredCompletionsPerPeriod(input.cadence, targetCount: input.targetCount)
+    }
+    let (start, end) = debounceBounds(cadence: input.cadence, day: day)
+    return try progressInRange(input.policy.habitID, start, end) < required
+  }
+
+  private static func hasChosenWeekdays(_ cadence: HabitCadence) -> Bool {
+    if case .weekly(let days?) = cadence { return !days.isEmpty }
+    return false
   }
 
   /// Parse a stored `HH:MM` reminder time into `(hour, minute)`, rejecting any
@@ -171,10 +187,10 @@ public enum HabitReminderOccurrencePlanner {
   /// can meet (a month, a week counted in times) is nudged once per period, so
   /// the span is the period. A habit set on chosen weekdays is due on each of
   /// them: Monday's reminder says nothing about Wednesday, so the span is the
-  /// day, and each chosen day gets its own reminder until the week's goal is
+  /// day, and each chosen day gets its own reminder until that day's goal is
   /// met.
   static func debounceBounds(cadence: HabitCadence, day: IsoDate.YMD) -> (String, String) {
-    if case let .weekly(days) = cadence, let days, !days.isEmpty {
+    if hasChosenWeekdays(cadence) {
       return (day.canonicalString, day.canonicalString)
     }
     return periodBounds(cadence: cadence, day: day)

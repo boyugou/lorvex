@@ -37,24 +37,28 @@ extension MobileStore {
 
   @discardableResult
   public func completeTask(_ id: LorvexTask.ID) async -> Bool {
+    var before: [LorvexTask] = []
     let didMutate = await mutateTaskReturningToday(id: id) {
-      try await core.completeTask(id: id)
+      before = await core.tasksBeforeFinishing([id])
+      return try await core.completeTask(id: id)
     }
     if didMutate {
       feedbackProvider.playFeedback(.taskCompleted)
-      offerReopenUndo(ids: [id], message: MobileUndoCopy.completed)
+      offerReopenUndo(ids: [id], before: before, message: MobileUndoCopy.completed)
     }
     return didMutate
   }
 
   @discardableResult
   public func cancelTask(_ id: LorvexTask.ID) async -> Bool {
+    var before: [LorvexTask] = []
     let result = await mutateTaskReturningToday(id: id) {
-      try await core.cancelTask(id: id)
+      before = await core.tasksBeforeFinishing([id])
+      return try await core.cancelTask(id: id)
     }
     if result {
       feedbackProvider.playFeedback(.taskCancelled)
-      offerReopenUndo(ids: [id], message: MobileUndoCopy.cancelled)
+      offerReopenUndo(ids: [id], before: before, message: MobileUndoCopy.cancelled)
     }
     return result
   }
@@ -144,12 +148,14 @@ extension MobileStore {
   public func completeTasks(_ ids: [LorvexTask.ID]) async -> Bool {
     let uniqueIDs = stableUniqueTaskIDs(ids)
     guard !uniqueIDs.isEmpty else { return false }
+    var before: [LorvexTask] = []
     let didMutate = await mutateTaskReturningToday(affectedIDs: uniqueIDs) {
-      try await core.batchCompleteTasks(ids: uniqueIDs).snapshot
+      before = await core.tasksBeforeFinishing(uniqueIDs)
+      return try await core.batchCompleteTasks(ids: uniqueIDs).snapshot
     }
     if didMutate {
       feedbackProvider.playFeedback(.taskCompleted)
-      offerReopenUndo(ids: uniqueIDs, message: MobileUndoCopy.completed)
+      offerReopenUndo(ids: uniqueIDs, before: before, message: MobileUndoCopy.completed)
     }
     return didMutate
   }

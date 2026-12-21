@@ -217,16 +217,19 @@ calendar. To remove a chosen day, tap its name and choose **No Date**.
 A time needs a day, so “Call at 3pm” uses today unless you pick another day.
 The planned day leaves the deadline alone.
 
+When Lorvex recognizes details, check the title it will save just below
+the list and day. For example, “Read tomorrow 20 min” shows “Read” with
+a duration of 20 minutes. Tap the list or day to change it. A repeating
+task shows its first occurrence and schedule in place of the day picker.
+
 Paste one task per line to use the same choices for several tasks. A day,
 repeat schedule, or list written into a line takes precedence for that line.
 For example, with **Tomorrow** selected, “Buy paper” goes on tomorrow's plan
-and “Print tickets today” stays on today's. For one task the preview shows
-the details read from the title in place of the corresponding controls.
-Tap those details to check the exact title that will be saved. With multiple
-lines, tap the task count to check each title, list and schedule before adding
-the tasks. Blank lines are skipped.
-Turn on **Keep title as typed** to keep those words and use just your
-manual choices.
+and “Print tickets today” stays on today's. Tap the task count to check
+each title, list and schedule. Blank lines are skipped.
+
+Turn on **Keep title as typed** to keep the words in each title and use
+only your manual choices.
 
 On iPhone and iPad, the confirmation includes the task’s list and any
 saved work date, time slot or deadline. Tap **Open** to see the task on the

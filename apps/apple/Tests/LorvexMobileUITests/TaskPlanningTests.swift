@@ -641,19 +641,28 @@ final class TaskPlanningTests: XCTestCase {
     app.typeText(sentence)
     let intro = app.buttons["Continue"].firstMatch
     if intro.exists, intro.isHittable { intro.tap() }
-    let preview = app.buttons["mobileCapture.preview"].firstMatch
-    XCTAssertTrue(preview.waitForExistence(timeout: 5), app.debugDescription)
     let saved = app.staticTexts["Adds “Read”"]
-    XCTAssertFalse(saved.exists)
-    attach(app, "Recognized sentence")
-    preview.tap()
     XCTAssertTrue(saved.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(app.staticTexts["20 min"].exists)
     XCTAssertEqual(title.value as? String, sentence)
-    attach(app, "Saved title")
-    preview.tap()
+    let preview = app.buttons["mobileCapture.preview"].firstMatch
+    XCTAssertFalse(preview.exists)
+    attach(app, "Recognized sentence")
+    let literal = app.switches["capture.keepOriginalTitle"]
+    let notes = app.descendants(matching: .any).matching(identifier: "mobileCapture.notes").firstMatch
+    XCTAssertTrue(literal.isHittable)
+    XCTAssertTrue(notes.exists)
+    XCTAssertLessThan(saved.frame.maxY, literal.frame.minY)
+    XCTAssertLessThan(literal.frame.maxY, notes.frame.minY)
+    literal.tap()
     XCTAssertTrue(saved.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(app.staticTexts["20 min"].exists)
+    XCTAssertEqual(title.value as? String, sentence)
+    literal.tap()
+    XCTAssertTrue(saved.waitForExistence(timeout: 5))
     app.typeText("\nCall every Wednesday")
     XCTAssertTrue(preview.waitForExistence(timeout: 5))
+    XCTAssertFalse(saved.exists)
     attach(app, "Batch summary")
     preview.tap()
     let second = app.descendants(matching: .any).matching(

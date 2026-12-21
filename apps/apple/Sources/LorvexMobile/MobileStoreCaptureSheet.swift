@@ -97,7 +97,7 @@ struct MobileStoreCaptureSheet: View {
           showsDayPicker: showDay,
           destinations: {
             LorvexFlowLayout(
-              spacing: LorvexDesign.Spacing.m,
+              spacing: LorvexDesign.Spacing.s,
               lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true
             ) {
               listMenu(line: line, selection: resolved?.listID ?? draft.wrappedValue.defaultListID)

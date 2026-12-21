@@ -281,7 +281,8 @@ struct MobileAccessibilityStructureTests {
         Self.follows(".fixedSize(horizontal: false, vertical: true)", label, in: preview, within: 200), "\(label)")
     }
     #expect(!preview.contains(".lineLimit("))
-    #expect(Self.follows("Toggle(", ".accessibilityRepresentation", in: preview, within: 100))
+    #expect(preview.contains("Toggle(isOn: $keepsOriginalTitle)"))
+    #expect(preview.contains(".toggleStyle(.switch)"))
   }
 
   // MARK: Tap targets

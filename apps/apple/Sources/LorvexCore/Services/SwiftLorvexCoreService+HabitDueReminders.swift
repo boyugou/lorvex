@@ -8,7 +8,8 @@ import LorvexWorkflow
 
 /// "Due habit reminders over a horizon" query over the pure-Swift core.
 ///
-/// Loads each enabled `habit_reminder_policies` row with its habit's cadence,
+/// Loads each enabled `habit_reminder_policies` row of a habit that is not
+/// archived with its habit's cadence,
 /// target, skipped days, and `habit_reminder_delivery_state.last_delivered_at`,
 /// then hands the set to ``HabitReminderOccurrencePlanner`` — the shared
 /// expansion that walks the rolling horizon and applies the scheduled-day /
@@ -30,7 +31,7 @@ extension SwiftLorvexCoreService {
   ) async throws -> [DueHabitReminderOccurrence] {
     try read { db in
       let zone = deviceZone
-      let policyRows = try HabitReminderOps.listAllPolicies(db).filter(\.enabled)
+      let policyRows = try HabitReminderOps.listActivePolicies(db)
       guard !policyRows.isEmpty, horizonDays > 0 else { return [] }
 
       var inputs: [HabitReminderOccurrencePlanner.PolicyInput] = []
@@ -85,7 +86,7 @@ extension SwiftLorvexCoreService {
   public func reconcileDeliveredHabitReminders(asOf now: Date, deviceZone: TimeZone) async throws {
     try write { db in
       let zone = deviceZone
-      let policyRows = try HabitReminderOps.listAllPolicies(db).filter(\.enabled)
+      let policyRows = try HabitReminderOps.listActivePolicies(db)
       guard !policyRows.isEmpty else { return }
       let writeTs = SyncTimestampFormat.formatSyncTimestamp(now)
       var progressCache: [String: Int64] = [:]

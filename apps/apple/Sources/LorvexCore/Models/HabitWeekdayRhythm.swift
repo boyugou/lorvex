@@ -10,17 +10,19 @@ import Foundation
 /// credit is its check-ins over the per-day target, capped at one, so a habit
 /// counted several times a day earns part of a day for part of its count. A
 /// weekday's share is its credit summed over its days in the window, divided
-/// by those days.
+/// by those days. A day the habit was skipped is neither done nor missed, so
+/// it is not one of them.
 ///
 /// Only scheduled weekdays carry a share: every day for a daily habit or one
 /// done some times a week, the chosen days for a habit on chosen weekdays.
 /// A monthly habit, or a habit scheduled on a single weekday, has no rhythm
-/// to compare (``make(habit:completions:today:calendar:)`` returns nil).
+/// to compare (``make(habit:completions:skips:today:calendar:)`` returns nil).
 public struct HabitWeekdayRhythm: Equatable, Sendable {
   public struct Day: Equatable, Sendable {
     /// Monday-first weekday: 0 = Monday … 6 = Sunday.
     public let weekday: Int
-    /// The days of this weekday in the window; zero for an unscheduled weekday.
+    /// The days of this weekday in the window that were not skipped; zero for
+    /// an unscheduled weekday.
     public let occurrences: Int
     /// Of those days, the ones with at least one check-in.
     public let daysWithCheckIns: Int
@@ -64,7 +66,9 @@ public struct HabitWeekdayRhythm: Equatable, Sendable {
 
   private var extremes: (strongest: [Int], weakest: [Int]) {
     guard hasEnoughHistory else { return ([], []) }
-    let scheduled = days.compactMap { day in day.share.map { (weekday: day.weekday, share: $0) } }
+    // A weekday skipped every time has no day to compare.
+    let scheduled = days.filter { $0.occurrences > 0 }
+      .compactMap { day in day.share.map { (weekday: day.weekday, share: $0) } }
     // The epsilon keeps a spread of exactly `evenSpread` (1.0 against 0.9)
     // from reading as even through floating-point rounding.
     guard scheduled.count >= 2,
@@ -85,12 +89,14 @@ public struct HabitWeekdayRhythm: Equatable, Sendable {
   }
 
   /// The rhythm of `habit` over `completions` (its check-ins, `yyyy-MM-dd`
-  /// dates with a count each) as of `today` in `calendar`; nil for a habit
+  /// dates with a count each) and `skips` (the `yyyy-MM-dd` days it was set
+  /// aside) as of `today` in `calendar`; nil for a habit
   /// with no weekdays to compare. A habit without check-ins returns a rhythm
   /// with an empty window.
   public static func make(
     habit: LorvexHabit,
     completions: [HabitCompletionEntry],
+    skips: [String],
     today: Date,
     calendar: Calendar
   ) -> HabitWeekdayRhythm? {
@@ -114,6 +120,7 @@ public struct HabitWeekdayRhythm: Equatable, Sendable {
     let start = max(firstDay, earliest)
     let windowDays = (calendar.dateComponents([.day], from: start, to: todayStart).day ?? 0) + 1
 
+    let skippedDays = Set(skips.compactMap { day(from: $0, calendar: calendar) })
     var occurrences = Array(repeating: 0, count: 7)
     var withCheckIns = Array(repeating: 0, count: 7)
     var credit = Array(repeating: 0.0, count: 7)
@@ -123,6 +130,7 @@ public struct HabitWeekdayRhythm: Equatable, Sendable {
       guard scheduled.contains(weekday) else { continue }
       let value = valueByDay[day] ?? 0
       if day == todayStart && value < target { continue }
+      if value == 0 && skippedDays.contains(day) { continue }
       occurrences[weekday] += 1
       if value > 0 { withCheckIns[weekday] += 1 }
       credit[weekday] += min(Double(value) / Double(target), 1)

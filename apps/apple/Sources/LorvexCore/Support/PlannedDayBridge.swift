@@ -96,13 +96,14 @@ public enum PlannedDayBridge {
 
   /// Whole days from the day `now` falls on in `timeZone` to the stored day
   /// `storageDate` names: 0 for today, 1 for tomorrow, -1 for yesterday.
+  /// Counted between the two day labels in UTC, where every day is 24 hours: a
+  /// zone whose clocks go forward at midnight has a day that starts at 01:00,
+  /// and counted there the day before it is zero days away.
   public static func dayOffset(
     from now: Date, toStorageDate storageDate: Date, timeZone: TimeZone = .current
   ) -> Int {
-    let calendar = localCalendar(timeZone)
-    let today = calendar.startOfDay(for: now)
-    let day = displayDate(forStorageDate: storageDate, timeZone: timeZone)
-    return calendar.dateComponents([.day], from: today, to: day).day ?? 0
+    let today = Self.storageDate(forLocalInstant: now, timeZone: timeZone)
+    return utcCalendar.dateComponents([.day], from: today, to: utcCalendar.startOfDay(for: storageDate)).day ?? 0
   }
 
   /// The instant a local control (a `DatePicker`) in `timeZone` displays as the

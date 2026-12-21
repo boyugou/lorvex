@@ -56,6 +56,32 @@ final class ApplyHabitReminderPolicyMergeTests: XCTestCase {
       version: version, tieBreak: .rejectEqual, applyTs: ts)
   }
 
+  /// The delivery record speaks for one time of day: a new time from another
+  /// device drops it, any other change keeps it, and so does a stale one.
+  func testANewTimeFromAnotherDeviceForgetsWhatRangHere() throws {
+    try withDB { db in
+      func hasRecord() throws -> Bool {
+        try Bool.fetchOne(
+          db, sql: "SELECT EXISTS(SELECT 1 FROM habit_reminder_delivery_state WHERE policy_id = ?)",
+          arguments: [self.smallerId]) ?? false
+      }
+      try self.applyPolicy(db, id: self.smallerId, version: self.vEarlier)
+      try db.execute(
+        sql: "INSERT INTO habit_reminder_delivery_state (policy_id, last_delivered_at, updated_at) "
+          + "VALUES (?, ?, ?)",
+        arguments: [self.smallerId, self.ts, self.ts])
+
+      try self.applyPolicy(
+        db, id: self.smallerId, version: "1711234566000_0000_dec0000100000001", reminderTime: "20:00")
+      XCTAssertTrue(try hasRecord())
+      try self.applyPolicy(db, id: self.smallerId, version: self.vLater, enabled: false)
+      XCTAssertTrue(try hasRecord())
+      try self.applyPolicy(
+        db, id: self.smallerId, version: "1711234569000_0000_dec0000200000002", reminderTime: "20:00")
+      XCTAssertFalse(try hasRecord())
+    }
+  }
+
   private func alivePolicyIds(_ db: Database, reminderTime: String = "09:00") throws -> [String] {
     try String.fetchAll(
       db,

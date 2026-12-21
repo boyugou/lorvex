@@ -386,6 +386,55 @@ struct HabitDueReminderTests {
 
   // MARK: - Enabled / debounce
 
+  @Test("An archived habit's reminders stop, and come back with the habit")
+  func archivedHabitHasNoReminders() async throws {
+    let service = try makeService()
+    try await seedUTC(service)
+    let habit = try await service.createHabit(
+      name: "Read", cue: nil, icon: nil, color: nil, targetCount: 1,
+      cadence: HabitCadenceInput(frequencyType: "daily"))
+    try await addPolicy(service, habitID: habit.id, habitName: habit.name, time: "08:00")
+    func count() async throws -> Int {
+      try await service.getDueHabitReminderOccurrences(
+        now: iso("2026-03-30T06:00:00Z"), horizonDays: 3, deviceZone: utc
+      ).count
+    }
+    let live = try await count()
+    #expect(live > 0)
+    _ = try await service.updateHabit(
+      id: habit.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: nil, archived: true)
+    #expect(try await count() == 0)
+    _ = try await service.updateHabit(
+      id: habit.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: nil, archived: false)
+    #expect(try await count() == live)
+  }
+
+  @Test("Moving a reminder to later the same day rings again, though the earlier time already rang")
+  func movedReminderRingsAgain() async throws {
+    let service = try makeService()
+    try await seedUTC(service)
+    let habit = try await service.createHabit(
+      name: "Read", cue: nil, icon: nil, color: nil, targetCount: 1,
+      cadence: HabitCadenceInput(frequencyType: "daily"))
+    try await addPolicy(service, habitID: habit.id, habitName: habit.name, time: "08:00")
+    let policy = try await service.getHabitReminderPolicies(id: habit.id)[0]
+    let now = iso("2026-03-30T10:00:00Z")
+    try await service.replaceArmedHabitReminders(armedThroughByPolicyID: [policy.id: now], asOf: now)
+    try await service.reconcileDeliveredHabitReminders(asOf: now, deviceZone: utc)
+    func firesToday() async throws -> Bool {
+      try await service.getDueHabitReminderOccurrences(now: now, horizonDays: 2, deviceZone: utc)
+        .contains { fireDayString($0.fireDate) == "2026-03-30" }
+    }
+
+    // Saving the same time keeps the record of what already rang.
+    var edited = policy
+    _ = try await service.upsertHabitReminderPolicy(id: habit.id, policy: edited)
+    #expect(try await firesToday() == false)
+    edited.reminderTime = "20:00"
+    _ = try await service.upsertHabitReminderPolicy(id: habit.id, policy: edited)
+    #expect(try await firesToday())
+  }
+
   @Test("A disabled policy contributes no occurrences")
   func disabledPolicySkipped() async throws {
     let service = try makeService()

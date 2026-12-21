@@ -182,6 +182,12 @@ enum ApplyChild {
         ])
     }
 
+    func storedTime() throws -> String? {
+      try String.fetchOne(
+        db, sql: "SELECT reminder_time FROM habit_reminder_policies WHERE id = ?", arguments: [entityId])
+    }
+    let priorTime = try storedTime()
+
     let outcome: CollisionMergeOutcome
     do {
       try runUpsert(db, reminderTime: reminderTime)
@@ -221,6 +227,9 @@ enum ApplyChild {
       try ApplyHabitReminderPolicyMerge.mergeDuplicatePolicies(
         db, justUpsertedId: entityId, habitId: habitId, reminderTime: reminderTime,
         version: version, applyTs: applyTs)
+    }
+    if let priorTime, let time = try storedTime(), time != priorTime {
+      try HabitReminderDelivery.forget(db, policyId: entityId)
     }
   }
 

@@ -49,8 +49,10 @@ private enum Fixture {
       createdAt: "\(date)T00:00:00Z", updatedAt: "\(date)T00:00:00Z")
   }
 
-  static func rhythm(_ habit: LorvexHabit, _ entries: [HabitCompletionEntry]) -> HabitWeekdayRhythm? {
-    HabitWeekdayRhythm.make(habit: habit, completions: entries, today: today, calendar: calendar)
+  static func rhythm(
+    _ habit: LorvexHabit, _ entries: [HabitCompletionEntry], skips: [String] = []
+  ) -> HabitWeekdayRhythm? {
+    HabitWeekdayRhythm.make(habit: habit, completions: entries, skips: skips, today: today, calendar: calendar)
   }
 
   static func policy(_ time: String, enabled: Bool = true) -> HabitReminderPolicy {
@@ -115,6 +117,23 @@ struct HabitWeekdayRhythmTests {
     #expect(met.days[2].occurrences == 2)
     #expect(met.days[2].daysWithCheckIns == 2)
     #expect(met.days[2].share == 1)
+  }
+
+  @Test("A skipped day is neither done nor missed, unless it was checked in after all")
+  func skippedDaysAreLeftOut() throws {
+    // Two weeks of Mondays, Wednesdays, and Fridays: one Monday kept and one
+    // skipped, both Fridays skipped, a skipped Wednesday checked in anyway.
+    let rhythm = try #require(
+      Fixture.rhythm(
+        Fixture.habit(frequencyType: "weekly", weekdays: [0, 2, 4]),
+        [Fixture.entry("2026-09-14"), Fixture.entry("2026-09-16")],
+        skips: ["2026-09-16", "2026-09-18", "2026-09-21", "2026-09-25"]))
+    #expect(rhythm.days[0].occurrences == 2)
+    #expect(rhythm.days[0].share == 0.5)
+    #expect(rhythm.days[2].occurrences == 2)
+    #expect(rhythm.days[2].daysWithCheckIns == 1)
+    #expect(rhythm.days[4].occurrences == 0)
+    #expect(rhythm.weakestDays.contains(4) == false)
   }
 
   @Test("A day counted several times earns part of a day for part of its count, capped at one")

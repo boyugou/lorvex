@@ -266,3 +266,15 @@ func dayOffsetCountsLocalDays() throws {
   let earlyWednesday = try #require(ISO8601DateFormatter().date(from: "2026-09-29T11:30:00Z"))
   #expect(PlannedDayBridge.dayOffset(from: earlyWednesday, toStorageDate: stored, timeZone: auckland) == -1)
 }
+
+/// Chile's clocks go forward at midnight, so Sep 6 starts at 01:00 there: the
+/// day before it is still one day away.
+@Test
+func dayOffsetCountsADayThatStartsLate() throws {
+  let santiago = try #require(TimeZone(identifier: "America/Santiago"))
+  let stored = try #require(LorvexDateFormatters.ymdUTC.date(from: "2026-09-06"))
+  let saturdayNoon = try #require(ISO8601DateFormatter().date(from: "2026-09-05T16:00:00Z"))
+  #expect(PlannedDayBridge.dayOffset(from: saturdayNoon, toStorageDate: stored, timeZone: santiago) == 1)
+  let sundayNoon = try #require(ISO8601DateFormatter().date(from: "2026-09-06T15:00:00Z"))
+  #expect(PlannedDayBridge.dayOffset(from: sundayNoon, toStorageDate: stored, timeZone: santiago) == 0)
+}

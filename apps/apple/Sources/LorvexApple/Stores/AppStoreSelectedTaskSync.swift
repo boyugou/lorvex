@@ -10,6 +10,7 @@ extension AppStore {
     todayStorage.selectedTaskIDs = todayOrderedTasks.contains { $0.id == id } ? [id] : []
     taskWorkspaceStorage.selectedTaskIDs = taskWorkspaceTask(id: id) == nil ? [] : [id]
     selectedTaskID = id
+    relatedInspectionTaskID = id
     inspectorDidOpen(.task(id))
   }
 

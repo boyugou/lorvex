@@ -336,6 +336,8 @@ func appStoreUpdatesEditableCalendarEventThroughCore() async throws {
     allDay: false, calendar: calendar)
   draft.location = "  Design Studio  "
 
+  // An event is also edited from Today, which stays the page in front.
+  store.selection = .today
   await store.updateCalendarEvent(from: draft)
 
   let updated = try #require(store.calendarTimeline?.events.first { $0.id == event.id })
@@ -346,7 +348,7 @@ func appStoreUpdatesEditableCalendarEventThroughCore() async throws {
   #expect(updated.location == "Design Studio")
   // The draft keeps what the closing sheet shows; the next sheet gets a draft of its own.
   #expect(draft.title == "  Native calendar review  ")
-  #expect(store.selection == .calendar)
+  #expect(store.selection == .today)
   #expect(store.errorMessage == nil)
 }
 

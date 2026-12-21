@@ -16,6 +16,14 @@ extension AppStore {
     if let preservingDirtyTaskID, selectedTaskID == preservingDirtyTaskID {
       return
     }
+    // A task opened from another one, or from a suggestion, never had a row
+    // here to lose; it closes only once the task itself is gone.
+    if let selectedTaskID, selectedTaskID == relatedInspectionTaskID,
+      selection == .today || selection == .calendar,
+      taskDetailStorage.loadedTasksByID[selectedTaskID] != nil
+    {
+      return
+    }
     switch selection {
     case .today:
       let visibleTasks = todayOrderedTasks
@@ -52,13 +60,15 @@ extension AppStore {
       selectedTaskID = nil
     case .calendar:
       // Calendar tap-selection opens the task inspector; keep it across a
-      // refresh as long as the task is still scheduled in the window, rather
+      // refresh as long as the task is still scheduled in the window or listed
+      // in the unplanned rail, rather
       // than closing the inspector — and discarding unsaved draft edits via the
       // selectedTaskID didSet — on every CloudKit push, import, or window open.
       // Unlike the list workspaces, the calendar never
       // auto-selects a first task; the inspector opens only on an explicit tap.
       if let selectedTaskID,
         (calendarScheduledTasks ?? []).contains(where: { $0.id == selectedTaskID })
+          || (calendarUnplannedTasks ?? []).contains(where: { $0.id == selectedTaskID })
       {
         return
       }

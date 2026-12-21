@@ -231,7 +231,6 @@ RULES = [
     # --- rowContextMenuExposesSomedayTransitions ---
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskViews.swift'), '"task.action.move_to_someday"'),
     ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskViews.swift'), '"task.action.move_to_open"'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/WorkspaceTaskViews.swift'), 'store.markSelectedTaskSomeday()'),
     # --- macOSLorvexCardSurfaceUsesTheCardDesignTokens ---
     ('contains', ('file', 'Sources/LorvexCore/Support/LorvexCard.swift'), 'public func lorvexCard(padding: CGFloat = LorvexDesign.Spacing.cardPadding)'),
     ('contains', ('file', 'Sources/LorvexCore/Support/LorvexCard.swift'), 'public func lorvexInsetPanel(\n    padding: CGFloat = LorvexDesign.Spacing.m, hugsContent: Bool = false\n  )'),

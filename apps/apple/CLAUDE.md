@@ -100,6 +100,8 @@ device.
     cutting a build for each one, so a new build number means something
     changed for the person installing it. A narrower instruction from the
     controlling session takes precedence.
+    [Preserve pending App Store submissions](docs/release.md#preserve-pending-app-store-submissions)
+    on each platform unless the owner explicitly approves that withdrawal.
 15. **The main app is the sole CloudSync owner on each device.** Only the
     macOS or iOS/iPadOS main app may construct or run
     `CloudSyncController`. MCP, widgets, App Intents, watchOS,

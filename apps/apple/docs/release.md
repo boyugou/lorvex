@@ -12,6 +12,20 @@ scripts for iOS/iPadOS and watchOS; they preflight the local Xcode
 SDK/runtime installation before building, installing, and launching the app on a
 simulator.
 
+## Preserve pending App Store submissions
+
+Check each platform separately when submitting an App Store update. Leave
+`WAITING_FOR_REVIEW` and `IN_REVIEW` submissions in place. Apple
+[restarts review after withdrawal and resubmission](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/remove-a-submission-from-review/).
+Continue GitHub, TestFlight and any unblocked platform independently.
+Record which build remains in review and which changes are deferred until
+the next submission.
+
+A request to ship the latest version or a previous withdrawal approval
+does not authorize cancellation. If a serious defect makes the pending build
+unsafe to ship or Apple requires a replacement, explain the issue and time
+already waiting. Obtain explicit approval for that specific withdrawal.
+
 ## Schema freeze — arm before every public archive
 
 The version-1 baseline schema is pinned on real devices and must never be

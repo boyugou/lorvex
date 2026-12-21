@@ -2636,6 +2636,19 @@ guidance, checked December 20, 2026.
   Review hides its date controls. Compare the field entering and leaving
   search in WorkspaceToolbarGeometryTests. Clear only the originating window.
 
+### iPhone and iPad task search · December 20, 2026
+
+- A search in All missed a completed appointment. The first button repeated
+  the search prompt, which didn't explain why trying again might help.
+  Name the wider scope on the button. Pass the words to Tasks and keep
+  them visible when returning from a result. Never widen a batch selection.
+- Share the Mac lens illustration on an empty search. Keep it short enough
+  to leave the action above the keyboard. A global miss has no wider scope.
+- In global results, pair a quiet folder with the list name. Tags alone
+  couldn't distinguish tasks in different lists. Keep deadlines ahead of the
+  folder and let long names wrap at accessibility sizes. Check TaskPlanningTests
+  and MobileTaskMetadataLayoutTests.
+
 See Apple's [Searching](https://developer.apple.com/design/human-interface-guidelines/searching)
 and [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)
 guidance, consulted December 20, 2026.

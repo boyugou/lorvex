@@ -34,7 +34,9 @@ struct InspectorScrollView<Content: View>: View {
     GeometryReader { proxy in
       LorvexScrollView {
         InspectorColumn(content: content)
-          .frame(maxWidth: max(0, proxy.size.width - gutter), alignment: .leading)
+          // A maximum still lets SwiftUI renegotiate the width when the
+          // scroll view proposes a different size after an insertion.
+          .frame(width: max(0, proxy.size.width - gutter), alignment: .leading)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.top, proxy.safeAreaInsets.top)
       }

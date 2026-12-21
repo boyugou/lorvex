@@ -36,9 +36,14 @@
     try await Task.sleep(for: .milliseconds(200))
     host.layoutSubtreeIfNeeded()
     let title = try #require(input(task.title, in: host))
-    let width = title.frame.width
     let field = try #require(input("Charge the camera", in: host))
     try #require(window.makeFirstResponder(field))
+    // Compare the focused field in both states. AppKit can finish laying out
+    // the editor after makeFirstResponder returns, especially on a busy Mac.
+    let scroll = try #require(title.enclosingScrollView)
+    try await Task.sleep(for: .milliseconds(150))
+    host.layoutSubtreeIfNeeded()
+    let width = title.frame.width
     let y = field.convert(field.bounds, to: host).midY
     let editor = try #require(field.currentEditor())
     let key = try #require(
@@ -55,13 +60,19 @@
     #expect(item.text == "Charge the camera")
     try await Task.sleep(for: .milliseconds(350))
     #expect(field.currentEditor() === editor)
+    host.layoutSubtreeIfNeeded()
     let savedWidth = title.frame.width
-    #expect(abs(savedWidth - width) < 1, "Title width changed from \(width) to \(savedWidth)")
+    #expect(
+      abs(savedWidth - width) < 1,
+      "Title width changed from \(width) to \(savedWidth), scroller \(scroll.scrollerStyle), preferred \(NSScroller.preferredScrollerStyle)"
+    )
     #expect(abs(field.convert(field.bounds, to: host).midY - y) < 1)
     #expect(store[checklistInput: task.id].isEmpty)
     await store.removeChecklistItem(item)
     try await Task.sleep(for: .milliseconds(350))
+    host.layoutSubtreeIfNeeded()
     #expect(store.selectedTask?.checklistItems.isEmpty == true)
+    #expect(abs(title.frame.width - width) < 1)
     #expect(abs(field.convert(field.bounds, to: host).midY - y) < 1)
   }
 #endif

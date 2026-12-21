@@ -15,6 +15,7 @@ public struct MobileStoreTasksView: View {
   @Environment(\.horizontalSizeClass) var horizontalSizeClass
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.scenePhase) var scenePhase
+  private let broadenSearch: (@MainActor (String) -> Void)?
   @State var results = MobileScopedTaskResults()
   var query: String { results.query }
   var page: MobileTaskWorkspacePage { results.page }
@@ -40,11 +41,13 @@ public struct MobileStoreTasksView: View {
   public init(
     store: MobileStore,
     scope: MobileTasksScope = .all,
-    scopeTitle: String = MobileDestination.tasks.title
+    scopeTitle: String = MobileDestination.tasks.title,
+    broadenSearch: (@MainActor (String) -> Void)? = nil
   ) {
     self.store = store
     self.scope = scope
     self.scopeTitle = scopeTitle
+    self.broadenSearch = broadenSearch
   }
 
   public var body: some View {
@@ -240,7 +243,7 @@ public struct MobileStoreTasksView: View {
         if results.loadedKey == nil {
           MobileSkeletonRows(count: query.isEmpty ? 5 : 3)
         } else if !query.isEmpty {
-          MobileEmptyState.search(text: query)
+          MobileTaskSearchMiss(query: query, broaden: isBatchSelecting ? nil : broadenSearch)
         } else {
           MobileStoreTaskEmptyState(store: store, title: scope.emptyTitle, message: scope.emptyMessage)
         }
@@ -341,17 +344,15 @@ public struct MobileStoreTasksView: View {
 }
 
 extension View {
-  /// Give task search a visible entry point in both the collection overview
-  /// and its scoped lists. The navigation drawer stays visible on older iOS.
-  func mobileTaskSearch(text: Binding<String>, includesLists: Bool = false) -> some View {
+  func mobileTaskSearch(text: Binding<String>, presentHomeSearch: Binding<Bool>? = nil) -> some View {
     let prompt =
-      includesLists
+      presentHomeSearch != nil
       ? String(
         localized: "tasks.home.search.prompt", defaultValue: "Search tasks and lists",
         table: "Localizable", bundle: MobileL10n.bundle)
       : String(
         localized: "tasks.search.prompt", defaultValue: "Search tasks",
         table: "Localizable", bundle: MobileL10n.bundle)
-    return mobileCatalogSearch(text: text, prompt: prompt)
+    return mobileCatalogSearch(text: text, prompt: prompt, isPresented: presentHomeSearch)
   }
 }

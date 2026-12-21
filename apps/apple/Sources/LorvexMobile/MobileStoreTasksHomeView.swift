@@ -19,6 +19,7 @@ public struct MobileStoreTasksHomeView: View {
     @State private var previewOpened = false
   #endif
   @State private var searchQuery = ""
+  @State private var presentingSearch = false
   @State private var search = MobileHomeTaskSearch()
   @State private var expandedListQuery: String?
   /// Counts for the smart-collection cards and the Completed / Cancelled rows,
@@ -65,7 +66,12 @@ public struct MobileStoreTasksHomeView: View {
       // search toolbar, or reserve a blank line after returning from a list.
       .navigationBarTitleDisplayMode(hasQuery ? .inline : .automatic)
     #endif
-    .mobileTaskSearch(text: $searchQuery, includesLists: true)
+    .mobileTaskSearch(text: $searchQuery, presentHomeSearch: $presentingSearch)
+    .onAppear {
+      // The outgoing list can dismiss its own search controller as we pop.
+      // Restore the field on return so a visible result always has a query.
+      if hasQuery { presentingSearch = true }
+    }
     #if DEBUG
       .onAppear {
         if let query = MobileSearchDebugState.takeInitialQuery(for: .tasks) {
@@ -91,7 +97,11 @@ public struct MobileStoreTasksHomeView: View {
     // `tasksRoutePath` as task-detail routes; both resolve through the one
     // MobileRoute destination below.
     .navigationDestination(for: MobileRoute.self) { route in
-      MobileStoreRouteView(route: route, store: store)
+      MobileStoreRouteView(route: route, store: store) { words in
+        searchQuery = words
+        presentingSearch = true
+        store.tasksRoutePath.removeAll()
+      }
     }
     .refreshable {
       await store.refresh()
@@ -577,7 +587,7 @@ public struct MobileStoreTasksHomeView: View {
                   isBlocked: page.blockedTaskIDs.contains(task.id),
                   isMutating: store.taskIsMutating(task.id),
                   actions: store.rowActions(for: task.id),
-                  searchQuery: trimmedQuery
+                  searchQuery: trimmedQuery, searchList: store.owningListName(for: task)
                 )
               }
             } header: {
@@ -607,7 +617,7 @@ public struct MobileStoreTasksHomeView: View {
         ) { search.loadMore() }
         .accessibilityIdentifier("mobileTasks.search.moreTasks")
       } else if lists.isEmpty && page?.tasks.isEmpty == true && store.lists != nil {
-        MobileEmptyState.search(text: trimmedQuery)
+        MobileTaskSearchMiss(query: trimmedQuery)
       }
     }
     .scrollDismissesKeyboard(.interactively)

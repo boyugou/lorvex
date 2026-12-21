@@ -3806,9 +3806,14 @@ directly. **Show more** reveals the remaining lists when more than two
 match.
 
 Below the lists, tasks are grouped by status, including Someday, Completed
-and Cancelled. Tags start with **#** in search results. **Load More** fetches
-the next page of tasks. Archived items stay out of these results. To narrow
-the search, first open a list or collection and use its own search field.
+and Cancelled. The folder beside a task names its list. Tags start with
+**#**. **Load More** fetches the next page. Archived items stay out of these
+results.
+
+Searching inside a list or collection checks only that view. For example,
+**All** shows open tasks. If nothing matches, tap **Search All Lists and
+History** to keep your words and look across lists and statuses. Finish
+selecting tasks first if you're making a batch edit.
 
 On Mac, press **⌘F** in a list to search its tasks. If nothing matches,
 choose **Search All Tasks** to keep the same words and look across lists.

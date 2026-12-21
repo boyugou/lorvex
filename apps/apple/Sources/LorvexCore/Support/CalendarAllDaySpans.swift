@@ -1,24 +1,27 @@
-import LorvexCore
-
 /// Packs continuous all-day occurrences into rows in the visible day columns.
 /// Identity belongs to the occurrence, so separate days of a recurring
 /// series are still separate events.
-enum MobileCalendarAllDaySpans {
-  struct Span: Identifiable {
-    let event: CalendarTimelineEvent
-    let columns: Range<Int>
+public enum CalendarAllDaySpans {
+  public struct Span: Identifiable {
+    public let event: CalendarTimelineEvent
+    public let columns: Range<Int>
 
-    var id: String { "\(event.id)#\(columns.lowerBound)" }
+    public var id: String { "\(event.id)#\(columns.lowerBound)" }
   }
 
-  static func rows(in days: [CalendarGridDay]) -> [[Span]] {
-    let idsByDay = days.map { Set($0.allDayEvents.lazy.filter(\.allDay).map(\.id)) }
+  public static func rows(in days: [CalendarGridDay]) -> [[Span]] {
+    rows(eventsByDay: days.map(\.allDayEvents))
+  }
+
+  public static func rows(eventsByDay: [[CalendarTimelineEvent]]) -> [[Span]] {
+    guard eventsByDay.count > 1 else { return [] }
+    let idsByDay = eventsByDay.map { Set($0.lazy.filter(\.allDay).map(\.id)) }
     var spans: [Span] = []
-    for (index, day) in days.enumerated() {
-      for event in day.allDayEvents where event.allDay {
+    for (index, events) in eventsByDay.enumerated() {
+      for event in events where event.allDay {
         guard index == 0 || !idsByDay[index - 1].contains(event.id) else { continue }
         var end = index + 1
-        while end < days.count && idsByDay[end].contains(event.id) {
+        while end < eventsByDay.count && idsByDay[end].contains(event.id) {
           end += 1
         }
         if end > index + 1 {

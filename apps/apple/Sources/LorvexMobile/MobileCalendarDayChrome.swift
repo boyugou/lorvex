@@ -166,7 +166,7 @@ struct MobileCalendarAllDayStrip: View {
   }
 
   private func rows(hasContent: Bool) -> some View {
-    let spanRows = pageWidth > gutterWidth && columns.count > 1 ? MobileCalendarAllDaySpans.rows(in: columns) : []
+    let spanRows = pageWidth > gutterWidth && columns.count > 1 ? CalendarAllDaySpans.rows(in: columns) : []
     let spansByColumn = spanRows.joined().reduce(into: [Int: Set<String>]()) { result, span in
       for column in span.columns {
         result[column, default: []].insert(span.event.id)
@@ -194,7 +194,7 @@ struct MobileCalendarAllDayStrip: View {
     .frame(minHeight: 24)
   }
 
-  private func spanRow(_ spans: [MobileCalendarAllDaySpans.Span]) -> some View {
+  private func spanRow(_ spans: [CalendarAllDaySpans.Span]) -> some View {
     let dayWidth = (pageWidth - gutterWidth) / CGFloat(columns.count)
     return HStack(spacing: 0) {
       ForEach(Array(spans.enumerated()), id: \.element.id) { index, span in

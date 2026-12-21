@@ -119,10 +119,9 @@ extension CalendarWeekGridView {
   /// (``CalendarAllDayRows/shown(events:tasks:cap:)``), as tall as its
   /// busiest day.
   func allDayStrip(_ columns: [CalendarGridDay], cap: Int) -> some View {
-    let hasContent = columns.contains {
-      !$0.allDayEvents.isEmpty || !$0.scheduledTasks.isEmpty
-    }
-    let rows = CalendarAllDayRows.rows(itemCounts: columns.map(\.allDayItemCount), cap: cap)
+    let plan = CalendarAllDayStripPlan(days: columns, cap: cap)
+    let rows = plan.rows
+    let hasContent = rows > 0
     return HStack(alignment: .top, spacing: 0) {
       Text(allDayLabel)
         .font(LorvexDesign.Typography.tertiaryText)
@@ -134,10 +133,18 @@ extension CalendarWeekGridView {
         .frame(width: gutterWidth - CalendarWeekGridMetrics.gutterLabelInset, alignment: .trailing)
         .frame(width: gutterWidth)
       HStack(alignment: .top, spacing: 0) {
-        ForEach(columns) { day in
+        ForEach(plan.columns) { column in
           groupedByDay(
-            allDayColumn(day, cap: cap), day: day, totalDays: columns.count,
-            isEmpty: day.allDayEvents.isEmpty && day.scheduledTasks.isEmpty)
+            allDayColumn(column), day: column.day, totalDays: columns.count,
+            isEmpty: !column.hasStops)
+        }
+      }
+      .overlay {
+        CalendarBandOverlay(
+          layout: plan.layout, dayKeys: columns.map(\.dayKey), rowHeight: CalendarAllDayRows.rowHeight,
+          inset: LorvexDesign.Spacing.xxs, select: selectEvent, edit: editEvent, delete: requestDeleteEvent
+        ) { index in
+          allDayTarget(columns[index]) { Color.clear }
         }
       }
       .onGeometryChange(for: CGFloat.self) { proxy in
@@ -156,61 +163,52 @@ extension CalendarWeekGridView {
     .fixedSize(horizontal: false, vertical: true)
   }
 
-  /// One day's stack in the all-day strip: event pills, then task pills. Task
-  /// pills are draggable by id and every column is a drop target, so a task
-  /// can be re-planned onto another day without opening it. The stack
-  /// holds at most `cap` rows; anything past them collapses into a "+N more"
-  /// overflow pill so a busy day can't grow the strip without bound.
-  func allDayColumn(_ day: CalendarGridDay, cap: Int) -> some View {
-    let layout = allDayLayout(for: day, cap: cap)
-    return VStack(spacing: CalendarAllDayRows.spacing) {
-      ForEach(layout.events) { event in
-        allDayEventPill(event, on: day)
+  /// A reserved slot leaves room for the shared event above it. Keep the
+  /// same row pitch across columns even when a title contains taller glyphs.
+  private func allDayColumn(_ column: CalendarAllDayStripPlan.Column) -> some View {
+    let day = column.day
+    return allDayTarget(day) {
+      VStack(spacing: CalendarAllDayRows.spacing) {
+        ForEach(column.cells.indices, id: \.self) { index in
+          Group {
+            switch column.cells[index] {
+            case .space: Color.clear.accessibilityHidden(true)
+            case .event(let index): allDayEventPill(day.allDayEvents[index], on: day)
+            case .task(let index): allDayTaskPill(day.scheduledTasks[index], on: day)
+            case .overflow:
+              allDayOverflowPill(day: day, hidden: column.hiddenEvents, hiddenTasks: column.hiddenTasks)
+            }
+          }
+          .frame(height: CalendarAllDayRows.rowHeight)
+        }
       }
-      ForEach(layout.tasks) { task in
-        allDayTaskPill(task, on: day)
-      }
-      if !layout.hiddenEvents.isEmpty || !layout.hiddenTasks.isEmpty {
-        allDayOverflowPill(day: day, hidden: layout.hiddenEvents, hiddenTasks: layout.hiddenTasks)
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, LorvexDesign.Spacing.xxs)
-    .frame(minHeight: CalendarWeekGridMetrics.allDayStripMinHeight, alignment: .top)
-    .contentShape(Rectangle())
-    .background {
-      if dropTargetedDay == day.date {
-        RoundedRectangle(cornerRadius: LorvexDesign.Radius.s).fill(.tint.opacity(0.14))
-      }
-    }
-    // Typed `LorvexTaskRef` (not a raw `String`) so the all-day strip accepts
-    // task drags from every other surface and arbitrary dropped text can't plan
-    // a task. A task dropped here takes the day and no time; one that had a time
-    // gives it up.
-    .dropDestination(for: LorvexTaskRef.self) { refs, _ in
-      let ids = refs.droppedTaskIDs
-      guard !ids.isEmpty else { return false }
-      Task {
-        await store.planTasks(ids: ids, on: day.date, time: .dayOnly, undoManager: undoManager)
-      }
-      return true
-    } isTargeted: { targeted in
-      dropTargetedDay = targeted ? day.date : (dropTargetedDay == day.date ? nil : dropTargetedDay)
+      .frame(maxWidth: .infinity, minHeight: CalendarWeekGridMetrics.allDayStripMinHeight, alignment: .topLeading)
+      .padding(.horizontal, LorvexDesign.Spacing.xxs)
     }
   }
 
-  /// The bounded slices for one column: the events and tasks it shows under
-  /// `cap`, and the ones that spill into the overflow pill.
-  private func allDayLayout(for day: CalendarGridDay, cap: Int) -> (
-    events: [CalendarTimelineEvent], tasks: [LorvexTask],
-    hiddenEvents: [CalendarTimelineEvent], hiddenTasks: [LorvexTask]
-  ) {
-    let shown = CalendarAllDayRows.shown(
-      events: day.allDayEvents.count, tasks: day.scheduledTasks.count, cap: cap)
-    return (
-      Array(day.allDayEvents.prefix(shown.events)), Array(day.scheduledTasks.prefix(shown.tasks)),
-      Array(day.allDayEvents.dropFirst(shown.events)), Array(day.scheduledTasks.dropFirst(shown.tasks))
-    )
+  private func allDayTarget<Content: View>(_ day: CalendarGridDay, @ViewBuilder content: () -> Content) -> some View {
+    content()
+      .contentShape(Rectangle())
+      .background {
+        if dropTargetedDay == day.date {
+          RoundedRectangle(cornerRadius: LorvexDesign.Radius.s).fill(.tint.opacity(0.14))
+        }
+      }
+      // Typed `LorvexTaskRef` (not a raw `String`) so the all-day strip accepts
+      // task drags from every other surface and arbitrary dropped text can't plan
+      // a task. A task dropped here takes the day and no time; one that had a time
+      // gives it up.
+      .dropDestination(for: LorvexTaskRef.self) { refs, _ in
+        let ids = refs.droppedTaskIDs
+        guard !ids.isEmpty else { return false }
+        Task {
+          await store.planTasks(ids: ids, on: day.date, time: .dayOnly, undoManager: undoManager)
+        }
+        return true
+      } isTargeted: { targeted in
+        dropTargetedDay = targeted ? day.date : (dropTargetedDay == day.date ? nil : dropTargetedDay)
+      }
   }
 
   /// An event's pill: its title, followed by its start on the day a timed
@@ -295,13 +293,9 @@ extension CalendarWeekGridView {
     return Button {
       allDayOverflowDayID = day.id
     } label: {
-      Text("+\(count)")
-        .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, LorvexDesign.Spacing.sm)
-        .padding(.vertical, LorvexDesign.Spacing.xxs)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+      CalendarOverflowLabel(count: count)
+        .frame(height: CalendarAllDayRows.rowHeight)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityLabel(

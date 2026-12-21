@@ -89,3 +89,30 @@ struct CalendarAllDayOverflow: View {
     .calendarPointingHandCursor()
   }
 }
+
+/// A count opens a list. Keep the day-wide hit area, but reserve filled
+/// rectangles for things actually occupying time on the calendar.
+struct CalendarOverflowLabel: View {
+  let count: Int
+  @State private var hovered = false
+
+  var body: some View {
+    let number = Text(verbatim: "+" + count.formatted(.number.locale(LorvexClockFormat.displayLocale)))
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: LorvexDesign.Spacing.xxs) {
+        number
+        Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
+      }.fixedSize()
+      number.lineLimit(1)
+    }
+    .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+    .foregroundStyle(hovered ? LorvexDesign.Palette.accent : LorvexDesign.Palette.taskMetadata)
+    .padding(.horizontal, LorvexDesign.Spacing.xs)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(
+      hovered ? LorvexDesign.Palette.hoverFill : .clear, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)
+    )
+    .contentShape(Rectangle())
+    .onHover { hovered = $0 }
+  }
+}

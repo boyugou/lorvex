@@ -239,7 +239,8 @@ struct MacAccessibilityStructureTests {
         ".accessibilityLabel(headerAccessibilityLabel(day.date))", ".accessibilityElement(children: .contain)",
         in: chrome, within: 120))
     #expect(chrome.contains(".accessibilityHidden(isEmpty)"))
-    #expect(chrome.contains("allDayColumn(day, cap: cap), day: day, totalDays: columns.count,"))
+    #expect(chrome.contains("allDayColumn(column), day: column.day, totalDays: columns.count,"))
+    #expect(chrome.contains("isEmpty: !column.hasStops"))
     // The time grid's blocks are ordered by priority across the whole grid, which a
     // container per day would not honor, so its columns stay plain.
     let grid = try Self.source("Views/CalendarWeekGridView.swift")

@@ -68,6 +68,11 @@ day, works through Today's list, and drives keyboard-first workflows.
   Unplanned Tasks column (⌥⌘U) while a window shows the Calendar. An event or
   task on the week and month grids opens its context menu on a right-click; a
   month day also offers Create Event. ✅
+- On the Mac Week and Month grids a continuous all-day event spans the
+  dates it occupies on each visible week. Arrows at the ends signal that it
+  continues beyond the row. Select anywhere on the strip to open the event.
+  Drop a task on it to plan for the date under the pointer. Week clears the
+  task's time in the all-day area. Month keeps its time. ✅
 - The Calendar day and week grids draw the day's timed tasks on the clock: each
   task's saved time sits in the day's lanes beside the calendar's events, in
   the accent tint (the block the clock is inside on today gets a heavier rail;

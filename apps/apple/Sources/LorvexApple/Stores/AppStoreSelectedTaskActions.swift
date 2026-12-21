@@ -392,12 +392,16 @@ extension AppStore {
     }
   }
 
-  /// Park the selected task in the GTD Someday/Maybe bucket (`status='someday'`).
+  func markSelectedTaskSomeday() async {
+    guard let id = selectedTask?.id else { return }
+    await markTaskSomeday(id: id)
+  }
+
+  /// Park the task `id` in the GTD Someday/Maybe bucket (`status='someday'`).
   /// `markTaskSomeday` returns the single updated task rather than a snapshot, so
   /// `today` is reloaded afterwards — the task drops out of Today's open lanes
   /// while keeping its list membership (status is orthogonal to `list_id`).
-  func markSelectedTaskSomeday() async {
-    guard let id = selectedTask?.id else { return }
+  func markTaskSomeday(id: LorvexTask.ID) async {
     await perform {
       let updated = try await core.markTaskSomeday(id: id)
       replaceTask(updated)
@@ -436,12 +440,11 @@ extension AppStore {
       }
       await reloadTaskWorkspaceAfterCommittedMutation()
       await reloadCalendarTimelineIfShown()
-      selectedTaskID = id
       await refreshSelectedTaskRecord()
       await republishSurfacesAfterLocalMutation()
       // The editor takes the new status and dates unless it holds unsaved
       // edits, which include text typed while the change was being written.
-      if dirtyTaskIDToPreserve(after: detail) != id {
+      if selectedTaskID == id, dirtyTaskIDToPreserve(after: detail) != id {
         syncSelectedTaskDraft(force: true)
       }
     }
@@ -449,7 +452,7 @@ extension AppStore {
 
   /// Start the selected task (`open → in_progress`): mark it as begun, which
   /// moves it to the top of Today. Mirrors ``reopenSelectedTask()``: animates
-  /// the row and keeps the selection so the detail inspector stays open. A
+  /// the row and leaves the selection where the person has it. A
   /// dependency-blocked start surfaces the core's typed error.
   func startSelectedTask() async {
     guard let id = selectedTaskID else { return }
@@ -465,12 +468,11 @@ extension AppStore {
       }
       await reloadTaskWorkspaceAfterCommittedMutation()
       await reloadCalendarTimelineIfShown()
-      selectedTaskID = id
       await refreshSelectedTaskRecord()
       await republishSurfacesAfterLocalMutation()
       // The editor takes the new status and dates unless it holds unsaved
       // edits, which include text typed while the change was being written.
-      if dirtyTaskIDToPreserve(after: detail) != id {
+      if selectedTaskID == id, dirtyTaskIDToPreserve(after: detail) != id {
         syncSelectedTaskDraft(force: true)
       }
     }
@@ -493,12 +495,11 @@ extension AppStore {
       }
       await reloadTaskWorkspaceAfterCommittedMutation()
       await reloadCalendarTimelineIfShown()
-      selectedTaskID = id
       await refreshSelectedTaskRecord()
       await republishSurfacesAfterLocalMutation()
       // The editor takes the new status and dates unless it holds unsaved
       // edits, which include text typed while the change was being written.
-      if dirtyTaskIDToPreserve(after: detail) != id {
+      if selectedTaskID == id, dirtyTaskIDToPreserve(after: detail) != id {
         syncSelectedTaskDraft(force: true)
       }
     }

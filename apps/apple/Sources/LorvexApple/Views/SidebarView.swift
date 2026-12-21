@@ -111,7 +111,7 @@ struct SidebarView: View {
         SidebarRowSelection.destination(.today), targeted: $dropTargetedRow,
         outset: SidebarMetrics.capsuleOutset, cornerRadius: LorvexDesign.Radius.m
       ) { ids in
-        Task { await store.planTasksForToday(ids: ids) }
+        Task { await store.planTasksForToday(ids: ids, undoManager: undoManager) }
       }
     } else {
       row

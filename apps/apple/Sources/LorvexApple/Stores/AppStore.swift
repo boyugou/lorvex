@@ -78,6 +78,11 @@ final class AppStore {
       }
     }
   }
+  /// The selected task when it was opened by name from another task or a
+  /// suggestion (``inspectRelatedTask(_:)``) and may be on no row of the
+  /// workspace; nil once the selection moves.
+  var relatedInspectionTaskID: LorvexTask.ID?
+
   var selectedTaskID: LorvexTask.ID? {
     didSet {
       persistSelectedTaskID()
@@ -86,6 +91,7 @@ final class AppStore {
       // are handed to the store first.
       if selectedTaskID != oldValue {
         inspectorSelectionDidMove()
+        relatedInspectionTaskID = nil
         saveTaskDraftLeftBehind(for: oldValue)
       }
       if selectedTaskID == nil {

@@ -213,7 +213,7 @@ struct WorkspaceTaskContextMenu: View {
 
     Button {
       store.selectedTaskID = task.id
-      Task { await store.completeSelectedTask(undoManager: undoManager) }
+      Task { await store.completeTask(id: task.id, undoManager: undoManager) }
     } label: {
       Label(
         String(localized: "common.complete", defaultValue: "Complete", table: "Localizable", bundle: LorvexL10n.bundle),
@@ -259,7 +259,7 @@ struct WorkspaceTaskContextMenu: View {
     } else {
       Button {
         store.selectedTaskID = task.id
-        Task { await store.markSelectedTaskSomeday() }
+        Task { await store.markTaskSomeday(id: task.id) }
       } label: {
         Label(
           String(

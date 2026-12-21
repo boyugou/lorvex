@@ -172,6 +172,7 @@ private final class TodayPlacementAtRest {
 /// layout that width resolves to changes.
 private struct TodayPage: View {
   @Bindable var store: AppStore
+  @Environment(\.undoManager) private var undoManager
   let layout: TodayPageLayout
   /// Where the column and the rail stand while the window's inspector slides
   /// in or out; nil where the page has its pane's width.
@@ -207,7 +208,7 @@ private struct TodayPage: View {
             guard !ids.isEmpty else { return false }
             // One batch write for the whole drop, so the dropped tasks land on
             // today together.
-            Task { await store.planTasksForToday(ids: ids) }
+            Task { await store.planTasksForToday(ids: ids, undoManager: undoManager) }
             return true
           }
           if let railWidth = layout.railWidth {

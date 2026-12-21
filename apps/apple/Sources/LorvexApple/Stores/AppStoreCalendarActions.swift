@@ -139,7 +139,6 @@ extension AppStore {
     await reconcileAfterCommittedMutation(source: "macos.calendar.update.reconcile") {
       try await refreshCurrentCalendarTimeline()
     }
-    selection = .calendar
     return true
   }
 

@@ -138,19 +138,23 @@ extension AppStore {
   /// Otherwise both follow the write.
   func completeTask(id: LorvexTask.ID, undoManager: UndoManager? = nil) async {
     let held = holdTodayCompletions([id])
+    let record = FinishedTaskRecord()
     if held {
       feedbackProvider.playFeedback(.taskCompleted)
-      registerReopenUndo(id: id, undoManager: undoManager, actionName: TaskCommand.complete.title)
+      registerReopenUndo(
+        id: id, record: record, undoManager: undoManager, actionName: TaskCommand.complete.title)
     }
     var wrote = false
     await perform {
       let updatedToday = try await writeCompletion(of: [id]) { [self] in
-        try await core.completeTask(id: id)
+        if undoManager != nil || reviewUndoDestination != nil { record.tasks = await core.tasksBeforeFinishing([id]) }
+        return try await core.completeTask(id: id)
       }
       wrote = true
       if !held {
         feedbackProvider.playFeedback(.taskCompleted)
-        registerReopenUndo(id: id, undoManager: undoManager, actionName: TaskCommand.complete.title)
+        registerReopenUndo(
+          id: id, record: record, undoManager: undoManager, actionName: TaskCommand.complete.title)
       }
       lorvexAnimated(LorvexDesign.Motion.standard) {
         today = updatedToday
@@ -225,16 +229,34 @@ extension AppStore {
   /// current selection — used by the registered undo action. It waits for a
   /// completion of the task still being written, and leaves a task that is
   /// not finished as it is: an undo registered as a completion was asked for
-  /// outlives a write that failed.
-  func reopenTaskForUndo(_ id: LorvexTask.ID) async {
+  /// outlives a write that failed. `record` gives the task back what finishing
+  /// it took.
+  func reopenTaskForUndo(_ id: LorvexTask.ID, record: FinishedTaskRecord? = nil) async {
     await waitForCompletionWrites(of: [id])
     await perform {
       guard try await core.loadTask(id: id).status.isResolved else { return }
       let updatedToday = try await core.reopenTask(id: id)
-      adoptReopenedDay(updatedToday, reopened: [id])
-      await afterSelectedTaskMutation()
-      syncSelectedTaskDraft()
+      await finishReopenForUndo(updatedToday, reopened: [id], record: record)
     }
+  }
+
+  /// The tail of an undone completion or cancellation: restores what the
+  /// reopened tasks held, then shows them. The reopen is stored by now, so a
+  /// restore that fails is presented without hiding it.
+  private func finishReopenForUndo(
+    _ reopenedDay: TodaySnapshot, reopened ids: [LorvexTask.ID], record: FinishedTaskRecord?
+  ) async {
+    var day = reopenedDay
+    let before = (record?.tasks ?? []).filter { ids.contains($0.id) }
+    if !before.isEmpty {
+      do { try await core.restoreReopenedTasks(before) } catch { await presentUserFacingError(error) }
+      await reconcileAfterCommittedMutation(source: "macos.task.undo.today.reconcile") {
+        day = try await core.loadToday()
+      }
+    }
+    adoptReopenedDay(day, reopened: ids)
+    await afterSelectedTaskMutation()
+    syncSelectedTaskDraft()
   }
 
   /// Reopens those of `ids` that are still finished in one core call, the
@@ -242,14 +264,13 @@ extension AppStore {
   /// being written, and leaves a task that is not finished as it is: an undo
   /// registered as a batch completion was asked for outlives a write that
   /// failed.
-  func reopenTasksForUndo(_ ids: [LorvexTask.ID]) async {
+  func reopenTasksForUndo(_ ids: [LorvexTask.ID], record: FinishedTaskRecord? = nil) async {
     await waitForCompletionWrites(of: ids)
     await perform {
       let finished = try await finishedTaskIDs(ids)
       guard !finished.isEmpty else { return }
-      adoptReopenedDay(try await core.batchReopenTasks(ids: finished).snapshot, reopened: finished)
-      await afterSelectedTaskMutation()
-      syncSelectedTaskDraft()
+      let updatedToday = try await core.batchReopenTasks(ids: finished).snapshot
+      await finishReopenForUndo(updatedToday, reopened: finished, record: record)
     }
   }
 
@@ -257,12 +278,14 @@ extension AppStore {
   /// accidental complete or non-recurring cancel is recoverable with ⌘Z.
   /// No-op without an `undoManager`, which the menu-bar panel and the
   /// background paths do not have.
-  func registerReopenUndo(id: LorvexTask.ID, undoManager: UndoManager?, actionName: String) {
+  func registerReopenUndo(
+    id: LorvexTask.ID, record: FinishedTaskRecord, undoManager: UndoManager?, actionName: String
+  ) {
     if let (owner, history) = reviewUndoDestination {
       history.register(named: actionName, sheet: undoManager) { [weak owner, weak self] in
         Task { @MainActor in
           guard let owner else { return }
-          await owner.reopenTaskForUndo(id)
+          await owner.reopenTaskForUndo(id, record: record)
           if owner.selection != .reviews {
             // The reopen is stored; a failed read of the day leaves its
             // evidence as shown and is logged.
@@ -278,17 +301,19 @@ extension AppStore {
     }
     guard let undoManager else { return }
     undoManager.registerUndo(withTarget: self) { store in
-      Task { @MainActor in await store.reopenTaskForUndo(id) }
+      Task { @MainActor in await store.reopenTaskForUndo(id, record: record) }
     }
     undoManager.setActionName(actionName)
   }
 
   /// Registers one undo that reopens all of `ids`, for a batch completion. No-op
   /// without an `undoManager`.
-  func registerReopenUndo(ids: [LorvexTask.ID], undoManager: UndoManager?, actionName: String) {
+  func registerReopenUndo(
+    ids: [LorvexTask.ID], record: FinishedTaskRecord, undoManager: UndoManager?, actionName: String
+  ) {
     guard let undoManager, !ids.isEmpty else { return }
     undoManager.registerUndo(withTarget: self) { store in
-      Task { @MainActor in await store.reopenTasksForUndo(ids) }
+      Task { @MainActor in await store.reopenTasksForUndo(ids, record: record) }
     }
     undoManager.setActionName(actionName)
   }
@@ -302,17 +327,26 @@ extension AppStore {
     if task.recurrence != nil {
       pendingRecurringCancelTaskID = task.id
     } else {
-      Task { await cancelSelectedTask(undoManager: undoManager) }
+      Task { await cancelTask(id: task.id, undoManager: undoManager) }
     }
   }
 
   func cancelSelectedTask(undoManager: UndoManager? = nil) async {
     guard let id = selectedTask?.id else { return }
+    await cancelTask(id: id, undoManager: undoManager)
+  }
+
+  /// Cancel the task `id`, from a control that names it. A calendar's task may
+  /// be in none of the pools ``selectedTask`` searches.
+  func cancelTask(id: LorvexTask.ID, undoManager: UndoManager? = nil) async {
+    let record = FinishedTaskRecord()
+    if undoManager != nil || reviewUndoDestination != nil { record.tasks = await core.tasksBeforeFinishing([id]) }
     do {
       today = try await core.cancelTask(id: id)
       await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
-      registerReopenUndo(id: id, undoManager: undoManager, actionName: TaskCommand.cancel.title)
+      registerReopenUndo(
+        id: id, record: record, undoManager: undoManager, actionName: TaskCommand.cancel.title)
     } catch {
       await presentUserFacingError(error)
     }

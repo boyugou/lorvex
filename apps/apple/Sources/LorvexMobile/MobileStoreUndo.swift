@@ -62,12 +62,29 @@ extension MobileStore {
     }
   }
 
-  /// Offers to reopen `ids`. A reopen is the exact reverse of a completion or a
-  /// cancellation: the core also cancels the next occurrence a repeating task's
-  /// completion generated, so no duplicate is left behind.
-  func offerReopenUndo(ids: [LorvexTask.ID], message: String) {
+  /// Offers to take back the completion or cancellation of `ids`. The core's
+  /// reopen also cancels the next occurrence a repeating task's completion
+  /// generated, so no duplicate is left behind, and `before`, the tasks as they
+  /// stood, gives them back the reminders, plan, dependencies and status that
+  /// finishing them took.
+  func offerReopenUndo(ids: [LorvexTask.ID], before: [LorvexTask], message: String) {
     guard !ids.isEmpty else { return }
-    offerUndo(message) { [weak self] in await self?.reopenTasks(ids) }
+    offerUndo(message) { [weak self] in await self?.reopenTasksForUndo(ids, before: before) }
+  }
+
+  private func reopenTasksForUndo(_ ids: [LorvexTask.ID], before: [LorvexTask]) async {
+    var restoreError: (any Error)?
+    let didReopen = await mutateTaskReturningToday(affectedIDs: ids) {
+      let reopened = try await core.batchReopenTasks(ids: ids).snapshot
+      guard !before.isEmpty else { return reopened }
+      // The reopen is stored, so a restore that fails is presented after the
+      // reopened tasks are shown.
+      do { try await core.restoreReopenedTasks(before) } catch { restoreError = error }
+      return await todayAfterCommittedMutation(source: "ios.task.undo.reconcile")
+    }
+    guard didReopen else { return }
+    feedbackProvider.playFeedback(.taskReopened)
+    if let restoreError { await presentUserFacingError(restoreError) }
   }
 
   /// Offers to file the `movedCount` tasks just moved into `listID` back into

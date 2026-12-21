@@ -74,17 +74,20 @@ extension AppStore {
       .map(\.id)
     guard !ids.isEmpty else { return }
     let held = surface == .today && holdTodayCompletions(ids)
+    let record = FinishedTaskRecord()
     let selection = todayStorage.selectedTaskIDs
     if held {
       // The held rows stay on the page done; the batch they made is over.
       todayStorage.selectedTaskIDs.subtract(ids)
       feedbackProvider.playFeedback(.taskCompleted)
-      registerReopenUndo(ids: ids, undoManager: undoManager, actionName: TaskCommand.complete.title)
+      registerReopenUndo(
+        ids: ids, record: record, undoManager: undoManager, actionName: TaskCommand.complete.title)
     }
     var wrote = false
     await perform {
       let updatedToday = try await writeCompletion(of: ids) { [self] in
-        try await core.batchCompleteTasks(ids: ids).snapshot
+        if undoManager != nil { record.tasks = await core.tasksBeforeFinishing(ids) }
+        return try await core.batchCompleteTasks(ids: ids).snapshot
       }
       wrote = true
       if !held { feedbackProvider.playFeedback(.taskCompleted) }
@@ -92,7 +95,8 @@ extension AppStore {
       if held { finishTodayCompletionWrites(ids, succeeded: true) }
       await finishBatchMutation(on: surface)
       if !held {
-        registerReopenUndo(ids: ids, undoManager: undoManager, actionName: TaskCommand.complete.title)
+        registerReopenUndo(
+          ids: ids, record: record, undoManager: undoManager, actionName: TaskCommand.complete.title)
       }
     }
     if held, !wrote {

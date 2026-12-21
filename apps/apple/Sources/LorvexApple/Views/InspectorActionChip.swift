@@ -33,9 +33,11 @@ struct InspectorActionChip: View {
     .padding(.vertical, LorvexDesign.Spacing.xs)
     .frame(minWidth: 28, minHeight: 28, maxHeight: .infinity)
     .background {
+      // In an inactive window the generic primary shape fill fades to
+      // gray while the inverted label stays bright. Keep the pair legible.
       Capsule().fill(
         isPrimary
-          ? Color.primary
+          ? Color(nsColor: .labelColor)
           : isActive
             ? LorvexDesign.Palette.selectionFill : LorvexDesign.Palette.insetFill)
       if hovering && isEnabled {

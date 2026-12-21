@@ -1,4 +1,5 @@
-import Foundation
+import SwiftUI
+@testable import LorvexApple
 import Testing
 
 private func source(_ path: String) throws -> String {
@@ -54,5 +55,30 @@ func inspectorActionRowsSizeToTheirContent() throws {
     let text = try source(path)
     let end = try #require(text.range(of: identifier), "\(name) action row")
     #expect(text[..<end.lowerBound].suffix(160).contains(sizing), "\(name) action row")
+  }
+}
+
+@MainActor
+@Test("Start stays legible in a background inspector", arguments: [ColorScheme.light, .dark])
+func inspectorStartActionContrast(scheme: ColorScheme) throws {
+  let chip = Button {
+  } label: {
+    InspectorActionChip(systemImage: "play.fill", title: "Start", isPrimary: true)
+  }
+  .buttonStyle(.plain)
+  .fixedSize()
+  .background(scheme == .light ? Color.white : Color.black)
+  .environment(\.controlActiveState, .inactive)
+  .environment(\.colorScheme, scheme)
+  let renderer = ImageRenderer(content: chip)
+  renderer.scale = 1
+  let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+  // Halfway through the leading inset, clear of the symbol and rounded edge.
+  let sample = image.colorAt(x: 7, y: image.pixelsHigh / 2)
+  let fill = try #require(sample?.usingColorSpace(.sRGB))
+  if scheme == .light {
+    #expect(fill.redComponent < 0.45)
+  } else {
+    #expect(fill.redComponent > 0.55)
   }
 }

@@ -31,11 +31,11 @@ struct InspectorPropertyAddition: Identifiable {
 
 /// The width of the field-name column in an inspector's property rows.
 enum InspectorPropertyMetrics {
-  /// The narrowest column, which fits English field names ("Priority").
-  static let minimumLabelWidth: CGFloat = 84
+  /// Leave a gap after short names without consuming space needed by dates.
+  static let minimumLabelWidth: CGFloat = 56
   /// The widest the column grows for a long translation; a name wider than
   /// this wraps onto a second line, so the value keeps its room.
-  static let maximumLabelWidth: CGFloat = 132
+  static let maximumLabelWidth: CGFloat = 96
 
   /// The column's width at the default text size for `labels`: the widest
   /// field name on one line in the label font, between ``minimumLabelWidth``
@@ -98,16 +98,18 @@ struct InspectorProperties<Editor: View, MenuItems: View>: View {
   }
 
   var body: some View {
+    let labelWidth = InspectorPropertyMetrics.labelWidth(fitting: rows.map(\.label)) * labelScale
     InspectorPanel(accessibilityIdentifier: "\(idPrefix).properties", padding: LorvexDesign.Spacing.s) {
-      InspectorPropertiesLayout(
-        sectionSpacing: LorvexDesign.Spacing.s,
-        additionSpacing: LorvexDesign.Spacing.xs,
-        additionInset: LorvexDesign.Spacing.xs
-      ) {
+      InspectorPropertiesLayout(hasDivider: !rows.isEmpty && !additions.isEmpty) {
+        if !rows.isEmpty && !additions.isEmpty {
+          Divider().accessibilityHidden(true)
+        }
         ForEach(fields) { field in
           control(field.id) { isActive in
             switch field {
-            case .row(let row): rowLabel(row, isActive: isActive)
+            case .row(let row):
+              InspectorPropertyRowLabel(
+                row: row, labelWidth: labelWidth, isMenu: menuFieldIDs.contains(field.id), isActive: isActive)
             case .addition(let addition): InspectorPropertyAdditionLabel(addition: addition, isActive: isActive)
             }
           }
@@ -154,13 +156,6 @@ struct InspectorProperties<Editor: View, MenuItems: View>: View {
     }
   }
 
-  private func rowLabel(_ row: InspectorPropertyRow, isActive: Bool) -> some View {
-    InspectorPropertyRowLabel(
-      row: row,
-      labelWidth: InspectorPropertyMetrics.labelWidth(fitting: rows.map(\.label)) * labelScale,
-      isMenu: menuFieldIDs.contains(row.id), isActive: isActive)
-  }
-
   private func presentation(for id: String) -> Binding<Bool> {
     Binding(
       get: { editingID == id },
@@ -177,28 +172,30 @@ private struct InspectorPropertyAdditionLabel: View {
   @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
+    let engaged = isActive || hovering
+    let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
+    VStack(spacing: LorvexDesign.Spacing.xs) {
       Image(systemName: addition.systemImage)
         .accessibilityHidden(true)
-      Text(addition.label).fixedSize(horizontal: false, vertical: true)
+        .font(LorvexDesign.Typography.primaryText)
+        .frame(height: 17)
+      Text(addition.label)
+        .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
     }
-    .font(LorvexDesign.Typography.secondaryText)
-    .foregroundStyle(isActive || hovering ? LorvexDesign.Palette.accent : LorvexDesign.Palette.taskMetadata)
-    .padding(.horizontal, LorvexDesign.Spacing.s)
+    .foregroundStyle(engaged ? LorvexDesign.Palette.accent : LorvexDesign.Palette.taskMetadata)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-    .frame(minHeight: 26)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background(
-      isActive
-        ? LorvexDesign.Palette.selectionFill
-        : hovering ? LorvexDesign.Palette.hoverFill : LorvexDesign.Palette.insetFill,
-      in: Capsule()
+      isActive ? LorvexDesign.Palette.selectionFill : hovering ? LorvexDesign.Palette.hoverFill : .clear, in: shape
     )
     .overlay {
       if contrast == .increased {
-        Capsule().strokeBorder(.secondary, lineWidth: 1)
+        shape.strokeBorder(.secondary, lineWidth: 1)
       }
     }
-    .contentShape(Capsule())
+    .contentShape(shape)
     .onHover { hovering = $0 }
   }
 }
@@ -229,58 +226,96 @@ private struct InspectorPropertyIsRow: LayoutValueKey {
   static let defaultValue = false
 }
 
-/// The properties' arrangement: the rows stacked at the full width, then,
-/// `sectionSpacing` below them, the additions flowing in lines
-/// (``LorvexFlowLayout``) inset by `additionInset`. The rows come before the
-/// additions among the subviews.
+/// Keep one control per property when it moves between a row and an action.
+/// Place the divider independently so it never breaks the field identity.
 private struct InspectorPropertiesLayout: Layout {
-  let sectionSpacing: CGFloat
-  let additionSpacing: CGFloat
-  let additionInset: CGFloat
-
-  private var flow: LorvexFlowLayout {
-    LorvexFlowLayout(spacing: additionSpacing, lineSpacing: additionSpacing, fillsWidth: true)
-  }
+  let hasDivider: Bool
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
-    let (rows, additions) = split(subviews)
-    let rowSizes = rows.map { $0.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) }
-    var flowCache: Void = ()
-    let flowSize =
-      additions.isEmpty
-      ? .zero
-      : flow.sizeThatFits(
-        proposal: ProposedViewSize(width: proposal.width.map { max($0 - additionInset, 0) }, height: nil),
-        subviews: additions, cache: &flowCache)
-    let rowsHeight = rowSizes.reduce(0) { $0 + $1.height }
-    let gap = rows.isEmpty || additions.isEmpty ? 0 : sectionSpacing
-    let width =
-      proposal.width
-      ?? max(rowSizes.map(\.width).max() ?? 0, additions.isEmpty ? 0 : flowSize.width + additionInset)
-    return CGSize(width: width, height: rowsHeight + gap + flowSize.height)
+    arrange(subviews, width: proposal.width, origin: nil)
   }
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
-    let (rows, additions) = split(subviews)
-    let rowProposal = ProposedViewSize(width: bounds.width, height: nil)
-    var y = bounds.minY
-    for row in rows {
-      row.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: rowProposal)
-      y += row.sizeThatFits(rowProposal).height
-    }
-    guard !additions.isEmpty else { return }
-    if !rows.isEmpty { y += sectionSpacing }
-    let flowProposal = ProposedViewSize(width: max(bounds.width - additionInset, 0), height: nil)
-    var flowCache: Void = ()
-    let flowSize = flow.sizeThatFits(proposal: flowProposal, subviews: additions, cache: &flowCache)
-    flow.placeSubviews(
-      in: CGRect(x: bounds.minX + additionInset, y: y, width: flowSize.width, height: flowSize.height),
-      proposal: flowProposal, subviews: additions, cache: &flowCache)
+    _ = arrange(subviews, width: bounds.width, origin: bounds.origin)
   }
 
-  private func split(_ subviews: Subviews) -> (rows: Subviews, additions: Subviews) {
-    let boundary = subviews.firstIndex { !$0[InspectorPropertyIsRow.self] } ?? subviews.endIndex
-    return (subviews[subviews.startIndex..<boundary], subviews[boundary..<subviews.endIndex])
+  private func arrange(_ subviews: Subviews, width: CGFloat?, origin: CGPoint?) -> CGSize {
+    // SwiftUI also overloads subscripting to select a sequence of indices.
+    // Slice the small array of controls with ordinary collection semantics.
+    let fields = Array(subviews).dropFirst(hasDivider ? 1 : 0)
+    let split = fields.firstIndex { !$0[InspectorPropertyIsRow.self] } ?? fields.endIndex
+    let rows = fields[..<split]
+    let additions = fields[split...]
+    let idealWidths = additions.map { $0.sizeThatFits(.unspecified).width }
+    let width =
+      width.flatMap { $0.isFinite ? $0 : nil }
+      ?? max(rows.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0, idealWidths.reduce(0, +))
+    let full = ProposedViewSize(width: width, height: nil)
+    var y: CGFloat = 0
+    func placeRow(_ view: LayoutSubview) {
+      if let origin {
+        view.place(at: CGPoint(x: origin.x, y: origin.y + y), anchor: .topLeading, proposal: full)
+      }
+      y += view.sizeThatFits(full).height
+    }
+    for row in rows { placeRow(row) }
+    if hasDivider, let divider = subviews.first {
+      y += LorvexDesign.Spacing.sm
+      placeRow(divider)
+      y += LorvexDesign.Spacing.xs
+    }
+    let lines = InspectorPropertyMetrics.actionLines(widths: idealWidths, available: width)
+    var remaining = additions
+    for widths in lines {
+      let line = zip(remaining, widths)
+      let height =
+        line.map { item, slot in
+          item.sizeThatFits(ProposedViewSize(width: slot, height: nil)).height
+        }.max() ?? 0
+      if let origin {
+        var x = origin.x
+        for (item, slot) in line {
+          item.place(
+            at: CGPoint(x: x, y: origin.y + y), anchor: .topLeading,
+            proposal: ProposedViewSize(width: slot, height: height))
+          x += slot + LorvexDesign.Spacing.xs
+        }
+      }
+      remaining = remaining.dropFirst(widths.count)
+      y += height
+      if !remaining.isEmpty { y += LorvexDesign.Spacing.xs }
+    }
+    return CGSize(width: width, height: y)
+  }
+}
+
+extension InspectorPropertyMetrics {
+  /// Prefer equal targets. Let longer translations borrow spare room from
+  /// short ones before adding a row. Split five controls as 3+2, not 4+1.
+  static func actionLines(widths: [CGFloat], available: CGFloat) -> [[CGFloat]] {
+    let gap = LorvexDesign.Spacing.xs
+    let minimums = widths.map { max(40, $0.rounded(.up)) }
+    for index in minimums.indices {
+      let count = index + 1
+      var remaining = minimums[...]
+      var lines: [[CGFloat]] = []
+      for row in 0..<count {
+        let length = widths.count / count + (row < widths.count % count ? 1 : 0)
+        let line = remaining.prefix(length)
+        let room = available - CGFloat(length - 1) * gap
+        let spare = room - line.reduce(0, +)
+        guard spare >= 0 || length == 1 else { break }
+        let equal = room / CGFloat(length)
+        if length == 1 || line.allSatisfy({ $0 <= equal }) {
+          lines.append(Array(repeating: max(0, equal), count: length))
+        } else {
+          lines.append(line.map { $0 + spare / CGFloat(length) })
+        }
+        remaining = remaining.dropFirst(length)
+      }
+      if remaining.isEmpty { return lines }
+    }
+    return []
   }
 }
 

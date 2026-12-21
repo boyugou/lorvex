@@ -83,10 +83,10 @@ struct TodaySelectionActionMenu: View {
         },
         canMoveSelectionToSomeday: store.todaySelectedTasks.contains { $0.status == .open },
         complete: { Task { await store.completeTodaySelection(undoManager: undoManager) } },
-        deferToTomorrow: { Task { await store.deferTodaySelection() } },
+        deferToTomorrow: { Task { await store.deferTodaySelection(undoManager: undoManager) } },
         cancel: { Task { await store.cancelTodaySelection() } },
         reopen: { Task { await store.reopenTodaySelection() } },
-        moveToSomeday: { Task { await store.markTodaySelectionSomeday() } },
+        moveToSomeday: { Task { await store.markTodaySelectionSomeday(undoManager: undoManager) } },
         move: { listID in
           Task { await store.moveTodaySelection(toListID: listID, undoManager: undoManager) }
         }

@@ -213,13 +213,19 @@ extension AppStore {
   /// Defer a specific task to `date` from a list-row control, without changing
   /// `selectedTaskID`. Inert for completed / cancelled tasks. Plays defer
   /// feedback and animates the task out of today's lanes.
-  func deferTaskFromRow(_ task: LorvexTask, until date: Date) async {
+  func deferTaskFromRow(_ task: LorvexTask, until date: Date, undoManager: UndoManager? = nil) async {
     guard task.status != .completed, task.status != .cancelled else { return }
+    await deferTask(id: task.id, until: date, undoManager: undoManager)
+  }
+
+  private func deferTask(id: LorvexTask.ID, until date: Date, undoManager: UndoManager?) async {
     await perform {
-      let updatedToday = try await core.deferTask(id: task.id, until: date)
+      let moved = try await core.rescheduleTasks(
+        [id], to: .day(LorvexDateFormatters.ymdUTC.string(from: date)))
+      registerReviewUndo(moved.planChanges, undo: true, manager: undoManager)
       feedbackProvider.playFeedback(.taskDeferred)
       lorvexAnimated(LorvexDesign.Motion.standard) {
-        today = updatedToday
+        today = moved.snapshot
       }
       await afterSelectedTaskMutation()
     }
@@ -392,22 +398,20 @@ extension AppStore {
     }
   }
 
-  func markSelectedTaskSomeday() async {
+  func markSelectedTaskSomeday(undoManager: UndoManager? = nil) async {
     guard let id = selectedTask?.id else { return }
-    await markTaskSomeday(id: id)
+    await markTaskSomeday(id: id, undoManager: undoManager)
   }
 
   /// Park the task `id` in the GTD Someday/Maybe bucket (`status='someday'`).
-  /// `markTaskSomeday` returns the single updated task rather than a snapshot, so
-  /// `today` is reloaded afterwards — the task drops out of Today's open lanes
-  /// while keeping its list membership (status is orthogonal to `list_id`).
-  func markTaskSomeday(id: LorvexTask.ID) async {
+  /// The task drops out of Today's open lanes while keeping its list
+  /// membership (status is orthogonal to `list_id`).
+  func markTaskSomeday(id: LorvexTask.ID, undoManager: UndoManager? = nil) async {
     await perform {
-      let updated = try await core.markTaskSomeday(id: id)
-      replaceTask(updated)
-      await reconcileAfterCommittedMutation(source: "macos.task.someday.today.reconcile") {
-        today = try await core.loadToday()
-      }
+      let moved = try await core.rescheduleTasks([id], to: .someday)
+      registerReviewUndo(moved.planChanges, undo: true, manager: undoManager)
+      moved.changedTasks.forEach(replaceTask)
+      today = moved.snapshot
       await afterSelectedTaskMutation()
       syncSelectedTaskDraft()
     }
@@ -540,22 +544,15 @@ extension AppStore {
   }
 
   /// Defer the selected task to tomorrow (the default action).
-  func deferSelectedTask() async {
+  func deferSelectedTask(undoManager: UndoManager? = nil) async {
     guard let date = deferStorageDate(daysFromNow: 1) else { return }
-    await deferSelectedTask(until: date)
+    await deferSelectedTask(until: date, undoManager: undoManager)
   }
 
   /// Defer the selected task to `date`, with feedback. The task animates out of
   /// today's lanes into the deferred lane.
-  func deferSelectedTask(until date: Date) async {
+  func deferSelectedTask(until date: Date, undoManager: UndoManager? = nil) async {
     guard let id = selectedTask?.id else { return }
-    await perform {
-      let updatedToday = try await core.deferTask(id: id, until: date)
-      feedbackProvider.playFeedback(.taskDeferred)
-      lorvexAnimated(LorvexDesign.Motion.standard) {
-        today = updatedToday
-      }
-      await afterSelectedTaskMutation()
-    }
+    await deferTask(id: id, until: date, undoManager: undoManager)
   }
 }

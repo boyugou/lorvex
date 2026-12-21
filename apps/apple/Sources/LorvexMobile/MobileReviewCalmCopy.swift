@@ -158,6 +158,14 @@ enum MobileReviewCalmCopy {
       localized: "review.calm.move_one", defaultValue: "Move to Tomorrow", table: "Localizable",
       bundle: MobileL10n.bundle)
   }
+  /// Where a move put its tasks, for the banner that offers to undo it.
+  static func moved(to destination: ReviewTaskDestination, tomorrow: String) -> String {
+    switch destination {
+    case .day(let key): plannedFact(key, tomorrowKey: tomorrow)
+    case .someday: LorvexTask.Status.someday.localizedName
+    }
+  }
+
   /// A still-open task's fact once it is planned for `plannedKey`, a day
   /// after the reviewed one: "Planned for tomorrow", or the day.
   static func plannedFact(_ plannedKey: String, tomorrowKey: String) -> String {

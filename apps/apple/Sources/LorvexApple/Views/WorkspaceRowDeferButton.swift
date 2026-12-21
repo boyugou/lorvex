@@ -12,6 +12,7 @@ private enum WorkspaceRowDeferButtonMetrics {
 /// holds focus, then drawn in the secondary style at full strength, since a
 /// control has to be legible to be aimed at.
 struct WorkspaceRowDeferButton: View {
+  @Environment(\.undoManager) private var undoManager
   @Bindable var store: AppStore
   let task: LorvexTask
   let isVisible: Bool
@@ -21,7 +22,7 @@ struct WorkspaceRowDeferButton: View {
     TaskDeferMenu(
       store: store,
       onDefer: { date in
-        Task { await store.deferTaskFromRow(task, until: date) }
+        Task { await store.deferTaskFromRow(task, until: date, undoManager: undoManager) }
       }
     ) {
       Image(systemName: "clock.arrow.circlepath")

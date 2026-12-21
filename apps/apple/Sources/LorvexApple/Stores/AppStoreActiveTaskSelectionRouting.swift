@@ -34,8 +34,10 @@ extension AppStore {
     await completeBatch(on: surface, undoManager: undoManager)
   }
 
-  func deferTaskSelection(on surface: AppStoreBatchCancelSurface) async {
-    await deferBatch(on: surface)
+  func deferTaskSelection(
+    on surface: AppStoreBatchCancelSurface, undoManager: UndoManager? = nil
+  ) async {
+    await deferBatch(on: surface, undoManager: undoManager)
   }
 
   func cancelTaskSelection(on surface: AppStoreBatchCancelSurface) async {

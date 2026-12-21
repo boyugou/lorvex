@@ -101,7 +101,7 @@ extension AppStore {
   }
 
   func registerReviewUndo(_ changes: [ReviewTaskChange], undo: Bool, manager: UndoManager?) {
-    guard let manager else { return }
+    guard let manager, !changes.isEmpty else { return }
     manager.registerUndo(withTarget: self) { [weak manager] store in
       MainActor.assumeIsolated {
         store.registerReviewUndo(changes, undo: !undo, manager: manager)

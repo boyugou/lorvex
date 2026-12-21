@@ -330,7 +330,7 @@ RULES = [
     # --- taskDetailExposesMoveToSomedayAndActivateActions ---
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), '"task.action.move_to_someday"'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), 'store.selectedTaskCanMarkSomeday'),
-    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), 'store.markSelectedTaskSomeday()'),
+    ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), 'store.markSelectedTaskSomeday(undoManager: undoManager)'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), 'systemImage: "moon"'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), '"task.action.move_to_open"'),
     ('contains', ('file', 'Sources/LorvexApple/Views/TaskDetailActionsSection.swift'), 'store.selectedTaskIsSomeday'),

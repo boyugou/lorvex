@@ -9,9 +9,13 @@ extension AppStore {
     await completeBatch(on: .selectedList, undoManager: undoManager)
   }
 
-  func deferSelectedListTaskSelection() async { await deferBatch(on: .selectedList) }
+  func deferSelectedListTaskSelection(undoManager: UndoManager? = nil) async {
+    await deferBatch(on: .selectedList, undoManager: undoManager)
+  }
 
-  func markSelectedListTaskSelectionSomeday() async { await markBatchSomeday(on: .selectedList) }
+  func markSelectedListTaskSelectionSomeday(undoManager: UndoManager? = nil) async {
+    await markBatchSomeday(on: .selectedList, undoManager: undoManager)
+  }
 
   func moveSelectedListTaskSelection(
     toListID listID: LorvexList.ID, undoManager: UndoManager? = nil

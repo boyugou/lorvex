@@ -186,7 +186,7 @@ struct WorkspaceTaskContextMenu: View {
     TaskDeferMenu(
       store: store,
       onDefer: { date in
-        Task { await store.deferTaskFromRow(task, until: date) }
+        Task { await store.deferTaskFromRow(task, until: date, undoManager: undoManager) }
       }
     ) {
       Label(
@@ -259,7 +259,7 @@ struct WorkspaceTaskContextMenu: View {
     } else {
       Button {
         store.selectedTaskID = task.id
-        Task { await store.markTaskSomeday(id: task.id) }
+        Task { await store.markTaskSomeday(id: task.id, undoManager: undoManager) }
       } label: {
         Label(
           String(

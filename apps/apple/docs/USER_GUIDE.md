@@ -4678,6 +4678,10 @@ Complete and Cancel (for a task that does not repeat) can be undone with ⌘Z,
 **Edit → Undo Complete Task** or **Undo Cancel Task**, however you started them:
 from the task's circle, from these shortcuts or the **Task** menu, or from a
 selection menu. Completing several selected tasks at once is one step to undo.
+Defer and Move to Someday can be undone the same way (**Edit → Undo Plan
+Task**). The task gets its day, time and reminders back, unless you planned it
+again in the meantime. On iPhone and iPad, tap **Undo** in the message that
+appears after any of these actions.
 
 A calendar event, a Memory entry, or a habit row that holds the keyboard focus
 (Tab reaches them with Full Keyboard Access) asks to delete itself on ⌫, with

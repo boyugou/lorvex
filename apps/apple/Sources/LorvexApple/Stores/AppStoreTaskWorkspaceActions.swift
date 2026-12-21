@@ -125,12 +125,12 @@ extension AppStore {
     taskWorkspaceStorage.loadingMoreStatus == status
   }
 
-  func setTaskWorkspaceListScope(_ id: LorvexList.ID?) {
+  func setTaskWorkspaceListScope(_ id: LorvexList.ID?, preservingSearch: Bool = false) {
     taskWorkspaceStorage.navigationCount &+= 1
     let scopeID = id?.trimmedNilIfEmpty
     if scopeID != taskWorkspaceStorage.listScopeID {
       // Picking another list shows that list, not the previous scope's search.
-      searchText = ""
+      if !preservingSearch { searchText = "" }
       clearTaskWorkspaceBuckets()
       if selection == .tasks { pendingQuickAddFocus = nil }
     }

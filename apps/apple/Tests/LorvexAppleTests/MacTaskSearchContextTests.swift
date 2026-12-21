@@ -8,6 +8,72 @@
   @MainActor
   struct MacTaskSearchContextTests {
     @Test
+    func broadeningSearchKeepsTheWordsAndTheListDraft() async throws {
+      let core = try makeInMemoryCore()
+      let list = try await core.createList(name: "Reading", description: nil)
+      let match = try await core.createTask(.init(title: "Train timetable"))
+      let store = AppStore(core: core)
+      store.openTaskListScope(list.id)
+      let view = TasksView(store: store)
+      store.inlineDraft(for: .list(list.id)).title = "Notes for later"
+      store.taskWorkspacePriorityFilter = .p1
+      store.searchText = "  Train  "
+      await store.loadTaskWorkspace()
+      let first = try #require(view.searchMiss)
+      #expect(first.query == "Train")
+      #expect(view.priorityEmptyState == nil)
+      try #require(first.broaden).handler()
+      #expect(store.taskWorkspacePriorityFilter == nil)
+      #expect(store.taskWorkspaceListScopeID == list.id)
+      #expect(view.searchMiss == nil)
+      await store.loadTaskWorkspace()
+      let searchAll = try #require(view.searchMiss?.broaden)
+      store.searchText = "Other"
+      searchAll.handler()
+      #expect(store.taskWorkspaceListScopeID == list.id)
+      store.searchText = "  Train  "
+      searchAll.handler()
+      #expect(store.taskWorkspaceListScopeID == nil)
+      #expect(store.searchText == "  Train  ")
+      #expect(view.searchMiss == nil)
+      await store.loadTaskWorkspace()
+      #expect(store.taskWorkspaceOpenTasks.map(\.id) == [match.id])
+      #expect(view.searchMiss == nil)
+      store.openTaskListScope(list.id)
+      #expect(store.searchText.isEmpty)
+      #expect(store.inlineDraft(for: .list(list.id)).title == "Notes for later")
+      store.searchText = "Missing"
+      await store.loadTaskWorkspace()
+      try #require(view.searchMiss).clear()
+      #expect(store.searchText.isEmpty)
+      #expect(store.taskWorkspaceListScopeID == list.id)
+    }
+
+    @Test
+    func journalClearsOnlyTheWindowThatRequestedIt() throws {
+      let store = AppStore(core: try makeInMemoryCore())
+      store.searchText = "Main"
+      var detached = "Separate"
+      let binding = Binding(get: { detached }, set: { detached = $0 })
+      ReviewsWorkspaceView(store: store, windowQuery: binding, mode: .constant(.daily)).clearSearch()
+      #expect(detached.isEmpty)
+      #expect(store.searchText == "Main")
+      ReviewsWorkspaceView(store: store, mode: .constant(.daily)).clearSearch()
+      #expect(store.searchText.isEmpty)
+    }
+
+    @Test
+    func pastedQueryStaysLiteralAndBoundedInTheHeading() {
+      let line = "100% %@ 考试\n" + String(repeating: "🌤️", count: 500) + "fin"
+      let miss = WorkspaceSearchMiss(query: line) {}
+      #expect(miss.title.contains("100% %@ 考试 "))
+      #expect(miss.title.contains("fin"))
+      #expect(!miss.title.contains("\n"))
+      #expect(miss.title.count < 120)
+      #expect(miss.query == line)
+    }
+
+    @Test
     func originKeepsTheCentralVisibleTitleInPlace() throws {
       func bounds(_ y: CGFloat, _ height: CGFloat) -> CGRect {
         CGRect(x: 0, y: y, width: 500, height: height)
@@ -56,11 +122,11 @@
       #expect(TaskSearchCount(store) == nil)
       await store.loadTaskWorkspace()
       #expect(TaskSearchCount(store)?.count == 0)
-      #expect(view.tasksEmptyState != nil)
+      #expect(view.searchMiss != nil)
       store.searchText = "standing"
-      #expect(view.tasksEmptyState == nil)
+      #expect(view.searchMiss == nil)
       store.searchText = ""
-      #expect(view.tasksEmptyState == nil)
+      #expect(view.searchMiss == nil)
       await store.loadTaskWorkspace()
       #expect(TaskSearchCount(store) == nil)
     }

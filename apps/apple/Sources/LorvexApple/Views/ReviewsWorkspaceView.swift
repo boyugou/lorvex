@@ -11,7 +11,7 @@ enum ReviewMode: String, CaseIterable, Hashable {
 struct ReviewsWorkspaceView: View {
   @Bindable var store: AppStore
   @Environment(WorkspaceToolbarContext.self) private var toolbarContext: WorkspaceToolbarContext?
-  var windowQuery: String?
+  var windowQuery: Binding<String>?
   @Binding var mode: ReviewMode
   @State private var dailyReviewEditorFocused = false
   @State private var toolbarLayout = WorkspaceToolbarLayout(workspace: .reviews)
@@ -68,7 +68,7 @@ struct ReviewsWorkspaceView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
         ReviewJournalBrowser(
-          store: store, query: query, opened: { mode = .daily },
+          store: store, query: query, clearSearch: clearSearch, opened: { mode = .daily },
           editorFocus: { dailyReviewEditorFocused = $0 }
         )
         .id(query)
@@ -88,6 +88,10 @@ struct ReviewsWorkspaceView: View {
       String(localized: "sidebar.item.reviews", defaultValue: "Review", table: "Localizable", bundle: LorvexL10n.bundle)
     )
     .toolbar {
+      // Removing the date controls must not move the field under the pointer.
+      if #available(macOS 26, *), !query.isEmpty {
+        ToolbarSpacer(.flexible)
+      }
       if query.isEmpty {
         ReviewsWorkspaceToolbar(
           store: store,
@@ -167,8 +171,16 @@ struct ReviewsWorkspaceView: View {
     mode = destination
   }
 
+  func clearSearch() {
+    if let windowQuery {
+      windowQuery.wrappedValue = ""
+    } else {
+      store.searchText = ""
+    }
+  }
+
   private var query: String {
-    (windowQuery ?? store.searchText).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    (windowQuery?.wrappedValue ?? store.searchText).split(whereSeparator: \.isWhitespace).joined(separator: " ")
   }
 }
 

@@ -121,6 +121,13 @@
         }
         await settleTourWindow(window)
         emit("LORVEX_UI_PREVIEW_WINDOW=\(window.windowNumber)")
+        if let flag = CommandLine.arguments.firstIndex(of: "-uiPreviewSearchMiss"),
+          let query = CommandLine.arguments.dropFirst(flag + 1).first
+        {
+          await emitSearchStops(store: store, query: query)
+          emit("LORVEX_UI_PREVIEW_TOUR_DONE")
+          exit(0)
+        }
         let assistantOnly = CommandLine.arguments.contains("-uiPreviewAssistantOnly")
         for selection in SidebarSelection.allCases where !assistantOnly && includesWorkspace(selection) {
           if selection == .reviews { store.mainReviewMode = .weekly }

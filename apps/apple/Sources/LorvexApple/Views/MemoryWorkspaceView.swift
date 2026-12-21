@@ -218,28 +218,8 @@ struct MemoryWorkspaceView: View {
           actionTitle: newMemoryTitle, symbol: "plus", identifier: "memory.empty.add", action: newMemory)
       }
     } else if entries.isEmpty {
-      LorvexEmptyStatePanel(
-        title: String(
-          localized: "memory.empty.search_title", defaultValue: "No Matching Memory Entries", table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        message: String(
-          localized: "memory.empty.search_description",
-          defaultValue: "No memory entry matches your search.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        systemImage: "magnifyingglass",
-        tint: .secondary
-      ) {
-        Button {
-          store.searchText = ""
-        } label: {
-          Label(
-            String(
-              localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable",
-              bundle: LorvexL10n.bundle),
-            systemImage: "xmark.circle")
-        }
-        .accessibilityIdentifier("memory.empty.clearSearch")
+      WorkspaceSearchMiss(query: store.trimmedSearchText, clearIdentifier: "memory.empty.clearSearch") {
+        store.searchText = ""
       }
     } else {
       entriesList(entries)

@@ -2,6 +2,28 @@
   import LorvexCore
 
   extension LorvexUIPreview {
+    @MainActor
+    static func emitSearchStops(store: AppStore, query: String) async {
+      for selection in [SidebarSelection.tasks, .calendar, .reviews, .memory] {
+        store.selection = selection
+        if selection == .reviews {
+          try? await Task.sleep(for: .seconds(1))
+          await emitStop("reviews-before-search")
+        }
+        if selection == .tasks, let list = tourList(in: store) {
+          store.setTaskWorkspaceListScope(list.id)
+          store.searchText = query
+          try? await Task.sleep(for: .seconds(2))
+          await emitStop("list-miss")
+          store.setTaskWorkspaceListScope(nil)
+        }
+        store.searchText = query
+        try? await Task.sleep(for: .seconds(2))
+        await emitStop("\(selection.rawValue)-miss")
+        store.searchText = ""
+      }
+    }
+
     /// Sample work outside Today so both the closed and expanded picker
     /// can be checked without touching a personal workspace.
     @MainActor

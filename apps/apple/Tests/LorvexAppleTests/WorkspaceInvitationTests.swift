@@ -63,7 +63,7 @@ struct WorkspaceInvitationTests {
     #expect(view.exampleDestination == nil)
     store.searchText = "missing"
     await store.loadTaskWorkspace()
-    #expect(view.tasksEmptyState?.action != nil)
+    #expect(view.searchMiss != nil)
     #expect(view.exampleDestination == nil)
     store.searchText = ""
     #expect(view.exampleDestination == nil)

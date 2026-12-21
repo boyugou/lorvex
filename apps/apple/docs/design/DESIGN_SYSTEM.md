@@ -2621,3 +2621,21 @@ guidance, consulted December 20, 2026.
 See Apple's [Menus](https://developer.apple.com/design/human-interface-guidelines/menus)
 and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 guidance, checked December 20, 2026.
+
+### 2026-12-20 · An unsuccessful search on Mac
+
+- Try `-uiPreviewSearchMiss Overnight` at 1000 × 600. Tasks, Calendar,
+  Review and Memory used different cards, and the journal repeated the
+  query above an empty list. Give one heading to the words searched.
+  The first drawing resembled Zoom Out. The lens now frames the landscape
+  from Today. Keep the controls below it, including with long search text.
+- In a list, widening the search keeps the words and the unfinished draft
+  in its original list. Remove a priority constraint first if present.
+  Ordinary navigation still starts a fresh search. Check MacTaskSearchContextTests.
+- On macOS 26 and later, keep the search field at the trailing edge when
+  Review hides its date controls. Compare the field entering and leaving
+  search in WorkspaceToolbarGeometryTests. Clear only the originating window.
+
+See Apple's [Searching](https://developer.apple.com/design/human-interface-guidelines/searching)
+and [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)
+guidance, consulted December 20, 2026.

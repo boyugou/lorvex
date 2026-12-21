@@ -222,8 +222,8 @@ struct MobileAccessibilityStructureTests {
     #expect(
       Self.follows(".accessibilityHidden(true)", "Image(systemName: \"checkmark.circle.fill\")", in: moved, within: 300)
     )
-    let habit = try Self.source("Sources/LorvexMobile/MobileHabitDetailPanel.swift")
-    #expect(Self.follows(".accessibilityHidden(true)", "Image(systemName: \"sparkles\")", in: habit, within: 200))
+    let tile = try Self.source("Sources/LorvexMobile/MobileIconTile.swift")
+    #expect(Self.follows(".accessibilityHidden(true)", "Image(systemName:", in: tile, within: 240))
   }
 
   @Test("a selectable task row's checkbox is not read, and each select button carries the label")
@@ -479,12 +479,9 @@ struct MobileAccessibilityStructureTests {
     let panel = try Self.source("Sources/LorvexMobile/MobileHabitDetailPanel.swift")
     // A bordered button at the regular size is 34 pt tall; the large size is a thumb-sized target.
     #expect(Self.follows(".controlSize(.large)", "private func completeAction", in: panel, within: 1100))
-    #expect(Self.follows(".controlSize(.large)", "private var editAction", in: panel, within: 500))
-    // Keep infrequent actions visually secondary without shrinking their targets.
-    // HabitDayTests also checks the rendered height of both controls.
-    #expect(Self.follows(".tint(.primary)", "private var archiveAction", in: panel, within: 400))
-    #expect(Self.follows(".mobileDeleteConfirmation(", "private var deleteAction", in: panel, within: 650))
-    #expect(Self.follows(".controlSize(.large)", "private var archiveAction", in: panel, within: 400))
-    #expect(Self.follows(".controlSize(.large)", "private var deleteAction", in: panel, within: 400))
+    for control in ["editAction", "moreActions"] {
+      #expect(Self.follows(".frame(minWidth: 44, minHeight: 44)", "private var " + control, in: panel, within: 1150))
+    }
+    #expect(Self.follows(".mobileDeleteConfirmation(", "private var moreActions", in: panel, within: 1400))
   }
 }

@@ -65,6 +65,9 @@ struct MobileHabitDaysStrip: View {
               .foregroundStyle(Color.primary.opacity(0.72))
             Text(LorvexDateFormatters.dayNumber(day.date, timeZone: .gmt))
               .font(.body.weight(active || day.isToday ? .bold : .regular).monospacedDigit())
+              .foregroundStyle(active ? LorvexDesign.Palette.card : Color.primary)
+              .frame(minWidth: 32, minHeight: 32)
+              .background(active ? Color.primary : .clear, in: Circle())
             mark(day)
               .font(.caption.weight(.bold))
               .frame(minHeight: 16)
@@ -73,13 +76,6 @@ struct MobileHabitDaysStrip: View {
           .padding(.horizontal, LorvexDesign.Spacing.xs)
           .padding(.vertical, LorvexDesign.Spacing.s)
           .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
-          .background {
-            if active {
-              RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
-                .fill(LorvexDesign.Palette.accent.opacity(0.12))
-                .strokeBorder(LorvexDesign.Palette.accent, lineWidth: 1.5)
-            }
-          }
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -93,7 +93,7 @@
 #         color popover over the sheet's header.
 #         habit-detail-end opens the first habit's detail scrolled to its end
 #         (the DEBUG -lorvexScrollHabitDetailToEnd hook), where its reminders
-#         and the Archive and Delete buttons sit; habit-detail-middle opens it
+#         appear. The habit-detail-middle route opens it
 #         on the middle of its content (-lorvexScrollHabitDetailToMiddle),
 #         where the Progress panels sit on a page taller than the screen.
 #         habit-editor opens that habit's editor over its detail

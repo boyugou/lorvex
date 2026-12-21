@@ -13,6 +13,31 @@ struct MobileHabitDayTests {
       habit: habit, today: store.logicalTodayString, detail: store.habitDetail(for: id))
   }
 
+  @Test("A new daily habit keeps its goal and expands progress for a partial day")
+  func firstCheckIn() async throws {
+    let core = try makeInMemoryCore()
+    let habit = try await core.createHabit(
+      name: "Water", cue: nil, icon: nil, color: nil, targetCount: 3, cadence: .daily, milestoneTarget: 14)
+    let store = MobileStore(core: core)
+    await store.refresh()
+    #expect(await store.loadHabitDetail(id: habit.id))
+    let first = try #require(store.habitDetail(for: habit.id))
+    #expect(first.isFirstDailyCheckIn(for: habit))
+    var changed = habit
+    changed.frequencyType = "times_per_week"
+    #expect(!first.isFirstDailyCheckIn(for: changed))
+    changed = habit
+    changed.targetCount = 1
+    #expect(!first.isFirstDailyCheckIn(for: changed))
+    changed = habit
+    changed.id = "other"
+    #expect(!first.isFirstDailyCheckIn(for: changed))
+    let today = try #require(days(store, habit.id).last)
+    #expect(await store.changeHabitDay(today, by: .add))
+    let partial = try #require(store.habitDetail(for: habit.id))
+    #expect(!partial.isFirstDailyCheckIn(for: habit))
+  }
+
   @Test("Dated edits use the selected date, refresh today and never reset a whole tally")
   func editCounts() async throws {
     let core = try await makeSeededInMemoryCore()
@@ -90,6 +115,8 @@ struct MobileHabitDayTests {
     #expect(await store.changeHabitDay(empty, by: .skip))
     let skipped = try oldest()
     #expect(skipped.skipped)
+    let history = try #require(store.habitDetail(for: habit.id))
+    #expect(!history.isFirstDailyCheckIn(for: habit))
     #expect(await store.changeHabitDay(skipped, by: .unskip))
     #expect(try oldest() == empty)
     #expect(await store.changeHabitDay(empty, by: .skip))

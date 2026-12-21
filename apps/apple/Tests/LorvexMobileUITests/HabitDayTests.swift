@@ -66,6 +66,9 @@ final class HabitDayTests: XCTestCase {
     XCTAssertLessThanOrEqual(yesterday.frame.maxX, today.frame.minX + 1)
     let chart = app.descendants(matching: .any)["mobileHabits.detail.heatmap"]
     XCTAssertFalse(chart.exists)
+    let progress = app.descendants(matching: .any)["mobileHabits.detail.momentum"]
+    XCTAssertFalse(progress.exists)
+    XCTAssertTrue(app.descendants(matching: .any)["mobileHabits.milestone.progress"].exists)
     attach(app, "Check in today")
     tap(yesterday)
     XCTAssertTrue(yesterday.isSelected)
@@ -76,7 +79,6 @@ final class HabitDayTests: XCTestCase {
     tap(complete)
     XCTAssertTrue(complete.wait(for: \.label, toEqual: "Reset", timeout: 8))
     attach(app, "Yesterday kept")
-    let progress = app.descendants(matching: .any)["mobileHabits.detail.momentum"]
     XCTAssertTrue(progress.waitForExistence(timeout: 8))
     XCTAssertTrue((progress.value as? String)?.contains("50%, 1/2") == true)
     tap(today)
@@ -87,6 +89,36 @@ final class HabitDayTests: XCTestCase {
     XCTAssertTrue(complete.wait(for: \.label, toEqual: "Complete", timeout: 8))
   }
 
+  func testDeleteRequiresConfirmationFromMore() {
+    let app = launch()
+    let more = app.buttons["mobileHabits.detail.more"]
+    let archive = app.buttons["mobileHabits.detail.archive"]
+    let delete = app.buttons["mobileHabits.detail.delete"]
+    XCTAssertFalse(archive.exists)
+    XCTAssertFalse(delete.exists)
+    for button in [more, app.buttons["mobileHabits.detail.edit"]] {
+      XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+      XCTAssertGreaterThanOrEqual(button.frame.width, 44)
+    }
+    tap(more)
+    XCTAssertTrue(archive.waitForExistence(timeout: 5))
+    XCTAssertTrue(archive.isHittable)
+    attach(app, "Manage habit")
+    tap(delete)
+    let prompt = app.staticTexts["Delete habit “Meditate”?"]
+    XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Delete"].exists)
+    let dismiss = app.otherElements["PopoverDismissRegion"]
+    if dismiss.exists {
+      dismiss.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.65)).tap()
+    } else {
+      tap(app.buttons["Cancel"])
+    }
+    XCTAssertTrue(prompt.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["Meditate"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["mobileHabits.detail.complete"].isHittable)
+  }
+
   func testEmptyReminderRowOpensTheTimeEditor() {
     let app = launch()
     let reminder = app.buttons["mobileHabits.detail.reminders.add"]
@@ -95,9 +127,6 @@ final class HabitDayTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(reminder.frame.width, 250)
     if !reminder.isHittable || reminder.frame.maxY > app.tabBars.firstMatch.frame.minY {
       app.swipeUp()
-    }
-    for action in ["archive", "delete"] {
-      XCTAssertGreaterThanOrEqual(app.buttons["mobileHabits.detail.\(action)"].frame.height, 44)
     }
     attach(app, "Reminder row")
     tap(reminder)

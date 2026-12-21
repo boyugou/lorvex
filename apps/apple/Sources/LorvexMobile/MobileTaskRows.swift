@@ -38,6 +38,7 @@ struct MobileTaskRow: View, Equatable {
   /// See ``MobileTaskRowContent/searchMatch``.
   var searchMatch: LorvexTaskSearchMatch? = nil
   var searchQuery = ""
+  var searchList: String? = nil
   /// See ``MobileTaskRowContent/timeZone``.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
@@ -48,7 +49,7 @@ struct MobileTaskRow: View, Equatable {
       MobileTaskRowContent(
         task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
         timeLabel: timeLabel, timeIsRunning: timeIsRunning, chips: chips,
-        searchMatch: searchMatch, searchQuery: searchQuery,
+        searchMatch: searchMatch, searchQuery: searchQuery, searchList: searchList,
         timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured
       )
       .equatable()
@@ -60,7 +61,7 @@ struct MobileTaskRow: View, Equatable {
     .accessibilityLabel(
       taskAccessibilityLabel(
         task, timeLabel: timeLabel,
-        details: [searchMatch?.additionalTaskDetail].compactMap { $0 } + chips.map(\.title)
+        details: [searchList, searchMatch?.additionalTaskDetail].compactMap { $0 } + chips.map(\.title)
           + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
           + MobileTaskRowContent.delegationDetails(for: task),
         timeZone: timeZone)
@@ -101,6 +102,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// title. `nil` outside a search and for a task whose title explains it.
   var searchMatch: LorvexTaskSearchMatch? = nil
   var searchQuery = ""
+  var searchList: String? = nil
   /// The zone the due facts count days in: the product time zone the host
   /// reads from the environment (`lorvexProductTimeZone`), so they agree with
   /// the lists the product's logical day builds. A stored
@@ -229,13 +231,13 @@ struct MobileTaskRowContent: View, Equatable {
       ? task.cachedDueRelativeLabel(timeZone: timeZone).map(LorvexTaskRowPlan.dueLabel) : nil
     let calm = calmMetadata
     if delegation != nil || timeLabel != nil || dueLabel != nil || task.recurrence != nil
-      || !calm.isEmpty
+      || searchList != nil || !calm.isEmpty
     {
       MobileTaskMetadataLine(
         delegation: delegation, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
         dueLabel: dueLabel, isOverdue: task.isOverdue(timeZone: timeZone),
         isDueSoon: task.isDueSoon(timeZone: timeZone), repeats: task.recurrence != nil,
-        calmLabels: calm)
+        calmLabels: calm, searchList: searchList)
     }
   }
 
@@ -271,6 +273,7 @@ struct MobileActionTaskRow: View {
   /// The search the list is filtered by; empty outside a search. See
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
+  var searchList: String? = nil
   @Environment(\.lorvexFeaturedTask) private var isFeatured
   @Environment(\.lorvexTaskRowDay) private var rowDay
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
@@ -288,7 +291,7 @@ struct MobileActionTaskRow: View {
       MobileTaskRow(
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
         timeIsRunning: timeIsRunning, chips: chips,
-        searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery,
+        searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery, searchList: searchList,
         timeZone: productTimeZone, rowDay: rowDay, isFeatured: isFeatured
       )
       .equatable()

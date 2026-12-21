@@ -23,6 +23,17 @@ struct MobileTaskMetadataLayoutTests {
     #expect(narrow.height > wide.height * 1.5)
   }
 
+  @Test func longListNamesStayInsideSearchRows() throws {
+    let facts = MobileTaskMetadataLine(
+      timeLabel: nil, dueLabel: "Due tomorrow", isOverdue: false, repeats: false,
+      calmLabels: ["paperwork"], searchList: "Conference travel and accommodations for next year")
+    let tight = try measure(facts, width: 155)
+    let large = try measure(facts.environment(\.dynamicTypeSize, .accessibility2), width: 155)
+    #expect(tight.width <= 155)
+    #expect(large.width <= 155)
+    #expect(large.height > tight.height)
+  }
+
   @Test func deadlineOutranksOptionalTags() throws {
     let facts = MobileTaskMetadataLine(
       timeLabel: "10:55 AM – 11:55 AM",

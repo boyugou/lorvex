@@ -28,16 +28,28 @@ struct MobileCatalogSelection<ID: Hashable> {
 
 extension View {
   @ViewBuilder
-  func mobileCatalogSearch(text: Binding<String>, prompt: String) -> some View {
+  func mobileCatalogSearch(text: Binding<String>, prompt: String, isPresented: Binding<Bool>? = nil) -> some View {
     #if os(iOS)
       if #available(iOS 26, *) {
-        searchable(text: text, prompt: prompt).searchToolbarBehavior(.minimize)
+        catalogField(text, prompt, isPresented).searchToolbarBehavior(.minimize)
       } else {
-        searchable(text: text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
+        catalogField(text, prompt, isPresented, placement: .navigationBarDrawer(displayMode: .always))
       }
     #else
-      searchable(text: text, prompt: prompt)
+      catalogField(text, prompt, isPresented)
     #endif
+  }
+
+  @ViewBuilder
+  private func catalogField(
+    _ text: Binding<String>, _ prompt: String, _ presented: Binding<Bool>?,
+    placement: SearchFieldPlacement = .automatic
+  ) -> some View {
+    if let presented {
+      searchable(text: text, isPresented: presented, placement: placement, prompt: prompt)
+    } else {
+      searchable(text: text, placement: placement, prompt: prompt)
+    }
   }
 }
 

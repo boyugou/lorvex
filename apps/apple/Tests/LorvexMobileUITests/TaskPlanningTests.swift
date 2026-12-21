@@ -270,6 +270,53 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testBroadenSearchFindsACompletedTaskWithoutRetyping() {
+    let app = launchTasksHome()
+    app.buttons["mobileTasks.collection.All"].tap()
+    XCTAssertTrue(app.buttons["mobileTasks.batch.toggle"].waitForExistence(timeout: 8))
+    let field = startTaskSearch(app)
+    field.typeText("dentist")
+    let broaden = app.buttons["mobileTasks.search.broaden"]
+    XCTAssertTrue(broaden.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(broaden.isHittable)
+    attach(app, "Scoped miss")
+    broaden.tap()
+    let result = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'dentist'")
+    ).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(result.label.contains("Inbox"))
+    attach(app, "Broader matches")
+    XCTAssertEqual(app.searchFields.firstMatch.value as? String, "dentist")
+    XCTAssertTrue(result.isHittable)
+    result.tap()
+    XCTAssertTrue(app.staticTexts["Book the dentist appointment"].waitForExistence(timeout: 8))
+    app.navigationBars["Task"].buttons["BackButton"].tap()
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+    XCTAssertEqual(app.searchFields.firstMatch.value as? String, "dentist")
+    app.searchFields.firstMatch.buttons.firstMatch.tap()
+    XCTAssertTrue(app.buttons["mobileTasks.collection.All"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor
+  func testSearchOutsideInboxShowsOwningList() {
+    let app = launchTasksHome()
+    app.buttons["mobileTasks.list.inbox"].tap()
+    XCTAssertTrue(app.buttons["mobileTasks.list.actions"].waitForExistence(timeout: 8))
+    startTaskSearch(app).typeText("timesheet")
+    let broaden = app.buttons["mobileTasks.search.broaden"]
+    XCTAssertTrue(broaden.waitForExistence(timeout: 8))
+    attach(app, "Inbox miss")
+    broaden.tap()
+    let match = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'timesheet'")
+    ).firstMatch
+    XCTAssertTrue(match.waitForExistence(timeout: 8))
+    XCTAssertTrue(match.label.contains("Work"), match.label)
+    attach(app, "Work match")
+  }
+
+  @MainActor
   func testHomeSearchIncludesDoneTasks() {
     let app = launchTasksHome()
     let field = startTaskSearch(app)
@@ -397,6 +444,7 @@ final class TaskPlanningTests: XCTestCase {
     field.typeText("nomatchxyz")
     XCTAssertTrue(row.waitForNonExistence(timeout: 6))
     attach(app, "Unmatched search in a populated collection")
+    XCTAssertFalse(app.buttons["mobileTasks.search.broaden"].exists)
     XCTAssertFalse(complete.isEnabled)
     XCTAssertFalse(app.buttons["mobileTasks.batch.defer"].isEnabled)
     XCTAssertFalse(app.buttons["mobileTasks.batch.list"].isEnabled)

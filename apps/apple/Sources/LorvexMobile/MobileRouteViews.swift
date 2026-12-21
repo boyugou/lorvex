@@ -7,6 +7,8 @@ import SwiftUI
 struct MobileStoreRouteView: View {
   let route: MobileRoute
   @Bindable var store: MobileStore
+  /// Only the Tasks stack can return a scoped search to its own home.
+  var broadenSearch: (@MainActor (String) -> Void)? = nil
   @State private var failedRouteTaskIDs: Set<LorvexTask.ID> = []
   @State private var failedRouteHabitIDs: Set<LorvexHabit.ID> = []
   @State private var editingHabit: LorvexHabit?
@@ -188,7 +190,7 @@ struct MobileStoreRouteView: View {
           .detailPlaceholder()
         } else {
           MobileStoreTasksView(
-            store: store, scope: scope, scopeTitle: scope.displayTitle(store: store))
+            store: store, scope: scope, scopeTitle: scope.displayTitle(store: store), broadenSearch: broadenSearch)
         }
       case .memoryEntry(let id):
         MobileStoreMemoryDetailDestination(

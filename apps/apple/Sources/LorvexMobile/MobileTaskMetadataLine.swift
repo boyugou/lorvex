@@ -27,6 +27,7 @@ struct MobileTaskMetadataLine: View {
   /// The estimate, then up to two tags, most important first: on one line the
   /// last of them give way first.
   let calmLabels: [String]
+  var searchList: String? = nil
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
@@ -41,7 +42,7 @@ struct MobileTaskMetadataLine: View {
   }
 
   private var compactFacts: some View {
-    let hasFacts = delegation != nil || timeLabel != nil || dueLabel != nil || repeats
+    let hasFacts = delegation != nil || timeLabel != nil || dueLabel != nil || repeats || searchList != nil
     return HStack(alignment: .top, spacing: LorvexDesign.Spacing.xs) {
       if hasFacts {
         LorvexFlowLayout(spacing: LorvexDesign.Spacing.s, lineSpacing: LorvexDesign.Spacing.xxs) {
@@ -52,6 +53,12 @@ struct MobileTaskMetadataLine: View {
           }
           if let timeLabel { glyphed("clock", timeLabel).foregroundStyle(timeStyle) }
           if let dueLabel { glyphed(dueSymbol, dueLabel).foregroundStyle(dueStyle) }
+          if let searchList {
+            glyphed("folder", searchList)
+              .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+              .lineLimit(1)
+              .truncationMode(.middle)
+          }
           if repeats {
             Image(systemName: "repeat").foregroundStyle(LorvexDesign.Palette.taskMetadata).accessibilityHidden(true)
           }
@@ -84,6 +91,9 @@ struct MobileTaskMetadataLine: View {
     }
     if repeats {
       items.append(Text(Image(systemName: "repeat")).foregroundStyle(LorvexDesign.Palette.taskMetadata))
+    }
+    if let searchList {
+      items.append(glyphed("folder", searchList).foregroundStyle(LorvexDesign.Palette.taskMetadata))
     }
     items += calmLabels.map { Text(verbatim: $0).foregroundStyle(LorvexDesign.Palette.taskMetadata) }
     guard let first = items.first else { return Text(verbatim: "") }

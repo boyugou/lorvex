@@ -2583,3 +2583,21 @@ guidance, checked December 20, 2026.
 See Apple's [Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
 and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 guidance, consulted December 20, 2026.
+
+### 2026-12-20 · Checking a task before adding it on iPhone and iPad
+
+Type “Read tomorrow”, then add “20 min”. The extra detail used to hide
+the saved title behind a disclosure arrow. Show the saved title with the
+duration as soon as the sentence is recognized. Keep list and day editable
+above the result. Expand only a batch, where every line has its own plan.
+
+The first pass put Notes before the result. On iPhone SE the keyboard
+covered the switch for keeping the original title. Put the result and
+switch together before Notes and keep the insertion point still. Check
+`capture-filled` and `capture-repeat` with the keyboard up. In
+`TaskPlanningTests`, toggle the interpretation twice and paste another line
+without losing the first sentence.
+
+See Apple's [Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)
+and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
+guidance, consulted December 20, 2026.

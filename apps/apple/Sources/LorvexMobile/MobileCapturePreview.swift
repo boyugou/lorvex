@@ -67,7 +67,7 @@ extension MobileStore {
 }
 
 /// Keep the sentence editable in one place. Show its interpretation at a
-/// glance, with the exact title available on demand. For a paste, don't
+/// glance, with the saved title above its details. For a paste, don't
 /// parse the whole clipboard every time the insertion point moves.
 struct MobileCaptureSummary: View {
   let lines: [String]
@@ -84,81 +84,48 @@ struct MobileCaptureSummary: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      if isBatch || !details.isEmpty {
+      if isBatch {
         DisclosureGroup(isExpanded: $expanded) {
-          if isBatch {
-            LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-              ForEach(lines.indices, id: \.self) { index in
-                batchRow(index)
-              }
+          LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+            ForEach(lines.indices, id: \.self) { index in
+              batchRow(index)
             }
-            .padding(.vertical, LorvexDesign.Spacing.s)
-          } else {
-            Text(preview.addsLine)
-              .font(.subheadline.weight(.medium))
-              .fixedSize(horizontal: false, vertical: true)
-              .frame(maxWidth: .infinity, alignment: .leading)
           }
+          .padding(.vertical, LorvexDesign.Spacing.s)
         } label: {
-          Group {
-            if isBatch {
-              Label {
-                Text(verbatim: "\(MobileDestination.tasks.title) (\(lines.count.formatted()))")
-              } icon: {
-                Image(systemName: "checklist")
-              }
-              .font(.subheadline.weight(.medium))
-            } else {
-              MobileCaptureFacts(words: details)
-            }
+          Label {
+            Text(verbatim: "\(MobileDestination.tasks.title) (\(lines.count.formatted()))")
+          } icon: {
+            Image(systemName: "checklist")
           }
+          .font(.subheadline.weight(.semibold))
           .frame(minHeight: 44)
           .contentShape(Rectangle())
         }
-        .tint(Color.primary.opacity(0.65))
+        .tint(.primary)
         .accessibilityIdentifier("mobileCapture.preview")
       } else if !keepsOriginalTitle {
         Text(preview.addsLine)
-          .font(.subheadline.weight(.medium))
+          .font(.subheadline.weight(.semibold))
           .fixedSize(horizontal: false, vertical: true)
-          .padding(.top, LorvexDesign.Spacing.s)
+        if !details.isEmpty {
+          MobileCaptureFacts(words: details)
+            .padding(.top, LorvexDesign.Spacing.xs)
+        }
       }
-      literalOption
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, LorvexDesign.Spacing.m)
-    .padding(.vertical, LorvexDesign.Spacing.xs)
-    .background(
-      LorvexDesign.Palette.card,
-      in: RoundedRectangle(
-        cornerRadius: LorvexDesign.Radius.m + LorvexDesign.Spacing.xs, style: .continuous)
-    )
-    .onChange(of: isBatch) { expanded = false }
-    .onChange(of: keepsOriginalTitle) { expanded = false }
-  }
-
-  private var literalOption: some View {
-    Button {
-      keepsOriginalTitle.toggle()
-    } label: {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        Image(systemName: keepsOriginalTitle ? "checkmark.circle.fill" : "circle")
-          .font(.body)
-          .foregroundStyle(keepsOriginalTitle ? Color.accentColor : .secondary)
+      Toggle(isOn: $keepsOriginalTitle) {
         Text(LorvexCaptureTitleToggle.title)
           .font(.subheadline)
-          .multilineTextAlignment(.leading)
           .fixedSize(horizontal: false, vertical: true)
       }
-      .foregroundStyle(Color.primary.opacity(keepsOriginalTitle ? 1 : 0.74))
-      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      .contentShape(Rectangle())
+      .toggleStyle(.switch)
+      .frame(minHeight: 44)
+      .padding(.top, LorvexDesign.Spacing.xs)
+      .accessibilityIdentifier("capture.keepOriginalTitle")
     }
-    .buttonStyle(.plain)
-    .accessibilityRepresentation {
-      Toggle(LorvexCaptureTitleToggle.title, isOn: $keepsOriginalTitle)
-        .accessibilityIdentifier("capture.keepOriginalTitle")
-    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .onChange(of: isBatch) { expanded = false }
+    .onChange(of: keepsOriginalTitle) { expanded = false }
   }
 
   private func batchRow(_ index: Int) -> some View {

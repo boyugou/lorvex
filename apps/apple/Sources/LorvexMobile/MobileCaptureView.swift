@@ -18,30 +18,29 @@ struct MobileCaptureSections<Destinations: View>: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      titleField
-        .frame(minHeight: 44, alignment: .topLeading)
-      destinations()
-      if !preview.title.isEmpty || lines.count > 1 || draft.keepsOriginalTitle {
-        MobileCaptureSummary(
-          lines: lines, preview: preview, showsDayPicker: showsDayPicker,
-          previewLine: previewLine, keepsOriginalTitle: $draft.keepsOriginalTitle)
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        titleField
+          .frame(minHeight: 44, alignment: .topLeading)
+        destinations()
+        Divider().padding(.top, LorvexDesign.Spacing.xs)
+        if !preview.title.isEmpty || lines.count > 1 || draft.keepsOriginalTitle {
+          MobileCaptureSummary(
+            lines: lines, preview: preview, showsDayPicker: showsDayPicker,
+            previewLine: previewLine, keepsOriginalTitle: $draft.keepsOriginalTitle
+          )
+          .padding(.top, LorvexDesign.Spacing.xs)
+          Divider()
+        }
+        notesField
       }
-      Divider()
-      MobilePlainTextEditor(
-        text: $draft.notes,
-        placeholder: String(
-          localized: "capture.notes_placeholder", defaultValue: "Notes", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        accessibilityLabel: String(
-          localized: "capture.notes.a11y", defaultValue: "Task notes", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        minHeight: 44
+      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .padding(.top, LorvexDesign.Spacing.m)
+      .padding(.bottom, LorvexDesign.Spacing.s)
+      .background(
+        LorvexDesign.Palette.card,
+        in: RoundedRectangle(cornerRadius: LorvexDesign.Spacing.l, style: .continuous)
       )
-      .focused($focusedField, equals: .notes)
-      .submitLabel(.done)
-      .onSubmit { submit() }
-      .accessibilityIdentifier("mobileCapture.notes")
       if lines.isEmpty {
         // Surface the capture vocabulary: one task per line, details in words.
         Text(
@@ -51,16 +50,34 @@ struct MobileCaptureSections<Destinations: View>: View {
               "One task per line. Words like “tomorrow”, “3pm”, “every Monday”, “20 min”, or “#list” fill in its details.",
             table: "Localizable", bundle: MobileL10n.bundle)
         )
+        .padding(.horizontal, LorvexDesign.Spacing.m)
         .font(.footnote)
         .foregroundStyle(Color.primary.opacity(0.68))
         .fixedSize(horizontal: false, vertical: true)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, LorvexDesign.Spacing.l)
+    .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.top, LorvexDesign.Spacing.m)
     .padding(.bottom, LorvexDesign.Spacing.l)
     .disabled(isCapturing)
+  }
+
+  private var notesField: some View {
+    MobilePlainTextEditor(
+      text: $draft.notes,
+      placeholder: String(
+        localized: "capture.notes_placeholder", defaultValue: "Notes", table: "Localizable",
+        bundle: MobileL10n.bundle),
+      accessibilityLabel: String(
+        localized: "capture.notes.a11y", defaultValue: "Task notes", table: "Localizable",
+        bundle: MobileL10n.bundle),
+      minHeight: 44
+    )
+    .focused($focusedField, equals: .notes)
+    .submitLabel(.done)
+    .onSubmit { submit() }
+    .accessibilityIdentifier("mobileCapture.notes")
   }
 
   private var titlePlaceholder: String {

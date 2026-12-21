@@ -11,7 +11,10 @@ struct MobileCaptureOption: View {
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
-      MobileIconTile(icon: icon, fallback: fallback, tint: tint, size: 26)
+      Image(systemName: LorvexSymbol.name(for: icon, fallback: fallback))
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(tint)
+        .accessibilityHidden(true)
       Text(userContent: title)
         .font(.subheadline.weight(.medium))
         .foregroundStyle(.primary)
@@ -22,6 +25,9 @@ struct MobileCaptureOption: View {
         .foregroundStyle(Color.primary.opacity(0.72))
         .accessibilityHidden(true)
     }
+    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.s)
+    .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: LorvexDesign.Spacing.l, style: .continuous))
     .frame(minHeight: 44)
     .contentShape(Rectangle())
   }

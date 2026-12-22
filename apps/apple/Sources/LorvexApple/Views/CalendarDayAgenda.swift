@@ -64,7 +64,7 @@ struct CalendarDayAgenda: View {
       .padding(.horizontal, LorvexDesign.Spacing.sm)
       Divider()
       LorvexScrollView {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+        LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           ForEach(rows) { row in
             CalendarAgendaButton(row: row, selectEvent: selectEvent, openTask: openTask)
           }

@@ -40,7 +40,7 @@ struct CalendarAllDayOverflow: View {
   }
 
   private var rows: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+    LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       ForEach(events) { event in
         row(event.title, symbol: "calendar", color: LorvexDesign.Palette.eventTint(event.color)) {
           selectEvent(event)

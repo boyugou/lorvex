@@ -54,11 +54,19 @@ public struct TimeOfDay: Sendable, Equatable, Hashable, Comparable, Codable {
   /// ``parseRangeEndMinutes(_:)``.
   public static func rangeBoundString(_ minutes: Int) -> String {
     let clamped = min(max(minutes, 0), 1440)
-    return String(format: "%02d:%02d", clamped / 60, clamped % 60)
+    return clockString(hour: clamped / 60, minute: clamped % 60)
   }
 
   /// Render as the canonical 24-hour `HH:MM` string (seconds dropped).
-  public var asString: String { String(format: "%02d:%02d", hour, minute) }
+  public var asString: String { Self.clockString(hour: hour, minute: minute) }
+
+  private static func clockString(hour: Int, minute: Int) -> String {
+    FixedWidthText.string(length: 5) { text in
+      text.number(hour, width: 2)
+      text.mark(":")
+      text.number(minute, width: 2)
+    }
+  }
 
   public static func < (lhs: TimeOfDay, rhs: TimeOfDay) -> Bool {
     (lhs.hour, lhs.minute, lhs.second) < (rhs.hour, rhs.minute, rhs.second)

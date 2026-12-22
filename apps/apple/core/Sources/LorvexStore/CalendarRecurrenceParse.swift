@@ -4,61 +4,38 @@ import LorvexDomain
 /// RRULE recurrence-expansion engine for the calendar timeline.
 ///
 /// Pure date math (date in → date(s) out); no DB access. All calendar
-/// arithmetic flows through ``CalendarRecurrence/calendar`` — an explicit
-/// proleptic-Gregorian calendar pinned to UTC with the POSIX locale — so
-/// add-days / add-months / weekday-of-date / month-length results are
-/// deterministic on any machine.
+/// arithmetic flows through ``IsoDate``, so add-days / add-months /
+/// weekday-of-date / month-length results are deterministic on any machine.
 public enum CalendarRecurrence {
   /// Maximum `COUNT` a recurrence rule may carry for expansion.
   public static let maxRecurrenceCount: Int64 = 1000
-
-  /// The proleptic-Gregorian calendar used for every recurrence date
-  /// computation — the shared ``IsoDate/calendar`` (explicit gregorian
-  /// identifier, UTC time zone, POSIX locale), exposed here as the recurrence
-  /// engine's canonical handle so date math is deterministic on any machine.
-  static let calendar: Calendar = IsoDate.calendar
 }
 
-/// A calendar date with no time-of-day.
-///
-/// Backed by a `Foundation.Date` anchored at UTC midnight of the day. All
-/// arithmetic and field access route through ``CalendarRecurrence/calendar``
-/// (gregorian / UTC / POSIX). Comparison and equality are by calendar day.
+/// A calendar date with no time-of-day, held as its ``IsoDate`` day number.
 struct RDate: Comparable, Hashable {
-  let date: Date
+  let dayNumber: Int
 
-  /// Days from Sunday: Sunday = 0 … Saturday = 6.
-  ///
-  /// Foundation's `.weekday` is Sunday = 1 … Saturday = 7, so this value
-  /// is `foundationWeekday - 1`. BYDAY codes (`SU=0`, `MO=1`, …, `SA=6`) and
-  /// `WKST` use this same Sunday-based numbering.
-  var numDaysFromSunday: UInt32 {
-    let wd = CalendarRecurrence.calendar.component(.weekday, from: date)
-    return UInt32(wd - 1)
-  }
+  private var ymd: IsoDate.YMD { IsoDate.ymdFromDayNumber(dayNumber) }
 
-  var year: Int { CalendarRecurrence.calendar.component(.year, from: date) }
-  var month: UInt32 { UInt32(CalendarRecurrence.calendar.component(.month, from: date)) }
+  /// Days from Sunday: Sunday = 0 … Saturday = 6, the numbering BYDAY codes
+  /// (`SU=0`, `MO=1`, …, `SA=6`) and `WKST` use.
+  var numDaysFromSunday: UInt32 { UInt32((IsoDate.daysFromMonday(dayNumber) + 1) % 7) }
+
+  var year: Int { ymd.year }
+  var month: UInt32 { UInt32(ymd.month) }
   /// 0-based month index.
   var month0: UInt32 { month - 1 }
-  var day: UInt32 { UInt32(CalendarRecurrence.calendar.component(.day, from: date)) }
+  var day: UInt32 { UInt32(ymd.day) }
   /// Day-of-year (1-based).
   var ordinal: UInt32 {
-    UInt32(CalendarRecurrence.calendar.ordinality(of: .day, in: .year, for: date)!)
+    UInt32(dayNumber - IsoDate.dayNumber(IsoDate.YMD(year: year, month: 1, day: 1)) + 1)
   }
 
-  /// Construct from `(year, month, day)`, validating the date round-trips
-  /// (rejects month/day out of range, non-existent days).
+  /// Construct from `(year, month, day)`, validating the date exists (rejects
+  /// month/day out of range, non-existent days).
   static func fromYMD(_ year: Int, _ month: UInt32, _ day: UInt32) -> RDate? {
-    guard month >= 1, month <= 12, day >= 1, day <= 31 else { return nil }
-    var dc = DateComponents()
-    dc.year = year
-    dc.month = Int(month)
-    dc.day = Int(day)
-    guard let d = CalendarRecurrence.calendar.date(from: dc) else { return nil }
-    let back = CalendarRecurrence.calendar.dateComponents([.year, .month, .day], from: d)
-    guard back.year == year, back.month == Int(month), back.day == Int(day) else { return nil }
-    return RDate(date: d)
+    IsoDate.validatedYMD(year: year, month: Int(month), day: Int(day))
+      .map { RDate(dayNumber: IsoDate.dayNumber($0)) }
   }
 
   /// Construct from `(year, day-of-year)`.
@@ -73,19 +50,14 @@ struct RDate: Comparable, Hashable {
   }
 
   /// The calendar date `days` whole days from `self` (negative shifts earlier),
-  /// or `nil` when the shift can't be represented — it overflows the platform
-  /// `Int`, or Foundation returns no date. Dropping the historical force-unwrap
-  /// means an out-of-range shift can never trap (Foundation clamps rather than
-  /// failing on an extreme shift, so the result is merely unspecified, never a
-  /// crash). The recurrence engine additionally overflow-checks all interval
-  /// arithmetic upstream, so an absurd `INTERVAL` yields "no occurrence" before
-  /// an extreme offset ever reaches here. Callers treat `nil` as "no such
-  /// occurrence / stop expansion."
+  /// or `nil` when the shift overflows. The recurrence engine additionally
+  /// overflow-checks all interval arithmetic upstream, so an absurd `INTERVAL`
+  /// yields "no occurrence" before an extreme offset reaches here. Callers treat
+  /// `nil` as "no such occurrence / stop expansion."
   func addingDays(_ days: Int64) -> RDate? {
-    guard let intDays = Int(exactly: days),
-      let d = CalendarRecurrence.calendar.date(byAdding: .day, value: intDays, to: date)
-    else { return nil }
-    return RDate(date: d)
+    guard let days = Int(exactly: days) else { return nil }
+    let (shifted, overflow) = dayNumber.addingReportingOverflow(days)
+    return overflow ? nil : RDate(dayNumber: shifted)
   }
 
   /// Add `months` calendar months, clamping the day-of-month to the target
@@ -108,16 +80,13 @@ struct RDate: Comparable, Hashable {
 
   /// Whole calendar days from `self` to `other`.
   func daysUntil(_ other: RDate) -> Int64 {
-    Int64(CalendarRecurrence.calendar.dateComponents([.day], from: date, to: other.date).day!)
+    Int64(other.dayNumber - dayNumber)
   }
 
-  static func < (lhs: RDate, rhs: RDate) -> Bool { lhs.date < rhs.date }
-  static func == (lhs: RDate, rhs: RDate) -> Bool { lhs.date == rhs.date }
+  static func < (lhs: RDate, rhs: RDate) -> Bool { lhs.dayNumber < rhs.dayNumber }
 
   /// Canonical `YYYY-MM-DD` rendering.
-  var ymdString: String {
-    String(format: "%04d-%02d-%02d", year, month, day)
-  }
+  var ymdString: String { ymd.canonicalString }
 }
 
 // ---------------------------------------------------------------------------
@@ -315,14 +284,7 @@ extension CalendarRecurrence {
 
   /// Number of days in the given calendar month.
   static func daysInMonth(_ year: Int, _ month: UInt32) -> UInt32? {
-    let nextMonthFirst: RDate?
-    if month == 12 {
-      nextMonthFirst = RDate.fromYMD(year + 1, 1, 1)
-    } else {
-      nextMonthFirst = RDate.fromYMD(year, month + 1, 1)
-    }
-    guard let nmf = nextMonthFirst, let lastOfMonth = nmf.addingDays(-1) else { return nil }
-    return lastOfMonth.day
+    IsoDate.daysInMonth(year: year, month: Int(month)).map(UInt32.init)
   }
 
   struct ByDayToken: Equatable {

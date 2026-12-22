@@ -75,31 +75,9 @@ public enum WeekDay: Int, Sendable, Equatable, Hashable, Comparable, CaseIterabl
     }
   }
 
-  /// Derive the weekday of a calendar date in the proleptic Gregorian
-  /// calendar (Monday-first).
+  /// The weekday of a calendar date (Monday-first).
   public static func from(date: LorvexDate) -> WeekDay {
-    // LorvexDate exposes year/month/day; derive weekday via the shared UTC
-    // gregorian calendar, then map Foundation's Sunday-first weekday below.
-    let cal = IsoDate.calendar
-    var comps = DateComponents()
-    comps.year = date.ymd.year
-    comps.month = date.ymd.month
-    comps.day = date.ymd.day
-    guard let d = cal.date(from: comps) else {
-      return .mon
-    }
-    // Foundation: Sunday = 1, Monday = 2, ..., Saturday = 7
-    let wd = cal.component(.weekday, from: d)
-    switch wd {
-    case 2: return .mon
-    case 3: return .tue
-    case 4: return .wed
-    case 5: return .thu
-    case 6: return .fri
-    case 7: return .sat
-    case 1: return .sun
-    default: return .mon
-    }
+    WeekDay(rawValue: IsoDate.daysFromMonday(IsoDate.dayNumber(date.ymd))) ?? .mon
   }
 }
 

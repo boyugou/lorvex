@@ -1,5 +1,3 @@
-import Foundation
-
 // MARK: - Progress / scheduling
 
 /// Whether a habit is tracked as a single yes/no completion per period
@@ -57,19 +55,7 @@ public func isHabitReminderDay(_ cadence: HabitCadence, _ date: LorvexDate) -> B
 /// day, so a habit set to day 31 fires on Feb 28/29, Apr 30, and so on.
 public func effectiveMonthlyDay(_ dayOfMonth: Int?, year: Int, month: Int) -> Int {
   let requested = max(dayOfMonth ?? 1, 1)
-  return min(requested, daysInGregorianMonth(year: year, month: month))
-}
-
-private func daysInGregorianMonth(year: Int, month: Int) -> Int {
-  let cal = IsoDate.calendar
-  var comps = DateComponents()
-  comps.year = year
-  comps.month = month
-  comps.day = 1
-  guard let date = cal.date(from: comps),
-    let range = cal.range(of: .day, in: .month, for: date)
-  else { return 31 }
-  return range.count
+  return min(requested, IsoDate.daysInMonth(year: year, month: month) ?? 31)
 }
 
 /// Completions one period of `cadence` needs: the scheduled slots in the
@@ -155,13 +141,8 @@ public func habitScheduledOccurrencesDue(
 
   switch cadence {
   case let .timesPerWeek(count):
-    var weeks: Set<ISOWeekKey> = []
-    var day = fromDay
-    while day <= toDay {
-      weeks.insert(isoWeekKey(LorvexDate(ymd: IsoDate.ymdFromDayNumber(day))))
-      day += 1
-    }
-    return Double(max(count, 1)) * perOccurrence * Double(weeks.count)
+    let weeks = (isoWeek(ofDay: toDay) - isoWeek(ofDay: fromDay)) / 7 + 1
+    return Double(max(count, 1)) * perOccurrence * Double(weeks)
   case .daily, .weekly, .monthly:
     var excusedDays: Set<Int> = []
     if case .monthly = cadence {
@@ -273,7 +254,7 @@ private func hasUnexcusedDay(
 private func daysAreLinked(
   _ older: LorvexDate, _ newer: LorvexDate, excused: Set<Int>
 ) -> Bool {
-  guard daysBetween(from: older, to: newer) >= 1 else { return false }
+  guard older < newer else { return false }
   return !hasUnexcusedDay(between: older, and: newer, excused: excused)
 }
 
@@ -281,7 +262,7 @@ private func dailyCurrentStreak(
   _ datesDesc: [LorvexDate], today: LorvexDate, excused: Set<Int>
 ) -> Int64 {
   guard !datesDesc.isEmpty else { return 0 }
-  if daysBetween(from: datesDesc[0], to: today) > 1,
+  if IsoDate.dayNumber(today.ymd) - IsoDate.dayNumber(datesDesc[0].ymd) > 1,
     hasUnexcusedDay(between: datesDesc[0], and: today, excused: excused)
   {
     return 0
@@ -329,10 +310,10 @@ private func weekOutcome(count: Int64, excused: Int64, target: Int64) -> WeekOut
   return required == 0 ? .bridged : .missed
 }
 
-private func excusedWeekCounts(_ excused: [LorvexDate]) -> [ISOWeekKey: Int64] {
-  var counts: [ISOWeekKey: Int64] = [:]
+private func excusedWeekCounts(_ excused: [LorvexDate]) -> [Int: Int64] {
+  var counts: [Int: Int64] = [:]
   for day in Set(excused.map { IsoDate.dayNumber($0.ymd) }) {
-    counts[isoWeekKey(LorvexDate(ymd: IsoDate.ymdFromDayNumber(day))), default: 0] += 1
+    counts[isoWeek(ofDay: day), default: 0] += 1
   }
   return counts
 }
@@ -341,22 +322,20 @@ private func weeklyCurrentStreak(
   _ dates: [LorvexDate], today: LorvexDate, targetCount: Int64, excused: [LorvexDate]
 ) -> Int64 {
   guard !dates.isEmpty else { return 0 }
-  var weekCounts: [ISOWeekKey: Int64] = [:]
+  var weekCounts: [Int: Int64] = [:]
   for d in dates {
-    let k = isoWeekKey(d)
-    weekCounts[k, default: 0] += 1
+    weekCounts[isoWeek(of: d), default: 0] += 1
   }
   let excusedWeeks = excusedWeekCounts(excused)
   let target = max(targetCount, 1)
-  let todayWeek = isoWeekKey(today)
+  let todayWeek = isoWeek(of: today)
   let currentOutcome = weekOutcome(
     count: weekCounts[todayWeek] ?? 0, excused: excusedWeeks[todayWeek] ?? 0, target: target)
   var streak: Int64 = currentOutcome == .met ? 1 : 0
 
-  var cursor = addDays(isoWeekStart(year: todayWeek.year, week: todayWeek.week), -1)
+  var week = todayWeek - 7
   var weeksWalked = 0
   while weeksWalked < 10_000 {
-    let week = isoWeekKey(cursor)
     switch weekOutcome(
       count: weekCounts[week] ?? 0, excused: excusedWeeks[week] ?? 0, target: target)
     {
@@ -364,7 +343,7 @@ private func weeklyCurrentStreak(
     case .met: streak += 1
     case .bridged: break
     }
-    cursor = addDays(isoWeekStart(year: week.year, week: week.week), -1)
+    week -= 7
     weeksWalked += 1
   }
   return streak
@@ -374,34 +353,21 @@ private func weeklyLongestStreak(
   _ datesAsc: [LorvexDate], targetCount: Int64, excused: [LorvexDate]
 ) -> Int64 {
   guard !datesAsc.isEmpty else { return 0 }
-  var weekCounts: [ISOWeekKey: Int64] = [:]
+  var weekCounts: [Int: Int64] = [:]
   for d in datesAsc {
-    let k = isoWeekKey(d)
-    weekCounts[k, default: 0] += 1
+    weekCounts[isoWeek(of: d), default: 0] += 1
   }
   let excusedWeeks = excusedWeekCounts(excused)
   let target = max(targetCount, 1)
   var longest: Int64 = 0
   var current: Int64 = 0
-  var prevKey: ISOWeekKey? = nil
+  var previous: Int?
 
   // Iterate in ascending order over every week that has a met day or an excused day.
-  let orderedKeys = Set(weekCounts.keys).union(excusedWeeks.keys).sorted { (lhs, rhs) in
-    if lhs.year != rhs.year { return lhs.year < rhs.year }
-    return lhs.week < rhs.week
-  }
-  for key in orderedKeys {
-    let isConsecutive: Bool
-    if let prev = prevKey {
-      let prevStart = isoWeekStart(year: prev.year, week: prev.week)
-      let thisStart = isoWeekStart(year: key.year, week: key.week)
-      isConsecutive = daysBetween(from: prevStart, to: thisStart) == 7
-    } else {
-      isConsecutive = false
-    }
-    if !isConsecutive { current = 0 }
+  for week in Set(weekCounts.keys).union(excusedWeeks.keys).sorted() {
+    if previous != week - 7 { current = 0 }
     switch weekOutcome(
-      count: weekCounts[key] ?? 0, excused: excusedWeeks[key] ?? 0, target: target)
+      count: weekCounts[week] ?? 0, excused: excusedWeeks[week] ?? 0, target: target)
     {
     case .met:
       current += 1
@@ -411,7 +377,7 @@ private func weeklyLongestStreak(
     case .missed:
       current = 0
     }
-    prevKey = key
+    previous = week
   }
   return longest
 }
@@ -489,73 +455,10 @@ private func nextMonth(_ k: MonthKey) -> MonthKey {
   return MonthKey(year: k.year, month: k.month + 1)
 }
 
-// MARK: - ISO week helpers
+// MARK: - Weeks
 
-private struct ISOWeekKey: Hashable {
-  let year: Int
-  let week: Int
-}
+/// The ISO week (Monday first) of `date`, named by its Monday's day number: the
+/// week before it is 7 less.
+private func isoWeek(of date: LorvexDate) -> Int { isoWeek(ofDay: IsoDate.dayNumber(date.ymd)) }
 
-private func gregorianCalendarUTC() -> Foundation.Calendar {
-  var cal = Foundation.Calendar(identifier: .iso8601)
-  cal.timeZone = TimeZone(identifier: "UTC")!
-  cal.locale = Locale(identifier: "en_US_POSIX")
-  cal.firstWeekday = 2  // Monday
-  cal.minimumDaysInFirstWeek = 4  // ISO 8601
-  return cal
-}
-
-private func dateFromLorvex(_ d: LorvexDate) -> Date {
-  let cal = gregorianCalendarUTC()
-  var comps = DateComponents()
-  comps.year = d.ymd.year
-  comps.month = d.ymd.month
-  comps.day = d.ymd.day
-  return cal.date(from: comps) ?? Date(timeIntervalSince1970: 0)
-}
-
-private func lorvexFromDate(_ date: Date) -> LorvexDate {
-  let cal = gregorianCalendarUTC()
-  let comps = cal.dateComponents([.year, .month, .day], from: date)
-  let ymd = IsoDate.YMD(
-    year: comps.year ?? 1970,
-    month: comps.month ?? 1,
-    day: comps.day ?? 1)
-  return LorvexDate(ymd: ymd)
-}
-
-private func daysBetween(from: LorvexDate, to: LorvexDate) -> Int {
-  let cal = gregorianCalendarUTC()
-  let a = dateFromLorvex(from)
-  let b = dateFromLorvex(to)
-  let comps = cal.dateComponents([.day], from: a, to: b)
-  return comps.day ?? 0
-}
-
-private func addDays(_ d: LorvexDate, _ delta: Int) -> LorvexDate {
-  let cal = gregorianCalendarUTC()
-  let date =
-    cal.date(byAdding: .day, value: delta, to: dateFromLorvex(d))
-    ?? dateFromLorvex(d)
-  return lorvexFromDate(date)
-}
-
-private func isoWeekKey(_ d: LorvexDate) -> ISOWeekKey {
-  let cal = gregorianCalendarUTC()
-  let date = dateFromLorvex(d)
-  let year = cal.component(.yearForWeekOfYear, from: date)
-  let week = cal.component(.weekOfYear, from: date)
-  return ISOWeekKey(year: year, week: week)
-}
-
-private func isoWeekStart(year: Int, week: Int) -> LorvexDate {
-  let cal = gregorianCalendarUTC()
-  var comps = DateComponents()
-  comps.yearForWeekOfYear = year
-  comps.weekOfYear = week
-  comps.weekday = 2  // Monday (Foundation: Sunday = 1)
-  if let date = cal.date(from: comps) {
-    return lorvexFromDate(date)
-  }
-  return LorvexDate(ymd: IsoDate.YMD(year: year, month: 1, day: 1))
-}
+private func isoWeek(ofDay day: Int) -> Int { day - IsoDate.daysFromMonday(day) }

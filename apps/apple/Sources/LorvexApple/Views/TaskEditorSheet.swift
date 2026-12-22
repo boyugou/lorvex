@@ -57,6 +57,7 @@ struct TaskEditorSheet: View {
     )
     .lorvexRecurringCancelDialog(store)
     .lorvexPermanentDeleteDialog(store)
+    .lorvexSnoozeDaySheet(store)
     .lorvexErrorAlert(store)
     .task {
       store.startDetachedWindowObserversIfNeeded()

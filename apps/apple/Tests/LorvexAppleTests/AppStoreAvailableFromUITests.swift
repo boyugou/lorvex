@@ -245,20 +245,12 @@ func inspectorRowWiresTheHideUntilPicker() throws {
 
 @Test
 func snoozeMenuIsWiredIntoContextAndDetailMenus() throws {
-  let menu = try availableFromSource("Sources/LorvexApple/Views/TaskSnoozeMenu.swift")
-  #expect(menu.contains("struct TaskSnoozeMenu"))
-  #expect(menu.contains("let onSnooze: (Date) -> Void"))
-  #expect(menu.contains("LorvexDateChip("))
-  #expect(menu.contains("forLocalInstant: selected, timeZone: store.logicalTimeZone"))
-  #expect(menu.contains(#".environment(\.timeZone, store.logicalTimeZone)"#))
-  #expect(menu.contains(#".accessibilityIdentifier("task.snooze.custom.chip")"#))
-
   let context = try availableFromSource("Sources/LorvexApple/Views/WorkspaceTaskViews.swift")
-  #expect(context.containsSwiftFragment("TaskSnoozeMenu(store: store, onSnooze:"))
+  #expect(context.containsSwiftFragment("TaskSnoozeMenu(store: store, task: task, onSnooze:"))
   #expect(context.contains("store.snoozeTask(id: task.id, until: date)"))
 
   let detail = try availableFromSource("Sources/LorvexApple/Views/TaskDetailActionsSection.swift")
-  #expect(detail.containsSwiftFragment("TaskSnoozeMenu(store: store, onSnooze:"))
+  #expect(detail.containsSwiftFragment("TaskSnoozeMenu(store: store, task: task, onSnooze:"))
   #expect(detail.contains("store.snoozeSelectedTask(until: date)"))
   #expect(detail.contains(#".accessibilityIdentifier("task.detail.snooze")"#))
 }

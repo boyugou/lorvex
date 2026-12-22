@@ -198,6 +198,7 @@ struct ContentView: View {
     // task/list windows mount the same modifier on their per-window stores.
     .lorvexRecurringCancelDialog(store)
     .lorvexPermanentDeleteDialog(store)
+    .lorvexSnoozeDaySheet(store)
   }
 
   /// Before attachment the screen is unknown. Applying the uncapped

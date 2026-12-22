@@ -95,9 +95,8 @@ struct LorvexWatchStoreTests {
 
   @Test("snapshot backend loads Today's list read-only")
   func snapshotBackendLoadsTodayReadOnly() async throws {
-    let snapshotURL = FileManager.default.temporaryDirectory
-      .appendingPathComponent("lorvex-watch-\(UUID().uuidString)")
-      .appendingPathComponent(LorvexWatchReplicaStore.defaultReplicaFileName)
+    let directory = try TestTemporaryDirectory()
+    let snapshotURL = directory.unusedURL(LorvexWatchReplicaStore.defaultReplicaFileName)
     try FileManager.default.createDirectory(
       at: snapshotURL.deletingLastPathComponent(),
       withIntermediateDirectories: true

@@ -103,6 +103,12 @@ public struct MetricKitMetricsSummary: Sendable, Equatable, Codable {
   /// count-weighted means).
   public var launchTimeMs: Double?
   public var resumeTimeMs: Double?
+  /// How many launches the mean covers, and the bounds of the slowest bucket
+  /// that holds one. MetricKit reports a launch only as a bucket, so without
+  /// these a wide bucket and a slow launch read the same.
+  public var launchCount: Int?
+  public var slowestLaunchFromMs: Double?
+  public var slowestLaunchToMs: Double?
   /// Mean app-hang (unresponsiveness) time, milliseconds.
   public var hangTimeMs: Double?
   /// Peak footprint / mean suspended footprint, megabytes.
@@ -130,6 +136,9 @@ public struct MetricKitMetricsSummary: Sendable, Equatable, Codable {
     osVersion: String? = nil,
     launchTimeMs: Double? = nil,
     resumeTimeMs: Double? = nil,
+    launchCount: Int? = nil,
+    slowestLaunchFromMs: Double? = nil,
+    slowestLaunchToMs: Double? = nil,
     hangTimeMs: Double? = nil,
     peakMemoryMB: Double? = nil,
     suspendedMemoryMB: Double? = nil,
@@ -148,6 +157,9 @@ public struct MetricKitMetricsSummary: Sendable, Equatable, Codable {
     self.osVersion = osVersion
     self.launchTimeMs = launchTimeMs
     self.resumeTimeMs = resumeTimeMs
+    self.launchCount = launchCount
+    self.slowestLaunchFromMs = slowestLaunchFromMs
+    self.slowestLaunchToMs = slowestLaunchToMs
     self.hangTimeMs = hangTimeMs
     self.peakMemoryMB = peakMemoryMB
     self.suspendedMemoryMB = suspendedMemoryMB
@@ -171,6 +183,31 @@ public struct MetricKitMetricsSummary: Sendable, Equatable, Codable {
       || memoryResourceLimitExitCount != nil || appWatchdogExitCount != nil
       || backgroundTaskAssertionTimeoutExitCount != nil || suspendedWithLockedFileExitCount != nil
   }
+}
+
+/// A MetricKit duration histogram as plain values, in milliseconds.
+struct MetricKitDurationHistogram: Sendable, Equatable {
+  struct Bucket: Sendable, Equatable {
+    var from: Double
+    var to: Double
+    var count: Int
+  }
+
+  /// The buckets that hold a sample.
+  let buckets: [Bucket]
+
+  init(_ buckets: [Bucket]) { self.buckets = buckets.filter { $0.count > 0 } }
+
+  var count: Int { buckets.reduce(0) { $0 + $1.count } }
+
+  /// Count-weighted mean of the bucket midpoints, or nil without a sample: no
+  /// samples in the window means "unmeasured", not zero.
+  var mean: Double? {
+    guard count > 0 else { return nil }
+    return buckets.reduce(0) { $0 + ($1.from + $1.to) / 2 * Double($1.count) } / Double(count)
+  }
+
+  var slowest: Bucket? { buckets.max { $0.to < $1.to } }
 }
 
 /// Maps a MetricKit diagnostic onto the `error_logs` row it should become.
@@ -285,7 +322,15 @@ public enum MetricKitDiagnosticMapper {
   /// glanceable summary.
   private static func metricsMessage(_ summary: MetricKitMetricsSummary) -> String {
     var parts: [String] = []
-    if let value = summary.launchTimeMs { parts.append("launch \(msLabel(value))") }
+    if let value = summary.launchTimeMs {
+      var label = "launch \(msLabel(value))"
+      if let count = summary.launchCount, let from = summary.slowestLaunchFromMs,
+        let to = summary.slowestLaunchToMs
+      {
+        label += " (\(count), slowest \(msLabel(from))-\(msLabel(to)))"
+      }
+      parts.append(label)
+    }
     if let value = summary.resumeTimeMs { parts.append("resume \(msLabel(value))") }
     if let value = summary.hangTimeMs { parts.append("hang \(msLabel(value))") }
     if let value = summary.peakMemoryMB { parts.append("peakMem \(mbLabel(value))") }

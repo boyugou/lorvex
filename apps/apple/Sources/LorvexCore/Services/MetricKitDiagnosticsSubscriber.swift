@@ -205,19 +205,25 @@
         lockedFileExits = bg.cumulativeSuspendedWithLockedFileExitCount
       }
 
+      let launches = payload.applicationLaunchMetrics.map {
+        durations($0.histogrammedTimeToFirstDraw)
+      }
+      let slowestLaunch = launches?.slowest
+
       return MetricKitMetricsSummary(
         intervalStart: iso8601.string(from: payload.timeStampBegin),
         intervalEnd: iso8601.string(from: payload.timeStampEnd),
         appVersion: payload.latestApplicationVersion,
         osVersion: payload.metaData?.osVersion,
-        launchTimeMs: payload.applicationLaunchMetrics.flatMap {
-          meanMilliseconds($0.histogrammedTimeToFirstDraw)
-        },
+        launchTimeMs: launches?.mean?.rounded(),
         resumeTimeMs: payload.applicationLaunchMetrics.flatMap {
-          meanMilliseconds($0.histogrammedApplicationResumeTime)
+          durations($0.histogrammedApplicationResumeTime).mean?.rounded()
         },
+        launchCount: slowestLaunch == nil ? nil : launches?.count,
+        slowestLaunchFromMs: slowestLaunch?.from.rounded(),
+        slowestLaunchToMs: slowestLaunch?.to.rounded(),
         hangTimeMs: payload.applicationResponsivenessMetrics.flatMap {
-          meanMilliseconds($0.histogrammedApplicationHangTime)
+          durations($0.histogrammedApplicationHangTime).mean?.rounded()
         },
         peakMemoryMB: payload.memoryMetrics.map {
           rounded($0.peakMemoryUsage.converted(to: .megabytes).value, places: 1)
@@ -240,21 +246,15 @@
         suspendedWithLockedFileExitCount: lockedFileExits)
     }
 
-    /// Count-weighted mean of a duration histogram's bucket midpoints, in
-    /// milliseconds (rounded to whole ms), or nil for an empty histogram — no
-    /// samples in the window means "unmeasured", not zero.
-    private static func meanMilliseconds(_ histogram: MXHistogram<UnitDuration>) -> Double? {
-      var totalCount = 0
-      var weightedSum = 0.0
+    private static func durations(_ histogram: MXHistogram<UnitDuration>) -> MetricKitDurationHistogram {
+      var buckets: [MetricKitDurationHistogram.Bucket] = []
       for case let bucket as MXHistogramBucket<UnitDuration> in histogram.bucketEnumerator {
-        let midpoint =
-          (bucket.bucketStart.converted(to: .milliseconds).value
-            + bucket.bucketEnd.converted(to: .milliseconds).value) / 2
-        weightedSum += midpoint * Double(bucket.bucketCount)
-        totalCount += bucket.bucketCount
+        buckets.append(
+          .init(
+            from: bucket.bucketStart.converted(to: .milliseconds).value,
+            to: bucket.bucketEnd.converted(to: .milliseconds).value, count: bucket.bucketCount))
       }
-      guard totalCount > 0 else { return nil }
-      return rounded(weightedSum / Double(totalCount), places: 0)
+      return MetricKitDurationHistogram(buckets)
     }
 
     private static func rounded(_ value: Double, places: Int) -> Double {

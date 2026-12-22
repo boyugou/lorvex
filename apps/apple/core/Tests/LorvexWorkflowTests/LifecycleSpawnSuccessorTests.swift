@@ -14,7 +14,7 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
 
   // MARK: - test seeders
 
-  private struct SeedTask {
+  struct SeedTask {
     var id: String
     var title: String = "Seed"
     var status: String = "open"
@@ -35,7 +35,7 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
     var createdAt: String = "2026-01-01T00:00:00Z"
   }
 
-  private func seedTask(_ writer: any DatabaseWriter, _ t: SeedTask) throws {
+  func seedTask(_ writer: any DatabaseWriter, _ t: SeedTask) throws {
     let terminal = t.status == "completed" || t.status == "cancelled"
     let rolloverState =
       t.recurrenceRolloverState
@@ -86,13 +86,13 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
   /// A store whose product time zone is UTC, so the day a `now` instant falls
   /// on does not depend on the machine's zone. A test of another zone sets it
   /// with ``seedTimezonePreference(_:_:)``.
-  private func freshStore() throws -> LorvexStore {
+  func freshStore() throws -> LorvexStore {
     let store = try WorkflowTestSupport.freshStore()
     try seedTimezonePreference(store.writer, "UTC")
     return store
   }
 
-  private func seedTimezonePreference(
+  func seedTimezonePreference(
     _ writer: any DatabaseWriter, _ ianaName: String
   ) throws {
     try writer.write { db in
@@ -105,7 +105,7 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
     }
   }
 
-  private func seedActiveReminder(
+  func seedActiveReminder(
     _ writer: any DatabaseWriter, id: String, taskId: String, reminderAt: String
   ) throws {
     try writer.write { db in
@@ -118,7 +118,7 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
     }
   }
 
-  private func runCompletion(
+  func runCompletion(
     _ store: LorvexStore, taskId: String, now: String, version: String
   ) throws -> CompletionLifecycleTransitionResult {
     try store.writer.write { db in
@@ -127,7 +127,7 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
     }
   }
 
-  private func runReopen(
+  func runReopen(
     _ store: LorvexStore, taskId: String, oldStatus: TaskStatus, now: String,
     version: String
   ) throws -> ReopenLifecycleTransitionResult {
@@ -734,40 +734,6 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
     XCTAssertEqual(r[0] as String, "2026-04-08")
     XCTAssertNil(r[1] as String?)
     XCTAssertNil(r[2] as String?)
-  }
-
-  /// A deferral moves the reminders with the planned day. The next occurrence
-  /// is back on its own day, and so are its reminders: the one still ahead when
-  /// the task was deferred, the one that had already rung, and the one that
-  /// rang on the day a first deferral had moved the task to.
-  func testPostponedOccurrenceDoesNotDelayTheNextReminders() throws {
-    let store = try freshStore()
-    try seedTimezonePreference(store.writer, "UTC")
-    try seedTask(
-      store.writer,
-      SeedTask(
-        id: "late", dueDate: "2026-04-06", plannedDate: "2026-04-08", canonicalOccurrenceDate: "2026-04-06",
-        recurrence: #"{"FREQ":"WEEKLY","INTERVAL":1}"#, recurrenceGroupId: "grp-late"))
-    try store.writer.write { db in
-      try db.execute(
-        sql: "UPDATE tasks SET defer_count = 2, last_deferred_at = '2026-04-07T10:00:00.000Z' WHERE id = 'late'")
-    }
-    for (id, at) in [
-      ("rang-on-its-day", "2026-04-06T07:00:00.000Z"), ("rang-after-one-deferral", "2026-04-07T09:00:00.000Z"),
-      ("still-ahead", "2026-04-08T18:00:00.000Z"), ("day-before", "2026-04-07T20:00:00.000Z"),
-    ] {
-      try seedActiveReminder(store.writer, id: id, taskId: "late", reminderAt: at)
-    }
-    let result = try runCompletion(
-      store, taskId: "late", now: "2026-04-08T12:00:00Z", version: "0000000000000_0000_0000000000000051")
-    let reminders = try store.writer.read { db in
-      try String.fetchAll(
-        db, sql: "SELECT reminder_at FROM task_reminders WHERE task_id = ?1 ORDER BY reminder_at",
-        arguments: [result.spawnedSuccessorId])
-    }
-    XCTAssertEqual(
-      reminders.map { $0.prefix(16) },
-      ["2026-04-12T20:00", "2026-04-13T07:00", "2026-04-13T09:00", "2026-04-13T18:00"])
   }
 
   func testSpawnWithoutPlannedDateLeavesNull() throws {

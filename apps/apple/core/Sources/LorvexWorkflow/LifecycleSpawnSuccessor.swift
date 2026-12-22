@@ -644,8 +644,10 @@ enum SpawnSuccessor {
   /// boundary is crossed. A deferral past the occurrence moved the reminders
   /// with the planned day, and that postponement belongs to this occurrence
   /// alone (see ``carryLead(of:from:to:)``), so it is taken back out of them.
-  /// Only reminders whose recomputed time is strictly in
-  /// the future (`> now`) are copied. A malformed stored or computed timestamp
+  /// A reminder whose recomputed time has passed is copied too, as one that
+  /// already rang (``settlePastReminders(_:ids:now:)``): a reminder the evening
+  /// before, on a task completed after that evening came, would otherwise be
+  /// gone from every later occurrence. A malformed stored or computed timestamp
   /// surfaces as ``StoreError/validation`` rather than silently dropping the
   /// reminder.
   static func copyReminders(
@@ -666,10 +668,6 @@ enum SpawnSuccessor {
     guard let successorDueYmd = IsoDate.parse(nextDueDate) else {
       throw StoreError.validation(
         "spawn_successor: corrupt next_due_date \(nextDueDate)")
-    }
-    guard let nowDt = ReminderAnchor.parseRfc3339ToDate(now) else {
-      throw StoreError.validation(
-        "spawn_successor: corrupt `now` timestamp \"\(now)\"")
     }
 
     let deltaDays = IsoDate.dayNumber(successorDueYmd) - IsoDate.dayNumber(parentDueYmd)
@@ -714,7 +712,6 @@ enum SpawnSuccessor {
           "spawn_successor: could not shift reminder_at \"\(reminderAtStr)\" "
             + "by \(deltaDays) days")
       }
-      if successorReminderDt <= nowDt { continue }
 
       let reminderId = TaskRecurrenceSuccessorID.makeChild(
         successorId: successorId, sourceId: reminder.id)
@@ -740,12 +737,31 @@ enum SpawnSuccessor {
         ])
       copied.append(reminderId)
     }
+    try settlePastReminders(db, ids: copied, now: now)
     return copied
+  }
+
+  /// Mark those of `ids` whose time has passed as delivered on this device, so
+  /// that none is reported as due.
+  private static func settlePastReminders(_ db: Database, ids: [String], now: String) throws {
+    guard let instant = ReminderAnchor.parseRfc3339ToDate(now) else {
+      throw StoreError.validation("spawn_successor: corrupt `now` timestamp \"\(now)\"")
+    }
+    let stamp = SyncTimestampFormat.formatSyncTimestamp(instant)
+    for id in ids {
+      try db.execute(
+        sql:
+          "INSERT INTO task_reminder_delivery_state (reminder_id, delivery_state, updated_at) "
+          + "SELECT id, 'delivered', ?2 FROM task_reminders WHERE id = ?1 AND reminder_at <= ?2 "
+          + "ON CONFLICT(reminder_id) DO UPDATE SET delivery_state = excluded.delivery_state, "
+          + "updated_at = excluded.updated_at",
+        arguments: [id, stamp])
+    }
   }
 
   /// Re-enable only reminders cancelled by the exact parent-reopen lifecycle
   /// generation. User-cancelled reminders carry a different HLC and remain
-  /// cancelled; past reminders are never resurrected.
+  /// cancelled. One whose time has passed comes back as already delivered.
   static func reviveRewindCancelledReminders(
     _ db: Database,
     successorId: String,
@@ -758,9 +774,9 @@ enum SpawnSuccessor {
       sql:
         "SELECT id FROM task_reminders WHERE task_id = ?1 "
         + "AND dismissed_at IS NULL AND cancelled_at IS NOT NULL "
-        + "AND version = ?2 AND reminder_at > ?3 AND ?4 > version "
+        + "AND version = ?2 AND ?3 > version "
         + "ORDER BY id ASC",
-      arguments: [successorId, cancellationVersion, now, version])
+      arguments: [successorId, cancellationVersion, version])
     guard !ids.isEmpty else { return [] }
 
     let placeholders = Sql.sqlCsvPlaceholders(ids.count)
@@ -771,6 +787,7 @@ enum SpawnSuccessor {
         "UPDATE task_reminders SET cancelled_at = NULL, version = ? "
         + "WHERE id IN (\(placeholders)) AND ? > version",
       arguments: StatementArguments(arguments + [version]))
+    try settlePastReminders(db, ids: ids, now: now)
     return try String.fetchAll(
       db,
       sql:

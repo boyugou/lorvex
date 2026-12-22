@@ -24,6 +24,9 @@ struct SettingsView: View {
   @State var showingAcknowledgments = false
   @State var showingPrivacyPolicy = false
   @State var diagnosticsCopied = false
+  /// Whether the read made on opening has ended: diagnostics missing before
+  /// then are on their way.
+  @State var diagnosticsRead = false
   @State var showResetConfirmation = false
   @State var resetInProgress = false
   @State var showCloudDeleteConfirmation = false
@@ -103,7 +106,7 @@ struct SettingsView: View {
         switch selectedCategory {
         case .cloudSync:
           await store.refreshCloudKitAccountAvailability()
-        case .diagnostics:
+        case .diagnostics where diagnosticsRead:
           // Current on every visit, so the tab needs no refresh button.
           await store.loadRuntimeDiagnostics()
         default:
@@ -119,10 +122,14 @@ struct SettingsView: View {
       selectedCategory = category
       store.requestedSettingsCategory = nil
     }
+    .onAppear { store.showsRuntimeDiagnostics = true }
     .task {
-      if store.runtimeDiagnostics == nil {
-        await store.loadRuntimeDiagnostics()
-      }
+      await store.loadRuntimeDiagnostics()
+      diagnosticsRead = true
+    }
+    .onDisappear {
+      store.showsRuntimeDiagnostics = false
+      store.runtimeDiagnostics = nil
     }
     // Presented from the root: a presentation modifier attached deep inside
     // the grouped Form (the Data tab's destructive buttons) does not reliably

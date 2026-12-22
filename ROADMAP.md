@@ -147,6 +147,23 @@ person living with the app, and then a decision.
   use inert system destinations. The widget still reads the same workspace
   revision, and Today reads full completed tasks for its Done list.
 
+  Long lists (2026-12-22, M4 Pro, optimized build). Today's Done list, the
+  menu bar panel and the iPhone calendar's all-day strip built every row they
+  had, on screen or not. They now build the rows on screen. The longest stretch
+  of main-thread work, from `WorkspaceLatencyBenchmarks`, which draws outside
+  the screen and does not measure frames:
+
+  | Step | Before (ms) | After (ms) |
+  | --- | ---: | ---: |
+  | Calendar, 1,000 tasks finished today | 482 | 130 |
+  | Open the task inspector, 1,000 tasks finished today | 372 | 44 |
+  | Close it, 1,000 tasks finished today | 359 | 23 |
+  | Menu bar panel, 400 tasks | 859 | 50 |
+  | All-day strip, 400 tasks | 264 | 16 |
+
+  With 4,000 tasks finished in one day, opening Today took 5.4 s before. The
+  last two rows time one opening of the view alone.
+
   Mac workspaces ([#84](https://github.com/boyugou/lorvex/issues/84),
   2026-12-11). From `apps/apple`, run `swift run LorvexApple --ui-preview
   -uiPreviewTour -uiPreviewResponse -lorvexSeedStressData -uiPreviewAppearance

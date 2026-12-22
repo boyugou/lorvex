@@ -127,13 +127,18 @@ struct InboundReloadExecutorCoverageTests {
   // MARK: macOS
 
   @MainActor
-  @Test("macOS executor: .diagnostics reloads the diagnostics surface (unlike mobile)")
+  @Test("macOS executor: .diagnostics reloads the diagnostics while Settings shows them")
   func appStoreExecutorDiagnosticsDomainReloads() async throws {
     let core = StubCoreService(preview: try await makeSeededInMemoryCore())
-    await AppStore(core: core).performSelectiveInboundReload([.diagnostics])
+    let store = AppStore(core: core)
+    await store.performSelectiveInboundReload([.diagnostics])
+    #expect(core.loadRuntimeDiagnosticsCallCount == 0)
 
-    // macOS's full refresh loads runtime diagnostics, so its selective executor
-    // reloads it too — and in isolation, nothing else.
+    store.showsRuntimeDiagnostics = true
+    await store.performSelectiveInboundReload([.diagnostics])
+
+    // Settings is a window of its own, so it keeps up with a change behind it;
+    // in isolation, nothing else reloads.
     #expect(core.loadRuntimeDiagnosticsCallCount == 1)
     #expect(core.loadTodayCallCount == 0)
     #expect(core.loadListsCallCount == 0)

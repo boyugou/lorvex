@@ -25,15 +25,17 @@ struct MenuBarAgendaList: View {
             .foregroundStyle(.secondary)
             .padding(.bottom, LorvexDesign.Spacing.xxs)
             .accessibilityAddTraits(.isHeader)
-          ForEach(day.events) { event in
-            MenuBarEventRow(
-              event: event, dayKey: day.key, identifier: "menubar.agenda.event",
-              open: { openEvent(event, day.key) })
-          }
-          ForEach(day.tasks) { task in
-            MenuBarTaskRow(
-              task: task, time: task.time(on: day.key), identifier: "menubar.agenda.task",
-              complete: { complete(task) }, open: { open(task) })
+          LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(day.events) { event in
+              MenuBarEventRow(
+                event: event, dayKey: day.key, identifier: "menubar.agenda.event",
+                open: { openEvent(event, day.key) })
+            }
+            ForEach(day.tasks) { task in
+              MenuBarTaskRow(
+                task: task, time: task.time(on: day.key), identifier: "menubar.agenda.task",
+                complete: { complete(task) }, open: { open(task) })
+            }
           }
         }
         .accessibilityElement(children: .contain)

@@ -558,6 +558,13 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 
 ## Lists, sheets, and dialogs
 
+- **A `ForEach` in a plain `VStack` builds every row, on screen or not.** With
+  4,000 tasks finished in one day, opening Today held the main thread for more
+  than five seconds, and so did opening the inspector beside it, because each
+  layout measured every row again. A height cap around the stack does not help.
+  Put rows whose number has no limit in a `LazyVStack`, also when an outer
+  stack is lazy: the outer one treats the section as one row.
+  `LongListLayoutTests` compares the time to open a short and a long list.
 - **A hierarchical style inside a tinted control draws in the accent color.**
   `.foregroundStyle(.secondary)` or `.tertiary` inside a `Button`, `Menu`
   label, or List-row button resolves against the tint, producing faint blue at

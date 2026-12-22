@@ -292,11 +292,13 @@ struct TodayColumn: View {
       .lorvexFoldState(isExpanded: !store.isTodayDoneCollapsed)
       .accessibilityIdentifier("today.done.toggle")
       if !store.isTodayDoneCollapsed {
-        ForEach(content.doneListTasks) { task in
-          // A finished task is not held up. A task just reopened stays in
-          // this list until the list is read again, and is open by then.
-          TodayTaskRow(
-            task: task, store: store, isBlocked: task.status == .open && store.isBlocked(task))
+        LazyVStack(alignment: .leading, spacing: 0) {
+          ForEach(content.doneListTasks) { task in
+            // A finished task is not held up. A task just reopened stays in
+            // this list until the list is read again, and is open by then.
+            TodayTaskRow(
+              task: task, store: store, isBlocked: task.status == .open && store.isBlocked(task))
+          }
         }
       }
     }

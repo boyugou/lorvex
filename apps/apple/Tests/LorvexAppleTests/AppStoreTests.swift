@@ -26,7 +26,6 @@ func appStoreLoadsPreviewToday() async throws {
   #expect(store.weeklyReview != nil)
   #expect(store.lists?.lists.isEmpty == false)
   #expect(store.habits?.habits.isEmpty == false)
-  #expect(store.runtimeDiagnostics?.setup.setupCompleted == true)
   // Spotlight indexes the task corpus minus abandoned work: 6 seeded tasks,
   // someday and completed included, the cancelled one dropped. The Today
   // snapshot carries only the open top-by-priority pool (3).
@@ -454,12 +453,23 @@ func lorvexCoreRuntimeFactorySelectsSharedAppleRuntimeFromEnvironment() {
 
 @MainActor
 @Test
-func appStoreLoadsRuntimeDiagnostics() async throws {
-  let store = AppStore(core: try await makeSeededInMemoryCore())
+func refreshReadsDiagnosticsOnlyWhileSettingsShowsThem() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let store = AppStore(core: core)
 
   await store.refresh()
+  #expect(core.loadRuntimeDiagnosticsCallCount == 0)
+  #expect(store.runtimeDiagnostics == nil)
 
+  store.showsRuntimeDiagnostics = true
+  await store.refresh()
+  #expect(core.loadRuntimeDiagnosticsCallCount == 1)
+  #expect(store.runtimeDiagnostics?.setup.setupCompleted == true)
   #expect(store.runtimeDiagnostics?.sync.backend == "unknown")
+
+  core.loadRuntimeDiagnosticsError = .unsupportedOperation("Diagnostics unavailable.")
+  await store.refresh()
+  #expect(store.runtimeDiagnostics != nil, "A failed read keeps what Settings shows")
 }
 
 @MainActor

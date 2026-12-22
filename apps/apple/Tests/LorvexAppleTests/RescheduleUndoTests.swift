@@ -125,3 +125,42 @@ func undoLeavesANewerPlanAlone() async throws {
 
   #expect(try await fixture.core.loadTask(id: fixture.task.id).plannedDate == later)
 }
+
+@MainActor
+@Test("The week review's move to Someday can be undone on the Mac and on iPhone")
+func weekReviewSomedayCanBeUndone() async throws {
+  let fixture = try await Fixture.make()
+  let mac = AppStore(core: fixture.core)
+  await mac.refresh()
+  let undoManager = UndoManager()
+  await mac.parkReviewTaskInSomeday(fixture.task.id, undoManager: undoManager)
+  #expect(try await fixture.core.loadTask(id: fixture.task.id).status == .someday)
+  try await expectUndoRestores(fixture, undoManager)
+
+  let phone = MobileStore(core: fixture.core)
+  await phone.refresh()
+  await phone.parkReviewTaskInSomeday(fixture.task.id)
+  #expect(try await fixture.core.loadTask(id: fixture.task.id).status == .someday)
+  await phone.performUndoOffer()
+  #expect(try await fixture.isRestored())
+}
+
+@MainActor
+@Test("A deferral made in the task editor sheet can be undone from the window once the sheet closes")
+func editorSheetDeferralUndoesFromTheWindow() async throws {
+  let fixture = try await Fixture.make()
+  let parent = AppStore(core: fixture.core)
+  await parent.refresh()
+  let window = UndoManager()
+  let selection = TaskEditorSheet.Selection(id: fixture.task.id, from: parent, undoManager: window)
+  let editor = selection.store
+  await editor.loadDetachedTaskWindow(taskID: fixture.task.id)
+  let later = try #require(editor.deferStorageDate(daysFromNow: 3))
+
+  await editor.deferTaskFromRow(fixture.task, until: later, undoManager: UndoManager())
+  #expect(!window.canUndo)
+  editor.reviewUndoDestination?.history.finish()
+
+  try await expectUndoRestores(fixture, window)
+  #expect(parent.errorMessage == nil)
+}

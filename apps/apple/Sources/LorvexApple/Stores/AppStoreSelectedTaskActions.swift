@@ -292,14 +292,7 @@ extension AppStore {
         Task { @MainActor in
           guard let owner else { return }
           await owner.reopenTaskForUndo(id, record: record)
-          if owner.selection != .reviews {
-            // The reopen is stored; a failed read of the day leaves its
-            // evidence as shown and is logged.
-            let date = owner.selectedReviewDate
-            await owner.reconcileAfterCommittedMutation(source: "macos.review.undo.reconcile") {
-              owner.adoptDayReviewEvidence(try await owner.core.loadDaySummary(date: date), readFor: date)
-            }
-          }
+          await owner.reloadReviewDayAfterEditorUndo()
           await self?.reloadDetachedWindowEntity()
         }
       }
@@ -310,6 +303,17 @@ extension AppStore {
       Task { @MainActor in await store.reopenTaskForUndo(id, record: record) }
     }
     undoManager.setActionName(actionName)
+  }
+
+  /// Rereads the reviewed day after an undo of a change made in the task
+  /// editor. The undo is stored; a failed read leaves the day as shown and is
+  /// logged. While Review is on screen the undo has already reloaded it.
+  func reloadReviewDayAfterEditorUndo() async {
+    guard selection != .reviews else { return }
+    let date = selectedReviewDate
+    await reconcileAfterCommittedMutation(source: "macos.review.undo.reconcile") {
+      adoptDayReviewEvidence(try await core.loadDaySummary(date: date), readFor: date)
+    }
   }
 
   /// Registers one undo that reopens all of `ids`, for a batch completion. No-op

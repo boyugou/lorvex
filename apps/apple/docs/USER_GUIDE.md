@@ -4263,7 +4263,8 @@ The rest of the page covers the week's activity.
 - **What moved forward** shows five finished tasks from the week. Select the
   remaining count to expand the list or **Show less** to fold it again.
 - A question about the task pushed off most often, once it has been pushed
-  three or more times: **Move to Someday** parks it until it matters.
+  three or more times: **Move to Someday** parks it until it matters,
+  and Undo puts it back as it was.
 - **Overdue**: open tasks past their due date, earliest first, each with how
   long ago it was due. The list shows up to five and counts the rest.
 - **Kept getting pushed**: other tasks you deferred again and again.

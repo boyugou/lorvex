@@ -47,13 +47,19 @@ extension AppStore {
   /// change has taken the task out of every list the store loads: a completed,
   /// deferred, parked, or moved task is in none of them. Without a re-read the
   /// inspector keeps showing the task as it was when it was opened. A failed
-  /// read, such as for a task another device just deleted, leaves the copy as it
-  /// was; the selection check that follows a refresh handles that case.
+  /// read leaves the copy as it was. A task that no longer exists loses its
+  /// copy, so the selection check that follows a refresh closes the inspector;
+  /// one with unsaved edits keeps it as their base.
   func refreshSelectedTaskRecord() async {
-    guard let id = selectedTaskID, let task = try? await core.loadTask(id: id),
-      selectedTaskID == id
-    else { return }
-    replaceTask(task)
+    guard let id = selectedTaskID else { return }
+    do {
+      let task = try await core.loadTask(id: id)
+      if selectedTaskID == id { replaceTask(task) }
+    } catch LorvexCoreError.taskNotFound {
+      if selectedTaskID != id || !selectedTaskHasUnsavedEditorState {
+        taskDetailStorage.loadedTasksByID[id] = nil
+      }
+    } catch {}
   }
 
   /// ``refreshSelectedTaskRecord()`` for a local change to a task, then the

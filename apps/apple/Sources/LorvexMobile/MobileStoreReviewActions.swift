@@ -300,13 +300,16 @@ extension MobileStore {
   /// Someday. The task mutation's review reload then drops it from the
   /// viewed week's pushed list.
   public func parkReviewTaskInSomeday(_ id: LorvexTask.ID) async {
-    let parked = await mutateTaskReturningTask(id: id) {
-      try await core.parkReviewTaskInSomeday(id: id)
+    var changes: [ReviewTaskChange]?
+    _ = await mutateTaskReturningToday(id: id) {
+      let parked = try await core.parkReviewTaskInSomeday(id: id)
+      changes = parked?.planChanges
+      return parked?.snapshot
     }
-    if parked {
-      feedbackProvider.playFeedback(.taskDeferred)
-    } else {
-      await reloadReviewEvidenceAfterTaskMutation()
+    guard let changes else { return }
+    feedbackProvider.playFeedback(.taskDeferred)
+    if !changes.isEmpty {
+      offerPlanUndo(changes, message: MobileReviewCalmCopy.moved(to: .someday, tomorrow: ""))
     }
   }
 

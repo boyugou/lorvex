@@ -736,6 +736,40 @@ final class LifecycleSpawnSuccessorTests: XCTestCase {
     XCTAssertNil(r[2] as String?)
   }
 
+  /// A deferral moves the reminders with the planned day. The next occurrence
+  /// is back on its own day, and so are its reminders: the one still ahead when
+  /// the task was deferred, the one that had already rung, and the one that
+  /// rang on the day a first deferral had moved the task to.
+  func testPostponedOccurrenceDoesNotDelayTheNextReminders() throws {
+    let store = try freshStore()
+    try seedTimezonePreference(store.writer, "UTC")
+    try seedTask(
+      store.writer,
+      SeedTask(
+        id: "late", dueDate: "2026-04-06", plannedDate: "2026-04-08", canonicalOccurrenceDate: "2026-04-06",
+        recurrence: #"{"FREQ":"WEEKLY","INTERVAL":1}"#, recurrenceGroupId: "grp-late"))
+    try store.writer.write { db in
+      try db.execute(
+        sql: "UPDATE tasks SET defer_count = 2, last_deferred_at = '2026-04-07T10:00:00.000Z' WHERE id = 'late'")
+    }
+    for (id, at) in [
+      ("rang-on-its-day", "2026-04-06T07:00:00.000Z"), ("rang-after-one-deferral", "2026-04-07T09:00:00.000Z"),
+      ("still-ahead", "2026-04-08T18:00:00.000Z"), ("day-before", "2026-04-07T20:00:00.000Z"),
+    ] {
+      try seedActiveReminder(store.writer, id: id, taskId: "late", reminderAt: at)
+    }
+    let result = try runCompletion(
+      store, taskId: "late", now: "2026-04-08T12:00:00Z", version: "0000000000000_0000_0000000000000051")
+    let reminders = try store.writer.read { db in
+      try String.fetchAll(
+        db, sql: "SELECT reminder_at FROM task_reminders WHERE task_id = ?1 ORDER BY reminder_at",
+        arguments: [result.spawnedSuccessorId])
+    }
+    XCTAssertEqual(
+      reminders.map { $0.prefix(16) },
+      ["2026-04-12T20:00", "2026-04-13T07:00", "2026-04-13T09:00", "2026-04-13T18:00"])
+  }
+
   func testSpawnWithoutPlannedDateLeavesNull() throws {
     let store = try freshStore()
     try seedTask(

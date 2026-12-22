@@ -23,6 +23,23 @@ extension MobileStore {
     try await core.listTasks(query: .todayAdditions(text: text, offset: offset, limit: limit))
   }
 
+  /// The first candidates, extended to at least `count` when a reload replaces
+  /// that many, so the rows a person has loaded and ticked stay in the picker.
+  func unplannedTodayCandidates(text: String, covering count: Int) async throws -> TaskPageResult {
+    let largestRead = 500
+    var page = try await unplannedTodayCandidates(text: text, limit: min(largestRead, max(40, count)))
+    while page.tasks.count < count, let offset = page.nextOffset {
+      let next = try await unplannedTodayCandidates(
+        text: text, offset: offset, limit: min(largestRead, max(40, count - page.tasks.count)))
+      // Tasks can be planned between two reads.
+      if next.tasks.isEmpty { break }
+      let known = Set(page.tasks.map(\.id))
+      page.tasks += next.tasks.filter { !known.contains($0.id) }
+      page.nextOffset = next.nextOffset
+    }
+    return page
+  }
+
   func addExistingTasksToToday(_ tasks: [LorvexTask], on day: String) async -> Bool {
     guard day == logicalTodayString, !tasks.isEmpty else { return false }
     let ids = stableUniqueTaskIDs(tasks.map(\.id))
@@ -149,6 +166,8 @@ struct MobileTodayTaskPicker: View {
   private var text: String { batch.text }
   private var selected: [LorvexTask] { batch.selected(in: tasks) }
   @State private var tasks: [LorvexTask] = []
+  /// The search `tasks` was read for.
+  @State private var loadedText: String?
   @State private var blocked = Set<LorvexTask.ID>()
   @State private var nextOffset: Int?
   @State private var loading = true
@@ -313,21 +332,31 @@ struct MobileTodayTaskPicker: View {
     let query = text
     let revision = store.taskWorkspaceRevision
     if offset == 0 {
-      tasks = []
-      nextOffset = nil
+      if loadedText != query {
+        tasks = []
+        nextOffset = nil
+      }
     } else if loading || offset != nextOffset {
       return
     }
     loading = true
     do {
-      let page = try await store.unplannedTodayCandidates(text: query, offset: offset)
+      let page =
+        offset == 0
+        ? try await store.unplannedTodayCandidates(text: query, covering: tasks.count)
+        : try await store.unplannedTodayCandidates(text: query, offset: offset)
       guard !Task.isCancelled, query == text, revision == store.taskWorkspaceRevision else { return }
       let blockedIDs = await store.blockedTaskIDs(in: page.tasks)
       guard !Task.isCancelled, query == text, revision == store.taskWorkspaceRevision else { return }
       blocked = offset == 0 ? blockedIDs : blocked.union(blockedIDs)
-      let existing = Set(tasks.map(\.id))
-      tasks.append(contentsOf: page.tasks.filter { !existing.contains($0.id) })
-      if offset == 0 { batch.ids.formIntersection(tasks.map(\.id)) }
+      if offset == 0 {
+        tasks = page.tasks
+        loadedText = query
+        batch.ids.formIntersection(tasks.map(\.id))
+      } else {
+        let existing = Set(tasks.map(\.id))
+        tasks.append(contentsOf: page.tasks.filter { !existing.contains($0.id) })
+      }
       nextOffset = page.nextOffset
       loading = false
       if tasks.isEmpty && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { dismiss() }

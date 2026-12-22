@@ -66,6 +66,47 @@ struct MobileHomeTaskSearchTests {
     #expect(search.request(for: key) == nil)
   }
 
+  @MainActor @Test("A data change reloads every row the search had loaded, which stay on screen meanwhile")
+  func dataChangeKeepsLoadedRows() async throws {
+    let core = try makeInMemoryCore()
+    for index in 0..<100 { _ = try await core.createTask(title: "Row \(index)", notes: "") }
+    let store = MobileStore(core: core)
+    let key = MobileHomeTaskSearch.Key(query: "Row", revision: 0)
+    var search = MobileHomeTaskSearch()
+    func answer(_ request: MobileHomeTaskSearch.Request, for current: MobileHomeTaskSearch.Key) async {
+      let page = await store.homeTaskSearchPage(
+        query: request.key.query, offset: request.offset, covering: request.covering)
+      search.receive(page, for: request, current: current)
+    }
+    await answer(try #require(search.request(for: key)), for: key)
+    search.loadMore()
+    await answer(try #require(search.request(for: key)), for: key)
+    #expect(search.results(for: key)?.tasks.count == 100)
+
+    let changed = MobileHomeTaskSearch.Key(query: "Row", revision: 1)
+    #expect(search.results(for: changed)?.tasks.count == 100)
+    let reload = try #require(search.request(for: changed))
+    search.receive(nil, for: reload, current: changed)
+    #expect(search.failed(for: changed))
+    #expect(search.results(for: changed)?.tasks.count == 100)
+    search.retry()
+    #expect(search.request(for: changed) == reload)
+    await answer(reload, for: changed)
+    #expect(Set(search.results(for: changed)?.tasks.map(\.id) ?? []).count == 100)
+    #expect(search.request(for: changed) == nil)
+  }
+
+  @MainActor @Test("The Plan for Today picker reloads every row it had loaded")
+  func pickerReloadCoversLoadedRows() async throws {
+    let core = try makeInMemoryCore()
+    for index in 0..<60 { _ = try await core.createTask(title: "Row \(index)", notes: "") }
+    let store = MobileStore(core: core)
+    #expect(try await store.unplannedTodayCandidates(text: "", covering: 0).tasks.count == 40)
+    let page = try await store.unplannedTodayCandidates(text: "", covering: 60)
+    #expect(Set(page.tasks.map(\.id)).count == 60)
+    #expect(page.nextOffset == nil)
+  }
+
   @Test("Stale pages never mix, and a retry keeps prior results and blocked marks")
   func responseOrdering() throws {
     let key = MobileHomeTaskSearch.Key(query: "paper", revision: 2)

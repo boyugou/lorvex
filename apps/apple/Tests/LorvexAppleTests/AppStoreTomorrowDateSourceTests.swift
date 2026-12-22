@@ -15,7 +15,9 @@ struct TomorrowDateSourceTests {
     "defer actions land on the product zone's tomorrow",
     arguments: ["Pacific/Pago_Pago", "Pacific/Kiritimati"])
   func deferActionsLandOnTheProductTomorrow(zone: String) async throws {
-    let core = try makeInMemoryCore()
+    // The stores read the system clock, so the core does too:
+    // `makeInMemoryCore` fixes its clock at the device's morning.
+    let core = try SwiftLorvexCoreService.inMemory()
     _ = try await core.setPreference(key: "timezone", value: zone)
     let today = try await core.getSessionContext().date
     let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: today))

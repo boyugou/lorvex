@@ -55,9 +55,13 @@ extension LorvexCoreServicing {
     case .someday: _ = try await markTaskSomeday(id: before.id)
     default: break
     }
+    // One prerequisite that can no longer be waited on, archived or cancelled
+    // since, would refuse the whole set.
     var dependencies = reopened.dependsOn
     for id in before.dependsOn where !dependencies.contains(id) {
-      if (try? await loadTask(id: id)) != nil { dependencies.append(id) }
+      if let task = try? await loadTask(id: id), task.archivedAt == nil, task.status != .cancelled {
+        dependencies.append(id)
+      }
     }
     if dependencies.count != reopened.dependsOn.count {
       _ = try await updateTask(TaskUpdateDraft(id: before.id, dependsOn: dependencies))

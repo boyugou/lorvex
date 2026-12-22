@@ -434,7 +434,7 @@ Floating surfaces (toasts, celebrations, the command palette) use
 |---|---|
 | `Radius.s` | 6 — chips, row selection, small controls |
 | `Radius.m` | 10 — inset panels, editors |
-| `Radius.card` | 12 on macOS; 26 on iOS and iPadOS, the corner of an inset-grouped list section; 16 on watchOS |
+| `Radius.card` | 12 on macOS; the corner of an inset-grouped list section on iOS and iPadOS (26, or 10 before iOS 26); 16 on watchOS |
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |

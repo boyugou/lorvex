@@ -105,9 +105,11 @@ extension AppStore {
       // need that signal, but refreshing the origin again would perform a second
       // sync cycle for the same commit.
       if let origin = notification.object as? AppStore, origin === self { continue }
+      let scope = DatabaseChangeSignal.changedTables(in: notification)
+        .flatMap(LocalChangeScope.init(changedTables:))
       Task { @MainActor [weak self] in
         guard let self, !self.isLocalFactoryResetRunning else { return }
-        await self.refreshLocalSurfaces()
+        await self.refreshAfterDatabaseChange(scope)
         await self.runLocalRetentionMaintenance()
         if self.cloudSyncMode == .live, !self.isDataImportRunning {
           await self.cloudSyncController?.scheduleLocalChanges()
@@ -311,7 +313,7 @@ extension AppStore {
       // some surfaces from the pre-apply state. Reloading next to it could let
       // its older reads land after newer ones, so arm one trailing pass of the
       // same single-flight instead; that pass re-reads every surface.
-      refreshFlight.requestRerun()
+      requestLocalPassRerun(.everything)
     } else if let domains = InboundReloadScope.domains(for: report.inbound.appliedEntityTypes) {
       // A bounded set of domains reloads selectively: a habits-only push
       // re-reads habits, not the task workspace, lists, calendar, or reviews.
@@ -372,11 +374,11 @@ extension AppStore {
   func refresh() async {
     guard !isLocalFactoryResetRunning else { return }
     guard !isRefreshing else {
-      refreshFlight.requestRerun()
+      requestLocalPassRerun(.everything)
       if isCloudSyncCycleRunning { cloudSyncCycleFlight.requestRerun() }
       return
     }
-    await refreshFlight.run(body: { await performLocalRefresh() })
+    await runLocalPass(.everything)
     await runRefreshSyncTail()
   }
 
@@ -386,7 +388,7 @@ extension AppStore {
   /// when coalesced; destructive or multi-record workflows use this variant so
   /// their shared busy fence covers the trailing pass as well.
   func refreshAndWaitForLatest() async {
-    await refreshFlight.run(body: { await performLocalRefresh() })
+    await runLocalPass(.everything)
     await runRefreshSyncTail()
   }
 
@@ -396,7 +398,7 @@ extension AppStore {
   /// ``refresh()`` would end by waiting on it.
   func refreshLocalSurfaces() async {
     guard !isLocalFactoryResetRunning else { return }
-    await refreshFlight.run(body: { await performLocalRefresh() })
+    await runLocalPass(.everything)
   }
 
   /// The network half of a refresh, run after the local pass has released
@@ -413,7 +415,7 @@ extension AppStore {
   /// Reads and publishes every local surface. Performs no network work, so an
   /// offline or slow-network launch shows on-disk data immediately, and it
   /// never waits on the CloudSync operation gate.
-  private func performLocalRefresh() async {
+  func performLocalRefresh() async {
     let signpost = LorvexSignpost.begin(.refreshTotal)
     defer {
       LorvexSignpost.end(signpost)

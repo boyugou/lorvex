@@ -191,6 +191,7 @@ extension AppStore {
   /// automatic CloudKit scheduler after the local transaction commits.
   func republishSurfacesAfterLocalMutation() async {
     taskDataGeneration &+= 1
+    if receivesOwnWrites { return }
     await runLocalRetentionMaintenance()
     async let reminders: Void = rescheduleReminders()
     await publishWidgetSnapshotAndUpdateBadge()

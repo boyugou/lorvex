@@ -248,6 +248,8 @@ final class AppStore {
   /// rather than staying invisible until the next unrelated trigger. Any number
   /// of mid-flight triggers collapse into a single rerun.
   @ObservationIgnored let refreshFlight = RefreshSingleFlight<Void>()
+  /// What the next pass of ``refreshFlight`` reads.
+  @ObservationIgnored var nextLocalPass: LocalRefresh?
 
   /// Serializes reminder reads, notification replacement, and delivery receipts.
   @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()

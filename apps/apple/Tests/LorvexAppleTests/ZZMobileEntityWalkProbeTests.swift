@@ -131,9 +131,11 @@ private final class EntityWalk {
   }
 
   /// With ENTITY_LOOPBACK set, a step that wrote through the store is followed by
-  /// the full refresh the app's own committed-write signal starts about 50 ms
-  /// later, so only gaps that refresh cannot close are reported.
+  /// the pass the app's own committed-write signal starts about 50 ms later,
+  /// over the surfaces the write changed, so only gaps that pass cannot close
+  /// are reported.
   let loopback = ProcessInfo.processInfo.environment["ENTITY_LOOPBACK"] != nil
+  let loopbackIsFull = ProcessInfo.processInfo.environment["ENTITY_LOOPBACK"] == "full"
 
   /// True for a step that commits a change through a store method. Navigation,
   /// typing, peer and assistant steps are excluded: the last two reload by
@@ -995,14 +997,23 @@ private final class EntityWalk {
 
   // MARK: Walk
 
+  /// The pass the change signal starts for the writes since the last one. With
+  /// ENTITY_LOOPBACK=full it reads every surface, to tell a gap in the scoped pass
+  /// from one a full refresh leaves as well.
+  func runSignalledPass() async {
+    let scope = loopbackIsFull ? nil : (try? core.takeChangeScope()) ?? nil
+    _ = await store.refreshAfterDatabaseChange(scope)
+  }
+
   func run(steps count: Int) async {
     for _ in 0..<count {
       guard let step = weightedPick(await buildSteps()) else { return }
       trace.append(step.name)
       coverage["step." + (step.name.split(separator: " ").first.map(String.init) ?? step.name), default: 0] += 1
       store.errorMessage = nil
+      _ = try? core.takeChangeScope()
       await step.run()
-      if loopback, writesThroughStore(step.name) { await store.refresh() }
+      if loopback, writesThroughStore(step.name) { await runSignalledPass() }
       stepFailures = 0
       await settleViews()
       await check()

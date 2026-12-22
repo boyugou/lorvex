@@ -25,9 +25,20 @@ extension MobileStore {
     }
   }
 
-  func refreshAfterDatabaseChange() async -> MobileCloudSyncLifecycleResult {
+  /// Reads again the surfaces that show a committed write, or every surface
+  /// when `scope` is nil, then hands the write to iCloud.
+  func refreshAfterDatabaseChange(
+    _ scope: LocalChangeScope? = nil
+  ) async -> MobileCloudSyncLifecycleResult {
     guard !DatabaseSuspension.isSuspended else { return .noData }
-    guard await readLocalSurfaces(.workspace) else { return .failed }
+    // A failed refresh may have left any surface empty.
+    if let scope, surfacedRefreshFailureMessage == nil {
+      await runLocalRetentionMaintenance()
+      _ = await readLocalSurfaces(.inbound(scope.domains))
+      await refreshSyncStatus()
+    } else {
+      guard await readLocalSurfaces(.workspace) else { return .failed }
+    }
     if !DatabaseSuspension.isSuspended, !isDataImportRunning, cloudSyncMode == .live {
       await cloudSyncController?.scheduleLocalChanges()
     }

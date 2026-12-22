@@ -223,9 +223,6 @@ extension MobileStore {
     await reconcileAfterCommittedMutation(source: "ios.habit.create.reconcile") {
       habits = try await core.loadHabits(date: logicalTodayString)
     }
-    // Republish so the new habit appears in the iOS Habits widget now rather
-    // than when the full refresh that the write's change signal starts reaches
-    // its own publish.
     await publishMobileSyncSurfaces()
     return true
   }

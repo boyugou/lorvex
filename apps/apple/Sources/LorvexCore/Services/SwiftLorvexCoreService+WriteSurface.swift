@@ -188,7 +188,7 @@ extension SwiftLorvexCoreService {
         // Signal whichever peers this process opted into after commit: the MCP
         // host uses Darwin for the running app; the app uses a coalesced local
         // delivery so independent window stores converge.
-        DatabaseChangeSignal.broadcastIfEnabled()
+        DatabaseChangeSignal.broadcastIfEnabled(changedTables: store.changedTables.take())
         return result
       } catch {
         guard let failedFloor = try futureRowVersionForLwwLoss(error) else { throw error }

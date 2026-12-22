@@ -72,12 +72,16 @@ public struct ScheduledHabitReminder: Equatable, Sendable {
   /// occurrence re-plans to the same id (idempotent re-add) while distinct
   /// instants stay distinct.
   static func fireInstantKey(_ date: Date) -> String {
+    fireInstantFormatter.string(from: date)
+  }
+
+  private static let fireInstantFormatter: DateFormatter = {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = TimeZone(identifier: "UTC")
     formatter.dateFormat = "yyyyMMddHHmmss"
-    return formatter.string(from: date)
-  }
+    return formatter
+  }()
 }
 
 /// UNUserNotificationCenter-backed habit reminders: one one-shot calendar-trigger

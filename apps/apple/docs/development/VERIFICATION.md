@@ -113,7 +113,7 @@ throwaway probe `ZZ<Topic>Tests.swift` and delete it afterward; never overwrite
 |---|---|---|
 | `ZZRandomWalkProbeTests` | Mac `AppStore` task actions compared with the core | `WALK_SEED` (required), `WALK_STEPS`, `WALK_TRACE` |
 | `ZZMobileWalkProbeTests` | iOS `MobileStore` task actions | `MOBILE_SEED`, `MOBILE_STEPS`, `MOBILE_TRACE` |
-| `ZZMobileEntityWalkProbeTests` | iOS habits, lists, memory, events, review | `ENTITY_SEED` (required), `ENTITY_STEPS`, `ENTITY_TRACE`, `ENTITY_COVERAGE`, `ENTITY_SABOTAGE=archived\|detail`, `ENTITY_LOOPBACK` |
+| `ZZMobileEntityWalkProbeTests` | iOS habits, lists, memory, events, review | `ENTITY_SEED` (required), `ENTITY_STEPS`, `ENTITY_TRACE`, `ENTITY_COVERAGE`, `ENTITY_SABOTAGE=archived\|detail`, `ENTITY_LOOPBACK` (`full` for a pass over every surface) |
 | `ZZAppEntityWalkProbeTests` | Mac entities, Reviews, calendar, planning | the same with the prefix `AENTITY_` |
 | `ZZCaptureParserFuzzProbeTests` | quick-add parser in every language, from mutated test lines | `FUZZ_RUN=1` (required), `FUZZ_SEED`, `FUZZ_PER_LANG`, `FUZZ_STRICT`, `FUZZ_NFD`, `FUZZ_SHOW` with `FUZZ_INPUT` and `FUZZ_LANG` |
 | `ZZImportMutationFuzzProbeTests` | the backup importer, from the golden v1 fixture with fields deleted, retyped, hostile, or truncated; an import may refuse or restore in part but must not trap or take over 5 s, and nothing it restores may hold text the write boundary would strip | `IMPORTFUZZ_RUN=1` (required), `IMPORTFUZZ_SEED`, `IMPORTFUZZ_ROUNDS` |
@@ -128,9 +128,9 @@ Notes:
 
 - The entity walks mix assistant edits, peer edits (a core edit followed by the
   selective inbound reload), and plain refreshes. Loop-back mode follows each
-  store write with `refresh()`, as the app does; review work needs it. The
-  walks do not model real sheets, tab lifecycle, CloudKit apply, EventKit, or
-  overlapping async work.
+  store write with the pass over what it changed, as the app does; review work
+  needs it. The walks do not model real sheets, tab lifecycle, CloudKit apply,
+  EventKit, or overlapping async work.
 - The MCP fuzz oracles: an error code instead of a throw, no raw internals in
   messages, under 3 s per call, failed calls and reads change nothing, a
   successful write adds one changelog row, a keyed replay is identical, and

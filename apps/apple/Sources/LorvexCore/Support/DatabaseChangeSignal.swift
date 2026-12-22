@@ -2,24 +2,37 @@ import Foundation
 import Synchronization
 
 final class InProcessDatabaseChangeCoalescer: Sendable {
-  private let postPending = Mutex(false)
+  /// A burst waiting for delivery. `tables` is nil once a write in it could not
+  /// name what it changed.
+  private struct Burst {
+    var tables: Set<String>?
+  }
+
+  private let pending = Mutex<Burst?>(nil)
 
   func enqueue(
+    changedTables: Set<String>?,
     schedule: (@escaping @Sendable () -> Void) -> Void,
-    deliver: @escaping @Sendable () -> Void
+    deliver: @escaping @Sendable (Set<String>?) -> Void
   ) {
-    let shouldSchedule = postPending.withLock { pending in
-      guard !pending else { return false }
-      pending = true
-      return true
+    let shouldSchedule = pending.withLock { pending in
+      guard let burst = pending else {
+        pending = Burst(tables: changedTables)
+        return true
+      }
+      pending = Burst(tables: burst.tables.flatMap { tables in changedTables.map(tables.union) })
+      return false
     }
     guard shouldSchedule else { return }
 
     schedule { [self] in
       // Clear before delivery so a write racing the callback schedules a
       // trailing invalidation rather than being hidden by this burst.
-      postPending.withLock { $0 = false }
-      deliver()
+      let burst = pending.withLock { pending in
+        defer { pending = nil }
+        return pending
+      }
+      deliver(burst?.tables)
     }
   }
 }
@@ -83,10 +96,20 @@ public enum DatabaseChangeSignal {
   /// core writer queues race-free.
   private static let inProcessPostCoalescer = InProcessDatabaseChangeCoalescer()
 
-  /// Deliver the configured change signal(s) after a committed write.
-  public static func broadcastIfEnabled() {
+  /// The tables a notification's writes changed, or nil when it does not know:
+  /// another process wrote, or a sync applied records.
+  public static func changedTables(in notification: Notification) -> Set<String>? {
+    notification.userInfo?[changedTablesKey] as? Set<String>
+  }
+
+  static let changedTablesKey = "changedTables"
+
+  /// Deliver the configured change signal(s) after a committed write that
+  /// changed `changedTables`, or anything when that is nil. The tables are read
+  /// only for a signal that carries them, since reading a store's takes them.
+  public static func broadcastIfEnabled(changedTables: @autoclosure () -> Set<String>? = nil) {
     if postsInProcessOnWrite {
-      enqueueInProcessPost()
+      enqueueInProcessPost(changedTables: changedTables())
     }
     if broadcastsOnWrite {
       broadcastCommittedChange()
@@ -113,9 +136,12 @@ public enum DatabaseChangeSignal {
   /// converge, but the originating main store does not start a redundant full
   /// refresh/sync cycle. Ordinary core-write and Darwin-relay notifications have
   /// no origin and therefore invalidate every observing store.
-  public static func broadcastCommittedChangeInProcess(origin: AnyObject? = nil) {
+  public static func broadcastCommittedChangeInProcess(
+    origin: AnyObject? = nil, changedTables: Set<String>? = nil
+  ) {
     NotificationCenter.default.post(
-      name: didChangeNotification, object: origin)
+      name: didChangeNotification, object: origin,
+      userInfo: changedTables.map { [changedTablesKey: $0] })
   }
 
   /// Coalesce a burst of committed writes into one in-process invalidation.
@@ -123,15 +149,14 @@ public enum DatabaseChangeSignal {
   /// single UI action can perform while remaining imperceptible to an open peer
   /// window. A sustained writer is therefore bounded to at most 20 invalidations
   /// per second, and each store's reload single-flight coalesces further.
-  static func enqueueInProcessPost() {
+  static func enqueueInProcessPost(changedTables: Set<String>?) {
     inProcessPostCoalescer.enqueue(
+      changedTables: changedTables,
       schedule: { callback in
         DispatchQueue.main.asyncAfter(
           deadline: .now() + .milliseconds(50), execute: callback)
       },
-      deliver: {
-        broadcastCommittedChangeInProcess()
-      })
+      deliver: { broadcastCommittedChangeInProcess(changedTables: $0) })
   }
 
   /// Relay Darwin change signals to ``didChangeNotification`` on the default

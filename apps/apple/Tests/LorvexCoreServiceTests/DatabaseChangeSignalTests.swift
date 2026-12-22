@@ -47,8 +47,8 @@ struct DatabaseChangeSignalTests {
     // refresh per transaction.
     for _ in 0..<20 {
       coalescer.enqueue(
-        schedule: schedule,
-        deliver: { deliveries.withLock { $0 += 1 } })
+        changedTables: ["tasks"], schedule: schedule,
+        deliver: { _ in deliveries.withLock { $0 += 1 } })
     }
     #expect(scheduled.withLock { $0.count } == 1)
     let first = scheduled.withLock { $0.removeFirst() }
@@ -59,13 +59,35 @@ struct DatabaseChangeSignalTests {
     // trailing invalidation rather than being swallowed by the completed burst.
     for _ in 0..<20 {
       coalescer.enqueue(
-        schedule: schedule,
-        deliver: { deliveries.withLock { $0 += 1 } })
+        changedTables: ["tasks"], schedule: schedule,
+        deliver: { _ in deliveries.withLock { $0 += 1 } })
     }
     #expect(scheduled.withLock { $0.count } == 1)
     let trailing = scheduled.withLock { $0.removeFirst() }
     trailing()
     #expect(deliveries.withLock { $0 } == 2)
+  }
+
+  @Test
+  func aBurstNamesEveryTableItsWritesChanged() {
+    let coalescer = InProcessDatabaseChangeCoalescer()
+    let delivered = Mutex<[Set<String>?]>([])
+    let scheduled = Mutex<[(@Sendable () -> Void)]>([])
+    func deliver(_ writes: [Set<String>?]) {
+      for tables in writes {
+        coalescer.enqueue(
+          changedTables: tables, schedule: { post in scheduled.withLock { $0.append(post) } },
+          deliver: { tables in delivered.withLock { $0.append(tables) } })
+      }
+      scheduled.withLock { $0.removeFirst() }()
+    }
+
+    deliver([["tasks"], ["habits", "tasks"]])
+    // A write that cannot name its tables may have changed anything, whichever
+    // place in the burst it has.
+    deliver([["tasks"], nil, ["habits"]])
+    deliver([["lists"]])
+    #expect(delivered.withLock { $0 } == [["tasks", "habits"], nil, ["lists"]])
   }
 
   @Test

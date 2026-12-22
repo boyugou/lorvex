@@ -63,9 +63,10 @@ public enum InboundReloadScope {
         // task-bearing surface.
         domains.formUnion([.today, .tasks, .lists, .calendar, .reviews])
       case .taskReminder, .taskChecklistItem, .taskTag, .taskDependency, .taskDelegation:
-        // Task-child / task-edge data is rendered by both the task workspace and
-        // the selected-list detail. Reminder rescheduling is folded into `.tasks`.
-        domains.formUnion([.today, .tasks, .lists])
+        // Task-child / task-edge data is rendered by the task workspace and the
+        // selected-list detail, and the calendar holds its tasks whole.
+        // Reminder rescheduling is folded into `.tasks`.
+        domains.formUnion([.today, .tasks, .lists, .calendar])
       case .taskCalendarEventLink:
         domains.formUnion([.today, .tasks, .lists, .calendar])
       case .list:
@@ -75,7 +76,7 @@ public enum InboundReloadScope {
       case .tag:
         // A tag rename/delete re-renders task rows and the tag filters, but review
         // evidence is list/task based and does not render the tag catalog.
-        domains.formUnion([.today, .tasks, .lists])
+        domains.formUnion([.today, .tasks, .lists, .calendar])
       case .calendarEvent:
         // A base delete cascades task-event links, and Today's schedule lays
         // the day's events beside its timed tasks. Reload every surface that

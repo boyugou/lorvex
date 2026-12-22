@@ -100,3 +100,11 @@ func planTask(
   return try await core.updateTask(
     TaskUpdateDraft(id: taskID, plannedDate: .set(day), plannedTime: time.map { .set($0) } ?? .unset))
 }
+
+extension SwiftLorvexCoreService {
+  /// What the change signal after the writes since the last call would name, or
+  /// nil when it would refresh every surface. A test runs with the signal off.
+  func takeChangeScope() throws -> LocalChangeScope? {
+    LocalChangeScope(changedTables: try withStoreCutoverLease { $0.changedTables.take() })
+  }
+}

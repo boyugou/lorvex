@@ -118,9 +118,11 @@ private final class AppEntityWalk {
   var coverage: [String: Int] = [:]
   let sabotage: String
   /// With AENTITY_LOOPBACK set, a step that wrote through the store is followed by
-  /// the full refresh the app's own committed-write signal starts about 50 ms
-  /// later, so only gaps that refresh cannot close are reported.
+  /// the pass the app's own committed-write signal starts about 50 ms later,
+  /// over the surfaces the write changed, so only gaps that pass cannot close
+  /// are reported.
   let loopback = ProcessInfo.processInfo.environment["AENTITY_LOOPBACK"] != nil
+  let loopbackIsFull = ProcessInfo.processInfo.environment["AENTITY_LOOPBACK"] == "full"
 
   /// The workspaces whose `.task` ran, so a transition into a workspace runs its
   /// appear work exactly once.
@@ -196,7 +198,7 @@ private final class AppEntityWalk {
   /// The refresh after a flush that wrote: the store saves a dirty review draft
   /// before it leaves the day or the page, and that commit is a write like any other.
   func loopbackAfterFlush(wasDirty: Bool) async {
-    if loopback, wasDirty { await store.refresh() }
+    if loopback, wasDirty { await runSignalledPass() }
   }
 
   func weightedPick(_ steps: [Step]) -> Step? {
@@ -1310,14 +1312,23 @@ private final class AppEntityWalk {
 
   // MARK: Walk
 
+  /// The pass the change signal starts for the writes since the last one. With
+  /// AENTITY_LOOPBACK=full it reads every surface, to tell a gap in the scoped pass
+  /// from one a full refresh leaves as well.
+  func runSignalledPass() async {
+    let scope = loopbackIsFull ? nil : (try? core.takeChangeScope()) ?? nil
+    await store.refreshAfterDatabaseChange(scope)
+  }
+
   func run(steps count: Int) async {
     for _ in 0..<count {
       guard let step = weightedPick(await buildSteps()) else { return }
       trace.append(step.name)
       coverage["step." + (step.name.split(separator: " ").first.map(String.init) ?? step.name), default: 0] += 1
       store.errorMessage = nil
+      _ = try? core.takeChangeScope()
       await step.run()
-      if loopback, writesThroughStore(step.name) { await store.refresh() }
+      if loopback, writesThroughStore(step.name) { await runSignalledPass() }
       stepFailures = 0
       await settleViews()
       await check()

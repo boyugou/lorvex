@@ -297,6 +297,12 @@ Rules that follow from the table:
   `.secondary`, and so is a control drawn as a glyph alone (an icon button, a
   hollow rating step), including one a hover reveals.
 
+- Words in a status color (a due day, a warning sentence, a chip's label)
+  take `Palette.textTint(_:)` of that color, and the symbol beside them keeps
+  the color itself. The system orange and green measure 2.3:1 and 2.2:1 on
+  white, which is enough for a symbol and too faint to read; the text ink of
+  every status color measures at least 4.5:1 on a white card.
+
 - Placeholder text drawn by hand over an editor (the notes editors') takes
   `Palette.placeholderText`, the platform's own placeholder color, so it
   matches the placeholder of the system field beside it. Under Increase

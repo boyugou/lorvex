@@ -54,7 +54,7 @@ struct QuickAddEditableLine: View {
         } else if word.id != "when" || !reading.canChooseDay {
           Text(verbatim: word.label)
             .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-            .foregroundStyle(word.role == .plan ? Color.secondary : word.tint)
+            .foregroundStyle(word.role == .plan ? Color.secondary : LorvexDesign.Palette.textTint(word.tint))
             .lineLimitUnlessAccessibilitySize(1)
             .frame(minHeight: 24)
         }

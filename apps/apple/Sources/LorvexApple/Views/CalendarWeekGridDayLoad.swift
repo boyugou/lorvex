@@ -155,7 +155,7 @@ struct CalendarWeekDayLoadLine: View {
       Text(caption?.shortText ?? " ")
     }
     .font(LorvexDesign.Typography.tertiaryText)
-    .foregroundStyle(LorvexDesign.Palette.overdue)
+    .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
     .lineLimit(1)
     .overlay {
       if let caption, caption.visibleText == nil {

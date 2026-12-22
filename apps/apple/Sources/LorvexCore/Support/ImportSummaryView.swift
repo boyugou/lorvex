@@ -48,8 +48,8 @@ public struct ImportSummaryView: View {
 
   private static func style(_ tone: ImportSummaryLine.Tone) -> AnyShapeStyle {
     switch tone {
-    case .success: AnyShapeStyle(LorvexDesign.Palette.success)
-    case .warning: AnyShapeStyle(LorvexDesign.Palette.warning)
+    case .success: AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.success))
+    case .warning: AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
     case .primary: AnyShapeStyle(.primary)
     case .secondary: AnyShapeStyle(.secondary)
     }

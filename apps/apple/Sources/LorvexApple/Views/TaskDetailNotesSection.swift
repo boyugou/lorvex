@@ -178,8 +178,8 @@ private struct TaskDetailNotesPanel: View {
             .font(LorvexDesign.Typography.tertiaryText)
             .foregroundStyle(
               characterCount >= ValidationLimits.maxBodyLength
-                ? AnyShapeStyle(LorvexDesign.Palette.error)
-                : AnyShapeStyle(LorvexDesign.Palette.warning)
+                ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
+                : AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
             )
             .monospacedDigit()
             .padding(.horizontal, LorvexDesign.Spacing.s)

@@ -48,7 +48,7 @@ struct MobileTaskMetadataLine: View {
         LorvexFlowLayout(spacing: LorvexDesign.Spacing.s, lineSpacing: LorvexDesign.Spacing.xxs) {
           if let delegation {
             glyphed(LorvexTaskDelegationMarker.systemImage, MobileTaskDisplayText.delegation(delegation))
-              .foregroundStyle(LorvexDesign.Palette.taskMetadataTint(delegation.tint))
+              .foregroundStyle(LorvexDesign.Palette.textTint(delegation.tint))
               .accessibilityIdentifier("mobile.task.row.delegation")
           }
           if let timeLabel { glyphed("clock", timeLabel).foregroundStyle(timeStyle) }
@@ -81,7 +81,7 @@ struct MobileTaskMetadataLine: View {
     if let delegation {
       items.append(
         glyphed(LorvexTaskDelegationMarker.systemImage, MobileTaskDisplayText.delegation(delegation))
-          .foregroundStyle(LorvexDesign.Palette.taskMetadataTint(delegation.tint)))
+          .foregroundStyle(LorvexDesign.Palette.textTint(delegation.tint)))
     }
     if let timeLabel {
       items.append(glyphed("clock", timeLabel).foregroundStyle(timeStyle))
@@ -108,7 +108,7 @@ struct MobileTaskMetadataLine: View {
 
   private var timeStyle: AnyShapeStyle {
     timeIsRunning
-      ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.accent))
+      ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent))
       : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
   }
 
@@ -117,9 +117,9 @@ struct MobileTaskMetadataLine: View {
   }
 
   private var dueStyle: AnyShapeStyle {
-    if isOverdue { return AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue)) }
+    if isOverdue { return AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)) }
     return isDueSoon
-      ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
+      ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon))
       : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
   }
 }

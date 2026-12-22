@@ -134,7 +134,7 @@ private struct PermissionRequestRow: View {
           localized: "setup.permissions.allowed", defaultValue: "Allowed", table: "Localizable",
           bundle: LorvexL10n.bundle), systemImage: "checkmark.circle.fill"
       )
-      .foregroundStyle(LorvexDesign.Palette.success)
+      .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.success))
       .font(LorvexDesign.Typography.tertiaryText)
     case .denied:
       VStack(alignment: .trailing, spacing: LorvexDesign.Spacing.xs) {
@@ -143,7 +143,7 @@ private struct PermissionRequestRow: View {
             localized: "setup.permissions.denied", defaultValue: "Denied", table: "Localizable",
             bundle: LorvexL10n.bundle), systemImage: "xmark.circle.fill"
         )
-        .foregroundStyle(LorvexDesign.Palette.error)
+        .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
         .font(LorvexDesign.Typography.tertiaryText)
         Button(
           String(

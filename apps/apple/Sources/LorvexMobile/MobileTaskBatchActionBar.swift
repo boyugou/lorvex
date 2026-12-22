@@ -115,7 +115,7 @@ struct MobileTaskBatchActionBar: View {
             table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "folder"
       )
-      .foregroundStyle(enabled ? LorvexDesign.Palette.taskMetadataTint(.accentColor) : Color.secondary)
+      .foregroundStyle(enabled ? LorvexDesign.Palette.textTint(.accentColor) : Color.secondary)
     }
     .disabled(!enabled)
     .accessibilityIdentifier("mobileTasks.batch.list")
@@ -133,7 +133,7 @@ struct MobileTaskBatchActionBar: View {
       MobileBatchLabel(label: Text(label), systemImage: systemImage)
     }
     .buttonStyle(.plain)
-    .foregroundStyle(enabled && !isMutating ? LorvexDesign.Palette.taskMetadataTint(tint) : Color.secondary)
+    .foregroundStyle(enabled && !isMutating ? LorvexDesign.Palette.textTint(tint) : Color.secondary)
     .disabled(!enabled || isMutating)
     .accessibilityIdentifier("mobileTasks.batch.\(identifier)")
   }

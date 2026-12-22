@@ -63,7 +63,7 @@ struct MobileCalendarEventTimingRows: View {
         systemImage: "exclamationmark.triangle"
       )
       .font(.footnote)
-      .foregroundStyle(LorvexDesign.Palette.warning)
+      .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
       .accessibilityIdentifier("\(idPrefix).timesInvalid")
     }
     if !timing.allDay {

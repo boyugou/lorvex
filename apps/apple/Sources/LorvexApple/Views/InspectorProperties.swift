@@ -360,7 +360,8 @@ private struct InspectorPropertyRowLabel: View {
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(
           row.isPlaceholder
-            ? AnyShapeStyle(LorvexDesign.Palette.accent) : row.tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary)
+            ? AnyShapeStyle(LorvexDesign.Palette.accent)
+            : row.tint.map { AnyShapeStyle(LorvexDesign.Palette.textTint($0)) } ?? AnyShapeStyle(.primary)
         )
         .lineLimit(row.isUserContent ? 2 : nil)
         .frame(maxWidth: .infinity, alignment: .leading)

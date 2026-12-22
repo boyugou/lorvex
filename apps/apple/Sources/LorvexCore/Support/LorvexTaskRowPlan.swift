@@ -98,9 +98,9 @@ public struct LorvexTaskRowPlanLine: View {
   }
 
   private var deadlineStyle: AnyShapeStyle {
-    if plan.overdue { return AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue)) }
+    if plan.overdue { return AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)) }
     return plan.dueSoon
-      ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
+      ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon))
       : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
   }
 }

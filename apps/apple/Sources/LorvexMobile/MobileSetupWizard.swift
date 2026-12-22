@@ -253,7 +253,7 @@ public struct MobileSetupWizard: View {
         systemImage: "checkmark.circle.fill"
       )
       .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-      .foregroundStyle(LorvexDesign.Palette.success)
+      .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.success))
     case .denied:
       Label(
         String(

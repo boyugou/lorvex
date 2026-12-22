@@ -73,9 +73,11 @@ extension LorvexDesign {
       public static let taskMetadata = Color.secondary
     #endif
 
-    /// Keep the hue of the status icon but draw small text closer to
-    /// the label color, darkening in light mode and lifting it in dark mode.
-    public static func taskMetadataTint(_ tint: Color) -> Color {
+    /// The ink of words drawn in a status hue. The system orange and green
+    /// measure 2.3:1 and 2.2:1 on white, enough for a symbol and too faint to
+    /// read. Mixed toward the label color, every status hue measures at least
+    /// 4.5:1 on a white card and more than its symbol in dark mode.
+    public static func textTint(_ tint: Color) -> Color {
       #if os(iOS)
         tint.mix(with: .primary, by: 0.36)
       #elseif os(macOS)

@@ -218,7 +218,8 @@ struct MobileSuggestionReview: View {
           MobileSuggestionComparison(match: comparison, lists: store.lists?.lists ?? [])
         }
         if let failure {
-          Text(verbatim: failure).foregroundStyle(LorvexDesign.Palette.overdue).id("error")
+          Text(verbatim: failure).foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)).id(
+            "error")
         }
         if editable && !pinActions {
           Section { actions }

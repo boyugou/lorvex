@@ -200,7 +200,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
             localized: "settings.sync.last_error", defaultValue: "Last Error", table: "Localizable",
             bundle: MobileL10n.bundle), value: lastError
         )
-        .foregroundStyle(LorvexDesign.Palette.error)
+        .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
         .accessibilityIdentifier("mobileSettings.syncLastError")
       }
 
@@ -224,7 +224,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
           bundle: MobileL10n.bundle),
         systemImage: "pause.circle.fill"
       )
-      .foregroundStyle(LorvexDesign.Palette.warning)
+      .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
       Text(pausedDetail)
         .font(LorvexDesign.Typography.tertiaryText)
         .foregroundStyle(.secondary)
@@ -366,7 +366,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
       if let deleteCloudErrorMessage {
         Label(deleteCloudErrorMessage, systemImage: "exclamationmark.triangle")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.error)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
           .accessibilityIdentifier("mobileSettings.sync.deleteCloudData.error")
       }
 
@@ -379,7 +379,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
           systemImage: "checkmark.circle"
         )
         .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(LorvexDesign.Palette.success)
+        .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.success))
         .accessibilityIdentifier("mobileSettings.sync.deleteCloudData.success")
       }
     } footer: {

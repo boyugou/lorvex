@@ -133,7 +133,7 @@ struct QuickCaptureCard: View {
   private func failure(_ message: String) -> some View {
     Text(message)
       .font(LorvexDesign.Typography.secondaryText)
-      .foregroundStyle(LorvexDesign.Palette.overdue)
+      .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
       .padding(.leading, QuickCaptureMetrics.detailsLeading)
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityIdentifier("quickCapture.failure")

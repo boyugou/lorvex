@@ -309,7 +309,7 @@ struct MobileCalendarAllDayStrip: View {
         .strikethrough(isDone)
         .foregroundStyle(
           isOverdue && isCompact
-            ? AnyShapeStyle(LorvexDesign.Palette.overdue)
+            ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
             : isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)
         )
         .frame(maxWidth: .infinity, alignment: .leading)

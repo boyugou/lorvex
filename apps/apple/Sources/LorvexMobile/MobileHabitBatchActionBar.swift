@@ -50,7 +50,7 @@ struct MobileHabitBatchActionBar: View {
             "habits.batch.complete", defaultValue: "Complete", table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "checkmark.circle.fill")
     }
-    .foregroundStyle(canComplete ? LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.done) : Color.secondary)
+    .foregroundStyle(canComplete ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.done) : Color.secondary)
     .disabled(!canComplete)
 
     Button(action: reset) {
@@ -60,7 +60,7 @@ struct MobileHabitBatchActionBar: View {
             "habits.batch.reset", defaultValue: "Reset", table: "Localizable", bundle: MobileL10n.bundle)),
         systemImage: "arrow.counterclockwise")
     }
-    .foregroundStyle(canReset ? LorvexDesign.Palette.taskMetadataTint(.accentColor) : Color.secondary)
+    .foregroundStyle(canReset ? LorvexDesign.Palette.textTint(.accentColor) : Color.secondary)
     .disabled(!canReset)
   }
 

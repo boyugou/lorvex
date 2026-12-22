@@ -44,7 +44,7 @@ extension SettingsView {
       if let importErrorMessage {
         Label(importErrorMessage, systemImage: "exclamationmark.triangle")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.warning)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
       }
 
       if let importSummary {
@@ -240,7 +240,7 @@ private struct ImportPreviewSheet: View {
       if let errorMessage {
         Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.warning)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
           .accessibilityIdentifier("dataImport.preview.error")
       }
 

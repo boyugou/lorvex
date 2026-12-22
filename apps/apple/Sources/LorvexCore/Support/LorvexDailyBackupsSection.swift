@@ -107,7 +107,7 @@ public struct LorvexDailyBackupsSection: View {
         if let errorMessage {
           Label(errorMessage, systemImage: "exclamationmark.triangle")
             .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(LorvexDesign.Palette.warning)
+            .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
             .accessibilityIdentifier("\(idPrefix).error")
         }
       } header: {

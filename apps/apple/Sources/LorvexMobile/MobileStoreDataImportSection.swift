@@ -49,7 +49,7 @@ struct MobileStoreDataImportSection: View {
       if let errorMessage {
         Label(errorMessage, systemImage: "exclamationmark.triangle")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.warning)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
       }
 
       if let summary {
@@ -255,7 +255,7 @@ private struct MobileImportPreviewSheet: View {
         if let errorMessage {
           Section {
             Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
-              .foregroundStyle(LorvexDesign.Palette.warning)
+              .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
               .accessibilityIdentifier("mobileDataImport.preview.error")
           }
         }

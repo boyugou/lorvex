@@ -144,7 +144,7 @@ struct CalendarEventFormFields: View {
             systemImage: "exclamationmark.triangle"
           )
           .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(LorvexDesign.Palette.warning)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
           .padding(.horizontal, LorvexDesign.Spacing.s)
           .accessibilityIdentifier("\(idPrefix).timesInvalid")
         }

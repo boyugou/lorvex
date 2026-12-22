@@ -58,7 +58,7 @@ extension SettingsView {
       if let cloudDeleteErrorMessage {
         Label(cloudDeleteErrorMessage, systemImage: "exclamationmark.triangle")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.warning)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
           .accessibilityIdentifier("settings.cloudDelete.error")
       }
 
@@ -72,7 +72,7 @@ extension SettingsView {
           systemImage: "checkmark.circle"
         )
         .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(LorvexDesign.Palette.success)
+        .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.success))
         .accessibilityIdentifier("settings.cloudDelete.success")
       }
     } footer: {
@@ -192,13 +192,13 @@ extension SettingsView {
       if let errorMessage = exportErrorMessage {
         Label(errorMessage, systemImage: "exclamationmark.triangle")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.warning)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
       }
 
       if let exportSuccessMessage {
         Label(exportSuccessMessage, systemImage: "checkmark.circle")
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.success)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.success))
           .accessibilityIdentifier("dataExport.success")
       }
     } header: {

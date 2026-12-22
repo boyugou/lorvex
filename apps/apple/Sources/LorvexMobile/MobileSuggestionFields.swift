@@ -317,7 +317,8 @@ struct MobileSuggestionDeadline: View {
       }
       if let day = change.available { LabeledContent(Property.label(.hideUntil), value: dateLabel(day.asString)) }
       if let due = change.after, [change.planned, change.available].compactMap({ $0 }).contains(where: { $0 > due }) {
-        Label(Copy.conflict, systemImage: "exclamationmark.triangle").foregroundStyle(LorvexDesign.Palette.overdue)
+        Label(Copy.conflict, systemImage: "exclamationmark.triangle").foregroundStyle(
+          LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
       }
     }
   }

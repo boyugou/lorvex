@@ -1,0 +1,95 @@
+name: iPhone app on iOS 18
+
+# The app supports iOS 18, and Xcode 27 on a developer's Mac installs no
+# iOS 18 runtime. This builds with the release toolchain, then opens the main
+# screens on the oldest iOS 18 simulator a macOS 15 runner has.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the simulator app
+        working-directory: apps/apple
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          LORVEX_SIM_GENERIC: "1"
+        run: |
+          set -euo pipefail
+          xcode=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          export DEVELOPER_DIR="$xcode/Contents/Developer"
+          xcodebuild -version
+          command -v xcodegen >/dev/null || brew install xcodegen
+          ./script/ios_sim_build.sh
+          ditto -c -k --keepParent \
+            dist/DerivedData-LorvexMobileApp/Build/Products/Debug-iphonesimulator/LorvexMobileApp.app \
+            "$RUNNER_TEMP/LorvexMobileApp.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-app
+          path: ${{ runner.temp }}/LorvexMobileApp.zip
+          retention-days: 2
+          compression-level: 0
+
+  screens:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-simulator-app
+          path: ${{ runner.temp }}
+      - name: Open the main screens
+        working-directory: apps/apple
+        env:
+          LORVEX_SIM_SETTLE: "10"
+        run: |
+          set -euo pipefail
+          products=dist/DerivedData-LorvexMobileApp/Build/Products/Debug-iphonesimulator
+          mkdir -p "$products"
+          ditto -x -k "$RUNNER_TEMP/LorvexMobileApp.zip" "$products"
+          runtime=$(xcrun simctl list runtimes -j | python3 -c '
+          import json, sys
+          found = [r for r in json.load(sys.stdin)["runtimes"]
+                   if r["isAvailable"] and ".iOS-18-" in r["identifier"]]
+          if not found:
+              sys.exit("this runner has no iOS 18 runtime")
+          oldest = min(found, key=lambda r: tuple(map(int, r["version"].split("."))))
+          print(oldest["identifier"])')
+          echo "Runtime $runtime"
+          LORVEX_SIM_UDID=$(xcrun simctl create "Lorvex iOS 18" \
+            com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$runtime")
+          export LORVEX_SIM_UDID
+          status=0
+          ./script/ios_sim_screenshots.sh "$RUNNER_TEMP/screens" light \
+            setup-welcome today tasks calendar calendar-week calendar-month habits review \
+            review-week task-detail tasks+task-detail task-edit habit-detail habit-editor \
+            capture-filled sheet-newlist event-detail settings memory widgets || status=$?
+          ./script/ios_sim_screenshots.sh "$RUNNER_TEMP/screens" dark \
+            today calendar task-detail settings || status=$?
+          exit "$status"
+      - name: Collect crash reports
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens/crashes"
+          find ~/Library/Logs/DiagnosticReports -name 'LorvexMobileApp*' \
+            -exec cp {} "$RUNNER_TEMP/screens/crashes/" \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-18-screens
+          path: ${{ runner.temp }}/screens/
+          if-no-files-found: ignore
+          retention-days: 7

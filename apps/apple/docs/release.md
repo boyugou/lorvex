@@ -590,3 +590,7 @@ Check these at the start of a maintenance session. Dates are absolute.
   published tag. A fresh Apple silicon runner on macOS 15 verifies the
   download, checks Gatekeeper, launches the installed app and verifies its
   widget extension registration.
+- On the commit a mobile release is cut from, run
+  `gh workflow run ios-minimum-runtime.yml --ref <branch>` and look at the
+  screenshots it keeps. It opens the main screens on iOS 18, the oldest
+  system the app supports (`docs/execution/CI_RELEASE_TRIGGER_POLICY.md`).

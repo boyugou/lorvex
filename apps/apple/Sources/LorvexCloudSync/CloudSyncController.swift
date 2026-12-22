@@ -163,6 +163,8 @@ public actor CloudSyncController: CKSyncEngineDelegate {
   var needsEngineRebuild = false
   /// Consecutive rebuilds after failed applies, for the retry backoff.
   var engineRebuildAttempts = 0
+  /// The pass that fetches the whole zone after a fetch the engine started asked for it.
+  var refetch: Task<Void, Never>?
   /// Sends wait until this moment after CloudKit refused a save because the
   /// account's iCloud storage is full (``holdSendsForFullStorage()``).
   var storageFullHoldEnd: Date?
@@ -643,15 +645,18 @@ public actor CloudSyncController: CKSyncEngineDelegate {
   public func syncNow() async throws -> CloudSyncCycleReport? {
     guard state == .running else { return nil }
     await preparePendingChanges()
-    guard state == .running, let engine else { return nil }
+    guard state == .running, var engine else { return nil }
     explicitSyncs += 1
     defer { explicitSyncs -= 1 }
     do {
-      var fetchError: (any Error)?
-      do {
-        try await engine.fetchChanges(.init(scope: .zoneIDs([zoneID])))
-      } catch {
-        fetchError = error
+      var fetchError = await fetchLorvexZone(with: engine)
+      if fetchError == nil, !inboundApplyFailed, (try? isRefetchRequired()) == true {
+        // What this fetch applied needs records the zone will not deliver
+        // again. The request is one-shot, so this fetches at most once more.
+        await preparePendingChanges()
+        guard state == .running, let replacement = self.engine else { return nil }
+        engine = replacement
+        fetchError = await fetchLorvexZone(with: engine)
       }
       if inboundApplyFailed {
         await setEngineAsideAfterInboundFailure()
@@ -668,6 +673,24 @@ public actor CloudSyncController: CKSyncEngineDelegate {
       throw error
     }
     return takePendingReport()
+  }
+
+  private func fetchLorvexZone(with engine: any CloudSyncEngineDriving) async -> (any Error)? {
+    do {
+      try await engine.fetchChanges(.init(scope: .zoneIDs([zoneID])))
+      return nil
+    } catch {
+      return error
+    }
+  }
+
+  /// Runs a sync pass for a refetch that a fetch the engine started on its own
+  /// asked for, outside that engine's callback.
+  func refetchWholeZone() async {
+    let access = DatabaseSuspension.backgroundAccess
+    await access?.begin()
+    if (try? isRefetchRequired()) == true, let report = try? await syncNow() { publish(report) }
+    await access?.end()
   }
 
   // MARK: - Deleting iCloud data

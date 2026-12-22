@@ -263,18 +263,6 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
     return upserts + deletes + redirects + aliasSourceDeletes
   }
 
-  /// Whether a habit or task row with this id exists on this device.
-  private static func parentIsLive(_ db: Database, kind: EntityKind, id: String) throws -> Bool {
-    let table: String
-    switch kind {
-    case .habit: table = "habits"
-    case .task: table = "tasks"
-    default: return false
-    }
-    return try Bool.fetchOne(
-      db, sql: "SELECT EXISTS (SELECT 1 FROM \(table) WHERE id = ?)", arguments: [id]) ?? false
-  }
-
   /// `"<type>|<id>"` of the entity an `entity_redirect` envelope folds away, read
   /// from its payload; nil when the payload does not name one.
   private static func redirectSourceKey(_ envelope: SyncEnvelope) -> String? {
@@ -337,6 +325,8 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
         // Drives the report's `appliedEntityTypes` so a store reloads only the
         // affected surfaces.
         var changedKinds: Set<EntityKind> = []
+        var revivals: [OutlivedDelete.Revival] = []
+        let parentDeletes = OutlivedDelete.parentDeletes(in: envelopes)
         // Apply upserts before deletes (stable partition) so a within-batch
         // `upsert winner` + `delete loser` pair re-derives its redirect — see
         // ``orderedForApply(_:)``.
@@ -370,13 +360,23 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
           // Capture list-delete rehome candidates before the trigger overwrites
           // `list_id`; if the delete lands, re-propagate those moves below.
           let rehomeCandidates: [String]
+          let heldDelete: Tombstone.Record?
           let outcome: ApplyResult
           do {
             rehomeCandidates = try ListDeleteRehome.captureRehomeCandidates(
               db, envelope: envelope)
+            heldDelete = try OutlivedDelete.heldDelete(db, for: envelope)
             outcome = try StoreTransactions.withSavepoint(db, "sync_apply_inbound_envelope") {
               db in
-              try Apply.applyEnvelope(db, registry: Self.inboundRegistry, envelope: envelope)
+              if try OutlivedDelete.belongsToLosingParentDelete(
+                db, envelope: envelope, parentDeletes: parentDeletes)
+              {
+                return .skipped(
+                  reason: "the parent this delete belongs to outlived its own delete",
+                  winnerVersion: nil)
+              }
+              return try Apply.applyEnvelope(
+                db, registry: Self.inboundRegistry, envelope: envelope)
             }
           } catch let applyError as ApplyError {
             if Self.shouldAbortInboundBatch(for: applyError) {
@@ -396,6 +396,9 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
             Self.logDependencyCycleRejectionIfNeeded(
               db, envelope: envelope, error: applyError, syncedAt: syncedAt)
             continue
+          }
+          if let revival = try OutlivedDelete.reopen(db, parent: envelope, over: heldDelete) {
+            revivals.append(revival)
           }
           switch outcome {
           case .applied:
@@ -450,11 +453,9 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
             // live here with its children, while peers that applied the delete
             // dropped them: re-assert them so the parent upsert that outlives the
             // delete reaches those peers with its children.
-            if envelope.operation == .delete,
-              try Self.parentIsLive(db, kind: envelope.entityType, id: envelope.entityId)
-            {
-              try Outbox.reassertChildrenAfterLostDelete(
-                db, parentKind: envelope.entityType, parentId: envelope.entityId,
+            if envelope.operation == .delete {
+              try OutlivedDelete.reassertChildren(
+                db, of: envelope,
                 mintVersion: { floor in hlc.nextVersionString(dominating: floor) })
             }
           case .deferred(let reason):
@@ -511,6 +512,16 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
         for target in summary.absenceReemitTargets {
           try Self.propagateAbsencePreserveReemit(
             db, target: target, hlc: hlc, deviceId: deviceId)
+        }
+        // After the page and the drain, so a child another device already sent
+        // again is not restored from this device's older copy.
+        for revival in revivals + summary.revivals {
+          let restoration = try OutlivedDelete.restoreChildren(db, of: revival)
+          changedKinds.formUnion(restoration.kinds)
+          for repair in restoration.repairs {
+            try Self.coalesceApplyRepair(
+              repair, kind: revival.parent.kind, into: &pendingRepairObligations)
+          }
         }
         for obligation in summary.repairObligations {
           let kind: EntityKind

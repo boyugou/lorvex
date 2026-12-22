@@ -136,8 +136,19 @@ final class ApplyEdgeAliasConvergenceTests: XCTestCase {
     }
   }
 
+  private func deliver(_ envelopes: [SyncEnvelope], to db: Database) throws {
+    for envelope in envelopes {
+      let applied = try Apply.applyEnvelope(db, registry: registry, envelope: envelope)
+      if case let .deferred(reason) = applied {
+        try PendingInboxDrain.enqueueDeferred(db, envelope: envelope, reason: reason)
+      }
+      _ = try PendingInboxDrain.drainPendingInbox(db, registry: registry)
+    }
+  }
+
   /// Delivers the envelopes, in order, to a replica that holds only the task, and
-  /// reads the resulting state. The replica's transaction is rolled back so one
+  /// reads the resulting state. A replica that asks for the whole zone gets every
+  /// envelope once more, as from CloudKit. The replica's transaction is rolled back so one
   /// store serves every ordering.
   private func play(_ envelopes: [SyncEnvelope], on store: LorvexStore) throws -> Outcome {
     try store.writer.writeWithoutTransaction { db in
@@ -147,12 +158,9 @@ final class ApplyEdgeAliasConvergenceTests: XCTestCase {
           sql:
             "INSERT INTO tasks (id, title, status, version, created_at, updated_at) VALUES (?, 'T', 'open', '0000000000000_0000_0000000000000000', '', '')",
           arguments: [self.task])
-        for envelope in envelopes {
-          let applied = try Apply.applyEnvelope(db, registry: self.registry, envelope: envelope)
-          if case let .deferred(reason) = applied {
-            try PendingInboxDrain.enqueueDeferred(db, envelope: envelope, reason: reason)
-          }
-          _ = try PendingInboxDrain.drainPendingInbox(db, registry: self.registry)
+        try self.deliver(envelopes, to: db)
+        if try SyncCheckpoints.get(db, key: SyncNaming.refetchRequiredCheckpointKey) != nil {
+          try self.deliver(envelopes, to: db)
         }
         result = try self.outcome(db)
         return .rollback

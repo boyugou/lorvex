@@ -124,7 +124,9 @@ reusing one HLC produce the deterministic byte-max join of the local and
 remote mutations as a contender and return the `resolveEqualVersionCollision`
 repair obligation: the consuming transaction mints a strict-successor HLC,
 applies the contender (which may carry the remote content), and re-emits the
-canonical result. Promotion paths may explicitly accept equal versions where
+canonical result. A child whose parent is deleted here is the exception: the
+parent's delete marked it deleted at the child's own version, so seeing the
+child's write again is not a second mutation and stays dropped. Promotion paths may explicitly accept equal versions where
 needed to replay a retained forward-compatible payload.
 
 Whenever local state wins a meaningful contest, `sync_conflict_log` records the
@@ -175,6 +177,37 @@ mitigation.
 A re-emit skips a row that holds a future-authored record: the held record
 decides that row after the upgrade. Repairs of task lineage and calendar cleanup
 skip it too, so one held row cannot roll back the page that touched it.
+
+## A delete that loses to a later edit
+
+Deleting a task, tag, habit or calendar event also deletes what is attached to
+it: the deleting device sends a delete for each child it knows and then the
+parent's, and a device that applies the parent's delete drops the children it
+has. When another device edited the parent later, the edit wins, but its upsert
+carries only the parent. `OutlivedDelete` puts the children back, and each
+device does the part it can:
+
+- **The device whose newer parent wins** skips the child deletes that belong to
+  the losing one (same author, stamped at most five seconds before it, in the
+  same page) and sends its children again at a new version. This also runs when
+  a save meets the older delete on the server (`.resave`).
+- **The device that deleted the parent** rebuilds the children it deleted with
+  it from the delete records its outbox still holds, at the first version above
+  the parent's delete. That beats every trace of the delete and loses to
+  anything another device wrote to the child since.
+- **A device that only applied the delete** removes the tombstones it derived
+  from it. It cannot rebuild what it dropped or discarded, and CloudKit does
+  not deliver those records a second time, so it sets the `refetchRequired`
+  checkpoint and the transport fetches the whole zone again. A tag's delete
+  removes its task links without a trace, so for a tag it always asks.
+
+The children are restored after the whole page and the pending inbox have
+applied, so a newer copy that arrived with the parent is not replaced.
+
+Limits: the deleting device can rebuild children only while its outbox keeps
+the deletes (seven days); a child the user deleted within five seconds before
+deleting its parent comes back with the parent; and a child that is sent again
+can replace an edit of the same child that a third device has not sent yet.
 
 ## Next occurrence of a repeating task
 
@@ -292,6 +325,12 @@ When an ordinary envelope addresses an alias source:
   fields, and then runs target tombstone, LWW, and FK gates;
 - a delete is dropped. A delete authored against a stale loser identity must
   never be translated into deletion of the winner.
+
+The delete of a merged record can also arrive in an earlier page than its alias.
+Its children were dropped by then, although they belong to the winner. When the
+alias lands and the winner is live, `OutlivedDelete.recoverChildren` removes the
+derived tombstones and asks for the whole zone again; the alias then maps the
+children to the winner.
 
 Forward-compatible payload shadows follow the same alias path. The shadow that
 belongs to the selected content participant moves to the winner as one complete

@@ -953,9 +953,7 @@ Each is traced to the code; none is reproduced on devices.
   have separate process lifecycles. No test covers the scene-phase resume
   or the app-delegate suspend at launch.
 - CloudKit traffic and scale (reviewed against Apple's CKSyncEngine guidance;
-  none loses data): every local write and every push runs a full
-  fetch-then-send pass (`runCloudSyncCycle`), where Apple's pattern is to
-  register the change and let the engine send; the system-fields cache
+  none loses data): the system-fields cache
   (`FileCloudSyncRecordSystemFieldsStore`) is one JSON file rewritten whole,
   at most once per two seconds of changes and at the end of each explicit
   pass (a separate SQLite file in the cache directory would write only what
@@ -1009,44 +1007,20 @@ Each is traced to the code; none is reproduced on devices.
   (`DatabaseQueue`), so the refresh's parallel reads run one at a time and
   wait behind an inbound apply; `DatabasePool` would let them run beside it.
   `PRAGMA quick_check` runs on every open.
-- Sync convergence limits found by `SyncConvergenceSimulationTests`: a task
-  hard-delete racing a concurrent edit when child edges arrive first; a tag
-  delete cascading a newer live edge before a resurrecting upsert; alias
-  deletes reordered before their redirects; no `habit_completion` fold. A
-  soak (`LORVEX_SYNC_SIM_SEEDS=300 LORVEX_SYNC_SIM_FIRST_SEED=2000`, 120
-  steps, the log transport) still diverges on about 7 seeds in 300, after a
-  tag's delete stopped cascading its edges away before its redirect's fold,
-  in the same batch (`orderedForApply`) and while the redirect waits for its
-  winner (`gateLwwAndFk`). The rest are other classes: a `task_tag` edge
-  held by one replica only where one replica authored the alias and the edge
-  under the same clock value (seed 2000), a lost `task_checklist_item` (seed
-  1037: a child authored after its task's hard delete is discarded as
-  `fk_unresolved` before the task upsert that resurrects the task arrives;
-  keeping such children parked leaves entries that never resolve when the
-  task stays deleted, so 104 of 300 seeds then end with pending entries, and
-  the change was backed out), and a `habit_completion` tombstone with a
-  different death version (a note, not a divergence). A parent's hard delete
-  cascades its children on the replicas that apply it, while a replica whose
-  own newer upsert wins keeps them, and the resurrecting upsert then reaches
-  the others without them. A delete that loses to a newer local habit or
-  task re-emits that parent's surviving children at fresh versions
-  (`reassertChildrenAfterLostDelete`): checklist items no longer diverge in
-  the soak, and 150 seeds from 1000 fell from 10 to 3. A habit completion
-  still diverges in seed 1030's shape: with record-slot coalescing the
-  parent's newer upsert replaces the delete in the log, so the replica that
-  authored the upsert never sees the delete to lose to it and re-emits
-  nothing, while the others cascaded the child and then apply the
-  resurrecting upsert (fixing it needs the upsert to carry or request its
-  children). A child that reaches a replica before the upsert that
-  resurrects its parent is still discarded (keeping it parked leaves entries
-  that never resolve when the parent stays deleted). The `chaos` transport,
-  which reorders even one device's own emissions and so is harsher than
-  CloudKit, diverges on 37 of 200 seeds from 3000, 31 of them on `task_tag`
-  edges (a deleted alias source's edges cascading before its redirect
-  arrives), and leaves no pending entries. A soak of 100 seeds from 5000 on
-  the log transport (2026-10-13) diverged on 4, all in the child-edge
-  classes above. The runs are not bit-for-bit repeatable (ids and clocks
-  come from the wall clock), so a seed names a shape, not an exact run.
+- Sync convergence. Two simulations run random edits on two or three devices
+  and compare every row afterwards: `CloudKitZoneSimulationTests` (the real
+  transport against an in-memory zone) and `SyncConvergenceSimulationTests`
+  (the apply layer alone). What is still open:
+  - Hidden fields can differ after a tag merge: the `created_at` of the
+    surviving tag, or the version of a tag link that both devices hold. Seen
+    in 1 of 230 seeds on the `log` transport and 2 of 200 on `chaos`, which
+    reorders even one device's own records and is harsher than CloudKit
+    (2026-12-21). What people see was the same on every device.
+  - The limits of restoring what a losing delete took along are listed in
+    [a delete that loses to a later edit](docs/design/SYNC_APPLY_SEMANTICS.md#a-delete-that-loses-to-a-later-edit).
+  - None of it has run on two physical devices.
+  The runs are not repeatable bit for bit (ids and clocks come from the wall
+  clock), so a seed names a shape and not an exact run.
 
 ## Notifications, calendar mirroring, widgets, and the Watch link
 

@@ -9,7 +9,7 @@ extension CloudSyncController {
     registerReadyOutbox(on: engine)
   }
 
-  private func registerReadyOutbox(on source: any CloudSyncEngineDriving) {
+  func registerReadyOutbox(on source: any CloudSyncEngineDriving) {
     do {
       var next = try store.earliestOutboundRetry()
       let instant = now()

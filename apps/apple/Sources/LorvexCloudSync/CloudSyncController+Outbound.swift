@@ -224,6 +224,13 @@ extension CloudSyncController {
         case .resave:
           cacheNow.append(server)
           requeue.insert(name)
+          // Core skips the older delete and sends what is attached to the
+          // record again, since the deleting device deleted that too.
+          if case .decoded(let envelope) = CloudSyncEnvelopeRecord.decode(server),
+            envelope.operation == .delete
+          {
+            request.serverWinnerEnvelopes.append(envelope)
+          }
         case .collision(let kind):
           request.collisions.append(OutboundCollisionRecord(outboxId: group.sentOutboxId, kind: kind))
           request.confirmedOutboxIds += group.supersededOutboxIds
@@ -294,6 +301,10 @@ extension CloudSyncController {
     }
 
     if request != OutboundReconciliationRequest() {
+      let appliesServerRecords =
+        !request.serverWinnerEnvelopes.isEmpty || !request.collisions.isEmpty
+      let queuedBefore =
+        appliesServerRecords ? try? store.unsyncedOutboundRecordNames(.active) : nil
       do {
         let report = try store.reconcileOutbound(request)
         pendingReport.inbound.accumulate(report.inbound)
@@ -313,6 +324,12 @@ extension CloudSyncController {
         let settledNames = Set(saved.map(\.recordID.recordName)).union(resolvedFailureNames)
         if let unsynced = try? store.unsyncedOutboundRecordNames() {
           requeue.formUnion(settledNames.intersection(unsynced))
+        }
+        // Applying a server record can write records of its own (children sent
+        // again, a merge settled for every device). Only those are added: a
+        // record that was already queued keeps to the retry policy.
+        if let queuedBefore, let queued = try? store.unsyncedOutboundRecordNames(.active) {
+          requeue.formUnion(queued.subtracting(queuedBefore))
         }
       } catch {
         // Nothing committed: every row is still unsynced. Send them again.

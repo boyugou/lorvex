@@ -283,6 +283,7 @@
         "tab_app": "App",
         "tab_site": "Website",
         "jump": "Springen",
+        "v1_0_8_summary": "Wenn du das Verschieben einer Aufgabe rückgängig machst, werden Uhrzeit und Erinnerungen wiederhergestellt. Auf dem Mac bleibt der Kalender beim Öffnen der Termindetails an seinem Platz.",
         "v1_0_7_summary": "Richte auf dem Mac den Fernzugriff für deinen Assistenten über OpenAI Tunnel oder SSH ein. Du kannst ihn fragen, ob noch Änderungen auf die Synchronisierung mit iCloud warten.",
         "v1_0_6_summary": "Öffne eine Webadresse aus den Notizen einer Aufgabe, sieh in jeder Liste zuerst die geplanten Aufgaben, und auf dem Mac bleiben erledigte Aufgaben in „Heute“ noch einen Moment an ihrem Platz.",
         "v1_0_5_summary": "Auf dem Mac kannst du Aufgabenvorschläge deines Assistenten vor dem Hinzufügen prüfen und bearbeiten, auch bei wöchentlichen Aufgaben.",

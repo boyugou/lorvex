@@ -283,6 +283,7 @@
         "tab_app": "App",
         "tab_site": "Sito",
         "jump": "Vai a",
+        "v1_0_8_summary": "Annulla il rinvio di un’attività per ripristinare l’orario e i promemoria originali. Sul Mac, il calendario resta fermo quando apri i dettagli di un evento.",
         "v1_0_7_summary": "Sul Mac, configura l’accesso remoto per il tuo assistente con OpenAI Tunnel o SSH. Chiedigli se ci sono modifiche in attesa di sincronizzazione con iCloud.",
         "v1_0_6_summary": "Apri un indirizzo web dalle note di un’attività, vedi per prime le attività pianificate in ogni lista e, sul Mac, le attività completate restano un istante al loro posto in Oggi.",
         "v1_0_5_summary": "Sul Mac puoi controllare e modificare le attività suggerite dal tuo assistente prima di aggiungerle, anche se si ripetono ogni settimana.",

@@ -283,6 +283,7 @@
         "tab_app": "Aplikasi",
         "tab_site": "Situs",
         "jump": "Loncat ke",
+        "v1_0_8_summary": "Urungkan penundaan tugas untuk mengembalikan waktu dan pengingat semula. Di Mac, kalender tetap di tempatnya saat Anda membuka detail acara.",
         "v1_0_7_summary": "Di Mac, atur akses jarak jauh untuk asisten Anda melalui OpenAI Tunnel atau SSH. Tanyakan apakah masih ada perubahan yang menunggu sinkronisasi dengan iCloud.",
         "v1_0_6_summary": "Buka alamat web dari catatan tugas, lihat tugas terjadwal lebih dulu di setiap daftar, dan di Mac, tugas yang selesai tetap di tempatnya sebentar di Hari Ini.",
         "v1_0_5_summary": "Di Mac, tinjau dan edit tugas yang disarankan asisten sebelum menambahkannya, termasuk tugas yang berulang setiap minggu.",

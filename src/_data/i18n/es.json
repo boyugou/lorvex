@@ -283,6 +283,7 @@
         "tab_app": "App",
         "tab_site": "Sitio",
         "jump": "Ir a",
+        "v1_0_8_summary": "Al deshacer el aplazamiento de una tarea, se recuperan la hora y los recordatorios originales. En el Mac, el calendario ya no se desplaza al abrir los detalles de un evento.",
         "v1_0_7_summary": "En el Mac, configura el acceso remoto de tu asistente con OpenAI Tunnel o SSH. Pregúntale si quedan cambios por sincronizar con iCloud.",
         "v1_0_6_summary": "Abre una dirección web desde las notas de una tarea, mira primero las tareas programadas en cada lista y, en el Mac, las tareas completadas se quedan un momento en su sitio en Hoy.",
         "v1_0_5_summary": "En el Mac puedes revisar y editar las tareas que te propone tu asistente antes de añadirlas, incluso si se repiten cada semana.",

@@ -283,6 +283,7 @@
         "tab_app": "App",
         "tab_site": "Site",
         "jump": "Ir para",
+        "v1_0_8_summary": "Ao desfazer o adiamento de uma tarefa, você recupera o horário e os lembretes originais. No Mac, o calendário fica no lugar quando você abre os detalhes de um evento.",
         "v1_0_7_summary": "No Mac, configure o acesso remoto do assistente com o OpenAI Tunnel ou SSH. Pergunte se ainda há alterações aguardando a sincronização com o iCloud.",
         "v1_0_6_summary": "Abra um endereço da web a partir das notas de uma tarefa, veja primeiro as tarefas agendadas em cada lista e, no Mac, as tarefas concluídas ficam um instante no mesmo lugar em Hoje.",
         "v1_0_5_summary": "No Mac, revise e edite as tarefas sugeridas pelo seu assistente antes de adicioná-las, inclusive as que se repetem toda semana.",

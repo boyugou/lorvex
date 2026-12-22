@@ -283,6 +283,7 @@
         "tab_app": "Aplicație",
         "tab_site": "Site",
         "jump": "Salt",
+        "v1_0_8_summary": "Dacă anulezi amânarea unei sarcini, se restabilesc ora și mementourile inițiale. Pe Mac, calendarul rămâne pe loc când deschizi detaliile unui eveniment.",
         "v1_0_7_summary": "Pe Mac, configurează accesul de la distanță pentru asistent prin OpenAI Tunnel sau SSH. Întreabă-l dacă mai sunt modificări care așteaptă sincronizarea cu iCloud.",
         "v1_0_6_summary": "Deschide o adresă web din notițele unei sarcini, vezi mai întâi sarcinile programate în fiecare listă, iar pe Mac sarcinile finalizate rămân o clipă la locul lor în Astăzi.",
         "v1_0_5_summary": "Pe Mac, poți verifica și modifica sarcinile sugerate de asistent înainte de a le adăuga, chiar dacă se repetă săptămânal.",

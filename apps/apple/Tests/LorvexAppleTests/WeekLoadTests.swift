@@ -47,6 +47,16 @@ func weekLoadPacksTasksAroundMeetings() {
   #expect(load.headline == .fullest(key: "2026-09-21", freeMinutes: 240))
 }
 
+@Test("An event that leaves its time free adds no meeting time, unless a combined copy of it does")
+func weekLoadSkipsEventsThatLeaveTimeFree() {
+  let day = "2026-09-21"
+  var declined = meeting(day, "10:00", "12:00")
+  declined.leavesTimeFree = true
+  #expect(build([.init(key: day, events: [declined], tasks: [])]).days[0].meetingMinutes == 0)
+  declined.combinedEventCopies = [meeting(day, "10:00", "12:00")]
+  #expect(build([.init(key: day, events: [declined], tasks: [])]).days[0].meetingMinutes == 120)
+}
+
 @Test("An event without an end time takes the grid's hour; a zero-length one takes no time; a filled day is busy")
 func weekLoadMeasuresEventsByTheirTimeOnTheDay() {
   let open = CalendarTimelineEvent(

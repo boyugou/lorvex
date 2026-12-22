@@ -41,6 +41,16 @@ private func glance(_ events: [CalendarTimelineEvent], at minute: Int, instant: 
   #expect(glance([doors, exhibition, dropped], at: 601) == .init(event: exhibition, phase: .allDay))
 }
 
+@Test func todayAppointmentSkipsATimedEventThatLeavesItsTimeFree() {
+  var declined = event("Declined review", "09:00", "10:00")
+  declined.leavesTimeFree = true
+  var holiday = event("Public holiday", nil, nil, allDay: true)
+  holiday.leavesTimeFree = true
+  let doors = event("Doors open", "11:00", "12:00")
+  #expect(glance([declined, doors], at: 570) == .init(event: doors, phase: .next))
+  #expect(glance([declined, holiday], at: 570) == .init(event: holiday, phase: .allDay))
+}
+
 @Test func todayAppointmentHandlesOvernightAndOverlappingEvents() {
   var overnight = event("Overnight session", "23:00", "02:00")
   overnight.startDate = "2026-10-31"

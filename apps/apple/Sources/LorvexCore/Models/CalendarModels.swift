@@ -185,6 +185,9 @@ public struct CalendarTimelineEvent: Identifiable, Equatable, Sendable {
   /// cannot be summarized.
   public var recurrenceSummary: String?
   public var origin: CalendarEventOrigin?
+  /// Whether an event of the system calendar leaves its time open: its
+  /// calendar marks it free, it was canceled, or the person declined it.
+  public var leavesTimeFree: Bool
   /// Other source copies in a display-only group; storage retains every event.
   public var combinedEventCopies: [CalendarTimelineEvent] = []
 
@@ -217,7 +220,8 @@ public struct CalendarTimelineEvent: Identifiable, Equatable, Sendable {
     recurrenceSummary: String? = nil,
     projection: CalendarEventProjection? = nil,
     sourceTiming: CalendarEventSourceTiming? = nil,
-    origin: CalendarEventOrigin? = nil
+    origin: CalendarEventOrigin? = nil,
+    leavesTimeFree: Bool = false
   ) {
     self.id = id
     self.eventID = eventID ?? seriesID ?? id
@@ -249,6 +253,14 @@ public struct CalendarTimelineEvent: Identifiable, Equatable, Sendable {
     self.recurrenceRule = recurrenceRule
     self.recurrenceSummary = recurrenceSummary
     self.origin = origin
+    self.leavesTimeFree = leavesTimeFree
+  }
+
+  /// Whether the event takes time out of its day. A combined event does when
+  /// any of its copies does.
+  public var takesTime: Bool {
+    occurrenceState != .cancelled && !allDay
+      && !(leavesTimeFree && combinedEventCopies.allSatisfy(\.leavesTimeFree))
   }
 
   /// True when `other` is this same event: the same ``id``, or, for a

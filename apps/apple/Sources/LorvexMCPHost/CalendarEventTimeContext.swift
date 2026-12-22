@@ -6,7 +6,7 @@ import MCP
 /// never widens a date-only or title-only projection into timestamp disclosure.
 enum CalendarEventTimeContext {
   static let readDescription =
-    " Clock fields use each row's timezone. time_context identifies zoned/floating/all_day/date_only/unresolved values, their display/source/civil clock_basis, the source_timezone for recurrence, and known UTC start_at/end_at instants. Full rows or include=[time] expose canonical source_timing for edits. Source definitions omit unknown instants."
+    " Clock fields use each row's timezone. time_context identifies zoned/floating/all_day/date_only/unresolved values, their display/source/civil clock_basis, the source_timezone for recurrence, and known UTC start_at/end_at instants. time_context.leaves_time_free is true on an event that takes no time from the day (marked free, canceled or declined). Full rows or include=[time] expose canonical source_timing for edits. Source definitions omit unknown instants."
 
   static let writeDescription =
     " Timing patches use source civil coordinates. Use time_context.source_timing from full/time-detail reads to preserve an occurrence's frame. Whole-series edits use the stored master from search_calendar_events; a later occurrence's date is not the series anchor. For content-only edits, omit timing fields."
@@ -32,6 +32,7 @@ enum CalendarEventTimeContext {
       "kind": .string(kind),
       "clock_basis": .string(civil ? "civil" : event.projection == nil ? "source" : "display"),
     ]
+    if event.leavesTimeFree { context["leaves_time_free"] = .bool(true) }
     func put(_ key: String, _ value: String?) {
       if let value {
         context[key] = .string(value)

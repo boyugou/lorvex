@@ -238,7 +238,7 @@ extension OutboxEnqueue {
     ValidationSQL.assertSafeSQLIdentifier(table)
     do {
       return try String.fetchAll(
-        db, sql: "SELECT name FROM pragma_table_info('\(table)') ORDER BY cid")
+        db.cachedStatement(sql: "SELECT name FROM pragma_table_info('\(table)') ORDER BY cid"))
     } catch { throw EnqueueError.sqlite(error) }
   }
 
@@ -246,7 +246,7 @@ extension OutboxEnqueue {
     _ db: Database, sql: String, arguments: StatementArguments
   ) throws -> Row? {
     do {
-      return try Row.fetchOne(db, sql: sql, arguments: arguments)
+      return try Row.fetchOne(db.cachedStatement(sql: sql), arguments: arguments)
     } catch { throw EnqueueError.sqlite(error) }
   }
 

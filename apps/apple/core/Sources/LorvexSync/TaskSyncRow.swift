@@ -49,25 +49,25 @@ struct TaskSyncRow: Equatable {
   static func load(_ db: Database, id: String) throws -> TaskSyncRow? {
     guard
       let row = try Row.fetchOne(
-        db,
-        sql: """
-          SELECT id, title, body, raw_input, ai_notes, status, list_id, priority,
-                 due_date, estimated_minutes, recurrence,
-                 (SELECT NULLIF(json_group_array(exception_date), '[]')
-                    FROM (SELECT exception_date
-                            FROM task_recurrence_exceptions
-                           WHERE task_id = tasks.id
-                           ORDER BY exception_date)) AS recurrence_exceptions,
-                 spawned_from, spawned_from_version, recurrence_group_id,
-                 canonical_occurrence_date, completed_at, last_deferred_at,
-                 last_defer_reason, planned_date, planned_start_minutes,
-                 planned_end_minutes, available_from, defer_count,
-                 recurrence_instance_key, archived_at, content_version,
-                 schedule_version, lifecycle_version, archive_version,
-                 recurrence_rollover_state, recurrence_successor_id, recurrence_release_versions,
-                 created_at, updated_at, version
-            FROM tasks WHERE id = ?
-          """,
+        db.cachedStatement(
+          sql: """
+            SELECT id, title, body, raw_input, ai_notes, status, list_id, priority,
+                   due_date, estimated_minutes, recurrence,
+                   (SELECT NULLIF(json_group_array(exception_date), '[]')
+                      FROM (SELECT exception_date
+                              FROM task_recurrence_exceptions
+                             WHERE task_id = tasks.id
+                             ORDER BY exception_date)) AS recurrence_exceptions,
+                   spawned_from, spawned_from_version, recurrence_group_id,
+                   canonical_occurrence_date, completed_at, last_deferred_at,
+                   last_defer_reason, planned_date, planned_start_minutes,
+                   planned_end_minutes, available_from, defer_count,
+                   recurrence_instance_key, archived_at, content_version,
+                   schedule_version, lifecycle_version, archive_version,
+                   recurrence_rollover_state, recurrence_successor_id, recurrence_release_versions,
+                   created_at, updated_at, version
+              FROM tasks WHERE id = ?
+            """),
         arguments: [id])
     else { return nil }
     return TaskSyncRow(

@@ -146,7 +146,8 @@ enum TaskRolloverReconciliation {
 
     var ids = Set(
       try String.fetchAll(
-        db, sql: "SELECT id FROM tasks WHERE spawned_from = ?", arguments: [parentId]))
+        db.cachedStatement(sql: "SELECT id FROM tasks WHERE spawned_from = ?"),
+        arguments: [parentId]))
     if let successorId = parent.recurrenceSuccessorId, successorId != parentId {
       ids.insert(successorId)
     }

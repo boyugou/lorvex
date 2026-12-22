@@ -209,13 +209,13 @@ public enum PayloadShadow {
     do {
       guard
         let row = try GRDB.Row.fetchOne(
-          db,
-          sql: """
-            SELECT entity_type, entity_id, base_version, payload_schema_version,
-                   raw_payload_json, source_device_id, updated_at
-                FROM sync_payload_shadow
-                WHERE entity_type = ? AND entity_id = ?
-            """,
+          db.cachedStatement(
+            sql: """
+              SELECT entity_type, entity_id, base_version, payload_schema_version,
+                     raw_payload_json, source_device_id, updated_at
+                  FROM sync_payload_shadow
+                  WHERE entity_type = ? AND entity_id = ?
+              """),
           arguments: [entityType, entityID])
       else { return nil }
       return try rowToShadow(row)

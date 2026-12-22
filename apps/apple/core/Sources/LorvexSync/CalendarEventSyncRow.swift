@@ -43,15 +43,15 @@ struct CalendarEventSyncRow: Equatable {
   static func load(_ db: Database, id: String) throws -> CalendarEventSyncRow? {
     guard
       let row = try Row.fetchOne(
-        db,
-        sql: """
-          SELECT id, title, description, start_date, start_time, end_date, end_time,
-                 all_day, location, url, color, recurrence, timezone, event_type,
-                 person_name, series_cutover_id, series_id, recurrence_instance_date, occurrence_state,
-                 recurrence_generation, content_version, recurrence_topology_version, created_at,
-                 updated_at, attendees, version
-            FROM calendar_events WHERE id = ?
-          """,
+        db.cachedStatement(
+          sql: """
+            SELECT id, title, description, start_date, start_time, end_date, end_time,
+                   all_day, location, url, color, recurrence, timezone, event_type,
+                   person_name, series_cutover_id, series_id, recurrence_instance_date, occurrence_state,
+                   recurrence_generation, content_version, recurrence_topology_version, created_at,
+                   updated_at, attendees, version
+              FROM calendar_events WHERE id = ?
+            """),
         arguments: [id])
     else { return nil }
     return CalendarEventSyncRow(
@@ -151,7 +151,7 @@ struct CalendarEventSyncRow: Equatable {
   }
 
   func writeReplacingSnapshot(_ db: Database) throws {
-    try db.execute(
+    try db.cachedStatement(
       sql: """
         INSERT INTO calendar_events
           (id, title, description, start_date, start_time, end_date, end_time, all_day,
@@ -180,8 +180,8 @@ struct CalendarEventSyncRow: Equatable {
           recurrence_topology_version = excluded.recurrence_topology_version,
           created_at = excluded.created_at, updated_at = excluded.updated_at,
           attendees = excluded.attendees, version = excluded.version
-        """,
-      arguments: bindings)
+        """
+    ).execute(arguments: bindings)
   }
 
   func writeWholeRowLww(_ db: Database, tieBreak: LwwTieBreak) throws {
@@ -190,7 +190,7 @@ struct CalendarEventSyncRow: Equatable {
       columns: SyncEntityDescriptor.require(.calendarEvent).plainColumns,
       conflict: ["id"], tieBreak: tieBreak
     ).buildSQL()
-    try db.execute(sql: sql, arguments: bindings)
+    try db.cachedStatement(sql: sql).execute(arguments: bindings)
   }
 
   private var bindings: StatementArguments {

@@ -85,8 +85,8 @@ public struct SyncTimestamp: Sendable, Equatable, Hashable, Comparable, Codable 
 }
 
 /// RFC 3339 / canonical sync-timestamp string functions (the `format_*` /
-/// `normalize_*` family). All math runs on a proleptic-Gregorian UTC calendar
-/// so output is deterministic regardless of the host time zone.
+/// `normalize_*` family). All math runs in UTC on the Gregorian calendar, so
+/// output is deterministic regardless of the host time zone.
 public enum SyncTimestampFormat {
   static let utcCalendar: Calendar = IsoDate.calendar
 
@@ -127,6 +127,27 @@ public enum SyncTimestampFormat {
   static func format(epochMilliseconds: Int64) -> String {
     let wholeSeconds = Int(floorDiv(epochMilliseconds, 1000))
     let millis = Int(epochMilliseconds - Int64(wholeSeconds) * 1000)
+    let day = Int(floorDiv(epochMilliseconds, 86_400_000))
+    if IsoDate.computedDays.contains(day) {
+      let ymd = IsoDate.ymdFromDayNumber(day)
+      let second = wholeSeconds - day * 86_400
+      return FixedWidthText.string(length: 24) { text in
+        text.number(ymd.year, width: 4)
+        text.mark("-")
+        text.number(ymd.month, width: 2)
+        text.mark("-")
+        text.number(ymd.day, width: 2)
+        text.mark("T")
+        text.number(second / 3600, width: 2)
+        text.mark(":")
+        text.number(second / 60 % 60, width: 2)
+        text.mark(":")
+        text.number(second % 60, width: 2)
+        text.mark(".")
+        text.number(millis, width: 3)
+        text.mark("Z")
+      }
+    }
     let date = Date(timeIntervalSince1970: TimeInterval(wholeSeconds))
     let c = utcCalendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
     return String(
@@ -152,79 +173,59 @@ public enum SyncTimestampFormat {
   /// Fractional seconds of any digit count are accepted and truncated to
   /// milliseconds. Returns `nil` on any deviation.
   static func parseRfc3339(_ raw: String) -> Parsed? {
-    let chars = Array(raw)
-    guard chars.count >= 20 else { return nil }
-    // date: YYYY-MM-DD
-    func d(_ i: Int) -> Int? {
-      let c = chars[i]
-      guard c.isASCII, let v = c.wholeNumberValue, c.isNumber else { return nil }
-      return v
-    }
-    guard chars[4] == "-", chars[7] == "-" else { return nil }
-    guard let y0 = d(0), let y1 = d(1), let y2 = d(2), let y3 = d(3),
-      let mo0 = d(5), let mo1 = d(6), let da0 = d(8), let da1 = d(9)
-    else { return nil }
-    let sep = chars[10]
-    guard sep == "T" || sep == "t" || sep == " " else { return nil }
-    guard chars[13] == ":", chars[16] == ":" else { return nil }
-    guard let h0 = d(11), let h1 = d(12), let mi0 = d(14), let mi1 = d(15),
-      let s0 = d(17), let s1 = d(18)
-    else { return nil }
-    let year = y0 * 1000 + y1 * 100 + y2 * 10 + y3
-    let month = mo0 * 10 + mo1
-    let day = da0 * 10 + da1
-    let hour = h0 * 10 + h1
-    let minute = mi0 * 10 + mi1
-    let second = s0 * 10 + s1
-    guard (1...12).contains(month), (1...31).contains(day),
+    var raw = raw
+    return raw.withUTF8 { parseRfc3339($0) }
+  }
+
+  private static func parseRfc3339(_ bytes: UnsafeBufferPointer<UInt8>) -> Parsed? {
+    guard bytes.count >= 20, bytes[4] == UInt8(ascii: "-"), bytes[7] == UInt8(ascii: "-"),
+      [UInt8(ascii: "T"), UInt8(ascii: "t"), UInt8(ascii: " ")].contains(bytes[10]),
+      bytes[13] == UInt8(ascii: ":"), bytes[16] == UInt8(ascii: ":"),
+      let year = IsoDate.number(bytes[0..<4]), let month = IsoDate.number(bytes[5..<7]),
+      let day = IsoDate.number(bytes[8..<10]), let hour = IsoDate.number(bytes[11..<13]),
+      let minute = IsoDate.number(bytes[14..<16]), let second = IsoDate.number(bytes[17..<19]),
+      (1...12).contains(month), (1...31).contains(day),
       (0...23).contains(hour), (0...59).contains(minute), (0...60).contains(second)
     else { return nil }
 
     // optional fraction, then offset
     var idx = 19
     var fractionMillis = 0
-    if idx < chars.count, chars[idx] == "." {
-      idx += 1
-      var fracDigits = [Int]()
-      while idx < chars.count, let v = chars[idx].wholeNumberValue, chars[idx].isNumber, chars[idx].isASCII {
-        fracDigits.append(v)
-        idx += 1
-      }
-      guard !fracDigits.isEmpty else { return nil }
+    if bytes[idx] == UInt8(ascii: ".") {
+      let first = idx + 1
+      idx = bytes[first...].firstIndex { !IsoDate.isAsciiDigit($0) } ?? bytes.count
+      guard idx > first else { return nil }
       // truncate to milliseconds (first 3 digits, zero-padded)
-      for k in 0..<3 {
-        fractionMillis = fractionMillis * 10 + (k < fracDigits.count ? fracDigits[k] : 0)
+      for position in first..<first + 3 {
+        fractionMillis = fractionMillis * 10 + (position < idx ? IsoDate.digit(bytes[position]) : 0)
       }
     }
 
-    // offset
     var offsetSeconds = 0
-    guard idx < chars.count else { return nil }
-    let oc = chars[idx]
-    if oc == "Z" || oc == "z" {
-      idx += 1
-    } else if oc == "+" || oc == "-" {
+    guard idx < bytes.count else { return nil }
+    switch bytes[idx] {
+    case UInt8(ascii: "Z"), UInt8(ascii: "z"):
+      guard idx + 1 == bytes.count else { return nil }
+    case UInt8(ascii: "+"), UInt8(ascii: "-"):
       // ±HH:MM
-      guard idx + 6 <= chars.count else { return nil }
-      let signNeg = oc == "-"
-      idx += 1
-      func od(_ j: Int) -> Int? {
-        let c = chars[j]
-        guard c.isASCII, c.isNumber, let v = c.wholeNumberValue else { return nil }
-        return v
-      }
-      guard let oh0 = od(idx), let oh1 = od(idx + 1) else { return nil }
-      guard chars[idx + 2] == ":" else { return nil }
-      guard let om0 = od(idx + 3), let om1 = od(idx + 4) else { return nil }
-      let offH = oh0 * 10 + oh1
-      let offM = om0 * 10 + om1
-      guard (0...23).contains(offH), (0...59).contains(offM) else { return nil }
-      offsetSeconds = (offH * 3600 + offM * 60) * (signNeg ? -1 : 1)
-      idx += 5
-    } else {
+      guard idx + 6 == bytes.count, bytes[idx + 3] == UInt8(ascii: ":"),
+        let hours = IsoDate.number(bytes[idx + 1..<idx + 3]), let minutes = IsoDate.number(bytes[idx + 4..<idx + 6]),
+        (0...23).contains(hours), (0...59).contains(minutes)
+      else { return nil }
+      offsetSeconds = (hours * 3600 + minutes * 60) * (bytes[idx] == UInt8(ascii: "-") ? -1 : 1)
+    default:
       return nil
     }
-    guard idx == chars.count else { return nil }
+
+    // A leap second normalizes into the next minute, and the next day at
+    // midnight, which the calendar's round trip below rejects.
+    if second < 60, let ymd = IsoDate.validatedYMD(year: year, month: month, day: day) {
+      let dayNumber = IsoDate.dayNumber(ymd)
+      if IsoDate.computedDays.contains(dayNumber) {
+        let seconds = Int64(dayNumber * 86_400 + hour * 3600 + minute * 60 + second - offsetSeconds)
+        return Parsed(epochMilliseconds: seconds * 1000 + Int64(fractionMillis), offsetSeconds: offsetSeconds)
+      }
+    }
 
     var dc = DateComponents()
     dc.year = year

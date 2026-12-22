@@ -92,7 +92,9 @@ public enum HabitReminderOccurrencePlanner {
   /// now`) while its goal is still unmet — i.e. the most recent firing the OS has
   /// already delivered this period. Returns its instant, or `nil` when the goal
   /// is already met or no in-period firing has elapsed yet. The goal is the
-  /// day's for a habit on chosen weekdays, and the period's for the rest.
+  /// day's for a habit on chosen weekdays, and the period's for the rest. A
+  /// firing from before the reminder was last set never rang: a time chosen on
+  /// Wednesday says nothing about Monday.
   ///
   /// The inverse of ``plan`` (which walks FUTURE occurrences): the backend
   /// stamps this instant as `habit_reminder_delivery_state.last_delivered_at` so the
@@ -116,6 +118,7 @@ public enum HabitReminderOccurrencePlanner {
     let (start, _) = periodBounds(cadence: input.cadence, day: todayYmd)
     guard case .success(let startYmd) = IsoDate.parseIsoDate(start) else { return nil }
     let todayCanonical = todayYmd.canonicalString
+    let setAt = SyncTimestamp.parse(input.policy.updatedAt)?.date ?? .distantPast
     var cursor = startYmd
     var latest: Date? = nil
     // Bounded walk over the period's days (<= 31 for a calendar month).
@@ -125,7 +128,7 @@ public enum HabitReminderOccurrencePlanner {
       if isHabitReminderDay(input.cadence, day),
         !input.skippedDays.contains(cursor.canonicalString),
         let fire = fireInstant(ymd: cursor, hour: hour, minute: minute, zone: zone),
-        fire <= now,
+        fire <= now, fire >= setAt,
         try isOpen(input, on: cursor, progressInRange: progressInRange)
       {
         latest = fire

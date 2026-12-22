@@ -1,8 +1,8 @@
 import Foundation
-import LorvexCore
 import LorvexDomain
 import Testing
 
+@testable import LorvexCore
 @testable import LorvexMobile
 
 /// N2 / N3 exercised through the live `MobileStore` reschedule flow with
@@ -85,6 +85,10 @@ func mobileStoreCancelsRemainingSameCycleHabitRemindersOnReplenish() async throw
     policy: HabitReminderPolicy(
       id: "", habitID: habit.id, habitName: habit.name, reminderTime: "23:30",
       enabled: true, createdAt: "", updatedAt: ""))
+  // The core stamps the real time; this reminder is set on the test's Wednesday.
+  try core.write { db in
+    try db.execute(sql: "UPDATE habit_reminder_policies SET updated_at = '2026-06-24T12:00:00.000Z'")
+  }
 
   await store.replenishReminderWindow()
   let armed1 = ((await habitScheduler.replacements().last ?? []).map(\.fireDate)).sorted()

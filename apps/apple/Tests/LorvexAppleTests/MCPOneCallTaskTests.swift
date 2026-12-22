@@ -57,6 +57,23 @@ struct MCPOneCallTaskTests {
     #expect(task["recurrence"]?.objectValue?["freq"]?.stringValue == "weekly")
   }
 
+  @Test("a cancelled repeating task restored at its original id brings no next occurrence")
+  func restoredCancelledTaskHasNoSuccessor() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let task = try object(
+      try await mcpRegistryCall(
+        registry, tool: "create_task",
+        arguments: [
+          "title": .string("Water the plants"),
+          "original_id": .string("0190a1b2-0000-7000-8000-00000000c0df"), "due_date": .string("2030-05-20"),
+          "status": .string("cancelled"), "recurrence": weeklyOnMonday,
+        ]))
+    #expect(task["status"]?.stringValue == "cancelled")
+    let open = try object(
+      try await mcpRegistryCall(registry, tool: "list_tasks", arguments: ["status": .string("open")]))
+    #expect(open["tasks"]?.arrayValue?.count == 0)
+  }
+
   @Test("a refused reminder or rule creates no task")
   func refusedFieldCreatesNothing() async throws {
     let (registry, service) = try mcpInMemoryRegistryWithService()

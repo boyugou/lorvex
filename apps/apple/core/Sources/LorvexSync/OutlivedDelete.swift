@@ -292,6 +292,12 @@ public enum OutlivedDelete {
       // newer write away: the fetch below brings it back.
       let child = Child(kind: envelope.entityType, id: envelope.entityId)
       if let newer = discarded[child], newer > envelope.version { continue }
+      // A record from a newer app version decides this child later.
+      if try FutureRecordHold.isHeld(
+        db, entityType: child.kind.asString, entityId: child.id)
+      {
+        continue
+      }
       let result: ApplyResult
       do {
         result = try StoreTransactions.withSavepoint(db, "restore_child_of_revived_parent") { db in

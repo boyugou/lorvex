@@ -354,6 +354,9 @@ public enum ApplyRepair {
         case .skipped(let reason, _):
           throw ApplyRepairError.successorApplyRejected(reason)
         case .deferred(let reason):
+          // The same page deleted the record this one belongs to, and it went
+          // with it. An error would fail the page on every fetch from now on.
+          if try OutlivedDelete.hasDeletedParent(db, child: successor) { return }
           throw ApplyRepairError.successorApplyRejected(reason.message)
         }
       }

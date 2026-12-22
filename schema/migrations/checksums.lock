@@ -38,5 +38,9 @@
   "010": {
     "name": "010_provider_event_free_time.sql",
     "sha256": "bd31b222e3c3978de2f31db33448bc09cccb0fd1c8aa979f3d7319ed79c76462"
+  },
+  "011": {
+    "name": "011_unsent_edits_are_not_shared.sql",
+    "sha256": "0b9f38ce20dd572158d712349f0b1f0a565dd26aa368d83faeecc859e75a365c"
   }
 }

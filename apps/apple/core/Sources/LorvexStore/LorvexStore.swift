@@ -276,6 +276,11 @@ public final class LorvexStore: @unchecked Sendable {
     // them without the disk writes.
     config.prepareDatabase { try $0.execute(sql: "PRAGMA temp_store = MEMORY") }
     registerSearchFunctions(in: &config)
+    // A read past this count waits on a semaphore, which does not raise the
+    // priority of the reads it waits for: with GRDB's default of five, a screen
+    // could wait for background work. The pool opens a connection only when all
+    // the open ones are in use.
+    config.maximumReaderCount = 12
     try checkAvailability?()
     // A pool, so a read runs beside the write or the long read another part of
     // the app has open: a backup or a page of synced records takes a good part

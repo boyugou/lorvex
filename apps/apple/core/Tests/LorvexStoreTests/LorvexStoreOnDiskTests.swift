@@ -106,6 +106,39 @@ final class LorvexStoreOnDiskTests: XCTestCase {
     wait(for: [wrote], timeout: 10)
   }
 
+  /// Background reads run together with the ones a screen asks for. A read that
+  /// had to wait for one of them would wait at that work's low priority.
+  func testReadFinishesWhileEightReadsAreOpen() throws {
+    let dir = Self.makeTempDir("lorvex-many-readers")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let store = try LorvexStore.open(
+      at: dir.appendingPathComponent("db.sqlite"), schemaSQL: try Self.loadSchemaSQL())
+
+    let reading = expectation(description: "eight reads open")
+    reading.expectedFulfillmentCount = 8
+    let finishReads = DispatchSemaphore(value: 0)
+    let ended = expectation(description: "eight reads finished")
+    ended.expectedFulfillmentCount = 8
+    for _ in 0..<8 {
+      Thread.detachNewThread {
+        try? store.writer.read { _ in
+          reading.fulfill()
+          finishReads.wait()
+        }
+        ended.fulfill()
+      }
+    }
+    wait(for: [reading], timeout: 10)
+    let read = expectation(description: "ninth read finished")
+    Thread.detachNewThread {
+      _ = try? store.writer.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM lists") }
+      read.fulfill()
+    }
+    wait(for: [read], timeout: 10)
+    for _ in 0..<8 { finishReads.signal() }
+    wait(for: [ended], timeout: 10)
+  }
+
   func testSuspensionInterruptsAReadInProgress() throws {
     let dir = Self.makeTempDir("lorvex-suspended-read")
     defer { try? FileManager.default.removeItem(at: dir) }

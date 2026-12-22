@@ -940,6 +940,12 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 - A debug build reads about seven times slower than a release build in the
   database layer (unoptimized GRDB row decoding), so profile and report
   latency from a release build of the core, not from the test run.
+- **The Thread Performance Checker's report on `Pool.get` at launch is not a
+  wait.** It says that a user-initiated read waits for a utility thread. Timed
+  in the simulator (2026-12-22), the app has at most five reads open while it
+  launches, below the pool's limit, and the longest waits, a few milliseconds,
+  are new connections opening. The checker also reports a semaphore that was
+  used up earlier and is free again. Time the read before acting on a report.
 
 ## Data-flow facts
 

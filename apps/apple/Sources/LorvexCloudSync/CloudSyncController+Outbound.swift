@@ -224,15 +224,19 @@ extension CloudSyncController {
           cacheAfterCommit.append(server)
           resolvedFailureNames.insert(name)
         case .resave:
-          cacheNow.append(server)
           requeue.insert(name)
           // Core skips the older delete and sends what is attached to the
           // record again, since the deleting device deleted that too. An older
-          // edit of other fields is combined with the one being sent.
+          // edit of other fields is combined with the one being sent. Until
+          // that is saved here the next send must be refused again, so the
+          // server's tag waits for it.
           if case .decoded(let envelope) = CloudSyncEnvelopeRecord.decode(server),
             envelope.operation == .delete || ConcurrentEdits.covers(envelope.entityType)
           {
             request.serverWinnerEnvelopes.append(envelope)
+            cacheAfterCommit.append(server)
+          } else {
+            cacheNow.append(server)
           }
         case .collision(let kind):
           request.collisions.append(OutboundCollisionRecord(outboxId: group.sentOutboxId, kind: kind))

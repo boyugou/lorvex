@@ -61,6 +61,12 @@ import Testing
       await sync.controller.handleSentRecords(saved: saved, failed: failed)
     }
 
+    /// What this device keeps of iCloud's change tag for a record.
+    func tag(of recordName: String) async -> Data? {
+      await sync.fields.systemFields(
+        accountIdentifier: "account-a", zoneName: CloudSyncController.zoneName, recordName: recordName)
+    }
+
     func row(_ sql: String, _ id: String) throws -> [String] {
       try core.read { db in
         try #require(try Row.fetchOne(db, sql: sql, arguments: [id])).map {
@@ -331,6 +337,101 @@ import Testing
     #expect(try count(a, habit) == ["4"])
   }
 
+  // MARK: - A parent deleted meanwhile
+
+  /// A third device had not seen the delete when it changed the child. The
+  /// child goes with its parent, and the rest of the page still arrives.
+  @Test func aCheckInCombinedInThePageThatDeletesItsHabitGoesWithIt() async throws {
+    let (a, b, c) = (try await Device(), try await Device(), try await Device())
+    let habit = try await a.core.createHabit(name: "Water", cue: nil, targetCount: 8).id
+    let shared = await a.upload()
+    for device in [b, c] {
+      await device.receive(shared)
+      await device.upload()
+    }
+    _ = try await b.core.deleteHabit(id: habit)
+    let list = try await b.core.createList(name: "Garden", description: nil).id
+    try await Task.sleep(for: .milliseconds(3))
+    _ = try await c.core.adjustHabitCompletion(id: habit, date: Self.day, delta: 2)
+    try await Task.sleep(for: .milliseconds(3))
+    _ = try await a.core.completeHabit(id: habit, date: Self.day)
+
+    await a.receive(await b.upload() + c.upload())
+
+    #expect(try a.row("SELECT name FROM lists WHERE id = ?", list) == ["Garden"])
+    #expect(
+      try a.row(
+        """
+        SELECT ((SELECT COUNT(*) FROM habits WHERE id = ?1)
+          + (SELECT COUNT(*) FROM habit_completions WHERE habit_id = ?1)) || ''
+        """, habit) == ["0"])
+  }
+
+  @Test func aStepCombinedInThePageThatDeletesItsTaskGoesWithIt() async throws {
+    let (a, b, c) = (try await Device(), try await Device(), try await Device())
+    let task = try await a.core.createTask(title: "Pack", notes: "").id
+    let item = try #require(
+      try await a.core.addTaskChecklistItem(taskID: task, text: "Tent").checklistItems.first
+    ).id
+    let shared = await a.upload()
+    for device in [b, c] {
+      await device.receive(shared)
+      await device.upload()
+    }
+    _ = try await b.core.archiveTask(id: task)
+    try await b.core.permanentlyDeleteTask(id: task)
+    let list = try await b.core.createList(name: "Garden", description: nil).id
+    try await Task.sleep(for: .milliseconds(3))
+    _ = try await c.core.updateTaskChecklistItem(itemID: item, text: "Tent and pegs")
+    try await Task.sleep(for: .milliseconds(3))
+    _ = try await a.core.toggleTaskChecklistItem(itemID: item, completed: true)
+
+    await a.receive(await b.upload() + c.upload())
+
+    #expect(try a.row("SELECT name FROM lists WHERE id = ?", list) == ["Garden"])
+    #expect(
+      try a.row(
+        """
+        SELECT ((SELECT COUNT(*) FROM tasks WHERE id = ?1)
+          + (SELECT COUNT(*) FROM task_checklist_items WHERE task_id = ?1)) || ''
+        """, task) == ["0"])
+  }
+
+  // MARK: - A combination that could not be saved
+
+  /// iCloud refused the save and returned the other device's edit. Until that
+  /// edit is combined here, a new save must be refused again, so the server's
+  /// change tag is not kept.
+  @Test func theServersTagWaitsUntilItsEditIsCombined() async throws {
+    let (a, b) = (try await Device(), try await Device())
+    let list = try await a.core.createList(name: "Garden", description: nil).id
+    await b.receive(await a.upload())
+    await b.upload()
+    _ = try await b.core.updateList(id: list, name: "Shed", description: .unset, color: nil, icon: nil)
+    try await Task.sleep(for: .milliseconds(3))
+    _ = try await a.core.updateList(
+      id: list, name: nil, description: .unset, color: "#336699", icon: nil)
+    let theirs = try #require(await b.upload().first)
+    let name = theirs.recordID.recordName
+    let before = await a.tag(of: name)
+    #expect(before != nil)
+    let marked = theirs.copy() as! CKRecord
+    marked.parent = CKRecord.Reference(
+      recordID: CKRecord.ID(recordName: "marker", zoneID: marked.recordID.zoneID), action: .none)
+
+    try a.core.write {
+      try $0.execute(
+        sql: "CREATE TRIGGER refuse BEFORE UPDATE ON lists BEGIN SELECT RAISE(ABORT, 'refused'); END")
+    }
+    await a.sendMeeting([marked])
+    #expect(await a.tag(of: name) == before)
+
+    try a.core.write { try $0.execute(sql: "DROP TRIGGER refuse") }
+    await a.sendMeeting([marked])
+    #expect(await a.tag(of: name) != before)
+    #expect(try a.row("SELECT name, color FROM lists WHERE id = ?", list) == ["Shed", "#336699"])
+  }
+
   // MARK: - What does not cause another write
 
   @Test func aChangeOnOneSideIsNotSentAgain() async throws {
@@ -352,6 +453,28 @@ import Testing
     try Row.fetchAll(
       db, sql: "SELECT entity_type || ' ' || entity_id, version, payload FROM sync_shared_records"
     ).reduce(into: [:]) { $0[$1[0]] = ($1[1], JSONValue.parse($1[2] as String)) }
+  }
+
+  /// An edit made before the update and never sent is not something iCloud
+  /// holds, so nothing is compared with it.
+  @Test func anEditWaitingDuringTheUpdateIsNotTakenAsShared() async throws {
+    let core = try SwiftLorvexCoreService.inMemory()
+    let sent = try await core.createList(name: "Garden", description: nil).id
+    let edited = try await core.createList(name: "Shed", description: nil).id
+    try core.write { try $0.execute(sql: "UPDATE sync_outbox SET synced_at = '2026-04-01T00:00:00.000Z'") }
+    _ = try await core.updateList(id: edited, name: nil, description: .set("Tools"), color: nil, icon: nil)
+    let migrations = try SwiftLorvexCoreService.resolveSchemaMigrations()
+    let kept = try core.write { db in
+      try db.execute(sql: "DELETE FROM sync_shared_records")
+      let seed = try #require(migrations.first { $0.name == "sync_shared_records" })
+      for insert in seed.sql.components(separatedBy: "\nINSERT INTO").dropFirst() {
+        try db.execute(sql: "INSERT INTO" + insert)
+      }
+      try db.execute(sql: #require(migrations.first { $0.name == "unsent_edits_are_not_shared" }).sql)
+      return try Set(Self.sharedRecords(db).keys)
+    }
+    #expect(kept.contains("list \(sent)"))
+    #expect(!kept.contains("list \(edited)"))
   }
 
   /// Records from before the update are compared with what the migration kept.

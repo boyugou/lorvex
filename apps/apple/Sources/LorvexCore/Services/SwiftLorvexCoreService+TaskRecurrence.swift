@@ -13,19 +13,26 @@ extension SwiftLorvexCoreService {
     -> LorvexTask
   {
     try withWrite { db, hlc, deviceId in
-      let result = try TaskRecurrence.setTaskRecurrence(
-        db, hlc: hlc,
-        input: TaskRecurrence.SetTaskRecurrenceInput(
-          taskId: TaskId(trusted: taskID), rule: Self.recurrenceRuleInput(rule)))
-      try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: result.taskId)
-      try self.writeChangelogRow(
-        db,
-        ChangelogEntry(
-          operation: "set_recurrence", entityId: result.taskId, summary: result.summary,
-          before: result.beforeTask, after: result.afterTask),
-        deviceId: deviceId)
-      return try SwiftLorvexTaskDeserializers.task(result.afterTask)
+      try self.setTaskRecurrenceInTx(db, hlc: hlc, deviceId: deviceId, taskID: taskID, rule: rule)
     }
+  }
+
+  @discardableResult
+  func setTaskRecurrenceInTx(
+    _ db: Database, hlc: HlcSession, deviceId: String, taskID: LorvexTask.ID, rule: TaskRecurrenceRule
+  ) throws -> LorvexTask {
+    let result = try TaskRecurrence.setTaskRecurrence(
+      db, hlc: hlc,
+      input: TaskRecurrence.SetTaskRecurrenceInput(
+        taskId: TaskId(trusted: taskID), rule: Self.recurrenceRuleInput(rule)))
+    try enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: result.taskId)
+    try writeChangelogRow(
+      db,
+      ChangelogEntry(
+        operation: "set_recurrence", entityId: result.taskId, summary: result.summary,
+        before: result.beforeTask, after: result.afterTask),
+      deviceId: deviceId)
+    return try SwiftLorvexTaskDeserializers.task(result.afterTask)
   }
 
   /// The workflow's input shape for `rule`; the default schedule anchor is

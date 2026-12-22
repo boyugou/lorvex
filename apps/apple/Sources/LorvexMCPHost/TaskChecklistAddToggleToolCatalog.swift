@@ -5,15 +5,20 @@ extension TaskChecklistToolCatalog {
     name: "add_task_checklist_item",
     title: "Add Task Checklist Item",
     description:
-      "Append a new checklist step to a task. Use when breaking down a task into sub-steps during planning or when the user provides a list of actions to take. Items are ordered by position (append-only; use reorder_task_checklist_items to rearrange). Returns the full updated task.",
+      "Append checklist steps to a task: text for one, or texts for several in order, all saved or none. Use when breaking down a task into sub-steps during planning or when the user provides a list of actions to take. Items are ordered by position (append-only; use reorder_task_checklist_items to rearrange). Returns the full updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
         "task_id": .object(["type": .string("string")]),
-        "text": .object(["type": .string("string")]),
+        "text": .object(["type": .string("string"), "description": .string("One step.")]),
+        "texts": .object([
+          "type": .string("array"),
+          "items": .object(["type": .string("string")]),
+          "description": .string("Several steps in order, instead of text."),
+        ]),
       ]),
-      "required": .array([.string("task_id"), .string("text")]),
+      "required": .array([.string("task_id")]),
     ]),
     annotations: .init(
       readOnlyHint: false,

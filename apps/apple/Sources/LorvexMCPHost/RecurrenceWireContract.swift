@@ -57,17 +57,21 @@ enum RecurrenceRuleSchema {
 
   /// The task `rule` object: the shared shape plus the completion/`schedule`
   /// anchor.
-  static var taskRuleProperty: Value {
+  static var taskRuleProperty: Value { taskRuleProperty(description: nil) }
+
+  static func taskRuleProperty(description: String?) -> Value {
     var properties = sharedProperties
     properties["anchor"] = .object([
       "type": .string("string"),
       "enum": .array([.string("schedule"), .string("completion")]),
     ])
-    return .object([
+    var schema: [String: Value] = [
       "type": .string("object"),
       "properties": .object(properties),
       "required": .array([.string("freq")]),
-    ])
+    ]
+    schema["description"] = description.map(Value.string)
+    return .object(schema)
   }
 
   /// The calendar `recurrence` object: the shared shape, no `anchor`. The
@@ -115,7 +119,9 @@ enum RecurrenceRuleSchema {
 /// ``TaskRecurrenceRule/bridgeRule(from:)`` decodes. A bare integer `bymonthday`
 /// is accepted and wrapped to a single-element array. `anchor` is carried
 /// through when present so the task path can read it; the calendar path never
-/// advertises it and the calendar normalizer rejects it downstream.
+/// advertises it and the calendar normalizer rejects it downstream. An unknown
+/// key is refused: dropping a misspelled `by_day` would store a rule that
+/// repeats on other days than the caller asked for.
 struct RecurrenceRuleWireError: Error { let message: String }
 
 /// Decode a homogeneous string array, REJECTING a non-array value or any
@@ -175,6 +181,13 @@ private func strictRecurrenceInt(_ value: Value?, field: String) throws -> Int? 
 }
 
 func recurrenceRulePayload(from rule: [String: Value]) throws -> [String: Any] {
+  let known = RecurrenceRuleSchema.taskRuleProperty.objectValue?["properties"]?.objectValue ?? [:]
+  let unknown = rule.keys.filter { known[$0] == nil }.sorted()
+  guard unknown.isEmpty else {
+    throw RecurrenceRuleWireError(
+      message: "recurrence does not take \(unknown.joined(separator: ", ")). It takes "
+        + "\(known.keys.sorted().joined(separator: ", ")).")
+  }
   var out: [String: Any] = [:]
   if let freq = try strictRecurrenceString(rule["freq"], field: "freq") {
     out["freq"] = freq

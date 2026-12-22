@@ -305,8 +305,8 @@ extension SwiftLorvexCoreService {
         db, hlc: hlc, deviceId: deviceId, draft: proposal.draft,
         reminders: proposal.reminders.map(SyncTimestampFormat.formatSyncTimestamp))
       guard !proposal.checklist.isEmpty else { return task }
-      return try self.finishTaskChecklist(
-        db, hlc: hlc, deviceId: deviceId, task: task, texts: proposal.checklist)
+      return try self.addTaskChecklistItemsInTx(
+        db, hlc: hlc, deviceId: deviceId, taskID: task.id, texts: proposal.checklist)
     }
   }
 }

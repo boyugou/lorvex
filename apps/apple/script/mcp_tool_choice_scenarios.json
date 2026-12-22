@@ -303,6 +303,12 @@
     ]
   },
   {
+    "request": "When could I meet someone for 45 minutes this week?",
+    "accepted": [
+      "get_free_time"
+    ]
+  },
+  {
     "request": "Give me a time-blocked schedule for today.",
     "accepted": [
       "propose_daily_schedule"

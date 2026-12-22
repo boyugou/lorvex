@@ -16,6 +16,29 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  public func addTaskChecklistItems(taskID: LorvexTask.ID, texts: [String]) async throws -> LorvexTask {
+    try withWrite { db, hlc, deviceId in
+      try self.addTaskChecklistItemsInTx(
+        db, hlc: hlc, deviceId: deviceId, taskID: taskID, texts: texts)
+    }
+  }
+
+  func addTaskChecklistItemsInTx(
+    _ db: Database, hlc: HlcSession, deviceId: String, taskID: LorvexTask.ID, texts: [String]
+  ) throws -> LorvexTask {
+    for text in texts {
+      _ = try checklistMutationInTx(
+        db, hlc: hlc, deviceId: deviceId, operation: "checklist_add"
+      ) { db, hlc in
+        try TaskChecklist.addTaskChecklistItem(
+          db, hlc: hlc,
+          input: TaskChecklist.AddInput(taskId: TaskId(trusted: taskID), text: text))
+      }
+    }
+    return try SwiftLorvexTaskDeserializers.task(
+      try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: taskID)))
+  }
+
   public func updateTaskChecklistItem(itemID: TaskChecklistItem.ID, text: String) async throws
     -> LorvexTask
   {

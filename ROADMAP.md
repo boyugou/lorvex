@@ -761,24 +761,17 @@ noticed.
   bytes, `get_upcoming_tasks` for seven days from 10,416 to 5,603, and
   `get_session_context` from 241 to 154. Run the set again after a change to
   the tools an assistant reads first. What the runs left open:
-  - Identifier arguments are `id` on 30 tools and `task_id` on 17. The one
-    failed call was `get_task` given `task_id`.
-  - Bulk writes have gaps. Sorting an inbox into several lists now takes one
-    `batch_update_tasks` call. Status changes use separate lifecycle tools. No
-    call sets a checklist on an existing task: five
-    `add_task_checklist_item` calls returned 7,031 bytes. `create_task`
-    takes neither reminders nor a repeat, so each costs a second call.
+  - Status changes use separate lifecycle tools, one call for each kind of
+    change.
   - A write returns every changed task in full: 3,298 bytes for one field
     changed on four tasks.
   - Calendar reads. A `get_calendar_timeline` row keeps `time_context` and
     its recurrence identifiers under a narrow `fields` list (2,999 bytes
-    for six days of titles and times). No call answers when a person is
-    free between two dates; three assistants worked the gaps out from the
-    events.
+    for six days of titles and times).
   - Days off. A day off is an all-day calendar event and a line in the
     routines memory. No read marks a day as one and the defer tools accept
-    it, so an assistant finds it only by reading the calendar of each day
-    it plans.
+    it. `get_free_time` lists each day's all-day events beside its openings,
+    so an assistant that asks for them can see one.
   - `propose_daily_schedule` reads the calendar and the working hours, not
     the routines kept in memory: it placed a task across the person's
     lunch and put the preparation for a meeting after the meeting.

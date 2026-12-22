@@ -90,6 +90,7 @@ EXPECTED_MCP_TOOLS = {
     "propose_task_deadline",
     "withdraw_task_proposal",
     "get_daily_schedule",
+    "get_free_time",
     "save_daily_schedule",
     "set_daily_briefing",
     "read_memory",

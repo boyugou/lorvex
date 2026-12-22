@@ -14,33 +14,17 @@ extension ToolRegistry {
       return Self.errorResult(code: "validation", message: "Unsupported proposal field.", toolName: "propose_task")
     }
     let spec = try coreBridge.taskRecordSpec(arguments: arguments, title: title, reference: reference)
-    var draft = TaskCreateDraft(
+    let draft = TaskCreateDraft(
       title: title, notes: spec.notes, listID: spec.listID, priority: spec.priority,
       estimatedMinutes: spec.estimatedMinutes, dueDate: spec.dueDate, plannedDate: spec.plannedDate,
       plannedTime: spec.plannedTime, availableFrom: spec.availableFrom,
-      tags: spec.tags, dependsOn: spec.dependsOn)
-    if let value = arguments["recurrence"] {
-      do {
-        guard let object = value.objectValue,
-          let keys = RecurrenceRuleSchema.taskRuleProperty.objectValue?["properties"]?.objectValue,
-          object.keys.allSatisfy({ keys[$0] != nil }),
-          let rule = try TaskRecurrenceRule.bridgeRule(
-            from: recurrenceRulePayload(from: object), requiringKnownFields: true)
-        else {
-          return Self.errorResult(code: "validation", message: "Invalid recurrence.", toolName: "propose_task")
-        }
-        draft.recurrence = rule
-      } catch let error as RecurrenceRuleWireError {
-        return Self.errorResult(code: "validation", message: error.message, toolName: "propose_task")
-      }
-    }
-    let reminders = try StrictArgumentArray.optionalStrings(arguments["reminders"], field: "reminders")
+      tags: spec.tags, dependsOn: spec.dependsOn, recurrence: spec.recurrence)
     let replacing = try StrictScalarArguments.optionalString(arguments["replaces_token"], field: "replaces_token")
     if arguments["replaces_token"] != nil && (replacing?.isEmpty ?? true) {
       return Self.errorResult(code: "validation", message: "Expected a replacement receipt.", toolName: "propose_task")
     }
     let token = try await coreBridge.mcpMutations.proposeTaskForMcp(
-      draft: draft, checklist: spec.checklistTexts, reminders: reminders ?? [], reason: reason, reference: reference,
+      draft: draft, checklist: spec.checklistTexts, reminders: spec.reminders, reason: reason, reference: reference,
       replacing: replacing)
     guard let token else {
       return successResult(text: "Skipped. Do not retry.", value: .object(["offered": .bool(false)]))

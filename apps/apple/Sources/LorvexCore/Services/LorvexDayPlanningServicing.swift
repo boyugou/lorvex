@@ -28,6 +28,15 @@ public protocol LorvexDayPlanningServicing: Sendable {
     includeCalendarEvents: Bool?
   ) async throws -> DayTimesProposal
 
+  /// The openings of at least `minimumMinutes` in the working hours of each day
+  /// from `start` (today or later) through `end`, six days after `start` when
+  /// nil. Calendar events that take time and unfinished tasks with a time
+  /// occupy the day. The working hours can be overridden as in a suggestion.
+  func loadFreeTime(
+    from start: String, through end: String?, minimumMinutes: Int,
+    workingHoursStart: String?, workingHoursEnd: String?
+  ) async throws -> FreeTimeReport
+
   /// Move only the remainder whose scheduling inputs still match the preview.
   /// Recheck Today inside the write so intervening edits win.
   func deferUnscheduledTasks(in proposal: DayTimesProposal) async throws -> TaskBatchLifecycleResult

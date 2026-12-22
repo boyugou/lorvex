@@ -80,16 +80,36 @@ extension CoreBridgeClient {
       createdAt: try Self.strictImportOriginalID(arguments["created_at"], field: "created_at"),
       completedAt: try Self.strictImportOriginalID(
         arguments["completed_at"], field: "completed_at"),
-      checklistTexts: try Self.initialChecklistTexts(from: arguments["checklist"]))
+      checklistTexts: try Self.checklistTexts(from: arguments["checklist"], field: "checklist"),
+      reminders: try StrictArgumentArray.optionalStrings(
+        arguments["reminders"], field: "reminders") ?? [],
+      recurrence: try Self.newTaskRecurrence(from: arguments["recurrence"]))
   }
 
-  /// Parse and validate the optional `checklist` create argument into ordered
-  /// item texts. Each entry must be a non-empty string within the checklist
+  /// The repeat rule of a task being created; nil when absent or JSON null.
+  static func newTaskRecurrence(from value: Value?) throws -> TaskRecurrenceRule? {
+    guard let value, value != .null else { return nil }
+    do {
+      if let object = value.objectValue,
+        let rule = try TaskRecurrenceRule.bridgeRule(
+          from: recurrenceRulePayload(from: object), requiringKnownFields: true)
+      {
+        return rule
+      }
+    } catch let error as RecurrenceRuleWireError {
+      throw ValidationError.message(error.message)
+    }
+    throw ValidationError.message(
+      "recurrence must be an object with freq: DAILY, WEEKLY, MONTHLY or YEARLY.")
+  }
+
+  /// Parse and validate an optional array of checklist texts, in order.
+  /// Each entry must be a non-empty string within the checklist
   /// text-length bound, and the array must fit the per-task item cap
   /// (``maxTaskChecklistItems``) — validated here so a malformed checklist fails
-  /// the create before any row is written. Absent or JSON null → no items.
-  static func initialChecklistTexts(from value: Value?) throws -> [String] {
-    guard let texts = try StrictArgumentArray.optionalStrings(value, field: "checklist") else {
+  /// the write before any row is written. Absent or JSON null → no items.
+  static func checklistTexts(from value: Value?, field: String) throws -> [String] {
+    guard let texts = try StrictArgumentArray.optionalStrings(value, field: field) else {
       return []
     }
     try validateTaskChecklistItemCount(texts.count)

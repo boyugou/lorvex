@@ -26,7 +26,46 @@ import MCP
 /// path (`tasks[2].priority`) and every allowed value, so a client
 /// that asks for `status: "done"` learns the vocabulary instead of silently
 /// receiving a default.
+///
+/// **Task ids.** Task tools name their task `id` or `task_id`. A call that uses
+/// the other of the two is read as if it had used the declared one
+/// (``namingTaskID(_:for:)``).
 enum ToolArgumentNormalization {
+  /// `arguments` with a task's id under the name `tool` declares. An argument
+  /// is renamed only where the schema declares one of `id` and `task_id` and
+  /// the call sent only the other: `task_id` where the tool takes `id`, and
+  /// `id` where the task is the only record the tool addresses.
+  static func namingTaskID(_ arguments: [String: Value], for tool: Tool) -> [String: Value] {
+    guard tool.name.contains("task") || tool.name == "get_dependency_graph" else { return arguments }
+    return namingTaskID(arguments, schema: tool.inputSchema)
+  }
+
+  private static func namingTaskID(_ object: [String: Value], schema: Value?) -> [String: Value] {
+    guard let properties = schema?.objectValue?["properties"]?.objectValue else { return object }
+    var result = object
+    if properties["id"] != nil, properties["task_id"] == nil {
+      rename("task_id", to: "id", in: &result)
+    } else if properties["task_id"] != nil, properties["id"] == nil,
+      !properties.keys.contains(where: { $0.hasSuffix("_id") && $0 != "task_id" && $0 != "list_id" })
+    {
+      rename("id", to: "task_id", in: &result)
+    }
+    for (key, value) in result {
+      guard case .array(let elements) = value, let items = properties[key]?.objectValue?["items"]
+      else { continue }
+      result[key] = .array(
+        elements.map { element in
+          element.objectValue.map { .object(namingTaskID($0, schema: items)) } ?? element
+        })
+    }
+    return result
+  }
+
+  private static func rename(_ sent: String, to declared: String, in object: inout [String: Value]) {
+    guard object[declared] == nil, let value = object.removeValue(forKey: sent) else { return }
+    object[declared] = value
+  }
+
   static func normalize(_ arguments: [String: Value], schema: Value) throws -> [String: Value] {
     try normalizeObject(arguments, schema: schema, path: "")
   }

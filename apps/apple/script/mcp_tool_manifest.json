@@ -34,11 +34,11 @@
     "properties": {
       "idempotency_key": "string",
       "task_id": "string",
-      "text": "string"
+      "text": "string",
+      "texts": "array<string>"
     },
     "required": [
-      "task_id",
-      "text"
+      "task_id"
     ]
   },
   "add_task_recurrence_exception": {
@@ -188,7 +188,7 @@
     "properties": {
       "idempotency_key": "string",
       "include_advice": "boolean",
-      "tasks": "array<object{available_from:string,checklist:array<string>,completed_at:string,created_at:string,depends_on:array<string>,due_date:string,estimated_minutes:integer,list_id:string,notes:string,original_id:string,planned_date:string,planned_end_time:string,planned_start_time:string,priority:enum[1,2,3],raw_input:string,status:enum[cancelled,completed,in_progress,open,someday],tags:array<string>,title:string}required[title]>"
+      "tasks": "array<object{available_from:string,checklist:array<string>,completed_at:string,created_at:string,depends_on:array<string>,due_date:string,estimated_minutes:integer,list_id:string,notes:string,original_id:string,planned_date:string,planned_end_time:string,planned_start_time:string,priority:enum[1,2,3],raw_input:string,recurrence:object{anchor:enum[completion,schedule],byday:array<string>,bymonth:array<integer>,bymonthday:array<integer>,bysetpos:array<integer>,count:integer,freq:enum[DAILY,MONTHLY,WEEKLY,YEARLY],interval:integer,until:string,wkst:enum[FR,MO,SA,SU,TH,TU,WE]}required[freq],reminders:array<string>,status:enum[cancelled,completed,in_progress,open,someday],tags:array<string>,title:string}required[title]>"
     },
     "required": [
       "tasks"
@@ -383,6 +383,8 @@
       "planned_start_time": "string",
       "priority": "enum[1,2,3]",
       "raw_input": "string",
+      "recurrence": "object{anchor:enum[completion,schedule],byday:array<string>,bymonth:array<integer>,bymonthday:array<integer>,bysetpos:array<integer>,count:integer,freq:enum[DAILY,MONTHLY,WEEKLY,YEARLY],interval:integer,until:string,wkst:enum[FR,MO,SA,SU,TH,TU,WE]}required[freq]",
+      "reminders": "array<string>",
       "status": "enum[cancelled,completed,in_progress,open,someday]",
       "tags": "array<string>",
       "title": "string"
@@ -622,6 +624,17 @@
       "as_of": "string",
       "limit": "integer",
       "offset": "integer"
+    },
+    "required": []
+  },
+  "get_free_time": {
+    "advertises_idempotency_key": false,
+    "properties": {
+      "from": "string",
+      "minimum_minutes": "integer",
+      "to": "string",
+      "working_hours_end": "string",
+      "working_hours_start": "string"
     },
     "required": []
   },

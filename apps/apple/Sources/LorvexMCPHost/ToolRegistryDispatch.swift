@@ -77,9 +77,11 @@ extension ToolRegistry {
       )
     }
     // The handler and the idempotency checksum both see the normalized
-    // arguments: fence tokens removed, enum values checked and canonical.
+    // arguments: fence tokens removed, enum values checked and canonical, a
+    // task's id under the declared name.
     let arguments = try ToolArgumentNormalization.normalize(
-      params.arguments ?? [:], schema: definition.tool.inputSchema)
+      ToolArgumentNormalization.namingTaskID(params.arguments ?? [:], for: definition.tool),
+      schema: definition.tool.inputSchema)
     guard definition.participatesInIdempotency,
       let key = try IdempotencyKeySchema.validate(params.arguments ?? [:], normalized: arguments)
     else {

@@ -25,6 +25,9 @@ extension StubCoreService {
     if let addTaskChecklistItemError { throw addTaskChecklistItemError }
     return try await preview.addTaskChecklistItem(taskID: taskID, text: text)
   }
+  func addTaskChecklistItems(taskID: LorvexTask.ID, texts: [String]) async throws -> LorvexTask {
+    try await preview.addTaskChecklistItems(taskID: taskID, texts: texts)
+  }
   func updateTaskChecklistItem(itemID: TaskChecklistItem.ID, text: String) async throws
     -> LorvexTask
   {
@@ -116,6 +119,14 @@ extension StubCoreService {
     return try await preview.deferUnscheduledTasks(in: proposal)
   }
 
+  func loadFreeTime(
+    from start: String, through end: String?, minimumMinutes: Int,
+    workingHoursStart: String?, workingHoursEnd: String?
+  ) async throws -> FreeTimeReport {
+    try await preview.loadFreeTime(
+      from: start, through: end, minimumMinutes: minimumMinutes,
+      workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd)
+  }
   func proposeDayTimes(date: String) async throws -> DayTimesProposal {
     let proposal = try await preview.proposeDayTimes(date: date)
     await dayTimesProposalResultGate?()

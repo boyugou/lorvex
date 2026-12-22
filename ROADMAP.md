@@ -721,9 +721,6 @@ person living with the app, and then a decision.
   - A length counted from now was not probed in ar, bn, el, fa, he, hi, id,
     ms, mr, nl, pl, ro, ta, te, th, tr, uk, ur, or vi. German, Spanish,
     Italian, Portuguese, and Russian already keep it in the title.
-  - Spanish reads "antes de las 3pm" as a start time at 15:00 and leaves
-    "antes de las" in the title, where the form without "pm" ("antes de las
-    3") stays whole.
 
 ## Areas not yet examined
 

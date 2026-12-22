@@ -128,6 +128,7 @@ extension LorvexCaptureVocabulary {
     keptInTitle: [
       Rule(pattern: polishDeadlineClockPattern) { $0.group(1) == nil ? nil : true },
       Rule(pattern: polishLengthPattern) { polishDeclinesLength($0) ? true : nil },
+      polishOffset,
     ],
     length: [Rule(pattern: polishLengthPattern, read: polishLength)],
     time: [
@@ -251,7 +252,7 @@ extension LorvexCaptureVocabulary {
   /// separator, it may not be a side of a range ("od 14 do 16 godz.", "2-3
   /// godziny"), and it may not follow the English "for", which English reads
   /// with its amount.
-  private static var polishLengthPattern: String {
+  static var polishLengthPattern: String {
     let opener =
       #"(?:(na|przez|okolo|ok\.)\s+|(za|co|po|przed|do|od|o|w|we|w\s+ciagu|ponad|powyzej|ponizej|wiecej\s+niz|mniej\s+niz|nie\s+wiecej\s+niz|nie\s+mniej\s+niz)\s+)?"#
     let boundaries = #"(?<![\p{N}:.,])(?<![\p{N}h]\sdo\s)(?<![\p{N}h]\s?[-–—]\s?)(?<!\bfor\s)"#
@@ -273,7 +274,7 @@ extension LorvexCaptureVocabulary {
     match.group(2) != nil || match.group(7) != nil
   }
 
-  private static func polishLength(_ match: Match) -> Int? {
+  static func polishLength(_ match: Match) -> Int? {
     if polishDeclinesLength(match) { return nil }
     if let hours = match.group(3).flatMap(decimalAmount) {
       return taskLength(minutes: Int((hours * 60).rounded()) + (match.group(4).flatMap(number) ?? 0))

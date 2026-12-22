@@ -150,8 +150,8 @@ struct CaptureParserJapaneseTests {
     #expect(parse("正午にランチ").startMinutes == 12 * 60)
     #expect(parse("正午にランチ").title == "ランチ")
     #expect(parse("十時 朝礼").startMinutes == 10 * 60)
-    #expect(parse("3時までに提出").startMinutes == 15 * 60)
-    #expect(parse("3時までに提出").title == "提出")
+    #expect(parse("3時までに提出").startMinutes == nil)
+    #expect(parse("3時までに提出").title == "3時までに提出")
 
     // The minutes of a clock time are not a length.
     let minutes = parse("9時20分に集合")

@@ -28,9 +28,11 @@ extension LorvexCaptureVocabulary {
   ///   毎週月水金, 毎週土日, 毎週末 (Saturdays), 毎月, 毎月5日, 毎年, 隔日, 1日おき,
   ///   1週間おき, 3日ごと, 2週間ごと, 3か月ごと. A single weekday character after
   ///   毎週 counts only in a list, so "毎週水やり" is watering every week.
-  /// - Due: a day before まで or までに ("金曜までに"), 今日中, 明日中.
+  /// - Due: a day before まで or までに ("金曜までに"), or before the clock of
+  ///   a deadline ("明日の15時までに"), 今日中, 明日中.
   /// - Time: 15時, 午後3時, 3時半, 9時20分, 午前10時, 朝7時, 夕方6時, 午後3:30, 正午,
-  ///   maybe with 頃 or ごろ, then から, まで, or に, after it. A time with no
+  ///   maybe with 頃 or ごろ, then から or に, after it. A clock before まで,
+  ///   前, or 以降 is a bound and stays in the title. A time with no
   ///   part of the day from 1 to 6 o'clock is the afternoon. 夜 and 深夜 run past
   ///   midnight: 夜8時 is 8 PM, 夜12時 the midnight that ends the day, 深夜1時 the
   ///   small hours after it. 一時 alone ("for a while") is not a time. A range
@@ -42,8 +44,12 @@ extension LorvexCaptureVocabulary {
   static let japanese = LorvexCaptureVocabulary(
     priority: [Rule(pattern: #"大?至急|急ぎ(?:の|で)?"#) { _ in .p1 }],
     dateRange: [Rule(pattern: japaneseDateRangePattern, read: japaneseDateRange)],
-    // A length counted from now ("30分後", "2時間後", "1時間以内") is no length.
-    keptInTitle: [Rule(pattern: #"(?:\#(japaneseLengthPattern))(?:後|以内)"#) { _ in true }],
+    // A length counted from now or from an event ("30分後", "2時間前に", "1時間以内")
+    // is no length.
+    keptInTitle: [
+      Rule(pattern: #"(?:\#(japaneseLengthPattern))(?:後|以内|早く|早め|遅れ|\#(japaneseBefore))"#) { _ in true },
+      Rule(pattern: japaneseBoundClockPattern) { $0.group(1) == nil ? nil : true },
+    ],
     length: [Rule(pattern: japaneseLengthPattern, read: japaneseLength)],
     time: [
       Rule(pattern: japaneseRangePattern, read: japaneseRange),
@@ -69,7 +75,14 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: #"(\d{1,2})(日|週間?|[かヶカケ箇]月)(?:ごと|毎)(?:に)?"#, read: japaneseIntervalRepeat),
     ],
     dueEndsRepeat: { $0.hasSuffix("まで") },
-    due: [Rule(pattern: japaneseDuePattern, read: japaneseDue)],
+    due: [
+      Rule(pattern: japaneseDuePattern, read: japaneseDue),
+      // The 夜 of "明日の夜8時までに" belongs to the clock, not to the day.
+      Rule(pattern: "(今日|明日)(?:の)?(?=夜\(japaneseDeadlineClock))", read: japaneseDue),
+      Rule(
+        pattern: "(\(japaneseDayPattern))\(japaneseDateWeekday)(?:の|、)?(?=\\s*\(japaneseDeadlineClock))",
+        read: japaneseDue),
+    ],
     when: [Rule(pattern: japaneseWhenPattern, read: japaneseWhen)])
 
   // MARK: - Length
@@ -78,7 +91,7 @@ extension LorvexCaptureVocabulary {
   /// くらい, or 程度. Groups: 1 and 2 the hours and minutes of "1時間30分"; 3
   /// hours, 4 half; 5 minutes, which do not follow a clock hour.
   private static let japaneseLengthPattern =
-    #"(?:(?<![\d.])(\d+)時間(\d+)分(?:間)?|(?<![\d.])(\d+(?:\.\d+)?|[一二三四五六七八九十]{1,3})時間(半)?|(?<![時\d.])(?<!時\s)(\d+)分(?:間)?)(?:ほど|くらい|ぐらい|程度)?"#
+    #"(?:(?<![\d.])(\d+)時間(\d+)分(?:間)?|(?<![\d.])(\d+(?:\.\d+)?|[一二三四五六七八九十]{1,3})時間(半)?|(?<![時\d.])(?<!時\s)(\d+)分(?:間)?)(?:ほど|くらい|ぐらい|程度|前後)?"#
 
   private static func japaneseLength(_ match: Match) -> Int? {
     if let hours = match.group(1).flatMap(number), let minutes = match.group(2).flatMap(number) {
@@ -93,12 +106,12 @@ extension LorvexCaptureVocabulary {
 
   // MARK: - Time
 
-  /// 15時, 午後3時, 3時半, 9時20分, 午後3:30, 正午, maybe with 頃 or ごろ, then から,
-  /// まで, or に, after it.
+  /// 15時, 午後3時, 3時半, 9時20分, 午後3:30, 正午, maybe with 頃 or ごろ, then から or
+  /// に, after it.
   /// Groups: 1 part of the day, 2 hour, 3 half, 4 minute; 5, 6, and 7 the part
   /// of the day, hour, and minute of a colon time; 8 正午.
   private static let japaneseTimePattern =
-    #"\#(japaneseDayPart)?\s*(?<![\d一二三四五六七八九十])(\d{1,2}|[一二三四五六七八九十]{1,3})時(?!間)(?:(半)|(\d{1,2})分)?(?:頃|ごろ)?(?:から|まで(?:に)?|に)?|\#(japaneseDayPart)\s*(?<![\d:：])(\d{1,2})[:：](\d{2})(?![\d:：])(?:頃|ごろ)?(?:から|まで(?:に)?|に)?|(正午)(?:頃|ごろ)?(?:から|まで(?:に)?|に)?"#
+    #"\#(japaneseDayPart)?\s*(?<![\d一二三四五六七八九十])(\d{1,2}|[一二三四五六七八九十]{1,3})時(?!間)(?:(半)|(\d{1,2})分)?(?:頃|ごろ|前後)?(?:から|に)?|\#(japaneseDayPart)\s*(?<![\d:：])(\d{1,2})[:：](\d{2})(?![\d:：])(?:頃|ごろ|前後)?(?:から|に)?|(正午)(?:頃|ごろ|前後)?(?:から|に)?"#
 
   /// A part of the day written before a clock time. 夜 and 朝 after 今 belong
   /// to the day words 今夜 and 今朝.
@@ -154,13 +167,18 @@ extension LorvexCaptureVocabulary {
   /// 15時から16時まで, 午後3時〜5時, 3〜5時, 10:00〜11:30: a start, then から, a
   /// wave dash, or a dash, then an end written with 時 or a colon, maybe
   /// before まで. Groups: 1 the start, 2 the end.
-  private static var japaneseRangePattern: String {
-    let hour = "(?<![\\d一二三四五六七八九十])(?:\\d{1,2}|[一二三四五六七八九十]{1,3})"
-    let clock = "\(hour)時(?!間)(?:半|\\d{1,2}分)?|(?<![\\d:：])\\d{1,2}[:：]\\d{2}(?![\\d:：])|正午"
-    let part = "(?:(?<!今)(?:午前|午後|朝|昼|夕方|夜|深夜)\\s*)"
-    return "(\(part)?(?:\(clock)|\(hour)))\\s*(?:〜|～|~|-|–|—|から)\\s*(\(part)?(?:\(clock)))(?:まで(?:に)?)?"
+  static var japaneseRangePattern: String {
+    let (part, clock) = (japaneseRangePart, japaneseRangeClock)
+    return
+      "(\(part)?(?:\(clock)|\(japaneseRangeHour)))\\s*(?:〜|～|~|-|–|—|から)\\s*(\(part)?(?:\(clock)))(?:まで(?:に)?)?"
       + noMeridiemAfter
   }
+
+  /// A part of the day, an hour, and a whole clock time, with no groups.
+  static let japaneseRangePart = "(?:(?<!今)(?:午前|午後|朝|昼|夕方|夜|深夜)\\s*)"
+  private static let japaneseRangeHour = "(?<![\\d一二三四五六七八九十])(?:\\d{1,2}|[一二三四五六七八九十]{1,3})"
+  static let japaneseRangeClock =
+    "\(japaneseRangeHour)時(?!間)(?:半|\\d{1,2}分)?|(?<![\\d:：])\\d{1,2}[:：]\\d{2}(?![\\d:：])|正午"
 
   private static func japaneseRange(_ match: Match) -> ClockTime? {
     guard let start = match.group(1).flatMap({ japaneseRangeSideTime($0, in: match) }),

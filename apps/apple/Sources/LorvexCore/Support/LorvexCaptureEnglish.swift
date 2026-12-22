@@ -71,6 +71,7 @@ extension LorvexCaptureVocabulary {
       keptInTitle: [
         Rule(pattern: englishRelativeClockPattern) { _ in true },
         Rule(pattern: englishDeadlineClockPattern) { _ in true },
+        englishOffset,
         Rule(pattern: englishTimePattern) { englishIsClockAfterDueDay($0) ? true : nil },
       ],
       length: [Rule(pattern: englishLengthPattern) { englishLength($0, readsHoursWithH: readsHoursWithH) }],
@@ -119,7 +120,7 @@ extension LorvexCaptureVocabulary {
 
   /// A duration may have "for" before it, and the lower end of a range
   /// ("20-30 min", "2 to 3 hours"). Group 7 is "half an hour".
-  private static let englishLengthPattern =
+  static let englishLengthPattern =
     #"(?<![\p{Latin}\p{N}.])(?:for\s+)?(?:\d+(?:\.\d+)?(?:[-–—]|\s+to\s+))?(?:\#(englishNumericLength))(?![\p{Latin}\p{N}])|(?<![\p{Latin}\p{N}])(?:for\s+)?(half an hour)(?![\p{Latin}\p{N}])"#
 
   /// A clock offset has no start time without a reference instant, and a task

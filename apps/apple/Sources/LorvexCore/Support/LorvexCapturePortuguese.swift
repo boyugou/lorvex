@@ -10,8 +10,8 @@ extension LorvexCaptureVocabulary {
   /// "15h30"), so an hour count written that way is a time. A length says so
   /// with por or durante ("por 2h"), with minutes ("1h30min"), or with a word
   /// ("2 horas"). An hour after "de" with no end can be either ("reunião de
-  /// 2h"), so it stays in the title, as does an hour after até, which names a
-  /// deadline rather than a time to start.
+  /// 2h"), so it stays in the title, as does an hour after até, antes de, or
+  /// depois de, which names a bound rather than a time to start.
   ///
   /// - Day: hoje, hoje à noite, esta noite, amanhã, amanhã à noite, depois de
   ///   amanhã, the weekday names (segunda-feira or segunda … sexta, sábado,
@@ -69,6 +69,7 @@ extension LorvexCaptureVocabulary {
     readingForm: unaccentedForMatching,
     priority: [Rule(pattern: portuguesePriorityPattern, read: portuguesePriority)],
     dateRange: [Rule(pattern: portugueseDateRangePattern, read: portugueseDateRange)],
+    keptInTitle: [keepsBoundClock(portugueseBoundClockPattern), portugueseDueDayClock, portugueseOffset],
     length: [Rule(pattern: portugueseLengthPattern, read: portugueseLength)],
     time: [
       Rule(pattern: portugueseRangePattern, read: portugueseRange),
@@ -143,7 +144,7 @@ extension LorvexCaptureVocabulary {
   /// h and 5 their minutes ("2h", "1h30", "1,5h"); 6 the hours of "2 horas e
   /// meia"; 7 hours written as a word and 8 their minutes ("1 hora e 30
   /// minutos"); 9 minutes; 10 a length in words.
-  private static let portugueseLengthPattern =
+  static let portugueseLengthPattern =
     #"\#(latinStart)(?:(por|durante)\s+)?(?:(\d+)\s*h\s*(\d{1,2})\s*min(?:utos?)?|(\d+(?:[.,]\d+)?)\s*h(?:\s*(\d{2}))?|(\d+)\s*horas?\s+e\s+meia|(\d+(?:[.,]\d+)?)\s*horas?(?:\s+e\s+(\d{1,2})\s*min(?:utos?)?)?|(\d+)\s*(?:minutos?|min)|(meia\s+hora|uma\s+hora\s+e\s+meia|uma\s+hora|duas\s+horas|um\s+quarto\s+de\s+hora|tres\s+quartos\s+de\s+hora))(?![\p{Latin}\p{N}])(?!\s+da\s+(?:manha|tarde|noite|madrugada))"#
 
   private static func portugueseLength(_ match: Match) -> Int? {
@@ -179,7 +180,7 @@ extension LorvexCaptureVocabulary {
   // MARK: - Time
 
   /// The part of the day written after a clock time.
-  private static let portugueseDayPart = #"da\s+manha|da\s+tarde|da\s+noite|da\s+madrugada"#
+  static let portugueseDayPart = #"da\s+manha|da\s+tarde|da\s+noite|da\s+madrugada"#
 
   /// "15h30", "às 9h da manhã", "às 15h30min", "às 3 da tarde", "às 3 horas",
   /// "meio-dia", "à meia-noite". Groups: 1 the word before the hour (às, à,
@@ -199,8 +200,6 @@ extension LorvexCaptureVocabulary {
   private static func portugueseTime(_ match: Match) -> ClockTime? {
     if match.group(9) != nil { return ClockTime(minutes: 12 * 60 + (match.group(10) == nil ? 0 : 30)) }
     if match.group(11) != nil { return ClockTime(minutes: 0, isAfterMidnight: true) }
-    // An hour after até is a deadline, which a task's time cannot hold.
-    if wordBefore(match) == "ate" { return nil }
     let hourText: String
     let minuteText: String?
     let part: String?
@@ -247,8 +246,8 @@ extension LorvexCaptureVocabulary {
   /// ao meio-dia". The start may be an hour without h when the end has one.
   /// Groups: 1 das, de, entre, or a partir das; 2 the start; 3 the word or
   /// dash between; 4 the end.
-  private static let portugueseRangePattern =
-    #"\#(latinStart)(?:(das?|de|entre|a\s+partir\s+das?)\s+)?(\#(portugueseRangeSide)|\d{1,2})\s*(-|–|—|ate\s+as|ate|as|ao|a|e)\s*(\#(portugueseRangeSide))(?![\p{Latin}\p{N}:])"#
+  static let portugueseRangePattern =
+    #"\#(latinStart)(?:(das?|de|entre|a\s+partir\s+das?)\s+)?(\#(portugueseRangeSide)|\d{1,2})\s*(-|–|—|ate\s+(?:as?|ao?|o)|ate|as|ao|a|e)\s*(\#(portugueseRangeSide))(?![\p{Latin}\p{N}:])"#
 
   private static func portugueseRange(_ match: Match) -> ClockTime? {
     // "E" joins a range only after entre: "às 14h e 16h" names two times.
@@ -403,7 +402,7 @@ extension LorvexCaptureVocabulary {
   ]
 
   /// The days, without the word that may introduce them.
-  private static var portugueseDayPattern: String {
+  static var portugueseDayPattern: String {
     let count = "(?:\\d{1,3}|um|uma|dois|duas|tres|quinze)"
     let weekday = "(?:segunda|terca|quarta|quinta|sexta)(?:[-\\s]feira)?|sabado|domingo"
     return #"hoje\s+(?:a|de)\s+noite|(?:n?esta|n?essa)\s+noite|hoje(?:\s+(?:a\s+tarde|de\s+manha|cedo))?"#

@@ -13,8 +13,8 @@ extension LorvexCaptureVocabulary {
   /// turn "2h" into a clock time. A bare hour after "a las" is a time only
   /// when the line goes on with a word that can follow a time ("a las 3 con
   /// Pedro", "a las 3 mañana") rather than a counted noun ("a las 3
-  /// hermanas"). An hour after antes de, hasta, or para is a deadline, which
-  /// a task's time cannot hold, so it stays in the title.
+  /// hermanas"). An hour after antes de, después de, hasta, or para is a
+  /// bound, which a task's time cannot hold, so it stays in the title.
   ///
   /// English is read beside Spanish, so a detail that needs no Spanish word
   /// is left to English, which reads its own "at 3pm", "from 3-4pm", or "for
@@ -110,6 +110,7 @@ extension LorvexCaptureVocabulary {
     readingForm: unaccentedForMatching,
     priority: [Rule(pattern: spanishPriorityPattern, read: spanishPriority)],
     dateRange: [Rule(pattern: spanishDateRangePattern, read: spanishDateRange)],
+    keptInTitle: [keepsBoundClock(spanishBoundClockPattern), spanishDueDayClock, spanishOffset],
     length: [Rule(pattern: spanishLengthPattern, read: spanishLength)],
     time: [
       Rule(pattern: spanishFromToPattern, read: spanishRange),
@@ -214,10 +215,10 @@ extension LorvexCaptureVocabulary {
   /// a side of a range ("de 9 a 14 h", "9-14 h"), which is a time range; and
   /// it may not follow the English "for", so English's "for 2h" keeps its
   /// "for".
-  private static let spanishLengthPattern =
+  static let spanishLengthPattern =
     #"\#(latinStart)(?:(durante|por|de)\s+|(en|dentro\s+de|hace|tras|despues\s+de|antes\s+de|cada|mas\s+de|menos\s+de|cerca\s+de|a\s+las?|desde\s+las?|hasta\s+las?|hacia\s+las?|sobre\s+las?)\s+)?(?<![\p{N}:.,])(?<![\p{N}hs]\s(?:a|al|hasta)\s)(?<![\p{N}hs]\s?[-–—]\s?)(?<!\bfor\s)(?:(\d+)\s*h\s*(\d{1,2})(?:\s*(?:minutos?|mins?))?|(\d+)\s*horas?\s+y\s+media|(\d+(?:[.,]\d+)?)\s*(?:horas?|hrs?|hs|h)(?:\s+(?:y\s+)?(\d{1,2})\s*(?:minutos?|mins?))?|(\d+)\s*(?:minutos?|mins?)|(media\s+hora|(?:una\s+)?hora\s+y\s+media|una\s+hora|dos\s+horas|(?:un\s+)?cuarto\s+de\s+hora|tres\s+cuartos\s+de\s+hora))(?![\p{Latin}\p{N}])(?!\s*[-–—]\s*\d|\s+(?:a|al|hasta)\s+\d)"#
 
-  private static func spanishLength(_ match: Match) -> Int? {
+  static func spanishLength(_ match: Match) -> Int? {
     // An amount after en, dentro de, hace, tras, cada, or a las names a
     // moment or an interval ("en 2 horas", "cada 8 horas", "a las 3 horas"),
     // not a length.
@@ -248,7 +249,7 @@ extension LorvexCaptureVocabulary {
     #"a\s+eso\s+de\s+las?|a\s+partir\s+de\s+las?|como\s+a\s+las?|sobre\s+las?|hacia\s+las?|desde\s+las?|a\s+las?"#
 
   /// An hour: digits, or the word for one of the twelve hours.
-  private static let spanishHourWord = #"\d{1,2}|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce"#
+  static let spanishHourWord = #"\d{1,2}|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce"#
 
   /// The part of the day written after a clock time: de la mañana, por la
   /// tarde, en la noche, de la madrugada, del mediodía. One group.
@@ -374,11 +375,11 @@ extension LorvexCaptureVocabulary {
   /// entre), 2 the article before the start, 3 the start, 4 the article before
   /// the end, 5 the end, 6 the part of the day written after the end, 7 the
   /// letter of AM or PM.
-  private static let spanishFromToPattern =
+  static let spanishFromToPattern =
     #"\#(latinStart)(de|desde)\s+\#(spanishRangeArticle)(\#(spanishRangeSide))\s+(?:a|al|hasta)\s+\#(spanishRangeArticle)(\#(spanishRangeSide))\#(spanishDayPart)?\#(spanishTimeEnd)"#
 
   /// "entre las 3 y las 4".
-  private static let spanishBetweenPattern =
+  static let spanishBetweenPattern =
     #"\#(latinStart)(entre)\s+\#(spanishRangeArticle)(\#(spanishRangeSide))\s+y\s+\#(spanishRangeArticle)(\#(spanishRangeSide))\#(spanishDayPart)?\#(spanishTimeEnd)"#
 
   private static func spanishRange(_ match: Match) -> ClockTime? {
@@ -520,7 +521,7 @@ extension LorvexCaptureVocabulary {
   ]
 
   /// The days, without the word that may introduce them.
-  private static var spanishDayPattern: String {
+  static var spanishDayPattern: String {
     let count = "(?:\\d{1,3}|un|una|dos|tres|quince)"
     return [
       #"hoy(?:\s+(?:mismo|temprano))?(?:\s+(?:por|en|a)\s+la\s+(?:manana|tarde|noche))?(?!\s+(?:en\s+)?dia(?![\p{Latin}\p{N}]))"#,

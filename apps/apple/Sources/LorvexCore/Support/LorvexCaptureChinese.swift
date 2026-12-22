@@ -153,19 +153,23 @@ extension LorvexCaptureVocabulary {
   }
 
   /// A length counted from now ("30分钟后", "2小时之后", "半小时以后", "2小时内",
-  /// "再过半小时"): a clock offset has no start time and no length, so its
-  /// whole phrase stays in the title.
+  /// "再过半小时"), or from an event ("起飞2小时前", "饭后30分钟", "提前10分钟"): a
+  /// clock offset has no start time and no length, so its whole phrase stays in
+  /// the title.
   private static let chineseRelativeOffsetPattern =
-    "再?过\\s*(?:\(chineseAmountPattern))|\(chineseNumberStart)(?:\(chineseAmountPattern))\\s*(?:之后|以后|后|内)"
+    "再?过\\s*(?:\(chineseAmountPattern))|\(chineseNumberStart)(?:\(chineseAmountPattern))\\s*(?:[之以][前后]|后|内|\(chineseBefore))"
+    + "|(?:提前|提早|推迟|延后|延迟|延长|(?:饭|餐|睡|课|会|班|学|起床|出发|起飞|开始|结束)[之以]?[前后])\\s*(?:\(chineseAmountPattern))"
+
+  /// 前 as "before". The 前 of 前往, 前天, 前面 and the like is another word.
+  private static let chineseBefore = "前(?![往天年面后进线排夕列辈任期景台途方])"
 
   /// A clock time that ends in 前 or 之前 ("下午3点前", "3点半之前", "15:30前"),
-  /// which is a deadline and names no start time. The 前 of 前往, 前天, 前面 and
-  /// the like is no deadline word. A clock that ends a range ("下午3点到5点前")
-  /// is left to the range.
+  /// which is a deadline and names no start time. A clock that ends a range
+  /// ("下午3点到5点前") is left to the range.
   private static let chineseDeadlineClockPattern: String = {
     let rangeSigns = #"[到至~～\-–—]"#
     let clock = #"(?:\#(chineseTimePattern)|(?<![\d:：])\d{1,2}[:：]\d{2}(?![\d:：]))"#
-    return #"(?<!\#(rangeSigns))(?<!\#(rangeSigns)\#(chineseDayPart))\#(clock)(?:之前|前(?![往天年面后进线排夕列辈任期景台途方]))"#
+    return #"(?<!\#(rangeSigns))(?<!\#(rangeSigns)\#(chineseDayPart))\#(clock)(?:之前|\#(chineseBefore))"#
   }()
 
   // MARK: - Time

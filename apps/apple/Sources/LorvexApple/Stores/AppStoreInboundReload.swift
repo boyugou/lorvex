@@ -104,7 +104,7 @@ extension AppStore {
           adoptReloadedMemoryPreservingDraft(loaded)
         }
       case .diagnostics:
-        runtimeDiagnostics = (try? await core.loadRuntimeDiagnostics()) ?? runtimeDiagnostics
+        await reloadRuntimeDiagnosticsIfShown()
       }
     }
     // Drop an inspector selection a remote change made invalid, the same way the

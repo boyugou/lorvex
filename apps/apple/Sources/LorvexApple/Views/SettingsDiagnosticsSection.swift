@@ -34,7 +34,7 @@ extension SettingsView {
           accessibilityIdentifier: "settings.diagnostics.appleSurfacesPanel"
         )
       }
-    } else {
+    } else if diagnosticsRead {
       Section(
         String(
           localized: "settings.tab.diagnostics", defaultValue: "Diagnostics", table: "Localizable",

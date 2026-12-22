@@ -339,6 +339,10 @@ final class AppStore {
 
   var runtimeDiagnostics: RuntimeDiagnosticsSnapshot?
 
+  /// Whether Settings, the one place that shows the diagnostics, is open. No
+  /// other read of a refresh takes as long, so only then does a refresh make it.
+  @ObservationIgnored var showsRuntimeDiagnostics = false
+
   /// Mirrors `AppSettingsStore.badgeEnabled`. When true, the app-icon badge
   /// is updated to the overdue/due-today task count after each refresh.
   var badgeEnabled: Bool = true

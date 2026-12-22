@@ -62,7 +62,9 @@ through parallel hand-maintained logic:
   compile-time obligation on both platforms — it can't be silently unhandled on
   one. A platform with no store-published surface for a domain takes a documented
   no-op (iOS `.tasks` self-loads its tab; iOS `.diagnostics` loads on demand),
-  never an accidental omission.
+  never an accidental omission. Every write logs to the changelog, which maps
+  to `.diagnostics`, so the Mac reads the diagnostics only while Settings shows
+  them (`AppStore.showsRuntimeDiagnostics`).
 - **Derived surfaces.** The badge, reminders, and widget are recomputed from
   whichever primary domains reloaded, gated on the shared predicates
   `InboundReloadScope.recomputesBadge`, `.recomputesReminders`, and

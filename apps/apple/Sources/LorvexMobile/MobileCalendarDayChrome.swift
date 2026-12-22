@@ -225,8 +225,10 @@ struct MobileCalendarAllDayStrip: View {
         MobileCalendarWeekTaskButton(
           day: day, calendar: calendar, open: onOpenWeekTasks)
       } else {
-        ForEach(day.scheduledTasks) { task in
-          allDayTaskPill(task, namingDayOf: namingDay)
+        LazyVStack(spacing: LorvexDesign.Spacing.xxs) {
+          ForEach(day.scheduledTasks) { task in
+            allDayTaskPill(task, namingDayOf: namingDay)
+          }
         }
       }
     }

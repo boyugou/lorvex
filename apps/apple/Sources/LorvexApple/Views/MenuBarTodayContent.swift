@@ -85,7 +85,7 @@ struct MenuBarTodayContent: View {
           .padding(.bottom, LorvexDesign.Spacing.xxs)
           .accessibilityAddTraits(.isHeader)
       }
-      rows()
+      LazyVStack(alignment: .leading, spacing: 0) { rows() }
     }
   }
 

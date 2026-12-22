@@ -455,7 +455,6 @@ extension AppStore {
       // back to the current value rather than aborting the whole refresh.
       async let loadedArchivedLists = try? core.loadArchivedLists()
       async let loadedHabits = core.loadHabits(date: date)
-      async let loadedRuntimeDiagnostics = try? core.loadRuntimeDiagnostics()
 
       // Merge fresh values into the untouched fields of the daily-review draft.
       let loadedEntry = try await loadedDailyReview
@@ -495,7 +494,7 @@ extension AppStore {
       await loadAllHabitStats()
       await reloadArchivedHabitsIfLoaded()
       await reloadSelectedHabitDetailIfLoaded()
-      runtimeDiagnostics = await loadedRuntimeDiagnostics
+      await reloadRuntimeDiagnosticsIfShown()
       // Memory is loaded lazily when its workspace first opens. Once loaded it
       // is part of the store's live surface and must participate in a database-
       // change refresh too; otherwise an MCP/App-Intent edit leaves an already-

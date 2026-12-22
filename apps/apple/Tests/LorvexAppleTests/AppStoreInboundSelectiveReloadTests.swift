@@ -45,6 +45,7 @@ func appStoreInboundHabitsOnlyReloadsHabitsOnly() async throws {
     records: [inboundSelectiveRecord(.habit, "01966a3f-7c8b-7d4e-8f3a-0000000000a1", 1)],
     widget: widget)
 
+  store.showsRuntimeDiagnostics = true
   await store.refresh()
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit])
@@ -102,6 +103,7 @@ func appStoreInboundMultiDomainReloadsAll() async throws {
     ],
     widget: widget)
 
+  store.showsRuntimeDiagnostics = true
   await store.refresh()
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit, .calendarEvent])

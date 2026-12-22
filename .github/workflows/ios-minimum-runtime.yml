@@ -1,8 +1,8 @@
 name: iPhone app on iOS 18
 
-# The app supports iOS 18, and Xcode 27 on a developer's Mac installs no
-# iOS 18 runtime. The runner downloads one, opens the main screens over sample
-# data, and runs the interface tests for the actions people take most.
+# The app supports iOS 18, and Xcode 27 neither installs nor downloads an
+# iOS 18 runtime. The app and its interface tests are built with Xcode 27, then
+# run on the macOS 15 runner, which still carries one.
 on:
   workflow_dispatch:
 
@@ -13,45 +13,74 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
-  iphone:
+  build:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Select Xcode 27 and get an iOS 18 simulator
+      - name: Build the simulator app and its interface tests
+        working-directory: apps/apple
+        env:
+          LORVEX_SIM_GENERIC: "1"
         run: |
           set -euo pipefail
           xcode=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
-          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
           export DEVELOPER_DIR="$xcode/Contents/Developer"
           xcodebuild -version
           command -v xcodegen >/dev/null || brew install xcodegen
-          runtime() {
-            xcrun simctl list runtimes -j | python3 -c '
-          import json, sys
-          found = [r for r in json.load(sys.stdin)["runtimes"]
-                   if r["isAvailable"] and ".iOS-18-" in r["identifier"]]
-          if found:
-              print(min(found, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])'
-          }
-          [[ -n "$(runtime)" ]] || xcodebuild -downloadPlatform iOS -buildVersion 18.5 | tail -2
-          echo "Runtime $(runtime)"
-          udid=$(xcrun simctl create "Lorvex iOS 18" \
-            com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$(runtime)")
-          echo "LORVEX_SIM_UDID=$udid" >> "$GITHUB_ENV"
-      - name: Build the app and its interface tests
-        working-directory: apps/apple
-        run: |
-          set -euo pipefail
           ./script/ios_sim_build.sh
           source script/lib_xcode_package_lock.sh
           xcodebuild -project dist/xcode-LorvexMobileApp/LorvexAppleNative.xcodeproj \
-            -scheme LorvexMobileUITests -destination "platform=iOS Simulator,id=$LORVEX_SIM_UDID" \
+            -scheme LorvexMobileUITests -destination "generic/platform=iOS Simulator" \
             -derivedDataPath dist/DerivedData-LorvexMobileApp "${XCODE_PINNED_RESOLUTION_FLAGS[@]}" \
             ARCHS=arm64 build-for-testing > "$RUNNER_TEMP/tests-build.log" 2>&1 \
             || { grep -E "error:|FAILED" "$RUNNER_TEMP/tests-build.log" | head -20; exit 1; }
+          products=dist/DerivedData-LorvexMobileApp/Build/Products
+          mkdir -p "$RUNNER_TEMP/Products/Debug-iphonesimulator"
+          cp "$products"/*.xctestrun "$RUNNER_TEMP/Products/"
+          for app in "$products"/Debug-iphonesimulator/*.app; do
+            ditto "$app" "$RUNNER_TEMP/Products/Debug-iphonesimulator/$(basename "$app")"
+          done
+          ditto -c -k --keepParent "$RUNNER_TEMP/Products" "$RUNNER_TEMP/Products.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-products
+          path: ${{ runner.temp }}/Products.zip
+          retention-days: 2
+          compression-level: 0
+
+  run:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-simulator-products
+          path: ${{ runner.temp }}
+      - name: Unpack the app and create an iOS 18 simulator
+        working-directory: apps/apple
+        run: |
+          set -euo pipefail
+          mkdir -p dist/DerivedData-LorvexMobileApp/Build
+          ditto -x -k "$RUNNER_TEMP/Products.zip" dist/DerivedData-LorvexMobileApp/Build
+          runtime=$(xcrun simctl list runtimes -j | python3 -c '
+          import json, sys
+          found = [r for r in json.load(sys.stdin)["runtimes"]
+                   if r["isAvailable"] and ".iOS-18-" in r["identifier"]]
+          if not found:
+              sys.exit("this runner has no iOS 18 runtime")
+          oldest = min(found, key=lambda r: tuple(map(int, r["version"].split("."))))
+          print(oldest["identifier"])')
+          echo "Runtime $runtime"
+          udid=$(xcrun simctl create "Lorvex iOS 18" \
+            com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$runtime")
+          echo "LORVEX_SIM_UDID=$udid" >> "$GITHUB_ENV"
       - name: Open the main screens
         working-directory: apps/apple
         env:
@@ -67,7 +96,7 @@ jobs:
             today calendar task-detail settings || status=$?
           exit "$status"
       - name: Act on tasks, habits and the schedule
-        if: always()
+        if: success() || failure()
         working-directory: apps/apple
         run: |
           set -euo pipefail
@@ -85,13 +114,14 @@ jobs:
             TodayScheduleButtonTests/testFocusCardSeparatesAppointmentFromStart
           )
           status=0
-          xcodebuild -project dist/xcode-LorvexMobileApp/LorvexAppleNative.xcodeproj \
-            -scheme LorvexMobileUITests -destination "platform=iOS Simulator,id=$LORVEX_SIM_UDID" \
-            -derivedDataPath dist/DerivedData-LorvexMobileApp -parallel-testing-enabled NO \
-            -resultBundlePath "$RUNNER_TEMP/screens/tests.xcresult" ARCHS=arm64 \
+          xcodebuild -version
+          xcodebuild -xctestrun "$(ls dist/DerivedData-LorvexMobileApp/Build/Products/*.xctestrun | head -1)" \
+            -destination "platform=iOS Simulator,id=$LORVEX_SIM_UDID" \
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/screens/tests.xcresult" \
             "${tests[@]/#/-only-testing:LorvexMobileUITests/}" test-without-building \
             > "$RUNNER_TEMP/tests.log" 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|error:|\*\* TEST" "$RUNNER_TEMP/tests.log" | cut -c1-300 || true
+          [[ "$status" -eq 0 ]] || tail -20 "$RUNNER_TEMP/tests.log" | cut -c1-300
           exit "$status"
       - name: Collect crash reports
         if: failure()

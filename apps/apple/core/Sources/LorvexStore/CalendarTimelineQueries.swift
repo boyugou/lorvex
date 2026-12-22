@@ -96,6 +96,15 @@ public enum CalendarTimelineQueries {
     return try calendarEventFromRow(row)
   }
 
+  /// SQL: whether a repeating event still has a day on or after `day`. Its last
+  /// occurrence starts by `recurrence_end_date` and may run for days past it.
+  static func repeatsUntil(_ day: String, table: String = "") -> String {
+    let end = "\(table)recurrence_end_date"
+    let length = "CAST(julianday(\(table)end_date) - julianday(\(table)start_date) AS INTEGER)"
+    return "(\(end) IS NULL OR \(end) >= \(day) OR (\(table)end_date > \(table)start_date "
+      + "AND date(\(end), '+' || \(length) || ' days') >= \(day)))"
+  }
+
   public static func listCalendarEvents(
     _ db: Database, from: String, to: String, limit: UInt32, offset: UInt32
   ) throws -> [CalendarEventRow] {
@@ -112,7 +121,7 @@ public enum CalendarTimelineQueries {
         WHERE start_date <= ?2 \
           AND ( \
             (recurrence IS NOT NULL \
-              AND (recurrence_end_date IS NULL OR recurrence_end_date >= ?1)) \
+              AND \(repeatsUntil("?1"))) \
             OR (recurrence IS NULL AND COALESCE(end_date, start_date) >= ?1) \
           ) \
           AND (series_id IS NULL OR occurrence_state = 'replacement') \
@@ -291,7 +300,7 @@ public enum CalendarTimelineQueries {
         SELECT \(cols) \
         FROM calendar_events \
         WHERE series_id IS NULL AND recurrence IS NOT NULL AND start_date <= ?2 \
-          AND (recurrence_end_date IS NULL OR recurrence_end_date >= ?1) \
+          AND \(repeatsUntil("?1")) \
         UNION ALL \
         SELECT \(cols) \
         FROM calendar_events \
@@ -409,7 +418,7 @@ public enum CalendarTimelineQueries {
       FROM provider_calendar_events pce \
       WHERE pce.recurrence IS NOT NULL AND pce.occurrence_instants IS NULL \
         AND pce.start_date <= ?2 \
-        AND (pce.recurrence_end_date IS NULL OR pce.recurrence_end_date >= ?1) \
+        AND \(repeatsUntil("?1", table: "pce.")) \
         AND \(scopeExists) \
       UNION ALL \
       SELECT \(cols) \

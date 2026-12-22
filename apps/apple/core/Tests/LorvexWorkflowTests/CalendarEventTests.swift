@@ -338,14 +338,31 @@ final class CalendarEventTests: XCTestCase {
       normalized.recurrence, .set(#"{"BYMONTHDAY":[1],"FREQ":"MONTHLY","INTERVAL":1}"#))
   }
 
-  func testUpdateRevalidatesWeeklyBydayAgainstNewStartDate() throws {
-    // Moving a WEEKLY(BYDAY=[MO]) series' start from Monday to Wednesday must be
-    // rejected — exactly as create-time rejects a Wednesday start with BYDAY=[MO].
+  func testMovingAWeeklySeriesStartMovesItsWeekday() throws {
+    for (days, newStart, expected) in [
+      (#"["MO"]"#, "2026-01-07", #"["WE"]"#),  // Monday to Wednesday
+      (#"["MO","TH"]"#, "2026-01-07", #"["WE","TH"]"#),
+      (#"["MO","WE"]"#, "2026-01-07", #"["MO","WE"]"#),  // already one of its days
+      (#"["MO"]"#, "2026-01-12", #"["MO"]"#),
+    ] {
+      let existing = CalendarUpdateExisting(
+        startDate: "2026-01-05", allDay: true,  // Monday
+        recurrence: #"{"BYDAY":\#(days),"FREQ":"WEEKLY","INTERVAL":1}"#)
+      var input = updateInput()
+      input.startDate = newStart
+      let normalized = try CalendarNormalization.normalizeCalendarUpdate(input, existing: existing)
+      XCTAssertEqual(
+        normalized.recurrence, .set(#"{"BYDAY":\#(expected),"FREQ":"WEEKLY","INTERVAL":1}"#))
+    }
+  }
+
+  func testUpdateRefusesARuleWithoutTheNewStartsWeekday() throws {
     let existing = CalendarUpdateExisting(
       startDate: "2026-01-05", allDay: true,  // Monday
       recurrence: #"{"BYDAY":["MO"],"FREQ":"WEEKLY","INTERVAL":1}"#)
     var input = updateInput()
     input.startDate = "2026-01-07"  // Wednesday
+    input.recurrence = .set(#"{"BYDAY":["MO"],"FREQ":"WEEKLY","INTERVAL":1}"#)
     XCTAssertThrowsError(
       try CalendarNormalization.normalizeCalendarUpdate(input, existing: existing)
     ) { error in

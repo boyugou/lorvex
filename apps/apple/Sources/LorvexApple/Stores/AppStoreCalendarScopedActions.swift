@@ -45,7 +45,8 @@ extension AppStore {
       location: location == baseline?.location ? nil : location,
       notes: notes == baseline?.notes ? nil : notes,
       recurrence: draft.recurrencePatch,
-      color: colorChanged ? draft.color ?? "" : nil
+      color: colorChanged ? draft.color ?? "" : nil,
+      datesFollowOccurrence: true
     )
     guard
       let result = await performCanonicalMutation({

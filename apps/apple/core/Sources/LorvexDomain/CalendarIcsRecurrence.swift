@@ -101,7 +101,7 @@ func recurrenceToRrule(
       case .failure(let e): return .failure(e)
       }
     } else {
-      // Timed (UTC DATE-TIME) DTSTART: UNTIL is the end of the local UNTIL day
+      // Timed DTSTART, in UTC or in a zone: UNTIL is in UTC either way, the end of the local UNTIL day
       // in `timezone`, converted to UTC, so it is ≥ the last local occurrence's
       // UTC instant (see the function docstring for the west/east reasoning).
       switch parseRequiredIcsDate(field: "UNTIL", raw: until) {
@@ -180,8 +180,7 @@ func recurrenceExdates(_ event: CalendarIcsEvent) -> Result<[String], CalendarIc
             field: "start_time",
             detail: "is_date_value_event=false requires start_time to be Some when emitting EXDATE"))
       }
-      let utcTs = localToUtcIcsTimestamp(date: typedDate, time: startTime, timezone: event.timezone)
-      out.append("EXDATE:\(utcTs)")
+      out.append("EXDATE\(seriesIcsDateTime(date: typedDate, time: startTime, timezone: event.timezone))")
     }
   }
   return .success(out)

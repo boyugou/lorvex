@@ -58,10 +58,8 @@ extension MobileStore {
 
   /// The draft's editable fields as a scoped-edit patch. `startDate`/`endDate`
   /// are sent only when the day or the length in days changed: the draft is
-  /// seeded with THIS occurrence's days, and for `.allEvents`/segment scopes
-  /// sending them unchanged would re-anchor the whole series to this
-  /// occurrence's day on a time-only or detail-only edit (dropping earlier
-  /// occurrences); see ``CalendarEventTiming/scopedDates(for:)``. Fields that
+  /// seeded with THIS occurrence's days, and sending them unchanged on a
+  /// time-only or detail-only edit would restart the series' recurrence; see ``CalendarEventTiming/scopedDates(for:)``. Fields that
   /// match the edit baseline remain untouched; empty strings explicitly clear.
   private func scopedUpdatesFromDraft(for event: CalendarTimelineEvent)
     -> ScopedCalendarEventUpdates
@@ -78,7 +76,8 @@ extension MobileStore {
       endTime: timingChanged ? timing.endTime ?? "" : nil,
       allDay: timingChanged ? calendarDraft.timing.allDay : nil,
       location: calendarDraft.trimmedLocation == baseline?.location ? nil : calendarDraft.trimmedLocation,
-      notes: calendarDraft.trimmedNotes == baseline?.notes ? nil : calendarDraft.trimmedNotes
+      notes: calendarDraft.trimmedNotes == baseline?.notes ? nil : calendarDraft.trimmedNotes,
+      datesFollowOccurrence: true
     )
   }
 

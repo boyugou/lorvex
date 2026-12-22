@@ -26,7 +26,8 @@ extension SwiftLorvexCoreService {
     }
     switch parsedScope {
     case .allEvents:
-      return try editAllInSeriesCalendarEvent(eventID: eventID, updates: updates)
+      return try editAllInSeriesCalendarEvent(
+        eventID: eventID, occurrenceDate: occurrenceDate, updates: updates)
     case .thisEvent:
       return try editThisOnlyCalendarEvent(
         eventID: eventID, occurrenceDate: occurrenceDate, updates: updates)

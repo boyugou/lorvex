@@ -108,6 +108,8 @@ public enum CalendarNormalization {
       // OLD anchor's derived day-of-month (e.g. a monthly series moved from the
       // 28th to Jan-31 would keep recurring on the 28th). An explicitly-chosen
       // day-of-month is preserved (see ``CalendarRecurrence/reanchorBymonthday``).
+      // A weekly series whose new start is on none of its weekdays moves the
+      // weekday it started on to the new one.
       if let existingRec = existing.recurrence, let newStart = input.startDate,
         newStart != existing.startDate
       {
@@ -310,6 +312,11 @@ public enum CalendarNormalization {
   static func reanchoredRecurrence(
     _ recurrenceJson: String, oldStart: String, newStart: String
   ) throws -> String {
+    let weekdays = weeklyWeekdayCodes(recurrenceJson)
+    if !weekdays.isEmpty {
+      guard let newCode = weekdayCode(for: newStart), !weekdays.contains(newCode) else { return recurrenceJson }
+      return movingWeekday(in: recurrenceJson, from: oldStart, to: newStart) ?? recurrenceJson
+    }
     do {
       return try CalendarRecurrence.reanchorBymonthday(
         recurrenceJson: recurrenceJson, oldAnchorYmd: oldStart, newAnchorYmd: newStart)
@@ -323,21 +330,37 @@ public enum CalendarNormalization {
     }
   }
 
-  static func validateWeeklyBydayIncludesStartDate(_ recurrence: String, startDate: String) throws {
+  /// The weekdays a weekly rule names ("MO"); empty for any other rule.
+  public static func weeklyWeekdayCodes(_ recurrence: String) -> Set<String> {
     guard let parsed = JSONValue.parse(recurrence),
       case .object(let obj) = parsed,
       case .string("WEEKLY") = obj["FREQ"],
-      case .array(let byday) = obj["BYDAY"],
-      !byday.isEmpty
-    else {
-      return
-    }
-
-    let codes = Set(
+      case .array(let byday) = obj["BYDAY"]
+    else { return [] }
+    return Set(
       byday.compactMap { value -> String? in
         guard case .string(let code) = value, code.utf8.count == 2 else { return nil }
         return code
       })
+  }
+
+  /// A weekly rule with the weekday of `oldDay` replaced by that of `newDay`,
+  /// its other weekdays kept; nil when the rule does not name `oldDay`'s, or
+  /// both days are the same weekday.
+  public static func movingWeekday(in recurrence: String, from oldDay: String, to newDay: String) -> String? {
+    var codes = weeklyWeekdayCodes(recurrence)
+    guard let old = weekdayCode(for: oldDay), let new = weekdayCode(for: newDay), old != new,
+      codes.remove(old) != nil,
+      let parsed = JSONValue.parse(recurrence), case .object(var rule) = parsed
+    else { return nil }
+    codes.insert(new)
+    let week = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+    rule["BYDAY"] = .array(week.filter(codes.contains).map(JSONValue.string))
+    return try? canonicalizeJSON(.object(rule))
+  }
+
+  static func validateWeeklyBydayIncludesStartDate(_ recurrence: String, startDate: String) throws {
+    let codes = weeklyWeekdayCodes(recurrence)
     guard !codes.isEmpty else { return }
     guard let startCode = weekdayCode(for: startDate) else {
       throw CalendarEventOpError.validation("start_date is not a valid YYYY-MM-DD calendar date")
@@ -349,7 +372,7 @@ public enum CalendarNormalization {
     }
   }
 
-  static func weekdayCode(for ymd: String) -> String? {
+  public static func weekdayCode(for ymd: String) -> String? {
     let parts = ymd.split(separator: "-")
     guard parts.count == 3,
       let year = Int(parts[0]),

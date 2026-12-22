@@ -90,7 +90,7 @@ enum ApplyCollision {
   static func readLocalDeviceIdentity(_ db: Database) -> (String, [String])? {
     guard
       let deviceId = try? String.fetchOne(
-        db, sql: "SELECT value FROM sync_checkpoints WHERE key = 'device_id'"),
+        db.cachedStatement(sql: "SELECT value FROM sync_checkpoints WHERE key = 'device_id'")),
       !deviceId.isEmpty
     else {
       return nil

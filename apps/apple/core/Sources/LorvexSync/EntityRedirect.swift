@@ -48,12 +48,12 @@ public enum EntityRedirect {
     _ db: Database, sourceType: String, sourceId: String
   ) throws -> Record? {
     return try Row.fetchOne(
-      db,
-      sql: """
-        SELECT source_type, source_id, target_id, version, created_at
-        FROM sync_entity_redirects
-        WHERE source_type = ? AND source_id = ?
-        """,
+      db.cachedStatement(
+        sql: """
+          SELECT source_type, source_id, target_id, version, created_at
+          FROM sync_entity_redirects
+          WHERE source_type = ? AND source_id = ?
+          """),
       arguments: [sourceType, sourceId]
     ).map(record(from:))
   }

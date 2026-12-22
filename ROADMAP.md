@@ -952,12 +952,8 @@ Each is traced to the code; none is reproduced on devices.
   unwind outlives the wait; and the widget and Focus filter extensions
   have separate process lifecycles. No test covers the scene-phase resume
   or the app-delegate suspend at launch.
-- CloudKit traffic and scale (reviewed against Apple's CKSyncEngine guidance;
-  none loses data): the system-fields cache
-  (`FileCloudSyncRecordSystemFieldsStore`) is one JSON file rewritten whole,
-  at most once per two seconds of changes and at the end of each explicit
-  pass (a separate SQLite file in the cache directory would write only what
-  changed). A queued write the server already holds is confirmed when it is
+- CloudKit traffic (reviewed against Apple's CKSyncEngine guidance; loses no
+  data): a queued write the server already holds is confirmed when it is
   fetched, but a full re-upload still sends each record whose fetch has not
   arrived yet.
 - A task's tag and dependency caps (`maxTaskTags`, `maxTaskDependencies`) are
@@ -987,17 +983,20 @@ Each is traced to the code; none is reproduced on devices.
   backup record is imported again. A failed detail remains eligible for retry
   while the task has no intervening edits. Verify resumption after an actual
   iPhone suspension in addition to the on-disk reopening test.
-- Scale, none measured on a large store: the first upload queues the whole
-  database in one transaction inside `startEngine()`
-  (`Outbox.enqueueAllLiveForFullResync`), during which another process's
-  write waits at most five seconds, and an iOS suspension midway starts it
-  over. Sent outbox rows keep their payload for seven days
+- Scale. Measured on a Mac in an optimized build with a synthetic store of
+  plain tasks: queueing takes about 0.2 ms and applying a received record about
+  0.3 ms per task; no phone and no real large store was measured. The first
+  upload queues the whole database in one transaction inside `startEngine()`
+  (`Outbox.enqueueAllLiveForFullResync`), about 2 s for 10,000 tasks, during
+  which another process's write waits at most five seconds, and an iOS
+  suspension midway starts it over. Sent outbox rows keep their payload for seven days
   (`outboxRetentionDays`), so the database holds two copies of everything
   for a week after a first upload, and rows queue while sync was never on
   although the first start queues everything again. The retention sweep
   (`runPostApplyGC`, more than ten statements and `PRAGMA optimize` in a
   write transaction) runs inside every fetched batch and after every
-  refresh. The engine state is rewritten as base64 text in
+  refresh; at 3,000 tasks it takes about 0.5 ms in a debug build, so it is not
+  worth thinning out. The engine state is rewritten as base64 text in
   `sync_checkpoints` on every state update and lists every pending record.
   Uploads now bound each payload read to the current record cap (normally
   200, with a 64-row floor for sparse scopes), down from 1,000. A sparse

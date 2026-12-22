@@ -55,11 +55,11 @@ public enum RecurrenceExceptionsRepo {
   /// (matches the canonical sort the JSON blob carries).
   public static func loadTaskExceptionDates(_ db: Database, taskId: String) throws -> [String] {
     try String.fetchAll(
-      db,
-      sql: """
-        SELECT exception_date FROM task_recurrence_exceptions \
-        WHERE task_id = ? ORDER BY exception_date ASC
-        """,
+      db.cachedStatement(
+        sql: """
+          SELECT exception_date FROM task_recurrence_exceptions \
+          WHERE task_id = ? ORDER BY exception_date ASC
+          """),
       arguments: [taskId])
   }
 
@@ -93,9 +93,8 @@ public enum RecurrenceExceptionsRepo {
     _ db: Database, taskId: String, dates: [String]
   ) throws {
     try validateStorageDates(dates)
-    try db.execute(
-      sql: "DELETE FROM task_recurrence_exceptions WHERE task_id = ?",
-      arguments: [taskId])
+    try db.cachedStatement(sql: "DELETE FROM task_recurrence_exceptions WHERE task_id = ?")
+      .execute(arguments: [taskId])
     for date in dates {
       try db.execute(
         sql: """

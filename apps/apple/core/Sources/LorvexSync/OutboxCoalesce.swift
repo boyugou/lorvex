@@ -89,14 +89,14 @@ extension Outbox {
     let operationStr = envelope.operation.asString
 
     let existing = try Row.fetchOne(
-      db,
-      sql: """
-        SELECT version, operation, payload, register_intent,
-               disposition, future_record_version
-        FROM sync_outbox
-        WHERE entity_type = ? AND entity_id = ? AND synced_at IS NULL
-        LIMIT 1
-        """,
+      db.cachedStatement(
+        sql: """
+          SELECT version, operation, payload, register_intent,
+                 disposition, future_record_version
+          FROM sync_outbox
+          WHERE entity_type = ? AND entity_id = ? AND synced_at IS NULL
+          LIMIT 1
+          """),
       arguments: [envelope.entityType.asString, envelope.entityId]
     ).map {
       let operationRaw: String = $0["operation"]
@@ -174,22 +174,23 @@ extension Outbox {
       effectiveRegisterIntent = registerIntent
     }
 
-    try db.execute(
+    try db.cachedStatement(
       sql: """
         DELETE FROM sync_outbox
         WHERE entity_type = ? AND entity_id = ? AND synced_at IS NULL
-        """,
-      arguments: [envelope.entityType.asString, envelope.entityId])
+        """
+    ).execute(arguments: [envelope.entityType.asString, envelope.entityId])
 
     let now = SyncTimestampFormat.syncTimestampNow()
-    try db.execute(
+    try db.cachedStatement(
       sql: """
         INSERT INTO sync_outbox
             (entity_type, entity_id, operation, version,
              payload_schema_version, payload, register_intent,
              device_id, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
+        """
+    ).execute(
       arguments: [
         envelope.entityType.asString,
         envelope.entityId,

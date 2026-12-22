@@ -204,7 +204,7 @@ extension CloudSyncController {
   /// copy could overwrite a pending conflict is the
   /// exception (``fetchedNamesRequiringConflictCheck(_:)``), and records this device
   /// never saves (an `ai_changelog` record, a parked schema-ahead one) are not
-  /// cached, since the cache file is rewritten whole. A failed apply sets
+  /// cached. A failed apply sets
   /// `inboundApplyFailed`: no later engine state is persisted, and the engine
   /// is rebuilt from the last persisted state so the batch is fetched again.
   func handleFetchedRecords(_ records: [CKRecord]) async {

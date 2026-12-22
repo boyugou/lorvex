@@ -87,7 +87,7 @@ public enum VersionStamp {
     _ db: Database, entityType: String, entityId: String, version: String
   ) throws {
     if let sql = simplePkSql(entityType) {
-      try db.execute(sql: sql.update, arguments: [version, entityId])
+      try db.cachedStatement(sql: sql.update).execute(arguments: [version, entityId])
       if db.changesCount == 0 {
         let existing = try readExistingVersion(db, sql: sql.readVersion, key: [entityId])
         try classifyPostUpdate(existing, entityType: entityType, entityId: entityId, stamp: version)
@@ -157,7 +157,7 @@ public enum VersionStamp {
       throw VersionStampError.unsupportedEntityType(entityType)
     }
 
-    try db.execute(sql: updateSql, arguments: [version, a, b])
+    try db.cachedStatement(sql: updateSql).execute(arguments: [version, a, b])
     if db.changesCount == 0 {
       let existing = try readExistingVersion(db, sql: readVersionSql, key: [a, b])
       try classifyPostUpdate(existing, entityType: entityType, entityId: entityId, stamp: version)
@@ -170,7 +170,10 @@ public enum VersionStamp {
     _ db: Database, sql: String, key: [DatabaseValueConvertible]
   ) throws -> String??? {
     // Optional<Optional<String>>: outer nil = row absent, inner nil = NULL col.
-    guard let row = try Row.fetchOne(db, sql: sql, arguments: StatementArguments(key)) else {
+    guard
+      let row = try Row.fetchOne(
+        db.cachedStatement(sql: sql), arguments: StatementArguments(key))
+    else {
       return Optional<Optional<String>>.none
     }
     let v: String? = row[0]

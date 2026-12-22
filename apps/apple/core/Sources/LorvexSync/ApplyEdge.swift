@@ -41,8 +41,7 @@ enum ApplyEdge {
       conflict: ["task_id", "tag_id"], tieBreak: tieBreak
     ).buildSQL()
     do {
-      try db.execute(
-        sql: sql,
+      try db.cachedStatement(sql: sql).execute(
         arguments: ["task_id": taskId, "tag_id": tagId, "created_at": createdAt, "version": version]
       )
     } catch { throw ApplyError.lift(error) }
@@ -91,8 +90,7 @@ enum ApplyEdge {
       conflict: ["task_id", "calendar_event_id"], tieBreak: tieBreak
     ).buildSQL()
     do {
-      try db.execute(
-        sql: sql,
+      try db.cachedStatement(sql: sql).execute(
         arguments: [
           "task_id": taskId, "calendar_event_id": eventId, "created_at": createdAt,
           "updated_at": updatedAt, "version": version,
@@ -145,8 +143,7 @@ enum ApplyEdge {
       conflict: ["habit_id", "completed_date"], tieBreak: tieBreak
     ).buildSQL()
     do {
-      try db.execute(
-        sql: sql,
+      try db.cachedStatement(sql: sql).execute(
         arguments: [
           "habit_id": habitId, "completed_date": completedDate, "value": value, "note": note,
           "created_at": createdAt, "updated_at": updatedAt, "version": version,
@@ -177,8 +174,7 @@ enum ApplyEdge {
       conflict: ["habit_id", "skipped_date"], tieBreak: tieBreak
     ).buildSQL()
     do {
-      try db.execute(
-        sql: sql,
+      try db.cachedStatement(sql: sql).execute(
         arguments: [
           "habit_id": habitId, "skipped_date": skippedDate, "created_at": createdAt,
           "updated_at": updatedAt, "version": version,
@@ -231,8 +227,7 @@ enum ApplyEdge {
       conflict: ["task_id", "assignee"], tieBreak: tieBreak
     ).buildSQL()
     do {
-      try db.execute(
-        sql: sql,
+      try db.cachedStatement(sql: sql).execute(
         arguments: [
           "task_id": taskId, "assignee": assignee, "state": state, "request": request,
           "created_at": createdAt, "updated_at": updatedAt, "version": version,
@@ -339,8 +334,7 @@ enum ApplyEdge {
         conflict: ["task_id", "depends_on_task_id"], tieBreak: tieBreak
       ).buildSQL()
       do {
-        try db.execute(
-          sql: sql,
+        try db.cachedStatement(sql: sql).execute(
           arguments: [
             "task_id": taskIdStr, "depends_on_task_id": dependsOnStr, "created_at": createdAt,
             "version": version,

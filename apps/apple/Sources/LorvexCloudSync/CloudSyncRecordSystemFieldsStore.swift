@@ -39,8 +39,7 @@ public protocol CloudSyncRecordSystemFieldsStoring: Sendable {
   /// and, since that is not transient, moves the outbox toward retry wait).
   func removeAll() async
 
-  /// Store many entries with one write. A first sync can cache thousands of
-  /// records; writing them one by one would rewrite the backing file each time.
+  /// Store many entries with one write.
   func storeAll(_ entries: [String: Data], accountIdentifier: String, zoneName: String) async
 
   /// Forget the given record names with one write.
@@ -72,29 +71,37 @@ extension CloudSyncRecordSystemFieldsStoring {
   }
 }
 
-/// File-backed ``CloudSyncRecordSystemFieldsStoring``: one JSON file mapping
-/// record name → base64 system fields, mirrored in an in-memory dictionary so a
-/// push batch does not re-read the file per record. Writes are atomic. It uses
-/// the established device-local sync-state pattern so reconstructible transport
-/// cache does not become durable user
-/// schema and there is nothing to migrate.
+/// File-backed ``CloudSyncRecordSystemFieldsStoring``: a log with one line per
+/// change, mirrored in an in-memory dictionary so a push batch does not re-read
+/// the file per record. A line is the entry's key, a tab, and its system fields
+/// in base64; nothing follows the tab when the entry was removed. The last line
+/// of a key counts.
 ///
-/// The file holds an entry for every record the zone has, and each write
-/// rewrites it whole, so entries stored or removed within `coalescingDelay` of
-/// each other reach the file in one write (``flush()`` writes at once). A
-/// first sync of thousands of records then writes the file a few times rather
-/// than once per batch. Changes lost to a crash inside that window cost one
-/// `serverRecordChanged` per record, like any missing or stale entry. Forgetting
-/// a whole account or zone is written at once, since a stale tag from another
-/// zone costs an `unknownItem` round trip per record.
+/// The file holds about 2.5 KB for every record the zone has, so rewriting it
+/// for each edited record would write megabytes. A change appends its own line
+/// instead, and the file is rewritten once outdated lines outnumber the entries.
+/// Changes within `coalescingDelay` of each other are written together
+/// (``flush()`` writes at once). A change lost to a crash, or a line cut short
+/// by one, costs one `serverRecordChanged` for that record, like any missing or
+/// stale entry. Forgetting a whole account or zone is written at once, since a
+/// stale tag from another zone costs an `unknownItem` round trip per record.
 public actor FileCloudSyncRecordSystemFieldsStore: CloudSyncRecordSystemFieldsStoring {
   private let fileURL: URL
+  /// The cache of builds up to 252, one JSON object rewritten whole. It is read
+  /// until the first write replaces it.
+  private let formerFileURL: URL
   private let coalescingDelay: Duration
-  private var cache: [String: Data]?
+  private var entries: [String: Data] = [:]
+  private var isLoaded = false
+  /// Keys changed since the last write.
+  private var changedKeys: Set<String> = []
+  private var lineCount = 0
+  private var needsRewrite = false
   private var writeScheduled = false
 
   public init(directory: URL, coalescingDelay: Duration = .seconds(2)) {
-    self.fileURL = directory.appendingPathComponent("record-system-fields.json")
+    self.fileURL = directory.appendingPathComponent("record-system-fields.log")
+    self.formerFileURL = directory.appendingPathComponent("record-system-fields.json")
     self.coalescingDelay = coalescingDelay
   }
 
@@ -103,9 +110,49 @@ public actor FileCloudSyncRecordSystemFieldsStore: CloudSyncRecordSystemFieldsSt
     writeNow()
   }
 
-  /// Writes the cache after `coalescingDelay`, once for every change made in
-  /// the meantime.
-  private func scheduleWrite() {
+  public func systemFields(
+    accountIdentifier: String, zoneName: String, recordName: String
+  ) async -> Data? {
+    loadIfNeeded()
+    return entries[key(accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName)]
+  }
+
+  public func store(
+    _ systemFields: Data, accountIdentifier: String, zoneName: String, recordName: String
+  ) async {
+    set(
+      systemFields,
+      for: key(accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName))
+  }
+
+  public func remove(accountIdentifier: String, zoneName: String, recordName: String) async {
+    set(nil, for: key(accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName))
+  }
+
+  public func removeAll(accountIdentifier: String, zoneName: String) async {
+    loadIfNeeded()
+    let prefix = keyPrefix(accountIdentifier: accountIdentifier, zoneName: zoneName)
+    let kept = entries.filter { !$0.key.hasPrefix(prefix) }
+    guard kept.count != entries.count else { return }
+    entries = kept
+    needsRewrite = true
+    writeNow()
+  }
+
+  public func removeAll() async {
+    isLoaded = true
+    entries = [:]
+    needsRewrite = true
+    writeNow()
+  }
+
+  /// Changes one entry in memory and schedules one write for it and every other
+  /// change made within `coalescingDelay`.
+  private func set(_ systemFields: Data?, for key: String) {
+    loadIfNeeded()
+    guard entries[key] != systemFields else { return }
+    entries[key] = systemFields
+    changedKeys.insert(key)
     guard !writeScheduled else { return }
     writeScheduled = true
     let delay = coalescingDelay
@@ -115,101 +162,70 @@ public actor FileCloudSyncRecordSystemFieldsStore: CloudSyncRecordSystemFieldsSt
     }
   }
 
+  // MARK: - The file
+
+  private func loadIfNeeded() {
+    guard !isLoaded else { return }
+    isLoaded = true
+    if let log = try? Data(contentsOf: fileURL) {
+      for line in log.split(separator: UInt8(ascii: "\n")) {
+        guard let tab = line.firstIndex(of: UInt8(ascii: "\t")) else { continue }
+        lineCount += 1
+        let value = line[line.index(after: tab)...]
+        entries[String(decoding: line[..<tab], as: UTF8.self)] =
+          value.isEmpty ? nil : Data(base64Encoded: Data(value))
+      }
+    } else if let former = try? Data(contentsOf: formerFileURL) {
+      let values = (try? JSONDecoder().decode([String: String].self, from: former)) ?? [:]
+      entries = values.compactMapValues { Data(base64Encoded: $0) }
+      needsRewrite = true
+    }
+  }
+
   private func writeNow() {
     writeScheduled = false
-    persist(cache ?? [:])
-  }
-
-  public func systemFields(
-    accountIdentifier: String, zoneName: String, recordName: String
-  ) async -> Data? {
-    loaded()[key(accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName)]
-  }
-
-  public func store(
-    _ systemFields: Data, accountIdentifier: String, zoneName: String, recordName: String
-  ) async {
-    var map = loaded()
-    map[key(accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName)] = systemFields
-    cache = map
-    scheduleWrite()
-  }
-
-  public func remove(accountIdentifier: String, zoneName: String, recordName: String) async {
-    var map = loaded()
-    guard
-      map.removeValue(
-        forKey: key(
-          accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName)) != nil
-    else { return }
-    cache = map
-    scheduleWrite()
-  }
-
-  public func storeAll(
-    _ entries: [String: Data], accountIdentifier: String, zoneName: String
-  ) async {
-    guard !entries.isEmpty else { return }
-    var map = loaded()
-    for (recordName, data) in entries {
-      map[key(accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName)] = data
+    let appended = lineCount + changedKeys.count
+    if needsRewrite || appended > 2 * max(entries.count, 100) || !append(changedKeys) {
+      rewrite()
+    } else {
+      lineCount = appended
     }
-    cache = map
-    scheduleWrite()
+    changedKeys = []
+    // The change tags can be fetched again, and a restored device must not start
+    // with tags for records its database never held.
+    CloudSyncBackupExclusion.exclude(fileURL.deletingLastPathComponent())
   }
 
-  public func remove(
-    recordNames: Set<String>, accountIdentifier: String, zoneName: String
-  ) async {
-    guard !recordNames.isEmpty else { return }
-    var map = loaded()
-    let priorCount = map.count
-    for recordName in recordNames {
-      map.removeValue(
-        forKey: key(accountIdentifier: accountIdentifier, zoneName: zoneName, recordName: recordName))
+  /// Adds the current value of each key to the end of the file. Starts with a
+  /// line break, so a line an earlier crash cut short stays separate.
+  private func append(_ keys: Set<String>) -> Bool {
+    guard let file = try? FileHandle(forWritingTo: fileURL) else { return false }
+    defer { try? file.close() }
+    do {
+      try file.seekToEnd()
+      try file.write(contentsOf: Data(("\n" + lines(for: keys)).utf8))
+      return true
+    } catch {
+      return false
     }
-    guard map.count != priorCount else { return }
-    cache = map
-    scheduleWrite()
   }
 
-  public func removeAll(accountIdentifier: String, zoneName: String) async {
-    var map = loaded()
-    let prefix = keyPrefix(accountIdentifier: accountIdentifier, zoneName: zoneName)
-    let priorCount = map.count
-    map = map.filter { !$0.key.hasPrefix(prefix) }
-    guard map.count != priorCount else { return }
-    cache = map
-    writeNow()
-  }
-
-  public func removeAll() async {
-    cache = [:]
-    writeNow()
-  }
-
-  private func loaded() -> [String: Data] {
-    if let cache { return cache }
-    let map: [String: Data] =
-      (try? Data(contentsOf: fileURL))
-      .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }?
-      .compactMapValues { Data(base64Encoded: $0) } ?? [:]
-    cache = map
-    return map
-  }
-
-  private func persist(_ map: [String: Data]) {
-    guard let data = try? JSONEncoder().encode(map.mapValues { $0.base64EncodedString() }) else {
-      return
-    }
+  private func rewrite() {
     let directory = fileURL.deletingLastPathComponent()
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    // Cached CKRecord change tags are reconstructible: keep them excluded from
-    // backup so a restore does not carry stale tags that would make a push
-    // satisfy `.ifServerRecordUnchanged` against records the restored database
-    // never held. Reapplied on each write (an atomic write can clear the flag).
-    CloudSyncBackupExclusion.exclude(directory)
-    try? data.write(to: fileURL, options: [.atomic])
+    do {
+      try Data(lines(for: entries.keys).utf8).write(to: fileURL, options: [.atomic])
+    } catch {
+      needsRewrite = true
+      return
+    }
+    needsRewrite = false
+    lineCount = entries.count
+    try? FileManager.default.removeItem(at: formerFileURL)
+  }
+
+  private func lines(for keys: some Sequence<String>) -> String {
+    keys.map { "\($0)\t\(entries[$0]?.base64EncodedString() ?? "")\n" }.joined()
   }
 
   private func key(accountIdentifier: String, zoneName: String, recordName: String) -> String {

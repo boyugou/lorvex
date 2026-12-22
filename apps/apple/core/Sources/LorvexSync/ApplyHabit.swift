@@ -131,8 +131,7 @@ enum ApplyHabit {
     ).buildSQL()
 
     func runUpsert(_ db: Database, archived archivedValue: Int64) throws {
-      try db.execute(
-        sql: sql,
+      try db.cachedStatement(sql: sql).execute(
         arguments: [
           "id": entityId, "name": validated.name, "icon": validated.icon,
           "color": validated.color, "cue": validated.cue,

@@ -172,7 +172,7 @@ extension ApplyTask {
       "recurrence_release_versions": releaseVersions,
       "version": row.version, "archived_at": row.archivedAt,
     ]
-    try db.execute(sql: taskInsertSQL, arguments: args)
+    try db.cachedStatement(sql: taskInsertSQL).execute(arguments: args)
   }
 
   static func executeTaskInsert(_ db: Database, row: TaskRow) throws -> Bool {

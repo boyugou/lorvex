@@ -37,12 +37,12 @@ public enum Tombstone {
     _ db: Database, entityType: String, entityId: String
   ) throws -> Record? {
     try Row.fetchOne(
-      db,
-      sql: """
-        SELECT entity_type, entity_id, version, deleted_at
-        FROM sync_tombstones
-        WHERE entity_type = ? AND entity_id = ?
-        """,
+      db.cachedStatement(
+        sql: """
+          SELECT entity_type, entity_id, version, deleted_at
+          FROM sync_tombstones
+          WHERE entity_type = ? AND entity_id = ?
+          """),
       arguments: [entityType, entityId]
     ).map {
       Record(
@@ -124,9 +124,9 @@ public enum Tombstone {
   public static func removeTombstone(
     _ db: Database, entityType: String, entityId: String
   ) throws -> Bool {
-    try db.execute(
-      sql: "DELETE FROM sync_tombstones WHERE entity_type = ? AND entity_id = ?",
-      arguments: [entityType, entityId])
+    try db.cachedStatement(
+      sql: "DELETE FROM sync_tombstones WHERE entity_type = ? AND entity_id = ?"
+    ).execute(arguments: [entityType, entityId])
     return db.changesCount > 0
   }
 }

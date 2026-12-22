@@ -197,6 +197,7 @@ extension CloudSyncController {
       guard let group = inFlight.removeValue(forKey: name) else { continue }
       if CloudSyncEnvelopeRecord.versionString(from: record) == group.envelope.version.description {
         request.confirmedOutboxIds += group.outboxIds
+        request.savedEnvelopes.append(group.envelope)
         pushed += 1
       }
     }
@@ -214,6 +215,7 @@ extension CloudSyncController {
         switch CloudSyncConflictClassifier.classify(client: client, server: server) {
         case .confirm:
           request.confirmedOutboxIds += group.outboxIds
+          request.savedEnvelopes.append(group.envelope)
           cacheAfterCommit.append(server)
           resolvedFailureNames.insert(name)
         case .applyServer(let envelope):
@@ -225,9 +227,10 @@ extension CloudSyncController {
           cacheNow.append(server)
           requeue.insert(name)
           // Core skips the older delete and sends what is attached to the
-          // record again, since the deleting device deleted that too.
+          // record again, since the deleting device deleted that too. An older
+          // edit of other fields is combined with the one being sent.
           if case .decoded(let envelope) = CloudSyncEnvelopeRecord.decode(server),
-            envelope.operation == .delete
+            envelope.operation == .delete || ConcurrentEdits.covers(envelope.entityType)
           {
             request.serverWinnerEnvelopes.append(envelope)
           }

@@ -167,6 +167,7 @@ final class SyncControlSchemaIntegrityTests: XCTestCase {
         "sync_payload_shadow.base_version",
         "sync_pending_inbox.envelope_version",
         "sync_quarantine_blocklist.version",
+        "sync_shared_records.version",
         "sync_tombstones.version",
         "tags.version",
         "task_calendar_event_links.version",

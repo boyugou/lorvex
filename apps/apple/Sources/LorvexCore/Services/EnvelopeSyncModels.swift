@@ -166,19 +166,24 @@ public struct OutboundReconciliationRequest: Sendable, Equatable {
   public var collisions: [OutboundCollisionRecord]
   public var failures: [OutboundFailureRecord]
   public var confirmedOutboxIds: [Int64]
+  /// What CloudKit now holds for the records it saved. It is known even when a
+  /// newer local edit has replaced the outbox row that carried it.
+  public var savedEnvelopes: [SyncEnvelope]
 
   public init(
     serverWinnerEnvelopes: [SyncEnvelope] = [],
     deferredUnknownTypeRecords: [RawEnvelopeFields] = [],
     collisions: [OutboundCollisionRecord] = [],
     failures: [OutboundFailureRecord] = [],
-    confirmedOutboxIds: [Int64] = []
+    confirmedOutboxIds: [Int64] = [],
+    savedEnvelopes: [SyncEnvelope] = []
   ) {
     self.serverWinnerEnvelopes = serverWinnerEnvelopes
     self.deferredUnknownTypeRecords = deferredUnknownTypeRecords
     self.collisions = collisions
     self.failures = failures
     self.confirmedOutboxIds = confirmedOutboxIds
+    self.savedEnvelopes = savedEnvelopes
   }
 }
 

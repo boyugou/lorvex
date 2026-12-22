@@ -961,13 +961,6 @@ Each is traced to the code; none is reproduced on devices.
   concurrent additions, so two devices that each added tags can merge a task
   above the cap; that task's tags (or dependencies) can then be changed only
   by one update that leaves at most the cap.
-- Lists and habits merge as whole rows: `ApplyList.applyListUpsert` and
-  `ApplyHabit` take the whole row of the newer version, so when two devices
-  change different fields of one list or habit while apart, one change is
-  lost. A reorder does not widen this: it writes only the rows that have to
-  move, one for a single drag (`ReorderPositions`). Tasks and calendar events
-  merge field by field. Giving lists and habits the same registers would end
-  it.
 - A set-aside database is not salvaged. When the open path quarantines a
   corrupt file (`LorvexStore.open`, `recoverManagedByQuarantine`), nothing
   readable is copied into the new database and the unsent outbox rows stay

@@ -526,6 +526,7 @@ final class HlcSeedCoverageTests: XCTestCase {
       "sync_conflict_log.loser_version",
       "sync_outbox.future_record_version",
       "sync_pending_inbox.envelope_version",
+      "sync_shared_records.version",
     ]
     XCTAssertEqual(scannedPairs, schemaPairs.subtracting(deliberateNonClockSeedVersionColumns))
   }

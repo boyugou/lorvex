@@ -133,6 +133,38 @@ Whenever local state wins a meaningful contest, `sync_conflict_log` records the
 winner version, loser version/device/payload where permitted, timestamp, and a
 typed resolution name. Conflict logs are local diagnostics, not synced state.
 
+## Edits of one record on two devices
+
+Lists, habits, tags, checklist items, daily reviews and habit check-ins carry
+one version for the whole record. On its own that would let the newer copy
+replace the older one, so a list renamed on one device and recolored on another
+would lose one of the two changes. `ConcurrentEdits` prevents it without a
+change to the wire: the device-local table `sync_shared_records` keeps the
+fields iCloud was last known to hold for each record, taken from every record
+the zone delivers or accepts.
+
+When a record arrives from another device while this device still has an unsent
+edit of it, both are compared with those fields. The newer version is the
+starting point, and each group of fields that only the older one changed is
+copied into it. Fields that describe one thing move together (a habit's cadence
+and goal). A field both sides changed follows the newer version. The result goes
+out through `resolveEqualVersionCollision` at a version above both, so for every
+other device, whatever its app version, it is an ordinary newer record. A save
+refused because the zone holds an older edit takes the same path (`.resave`).
+
+The check-ins of a day are a count, so what each side added is added up, up to
+the habit's goal. Reviews and check-ins are identified by their day, and two
+devices can each create one; both then count as edits of an empty record.
+
+One record replaces the other as before when the received record was written by
+this device itself, when either side is not newer than the shared fields, and
+when a newer app's record or fields are held for that kind.
+
+Limits: a check-in whose reply was lost, and that another device built on before
+this one fetched it, can be counted twice, up to the goal; and an edit that was
+waiting to be sent when the app was updated to this table still follows the
+newer version.
+
 ## Repair obligations
 
 `Apply.applyEnvelope` can return `repairRequired` with a typed obligation that
@@ -152,8 +184,8 @@ persisted:
   records. Re-emit every canonical task/reminder/day-root snapshot and
   dependency tombstone.
 - `resolveEqualVersionCollision`: two different semantic mutations reused one
-  HLC. Apply the deterministic join at a freshly minted strict successor and
-  enqueue the resulting canonical state.
+  HLC, or two devices edited one record. Apply the deterministic join at a
+  freshly minted strict successor and enqueue the resulting canonical state.
 
 Each obligation names the entity kinds its repair may mutate, so the caller's
 reload/report surface covers every derived write rather than only the
@@ -485,6 +517,7 @@ winner without mislabeling remote content as local intent.
   `ApplyEnvelopeFlow.swift`
 - Permanent aliases: `EntityRedirect.swift`, `ApplyRedirect.swift`
 - Aggregate merges: `AggregateMergeEngine.swift`
+- Edits of one record on two devices: `ConcurrentEdits.swift`
 - Deferred work: `PendingInboxDrain.swift`
 - Full-resync backfill: `FullResyncBackfill.swift`
 - Transport: `apps/apple/Sources/LorvexCloudSync/CloudSyncController*.swift`

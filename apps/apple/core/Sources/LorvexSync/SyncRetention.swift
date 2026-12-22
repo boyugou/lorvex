@@ -82,6 +82,10 @@ public enum SyncRetention {
       return reaped
     }
 
+    runStep(db, source: "sync.retention.shared_records_gc") {
+      try ConcurrentEdits.removeSharedStateOfDeletedRecords(db)
+    }
+
     // The changelog GC honours this device's audit retention policy
     // (``AuditRetention``); a missing or malformed value means "maximum".
     runStep(db, source: "sync.retention.changelog_gc") {

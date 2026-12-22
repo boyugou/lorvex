@@ -936,12 +936,17 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 
 ## Data-flow facts
 
-- **Every local write comes back as a full refresh.** The app process sets
-  `DatabaseChangeSignal.postsInProcessOnWrite` at launch, so each committed
-  core write posts one coalesced (50 ms) notification without an origin, and
-  `AppStore` and `MobileStore` run a full `refresh()` for it. This second pass
-  is part of the convergence design in
-  `docs/architecture/MULTI_STORE_COHERENCE.md`; do not remove it. Unit tests
+- **Every local write comes back as a second pass over what it changed.** The
+  app process sets `DatabaseChangeSignal.postsInProcessOnWrite` at launch, so
+  each committed core write posts one coalesced (50 ms) notification without an
+  origin. It names the tables the writes changed (`ChangedTables`), and
+  `AppStore` and `MobileStore` read again the surfaces that show them
+  (`LocalChangeScope`), or every surface when a table can reach any of them, a
+  table is unknown, or another process wrote. That pass also republishes the
+  reminders, the widget and the badge, so an action in a store that hears its
+  own writes does not. The pass is part of the convergence design in
+  `docs/architecture/MULTI_STORE_COHERENCE.md`; do not remove it. A new table
+  needs an entry in `LocalChangeScope`: its test reads the schema. Unit tests
   run with the flag off.
 - **A Today snapshot returned by a write carries the sequence from before the
   write.** The write funnel runs the operation, which reads the snapshot it

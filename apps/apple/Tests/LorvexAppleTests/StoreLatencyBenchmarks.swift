@@ -1,8 +1,8 @@
 import Foundation
-import LorvexCore
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
 @testable import LorvexMobile
 
 /// How long the Mac and iPhone stores take over the work a person waits on,
@@ -161,12 +161,28 @@ struct StoreLatencyBenchmarks {
 
       var actions: [Double] = []
       var actionStalls: [Double] = []
+      var scoped: [Double] = []
       for id in open[Self.runs..<(2 * Self.runs)] {
         let task = try await core.loadTask(id: id)
+        _ = try core.takeChangeScope()
         let (total, stall) = await timeWithStall { await store.toggleTaskCompletion(task) }
         actions.append(total)
         actionStalls.append(stall)
+        let scope = try core.takeChangeScope()
+        scoped.append(await time { await store.refreshAfterDatabaseChange(scope) })
       }
+      report("mac.refresh.afterComplete", profile, median(scoped), "median/\(Self.runs)")
+
+      let habit = try await core.createHabit(name: "Water", cue: nil, targetCount: 20)
+      var checkIns: [Double] = []
+      for _ in 0..<Self.runs {
+        _ = try core.takeChangeScope()
+        _ = try await core.adjustHabitCompletion(id: habit.id, date: Self.ymd(offset: 0), delta: 1)
+        let scope = try core.takeChangeScope()
+        #expect(scope?.domains == [.habits, .reviews])
+        checkIns.append(await time { await store.refreshAfterDatabaseChange(scope) })
+      }
+      report("mac.refresh.afterCheckIn", profile, median(checkIns), "median/\(Self.runs)")
       report("mac.complete.action", profile, median(actions), "median/\(Self.runs)")
       report("mac.complete.mainStall", profile, median(actionStalls), "median/\(Self.runs)")
     }

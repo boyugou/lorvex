@@ -369,7 +369,9 @@ WidgetKit Extension
 
 The UI observes core state through explicit snapshots and refreshes. All app-
 process core writes schedule a coalesced in-process `DatabaseChangeSignal` after
-commit, so independent main/detached stores see each other's changes. A
+commit, so independent main/detached stores see each other's changes. The signal
+names the tables the writes changed, and a store reads again only the surfaces
+that show them (`LocalChangeScope`). A
 completed sync pass separately posts one origin-tagged in-process signal when
 its applied-kind set is non-empty: detached stores converge while the
 already-reconciled originating store ignores that notification and does not

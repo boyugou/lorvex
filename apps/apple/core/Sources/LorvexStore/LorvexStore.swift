@@ -22,8 +22,12 @@ public final class LorvexStore: @unchecked Sendable {
 
   private var readerSuspension: ReaderSuspension?
 
+  /// The tables changed through this store since someone last asked.
+  public let changedTables = ChangedTables()
+
   private init(writer: any DatabaseWriter) {
     self.writer = writer
+    writer.add(transactionObserver: changedTables, extent: .databaseLifetime)
   }
 
   private convenience init(pool: DatabasePool) {

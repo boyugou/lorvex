@@ -180,7 +180,9 @@ extension MobileStore {
       // it during teardown cannot leave an untracked refresh task running. Core
       // writes are already burst-coalesced by `DatabaseChangeSignal`, while
       // concurrent lifecycle triggers still converge on the shared local read.
-      await refreshAdoptingBackgroundWrite()
+      await refreshAdoptingBackgroundWrite(
+        DatabaseChangeSignal.changedTables(in: notification)
+          .flatMap(LocalChangeScope.init(changedTables:)))
     }
   }
 
@@ -196,10 +198,12 @@ extension MobileStore {
   /// (`DatabaseSuspension.backgroundAccess`) lets it re-plan all three and
   /// send the change. In the foreground the bracket changes nothing.
   @discardableResult
-  func refreshAdoptingBackgroundWrite() async -> MobileCloudSyncLifecycleResult {
+  func refreshAdoptingBackgroundWrite(
+    _ scope: LocalChangeScope? = nil
+  ) async -> MobileCloudSyncLifecycleResult {
     let access = DatabaseSuspension.backgroundAccess
     await access?.begin()
-    let result = await refreshAfterDatabaseChange()
+    let result = await refreshAfterDatabaseChange(scope)
     await access?.end()
     return result
   }
@@ -364,7 +368,11 @@ extension MobileStore {
 
   /// Publish local surfaces and register the durable outbox with CloudKit.
   /// Network delivery and its report are driven by the automatic engine.
+  ///
+  /// While this store hears its own writes as change signals, the pass each one
+  /// starts does this for all of them.
   func publishMobileSyncSurfaces() async {
+    if !lifetimeObserverTasks.isEmpty, DatabaseChangeSignal.postsInProcessOnWrite { return }
     await runLocalRetentionMaintenance()
     _ = try? await publishWidgetSnapshot()
     if cloudSyncMode == .live, !isDataImportRunning {

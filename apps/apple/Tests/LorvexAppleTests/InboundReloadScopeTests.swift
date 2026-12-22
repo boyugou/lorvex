@@ -74,15 +74,15 @@ struct InboundReloadScopeTests {
     #expect(domains == [.today, .tasks, .lists, .reviews])
     #expect(domains.contains(.habits) == false)
     #expect(domains.contains(.calendar) == false)
-    #expect(InboundReloadScope.domains(for: [.tag]) == [.today, .tasks, .lists])
+    #expect(InboundReloadScope.domains(for: [.tag]) == [.today, .tasks, .lists, .calendar])
   }
 
-  @Test("task children reload the selected-list detail")
-  func taskChildrenReloadListDetail() {
-    #expect(InboundReloadScope.domains(for: [.taskReminder]) == [.today, .tasks, .lists])
-    #expect(InboundReloadScope.domains(for: [.taskChecklistItem]) == [.today, .tasks, .lists])
-    #expect(InboundReloadScope.domains(for: [.taskTag]) == [.today, .tasks, .lists])
-    #expect(InboundReloadScope.domains(for: [.taskDependency]) == [.today, .tasks, .lists])
+  @Test("task children reload the selected-list detail and the calendar's tasks")
+  func taskChildrenReloadListDetailAndCalendar() {
+    #expect(InboundReloadScope.domains(for: [.taskReminder]) == [.today, .tasks, .lists, .calendar])
+    #expect(InboundReloadScope.domains(for: [.taskChecklistItem]) == [.today, .tasks, .lists, .calendar])
+    #expect(InboundReloadScope.domains(for: [.taskTag]) == [.today, .tasks, .lists, .calendar])
+    #expect(InboundReloadScope.domains(for: [.taskDependency]) == [.today, .tasks, .lists, .calendar])
     #expect(
       InboundReloadScope.domains(for: [.taskCalendarEventLink])
         == [.today, .tasks, .lists, .calendar])

@@ -453,7 +453,7 @@ person living with the app, and then a decision.
     (Layout) make it a large change for a small gain.
   - A task change on Today no longer notifies Today's readers twice. A
     write returns a Today snapshot read before the write advances the change
-    sequence, and the full local refresh that follows every commit (the
+    sequence, and the local pass that follows every commit (the
     process-wide change signal that keeps other windows current) reads the
     same day with the next sequence, so every reader of Today was redrawn
     again in the middle of the row's animation. The store now replaces its

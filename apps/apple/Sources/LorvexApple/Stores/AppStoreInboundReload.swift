@@ -36,6 +36,7 @@ extension AppStore {
     // Refresh Today first when requested because it carries the authoritative
     // product logical day/timezone used by every later day-scoped read.
     if domains.contains(.today), let loaded = try? await core.loadToday() {
+      await flushDailyReviewDraftBeforeLogicalDayChange(to: loaded.logicalDay)
       today = loaded
     }
     let date = logicalTodayDateString
@@ -69,7 +70,9 @@ extension AppStore {
           preservingTaskSelection: taskDetailReload.selectedTaskID)
       case .calendar:
         // Reload whatever window is on screen at its own span (day/week/month).
-        try? await refreshCurrentCalendarTimeline()
+        // Neither a synced record nor a local write changes the system calendars;
+        // the EventKit observer fetches them when they change.
+        try? await refreshCurrentCalendarTimeline(ingestingEventKit: false)
       case .reviews:
         // Merge fresh values into the untouched fields of the daily-review draft.
         let reviewDate = dailyReviewEditorDate

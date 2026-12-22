@@ -141,13 +141,13 @@ public enum FutureRecordHold {
     _ db: Database, envelope: SyncEnvelope
   ) throws {
     let rows = try Row.fetchAll(
-      db,
-      sql: """
-        SELECT id, envelope_version
-        FROM sync_pending_inbox
-        WHERE envelope_entity_type = ? AND envelope_entity_id = ?
-          AND (\(PendingInboxDrain.futureRecordReasonSQL(column: "reason")))
-        """,
+      db.cachedStatement(
+        sql: """
+          SELECT id, envelope_version
+          FROM sync_pending_inbox
+          WHERE envelope_entity_type = ? AND envelope_entity_id = ?
+            AND (\(PendingInboxDrain.futureRecordReasonSQL(column: "reason")))
+          """),
       arguments: [envelope.entityType.asString, envelope.entityId])
     for row in rows {
       let held = try Hlc.parseCanonical(row["envelope_version"] as String)
@@ -168,16 +168,16 @@ public enum FutureRecordHold {
     try removeUnderstoodProvenance(db, envelope: envelope)
     guard
       let fence = try Row.fetchOne(
-        db,
-        sql: """
-          SELECT id, entity_type, entity_id, operation, version,
-                 payload_schema_version, payload, register_intent,
-                 device_id, created_at, future_record_version
-          FROM sync_outbox
-          WHERE entity_type = ? AND entity_id = ? AND synced_at IS NULL
-            AND disposition = ?
-          LIMIT 1
-          """,
+        db.cachedStatement(
+          sql: """
+            SELECT id, entity_type, entity_id, operation, version,
+                   payload_schema_version, payload, register_intent,
+                   device_id, created_at, future_record_version
+            FROM sync_outbox
+            WHERE entity_type = ? AND entity_id = ? AND synced_at IS NULL
+              AND disposition = ?
+            LIMIT 1
+            """),
         arguments: [
           envelope.entityType.asString, envelope.entityId,
           Outbox.Disposition.futureRecordHold.rawValue,

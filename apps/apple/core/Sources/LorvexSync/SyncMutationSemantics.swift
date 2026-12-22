@@ -54,7 +54,7 @@ public enum SyncMutationSemantics {
       payloadSchemaVersion: LorvexVersion.compatiblePayloadVersion(
         for: envelope.entityType, id: envelope.entityId, version: envelope.payloadSchemaVersion,
         hasTaskRecurrenceReleases: envelope.entityType == .task && envelope.operation == .upsert
-          && JSONValue.parse(envelope.payload).map(TaskRecurrenceReleases.hasReleases) == true),
+          && ParsedPayload.read(envelope.payload).map(TaskRecurrenceReleases.hasReleases) == true),
       canonicalPayload: try normalizedPayload(
         envelope.payload, operation: envelope.operation,
         version: envelope.version.description,

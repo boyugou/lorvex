@@ -964,10 +964,10 @@ Each is traced to the code; none is reproduced on devices.
   200, with a 64-row floor for sparse scopes), down from 1,000. A sparse
   batch can still traverse many pages. From `apps/apple/core`,
   `LORVEX_BENCH=1 swift test --filter testPendingOutboxPage` compares both
-  page sizes on the same on-disk fixture. Each process has one connection
-  (`DatabaseQueue`), so the refresh's parallel reads run one at a time and
-  wait behind an inbound apply; `DatabasePool` would let them run beside it.
-  `PRAGMA quick_check` runs on every open.
+  page sizes on the same on-disk fixture. Reads run beside a backup or an
+  inbound apply (`DatabasePool`), but a write still waits for the page of
+  records being applied, about 80 ms for 200 records in an optimized build on
+  a Mac (`InputLatencyBenchmarks`). `PRAGMA quick_check` runs on every open.
 - Sync convergence. Two simulations run random edits on two or three devices
   and compare every row afterwards: `CloudKitZoneSimulationTests` (the real
   transport against an in-memory zone) and `SyncConvergenceSimulationTests`

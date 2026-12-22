@@ -131,6 +131,25 @@ final class HlcTests: XCTestCase {
     XCTAssertEqual(try Hlc.parse(canonical).description, canonical)
   }
 
+  func testParseCanonicalAcceptsExactlyTheDescribedForm() throws {
+    for (ms, counter) in [(0, 0), (1, 10), (1_711_060_000_000, 42), (9_999_999_999_999, 9_999)] {
+      let value = try Hlc(
+        physicalMs: UInt64(ms), counter: UInt32(counter), deviceSuffix: "abcdef0123456789")
+      let text = String(format: "%013llu_%04u_abcdef0123456789", UInt64(ms), UInt32(counter))
+      XCTAssertEqual(value.description, text)
+      XCTAssertEqual(try Hlc.parseCanonical(text), value)
+    }
+    for text in [
+      "", "1711060000000", "1711060000000_0042", "1711060000000_0042_",
+      "1711060000000_0042_abcdef012345678", "1711060000000_0042_abcdef01234567890",
+      "1711060000000-0042_abcdef0123456789", "1711060000000_0042-abcdef0123456789",
+      "1711060000000_0042_abcdef012345678g", "1711060000000_0042_abcdef012345678é",
+      "17110600000000_042_abcdef0123456789", " 711060000000_0042_abcdef0123456789",
+    ] {
+      XCTAssertThrowsError(try Hlc.parseCanonical(text), text)
+    }
+  }
+
   func testParseCanonicalRejectsNormalizableButNoncanonicalForms() throws {
     let canonical = "0001711060000_0042_abcdef0123456789"
     XCTAssertEqual(try Hlc.parseCanonical(canonical).description, canonical)

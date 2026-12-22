@@ -524,7 +524,7 @@ public enum PendingInboxDrain {
 
     // Defense-in-depth: validate the payload respects the canonicalization
     // depth/size caps before storing. Reject malformed/over-deep payloads here.
-    guard let payloadValue = JSONValue.parse(envelope.payload) else {
+    guard let payloadValue = ParsedPayload.read(envelope.payload) else {
       throw EnqueueError.malformedPayload("pending inbox envelope payload is not valid JSON")
     }
     do {
@@ -538,7 +538,7 @@ public enum PendingInboxDrain {
     let version = envelope.version.description
     let duplicateAttemptIncrement: Int64 = countsTowardRetryBudget ? 1 : 0
 
-    try db.execute(
+    try db.cachedStatement(
       sql: """
         INSERT INTO sync_pending_inbox
             (envelope, reason, missing_entity_type, missing_entity_id,
@@ -556,7 +556,8 @@ public enum PendingInboxDrain {
              missing_entity_id   = COALESCE(excluded.missing_entity_id, missing_entity_id),
              last_attempted_at   = excluded.last_attempted_at,
              attempt_count       = attempt_count + ?
-        """,
+        """
+    ).execute(
       arguments: [
         envelopeJSON, reason, missingEntityType, missingEntityID,
         entityType, envelope.entityId, version, duplicateAttemptIncrement,
@@ -564,11 +565,11 @@ public enum PendingInboxDrain {
 
     let postCount =
       try Int64.fetchOne(
-        db,
-        sql: """
-          SELECT attempt_count FROM sync_pending_inbox
-          WHERE envelope_entity_type = ? AND envelope_entity_id = ? AND envelope_version = ?
-          """,
+        db.cachedStatement(
+          sql: """
+            SELECT attempt_count FROM sync_pending_inbox
+            WHERE envelope_entity_type = ? AND envelope_entity_id = ? AND envelope_version = ?
+            """),
         arguments: [entityType, envelope.entityId, version]) ?? 0
 
     if Self.isFutureRecordHoldReason(reason) {
@@ -639,7 +640,7 @@ public enum PendingInboxDrain {
       remapped.entityId = entityID
     }
 
-    guard var payloadValue = JSONValue.parse(envelope.payload) else {
+    guard var payloadValue = ParsedPayload.read(envelope.payload) else {
       throw EnqueueError.malformedPayload("pending inbox envelope payload is not valid JSON")
     }
     let payloadChanged = ApplyRedirect.remapPayloadIdentityFields(

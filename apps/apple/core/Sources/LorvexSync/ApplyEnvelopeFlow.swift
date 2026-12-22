@@ -510,7 +510,7 @@ enum ApplyRedirectFlow {
     // Rewrite payload-FK identity fields + canonically re-serialize for the
     // upsert path.
     var remappedPayload: JSONValue
-    if let parsed = JSONValue.parse(envelope.payload) {
+    if let parsed = ParsedPayload.read(envelope.payload) {
       remappedPayload = parsed
     } else {
       throw ApplyError.invalidPayload("malformed sync payload JSON")

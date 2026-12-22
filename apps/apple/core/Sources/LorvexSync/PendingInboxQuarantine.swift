@@ -7,12 +7,12 @@ extension PendingInboxDrain {
     _ db: Database, entityType: String, entityID: String, version: String
   ) throws -> Bool {
     try Int64.fetchOne(
-      db,
-      sql: """
-        SELECT 1 FROM sync_quarantine_blocklist
-        WHERE entity_type = ? AND entity_id = ? AND version = ?
-        LIMIT 1
-        """,
+      db.cachedStatement(
+        sql: """
+          SELECT 1 FROM sync_quarantine_blocklist
+          WHERE entity_type = ? AND entity_id = ? AND version = ?
+          LIMIT 1
+          """),
       arguments: [entityType, entityID, version]) != nil
   }
 
@@ -50,11 +50,11 @@ extension PendingInboxDrain {
   public static func clearQuarantineThroughResolvedEnvelope(
     _ db: Database, entityType: String, entityID: String, version: String
   ) throws {
-    try db.execute(
+    try db.cachedStatement(
       sql: """
         DELETE FROM sync_quarantine_blocklist
         WHERE entity_type = ? AND entity_id = ? AND version <= ?
-        """,
-      arguments: [entityType, entityID, version])
+        """
+    ).execute(arguments: [entityType, entityID, version])
   }
 }

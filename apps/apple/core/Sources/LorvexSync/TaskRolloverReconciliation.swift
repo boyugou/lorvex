@@ -23,7 +23,7 @@ enum TaskRolloverReconciliation {
     _ db: Database, envelope: SyncEnvelope
   ) throws -> DeferralReason? {
     guard envelope.operation == .upsert, envelope.entityType == .task,
-      case .object(let object)? = JSONValue.parse(envelope.payload),
+      case .object(let object)? = ParsedPayload.read(envelope.payload),
       case .string(let parentId)? = object["spawned_from"],
       case .string(let rawAuthorization)? = object["spawned_from_version"]
     else { return nil }

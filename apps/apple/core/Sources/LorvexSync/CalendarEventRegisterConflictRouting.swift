@@ -28,7 +28,7 @@ public enum CalendarEventRegisterConflictRouting {
     else { return false }
 
     try SyncPayloadContractRegistry.validate(envelope)
-    guard case .object(let object)? = JSONValue.parse(envelope.payload),
+    guard case .object(let object)? = ParsedPayload.read(envelope.payload),
       object["id"] == .string(envelope.entityId),
       object["series_id"] == .null,
       object["recurrence_instance_date"] == .null,

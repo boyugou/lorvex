@@ -5,27 +5,26 @@ import GRDB
 ///
 /// `Overview.queryCompletionStreak` folds up to ~365 days of completion
 /// timestamps on every call. The result is a pure function of three inputs:
-/// the connection's `local_change_seq` (bumped inside every `withWrite`, so any
-/// task mutation moves it), the local `today` YMD, and the active timezone
-/// name. This cache stores the last computed streak per connection and returns
-/// it when all three key components are unchanged, eliminating the re-walk on
-/// the dominant no-intervening-write read path.
+/// `local_change_seq` (bumped in the same transaction as every local write and
+/// every synced change), the local `today` YMD, and the active timezone name.
+/// This cache stores the last computed streak per connection and returns it when
+/// all three key components are unchanged, eliminating the re-walk on the
+/// dominant no-intervening-write read path.
 ///
 /// **Scope — single process.** The cache is a process-global keyed weakly on
 /// the `Database` object itself (a `NSMapTable.weakToStrongObjects`). A GRDB
-/// `DatabaseQueue`/`DatabasePool` reuses the same `Database` object across
-/// reads, so the slot is stable for a store's lifetime; when the store (and its
-/// connection) deallocates, the weak key drops the slot. This avoids the
-/// `ObjectIdentifier` hazard where a later `Database` allocated at a freed
+/// `DatabasePool` reuses its few readers' `Database` objects, so each reader
+/// keeps a slot; when the connection deallocates, the weak key drops it. This
+/// avoids the `ObjectIdentifier` hazard where a later `Database` allocated at a freed
 /// address would inherit a defunct slot — distinct connections never share a
 /// slot, even sequentially. Other processes that open the same file (e.g. the
 /// widget) hold their own `Database` objects and so recompute independently —
 /// acceptable because the app process is the dominant reader and the streak is
 /// cheap to recompute cold.
 ///
-/// **Invalidation.** Keyed on `local_change_seq`, which the writer bumps in
-/// every mutating transaction. A write between two reads advances the seq, so
-/// the second read misses the cache and recomputes. `local_change_seq` is a
+/// **Invalidation.** Keyed on `local_change_seq`, which a reader sees as of the
+/// same snapshot as the completions it folds. A write between two reads advances
+/// the seq, so the second read misses the cache and recomputes. `local_change_seq` is a
 /// coarse signal — it moves on writes unrelated to completions too — so the
 /// cache over-invalidates (recomputes more than strictly necessary) but never
 /// returns a stale streak. `today`/`timezone` are part of the key so a day
@@ -83,17 +82,5 @@ final class OverviewStreakCache: @unchecked Sendable {
     slots.setObject(Entry(key, computed), forKey: db)
     lock.unlock()
     return computed
-  }
-
-  /// Drop this connection's cached streak. Required after a mutation path that
-  /// changes completion/task state WITHOUT bumping `local_change_seq` — namely
-  /// inbound sync apply, which mutates `habit_completions` / task status in the
-  /// same process that renders the overview. Without this, a peer's completion
-  /// landing via sync would leave the `local_change_seq`-keyed slot unchanged and
-  /// the next read would return the pre-sync streak.
-  func invalidate(_ db: Database) {
-    lock.lock()
-    slots.removeObject(forKey: db)
-    lock.unlock()
   }
 }

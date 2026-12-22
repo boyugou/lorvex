@@ -19,7 +19,7 @@ enum ApplyJSON {
   /// Unparseable JSON and a non-object top-level value are the two shape errors
   /// every aggregate / child / edge apply path rejects with this same wording.
   static func parseObject(_ payload: String) throws -> [String: JSONValue] {
-    guard let parsed = JSONValue.parse(payload) else {
+    guard let parsed = ParsedPayload.read(payload) else {
       throw ApplyError.invalidPayload("malformed sync payload JSON")
     }
     guard let obj = object(parsed) else {

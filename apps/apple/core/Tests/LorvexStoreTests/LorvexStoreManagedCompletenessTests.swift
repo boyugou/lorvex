@@ -135,7 +135,7 @@ final class LorvexStoreManagedCompletenessTests: XCTestCase {
                   '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')
           """)
     }
-    try (first.writer as? DatabaseQueue)?.close()
+    try first.writer.close()
 
     // Change the word in the index alone, which keeps its terms with a "0" prefix.
     var file = try Data(contentsOf: dbURL)

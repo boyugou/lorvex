@@ -59,7 +59,7 @@ public enum ConcurrentEdits {
       ).execute(arguments: [type, envelope.entityId, version])
       return
     }
-    guard case .object(let object)? = JSONValue.parse(envelope.payload) else { return }
+    guard case .object(let object)? = ParsedPayload.read(envelope.payload) else { return }
     let names = Set(groups.joined())
     let fields = try SyncCanonicalize.canonicalizeJSON(
       .object(object.filter { names.contains($0.key) }))

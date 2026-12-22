@@ -11,6 +11,7 @@ corresponding workflow file lands in `.github/workflows`.
 |---|---|---|---|
 | `Apple CI` | `workflow_dispatch` only (manual) | Swift package build/tests, Apple static verifiers, schema/migration integrity, MCP stdio smoke | No |
 | `Mac release on Sequoia` | `workflow_dispatch` with a published release tag | Verify its DMG checksum, signature, notarization, cold launch and widget registration on macOS 15 | Runtime evidence logs |
+| `iPhone app on iOS 18` | `workflow_dispatch` only (manual) | Build the simulator app with Xcode 27, open its main screens over sample data on the oldest iOS 18 runtime of a macOS 15 runner, and fail if the app exits | Screenshots |
 
 Current CI is verification-only and manual: `Apple CI`
 (`.github/workflows/apple-ci.yml`) fires solely on `workflow_dispatch`, and it
@@ -36,8 +37,19 @@ fixed that had passed only in the developer's own time zone. Between 00:00 and
 America/Los_Angeles, the time zone many fixtures set; the measured run started
 at 10:12 UTC, so those hours are not yet covered by a hosted run.
 
-Both workflows leave signing and publication to the release scripts. The
+The workflows leave signing and publication to the release scripts. The
 Sequoia check downloads the public DMG and retains diagnostic logs for seven days.
+
+The iOS 18 check (`.github/workflows/ios-minimum-runtime.yml`) covers the
+oldest system the iPhone app supports, which a Mac with Xcode 27 has no
+runtime for by default. It catches a launch or a screen that crashes there. A
+layout fault does not fail the run, so look at the screenshots it keeps for
+seven days:
+
+```bash
+gh workflow run ios-minimum-runtime.yml --ref <branch>
+gh run download <run id> --name ios-18-screens --dir <folder>
+```
 
 ## Implemented Checks
 

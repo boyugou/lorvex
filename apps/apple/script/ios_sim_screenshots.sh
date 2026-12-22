@@ -133,7 +133,8 @@
 #                            is `primary`, the outer display, which is the one
 #                            a Duo simulator boots on; `primary-1` is the inner
 #                            display, black until the device is unfolded
-# Requires script/ios_sim_build.sh to have produced the .app.
+# Requires script/ios_sim_build.sh to have produced the .app. Exits non-zero
+# when a route could not be captured or the app was no longer running after it.
 set -u
 OUT="${1:?usage: ios_sim_screenshots.sh <outdir> <light|dark> <route ...>}"
 APPEARANCE="${2:-light}"
@@ -249,6 +250,7 @@ xcrun simctl ui "$UDID" content_size large >/dev/null 2>&1
 # Increase Contrast is a device setting too: pin it off unless asked for, so a
 # capture taken after a contrast run does not silently keep it.
 xcrun simctl ui "$UDID" increase_contrast "${LORVEX_SIM_INCREASE_CONTRAST:-disabled}" >/dev/null 2>&1
+FAILURES=0
 for ROUTE in "${ROUTES[@]}"; do
   # Today consumes a staged detail when it appears. Start on Calendar so a
   # launch that already mounted Today cannot miss the later detail request.
@@ -273,8 +275,8 @@ for ROUTE in "${ROUTES[@]}"; do
     EXTRA_ARGS="$EXTRA_ARGS -lorvexOpenURLLater $(url_for "$LATER")"
   fi
   # shellcheck disable=SC2086  # SEED_ARG, EXTRA_ARGS, and LORVEX_SIM_EXTRA_ARGS are space-separated argument lists.
-  xcrun simctl launch "$UDID" "$BUNDLE" $SEED_ARG -lorvexOpenURL "$(url_for "$ROUTE")" \
-    -lorvexPreviewNow "${LORVEX_PREVIEW_NOW:-11:20}" $EXTRA_ARGS ${LORVEX_SIM_EXTRA_ARGS:-} >/dev/null 2>&1
+  LAUNCHED="$(xcrun simctl launch "$UDID" "$BUNDLE" $SEED_ARG -lorvexOpenURL "$(url_for "$ROUTE")" \
+    -lorvexPreviewNow "${LORVEX_PREVIEW_NOW:-11:20}" $EXTRA_ARGS ${LORVEX_SIM_EXTRA_ARGS:-} 2>&1)"
   sleep "${LORVEX_SIM_SETTLE:-4.5}"
   # The scroll hooks settle over a few runloop turns after the data loads.
   [[ -n "$EXTRA_ARGS" ]] && sleep 3
@@ -283,6 +285,14 @@ for ROUTE in "${ROUTES[@]}"; do
     echo "captured $NAME $APPEARANCE"
   else
     echo "capture failed: $NAME $APPEARANCE" >&2
+    FAILURES=$((FAILURES + 1))
+  fi
+  # `simctl launch` prints "<bundle>: <pid>", and a simulator's apps are
+  # processes of this Mac.
+  APP_PID="${LAUNCHED##*: }"
+  if ! [[ "$APP_PID" =~ ^[0-9]+$ ]] || ! kill -0 "$APP_PID" 2>/dev/null; then
+    echo "app not running after $NAME $APPEARANCE: $LAUNCHED" >&2
+    FAILURES=$((FAILURES + 1))
   fi
 done
 xcrun simctl ui "$UDID" appearance light >/dev/null 2>&1
@@ -290,3 +300,4 @@ xcrun simctl ui "$UDID" increase_contrast disabled >/dev/null 2>&1
 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
 xcrun simctl shutdown "$UDID" >/dev/null 2>&1
 echo "finished → $OUT (booted devices left: $(xcrun simctl list devices booted | grep -c Booted))"
+[[ "$FAILURES" -eq 0 ]]

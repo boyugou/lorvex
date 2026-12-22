@@ -1,6 +1,9 @@
 import Foundation
 
 extension LorvexSystemIntentRunner {
+  /// Save the day's review. A field left out keeps what the day already holds:
+  /// a shortcut that asks only for a summary does not erase the mood or the wins
+  /// written in the app.
   public static func saveDailyReview(
     summary: String,
     date: String?,
@@ -17,6 +20,11 @@ extension LorvexSystemIntentRunner {
         field: "summary", message: "A daily review summary is required.")
     }
     let reviewDate = try await logicalDay(date, core: core)
+    if try await core.loadDailyReview(date: reviewDate) != nil {
+      return try await amendDailyReview(
+        date: reviewDate, summary: trimmedSummary, mood: mood, energyLevel: energyLevel, wins: wins,
+        blockers: blockers, learnings: learnings, core: core)
+    }
     return try await core.upsertDailyReviewPreservingLinks(
       date: reviewDate,
       summary: trimmedSummary,

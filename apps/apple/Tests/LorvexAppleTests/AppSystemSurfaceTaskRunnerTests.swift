@@ -69,7 +69,8 @@ func taskIntentRunnerHandlesTaskReadWriteAndLifecycleActions() async throws {
     limit: 10,
     core: core
   )
-  #expect(upcomingTasks.map(\.id).contains(created.id))
+  #expect(upcomingTasks.tasks.map(\.id).contains(created.id))
+  #expect(upcomingTasks.totalMatching >= upcomingTasks.returned)
 
   let deferredTask = try await core.createTask(title: "Shortcut deferred task", notes: "")
   let deferDay = try await core.getSessionContext().date

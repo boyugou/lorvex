@@ -21,21 +21,13 @@ extension CoreBridgeClient {
   /// historical `created_at` / `completed_at` timestamps, and the ordered
   /// initial `checklist` are all part of the same record create: the whole row —
   /// create, lifecycle transition, timestamps, checklist — commits in one
-  /// service-side transaction (``LorvexNativeImportServicing/batchCreateTaskRecords(_:)``
-  /// with a single spec), so a crash never leaves a task with a partial
+  /// service-side transaction (``LorvexNativeImportServicing/createTaskRecord(_:)``),
+  /// so neither a crash nor a refused field leaves a task with a partial
   /// checklist or an unapplied requested status behind a consumed idempotency
   /// claim.
   func createTaskModel(arguments: [String: Value], title: String) async throws -> LorvexTask {
     let spec = try taskRecordSpec(arguments: arguments, title: title, reference: title)
-    let outcomes = try await taskRecordService().batchCreateTaskRecords([spec])
-    switch outcomes.first {
-    case .created(let task):
-      return task
-    case .failed(_, let error):
-      throw error
-    case .none:
-      throw LorvexCoreError.unsupportedOperation("Task record creation returned no outcome.")
-    }
+    return try await taskRecordService().createTaskRecord(spec)
   }
 
   /// The backend's transactional record-create surface. Every production

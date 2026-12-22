@@ -281,7 +281,7 @@ extension CalendarTimelineEvent {
 /// Patch fields for a scoped calendar event edit. All fields are optional —
 /// omitted fields preserve the original value. Empty `endDate`, `endTime`,
 /// and `timezone` strings explicitly clear those fields.
-public struct ScopedCalendarEventUpdates: Sendable {
+public struct ScopedCalendarEventUpdates: Equatable, Sendable {
   public var title: String?
   public var startDate: String?
   public var endDate: String?

@@ -55,6 +55,14 @@ extension CoreBridgeClient {
       arguments["frequency_type"], field: "frequency_type"
     )
     .map { try Self.habitCadenceInput(frequencyType: $0, arguments: arguments) }
+    if cadence == nil,
+      let detail = ["weekdays", "per_period_target", "day_of_month"].first(where: { key in
+        arguments[key].map { !$0.isNull } ?? false
+      })
+    {
+      throw LorvexCoreError.validation(
+        field: detail, message: "\(detail) needs frequency_type: the two together replace the habit's schedule.")
+    }
     // Three-state milestone patch: absent key → unchanged, JSON null → clear,
     // a value → set.
     let milestone = try Self.intPatch(from: arguments, key: "milestone_target")

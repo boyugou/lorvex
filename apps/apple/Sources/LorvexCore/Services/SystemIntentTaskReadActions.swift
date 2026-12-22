@@ -12,10 +12,11 @@ extension LorvexSystemIntentRunner {
     daysAhead: Int?,
     limit: Int?,
     core: any LorvexCoreServicing
-  ) async throws -> [LorvexTask] {
-    try await core.getUpcomingTasks(
+  ) async throws -> TaskPageResult {
+    try await core.getUpcomingTaskPage(
       daysAhead: min(max(1, daysAhead ?? 7), 365),
-      limit: min(max(1, limit ?? 25), 200)
+      limit: min(max(1, limit ?? 25), 200),
+      offset: 0
     )
   }
 

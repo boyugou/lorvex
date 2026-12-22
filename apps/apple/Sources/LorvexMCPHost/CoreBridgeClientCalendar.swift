@@ -107,17 +107,8 @@ extension CoreBridgeClient {
     draft: CalendarEventCreateDraft, originalID: String?
   ) async throws -> CalendarTimelineEvent {
     if let originalID { try Self.validateImportOriginalID(originalID, kind: .calendarEvent) }
-    let outcomes = try await mcpMutations.batchCreateCalendarEventsForMcp([
+    return try await mcpMutations.createCalendarEventForMcp(
       McpCalendarEventCreateSpec(
-        reference: originalID ?? draft.title, draft: draft, originalID: originalID)
-    ])
-    guard let outcome = outcomes.first else {
-      throw LorvexCoreError.unsupportedOperation(
-        "Calendar-event creation returned no transactional outcome.")
-    }
-    switch outcome {
-    case .created(let event): return event
-    case .failed(_, let error): throw error
-    }
+        reference: originalID ?? draft.title, draft: draft, originalID: originalID))
   }
 }

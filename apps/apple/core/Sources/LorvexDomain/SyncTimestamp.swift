@@ -56,6 +56,12 @@ public struct SyncTimestamp: Sendable, Equatable, Hashable, Comparable, Codable 
     return SyncTimestamp(epochMilliseconds: parsed.epochMilliseconds)
   }
 
+  /// ``parse(_:)`` for a timestamp from outside the sync wire, whose offset may
+  /// be any: `2026-06-01T09:00:00+02:00` is 07:00 in UTC.
+  public static func parse(anyOffset raw: String) -> SyncTimestamp? {
+    SyncTimestampFormat.parseRfc3339(raw).map { SyncTimestamp(epochMilliseconds: $0.epochMilliseconds) }
+  }
+
   public static func < (lhs: SyncTimestamp, rhs: SyncTimestamp) -> Bool {
     lhs.epochMilliseconds < rhs.epochMilliseconds
   }

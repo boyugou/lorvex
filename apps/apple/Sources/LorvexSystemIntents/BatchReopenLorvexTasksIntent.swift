@@ -12,7 +12,8 @@ struct BatchReopenLorvexTasksIntent: LorvexAuthenticatedIntent {
 
   @Parameter(
     title: LocalizedStringResource(
-      "system.task.batch.parameter.tasks", defaultValue: "Tasks", table: "Localizable", bundle: SystemL10n.bundle))
+      "system.task.batch.parameter.tasks", defaultValue: "Tasks", table: "Localizable", bundle: SystemL10n.bundle),
+    optionsProvider: LorvexFinishedTaskOptionsProvider())
   var tasks: [LorvexTaskEntity]
 
   init() {
@@ -33,5 +34,16 @@ struct BatchReopenLorvexTasksIntent: LorvexAuthenticatedIntent {
             "Reopened \(result.changedIDs.count) tasks; skipped \(result.skipped.count) tasks.",
           table: "Localizable",
           bundle: SystemL10n.bundle)))
+  }
+}
+
+/// The completed and cancelled tasks, which the task entity's own suggestions
+/// leave out. The parameter keeps the task entity, so a shortcut can still pass
+/// it the tasks another action found.
+struct LorvexFinishedTaskOptionsProvider: DynamicOptionsProvider {
+  func results() async throws -> [LorvexTaskEntity] {
+    try await LorvexReopenableTaskEntityQuery().suggestedEntities().map {
+      LorvexTaskEntity(id: $0.id, title: $0.title, status: $0.status)
+    }
   }
 }

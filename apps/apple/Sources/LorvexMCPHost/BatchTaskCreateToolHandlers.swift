@@ -21,6 +21,7 @@ extension ToolRegistry {
       includeAdvice: try StrictScalarArguments.bool(
         arguments["include_advice"], field: "include_advice", default: false)
     )
-    return successResult(text: "Created \(taskInputs.count) tasks.", value: structured)
+    return successResult(
+      text: "Created \(structured.objectValue?["count"]?.intValue ?? taskInputs.count) task(s).", value: structured)
   }
 }

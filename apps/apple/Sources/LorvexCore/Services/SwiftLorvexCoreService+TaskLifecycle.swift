@@ -89,7 +89,14 @@ extension SwiftLorvexCoreService {
       id: id, operation: "defer",
       deferDetail: DeferChangelogDetail(structuredReason: reason, note: note)
     ) { db, hlc, deviceId in
-      try self.applyDeferMutation(db, hlc: hlc, deviceId: deviceId, id: id, date: date, reason: reason)
+      // The caller reports the task as moved, and a finished task does not move.
+      if let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)),
+        try LifecycleStatus.parsePersistedTaskStatus(taskId: TaskId(trusted: id), raw: row.core.status).isTerminal
+      {
+        throw LorvexCoreError.validation(
+          field: "task_id", message: "A \(row.core.status) task cannot be deferred. Reopen it first.")
+      }
+      return try self.applyDeferMutation(db, hlc: hlc, deviceId: deviceId, id: id, date: date, reason: reason)
     }
   }
 

@@ -114,6 +114,9 @@ public struct McpTaskCalendarEventLinkReceipt: Sendable {
 public protocol LorvexMcpMutationServicing: Sendable {
   func createListForMcpIfAbsent(_ list: ExportList) async throws -> LorvexList
   func createHabitForMcpIfAbsent(_ habit: ExportHabit) async throws -> LorvexHabit
+  /// Create one event. A refused one throws out of its transaction, which also
+  /// gives back a keyed call's idempotency claim.
+  func createCalendarEventForMcp(_ spec: McpCalendarEventCreateSpec) async throws -> CalendarTimelineEvent
   func batchCreateCalendarEventsForMcp(
     _ specs: [McpCalendarEventCreateSpec]
   ) async throws -> [McpCalendarEventCreateOutcome]

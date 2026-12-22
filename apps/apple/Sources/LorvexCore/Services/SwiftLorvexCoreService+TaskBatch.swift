@@ -297,8 +297,13 @@ extension SwiftLorvexCoreService {
           db, hlc: hlc, deviceId: deviceId, taskID: originalID, reminderAts: spec.reminders)
       }
       // A `.cancelled` / `.inProgress` export was created `.open`; transition it
-      // through the same guarded lifecycle funnel the live tools use.
-      if spec.status == .cancelled {
+      // through the same guarded lifecycle funnel the live tools use. The export
+      // holds the task that followed a repeating one, and an ordinary cancel
+      // would create another.
+      if spec.status == .cancelled, spec.recurrence != nil {
+        try restoreImportedTaskLifecycleStateInTx(
+          db, hlc: hlc, deviceId: deviceId, id: originalID, status: .cancelled)
+      } else if spec.status == .cancelled {
         _ = try applyLifecycleTransition(
           db, hlc: hlc, deviceId: deviceId, id: originalID, operation: "cancel"
         ) { db, hlc, deviceId in

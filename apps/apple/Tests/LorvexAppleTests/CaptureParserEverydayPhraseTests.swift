@@ -165,4 +165,35 @@ struct CaptureParserEverydayPhraseTests {
     #expect(parse("Pack the night before Oct 5").dueDayOffset == nil)
     #expect(parse("Eat before today's meeting").title == "Eat before today's meeting")
   }
+
+  @Test(
+    "A Chinese word that begins like a day, a time or a repeat is read whole",
+    arguments: [
+      ("整理下个周期的目标", "整理下个周期的目标", nil, nil), ("筹备下个周年纪念", "筹备下个周年纪念", nil, nil),
+      ("下周期末考试", "期末考试", 7, nil), ("下周年会彩排", "年会彩排", 7, nil),
+      ("下周日志愿活动", "志愿活动", 13, nil), ("周日程序员聚会", "程序员聚会", 6, nil),
+      ("写下周日志", "写日志", 7, nil), ("线上周五例会", "线上例会", 4, nil), ("上周五的账单", "上周五的账单", nil, nil),
+      ("明天下午3点反馈会", "反馈会", 1, 15 * 60), ("上午10点意见征集会", "意见征集会", nil, 10 * 60),
+      ("写3点建议", "写3点建议", nil, nil),
+    ] as [(String, String, Int?, Int?)])
+  func chineseWordsKeptWhole(text: String, title: String, planned: Int?, start: Int?) {
+    let line = parse(text)
+    #expect(line.title == title)
+    #expect(line.plannedDayOffset == planned)
+    #expect(line.startMinutes == start)
+    #expect(line.recurrence == nil)
+  }
+
+  @Test("一次性 pays at once, and a date before 一次 is no interval")
+  func chineseOnceIsNotAlwaysARepeat() {
+    let yearly = parse("每年一次性缴物业费")
+    #expect(yearly.title == "一次性缴物业费")
+    #expect(yearly.recurrence?.freq == .yearly)
+    let payment = parse("10月5日一次性付清尾款")
+    #expect(payment.title == "一次性付清尾款")
+    #expect(payment.recurrence == nil)
+    #expect(payment.plannedDayOffset == 288)
+    #expect(parse("5月3日一次家访").recurrence == nil)
+    #expect(parse("浇花三天一次").recurrence?.interval == 3)
+  }
 }

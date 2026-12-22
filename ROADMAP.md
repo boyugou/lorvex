@@ -812,12 +812,11 @@ noticed.
 - Hosted CI. `Apple CI` passes on the hosted `xcode-27` runner (first passing
   run 2026-11-23, 79 min 42 s) and is dispatched by hand on each release
   commit, because a run that long says little about a push made 80 minutes
-  earlier. Two things are open. No run has started between 00:00 and 08:00
-  UTC, when the runner's day is one ahead of the day in America/Los_Angeles
-  that many fixtures set. And 57 of the 80 minutes are the verification gate
-  on three cores from a cold checkout: caching the SwiftPM build would make an
-  automatic trigger worth having again. First step: dispatch one run in that
-  window.
+  earlier. A run between 00:00 and 08:00 UTC, when the runner's day is one
+  ahead of the day in America/Los_Angeles that many fixtures set, passed on
+  2026-12-22. One thing is open: 57 of the 80 minutes are the verification
+  gate on three cores from a cold checkout, and caching the SwiftPM build would
+  make an automatic trigger worth having again.
 - The tests on a Mac whose language is not English. A contributor's first
   full run on a Chinese-language Mac failed in tests that assert English
   text, and passed once the test runner's language was set to English

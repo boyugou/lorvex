@@ -266,9 +266,11 @@ struct DailyReviewForm: View {
   }
 
   private var readingEntry: DailyReviewEntry? {
-    guard let entry = storedEntry, entry.hasJournalContent,
-      readingSavedEntry ?? store.dailyReviewDraftMatchesLoaded
-    else { return nil }
+    // Read before anything can return: the page's GeometryReader keeps the
+    // state it was built with until a value that was read changes, so on a
+    // blank day the first edit would go unnoticed and its save close the editor.
+    let reading = readingSavedEntry ?? store.dailyReviewDraftMatchesLoaded
+    guard reading, let entry = storedEntry, entry.hasJournalContent else { return nil }
     return entry
   }
 

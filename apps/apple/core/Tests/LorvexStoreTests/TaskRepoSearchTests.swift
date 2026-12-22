@@ -307,6 +307,25 @@ final class TaskRepoSearchTests: XCTestCase {
     XCTAssertEqual(result.totalMatching, 1)
   }
 
+  func testSearchCjkFindsSeveralWordsInAnyOrder() throws {
+    let store = try TestSupport.freshStore()
+    try store.writer.write { db in
+      try self.insertTask(db, "both", "给妈妈买牛奶", "open")
+      try self.insertTask(db, "phrase", "牛奶 妈妈", "open")
+      try self.insertTask(db, "one", "买牛奶", "open")
+      try self.insertTask(db, "ko", "회의 준비 자료", "open")
+      for (query, expected) in [
+        ("牛奶 妈妈", ["phrase", "both"]), ("妈妈 牛奶", ["both", "phrase"]), ("자료 회의", ["ko"]), ("牛奶 爸爸", []),
+      ] {
+        let result = try TaskRepo.Search.searchTasksWithFallback(db, predicate: self.pred(query), page: .default)
+        XCTAssertEqual(Set(result.rows.map(\.core.id)), Set(expected), query)
+        XCTAssertEqual(result.totalMatching, Int64(expected.count), query)
+      }
+      let ranked = try TaskRepo.Search.searchTasksWithFallback(db, predicate: self.pred("牛奶 妈妈"), page: .default)
+      XCTAssertEqual(ranked.rows.first?.core.id, "phrase", "the text as typed comes first")
+    }
+  }
+
   func testSearchCjkMixedScriptQuery() throws {
     let store = try TestSupport.freshStore()
     let result = try store.writer.write { db -> TaskRepo.Search.Result in

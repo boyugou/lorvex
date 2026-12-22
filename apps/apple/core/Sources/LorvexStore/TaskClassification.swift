@@ -23,8 +23,9 @@ public enum TaskClassification {
   ///
   /// Without an explicit id, the `default_list_id` preference is used, healing
   /// to the always-present `inbox` list when the default is unset (deleted
-  /// preference, or a device before setup) or dangling (its list was deleted, or
-  /// a synced default references a list not present locally). This never throws:
+  /// preference, or a device before setup), dangling (its list was deleted, or
+  /// a synced default references a list not present locally), or archived, where
+  /// a new task would be out of sight. This never throws:
   /// the managed open ensures the `inbox` row on every open (see
   /// ``LorvexStore/ensureInboxListRow(_:)``) and list deletion refuses it.
   public static func resolveRequiredTaskListId(
@@ -51,11 +52,11 @@ public enum TaskClassification {
     guard let defaultId = Parsing.parseJsonStringPreference(raw) else {
       return inboxListId
     }
-    let exists =
+    let isUsable =
       try Int64.fetchOne(
-        db, sql: "SELECT 1 FROM lists WHERE id = ?",
+        db, sql: "SELECT 1 FROM lists WHERE id = ? AND archived_at IS NULL",
         arguments: [defaultId]) != nil
-    return exists ? defaultId : inboxListId
+    return isUsable ? defaultId : inboxListId
   }
 
   /// Validate that `listId` is non-empty and resolves to a row in `lists`.

@@ -3610,8 +3610,9 @@ the sidebar or its card in the Lists catalog and choose **Archive List**; an
 and iPad, swipe the list's row on the Tasks tab and tap **Archive**, or open the
 list and choose **Archive List** from its **List Actions** menu. The
 **Archived** section after the lists holds the archived ones, each with a
-**Restore** button. The Inbox cannot be archived, and an archived list that
-still holds tasks cannot be deleted until it is restored and emptied.
+**Restore** button. New tasks go to the Inbox while your default list is
+archived. The Inbox cannot be archived, and an archived list that still holds
+tasks cannot be deleted until it is restored and emptied.
 
 **Reorder** your lists to put the ones you open most at the top. On the Mac,
 drag a list in the sidebar, or right-click it and choose **Move Up** or
@@ -3834,7 +3835,8 @@ simpler form than the stored text still match: `lodz` finds `Łódź`, `все`
 finds `всё`, `strasse` finds `Straße`, `isik` finds `Işık`, `καλημερα` finds
 `Καλημέρα`, and `اسماء` finds `أسماء`. Text in scripts that put no spaces
 between words (Chinese, Japanese, Korean, Thai, Lao, Burmese, and Khmer)
-matches wherever the typed characters appear inside it. Searching lists,
+matches wherever the typed characters appear inside it; put a space between two
+words to find both in any order. Searching lists,
 habits, and memory entries, the command palette, tag suggestions, and the
 pickers that Shortcuts and Siri show compare text the same way.
 

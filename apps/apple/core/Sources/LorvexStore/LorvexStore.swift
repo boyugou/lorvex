@@ -487,18 +487,39 @@ public final class LorvexStore: @unchecked Sendable {
   /// caller routes it straight into recovery.
   ///
   /// `quick_check` is the page-structure integrity scan (far cheaper than the
-  /// full `integrity_check`; it skips per-index and FTS content re-validation),
-  /// bounded to a single reported failure. It runs on every managed open, so its
-  /// cost scales with the database; on a corruption hit it self-heals through the
+  /// full `integrity_check`; it skips per-index content re-validation), bounded
+  /// to a single reported failure. It runs on every managed open, so its cost
+  /// scales with the database; on a corruption hit it self-heals through the
   /// same quarantine-and-recreate path a `SQLITE_CORRUPT` open-throw already uses.
+  ///
+  /// SQLite also checks the FTS5 search indexes here. An index holds nothing of
+  /// its own, so a damaged one is rebuilt from its rows and the check runs again:
+  /// setting the whole database aside for it would lose every task to repair a
+  /// search.
   static func verifyManagedCompleteness(_ writer: any DatabaseWriter) throws {
-    try writer.read { db in
+    try writer.writeWithoutTransaction { db in
       try requireLoadBearingTables(db)
-      let result = try String.fetchOne(db, sql: "PRAGMA quick_check(1)")
-      if let result, result != "ok" {
-        throw SchemaIncomplete(missingTables: [], integrityFailure: result)
+      var rebuildable = searchIndexTables
+      while let failure = try String.fetchOne(db, sql: "PRAGMA quick_check(1)"), failure != "ok" {
+        guard let index = damagedSearchIndex(in: failure), rebuildable.remove(index) != nil,
+          (try? db.execute(sql: "INSERT INTO \(index)(\(index)) VALUES('rebuild')")) != nil
+        else {
+          throw SchemaIncomplete(missingTables: [], integrityFailure: failure)
+        }
       }
     }
+  }
+
+  static let searchIndexTables: Set<String> = ["tasks_fts", "tasks_fts_trigram", "calendar_events_fts"]
+
+  /// The search index a `quick_check` failure names; nil for a failure of
+  /// anything else. SQLite words it differently from version to version, as in
+  /// "malformed inverted index for FTS5 table main.tasks_fts" and
+  /// "fts5: checksum mismatch for table "tasks_fts"".
+  private static func damagedSearchIndex(in failure: String) -> String? {
+    guard failure.localizedCaseInsensitiveContains("fts5") else { return nil }
+    return failure.split { !($0.isLetter || $0.isNumber || $0 == "_") }.map(String.init)
+      .first(where: searchIndexTables.contains)
   }
 
   /// Throw ``SchemaIncomplete`` naming every missing load-bearing table.
@@ -526,11 +547,13 @@ public final class LorvexStore: @unchecked Sendable {
       try db.execute(
         sql: """
           INSERT OR IGNORE INTO lists (id, name, icon, version, created_at, updated_at)
-          VALUES ('inbox', 'Inbox', '📥', '0000000000000_0000_0000000000000000',
-                  '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z')
-          """)
+          VALUES ('inbox', 'Inbox', '📥', ?, '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z')
+          """, arguments: [seedVersion])
     }
   }
+
+  /// The version of a seeded row no one has edited.
+  public static let seedVersion = "0000000000000_0000_0000000000000000"
 
   // MARK: - Recovery from an unreadable / incompatible database
 

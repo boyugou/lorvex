@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import LorvexDomain
 import XCTest
 
 @testable import LorvexStore
@@ -113,6 +114,50 @@ final class LorvexStoreManagedCompletenessTests: XCTestCase {
     XCTAssertFalse(
       tables.contains("lists"),
       "the probe must not fire (or heal) on a non-managed open: the file stays as-is")
+  }
+
+  /// A damaged search index is rebuilt from its rows: the tasks stay, search
+  /// works again, and nothing is set aside.
+  func testDamagedSearchIndexIsRebuiltWithoutSettingTheDatabaseAside() throws {
+    let dir = Self.makeTempDir("lorvex-damaged-index")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let dbURL = dir.appendingPathComponent("db.sqlite")
+    let sql = try Self.loadSchemaSQL()
+    let checksum = "damaged-index-checksum"
+    let migrations = try TestSupport.loadSchemaMigrations()
+    let first = try LorvexStore.open(
+      at: dbURL, schemaSQL: sql, schemaChecksum: checksum, migrations: migrations, managed: true)
+    try first.writer.write { db in
+      try db.execute(
+        sql: """
+          INSERT INTO tasks (id, title, status, list_id, version, created_at, updated_at)
+          VALUES ('t1', 'Renew passport 续签护照', 'open', 'inbox', '1711234567890_0000_a1b2c3d4a1b2c3d4',
+                  '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')
+          """)
+    }
+    try (first.writer as? DatabaseQueue)?.close()
+
+    // Change the word in the index alone, which keeps its terms with a "0" prefix.
+    var file = try Data(contentsOf: dbURL)
+    let term = try XCTUnwrap(file.range(of: Data("0passport".utf8)))
+    file.replaceSubrange(term, with: Data("0pastport".utf8))
+    try file.write(to: dbURL)
+    let damaged = try DatabaseQueue(path: dbURL.path)
+    let failure = try damaged.read { try String.fetchOne($0, sql: "PRAGMA quick_check(1)") }
+    XCTAssertEqual(failure?.contains("tasks_fts"), true, "\(failure ?? "nil")")
+    try damaged.close()
+
+    let reopened = try LorvexStore.open(
+      at: dbURL, schemaSQL: sql, schemaChecksum: checksum, migrations: migrations, managed: true)
+    XCTAssertNil(reopened.recovery)
+    try reopened.writer.read { db in
+      XCTAssertEqual(try String.fetchOne(db, sql: "PRAGMA quick_check(1)"), "ok")
+      for query in ["passport", "续签护照"] {
+        let found = try TaskRepo.Search.searchTasksWithFallback(
+          db, predicate: SearchPredicate(query: query), page: .default)
+        XCTAssertEqual(found.rows.map(\.core.id), ["t1"], query)
+      }
+    }
   }
 
   // MARK: - H2: inbox-row ensure

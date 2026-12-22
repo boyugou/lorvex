@@ -195,9 +195,16 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  /// The preferences a backup carries. A default list that no longer exists
+  /// stays out: new tasks already go to the Inbox in its place, and a file that
+  /// names a list it does not hold is refused as inconsistent.
   static func preferencesForDataExport(_ db: Database) throws -> [ExportPreference] {
     try readPreferences(db)
       .filter { !PreferenceKeys.isExcludedFromPreferenceEntitySync($0.key) }
+      .filter {
+        guard $0.key == PreferenceKeys.prefDefaultListId, let id = preferenceString($0.value) else { return true }
+        return try Int.fetchOne(db, sql: "SELECT 1 FROM lists WHERE id = ?", arguments: [id]) != nil
+      }
       .sorted { $0.key < $1.key }
       .map { ExportPreference(key: $0.key, value: $0.value) }
   }

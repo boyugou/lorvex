@@ -119,6 +119,11 @@ extension SwiftLorvexCoreService {
       }
       try applyStep(.lifecycle) { db in
         switch status {
+        case .cancelled where task.recurrence != nil:
+          // The backup holds the task that followed this one, if any. Cancelling
+          // here as a person does would create another.
+          try self.restoreImportedTaskLifecycleStateInTx(
+            db, hlc: hlc, deviceId: deviceId, id: task.id, status: .cancelled)
         case .cancelled:
           _ = try self.applyLifecycleTransition(
             db, hlc: hlc, deviceId: deviceId, id: task.id, operation: "cancel"

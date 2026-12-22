@@ -119,11 +119,20 @@ public enum DatabaseSuspension {
   /// gives up its background time, closes it. The wait blocks the calling
   /// thread. The operations run on other threads and need nothing from the
   /// caller, and they end within milliseconds of the interrupt.
+  ///
+  /// An interrupt stops the statement running at that moment. A long read that
+  /// was between two statements goes on with the next, so the interrupt is
+  /// repeated until the operations have ended.
   @discardableResult
   public static func suspend(waitingForOperations timeout: TimeInterval) -> Bool {
     let state = state
+    let deadline = Date().addingTimeInterval(timeout)
     suspend()
-    return state.operations.waitUntilIdle(deadline: Date().addingTimeInterval(timeout))
+    while !state.operations.waitUntilIdle(deadline: min(deadline, Date().addingTimeInterval(0.02))) {
+      guard Date() < deadline else { return false }
+      state.post(Database.suspendNotification)
+    }
+    return true
   }
 
   /// Marks the start of a store operation that takes the storage lock. Call it

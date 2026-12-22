@@ -24,6 +24,17 @@ final class JSONParseTests: XCTestCase {
   /// One level under the cap round-trips through both parser and writer: the
   /// parser accepts it and the writer re-emits it byte-identically, upholding
   /// "anything the parser accepts, canonicalizeJSON can serialize."
+  func testStringsKeepTheirTextWithAndWithoutEscapes() {
+    let cases: [(String, String)] = [
+      ("\"\"", ""), ("\"plain\"", "plain"), ("\"买菜 🥬 é\"", "买菜 🥬 é"),
+      ("\"a\\nb\"", "a\nb"), ("\"买\\\"菜\\\"\"", "买\"菜\""), ("\"\\u4e70\\ud83e\\udd6c\"", "买🥬"),
+    ]
+    for (json, text) in cases { XCTAssertEqual(JSONValue.parse(json), .string(text), json) }
+    for json in ["\"", "\"open", "\"tab\tinside\"", "\"a\\x\"", "\"\\ud83e\"", "tru", "nul", "falsey"] {
+      XCTAssertNil(JSONValue.parse(json), json)
+    }
+  }
+
   func testParseOneUnderDepthCapRoundTrips() throws {
     let input = nestedArrays(depth: maxJSONDepth - 1)
     guard let value = JSONValue.parse(input) else {

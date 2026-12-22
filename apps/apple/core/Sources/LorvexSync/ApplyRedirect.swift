@@ -173,7 +173,7 @@ enum ApplyRedirect {
     var remapped = envelope
     remapped.entityId = "\(newLeft):\(newRight)"
 
-    if var payloadValue = JSONValue.parse(envelope.payload) {
+    if var payloadValue = ParsedPayload.read(envelope.payload) {
       if newLeft != left {
         _ = remapPayloadIdentityFields(
           entityType: entityTypeStr, payload: &payloadValue, originalId: left, targetId: newLeft)

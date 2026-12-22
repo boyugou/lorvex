@@ -75,11 +75,12 @@ enum QueryPlanProbes {
   }
 
   /// FTS5 emits internal shadow-table statements that aren't independently
-  /// EXPLAIN-able; skip them rather than fail.
+  /// EXPLAIN-able, and reads its small config table once in each connection;
+  /// skip them rather than fail.
   private static func isFtsShadow(_ sql: String) -> Bool {
     for marker in [
       "_fts_idx", "_fts_data", "_fts_docsize", "_trigram_idx", "_trigram_data",
-      "_trigram_docsize",
+      "_trigram_docsize", "_fts_config", "_trigram_config",
     ] {
       if sql.contains(marker) { return true }
     }

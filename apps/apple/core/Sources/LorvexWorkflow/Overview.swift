@@ -10,13 +10,6 @@ import LorvexStore
 /// counts (Attention / Overdue / Today / Upcoming). The caller owns the read
 /// transaction (this operates on the supplied `db` directly).
 public enum Overview {
-  /// Drop the in-process completion-streak cache for `db`. Call after inbound
-  /// sync apply, which mutates completion state without bumping the
-  /// `local_change_seq` the cache keys on (see ``OverviewStreakCache``).
-  public static func invalidateStreakCache(_ db: Database) {
-    OverviewStreakCache.shared.invalidate(db)
-  }
-
   /// Section caps per surface. `lists == nil` includes every list; the snapshot
   /// still reports `listsTotal` / `listsTruncated`.
   public struct Limits: Sendable, Equatable {

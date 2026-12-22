@@ -32,7 +32,6 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
       let promoted = try ApplyPromote.promotePayloadShadows(db, registry: inboundRegistry)
       if promoted > 0 {
         try LocalChangeSeq.bump(db)
-        Overview.invalidateStreakCache(db)
       }
       return promoted
     }
@@ -95,7 +94,6 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
               try Int64.fetchOne(db, sql: "SELECT COUNT(*) FROM ai_changelog") ?? 0
             if auditCountAfter < auditCountBefore {
               try LocalChangeSeq.bump(db)
-              Overview.invalidateStreakCache(db)
             }
             try transactionClock.persistHighWaters(db)
           }
@@ -605,7 +603,6 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
         // duplicate, deferred-only, invalid-only, or LWW-skipped page.
         if canonicalStateChanged {
           try LocalChangeSeq.bump(db)
-          Overview.invalidateStreakCache(db)
         }
         try transactionClock.persistHighWaters(db)
         if let outboundReconciliation {

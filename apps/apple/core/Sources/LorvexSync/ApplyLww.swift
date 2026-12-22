@@ -170,7 +170,7 @@ enum ApplyLww {
   ) throws {
     guard envelope.operation == .upsert,
       let table = createdAtFloorTable(for: envelope.entityType),
-      case .object(let map)? = JSONValue.parse(envelope.payload),
+      case .object(let map)? = ParsedPayload.read(envelope.payload),
       case .string(let createdAt)? = map["created_at"]
     else { return }
     try foldCreatedAtFloor(

@@ -13,7 +13,7 @@ enum TaskGraphReconciliation {
   ) throws -> [TaskGraphRepairTarget] {
     guard
       let status = try String.fetchOne(
-        db, sql: "SELECT status FROM tasks WHERE id = ?1", arguments: [taskId]),
+        db.cachedStatement(sql: "SELECT status FROM tasks WHERE id = ?1"), arguments: [taskId]),
       status == StatusName.completed || status == StatusName.cancelled
     else { return [] }
 

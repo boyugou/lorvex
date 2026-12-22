@@ -92,7 +92,7 @@ public enum AbsencePreserveReemit {
     guard envelope.operation == .upsert else { return false }
     let cols = collections(for: envelope.entityType)
     if cols.isEmpty { return false }
-    guard case .object(let obj)? = JSONValue.parse(envelope.payload) else { return false }
+    guard case .object(let obj)? = ParsedPayload.read(envelope.payload) else { return false }
     for col in cols where obj[col.payloadKey] == nil {
       let has: Bool
       do {
@@ -119,7 +119,7 @@ public enum AbsencePreserveReemit {
     _ db: Database, envelope: SyncEnvelope
   ) throws -> String? {
     guard envelope.operation == .upsert, envelope.entityType == .task else { return nil }
-    guard case .object(let obj)? = JSONValue.parse(envelope.payload) else { return nil }
+    guard case .object(let obj)? = ParsedPayload.read(envelope.payload) else { return nil }
     let payloadListId: String?
     switch obj["list_id"] {
     case .string(let s): payloadListId = s.isEmpty ? nil : s
@@ -143,7 +143,7 @@ public enum AbsencePreserveReemit {
   ) throws -> Bool {
     guard envelope.operation == .upsert, envelope.entityType == .calendarEvent,
       let local = try CalendarEventSyncRow.load(db, id: envelope.entityId), local.isBase,
-      case .object(let incomingObject)? = JSONValue.parse(envelope.payload)
+      case .object(let incomingObject)? = ParsedPayload.read(envelope.payload)
     else { return false }
     // A base event has no occurrence state. Treat an explicitly non-null value
     // as a decision even if a malformed caller bypassed contract validation.
@@ -179,7 +179,7 @@ public enum AbsencePreserveReemit {
     _ db: Database, envelope: SyncEnvelope, normalizingListFallback: Bool = false
   ) throws -> Bool {
     guard envelope.operation == .upsert, envelope.entityType == .task,
-      case .object(var incoming)? = JSONValue.parse(envelope.payload)
+      case .object(var incoming)? = ParsedPayload.read(envelope.payload)
     else { return false }
     let current: JSONValue
     do {
@@ -223,7 +223,7 @@ public enum AbsencePreserveReemit {
   ) throws -> Bool {
     guard envelope.operation == .upsert,
       envelope.entityType == .calendarSeriesCutover,
-      case .object(let incoming)? = JSONValue.parse(envelope.payload)
+      case .object(let incoming)? = ParsedPayload.read(envelope.payload)
     else { return false }
     let current: JSONValue
     do {

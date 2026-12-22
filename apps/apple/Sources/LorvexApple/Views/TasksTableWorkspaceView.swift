@@ -397,8 +397,9 @@ private struct TaskTableDueCell: View {
       .font(LorvexDesign.Typography.tertiaryText)
       .foregroundStyle(
         isOverdue
-          ? AnyShapeStyle(LorvexDesign.Palette.overdue)
-          : isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon) : AnyShapeStyle(.secondary)
+          ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
+          : isDueSoon
+            ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon)) : AnyShapeStyle(.secondary)
       )
       .padding(.horizontal, isOverdue ? LorvexDesign.Spacing.sm : 0)
       .padding(.vertical, isOverdue ? LorvexDesign.Spacing.xxs : 0)

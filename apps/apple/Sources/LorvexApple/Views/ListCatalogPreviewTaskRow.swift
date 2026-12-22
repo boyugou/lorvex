@@ -61,8 +61,12 @@ struct ListCatalogPreviewTaskRow: View {
     let now = LorvexPreviewClock.now(in: .current)
     let zone = productTimeZone
     guard let text = task.cachedDueRelativeLabel(now: now, timeZone: zone) else { return nil }
-    if task.isOverdue(now: now, timeZone: zone) { return (text, AnyShapeStyle(LorvexDesign.Palette.overdue)) }
-    if task.isDueSoon(now: now, timeZone: zone) { return (text, AnyShapeStyle(LorvexDesign.Palette.dueSoon)) }
+    if task.isOverdue(now: now, timeZone: zone) {
+      return (text, AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)))
+    }
+    if task.isDueSoon(now: now, timeZone: zone) {
+      return (text, AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon)))
+    }
     return (text, AnyShapeStyle(.secondary))
   }
 }

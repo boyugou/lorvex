@@ -385,7 +385,7 @@ struct TaskSuggestionRow: View {
           Image(systemName: "tray").accessibilityHidden(true)
           Text(userContent: metadata)
         }
-        .foregroundStyle(isPast ? LorvexDesign.Palette.warning : .secondary)
+        .foregroundStyle(isPast ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning) : .secondary)
         if let rule = task.recurrence {
           Label(rule.localizedDisplaySummary(anchorDay: task.dueDate), systemImage: "repeat")
             .foregroundStyle(LorvexDesign.Palette.accent)
@@ -393,7 +393,8 @@ struct TaskSuggestionRow: View {
         ForEach(value.reminders.indices, id: \.self) { i in
           let date = value.reminders[i]
           Label(LorvexDateFormatters.dayAndClockTime(date, timeZone: zone), systemImage: "bell")
-            .foregroundStyle(reminders.problems[i] != nil ? LorvexDesign.Palette.warning : .secondary)
+            .foregroundStyle(
+              reminders.problems[i] != nil ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning) : .secondary)
         }
         if !value.checklist.isEmpty {
           HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {

@@ -461,7 +461,9 @@ private struct TaskDependencyFacts: View {
           Image(systemName: isOverdue ? "clock.badge.exclamationmark" : "calendar")
           Text(due).monospacedDigit()
         }
-        .foregroundStyle(isOverdue ? AnyShapeStyle(LorvexDesign.Palette.overdue) : AnyShapeStyle(.secondary))
+        .foregroundStyle(
+          isOverdue
+            ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)) : AnyShapeStyle(.secondary))
       }
     }
     .font(LorvexDesign.Typography.tertiaryText)

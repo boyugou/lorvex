@@ -78,7 +78,10 @@ struct MenuBarTodayContent: View {
       if let title {
         Text(title)
           .font(LorvexDesign.Typography.pageLabel)
-          .foregroundStyle(isOverdue ? AnyShapeStyle(LorvexDesign.Palette.overdue) : AnyShapeStyle(.secondary))
+          .foregroundStyle(
+            isOverdue
+              ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)) : AnyShapeStyle(.secondary)
+          )
           .padding(.bottom, LorvexDesign.Spacing.xxs)
           .accessibilityAddTraits(.isHeader)
       }

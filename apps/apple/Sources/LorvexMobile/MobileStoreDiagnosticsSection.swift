@@ -71,7 +71,7 @@ struct MobileStoreDiagnosticsSection: View {
             .font(LorvexDesign.Typography.secondaryText)
             Text(lastError)
               .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(LorvexDesign.Palette.error)
+              .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
               .fixedSize(horizontal: false, vertical: true)
               .textSelection(.enabled)
           }

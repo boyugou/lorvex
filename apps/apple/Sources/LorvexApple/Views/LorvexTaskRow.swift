@@ -289,9 +289,9 @@ struct LorvexTaskRow: View {
               }
               .foregroundStyle(
                 isDueOverdue
-                  ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.overdue))
+                  ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
                   : isDueSoon
-                    ? AnyShapeStyle(LorvexDesign.Palette.taskMetadataTint(LorvexDesign.Palette.dueSoon))
+                    ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon))
                     : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
             }
             if repeats {

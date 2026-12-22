@@ -112,7 +112,7 @@ struct MobileStoreSettingsCalendarSection: View {
       if let message = displayedErrorMessage {
         Text(message)
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.error)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
         if shouldShowOpenSettingsCTA {
           MobileSettingsRecoveryLink(
             label: String(

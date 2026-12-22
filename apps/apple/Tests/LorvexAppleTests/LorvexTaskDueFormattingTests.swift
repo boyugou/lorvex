@@ -122,7 +122,7 @@ func tasksTableDueCellTintsADueSoonDayLikeTheListRows() throws {
   let cell = try #require(source.range(of: "private struct TaskTableDueCell: View"))
   let body = String(source[cell.lowerBound...].prefix(1_600))
   #expect(body.contains("task.isDueSoon(timeZone: productTimeZone)"))
-  #expect(body.contains("isDueSoon ? AnyShapeStyle(LorvexDesign.Palette.dueSoon)"))
+  #expect(body.contains("LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon)"))
 }
 
 /// The task inspector tints its Due row and shows its Overdue pill only while

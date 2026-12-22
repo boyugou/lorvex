@@ -818,11 +818,7 @@ noticed.
   (`mac_ax_report.py` reads its labels, but nothing measures its contrast or
   control sizes), other languages, and screens the sample day's routes do
   not reach (batch selection, onboarding, the editors other than the task
-  editor). Left as they are, to weigh for every surface at once: words drawn
-  in the system orange and green (a date due today, "Done this week", the
-  batch bar's Complete and Defer) are about 2.2:1 on white at the default
-  contrast setting (the green measured on a capture, the orange computed
-  from the system color) and darken only under Increase Contrast.
+  editor).
 - Selective backup recovery for other item types and edited fields.
   Recover Tasks in Settings already copies individual missing tasks from
   a device's own backups. On the Mac, assistants can compare every

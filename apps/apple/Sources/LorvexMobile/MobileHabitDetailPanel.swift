@@ -328,7 +328,7 @@ struct MobileHabitDetailPanel: View {
       systemImage: "checkmark.circle.fill"
     )
     .font(LorvexDesign.Typography.primaryEmphasis)
-    .foregroundStyle(LorvexDesign.Palette.done)
+    .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.done))
     .padding(.vertical, LorvexDesign.Spacing.s)
     .accessibilityIdentifier("mobileHabits.detail.standing")
   }

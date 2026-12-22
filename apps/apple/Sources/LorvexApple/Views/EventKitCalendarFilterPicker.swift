@@ -97,7 +97,7 @@ struct EventKitCalendarFilterPicker: View {
       if let errorMessage {
         Text(errorMessage)
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.error)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
       }
     }
   }

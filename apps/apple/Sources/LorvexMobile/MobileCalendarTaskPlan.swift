@@ -122,7 +122,7 @@ struct MobileCalendarTaskPlan: View {
       Section {
         if let notice {
           Label(notice, systemImage: "exclamationmark.circle")
-            .foregroundStyle(LorvexDesign.Palette.warning)
+            .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
         }
         HStack {
           Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)

@@ -179,7 +179,10 @@ struct HabitDetailActions: View {
           completed: habit.completionsToday, required: habit.targetCount, period: .day)
       )
       .font(LorvexDesign.Typography.tertiaryText.weight(.medium).monospacedDigit())
-      .foregroundStyle(progress.isComplete ? AnyShapeStyle(LorvexDesign.Palette.done) : AnyShapeStyle(.primary))
+      .foregroundStyle(
+        progress.isComplete
+          ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.done)) : AnyShapeStyle(.primary)
+      )
       .fixedSize()
       .padding(.horizontal, LorvexDesign.Spacing.xxs)
       .accessibilityIdentifier("habit.detail.dayCount")

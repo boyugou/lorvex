@@ -62,7 +62,7 @@ struct SettingsDiagnosticsRowView: View {
   /// color; a healthy or neutral value reads as plain text.
   private var valueColor: Color {
     switch row.level {
-    case .warning, .error: row.level.color
+    case .warning, .error: LorvexDesign.Palette.textTint(row.level.color)
     case .neutral, .success: .primary
     }
   }

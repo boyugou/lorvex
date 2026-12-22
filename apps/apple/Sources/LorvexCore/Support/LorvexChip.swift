@@ -3,8 +3,8 @@ import SwiftUI
 /// The one tinted capsule for status pills, count badges, and signal chips.
 ///
 /// A chip is `tertiaryText` at medium weight on a 12% tint fill, with the tint
-/// as foreground, so every pill across macOS, iOS, watchOS, and widgets shares
-/// one size and one color treatment. Pass a `LorvexDesign.Palette` token as the
+/// on its symbol and the tint's text ink on its words, so every pill across
+/// macOS, iOS, watchOS, and widgets shares one size and one color treatment. Pass a `LorvexDesign.Palette` token as the
 /// tint: a status chip carries its status color, a count chip stays `neutral`.
 public struct LorvexChip: View {
   private let text: String
@@ -25,6 +25,7 @@ public struct LorvexChip: View {
           .accessibilityHidden(true)
       }
       Text(text)
+        .foregroundStyle(LorvexDesign.Palette.textTint(tint))
         .lineLimit(1)
     }
     .font(LorvexDesign.Typography.tertiaryText.weight(.medium))

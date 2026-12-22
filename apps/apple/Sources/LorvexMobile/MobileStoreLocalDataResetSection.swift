@@ -64,7 +64,7 @@ struct MobileStoreLocalDataResetSection: View {
       if let resetErrorMessage {
         Text(resetErrorMessage)
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.error)
+          .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
           .accessibilityIdentifier("mobileSettings.resetDevice.error")
       }
     } header: {

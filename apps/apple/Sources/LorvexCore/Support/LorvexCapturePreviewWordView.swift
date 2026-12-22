@@ -31,7 +31,7 @@ public struct LorvexCapturePreviewWordView: View {
   public var body: some View {
     Text(word.label)
       .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-      .foregroundStyle(word.tint)
+      .foregroundStyle(LorvexDesign.Palette.textTint(word.tint))
       .lineLimitUnlessAccessibilitySize(1)
       .padding(.horizontal, horizontalPadding)
       .padding(.vertical, verticalPadding)

@@ -5,6 +5,10 @@ extension ToolRegistry {
     try await coreBridge.addTaskChecklistItem(taskID: taskID, text: text)
   }
 
+  func addTaskChecklistItemsPayload(taskID: String, texts: [String]) async throws -> Value {
+    try await coreBridge.addTaskChecklistItems(taskID: taskID, texts: texts)
+  }
+
   func toggleTaskChecklistItemPayload(itemID: String, completed: Bool) async throws -> Value {
     try await coreBridge.toggleTaskChecklistItem(itemID: itemID, completed: completed)
   }

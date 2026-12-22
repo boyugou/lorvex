@@ -8,6 +8,16 @@ extension ToolRegistry {
         code: "validation", message: "A task_id value is required.",
         toolName: "add_task_checklist_item")
     }
+    let texts = try CoreBridgeClient.checklistTexts(from: arguments["texts"], field: "texts")
+    if !texts.isEmpty {
+      guard arguments["text"] ?? .null == .null else {
+        return Self.errorResult(
+          code: "validation", message: "Pass text for one step or texts for several, not both.",
+          toolName: "add_task_checklist_item")
+      }
+      let value = try await addTaskChecklistItemsPayload(taskID: taskID, texts: texts)
+      return successResult(text: "Added \(texts.count) checklist item(s).", value: value)
+    }
     guard
       let text = arguments["text"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines),
       !text.isEmpty

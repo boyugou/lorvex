@@ -174,28 +174,9 @@ public enum DayScheduleProposal {
       throw StoreError.validation("invalid schedule date: \(date)")
     }
 
-    var workingHours = try loadWorkingHours(db)
-    if let workingHoursStart {
-      switch TimeOfDay.parse(workingHoursStart) {
-      case .success(let value): workingHours = WorkingHours(start: value, end: workingHours.end)
-      case .failure:
-        throw StoreError.validation(
-          "working_hours_start must be HH:MM, got '\(workingHoursStart)'")
-      }
-    }
-    if let workingHoursEnd {
-      switch TimeOfDay.parse(workingHoursEnd) {
-      case .success(let value): workingHours = WorkingHours(start: workingHours.start, end: value)
-      case .failure:
-        throw StoreError.validation(
-          "working_hours_end must be HH:MM, got '\(workingHoursEnd)'")
-      }
-    }
+    let workingHours = try workingHours(db, start: workingHoursStart, end: workingHoursEnd)
     let startMinutes = timeOfDayToMinutes(workingHours.start)
     let endMinutes = timeOfDayToMinutes(workingHours.end)
-    if endMinutes < startMinutes {
-      throw StoreError.validation("working_hours.end must be after working_hours.start")
-    }
     // The part of the working window tasks may still use.
     let windowStart = min(
       max(startMinutes, notBefore.map(timeOfDayToMinutes) ?? startMinutes), endMinutes)
@@ -382,6 +363,28 @@ public enum DayScheduleProposal {
   }
 
   // MARK: - Working hours
+
+  /// The stored working hours with `start` and `end` (HH:MM) in place of
+  /// either side.
+  static func workingHours(_ db: Database, start: String?, end: String?) throws -> WorkingHours {
+    var hours = try loadWorkingHours(db)
+    if let start {
+      guard case .success(let value) = TimeOfDay.parse(start) else {
+        throw StoreError.validation("working_hours_start must be HH:MM, got '\(start)'")
+      }
+      hours = WorkingHours(start: value, end: hours.end)
+    }
+    if let end {
+      guard case .success(let value) = TimeOfDay.parse(end) else {
+        throw StoreError.validation("working_hours_end must be HH:MM, got '\(end)'")
+      }
+      hours = WorkingHours(start: hours.start, end: value)
+    }
+    guard timeOfDayToMinutes(hours.end) >= timeOfDayToMinutes(hours.start) else {
+      throw StoreError.validation("working_hours.end must be after working_hours.start")
+    }
+    return hours
+  }
 
   static func loadWorkingHours(_ db: Database) throws -> WorkingHours {
     let raw = try String.fetchOne(

@@ -94,12 +94,6 @@ struct MCPErgonomicsBehaviorTests {
       fixture.registry, tool: "add_task_checklist_item",
       arguments: ["text": .string("orphan")])
     expectMCPStructuredError(missing, code: "validation", tool: "add_task_checklist_item")
-
-    // `id` is the task's own field name, not a task-scoped tool argument.
-    let wrongName = try await mcpRegistryCall(
-      fixture.registry, tool: "add_task_checklist_item",
-      arguments: ["id": .string(taskID), "text": .string("wrong name")])
-    expectMCPStructuredError(wrongName, code: "validation", tool: "add_task_checklist_item")
   }
 
   // MARK: - E5: day-planning tools default date to today

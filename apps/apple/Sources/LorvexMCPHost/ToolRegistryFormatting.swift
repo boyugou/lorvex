@@ -178,7 +178,8 @@ extension ToolRegistry {
       let arguments = params.arguments
     else { return nil }
     let names = ToolArgumentNormalization.undeclaredArgumentNames(
-      arguments, schema: definition.tool.inputSchema)
+      ToolArgumentNormalization.namingTaskID(arguments, for: definition.tool),
+      schema: definition.tool.inputSchema)
     guard !names.isEmpty else { return nil }
     let shown = names.prefix(Self.maxNamedUndeclaredArguments).joined(separator: ", ")
     let more =

@@ -133,8 +133,8 @@
 
           let task = try self.createTaskInTx(
             db, hlc: hlc, deviceId: deviceID, draft: proposal.draft, reminders: draft.reminders)
-          _ = try self.finishTaskChecklist(
-            db, hlc: hlc, deviceId: deviceID, task: task, texts: proposal.checklist)
+          _ = try self.addTaskChecklistItemsInTx(
+            db, hlc: hlc, deviceId: deviceID, taskID: task.id, texts: proposal.checklist)
           let rows = try Outbox.getPending(db, afterOutboxId: cursor)
           let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sync_outbox WHERE id > ?", arguments: [cursor])
           envelopes = rows.map(\.envelope)

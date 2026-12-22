@@ -7,6 +7,10 @@ extension CoreBridgeClient {
     taskValue(try await service.addTaskChecklistItem(taskID: taskID, text: text))
   }
 
+  func addTaskChecklistItems(taskID: String, texts: [String]) async throws -> Value {
+    taskValue(try await service.addTaskChecklistItems(taskID: taskID, texts: texts))
+  }
+
   func toggleTaskChecklistItem(itemID: String, completed: Bool) async throws -> Value {
     taskValue(try await service.toggleTaskChecklistItem(itemID: itemID, completed: completed))
   }

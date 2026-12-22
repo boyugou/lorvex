@@ -188,7 +188,7 @@ struct MCPUndoAIChangeTests {
       arguments: [
         "title": .string("Standup"), "start_date": .string("2026-11-03"),
         "start_time": .string("09:00"),
-        "recurrence": .object(["freq": .string("weekly"), "byDay": .array([.string("TU")])]),
+        "recurrence": .object(["freq": .string("weekly"), "byday": .array([.string("TU")])]),
       ])
     let repeatingID = try #require(repeating.structuredContent?.objectValue?["id"]?.stringValue)
     _ = try await mcpRegistryCall(

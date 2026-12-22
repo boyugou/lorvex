@@ -16,6 +16,9 @@ enum DayPlanningToolDefinitions {
     .read(87, DayPlanningToolCatalog.getDailyScheduleTool) {
       try await $0.getDailyScheduleResult(arguments: $1)
     },
+    .read(125, DayPlanningToolCatalog.getFreeTimeTool) {
+      try await $0.getFreeTimeResult(arguments: $1)
+    },
     .write(122, DayPlanningToolCatalog.proposeTaskTool) {
       try await $0.proposeTaskResult(arguments: $1)
     },

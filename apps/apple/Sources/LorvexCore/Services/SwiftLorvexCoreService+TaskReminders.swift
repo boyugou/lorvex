@@ -89,71 +89,79 @@ extension SwiftLorvexCoreService {
     -> LorvexTask
   {
     try withWrite { db, hlc, deviceId in
-      guard try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: taskID)) != nil else {
-        throw LorvexCoreError.taskNotFound
-      }
-      let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: taskID))
-      let now = SyncTimestampFormat.syncTimestampNow()
-      // Replace-all: cancel every active reminder, then insert the new set via
-      // the canonical child-insert helper.
-      let activeRows = try Row.fetchAll(
-        db,
-        sql: """
-          SELECT id, version FROM task_reminders
-          WHERE task_id = ? AND cancelled_at IS NULL AND dismissed_at IS NULL
-          ORDER BY id
-          """,
-        arguments: [taskID])
-      // Clearing a task that has no active reminder changes nothing: no write,
-      // sync upsert, or changelog row.
-      if activeRows.isEmpty && reminderAts.isEmpty {
-        return try SwiftLorvexTaskDeserializers.task(before)
-      }
-      var cancelledIds: [String] = []
-      cancelledIds.reserveCapacity(activeRows.count)
-      for row in activeRows {
-        let reminderID: String = row["id"]
-        let existingVersion: String = row["version"]
-        let version = try VersionFloor.mint(
-          hlc: hlc,
-          existingVersion: existingVersion,
-          entityType: EntityName.taskReminder,
-          entityId: reminderID)
-        try db.execute(
-          sql: """
-            UPDATE task_reminders SET cancelled_at = ?, version = ?
-            WHERE id = ? AND task_id = ? AND version = ?
-            """,
-          arguments: [now, version, reminderID, taskID, existingVersion])
-        guard db.changesCount > 0 else {
-          let winner = try String.fetchOne(
-            db, sql: "SELECT version FROM task_reminders WHERE id = ?", arguments: [reminderID])
-          guard let winner else {
-            throw StoreError.notFound(entity: EntityName.taskReminder, id: reminderID)
-          }
-          throw StoreError.versionSuperseded(
-            entityType: EntityName.taskReminder,
-            entityId: reminderID,
-            attemptedVersion: version,
-            existingVersion: winner)
-        }
-        cancelledIds.append(reminderID)
-      }
-      let insertedIds = try TaskCreateChildInserts.insertTaskReminders(
-        db, hlc: hlc, taskId: taskID, reminders: reminderAts)
-      // Cancelled rows are updated (not deleted) and inserted rows are new → both upsert.
-      try self.enqueueUpserts(
-        db, hlc: hlc, deviceId: deviceId, kind: .taskReminder,
-        entityIds: cancelledIds + insertedIds)
-      let after = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: taskID))
-      try self.writeChangelogRow(
-        db,
-        ChangelogEntry(
-          operation: "set_reminders", entityId: taskID,
-          summary: "Set reminders on '\(TaskResponse.taskTitle(after))'",
-          before: before, after: after),
-        deviceId: deviceId)
-      return try SwiftLorvexTaskDeserializers.task(after)
+      try self.setTaskRemindersInTx(
+        db, hlc: hlc, deviceId: deviceId, taskID: taskID, reminderAts: reminderAts)
     }
+  }
+
+  @discardableResult
+  func setTaskRemindersInTx(
+    _ db: Database, hlc: HlcSession, deviceId: String, taskID: LorvexTask.ID, reminderAts: [String]
+  ) throws -> LorvexTask {
+    guard try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: taskID)) != nil else {
+      throw LorvexCoreError.taskNotFound
+    }
+    let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: taskID))
+    let now = SyncTimestampFormat.syncTimestampNow()
+    // Replace-all: cancel every active reminder, then insert the new set via
+    // the canonical child-insert helper.
+    let activeRows = try Row.fetchAll(
+      db,
+      sql: """
+        SELECT id, version FROM task_reminders
+        WHERE task_id = ? AND cancelled_at IS NULL AND dismissed_at IS NULL
+        ORDER BY id
+        """,
+      arguments: [taskID])
+    // Clearing a task that has no active reminder changes nothing: no write,
+    // sync upsert, or changelog row.
+    if activeRows.isEmpty && reminderAts.isEmpty {
+      return try SwiftLorvexTaskDeserializers.task(before)
+    }
+    var cancelledIds: [String] = []
+    cancelledIds.reserveCapacity(activeRows.count)
+    for row in activeRows {
+      let reminderID: String = row["id"]
+      let existingVersion: String = row["version"]
+      let version = try VersionFloor.mint(
+        hlc: hlc,
+        existingVersion: existingVersion,
+        entityType: EntityName.taskReminder,
+        entityId: reminderID)
+      try db.execute(
+        sql: """
+          UPDATE task_reminders SET cancelled_at = ?, version = ?
+          WHERE id = ? AND task_id = ? AND version = ?
+          """,
+        arguments: [now, version, reminderID, taskID, existingVersion])
+      guard db.changesCount > 0 else {
+        let winner = try String.fetchOne(
+          db, sql: "SELECT version FROM task_reminders WHERE id = ?", arguments: [reminderID])
+        guard let winner else {
+          throw StoreError.notFound(entity: EntityName.taskReminder, id: reminderID)
+        }
+        throw StoreError.versionSuperseded(
+          entityType: EntityName.taskReminder,
+          entityId: reminderID,
+          attemptedVersion: version,
+          existingVersion: winner)
+      }
+      cancelledIds.append(reminderID)
+    }
+    let insertedIds = try TaskCreateChildInserts.insertTaskReminders(
+      db, hlc: hlc, taskId: taskID, reminders: reminderAts)
+    // Cancelled rows are updated (not deleted) and inserted rows are new → both upsert.
+    try self.enqueueUpserts(
+      db, hlc: hlc, deviceId: deviceId, kind: .taskReminder,
+      entityIds: cancelledIds + insertedIds)
+    let after = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: taskID))
+    try self.writeChangelogRow(
+      db,
+      ChangelogEntry(
+        operation: "set_reminders", entityId: taskID,
+        summary: "Set reminders on '\(TaskResponse.taskTitle(after))'",
+        before: before, after: after),
+      deviceId: deviceId)
+    return try SwiftLorvexTaskDeserializers.task(after)
   }
 }

@@ -585,6 +585,7 @@ struct MCPResponseFencingSweepTests {
       ("get_calendar_timeline", range.merging(["shape": "full"]) { $1 }),
       ("get_daily_review", ["date": .string(data.reviewDate)]),
       ("get_daily_schedule", ["date": "2026-05-30"]),
+      ("get_free_time", ["from": "2030-05-30"]),
       ("get_deferred_tasks", [:]),
       ("get_deferred_tasks", ["shape": "full"]),
       ("get_dependency_graph", [:]),

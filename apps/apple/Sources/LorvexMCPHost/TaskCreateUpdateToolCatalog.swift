@@ -5,7 +5,7 @@ extension TaskMutationToolCatalog {
     name: "create_task",
     title: "Create Task",
     description:
-      "Capture one task. Accepts title plus optional notes, raw_input, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time (a time on the planned day), available_from, tags, depends_on, checklist, and estimated_minutes. Prefer this over batch_create_tasks when creating a single task. Returns the created task, including any checklist items created from the checklist array.",
+      "Capture one task. Accepts title plus optional notes, raw_input, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time (a time on the planned day), available_from, tags, depends_on, checklist, reminders, recurrence, and estimated_minutes. Prefer this over batch_create_tasks when creating a single task. Returns the created task, including any checklist items created from the checklist array.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -81,6 +81,11 @@ extension TaskMutationToolCatalog {
             "Optional ordered initial checklist item texts. Each is appended as a checklist step in array order through the same validated path add_task_checklist_item uses (per-item change logged to ai_changelog). Capped at 200 items; each item must be non-empty and at most 1000 characters."
           ),
         ]),
+        "reminders": newTaskReminders,
+        "recurrence": RecurrenceRuleSchema.taskRuleProperty(
+          description:
+            "How the task repeats, the same rule set_task_recurrence takes. The series starts on due_date, or without one on planned_date or today."
+        ),
         "original_id": .object([
           "type": .string("string"),
           "description": .string(
@@ -120,6 +125,13 @@ extension TaskMutationToolCatalog {
       openWorldHint: false
     )
   )
+
+  static let newTaskReminders: Value = .object([
+    "type": .string("array"),
+    "items": .object(["type": .string("string")]),
+    "description": .string(
+      "Reminder times: local YYYY-MM-DDTHH:MM (2026-05-23T10:00), or RFC 3339 with Z or an offset."),
+  ])
 
   static let updateTaskTool = Tool(
     name: "update_task",

@@ -92,8 +92,8 @@ extension CoreBridgeClient {
       return (
         "Tasks carry priority, planned_date with an optional time on that day (planned_start_time, planned_end_time), tags, dependencies, a checklist, reminders, and recurrence. Status transitions go through complete/cancel/reopen/defer and start/pause — never update_task. start_task marks work in_progress (an actionable state that surfaces wherever open does, and that keeps the task on Today whatever its dates); pause_task clears it, and so does defer_task.",
         [
-          "Capture with create_task / batch_create_tasks; enrich fields with update_task.",
-          "Break work down with add_task_checklist_item; set deadlines with update_task (due_date); add_task_reminder schedules a notification.",
+          "Capture with create_task / batch_create_tasks, with the checklist, reminders and recurrence in the same call; enrich fields with update_task.",
+          "Break an existing task down with add_task_checklist_item (texts takes several steps); set deadlines with update_task (due_date); add_task_reminder schedules a notification.",
           "Change status with complete_task / cancel_task / reopen_task / defer_task; mark active work with start_task and clear it with pause_task.",
           "Surface load with get_upcoming_tasks, get_deferred_tasks, and search_tasks.",
           "To take back an update or task deferral you made, find its undoable entry in get_ai_changelog and call undo_ai_change. Later edits stay in place.",
@@ -112,7 +112,8 @@ extension CoreBridgeClient {
       let times =
         "Offer times only when the user wants a timetable: propose_daily_schedule, then "
         + "save_daily_schedule; read the day's times with get_daily_schedule, and time one task "
-        + "with update_task (planned_start_time, planned_end_time)."
+        + "with update_task (planned_start_time, planned_end_time). get_free_time answers when the "
+        + "user is free on one day or across several."
       if hasBriefing {
         return (
           "\(day) Today already has a briefing; keep it current when the day changes.",

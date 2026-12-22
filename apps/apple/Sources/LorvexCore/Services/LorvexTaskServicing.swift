@@ -303,6 +303,9 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
 
   func addTaskChecklistItem(taskID: LorvexTask.ID, text: String) async throws -> LorvexTask
 
+  /// Appends `texts` in order. A refused text leaves the checklist as it was.
+  func addTaskChecklistItems(taskID: LorvexTask.ID, texts: [String]) async throws -> LorvexTask
+
   func updateTaskChecklistItem(itemID: TaskChecklistItem.ID, text: String) async throws
     -> LorvexTask
 

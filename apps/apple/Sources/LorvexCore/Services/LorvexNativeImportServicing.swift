@@ -53,6 +53,9 @@ public struct TaskRecordCreateSpec: Sendable {
   public var createdAt: String?
   public var completedAt: String?
   public var checklistTexts: [String]
+  /// Reminder times in the forms `add_task_reminder` accepts.
+  public var reminders: [String]
+  public var recurrence: TaskRecurrenceRule?
 
   public init(
     reference: String, originalID: String? = nil, title: String, notes: String = "",
@@ -61,7 +64,7 @@ public struct TaskRecordCreateSpec: Sendable {
     plannedTime: Range<Int>? = nil,
     availableFrom: Date? = nil, tags: [String]? = nil, dependsOn: [String]? = nil,
     status: LorvexTask.Status? = nil, createdAt: String? = nil, completedAt: String? = nil,
-    checklistTexts: [String] = []
+    checklistTexts: [String] = [], reminders: [String] = [], recurrence: TaskRecurrenceRule? = nil
   ) {
     self.reference = reference
     self.originalID = originalID
@@ -81,6 +84,8 @@ public struct TaskRecordCreateSpec: Sendable {
     self.createdAt = createdAt
     self.completedAt = completedAt
     self.checklistTexts = checklistTexts
+    self.reminders = reminders
+    self.recurrence = recurrence
   }
 }
 

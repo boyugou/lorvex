@@ -59,6 +59,46 @@ extension SwiftLorvexCoreService {
     }
   }
 
+  public func loadFreeTime(
+    from start: String, through end: String?, minimumMinutes: Int,
+    workingHoursStart: String?, workingHoursEnd: String?
+  ) async throws -> FreeTimeReport {
+    let first = try Self.canonicalDay(start, field: "from")
+    let last = try end.map { try Self.canonicalDay($0, field: "to") }
+    let days = (0..<Self.maxFreeTimeDays).compactMap {
+      LorvexDateFormatters.ymdUTCAddingDays(first, days: $0)
+    }
+    guard last ?? first >= first, last ?? first <= days.last ?? first else {
+      throw LorvexCoreError.validation(
+        field: "to",
+        message: "to must be on or after from, and the range at most \(Self.maxFreeTimeDays) days.")
+    }
+    let asked = last.map { last in days.filter { $0 <= last } } ?? Array(days.prefix(7))
+    return try read { db in
+      let now = self.wallClock()
+      let (timezone, today) = try Self.planningContext(db, for: first, field: "from", now: now)
+      let accessMode = try DeviceStateRepo.readCalendarAiAccessMode(db)
+      let result = try FreeTimeQuery.read(
+        db, days: asked, minimumMinutes: Int64(minimumMinutes), today: today,
+        notBefore: Self.proposalStartFloor(date: today, timezoneName: timezone, now: now),
+        anchorTimezone: timezone, accessMode: accessMode,
+        workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd)
+      return FreeTimeReport(
+        timezone: timezone,
+        workingHours: result.workingHours.start.minutesOfDay..<result.workingHours.end.minutesOfDay,
+        days: result.days.map { day in
+          FreeTimeReport.Day(
+            date: day.date, free: day.free.map { Int($0.lowerBound)..<Int($0.upperBound) },
+            allDayEvents: day.allDayEvents)
+        },
+        eventKitCache: try EventKitCacheObservations.coverage(
+          db, from: first, to: asked.last ?? first, timezone: timezone,
+          includesProvider: accessMode.includesProvider))
+    }
+  }
+
+  static let maxFreeTimeDays = 31
+
   public func saveDayTimes(date: String, times: [LorvexTaskTime]) async throws -> [LorvexTask] {
     try saveDayTimesWithReceipt(date: date, times: times).timedTasks
   }
@@ -372,26 +412,27 @@ extension SwiftLorvexCoreService {
 
   // MARK: - Dates and times
 
-  private static func planningContext(_ db: Database, for day: String, now: Date) throws
-    -> (timezone: String, today: String)
-  {
+  private static func planningContext(
+    _ db: Database, for day: String, field: String = "date", now: Date
+  ) throws -> (timezone: String, today: String) {
     let zone = try WorkflowTimezone.activeTimezoneName(db) ?? WorkflowTimezone.deviceTimezoneName
     let today = Timezone.todayYmdForTimezoneName(now: now, timezoneName: zone, systemFallback: .current)
     guard day >= today else {
-      throw LorvexCoreError.validation(field: "date", message: "Choose today or a future date to plan task times.")
+      throw LorvexCoreError.validation(
+        field: field, message: "Choose today or a future date to plan task times.")
     }
     return (zone, today)
   }
 
   /// `date` as a canonical `YYYY-MM-DD` key; a malformed date is a validation
-  /// error on `date`.
-  static func canonicalDay(_ date: String) throws -> String {
+  /// error on `field`.
+  static func canonicalDay(_ date: String, field: String = "date") throws -> String {
     guard
       case .success(let parsed) = IsoDate.parseIsoDate(
         date.trimmingCharacters(in: .whitespacesAndNewlines))
     else {
       throw LorvexCoreError.validation(
-        field: "date", message: "date must be a valid YYYY-MM-DD date.")
+        field: field, message: "\(field) must be a valid YYYY-MM-DD date.")
     }
     return parsed.canonicalString
   }

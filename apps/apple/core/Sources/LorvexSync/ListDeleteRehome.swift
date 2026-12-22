@@ -89,6 +89,10 @@ public enum ListDeleteRehome {
   /// local delete) is skipped, never re-created. A task that is still present is
   /// genuinely live and its inbox re-home is a legitimate edit to propagate.
   ///
+  /// A task a newer app version wrote is held, and this device writes nothing
+  /// over it: it moves to inbox here, and the held record settles its list once
+  /// the app is updated.
+  ///
   /// The fresh HLC can, in a one-round-trip window, overwrite a peer's subsequent
   /// genuine edit that lands between the omitting envelope's version and this
   /// re-emit's version — an accepted low-frequency trade-off with no cheap
@@ -102,7 +106,8 @@ public enum ListDeleteRehome {
     for taskId in taskIds {
       guard
         let rawFloor = try String.fetchOne(
-          db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [taskId])
+          db, sql: "SELECT version FROM tasks WHERE id = ?", arguments: [taskId]),
+        try !FutureRecordHold.isHeld(db, entityType: EntityName.task, entityId: taskId)
       else { continue }
       let floor: Hlc
       do {

@@ -273,6 +273,11 @@ public enum EntityRedirect {
       throw ApplyError.invalidPayload("entity redirect payload version must equal envelope version")
     }
 
+    // The source's delete can come in an earlier page than its alias.
+    let earlierDelete =
+      try get(db, sourceType: payload.sourceType.asString, sourceId: payload.sourceId) == nil
+      ? Tombstone.getTombstone(
+        db, entityType: payload.sourceType.asString, entityId: payload.sourceId) : nil
     let outcome = try upsertJoined(
       db, sourceType: payload.sourceType, sourceId: payload.sourceId,
       targetId: payload.targetId,
@@ -333,6 +338,12 @@ public enum EntityRedirect {
       // Delete barriers the source's edges left behind still name the source.
       try EdgeAliasFold.fold(
         db, parentKind: sourceType, aliasSourceId: sourceId, targetId: terminalTarget)
+    }
+
+    if let earlierDelete, finalTargetIsLive {
+      try OutlivedDelete.recoverChildren(
+        db, ofAliasSource: OutlivedDelete.Parent(kind: sourceType, id: sourceId),
+        deletedBy: earlierDelete)
     }
 
     guard

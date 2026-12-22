@@ -27,21 +27,14 @@ import XCTest
 ///   order, so even one device's own emissions arrive reordered. It finds
 ///   order-dependence the real transport does not exercise.
 ///
+/// A replica that asks for the whole zone again gets it on both.
+///
 /// `LORVEX_SYNC_SIM_SEEDS`, `LORVEX_SYNC_SIM_STEPS`, and
 /// `LORVEX_SYNC_SIM_FIRST_SEED` widen or move a run for a soak.
 ///
-/// The default seeds pass. A soak over many more seeds can still report
-/// divergence, because a few orderings are not yet convergent:
-///
-/// - A task hard-delete concurrent with an edit, when the task's child edges
-///   reach a replica in an earlier chunk than the upsert that resurrects it.
-/// - A tag delete that cascades a newer live task-tag edge before the upsert
-///   that resurrects the tag.
-/// - An alias-source delete that reaches a replica before its redirect
-///   (reachable on the `chaos` transport only, which reorders one device's
-///   emissions), and one whose redirect is parked on a winner that replica does
-///   not know yet, cascade the loser's live edges away.
-/// - The completions of a merged habit are not folded onto the winner's key.
+/// The default seeds pass. A soak over many more seeds can still report a
+/// difference in fields no one sees, after two tags were merged: the surviving
+/// tag's `created_at`, or the version of a tag link that both replicas hold.
 final class SyncConvergenceSimulationTests: XCTestCase {
 
   func testReplicasConvergeAfterRandomOperationsAndDeliveryOrders() async throws {
@@ -120,6 +113,11 @@ private final class SimulationRun {
   var serverLog: [LogEntry] = []
   var nextSequence = 1
   var cursors: [Int]
+  /// Up to where a replica that asked for the whole zone reads its own entries too.
+  var refetchEnds: [Int]
+  /// The newest envelope of every entity sent on the `chaos` transport, for a
+  /// replica that asks for the whole zone.
+  var zone: [String: SyncEnvelope] = [:]
   let coalescing: Bool
   var log: [String] = []
   var trace: [String] = []
@@ -138,6 +136,7 @@ private final class SimulationRun {
     let count = 2 + Int(generator.next() % 2)
     self.replicas = try (0..<count).map { try Replica(name: "R\($0)") }
     self.cursors = Array(repeating: 0, count: count)
+    self.refetchEnds = Array(repeating: 0, count: count)
     self.coalescing = seed % 2 == 0
     self.rng = generator
     for from in 0..<count {
@@ -321,6 +320,11 @@ private final class SimulationRun {
   func publish(_ envelopes: [SyncEnvelope], from index: Int) {
     switch transport {
     case .chaos:
+      for envelope in envelopes {
+        let key = envelope.entityType.asString + "|" + envelope.entityId
+        if let newest = zone[key], newest.version >= envelope.version { continue }
+        zone[key] = envelope
+      }
       for channel in channels.indices where channels[channel].from == index {
         for envelope in envelopes {
           if coalescing, !Self.supersede(envelope, in: &channels[channel].queue) { continue }
@@ -422,6 +426,7 @@ private final class SimulationRun {
       cursors[index] = last.sequence
       log.append("step \(step): \(replicas[index].name) reads \(batch.count) from the log")
       apply(batch.map(\.flight), to: index)
+      honorRefetch(index)
     case .chaos:
       guard let channel = pick(Array(channels.indices)) else { return }
       let available = channels[channel].queue.count
@@ -438,12 +443,33 @@ private final class SimulationRun {
       apply(
         batch.map { InFlight(envelope: $0, source: channels[channel].from) },
         to: channels[channel].to)
+      honorRefetch(channels[channel].to)
     }
   }
 
   /// The log entries a replica has not read yet, oldest first, without its own.
   func unread(by index: Int) -> [LogEntry] {
-    serverLog.filter { $0.sequence > cursors[index] && $0.flight.source != index }
+    serverLog.filter {
+      $0.sequence > cursors[index]
+        && ($0.flight.source != index || $0.sequence <= refetchEnds[index])
+    }
+  }
+
+  /// Rewinds a replica that asked for the whole zone, the way the transport
+  /// replaces its engine with one that has no saved state.
+  func honorRefetch(_ index: Int) {
+    let service = replicas[index].service
+    guard (try? service.cloudSyncEngineCheckpoint(.refetchRequired)) == "true" else { return }
+    try? service.setCloudSyncEngineCheckpoint(.refetchRequired, value: nil)
+    switch transport {
+    case .log:
+      cursors[index] = 0
+      refetchEnds[index] = nextSequence - 1
+    case .chaos:
+      guard let channel = channels.firstIndex(where: { $0.to == index }) else { return }
+      channels[channel].queue += zone.sorted { $0.key < $1.key }.map(\.value)
+    }
+    trace.append("\(replicas[index].name) fetches the whole zone again")
   }
 
   func quiesce() {
@@ -458,6 +484,7 @@ private final class SimulationRun {
           if batch.isEmpty { continue }
           moved += batch.count
           apply(batch.map(\.flight), to: index)
+          honorRefetch(index)
         }
       case .chaos:
         for channel in channels.indices.shuffled(using: &rng) {
@@ -468,6 +495,7 @@ private final class SimulationRun {
           apply(
             batch.map { InFlight(envelope: $0, source: channels[channel].from) },
             to: channels[channel].to)
+          honorRefetch(channels[channel].to)
         }
       }
       if moved == 0 { return }

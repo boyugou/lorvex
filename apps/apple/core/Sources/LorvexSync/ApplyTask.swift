@@ -101,7 +101,13 @@ enum ApplyTask {
     repairIntent.formUnion(incomingReconciliation.repairIntent)
     if incomingReconciliation.projectsCancellation {
       repairIntent.remove(.lifecycle)
-      needsRootReemit = needsRootReemit || joined != local
+      // Every device works out the same cancellation from the parent, so it is
+      // sent only while the shared record does not show it yet. Comparing with
+      // the stored row instead would answer each resend of the other device
+      // with one more, without end.
+      var received = incoming
+      received.version = joined.version
+      needsRootReemit = needsRootReemit || joined != received
     }
     let row = joined.asApplyRow()
     let rowExists = local != nil

@@ -8,6 +8,8 @@ extension SwiftLorvexCoreService {
   struct OutboundCollisionResolution {
     var changedKinds: Set<EntityKind> = []
     var reconciledOutboxIds: Set<Int64> = []
+    /// Records a server copy brought back over a delete this device held.
+    var revivals: [OutlivedDelete.Revival] = []
   }
 
   enum OutboundCollisionReconciliationError: Error, Equatable {
@@ -94,11 +96,13 @@ extension SwiftLorvexCoreService {
     var resolution = OutboundCollisionResolution()
     for collision in collisions {
       do {
+        var attempt = resolution
         try db.inSavepoint {
           try resolveOutboundCollision(
-            db, collision: collision, hlc: hlc, deviceId: deviceId, into: &resolution)
+            db, collision: collision, hlc: hlc, deviceId: deviceId, into: &attempt)
           return .commit
         }
+        resolution = attempt
       } catch let error as OutboundCollisionReconciliationError {
         try recordOutboundFailure(
           db,
@@ -107,6 +111,17 @@ extension SwiftLorvexCoreService {
             error: "the collision with the server record could not be reconciled: \(error)",
             kind: .perRecord),
           retriedAt: SyncTimestampFormat.syncTimestampNow())
+      }
+    }
+    for revival in resolution.revivals {
+      let restoration = try OutlivedDelete.restoreChildren(db, of: revival)
+      resolution.changedKinds.formUnion(restoration.kinds)
+      for repair in restoration.repairs {
+        try ApplyRepair.fulfill(
+          db, obligation: repair,
+          mintVersion: { floor in hlc.nextVersionString(dominating: floor) },
+          deviceId: deviceId)
+        resolution.changedKinds.formUnion(repair.affectedEntityTypes)
       }
     }
     return resolution
@@ -157,11 +172,15 @@ extension SwiftLorvexCoreService {
 
       let serverForApply = try semanticServerEnvelopeForApply(
         local: local, server: server, kind: expectedKind)
+      let heldDelete = try OutlivedDelete.heldDelete(db, for: serverForApply)
       let applyResult = try Apply.applyEnvelope(
         db,
         registry: EntityApplierRegistry(
           appliers: EntityApplierRegistry.defaultEntityAppliers()),
         envelope: serverForApply)
+      if let revival = try OutlivedDelete.reopen(db, parent: serverForApply, over: heldDelete) {
+        resolution.revivals.append(revival)
+      }
       switch applyResult {
       case .applied, .skipped, .remapped:
         break

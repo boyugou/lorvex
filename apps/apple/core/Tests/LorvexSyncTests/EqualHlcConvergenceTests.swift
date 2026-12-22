@@ -204,4 +204,43 @@ final class EqualHlcConvergenceTests: XCTestCase {
         targetId)
     }
   }
+
+  /// The write that has to go out again can be a tag link whose tag was merged
+  /// away later in the same page. It lands on the surviving tag and is sent
+  /// there. Looking for it under the merged tag failed the page on every fetch.
+  func testRepairOfALinkToAMergedTagIsSentUnderTheSurvivingTag() throws {
+    let store = try SyncTestSupport.freshStore()
+    let task = "01966a3f-7c8b-7d4e-8f3a-000000000001"
+    let survivor = "01966a3f-7c8b-7d4e-8f3a-0000000000aa"
+    let merged = "01966a3f-7c8b-7d4e-8f3a-0000000000bb"
+    try store.writer.write { db in
+      try db.execute(
+        sql: """
+          INSERT INTO tasks (id, title, status, version, created_at, updated_at)
+          VALUES (?, 'T', 'open', '0000000000000_0000_0000000000000000', '', '')
+          """, arguments: [task])
+      try db.execute(
+        sql: """
+          INSERT INTO tags (id, display_name, lookup_key, version, created_at, updated_at)
+          VALUES (?, 'home', 'home', '0000000000000_0000_0000000000000000', '', '')
+          """, arguments: [survivor])
+      try SyncTestSupport.seedEntityRedirect(
+        db, sourceType: .tag, sourceId: merged, targetId: survivor,
+        version: "1711234560000_0000_a1b2c3d4a1b2c3d4")
+      let link = try SyncTestSupport.completeEnvelope(
+        entityType: .taskTag, entityId: "\(task):\(merged)", operation: .upsert,
+        version: Hlc.parseCanonical(collidedVersion),
+        payloadSchemaVersion: LorvexVersion.payloadSchemaVersion,
+        payload: #"{"task_id":"\#(task)","tag_id":"\#(merged)"}"#, deviceId: "cloned-device")
+
+      try ApplyRepair.fulfill(
+        db, obligation: .resolveEqualVersionCollision(contender: link, additionalFloor: nil),
+        mintVersion: { _ in self.successorVersion }, deviceId: "repairing-clone")
+
+      XCTAssertEqual(try String.fetchAll(db, sql: "SELECT tag_id FROM task_tags"), [survivor])
+      let sent = try Outbox.getPending(db).map(\.envelope).filter { $0.entityType == .taskTag }
+      XCTAssertEqual(sent.map(\.entityId), ["\(task):\(survivor)"])
+      XCTAssertEqual(sent.map(\.version.description), [successorVersion])
+    }
+  }
 }

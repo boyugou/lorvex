@@ -62,6 +62,9 @@ public enum PendingInboxDrain {
     /// otherwise removing the pending row would acknowledge a remote mutation
     /// while leaving the shared record permanently inconsistent.
     public var repairObligations: [ApplyRepairObligation] = []
+    /// Records a replayed upsert brought back over a delete this device held.
+    /// The driver restores their children once the page has settled.
+    public var revivals: [OutlivedDelete.Revival] = []
     public init() {}
 
     /// Adds another pass's counters and collections to this summary.
@@ -78,6 +81,7 @@ public enum PendingInboxDrain {
       listDeleteRehomedTaskIds.append(contentsOf: other.listDeleteRehomedTaskIds)
       absenceReemitTargets.append(contentsOf: other.absenceReemitTargets)
       repairObligations.append(contentsOf: other.repairObligations)
+      revivals.append(contentsOf: other.revivals)
     }
   }
 
@@ -223,6 +227,7 @@ public enum PendingInboxDrain {
       // driver can re-propagate the move (SA1). Empty for every other envelope
       // shape, so this is a cheap guard on the common path.
       let rehomeCandidates = try ListDeleteRehome.captureRehomeCandidates(db, envelope: envelope)
+      let heldDelete = try OutlivedDelete.heldDelete(db, for: envelope)
 
       let result: ApplyResult
       do {
@@ -231,6 +236,10 @@ public enum PendingInboxDrain {
         try handleApplyError(
           db, entry: entry, envelope: envelope, error: applyError, summary: &summary)
         continue
+      }
+
+      if let revival = try OutlivedDelete.reopen(db, parent: envelope, over: heldDelete) {
+        summary.revivals.append(revival)
       }
 
       switch result {

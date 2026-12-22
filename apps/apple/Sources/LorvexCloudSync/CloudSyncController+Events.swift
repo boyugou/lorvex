@@ -117,8 +117,14 @@ extension CloudSyncController {
     automaticFetchResult = .noData
     if inboundApplyFailed {
       Task { await self.setEngineAsideAfterInboundFailure() }
-    } else if acceptsSyncTraffic {
+    } else if acceptsSyncTraffic, let engine {
       engineRebuildAttempts = 0
+      // Applying fetched records can write records of its own, and no local
+      // edit follows to announce them.
+      registerReadyOutbox(on: engine)
+      if explicitSyncs == 0, (try? isRefetchRequired()) == true {
+        refetch = Task { await self.refetchWholeZone() }
+      }
     }
     if explicitSyncs == 0 { publish(takePendingReport()) }
   }

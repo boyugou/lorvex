@@ -302,8 +302,13 @@ public enum ApplyRepair {
           envelope: successor)
         switch outcome {
         case .applied:
+          // An edge whose tag or habit was merged away landed on the edge of
+          // the surviving one, under that edge's id.
+          let landed =
+            try ApplyRedirect.remapCompositeEdgeThroughParentRedirects(db, envelope: successor)
+            ?? successor
           try enqueueResolvedCurrentState(
-            db, successor: successor, resolvedEntityId: successor.entityId,
+            db, successor: successor, resolvedEntityId: landed.entityId,
             deviceId: deviceId)
         case .remapped(_, let targetId):
           try enqueueResolvedCurrentState(

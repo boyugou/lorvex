@@ -169,7 +169,7 @@ an exact replay, and the rows are confirmed.
 
 | CloudKit error | Handling |
 | --- | --- |
-| `serverRecordChanged` | Classify client versus server record. Server wins: apply the server envelope and confirm. Local wins: cache the server record's system fields and re-add the pending save, so the next batch writes on top of the current change tag. Exact replay: confirm. Typed join or equal-HLC contender: hand the collision to `reconcileOutbound`. Schema-ahead server record: park it and hold the local intent. |
+| `serverRecordChanged` | Classify client versus server record. Server wins: apply the server envelope and confirm. Local wins: cache the server record's system fields and re-add the pending save, so the next batch writes on top of the current change tag; an older server delete also goes to Core, which sends the record's children again. Exact replay: confirm. Typed join or equal-HLC contender: hand the collision to `reconcileOutbound`. Schema-ahead server record: park it and hold the local intent. |
 | `zoneNotFound` | Zone never established: add `saveZone` and re-add the save. Zone established: treat as a zone deletion. |
 | `unknownItem` | Drop the cached system fields and re-add the save. |
 | `quotaExceeded` | Leave the rows unsynced, surface "iCloud storage is full", and re-add pending saves on the next foreground. |
@@ -191,6 +191,18 @@ schema-ahead raw records go to Core in one `applyInbound` call; corrupt records
 are counted as undecodable; foreign record types are ignored. Record deletions
 are ignored: Lorvex never deletes records individually. The fetched records'
 system fields are cached so a later local edit does not start with a conflict.
+
+Applying a server record can queue records of this device's own: a repair, a
+merged row, the children of a record whose delete lost. No local edit follows
+to announce them, so the transport registers the ready outbox rows after every
+fetch, and after a send registers the rows that applying the server's records
+added.
+
+An apply can also find that it needs records the zone will not deliver again
+(`refetchRequired`). An explicit sync then fetches a second time in the same
+pass, with an engine that has no saved state. After a fetch the engine started
+by itself, the transport runs such a pass once the callback has returned. The
+request is one-shot, so this adds at most one fetch.
 
 After each fetch or send completes, the transport publishes a report
 (applied entity kinds, counts, errors) that the app uses to reload the affected
@@ -360,6 +372,16 @@ The automated suite runs without an iCloud account. It exercises the delegate's
 database-access boundary, account-change handling, the persistent outbound
 queue, and recovery from interrupted applies. Independent SQLite stores check
 what another client receives.
+
+`CloudKitZoneSimulationTests` runs two or three complete devices, each with its
+own database and `CloudSyncController`, against an in-memory zone that behaves
+as CloudKit does: one record per name with a change tag, conflicts that return
+the server's record, paged fetches in modification order, lost replies, and
+restarts from saved engine state. Random edits run on all of them, a new device
+joins at the end, and every device must then hold the same data with nothing
+left to send. `LORVEX_ZONE_SIM_SEEDS`, `LORVEX_ZONE_SIM_FIRST_SEED` and
+`LORVEX_ZONE_SIM_STEPS` widen a run. A device that no longer holds what the
+others do can hide behind a passing apply test; this suite is what finds it.
 
 Build 186 was also exercised against Apple's Development private database on a
 registered Mac. A signed test app used the shipping controller with a unique

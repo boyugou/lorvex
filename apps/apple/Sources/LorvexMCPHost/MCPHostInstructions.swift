@@ -41,7 +41,8 @@ enum MCPHostInstructions {
     apply them only after the user decides.
     - Tasks the user handed you: list_tasks with delegation assistant finds them (get_overview \
     counts them). Do the work with your other tools, then return_task with what you did and \
-    what is left for the user. Do not complete one unless the task says you may.
+    what is left for the user. Do not complete one unless the task says you may. While \
+    answering another request, say which are waiting and ask before starting one.
     - Memory: keep short, respectful notes the user can read in the app, under keys such as \
     user_profile, list_summaries, behavioral_patterns, recent_activity, pending_followups, and \
     routines. Update them with write_memory at the end of a significant session.

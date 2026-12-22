@@ -24,10 +24,10 @@ struct LorvexWatchSnapshotReaderTests {
     try envelope.wireData().write(to: url, options: [.atomic])
   }
 
+  private let directory = try! TestTemporaryDirectory()
+
   private func makeTempURL() -> URL {
-    FileManager.default.temporaryDirectory
-      .appendingPathComponent("lorvex-reader-\(UUID().uuidString)")
-      .appendingPathComponent(LorvexWatchReplicaStore.defaultReplicaFileName)
+    directory.unusedURL(LorvexWatchReplicaStore.defaultReplicaFileName)
   }
 
   private func makeSnapshot(taskTitle: String, status: String = "open") -> WidgetSnapshot {

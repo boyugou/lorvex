@@ -777,9 +777,6 @@ noticed.
     lunch and put the preparation for a meeting after the meeting.
   - Task rows name their list by id, so reading them takes a `get_lists`
     call (1,761 bytes).
-  - Handed-over tasks. Two assistants did the handed-over task while
-    answering another request and one left it and asked. The server
-    instructions do not say when to pick one up.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
   - The tool list is 122 tools; the `tools/list` result is 165,447 bytes of
@@ -824,10 +821,10 @@ noticed.
   rewrite-whole sync caches under "CloudKit traffic and scale" below are the
   first suspects. First step: attribute the writes on a day of normal use.
   The day ending 2026-12-09 recorded a launch of 52.9 s while the app used
-  1 s of processor time. The log keeps the mean of MetricKit's launch
-  histogram and neither the number of launches nor the buckets, so one
-  launch in a wide bucket and a real slow launch read the same. First step
-  for that: record the count and the slowest bucket beside the mean.
+  1 s of processor time. That log kept only the mean of MetricKit's launch
+  histogram, in which one launch in a wide bucket and a real slow launch read
+  the same. Later builds record the number of launches and the bounds of the
+  slowest bucket beside it: read those when a slow launch shows again.
 - Hosted CI. `Apple CI` passes on the hosted `xcode-27` runner (first passing
   run 2026-11-23, 79 min 42 s) and is dispatched by hand on each release
   commit, because a run that long says little about a push made 80 minutes

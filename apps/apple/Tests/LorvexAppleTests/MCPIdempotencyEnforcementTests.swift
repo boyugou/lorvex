@@ -460,12 +460,10 @@ import Foundation
 
 @Suite("MCP durable idempotency — SwiftLorvexCoreService conformance")
 struct MCPDurableIdempotencyTests {
+  private let directory = try! TestTemporaryDirectory()
+
   private func makeOnDiskService() throws -> SwiftLorvexCoreService {
-    let dir = FileManager.default.temporaryDirectory
-      .appendingPathComponent("LorvexIdempotencyTest-\(UUID().uuidString)")
-    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    let dbPath = dir.appendingPathComponent("test.db").path
-    return SwiftLorvexCoreService(databasePath: dbPath)
+    SwiftLorvexCoreService(databasePath: directory.url.appendingPathComponent("test.db").path)
   }
 
   @Test("lookup returns miss for unknown key")

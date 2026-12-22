@@ -10,7 +10,8 @@ import Testing
 struct LorvexWatchStoreFactoryTests {
   @Test("factory prefers App Group snapshot when available")
   func factoryPrefersSnapshotWhenAvailable() async throws {
-    let snapshotURL = try makeWatchFactorySnapshotURL(title: "Snapshot task")
+    let directory = try TestTemporaryDirectory()
+    let snapshotURL = try makeWatchFactorySnapshotURL(title: "Snapshot task", in: directory)
     let factory = LorvexWatchStoreFactory(
       snapshotURLProvider: { _ in snapshotURL },
       now: { Date(timeIntervalSince1970: 1_779_624_180) }
@@ -39,10 +40,10 @@ struct LorvexWatchStoreFactoryTests {
   }
 }
 
-private func makeWatchFactorySnapshotURL(title: String) throws -> URL {
-  let snapshotURL = FileManager.default.temporaryDirectory
-    .appendingPathComponent("lorvex-watch-factory-\(UUID().uuidString)")
-    .appendingPathComponent(LorvexWatchReplicaStore.defaultReplicaFileName)
+private func makeWatchFactorySnapshotURL(
+  title: String, in directory: TestTemporaryDirectory
+) throws -> URL {
+  let snapshotURL = directory.unusedURL(LorvexWatchReplicaStore.defaultReplicaFileName)
   try FileManager.default.createDirectory(
     at: snapshotURL.deletingLastPathComponent(),
     withIntermediateDirectories: true

@@ -97,6 +97,25 @@ struct MetricKitDiagnosticsTests {
     #expect(decoded.resumeTimeMs == nil)
   }
 
+  @Test("a launch in a wide bucket reads differently from many slow ones")
+  func launchBuckets() {
+    let histogram = MetricKitDurationHistogram([
+      .init(from: 600, to: 800, count: 3), .init(from: 0, to: 100_000, count: 1),
+      .init(from: 200_000, to: 300_000, count: 0),
+    ])
+    #expect(histogram.count == 4)
+    #expect(histogram.mean == 13_025)
+    #expect(histogram.slowest == .init(from: 0, to: 100_000, count: 1))
+    #expect(MetricKitDurationHistogram([]).mean == nil)
+    #expect(MetricKitDurationHistogram([]).slowest == nil)
+
+    let record = MetricKitDiagnosticMapper.record(
+      for: MetricKitMetricsSummary(
+        launchTimeMs: 13_025, launchCount: 4, slowestLaunchFromMs: 0, slowestLaunchToMs: 100_000))
+    #expect(record.message.contains("launch 13025ms (4, slowest 0ms-100000ms)"))
+    #expect(record.details?.contains("\"launchCount\":4") == true)
+  }
+
   @Test("a summary with no measured metrics is flagged empty")
   func metricsSummaryEmptyClassification() {
     #expect(MetricKitMetricsSummary(appVersion: "1.0", osVersion: "iOS 18.0").hasMetrics == false)

@@ -45,9 +45,13 @@ extension ToolRegistry {
     let tags: [String]?
     let dependsOn: [String]?
     do {
-      tags = try StrictArgumentArray.optionalStrings(arguments["tags"], field: "tags")
-      dependsOn = try StrictArgumentArray.optionalStrings(
-        arguments["depends_on"], field: "depends_on")
+      // As for the other fields, null clears: an empty list, not "unchanged".
+      tags =
+        arguments["tags"]?.isNull == true
+        ? [] : try StrictArgumentArray.optionalStrings(arguments["tags"], field: "tags")
+      dependsOn =
+        arguments["depends_on"]?.isNull == true
+        ? [] : try StrictArgumentArray.optionalStrings(arguments["depends_on"], field: "depends_on")
     } catch {
       return Self.errorResult(
         code: Self.errorCode(for: error),

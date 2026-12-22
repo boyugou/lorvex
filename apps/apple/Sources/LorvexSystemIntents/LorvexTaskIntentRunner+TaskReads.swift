@@ -14,7 +14,7 @@ extension LorvexTaskIntentRunner {
     daysAhead: Int? = nil,
     limit: Int? = nil,
     core: any LorvexCoreServicing = LorvexCoreRuntimeFactory.makeForAppIntent()
-  ) async throws -> [LorvexTask] {
+  ) async throws -> TaskPageResult {
     try await LorvexIntentFailure.rewording(core: core) {
       try await LorvexSystemIntentRunner.readUpcomingTasks(
         daysAhead: daysAhead,

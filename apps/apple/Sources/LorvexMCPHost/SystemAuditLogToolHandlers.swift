@@ -11,7 +11,7 @@ extension ToolRegistry {
         arguments["operation"], field: "operation"),
       entityID: try StrictScalarArguments.optionalString(
         arguments["entity_id"], field: "entity_id"),
-      since: try StrictScalarArguments.optionalString(arguments["since"], field: "since")
+      since: try StrictScalarArguments.optionalTimestamp(arguments["since"], field: "since")
     )
     return fencedReadResult(text: "Loaded Lorvex AI changelog.", value: structured)
   }
@@ -38,7 +38,7 @@ extension ToolRegistry {
     let structured = try await coreBridge.loadRecentLogs(
       limit: try StrictScalarArguments.optionalInt(arguments["limit"], field: "limit"),
       offset: try StrictScalarArguments.optionalInt(arguments["offset"], field: "offset"),
-      since: try StrictScalarArguments.optionalString(arguments["since"], field: "since"),
+      since: try StrictScalarArguments.optionalTimestamp(arguments["since"], field: "since"),
       level: try StrictScalarArguments.optionalString(arguments["level"], field: "level"),
       levels: try StrictArgumentArray.optionalStrings(arguments["levels"], field: "levels"),
       source: try StrictScalarArguments.optionalString(arguments["source"], field: "source"),

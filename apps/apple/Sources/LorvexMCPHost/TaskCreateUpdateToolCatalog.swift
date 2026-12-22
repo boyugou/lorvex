@@ -189,12 +189,12 @@ extension TaskMutationToolCatalog {
         "tags": .object([
           "type": .string("array"),
           "items": .object(["type": .string("string")]),
-          "description": .string("Replace the task tag set."),
+          "description": .string("Replace the task tag set; null or an empty array clears it."),
         ]),
         "depends_on": .object([
           "type": .string("array"),
           "items": .object(["type": .string("string")]),
-          "description": .string("Replace the dependency task id set."),
+          "description": .string("Replace the dependency task id set; null or an empty array clears it."),
         ]),
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
       ]),

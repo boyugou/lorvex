@@ -31,15 +31,15 @@ struct ReadLorvexUpcomingTasksIntent: LorvexLocalAuthIntent {
   }
 
   func perform() async throws -> some IntentResult & ReturnsValue<[LorvexTaskEntity]> & ProvidesDialog {
-    let tasks = try await LorvexTaskIntentRunner.readUpcomingTasks(
+    let page = try await LorvexTaskIntentRunner.readUpcomingTasks(
       daysAhead: daysAhead,
       limit: limit
     )
     return .result(
-      value: tasks.map(LorvexTaskEntity.init(task:)),
+      value: page.tasks.map(LorvexTaskEntity.init(task:)),
       dialog: IntentDialog(
         LocalizedStringResource(
-          "system.task.upcoming.read.dialog", defaultValue: "\(tasks.count) upcoming Lorvex tasks.",
+          "system.task.upcoming.read.dialog", defaultValue: "\(page.totalMatching) upcoming Lorvex tasks.",
           table: "Localizable", bundle: SystemL10n.bundle)))
   }
 }

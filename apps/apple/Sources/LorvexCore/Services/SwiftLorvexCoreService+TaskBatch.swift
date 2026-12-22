@@ -205,14 +205,9 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func batchCreateTaskRecords(
-    _ specs: [TaskRecordCreateSpec]
-  ) async throws -> [TaskRecordCreateOutcome] {
-    try await batchCreateTaskRecordsForMcp(specs, includeAdvice: false).map { outcome in
-      switch outcome {
-      case .created(let task, _): return .created(task)
-      case .failed(let reference, let error): return .failed(reference: reference, error: error)
-      }
+  public func createTaskRecord(_ spec: TaskRecordCreateSpec) async throws -> LorvexTask {
+    try withWrite { db, hlc, deviceId in
+      try self.createTaskRecordInTx(db, hlc: hlc, deviceId: deviceId, spec: spec)
     }
   }
 

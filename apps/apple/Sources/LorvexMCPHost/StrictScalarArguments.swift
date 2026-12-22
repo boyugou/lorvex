@@ -1,3 +1,5 @@
+import Foundation
+import LorvexCore
 import LorvexDomain
 import MCP
 
@@ -28,6 +30,21 @@ enum StrictScalarArguments {
         field: field, expected: "a string", actual: StrictArgumentArray.describe(value))
     }
     return string
+  }
+
+  /// Absent/null → nil; an ISO 8601 timestamp with any offset, or a date for
+  /// its first moment in UTC → the canonical UTC form the store compares as
+  /// text; anything else throws.
+  static func optionalTimestamp(_ value: Value?, field: String) throws -> String? {
+    guard let text = try optionalString(value, field: field)?.trimmingCharacters(in: .whitespacesAndNewlines),
+      !text.isEmpty
+    else { return nil }
+    let isDate = text.count == 10 && LorvexDateFormatters.ymdUTC.date(from: text) != nil
+    guard let timestamp = SyncTimestamp.parse(anyOffset: isDate ? text + "T00:00:00Z" : text) else {
+      throw ValidationError.invalidFormat(
+        field: field, expected: "an ISO 8601 timestamp such as 2026-06-01T09:00:00Z", actual: "\"\(text)\"")
+    }
+    return timestamp.asString
   }
 
   /// Absent/null → nil; integer → the integer; anything else throws.

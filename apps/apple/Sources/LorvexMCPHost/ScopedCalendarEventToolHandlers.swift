@@ -50,6 +50,13 @@ extension ToolRegistry {
       personName: try StrictScalarArguments.optionalString(
         arguments["person_name"], field: "person_name")
     )
+    // An edit that names no field would still reset the occurrences changed on
+    // their own, so it is refused.
+    guard updates != ScopedCalendarEventUpdates() else {
+      return Self.errorResult(
+        code: "validation", message: "At least one field to update is required.",
+        toolName: "edit_scoped_calendar_event")
+    }
 
     do {
       let result = try await service.editScopedCalendarEvent(

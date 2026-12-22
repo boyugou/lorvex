@@ -164,7 +164,7 @@ func searchAndReadTaskListIntentsDeclareEntityReturnValue() throws {
     #expect(src.contains("ReturnsValue<[LorvexTaskEntity]>"))
   }
   #expect(search.contains("value: result.tasks.map(LorvexTaskEntity.init(task:))"))
-  #expect(upcoming.contains("value: tasks.map(LorvexTaskEntity.init(task:))"))
+  #expect(upcoming.contains("value: page.tasks.map(LorvexTaskEntity.init(task:))"))
   #expect(deferred.contains("value: result.tasks.map(LorvexTaskEntity.init(task:))"))
   #expect(byTag.contains("value: tasks.map(LorvexTaskEntity.init(task:))"))
 }

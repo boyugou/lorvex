@@ -7,6 +7,14 @@ import LorvexSync
 import LorvexWorkflow
 
 extension SwiftLorvexCoreService {
+  public func createCalendarEventForMcp(
+    _ spec: McpCalendarEventCreateSpec
+  ) async throws -> CalendarTimelineEvent {
+    try withWrite { db, hlc, deviceId in
+      try self.createCalendarEventForMcpInTx(db, hlc: hlc, deviceId: deviceId, spec: spec)
+    }
+  }
+
   public func batchCreateCalendarEventsForMcp(
     _ specs: [McpCalendarEventCreateSpec]
   ) async throws -> [McpCalendarEventCreateOutcome] {

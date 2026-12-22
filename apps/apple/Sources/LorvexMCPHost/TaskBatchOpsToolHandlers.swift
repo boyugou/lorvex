@@ -18,7 +18,7 @@ extension ToolRegistry {
         toolName: "batch_complete_tasks")
     }
     let value = try await batchCompleteTasksPayload(taskIDs: ids)
-    return successResult(text: "Completed \(ids.count) task(s).", value: value)
+    return successResult(text: "Completed \(value.objectValue?["count"]?.intValue ?? ids.count) task(s).", value: value)
   }
 
   func batchReopenTasksResult(arguments: [String: Value]) async throws -> CallTool.Result {

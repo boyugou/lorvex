@@ -106,7 +106,8 @@ extension LorvexSystemIntentRunner {
     return try await core.setTaskReminders(taskID: taskID, reminderAts: reminders)
   }
 
-  /// Plans the task for the configured product day, which puts it on Today.
+  /// Plans the task for the configured product day, which puts it on Today. A
+  /// task in Someday is reopened first: Today does not list Someday tasks.
   public static func planTaskForToday(
     id: LorvexTask.ID,
     core: any LorvexCoreServicing
@@ -118,6 +119,9 @@ extension LorvexSystemIntentRunner {
     }
     var draft = TaskUpdateDraft(id: taskID)
     draft.plannedDate = .set(today)
+    if try await core.loadTask(id: taskID).status == .someday {
+      _ = try await core.reopenTaskReturningTask(id: taskID)
+    }
     return try await core.updateTask(draft)
   }
 

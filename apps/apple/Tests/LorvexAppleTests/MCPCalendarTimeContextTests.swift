@@ -118,6 +118,27 @@ struct MCPCalendarTimeContextTests {
     #expect(ids == ["eventkit:device:floating", earlier, later])
   }
 
+  @Test func onlyAnEventThatLeavesItsTimeFreeSaysSo() async throws {
+    let (registry, service) = try mcpInMemoryRegistryWithService()
+    _ = try await service.setPreference(
+      key: PreferenceKeys.devCalendarAiAccessMode, value: "full_details")
+    let events = [("declined", true), ("standup", false)].map { key, free in
+      EventKitFetchedEvent(
+        key: key, title: key, notes: nil,
+        startDate: "2026-11-01", startTime: "10:00", endDate: "2026-11-01", endTime: "11:00",
+        allDay: false, location: nil, timezone: nil, leavesTimeFree: free)
+    }
+    _ = try service.ingestEventKitEvents(
+      EventKitIngest.providerRows(from: events, scope: "device", accessMode: .fullDetails),
+      builtAtMode: .fullDetails, windowStart: "2026-11-01", windowEnd: "2026-11-01")
+    let rows = try #require(try await timeline(registry)["events"]?.arrayValue)
+    let marks = Dictionary(
+      uniqueKeysWithValues: rows.compactMap(\.objectValue).map {
+        ($0["event_id"]?.stringValue ?? "", $0["time_context"]?.objectValue?["leaves_time_free"])
+      })
+    #expect(marks == ["eventkit:device:declined": .bool(true), "eventkit:device:standup": nil])
+  }
+
   @Test func civilDaysAndMissingEndsDoNotGainInstantsOrDurations() async throws {
     let (registry, service) = try mcpInMemoryRegistryWithService()
     _ = try await service.setPreference(key: "timezone", value: "Asia/Tokyo")

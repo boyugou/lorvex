@@ -47,6 +47,62 @@ final class EventKitInstantBridgeTests: XCTestCase {
     XCTAssertNotEqual(occurrence.origin, phone.origin)
   }
 
+  /// An event of no calendar keeps no availability of its own.
+  private final class FreeEvent: EKEvent {
+    override var availability: EKEventAvailability {
+      get { .free }
+      set {}
+    }
+  }
+
+  func testAnEventMarkedFreeLeavesItsTimeFreeOnBothPlatforms() throws {
+    let store = EKEventStore()
+    for free in [false, true] {
+      let event = EKEvent(eventStore: store)
+      if free { object_setClass(event, FreeEvent.self) }
+      event.title = "Office hours"
+      event.startDate = instant("2030-05-24T15:00:00Z")
+      event.endDate = instant("2030-05-24T16:00:00Z")
+      XCTAssertEqual(try XCTUnwrap(LiveEventKitAccess.fetchedEvent(from: event)).leavesTimeFree, free)
+      XCTAssertEqual(
+        try XCTUnwrap(MobileLiveEventKitAccess.fetchedEvent(from: event)).leavesTimeFree, free)
+    }
+  }
+
+  func testOnlyAFreeACanceledOrADeclinedEventLeavesItsTimeFree() {
+    func free(
+      _ availability: EKEventAvailability = .busy, _ status: EKEventStatus = .confirmed,
+      _ reply: EKParticipantStatus? = nil
+    ) -> Bool {
+      EventKitImport.leavesTimeFree(availability: availability, status: status, ownReply: reply)
+    }
+    XCTAssertTrue(free(.free))
+    XCTAssertTrue(free(.busy, .canceled))
+    XCTAssertTrue(free(.busy, .confirmed, .declined))
+    XCTAssertFalse(free())
+    XCTAssertFalse(free(.notSupported, .none))
+    XCTAssertFalse(free(.unavailable))
+    for reply in [EKParticipantStatus.accepted, .tentative, .pending, .unknown] {
+      XCTAssertFalse(free(.busy, .confirmed, reply))
+    }
+  }
+
+  func testARepeatingFreeEventAndItsMovedDayStayFree() throws {
+    func occurrence(_ day: String, detached: Bool) -> EventKitOccurrence {
+      EventKitOccurrence(
+        event: EventKitFetchedEvent(
+          key: "series", title: "Office hours", notes: nil,
+          startDate: day, startTime: "10:00", endDate: day, endTime: "11:00",
+          allDay: false, location: nil, timezone: "UTC",
+          recurrence: #"{"FREQ":"DAILY","INTERVAL":1}"#, leavesTimeFree: true),
+        isDetached: detached, occurrenceYmd: day)
+    }
+    let rows = EventKitSeriesAssembly.assemble(
+      [occurrence("2030-05-24", detached: false), occurrence("2030-05-25", detached: true)],
+      windowEndYmd: "2030-05-25")
+    XCTAssertEqual(rows.map(\.leavesTimeFree), [true, true])
+  }
+
   func testAllDayOccurrenceKeyHasNoTimeSuffix() throws {
     let store = EKEventStore()
     let event = EKEvent(eventStore: store)

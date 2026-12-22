@@ -3920,6 +3920,9 @@ both readings of the repeated hour when clocks go back. Their durations and
 busy times stay accurate when you change Lorvex's time zone. Refreshing one
 week preserves imported events already cached in other weeks; repeat rules do
 not create extra meetings outside the observations fetched from Calendar.
+An event you declined, a canceled one, and one Apple Calendar marks **Free**
+stay on the calendar but take no time from your day: Today's workload,
+suggested times and the next meeting leave them out.
 Open or refresh the week you want to inspect to fetch its current events.
 
 On iPhone and iPad, open **Week** and use the list button beside the date range

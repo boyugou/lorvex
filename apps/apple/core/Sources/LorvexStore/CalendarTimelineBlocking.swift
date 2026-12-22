@@ -34,7 +34,7 @@ extension CalendarTimelineQueries {
     }
 
     var ranges: [BlockingEventRange] = []
-    for item in items {
+    for item in items where !item.leavesTimeFree {
       if let projection = item.projection, let end = projection.end,
         let zone = TimeZone(identifier: projection.timezone),
         let day = try? LorvexDate.parse(date).get()

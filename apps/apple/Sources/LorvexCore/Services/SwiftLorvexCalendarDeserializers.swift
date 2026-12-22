@@ -52,7 +52,7 @@ enum SwiftLorvexCalendarDeserializers {
           endDate: item.timing.endDate?.asString, endTime: item.timing.endTime?.asString,
           allDay: item.allDay, timezone: item.timezone)
         : nil,
-      origin: item.providerOrigin)
+      origin: item.providerOrigin, leavesTimeFree: item.leavesTimeFree)
   }
 
   /// Map a stored `calendar_events` row (search / single fetch, no expansion)

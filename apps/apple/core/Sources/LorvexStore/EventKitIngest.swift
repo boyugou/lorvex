@@ -43,6 +43,8 @@ public struct EventKitFetchedEvent: Sendable, Equatable {
   /// nil for floating/all-day or legacy snapshots; otherwise the exact fetched set.
   public let occurrenceInstants: [ProviderOccurrenceInstant]?
   public let origin: ProviderCalendarOrigin?
+  /// Whether the event leaves its time open: marked free, canceled, or declined.
+  public let leavesTimeFree: Bool
   /// Old UID address, only after EventKit proves it names a single calendar.
   public var legacyKey: String?
 
@@ -56,7 +58,7 @@ public struct EventKitFetchedEvent: Sendable, Equatable {
     url: String? = nil,
     attendees: [EventKitFetchedAttendee] = [],
     occurrenceInstants: [ProviderOccurrenceInstant]? = nil,
-    origin: ProviderCalendarOrigin? = nil, legacyKey: String? = nil
+    origin: ProviderCalendarOrigin? = nil, leavesTimeFree: Bool = false, legacyKey: String? = nil
   ) {
     self.key = key
     self.title = title
@@ -76,6 +78,7 @@ public struct EventKitFetchedEvent: Sendable, Equatable {
     self.attendees = attendees
     self.occurrenceInstants = occurrenceInstants
     self.origin = origin
+    self.leavesTimeFree = leavesTimeFree
     self.legacyKey = legacyKey
   }
 }
@@ -104,7 +107,8 @@ public struct EventKitFetchedAttendee: Sendable, Equatable {
 /// - ``CalendarAiAccessMode/off``: returns `[]` — nothing is mirrored.
 /// - ``CalendarAiAccessMode/busyOnly``: occupancy only. Title becomes the
 ///   generic `"Busy"`; location, notes/description, and timezone-free detail
-///   are dropped. Start/end/all-day occupancy is preserved verbatim.
+///   are dropped. Start/end/all-day occupancy is preserved verbatim. An event
+///   that leaves its time free is not mirrored, since it has no occupancy.
 /// - ``CalendarAiAccessMode/fullDetails``: title, location, notes, organizer,
 ///   attendees, and the event URL pass through verbatim.
 ///
@@ -123,7 +127,7 @@ public enum EventKitIngest {
   ) -> [ProviderEventData] {
     guard accessMode.includesProvider else { return [] }
     let full = accessMode.includesDetails
-    return events.map { event in
+    return events.filter { full || !$0.leavesTimeFree }.map { event in
       // Timezone is occupancy-relevant (it fixes the wall-clock projection), so
       // it is preserved in BOTH tiers. `tzid` + `source_tzid` lets the timeline
       // projection place a timed event in its origin zone; without a timezone
@@ -158,7 +162,8 @@ public enum EventKitIngest {
         videoCallUrl: full ? event.url : nil,
         occurrenceInstants: hasZone
           ? event.occurrenceInstants.flatMap(ProviderOccurrenceInstant.encode) : nil,
-        originJSON: full ? event.origin?.encoded : nil, previousEventKey: event.legacyKey)
+        originJSON: full ? event.origin?.encoded : nil, leavesTimeFree: event.leavesTimeFree,
+        previousEventKey: event.legacyKey)
     }
   }
 

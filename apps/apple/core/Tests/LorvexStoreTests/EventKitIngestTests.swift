@@ -140,6 +140,54 @@ final class EventKitIngestTests: XCTestCase {
     }
   }
 
+  // MARK: - Events that leave their time free
+
+  private func meeting(_ key: String, start: String, end: String, free: Bool) -> EventKitFetchedEvent {
+    EventKitFetchedEvent(
+      key: key, title: key, notes: nil,
+      startDate: "2026-06-03", startTime: start, endDate: "2026-06-03", endTime: end,
+      allDay: false, location: nil, timezone: "UTC", leavesTimeFree: free)
+  }
+
+  func testAFreeEventStaysOnTheTimelineAndBlocksNoTime() throws {
+    let store = try TestSupport.freshStore()
+    let batch = [
+      meeting("declined", start: "09:00", end: "10:00", free: true),
+      meeting("standup", start: "10:00", end: "10:30", free: false),
+    ]
+    let rows = EventKitIngest.providerRows(from: batch, scope: "device", accessMode: .fullDetails)
+    XCTAssertEqual(try ingestAndReadTitles(store, rows: rows), ["declined", "standup"])
+    XCTAssertEqual(try blockingTitles(store), ["standup"])
+  }
+
+  func testAnAnswerChangedInCalendarIsWrittenOnTheNextRefresh() throws {
+    let store = try TestSupport.freshStore()
+    for free in [false, true, false] {
+      let rows = EventKitIngest.providerRows(
+        from: [meeting("standup", start: "10:00", end: "10:30", free: free)],
+        scope: "device", accessMode: .fullDetails)
+      XCTAssertEqual(try ingestAndRead(store, rows: rows).map(\.leavesTimeFree), [free])
+      XCTAssertEqual(try blockingTitles(store), free ? [] : ["standup"])
+    }
+  }
+
+  func testBusyOnlyMirrorsNoEventThatLeavesItsTimeFree() {
+    let rows = EventKitIngest.providerRows(
+      from: [
+        meeting("declined", start: "09:00", end: "10:00", free: true),
+        meeting("standup", start: "10:00", end: "10:30", free: false),
+      ], scope: "device", accessMode: .busyOnly)
+    XCTAssertEqual(rows.map(\.providerEventKey), ["standup"])
+  }
+
+  private func blockingTitles(_ store: LorvexStore) throws -> [String] {
+    try store.writer.read { db in
+      try CalendarTimelineQueries.getDayBlockingRanges(
+        db, date: "2026-06-03", anchorTimezone: "UTC", accessMode: .fullDetails
+      ).map(\.title)
+    }
+  }
+
   private func ingestAndReadTitles(
     _ store: LorvexStore, rows: [ProviderEventData]
   ) throws -> [String] {

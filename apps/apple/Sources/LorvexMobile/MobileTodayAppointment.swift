@@ -20,7 +20,9 @@ struct MobileTodayAppointment: Equatable {
         reachedClock = true
         continue
       }
-      guard case .event(let event) = row.kind, event.occurrenceState != .cancelled, !row.isPast else { continue }
+      guard case .event(let event) = row.kind, event.occurrenceState != .cancelled,
+        event.allDay || event.takesTime, !row.isPast
+      else { continue }
       if row.startMinutes != nil {
         if reachedClock { return Self(event: event, phase: .next) }
         // With overlapping meetings the most recently started one leads.

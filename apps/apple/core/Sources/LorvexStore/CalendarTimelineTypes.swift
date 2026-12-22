@@ -73,6 +73,9 @@ public struct CalendarTimelineItem: Sendable, Equatable {
   /// occurrences have no decision state; cancelled and inherit rows are hidden.
   public var occurrenceState: CalendarOccurrenceState?
   public var providerOrigin: ProviderCalendarOrigin? = nil
+  /// Whether an event of the system calendar leaves its time open: marked
+  /// free, canceled, or declined.
+  public var leavesTimeFree = false
 
   public var startDate: LorvexDate { projection?.startDate ?? timing.startDate }
   public var startTime: TimeOfDay? { projection?.startTime ?? timing.startTime }

@@ -252,6 +252,19 @@ struct TodayWorkCueTests {
     #expect(cue("10:45")?.upcoming?.destination == .event("call"))
   }
 
+  @Test func aDeclinedMeetingNeitherOccupiesNorComesNext() {
+    let task = Fixture.task("draft", status: .inProgress)
+    var running = Fixture.event("Declined", start: "09:30", end: "10:30")
+    var later = Fixture.event("Declined later", start: "10:45", end: "11:15")
+    #expect(cue([task], [running, later], at: 600) == nil)
+    running.leavesTimeFree = true
+    #expect(cue([task], [running, later], at: 600)?.upcoming?.destination == .event("Declined later"))
+    later.leavesTimeFree = true
+    #expect(cue([task], [running, later], at: 600)?.action == .resume)
+    #expect(cue([task], [running, later], at: 600)?.upcoming == nil)
+    #expect(Fixture.page(tasks: [task], events: [running, later], now: 600).remainingMeetings == 0)
+  }
+
   private func cue(
     _ tasks: [LorvexTask], _ events: [CalendarTimelineEvent], at minute: Int?,
     blocked: Set<String> = []

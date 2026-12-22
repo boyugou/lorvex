@@ -97,7 +97,18 @@
             calendarID: calendar.calendarIdentifier,
             calendarTitle: calendar.title.isEmpty ? untitledCalendar() : calendar.title,
             accountTitle: calendar.source?.title, contentSignature: signature)
-        })
+        },
+        leavesTimeFree: leavesTimeFree(
+          availability: event.availability, status: event.status,
+          ownReply: event.attendees?.first(where: \.isCurrentUser)?.participantStatus))
+    }
+
+    /// Whether an event leaves its time open. `ownReply` is the person's answer
+    /// to the invitation, or nil when they are not on its guest list.
+    static func leavesTimeFree(
+      availability: EKEventAvailability, status: EKEventStatus, ownReply: EKParticipantStatus?
+    ) -> Bool {
+      availability == .free || status == .canceled || ownReply == .declined
     }
 
     private static func importedKey(for event: EKEvent) -> String {

@@ -1,4 +1,5 @@
 import Foundation
+import LorvexWorkflow
 import Testing
 
 @testable import LorvexCore
@@ -54,6 +55,50 @@ struct CalendarSeriesMoveTests {
     #expect(
       try await days(other, "2026-06-01", "2026-06-12")
         == ["2026-06-02", "2026-06-03", "2026-06-05", "2026-06-09", "2026-06-10", "2026-06-12"])
+  }
+
+  /// A class on Tuesdays and Thursdays from Tuesday, June 2.
+  @Test(
+    "All events: a weekday that moves past another one takes no occurrence with it",
+    arguments: [
+      ("2026-06-09", "2026-06-12", ["2026-06-04", "2026-06-05", "2026-06-11", "2026-06-12"]),
+      ("2026-06-11", "2026-06-08", ["2026-06-01", "2026-06-02", "2026-06-08", "2026-06-09"]),
+      ("2026-06-11", "2026-06-10", ["2026-06-02", "2026-06-03", "2026-06-09", "2026-06-10"]),
+      ("2026-06-09", "2026-06-10", ["2026-06-03", "2026-06-04", "2026-06-10", "2026-06-11"]),
+    ])
+  func allEventsMovesPastAnotherWeekday(day: String, newDay: String, expected: [String]) async throws {
+    let rule = TaskRecurrenceRule(freq: .weekly, byDay: ["TU", "TH"])
+    let (service, event) = try await makeSeries(rule, from: "2026-06-02")
+    try await move(service, event, day, to: newDay, scope: .allEvents)
+    #expect(try await days(service, "2026-05-25", "2026-06-14") == expected)
+
+    // The edit form sends the rule it wrote for the new day.
+    let (form, first) = try await makeSeries(rule, from: "2026-06-02")
+    let codes = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+    let written = codes.filter { code in expected.contains { CalendarNormalization.weekdayCode(for: $0) == code } }
+    _ = try await form.editScopedCalendarEvent(
+      eventID: first.eventID, occurrenceDate: day, scope: CalendarEventEditScope.allEvents.rawValue,
+      updates: ScopedCalendarEventUpdates(
+        startDate: newDay, endDate: newDay, recurrence: .set(TaskRecurrenceRule(freq: .weekly, byDay: written)),
+        datesFollowOccurrence: true))
+    #expect(try await days(form, "2026-05-25", "2026-06-14") == expected)
+  }
+
+  @Test("All events: a series with an end date keeps its last occurrence and gains none")
+  func allEventsKeepsTheLastOccurrence() async throws {
+    for (until, newDay, expected) in [
+      ("2026-06-16", "2026-06-10", ["2026-06-03", "2026-06-10", "2026-06-17"]),
+      ("2026-06-22", "2026-06-08", ["2026-06-01", "2026-06-08", "2026-06-15"]),
+    ] {
+      let (service, event) = try await makeSeries(
+        TaskRecurrenceRule(freq: .weekly, byDay: ["TU"], until: until), from: "2026-06-02")
+      try await move(service, event, "2026-06-09", to: newDay, scope: .allEvents)
+      #expect(try await days(service, "2026-05-25", "2026-06-30") == expected)
+    }
+    let (service, event) = try await makeSeries(
+      TaskRecurrenceRule(freq: .monthly, until: "2026-08-15"), from: "2026-06-15")
+    try await move(service, event, "2026-07-15", to: "2026-07-17", scope: .allEvents)
+    #expect(try await days(service, "2026-06-01", "2026-09-30") == ["2026-06-17", "2026-07-17", "2026-08-17"])
   }
 
   @Test("A tool's all-events dates are the series' own first day")

@@ -374,7 +374,7 @@ extension SwiftLorvexCoreService {
       var updates = updates
       if updates.datesFollowOccurrence, updates.startDate != nil {
         let context = try Self.seriesContext(db, eventID: eventID, occurrenceDate: occurrenceDate)
-        updates = Self.seriesUpdates(movedWith: context, occurrenceDate: occurrenceDate, updates: updates)
+        updates = try Self.seriesUpdates(movedWith: context, occurrenceDate: occurrenceDate, updates: updates)
       }
       return try self.editCurrentSeriesSegmentInTx(
         db, hlc: hlc, deviceId: deviceId, master: master, updates: updates)
@@ -481,6 +481,8 @@ extension SwiftLorvexCoreService {
           ?? CalendarRecurrence.reanchorBymonthday(
             recurrenceJson: rule, oldAnchorYmd: master.startDate.asString, newAnchorYmd: timing.startDate)
       }
+      replacementRecurrence = Self.tailRecurrence(
+        replacementRecurrence, of: master, movedFrom: occurrenceDate, to: timing.startDate)
       let cutoverDate = try Self.splitDate(of: master, at: occurrenceDate, tailStart: timing.startDate)
       let input = CalendarEventCreateInput(
         title: updates.title ?? source.title,

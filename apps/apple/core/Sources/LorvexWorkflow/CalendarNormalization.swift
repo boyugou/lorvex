@@ -309,7 +309,7 @@ public enum CalendarNormalization {
   /// returned rule (unchanged when nothing is re-anchored) is fed back through
   /// ``normalizeRecurrencePatch(_:startDate:)`` so the full create-time pipeline
   /// runs against the new anchor.
-  static func reanchoredRecurrence(
+  public static func reanchoredRecurrence(
     _ recurrenceJson: String, oldStart: String, newStart: String
   ) throws -> String {
     let weekdays = weeklyWeekdayCodes(recurrenceJson)

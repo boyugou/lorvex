@@ -91,6 +91,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: malayDeadlineClockPattern) { $0.group(1) == nil ? nil : true },
       Rule(pattern: malayDueClockPattern) { malayIsClockAfterDueDay($0) ? true : nil },
       Rule(pattern: malayLengthPattern) { malayClaimsLength($0) ? true : nil },
+      malayOffset,
       Rule(pattern: malayQuarterClockPattern) { _ in true },
       Rule(pattern: malayOrdinalWeekdayPattern) { _ in true },
       Rule(pattern: malayNoDayWeekendPattern) { _ in true },
@@ -357,7 +358,7 @@ extension LorvexCaptureVocabulary {
     malayFinds(#"(?:^|\s)(?:lewat|lebih|kurang)\s+$"#, in: malayTextBefore(match))
   }
 
-  private static func malayLength(_ match: Match) -> Int? {
+  static func malayLength(_ match: Match) -> Int? {
     if malayClaimsLength(match) || malayFollowsSpokenHour(match) { return nil }
     if let hoursText = match.group(3), let minutesText = match.group(4), let hours = malayCount(hoursText),
       let minutes = malayCount(minutesText)

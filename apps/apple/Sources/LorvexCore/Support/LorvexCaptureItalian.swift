@@ -13,8 +13,8 @@ extension LorvexCaptureVocabulary {
   /// this vocabulary does not turn "2h" into a clock time. A bare hour after
   /// "alle" is a time only when the line goes on with a word that can follow
   /// a time ("alle 3 con Marco", "alle 3 domani") rather than a counted noun
-  /// ("alle 3 amiche"). An hour after entro, fino a, or per is a deadline,
-  /// which a task's time cannot hold, so it stays in the title.
+  /// ("alle 3 amiche"). An hour after entro, prima di, dopo, fino a, or per is
+  /// a bound, which a task's time cannot hold, so it stays in the title.
   ///
   /// English is read beside Italian, so a detail that needs no Italian word is
   /// left to English, which reads its own "at 3pm", "from 3-4pm", "for 2h", or
@@ -104,6 +104,7 @@ extension LorvexCaptureVocabulary {
     readingForm: unaccentedForMatching,
     priority: [Rule(pattern: italianPriorityPattern, read: italianPriority)],
     dateRange: [Rule(pattern: italianDateRangePattern, read: italianDateRange)],
+    keptInTitle: [keepsBoundClock(italianBoundClockPattern), italianDueDayClock, italianOffset],
     length: [Rule(pattern: italianLengthPattern, read: italianLength)],
     time: [
       Rule(pattern: italianFromToPattern, read: italianRange),
@@ -214,10 +215,10 @@ extension LorvexCaptureVocabulary {
   /// length in words. The amount may not follow a digit, a colon, or a
   /// separator, so the "05 h" of "9:05 h" is not five hours, and it may not
   /// follow the English "for", so English's "for 2h" keeps its "for".
-  private static let italianLengthPattern =
+  static let italianLengthPattern =
     #"\#(latinStart)(?:(per|durata|di)\s*:?\s+|((?:tra|fra|in|ogni|dopo|entro|alle|dalle|verso\s+le|intorno\s+alle|fino\s+alle|fino\s+a|circa\s+alle|prima\s+di|piu\s+di|meno\s+di)\s+|(?:all|dall)['’]))?(?<![\p{N}:.,])(?<!\bfor\s)(?:(\d+)\s*h\s*(\d{1,2})(?:\s*(?:minuti|minuto|min))?|(\d+)\s*ore\s+e\s+mezz[ao]|(\d+(?:[.,]\d+)?)\s*(?:ore|ora|h)(?:\s+e\s+(\d{1,2})(?:\s*(?:minuti|minuto|min))?|\s+(\d{1,2})\s*(?:minuti|minuto|min))?|(\d+)\s*(?:minuti|minuto|min)|(mezz['’]ora|mezzora|mezza\s+ora|un['’]ora\s+e\s+mezz[ao]|un['’]ora|un\s+ora|due\s+ore|un\s+quarto\s+d['’]ora|tre\s+quarti\s+d['’]ora))\#(latinEnd)"#
 
-  private static func italianLength(_ match: Match) -> Int? {
+  static func italianLength(_ match: Match) -> Int? {
     // An amount after tra, fra, in, dopo, entro, ogni, or alle names a moment
     // or an interval ("tra 2 ore", "ogni 8 ore"), not a length.
     if match.group(2) != nil { return nil }
@@ -245,14 +246,14 @@ extension LorvexCaptureVocabulary {
 
   /// What separates a word from the number after it: a space, or nothing after
   /// an apostrophe ("all'una").
-  private static let italianSeparator = #"(?:\s+|(?<=['’]))"#
+  static let italianSeparator = #"(?:\s+|(?<=['’]))"#
 
   /// The words before an hour that make it a clock time.
   private static let italianTimeLead =
     #"intorno\s+all['’]|intorno\s+alle|circa\s+all['’]|circa\s+alle|verso\s+l['’]|verso\s+le|dall['’]|dalle|all['’]|alle|ore"#
 
   /// An hour: digits, or the word for one of the twelve hours.
-  private static let italianHourWord = #"\d{1,2}|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici"#
+  static let italianHourWord = #"\d{1,2}|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici"#
 
   /// The part of the day written after a clock time: di mattina, del
   /// pomeriggio, di sera, della notte. One group.
@@ -373,11 +374,11 @@ extension LorvexCaptureVocabulary {
   /// (dalle, dal, da, tra, fra), 2 "ore" or the article before the start, 3 the
   /// start, 4 "ore" or the article before the end, 5 the end, 6 the part of the
   /// day written after the end, 7 the letter of AM or PM.
-  private static let italianFromToPattern =
+  static let italianFromToPattern =
     #"\#(latinStart)(dalle|dall['’]|dal|da)\#(italianSeparator)(ore\s+)?(\#(italianRangeSide))\s+(?:alle\s+|all['’]|ad\s+|a\s+|fino\s+alle\s+|fino\s+all['’]|fino\s+ad\s+|fino\s+a\s+)(ore\s+)?(\#(italianRangeSide))\#(italianDayPart)?\#(italianTimeEnd)"#
 
   /// "tra le 3 e le 4".
-  private static let italianBetweenPattern =
+  static let italianBetweenPattern =
     #"\#(latinStart)(tra|fra)\s+((?:le\s+|l['’]))?(\#(italianRangeSide))\s+e\s+((?:le\s+|l['’]))?(\#(italianRangeSide))\#(italianDayPart)?\#(italianTimeEnd)"#
 
   private static func italianRange(_ match: Match) -> ClockTime? {
@@ -518,7 +519,7 @@ extension LorvexCaptureVocabulary {
   ]
 
   /// The days, without the word that may introduce them.
-  private static var italianDayPattern: String {
+  static var italianDayPattern: String {
     let count = "(?:\\d{1,3}|un|una|due|tre|quindici)"
     return [
       #"oggi(?:\s+(?:pomeriggio|mattina|sera|stesso))?|stamattina|stamani|stasera|stanotte"#,

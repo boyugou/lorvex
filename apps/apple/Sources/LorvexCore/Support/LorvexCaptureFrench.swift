@@ -11,8 +11,8 @@ extension LorvexCaptureVocabulary {
   /// length says so with pendant or durant ("pendant 2h"), with minutes
   /// ("1h30min"), or with a word ("2 heures"). An hour after "de" with no end
   /// can be either ("le train de 9h", "une réunion de 2h"), so it stays in the
-  /// title, as does an hour after avant, d'ici, or jusqu'à, which names a
-  /// deadline rather than a time to start.
+  /// title, as does an hour after avant, après, d'ici, or jusqu'à, which
+  /// names a bound rather than a time to start.
   ///
   /// - Day: aujourd'hui, ce matin, cet après-midi, ce soir, cette nuit,
   ///   demain, demain matin, demain soir, après-demain, the weekday names
@@ -69,7 +69,10 @@ extension LorvexCaptureVocabulary {
     // A length counted from now ("dans 30 minutes", "d'ici 2 heures", "il y a
     // une heure") is no length.
     keptInTitle: [
-      Rule(pattern: #"\#(latinStart)(?:dans|d['’]ici|il\s+y\s+a)\s+(?:\#(frenchLengthPattern))"#) { _ in true }
+      keepsBoundClock(frenchBoundClockPattern),
+      frenchDueDayClock,
+      frenchOffset,
+      Rule(pattern: #"\#(latinStart)(?:dans|d['’]ici|il\s+y\s+a)\s+(?:\#(frenchLengthPattern))"#) { _ in true },
     ],
     length: [Rule(pattern: frenchLengthPattern, read: frenchLength)],
     time: [
@@ -149,7 +152,7 @@ extension LorvexCaptureVocabulary {
   /// 4 hours written with h and 5 their minutes ("2h", "1h30", "1,5h"); 6 the
   /// hours of "2 heures et demie"; 7 hours written as a word and 8 their
   /// minutes ("1 heure 30"); 9 minutes; 10 a length in words.
-  private static let frenchLengthPattern =
+  static let frenchLengthPattern =
     #"\#(latinStart)(?:(pendant|durant)\s+)?(?:(\d+)\s*h\s*(\d{1,2})\s*(?:minutes?|min|mn)|(\d+(?:[.,]\d+)?)\s*h(?:\s*(\d{2}))?|(\d+)\s*heures?\s+et\s+demie|(\d+(?:[.,]\d+)?)\s*heures?(?:\s+(\d{1,2})(?:\s*(?:minutes?|min|mn))?)?|(\d+)\s*(?:minutes?|min|mn)|(une\s+demi[-\s]?heure|une\s+heure\s+et\s+demie|une\s+heure|un\s+quart\s+d['’]heure|trois\s+quarts\s+d['’]heure))(?![\p{Latin}\p{N}])(?!\s+(?:du\s+(?:matin|soir)|de\s+l['’]apres|de\s+la\s+nuit))"#
 
   private static func frenchLength(_ match: Match) -> Int? {
@@ -185,7 +188,7 @@ extension LorvexCaptureVocabulary {
 
   /// The part of the day written after a clock time: du matin, de
   /// l'après-midi (or de l'aprem), du soir, de la nuit.
-  private static let frenchDayPart = #"du\s+matin|de\s+l['’]apres[-\s]?midi|de\s+l['’]aprem|du\s+soir|de\s+la\s+nuit"#
+  static let frenchDayPart = #"du\s+matin|de\s+l['’]apres[-\s]?midi|de\s+l['’]aprem|du\s+soir|de\s+la\s+nuit"#
 
   /// "15h30", "à 9h du matin", "à 3 heures", "midi", "à minuit". Groups: 1 the
   /// word before the hour (à, vers, dès, à partir de), 2 "@", 3 hour, 4
@@ -198,9 +201,6 @@ extension LorvexCaptureVocabulary {
   private static func frenchTime(_ match: Match) -> ClockTime? {
     if match.group(9) != nil { return ClockTime(minutes: 12 * 60) }
     if match.group(10) != nil { return ClockTime(minutes: 0, isAfterMidnight: true) }
-    // An hour after avant, d'ici, or jusqu'à is a deadline, which a task's
-    // time cannot hold.
-    if let before = wordBefore(match), ["avant", "d'ici", "jusqu'a"].contains(before) { return nil }
     let hourText: String
     let minuteText: String?
     let part: String?
@@ -240,7 +240,7 @@ extension LorvexCaptureVocabulary {
   /// midi". The start may be an hour without h when the end has one. Groups:
   /// 1 de, entre, or à partir de; 2 the start; 3 the word or dash between; 4
   /// the end.
-  private static let frenchRangePattern =
+  static let frenchRangePattern =
     #"\#(latinStart)(?:(de|entre|a\s+partir\s+de)\s+)?(\#(frenchRangeSide)|\d{1,2})\s*(-|–|—|a|jusqu['’]a|et)\s*(\#(frenchRangeSide))(?![\p{Latin}\p{N}:])"#
 
   private static func frenchRange(_ match: Match) -> ClockTime? {
@@ -377,7 +377,7 @@ extension LorvexCaptureVocabulary {
   ]
 
   /// The days, without the word that may introduce them.
-  private static var frenchDayPattern: String {
+  static var frenchDayPattern: String {
     let count = "(?:\\d{1,3}|un|une|deux|trois|quinze)"
     return #"aujourd['’]hui|ce\s+matin|cet\s+apres[-\s]?midi|ce\s+soir|cette\s+nuit|apres[-\s]?demain"#
       + #"|demain(?:\s+(?:matin|soir|apres[-\s]?midi))?|(?:la\s+)?semaine\s+prochaine"#

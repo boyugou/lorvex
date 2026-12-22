@@ -83,6 +83,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: indonesianDeadlineClockPattern) { $0.group(1) == nil ? nil : true },
       Rule(pattern: indonesianDueClockPattern) { indonesianIsClockAfterDueDay($0) ? true : nil },
       Rule(pattern: indonesianLengthPattern) { indonesianClaimsLength($0) ? true : nil },
+      indonesianOffset,
       Rule(pattern: indonesianOrdinalWeekdayPattern) { _ in true },
       Rule(pattern: indonesianNoDayWeekendPattern) { _ in true },
       Rule(pattern: indonesianVagueDayPattern) { _ in true },
@@ -331,7 +332,7 @@ extension LorvexCaptureVocabulary {
     indonesianFinds(#"(?:^|\s)(?:lewat|lebih|kurang)\s+$"#, in: indonesianTextBefore(match))
   }
 
-  private static func indonesianLength(_ match: Match) -> Int? {
+  static func indonesianLength(_ match: Match) -> Int? {
     if indonesianClaimsLength(match) || indonesianFollowsSpokenHour(match) { return nil }
     if let hoursText = match.group(3), let minutesText = match.group(4),
       let hours = indonesianCount(hoursText), let minutes = indonesianCount(minutesText)

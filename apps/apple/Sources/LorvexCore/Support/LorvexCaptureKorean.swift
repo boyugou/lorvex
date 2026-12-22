@@ -26,14 +26,15 @@ extension LorvexCaptureVocabulary {
   /// - Repeat: 매일, 날마다, 격일, 평일마다, 매주, 격주, 매주 월요일, 월요일마다,
   ///   매주 월, 수, 금, 매주 월수금, 주마다, 매달, 매월, 매달 5일, 매년, 해마다,
   ///   3일마다, 2주마다, 3개월마다.
-  /// - Due: a day before 까지 or 마감 ("금요일까지").
+  /// - Due: a day before 까지 or 마감 ("금요일까지"), or before the clock of a
+  ///   deadline ("내일 오후 3시까지").
   /// - Time: 3시, 오후 3시, 3시 반, 9시 20분, 오전 10시, 저녁 7시, 오후 세 시,
-  ///   오후 3:30, 정오, 자정, maybe with 쯤, 에, 에는, 부터, or 까지 after it. A
-  ///   number may touch the word before it ("내일3시"). A time with no
-  ///   part of the day from 1 to 6 o'clock is the afternoon. 밤 runs past
-  ///   midnight: 밤 8시 is 8 PM, 밤 12시 the midnight that ends the day, as is
-  ///   자정. A range (3시부터 4시까지, 오후 3시~5시, 3~5시, 10:00~11:30) also sets
-  ///   the length.
+  ///   오후 3:30, 정오, 자정, maybe with 쯤, 에, 에는, or 부터 after it. A clock
+  ///   before 까지, 전, or 이후 is a bound and stays in the title. A number may
+  ///   touch the word before it ("내일3시"). A time with no part of the day from
+  ///   1 to 6 o'clock is the afternoon. 밤 runs past midnight: 밤 8시 is 8 PM, 밤
+  ///   12시 the midnight that ends the day, as is 자정. A range (3시부터 4시까지,
+  ///   오후 3시~5시, 3~5시, 10:00~11:30) also sets the length.
   /// - Length: 30분, 30분간, 2시간, 1시간 반, 1시간 30분, 한 시간, 반 시간, with 동안,
   ///   정도, 쯤, or 짜리 after it. The minutes of a clock time ("9시 20분") are
   ///   not a length.
@@ -41,8 +42,12 @@ extension LorvexCaptureVocabulary {
   static let korean = LorvexCaptureVocabulary(
     priority: [Rule(pattern: #"\#(hangulStart)(?:긴급|급함)\#(hangulEnd)"#) { _ in .p1 }],
     dateRange: [Rule(pattern: koreanDateRangePattern, read: koreanDateRange)],
-    // A length counted from now ("30분 후", "2시간 뒤", "1시간 이내") is no length.
-    keptInTitle: [Rule(pattern: #"(?:\#(koreanLengthPattern))\s*(?:후|뒤|이내)"#) { _ in true }],
+    // A length counted from now or from an event ("30분 후", "2시간 전에", "1시간
+    // 이내") is no length.
+    keptInTitle: [
+      Rule(pattern: #"(?:\#(koreanLengthPattern))\s*(?:후|뒤|이내|일찍|늦게|전(?:에는|에|까지)?\#(hangulEnd))"#) { _ in true },
+      Rule(pattern: koreanBoundClockPattern) { $0.group(1) == nil ? nil : true },
+    ],
     length: [Rule(pattern: koreanLengthPattern, read: koreanLength)],
     time: [
       Rule(pattern: koreanRangePattern, read: koreanRange),
@@ -72,13 +77,19 @@ extension LorvexCaptureVocabulary {
       },
     ],
     dueEndsRepeat: { $0.hasSuffix("까지") || $0.hasSuffix("까지는") },
-    due: [Rule(pattern: koreanDuePattern, read: koreanDue)],
+    due: [
+      Rule(pattern: koreanDuePattern, read: koreanDue),
+      // The 밤 of "내일 밤 8시까지" belongs to the clock, not to the day.
+      Rule(pattern: "\(hangulStart)(오늘|내일)(?=\\s*밤\\s*\(koreanDeadlineClock))", read: koreanDue),
+      Rule(
+        pattern: "\(hangulStart)(\(koreanDayPattern))(?:의|,)?(?=\\s*\(koreanDeadlineClock))", read: koreanDue),
+    ],
     when: [Rule(pattern: koreanWhenPattern, read: koreanWhen)])
 
   /// No Hangul syllable before or after: a Korean phrase stands as its own
   /// word.
   private static let hangulStart = #"(?<!\p{Hangul})"#
-  private static let hangulEnd = #"(?!\p{Hangul})"#
+  static let hangulEnd = #"(?!\p{Hangul})"#
 
   // MARK: - Length
 
@@ -105,12 +116,12 @@ extension LorvexCaptureVocabulary {
   // MARK: - Time
 
   /// 3시, 오후 3시, 3시 반, 9시 20분, 오후 세 시, 오후 3:30, 정오, 자정, maybe with 쯤
-  /// and then 에, 에는, 부터, or 까지 after it. An hour in digits may touch the
+  /// and then 에, 에는, or 부터 after it. An hour in digits may touch the
   /// word before it ("내일3시"). Groups: 1 part of the day, 2 hour in digits, 3
   /// hour in a word, 4 half, 5 minute; 6, 7, and 8 the part of the day, hour,
   /// and minute of a colon time; 9 정오 or 자정.
   private static var koreanTimePattern: String {
-    let after = "(?:\\s*쯤)?(?:에는|에|부터|까지)?\(hangulEnd)"
+    let after = "(?:\\s*쯤)?(?:에는|에|부터)?\(hangulEnd)"
     // A number word follows a space or a part of the day written against it
     // ("오후세시"), never another Hangul syllable.
     let hour = "(?:(?<!\\d)(\\d{1,2})|(?:(?<=\(koreanDayPartWords))|\(hangulStart))(\(koreanHourWords)))"
@@ -176,14 +187,18 @@ extension LorvexCaptureVocabulary {
   /// 3시부터 4시까지, 오후 3시~5시, 3~5시, 10:00~11:30: a start, then 부터, a
   /// tilde, or a dash, then an end written with 시 or a colon, maybe before
   /// 까지. Groups: 1 the start, 2 the end.
-  private static var koreanRangePattern: String {
-    let hour = "(?:(?<!\\d)\\d{1,2}|(?:(?<=\(koreanDayPartWords))|\(hangulStart))(?:\(koreanHourWords)))"
-    let clock =
-      "\(hour)\\s*시(?!간)(?:\\s*반|\\s*\\d{1,2}\\s*분)?|(?<![\\d:：])\\d{1,2}[:：]\\d{2}(?![\\d:：])|\(hangulStart)(?:정오|자정)"
-    let part = "(?:\(hangulStart)(?:\(koreanDayPartWords))\\s*)"
-    return "(\(part)?(?:\(clock)|\(hour)))\\s*(?:~|〜|～|-|–|—|부터)\\s*(\(part)?(?:\(clock)))(?:\\s*까지)?"
+  static var koreanRangePattern: String {
+    let (part, clock) = (koreanRangePart, koreanRangeClock)
+    return "(\(part)?(?:\(clock)|\(koreanRangeHour)))\\s*(?:~|〜|～|-|–|—|부터)\\s*(\(part)?(?:\(clock)))(?:\\s*까지)?"
       + hangulEnd + noMeridiemAfter
   }
+
+  /// A part of the day, an hour, and a whole clock time, with no groups.
+  static let koreanRangePart = "(?:\(hangulStart)(?:\(koreanDayPartWords))\\s*)"
+  private static let koreanRangeHour =
+    "(?:(?<!\\d)\\d{1,2}|(?:(?<=\(koreanDayPartWords))|\(hangulStart))(?:\(koreanHourWords)))"
+  static let koreanRangeClock =
+    "\(koreanRangeHour)\\s*시(?!간)(?:\\s*반|\\s*\\d{1,2}\\s*분)?|(?<![\\d:：])\\d{1,2}[:：]\\d{2}(?![\\d:：])|\(hangulStart)(?:정오|자정)"
 
   private static func koreanRange(_ match: Match) -> ClockTime? {
     guard let start = match.group(1).flatMap({ koreanRangeSideTime($0, in: match) }),

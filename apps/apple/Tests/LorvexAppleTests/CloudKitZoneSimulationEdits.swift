@@ -14,6 +14,7 @@ final class SimulationEdits: @unchecked Sendable {
   private(set) var last: String?
 
   private static let words = ["amber", "birch", "cedar", "dune", "ember", "fjord", "glade"]
+  private static let colors = ["#336699", "#993366", "#669933"]
   private static let tags = ["work", "Work", "home", "errand", "Deep Focus", "deep focus"]
 
   init(seed: UInt64) { random = SimulationRandom(seed: seed) }
@@ -24,20 +25,20 @@ final class SimulationEdits: @unchecked Sendable {
     last = nil
     do {
       switch random.below(100) {
-      case 0..<10: try await createTask(core)
-      case 10..<22: try await updateTask(core)
-      case 22..<32: try await changeStatus(core)
-      case 32..<36: try await moveTask(core)
-      case 36..<43: try await trashTask(core)
-      case 43..<49: try await editChecklist(core)
-      case 49..<55: try await editReminders(core)
-      case 55..<60: try await editRepeat(core)
-      case 60..<64: try await editList(core)
-      case 64..<71: try await editTag(core)
-      case 71..<74: try await editMemory(core)
-      case 74..<84: try await editHabit(core)
-      case 84..<86: try await delegate(core)
-      case 86..<96: try await editCalendar(core)
+      case 0..<9: try await createTask(core)
+      case 9..<19: try await updateTask(core)
+      case 19..<28: try await changeStatus(core)
+      case 28..<31: try await moveTask(core)
+      case 31..<37: try await trashTask(core)
+      case 37..<43: try await editChecklist(core)
+      case 43..<48: try await editReminders(core)
+      case 48..<53: try await editRepeat(core)
+      case 53..<60: try await editList(core)
+      case 60..<66: try await editTag(core)
+      case 66..<69: try await editMemory(core)
+      case 69..<82: try await editHabit(core)
+      case 82..<84: try await delegate(core)
+      case 84..<93: try await editCalendar(core)
       default: try await editDay(core)
       }
     } catch {
@@ -53,7 +54,8 @@ final class SimulationEdits: @unchecked Sendable {
     if let error = error as? LorvexCoreError {
       switch error {
       case .taskNotFound, .emptyTitle, .notFound, .validation, .conflict: return true
-      case .unsupportedOperation(let message): return message.hasPrefix("Cannot ")
+      case .unsupportedOperation(let message):
+        return message.hasPrefix("Cannot ") || message.hasPrefix("No daily review ")
       default: return false
       }
     }
@@ -226,7 +228,15 @@ final class SimulationEdits: @unchecked Sendable {
 
   private func editList(_ core: SwiftLorvexCoreService) async throws {
     let list = try id(core, "SELECT id FROM lists WHERE id != 'inbox' ORDER BY name, id")
-    switch (random.below(4), list) {
+    switch (random.below(8), list) {
+    case (4, let list?), (5, let list?):
+      last = "describes list \(list)"
+      _ = try await core.updateList(
+        id: list, name: nil, description: .set(word()), color: nil, icon: nil)
+    case (6, let list?):
+      last = "colors list \(list)"
+      _ = try await core.updateList(
+        id: list, name: nil, description: .unset, color: random.pick(Self.colors), icon: nil)
     case (1, let list?):
       last = "renames list \(list)"
       _ = try await core.updateList(
@@ -237,6 +247,13 @@ final class SimulationEdits: @unchecked Sendable {
     case (3, let list?):
       last = "archives list \(list)"
       _ = try await core.archiveList(id: list)
+    case (7, _):
+      last = "reorders the lists"
+      var lists = try core.read {
+        try String.fetchAll($0, sql: "SELECT id FROM lists WHERE archived_at IS NULL ORDER BY name, id")
+      }
+      lists.shuffle(using: &random)
+      _ = try await core.reorderLists(orderedIDs: lists)
     default:
       last = "creates a list"
       _ = try await core.createList(name: numbered("L"), description: nil)
@@ -283,13 +300,27 @@ final class SimulationEdits: @unchecked Sendable {
     let day = day(-random.below(6))
     guard random.chance(80), let id = try id(core, "SELECT id FROM habits ORDER BY name, id") else {
       last = "creates a habit"
-      _ = try await core.createHabit(name: habitName(), cue: nil, targetCount: 1 + random.below(3))
+      _ = try await core.createHabit(name: habitName(), cue: nil, targetCount: 1 + random.below(5))
       return
     }
-    switch random.below(8) {
+    switch random.below(12) {
     case 0, 1:
       last = "checks in \(id) \(day)"
       _ = try await core.completeHabit(id: id, date: day)
+    case 8, 9:
+      let delta = random.pick([-1, 1, 2])!
+      last = "counts \(delta) for \(id) \(day)"
+      _ = try await core.adjustHabitCompletion(id: id, date: day, delta: delta)
+    case 10:
+      last = "sets the cue of habit \(id)"
+      _ = try await core.updateHabit(
+        id: id, name: nil, cue: .set(word()), color: nil, icon: nil, targetCount: nil,
+        archived: nil, cadence: nil, milestoneTarget: .unset)
+    case 11:
+      last = "sets the goal of habit \(id)"
+      _ = try await core.updateHabit(
+        id: id, name: nil, cue: .unset, color: random.pick(Self.colors), icon: nil,
+        targetCount: 1 + random.below(5), archived: nil, cadence: nil, milestoneTarget: .unset)
     case 2:
       last = "clears \(id) \(day)"
       _ = try await core.uncompleteHabit(id: id, date: day)
@@ -375,16 +406,25 @@ final class SimulationEdits: @unchecked Sendable {
   // MARK: The day
 
   private func editDay(_ core: SwiftLorvexCoreService) async throws {
-    switch random.below(4) {
+    let day = day(-random.below(4))
+    switch random.below(7) {
+    case 4...6:
+      last = "adds to the review of \(day)"
+      var patch = DailyReviewPatch()
+      switch random.below(3) {
+      case 0: patch.mood = 1 + random.below(5)
+      case 1: patch.wins = numbered("w")
+      default: patch.learnings = numbered("l")
+      }
+      _ = try await core.amendDailyReview(date: day, patch: patch)
     case 0, 1:
-      let day = day(-random.below(4))
       last = "reviews \(day)"
       _ = try await core.upsertDailyReviewPreservingLinks(
         date: day, summary: numbered("r"), mood: 1 + random.below(5), energyLevel: nil, wins: nil,
         blockers: nil, learnings: nil)
     case 2:
       last = "briefs the day"
-      _ = try await core.setDailyBriefingForMcp(date: day(0), briefing: numbered("b"))
+      _ = try await core.setDailyBriefingForMcp(date: self.day(0), briefing: numbered("b"))
     default:
       last = "sets working hours"
       _ = try await core.setPreference(

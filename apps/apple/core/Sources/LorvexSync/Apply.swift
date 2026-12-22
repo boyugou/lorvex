@@ -197,7 +197,8 @@ public enum ApplyRepairObligation: Sendable, Equatable {
   /// Re-emit every canonical task and reminder snapshot and dependency
   /// tombstone before the triggering CloudKit page is acknowledged.
   case propagateTaskRollover(targets: [TaskGraphRepairTarget], additionalFloor: Hlc)
-  /// Two different semantic mutations reused one HLC. The contender is the
+  /// Two different semantic mutations reused one HLC, or two devices changed
+  /// different fields of one record (``ConcurrentEdits``). The contender is the
   /// deterministic join of the local and remote mutations; the host must mint
   /// a strict successor, apply it, and enqueue the resulting canonical state in
   /// the same transaction that consumes the colliding envelope.

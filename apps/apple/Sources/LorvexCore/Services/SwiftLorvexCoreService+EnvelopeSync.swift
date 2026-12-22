@@ -375,6 +375,11 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
                   reason: "the parent this delete belongs to outlived its own delete",
                   winnerVersion: nil)
               }
+              if let combined = try ConcurrentEdits.merge(
+                db, incoming: envelope, deviceId: deviceId)
+              {
+                return .repairRequired(.resolveEqualVersionCollision(contender: combined))
+              }
               return try Apply.applyEnvelope(
                 db, registry: Self.inboundRegistry, envelope: envelope)
             }
@@ -399,6 +404,12 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
           }
           if let revival = try OutlivedDelete.reopen(db, parent: envelope, over: heldDelete) {
             revivals.append(revival)
+          }
+          switch outcome {
+          case .applied, .skipped, .repairRequired:
+            try ConcurrentEdits.recordShared(db, envelope)
+          case .deferred, .remapped:
+            break
           }
           switch outcome {
           case .applied:
@@ -609,6 +620,9 @@ extension SwiftLorvexCoreService: EnvelopeSyncServicing {
           try Outbox.markManySynced(
             db, outboxIds: outboundReconciliation.confirmedOutboxIds,
             syncedAt: reconciledAt)
+          for envelope in outboundReconciliation.savedEnvelopes {
+            try ConcurrentEdits.recordShared(db, envelope)
+          }
         }
         try Self.deferUnknownTypeRecords(db, raws: deferredUnknownTypeRecords)
         let parkedFutureCount =

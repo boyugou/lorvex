@@ -241,6 +241,12 @@ public enum PendingInboxDrain {
       if let revival = try OutlivedDelete.reopen(db, parent: envelope, over: heldDelete) {
         summary.revivals.append(revival)
       }
+      switch result {
+      case .applied, .skipped, .repairRequired:
+        try ConcurrentEdits.recordShared(db, envelope)
+      case .deferred, .remapped:
+        break
+      }
 
       switch result {
       case .applied, .remapped:

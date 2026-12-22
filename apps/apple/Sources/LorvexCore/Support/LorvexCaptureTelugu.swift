@@ -195,6 +195,7 @@ extension LorvexCaptureVocabulary {
       teluguRule(teluguMidnightPattern) { _ in ClockTime(minutes: 0, isAfterMidnight: true) },
     ],
     repeats: teluguRepeatRules,
+    dueEndsRepeat: { $0.contains("వరకు") || $0.contains("వరకూ") || $0.contains("దాకా") },
     due: [teluguRule(teluguDuePattern, read: teluguDue)],
     when: [teluguRule(teluguWhenPattern, read: teluguWhen)])
 

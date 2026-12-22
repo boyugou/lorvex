@@ -251,6 +251,7 @@ extension LorvexCaptureVocabulary {
       tamilRule(tamilMidnightPattern) { _ in ClockTime(minutes: 0, isAfterMidnight: true) },
     ],
     repeats: tamilRepeatRules,
+    dueEndsRepeat: { $0.contains("வரை") },
     due: [tamilRule(tamilDuePattern, read: tamilDue)],
     when: [tamilRule(tamilWhenPattern, read: tamilWhen)])
 

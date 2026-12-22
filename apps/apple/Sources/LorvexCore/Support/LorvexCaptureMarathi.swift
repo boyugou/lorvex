@@ -225,6 +225,7 @@ extension LorvexCaptureVocabulary {
         marathiRule(marathiMidnightPattern) { _ in ClockTime(minutes: 0, isAfterMidnight: true) },
       ],
       repeats: marathiRepeatRules(besideHindi: besideHindi),
+      dueEndsRepeat: { $0.contains("पर्यंत") },
       due: [marathiRule(marathiDuePattern, read: marathiDue)],
       when: [marathiRule(marathiWhenPattern(besideHindi: besideHindi), read: marathiWhen)])
   }

@@ -193,6 +193,7 @@ extension LorvexCaptureVocabulary {
       urduRule(urduMidnightPattern) { _ in ClockTime(minutes: 0, isAfterMidnight: true) },
     ],
     repeats: urduRepeatRules,
+    dueEndsRepeat: { $0.contains("تک") },
     due: [urduRule(urduDuePattern, read: urduDue)],
     when: [urduRule(urduWhenPattern, read: urduWhen)])
 

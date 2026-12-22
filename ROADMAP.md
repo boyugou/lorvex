@@ -708,19 +708,6 @@ person living with the app, and then a decision.
   none is installed here); the Urdu Today medium widget shows one row; in
   German at the largest accessibility text size on iPhone the Habits large
   title truncates ("Gewohnheit…").
-- Quick Add readers beyond English and Chinese. A probe on 2026-12-10 gave
-  each of ja, ko, fr, de, es, it, pt, and ru one sentence of each of three
-  kinds that were misread in English and Chinese: a repeat's end ("until
-  Dec 31"), a clock written as a bound ("by 3pm"), and a length counted
-  from now ("in 30 minutes"). All three are fixed in English and Chinese,
-  and the last also in ja, ko, and fr. Still open:
-  - End dates on repeats have coverage in en, zh, ja, ko, fr, de, es, it,
-    pt and ru. Check the remaining languages with a pair of examples that
-    share the same day phrase. A single task may be due that day, while a
-    repeat should stop then. Verify the first occurrence as well as the end.
-  - A length counted from now was not probed in ar, bn, el, fa, he, hi, id,
-    ms, mr, nl, pl, ro, ta, te, th, tr, uk, ur, or vi. German, Spanish,
-    Italian, Portuguese, and Russian already keep it in the title.
 
 ## Areas not yet examined
 

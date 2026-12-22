@@ -117,6 +117,7 @@ extension LorvexCaptureVocabulary {
       thaiRule(thaiTimePattern, read: thaiTime),
     ],
     repeats: thaiRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("จนถึง") },
     due: [thaiRule(thaiDuePattern, read: thaiDue)],
     when: [thaiRule(thaiWhenPattern, read: thaiWhen)])
 

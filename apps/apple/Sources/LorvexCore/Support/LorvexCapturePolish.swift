@@ -160,6 +160,7 @@ extension LorvexCaptureVocabulary {
         Repeat(rule: TaskRecurrenceRule(freq: .yearly))
       },
     ],
+    dueEndsRepeat: { $0.hasPrefix("do ") },
     due: [Rule(pattern: polishDuePattern, read: polishDue)],
     when: [Rule(pattern: polishWhenPattern, read: polishWhen)])
 

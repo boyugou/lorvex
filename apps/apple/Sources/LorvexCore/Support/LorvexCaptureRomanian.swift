@@ -95,6 +95,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: romanianNoonOrMidnightPattern, read: romanianNoonOrMidnight),
     ],
     repeats: romanianRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("pana") },
     due: [Rule(pattern: romanianDuePattern, read: romanianDue)],
     when: [Rule(pattern: romanianWhenPattern, read: romanianWhen)])
 

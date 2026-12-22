@@ -193,6 +193,7 @@ extension LorvexCaptureVocabulary {
       bengaliRule(bengaliMidnightPattern) { _ in ClockTime(minutes: 0, isAfterMidnight: true) },
     ],
     repeats: bengaliRepeatRules,
+    dueEndsRepeat: { $0.contains("পর্যন্ত") || $0.contains("অবধি") },
     due: [bengaliRule(bengaliDuePattern, read: bengaliDue)],
     when: [bengaliRule(bengaliWhenPattern, read: bengaliWhen)])
 

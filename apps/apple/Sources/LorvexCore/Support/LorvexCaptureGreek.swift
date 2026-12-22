@@ -106,6 +106,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: greekMidnightPattern, read: greekMidnight),
     ],
     repeats: greekRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("μεχρι") || $0.hasPrefix("εωσ") || $0.hasPrefix("ωσ") },
     due: [Rule(pattern: greekDuePattern, read: greekDue)],
     when: [Rule(pattern: greekWhenPattern, read: greekWhen)])
 

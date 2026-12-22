@@ -564,7 +564,7 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   layout measured every row again. A height cap around the stack does not help.
   Put rows whose number has no limit in a `LazyVStack`, also when an outer
   stack is lazy: the outer one treats the section as one row.
-  `LongListLayoutTests` compares the time to open a short and a long list.
+  `LongListLayoutTests` compares how many views a long and a longer list build.
 - **A hierarchical style inside a tinted control draws in the accent color.**
   `.foregroundStyle(.secondary)` or `.tertiary` inside a `Button`, `Menu`
   label, or List-row button resolves against the tint, producing faint blue at

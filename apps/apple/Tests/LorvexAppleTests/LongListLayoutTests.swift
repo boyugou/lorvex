@@ -64,6 +64,17 @@
       .frame(width: 360)
     }
 
+    private func allDayOverflow(_ count: Int) -> some View {
+      CalendarAllDayOverflow(
+        date: "Dec 22", events: [], tasks: tasks(count), selectEvent: { _ in }, openTask: { _ in })
+    }
+
+    private func dayAgenda(_ count: Int) -> some View {
+      CalendarDayAgenda(
+        date: "Dec 22", rows: tasks(count).map { .init(.task($0), day: "2026-12-22") }, selectEvent: { _ in },
+        openTask: { _ in })
+    }
+
     private func host(_ view: some View) -> (panel: NSPanel, view: NSView) {
       let panel = NSPanel(
         contentRect: NSRect(x: -20_000, y: -20_000, width: Self.width, height: 700),
@@ -77,35 +88,31 @@
       return (panel, host)
     }
 
-    /// The shortest of several openings, in milliseconds.
-    private func openingTimes(_ short: () -> some View, _ long: () -> some View) -> (short: Double, long: Double) {
-      func open(_ view: some View) -> Double {
-        let start = DispatchTime.now().uptimeNanoseconds
-        let panel = host(view).panel
-        defer { panel.close() }
-        return Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
-      }
-      var best = (short: Double.infinity, long: Double.infinity)
-      for _ in 0..<4 {
-        best.short = min(best.short, open(short()))
-        best.long = min(best.long, open(long()))
-      }
-      return best
+    /// How many AppKit views `view` has after its first layout. A row that is
+    /// built brings at least one; the time to open would also depend on the
+    /// build and on what else the machine runs.
+    private func viewCount(_ view: some View) -> Int {
+      func count(_ view: NSView) -> Int { view.subviews.reduce(1) { $0 + count($1) } }
+      let shown = host(view)
+      defer { shown.panel.close() }
+      return count(shown.view)
     }
 
-    @Test("A long list opens about as fast as a short one")
+    private func expectOnlyVisibleRows(
+      _ name: Comment, _ list: (Int) throws -> some View, sourceLocation: SourceLocation = #_sourceLocation
+    ) throws {
+      let (short, long) = (viewCount(try list(400)), viewCount(try list(800)))
+      #expect(short > 20 && long < short + 100, name, sourceLocation: sourceLocation)
+    }
+
+    @Test("A long list builds only the rows on screen")
     func opening() throws {
-      let (few, many) = (try store(done: 20), try store(done: 800))
-      try #require(!many.isTodayDoneCollapsed)
-      let done = openingTimes({ today(few) }, { today(many) })
-      #expect(done.long < done.short * 5, "Done in Today: \(done)")
-
-      let (light, heavy) = (try store(open: 20), try store(open: 800))
-      let panel = openingTimes({ MenuBarStatusView(store: light) }, { MenuBarStatusView(store: heavy) })
-      #expect(panel.long < panel.short * 5, "Menu bar panel: \(panel)")
-
-      let allDay = openingTimes({ strip(20) }, { strip(800) })
-      #expect(allDay.long < allDay.short * 5, "All-day strip: \(allDay)")
+      try #require(!(try store()).isTodayDoneCollapsed)
+      try expectOnlyVisibleRows("Done in Today", { self.today(try self.store(done: $0)) })
+      try expectOnlyVisibleRows("Menu bar panel", { MenuBarStatusView(store: try self.store(open: $0)) })
+      try expectOnlyVisibleRows("All-day strip", { self.strip($0) })
+      try expectOnlyVisibleRows("All-day popover", { self.allDayOverflow($0) })
+      try expectOnlyVisibleRows("Day popover", { self.dayAgenda($0) })
     }
 
     @Test("The menu bar panel's height follows its rows")
@@ -115,10 +122,10 @@
       defer { shown.panel.close() }
       for count in [11, 4, 9, 40, 2] {
         show(count, in: live)
-        try await Task.sleep(for: .milliseconds(500))
         let fresh = host(MenuBarStatusView(store: try store(open: count)))
         defer { fresh.panel.close() }
-        #expect(shown.view.fittingSize.height == fresh.view.fittingSize.height, "\(count) tasks")
+        let follows = try await waitUntil { shown.view.fittingSize.height == fresh.view.fittingSize.height }
+        #expect(follows, "\(count) tasks")
       }
     }
 
@@ -131,15 +138,24 @@
           self.today(store).onAppear { proxy = reader }
         })
       defer { shown.panel.close() }
-      try await Task.sleep(for: .milliseconds(200))
+      #expect(try await waitUntil { proxy != nil })
       let last = try #require(store.todayArrowKeyStops().ids.last)
       #expect(last == "row-199")
       try #require(proxy).scrollTo(last, anchor: nil)
-      try await Task.sleep(for: .milliseconds(400))
       let scroll = try #require(findScroll(in: shown.view))
       let document = try #require(scroll.documentView)
-      #expect(document.bounds.height > 5_000)
-      #expect(document.bounds.height - scroll.documentVisibleRect.maxY < 60)
+      let reached = try await waitUntil {
+        document.bounds.height > 5_000 && document.bounds.height - scroll.documentVisibleRect.maxY < 60
+      }
+      #expect(reached, "at \(scroll.documentVisibleRect.maxY) of \(document.bounds.height)")
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async throws -> Bool {
+      for _ in 0..<1_000 {
+        if condition() { return true }
+        try await Task.sleep(for: .milliseconds(20))
+      }
+      return condition()
     }
 
     private func findScroll(in view: NSView) -> NSScrollView? {

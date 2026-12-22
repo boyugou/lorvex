@@ -283,7 +283,7 @@
         "tab_app": "Application",
         "tab_site": "Site",
         "jump": "Aller à",
-        "v1_0_8_summary": "Annulez le report d’une tâche pour retrouver son horaire et ses rappels. Sur Mac, le calendrier reste en place à l’ouverture des détails d’un événement.",
+        "v1_0_8_summary": "Sur Mac, demandez à votre assistant de trouver un créneau de 45 minutes la semaine prochaine entre vos réunions et vos tâches planifiées. Annulez le report d’une tâche pour retrouver son horaire et ses rappels. Sur Mac, le calendrier reste en place à l’ouverture des détails d’un événement.",
         "v1_0_7_summary": "Sur Mac, configurez l’accès à distance de votre assistant avec OpenAI Tunnel ou SSH. Demandez-lui si des modifications sont en attente de synchronisation avec iCloud.",
         "v1_0_6_summary": "Ouvrez une adresse web depuis les notes d’une tâche, voyez d’abord les tâches planifiées dans chaque liste et, sur Mac, les tâches terminées restent un instant à leur place dans Aujourd’hui.",
         "v1_0_5_summary": "Sur Mac, vérifiez et modifiez les tâches proposées par votre assistant avant de les ajouter, même si elles se répètent chaque semaine.",

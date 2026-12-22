@@ -355,6 +355,27 @@ struct DailyReviewJournalTests {
     #expect(note(in: host) == nil, "Reopening the saved day shows its text for reading.")
   }
 
+  @Test("The first words on a blank day keep the writer open after they save")
+  func firstWordsKeepWriting() async throws {
+    let store = AppStore(core: try makeInMemoryCore())
+    await store.refresh()
+    let host = NSHostingView(rootView: DailyReviewForm(store: store, date: store.selectedReviewDate))
+    let window = NSWindow(
+      contentRect: NSRect(x: -20000, y: -20000, width: 820, height: 700),
+      styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = host
+    defer { window.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let writer = try #require(note(in: host))
+    // The page has been on screen for a moment before anyone writes on it.
+    try await Task.sleep(for: .milliseconds(120))
+    writer.insertText("First note.", replacementRange: NSRange(location: 0, length: 0))
+    await store.flushDailyReviewDraftIfNeeded()
+    #expect(store.dailyReview?.summary == "First note.")
+    host.layoutSubtreeIfNeeded()
+    #expect(note(in: host) === writer)
+  }
+
   @Test("A dated journal is readable while its task history is still loading")
   func revealBeforeDaySummary() async throws {
     let core = StubCoreService(preview: try makeInMemoryCore())

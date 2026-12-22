@@ -52,7 +52,7 @@ public enum LorvexProductMetadata {
   public static let controlWidgetDescription = "Shows the task at the top of Today."
   public static let appGroupIdentifier = "group.com.lorvex.apple"
   public static let cloudKitContainerIdentifier = "iCloud.com.lorvex.apple"
-  public static let marketingVersion = "1.0.7"
+  public static let marketingVersion = "1.0.8"
   public static let buildVersion = "253"
   public static let minimumSystemVersion = "15.0"
   public static let minimumMobileSystemVersion = "18.0"

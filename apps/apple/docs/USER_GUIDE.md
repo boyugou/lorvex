@@ -3584,7 +3584,8 @@ The inspector edits a habit in place, the way the task inspector edits a task:
   much of the day's count you did. Hover a day for its date and count. A day
   you skipped has a dashed outline and no shade.
 - **By Weekday:** how much of each weekday's plan you kept over the last
-  twelve weeks, naming your strongest and weakest day. It appears for a habit
+  twelve weeks, naming your strongest and weakest day. Skipped days are left
+  out. It appears for a habit
   planned on more than one weekday and fills in after two weeks of check-ins.
 
 ### Lists

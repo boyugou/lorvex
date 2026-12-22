@@ -53,7 +53,7 @@ struct HabitDetailInspector: View {
     let progress = HabitPeriodProgress.current(habit: habit)
     let rhythm = detail.flatMap {
       HabitWeekdayRhythm.make(
-        habit: habit, completions: $0.completions.completions, today: Date(),
+        habit: habit, completions: $0.completions.completions, skips: $0.stats.recentSkips, today: Date(),
         calendar: Self.gregorian(in: store.logicalTimeZone))
     }
     return InspectorScrollView {

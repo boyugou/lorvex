@@ -52,6 +52,15 @@ public enum HabitReminderOps {
     return rows.map(rowFromQuery)
   }
 
+  /// The policies that may notify: enabled, on a habit that is not archived.
+  public static func listActivePolicies(_ db: Database) throws -> [HabitReminderPolicyRow] {
+    try Row.fetchAll(
+      db,
+      sql: "\(policySelect) WHERE p.enabled <> 0 AND h.archived = 0 "
+        + "ORDER BY h.name COLLATE NOCASE ASC, p.reminder_time ASC"
+    ).map(rowFromQuery)
+  }
+
   /// Load the reminder policies for one habit, ordered by reminder time. Filters
   /// in SQL rather than loading every habit's policies and discarding the rest.
   public static func listPolicies(_ db: Database, habitId: String) throws
@@ -139,7 +148,7 @@ public enum HabitReminderOps {
       guard
         let existing = try Row.fetchOne(
           db,
-          sql: "SELECT habit_id FROM habit_reminder_policies WHERE id = ?",
+          sql: "SELECT habit_id, reminder_time FROM habit_reminder_policies WHERE id = ?",
           arguments: [id])
       else {
         throw StoreError.notFound(entity: "habit_reminder_policy", id: id)
@@ -171,6 +180,9 @@ public enum HabitReminderOps {
           entityType: EntityName.habitReminderPolicy, entityId: id,
           attemptedVersion: params.version,
           existingVersion: observed)
+      }
+      if existing["reminder_time"] != params.reminderTime {
+        try HabitReminderDelivery.forget(db, policyId: id)
       }
       resolvedPolicyId = id
     } else {

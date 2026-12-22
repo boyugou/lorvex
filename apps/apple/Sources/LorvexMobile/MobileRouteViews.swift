@@ -243,7 +243,10 @@ private extension View {
   @ViewBuilder func belowTaskNavigationBar() -> some View {
     #if os(iOS)
       background {
-        if #available(iOS 26, *), #unavailable(iOS 27) { TaskNavigationBounds() }
+        if #available(iOS 27, *) {
+        } else if #available(iOS 26, *) {
+          TaskNavigationBounds()
+        }
       }
     #else
       self

@@ -83,7 +83,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: "每(隔)?\(chineseCount)?个?(天|日|年)\(chineseOnce)?", read: chineseDailyRepeat),
       Rule(
         pattern:
-          "(?<![第每上下这本\\d\(chineseDigits)])(?:(隔)\(chineseCount)?|(?:(?!隔))\(chineseCount))个?(周|星期|礼拜|月|天|日|年)\(chineseOnce)",
+          "(?<![第每上下这本月\\d\(chineseDigits)])(?:(隔)\(chineseCount)?|(?:(?!隔))\(chineseCount))个?(周|星期|礼拜|月|天|日|年)\(chineseOnce)",
         read: chineseCountedRepeat),
     ],
     repeatEnd: [Rule(pattern: #"(?:直到|一直到|截至|截止到?)\s*(\#(chineseDayPattern))(?:\s*(?:为止|止))?"#, read: chineseDue)],
@@ -178,9 +178,10 @@ extension LorvexCaptureVocabulary {
   /// 2 hour, 3 half, 4 quarter, 5 minute; 6, 7, and 8 the part of day, hour,
   /// and minute of a colon time; 10 and 11 the hour and minute of a time with
   /// a full-width colon and no part of day. "第三点" and "一点" alone ("a
-  /// little") are not times, and neither are the points of "三点建议".
+  /// little") are not times, and neither are the points of "三点建议", unless a
+  /// part of the day says so ("下午3点反馈会").
   private static let chineseTimePattern =
-    #"\#(chineseDayPart)?\#(chineseNumberStart)(\d{1,2}|[一二两三四五六七八九十]{1,3})点(?!\#(chineseCountedPoints))钟?(?:(半)|(一刻|三刻)|(\d{1,2}|[零一二三四五六七八九十]{1,3})分?)?|\#(chineseDayPart)(?<![\d:：])(\d{1,2})[:：](\d{2})(?![\d:：])|(?<![\d:：])()(\d{1,2})[：](\d{2})(?![\d:：])"#
+    #"\#(chineseDayPart)?\#(chineseNumberStart)(\d{1,2}|[一二两三四五六七八九十]{1,3})点(?:(?<=(?:\#(chineseDayPartWords))(?:\d{1,2}|[一二两三四五六七八九十]{1,3})点)|(?!\#(chineseCountedPoints)))钟?(?:(半)|(一刻|三刻)|(\d{1,2}|[零一二三四五六七八九十]{1,3})分?)?|\#(chineseDayPart)(?<![\d:：])(\d{1,2})[:：](\d{2})(?![\d:：])|(?<![\d:：])()(\d{1,2})[：](\d{2})(?![\d:：])"#
 
   /// What makes 三点 three points and not three o'clock.
   private static let chineseCountedPoints = "建议|意见|原因|理由|要求|想法|体会|感想|反馈|问题|结论|心得|启示|收获|注意"
@@ -315,13 +316,14 @@ extension LorvexCaptureVocabulary {
   }
 
   private static let chineseCount = "(\\d{1,2}|[\(chineseDigits)]{1,2})"
-  private static let chineseOnce = "(?:一次|1次)"
+  /// 一次, not the 一次性 of paying "all at once".
+  private static let chineseOnce = "(?:(?:一次|1次)(?!性))"
   private static let chineseWeek = "(?:周|星期|礼拜)"
 
   /// The weekday characters, each where it does not open another word: 一起
-  /// (though 起草 and 起飞 follow a Monday), 一次, 一对一; 日程, 日志; 天气.
+  /// (though 起草 and 起飞 follow a Monday), 一次, 一对一; 日程 (though 程序 follows a Sunday), 日志 (though 志愿 does); 天气.
   private static let chineseMonday = "一(?!起(?![草飞床跑步诉航])|次|对一)"
-  private static let chineseSunday = "日(?!程|志)|天(?!气)"
+  private static let chineseSunday = "日(?!程(?!序)|志(?!愿))|天(?!气)"
   private static let chineseWeekdayPattern = "(?:\(chineseMonday)|[二三四五六]|\(chineseSunday))"
 
   /// Weekdays written together, in the order of the week ("一三五", "六日").
@@ -383,13 +385,18 @@ extension LorvexCaptureVocabulary {
   // MARK: - Days
 
   /// Which week a weekday or 周末 is in, after nothing that makes it a repeat,
-  /// a day of last week, or a count of weeks ("一周三次").
+  /// a day of last week (though 线上 is "online"), or a count of weeks
+  /// ("一周三次").
   private static let chineseWhichWeek =
-    "(?<![每上\\d\(chineseDigits)])(?<![每上]个)(?:这个?|本|下下?个?)?"
+    "(?<![每\\d\(chineseDigits)])(?<!(?<!线)上)(?<![每上]个)(?:这个?|本|下下?个?)?"
 
   /// The days. Weekday characters: 一 … 六, and 日 / 天 for Sunday.
   private static let chineseDayPattern =
-    #"(?:\d{4}年)?\d{1,2}月\d{1,2}[日号]|\d{1,2}月\d{1,2}(?![\d点:：])|(?<!\d)\d{1,2}号\#(chineseNoNumberedThingAfter)|大后天|后天|今天|今晚|明天|明晚|\#(chineseWhichWeek)(?:周末|\#(chineseWeek)\#(chineseWeekdayPattern)(?!次))|下下?个?\#(chineseWeek)|\d{1,3}天后"#
+    #"(?:\d{4}年)?\d{1,2}月\d{1,2}[日号]|\d{1,2}月\d{1,2}(?![\d点:：])|(?<!\d)\d{1,2}号\#(chineseNoNumberedThingAfter)|大后天|后天|今天|今晚|明天|明晚|\#(chineseWhichWeek)(?:周末|\#(chineseWeek)\#(chineseWeekdayPattern)(?!次))|下下?个?\#(chineseWeek)\#(chineseNoCycleAfter)|\d{1,3}天后"#
+
+  /// What may not follow 下周 for it to be next week: the 期 of 周期 (a cycle,
+  /// though 期末 and 期中 may follow) and the 年 of 周年 (an anniversary).
+  private static let chineseNoCycleAfter = "(?!期(?![末中])|年(?:纪念|庆))"
 
   /// What may not follow a number written with 号 for the number to be a day
   /// of the month: a thing numbered that way, as in 5号楼 (building 5), 2号线

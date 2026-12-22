@@ -297,6 +297,12 @@ public struct ScopedCalendarEventUpdates: Sendable {
   public var eventType: String?
   public var personName: String?
   public var attendees: CalendarEventAttendeesPatch
+  /// Whether ``startDate`` and ``endDate`` are the days the addressed
+  /// occurrence moved to, as an event form holds them. An all-events edit then
+  /// moves the whole series by as many days. Otherwise they are the series' own
+  /// first days, as a tool names them. The other scopes read them the same way
+  /// either way.
+  public var datesFollowOccurrence: Bool
 
   public init(
     title: String? = nil, startDate: String? = nil, endDate: String? = nil,
@@ -305,8 +311,10 @@ public struct ScopedCalendarEventUpdates: Sendable {
     recurrence: CalendarEventRecurrencePatch = .unset,
     timezone: String? = nil, url: String? = nil, color: String? = nil,
     eventType: String? = nil, personName: String? = nil,
-    attendees: CalendarEventAttendeesPatch = .unset
+    attendees: CalendarEventAttendeesPatch = .unset,
+    datesFollowOccurrence: Bool = false
   ) {
+    self.datesFollowOccurrence = datesFollowOccurrence
     self.title = title
     self.startDate = startDate
     self.endDate = endDate

@@ -308,6 +308,7 @@ public func exportCalendarIcsWithWarnings(
     "METHOD:PUBLISH",
   ]
   var warnings: [CalendarIcsWarning] = []
+  lines.append(contentsOf: vtimezoneLines(for: events))
   for event in events {
     switch appendVevent(into: &lines, event: event, warnings: &warnings) {
     case .success: continue
@@ -351,8 +352,7 @@ private func appendVevent(
     case .date(let date):
       lines.append("RECURRENCE-ID;VALUE=DATE:\(dateToIcs(date))")
     case .dateTime(let date, let time, let timezone):
-      lines.append(
-        "RECURRENCE-ID:\(localToUtcIcsTimestamp(date: date, time: time, timezone: timezone))")
+      lines.append("RECURRENCE-ID\(seriesIcsDateTime(date: date, time: time, timezone: timezone))")
     }
   }
 
@@ -372,16 +372,17 @@ private func appendVevent(
           field: "start_time",
           detail: "is_date_value_event=false requires start_time to be Some on the timed VEVENT branch"))
     }
-    let startUtc = localToUtcIcsTimestamp(
-      date: event.startDate, time: startTime, timezone: event.timezone)
-    lines.append("DTSTART:\(startUtc)")
-    if let endTime = event.endTime {
-      let endDate = event.endDate ?? event.startDate
-      let endUtc = localToUtcIcsTimestamp(date: endDate, time: endTime, timezone: event.timezone)
-      lines.append("DTEND:\(endUtc)")
-    } else {
-      lines.append("DTEND:\(addOneHourIcs(date: event.startDate, time: startTime, timezone: event.timezone))")
+    let inSeries = event.isInSeries
+    func value(_ local: NaiveDateTime) -> String {
+      inSeries
+        ? seriesIcsDateTime(local, timezone: event.timezone)
+        : ":" + localNaiveToUtcIcsString(local, timezone: event.timezone)
     }
+    let start = NaiveDateTime(event.startDate, startTime)
+    let end =
+      event.endTime.map { NaiveDateTime(event.endDate ?? event.startDate, $0) } ?? addHoursNaive(start, 1)
+    lines.append("DTSTART\(value(start))")
+    lines.append("DTEND\(value(end))")
   }
 
   lines.append("SUMMARY:\(escapeAndCapIcsText(field: "SUMMARY", text: event.title, warnings: &warnings))")
@@ -413,26 +414,14 @@ private func appendVevent(
 
 // MARK: - Timestamp / timezone helpers
 
-func addOneHourIcs(date: LorvexDate, time: TimeOfDay, timezone: String?) -> String {
-  // Add one hour to the naive (date, time) in UTC arithmetic, then convert.
-  let local = NaiveDateTime(
-    year: date.ymd.year, month: date.ymd.month, day: date.ymd.day,
-    hour: time.hour, minute: time.minute, second: time.second)
-  let plus = addHoursNaive(local, 1)
-  return localNaiveToUtcIcsString(plus, timezone: timezone)
-}
-
 /// Convert a stored (local date, local time, timezone) tuple to a UTC ICS
 /// timestamp string `YYYYMMDDTHHMMSSZ`. When `timezone` is nil or
 /// unparseable, the local time is treated as already-UTC.
 func localToUtcIcsTimestamp(date: LorvexDate, time: TimeOfDay, timezone: String?) -> String {
-  let local = NaiveDateTime(
-    year: date.ymd.year, month: date.ymd.month, day: date.ymd.day,
-    hour: time.hour, minute: time.minute, second: time.second)
-  return localNaiveToUtcIcsString(local, timezone: timezone)
+  localNaiveToUtcIcsString(NaiveDateTime(date, time), timezone: timezone)
 }
 
-private func localNaiveToUtcIcsString(_ local: NaiveDateTime, timezone: String?) -> String {
+func localNaiveToUtcIcsString(_ local: NaiveDateTime, timezone: String?) -> String {
   if let tzName = timezone, !tzName.isEmpty, let tz = TimeZone(identifier: tzName) {
     let utc = resolveLocalToUtcIcs(local: local, timezone: tz)
     return formatUtcDateAsIcs(utc)
@@ -459,8 +448,12 @@ private func formatUtcDateAsIcs(_ date: Date) -> String {
 }
 
 private func formatNaiveAsIcsZ(_ local: NaiveDateTime) -> String {
-  return String(
-    format: "%04d%02d%02dT%02d%02d%02dZ",
+  formatNaiveIcs(local) + "Z"
+}
+
+func formatNaiveIcs(_ local: NaiveDateTime) -> String {
+  String(
+    format: "%04d%02d%02dT%02d%02d%02d",
     local.year, local.month, local.day, local.hour, local.minute, local.second)
 }
 

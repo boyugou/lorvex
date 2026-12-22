@@ -274,11 +274,14 @@ extension CalendarWeekGridView {
   /// next day" sentinel — the drag-to-resize bottom edge can produce it for
   /// a 23:00 → 24:00 expansion. Clamping the components to `hour ≤ 23` then
   /// would collapse the end to 23:00 on the same day, silently producing a
-  /// zero-length event the export layer expands to a 5-minute one. Roll
-  /// over to next-day midnight via `byAdding: .minute` instead.
+  /// zero-length event the export layer expands to a 5-minute one, so it
+  /// rolls over to next-day midnight.
+  ///
+  /// The minute is a clock reading, as the grid draws it, not time elapsed
+  /// since midnight, which is an hour off on a day the clocks change.
   func dateAtMinute(of day: Date, minute: Int) -> Date {
-    let clamped = max(0, min(24 * 60, minute))
-    let dayStart = calendar.startOfDay(for: day)
-    return calendar.date(byAdding: .minute, value: clamped, to: dayStart) ?? day
+    CalendarEventTiming.timed(
+      on: day, atMinute: max(0, min(24 * 60, minute)), minutes: 0, timeZone: calendar.timeZone, dayCalendar: calendar
+    ).start
   }
 }

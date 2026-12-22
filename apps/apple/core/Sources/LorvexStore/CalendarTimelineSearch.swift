@@ -78,7 +78,7 @@ extension CalendarTimelineQueries {
       params.append(from)
       conditions.append(
         "((ce.recurrence IS NOT NULL "
-          + "AND (ce.recurrence_end_date IS NULL OR ce.recurrence_end_date >= ?\(params.count))) "
+          + "AND \(repeatsUntil("?\(params.count)", table: "ce."))) "
           + "OR (ce.recurrence IS NULL AND COALESCE(ce.end_date, ce.start_date) >= ?\(params.count)))"
       )
     }

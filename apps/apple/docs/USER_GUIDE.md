@@ -4105,7 +4105,9 @@ spans, the change applies to this event or to this and the following events;
 An occurrence you cancelled stays cancelled when you later edit the whole
 repeating event. **All Events** gives every other occurrence the repeating
 event's own title, time, and details, which also undoes changes you made to
-single occurrences. Editing this and the following events keeps the cancelled
+single occurrences. Moving an occurrence to another day for **All Events**
+moves the whole repeating event by as many days, the earlier ones too; when it
+repeats on several weekdays, only the weekday you moved changes. Editing this and the following events keeps the cancelled
 days that still belong to the new schedule. If an edit changes the first day or
 how the event repeats, every earlier cancellation and single change is cleared,
 because the days no longer line up. When an edit leaves the first day and how

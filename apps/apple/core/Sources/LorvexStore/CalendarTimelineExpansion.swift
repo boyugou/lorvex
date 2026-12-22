@@ -114,7 +114,7 @@ extension CalendarTimeline {
     let effectiveTo = countLimit.map { min(bufferedTo, $0) } ?? bufferedTo
 
     // If the count-limited series ended before the query window, skip.
-    if let limit = countLimit, limit < (from.addingDays(-durationDays) ?? from) {
+    if let limit = countLimit, limit < (from.addingDays(-(durationDays + bufferDays)) ?? from) {
       return ExpandedCalendarRow(items: [], truncatedAtStepCap: false)
     }
 

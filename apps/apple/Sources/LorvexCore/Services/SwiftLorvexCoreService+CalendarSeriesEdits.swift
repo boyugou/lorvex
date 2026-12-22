@@ -21,7 +21,7 @@ extension SwiftLorvexCoreService {
     var allDay: Bool
   }
 
-  private struct CalendarSeriesContext {
+  struct CalendarSeriesContext {
     var invoked: CalendarEventRow
     var master: CalendarEventRow
     var decision: CalendarEventRow?
@@ -93,16 +93,6 @@ extension SwiftLorvexCoreService {
     return ScopedResolvedTiming(
       startDate: startDate, startTime: startTime,
       endDate: endDate, endTime: endTime, allDay: allDay)
-  }
-
-  private static func calendarDaySpan(from start: String, to end: String?) -> Int {
-    guard let end,
-      let startDate = LorvexDateFormatters.ymdUTC.date(from: start),
-      let endDate = LorvexDateFormatters.ymdUTC.date(from: end)
-    else { return 0 }
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = .gmt
-    return max(0, calendar.dateComponents([.day], from: startDate, to: endDate).day ?? 0)
   }
 
   private static func shiftedEndDate(from start: String, daySpan: Int) -> String? {
@@ -372,6 +362,7 @@ extension SwiftLorvexCoreService {
 
   func editAllInSeriesCalendarEvent(
     eventID: CalendarTimelineEvent.ID,
+    occurrenceDate: String,
     updates: ScopedCalendarEventUpdates
   ) throws -> ScopedCalendarEventEditResult {
     try withWrite { db, hlc, deviceId in
@@ -379,6 +370,11 @@ extension SwiftLorvexCoreService {
       guard master.recurrence != nil else {
         throw LorvexCoreError.validation(
           field: "event_id", message: "The calendar event is not a recurring series.")
+      }
+      var updates = updates
+      if updates.datesFollowOccurrence, updates.startDate != nil {
+        let context = try Self.seriesContext(db, eventID: eventID, occurrenceDate: occurrenceDate)
+        updates = Self.seriesUpdates(movedWith: context, occurrenceDate: occurrenceDate, updates: updates)
       }
       return try self.editCurrentSeriesSegmentInTx(
         db, hlc: hlc, deviceId: deviceId, master: master, updates: updates)
@@ -466,7 +462,7 @@ extension SwiftLorvexCoreService {
       let source = context.source
       let replacementAttendees = try Self.resolvedCreateAttendees(
         db, eventID: source.id, patch: updates.attendees)
-      let replacementRecurrence = try Self.scopedReplacementRecurrence(
+      var replacementRecurrence = try Self.scopedReplacementRecurrence(
         original: master.recurrence,
         patch: updates.recurrence,
         occurrenceDate: occurrenceDate,
@@ -479,6 +475,13 @@ extension SwiftLorvexCoreService {
         row: source,
         defaultStartDate: inheritedStart.date,
         updates: updates)
+      if case .unset = updates.recurrence, let rule = replacementRecurrence, timing.startDate != occurrenceDate {
+        replacementRecurrence =
+          try CalendarNormalization.movingWeekday(in: rule, from: occurrenceDate, to: timing.startDate)
+          ?? CalendarRecurrence.reanchorBymonthday(
+            recurrenceJson: rule, oldAnchorYmd: master.startDate.asString, newAnchorYmd: timing.startDate)
+      }
+      let cutoverDate = try Self.splitDate(of: master, at: occurrenceDate, tailStart: timing.startDate)
       let input = CalendarEventCreateInput(
         title: updates.title ?? source.title,
         recurrence: replacementRecurrence,
@@ -497,12 +500,12 @@ extension SwiftLorvexCoreService {
         personName: (updates.personName ?? source.personName).trimmedNilIfEmpty,
         seriesCutoverId: CalendarSeriesCutoverID.make(
           lineageRootId: context.ownership.lineageRootId,
-          cutoverDate: occurrenceDate),
+          cutoverDate: cutoverDate),
         attendees: replacementAttendees)
       let cutover = try self.upsertCalendarSeriesCutover(
         db, hlc: hlc, deviceId: deviceId,
         lineageRootId: context.ownership.lineageRootId,
-        cutoverDate: occurrenceDate,
+        cutoverDate: cutoverDate,
         state: .active,
         operation: "split_calendar_series")
       guard cutover.state == .active else {

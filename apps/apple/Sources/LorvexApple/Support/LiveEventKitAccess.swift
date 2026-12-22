@@ -242,7 +242,8 @@ actor LiveEventKitAccess: EventKitAccessing {
       userNotes = replacement
     }
     ekEvent.notes = Self.notesWithMarker(userNotes: userNotes, lorvexID: lorvexEventID)
-    ekEvent.recurrenceRules = try EventKitRecurrenceBridge.rules(from: recurrence)
+    ekEvent.recurrenceRules = try EventKitRecurrenceBridge.rules(
+      from: recurrence, timeZone: timeZone ?? .current)
     ekEvent.calendar = calendar
     try store.save(ekEvent, span: editingSeries ? .futureEvents : .thisEvent, commit: true)
     return EventKitWriteResult(providerEventKey: EventKitImport.stableKey(for: ekEvent))
@@ -267,7 +268,8 @@ actor LiveEventKitAccess: EventKitAccessing {
         eventID: originalLorvexEventID)
     }
 
-    let recurrenceRules = try EventKitRecurrenceBridge.rules(from: replacement.recurrence)
+    let recurrenceRules = try EventKitRecurrenceBridge.rules(
+      from: replacement.recurrence, timeZone: replacement.timeZone ?? .current)
     let calendar = try await resolveWriteCalendar(target, reusing: occurrence)
     occurrence.title = replacement.title
     // The all-day flag before the dates, as in `upsertLorvexEvent`.

@@ -76,7 +76,7 @@ final class CalendarIcsTests: XCTestCase {
     let ics = try! exportCalendarIcs([event]).get()
 
     XCTAssertTrue(ics.contains("UID:series-1@lorvex"), ics)
-    XCTAssertTrue(ics.contains("RECURRENCE-ID:20260320T133000Z"), ics)
+    XCTAssertTrue(ics.contains("RECURRENCE-ID;TZID=America/New_York:20260320T093000"), ics)
     XCTAssertTrue(ics.contains("DTSTART:20260319T110000Z"), ics)
   }
 
@@ -144,7 +144,43 @@ final class CalendarIcsTests: XCTestCase {
     event.recurrence = #"{"FREQ":"WEEKLY","INTERVAL":1}"#
     event.recurrenceExceptions = #"["2026-03-25"]"#
     let ics = try! exportCalendarIcs([event]).get()
-    XCTAssertTrue(ics.contains("EXDATE:20260325T133000Z"), "got: \(ics)")
+    XCTAssertTrue(ics.contains("DTSTART;TZID=America/New_York:20260318T093000\r\n"), "got: \(ics)")
+    XCTAssertTrue(ics.contains("EXDATE;TZID=America/New_York:20260325T093000\r\n"), "got: \(ics)")
+  }
+
+  /// A Monday evening in New York is a Tuesday in UTC, where BYDAY=MO names
+  /// another day; the series names its zone and describes it.
+  func test_exportCalendarIcs_writesASeriesInItsOwnZone() {
+    var event = sampleEvent()
+    event.timezone = "America/New_York"
+    event.recurrence = #"{"FREQ":"WEEKLY","INTERVAL":1,"BYDAY":["MO"]}"#
+    event.timing = .timedSingleDay(
+      date: try! LorvexDate.parse("2026-03-02").get(),
+      start: try! TimeOfDay.parse("20:00").get(),
+      end: try! TimeOfDay.parse("21:00").get())
+    let ics = try! exportCalendarIcs([event, event]).get()
+    XCTAssertTrue(ics.contains("DTSTART;TZID=America/New_York:20260302T200000\r\n"), ics)
+    XCTAssertTrue(ics.contains("DTEND;TZID=America/New_York:20260302T210000\r\n"), ics)
+    XCTAssertEqual(ics.components(separatedBy: "BEGIN:VTIMEZONE").count, 2, "one description per zone")
+    XCTAssertTrue(ics.contains("TZID:America/New_York\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000"), ics)
+    XCTAssertTrue(
+      ics.contains(
+        "BEGIN:DAYLIGHT\r\nDTSTART:20260308T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400\r\nEND:DAYLIGHT"), ics)
+    XCTAssertTrue(
+      ics.contains(
+        "BEGIN:STANDARD\r\nDTSTART:20261101T020000\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0500\r\nEND:STANDARD"), ics)
+    XCTAssertLessThan(
+      ics.range(of: "END:VTIMEZONE")!.lowerBound, ics.range(of: "BEGIN:VEVENT")!.lowerBound)
+  }
+
+  func test_exportCalendarIcs_oneOffAndUtcEventsNameNoZone() {
+    var oneOff = sampleEvent()
+    oneOff.timezone = "America/New_York"
+    var utc = sampleEvent()
+    utc.timezone = "UTC"
+    utc.recurrence = #"{"FREQ":"DAILY","INTERVAL":1}"#
+    let ics = try! exportCalendarIcs([oneOff, utc]).get()
+    XCTAssertFalse(ics.contains("TZID"), ics)
   }
 
   // MARK: exception JSON / dates
@@ -293,7 +329,7 @@ final class CalendarIcsTests: XCTestCase {
     let event = try! res.get()
     let ics = try! exportCalendarIcs([event]).get()
     // Last occurrence: 2026-07-31 20:00 PDT == 20260801T030000Z (DTSTART time).
-    XCTAssertTrue(ics.contains("DTSTART:20260702T030000Z"), "got:\n\(ics)")
+    XCTAssertTrue(ics.contains("DTSTART;TZID=America/Los_Angeles:20260701T200000"), "got:\n\(ics)")
     XCTAssertTrue(
       ics.contains("RRULE:FREQ=DAILY;UNTIL=20260801T065959Z"),
       "UNTIL must reach the next UTC day so the final local occurrence survives; got:\n\(ics)")
@@ -327,7 +363,7 @@ final class CalendarIcsTests: XCTestCase {
         sequence: 0))
     let event = try! res.get()
     let ics = try! exportCalendarIcs([event]).get()
-    XCTAssertTrue(ics.contains("DTSTART:20260701T110000Z"), "got:\n\(ics)")
+    XCTAssertTrue(ics.contains("DTSTART;TZID=Asia/Tokyo:20260701T200000"), "got:\n\(ics)")
     XCTAssertTrue(
       ics.contains("RRULE:FREQ=DAILY;UNTIL=20260731T145959Z"),
       "UNTIL must stay on the local UNTIL day's UTC instant, not overshoot; got:\n\(ics)")
@@ -522,7 +558,7 @@ final class CalendarIcsTests: XCTestCase {
     event.recurrence = #"{"FREQ":"WEEKLY"}"#
     event.recurrenceExceptions = #"["2026-03-25"]"#
     let ics = try! exportCalendarIcs([event]).get()
-    XCTAssertTrue(ics.contains("EXDATE:20260325T133000Z"), "got: \(ics)")
+    XCTAssertTrue(ics.contains("EXDATE;TZID=America/New_York:20260325T093000"), "got: \(ics)")
   }
 
   // MARK: bidi / zero-width stripping

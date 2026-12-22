@@ -38,7 +38,10 @@ enum EventKitRecurrenceBridge {
     return String(data: data, encoding: .utf8)
   }
 
-  static func rules(from json: String?) throws -> [EKRecurrenceRule]? {
+  /// The rule for an event whose days are counted in `timeZone`. EventKit keeps
+  /// no occurrence that starts after a rule's end, so the end is the last second
+  /// of the UNTIL day: its midnight would drop that day's timed event.
+  static func rules(from json: String?, timeZone: TimeZone = .current) throws -> [EKRecurrenceRule]? {
     guard let json = json?.trimmingCharacters(in: .whitespacesAndNewlines), !json.isEmpty
     else { return nil }
     guard let data = json.data(using: .utf8),
@@ -53,9 +56,10 @@ enum EventKitRecurrenceBridge {
         return EKRecurrenceEnd(occurrenceCount: count)
       }
       if let until = object["UNTIL"] as? String,
-        let date = LorvexDateFormatters.ymd.date(from: until)
+        let nextDay = LorvexDateFormatters.ymdUTCAddingDays(until, days: 1),
+        let midnight = PlannedDayBridge.displayDate(forLogicalDay: nextDay, timeZone: timeZone)
       {
-        return EKRecurrenceEnd(end: date)
+        return EKRecurrenceEnd(end: midnight.addingTimeInterval(-1))
       }
       return nil
     }()

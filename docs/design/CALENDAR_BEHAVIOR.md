@@ -98,7 +98,9 @@ stored, with the ambiguity surfaced as a `CalendarDstGuard` warning beside
 the persisted row. ICS export resolves stored wall clocks
 deterministically: an ambiguous time exports as its earlier instant, and a
 gap time (an inherited recurrence clock or legacy data)
-as the first instant after the gap.
+as the first instant after the gap. A one-off event is written in UTC. A
+repeating event is written in its own zone (`TZID`, with a `VTIMEZONE`),
+because its rule names days and a clock time of that zone.
 
 The timeline displays timed events in the product time zone. Its UI projection
 retains the exact start and end instants separately from the displayed clock

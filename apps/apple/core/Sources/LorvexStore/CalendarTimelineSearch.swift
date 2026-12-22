@@ -10,21 +10,22 @@ extension CalendarTimelineQueries {
   /// (``SearchFold/fold(_:)``) of titles and locations matches events written
   /// with other accents, case, or letter variants than the query. Queries with
   /// text of a script without word spaces (CJK, Thai, Lao, Burmese, Khmer) use
-  /// multi-column LIKE substring matching. Optional `from`/`to` narrows the
+  /// multi-column LIKE substring matching, where every word has to occur in one
+  /// of the columns. Optional `from`/`to` narrows the
   /// date range. Sorted by `(start_date ASC, start_time ASC, id ASC)`.
   public static func searchCalendarEvents(
     _ db: Database, predicate: CalendarSearchPredicate, limit: UInt32
   ) throws -> [CalendarEventRow] {
     if Fts.containsUnspacedScript(predicate.query) {
-      let pattern = "%\(Parsing.escapeLike(predicate.query))%"
+      let words = predicate.query.split(whereSeparator: \.isWhitespace).prefix(SearchFold.maxTokens)
+      let seedCondition = words.indices.map { index -> String in
+        let word = "LIKE ?\(index + 1) ESCAPE '\\'"
+        return "(ce.title \(word) OR ce.description \(word) OR ce.location \(word))"
+      }.joined(separator: " AND ")
       return try runCalendarSearch(
-        db,
-        seedCondition: """
-          (ce.title LIKE ?1 ESCAPE '\\' \
-            OR ce.description LIKE ?1 ESCAPE '\\' \
-            OR ce.location LIKE ?1 ESCAPE '\\')
-          """,
-        seedParams: [pattern], predicate: predicate, limit: limit)
+        db, seedCondition: seedCondition,
+        seedParams: words.map { "%\(Parsing.escapeLike(String($0)))%" },
+        predicate: predicate, limit: limit)
     }
 
     let ftsQuery = Fts.sanitizeFtsQuery(predicate.query)

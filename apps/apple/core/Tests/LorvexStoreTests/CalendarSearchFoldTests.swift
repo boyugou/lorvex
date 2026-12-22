@@ -113,4 +113,17 @@ final class CalendarSearchFoldTests: XCTestCase {
       XCTAssertEqual(hits.map(\.id), ["eventkit:device:\(key)"], query)
     }
   }
+
+  func testEventSearchFindsSeveralCjkWordsAcrossItsTexts() throws {
+    let store = try TestSupport.freshStore()
+    try store.writer.write { db in
+      try self.insertEvent(db, "a", "团队周会", location: "三楼会议室", description: "讨论预算")
+      try self.insertEvent(db, "b", "团队晚餐", location: "餐厅")
+    }
+    for (query, expected) in [
+      ("会议室 周会", ["a"]), ("预算 团队", ["a"]), ("团队", ["a", "b"]), ("晚餐 会议室", []),
+    ] {
+      XCTAssertEqual(Set(try found(store, query)), Set(expected), query)
+    }
+  }
 }

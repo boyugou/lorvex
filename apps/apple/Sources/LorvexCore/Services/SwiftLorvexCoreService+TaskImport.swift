@@ -244,9 +244,13 @@ extension SwiftLorvexCoreService {
     _ db: Database, hlc: HlcSession, deviceId: String,
     id: LorvexTask.ID, status: LorvexTask.Status
   ) throws {
-    guard status == .inProgress else {
+    let newStatus: TaskStatus
+    switch status {
+    case .inProgress: newStatus = .inProgress
+    case .cancelled: newStatus = .cancelled
+    default:
       throw LorvexCoreError.unsupportedOperation(
-        "Exact lifecycle import currently accepts only in_progress.")
+        "Exact lifecycle import accepts only in_progress and cancelled.")
     }
     let typedId = TaskId(trusted: id)
     guard let row = try TaskRepo.Read.getTask(db, taskId: typedId) else {
@@ -254,10 +258,10 @@ extension SwiftLorvexCoreService {
     }
     let oldStatus = try LifecycleStatus.parsePersistedTaskStatus(
       taskId: typedId, raw: row.core.status)
-    guard oldStatus != .inProgress else { return }
+    guard oldStatus != newStatus else { return }
     guard oldStatus == .open else {
       throw LorvexCoreError.unsupportedOperation(
-        "Exact in_progress restore requires an open imported task.")
+        "Exact \(newStatus.asString) restore requires an open imported task.")
     }
 
     let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: typedId)
@@ -265,7 +269,7 @@ extension SwiftLorvexCoreService {
     let now = SyncTimestampFormat.syncTimestampNow()
     let changed = try LifecycleWriteStatus.writeStatusAndMetadata(
       db, taskId: typedId, oldStatus: oldStatus,
-      newStatus: TaskStatus.inProgress, now: now, version: version)
+      newStatus: newStatus, now: now, version: version)
     guard changed == 1 else {
       throw StoreError.staleVersion(entity: EntityName.task, id: id)
     }
@@ -277,7 +281,7 @@ extension SwiftLorvexCoreService {
       db,
       ChangelogEntry(
         operation: "restore_lifecycle", entityId: id,
-        summary: "Restored task lifecycle state to in_progress",
+        summary: "Restored task lifecycle state to \(newStatus.asString)",
         before: before, after: after),
       deviceId: deviceId)
   }

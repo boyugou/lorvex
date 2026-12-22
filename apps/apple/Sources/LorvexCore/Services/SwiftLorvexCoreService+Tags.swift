@@ -109,9 +109,14 @@ extension SwiftLorvexCoreService {
       // (no overwrite) and one the user deleted after the backup (no resurrection:
       // a fresh dominating import HLC would beat the death version and re-propagate
       // the list fleet-wide). Both checks share this write lock with the insert, so
-      // the decision cannot race the write.
-      if try Int.fetchOne(db, sql: "SELECT 1 FROM lists WHERE id = ?", arguments: [id]) != nil {
-        return (nil, false)
+      // the decision cannot race the write. Every store starts with an Inbox, so
+      // one nobody has changed yet takes the backup's name and look.
+      if let current = try ListRepo.getList(db, id: ListId(trusted: id)) {
+        let isUntouchedInbox = id == inboxListId && current.version == LorvexStore.seedVersion
+        let differs =
+          current.name != fields.name || current.icon != fields.icon || current.color != fields.color
+          || current.description != fields.description || current.aiNotes != fields.aiNotes
+        guard isUntouchedInbox, differs else { return (nil, false) }
       }
       if try Tombstone.isTombstoned(db, entityType: EntityName.list, entityId: id) {
         return (nil, false)

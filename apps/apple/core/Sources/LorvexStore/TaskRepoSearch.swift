@@ -49,7 +49,9 @@ extension TaskRepo {
     ///
     /// - Queries holding text of a script without word spaces (CJK, Thai, Lao,
     ///   Burmese, Khmer) of 3+ chars go through `tasks_fts_trigram`; shorter
-    ///   ones (and any trigram schema-missing error) fall to LIKE.
+    ///   ones (and any trigram schema-missing error) fall to LIKE. Both look for
+    ///   the text as typed, so a query of several words goes to the folded scan,
+    ///   which finds the words in any order.
     /// - Pure emoji/punctuation queries (zero alphanumerics) go straight to
     ///   LIKE.
     /// - Other queries go through `tasks_fts` (BM25). On zero FTS hits, the
@@ -66,6 +68,9 @@ extension TaskRepo {
       }
 
       if Fts.containsUnspacedScript(pred.query) {
+        if SearchFold.tokens(pred.query).count > 1 {
+          return try searchTasksFolded(db, rawQuery: pred.query, pred: pred, page: page)
+        }
         if pred.query.count >= 3 {
           do {
             return try searchTasksTrigramCounted(

@@ -172,6 +172,26 @@ subsequent genuine edit that lands between the omitting envelope's version and
 the re-emit's version — an accepted low-frequency trade-off with no cheap
 mitigation.
 
+A re-emit skips a row that holds a future-authored record: the held record
+decides that row after the upgrade. Repairs of task lineage and calendar cleanup
+skip it too, so one held row cannot roll back the page that touched it.
+
+## Next occurrence of a repeating task
+
+Completing or skipping an occurrence creates its successor on the device that
+does it. Two devices can do that for the same occurrence before they sync, so
+the rows they create must be the same rows:
+
+- the successor's id derives from the occurrence and its series, and the ids of
+  its copied checklist items and reminders derive from the successor and the
+  copied row (`TaskRecurrenceSuccessorID`);
+- a new successor takes its content, lifecycle and archive clocks from the
+  occurrence as it was before the completion. It only repeats what that
+  occurrence held, so work already done on the other device's copy, such as
+  completing or renaming it, wins the merge;
+- its schedule clock is the completion's own, so the later completion's date is
+  kept. A date another task of the series already holds is passed over.
+
 ## Durable pending inbox
 
 Missing hard dependencies and future-compatible envelopes are retained in

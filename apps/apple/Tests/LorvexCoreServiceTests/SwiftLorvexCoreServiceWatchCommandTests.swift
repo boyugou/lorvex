@@ -1,6 +1,7 @@
 import Dispatch
 import Foundation
 import GRDB
+import LorvexDomain
 import LorvexStore
 import XCTest
 
@@ -61,6 +62,31 @@ final class SwiftLorvexCoreServiceWatchCommandTests: XCTestCase {
         arguments: [habit.id, "2026-07-16"]) ?? 0
     }
     XCTAssertEqual(value, 1)
+  }
+
+  func testLateCompletionIsDatedToTheWatchAction() async throws {
+    let fixture = try Fixture()
+    defer { fixture.remove() }
+    let service = fixture.open()
+    _ = try await service.setPreference(key: "timezone", value: "UTC")
+    // The command is made at 2026-07-16 12:00 UTC and arrives much later.
+    let task = try await service.createTask(
+      TaskCreateDraft(title: "Water the plants", dueDate: IsoDate.ymdToDate(IsoDate.parse("2026-07-16")!)))
+    _ = try await service.setTaskRecurrence(taskID: task.id, rule: .init(freq: .daily))
+    let workspace = try await service.currentWatchWorkspaceInstanceID()
+    let ack = await service.applyWatchCommand(
+      try command(
+        workspace: workspace, sequence: 1, id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        mutation: .completeTask(id: task.id)))
+    XCTAssertEqual(ack.outcome, .applied)
+    try service.read { db in
+      XCTAssertEqual(
+        try String.fetchOne(db, sql: "SELECT completed_at FROM tasks WHERE id = ?", arguments: [task.id]),
+        "2026-07-16T12:00:00.000Z")
+      XCTAssertEqual(
+        try String.fetchOne(db, sql: "SELECT due_date FROM tasks WHERE spawned_from = ?", arguments: [task.id]),
+        "2026-07-17")
+    }
   }
 
   func testGapRetryThenMissingSequenceUnblocksWithoutAReceiptForRetry() async throws {

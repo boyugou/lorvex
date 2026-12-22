@@ -8,7 +8,7 @@ import LorvexStore
 /// successor cancellation (`→ open` from `completed`), and the data-
 /// layer side-effect cascade. Pipeline order:
 ///
-/// 1. `readTaskSnapshot` + `readActiveTaskReminderTimes` (only when the
+/// 1. `readTaskSnapshot` + `readActiveTaskReminders` (only when the
 ///    transition crosses into `completed` or `cancelled`).
 /// 2. `writeStatusAndMetadata` (LWW-gated; 0 rows ⇒ ``StoreError/staleVersion``).
 /// 3. `LifecycleSideEffects.apply` — composes ``StatusSideEffects``,
@@ -47,14 +47,14 @@ public enum LifecycleTransitions {
     }
 
     let snapshot = try LifecycleSnapshot.readTaskSnapshot(db, taskId: taskId)
-    let activeReminderTimes: [String]
+    let activeReminders: [ActiveTaskReminder]
     if (newStatus == .completed && oldStatus != .completed)
       || (newStatus == .cancelled && oldStatus != .cancelled)
     {
-      activeReminderTimes = try LifecycleSnapshot.readActiveTaskReminderTimes(
+      activeReminders = try LifecycleSnapshot.readActiveTaskReminders(
         db, taskId: taskId)
     } else {
-      activeReminderTimes = []
+      activeReminders = []
     }
 
     let rows = try LifecycleWriteStatus.writeStatusAndMetadata(
@@ -74,7 +74,7 @@ public enum LifecycleTransitions {
         now: now,
         reminderVersion: reminderVersion,
         snapshot: snapshot,
-        preTransitionActiveReminderTimes: activeReminderTimes),
+        preTransitionActiveReminders: activeReminders),
       handler: handler)
   }
 
@@ -98,7 +98,7 @@ public enum LifecycleTransitions {
         + "(complete_task + recurrence spawn must commit atomically)")
 
     let snapshot = try LifecycleSnapshot.readTaskSnapshot(db, taskId: taskId)
-    let activeReminderTimes = try LifecycleSnapshot.readActiveTaskReminderTimes(
+    let activeReminders = try LifecycleSnapshot.readActiveTaskReminders(
       db, taskId: taskId)
 
     let completion = try LifecycleStatus.completeTask(
@@ -114,7 +114,7 @@ public enum LifecycleTransitions {
     {
       if let spawn = try handler.spawnRecurrenceSuccessor(
         db, taskId: taskId, snapshot: snap,
-        activeReminderTimes: activeReminderTimes,
+        activeReminders: activeReminders,
         now: now, reminderVersion: reminderVersion)
       {
         spawnedSuccessorId = spawn.successorId
@@ -164,7 +164,7 @@ public enum LifecycleTransitions {
         + "(cancel_task + recurrence spawn/clear must commit atomically)")
 
     let snapshot = try LifecycleSnapshot.readTaskSnapshot(db, taskId: taskId)
-    let activeReminderTimes = try LifecycleSnapshot.readActiveTaskReminderTimes(
+    let activeReminders = try LifecycleSnapshot.readActiveTaskReminders(
       db, taskId: taskId)
 
     let cancel = try LifecycleStatus.cancelTask(
@@ -237,7 +237,7 @@ public enum LifecycleTransitions {
         do {
           if let spawn = try handler.spawnRecurrenceSuccessor(
             db, taskId: taskId, snapshot: snap,
-            activeReminderTimes: activeReminderTimes,
+            activeReminders: activeReminders,
             now: now, reminderVersion: reminderVersion)
           {
             spawnedSuccessorId = spawn.successorId
@@ -296,7 +296,7 @@ public enum LifecycleTransitions {
           now: now,
           reminderVersion: reminderVersion,
           snapshot: snapshot,
-          preTransitionActiveReminderTimes: []),
+          preTransitionActiveReminders: []),
         handler: handler)
     } else {
       transition = LifecycleSideEffects.emptyResult

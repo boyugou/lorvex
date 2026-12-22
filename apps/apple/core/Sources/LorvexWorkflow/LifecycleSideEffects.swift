@@ -50,7 +50,7 @@ public protocol RecurrenceSpawnHandler: Sendable {
     _ db: Database,
     taskId: TaskId,
     snapshot: LifecycleTaskSnapshot,
-    activeReminderTimes: [String],
+    activeReminders: [ActiveTaskReminder],
     now: String,
     reminderVersion: String
   ) throws -> SpawnedRecurrenceSuccessor?
@@ -75,7 +75,7 @@ struct LifecycleSideEffectsInput {
   let now: String
   let reminderVersion: String
   let snapshot: LifecycleTaskSnapshot?
-  let preTransitionActiveReminderTimes: [String]
+  let preTransitionActiveReminders: [ActiveTaskReminder]
 }
 
 /// Lifecycle side-effect orchestration: data-layer changes (reminders /
@@ -112,7 +112,7 @@ enum LifecycleSideEffects {
       {
         if let spawn = try handler.spawnRecurrenceSuccessor(
           db, taskId: input.taskId, snapshot: snap,
-          activeReminderTimes: input.preTransitionActiveReminderTimes,
+          activeReminders: input.preTransitionActiveReminders,
           now: input.now, reminderVersion: input.reminderVersion)
         {
           spawnedSuccessorId = spawn.successorId

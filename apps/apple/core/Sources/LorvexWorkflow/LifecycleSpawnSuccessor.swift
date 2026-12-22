@@ -18,7 +18,7 @@ public struct LifecycleRecurrenceSpawnHandler: RecurrenceSpawnHandler {
     _ db: Database,
     taskId: TaskId,
     snapshot: LifecycleTaskSnapshot,
-    activeReminderTimes: [String],
+    activeReminders: [ActiveTaskReminder],
     now: String,
     reminderVersion: String
   ) throws -> SpawnedRecurrenceSuccessor? {
@@ -62,6 +62,7 @@ public struct LifecycleRecurrenceSpawnHandler: RecurrenceSpawnHandler {
       instanceKey: instanceKey,
       successorPlannedDate: successorPlannedDate,
       successorAvailableFrom: successorAvailableFrom,
+      parentLifecycleVersion: snapshot.lifecycleVersion,
       version: reminderVersion,
       now: now)
 
@@ -87,7 +88,7 @@ public struct LifecycleRecurrenceSpawnHandler: RecurrenceSpawnHandler {
       copiedReminderIds = try SpawnSuccessor.copyReminders(
         db, snapshot: snapshot, successorId: successorId,
         nextDueDate: decision.nextDueDate,
-        parentActiveReminderTimes: activeReminderTimes,
+        parentActiveReminders: activeReminders,
         version: reminderVersion, now: now)
     } else if let priorLifecycleVersion = rowWrite.priorLifecycleVersion {
       copiedReminderIds = try SpawnSuccessor.reviveRewindCancelledReminders(
@@ -294,7 +295,12 @@ enum SpawnSuccessor {
         else {
           break
         }
-        if !exclusionSet.contains(candidate) {
+        // Two devices that completed one occurrence on different days can
+        // leave a finished task on a later day of the series.
+        if !exclusionSet.contains(candidate),
+          try Self.occurrenceKeyIsFree(
+            db, groupId: snapshot.recurrenceGroupId, parentId: parentTaskId, date: candidate)
+        {
           nextDueDate = candidate
           break
         }
@@ -410,6 +416,15 @@ enum SpawnSuccessor {
   /// Create a direct successor or revive its previously-cancelled stable row.
   /// Returns `true` only for a fresh insert; callers use that bit to avoid
   /// duplicating child content on re-completion.
+  ///
+  /// A fresh row's content, lifecycle and archive clocks are the parent's from
+  /// before the completion, not `version`. Another device may have completed
+  /// the same occurrence earlier and worked on the successor since. This row
+  /// only repeats what the parent held, so it must lose to that work when the
+  /// two copies merge: with clocks of its own it would reopen a finished
+  /// occurrence and bring back its old title. The schedule clock is `version`:
+  /// the date is this completion's own result, and the later completion's date
+  /// is kept.
   static func createOrReviveSuccessorRow(
     _ db: Database,
     parentId: String,
@@ -420,6 +435,7 @@ enum SpawnSuccessor {
     instanceKey: String,
     successorPlannedDate: String?,
     successorAvailableFrom: String?,
+    parentLifecycleVersion: String,
     version: String,
     now: String
   ) throws -> SuccessorRowWrite {
@@ -500,7 +516,7 @@ enum SpawnSuccessor {
         + "?2, ?10, ?11, ?2, "
         + "estimated_minutes, ?3, ?9, "
         + "?4, ?5, ?6, "
-        + "?6, ?6, ?6, ?6, "
+        + "content_version, ?6, ?12, archive_version, "
         + "'none', ?6, ?7, ?7, 0 "
         + "FROM tasks WHERE id = ?8",
       arguments: [
@@ -515,6 +531,7 @@ enum SpawnSuccessor {
         spawnedGroupId,
         successorPlannedDate,
         successorAvailableFrom,
+        parentLifecycleVersion,
       ])
     guard db.changesCount == 1 else {
       throw StoreError.notFound(entity: EntityName.task, id: parentId)
@@ -597,7 +614,7 @@ enum SpawnSuccessor {
     let parentItems = try Row.fetchAll(
       db,
       sql:
-        "SELECT position, text FROM task_checklist_items "
+        "SELECT position, text, id FROM task_checklist_items "
         + "WHERE task_id = ?1 ORDER BY position ASC",
       arguments: [parentId])
     var copied: [String] = []
@@ -605,7 +622,8 @@ enum SpawnSuccessor {
     for row in parentItems {
       let position: Int64 = row[0]
       let text: String = row[1]
-      let itemId = EntityID.newEntityIDString()
+      let itemId = TaskRecurrenceSuccessorID.makeChild(
+        successorId: successorId, sourceId: row[2])
       try db.execute(
         sql:
           "INSERT INTO task_checklist_items "
@@ -635,7 +653,7 @@ enum SpawnSuccessor {
     snapshot: LifecycleTaskSnapshot,
     successorId: String,
     nextDueDate: String,
-    parentActiveReminderTimes: [String],
+    parentActiveReminders: [ActiveTaskReminder],
     version: String,
     now: String
   ) throws -> [String] {
@@ -670,7 +688,8 @@ enum SpawnSuccessor {
     }
     let lastDeferral = snapshot.lastDeferredAt.flatMap(ReminderAnchor.parseRfc3339ToDate)
 
-    for reminderAtStr in parentActiveReminderTimes {
+    for reminder in parentActiveReminders {
+      let reminderAtStr = reminder.reminderAt
       guard let reminderDt = ReminderAnchor.parseRfc3339ToDate(reminderAtStr) else {
         throw StoreError.validation(
           "spawn_successor: corrupt parent reminder_at \"\(reminderAtStr)\"")
@@ -697,7 +716,8 @@ enum SpawnSuccessor {
       }
       if successorReminderDt <= nowDt { continue }
 
-      let reminderId = EntityID.newEntityIDString()
+      let reminderId = TaskRecurrenceSuccessorID.makeChild(
+        successorId: successorId, sourceId: reminder.id)
       let successorReminderAt = SyncTimestampFormat.formatSyncTimestamp(
         successorReminderDt)
       let (originalLocalTime, originalTz) =

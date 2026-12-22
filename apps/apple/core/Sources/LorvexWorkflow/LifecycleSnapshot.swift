@@ -48,21 +48,32 @@ public struct LifecycleTaskSnapshot: Sendable, Equatable {
   }
 }
 
+/// A reminder a task had not dismissed or cancelled before a transition.
+public struct ActiveTaskReminder: Sendable, Equatable {
+  public let id: String
+  public let reminderAt: String
+
+  public init(id: String, reminderAt: String) {
+    self.id = id
+    self.reminderAt = reminderAt
+  }
+}
+
 /// Lifecycle pre-transition read helpers.
 public enum LifecycleSnapshot {
-  /// Read the active reminders' `reminder_at` strings for `taskId`,
-  /// ordered by row `id`. Active = `dismissed_at IS NULL AND cancelled_at
-  /// IS NULL`.
-  public static func readActiveTaskReminderTimes(
+  /// Read the active reminders of `taskId`, ordered by row `id`. Active =
+  /// `dismissed_at IS NULL AND cancelled_at IS NULL`.
+  public static func readActiveTaskReminders(
     _ db: Database, taskId: TaskId
-  ) throws -> [String] {
-    try String.fetchAll(
+  ) throws -> [ActiveTaskReminder] {
+    try Row.fetchAll(
       db,
       sql:
-        "SELECT reminder_at FROM task_reminders "
+        "SELECT id, reminder_at FROM task_reminders "
         + "WHERE task_id = ?1 AND dismissed_at IS NULL AND cancelled_at IS NULL "
         + "ORDER BY id ASC",
-      arguments: [taskId.asString])
+      arguments: [taskId.asString]
+    ).map { ActiveTaskReminder(id: $0[0], reminderAt: $0[1]) }
   }
 
   /// Read the recurrence / date columns the lifecycle orchestrator needs

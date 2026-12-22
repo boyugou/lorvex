@@ -9,8 +9,11 @@ public enum ConvergenceEmitter {
   public enum Outcome: Sendable, Equatable {
     case enqueued
     /// The target was concurrently removed. Re-emitting it would resurrect data,
-    /// so absence is the one benign reason not to enqueue a convergence snapshot.
+    /// so absence is a benign reason not to enqueue a convergence snapshot.
     case targetGone
+    /// The target holds a record from a newer app version. The held record
+    /// decides the row once the app is updated, so nothing is written over it.
+    case targetHeld
   }
 
   public enum EmissionError: Error, CustomStringConvertible {
@@ -46,6 +49,9 @@ public enum ConvergenceEmitter {
     mintVersion: (Hlc?) -> String,
     deviceId: String
   ) throws -> Outcome {
+    guard try !FutureRecordHold.isHeld(db, entityType: entityType, entityId: entityId) else {
+      return .targetHeld
+    }
     let payload: JSONValue
     do {
       payload = try OutboxEnqueue.readEntityPayloadSnapshot(

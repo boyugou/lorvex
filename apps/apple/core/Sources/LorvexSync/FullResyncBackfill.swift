@@ -401,7 +401,9 @@ extension Outbox {
       _ kind: EntityKind, entityId: String, stored: String,
       payload: () throws -> JSONValue?
     ) throws {
-      guard let payload = try payload() else { return }
+      guard try !FutureRecordHold.isHeld(db, entityType: kind.asString, entityId: entityId),
+        let payload = try payload()
+      else { return }
       let floor = try? Hlc.parseCanonical(stored)
       try OutboxEnqueue.enqueuePayloadUpsert(
         db, entityType: kind.asString, entityId: entityId, payload: payload,

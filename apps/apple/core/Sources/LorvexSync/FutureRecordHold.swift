@@ -80,6 +80,14 @@ public enum FutureRecordHold {
     return maximum
   }
 
+  /// Whether this device must not write the identity until the app is updated.
+  /// Inbound work that would re-emit a row checks it and leaves the row alone:
+  /// ``requireWriteAllowed(_:entityType:entityId:)`` throws, and one held row
+  /// would roll back the whole page on every retry.
+  static func isHeld(_ db: Database, entityType: String, entityId: String) throws -> Bool {
+    try blockingVersion(db, entityType: entityType, entityId: entityId) != nil
+  }
+
   static func requireWriteAllowed(
     _ db: Database, entityType: String, entityId: String
   ) throws {

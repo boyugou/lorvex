@@ -143,6 +143,7 @@ extension LorvexCaptureVocabulary {
       arabicRule(arabicTimePattern, read: arabicTime),
     ],
     repeats: arabicRepeatRules,
+    dueEndsRepeat: { [arabicForMatching("حتى"), arabicForMatching("لغاية")].contains(where: $0.hasPrefix) },
     due: [arabicRule(arabicDuePattern, read: arabicDue)],
     when: [arabicRule(arabicWhenPattern, read: arabicWhen)])
 

@@ -107,6 +107,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: malayMidnightPattern, read: malayMidnight),
     ],
     repeats: malayRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("sampai") || $0.hasPrefix("hingga") || $0.hasPrefix("sehingga") },
     due: [Rule(pattern: malayDuePattern, read: malayDue)],
     when: [Rule(pattern: malayWhenPattern, read: malayWhen)])
 

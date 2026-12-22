@@ -98,6 +98,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: turkishMidnightPattern, read: turkishMidnight),
     ],
     repeats: turkishRepeatRules,
+    dueEndsRepeat: { $0.hasSuffix("kadar") || $0.hasSuffix("dek") || $0.hasSuffix("degin") },
     due: [Rule(pattern: turkishDuePattern, read: turkishDue)],
     when: [Rule(pattern: turkishWhenPattern, read: turkishWhen)])
 

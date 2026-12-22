@@ -78,6 +78,44 @@ struct CaptureParserRepeatEndTests {
     }
   }
 
+  @Test(
+    "A repeat stops on the day that is a deadline for one task",
+    arguments: [
+      ("ar", "كل يوم", "حتى الجمعة"), ("bn", "প্রতিদিন", "শুক্রবার পর্যন্ত"), ("el", "κάθε μέρα", "μέχρι την Παρασκευή"),
+      ("fa", "هر روز", "تا جمعه"), ("he", "כל יום", "עד יום שישי"), ("hi", "हर दिन", "शुक्रवार तक"),
+      ("id", "setiap hari", "sampai Jumat"), ("ms", "setiap hari", "hingga Jumaat"), ("mr", "दररोज", "शुक्रवारपर्यंत"),
+      ("nl", "elke dag", "tot en met vrijdag"), ("pl", "codziennie", "do piątku"),
+      ("ro", "în fiecare zi", "până vineri"),
+      ("ta", "தினமும்", "வெள்ளிக்கிழமை வரை"), ("te", "ప్రతి రోజు", "శుక్రవారం వరకు"), ("th", "ทุกวัน", "จนถึงวันศุกร์"),
+      ("tr", "her gün", "cumaya kadar"), ("uk", "щодня", "до п'ятниці"), ("ur", "ہر روز", "جمعہ تک"),
+      ("vi", "mỗi ngày", "đến thứ Sáu"),
+    ])
+  func untilFriday(language: String, cadence: String, end: String) {
+    let line = parse("Yoga \(cadence) \(end)", languages: [language])
+    #expect(line.title == "Yoga")
+    #expect(line.recurrence?.freq == .daily)
+    #expect(line.recurrence?.until == "2026-09-25")
+    #expect(line.resolvedDueDayOffset == 0)
+    #expect(line.phrases.map(\.kind) == [.repeats, .repeats])
+    let single = parse("Yoga \(end)", languages: [language])
+    #expect(single.dueDayOffset == 3)
+    #expect(single.recurrence == nil)
+  }
+
+  @Test(
+    "A word that only means before keeps the first deadline of a repeat",
+    arguments: [
+      ("bn", "প্রতিদিন", "শুক্রবারের মধ্যে"), ("fa", "هر روز", "تا قبل از جمعه"), ("id", "setiap hari", "sebelum Jumat"),
+      ("nl", "elke dag", "uiterlijk vrijdag"), ("th", "ทุกวัน", "ภายในวันศุกร์"), ("tr", "her gün", "en geç cuma"),
+      ("vi", "mỗi ngày", "trước thứ Sáu"),
+    ])
+  func beforeFriday(language: String, cadence: String, end: String) {
+    let line = parse("Yoga \(cadence) \(end)", languages: [language])
+    #expect(line.dueDayOffset == 3)
+    #expect(line.recurrence?.freq == .daily)
+    #expect(line.recurrence?.until == nil)
+  }
+
   @Test("A valid boundary also frees a final adverb in other languages")
   func localizedAdverbs() {
     for (language, phrase) in [

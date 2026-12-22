@@ -209,6 +209,7 @@ extension LorvexCaptureVocabulary {
       persianRule(persianMidnightPattern, read: persianMidnightTime),
     ],
     repeats: persianRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("تا") && !$0.contains("قبل") },
     due: [persianRule(persianDuePattern, read: persianDue)],
     when: [persianRule(persianWhenPattern, read: persianWhen)])
 

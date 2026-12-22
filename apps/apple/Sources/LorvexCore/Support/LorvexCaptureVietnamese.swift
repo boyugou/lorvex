@@ -160,6 +160,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: vietnameseMidnightPattern, read: vietnameseMidnight),
     ],
     repeats: vietnameseRepeatRules,
+    dueEndsRepeat: { $0.firstMatch(of: /^(?:cho\s+)?(?:đến|den|tới|toi)(?!\s+(?:hạn|han))/) != nil },
     due: [Rule(pattern: vietnameseDuePattern, read: vietnameseDue)],
     when: [Rule(pattern: vietnameseWhenPattern, read: vietnameseWhen)],
     writesClockTimesWithH: true)

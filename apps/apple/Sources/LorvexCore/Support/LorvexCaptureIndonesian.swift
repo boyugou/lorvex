@@ -98,6 +98,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: indonesianNoonOrMidnightPattern, read: indonesianNoonOrMidnight),
     ],
     repeats: indonesianRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("sampai") || $0.hasPrefix("hingga") },
     due: [Rule(pattern: indonesianDuePattern, read: indonesianDue)],
     when: [Rule(pattern: indonesianWhenPattern, read: indonesianWhen)])
 

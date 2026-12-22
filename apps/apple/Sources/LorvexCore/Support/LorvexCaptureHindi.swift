@@ -178,6 +178,7 @@ extension LorvexCaptureVocabulary {
       hindiRule(hindiMidnightPattern) { _ in ClockTime(minutes: 0, isAfterMidnight: true) },
     ],
     repeats: hindiRepeatRules,
+    dueEndsRepeat: { $0.contains("तक") || $0.contains("तलक") },
     due: [hindiRule(hindiDuePattern, read: hindiDue)],
     when: [hindiRule(hindiWhenPattern, read: hindiWhen)])
 

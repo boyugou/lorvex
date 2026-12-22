@@ -85,6 +85,7 @@ extension LorvexCaptureVocabulary {
       Rule(pattern: dutchMidnightPattern, read: dutchMidnight),
     ],
     repeats: dutchRepeatRules,
+    dueEndsRepeat: { ["tot", "t/m", "tm", "t.m"].contains(where: $0.hasPrefix) },
     due: [Rule(pattern: dutchDuePattern, read: dutchDue)],
     when: [Rule(pattern: dutchWhenPattern, read: dutchWhen)])
 

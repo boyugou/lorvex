@@ -187,6 +187,7 @@ extension LorvexCaptureVocabulary {
       hebrewRule(hebrewMidnightPattern) { _ in ClockTime(minutes: 0, isAfterMidnight: true) },
     ],
     repeats: hebrewRepeatRules,
+    dueEndsRepeat: { $0.hasPrefix("עד") },
     due: [hebrewRule(hebrewDuePattern, read: hebrewDue)],
     when: [hebrewRule(hebrewWhenPattern, read: hebrewWhen)])
 

@@ -47,6 +47,7 @@ private struct DetachedListWindowContent: View {
         ListDetailPane(store: windowStore)
           .lorvexRecurringCancelDialog(windowStore)
           .lorvexPermanentDeleteDialog(windowStore)
+          .lorvexSnoozeDaySheet(windowStore)
           .lorvexErrorAlert(windowStore)
       } else {
         DetachedWindowLoadingView(

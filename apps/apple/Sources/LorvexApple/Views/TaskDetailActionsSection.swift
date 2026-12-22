@@ -214,7 +214,7 @@ extension TaskDetailView {
       .accessibilityIdentifier("task.detail.defer")
 
       TaskSnoozeMenu(
-        store: store,
+        store: store, task: task,
         onSnooze: { date in
           Task { await store.snoozeSelectedTask(until: date) }
         }

@@ -11,6 +11,7 @@ struct LorvexWorkspaceWindowView: View {
       .focusedSceneValue(\.lorvexTaskCommandContext, taskCommandContext)
       .lorvexRecurringCancelDialog(store)
       .lorvexPermanentDeleteDialog(store)
+      .lorvexSnoozeDaySheet(store)
       // Standalone workspace windows present their own surface, so a failed
       // core mutation here would otherwise drop silently (rule 5). ContentView
       // and the detached task/list windows already mount this alert.

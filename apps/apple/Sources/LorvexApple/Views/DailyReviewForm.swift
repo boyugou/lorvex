@@ -26,6 +26,10 @@ struct DailyReviewForm: View {
   private typealias Copy = ReviewCalmCopy
 
   var body: some View {
+    // A sheet shows the values `body` last read, so what loads after the page
+    // appears is read here and not only in the sheet.
+    let agendaTomorrow = groupedTomorrow
+    let waitingForTomorrow = loadingTomorrow
     GeometryReader { geometry in
       let dayEvents = events
       let tomorrowWithPlans = tomorrowPreview
@@ -96,7 +100,7 @@ struct DailyReviewForm: View {
         ReviewTomorrowPlanSheet(
           dayKey: key,
           tasks: (evidence?.unfinishedTasks ?? []).filter { $0.canMoveToTomorrow(key) },
-          agenda: groupedTomorrow, loading: loadingTomorrow,
+          agenda: agendaTomorrow, loading: waitingForTomorrow,
           workday: store.workdayWindow,
           retry: {
             await store.loadWorkdayWindow()

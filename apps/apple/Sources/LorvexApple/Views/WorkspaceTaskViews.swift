@@ -197,7 +197,7 @@ struct WorkspaceTaskContextMenu: View {
     .disabled(task.status.isResolved)
 
     TaskSnoozeMenu(
-      store: store,
+      store: store, task: task,
       onSnooze: { date in
         Task { await store.snoozeTask(id: task.id, until: date) }
       }

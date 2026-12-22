@@ -22,6 +22,9 @@ struct MobileStoreCalendarAgenda: View {
   @State private var blockedTaskIDs: Set<LorvexTask.ID> = []
 
   var body: some View {
+    // Read here and not only in the rows, which the list builds as they scroll
+    // in: a mark loaded before the first row was built would go unnoticed.
+    let blocked = blockedTaskIDs
     MobileCalendarAgendaPanel(
       days: days,
       searchQuery: searchQuery,
@@ -44,7 +47,7 @@ struct MobileStoreCalendarAgenda: View {
       },
       taskActions: { store.rowActions(for: $0.id) },
       taskIsMutating: { store.taskIsMutating($0) },
-      taskIsBlocked: { blockedTaskIDs.contains($0) }
+      taskIsBlocked: { blocked.contains($0) }
     )
     // Re-read whenever a task changes (the revision advances on every local
     // change and inbound task sync) or the window's tasks do, so a task whose

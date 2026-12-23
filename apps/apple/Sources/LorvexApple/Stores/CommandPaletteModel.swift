@@ -60,7 +60,7 @@ final class CommandPaletteModel {
   private let core: any LorvexCoreServicing
   @ObservationIgnored private var tasks: [LorvexTask] = []
   @ObservationIgnored private var events: [CalendarTimelineEvent] = []
-  @ObservationIgnored private var searching: Task<Void, Never>?
+  @ObservationIgnored private(set) var searching: Task<Void, Never>?
   @ObservationIgnored private var runsWhenFound = false
   @ObservationIgnored private var pointer: CGPoint?
 

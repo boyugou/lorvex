@@ -37,10 +37,19 @@ struct MobileStoreTodayView: View {
       let layout = MobileTodayLayout.resolve(
         width: geometry.size.width, regularWidth: horizontalSizeClass == .regular,
         compactHeight: verticalSizeClass == .compact, typeSize: typeSize)
-      content(layout, width: geometry.size.width)
-        #if DEBUG
-          .task(id: layout) { await suggestTimesForPreviewIfRequested(layout: layout) }
-        #endif
+      if !store.holdsNoDay {
+        content(layout, width: geometry.size.width)
+          #if DEBUG
+            .task(id: layout) { await suggestTimesForPreviewIfRequested(layout: layout) }
+          #endif
+      } else if !store.isLoading, let message = store.todayLoadFailure {
+        MobileTodayLoadFailure(message: message) { _ = await store.refresh() }
+      } else {
+        // Skeletons stand in from the first frame until the first load ends.
+        // Refreshes keep existing content visible and use the native
+        // `.refreshable` affordance.
+        MobileInitialWorkspaceSkeleton()
+      }
     }
     .modifier(chrome)
     .sheet(isPresented: $showsTaskPicker) {

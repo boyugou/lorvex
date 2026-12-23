@@ -10,6 +10,23 @@ struct MobileCalendarModePicker: View {
   let switchMode: (MobileCalendarPresentationMode) -> Void
 
   var body: some View {
+    MobileCalendarModeControl(mode: mode, gridDayCount: gridDayCount, switchMode: switchMode).equatable()
+  }
+}
+
+/// The control is drawn again only for another mode or another day count. An update of a segmented
+/// control during a touch puts the selection back and the tap is lost, and the calendar around it
+/// updates while it scrolls and loads.
+private struct MobileCalendarModeControl: View, Equatable {
+  let mode: MobileCalendarPresentationMode
+  let gridDayCount: Int
+  let switchMode: (MobileCalendarPresentationMode) -> Void
+
+  nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.mode == rhs.mode && lhs.gridDayCount == rhs.gridDayCount
+  }
+
+  var body: some View {
     Picker(
       String(
         localized: "calendar.view_picker", defaultValue: "View", table: "Localizable",

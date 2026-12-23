@@ -57,6 +57,17 @@ passed on 2026-12-22.
 The workflows leave signing and publication to the release scripts. The
 Sequoia check downloads the public DMG and retains diagnostic logs for seven days.
 
+The same workflow compares how fast published builds start, each on a new store,
+when `compare` names their tags:
+
+```bash
+gh workflow run mac-release-runtime.yml -f tag=v1.0.8+254 -f compare="v1.0.7+252 v1.0.8+254"
+```
+
+It prints the time from the start to the first window. Two runners start every build
+in two passes. The same build differs by about 0.2 s between runs, so only a larger
+difference says something.
+
 The iOS 18 check (`.github/workflows/ios-minimum-runtime.yml`) covers the
 oldest system the iPhone app supports, which a Mac with Xcode 27 has no
 runtime for by default. It catches a launch or a screen that crashes there. A

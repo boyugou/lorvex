@@ -7,7 +7,8 @@ import LorvexWidgetKitSupport
 /// snapshot yields an entry for now and one at each instant the Today glance
 /// changes before the reload point (a saved time's start or end, and a tick
 /// inside a running time), so the lead and its ring advance without spending
-/// the complication's refresh budget.
+/// the complication's refresh budget. A last entry at midnight shows the day the
+/// phone sent along for it (``WidgetSnapshot/nextDay``).
 public enum LorvexWatchComplicationEntryMapper {
   /// The entries for a load result read at `date`, and when to reload.
   public static func timeline(
@@ -30,11 +31,24 @@ public enum LorvexWatchComplicationEntryMapper {
         + WidgetTodayGlance.changeDates(
           tasks: snapshot.tasks, from: date, until: refreshAfter,
           timezoneName: snapshot.timezone, calendar: calendar)
-      let entries = dates.map { entryDate in
+      var entries = dates.map { entryDate in
         entry(
           from: WidgetTimelineEntry(
             date: entryDate, state: .snapshot(snapshot, freshness: freshness),
             refreshAfter: refreshAfter))
+      }
+      // The reload after midnight can come late, so the face already holds the
+      // day the snapshot carries for it.
+      let midnight = refreshPolicy.nextLocalMidnight(after: date, calendar: calendar)
+      if let turned = snapshot.turnedToNextDay(),
+        !freshnessPolicy.isForDifferentLogicalDay(turned, now: midnight, calendar: calendar)
+      {
+        entries.append(
+          entry(
+            from: WidgetTimelineEntry(
+              date: midnight,
+              state: .snapshot(turned, freshness: freshnessPolicy.classify(snapshot: turned, now: midnight)),
+              refreshAfter: refreshAfter)))
       }
       return (entries, refreshAfter)
     case .fallback(let fallback):

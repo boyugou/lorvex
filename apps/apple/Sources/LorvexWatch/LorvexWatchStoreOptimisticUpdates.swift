@@ -7,10 +7,12 @@ extension LorvexWatchStore {
   /// waiting for the phone-pushed snapshot. Called only after the command is
   /// durably journaled on the watch. A later phone rejection is surfaced and
   /// retained in the delivery section until the user dismisses it.
-  func applyOptimisticUpdate(for mutation: LorvexWatchMutation) {
+  /// `countsToday` is false for an action taken on an earlier day than the one
+  /// on screen: a task completed before midnight is not one done today.
+  func applyOptimisticUpdate(for mutation: LorvexWatchMutation, countsToday: Bool = true) {
     switch mutation {
     case .completeTask(let id):
-      if tasks.contains(where: { $0.id == id }) { completedTodayCount += 1 }
+      if countsToday, tasks.contains(where: { $0.id == id }) { completedTodayCount += 1 }
       tasks.removeAll { $0.id == id }
     case .cancelTask(let id):
       tasks.removeAll { $0.id == id }
@@ -58,7 +60,9 @@ extension LorvexWatchStore {
       } else if case .completeHabit = command.mutation {
         guard let replicaReceivedAt, command.createdAt > replicaReceivedAt else { continue }
       }
-      applyOptimisticUpdate(for: command.mutation)
+      applyOptimisticUpdate(
+        for: command.mutation,
+        countsToday: snapshotDayInterval.map { command.createdAt >= $0.start } ?? true)
     }
   }
 

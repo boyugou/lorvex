@@ -421,7 +421,8 @@ public struct WidgetSnapshotPublisher: Sendable {
     lists: ListCatalogSnapshot? = nil,
     statsSource: WidgetStatsSource? = nil,
     events: [CalendarTimelineEvent] = [],
-    watchTerminalSequences: [String: Int64]? = nil
+    watchTerminalSequences: [String: Int64]? = nil,
+    nextDay: WidgetSnapshotNextDaySource? = nil
   ) async throws -> WidgetSnapshot {
     let focusState = try await destination.focusFilterStore?.loadState() ?? .inactive
     let snapshot = projector.snapshot(
@@ -453,8 +454,18 @@ public struct WidgetSnapshotPublisher: Sendable {
       (winner, changed) = (snapshot, true)
     }
     if changed { destination.reload() }
-    await destination.mirror?(winner)
-    return winner
+    // The next day goes to the Watch and not into the file: a change to
+    // tomorrow alone would spend a widget reload that shows nothing new.
+    let mirrored =
+      winner.isSameRevision(as: snapshot)
+      ? winner.carrying(
+        nextDay: nextDay.map {
+          projector.nextDay(
+            $0, timezone: snapshot.timezone, hideTitles: destination.hideTitles,
+            focusFilter: focusState.configuration)
+        }) : winner
+    await destination.mirror?(mirrored)
+    return mirrored
   }
 
   /// Publishes one transactionally captured source. This is the only production
@@ -471,7 +482,8 @@ public struct WidgetSnapshotPublisher: Sendable {
       lists: source.lists,
       statsSource: source.stats,
       events: source.events,
-      watchTerminalSequences: source.watchTerminalSequences)
+      watchTerminalSequences: source.watchTerminalSequences,
+      nextDay: source.nextDay)
   }
 
   /// Publishes a snapshot loaded fresh from `core`, like the interactive

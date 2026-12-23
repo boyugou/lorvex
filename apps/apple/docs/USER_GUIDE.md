@@ -4463,9 +4463,11 @@ over the ring. Tap that row to see its actions, including **Complete**.
 **Assistant replied** brings back the completion circle and swipe actions.
 Open the task on your iPhone or Mac to read the reply.
 
-The iPhone sends a limited set of tasks, habits and counts in a versioned
-replica tied to your workspace. It includes the hand-off state but leaves
-out your instructions, the reply and the daily briefing. WatchConnectivity carries that
+The iPhone sends a limited set of tasks, habits and counts, for today and for
+tomorrow, in a versioned replica tied to your workspace. After midnight the
+watch app and the watch face show the new day from it without waiting for the
+iPhone. The replica includes the hand-off state but leaves out your
+instructions, the reply and the daily briefing. WatchConnectivity carries that
 latest-state replica,
 and the Watch atomically stores it as `watch_replica_v1.json` in its own App
 Group container. The iPhone's fuller `widget_snapshot.json` remains local to

@@ -169,6 +169,20 @@ public struct WidgetSnapshotProjector: Sendable {
     )
   }
 
+  /// The day after a snapshot's own, with the same titles hidden and the same
+  /// Focus filter as the snapshot it goes with.
+  func nextDay(
+    _ source: WidgetSnapshotNextDaySource, timezone: String?, hideTitles: Bool,
+    focusFilter: FocusFilterConfiguration
+  ) -> WidgetSnapshot.NextDay {
+    let day = snapshot(
+      logicalDay: source.logicalDay, today: source.today, timezone: timezone,
+      hideTitles: hideTitles, focusFilter: focusFilter, habitCatalog: source.habits,
+      statsSource: source.stats)
+    return WidgetSnapshot.NextDay(
+      logicalDay: source.logicalDay, stats: day.stats, tasks: day.tasks, habits: day.habits)
+  }
+
   /// The most events a snapshot carries: more than any widget draws, so the
   /// ones that end first can age out while later ones take their place.
   static let maximumEvents = 12

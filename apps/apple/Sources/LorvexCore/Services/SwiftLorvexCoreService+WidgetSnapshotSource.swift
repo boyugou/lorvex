@@ -11,7 +11,9 @@ extension SwiftLorvexCoreService: LorvexWidgetSnapshotSourceServicing {
   /// includes workspace identity, so the returned generation, workspace,
   /// sequence, rows, counts, briefing, task times, and calendar events all
   /// describe the same physical store revision.
-  public func loadWidgetSnapshotSource(date: String?) async throws -> WidgetSnapshotSource {
+  public func loadWidgetSnapshotSource(
+    date: String?, includesNextDay: Bool
+  ) async throws -> WidgetSnapshotSource {
     try readWorkspaceSnapshot { db, workspaceID in
       // Capture the logical day only after entering the SQLite transaction.
       // Production passes nil so the persisted product timezone, not the host
@@ -46,8 +48,21 @@ extension SwiftLorvexCoreService: LorvexWidgetSnapshotSourceServicing {
         events: events,
         watchTerminalSequences: try WatchCommandLedger.terminalSequences(
           db, workspaceInstanceID: workspaceID.lowercased(),
-          limit: LorvexWatchReplicaEnvelope.maximumCommandStreams))
+          limit: LorvexWatchReplicaEnvelope.maximumCommandStreams),
+        nextDay: includesNextDay
+          ? try Self.nextDaySource(db, after: logicalDay, workspaceInstanceID: workspaceID) : nil)
     }
+  }
+
+  private static func nextDaySource(
+    _ db: Database, after logicalDay: String, workspaceInstanceID: String
+  ) throws -> WidgetSnapshotNextDaySource? {
+    guard let next = LorvexDateFormatters.ymdUTCAddingDays(logicalDay, days: 1) else { return nil }
+    return WidgetSnapshotNextDaySource(
+      logicalDay: next,
+      today: try loadTodaySnapshot(db, logicalDay: next, workspaceInstanceID: workspaceInstanceID),
+      habits: try loadHabitsSnapshot(db, date: next),
+      stats: try loadWidgetStatsSource(db, date: next))
   }
 
   static func loadWidgetStatsSource(

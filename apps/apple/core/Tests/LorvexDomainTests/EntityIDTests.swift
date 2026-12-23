@@ -81,6 +81,23 @@ final class NewEntityIDStringTests: XCTestCase {
       nowMilliseconds: 2000, randomBytes: { Array(repeating: 0x00, count: 10) })
     XCTAssertLessThan(earlier, later, "later timestamp must sort after earlier despite random tail")
   }
+
+  func testIDsOfOneMillisecondSortInTheOrderTheyWereMinted() {
+    let minted = (0..<5_000).map { _ in EntityID.newEntityIDString() }
+    XCTAssertEqual(minted, minted.sorted())
+    XCTAssertEqual(Set(minted).count, minted.count)
+
+    // The highest start and the largest steps stay in order too.
+    var sequence = EntityID.Sequence()
+    let highest = [UInt8](repeating: 0xFF, count: 10)
+    let ids = (0..<1_000).map { _ in
+      let tail = sequence.tail(at: 1_000, randomBytes: highest)
+      return EntityID.newEntityIDString(nowMilliseconds: 1_000, randomBytes: { tail })
+    }
+    XCTAssertEqual(ids, ids.sorted())
+    XCTAssertEqual(Set(ids).count, ids.count)
+    XCTAssertTrue(ids.allSatisfy(EntityID.isCanonicalUUID))
+  }
 }
 
 final class SyncEntityIdCanonicalUuidTests: XCTestCase {

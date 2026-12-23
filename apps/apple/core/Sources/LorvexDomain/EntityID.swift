@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Entity identity helpers backed by UUIDv7.
 ///
@@ -8,15 +9,45 @@ import Foundation
 /// - Lexicographic string ordering ≈ chronological ordering
 /// - 122 bits of post-timestamp entropy → natural collision resistance
 ///
-/// The timestamp prefix is millisecond-granularity. Two ids minted within the
-/// same millisecond differ only in their random suffix, so lexicographic
-/// compare on those two is a stable-but-arbitrary order rather than
-/// chronological.
+/// The timestamp prefix is millisecond-granularity. Ids that one process mints
+/// within the same millisecond count up from a random start, so they still sort
+/// in the order they were minted (RFC 9562, section 6.2, method 2). Between two
+/// processes or devices the order within a millisecond is arbitrary.
 public enum EntityID {
   /// Mint a new UUIDv7-shaped entity ID as a canonical hyphenated lowercase
   /// string (`8-4-4-4-12`, version nibble `7`, RFC 4122 variant).
   public static func newEntityIDString() -> String {
-    newEntityIDString(nowMilliseconds: currentUnixMilliseconds(), randomBytes: randomTen)
+    let (now, tail) = sequence.withLock { sequence in
+      let now = currentUnixMilliseconds()
+      return (now, sequence.tail(at: now, randomBytes: randomTen()))
+    }
+    return newEntityIDString(nowMilliseconds: now, randomBytes: { tail })
+  }
+
+  private static let sequence = Mutex(Sequence())
+
+  /// Gives ids of one millisecond tails that rise.
+  struct Sequence {
+    private var milliseconds: UInt64?
+    /// The bytes that carry the version and the variant, the same for a whole millisecond.
+    private var head: [UInt8] = []
+    /// The seven bytes after them, as a number.
+    private var count: UInt64 = 0
+
+    /// The ten bytes after the timestamp. `randomBytes` are ten fresh random ones. A new
+    /// millisecond starts from them in the lower half of the range, so the random steps of one
+    /// millisecond cannot reach its end.
+    mutating func tail(at now: UInt64, randomBytes: [UInt8]) -> [UInt8] {
+      let random = randomBytes.suffix(7).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
+      if now == milliseconds {
+        count += 1 + (random & 0xFFFF_FFFF)
+      } else {
+        milliseconds = now
+        head = Array(randomBytes.prefix(3))
+        count = random & (1 << 55 - 1)
+      }
+      return head + (0..<7).reversed().map { UInt8(truncatingIfNeeded: count >> ($0 * 8)) }
+    }
   }
 
   /// Test seam: deterministic generation from an injected Unix-millisecond

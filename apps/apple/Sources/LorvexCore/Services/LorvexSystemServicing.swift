@@ -18,6 +18,9 @@ public protocol LorvexSystemServicing: Sendable {
   /// `lastSyncedAt` is likewise runtime state the app layer owns.
   func loadSyncStatus() async throws -> SyncStatusSnapshot
 
+  /// The newest things assistants did on this device, at most `limit`, newest first.
+  func loadAssistantActivity(limit: Int) async throws -> AssistantActivityPage
+
   func previewAssistantEdit(id: String) async throws -> AssistantTaskEdit
   func undoAssistantEdit(_ reviewed: AssistantTaskEdit, fields: Set<String>?) async throws -> UndoAIChangeResult?
 

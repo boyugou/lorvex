@@ -4,9 +4,6 @@ import LorvexWidgetKitSupport
 import LorvexCloudSync
 
 extension AppStore {
-  static let calendarSpotlightPastHorizonDays = 183
-  static let calendarSpotlightFutureHorizonDays = 365
-
   /// Replaces the Spotlight task index with every task that is neither
   /// cancelled nor in the Trash, so any task, not just today's, is findable and
   /// deep-links back. The read (`loadSearchIndexTasks`) is uncapped; the index
@@ -45,10 +42,7 @@ extension AppStore {
   }
 
   func calendarEventsForSpotlight() async throws -> [CalendarSearchIndexEntry] {
-    let anchor = now()
-    let from = Self.dateString(days: -Self.calendarSpotlightPastHorizonDays, from: anchor)
-    let to = Self.dateString(days: Self.calendarSpotlightFutureHorizonDays, from: anchor)
-    return try await core.loadCalendarSearchIndex(from: from, to: to)
+    try await core.findableEvents(today: Self.ymdFormatter.string(from: now()))
   }
 
   // The task and habit reminder schedulers share the OS 64-pending-notification

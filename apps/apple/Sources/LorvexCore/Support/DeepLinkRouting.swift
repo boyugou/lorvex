@@ -1,6 +1,10 @@
 import Foundation
 import LorvexDomain
 
+#if canImport(CoreSpotlight)
+  import CoreSpotlight
+#endif
+
 /// Lorvex custom URL scheme routes used for deep linking and notification payloads.
 ///
 /// All cases produce URLs in the `lorvex://` scheme via `LorvexDeepLinkContract`.
@@ -18,6 +22,7 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
   public static let listHost = LorvexDeepLinkContract.listHost
   public static let habitHost = LorvexDeepLinkContract.habitHost
   public static let reviewHost = LorvexDeepLinkContract.reviewHost
+  public static let eventHost = LorvexDeepLinkContract.eventHost
 
   case destination(SidebarSelection)
   case calendarDay(String)
@@ -25,6 +30,8 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
   case list(String)
   case habit(String)
   case review(date: String)
+  /// One of Lorvex's own events, on the day ``LorvexCalendarServicing/foundOccurrence(ofEvent:today:)`` picks.
+  case event(String)
 
   public init?(url: URL) {
     guard url.scheme == Self.scheme else { return nil }
@@ -47,6 +54,9 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
     case Self.reviewHost:
       guard let date = pathID, let validDate = Self.validatedDay(date) else { return nil }
       self = .review(date: validDate)
+    case Self.eventHost:
+      guard let id = pathID, let validID = Self.validatedID(id) else { return nil }
+      self = .event(validID)
     case Self.openHost:
       guard let rawDestination = pathID,
         let destination = SidebarSelection.matching(rawDestination)
@@ -69,7 +79,8 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
   /// Resolves a Handoff / Siri `NSUserActivity` to a route.
   ///
   /// Mirrors the activity types in `LorvexActivityType`: `openTask` → `.task`,
-  /// `openList` → `.list`, `openDestination` → `.destination`. Returns nil for an
+  /// `openList` → `.list`, `openDestination` → `.destination`, and a result opened in the
+  /// system's search. Returns nil for an
   /// unrecognised type or a missing / empty payload.
   public init?(activity: NSUserActivity) {
     switch activity.activityType {
@@ -89,6 +100,15 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       else { return nil }
       self = .destination(destination)
     default:
+      #if canImport(CoreSpotlight)
+        // A result opened in the system's search.
+        if activity.activityType == CSSearchableItemActionType,
+          let identifier = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
+        {
+          self.init(spotlightIdentifier: identifier)
+          return
+        }
+      #endif
       return nil
     }
   }
@@ -98,17 +118,16 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
   /// The Spotlight document builders stamp every item with a prefixed identifier
   /// (`lorvex-task:<id>`, `lorvex-list:<id>`, `lorvex-habit:<id>`,
   /// `lorvex-review:<date>`, `lorvex-calendar-event:<id>`); this is the inverse,
-  /// so a tapped result opens the indexed entity. A calendar event has no
-  /// per-event detail route, so it opens the calendar workspace (matching the
-  /// document's own deep link). Returns nil for an unknown prefix or an empty id.
+  /// so a tapped result opens the indexed entity. Returns nil for an unknown
+  /// prefix or an empty id.
   public init?(spotlightIdentifier identifier: String) {
     func id(after prefix: String) -> String? {
       guard identifier.hasPrefix(prefix) else { return nil }
       let value = String(identifier.dropFirst(prefix.count))
       return value.isEmpty ? nil : value
     }
-    if id(after: "lorvex-calendar-event:") != nil {
-      self = .destination(.calendar)
+    if let value = id(after: "lorvex-calendar-event:"), let validID = Self.validatedID(value) {
+      self = .event(validID)
     } else if let value = id(after: "lorvex-task:"), let validID = Self.validatedID(value) {
       self = .task(validID)
     } else if let value = id(after: "lorvex-list:"), let validID = Self.validatedID(value) {
@@ -126,7 +145,7 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
 
   /// The Spotlight `CSSearchableItem.uniqueIdentifier` of the entity this
   /// route opens (`lorvex-task:<id>`, `lorvex-list:<id>`, `lorvex-habit:<id>`,
-  /// `lorvex-review:<date>`), the inverse of ``init(spotlightIdentifier:)``.
+  /// `lorvex-review:<date>`, `lorvex-calendar-event:<id>`), the inverse of ``init(spotlightIdentifier:)``.
   /// `nil` for a destination, which is not an indexed entity.
   public var spotlightIdentifier: String? {
     switch self {
@@ -135,6 +154,7 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
     case .list(let id): "lorvex-list:\(id)"
     case .habit(let id): "lorvex-habit:\(id)"
     case .review(let date): "lorvex-review:\(date)"
+    case .event(let id): "lorvex-calendar-event:\(id)"
     }
   }
 
@@ -152,6 +172,8 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       LorvexDeepLinkContract.habitURL(id)
     case .review(let date):
       LorvexDeepLinkContract.reviewURL(date: date)
+    case .event(let id):
+      LorvexDeepLinkContract.eventURL(id)
     }
   }
 

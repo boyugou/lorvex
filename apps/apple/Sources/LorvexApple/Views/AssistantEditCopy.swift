@@ -21,6 +21,11 @@ enum AssistantEditCopy {
       localized: "assistant.task_edits.empty", defaultValue: "No recent assistant task edits on this Mac.",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
+  static var unavailable: String {
+    String(
+      localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable", table: "Localizable",
+      bundle: LorvexL10n.bundle)
+  }
   static var undone: String {
     String(
       localized: "assistant.task_edits.undone", defaultValue: "Undone",

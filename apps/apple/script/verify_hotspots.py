@@ -26,7 +26,7 @@ WAIVERS = {
 }
 # These per-language parser corpora keep phrases together with their expected parses.
 for language, ceiling in {
-    "Bengali": 1816, "Hebrew": 1655, "Marathi": 1647, "Tamil": 2145, "Telugu": 1950, "Vietnamese": 1730
+    "Bengali": 1816, "Hebrew": 1655, "Marathi": 1650, "Tamil": 2145, "Telugu": 1951, "Vietnamese": 1730
 }.items():
     WAIVERS[f"Tests/LorvexAppleTests/CaptureParser{language}Tests.swift"] = (ceiling, f"{language} phrase corpus")
 

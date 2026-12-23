@@ -239,13 +239,21 @@
         // A detached list window, on the same list the tasks-list stop scoped
         // to, announced like the other windows of its own.
         if let list = Self.tourList(in: store) {
-          let listWindow = makeDetachedListWindow(store: store, listID: list.id, beside: window)
+          let listWindow = makeDetachedWindow(
+            DetachedListWindow(store: store, listID: list.id), store: store, width: 720, beside: window)
           listWindow.showForTour()
           try? await Task.sleep(for: .seconds(2.5))
           emit("LORVEX_UI_PREVIEW_WINDOW=\(listWindow.windowNumber)")
           await emitStop("list-window")
           listWindow.orderOut(nil)
         }
+        let activityWindow = makeDetachedWindow(
+          AssistantActivityView(store: store), store: store, width: 560, beside: window)
+        activityWindow.showForTour()
+        try? await Task.sleep(for: .seconds(2.5))
+        emit("LORVEX_UI_PREVIEW_WINDOW=\(activityWindow.windowNumber)")
+        await emitStop("assistant-activity")
+        activityWindow.orderOut(nil)
         await emitPaletteStops(store: store, beside: window)
         // The task detail's field editors on the seeded task that waits on
         // another, so the Dependencies editor shows what a blocker's row says
@@ -457,8 +465,9 @@
           .background(Color(nsColor: .windowBackgroundColor))
           .defaultAppStorage(previewDefaults).lorvexClockLocale()
           .lorvexProductTimeZone(from: store))
-      hostingView.sizingOptions = []
+      // Measured before the options are cleared, as the menu bar panel is.
       let size = hostingView.fittingSize
+      hostingView.sizingOptions = []
       let screen = main.screen?.visibleFrame ?? main.frame
       let origin = NSPoint(
         x: screen.midX - size.width / 2,
@@ -505,14 +514,14 @@
       return settingsWindow
     }
 
-    /// A detached list window at a typical size, centered on the main window's
-    /// screen, hosting the view the value-keyed list `WindowGroup` shows. Its
-    /// title and toolbar are bridged from that view, as the scene would.
+    /// A window beside the main one at a typical size, centered on its screen,
+    /// hosting the view its scene shows. Its title and toolbar are bridged from
+    /// that view, as the scene would.
     @MainActor
-    private static func makeDetachedListWindow(
-      store: AppStore, listID: LorvexList.ID, beside main: NSWindow
+    private static func makeDetachedWindow(
+      _ content: some View, store: AppStore, width: CGFloat, beside main: NSWindow
     ) -> NSWindow {
-      let size = NSSize(width: 720, height: 600)
+      let size = NSSize(width: width, height: 600)
       let screen = main.screen?.visibleFrame ?? main.frame
       let origin = NSPoint(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2)
       let listWindow = NSWindow(
@@ -523,7 +532,7 @@
       listWindow.isReleasedWhenClosed = false
       listWindow.toolbarStyle = .unified
       let hostingView = NSHostingView(
-        rootView: DetachedListWindow(store: store, listID: listID).lorvexClockLocale()
+        rootView: content.lorvexClockLocale()
           .lorvexProductTimeZone(from: store)
           .defaultAppStorage(previewDefaults))
       hostingView.sceneBridgingOptions = [.toolbars, .title]

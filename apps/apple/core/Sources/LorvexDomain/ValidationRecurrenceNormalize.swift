@@ -690,9 +690,9 @@ extension ValidationRecurrence {
     }
     if until < startDate {
       return .failure(
-        .message(
-          "recurrence.UNTIL (\(until.asString)) cannot be before start_date (\(startDate.asString))"
-        ))
+        .tooEarly(
+          field: "recurrence.UNTIL", date: until.asString,
+          startField: "start_date", start: startDate.asString))
     }
     return .success(())
   }

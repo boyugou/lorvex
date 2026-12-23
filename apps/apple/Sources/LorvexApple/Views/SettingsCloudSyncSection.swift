@@ -26,8 +26,10 @@ extension SettingsView {
           }
         }
     } footer: {
-      if incomingWarning == nil {
-        Text(settings.cloudSyncMode.localizedSettingsDetail)
+      FormFooter {
+        if incomingWarning == nil {
+          Text(settings.cloudSyncMode.localizedSettingsDetail)
+        }
       }
     }
 

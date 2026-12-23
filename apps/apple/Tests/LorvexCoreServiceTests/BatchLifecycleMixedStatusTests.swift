@@ -115,7 +115,8 @@ final class BatchLifecycleMixedStatusTests: XCTestCase {
   func testBatchDeferSkipsFinishedAndMissingTasks() async throws {
     let f = try await fixture()
     let result = try await f.service.batchDeferTasks(
-      ids: f.all, until: Date().addingTimeInterval(3 * 86_400), reason: nil, note: nil)
+      ids: f.all, until: PlannedDayBridge.storageDate(forLocalInstant: Date().addingTimeInterval(3 * 86_400)),
+      reason: nil, note: nil)
 
     XCTAssertEqual(Set(result.changedIDs), [f.open, f.started, f.someday])
     XCTAssertEqual(Set(result.skipped), [f.completed, f.cancelled, f.missing])

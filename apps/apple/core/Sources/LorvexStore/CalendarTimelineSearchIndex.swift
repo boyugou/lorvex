@@ -2,19 +2,19 @@ import GRDB
 import LorvexDomain
 
 extension CalendarTimelineQueries {
-  /// One title per stable event or series segment in the same projected
-  /// calendar window as the UI. Search does not need display order or the
+  /// One title per stable event or series segment of Lorvex's own in the same
+  /// projected calendar window as the UI. The system's calendar puts its events
+  /// in the system's search itself. Search does not need display order or the
   /// metadata from a second read of each canonical row.
   public static func getCalendarSearchIndexRows(
-    _ db: Database, from: String, to: String,
-    accessMode: CalendarAiAccessMode, anchorTimezone: String
+    _ db: Database, from: String, to: String, anchorTimezone: String
   ) throws -> [(eventID: String, title: String)] {
     let items = try projectedWindow(
-      db, from: from, to: to, accessMode: accessMode, anchorTimezone: anchorTimezone)
+      db, from: from, to: to, accessMode: .off, anchorTimezone: anchorTimezone)
     var titles: [String: String] = [:]
     var replacementSeries: Set<String> = []
     for item in items {
-      if item.editable, item.occurrenceState == .replacement {
+      if item.occurrenceState == .replacement {
         replacementSeries.insert(item.eventId)
       } else {
         titles[item.eventId] = item.title
